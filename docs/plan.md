@@ -68,9 +68,8 @@ Open:
 - A real Steam Deck: performance and controls. The Deck numbers of the budget are not measured.
 - Steam overlay, achievements and cloud with an own app id; `tools\steam_check.cmd` with this build.
 - Sound has been checked by levels and spectrum only. Nobody has listened to a whole day yet.
-- The frame budget: the working view keeps it on an idle machine, the whole floor was on the edge (8.3 ms
-  in one of three undisturbed rounds) before the work of a beat went into two frames. To be measured
-  again on an idle machine.
+- The frame budget holds on an idle machine (6.9 and 5.9 ms, testing.md), but only one of the last five
+  rounds was undisturbed: to be measured again on a machine that does nothing else.
 
 ## Needs the owner
 
