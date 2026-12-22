@@ -18,7 +18,8 @@ CONCRETE = ("b0a68f", "a59b84", "b9af98", "9c927c", "aca28b")
 LEDGE, DEEP = "c6bca4", "746b5a"
 TEAK, DARK_TEAK, PALE_TEAK = "9a5c30", "5c3820", "b87a45"
 BRASS, IRON = "cf9f3c", "23262b"
-MUSTARD, BOTTLE, CREAM, RUST = "dba320", "1d5b45", "f1e8d2", "c2562a"
+# Duller than the yellow, green and orange of the flights: the bags are the color of the hall.
+MUSTARD, BOTTLE, CREAM, RUST = "b8934a", "47584e", "e6dcc6", "9a5d44"
 GLOBE, SODIUM = "ffe3ae", "ffb64a"
 GLASS = "0d1a26"
 HEATHER, PEAT, MOSS = "8a4f86", "4a3626", "6f7440"
@@ -56,10 +57,10 @@ def wall(kind):
         deep = rng.choice((0.02, 0.035, 0.05))
         m.box((deep / 2, -2.0 + (step + 0.5) * wide, 2.85), (deep, wide - 0.02, 3.6), rng.choice(CONCRETE), "cloth", 0)
     # Glazed mosaic up to the hip, a brass line above.
-    m.box((0.03, 0, 0.55), (0.06, 4.0, 1.0), "17493a", "shell", 0)
+    m.box((0.03, 0, 0.55), (0.06, 4.0, 1.0), "35443c", "shell", 0)
     for row in range(3):
         for step in range(12):
-            shade = (BOTTLE, "256b52", BOTTLE, "2f7a5f")[(row * 5 + step * 3) % 4]
+            shade = (BOTTLE, "4d6155", BOTTLE, "56695d")[(row * 5 + step * 3) % 4]
             m.box((0.065, -2.0 + (step + 0.5) / 3, 0.22 + row * 0.32), (0.014, 0.315, 0.3), shade, "shell", 0)
     m.box((0.07, 0, 1.08), (0.1, 4.0, 0.06), BRASS, "metal", 0)
     m.box((0.06, 0, 0.04), (0.1, 4.0, 0.08), IRON, "paint", 0)
@@ -94,7 +95,7 @@ def wall(kind):
     elif kind == "mural":
         # Composition number four, by an artist who was never paid.
         m.box((0.05, 0, 2.85), (0.09, 3.36, 2.5), CREAM, "cloth", 0.015)
-        paints = (MUSTARD, BOTTLE, RUST, "3f7d86", CREAM)
+        paints = (MUSTARD, BOTTLE, RUST, "66797a", CREAM)
         for column in range(4):
             for row in range(3):
                 y, z = -1.2 + column * 0.8, 2.05 + row * 0.8

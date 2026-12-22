@@ -1,0 +1,155 @@
+{
+  "walls": ["dune/wall_screen", "dune/wall_tiles", "dune/wall_majlis", "dune/wall_lanterns", "dune/wall_niche", "dune/wall_carpets", "dune/wall_falcons", "dune/wall_twin", "dune/wall_screen", "dune/wall_fountain", "dune/wall_tiles", "dune/wall_shelf", "dune/wall_twin", "dune/wall_lanterns", "dune/wall_niche", "dune/wall_carpets"],
+  "walls_with_furniture": ["dune/wall_majlis", "dune/wall_falcons", "dune/wall_fountain", "dune/wall_shelf"],
+  "wall_plain": "dune/wall_plain",
+  "wall_lamp": "",
+  "pillar": "dune/pillar",
+  "lamp": "dune/lamp",
+  "kerb": "dcc7a2",
+  "leftovers": ["dune/sand_heap", "dune/jars", "dune/stone_blocks", "dune/carpet_rolls", "dune/sand_heap", "dune/date_baskets", "dune/stone_blocks"],
+  "decor": ["dune/floor_lantern", "dune/potted_palm", "dune/pouf", "dune/jars", "dune/date_baskets", "dune/potted_palm", "dune/carpet_rolls", "dune/falcon_perch"],
+  "front": "dune/screen_front",
+  "bench": "dune/bench",
+  "plant": "dune/potted_palm",
+  "desk": "2f9c98",
+  "board": "25485a",
+  "letters": "f0d9a4",
+  "islands": [
+    {"size": [7, 5], "things": [
+      {"model": "dune/rug", "at": [3.4, 2.6], "turn": 0, "size": 1.25, "flat": true},
+      {"model": "dune/divan", "at": [3.4, 0.9], "turn": 0},
+      {"model": "dune/divan", "at": [0.9, 2.9], "turn": 90, "size": 0.9},
+      {"model": "dune/tea_table", "at": [3.3, 2.6], "turn": 20},
+      {"model": "dune/pouf", "at": [5.2, 2.9], "turn": 40},
+      {"model": "dune/floor_lantern", "at": [6.1, 0.8], "turn": 0},
+      {"model": "dune/potted_palm", "at": [0.7, 0.7], "turn": 0}
+    ]},
+    {"size": [5, 4], "things": [
+      {"model": "yard/covered_machine", "at": [1.7, 1.0], "turn": 4},
+      {"model": "yard/covered_belt", "at": [2.1, 2.9], "turn": -3},
+      {"model": "yard/roller_rack", "at": [4.4, 1.2], "turn": 90}
+    ]},
+    {"size": [5, 5], "things": [
+      {"model": "dune/fountain", "at": [2.5, 2.5], "turn": 22.5, "size": 1.1},
+      {"model": "dune/potted_palm", "at": [0.5, 0.5], "turn": 0},
+      {"model": "dune/potted_palm", "at": [4.5, 0.5], "turn": 0},
+      {"model": "dune/potted_palm", "at": [0.5, 4.5], "turn": 0},
+      {"model": "dune/potted_palm", "at": [4.5, 4.5], "turn": 0}
+    ]},
+    {"size": [6, 5], "things": [
+      {"model": "dune/tent", "at": [2.6, 2.2], "turn": 0, "size": 1.05},
+      {"model": "dune/carpet_rolls", "at": [5.3, 1.4], "turn": 8},
+      {"model": "dune/pouf", "at": [4.9, 3.7], "turn": 120},
+      {"model": "dune/jars", "at": [0.7, 4.3], "turn": 0}
+    ]},
+    {"size": [5, 4], "things": [
+      {"model": "yard/workbench", "at": [1.7, 0.7], "turn": 0},
+      {"model": "tool_cart", "at": [3.7, 0.9], "turn": 20},
+      {"model": "yard/crate_open", "at": [1.1, 2.7], "turn": 8},
+      {"model": "yard/ladder", "at": [3.6, 2.6], "turn": 60},
+      {"model": "yard/stool", "at": [2.2, 1.75], "turn": 0}
+    ]},
+    {"size": [5, 4], "things": [
+      {"model": "dune/star_screen", "at": [2.5, 0.8], "turn": 0, "size": 1.1},
+      {"model": "dune/falcon_perch", "at": [1.2, 2.0], "turn": -60},
+      {"model": "dune/falcon_perch", "at": [3.8, 2.0], "turn": -110},
+      {"model": "dune/bench", "at": [2.5, 3.2], "turn": 90},
+      {"model": "dune/floor_lantern", "at": [0.6, 3.2], "turn": 0}
+    ]},
+    {"size": [5, 4], "things": [
+      {"model": "yard/plan_table", "at": [1.8, 1.5], "turn": 0},
+      {"model": "yard/notice_board", "at": [1.8, 0.3], "turn": -90},
+      {"model": "yard/stool", "at": [3.3, 1.5], "turn": 0},
+      {"model": "yard/stool", "at": [1.3, 2.7], "turn": 0},
+      {"model": "reel", "at": [3.9, 2.6], "turn": 25}
+    ]},
+    {"size": [4, 4], "things": [
+      {"model": "yard/bag_cart", "at": [1.0, 0.9], "turn": 8},
+      {"model": "yard/bag_cart", "at": [2.9, 1.1], "turn": -12},
+      {"model": "yard/crate_open", "at": [1.4, 2.6], "turn": -20},
+      {"model": "pallet", "at": [3.2, 2.7], "turn": 12}
+    ]}
+  ],
+  "floor": {
+    "pattern": 5, "low": "8f7a5c", "high": "b09a78", "bare_low": "a58b60", "bare_high": "c2a878",
+    "gloss": 0.75, "emblem": 10, "emblem_color": "e8d8b4", "inlay": 5, "inlay_color": "5b7480",
+    "inlay_second": "9a7f52", "inlay_ink": 0.9, "bay": 0.1, "lane_color": "6d8583",
+    "lane_ink": 0.75, "lane_length": 8.0, "lane_letters": "efe2c4"
+  },
+  "land": {
+    "slab_low": "b3a68f", "slab_high": "cbbda3", "land_low": "c69f68", "land_high": "dfc08a",
+    "mown": 0.0, "ripples": 0.12, "bloom_color": "a59a5c", "bloom": 0.12, "pool_color": "3f8f8c",
+    "runway": -25.6, "runway_color": "75695a", "runway_light": "ffd28a", "hall_low": "cdb894",
+    "hall_high": "e3d3b2", "yard": 14.0, "yard_low": "b79f7a", "yard_high": "d3bd96",
+    "depth": 46.0
+  },
+  "surround": {
+    "low": "c69f68", "high": "dfc08a", "ripples": 0.16, "patch_color": "b48852", "patches": 0.3
+  },
+  "outskirts": {
+    "models": ["dune/dune_long", "dune/scrub", "dune/dune_small", "dune/scrub", "dune/rocks", "dune/scrub", "dune/dune_small", "dune/tree_date"],
+    "fields": 130
+  },
+  "sky": {
+    "high_day": "6aa7dc", "low_day": "f0e6d2", "low_dusk": "ff8c4a", "table_day": "b0905f"
+  },
+  "light": {
+    "noon": "fff6e4", "low": "ffa566", "strength": 1.65, "shade": 0.6, "lamp": "ffd6a0",
+    "mast": "ffd9a0", "pool": [2.3, 1.5], "fill": [1.05, 0.95], "hall": 3.2
+  },
+  "weather": "sand",
+  "pools": [
+    {"from": "west", "at": [22.0, -30.8], "size": [7.0, 1.5]},
+    {"from": "east", "at": [-24.0, -35.6], "size": [4.6, 1.7]}
+  ],
+  "growth": {"models": ["dune/scrub"], "fields": 26},
+  "scenery": [
+    {"model": "dune/gate", "from": "west", "at": [22.0, -36.5], "turn": 90, "size": 1.15},
+    {"model": "dune/village", "from": "east", "at": [-16.0, -39.0], "turn": 0, "size": 1.25},
+    {"model": "dune/camel", "from": "west", "at": [31.5, -31.2], "turn": 165},
+    {"model": "dune/camel", "from": "west", "at": [34.6, -31.8], "turn": 172, "size": 1.08},
+    {"model": "dune/camel", "from": "west", "at": [37.6, -31.0], "turn": 160, "size": 0.95},
+    {"model": "dune/camel_sitting", "from": "east", "at": [-30.6, -31.6], "turn": 40},
+    {"model": "dune/camel_sitting", "from": "east", "at": [-28.2, -30.4], "turn": -20, "size": 0.95},
+    {"model": "dune/rocks", "from": "west", "at": [3.0, -34.5], "turn": 20, "size": 1.6},
+    {"model": "dune/rocks", "from": "east", "at": [-3.0, -32.5], "turn": 200, "size": 1.4},
+    {"model": "dune/rocks", "from": "west", "at": [-15.0, -25.5], "turn": 80, "size": 1.1},
+    {"model": "stairs", "from": "west", "at": [-3.6, -5.0], "turn": 14},
+    {"model": "dune/dune_long", "from": "west", "at": [8, -41], "turn": 6, "size": 1.2},
+    {"model": "dune/dune_small", "from": "west", "at": [39, -41.5], "turn": -8, "size": 1.3},
+    {"model": "dune/dune_long", "from": "west", "at": [62, -34.5], "turn": 5, "size": 0.9},
+    {"model": "dune/dune_small", "from": "west", "at": [-12, -38], "turn": 20, "size": 1.1},
+    {"model": "dune/dune_long", "from": "west", "at": [80, -42], "turn": -6, "size": 1.2},
+    {"model": "dune/sail_white", "from": "west", "at": [-11.5, -4.2], "turn": 4},
+    {"model": "dune/sail_blue", "from": "west", "at": [-11.5, -9.4], "turn": -5},
+    {"model": "dune/sail_blue", "from": "east", "at": [8.0, -4.4], "turn": -6},
+    {"model": "dune/sail_white", "from": "east", "at": [8.0, -9.8], "turn": 6},
+    {"model": "dune/tree_date", "from": "west", "at": [14.6, -31.6], "turn": 584.0, "size": 1.2},
+    {"model": "dune/tree_date", "from": "west", "at": [16.4, -32.8], "turn": 656.0, "size": 1.0},
+    {"model": "dune/tree_date", "from": "west", "at": [28.6, -32.6], "turn": 1144.0, "size": 1.15},
+    {"model": "dune/tree_date", "from": "west", "at": [30.0, -34.2], "turn": 1200.0, "size": 0.9},
+    {"model": "dune/tree_date", "from": "west", "at": [-13.0, -14], "turn": -520.0, "size": 1.1},
+    {"model": "dune/tree_date", "from": "west", "at": [-14.4, -17], "turn": -576.0, "size": 1.2},
+    {"model": "dune/tree_date", "from": "west", "at": [-12.6, -20], "turn": -504.0, "size": 0.95},
+    {"model": "dune/tree_date", "from": "east", "at": [-22, -32.6], "turn": -682, "size": 1.1},
+    {"model": "dune/tree_date", "from": "east", "at": [-24.6, -33.4], "turn": -762.6, "size": 1.1},
+    {"model": "dune/tree_date", "from": "east", "at": [-8.6, -33.6], "turn": -266.59999999999997, "size": 1.1},
+    {"model": "dune/tree_date", "from": "east", "at": [9.4, -19.5], "turn": 291.40000000000003, "size": 1.1},
+    {"model": "dune/tree_date", "from": "east", "at": [11.0, -22.5], "turn": 341.0, "size": 1.1},
+    {"model": "dune/court_door", "from": "yard", "at": [2.9, 0.0], "turn": -90},
+    {"model": "dune/channel", "from": "yard", "at": [11.6, 4.2], "turn": 90},
+    {"model": "dune/channel", "from": "yard", "at": [11.6, 8.2], "turn": 90},
+    {"model": "dune/channel", "from": "yard", "at": [11.6, 12.2], "turn": 90},
+    {"model": "dune/tree_date_low", "from": "yard", "at": [12.9, 2.2], "turn": 0, "size": 0.95},
+    {"model": "dune/tree_date", "from": "yard", "at": [12.9, 8.2], "turn": 70, "size": 0.95},
+    {"model": "dune/tree_date_low", "from": "yard", "at": [12.9, 14.2], "turn": 140, "size": 0.95},
+    {"model": "dune/fountain", "from": "yard", "at": [11.6, 18.6], "turn": 0, "size": 0.9},
+    {"model": "dune/tree_date", "from": "yard", "at": [12.9, 21.6], "turn": 30, "size": 1.05},
+    {"model": "dune/tree_date_low", "from": "yard", "at": [12.6, 27.6], "turn": 130},
+    {"model": "dune/floor_lantern", "from": "yard", "at": [9.9, 2.0], "turn": 30},
+    {"model": "dune/floor_lantern", "from": "yard", "at": [10.0, 16.4], "turn": 120},
+    {"model": "dune/jars", "from": "yard", "at": [13.1, 5.6], "turn": 40},
+    {"model": "dune/floor_lantern", "from": "yard", "at": [9.8, 28.4], "turn": 10}
+  ],
+  "trees": []
+}

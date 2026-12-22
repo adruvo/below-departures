@@ -16,6 +16,10 @@ const HEAP_REACH: float = 0.85
 ## Size of the sign painted on the floor, in fields.
 const EMBLEM: float = 7.0
 ## The shader draws boxes before this many gates.
+## The beam around the open sides.
+const EDGE_WIDTH: float = 0.24
+const EDGE_TOP: float = 0.05
+const EDGE_DEPTH: float = 0.35
 const MOST_GATES: int = 8
 const MOST_POOLS: int = 8
 ## The number of a gate on the floor: its height, how far from the wall it lies, above the stone.
@@ -42,6 +46,11 @@ func set_up(airport: Airport, look: AirportLook) -> void:
 	_build_plateau(size)
 	_build_walls(airport)
 	_build_solids()
+	_build_edge(size)
+	var block: Rect2 = Rect2(-WEST, -depth(), width() + WEST, depth() + size.y)
+	var outskirts: OutskirtsView = OutskirtsView.new()
+	add_child(outskirts)
+	outskirts.set_up(look, block, -DEPTH)
 	if airport.floors > 1:
 		_deck = DeckView.new()
 		add_child(_deck)
@@ -194,6 +203,19 @@ func _paint_gate_numbers() -> void:
 func _emblem_place(size: Vector2) -> Vector2:
 	var land: Array[Rect2] = _airport.own_land()
 	return size * 0.5 if land.is_empty() else land[0].get_center()
+
+
+## A clean edge where the hall is cut open towards the camera.
+func _build_edge(size: Vector2) -> void:
+	var stone: StandardMaterial3D = StandardMaterial3D.new()
+	stone.albedo_color = _look.color("kerb").lerp(Color(0.2, 0.2, 0.21), 0.6)
+	stone.roughness = 0.7
+	_block(Vector3(0.0, -EDGE_DEPTH, size.y), Vector3(width(), EDGE_TOP, size.y + EDGE_WIDTH), stone)
+	_block(
+		Vector3(width(), -EDGE_DEPTH, 0.0),
+		Vector3(width() + EDGE_WIDTH, EDGE_TOP, size.y + EDGE_WIDTH),
+		stone
+	)
 
 
 func _build_plateau(size: Vector2) -> void:

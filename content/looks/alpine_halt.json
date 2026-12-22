@@ -17,20 +17,22 @@
   "floor": {
     "pattern": 1, "low": "565c64", "high": "7a7f84", "bare_low": "6b5240", "bare_high": "8e6f55",
     "gloss": 0.35, "emblem": 23, "emblem_color": "d9eef7",
-    "inlay": 3, "inlay_color": "9c2b30", "inlay_second": "f3ead6", "inlay_ink": 0.8, "bay": 0.1,
-    "lane_color": "3c6b4f", "lane_ink": 0.6, "lane_length": 6.5, "lane_letters": "f3ead6"
+    "inlay": 3, "inlay_color": "7f5253", "inlay_second": "d8d2c4", "inlay_ink": 0.8, "bay": 0.1,
+    "lane_color": "56675d", "lane_ink": 0.6, "lane_length": 6.5, "lane_letters": "f3ead6"
   },
   "land": {
     "slab_low": "8b939b", "slab_high": "a5adb4", "land_low": "dbe6f0", "land_high": "f7fafd",
     "mown": 0.0, "cover": 0.42, "cover_color": "eef4f9", "hall_low": "a87f55", "hall_high": "bd9366",
     "hall_planks": 1.0, "depth": 33.0
   },
+  "surround": {"low": "ccd8e3", "high": "e6edf3", "ripples": 0.13},
+  "outskirts": {"models": ["alpine/tree_snow", "alpine/tree_snow", "alpine/snow_heap"], "fields": 48},
   "sky": {
     "high_day": "7fa9d6", "low_day": "dfe9f1", "low_dusk": "f0b9b4", "table_day": "5b7185"
   },
   "light": {
     "noon": "eaf3ff", "low": "ffc7a6", "strength": 1.3, "shade": 0.72,
-    "lamp": "ffb765", "pool": [4.6, 3.1], "fill": [0.8, 0.72]
+    "lamp": "ffd39c", "pool": [2.2, 2.0], "fill": [1.1, 0.85]
   },
   "weather": "snow",
   "islands": [

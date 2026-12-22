@@ -5,7 +5,7 @@ const LISTS: PackedStringArray = ["walls", "leftovers", "decor", "trees"]
 const SINGLE: PackedStringArray = [
 	"wall_plain", "wall_lamp", "pillar", "lamp", "front", "bench", "plant"
 ]
-const DRESSED: Dictionary[String, String] = {"floor": "pit_floor", "land": "apron", "sky": "sky"}
+const DRESSED: Dictionary[String, String] = {"floor": "pit_floor", "land": "apron", "sky": "sky", "surround": "surround"}
 ## Read by the scripts, not by the shader.
 const FOR_SCRIPTS: PackedStringArray = ["depth", "lane_letters", "yard"]
 
@@ -66,6 +66,9 @@ func test_shaders_know_every_value() -> void:
 				Materials.fresh(DRESSED[group]).shader.get_shader_uniform_list()
 			):
 				known.append(str(uniform["name"]))
+			# Without a surround the airport stands in its own land.
+			if not data.has(group):
+				continue
 			for key: String in Fields.group(data, group):
 				if not FOR_SCRIPTS.has(key):
 					assert_array(known).contains([key])

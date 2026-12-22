@@ -71,9 +71,9 @@
   ],
   "floor": {
     "pattern": 4, "low": "6f6454", "high": "a3957a", "bare_low": "4f4130", "bare_high": "6f6046",
-    "gloss": 0.95, "emblem": 10, "emblem_color": "f1e8d2", "inlay": 4, "inlay_color": "1d5b45",
-    "inlay_second": "d59a1c", "inlay_ink": 0.95, "bay": 0.16, "lane_color": "1d5b45",
-    "lane_ink": 0.95, "lane_length": 8.0, "lane_letters": "f0c04a"
+    "gloss": 0.95, "emblem": 10, "emblem_color": "f1e8d2", "inlay": 4, "inlay_color": "4b6457",
+    "inlay_second": "a98a52", "inlay_ink": 0.95, "bay": 0.16, "lane_color": "50675b",
+    "lane_ink": 0.95, "lane_length": 8.0, "lane_letters": "d6c193"
   },
   "land": {
     "slab_low": "7b7b74", "slab_high": "959489", "land_low": "5a5a30", "land_high": "8d7a42",
@@ -81,12 +81,19 @@
     "runway": -26.6, "runway_light": "ffb24a", "hall_low": "6f4526", "hall_high": "925f35",
     "hall_planks": 1.0, "depth": 44.0
   },
+  "surround": {
+    "low": "5a5a30", "high": "8d7a42", "patch_color": "74466f", "patches": 0.5, "mist": 0.75
+  },
+  "outskirts": {
+    "models": ["fogmoor/heather", "fogmoor/gorse", "fogmoor/heather", "fogmoor/boulders", "fogmoor/heather", "fogmoor/tree_bent", "fogmoor/heather", "fogmoor/sheep"],
+    "fields": 30
+  },
   "sky": {
     "high_day": "b3bfc4", "low_day": "e6e6df", "low_dusk": "f2b44c", "table_day": "59675f"
   },
   "light": {
-    "noon": "f3f1e6", "low": "ffbf52", "strength": 1.0, "shade": 0.78, "lamp": "ffb861",
-    "mast": "ffb04a", "pool": [5.2, 3.6], "fill": [0.85, 0.7], "haze": 0.2, "hall": 3.0
+    "noon": "f3f1e6", "low": "ffbf52", "strength": 1.0, "shade": 0.78, "lamp": "ffd29a",
+    "mast": "ffb04a", "pool": [2.2, 2.4], "fill": [1.15, 0.8], "haze": 0.2, "hall": 3.0
   },
   "weather": "mist",
   "pools": [

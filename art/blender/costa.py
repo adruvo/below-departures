@@ -207,7 +207,7 @@ def villa():
 def rug():
     """Woven in stripes, with tassels."""
     m = Model("rug")
-    stripes = (BLUE_TILE, "f7f3ea", "f7f3ea", TERRACOTTA, "f7f3ea", YELLOW, "f7f3ea", TERRACOTTA, "f7f3ea", "f7f3ea", BLUE_TILE)
+    stripes = ("6d8597", "d9d0be", "d9d0be", "ab8069", "d9d0be", "c2ab7c", "d9d0be", "ab8069", "d9d0be", "d9d0be", "6d8597")
     for step, color in enumerate(stripes):
         m.box((0, -1.4 + step * 0.28, 0.018), (4.4, 0.28, 0.036), color, "cloth", 0)
     for side in (-1, 1):

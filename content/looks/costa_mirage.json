@@ -17,20 +17,21 @@
   "floor": {
     "pattern": 2, "low": "a08a6c", "high": "bfa882", "bare_low": "a58f6c", "bare_high": "c5ae87",
     "gloss": 0.6, "emblem": 14, "emblem_color": "f7d774",
-    "inlay": 2, "inlay_color": "1f5fa6", "inlay_second": "c8552c", "inlay_ink": 0.85, "bay": 0.07,
-    "lane_color": "2a93a8", "lane_ink": 0.62, "lane_length": 8.0, "lane_letters": "f7f3ea"
+    "inlay": 2, "inlay_color": "5c7890", "inlay_second": "a87a5e", "inlay_ink": 0.85, "bay": 0.07,
+    "lane_color": "7c9696", "lane_ink": 0.62, "lane_length": 8.0, "lane_letters": "f7f3ea"
   },
   "land": {
     "slab_low": "b5ada0", "slab_high": "cdc5b6", "land_low": "d3b884", "land_high": "ecd9ab",
     "mown": 0.0, "water_from": -22.2, "water_color": "1e8fa8", "hall_low": "e3dccd", "hall_high": "cfe0e4",
     "depth": 34.0
   },
+  "surround": {"low": "c9b083", "high": "dcc79a", "shore": 9.0, "ripples": 0.12, "water_color": "2a7f8f"},
   "sky": {
     "high_day": "4f9fe0", "low_day": "d8ecf0", "low_dusk": "ff9a62", "table_day": "3d7688"
   },
   "light": {
     "noon": "fff3dc", "low": "ffcb9a", "strength": 1.6, "shade": 0.62,
-    "lamp": "ffd08c", "pool": [3.8, 2.0], "fill": [0.8, 0.95]
+    "lamp": "ffdcac", "pool": [2.1, 1.6], "fill": [1.05, 0.95]
   },
   "weather": "",
   "islands": [

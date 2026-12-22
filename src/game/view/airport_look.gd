@@ -102,6 +102,14 @@ func islands() -> Array:
 	return Fields.list(_data, "islands") if _data.has("islands") else []
 
 
+func has_group(key: String) -> bool:
+	return _data.has(key)
+
+
+func group(key: String) -> Dictionary:
+	return Fields.group(_data, key)
+
+
 func _group(key: String) -> Dictionary:
 	return _data if key.is_empty() else Fields.group(_data, key)
 

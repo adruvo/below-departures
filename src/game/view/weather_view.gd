@@ -50,6 +50,8 @@ const DRIFTS: Dictionary[String, Dictionary] = {
 		"color_night": Color("55607e"),
 	},
 }
+## So far the sheets go on over the country around the airport.
+const RUNOUT: float = 26.0
 ## Kinds of weather with air that trembles in the sun, this high over the concrete.
 const HOT: PackedStringArray = ["sand"]
 const HAZE_HEIGHT: float = 2.4
@@ -71,7 +73,7 @@ func set_up(kind: String, size: Vector2, west: float, north: float) -> void:
 	if KINDS.has(kind):
 		_flakes.append(_falling(KINDS[kind], apron))
 	if DRIFTS.has(kind):
-		_lay_drifts(DRIFTS[kind], apron)
+		_lay_drifts(DRIFTS[kind], apron.grow_individual(RUNOUT, RUNOUT, RUNOUT, 0.0))
 	if HOT.has(kind):
 		var air: ShaderMaterial = Materials.fresh("heat_haze")
 		air.set_shader_parameter("field_size", apron.size)
@@ -108,6 +110,7 @@ func _lay_drifts(kind: Dictionary, area: Rect2) -> void:
 			if key != "heights":
 				drift.set_shader_parameter(key, kind[key])
 		drift.set_shader_parameter("field_size", area.size)
+		drift.set_shader_parameter("runout", RUNOUT)
 		_sheet(area, height, drift)
 		_drifts.append(drift)
 

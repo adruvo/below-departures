@@ -244,27 +244,27 @@ def leather_bench():
 def rug():
     """Came with a ship that never paid its fee."""
     m = Model("rug")
-    m.box((0, 0, 0.012), (4.4, 3.2, 0.024), "2b2a44", "cloth", 0)
-    m.box((0, 0, 0.028), (4.05, 2.85, 0.01), "a8382f", "cloth", 0)
-    m.box((0, 0, 0.036), (3.5, 2.3, 0.008), "2b2a44", "cloth", 0)
-    m.box((0, 0, 0.042), (3.34, 2.14, 0.008), "b8483a", "cloth", 0)
+    m.box((0, 0, 0.012), (4.4, 3.2, 0.024), "34343c", "cloth", 0)
+    m.box((0, 0, 0.028), (4.05, 2.85, 0.01), "74463f", "cloth", 0)
+    m.box((0, 0, 0.036), (3.5, 2.3, 0.008), "34343c", "cloth", 0)
+    m.box((0, 0, 0.042), (3.34, 2.14, 0.008), "7d4e45", "cloth", 0)
     for step in range(20):
         for side in (-1, 1):
             m.at(-1.9 + step * 0.2, side * 1.29, 0.0345, 45)
-            flat(m, 0, 0, 0, 0.1, 0.1, "e0b860")
+            flat(m, 0, 0, 0, 0.1, 0.1, "ab9468")
     for step in range(12):
         for side in (-1, 1):
             m.at(side * 1.89, -1.1 + step * 0.2, 0.0345, 45)
-            flat(m, 0, 0, 0, 0.1, 0.1, "e0b860")
+            flat(m, 0, 0, 0, 0.1, 0.1, "ab9468")
     m.at()
-    for reach, color, z in ((1.0, "2b2a44", 0.049), (0.78, "e0b860", 0.055), (0.56, "a8382f", 0.061), (0.3, "f0e2c0", 0.067)):
+    for reach, color, z in ((1.0, "34343c", 0.049), (0.78, "ab9468", 0.055), (0.56, "74463f", 0.061), (0.3, "cfc3a8", 0.067)):
         m.slab([(-1.35 * reach, 0), (0, -0.92 * reach), (1.35 * reach, 0), (0, 0.92 * reach)], z - 0.004, z, color, "cloth")
     for x in (-1.3, 1.3):
         for y in (-0.8, 0.8):
-            m.slab([(x + a * 0.8, y + b * 0.8) for a, b in star(0.3, 6, 0.5)], 0.046, 0.052, "e0b860", "cloth")
+            m.slab([(x + a * 0.8, y + b * 0.8) for a, b in star(0.3, 6, 0.5)], 0.046, 0.052, "ab9468", "cloth")
     for step in range(22):
         for side in (-1, 1):
-            m.box((side * 2.27, -1.52 + step * 0.145, 0.01), (0.16, 0.05, 0.014), "f0e2c0", "cloth", 0)
+            m.box((side * 2.27, -1.52 + step * 0.145, 0.01), (0.16, 0.05, 0.014), "cfc3a8", "cloth", 0)
     return m
 
 
@@ -282,7 +282,7 @@ def dinghy():
         wide, sheer = max(half(u), 0.02), 0.1 * (u * 2 - 0.9) ** 2
         return (x + 0.1 * u, math.sin(angle) * wide, 0.56 + sheer + 0.52 * (1 - math.cos(angle) ** 0.8) if abs(v - 0.5) < 0.499 else 1.08 + sheer)
 
-    cloth(m, outer, ribs, 10, "2f6fb3", "wood", 0.045)
+    cloth(m, outer, ribs, 10, "56758c", "wood", 0.045)
     for step in range(ribs):
         for v in (0.0, 1.0):
             a, b = outer(step / ribs, v), outer((step + 1) / ribs, v)
