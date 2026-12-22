@@ -76,7 +76,9 @@ def wing(m, root, tip, chord, end, thick, color, mat="paint"):
 def fin(m, x, z, height, chord, sweep):
     points = [(x, z), (x - sweep, z + height), (x - sweep - chord * 0.55, z + height), (x - chord, z)]
     for side in (-1, 1):
-        quad(m, [(px, side * 0.05, pz) for px, pz in points], TINT, "shell")
+        # Each side seen from outside, so the two run opposite ways.
+        around = points if side > 0 else points[::-1]
+        quad(m, [(px, side * 0.05, pz) for px, pz in around], TINT, "shell")
     for (ax, az), (bx, bz) in zip(points, points[1:] + points[:1]):
         quad(m, ((ax, -0.05, az), (bx, -0.05, bz), (bx, 0.05, bz), (ax, 0.05, az)), TINT, "shell")
 
@@ -135,6 +137,7 @@ def jet():
     gear(m, 2.75, 0, 0.8, 0.14)
     fin(m, -2.55, 2.05, 1.55, 1.35, 0.85)
     m.box((0.4, 0, 1.2), (6.0, 1.774, 0.05), TINT, "shell", 0)
+    m.box((-0.2, 0, 2.36), (3.3, 0.5, 0.06), TINT, "shell", 0.02)
     m.tube((0.3, 0, 2.38), (0.3, 0, 2.45), 0.05, "ff3b2f", "lamp", 10, 0.03)
     return m
 
@@ -158,6 +161,7 @@ def prop():
     gear(m, 2.15, 0, 0.7, 0.14)
     fin(m, -2.0, 1.72, 0.95, 1.15, 0.5)
     m.box((0.3, 0, 1.04), (3.6, 1.46, 0.07), TINT, "shell", 0)
+    m.box((-1.05, 0, 1.93), (0.9, 0.4, 0.06), TINT, "shell", 0.02)
     m.tube((0.0, 0, 2.02), (0.0, 0, 2.12), 0.05, "ff3b2f", "lamp", 10, 0.03)
     return m
 
@@ -197,6 +201,7 @@ def jumbo():
     gear(m, 3.1, 0, 1.0, 0.17)
     fin(m, -2.9, 2.95, 1.7, 1.6, 1.0)
     m.box((0.4, 0, 1.56), (6.4, 2.172, 0.07), TINT, "shell", 0)
+    m.box((-0.0, 0, 3.34), (3.6, 0.62, 0.06), TINT, "shell", 0.02)
     m.tube((0.3, 0, 3.36), (0.3, 0, 3.44), 0.05, "ff3b2f", "lamp", 10, 0.03)
     return m
 

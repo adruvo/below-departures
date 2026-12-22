@@ -10,9 +10,11 @@ const WALL: float = 4.0
 const WALLS: PackedStringArray = [
 	"wall_plain", "wall_pipes", "wall_vent", "wall_door", "wall_posters", "wall_cables"
 ]
+## These have cabinets or a door at the height of a gate.
+const WALLS_WITH_FURNITURE: PackedStringArray = ["wall_cables", "wall_door", "wall_posters"]
 ## What stands around on land that nobody bought yet.
 const LEFTOVERS: PackedStringArray = [
-	"crates", "pallet", "shelf", "reel", "pallet", "cart", "crates", "tool_cart"
+	"crates", "pallet", "shelf", "reel", "pallet", "cart", "crates", "tool_cart", "bin"
 ]
 const FIELDS_PER_LEFTOVER: float = 9.0
 const WALL_ORDER: PackedInt32Array = [5, 1, 4, 2, 3, 1, 5, 2, 4, 1]
@@ -111,18 +113,24 @@ func _build_walls(airport: Airport) -> void:
 	for model: String in WALLS:
 		var empty: Array[Transform3D] = []
 		places[model] = empty
+	var gates: Array[float] = []
+	for stand: int in airport.stand_count():
+		gates.append(airport.chute_cell(stand).x + 0.5)
+	var openings: Array[float] = []
+	for source: int in airport.source_count():
+		openings.append(airport.source_cell(source).y + 0.5)
 	var north: int = roundi(size.x / WALL)
 	var stretch: float = size.x / (north * WALL)
 	for index: int in north:
 		var basis: Basis = Basis(Vector3.UP, -PI * 0.5) * Basis.from_scale(Vector3(1, 1, stretch))
 		var at: Vector3 = Vector3((index + 0.5) * WALL * stretch, 0.0, 0.0)
-		places[WALLS[WALL_ORDER[index % WALL_ORDER.size()]]].append(Transform3D(basis, at))
+		places[_wall(index, at.x, gates)].append(Transform3D(basis, at))
 	var west: int = roundi(size.y / WALL)
 	stretch = size.y / (west * WALL)
 	for index: int in west:
 		var basis: Basis = Basis.from_scale(Vector3(1.0, 1.0, stretch))
 		var at: Vector3 = Vector3(0.0, 0.0, (index + 0.5) * WALL * stretch)
-		places[WALLS[WALL_ORDER[(index + 3) % WALL_ORDER.size()]]].append(Transform3D(basis, at))
+		places[_wall(index + 3, at.z, openings)].append(Transform3D(basis, at))
 	for model: String in places:
 		var list: Array[Transform3D] = places[model]
 		Prop.many(self, model, list)
@@ -138,6 +146,16 @@ func _build_walls(airport: Airport) -> void:
 	kerb.roughness = 0.6
 	_block(Vector3(-0.22, LEVEL, -0.22), Vector3(size.x, LEVEL + 0.12, 0.0), kerb)
 	_block(Vector3(-0.22, LEVEL, 0.0), Vector3(0.0, LEVEL + 0.12, size.y), kerb)
+
+
+## Walls take turns. Only one with nothing in the way may stand behind a gate, `openings` says
+## where those are along the wall.
+func _wall(index: int, middle: float, openings: Array[float]) -> String:
+	var wanted: String = WALLS[WALL_ORDER[index % WALL_ORDER.size()]]
+	for opening: float in openings:
+		if WALLS_WITH_FURNITURE.has(wanted) and absf(opening - middle) < WALL * 0.5 + 0.4:
+			return WALLS[0]
+	return wanted
 
 
 func _build_solids() -> void:
@@ -180,6 +198,7 @@ func _fence(parcel: Dictionary) -> void:
 	)
 	price.modulate = Color(Palette.ACCENT, 0.85)
 	price.rotation_degrees.x = -90.0
+	var price_tag: Rect2 = Rect2(middle, Vector2.ZERO).grow_individual(4.5, 2.2, 4.5, 2.2)
 	var clutter: Array[Transform3D] = []
 	for step: int in int(area.get_area() / FIELDS_PER_LEFTOVER):
 		var at: Vector2 = (
@@ -189,7 +208,8 @@ func _fence(parcel: Dictionary) -> void:
 				fposmod(2.9 + step * 3.1, area.size.y - 2.0) + 1.0
 			)
 		)
-		clutter.append(Prop.turned(Vector3(at.x, 0.0, at.y), step * 47.0))
+		if not price_tag.has_point(at):
+			clutter.append(Prop.turned(Vector3(at.x, 0.0, at.y), step * 47.0))
 	for index: int in LEFTOVERS.size():
 		var mine: Array[Transform3D] = []
 		for place: int in range(index, clutter.size(), LEFTOVERS.size()):

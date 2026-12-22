@@ -6,6 +6,8 @@ extends Node3D
 
 const NEAR: float = 30.0
 const LARGEST: float = 2.1
+## From here a sign says nothing any more, it only covers the picture.
+const FAR_AWAY: float = 220.0
 ## Parts with the same rule that are this close share a sign.
 const TOGETHER: float = 2.3
 const WARNING_HEIGHT: float = 1.25
@@ -28,6 +30,9 @@ class Cluster:
 				return true
 		return false
 
+
+## Off in the menu, where nobody reads rules.
+var is_wanted: bool = true
 
 var _airport: Airport
 var _signs: Array[RuleSign] = []
@@ -55,6 +60,9 @@ func rebuild() -> void:
 
 func follow(camera: Camera3D, distance: float, delta: float) -> void:
 	_age += delta
+	visible = is_wanted and distance < FAR_AWAY
+	if not visible:
+		return
 	_until_check -= delta
 	if _until_check <= 0.0:
 		_check()
