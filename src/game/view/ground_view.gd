@@ -32,6 +32,7 @@ var _airport: Airport
 var _look: AirportLook
 var _floor: ShaderMaterial
 var _barriers: Node3D
+var _kerb: StandardMaterial3D = StandardMaterial3D.new()
 ## Only where there is an upper floor.
 var _deck: DeckView
 var _floor_shown: int = 0
@@ -96,6 +97,11 @@ func show_floor(floor: int) -> void:
 		_deck.show_fence(floor == 1)
 	for parcel: Node3D in _barriers.get_children():
 		parcel.visible = parcel.position.y == Floors.HEIGHT * floor
+
+
+## The edge above the walls shows the colours of the house.
+func paint_kerb(color: Color) -> void:
+	_kerb.albedo_color = color
 
 
 ## Prices on the land for sale. The menu has nothing to sell.
@@ -308,11 +314,10 @@ func _build_walls(airport: Airport) -> void:
 	if not _look.word("wall_lamp").is_empty():
 		Prop.many(self, _look.word("wall_lamp"), lamps)
 	# A kerb and a railing keep people from falling into the picture.
-	var kerb: StandardMaterial3D = StandardMaterial3D.new()
-	kerb.albedo_color = _look.color("kerb")
-	kerb.roughness = 0.6
-	_block(Vector3(-0.22, LEVEL, -0.22), Vector3(width(), LEVEL + 0.12, 0.0), kerb)
-	_block(Vector3(-0.22, LEVEL, 0.0), Vector3(0.0, LEVEL + 0.12, size.y), kerb)
+	_kerb.albedo_color = _look.color("kerb")
+	_kerb.roughness = 0.6
+	_block(Vector3(-0.22, LEVEL, -0.22), Vector3(width(), LEVEL + 0.12, 0.0), _kerb)
+	_block(Vector3(-0.22, LEVEL, 0.0), Vector3(0.0, LEVEL + 0.12, size.y), _kerb)
 
 
 ## Walls take turns. Only one with nothing in the way may stand behind a gate, `openings` says

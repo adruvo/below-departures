@@ -4,6 +4,7 @@ extends PanelContainer
 
 signal pause_pressed
 signal speed_pressed(level: int)
+signal ahead_pressed
 signal open_pressed
 
 var _day: Label
@@ -11,6 +12,7 @@ var _clock: Label
 var _speeds: HBoxContainer
 var _pause: Button
 var _buttons: Array[Button] = []
+var _ahead: Button
 var _open: Button
 var _open_box: HBoxContainer
 
@@ -27,6 +29,9 @@ func _init() -> void:
 	for level: int in Pace.SPEEDS.size():
 		var text: String = "%dx" % Pace.SPEEDS[level]
 		_buttons.append(_speed_button(text, func() -> void: speed_pressed.emit(level)))
+	_ahead = _speed_button("", func() -> void: ahead_pressed.emit())
+	_ahead.icon = Ui.icon("ahead")
+	_ahead.tooltip_text = tr("CLOCK_AHEAD")
 	_open_box = Ui.row(row, 12)
 	_open = Ui.button(
 		_open_box, "NIGHT_OPEN", &"PrimaryButton", func() -> void: open_pressed.emit()
@@ -47,7 +52,9 @@ func show_time(airport: Airport, pace: Pace, day: int) -> void:
 	_open_box.visible = not is_day
 	_pause.set_pressed_no_signal(pace.paused)
 	for level: int in _buttons.size():
-		_buttons[level].set_pressed_no_signal(level == pace.level and not pace.paused)
+		var is_mine: bool = level == pace.level and not pace.is_running_ahead
+		_buttons[level].set_pressed_no_signal(is_mine and not pace.paused)
+	_ahead.set_pressed_no_signal(pace.is_running_ahead and not pace.paused)
 
 
 func open_button() -> Button:

@@ -3,7 +3,7 @@ extends Node
 ## Run: godot --path . --resolution 1920x1080 -- --shot=C:/shots/a.png \
 ##   airport=puddleton day=4 seconds=120 cell=22,12 distance=45 yaw=34
 ## Without a distance it is the first look of a player. works=all or works=id,id shows landmarks
-## that nobody bought.
+## that nobody bought, livery=1 the first colours of the house.
 ## frames=600 measures that many frames before the picture.
 
 const SEED: int = 7
@@ -30,6 +30,7 @@ var _options: Dictionary[String, String] = {
 	"quality": "2",
 	"joy": "",
 	"works": "",
+	"livery": "0",
 	"frames": "",
 }
 
@@ -58,6 +59,7 @@ func _run() -> void:
 	view.set_up(airport)
 	view.show_floor(_options["floor"].to_int())
 	_show_works(view)
+	view.paint_house(_options["livery"].to_int())
 	view.signs.is_wanted = _options["signs"] != "off"
 	_aim(view)
 	var end: float = _end_of(airport)

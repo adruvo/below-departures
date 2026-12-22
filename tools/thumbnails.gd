@@ -109,8 +109,6 @@ func _photograph_works() -> int:
 		var look: AirportLook = AirportLook.of(id)
 		var width: float = Fields.cell(ContentFiles.parsed("airports/%s.json" % id), "size").x
 		for work: String in look.works():
-			if WorkCatalog.SAME_PICTURE.has(work):
-				continue
 			await _photograph_work(work, look.work(work), width)
 			count += 1
 	return count

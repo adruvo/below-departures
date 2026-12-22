@@ -143,6 +143,29 @@ An airline that misses its target three days running takes its flights away and 
 the last one always stays. Without this rule an airport that signed too much fell to no money at all
 and could not get up again: the solver bot found that trap.
 
+### What money builds
+
+Machines come back for all they cost, so money alone never asks for a decision. These things do: they
+are built at night, once, and nobody gives the money back. There is no "+10% speed" among them.
+
+| Kind | What it does | For example |
+| --- | --- | --- |
+| extension | one more gate, or a wing of the terminal with a second belt for a hall; an airline that waits for it asks for a contract | One more gate at Costa Mirage, the four wings of Meridian |
+| one-off machine | there is one of it, and it allows a machine that was not possible before | the used tower, the express cart |
+| service | crew, radar, power: they change what the night plan has to allow for | the well of Aurora North |
+| landmark | stands in the hall or outside for everybody to see, changes no number | the pool with a slide, the stages of the dome |
+| colours of the house | paint belts, rails, machines, vehicles and the edge of the roof; two for each airport | Lagoon and Coral at Costa Mirage |
+
+**Packing.** Money left at a finished airport pays for up to two things that go along to the next one: a
+stamp, a piece of land, or a machine that already stands there on the first morning. The rest stays.
+
+### Time runs ahead
+
+The clock has 1x, 2x, 4x, 8x and "to the next thing that needs you". That one runs until a queue forms, a
+bag is lost or harmed, a bag of a new kind comes or trouble begins, then goes on at 1x. The same thing at
+the same place stops it once a day. So a day that runs well is over in seconds, and one with a fault
+lasts as long as the fault.
+
 ### Money and pacing, measured with the solver bot
 
 `cargo run --release -p prover --example career -- puddleton 1 16` prints every day. The bot signs a

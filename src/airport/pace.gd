@@ -14,9 +14,14 @@ const SPEEDS: PackedInt32Array = [1, 2, 4, 8]
 const MOST_BEATS: int = 4
 ## So far into a beat the steps of the next one are due.
 const EARLY: float = 0.5
+## Steps a frame while time runs ahead to the next thing that needs somebody. A day of nine minutes
+## in which nothing happens is over in a quarter of a minute.
+const AHEAD_STEPS: int = 12
 
 var paused: bool = false
 var level: int = 0
+## Time runs ahead until something happens. The speed comes back afterwards.
+var is_running_ahead: bool = false
 ## From 0 (last picture) to 1 (this picture).
 var share: float = 1.0
 ## Whether the picture after the last steps is to be shown in this frame.
@@ -32,7 +37,15 @@ func speed() -> int:
 
 
 func change(by: int) -> void:
+	is_running_ahead = false
 	level = clampi(level + by, 0, SPEEDS.size() - 1)
+
+
+## Another speed, chosen by the player.
+func choose(wanted: int) -> void:
+	level = wanted
+	paused = false
+	is_running_ahead = false
 
 
 ## Real seconds in, steps of the simulation out.
@@ -40,6 +53,11 @@ func advance(delta: float) -> int:
 	is_beat = false
 	if paused:
 		return 0
+	if is_running_ahead:
+		is_beat = true
+		is_ahead = false
+		share = 1.0
+		return AHEAD_STEPS
 	_waiting += delta * BEATS
 	var beats: int = int(_waiting)
 	_waiting -= float(beats)
@@ -59,8 +77,11 @@ func advance(delta: float) -> int:
 func finish() -> void:
 	is_beat = true
 	is_ahead = false
+	is_running_ahead = false
 
 
 ## Seconds that pass in the airport while `delta` passes for the player.
 func airport_seconds(delta: float) -> float:
-	return 0.0 if paused else delta * float(speed())
+	if paused:
+		return 0.0
+	return AHEAD_STEPS / BEATS if is_running_ahead else delta * float(speed())

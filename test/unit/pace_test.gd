@@ -65,3 +65,29 @@ func test_speed_stays_in_range() -> void:
 	pace.change(9)
 	assert_int(pace.speed()).is_equal(8)
 	assert_float(pace.airport_seconds(0.5)).is_equal(4.0)
+
+
+func test_time_runs_ahead_until_another_speed_is_chosen() -> void:
+	var pace: Pace = Pace.new()
+	pace.is_running_ahead = true
+	assert_int(pace.advance(1.0 / 60.0)).is_equal(Pace.AHEAD_STEPS)
+	assert_bool(pace.is_beat).is_true()
+	pace.choose(1)
+	assert_bool(pace.is_running_ahead).is_false()
+	assert_int(pace.speed()).is_equal(2)
+
+
+func test_the_lookout_calls_once_for_the_same_thing() -> void:
+	var airport: Airport = Airport.open("puddleton", 1)
+	var lookout: Lookout = Lookout.over(airport)
+	airport.order({"do": "open_day"})
+	lookout.begin()
+	assert_bool(lookout.is_needed()).is_false()
+	var loss: Dictionary = {"type": "lost", "flight": 0, "reason": "late", "cell": [3, 0]}
+	airport.happened.emit(loss)
+	assert_bool(lookout.is_needed()).is_true()
+	lookout.begin()
+	airport.happened.emit(loss)
+	assert_bool(lookout.is_needed()).is_false()
+	airport.happened.emit({"type": "chute_opened", "flight": 0, "stand": 1})
+	assert_bool(lookout.is_needed()).is_false()

@@ -3,12 +3,6 @@ extends RefCounted
 ## Building works as a player sees them: names and pictures. What they do is in the simulation.
 
 const PICTURES: String = "res://assets/textures/works"
-## Works that share a picture.
-const SAME_PICTURE: Dictionary[String, String] = {
-	"wing_b": "wing_a",
-	"wing_c": "wing_a",
-	"wing_d": "wing_a",
-}
 
 
 static func title(id: String) -> String:
@@ -24,7 +18,7 @@ static func picture(work: Dictionary) -> Texture2D:
 	if gives.has("part"):
 		return PartCatalog.thumbnail(str(gives["part"]))
 	var id: String = work["id"]
-	var texture: Texture2D = load(PICTURES.path_join("%s.png" % SAME_PICTURE.get(id, id)))
+	var texture: Texture2D = load(PICTURES.path_join(id + ".png"))
 	return texture
 
 

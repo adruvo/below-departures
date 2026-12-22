@@ -6,7 +6,7 @@ extends NightScreen
 ## Something new stands, or the house has other colours.
 signal built
 
-const CARD: Vector2 = Vector2(344.0, 470.0)
+const CARD: Vector2 = Vector2(344.0, 516.0)
 const PICTURE_HEIGHT: float = 170.0
 const TITLE_SIZE: int = 28
 const SWATCH: int = 32
@@ -73,10 +73,12 @@ func _add_card(parent: Control, work: Dictionary) -> ChoiceCard:
 		Ui.label(foot, "WORKS_BUILT", &"BodyLabel")
 		return card
 	var airline: String = WorkCatalog.waiting_airline(_airport, id)
-	var note: Label = Ui.label(foot, "", &"TinyLabel", false)
-	note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if not airline.is_empty():
-		note.text = tr("WORKS_AIRLINE").format({"airline": airline})
+		var words: String = tr("WORKS_AIRLINE").format({"airline": airline})
+		var note: Label = Ui.paragraph(card.body, words, &"BodyLabel", CARD.x - 52.0)
+		note.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		card.body.move_child(note, foot.get_index())
+	foot.alignment = BoxContainer.ALIGNMENT_END
 	_add_price(foot, Fields.whole(work, "cost"))
 	return card
 

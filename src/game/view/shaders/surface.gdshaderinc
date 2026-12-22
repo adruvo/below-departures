@@ -17,16 +17,21 @@ float pulse_of(float speed) {
 
 // The colour the player has given the house. Alpha 0: nobody has painted yet.
 global uniform vec4 house : source_color;
-// What takes it on: the cream of rails and machines, softly, for bags are the colour down here, and
-// the yellow of vehicles and gear.
+// What takes it on: the skirts of all belts, deep enough for bags to stay the brightest things down
+// here, the cream of rails and machines, softly, and the yellow of vehicles and gear.
+const vec3 SKIRT = vec3(0.0343, 0.0343, 0.0369);
 const vec3 CREAM = vec3(0.730, 0.701, 0.631);
 const vec3 GEAR = vec3(1.0, 0.539, 0.0137);
 
+float likeness(vec3 color, vec3 other, float room) {
+	return (1.0 - smoothstep(room, room * 3.0, distance(color, other))) * house.a;
+}
+
 vec3 painted(vec3 color) {
-	float cream = 1.0 - smoothstep(0.02, 0.06, distance(color, CREAM));
-	float gear = 1.0 - smoothstep(0.02, 0.06, distance(color, GEAR));
 	vec3 soft = CREAM * mix(vec3(1.0), house.rgb * 1.6, 0.6);
-	return mix(mix(color, soft, cream * house.a), house.rgb, gear * house.a);
+	vec3 result = mix(color, house.rgb * 0.5, likeness(color, SKIRT, 0.004));
+	result = mix(result, soft, likeness(color, CREAM, 0.02));
+	return mix(result, house.rgb, likeness(color, GEAR, 0.02));
 }
 
 const int PAINT = 0;

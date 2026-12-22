@@ -127,6 +127,11 @@ cross the border through `convert.rs`. A rule in there is in the wrong crate.
   let it steam. Trees and growth leave its place free from the first day
   (`AirportLook.things_outside`). `tools/shot.gd works=all` shows all of them without buying.
 - The desks of an opening that belongs to a wing (`Airport.is_wing`) come with the wing, not with the airport.
+- The colours of the house are the global shader value `house`. `painted()` in `surface.gdshaderinc` gives
+  them to three colours of the models: the skirts of belts, the cream of rails and machines, the yellow of
+  gear. So no model needs a second version. `tools/shot.gd livery=1` shows them without buying.
+- `Lookout` says when a clock that runs ahead has to stop. `AirportView.run_ahead` then gives the rules one
+  tick at a time and at most 9 ms a frame, so it ends in the very tick in which somebody is needed.
 - `WeatherView` knows `snow`, `rain`, `mist` (sheets of fog on the ground) and `sand` (drifting sand and
   hot air). The sheets lie over the apron and never over the pit.
 - Bags are the only strong color in the hall. `calm()` in `art/blender/forms.py` takes saturation out of

@@ -43,17 +43,22 @@ Done so far:
 Open:
 
 - the depth rules of [depth.md](depth.md) are in, with bots that prove them; nobody but bots has tried them
-- money piles up in the last days of Alpine Halt, Costa Mirage and Old Harbour City (numbers in
-  gdd.md); the works of the later airports are in the rules but have no page to buy them yet
-- the first days of all airports show much empty floor
+- the table of money and days in gdd.md is from before the works and the depth rules: measure it again
 - Fogmoor International, Dune Gate Hub, Aurora North and Meridian Intercontinental can be played and are
   proved by the bots; their pictures, the way from one to the next and the end of the game need work
 - the check-in halls of Meridian stand on grass
 - the whole campaign has not been timed; the target is about 20 hours
 
+Added since:
+
+- works: extensions, one-off machines, landmarks, colours of the house, packing for the next airport
+- the first days of all eight airports are furnished
+- the clock runs ahead to the next thing that needs the player
+
 ## Milestone 3: a game that lasts
 
-- endless mode, daily schedule with a leaderboard, share codes for airports and blueprints
+- endless mode, daily schedule and share codes are in the rules and tested there; pages, board and buttons
+  are missing
 - stats, leaderboards and DLC in the platform layer, removed from the template until needed
 - demo build as its own Steam app: export preset, content limit, button to the store page
 - Slovak and English are complete; more languages

@@ -7,6 +7,8 @@ extends Node3D
 signal stepped(motions: PackedInt32Array)
 ## The player looks at another floor.
 signal floor_changed(floor: int)
+## Time ran ahead and stopped: somebody is needed, or the day is over.
+signal came_to_a_stop
 
 ## Between these distances of the camera models lose their details.
 const NEAR_DETAIL: float = 60.0
@@ -27,6 +29,8 @@ const TEAM_STAYS: float = 14.0
 ## In the north of the terminal, over the cups.
 const BOARD_AT: Vector3 = Vector3(-6.4, DayLight.LEVEL + 0.7, 1.05)
 ## No colours of the house: everything stays as it was built.
+## Microseconds a frame for the steps of a clock that runs ahead.
+const AHEAD_BUDGET: int = 9000
 const BARE: Color = Color(0.0, 0.0, 0.0, 0.0)
 ## Above everything: the height of a deck that is not there.
 const NO_DECK: float = 1000.0
@@ -50,6 +54,7 @@ var joy: CelebrationView = CelebrationView.new()
 var keepers: KeeperView = KeeperView.new()
 
 var _window: Rect2 = Rect2()
+var _lookout: Lookout
 var _floor_share: float = 0.0
 var _weather: WeatherView = WeatherView.new()
 
@@ -116,6 +121,7 @@ func set_up(new_airport: Airport) -> void:
 	board.set_up(airport, BOARD_AT)
 	add_child(joy)
 	joy.set_up(airport)
+	_lookout = Lookout.over(airport)
 	show_livery()
 	add_child(overlay)
 	overlay.set_up(airport)
@@ -174,8 +180,11 @@ func advance(delta: float) -> void:
 
 func _run_day(delta: float) -> void:
 	var steps: int = pace.advance(delta)
-	if steps > 0:
+	if pace.is_running_ahead:
+		_run_ahead(steps)
+	elif steps > 0:
 		airport.run(steps)
+	if steps > 0:
 		_take_snapshot()
 	if not airport.is_day():
 		pace.finish()
@@ -188,11 +197,38 @@ func _run_day(delta: float) -> void:
 		_lead_crowd()
 
 
+## Step by step, so that it ends with the tick in which somebody is needed. A big airport gets as
+## far as there is time in a frame.
+func _run_ahead(steps: int) -> void:
+	var end: int = Time.get_ticks_usec() + AHEAD_BUDGET
+	for step: int in steps:
+		airport.run(1)
+		if _lookout.is_needed() or not airport.is_day():
+			pace.is_running_ahead = false
+			came_to_a_stop.emit()
+			return
+		if Time.get_ticks_usec() > end:
+			return
+
+
+## Time runs until something needs the player.
+func run_ahead() -> void:
+	pace.paused = false
+	pace.is_running_ahead = true
+	_lookout.begin()
+
+
 ## Paints rails, machines and vehicles in the colours of the house.
 func show_livery() -> void:
-	var livery: int = Fields.whole(airport.sim.books(), "livery")
-	var paint: Color = AirportLook.of(airport.id).livery(livery - 1) if livery > 0 else BARE
+	paint_house(Fields.whole(airport.sim.books(), "livery"))
+
+
+## 0 leaves everything as it was built, 1 is the first livery of the airport.
+func paint_house(livery: int) -> void:
+	var look: AirportLook = AirportLook.of(airport.id)
+	var paint: Color = look.livery(livery - 1) if livery > 0 else BARE
 	RenderingServer.global_shader_parameter_set(&"house", paint)
+	ground.paint_kerb(paint if livery > 0 else look.color("kerb"))
 
 
 ## Shows the upper floor or the lower one, where there are two.

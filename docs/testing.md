@@ -39,6 +39,10 @@ Properties that failed once are kept in `proptest-regressions`.
 - `test/fixtures/saves` has a file per version of the profile and broken ones.
 - `FakeSteam` stands in for Steam; the real client is checked with `tools\steam_check.cmd`.
 
+Before a push all of this has to be green on the own machine too: `tools\lint.cmd`, the type check, the
+tests and `tools\coverage_report.cmd`. Twice a push went red on the format and on the coverage report,
+because only the tests had been run.
+
 GDScript has no line coverage tool. The coverage report is a floor: it shows that a test exists.
 Views are listed, not required; autoplay covers them.
 

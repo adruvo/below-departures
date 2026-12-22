@@ -85,7 +85,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"time_pause"):
 		_on_time_pause()
 	elif event.is_action_pressed(&"faster"):
-		view.pace.change(1)
+		_faster()
 	elif event.is_action_pressed(&"slower"):
 		view.pace.change(-1)
 	elif event.is_action_pressed(&"show_heat"):
@@ -131,6 +131,8 @@ func _connect_hud() -> void:
 	_hud.clock.open_pressed.connect(open_day)
 	_hud.clock.pause_pressed.connect(_on_time_pause)
 	_hud.clock.speed_pressed.connect(_on_speed_pressed)
+	_hud.clock.ahead_pressed.connect(view.run_ahead)
+	view.came_to_a_stop.connect(_on_came_to_a_stop)
 	_hud.purse.contracts_pressed.connect(_on_contracts)
 	_hud.purse.works_pressed.connect(_on_works)
 	_hud.bar.overlay_pressed.connect(view.overlay.toggle)
@@ -264,8 +266,21 @@ func _on_time_pause() -> void:
 
 
 func _on_speed_pressed(level: int) -> void:
-	view.pace.level = level
-	view.pace.paused = false
+	view.pace.choose(level)
+
+
+## Beyond the highest speed time runs ahead to the next thing that needs the player.
+func _faster() -> void:
+	if view.pace.level < Pace.SPEEDS.size() - 1:
+		view.pace.change(1)
+	elif airport.is_day():
+		view.run_ahead()
+
+
+func _on_came_to_a_stop() -> void:
+	view.pace.level = 0
+	if airport.is_day():
+		Audio.play_ui(&"ui_open")
 
 
 func _change_floor() -> void:
