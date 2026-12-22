@@ -1,0 +1,178 @@
+class_name Onboarding
+extends Node
+## Hints for new players. The first airport starts with a machine that is almost right; five
+## short steps lead to the repair. Later tips come once, when they are useful.
+
+enum Step { WATCH, TAKE, PLACE, RULE, RUN, DONE, OFF }
+
+const CHECK_SECONDS: float = 0.2
+const FIRST_AIRPORT: String = "puddleton"
+const REPAIR: String = "repair"
+const REPAIR_CELL: Vector2i = Vector2i(8, 5)
+const REPAIR_FLIGHT: int = 0
+## Long enough to see the first bag ride past its gate.
+const WATCH_SECONDS: float = 15.0
+const DONE_SECONDS: float = 6.0
+const JAM: int = 6
+const MARK: Color = Color(1.0, 0.78, 0.17, 1.0)
+
+var step: Step = Step.OFF
+
+var _airport: Airport
+var _hud: Hud
+var _tool: BuildTool
+var _pace: Pace
+var _marker: Marker = Marker.new()
+var _until_check: float = 0.0
+var _done_at: float = 0.0
+var _tip: String = ""
+
+
+func set_up(view: AirportView, hud: Hud, tool: BuildTool) -> void:
+	_airport = view.airport
+	_pace = view.pace
+	_hud = hud
+	_tool = tool
+	view.add_child(_marker)
+	hud.hint.dismissed.connect(_on_dismissed)
+	var is_new: bool = Fields.whole(_airport.sim.books(), "day") == 1 and _airport.now() < 1.0
+	if _airport.id == FIRST_AIRPORT and is_new and not SaveProfile.has_seen_hint(Save.data, REPAIR):
+		view.rig.look_at_cell(Vector2(9.0, 4.5), 27.0, 30.0)
+		view.rig.cut()
+		_go(Step.WATCH)
+
+
+func is_leading() -> bool:
+	return step != Step.OFF
+
+
+func _process(delta: float) -> void:
+	_until_check -= delta
+	if _until_check > 0.0:
+		return
+	_until_check = CHECK_SECONDS
+	if step == Step.OFF:
+		_look_for_tip()
+	else:
+		_lead()
+
+
+func _lead() -> void:
+	if not _airport.is_day():
+		# Whatever became of the repair, the day is over.
+		_finish()
+		return
+	match step:
+		Step.WATCH:
+			if _airport.now() >= WATCH_SECONDS:
+				_pace.paused = true
+				_go(Step.TAKE)
+		Step.TAKE:
+			_hud.hint.point_at(_hud.bar.button_of("diverter"))
+			if _has_diverter():
+				_go(Step.RULE)
+			elif _tool.kind == "diverter":
+				_go(Step.PLACE)
+		Step.PLACE:
+			if _has_diverter():
+				_go(Step.RULE)
+			elif _tool.kind != "diverter":
+				_go(Step.TAKE)
+		Step.RULE:
+			_lead_to_rule()
+		Step.RUN:
+			if not _pace.paused:
+				_done_at = _airport.now() + DONE_SECONDS
+				_go(Step.DONE)
+		Step.DONE:
+			if _airport.now() >= _done_at and _hud.hint.current().is_empty():
+				_hud.hint.show_hint("HINT_DONE", null, false)
+
+
+func _lead_to_rule() -> void:
+	if not _has_diverter():
+		_go(Step.TAKE)
+		return
+	var rule: Dictionary = RuleText.rule_of(_airport.sim.part_at(REPAIR_CELL))
+	if rule.get("by", "none") == "flight" and _has_flight(rule):
+		_go(Step.RUN)
+		return
+	var editor: RuleEditor = _hud.part.rule_editor()
+	_marker.visible = editor == null
+	if editor != null:
+		_hud.hint.point_at(editor.button_of_flight(REPAIR_FLIGHT))
+
+
+func _go(next: Step) -> void:
+	step = next
+	_marker.visible = false
+	match step:
+		Step.WATCH:
+			_hud.hint.show_hint("HINT_WATCH")
+		Step.TAKE:
+			_hud.hint.show_hint("HINT_TAKE", _hud.bar.button_of("diverter"))
+		Step.PLACE:
+			_hud.hint.show_hint("HINT_PLACE")
+			_marker.show_over(Rect2i(REPAIR_CELL, Vector2i.ONE), MARK)
+		Step.RULE:
+			_hud.hint.show_hint("HINT_RULE")
+			_marker.show_over(Rect2i(REPAIR_CELL, Vector2i.ONE), MARK)
+		Step.RUN:
+			_hud.hint.show_hint("HINT_RUN")
+		Step.DONE, Step.OFF:
+			_hud.hint.hide_hint()
+
+
+func _has_diverter() -> bool:
+	return _airport.sim.part_at(REPAIR_CELL).get("kind", "") == "diverter"
+
+
+func _has_flight(rule: Dictionary) -> bool:
+	for flight: int in Fields.list(rule, "flights"):
+		if flight == REPAIR_FLIGHT:
+			return true
+	return false
+
+
+func _finish() -> void:
+	SaveProfile.mark_hint(Save.data, REPAIR)
+	_go(Step.OFF)
+
+
+func _on_dismissed() -> void:
+	_hud.hint.hide_hint()
+	if step == Step.DONE:
+		_finish()
+	elif not _tip.is_empty():
+		SaveProfile.mark_hint(Save.data, _tip)
+		_tip = ""
+
+
+func _look_for_tip() -> void:
+	if not _tip.is_empty() or _hud.has_open_panel() or not _hud.is_visible_in_tree():
+		return
+	for tip: String in ["night", "drag", "security", "speed", "jam", "leftovers"]:
+		if not SaveProfile.has_seen_hint(Save.data, tip) and _is_useful(tip):
+			_tip = tip
+			_hud.hint.show_hint("TIP_" + tip.to_upper(), null, false)
+			return
+
+
+func _is_useful(tip: String) -> bool:
+	var day: int = Fields.whole(_airport.sim.books(), "day")
+	var is_day: bool = _airport.is_day()
+	match tip:
+		"night":
+			return not is_day and day == 2 and _hud.board.is_visible_in_tree()
+		"drag":
+			return not is_day and SaveProfile.has_seen_hint(Save.data, "night")
+		"security":
+			return not is_day and Fields.flag(_airport.map, "security")
+		"speed":
+			return is_day and day == 2 and _airport.now() > 20.0
+		"jam":
+			var waiting: PackedInt32Array = _airport.sim.queues()
+			return is_day and day > 1 and Array(waiting).max() >= JAM
+		"leftovers":
+			return is_day and day > 1 and _airport.now() > 100.0
+	return false

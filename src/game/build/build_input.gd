@@ -1,0 +1,144 @@
+class_name BuildInput
+extends Node
+## Turns mouse, keys and pad into moves of the camera and of the build tool. With a pad the
+## middle of the screen is the pointer.
+
+const DRAG_START: float = 6.0
+const WHEEL_STEPS: float = 1.0
+const PAD_ZOOM: float = 9.0
+const MOUSE_TURN: float = 0.35
+
+var enabled: bool = true
+
+var _tool: BuildTool
+var _rig: CameraRig
+var _pan_from: Vector3 = Vector3.INF
+var _turning: bool = false
+var _pressed_at: Vector2
+var _moved: bool = false
+
+
+func set_up(tool: BuildTool, rig: CameraRig) -> void:
+	_tool = tool
+	_rig = rig
+
+
+func _process(delta: float) -> void:
+	if not enabled:
+		return
+	var way: Vector2 = Input.get_vector(
+		&"camera_left", &"camera_right", &"camera_up", &"camera_down", 0.2
+	)
+	if way != Vector2.ZERO:
+		_rig.pan(way, delta)
+	var turn: float = Input.get_axis(&"turn_left", &"turn_right")
+	if absf(turn) > 0.2:
+		_rig.turn(turn, delta)
+	var zoom: float = Input.get_axis(&"zoom_out", &"zoom_in")
+	if absf(zoom) > 0.2:
+		_rig.zoom(zoom * PAD_ZOOM * delta)
+	_point()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not enabled:
+		return
+	if event is InputEventMouse:
+		_mouse(event as InputEventMouse)
+	elif event.is_action_pressed(&"build"):
+		_tool.press()
+	elif event.is_action_released(&"build"):
+		_tool.release()
+	elif event.is_action_pressed(&"cancel_tool"):
+		_tool.cancel()
+	else:
+		_shortcut(event)
+
+
+func _shortcut(event: InputEvent) -> void:
+	if event.is_action_pressed(&"undo", true, true):
+		_tool.undo()
+	elif event.is_action_pressed(&"redo", true, true):
+		_tool.redo()
+	elif event.is_action_pressed(&"rotate_part"):
+		_tool.rotate()
+	elif event.is_action_pressed(&"mirror_part"):
+		_tool.flip()
+	elif event.is_action_pressed(&"remove"):
+		_tool.erase_here()
+	elif event.is_action_pressed(&"copy_area"):
+		_tool.take_copier()
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
+func _mouse(event: InputEventMouse) -> void:
+	if event is InputEventMouseMotion:
+		_mouse_moved(event as InputEventMouseMotion)
+		return
+	var button: InputEventMouseButton = event
+	match button.button_index:
+		MOUSE_BUTTON_WHEEL_UP:
+			_rig.zoom(WHEEL_STEPS, _rig.floor_point(button.position))
+		MOUSE_BUTTON_WHEEL_DOWN:
+			_rig.zoom(-WHEEL_STEPS)
+		MOUSE_BUTTON_LEFT:
+			_left(button)
+		MOUSE_BUTTON_MIDDLE:
+			_pan_from = _rig.floor_point(button.position) if button.pressed else Vector3.INF
+		MOUSE_BUTTON_RIGHT:
+			_right(button)
+
+
+func _left(button: InputEventMouseButton) -> void:
+	_point()
+	if button.pressed:
+		_pressed_at = button.position
+		_moved = false
+	if _tool.mode == BuildTool.Mode.SELECT:
+		# A click looks at a part, a drag moves the floor.
+		_pan_from = _rig.floor_point(button.position) if button.pressed else Vector3.INF
+		if not button.pressed and not _moved:
+			_tool.press()
+	elif Settings.data.click_to_drag:
+		if button.pressed and _tool.is_dragging:
+			_tool.release()
+		elif button.pressed:
+			_tool.press()
+	elif button.pressed:
+		_tool.press()
+	else:
+		_tool.release()
+
+
+## A short click cancels, holding and moving turns the camera.
+func _right(button: InputEventMouseButton) -> void:
+	if button.pressed:
+		_pressed_at = button.position
+		_moved = false
+		_turning = true
+	else:
+		_turning = false
+		if not _moved:
+			_tool.cancel()
+
+
+func _mouse_moved(motion: InputEventMouseMotion) -> void:
+	if motion.position.distance_to(_pressed_at) > DRAG_START:
+		_moved = true
+	if _pan_from != Vector3.INF and _moved:
+		_rig.drag(_pan_from, _rig.floor_point(motion.position))
+	elif _turning and _moved:
+		_rig.yaw = clampf(
+			_rig.yaw - motion.relative.x * MOUSE_TURN, CameraRig.YAW_LEFT, CameraRig.YAW_RIGHT
+		)
+
+
+func _point() -> void:
+	var viewport: Viewport = get_viewport()
+	var at: Vector2 = viewport.get_visible_rect().size * 0.5
+	if InputHints.device == InputGlyphs.Device.KEYBOARD:
+		at = InputHints.pointer
+	var floor_at: Vector3 = _rig.floor_point(at)
+	_tool.point_at(Vector2i(floori(floor_at.x), floori(floor_at.z)))

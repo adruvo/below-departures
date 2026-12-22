@@ -1,0 +1,298 @@
+class_name Game
+extends Node3D
+## One airport being played. Connects the picture, the build tool, the panels and the save;
+## the rules are in the simulation.
+
+const AUTOSAVE_SECONDS: float = 45.0
+const RULE_KINDS: PackedStringArray = ["diverter", "sorter_exit"]
+const HEAT_SECONDS: float = 1.0
+
+var airport: Airport
+var tool: BuildTool
+
+var _hud: Hud = Hud.new()
+var _input: BuildInput = BuildInput.new()
+var _onboarding: Onboarding = Onboarding.new()
+var _night: NightFlow = NightFlow.new()
+var _until_save: float = AUTOSAVE_SECONDS
+var _until_heat: float = 0.0
+var _is_closing: bool = false
+
+@onready var view: AirportView = $View
+@onready var _layer: CanvasLayer = $Layer
+
+
+func _ready() -> void:
+	airport = _open_airport()
+	view.set_up(airport)
+	tool = BuildTool.new(airport)
+	var build_view: BuildView = BuildView.new()
+	add_child(build_view)
+	build_view.set_up(tool, view)
+	_layer.add_child(_hud)
+	_hud.set_up(airport, tool)
+	add_child(_input)
+	_input.set_up(tool, view.rig)
+	add_child(_night)
+	_night.set_up(airport, _hud, _layer)
+	_night.finished.connect(_on_night_ready)
+	_night.next_airport_pressed.connect(_on_next_airport)
+	add_child(_onboarding)
+	_onboarding.set_up(view, _hud, tool)
+	var sound: FlowSound = FlowSound.new()
+	add_child(sound)
+	sound.set_up(view)
+	_connect_hud()
+	airport.happened.connect(_on_event)
+	airport.books_changed.connect(_hud.refresh)
+	tool.built.connect(_on_built)
+	tool.removed.connect(func(_count: int, _money: int) -> void: Audio.play_sfx(&"erase", 0.05))
+	tool.refused.connect(_on_refused)
+	tool.copied.connect(_hud.blueprints.offer)
+	tool.land_pressed.connect(_on_land_pressed)
+	_hud.refresh()
+	Platform.backend.set_rich_presence("steam_display", "#Playing_" + airport.id)
+	if _onboarding.is_leading():
+		open_day()
+
+
+func _process(delta: float) -> void:
+	view.advance(delta)
+	_input.enabled = _hud.focus_behavior_recursive != Control.FOCUS_BEHAVIOR_DISABLED
+	_input.enabled = _input.enabled and not _hud.radial.visible
+	_hud.clock.show_time(airport, view.pace, Fields.whole(airport.sim.books(), "day"))
+	_until_save -= delta
+	if _until_save <= 0.0:
+		store()
+	if view.ground.is_heat_shown() and airport.is_day():
+		_until_heat -= delta
+		if _until_heat <= 0.0:
+			_until_heat = HEAT_SECONDS
+			view.ground.refresh_heat()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and airport != null:
+		store()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT and not DevTools.is_automated():
+		if airport != null and airport.is_day() and not get_tree().paused:
+			_open_pause()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not _input.enabled:
+		return
+	if event.is_action_pressed(&"pause"):
+		_on_escape()
+	elif event.is_action_pressed(&"time_pause"):
+		_on_time_pause()
+	elif event.is_action_pressed(&"faster"):
+		view.pace.change(1)
+	elif event.is_action_pressed(&"slower"):
+		view.pace.change(-1)
+	elif event.is_action_pressed(&"show_heat"):
+		_toggle_heat()
+	elif event.is_action_pressed(&"show_board"):
+		_on_show_board()
+	elif event.is_action_pressed(&"build_menu"):
+		_hud.radial.open(RadialItems.list(airport))
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
+func hud() -> Hud:
+	return _hud
+
+
+func open_day() -> void:
+	if airport.is_day() or not airport.order({"do": "open_day"}).is_empty():
+		return
+	view.pace.paused = false
+	_hud.board.rebuild()
+	store()
+
+
+## Writes the airport into the save.
+func store() -> void:
+	_until_save = AUTOSAVE_SECONDS
+	if _is_closing:
+		return
+	var books: Dictionary = airport.sim.books()
+	SaveProfile.store_world(
+		Save.data,
+		airport.id,
+		airport.sim.save_text(),
+		Fields.whole(books, "day"),
+		Fields.flag(books, "finished"),
+		Fields.list(books, "medals")
+	)
+	Save.save_game()
+
+
+func _open_airport() -> Airport:
+	var id: String = SaveProfile.current(Save.data)
+	if not GameConfig.AIRPORTS.has(id):
+		id = GameConfig.AIRPORTS[0]
+	var saved: String = SaveProfile.world(Save.data, id)
+	var opened: Airport = Airport.open(id, randi(), saved)
+	if opened == null:
+		Events.toast_requested.emit("TOAST_AIRPORT_RESET")
+		opened = Airport.open(id, randi())
+	return opened
+
+
+func _connect_hud() -> void:
+	_hud.clock.open_pressed.connect(open_day)
+	_hud.clock.pause_pressed.connect(_on_time_pause)
+	_hud.clock.speed_pressed.connect(_on_speed_pressed)
+	_hud.purse.contracts_pressed.connect(_on_contracts)
+	_hud.bar.heat_pressed.connect(_toggle_heat)
+	_hud.bar.blueprints_pressed.connect(_hud.blueprints.toggle)
+	_hud.blueprints.taken.connect(tool.take_stamp)
+	_hud.menu_button.pressed.connect(_open_pause)
+	_hud.radial.chosen.connect(_on_radial)
+	_hud.board.flapped.connect(_on_flapped)
+
+
+func _on_event(event: Dictionary) -> void:
+	match str(event["type"]):
+		"day_ended":
+			_on_day_ended()
+		"goal_reached":
+			if airport.id == GameConfig.AIRPORTS[0]:
+				Platform.backend.unlock_achievement(GameConfig.ACHIEVEMENT_PUDDLETON)
+			else:
+				Platform.backend.unlock_achievement(GameConfig.ACHIEVEMENT_SECURITY)
+
+
+func _on_day_ended() -> void:
+	view.pace.level = 0
+	tool.put_away()
+	var report: Dictionary = Fields.group(airport.sim.books(), "report")
+	Platform.backend.unlock_achievement(GameConfig.ACHIEVEMENT_FIRST_DAY)
+	if Fields.group(report, "losses").is_empty():
+		Platform.backend.unlock_achievement(GameConfig.ACHIEVEMENT_CLEAN_DAY)
+	_night.begin.call_deferred()
+
+
+func _on_night_ready() -> void:
+	_hud.board.rebuild()
+	_hud.refresh()
+	view.ground.refresh_land()
+	store()
+
+
+func _on_next_airport() -> void:
+	store()
+	var next: int = GameConfig.AIRPORTS.find(airport.id) + 1
+	_is_closing = true
+	SaveProfile.open_airport(Save.data, GameConfig.AIRPORTS[next])
+	Save.save_game()
+	SceneRouter.go_to_game()
+
+
+func _on_built(parts: Array, _money: int) -> void:
+	var is_machine: bool = false
+	for part: Dictionary in parts:
+		is_machine = is_machine or not PartPanel.WITH_SIDES.has(str(part["kind"]))
+		if RULE_KINDS.has(str(part["kind"])) and tool.mode == BuildTool.Mode.PART:
+			# A diverter without a rule does nothing, so it asks for one at once.
+			tool.put_away()
+			tool.selected.emit(airport.sim.part_at(Fields.cell(part)))
+	Audio.play_sfx(&"place_machine" if is_machine else &"place", 0.06, -3.0)
+
+
+func _on_refused(_problem: String) -> void:
+	Audio.play_ui(&"ui_error")
+
+
+func _on_land_pressed(parcel: int) -> void:
+	var definition: Dictionary = Fields.list(airport.map, "parcels")[parcel]
+	var text: String = tr("LAND_TEXT").format({"cost": Ui.money(Fields.whole(definition, "cost"))})
+	var dialog: ConfirmDialog = ConfirmDialog.create("LAND_TITLE", text, "LAND_BUY")
+	UiOverlay.open(_hud, dialog, _layer)
+	dialog.finished.connect(
+		func(confirmed: bool) -> void:
+			if confirmed:
+				_buy_land(parcel)
+	)
+
+
+func _buy_land(parcel: int) -> void:
+	var problem: String = airport.order({"do": "buy_parcel", "parcel": parcel})
+	if problem.is_empty():
+		view.ground.refresh_land()
+		Audio.play_sfx(&"stamp")
+	else:
+		Audio.play_ui(&"ui_error")
+		Events.toast_requested.emit("ERROR_" + problem.to_upper())
+
+
+func _on_contracts() -> void:
+	if _night.can_sign() or _night.can_unlock():
+		_night.open_contracts()
+	else:
+		UiOverlay.open(_hud, ContractList.create(airport), _layer)
+
+
+func _on_time_pause() -> void:
+	if airport.is_day():
+		view.pace.paused = not view.pace.paused
+		Audio.play_ui(&"ui_click")
+	else:
+		open_day()
+
+
+func _on_speed_pressed(level: int) -> void:
+	view.pace.level = level
+	view.pace.paused = false
+
+
+func _on_show_board() -> void:
+	if InputHints.device == InputGlyphs.Device.GAMEPAD and _hud.board.visible:
+		if _hud.board.focus_first():
+			return
+	_hud.board.visible = not _hud.board.visible
+
+
+func _toggle_heat() -> void:
+	view.ground.show_heat(not view.ground.is_heat_shown())
+	_hud.bar.show_heat(view.ground.is_heat_shown())
+
+
+func _on_flapped() -> void:
+	Audio.play_sfx(&"flap", 0.2, -24.0)
+
+
+func _on_radial(id: String) -> void:
+	match id:
+		"erase":
+			tool.take_eraser()
+		"copy":
+			tool.take_copier()
+		"blueprint":
+			_hud.blueprints.toggle()
+		"contract":
+			_on_contracts()
+		_:
+			tool.take_part(id)
+
+
+## Escape first puts things away, then opens the menu.
+func _on_escape() -> void:
+	if tool.mode != BuildTool.Mode.SELECT:
+		tool.cancel()
+	else:
+		_open_pause()
+
+
+func _open_pause() -> void:
+	if get_tree().paused:
+		return
+	store()
+	get_tree().paused = true
+	var menu: PauseMenu = PauseMenu.new()
+	menu.resumed.connect(func() -> void: get_tree().paused = false)
+	menu.menu_requested.connect(SceneRouter.go_to_menu)
+	UiOverlay.open(_hud, menu, _layer)
