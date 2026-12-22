@@ -4,36 +4,44 @@ extends Node3D
 ## of them. Only what the camera can see is handed over.
 
 const BELT_HEIGHT: float = 0.505
-## Beyond this distance the plain models take over, sooner when there are many bags on screen.
-const FAR_DISTANCE: float = 125.0
-const FAR_WHEN_MANY: float = 46.0
-const MANY: int = 1500
+## The models from close to far, and the distance where each of them ends.
+const LEVELS: PackedStringArray = ["", "_mid", "_far"]
+const REACH: PackedFloat32Array = [30.0, 140.0, INF]
+## With this many bags on screen they are plainer sooner.
+const REACH_WHEN_MANY: PackedFloat32Array = [24.0, 60.0, INF]
+const MANY: int = 2500
 
 ## Flags of the simulation, see sim::snapshot.
 const READ: int = 32
 const COAT: int = 512
 const COATS: int = 8
 
-var _near: Array[Mesh] = []
-var _far: Array[Mesh] = []
+## Meshes of all kinds, by level.
+var _meshes: Array[Array] = []
 var _bags: Array[MultiMeshInstance3D] = []
 var _trays: MultiMeshInstance3D
 
 
 func _ready() -> void:
 	position.y = BELT_HEIGHT
-	for kind: String in SimWorld.bag_kinds():
-		_near.append(ModelLibrary.mesh(ModelLibrary.BAGS, kind))
-		_far.append(ModelLibrary.mesh(ModelLibrary.BAGS, kind + "_far"))
-		_bags.append(_instances(_near[-1], Materials.bag()))
+	for level: String in LEVELS:
+		var meshes: Array[Mesh] = []
+		for kind: String in SimWorld.bag_kinds():
+			meshes.append(ModelLibrary.mesh(ModelLibrary.BAGS, kind + level))
+		_meshes.append(meshes)
+	for mesh: Mesh in _meshes[0]:
+		_bags.append(_instances(mesh, Materials.bag()))
 	var tray: Mesh = ModelLibrary.mesh(ModelLibrary.MACHINES, "tray")
 	_trays = _instances(tray, Materials.fresh("tray"))
 
 
 ## Takes over the last snapshot.
 func refresh(sim: SimWorld, distance: float) -> void:
-	var limit: float = FAR_WHEN_MANY if shown_count() > MANY else FAR_DISTANCE
-	var meshes: Array[Mesh] = _far if distance > limit else _near
+	var reach: PackedFloat32Array = REACH_WHEN_MANY if shown_count() > MANY else REACH
+	var level: int = 0
+	while distance > reach[level]:
+		level += 1
+	var meshes: Array[Mesh] = _meshes[level]
 	for kind: int in _bags.size():
 		if _bags[kind].multimesh.mesh != meshes[kind]:
 			_bags[kind].multimesh.mesh = meshes[kind]

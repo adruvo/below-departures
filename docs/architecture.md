@@ -38,7 +38,7 @@ and commands give the same day, on every machine.
 | `flight`, `bag`, `campaign`, `report` | the day, contracts, stamps, money, the night report |
 | `heat`, `audit` | where bags stand; proof that none is lost or doubled |
 | `snapshot`, `models` | buffers for MultiMesh: bags, trays, belts, parts |
-| `save`, `replay`, `rng`, `content`, `units` | files, seeds, constants |
+| `save`, `old_save`, `replay`, `rng`, `content`, `units` | files, seeds, constants |
 
 **Lines.** Belts that follow each other are one line. A line keeps its bags front to back with the
 gaps between them. Bags that ride need no work at all, only the first one and those that close up
@@ -52,7 +52,8 @@ removals and placements that happens as a whole, so one drag is one step of undo
 matter only to eyes and ears (a bag was read, an arm pushed) and carry a cell and a kind.
 
 **Saves.** `save_text` holds the whole world with a version and a fingerprint of the content.
-A replay is the seed and the list of commands; tests and bug reports use it.
+Saves from before the floors of milestone 2 keep the career: `old_save` pays the old machine back and
+starts at the night before the saved day. A replay is the seed and the list of commands; tests and bug reports use it.
 
 ## The bridge
 
@@ -78,7 +79,12 @@ cross the border through `convert.rs`. A rule in there is in the wrong crate.
 - `FlowOverlay` answers one question at a time, heat or late bags. It sets global shader values,
   `overlay.gdshaderinc` turns the world grey and colours the answer. `OverlayLegend` explains it.
 - `SignView` shows the rules. Neighbours with the same rule share one sign, flights that have left
-  are not on it.
+  are not on it. `SignLayout` moves signs up on the screen until none covers another; what finds no
+  room comes back when the camera is closer.
+- `BagView` has three models for each kind: close, `_mid` (outline, straps, wheels; the distance where
+  people play) and `_far`.
+- `AirportView.look_at_machine` is the first look: `CameraRig.frame` fills the screen with what is
+  built, not with the plot.
 - Parts are drawn in squares of 32 by 32 tiles, so that what is off screen costs nothing.
 
 ## The player's hand

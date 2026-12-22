@@ -134,6 +134,18 @@ impl Layout {
             .filter_map(|(id, part)| part.as_ref().map(|part| (id as PartId, part)))
     }
 
+    /// First cell and the cell behind the last one of everything the player built.
+    pub fn built_bounds(&self) -> (Cell, Cell) {
+        let built = self.iter().filter(|(_, part)| !part.spec.kind.is_fixed());
+        let mut cells = built.flat_map(|(_, part)| part.spec.cells());
+        let Some(first) = cells.next() else { return Default::default() };
+        let (from, to) = cells.fold((first, first), |(from, to), cell| {
+            let low = Cell::new(from.x.min(cell.x), from.y.min(cell.y));
+            (low, Cell::new(to.x.max(cell.x), to.y.max(cell.y)))
+        });
+        (from, Cell::new(to.x + 1, to.y + 1))
+    }
+
     /// Parts sorted by cell: the same order for the same plan, however it was built.
     pub fn sorted_ids(&self) -> Vec<PartId> {
         let mut ids: Vec<PartId> = self.iter().map(|(id, _)| id).collect();

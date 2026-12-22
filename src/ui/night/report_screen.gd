@@ -139,9 +139,26 @@ func _add_contracts(parent: Control) -> void:
 			"%d%% / %d%%" % [Fields.whole(contract, "percent"), Fields.whole(contract, "target")]
 		)
 		Ui.label(row, numbers, &"MonoLabel", false)
+		_add_patience(parent, contract)
 	if contracts.size() > shown:
 		var more: String = tr("REPORT_MORE_MET").format({"count": contracts.size() - shown})
 		Ui.label(parent, more, &"DimLabel", false)
+
+
+## An airline that was let down for days says so before it leaves.
+func _add_patience(parent: Control, contract: Dictionary) -> void:
+	var days_left: int = Fields.whole(contract, "days_left")
+	if Fields.flag(contract, "met") or days_left > 1:
+		return
+	var is_gone: bool = days_left == 0 and not _is_signed(str(contract["contract"]))
+	var key: String = "REPORT_HAS_LEFT" if is_gone else "REPORT_LEAVES_SOON"
+	Ui.paragraph(parent, key, &"DimLabel", COLUMN)
+
+
+func _is_signed(id: String) -> bool:
+	return Fields.list(_airport.sim.books(), "signed").any(
+		func(signed: Dictionary) -> bool: return signed["contract"] == id
+	)
 
 
 ## Failed ones first, then those that gave a stamp today, then the usual.

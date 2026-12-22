@@ -3,7 +3,8 @@ extends RefCounted
 ## Colors of flights. With the color-safe palette the flights take turns with a set that
 ## stays apart for all common kinds of color blindness. Symbols and codes never change.
 
-## Okabe and Ito, plus three tones that differ in lightness.
+## Okabe and Ito, plus five tones that differ in lightness. As many as
+## flights may be below at once.
 const SAFE: PackedStringArray = [
 	"e69f00",
 	"56b4e9",
@@ -14,7 +15,9 @@ const SAFE: PackedStringArray = [
 	"cc79a7",
 	"f4f4f4",
 	"5a5a5a",
-	"7a3b00"
+	"7a3b00",
+	"1c2038",
+	"ffc4cf"
 ]
 
 

@@ -284,6 +284,16 @@ impl SimWorld {
         self.world().layout.ground_codes().into()
     }
 
+    /// Smallest rectangle around everything the player built.
+    #[func]
+    fn machine_area(&self) -> Rect2i {
+        let (from, to) = self.world().layout.built_bounds();
+        Rect2i::from_position_end(
+            Vector2i::new(from.x.into(), from.y.into()),
+            Vector2i::new(to.x.into(), to.y.into()),
+        )
+    }
+
     /// Per cell: 1 where the player may walk and build and nothing stands yet.
     #[func]
     fn free_ground(&self) -> PackedByteArray {

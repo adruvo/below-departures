@@ -71,7 +71,7 @@ func test_places_and_names() -> void:
 	assert_int(airport.flight_index("GG")).is_equal(1)
 	assert_int(airport.flight_index("nope")).is_equal(-1)
 	assert_int(airport.stand_count()).is_equal(5)
-	assert_int(airport.source_count()).is_equal(2)
+	assert_int(airport.source_count()).is_equal(3)
 	assert_vector(airport.source_cell(0)).is_equal(Vector2i(0, 5))
 	assert_vector(airport.chute_cell(1)).is_equal(Vector2i(16, 0))
 	assert_str(str(airport.contract("mail_run")["airline"])).is_equal("parcel_pigeon")

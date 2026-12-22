@@ -18,6 +18,13 @@ struct BotPlan {
     machine: Command,
 }
 
+/// What the bot would do with the pages of the night. No contract means "not tonight".
+#[derive(Serialize)]
+struct BotNight {
+    contract: Option<String>,
+    unlocks: Vec<usize>,
+}
+
 pub fn cell(cell: Vector2i) -> Cell {
     Cell::new(cell.x as i16, cell.y as i16)
 }
@@ -104,8 +111,19 @@ impl SimWorld {
     #[func]
     fn let_bot_prepare(&mut self) {
         let world = self.world_mut();
-        bot::spend_night(world, None);
-        bot::build_best(world);
+        bot::prepare(world, None);
+    }
+
+    /// What the bot would sign tonight, and the unlock groups it would take.
+    #[func]
+    fn bot_night(&self) -> VarDictionary {
+        let world = self.world();
+        let mut trial = world.clone();
+        bot::prepare(&mut trial, None);
+        let mut signed = trial.books.signed.iter().map(|signed| signed.contract.clone());
+        let contract = signed.find(|contract| !world.books.has_signed(contract));
+        let unlocks = trial.books.groups[world.books.groups.len()..].to_vec();
+        to_dictionary(&BotNight { contract, unlocks })
     }
 
     /// The bot's plan for the coming day: `parcels` to buy, `stands` as pairs of flight and

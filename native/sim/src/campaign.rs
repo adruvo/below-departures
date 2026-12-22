@@ -14,6 +14,9 @@ use crate::rng::Rng;
 
 /// Contracts and unlocks are offered in threes.
 pub const OFFERS: usize = 3;
+/// An airline that was let down this many days in a row takes its flights away. It may ask
+/// again later. Without this an airport that took on too much could never get up again.
+pub const PATIENCE: u8 = 3;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Signed {
@@ -22,6 +25,8 @@ pub struct Signed {
     pub met: bool,
     /// Stamps are paid once.
     pub stamped: bool,
+    /// Days in a row below the target.
+    pub missed: u8,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -34,6 +39,8 @@ pub struct Books {
     /// Unlock groups that were taken.
     pub groups: Vec<usize>,
     pub signed: Vec<Signed>,
+    /// Contracts of airlines that have left after they had given their stamps.
+    pub stamped_before: BTreeSet<String>,
     /// One contract may be signed per night.
     pub offers: Vec<String>,
     pub today: Tally,
@@ -52,7 +59,8 @@ impl Books {
             stamps: 0,
             parts: airport.parts.iter().copied().collect(),
             groups: Vec::new(),
-            signed: airport.signed.iter().map(|id| Signed::new(id)).collect(),
+            signed: airport.signed.iter().map(|id| Signed::new(id, false)).collect(),
+            stamped_before: BTreeSet::new(),
             offers: Vec::new(),
             today: Tally::default(),
             report: None,
@@ -96,6 +104,7 @@ impl Books {
             let Some(contract) = content.contract(&signed.contract) else { continue };
             let percent = contract_percent(content, &flights, &contract.id);
             signed.met = percent >= contract.target;
+            signed.missed = if signed.met { 0 } else { signed.missed + 1 };
             let stamps = if signed.met && !signed.stamped { contract.stamps } else { 0 };
             signed.stamped |= signed.met;
             self.stamps += stamps;
@@ -108,8 +117,10 @@ impl Books {
                 met: signed.met,
                 reward,
                 stamps,
+                days_left: PATIENCE.saturating_sub(signed.missed),
             });
         }
+        self.let_down_airlines_leave();
         let on_time = today.delivered * 1000 / planned.max(1);
         let compact = today.delivered * 100 / tiles.max(1);
         let ticks = u64::from(crate::units::TICKS_PER_SECOND);
@@ -147,6 +158,18 @@ impl Books {
         report
     }
 
+    /// The last contract stays: an airport needs a flight to earn its way back.
+    fn let_down_airlines_leave(&mut self) {
+        while self.signed.len() > 1
+            && let Some(index) = self.signed.iter().position(|signed| signed.missed >= PATIENCE)
+        {
+            let left = self.signed.remove(index);
+            if left.stamped {
+                self.stamped_before.insert(left.contract);
+            }
+        }
+    }
+
     /// Three contracts for tonight, drawn from everything that is open by now.
     pub fn draw_offers(&mut self, content: &Content, seed: u64) {
         let mut open: Vec<&crate::content::ContractDef> = content
@@ -170,7 +193,8 @@ impl Books {
             return Err(CommandError::NotOffered);
         }
         self.offers.clear();
-        self.signed.push(Signed::new(id));
+        let stamped = self.stamped_before.remove(id);
+        self.signed.push(Signed::new(id, stamped));
         Ok(())
     }
 
@@ -202,8 +226,8 @@ impl Books {
 }
 
 impl Signed {
-    fn new(id: &str) -> Self {
-        Self { contract: id.to_owned(), met: false, stamped: false }
+    fn new(id: &str, stamped: bool) -> Self {
+        Self { contract: id.to_owned(), met: false, stamped, missed: 0 }
     }
 }
 

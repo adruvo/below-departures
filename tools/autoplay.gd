@@ -307,17 +307,37 @@ func _spend_night(game: Game) -> bool:
 		)
 	)
 	await _shot("report_day%02d" % Fields.whole(report, "day"))
+	var advice: Dictionary = game.airport.sim.bot_night()
 	await _driver.key(KEY_ENTER)
 	await _driver.wait(0.5)
 	if _find_node("GoalScreen") != null:
 		await _shot("goal")
 		await _driver.key(KEY_ENTER)
 		return true
-	for screen: String in ["ContractScreen", "UnlockScreen"]:
-		if _find_node(screen) != null:
-			await _driver.key(KEY_ENTER)
-			await _driver.wait(0.5)
+	await _choose("ContractScreen", &"contract", advice.get("contract"))
+	var unlocks: Array = Fields.list(advice, "unlocks")
+	var group: Variant = null if unlocks.is_empty() else unlocks[0]
+	await _choose("UnlockScreen", &"group", group)
 	return false
+
+
+## Clicks the card with this value on a page of the night, or the button that skips the page.
+func _choose(screen_name: String, meta: StringName, wanted: Variant) -> void:
+	var screen: Node = _find_node(screen_name)
+	if screen == null:
+		return
+	var choice: Control = null
+	for node: Node in screen.find_children("*", "Button", true, false):
+		if not node.has_meta(meta):
+			if choice == null and wanted == null:
+				choice = node
+		elif wanted != null and str(node.get_meta(meta)) == str(wanted):
+			choice = node
+	if choice == null:
+		_fail("%s does not offer %s" % [screen_name, wanted])
+		return
+	await _driver.press(choice)
+	await _driver.wait(0.5)
 
 
 func _game() -> Game:

@@ -293,7 +293,7 @@ fn broken_saves_are_refused_not_loaded() {
     overlapping.parts.push(copy.clone());
     overlapping.parts.last_mut().unwrap().spec.dir = copy.spec.dir.back();
     assert_eq!(load(overlapping), LoadError::Damaged("parts overlap"));
-    let newer = world.to_json().replacen("\"version\":1", "\"version\":99", 1);
+    let newer = world.to_json().replacen("\"version\":2", "\"version\":99", 1);
     let error = World::from_json(Arc::clone(&content), &newer).map(|_| ()).unwrap_err();
     assert_eq!(error, LoadError::TooNew(99));
     assert!(matches!(
@@ -321,4 +321,20 @@ fn a_whole_game_survives_a_save_every_night() {
     }
     assert_eq!(world.books.day, 5);
     assert!(world.report().is_some());
+}
+
+#[test]
+fn a_save_from_before_the_new_floors_keeps_the_career() {
+    let content = Arc::new(content("puddleton"));
+    let old = include_str!("../fixtures/airport_v1.json");
+    let mut world = World::from_json(Arc::clone(&content), old).unwrap();
+    assert_eq!((world.books.day, world.time), (12, Time::Night));
+    assert!(world.books.money > 5126 + 5000, "the old machine is paid back");
+    assert_eq!(world.books.stamps, 6);
+    assert!(world.books.parts.contains(&PartKind::SorterTrack));
+    assert!(world.books.signed.len() > 5 && world.flights.active().count() > 5);
+    assert!(world.layout.iter().all(|(_, part)| part.spec.kind.is_fixed()));
+    assert_eq!(world.apply(Command::OpenDay), Ok(()));
+    let again = World::from_json(content, &world.to_json()).unwrap();
+    assert_eq!(same(&again, &world), Ok(()));
 }

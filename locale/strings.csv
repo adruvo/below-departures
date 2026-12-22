@@ -131,6 +131,8 @@ REPORT_REWARDS,Contracts on target,Splnené zmluvy
 REPORT_FINES,Fines,Pokuty
 REPORT_CONTRACTS,Contracts,Zmluvy
 REPORT_MORE_MET,and {count} more on target,a ďalšie na cieli: {count}
+REPORT_LEAVES_SOON,One more day like this and they will fly from somewhere else.,Ešte jeden taký deň a budú lietať odinakiaľ.
+REPORT_HAS_LEFT,They have had enough for now. They may ask again.,Zatiaľ majú dosť. Možno sa ešte ozvú.
 REPORT_FLIGHTS,Flights,Lety
 REPORT_MEDALS,Medals,Medaily
 REPORT_NEXT,To the night shift,Na nočnú zmenu
@@ -197,7 +199,7 @@ CONTRACT_FIRST_LIGHT_TEXT,"Two small planes, two gates, and a belt that knows on
 CONTRACT_MAIL_RUN,Mail run,Poštový let
 CONTRACT_MAIL_RUN_TEXT,"Boxes, tape and one very serious pigeon on the letterhead.","Krabice, páska a na hlavičke jeden veľmi vážny holub."
 CONTRACT_SCHOOL_TRIP,School trip,Školský výlet
-CONTRACT_SCHOOL_TRIP_TEXT,Ninety bags in twenty seconds. Twelve contain the same sandwich.,Deväťdesiat tašiek za dvadsať sekúnd. V dvanástich je ten istý chlebík.
+CONTRACT_SCHOOL_TRIP_TEXT,"Ninety bags, one teacher. Twelve contain the same sandwich.","Deväťdesiat tašiek, jedna učiteľka. V dvanástich je ten istý chlebík."
 CONTRACT_TEA_TIME,Tea time,Čas na čaj
 CONTRACT_TEA_TIME_TEXT,Fine china in hand luggage and in the hold. Kindly do not rattle.,Porcelán na palube aj v nákladovom priestore. Prosíme neštrngať.
 CONTRACT_BRASS_BAND,Brass band,Dychovka
@@ -215,7 +217,7 @@ CONTRACT_GOOSE_FAIR_TEXT,The geese fly free. Their luggage does not.,Husi letia 
 CONTRACT_EVENING_MAIL,Evening mail,Večerná pošta
 CONTRACT_EVENING_MAIL_TEXT,Everything somebody forgot to send before lunch.,"Všetko, čo niekto zabudol poslať pred obedom."
 CONTRACT_HOLIDAY_RUSH,Holiday rush,Dovolenkový nápor
-CONTRACT_HOLIDAY_RUSH_TEXT,"One hundred and fifty suitcases, one inflatable flamingo.",Stopäťdesiat kufrov a jeden nafukovací plameniak.
+CONTRACT_HOLIDAY_RUSH_TEXT,"Two hundred and seventy suitcases, one inflatable flamingo.",Dvestosedemdesiat kufrov a jeden nafukovací plameniak.
 CONTRACT_LAST_CALL,Last call,Posledná výzva
 CONTRACT_LAST_CALL_TEXT,"Checks in late, leaves on time, apologises to nobody.","Príde neskoro, odletí načas a nikomu sa neospravedlní."
 CONTRACT_NIGHT_OWLS,Night owls,Nočné sovy

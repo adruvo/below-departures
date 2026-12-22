@@ -96,6 +96,23 @@ Contracts give money and stamps. Stamps unlock parts in an order the player pick
 Efficiency medals per airport (on time share, bags per tile, energy). No upgrade is only
 "+10% speed".
 
+An airline that misses its target three days running takes its flights away and may ask again later;
+the last one always stays. Without this rule an airport that signed too much fell to no money at all
+and could not get up again: the solver bot found that trap.
+
+### Money and pacing, measured with the solver bot
+
+`cargo run --release -p prover --example career -- puddleton 1 16` prints every day. The bot signs a
+contract only when the plan for tomorrow can carry it.
+
+| Airport | Days to the goal | Open hours at 1x | Most bags below at once | On time on the last day |
+| --- | --- | --- | --- | --- |
+| Puddleton, seeds 1 to 5 | 10 to 11 | 30 to 37 min | 246 to 461 | 99.0 to 100% |
+
+The crowd comes from waiting, not from more traffic: late flights check in 60 to 100 seconds before
+their gate opens. The sorter loop takes 6.7 bags a second, so the two lower halls together stay below
+that. A rack costs 140, because a good hall needs forty of them.
+
 ## Onboarding
 
 First airport starts with a running, slightly wrong system: two flights, one bag stream, one missing

@@ -7,8 +7,8 @@ const SETTINGS_SCENE: PackedScene = preload("res://src/ui/settings/settings_scre
 const SHOWCASE: String = "showcase.json"
 const SHOWCASE_AIRPORT: String = "puddleton"
 const TURN_SPEED: float = 0.55
-const VIEW_FROM: Vector2 = Vector2(17.0, 4.0)
-const DISTANCE: float = 47.0
+const VIEW_FROM: Vector2 = Vector2(9.0, 7.0)
+const DISTANCE: float = 46.0
 
 var _drift: float = 0.0
 

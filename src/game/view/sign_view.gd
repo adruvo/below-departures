@@ -40,6 +40,8 @@ var _warnings: Dictionary[Vector2i, Sprite3D] = {}
 var _until_check: float = 0.0
 var _age: float = 0.0
 var _gone: Array[int] = []
+## Where the camera was when the signs got their places.
+var _seen_from: Transform3D
 
 
 func set_up(airport: Airport) -> void:
@@ -55,6 +57,7 @@ func rebuild() -> void:
 		var sign: RuleSign = RuleSign.create(_airport, cluster.rule, cluster.middle())
 		add_child(sign)
 		_signs.append(sign)
+	_seen_from = Transform3D()
 	_check()
 
 
@@ -67,12 +70,24 @@ func follow(camera: Camera3D, distance: float, delta: float) -> void:
 	if _until_check <= 0.0:
 		_check()
 	var size: float = clampf(distance / NEAR, 0.75, LARGEST)
+	if camera.global_transform != _seen_from:
+		_seen_from = camera.global_transform
+		_make_room(camera, size)
 	for sign: RuleSign in _signs:
-		sign.face(camera, size)
+		sign.face(camera, size, delta)
 	var bounce: float = 0.0 if Juice.reduced_motion else absf(sin(_age * 3.0)) * 0.14
 	for cell: Vector2i in _warnings:
 		_warnings[cell].position.y = WARNING_HEIGHT + size * 0.35 + bounce
 		_warnings[cell].scale = Vector3.ONE * size
+
+
+func _make_room(camera: Camera3D, size: float) -> void:
+	var boxes: Array[Rect2] = []
+	for sign: RuleSign in _signs:
+		boxes.append(sign.box(camera, size))
+	var lifts: PackedFloat32Array = SignLayout.arrange(boxes)
+	for index: int in _signs.size():
+		_signs[index].make_room(lifts[index] / maxf(boxes[index].size.y, 1.0))
 
 
 func _check() -> void:

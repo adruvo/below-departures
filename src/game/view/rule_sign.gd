@@ -8,14 +8,23 @@ const PLATE: float = 0.62
 const MOST_PLATES: int = 3
 const MARGIN: float = 0.06
 const WORD: float = 0.34
+const LIFT_SPEED: float = 14.0
 
 static var _plate_mesh: QuadMesh
+
+## Room it needs in front of the camera, before it grows with the distance.
+var extent: Vector2 = Vector2.ZERO
+
+var _home: Vector3
+var _lift: float = 0.0
+var _wanted_lift: float = 0.0
 
 
 ## `at` is the middle of the parts it stands for.
 static func create(airport: Airport, rule: Dictionary, at: Vector2) -> RuleSign:
 	var sign: RuleSign = RuleSign.new()
-	sign.position = Vector3(at.x, HEIGHT, at.y)
+	sign._home = Vector3(at.x, HEIGHT, at.y)
+	sign.position = sign._home
 	var except: bool = rule.get("except", false)
 	if rule.get("by", "none") == "flight":
 		var flights: Array = rule["flights"]
@@ -27,8 +36,25 @@ static func create(airport: Airport, rule: Dictionary, at: Vector2) -> RuleSign:
 	return sign
 
 
-func face(camera: Camera3D, size: float) -> void:
+## The place on the screen it would like to have, for a sign of this size.
+func box(camera: Camera3D, size: float) -> Rect2:
+	var middle: Vector2 = camera.unproject_position(_home)
+	var edge: Vector2 = camera.unproject_position(_home + camera.global_basis.x * size)
+	var half: Vector2 = extent * middle.distance_to(edge) * 0.5
+	return Rect2(middle - half, half * 2.0)
+
+
+## Moves up by `lift` plates to make room for others. `SignLayout.NO_ROOM` takes it away.
+func make_room(lift: float) -> void:
+	visible = lift != SignLayout.NO_ROOM
+	if visible:
+		_wanted_lift = lift
+
+
+func face(camera: Camera3D, size: float, delta: float) -> void:
+	_lift = lerpf(_lift, _wanted_lift, 1.0 - exp(-LIFT_SPEED * delta))
 	basis = camera.global_basis.scaled(Vector3.ONE * size)
+	position = _home + camera.global_basis.y * _lift * extent.y * size
 
 
 func _add_flights(airport: Airport, flights: Array, except: bool) -> void:
@@ -51,6 +77,10 @@ func _add_flights(airport: Airport, flights: Array, except: bool) -> void:
 		)
 		more.position = Vector3(count * 0.5 * (PLATE + MARGIN) + 0.32, 0.0, 0.012)
 		more.no_depth_test = true
+	extent = Vector2(count * (PLATE + MARGIN), PLATE)
+	if flights.size() > MOST_PLATES:
+		# The number stands on the right only, and the box is around the middle.
+		extent.x += 1.1
 	if except:
 		_strike(count * (PLATE + MARGIN))
 
@@ -66,6 +96,7 @@ func _add_word(text: String, color: Color, except: bool) -> void:
 	words.no_depth_test = true
 	words.render_priority = 2
 	_plate(0.0, Vector2(width, 0.5), color)
+	extent = Vector2(width, 0.5)
 	if except:
 		_strike(width)
 

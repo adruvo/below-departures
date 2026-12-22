@@ -5,7 +5,9 @@ is the gap between two bags. They may be wider than the belt.
 The body of a bag has the coat its owner bought. What belongs to its flight is the strap around it
 and the big tag on top.
 
-`<kind>` is the close model, `<kind>_far` the one for views of the whole airport.
+`<kind>` is the close model. `<kind>_mid` keeps the outline and everything that tells the kinds
+apart from the distance where people play, without rounded edges. `<kind>_far` is for views of the
+whole airport.
 """
 
 import sys
@@ -194,6 +196,129 @@ def pet_crate():
     return m
 
 
+def mid_wheels(m, places, radius, out):
+    for x in places:
+        for y in (-out, out):
+            m.tube((x, y - 0.025, radius), (x, y + 0.025, radius), radius, DARK, "rubber", 10)
+
+
+def mid_cabin():
+    m = Model("cabin_mid", PAINTS)
+    m.box((0.02, 0, 0.165), (0.44, 0.46, 0.25), COAT, "shell", 0.05)
+    for y in (-0.14, 0.14):
+        m.box((0.02, y, 0.292), (0.34, 0.06, 0.02), COAT, "shell", 0)
+    band(m, 0.02, 0.07, 0.46, 0.04, 0.29)
+    for y in (-0.1, 0.1):
+        m.box((-0.25, y, 0.2), (0.12, 0.028, 0.028), STEEL, "metal", 0)
+    m.box((-0.3, 0, 0.2), (0.04, 0.27, 0.05), DARK, "rubber", 0)
+    mid_wheels(m, (0.21,), 0.05, 0.19)
+    m.plate((0.02, 0, 0.312), (0.27, 0.27))
+    return m
+
+
+def mid_trolley():
+    m = Model("trolley_mid", PAINTS)
+    m.box((0, 0, 0.23), (0.72, 0.56, 0.36), COAT, "shell", 0.07)
+    for x in (-0.22, 0.22):
+        m.box((x, 0, 0.408), (0.1, 0.46, 0.022), COAT, "shell", 0)
+    for x in (-0.32, 0.32):
+        for y in (-0.24, 0.24):
+            m.box((x, y, 0.23), (0.11, 0.11, 0.38), DARK, "rubber", 0.03)
+    band(m, 0, 0.12, 0.56, 0.05, 0.41)
+    m.box((0, -0.3, 0.27), (0.24, 0.045, 0.05), DARK, "rubber", 0)
+    m.plate((0, 0, 0.432), (0.31, 0.31))
+    return m
+
+
+def mid_duffel():
+    m = Model("duffel_mid", PAINTS)
+    m.ball((0, 0, 0.215), (0.84, 0.52, 0.42), COAT, "cloth", 10)
+    m.tube((-0.3, 0, 0.21), (0.3, 0, 0.21), 0.225, COAT, "cloth", 10)
+    for x in (-0.3, 0.3):
+        m.tube((x - 0.02, 0, 0.21), (x + 0.02, 0, 0.21), 0.232, DARK, "strap", 10)
+    m.tube((-0.05, 0, 0.21), (0.05, 0, 0.21), 0.238, FLIGHT, "strap", 10)
+    for y in (-0.17, 0.17):
+        m.box((0, y, 0.43), (0.3, 0.035, 0.04), DARK, "strap", 0)
+    m.plate((0, 0, 0.452), (0.25, 0.25))
+    return m
+
+
+def mid_box():
+    m = Model("box_mid", PAINTS)
+    m.box((0, 0, 0.24), (0.68, 0.58, 0.46), CARD, "cloth", 0)
+    m.box((0, 0, 0.472), (0.685, 0.1, 0.006), TAPE, "paint", 0)
+    m.box((0.16, 0.16, 0.482), (0.34, 0.25, 0.012), CARD, "cloth", 0)
+    m.box((0.2, -0.293, 0.2), (0.14, 0.004, 0.18), WHITE, "paint", 0)
+    m.box((0.22, -0.18, 0.476), (0.18, 0.13, 0.006), "e5484d", "paint", 0)
+    band(m, -0.08, 0.1, 0.58, 0.01, 0.47)
+    m.plate((-0.08, 0, 0.485), (0.31, 0.31))
+    return m
+
+
+def mid_instrument():
+    m = Model("instrument_mid", PAINTS)
+    m.slab(outline(CELLO), 0.03, 0.27, COAT, "shell", 0.03)
+    m.slab(outline([(x * 1.012, y * 1.03) for x, y in CELLO]), 0.13, 0.17, STEEL, "metal")
+    band(m, 0.33, 0.12, 0.19, 0.03, 0.27)
+    band(m, -0.14, 0.07, 0.46, 0.03, 0.27)
+    m.plate((-0.36, 0, 0.285), (0.33, 0.33))
+    return m
+
+
+def mid_pram():
+    m = Model("pram_mid", PAINTS)
+    m.box((0.02, 0, 0.27), (0.62, 0.4, 0.17), COAT, "cloth", 0.04)
+    m.tube((-0.18, -0.215, 0.3), (-0.18, 0.215, 0.3), 0.225, COAT, "cloth", 12)
+    m.tube((-0.03, -0.226, 0.3), (-0.03, 0.226, 0.3), 0.21, FLIGHT, "strap", 12)
+    for y in (-0.23, 0.23):
+        m.box((0.385, y, 0.38), (0.24, 0.03, 0.03), STEEL, "metal", 0)
+    m.tube((0.47, -0.24, 0.42), (0.47, 0.24, 0.42), 0.032, DARK, "rubber", 6)
+    mid_wheels(m, (-0.32,), 0.17, 0.285)
+    mid_wheels(m, (0.24,), 0.13, 0.285)
+    for x, radius in ((-0.32, 0.12), (0.24, 0.09)):
+        for y in (-0.285, 0.285):
+            m.tube((x, y - 0.03, radius + 0.045), (x, y + 0.03, radius + 0.045), radius, WHITE, "paint", 10)
+    m.plate((0.2, 0, 0.372), (0.27, 0.27))
+    return m
+
+
+def mid_skis():
+    m = Model("skis_mid", PAINTS)
+    m.slab(outline([(-0.92, 0.1), (-0.86, 0.13), (0.66, 0.13), (0.8, 0.1), (0.86, 0.05)]), 0.02, 0.21, COAT, "cloth", 0.03)
+    for x in (-0.6, 0.62):
+        band(m, x, 0.06, 0.26, 0.02, 0.21, DARK)
+    for x in (-0.3, 0.3):
+        band(m, x, 0.1, 0.26, 0.02, 0.21)
+    for y, color in ((-0.045, "ffc21f"), (0.045, "e5484d")):
+        m.box((0.9, y, 0.135), (0.15, 0.065, 0.03), color, "paint", 0)
+    m.plate((0, 0, 0.2155), (0.25, 0.25))
+    return m
+
+
+def mid_pet_crate():
+    m = Model("pet_crate_mid", PAINTS)
+    m.box((0, 0, 0.11), (0.82, 0.58, 0.18), COAT, "shell", 0.03)
+    m.box((-0.09, 0, 0.47), (0.6, 0.56, 0.08), COAT, "shell", 0.02)
+    for x in (-0.36, -0.17, 0.02, 0.2):
+        for y in (-0.26, 0.26):
+            m.box((x, y, 0.32), (0.032, 0.032, 0.26), WHITE, "paint", 0)
+    band(m, -0.09, 0.1, 0.58, 0.02, 0.2)
+    m.box((-0.09, 0, 0.47), (0.1, 0.57, 0.09), FLIGHT, "strap", 0)
+    m.ball((0.06, 0, 0.3), (0.56, 0.36, 0.3), FEATHER, "cloth", 8)
+    m.tube((0.29, 0, 0.32), (0.36, 0, 0.68), 0.066, FEATHER, "cloth", 7, 0.05)
+    m.ball((0.38, 0, 0.72), (0.18, 0.13, 0.14), FEATHER, "cloth", 8)
+    m.tube((0.45, 0, 0.71), (0.56, 0, 0.68), 0.045, BEAK, "paint", 6, 0.016)
+    m.plate((-0.12, 0, 0.516), (0.27, 0.27))
+    return m
+
+
+def mid_models():
+    return [
+        mid_cabin(), mid_trolley(), mid_duffel(), mid_box(),
+        mid_instrument(), mid_pram(), mid_skis(), mid_pet_crate(),
+    ]
+
+
 def far(name, size, extra=()):
     """The same outline from above in a few faces. The tag covers the top."""
     m = Model(f"{name}_far", PAINTS)
@@ -238,5 +363,5 @@ def far_instrument():
 
 
 if __name__ == "__main__":
-    export("bags", [cabin(), trolley(), duffel(), box(), instrument(), pram(), skis(), pet_crate(), *far_models()])
+    export("bags", [cabin(), trolley(), duffel(), box(), instrument(), pram(), skis(), pet_crate(), *mid_models(), *far_models()])
     write_paints(PAINTS)

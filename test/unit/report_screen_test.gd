@@ -37,3 +37,23 @@ func test_a_late_report_fits_and_names_new_contracts_first() -> void:
 	for node: Node in screen.find_children("*", "Label", true, false):
 		labels.append((node as Label).text)
 	assert_array(labels).contains([more])
+
+
+func test_an_airline_warns_before_it_leaves() -> void:
+	var airport: Airport = Airport.open("puddleton", 5)
+	var built: Array[Vector2i] = []
+	for x: int in range(1, 16):
+		built.append(Vector2i(x, 5))
+	var clear: Array = built.map(func(cell: Vector2i) -> Array: return [cell.x, cell.y])
+	assert_str(airport.order({"do": "edit", "remove": clear, "place": []})).is_empty()
+	for day: int in 2:
+		airport.order({"do": "open_day"})
+		while airport.is_day():
+			airport.run(400)
+	var screen: ReportScreen = ReportScreen.create(airport)
+	add_child(screen)
+	auto_free(screen)
+	var labels: Array[String] = []
+	for node: Node in screen.find_children("*", "Label", true, false):
+		labels.append((node as Label).text)
+	assert_array(labels).contains(["REPORT_LEAVES_SOON"])

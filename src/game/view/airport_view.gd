@@ -9,6 +9,10 @@ signal stepped(motions: PackedInt32Array)
 ## Between these distances of the camera models lose their details.
 const NEAR_DETAIL: float = 60.0
 const FAR_DETAIL: float = 220.0
+## What the first look shows beside the machine: apron above the gates, and floor to build on.
+const GATES_ABOVE: float = 1.0
+const SMALLEST_VIEW: Vector2 = Vector2(20.0, 11.0)
+const START_YAW: float = 15.0
 
 var airport: Airport
 var pace: Pace = Pace.new()
@@ -46,7 +50,7 @@ func set_up(new_airport: Airport) -> void:
 	_light.set_up(airport.size, stands)
 	_light.light_land(_is_own)
 	rig.set_limits(airport.size)
-	look_at_own_land()
+	look_at_machine()
 	rig.cut()
 	airport.machine_changed.connect(rebuild)
 	airport.happened.connect(_on_event)
@@ -90,14 +94,13 @@ func _set_detail(distance: float) -> void:
 	get_viewport().mesh_lod_threshold = lerpf(1.0, 4.0, far)
 
 
-## The start of every visit: the land of the player with the gates above it.
-func look_at_own_land() -> void:
-	var areas: Array[Rect2] = airport.own_land()
-	var land: Rect2 = areas[0]
-	for area: Rect2 in areas:
-		land = land.merge(area)
-	var middle: Vector2 = land.get_center() - Vector2(0.0, land.size.y * 0.16)
-	rig.look_at_cell(middle, maxf(land.size.x * 1.35, land.size.y * 2.4), 30.0)
+## The start of every visit: the machine with its gates and check-in halls, filling the screen.
+func look_at_machine() -> void:
+	var machine_area: Rect2 = Rect2(airport.sim.machine_area())
+	# The gates and the noses of the planes above them.
+	var area: Rect2 = Rect2(0.0, -GATES_ABOVE, 1.0, 1.0).merge(machine_area)
+	area = area.expand(SMALLEST_VIEW)
+	rig.frame(area.grow(1.0), START_YAW)
 
 
 ## The player bought land.

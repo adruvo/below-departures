@@ -27,16 +27,16 @@ pub fn draw(world: &World, style: Style) -> Vec<PartSpec> {
     let mut place = comb::branches(world, style, GATHER + 1);
     for (hall, lanes) in world.content.airport.sources.iter().zip(LANES) {
         let row = hall.cell.y;
-        place.extend(leg(style.belt, &[(1, row), (SPLITTER, row)]));
+        place.extend(leg(style.main, &[(1, row), (SPLITTER, row)]));
         for lane in lanes {
-            place.extend(scanner_lane(style.belt, row, *lane));
+            place.extend(scanner_lane(style.main, row, *lane));
         }
         put(&mut place, PartSpec::new(PartKind::Splitter, Cell::new(SPLITTER, row), Dir::East));
     }
     for (from, to) in [(LANES[0][0], MAIN_ROW), (LANES[1][1], MAIN_ROW)] {
-        place.extend(leg(style.belt, &[(GATHER, from), (GATHER, to)]));
+        place.extend(leg(style.main, &[(GATHER, from), (GATHER, to)]));
     }
-    place.push(PartSpec::new(style.belt, Cell::new(GATHER, MAIN_ROW), Dir::East));
+    place.push(PartSpec::new(style.main, Cell::new(GATHER, MAIN_ROW), Dir::East));
     place
 }
 

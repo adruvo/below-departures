@@ -45,9 +45,13 @@ tools\autoplay.cmd 1920x1080 career       the whole first airport and a day at t
 ```
 
 `tools/autoplay.gd` sends real mouse, key and pad events, with its own save and settings, and leaves
-the real mouse pointer alone. In a career the solver bot says what to build and `builder_hand.gd`
+the real mouse pointer alone. In a career the solver bot says which contract to sign, what to unlock and what to build, and `builder_hand.gd`
 builds it with clicks. Every step checks what it expects; exit code 0 and `AUTOPLAY OK` mean all of
 them held. The pictures in `out/autoplay` are there to be looked at.
+
+`cargo run --release -p prover --example career -- puddleton 1 16` prints a career of the solver bot
+day by day: bags, peak on the floor, money, medals, and which flights fell short. A contract as last
+word makes the bot sign that one as soon as it is offered.
 
 `-- --shot=FILE` takes one picture of an airport the bot built, at any hour and from any side
 (`tools/shot.gd`).

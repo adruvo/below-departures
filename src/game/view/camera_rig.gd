@@ -13,6 +13,9 @@ const TURN_SPEED: float = 75.0
 const ZOOM_STEP: float = 1.14
 const SMOOTHNESS: float = 11.0
 const FOV: float = 30.0
+const FRAME_STEPS: int = 12
+## Share of the screen that stays free of panels, to each side of the middle.
+const FREE: Vector2 = Vector2(1.0, 0.95)
 
 ## Where the camera wants to be; the real one follows softly.
 var target: Vector3 = Vector3.ZERO
@@ -43,6 +46,19 @@ func look_at_cell(cell: Vector2, new_distance: float, new_yaw: float) -> void:
 	target = Vector3(cell.x, 0.0, cell.y)
 	distance = new_distance
 	yaw = new_yaw
+
+
+## Shows a whole piece of floor as large as it fits between the panels of the screen.
+func frame(area: Rect2, new_yaw: float) -> void:
+	var near: float = NEAREST
+	var far: float = _farthest
+	for step: int in FRAME_STEPS:
+		var middle: float = (near + far) * 0.5
+		if _fits(area, middle, new_yaw):
+			far = middle
+		else:
+			near = middle
+	look_at_cell(area.get_center(), far, new_yaw)
 
 
 ## Jumps to the target without a glide.
@@ -114,12 +130,37 @@ func _shift(by: Vector2) -> void:
 	target.z = clampf(target.z + by.y, _limits.position.y, _limits.end.y)
 
 
-func _place() -> void:
-	var far: float = clampf(inverse_lerp(NEAREST, 60.0, _now_distance), 0.0, 1.0)
+func _fits(area: Rect2, from: float, new_yaw: float) -> bool:
+	var middle: Vector3 = Vector3(area.get_center().x, 0.0, area.get_center().y)
+	var place: Transform3D = Transform3D(Basis(), middle + _away(from, new_yaw) * from)
+	var view: Transform3D = place.looking_at(middle).affine_inverse()
+	var screen: Vector2 = get_viewport().get_visible_rect().size
+	var slope: float = tan(deg_to_rad(FOV) * 0.5)
+	for corner: Vector2 in [
+		area.position,
+		area.end,
+		Vector2(area.end.x, area.position.y),
+		Vector2(area.position.x, area.end.y)
+	]:
+		var seen: Vector3 = view * Vector3(corner.x, 0.0, corner.y)
+		var depth: float = -seen.z * slope
+		if depth <= 0.0 or absf(seen.y) > depth * FREE.y:
+			return false
+		if absf(seen.x) > depth * FREE.x * screen.x / screen.y:
+			return false
+	return true
+
+
+## Direction from the target to the camera.
+static func _away(from: float, new_yaw: float) -> Vector3:
+	var far: float = clampf(inverse_lerp(NEAREST, 60.0, from), 0.0, 1.0)
 	var pitch: float = lerpf(PITCH_NEAR, PITCH_FAR, sqrt(far))
 	var away: Vector3 = Vector3(0.0, 0.0, 1.0).rotated(Vector3.RIGHT, -deg_to_rad(pitch))
-	away = away.rotated(Vector3.UP, deg_to_rad(_now_yaw))
-	camera.position = _now_target + away * _now_distance
+	return away.rotated(Vector3.UP, deg_to_rad(new_yaw))
+
+
+func _place() -> void:
+	camera.position = _now_target + _away(_now_distance, _now_yaw) * _now_distance
 	camera.near = maxf(0.1, _now_distance * 0.02)
 	camera.far = 300.0 + _now_distance * 2.0
 	camera.look_at_from_position(camera.position, _now_target, Vector3.UP)

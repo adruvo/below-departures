@@ -37,6 +37,8 @@ pub struct ContractReport {
     pub met: bool,
     pub reward: u32,
     pub stamps: u32,
+    /// Days below the target until the airline leaves.
+    pub days_left: u8,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

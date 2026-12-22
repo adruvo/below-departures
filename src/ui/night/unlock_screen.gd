@@ -34,6 +34,7 @@ func _build() -> void:
 
 func _add_card(parent: Control, group: int, parts: Array) -> ChoiceCard:
 	var card: ChoiceCard = ChoiceCard.create(parent)
+	card.set_meta(&"group", group)
 	card.pressed.connect(_unlock.bind(group))
 	var kind: String = parts[0]
 	var picture: TextureRect = Ui.picture(card.body, PartCatalog.thumbnail(kind), 200.0)

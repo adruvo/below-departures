@@ -9,12 +9,17 @@ in the build and tested.
   and exits, scanner, second look, early store, chutes, lost and found; undo, saves, replays
 - Puddleton Regional complete, the first day of Alpine Halt
 - building with mouse, keyboard and pad: drags, copies, blueprints, rules, heat map and late bags
-- a solver bot that wins every contract at least once and finishes the airport with five seeds, but
-  not every contract on every late day; a scripted player that builds its plan by hand through the
+- a solver bot that wins every contract at least once and finishes the airport with five seeds, signing
+  only what its plan can carry; a scripted player that builds its plan by hand through the
   whole first airport and the first day of the second
 - the frame budget with 60,000 bags on an RTX 3070 Ti, numbers in testing.md
 
 ## Milestone 2: the promised airports
+
+Done so far:
+
+- Puddleton is dense: three check-in halls, up to 500 bags below at once, fans of racks at the gates;
+  the camera starts on the machine, rule signs never cover each other, bags have a middle model
 
 - Alpine Halt after its first day: a week of contracts, unlocks, its goal and medals
 - Costa Mirage, Old Harbour City, Fogmoor International, Dune Gate Hub, Aurora North,
@@ -46,8 +51,6 @@ in the build and tested.
 - Sound has been checked by levels and spectrum only. Nobody has listened to a whole day yet.
 - The longest frames come once per step of the rules, when all bags go to the graphics card. With
   60,000 bags they take about 3 ms more than the average; a second thread would hide that.
-- Bags on screen in thousands use plain models from a middle distance on. A middle level of detail
-  would keep more of their shapes.
 
 ## Needs the owner
 

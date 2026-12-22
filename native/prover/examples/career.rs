@@ -1,0 +1,101 @@
+//! Prints what the bot lived through, one line per day: the numbers behind money and pacing.
+//! `cargo run --release -p prover --example career -- puddleton 1 16 mail_run`
+
+use std::path::Path;
+use std::sync::Arc;
+
+use prover::bot;
+use sim::content::Content;
+use sim::world::{Time, World};
+use sim::{Command, units};
+
+fn main() {
+    let mut words = std::env::args().skip(1);
+    let airport = words.next().unwrap_or_else(|| "puddleton".into());
+    let mut number =
+        |default: u32| words.next().and_then(|word| word.parse().ok()).unwrap_or(default);
+    let (seed, days) = (number(1), number(16));
+    let wish = words.next();
+    let mut world = World::new(content(&airport), u64::from(seed));
+    println!(
+        "day flights planned loaded on_time  met  peak floor money before/spent/after energy compact"
+    );
+    for _ in 0..days {
+        let before = world.books.money;
+        bot::prepare(&mut world, wish.as_deref());
+        let built = world.books.money;
+        let peak = watch_day(&mut world);
+        let Some(report) = world.report() else { break };
+        let met = report.contracts.iter().filter(|contract| contract.met).count();
+        println!(
+            "{:3} {:7} {:7} {:6} {:7} {:2}/{:<2} {:5} {:5} {:6}/{}/{} {} {} {:?} racks {}",
+            report.day,
+            report.flights.len(),
+            report.planned,
+            report.delivered,
+            report.on_time,
+            met,
+            report.contracts.len(),
+            peak.0,
+            peak.1,
+            before,
+            i64::from(before) - i64::from(built),
+            world.books.money,
+            report.energy,
+            report.compact,
+            report.medals,
+            world
+                .layout
+                .iter()
+                .filter(|(_, part)| part.spec.kind == sim::part::PartKind::Store)
+                .count(),
+        );
+        let short: Vec<String> = report
+            .flights
+            .iter()
+            .filter(|line| line.loaded < line.planned)
+            .map(|line| {
+                let flight = &world.content.airport.flights[line.flight as usize];
+                format!("{} {}/{}", flight.code, line.loaded, line.planned)
+            })
+            .collect();
+        println!("     losses {:?} {}", report.losses, short.join(", "));
+        let wish_done = wish.as_deref().is_none_or(|wish| world.books.has_signed(wish));
+        if world.books.finished && wish_done {
+            break;
+        }
+    }
+    println!(
+        "finished {}, {} minutes open",
+        world.books.finished,
+        world.clock / units::seconds(60)
+    );
+}
+
+/// Most bags below ground at once, and the average over the day.
+fn watch_day(world: &mut World) -> (usize, usize) {
+    let (mut peak, mut sum, mut steps) = (0, 0, 0);
+    if world.apply(Command::OpenDay).is_err() {
+        return (0, 0);
+    }
+    while world.time == Time::Day {
+        world.step();
+        world.drain_events();
+        world.drain_motions();
+        let waiting: usize = world.queues.iter().map(|queue| queue.len()).sum();
+        let below = world.bags.len() - waiting;
+        peak = peak.max(below);
+        sum += below;
+        steps += 1;
+    }
+    (peak, sum / steps.max(1))
+}
+
+fn content(airport: &str) -> Arc<Content> {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+    let read = |path: &str| std::fs::read_to_string(root.join(path)).expect("content files exist");
+    let airport = read(&format!("airports/{airport}.json"));
+    let content =
+        Content::parse(&read("parts.json"), &read("bags.json"), &read("airlines.json"), &airport);
+    Arc::new(content.expect("content is valid"))
+}

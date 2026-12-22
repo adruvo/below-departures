@@ -37,8 +37,7 @@ pub fn play(content: Arc<Content>, seed: u64, wish: Option<&str>, days: u32) -> 
     let mut world = World::new(content, seed);
     let mut reports = Vec::new();
     for _ in 0..days {
-        spend_night(&mut world, wish);
-        build_best(&mut world);
+        prepare(&mut world, wish);
         run_day(&mut world);
         reports.extend(world.report().cloned());
         let wish_done = wish.is_none_or(|wish| world.books.has_signed(wish));
@@ -61,8 +60,39 @@ pub fn run_day(world: &mut World) {
     }
 }
 
-/// Signs, unlocks and buys what it can.
-pub fn spend_night(world: &mut World, wish: Option<&str>) {
+/// A whole night: spends stamps, signs what the airport can carry, buys land and builds.
+pub fn prepare(world: &mut World, wish: Option<&str>) {
+    spend_stamps(world);
+    let mut best = world.clone();
+    let mut most = prepare_for(&mut best, None);
+    let mut offers = world.books.offers.clone();
+    offers.sort_by_key(|offer| Some(offer.as_str()) != wish);
+    for offer in offers {
+        let mut trial = world.clone();
+        let is_wish = wish == Some(offer.as_str());
+        let met = prepare_for(&mut trial, Some(offer));
+        if met > most || (is_wish && met == most) {
+            let is_enough = met == trial.books.signed.len();
+            (best, most) = (trial, met);
+            if is_enough {
+                break;
+            }
+        }
+    }
+    *world = best;
+}
+
+/// Signs `offer`, buys land, builds, and says how many contracts will be on target.
+fn prepare_for(world: &mut World, offer: Option<String>) -> usize {
+    if let Some(contract) = offer {
+        let signed = world.apply(Command::SignContract { contract });
+        debug_assert_eq!(signed, Ok(()));
+    }
+    prepare_ground(world);
+    build_best(world)
+}
+
+fn spend_stamps(world: &mut World) {
     while world.books.stamps > 0 {
         let choices = world.books.choices(&world.content, world.seed);
         let rank = |group: &usize| {
@@ -74,17 +104,11 @@ pub fn spend_night(world: &mut World, wish: Option<&str>) {
             break;
         }
     }
-    let offers = &world.books.offers;
-    let wanted = offers.iter().find(|offer| Some(offer.as_str()) == wish).or(offers.first());
-    if let Some(contract) = wanted.cloned() {
-        let signed = world.apply(Command::SignContract { contract });
-        debug_assert_eq!(signed, Ok(()));
-    }
-    prepare_ground(world);
 }
 
 /// Buys land and moves flights so that every gate of tomorrow can be reached.
 pub fn prepare_ground(world: &mut World) {
+    reach_halls(world);
     reach_stands(world);
     if world.books.parts.contains(&PartKind::SorterTrack) {
         buy_all_land(world);
@@ -99,6 +123,20 @@ fn buy_all_land(world: &mut World) {
         if world.check(&command).is_ok() {
             let bought = world.apply(command);
             debug_assert_eq!(bought, Ok(()));
+        }
+    }
+}
+
+/// Buys the land in front of every check-in hall that is used tomorrow.
+fn reach_halls(world: &mut World) {
+    let content = Arc::clone(&world.content);
+    for (hall, opening) in content.airport.sources.iter().enumerate() {
+        let used = world.flights.active().any(|(_, flight)| usize::from(flight.source) == hall);
+        let cell = opening.cell.step(opening.dir);
+        let parcel = content.airport.parcels.iter().position(|parcel| parcel.area.contains(cell));
+        if let Some(parcel) = parcel.filter(|_| used && !world.layout.is_usable(cell)) {
+            // Too dear today: its bags stay upstairs and the flight is lost.
+            let _ = world.apply(Command::BuyParcel { parcel });
         }
     }
 }
@@ -133,8 +171,8 @@ fn reach_stands(world: &mut World) {
     }
 }
 
-/// Builds the plan that keeps the most contracts on target tomorrow.
-pub fn build_best(world: &mut World) {
+/// Builds the plan that keeps the most contracts on target tomorrow, and says how many.
+pub fn build_best(world: &mut World) -> usize {
     let mut best: Option<((usize, u32), Vec<PartSpec>)> = None;
     for place in plans(world) {
         let mut trial = world.clone();
@@ -149,25 +187,28 @@ pub fn build_best(world: &mut World) {
             best = Some((score, place));
         }
     }
-    if let Some((_, place)) = best {
-        let built = world.apply(rebuild(world, place));
-        debug_assert_eq!(built, Ok(()));
-    }
+    let Some(((met, _), place)) = best else { return 0 };
+    let built = world.apply(rebuild(world, place));
+    debug_assert_eq!(built, Ok(()));
+    met
 }
 
 /// All plans that come into question. Of equally good ones the first is taken.
 fn plans(world: &World) -> Vec<Vec<PartSpec>> {
-    let grand = Some(grand::draw(world)).filter(|place| !place.is_empty());
-    grand.into_iter().chain(styles(world).into_iter().map(|style| plan(world, style))).collect()
+    let styles = styles(world);
+    let grand = styles.iter().map(|style| grand::draw(world, *style));
+    let plain = styles.iter().map(|style| plan(world, *style));
+    grand.filter(|place| !place.is_empty()).chain(plain).collect()
 }
 
 fn styles(world: &World) -> Vec<Style> {
-    let has = |part: PartKind| world.books.parts.contains(&part);
+    let has = |part: &PartKind| world.books.parts.contains(part);
+    let belts = [PartKind::Belt, PartKind::FastBelt, PartKind::ExpressBelt];
     let mut styles = Vec::new();
-    for belt in [PartKind::Belt, PartKind::FastBelt, PartKind::ExpressBelt] {
-        for stores in [false, true] {
-            if has(belt) && (!stores || has(PartKind::Store)) {
-                styles.push(Style { belt, stores });
+    for main in belts.into_iter().filter(has) {
+        for racks in [false, true] {
+            if !racks || has(&PartKind::Store) {
+                styles.push(Style { main, branch: main, racks });
             }
         }
     }

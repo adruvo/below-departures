@@ -2,6 +2,7 @@ extends Node
 ## Takes one picture of an airport that the solver bot built, for judging the look.
 ## Run: godot --path . --resolution 1920x1080 -- --shot=C:/shots/a.png \
 ##   airport=puddleton day=4 seconds=120 cell=22,12 distance=45 yaw=34
+## Without a distance it is the first look of a player.
 
 const SEED: int = 7
 const STEPS_A_FRAME: int = 40
@@ -17,7 +18,7 @@ var _options: Dictionary[String, String] = {
 	"day": "1",
 	"seconds": "60",
 	"cell": "",
-	"distance": "45",
+	"distance": "",
 	"yaw": "34",
 	"overlay": "",
 	"stress": "",
@@ -76,6 +77,10 @@ func _play_until_day(airport: Airport) -> void:
 
 
 func _aim(view: AirportView) -> void:
+	if _options["distance"].is_empty():
+		view.look_at_machine()
+		view.rig.cut()
+		return
 	var cell: Vector2 = Vector2(view.airport.size) * 0.5
 	if not _options["cell"].is_empty():
 		var parts: PackedStringArray = _options["cell"].split(",")

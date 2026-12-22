@@ -32,9 +32,9 @@ func test_a_drag_lays_belts_round_a_corner() -> void:
 	_tool.take_part("belt")
 	_drag(Vector2i(3, 9), Vector2i(7, 9))
 	assert_str(_kind_at(5, 9)).is_equal("belt")
-	_drag(Vector2i(9, 8), Vector2i(12, 11))
-	assert_str(_kind_at(12, 11)).is_equal("belt")
-	assert_str(_kind_at(9, 11)).is_equal("")
+	_drag(Vector2i(8, 8), Vector2i(11, 11))
+	assert_str(_kind_at(11, 11)).is_equal("belt")
+	assert_str(_kind_at(8, 11)).is_equal("")
 
 
 func test_the_price_is_known_before_building() -> void:

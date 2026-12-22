@@ -12,12 +12,14 @@ use crate::content::Content;
 use crate::flight::FlightState;
 use crate::grid::Cell;
 use crate::node::NodeState;
+use crate::old_save;
 use crate::part::{PartKind, PartSpec, Slot};
 use crate::replay::Logged;
 use crate::world::{Time, World};
 
-/// Bump when the shape of [`Save`] changes, and teach [`World::load`] the old one.
-pub const VERSION: u32 = 1;
+/// Bump when the shape of [`Save`] or the floor of an airport changes, and teach
+/// [`crate::old_save`] what came before.
+pub const VERSION: u32 = 2;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Save {
@@ -156,6 +158,9 @@ impl World {
         let header: Header = serde_json::from_str(text).map_err(unreadable)?;
         if header.version > VERSION {
             return Err(LoadError::TooNew(header.version));
+        }
+        if header.version < VERSION {
+            return old_save::load(content, serde_json::from_str(text).map_err(unreadable)?);
         }
         Self::load(content, serde_json::from_str(text).map_err(unreadable)?)
     }

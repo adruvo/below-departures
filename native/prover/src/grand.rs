@@ -1,18 +1,19 @@
 //! The big plan for an airport without security that owns all its land. Bags of the first hall
-//! ride straight past the gates. Everything else goes round on a sorter loop: bags that come too
-//! early wait in racks beside their gate, and get back on the loop a few steps before it when it
-//! opens.
+//! ride past the gates on the main belt of [`crate::comb`] and wait in fans of racks. Those of
+//! the other halls go round on a sorter loop: when they come too early they wait in racks inside
+//! the loop, and get back on it a few steps before their gate when it opens.
 //!
 //! ```text
 //!          gate      gate      gate
-//!            |         |         |
-//!  A-+-D-----D---------D---------D----lost   main belt, diverters by flight
-//!    | |  +-E---------E---------E----+       top row runs west, exits to the main belt
-//!    | +->|  | | | | | | | | | | | | |       racks, east of their gate
-//!  B-+--->|  | | | | | | | | | | | | |
-//!         +L-E-E-E-E-E-E-E-E-E-E-E-E-+       bottom row runs east
-//!          |
-//!         lost and found
+//!        fan of    fan of    fan of
+//!         racks     racks     racks
+//!  A---------D---------D---------D----lost   main belt, diverters by flight
+//!       +-E---------E---------E----+         top row runs west, exits to the main belt
+//!  B--->|  | | | | | | | | | | | | |         racks, east of their gate
+//!  C--->|  | | | | | | | | | | | | |
+//!       +L-E-E-E-E-E-E-E-E-E-E-E-E-+         bottom row runs east
+//!        |
+//!       lost and found
 //! ```
 
 use sim::grid::{Cell, Dir};
@@ -23,58 +24,68 @@ use sim::units::seconds;
 use sim::world::World;
 
 use crate::bot;
-use crate::comb::{columns, leg, put};
+use crate::comb::{self, Gate, MAIN_ROW, RACK, Style, early_bags, leg, put};
 
-/// Row of the belt that passes all gates.
-const MAIN: i16 = 7;
-const TOP: i16 = 8;
-const BOTTOM: i16 = 14;
+/// One row is left free below the main belt, for its lost and found.
+const TOP: i16 = MAIN_ROW + 2;
+const BOTTOM: i16 = TOP + 6;
 const LEFT: i16 = 4;
-const RIGHT: i16 = 43;
-/// Size of the only floor this plan fits.
-const FLOOR: (i16, i16) = (44, 20);
-
-/// Bags that fit into one rack.
-const RACK: usize = 15;
 /// Time a rack needs to get empty after its gate has opened.
 const EMPTYING_SECONDS: u32 = 12;
 
-/// Columns where a pillar stands in the way of a rack.
-const PILLARS: [i16; 2] = [13, 27];
-
 /// Nothing when the plan does not fit or some of its parts are still locked.
-pub fn draw(world: &World) -> Vec<PartSpec> {
-    let parts = [PartKind::SorterTrack, PartKind::Store, PartKind::ExpressBelt];
-    let is_open = parts.iter().all(|kind| world.books.parts.contains(kind));
-    if !is_open || world.layout.size() != FLOOR || world.content.airport.security {
+pub fn draw(world: &World, style: Style) -> Vec<PartSpec> {
+    let airport = &world.content.airport;
+    let is_open = [PartKind::SorterTrack, PartKind::Store]
+        .iter()
+        .all(|kind| world.books.parts.contains(kind));
+    let right = airport.size.0 - 1;
+    let corner = Cell::new(right, BOTTOM + 2);
+    if !is_open || airport.security || !world.layout.is_usable(corner) {
         return Vec::new();
     }
-    let mut place = planner::ring(Cell::new(LEFT, TOP), Cell::new(RIGHT, BOTTOM), false);
-    place.extend(leg(PartKind::ExpressBelt, &[(1, 5), (2, 5), (2, MAIN), (RIGHT - 1, MAIN)]));
-    put(&mut place, PartSpec::new(PartKind::Reader, Cell::new(2, MAIN - 1), Dir::South));
-    let to_loop = PartSpec::new(PartKind::Diverter, Cell::new(LEFT - 1, MAIN), Dir::East);
-    put(&mut place, to_loop.with_rule(Rule::status(Status::Early)));
-    place.extend(leg(
-        PartKind::ExpressBelt,
-        &[(LEFT - 1, TOP), (LEFT - 1, TOP + 1), (LEFT, TOP + 1)],
-    ));
-    place.push(PartSpec::new(PartKind::ExpressBelt, Cell::new(RIGHT - 1, MAIN), Dir::North));
-    place.push(PartSpec::new(PartKind::LostFound, Cell::new(RIGHT - 1, MAIN - 1), Dir::North));
-    place.extend(leg(PartKind::ExpressBelt, &[(1, 10), (LEFT, 10)]));
-    put(&mut place, PartSpec::new(PartKind::Reader, Cell::new(LEFT - 1, 10), Dir::East));
+    let belt = style.main;
+    let mut place = comb::branches(world, style, 3);
+    let first = airport.sources[0].cell.y;
+    place.extend(leg(belt, &[(1, first), (2, first), (2, MAIN_ROW), (3, MAIN_ROW)]));
+    // The way out for late bags of the main belt would stand on the loop.
+    let on_loop = |spec: &PartSpec| spec.cells().any(|cell| cell.y >= TOP);
+    place.retain(|spec| !on_loop(spec));
+    put(&mut place, PartSpec::new(belt, Cell::new(LEFT, MAIN_ROW), Dir::East));
+    let end = place.iter().position(|spec| spec.kind == PartKind::LostFound);
+    end.map(|end| place.remove(end));
+    let gates = comb::gates(world);
+    let last = comb::end_of_main(&gates);
+    place.push(PartSpec::new(PartKind::LostFound, Cell::new(last, MAIN_ROW), Dir::East));
+
+    place.extend(planner::ring(Cell::new(LEFT, TOP), Cell::new(right, BOTTOM), false));
+    for hall in &airport.sources[1..] {
+        let row = hall.cell.y;
+        place.extend(leg(belt, &[(1, row), (LEFT, row)]));
+        put(&mut place, PartSpec::new(PartKind::Reader, Cell::new(LEFT - 1, row), Dir::East));
+    }
     put(&mut place, exit(LEFT + 1, BOTTOM, false).with_rule(Rule::status(Status::Late)));
     place.push(PartSpec::new(PartKind::LostFound, Cell::new(LEFT + 1, BOTTOM + 1), Dir::South));
-    let columns = columns(world);
-    for (x, flights) in &columns {
-        put(&mut place, exit(x - 1, TOP, false).with_rule(Rule::flights(flights.clone())));
-        let turn_off = PartSpec::new(PartKind::Diverter, Cell::new(*x, MAIN), Dir::East);
-        put(&mut place, turn_off.mirrored(true).with_rule(Rule::flights(flights.clone())));
-        place.extend(leg(PartKind::ExpressBelt, &[(*x, MAIN - 1), (*x, 0)]));
+    let from_loop: Vec<(i16, Vec<u8>)> =
+        gates.iter().filter_map(|gate| of_lower_halls(world, gate)).collect();
+    for (x, flights) in &from_loop {
+        let rule = Rule::flights(flights.clone());
+        put(&mut place, exit(x - 1, TOP, false).with_rule(rule));
+        place.push(PartSpec::new(belt, Cell::new(x - 1, TOP - 1), Dir::North));
     }
-    for (x, flights) in columns {
-        add_racks(world, &mut place, x, &flights);
+    if style.racks {
+        place = comb::with_fans(world, place, style.branch);
+        for (x, flights) in from_loop {
+            add_racks(world, &mut place, x, right, &flights);
+        }
     }
     place
+}
+
+/// Column of a gate and those of its flights that the loop has to serve.
+fn of_lower_halls(world: &World, gate: &Gate) -> Option<(i16, Vec<u8>)> {
+    let flights: Vec<u8> = gate.flights().filter(|id| world.flights.get(*id).source > 0).collect();
+    (!flights.is_empty()).then_some((gate.x, flights))
 }
 
 /// An exit of the loop. `left` as seen by a tray that comes along.
@@ -91,10 +102,12 @@ struct Rack {
 
 /// Racks for the flights of the gate in column `gate` whose bags come before it opens, as many
 /// as there is room and money for. Flights that never wait at the same time share them.
-fn add_racks(world: &World, place: &mut Vec<PartSpec>, gate: i16, flights: &[u8]) {
-    let gates = world.content.airport.stands.iter().map(|stand| stand.cell.x);
-    let end = gates.filter(|x| *x > gate).min().map_or(RIGHT, |next| next - 1);
-    let mut columns = (gate..end).filter(|x| !PILLARS.contains(x));
+fn add_racks(world: &World, place: &mut Vec<PartSpec>, gate: i16, right: i16, flights: &[u8]) {
+    let stands = world.content.airport.stands.iter().map(|stand| stand.cell.x);
+    let end = stands.filter(|x| *x > gate).min().map_or(right, |next| next - 1);
+    let is_free =
+        |x: &i16| (TOP + 1..BOTTOM).all(|y| world.layout.is_usable(Cell::new(*x, y))) && *x > LEFT;
+    let mut columns = (gate..end).filter(is_free);
     let mut racks: Vec<Rack> = Vec::new();
     for id in flights {
         let mut left = early_bags(world, *id).div_ceil(RACK);
@@ -116,11 +129,6 @@ fn add_racks(world: &World, place: &mut Vec<PartSpec>, gate: i16, flights: &[u8]
         }
         *place = with_rack;
     }
-}
-
-fn early_bags(world: &World, flight: u8) -> usize {
-    let flight = world.flights.get(flight);
-    flight.arrivals.iter().filter(|arrival| arrival.tick < flight.open).count()
 }
 
 /// From the first bag of a flight until its last one has left the rack.

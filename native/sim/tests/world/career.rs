@@ -54,6 +54,44 @@ fn offers_are_never_signed_twice_and_only_at_night() {
     assert!(table.world.apply(by_day).is_err());
 }
 
+/// Signs the first offer of the night and runs `days` days on which nothing arrives.
+fn let_everybody_down(table: &mut Table, days: usize) {
+    let offer = table.world.books.offers[0].clone();
+    table.world.apply(Command::SignContract { contract: offer }).unwrap();
+    for _ in 0..days {
+        table.open();
+        table.run_day();
+    }
+}
+
+#[test]
+fn an_airline_leaves_after_three_bad_days_and_may_come_back() {
+    let mut table = delivering();
+    table.open();
+    table.run_day();
+    let first = table.world.books.signed[0].contract.clone();
+    let everything = table.world.layout.iter().map(|(_, part)| &part.spec);
+    let remove = everything.filter(|spec| !spec.kind.is_fixed()).map(|spec| spec.cell).collect();
+    table.world.apply(Command::Edit { remove, place: Vec::new() }).unwrap();
+    let_everybody_down(&mut table, 2);
+    assert_eq!(table.world.books.signed.len(), 2);
+    let days_left = |table: &Table| -> Vec<u8> {
+        table.world.report().unwrap().contracts.iter().map(|contract| contract.days_left).collect()
+    };
+    assert_eq!(days_left(&table), [1, 1]);
+    table.open();
+    table.run_day();
+    assert_eq!(days_left(&table), [0, 0]);
+    // One of them has to stay, or no plane would ever come again.
+    assert_eq!(table.world.books.signed.len(), 1);
+    assert!(table.world.books.stamped_before.contains(&first));
+    assert!(table.world.books.offers.contains(&first), "it asks again");
+    let stamps = table.world.books.stamps;
+    table.world.apply(Command::SignContract { contract: first.clone() }).unwrap();
+    assert!(table.world.books.signed.iter().any(|it| it.contract == first && it.stamped));
+    assert_eq!(table.world.books.stamps, stamps, "its stamp was given long ago");
+}
+
 #[test]
 fn an_unlock_costs_a_stamp_and_opens_its_parts() {
     let mut table = Table::new(content("puddleton"));
