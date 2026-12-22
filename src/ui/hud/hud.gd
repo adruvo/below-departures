@@ -1,0 +1,77 @@
+class_name Hud
+extends Control
+## Everything that lies over the running airport. Holds the panels and their places; what
+## buttons mean is decided by the game.
+
+const EDGE: float = 20.0
+
+var purse: PursePanel = PursePanel.new()
+var clock: ClockPanel = ClockPanel.new()
+var board: DeparturesBoard = DeparturesBoard.new()
+var bar: BuildBar = BuildBar.new()
+var part: PartPanel = PartPanel.new()
+var blueprints: BlueprintPanel = BlueprintPanel.new()
+var radial: RadialMenu = RadialMenu.new()
+var hint: HintCard = HintCard.new()
+var menu_button: Button
+
+var _airport: Airport
+var _right: VBoxContainer
+
+
+func set_up(airport: Airport, tool: BuildTool) -> void:
+	name = "Hud"
+	_airport = airport
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var left: VBoxContainer = Ui.column(self, 12)
+	left.position = Vector2(EDGE, EDGE)
+	left.add_child(purse)
+	purse.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	left.add_child(board)
+	board.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	board.set_up(airport)
+	var top: HBoxContainer = Ui.row(self)
+	top.alignment = BoxContainer.ALIGNMENT_CENTER
+	_dock(top, Control.PRESET_TOP_WIDE)
+	top.add_child(clock)
+	_right = Ui.column(self, 12)
+	_dock(_right, Control.PRESET_TOP_RIGHT)
+	_right.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	menu_button = Ui.button(_right, "", &"ToolButton")
+	menu_button.icon = Ui.icon("menu")
+	menu_button.expand_icon = true
+	menu_button.custom_minimum_size = Vector2(60.0, 60.0)
+	menu_button.size_flags_horizontal = Control.SIZE_SHRINK_END
+	menu_button.focus_mode = Control.FOCUS_NONE
+	_right.add_child(part)
+	part.size_flags_horizontal = Control.SIZE_SHRINK_END
+	part.set_up(airport, tool)
+	_right.add_child(blueprints)
+	blueprints.size_flags_horizontal = Control.SIZE_SHRINK_END
+	var bottom: VBoxContainer = Ui.column(self, 14)
+	_dock(bottom, Control.PRESET_BOTTOM_WIDE)
+	bottom.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	bottom.add_child(hint)
+	hint.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	bottom.add_child(bar)
+	bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	bar.set_up(airport, tool)
+	var cursor: CursorLabel = CursorLabel.new()
+	add_child(cursor)
+	cursor.set_up(tool)
+	add_child(radial)
+
+
+func refresh() -> void:
+	purse.show_books(_airport.sim.books(), Fields.whole(_airport.map, "goal"))
+	bar.refresh()
+
+
+## Whether a panel that takes the focus of a pad is open.
+func has_open_panel() -> bool:
+	return part.visible or blueprints.visible or radial.visible
+
+
+static func _dock(control: Control, preset: Control.LayoutPreset) -> void:
+	control.set_anchors_and_offsets_preset(preset, Control.PRESET_MODE_MINSIZE, int(EDGE))

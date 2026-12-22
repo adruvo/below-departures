@@ -1,0 +1,170 @@
+class_name PartPanel
+extends PanelContainer
+## Everything about the part the player pointed at: what it does, its rule or its preferred
+## side, and the ways to turn or remove it.
+
+signal closed
+
+## Sides a merge or splitter can prefer: name in the simulation and text.
+const MERGE_SIDES: Dictionary[String, String] = {
+	"": "SIDE_TURNS", "back": "SIDE_BACK", "left": "SIDE_LEFT", "right": "SIDE_RIGHT"
+}
+const SPLIT_SIDES: Dictionary[String, String] = {
+	"": "SIDE_TURNS", "front": "SIDE_FRONT", "left": "SIDE_LEFT", "right": "SIDE_RIGHT"
+}
+const WITH_RULE: PackedStringArray = ["diverter", "sorter_exit"]
+const WITH_MIRROR: PackedStringArray = ["crossing", "diverter", "scanner", "sorter_exit"]
+const WITH_SIDES: PackedStringArray = ["belt", "fast_belt", "express_belt"]
+
+var _airport: Airport
+var _tool: BuildTool
+var _part: Dictionary = {}
+var _content: VBoxContainer
+var _editor: RuleEditor
+
+
+func set_up(airport: Airport, tool: BuildTool) -> void:
+	_airport = airport
+	_tool = tool
+	theme_type_variation = &"BoardPanel"
+	_content = Ui.column(self, 12)
+	visible = false
+	tool.selected.connect(show_part)
+	airport.machine_changed.connect(_on_machine_changed)
+
+
+## Opens for a part as SimWorld.part_at describes it, closes for {}.
+func show_part(part: Dictionary) -> void:
+	var was_open: bool = visible
+	_part = part
+	_editor = null
+	Ui.clear(_content)
+	visible = not part.is_empty()
+	if not visible:
+		if was_open:
+			closed.emit()
+		return
+	_build(str(part["kind"]))
+	if not was_open:
+		Juice.fade_in(self, 0.12)
+	if InputHints.device == InputGlyphs.Device.GAMEPAD:
+		_focus_first()
+
+
+func rule_editor() -> RuleEditor:
+	return _editor
+
+
+func part() -> Dictionary:
+	return _part
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if visible and event.is_action_pressed(&"ui_cancel"):
+		get_viewport().set_input_as_handled()
+		_close()
+
+
+func _build(kind: String) -> void:
+	var head: HBoxContainer = Ui.row(_content, 14)
+	if PartCatalog.LAY.has(kind):
+		Ui.picture(head, PartCatalog.thumbnail(kind), 64.0)
+	var title: Label = Ui.label(head, PartCatalog.title(kind), &"PanelTitle")
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var close: Button = Ui.button(head, "", &"ToolButton", _close)
+	close.icon = Ui.icon("close")
+	close.custom_minimum_size = Vector2(44.0, 44.0)
+	close.expand_icon = true
+	close.focus_mode = Control.FOCUS_NONE
+	if WITH_RULE.has(kind):
+		_editor = RuleEditor.new()
+		_content.add_child(_editor)
+		_editor.set_up(_airport, RuleText.rule_of(_part))
+		_editor.changed.connect(_on_rule_changed)
+	else:
+		Ui.paragraph(_content, PartCatalog.explanation(kind), &"DimLabel", RuleEditor.WIDTH)
+	if WITH_SIDES.has(kind) and _entry_count() > 1:
+		_add_sides("SIDE_MERGE_TITLE", MERGE_SIDES)
+	elif kind == "splitter":
+		_add_sides("SIDE_SPLIT_TITLE", SPLIT_SIDES)
+	if PartCatalog.LAY.has(kind):
+		_add_actions(kind)
+
+
+func _add_sides(title: String, sides: Dictionary[String, String]) -> void:
+	Ui.label(_content, title, &"SectionLabel")
+	var row: HFlowContainer = Ui.flow(_content)
+	row.custom_minimum_size.x = RuleEditor.WIDTH
+	var config: Variant = _part.get("config")
+	var now: String = ""
+	if config is Dictionary:
+		var fields: Dictionary = config
+		now = str(fields["first"]) if fields.get("first") != null else ""
+	for side: String in sides:
+		var button: Button = Ui.button(row, sides[side], &"ChipButton", _on_side.bind(side))
+		button.toggle_mode = true
+		button.set_pressed_no_signal(side == now)
+
+
+func _add_actions(kind: String) -> void:
+	var row: HBoxContainer = Ui.row(_content, 10)
+	if WITH_MIRROR.has(kind):
+		Ui.button(row, "PANEL_MIRROR", &"ChipButton", _on_mirror)
+	Ui.button(row, "PANEL_REMOVE", &"ChipButton", _on_remove)
+
+
+## Sides from which belts lead into this one.
+func _entry_count() -> int:
+	return Fields.whole(_part, "entries")
+
+
+func _focus_first() -> void:
+	if _editor != null:
+		UiOverlay.focus(_editor.first_answer())
+		return
+	var buttons: Array[Node] = _content.find_children("*", "Button", true, false)
+	for node: Node in buttons:
+		var button: Button = node
+		if button.focus_mode == Control.FOCUS_ALL:
+			UiOverlay.focus(button)
+			return
+
+
+func _on_rule_changed(rule: Dictionary) -> void:
+	if _tool.configure(Fields.cell(_part), {"rule": rule}):
+		Audio.play_sfx(&"rule")
+
+
+func _on_side(side: String) -> void:
+	var first: Variant = null if side.is_empty() else side
+	if _tool.configure(Fields.cell(_part), {"first": first}):
+		_reload()
+
+
+func _on_mirror() -> void:
+	var turned: Dictionary = {}
+	for field: String in ["kind", "cell", "dir", "config"]:
+		turned[field] = _part[field]
+	turned["mirror"] = not Fields.flag(_part, "mirror")
+	_airport.order({"do": "edit", "place": [turned]})
+	_reload()
+
+
+func _on_remove() -> void:
+	_tool.cell = Fields.cell(_part)
+	_tool.erase_here()
+	_close()
+
+
+func _reload() -> void:
+	show_part(_airport.sim.part_at(Fields.cell(_part)))
+
+
+## Undo may have taken the part away.
+func _on_machine_changed() -> void:
+	if visible and _airport.sim.part_at(Fields.cell(_part)).is_empty():
+		_close()
+
+
+func _close() -> void:
+	_tool.selected.emit({})

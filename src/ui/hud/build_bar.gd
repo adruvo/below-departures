@@ -1,0 +1,134 @@
+class_name BuildBar
+extends PanelContainer
+## All tools in a row at the bottom. Parts that are still locked are not there.
+
+signal blueprints_pressed
+signal heat_pressed
+
+const KEYS: String = "123456789"
+
+var _tool: BuildTool
+var _airport: Airport
+var _parts: HBoxContainer
+var _buttons: Dictionary[String, ToolButton] = {}
+var _tools: Dictionary[String, ToolButton] = {}
+var _modes: Dictionary[int, ToolButton] = {}
+var _heat: ToolButton
+var _undo: ToolButton
+var _redo: ToolButton
+var _known: Array = []
+
+
+func set_up(airport: Airport, tool: BuildTool) -> void:
+	_airport = airport
+	_tool = tool
+	theme_type_variation = &"BoardPanel"
+	var row: HBoxContainer = Ui.row(self, 20)
+	_parts = Ui.row(row, 6)
+	var tools: HBoxContainer = Ui.row(row, 6)
+	_modes[BuildTool.Mode.ERASE] = _add(tools, "erase", "TOOL_ERASE", &"remove", _on_erase)
+	_modes[BuildTool.Mode.COPY] = _add(tools, "copy", "TOOL_COPY", &"copy_area", _on_copy)
+	_add(tools, "blueprint", "TOOL_BLUEPRINTS", &"", blueprints_pressed.emit).toggle_mode = false
+	_undo = _add(tools, "undo", "TOOL_UNDO", &"undo", tool.undo)
+	_redo = _add(tools, "redo", "TOOL_REDO", &"redo", tool.redo)
+	_undo.toggle_mode = false
+	_redo.toggle_mode = false
+	_heat = _add(tools, "heat", "TOOL_HEAT", &"show_heat", heat_pressed.emit)
+	tool.changed.connect(_refresh_tool)
+	refresh()
+
+
+## After money or unlocked parts changed.
+func refresh() -> void:
+	var books: Dictionary = _airport.sim.books()
+	var open: Array = Fields.list(books, "parts")
+	if open != _known:
+		_known = open
+		_list_parts(open)
+	for kind: String in _buttons:
+		_buttons[kind].show_purse(Fields.whole(books, "money"))
+	_undo.disabled = not _airport.sim.can_undo()
+	_redo.disabled = not _airport.sim.can_redo()
+	_refresh_tool()
+
+
+func show_heat(on: bool) -> void:
+	_heat.set_pressed_no_signal(on)
+
+
+## The button of a part, null while it is locked. Hints point at it.
+func button_of(kind: String) -> ToolButton:
+	return _buttons.get(kind)
+
+
+## The button of a tool that is not a part, by the name of its icon.
+func button_of_tool(icon_name: String) -> ToolButton:
+	return _tools[icon_name]
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	var key: InputEventKey = event
+	if not key.pressed or key.echo or key.is_command_or_control_pressed():
+		return
+	var number: int = key.physical_keycode - KEY_1
+	if number >= 0 and number < _buttons.size() and number < KEYS.length():
+		var kind: String = _buttons.keys()[number]
+		_take(kind)
+		get_viewport().set_input_as_handled()
+
+
+func _list_parts(open: Array) -> void:
+	Ui.clear(_parts)
+	_buttons.clear()
+	for kind: String in PartCatalog.kinds():
+		if not open.has(kind):
+			continue
+		var key: String = KEYS[_buttons.size()] if _buttons.size() < KEYS.length() else ""
+		var tip: String = (
+			"%s\n%s" % [tr(PartCatalog.title(kind)), tr(PartCatalog.explanation(kind))]
+		)
+		var button: ToolButton = ToolButton.create(
+			PartCatalog.thumbnail(kind), tip, key, PartCatalog.cost(kind)
+		)
+		button.pressed.connect(_take.bind(kind))
+		_parts.add_child(button)
+		_buttons[kind] = button
+
+
+func _add(
+	parent: Control, icon_name: String, tip: String, action: StringName, on_press: Callable
+) -> ToolButton:
+	var key: String = InputHints.glyph(action) if not action.is_empty() else ""
+	var button: ToolButton = ToolButton.create(Ui.icon(icon_name), tip, key, 0)
+	button.pressed.connect(on_press)
+	parent.add_child(button)
+	_tools[icon_name] = button
+	return button
+
+
+func _take(kind: String) -> void:
+	if _tool.kind == kind:
+		_tool.put_away()
+	else:
+		_tool.take_part(kind)
+
+
+func _on_erase() -> void:
+	if _tool.mode == BuildTool.Mode.ERASE:
+		_tool.put_away()
+	else:
+		_tool.take_eraser()
+
+
+func _on_copy() -> void:
+	if _tool.mode == BuildTool.Mode.COPY:
+		_tool.put_away()
+	else:
+		_tool.take_copier()
+
+
+func _refresh_tool() -> void:
+	for kind: String in _buttons:
+		_buttons[kind].set_pressed_no_signal(_tool.kind == kind)
+	for mode: int in _modes:
+		_modes[mode].set_pressed_no_signal(_tool.mode == mode)
