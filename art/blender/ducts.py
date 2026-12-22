@@ -1,8 +1,8 @@
 """The low ceiling: what hangs over a hall that was never meant to be one.
 
-`duct_a`, `duct_b` and `duct_c` are 2 by 2 tiles around their origin and join along x: the air duct
-at y = 0.55, the red pipe at y = -0.25 and the cable tray at y = -0.72 go on in the next one. All of
-it hangs between 1.75 and 2.3, only the wires go up. `duct_edge` is 2 tiles long, along x.
+`duct_a`, `duct_b` and `duct_c` are 2 by 2 tiles around their origin and join along x: air duct,
+red pipe and cable tray go on in the next one, in one bundle over the edge between two tiles, so that
+two thirds of the floor below stay open. All of it hangs between 1.75 and 2.3, only the wires go up. `duct_edge` is 2 tiles long, along x.
 """
 
 import math
@@ -14,7 +14,7 @@ AIR, BAND = "b9c4cb", "7f8c95"
 WATER, COPPER, WARM = "d8402f", "c9783f", "ffc46b"
 CABLES = ("2f8fe0", "f2b705", "2fa36b")
 CEILING = 5.0
-DUCT, PIPE, TRAY = 0.55, -0.25, -0.72
+DUCT, PIPE, TRAY = 0.25, 0.04, -0.2
 
 
 def _wires(m, a, b):
@@ -26,32 +26,32 @@ def _wires(m, a, b):
 
 
 def _duct(m, x0, x1):
-    m.box(((x0 + x1) / 2, DUCT, 2.06), (x1 - x0, 0.36, 0.26), AIR, "paint", 0.03)
+    m.box(((x0 + x1) / 2, DUCT, 2.06), (x1 - x0, 0.26, 0.24), AIR, "paint", 0.03)
     for x in (x0 + 0.03, x1 - 0.03):
-        m.box((x, DUCT, 2.06), (0.05, 0.41, 0.31), BAND, "paint", 0.01)
+        m.box((x, DUCT, 2.06), (0.05, 0.31, 0.29), BAND, "paint", 0.01)
 
 
-def _pipe(m, x0, x1, y=PIPE, z=2.14, radius=0.05, color=WATER):
+def _pipe(m, x0, x1, y=PIPE, z=2.14, radius=0.042, color=WATER):
     m.tube((x0, y, z), (x1, y, z), radius, color, "paint", 10)
 
 
 def _tray(m, x0, x1):
-    for side in (-0.13, 0.13):
+    for side in (-0.095, 0.095):
         m.box(((x0 + x1) / 2, TRAY + side, 1.93), (x1 - x0, 0.018, 0.09), YELLOW, "paint", 0)
     steps = round((x1 - x0) / 0.25)
     for step in range(steps):
-        m.box((x0 + (step + 0.5) * (x1 - x0) / steps, TRAY, 1.9), (0.035, 0.26, 0.018), YELLOW, "paint", 0)
+        m.box((x0 + (step + 0.5) * (x1 - x0) / steps, TRAY, 1.9), (0.035, 0.19, 0.018), YELLOW, "paint", 0)
     for index, color in enumerate(CABLES):
-        m.tube((x0, TRAY - 0.07 + index * 0.07, 1.935), (x1, TRAY - 0.07 + index * 0.07, 1.935), 0.026, color, "cloth", 6)
+        m.tube((x0, TRAY - 0.05 + index * 0.05, 1.935), (x1, TRAY - 0.05 + index * 0.05, 1.935), 0.02, color, "cloth", 6)
 
 
 def _trapeze(m, x):
     """A steel channel that carries all three."""
-    m.box((x, -0.06, 1.86), (0.05, 1.72, 0.04), GRAPHITE, "paint", 0.006)
-    for y in (-0.9, 0.78):
+    m.box((x, 0.03, 1.86), (0.05, 0.92, 0.04), GRAPHITE, "paint", 0.006)
+    for y in (-0.4, 0.46):
         m.tube((x, y, 1.85), (x, y, 2.3), 0.014, STEEL, "metal", 6)
     m.box((x, PIPE, 1.98), (0.03, 0.03, 0.24), STEEL, "metal", 0)
-    _wires(m, (x, -0.9), (x, 0.78))
+    _wires(m, (x, -0.4), (x, 0.46))
 
 
 def duct_a():
@@ -76,12 +76,12 @@ def duct_b():
     _pipe(m, -1, 1)
     _tray(m, -1, 1)
     _trapeze(m, -0.55)
-    m.tube((0.42, 0.4, 2.04), (0.42, 0.02, 2.04), 0.11, AIR, "paint", 14)
-    m.tube((0.42, 0.06, 2.04), (0.42, 0.0, 2.04), 0.13, BAND, "paint", 14)
-    m.tube((0.42, 0.02, 2.04), (0.42, -0.01, 2.04), 0.1, DARK, "paint", 14)
-    m.box((0.42, DUCT, 2.2), (0.42, 0.24, 0.03), GRAPHITE, "paint", 0.008)
+    m.tube((0.42, 0.3, 2.04), (0.42, 0.56, 2.04), 0.09, AIR, "paint", 14)
+    m.tube((0.42, 0.52, 2.04), (0.42, 0.58, 2.04), 0.11, BAND, "paint", 14)
+    m.tube((0.42, 0.56, 2.04), (0.42, 0.59, 2.04), 0.08, DARK, "paint", 14)
+    m.box((0.42, DUCT, 2.2), (0.42, 0.2, 0.03), GRAPHITE, "paint", 0.008)
     for step in range(4):
-        m.box((0.28 + step * 0.095, DUCT, 2.22), (0.03, 0.2, 0.014), BAND, "paint", 0)
+        m.box((0.28 + step * 0.095, DUCT, 2.22), (0.03, 0.16, 0.014), BAND, "paint", 0)
     m.tube((-0.1, PIPE - 0.1, 2.14), (-0.1, PIPE + 0.1, 2.14), 0.085, WHITE, "paint", 12)
     m.tube((-0.1, PIPE, 2.16), (-0.1, PIPE, 2.27), 0.014, STEEL, "metal", 6)
     for step in range(10):
@@ -99,12 +99,12 @@ def duct_c():
     _pipe(m, -1, 1)
     _tray(m, -1, 1)
     _trapeze(m, 0.62)
-    m.tube((-0.32, DUCT, 2.04), (0.32, DUCT, 2.04), 0.25, "2f8f86", "paint", 20, bevel=0.02)
+    m.tube((-0.32, DUCT, 2.04), (0.32, DUCT, 2.04), 0.2, "2f8f86", "paint", 20, bevel=0.02)
     for x in (-0.24, 0.24):
-        m.tube((x - 0.025, DUCT, 2.04), (x + 0.025, DUCT, 2.04), 0.265, WHITE, "paint", 20)
-    m.box((0, DUCT, 2.27), (0.2, 0.16, 0.06), YELLOW, "paint", 0.012)
+        m.tube((x - 0.025, DUCT, 2.04), (x + 0.025, DUCT, 2.04), 0.213, WHITE, "paint", 20)
+    m.box((0, DUCT, 2.24), (0.2, 0.14, 0.06), YELLOW, "paint", 0.012)
     m.tube((-0.55, -1, 2.24), (-0.55, 1, 2.24), 0.032, COPPER, "metal", 8)
-    for y in (-0.5, 0.1):
+    for y in (-0.6, 0.6):
         m.box((-0.55, y, 2.24), (0.09, 0.05, 0.09), COPPER, "metal", 0.012)
     m.box((0.1, TRAY, 1.83), (0.9, 0.12, 0.05), WHITE, "paint", 0.012)
     m.box((0.1, TRAY, 1.8), (0.84, 0.08, 0.016), WARM, "lamp", 0)
