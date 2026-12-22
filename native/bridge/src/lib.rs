@@ -259,6 +259,18 @@ impl SimWorld {
         views.iter().map(to_variant).collect()
     }
 
+    /// What the board announces for the day, empty on a quiet one: see `sim::trouble::Trouble`.
+    #[func]
+    fn trouble(&self) -> VarDictionary {
+        self.world().trouble.as_ref().map(to_dictionary).unwrap_or_default()
+    }
+
+    /// The belt whose motor smokes or stands still, empty when all are fine.
+    #[func]
+    fn failing(&self) -> VarDictionary {
+        self.world().failing.as_ref().map(to_dictionary).unwrap_or_default()
+    }
+
     /// Diverters and sorter exits with their rules, for the signs above them.
     #[func]
     fn signs(&self) -> Array<Variant> {

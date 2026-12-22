@@ -7,6 +7,10 @@ const LEVEL: float = 5.0
 const MOON: Color = Color(0.5, 0.62, 1.0)
 const SUNRISE: float = 5.6
 const SUNSET: float = 20.3
+## Fog lies upstairs, the machine below stays clear. How much
+## denser it gets per unit of height, and how fast it comes.
+const FOG_DENSITY: float = -0.14
+const FOG_SPEED: float = 0.5
 
 var _look: AirportLook
 var _sun: DirectionalLight3D
@@ -15,6 +19,7 @@ var _sky: ShaderMaterial
 var _pit: LampView = LampView.new()
 ## The hour on show.
 var _hour: float = -1.0
+var _fog: float = 0.0
 var _apron_lamps: Array[SpotLight3D] = []
 
 
@@ -41,6 +46,10 @@ func _ready() -> void:
 	_environment.glow_intensity = 0.55
 	_environment.glow_bloom = 0.04
 	_environment.glow_hdr_threshold = 1.1
+	_environment.fog_mode = Environment.FOG_MODE_EXPONENTIAL
+	_environment.fog_height = LEVEL - 1.6
+	_environment.fog_density = 0.0
+	_environment.fog_sky_affect = 1.0
 	_environment.adjustment_enabled = true
 	_environment.adjustment_contrast = 1.06
 	_environment.adjustment_saturation = 1.16
@@ -77,6 +86,16 @@ func follow(distance: float) -> void:
 	_pit.follow(distance)
 
 
+## `share` 1 is thick fog. It comes and goes slowly.
+func show_fog(share: float, delta: float) -> void:
+	if _fog == share:
+		return
+	_fog = move_toward(_fog, share, delta * FOG_SPEED)
+	_environment.fog_enabled = _fog > 0.0
+	_environment.fog_height_density = FOG_DENSITY * _fog
+	_hour = -1.0
+
+
 ## `hour` of the day, 0 to 24.
 func show_hour(hour: float) -> void:
 	if hour == _hour:
@@ -92,7 +111,10 @@ func show_hour(hour: float) -> void:
 		_look.color("noon", "light"), smoothstep(0.1, 0.6, height)
 	)
 	_sun.light_color = MOON.lerp(sunlight, day)
-	_sun.light_energy = lerpf(0.2, _look.number("strength", "light", 1.5), day)
+	_sun.light_energy = (
+		lerpf(0.2, _look.number("strength", "light", 1.5), day) * (1.0 - 0.45 * _fog)
+	)
+	_environment.fog_light_color = Color(0.2, 0.24, 0.34).lerp(Color(0.8, 0.84, 0.88), day)
 	_environment.ambient_light_energy = lerpf(0.4, _look.number("shade", "light", 0.6), day)
 	_sky.set_shader_parameter("day", day)
 	_sky.set_shader_parameter("dusk", (1.0 - smoothstep(0.1, 0.5, height)) * day)

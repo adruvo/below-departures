@@ -13,6 +13,7 @@ var _hud: Hud = Hud.new()
 var _input: BuildInput = BuildInput.new()
 var _onboarding: Onboarding = Onboarding.new()
 var _night: NightFlow = NightFlow.new()
+var _improvement: Improvement = Improvement.new()
 var _until_save: float = AUTOSAVE_SECONDS
 var _is_closing: bool = false
 
@@ -37,6 +38,8 @@ func _ready() -> void:
 	_night.next_airport_pressed.connect(_on_next_airport)
 	add_child(_onboarding)
 	_onboarding.set_up(view, _hud, tool)
+	add_child(_improvement)
+	_improvement.set_up(view, _hud.hint)
 	var sound: FlowSound = FlowSound.new()
 	add_child(sound)
 	sound.set_up(view)
@@ -106,6 +109,7 @@ func open_day() -> void:
 	if airport.is_day() or not airport.order({"do": "open_day"}).is_empty():
 		return
 	view.pace.paused = false
+	_improvement.put_away()
 	_hud.board.rebuild()
 	store()
 
@@ -177,6 +181,7 @@ func _on_night_ready() -> void:
 	_hud.board.rebuild()
 	_hud.refresh()
 	view.refresh_land()
+	_improvement.show_place()
 	store()
 
 

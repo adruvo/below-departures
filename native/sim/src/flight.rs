@@ -16,6 +16,8 @@ pub struct Arrival {
     pub kind: BagKind,
     pub priority: bool,
     pub flagged: bool,
+    /// Belongs to a football team.
+    pub team: bool,
 }
 
 #[derive(Clone, Debug)]
@@ -93,8 +95,11 @@ impl Flights {
 
     /// Fills the day of flight `id`. The same seed and day give the same bags.
     pub fn schedule(&mut self, content: &Content, id: u8, seed: u64, day: u32) {
+        let def = &content.airport.flights[id as usize];
         let flight = &mut self.list[id as usize];
         flight.active = true;
+        flight.open = seconds(def.open);
+        flight.close = seconds(def.close);
         flight.arrivals = arrivals(content, id, seed, day);
         flight.next = 0;
         flight.loaded = 0;
@@ -212,6 +217,7 @@ fn arrivals(content: &Content, id: u8, seed: u64, day: u32) -> Vec<Arrival> {
                 kind,
                 priority: rng.percent(def.priority),
                 flagged: security && (rng.percent(FLAGGED_PERCENT) || nature == Nature::Sealed),
+                team: false,
             }
         })
         .collect();
@@ -220,4 +226,4 @@ fn arrivals(content: &Content, id: u8, seed: u64, day: u32) -> Vec<Arrival> {
 }
 
 /// Share of bags a scanner sends to the second look.
-const FLAGGED_PERCENT: u32 = 6;
+pub(crate) const FLAGGED_PERCENT: u32 = 6;

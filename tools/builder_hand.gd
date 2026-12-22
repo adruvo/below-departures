@@ -4,6 +4,9 @@ extends RefCounted
 
 const DIRS: PackedStringArray = ["east", "south", "west", "north"]
 const RING: String = "sorter_track"
+const MENDING_DISTANCE: float = 30.0
+const PLANNING_DISTANCE: float = 88.0
+const FARTHEST: float = 150.0
 const Driver: GDScript = preload("res://tools/driver.gd")
 
 var _driver: Driver
@@ -40,6 +43,18 @@ func build(whole_plan: Dictionary) -> int:
 	return _missing(Fields.list(plan, "place"))
 
 
+## Stops the clock and draws a new belt over the one that smokes. Returns whether it helped.
+func mend(cell: Vector2i) -> bool:
+	await _driver.key(KEY_SPACE)
+	await _look_at_floor(cell)
+	_game.view.rig.look_at_cell(Vector2(Floors.flat(cell)), MENDING_DISTANCE, 16.0)
+	await _driver.wait(0.9)
+	await _place(_game.airport.sim.part_at(cell))
+	await _driver.key(KEY_ESCAPE)
+	await _driver.key(KEY_SPACE)
+	return _game.airport.sim.failing().is_empty()
+
+
 ## All parts that stand on one floor, kind by kind, then their rules.
 func _build_floor(parts: Array) -> void:
 	if parts.is_empty():
@@ -56,11 +71,17 @@ func _build_floor(parts: Array) -> void:
 		await _draw_ring(kinds[RING])
 		kinds.erase(RING)
 	for kind: String in kinds:
+		kinds[kind].sort_custom(_turns_before)
 		for part: Dictionary in kinds[kind]:
 			await _place(part)
 	_game.tool.put_away()
 	for part: Dictionary in parts:
 		await _set_rule(part)
+
+
+## Parts that look the same way one after the other: that saves turning them.
+static func _turns_before(one: Dictionary, other: Dictionary) -> bool:
+	return str([one["dir"], one["mirror"]]) < str([other["dir"], other["mirror"]])
 
 
 ## The key for the other floor, and the time the camera takes to get there.
@@ -97,9 +118,28 @@ func _buy(parcel: int) -> void:
 func _see_everything() -> void:
 	if not _game.hud().board.is_folded():
 		await _driver.press(_game.hud().board.fold_button())
+	var hint: HintCard = _game.hud().hint
+	if hint.visible and hint.done_button().visible:
+		await _driver.press(hint.done_button())
 	var rig: CameraRig = _game.view.rig
-	rig.look_at_cell(Vector2(_game.airport.size) * 0.5 + Vector2(0.0, -1.0), 88.0, 20.0)
+	var distance: float = PLANNING_DISTANCE
+	_look_down(rig, distance)
+	while _is_under_the_bar() and distance < FARTHEST:
+		distance += 4.0
+		_look_down(rig, distance)
 	await _driver.wait(0.9)
+
+
+func _look_down(rig: CameraRig, distance: float) -> void:
+	rig.look_at_cell(Vector2(_game.airport.size) * 0.5 + Vector2(0.0, -1.0), distance, 20.0)
+	rig.cut()
+
+
+## Whether the last row of the hall lies behind the tools at the bottom of the screen.
+func _is_under_the_bar() -> bool:
+	var size: Vector2i = _game.airport.size
+	var bar: float = _game.hud().bar.global_position.y
+	return maxf(screen(Vector2i(0, size.y)).y, screen(size).y) > bar
 
 
 ## Where a field is on the screen.

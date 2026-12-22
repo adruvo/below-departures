@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 use crate::bag::{BagKind, Nature};
 use crate::grid::{Area, Cell, Dir};
 use crate::part::{PartKind, PartSpec};
+use crate::trouble::Troubles;
 use crate::units::{HALF, LONGEST_BAG, seconds};
 
 /// Flights fit into rules and stands; more would not fit on a board either.
@@ -144,6 +145,8 @@ pub struct Airport {
     pub signed: Vec<String>,
     #[serde(default)]
     pub built: Vec<PartSpec>,
+    #[serde(default)]
+    pub troubles: Option<Troubles>,
     /// Contracts on target on one day that finish the airport.
     pub goal: u32,
     pub medals: Medals,
@@ -236,6 +239,9 @@ impl Content {
         }
         if airport.clock.0 >= airport.clock.1 || airport.day_seconds == 0 {
             problems.push("the day has no length".into());
+        }
+        if airport.troubles.as_ref().is_some_and(|plan| plan.every == 0 || plan.kinds.is_empty()) {
+            problems.push("trouble without a kind or a rhythm".into());
         }
         if !airport.parcels.iter().any(|parcel| parcel.cost == 0) {
             problems.push("no ground to start on".into());

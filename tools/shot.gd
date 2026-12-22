@@ -50,7 +50,7 @@ func _run() -> void:
 	view.set_up(airport)
 	view.show_floor(_options["floor"].to_int())
 	_aim(view)
-	var end: float = _options["seconds"].to_float()
+	var end: float = _end_of(airport)
 	while airport.is_day() and airport.now() < end - LEAD:
 		airport.run(STEPS_A_FRAME)
 	# The picture plays the last part, so that planes and people are where they belong.
@@ -79,6 +79,17 @@ func _play_until_day(airport: Airport) -> void:
 		assert(problem.is_empty(), problem)
 		while day < _options["day"].to_int() - 1 and airport.is_day():
 			airport.run(STEPS_A_FRAME)
+
+
+## "seconds=trouble+8" is eight seconds after the trouble of the day began.
+func _end_of(airport: Airport) -> float:
+	var parts: PackedStringArray = _options["seconds"].split("trouble")
+	if parts.size() == 1:
+		return parts[0].to_float()
+	var trouble: Dictionary = airport.sim.trouble()
+	print(trouble, airport.sim.failing())
+	var begins: float = Fields.number(trouble, "at" if trouble.has("at") else "from")
+	return begins / Airport.TICKS_PER_SECOND + parts[1].to_float()
 
 
 func _aim(view: AirportView) -> void:

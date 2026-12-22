@@ -52,6 +52,10 @@ func point_at(target: Control) -> void:
 		_pointing_at = target
 
 
+func done_button() -> Button:
+	return _done
+
+
 func current() -> String:
 	return _text.text if visible else ""
 

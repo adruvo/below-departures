@@ -26,6 +26,8 @@ pub const FLAG_SUSPICIOUS: u32 = 256;
 /// Above the flags: which of the eight coats the bag has. Its owner chose it, it means nothing.
 pub const COAT: u32 = 512;
 const COATS: u32 = 8;
+/// The red one in `COATS` of bag.gdshaderinc.
+const TEAM_COAT: u32 = 2;
 /// The door of its plane closes soon.
 pub const FLAG_HURRY: u32 = COAT * COATS;
 /// Something is wrong with the bag itself: broken, torn or fed up.
@@ -175,7 +177,7 @@ impl Snapshot {
         flags += if bag.priority { FLAG_PRIORITY } else { 0 };
         flags += if world.flights.is_late(bag.flight) { FLAG_LATE } else { 0 };
         flags += if bag.screening == Screening::Suspicious { FLAG_SUSPICIOUS } else { 0 };
-        flags += coat(bag.serial) * COAT;
+        flags += if bag.team { TEAM_COAT } else { coat(bag.serial) } * COAT;
         let hurry =
             world.flights.ticks_to_close(bag.flight).is_some_and(|ticks| ticks < HURRY_TICKS);
         flags += if hurry { FLAG_HURRY } else { 0 };

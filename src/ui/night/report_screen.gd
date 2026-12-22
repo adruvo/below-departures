@@ -1,12 +1,11 @@
 class_name ReportScreen
 extends NightScreen
-## What the day brought: bags, reasons, contracts, money, medals.
+## What the day brought: bags, reasons, contracts, money, medals, and one thing
+## to do better.
 
-const MEDALS: PackedStringArray = ["MEDAL_ON_TIME", "MEDAL_COMPACT", "MEDAL_ENERGY"]
-const MEDAL_COLORS: PackedStringArray = ["3a3f49", "c98a55", "c9d2dc", "ffc72c"]
 const COLUMN: float = 560.0
-## Height of everything around the numbers.
-const FRAME: float = 330.0
+## Free above and below the page.
+const MARGIN: float = 24.0
 ## Contracts that are listed one by one, unless more of them failed.
 const MOST_CONTRACTS: int = 7
 const COUNT_SECONDS: float = 0.9
@@ -35,10 +34,10 @@ func _build() -> void:
 	_add_result(left)
 	_add_losses(left)
 	_add_flights(left)
+	_add_medals(left)
 	_add_contracts(right)
 	_add_money(right)
-	if Fields.flag(_report, "goal_reached"):
-		_add_medals(right)
+	_add_tip()
 	_way_on("REPORT_NEXT")
 
 
@@ -61,7 +60,8 @@ func _scroll() -> ScrollContainer:
 
 func _fit(scroll: ScrollContainer) -> void:
 	var content: Control = scroll.get_child(0)
-	var room: float = get_viewport_rect().size.y - FRAME
+	var around: float = _panel.get_combined_minimum_size().y - scroll.custom_minimum_size.y
+	var room: float = get_viewport_rect().size.y - around - 2.0 * MARGIN
 	scroll.custom_minimum_size.y = minf(content.get_combined_minimum_size().y, room)
 
 
@@ -98,9 +98,6 @@ func _add_losses(parent: Control) -> void:
 			str(Fields.whole(losses, reason)),
 			Palette.negative()
 		)
-	var slowest: Variant = _report.get("slowest")
-	if slowest != null:
-		Ui.paragraph(parent, "REPORT_HEAT_HINT", &"DimLabel", COLUMN)
 
 
 func _add_money(parent: Control) -> void:
@@ -190,13 +187,23 @@ func _add_flights(parent: Control) -> void:
 
 func _add_medals(parent: Control) -> void:
 	Ui.label(parent, "REPORT_MEDALS", &"SectionLabel")
-	var row: HBoxContainer = Ui.row(parent, 28)
-	var medals: Array = Fields.list(_report, "medals")
-	for index: int in MEDALS.size():
-		var level: int = medals[index]
-		var box: HBoxContainer = Ui.row(row, 6)
-		Ui.picture(box, Ui.icon("medal"), 44.0).modulate = Color(MEDAL_COLORS[level])
-		Ui.label(box, MEDALS[index], &"DimLabel")
+	MedalRows.add_progress(parent, _airport, _report)
+	if not Fields.flag(_report, "goal_reached"):
+		Ui.paragraph(parent, "REPORT_MEDALS_LATER", &"DimLabel", COLUMN)
+
+
+## What to do about the day, under everything else and never scrolled away.
+func _add_tip() -> void:
+	var tip: Variant = _report.get("tip")
+	var sign_panel: PanelContainer = Ui.panel(_page, &"SignPanel")
+	var words: VBoxContainer = Ui.column(sign_panel, 2)
+	Ui.label(words, "REPORT_TIP", &"SignLabel").add_theme_font_size_override("font_size", 16)
+	var text: String = tr("TIP_NOTHING_LEFT")
+	if tip is Dictionary:
+		var found: Dictionary = tip
+		text = TipText.sentence(found)
+	var line: Label = Ui.paragraph(words, text, &"SignLabel", COLUMN * 2.0)
+	line.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 
 
 func _line(parent: Control, text: String, value: String, color: Color) -> void:

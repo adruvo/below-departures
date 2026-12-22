@@ -26,6 +26,7 @@ fn main() {
         let wish = wish.as_deref().map(|contract| Wish { contract, keeps_room });
         bot::prepare(&mut world, wish);
         let built = world.books.money;
+        let trouble = world.trouble;
         let peak = watch_day(&mut world);
         let Some(report) = world.report() else { break };
         let met = report.contracts.iter().filter(|contract| contract.met).count();
@@ -62,6 +63,7 @@ fn main() {
             })
             .collect();
         println!("     losses {:?} {}", report.losses, short.join(", "));
+        println!("     trouble {trouble:?} tip {:?}", report.tip);
         let wish_done = wish.is_none_or(|wish| world.books.has_signed(wish.contract));
         if world.books.finished && wish_done {
             break;
@@ -81,6 +83,7 @@ fn watch_day(world: &mut World) -> (usize, usize) {
         return (0, 0);
     }
     while world.time == Time::Day {
+        bot::tend(world);
         world.step();
         world.drain_events();
         world.drain_motions();

@@ -66,10 +66,20 @@ pub fn run_day(world: &mut World) {
         return;
     }
     while world.time == Time::Day {
+        tend(world);
         world.step();
         world.drain_events();
         world.drain_motions();
     }
+}
+
+/// What the bot does while the airport is open: it gives a smoking belt a new motor.
+pub fn tend(world: &mut World) {
+    let Some(failing) = world.failing else { return };
+    let belt = world.layout.part_at(failing.cell).map(|part| part.spec.clone());
+    let mended =
+        world.apply(Command::Edit { remove: Vec::new(), place: belt.into_iter().collect() });
+    debug_assert_eq!(mended, Ok(()));
 }
 
 /// A whole night: spends stamps, signs what the airport can carry, buys land and builds.

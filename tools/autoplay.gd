@@ -15,6 +15,8 @@ const MOST_DAYS: int = 16
 ## The quickest speed is not enough to sit through forty days; the test lets the clock of the
 ## engine run faster too.
 const HASTE: float = 4.0
+## Seconds of the day until the scripted player sees the smoke.
+const MENDS_AFTER: float = 12.0
 ## Close enough to see the bags, far enough for all gates.
 const DAY_DISTANCE: float = 66.0
 ## Seconds after which a day counts as stuck.
@@ -291,13 +293,14 @@ func _build_and_open(game: Game) -> void:
 
 
 func _run_day(game: Game, day: int) -> void:
-	var middle: Vector2 = Vector2(game.airport.size.x * 0.5, 5.0)
-	game.view.rig.look_at_cell(middle, DAY_DISTANCE, 16.0)
+	_look_from_above(game)
 	await _driver.press(game.hud().clock.speed_button(3))
 	Engine.time_scale = HASTE
 	var most: Array[int] = [0]
 	var left: float = LONGEST_DAY
 	while game.airport.is_day():
+		if game.airport.now() > MENDS_AFTER and not game.airport.sim.failing().is_empty():
+			await _mend(game)
 		left -= _driver.passed() * 2.0
 		if left <= 0.0:
 			await _shot("stuck")
@@ -310,6 +313,22 @@ func _run_day(game: Game, day: int) -> void:
 			await _shot(picture, picture)
 		await _driver.frames(2)
 	Engine.time_scale = 1.0
+
+
+func _look_from_above(game: Game) -> void:
+	var middle: Vector2 = Vector2(game.airport.size.x * 0.5, 5.0)
+	game.view.rig.look_at_cell(middle, DAY_DISTANCE, 16.0)
+
+
+## The smoking belt gets a new motor in the middle of the day, by hand.
+func _mend(game: Game) -> void:
+	Engine.time_scale = 1.0
+	await _shot("%s_smoke" % game.airport.id)
+	var hand: BuilderHand = BuilderHand.new(_driver, game)
+	if not await hand.mend(Fields.cell(game.airport.sim.failing())):
+		_fail("the smoking belt was not mended")
+	_look_from_above(game)
+	Engine.time_scale = HASTE
 
 
 ## Returns true when the airport is finished. The page with the goal is still open then.

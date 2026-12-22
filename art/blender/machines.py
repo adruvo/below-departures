@@ -296,27 +296,33 @@ def second_look():
 
 
 def store():
-    """Five tiles of rack. A gate at the end holds the bags back."""
+    """Five tiles of rack with three floors. A bag climbs the ramp, rolls forward on top, back in
+    the middle and forward again on the belt, where a gate holds it (see STORE_LEGS in shape.rs).
+    The upper floors are only rails and thin rollers, so that everything can be seen."""
     m = Model("store")
+    frame = "7b61c9"
     path = line((-0.5, 0, 0), (4.5, 0, 0))
     m.strip(line((-0.5, 0, 0), (4.0, 0, 0)), WIDTH, BELT, 0)
     m.strip(line((4.0, 0, 0), (4.5, 0, 0)), WIDTH, BELT, 3)
+    m.strip(line((-0.35, 0, 0), (0.5, 0, 1.3)), WIDTH * 0.8, BELT, 0)
     for side in (-1, 1):
-        rail(m, path, side, "7b61c9")
-        for x in range(5):
-            m.box((x, side * 0.42, 0.52), (0.07, 0.06, 1.04), "7b61c9", "paint", 0.012)
-        m.box((2.0, side * 0.42, 0.78), (4.1, 0.035, 0.05), "7b61c9", "paint", 0.01)
-        m.box((2.0, side * 0.42, 1.03), (4.1, 0.05, 0.06), "7b61c9", "paint", 0.012)
+        rail(m, path, side, frame)
+        for x in (0.62, 2.3, 4.0):
+            m.box((x, side * 0.43, 1.0), (0.055, 0.05, 2.0), frame, "paint", 0.012)
+        for floor, start in ((0.65, 0.8), (1.3, 0.5)):
+            m.box(((start + 4.3) / 2, side * 0.36, BELT + floor - 0.03), (4.3 - start, 0.035, 0.07), frame, "paint", 0.008)
+    for floor, start in ((0.65, 0.95), (1.3, 0.65)):
+        for step in range(11):
+            m.box((start + step * (4.2 - start) / 10, 0, BELT + floor - 0.02), (0.045, 0.7, 0.03), STEEL, "metal", 0)
     m.box((2.0, 0, 0.33), (4.9, 0.6, 0.12), DARK, "paint", 0.01)
     for x in range(5):
-        m.box((x, 0, 1.03), (0.06, 0.84, 0.05), "7b61c9", "paint", 0.012)
         leg(m, x)
-    # Gate and lamp.
-    m.box((4.28, 0, 1.13), (0.24, 0.98, 0.16), GRAPHITE, "paint", 0.03, 2)
-    m.box((4.41, 0, 1.13), (0.012, 0.6, 0.06), "ffb020", "lamp", 0)
-    m.box((4.28, 0, 1.215), (0.12, 0.5, 0.012), "ffb020", "lamp", 0)
+    # Gate with the lift for bags behind it, and its lamp.
+    m.box((4.36, 0, 2.2), (0.2, 0.98, 0.14), GRAPHITE, "paint", 0.03, 2)
+    m.box((4.465, 0, 2.2), (0.012, 0.6, 0.06), "ffb020", "lamp", 0)
+    m.box((4.36, 0, 2.275), (0.1, 0.5, 0.012), "ffb020", "lamp", 0)
     for y in (-0.46, 0.46):
-        m.box((4.28, y, 0.6), (0.2, 0.08, 0.9), GRAPHITE, "paint", 0.02)
+        m.box((4.36, y, 1.1), (0.14, 0.07, 2.2), GRAPHITE, "paint", 0.02)
     return m
 
 

@@ -6,3 +6,4 @@ mod floors;
 mod invariants;
 mod parts;
 mod table;
+mod trouble;

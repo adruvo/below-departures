@@ -72,13 +72,14 @@ func move_belts(sim: SimWorld) -> void:
 		_travel_texture.update(image)
 
 
-## Lets arms swing and lamps flash.
-func react(motions: PackedInt32Array, view_time: float) -> void:
+## Lets arms swing and lamps flash inside `window`. Nobody sees the others, and every one that
+## changes is a piece of a buffer that has to go to the graphics card.
+func react(motions: PackedInt32Array, view_time: float, window: Rect2) -> void:
 	for index: int in range(0, motions.size(), 3):
 		if not REACTIONS.has(motions[index + 2]):
 			continue
 		var cell: Vector2i = Vector2i(motions[index], motions[index + 1])
-		if not _places.has(cell):
+		if not _places.has(cell) or not window.has_point(Vector2(Floors.flat(cell))):
 			continue
 		_events[cell] = view_time
 		var place: Vector2i = _places[cell]

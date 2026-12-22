@@ -75,6 +75,7 @@
   ],
   "signed": ["two_floors"],
   "built": [],
+  "troubles": {"from_day": 4, "every": 2, "kinds": ["gate_change", "fog", "motor", "strike"]},
   "goal": 10,
   "medals": {"on_time": [920, 960, 990], "compact": [300, 370, 440], "energy": [155, 138, 122]}
 }

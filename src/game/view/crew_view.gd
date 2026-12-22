@@ -67,6 +67,27 @@ func walk(seconds: float) -> void:
 		_groups[worker.look].set_instance_transform(worker.instance, worker.pose(0.0))
 
 
+## The nearest one goes to a broken belt and stays there for a while.
+func call_to(cell: Vector2i, seconds: float) -> void:
+	if _workers.is_empty() or Floors.of(cell) > 0:
+		return
+	var spot: Vector2 = _middle(cell)
+	var by_distance: Callable = func(one: Walker, other: Walker) -> bool:
+		return one.at.distance_squared_to(spot) < other.at.distance_squared_to(spot)
+	var near: Array[Walker] = _workers.duplicate()
+	near.sort_custom(by_distance)
+	for side: Vector2i in [Vector2i.DOWN, Vector2i.UP, Vector2i.LEFT, Vector2i.RIGHT]:
+		var post: Vector2i = cell + side
+		if not _grid.is_in_boundsv(post) or _grid.is_point_solid(post):
+			continue
+		for worker: Walker in near:
+			var way: Array[Vector2i] = _grid.get_id_path(Vector2i(worker.at.floor()), post)
+			if not way.is_empty():
+				worker.way = PackedVector2Array(way.map(_middle))
+				worker.rest = seconds
+				return
+
+
 func _send(worker: Walker) -> void:
 	worker.rest = randf_range(REST_SHORT, REST_LONG)
 	var from: Vector2i = Vector2i(worker.at.floor())

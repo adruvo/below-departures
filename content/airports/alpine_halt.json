@@ -1,6 +1,6 @@
 {
   "id": "alpine_halt",
-  "size": [42, 26],
+  "size": [42, 23],
   "security": true,
   "cold": true,
   "day_seconds": 310,
@@ -9,7 +9,7 @@
   "fee": 2,
   "parcels": [
     {"area": [0, 0, 42, 18], "cost": 0},
-    {"area": [0, 18, 42, 8], "cost": 1800}
+    {"area": [0, 18, 42, 5], "cost": 1800}
   ],
   "solid": [
     [13, 13, 1, 1],
@@ -65,6 +65,7 @@
   ],
   "signed": ["first_snow"],
   "built": [],
+  "troubles": {"from_day": 4, "every": 2, "kinds": ["motor", "fog", "team"]},
   "goal": 8,
   "medals": {"on_time": [920, 960, 990], "compact": [330, 390, 450], "energy": [165, 145, 125]}
 }

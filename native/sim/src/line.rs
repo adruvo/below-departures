@@ -172,6 +172,12 @@ impl Line {
         self.travel += i64::from(if count == 0 { step } else { moved });
     }
 
+    /// The motor is broken: nothing moves.
+    pub fn halt(&mut self) {
+        self.moving = false;
+        self.standing = self.items.len();
+    }
+
     /// Adds a bag behind the last one. Its front is put at `front`, or further back if the
     /// bag before it is in the way.
     pub fn push(&mut self, bag: BagId, length: i32, front: i32, nature: Nature) {

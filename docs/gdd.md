@@ -84,8 +84,23 @@ The kind has one `nature` in `content/bags.json`, the rules are in `native/sim/s
 was harmed goes on to its plane, rattling, and counts as lost there; the words for it appear where it
 happened. The first bag of a kind on the first day it can go wrong stops for one sentence of advice.
 
-Disturbances announced ahead on the board: fog delays (flights stay open longer, stores fill),
-gate change, early school holidays, a broken belt motor, a strike at the desks, a football team.
+### Trouble
+
+Every second or third day from day 4 or 5 on something goes wrong. The board says it the night before,
+with the hour and with what helps; the kinds take turns, so each airport shows all of its own. The
+first time a kind comes up, one more sentence explains it.
+
+| Trouble | What happens | What helps | In the picture |
+| --- | --- | --- | --- |
+| fog | planes come and leave 24 seconds later, bags do not | room to wait: racks, long branches | fog over the apron, the machine stays clear |
+| gate change | the tower moves one flight to another gate and will not discuss it | the flight in another rule | a sign over the old gate with the new number |
+| motor | one belt smokes from the morning, stops at the announced hour, for 40 seconds | a new belt drawn over it, or a way around it | smoke and a warning sign, later a mechanic beside it |
+| strike | no desk of one hall works for 30 seconds, then its bags come without gaps | nothing narrow behind that hall | pickets in front of the desks, a queue behind them |
+| football team | 15 bags or a quarter of a flight, at one desk, without gaps | a splitter, a faster belt | red shirts at the desk, red duffels on the belt |
+
+Fair means: known the night before, never so late that a bag cannot make it (a strike or team that
+would leave less than 25 seconds is not drawn), and with an answer that costs no stamp. The solver bot
+wins every contract with trouble switched on and only ever replaces the smoking belt during the day.
 
 ## Airports
 
@@ -107,8 +122,14 @@ delivered bag pays a small fee, every lost one costs a fine, contracts pay a rew
 is met. Parts cost money once; removing one gives all of it back (pillar 3).
 
 Contracts give money and stamps. Stamps unlock parts in an order the player picks from three.
-Efficiency medals per airport (on time share, bags per tile, energy). No upgrade is only
-"+10% speed".
+Efficiency medals per airport (on time share, bags per hundred fields, energy per bag). No upgrade is
+only "+10% speed".
+
+The night report ends with **one thing for tomorrow**: the reason that cost the most money, or on a
+clean day the nearest medal with the numbers from here to there. Then the camera goes to that place and
+marks it. The medals show today's value and the next step every night, also before they count. They
+stand as cups in the departures hall, an empty pedestal is an open offer. A finished airport can be
+opened again at any time to earn the rest.
 
 An airline that misses its target three days running takes its flights away and may ask again later;
 the last one always stays. Without this rule an airport that signed too much fell to no money at all
@@ -119,12 +140,17 @@ and could not get up again: the solver bot found that trap.
 `cargo run --release -p prover --example career -- puddleton 1 16` prints every day. The bot signs a
 contract only when the plan for tomorrow can carry it.
 
-| Airport | Days to the goal | Open hours at 1x | Most bags below at once | On time on the last day |
-| --- | --- | --- | --- | --- |
-| Puddleton, seeds 1 to 5 | 10 to 11 | 30 to 36 min | 246 to 454 | 99.2 to 100% |
-| Alpine Halt, seeds 1 to 5 | 8 to 11 | 33 to 48 min | 189 to 215 | 94.6 to 99.3% |
-| Costa Mirage, seeds 1 to 5 | 12 | 51 to 57 min | 920 to 1184 | 100% |
-| Old Harbour City, seeds 1 to 5 | 10 to 11 | 41 to 46 min | 312 to 347 | 98 to 99.8% |
+| Airport, seeds 1 to 5 | Days to the goal | Open hours at 1x | Most bags below at once | On time on the last day | Least money after building | Money at the end |
+| --- | --- | --- | --- | --- | --- | --- |
+| Puddleton | 10 to 11 | 30 to 36 min | 281 to 473 | 99.2 to 100% | 8 to 64 | 4,500 to 13,100 |
+| Alpine Halt | 8 to 13 | 34 to 58 min | 226 to 355 | 91.7 to 99.3% | 86 to 226 | 16,600 to 42,400 |
+| Costa Mirage | 12 | 51 to 57 min | 920 to 1184 | 100% | 158 to 502 | 35,300 to 42,400 |
+| Old Harbour City | 10 to 13 | 41 to 55 min | 334 to 361 | 97.9 to 99.6% | 19 to 120 | 20,700 to 30,800 |
+
+These careers have trouble in them. The bot never ran out of money, but for the first two thirds it
+spends nearly all it has every night, so choosing matters. In the last third money piles up at the three
+later airports and buys nothing: that is a weakness, see plan.md. No career ended with three gold medals,
+the best had two of three, so the medals are a reason to come back.
 
 The crowd comes from waiting, not from more traffic: late flights check in 60 to 100 seconds before
 their gate opens. The sorter loop takes 6.7 bags a second, so the two lower halls together stay below

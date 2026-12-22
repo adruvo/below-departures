@@ -1,7 +1,8 @@
-//! Where bags stand still: the heat map of the night report and the live overlay.
+//! Where bags stand still, and which belts they use: the heat map and the tip of the night report.
 
 use crate::grid::Cell;
 use crate::layout::Layout;
+use crate::line::Line;
 use crate::network::Network;
 
 /// Every line is looked at once in this many ticks, a tenth of the lines each tick.
@@ -11,15 +12,29 @@ pub const SAMPLE_TICKS: usize = 10;
 pub struct Heat {
     /// Samples with a standing bag per cell, in grid order.
     pub cells: Vec<u32>,
+    /// Bags that came onto a line, at the cell where it starts.
+    pub passes: Vec<u32>,
 }
 
 impl Heat {
     pub fn new(layout: &Layout) -> Self {
-        Self { cells: vec![0; layout.cell_count()] }
+        Self { cells: vec![0; layout.cell_count()], passes: vec![0; layout.cell_count()] }
     }
 
     pub fn reset(&mut self) {
         self.cells.fill(0);
+        self.passes.fill(0);
+    }
+
+    /// A bag came onto `line`.
+    pub fn count(&mut self, layout: &Layout, line: &Line) {
+        if let Some(index) = layout.index(line.key().0) {
+            self.passes[index] += 1;
+        }
+    }
+
+    pub fn passes_of(&self, layout: &Layout, line: &Line) -> u32 {
+        layout.index(line.key().0).map_or(0, |index| self.passes[index])
     }
 
     pub fn sample(&mut self, layout: &Layout, network: &Network, clock: u32) {

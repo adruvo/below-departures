@@ -9,6 +9,7 @@ use crate::command::CommandError;
 use crate::content::Content;
 use crate::event::{Event, Loss};
 use crate::flight::Flights;
+use crate::grid::Cell;
 use crate::part::PartKind;
 use crate::report::{ContractReport, Report, Tally, contract_percent, flight_reports, medals};
 use crate::rng::Rng;
@@ -78,9 +79,10 @@ impl Books {
                 self.today.income += content.airport.fee;
                 self.money += content.airport.fee;
             }
-            Event::Lost { reason, .. } => {
-                let fine = fine(content.airport.fee, *reason);
+            Event::Lost { reason, cell, .. } => {
+                let fine = content.airport.fee * reason.weight();
                 *self.today.losses.entry(*reason).or_insert(0) += 1;
+                self.today.lost_at(*reason, *cell);
                 let paid = fine.min(self.money);
                 self.today.fines += paid;
                 self.money -= paid;
@@ -95,7 +97,7 @@ impl Books {
         content: &Content,
         flights: &Flights,
         tiles: u32,
-        slowest: Option<(crate::grid::Cell, u32)>,
+        slowest: Option<(Cell, u32)>,
     ) -> Report {
         let today = std::mem::take(&mut self.today);
         let flights = flight_reports(flights);
@@ -153,10 +155,18 @@ impl Books {
             energy,
             medals: earned,
             goal_reached,
+            places: today.places,
+            tip: None,
         };
         self.report = Some(report.clone());
         self.day += 1;
         report
+    }
+
+    /// Where most bags of the last day were lost for this reason.
+    pub(crate) fn worst_place(&self, reason: Loss) -> Option<Cell> {
+        let mine = self.report.as_ref()?.places.iter().filter(|place| place.reason == reason);
+        mine.max_by_key(|place| (place.bags, std::cmp::Reverse(place.cell))).map(|place| place.cell)
     }
 
     /// The last contract stays: an airport needs a flight to earn its way back.
@@ -243,20 +253,5 @@ impl Books {
 impl Signed {
     fn new(id: &str, stamped: bool) -> Self {
         Self { contract: id.to_owned(), met: false, stamped, missed: 0 }
-    }
-}
-
-/// What a lost bag costs, as a multiple of the fee for a delivered one.
-fn fine(fee: u32, reason: Loss) -> u32 {
-    fee * match reason {
-        // Lost and found sorts it out: the cheapest way to fail.
-        Loss::GivenUp => 1,
-        Loss::Late | Loss::LeftBehind => 2,
-        Loss::WrongChute | Loss::Unscreened => 3,
-        Loss::TooWide => 2,
-        Loss::Broken | Loss::Upset | Loss::Burst => 3,
-        Loss::WrongPlane => 4,
-        // An ambassador calls.
-        Loss::Incident => 12,
     }
 }

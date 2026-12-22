@@ -7,6 +7,7 @@ use crate::content::Content;
 use crate::event::{Event, Loss, Motion, MotionKind};
 use crate::flight::Flights;
 use crate::grid::Cell;
+use crate::heat::Heat;
 use crate::layout::Layout;
 use crate::line::{Item, LineEnd, LineId};
 use crate::network::{Network, targets};
@@ -31,6 +32,9 @@ pub struct Flow<'a> {
     pub clock: u32,
     /// Energy used, in units of one tick.
     pub energy: &'a mut u64,
+    pub heat: &'a mut Heat,
+    /// The line with the broken motor, or [`NO_LINE`](crate::line::NO_LINE).
+    pub stopped: LineId,
 }
 
 /// What a part does with the bag in front of it.
@@ -58,6 +62,10 @@ impl Flow<'_> {
     fn step_line(&mut self, id: LineId) {
         let line = self.network.line_mut(id);
         line.stepped = self.clock;
+        if id == self.stopped {
+            line.halt();
+            return;
+        }
         let pace = line.pace();
         let Some(head) = line.head() else {
             line.advance(pace, 0);
@@ -176,6 +184,7 @@ impl Flow<'_> {
         let front = if line.stepped == self.clock { ahead.min(room) } else { 0 };
         line.push(head.bag, head.length, front, head.nature);
         line.from = id;
+        self.heat.count(self.layout, line);
     }
 
     fn leave(&mut self, id: BagId, cell: Cell, result: Result<(), Loss>) {

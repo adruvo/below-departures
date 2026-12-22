@@ -108,6 +108,7 @@ EFFECTS = {
     "lost": lambda: mix((0, decay(sine(glide(392, 330, 0.24), 0.24), 0.1)), (0.2, decay(sine(glide(311, 247, 0.34), 0.34), 0.12))) * 0.45,
     # The airport.
     "gate_open": lambda: room(chime([659, 880]), 1.4, 0.5) * 0.7,
+    "announce": lambda: room(chime([784, 659, 523], 0.22), 1.6, 0.6) * 0.75,
     "gate_close": lambda: room(chime([880, 659]), 1.4, 0.5) * 0.6,
     "last_call": lambda: room(chime([988, 988, 1319], 0.16, 0.25), 1.2, 0.4) * 0.5,
     "day_start": lambda: room(chime([523, 659, 784, 1047], 0.2), 1.6, 0.5) * 0.7,

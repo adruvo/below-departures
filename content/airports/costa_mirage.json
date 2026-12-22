@@ -70,6 +70,7 @@
   ],
   "signed": ["first_charter"],
   "built": [],
+  "troubles": {"from_day": 4, "every": 2, "kinds": ["team", "strike", "motor", "fog"]},
   "goal": 12,
-  "medals": {"on_time": [940, 980, 999], "compact": [320, 380, 450], "energy": [140, 110, 85]}
+  "medals": {"on_time": [940, 980, 999], "compact": [320, 380, 450], "energy": [145, 125, 105]}
 }

@@ -43,7 +43,8 @@ Views are listed, not required; autoplay covers them.
 ```
 tools\autoplay.cmd                        every screen at 1920x1080
 tools\autoplay.cmd 1280x800               the same at the size of a Steam Deck
-tools\autoplay.cmd 1920x1080 career       the whole first airport and a day at the second
+tools\autoplay.cmd 1920x1080 career       all airports, each up to its goal (about an hour)
+tools\autoplay.cmd 1920x1080 career costa_mirage   only one of them
 ```
 
 `tools/autoplay.gd` sends real mouse, key and pad events, with its own save and settings, and leaves
@@ -55,8 +56,9 @@ them held. The pictures in `out/autoplay` are there to be looked at.
 day by day: bags, peak on the floor, money, medals, and which flights fell short. A contract as fourth
 word makes the bot sign that one as soon as it is offered; `room` after it keeps room for it.
 
-`-- --shot=FILE` takes one picture of an airport the bot built, at any hour and from any side
-(`tools/shot.gd`).
+`-- --shot=FILE` takes one picture of an airport the bot built, at any hour and from any side, for
+example `airport=alpine_halt day=4 seconds=trouble+8`, eight seconds into the trouble of that day. All
+options are in `tools/shot.gd`.
 
 ## Picture, speed
 
@@ -81,7 +83,7 @@ One step of the rules with the same machine: 0.24 ms (`cargo bench -p prover`, 4
 1. **rules**: format, clippy, tests
 2. **library**: the simulation for Windows and Linux
 3. **game**: lint, types, tests with the real library, coverage, both exports with the library
-   inside, the Linux build started without and with the Steam extension
+   inside, the icon, name and version of the Windows exe (`tools/check_exe.py`), the Linux build started without and with the Steam extension
 4. **pictures**: autoplay on a software renderer, screenshots as an artifact. It runs with a fixed
    number of frames per second, so that a slow machine plays the same game, and on Ubuntu 22.04:
    the software renderer of 24.04 (Mesa 26, LLVM 22) crashes

@@ -57,6 +57,8 @@ pub enum CommandError {
     NotNow,
     NotOffered,
     StandTaken,
+    /// The gate change on the board is not for the player to decide.
+    GateFixed,
     NothingToUndo,
 }
 
@@ -73,6 +75,7 @@ impl CommandError {
             CommandError::NotNow => "not_now",
             CommandError::NotOffered => "not_offered",
             CommandError::StandTaken => "stand_taken",
+            CommandError::GateFixed => "gate_fixed",
             CommandError::NothingToUndo => "nothing_to_undo",
         }
     }

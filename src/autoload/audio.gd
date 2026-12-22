@@ -15,6 +15,7 @@ const SOUNDS: Array[StringName] = [
 	&"ui_error",
 	&"hint",
 	&"flap",
+	&"announce",
 	&"place",
 	&"place_machine",
 	&"erase",

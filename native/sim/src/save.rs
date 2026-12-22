@@ -15,6 +15,7 @@ use crate::node::NodeState;
 use crate::old_save;
 use crate::part::{PartKind, PartSpec, Slot};
 use crate::replay::Logged;
+use crate::trouble::{Failing, Trouble};
 use crate::world::{Time, World};
 
 /// Bump when the shape of [`Save`] or the floor of an airport changes, and teach
@@ -42,6 +43,13 @@ pub struct Save {
     pub flights: BTreeMap<String, FlightState>,
     /// Cell index and samples.
     pub heat: Vec<(usize, u32)>,
+    /// Cell index and bags that came onto the line that starts there.
+    #[serde(default)]
+    pub passes: Vec<(usize, u32)>,
+    #[serde(default)]
+    pub trouble: Option<Trouble>,
+    #[serde(default)]
+    pub failing: Option<Failing>,
     pub log: Vec<Logged>,
 }
 
@@ -133,14 +141,10 @@ impl World {
                     (def.code.clone(), state)
                 })
                 .collect(),
-            heat: self
-                .heat
-                .cells
-                .iter()
-                .enumerate()
-                .filter(|(_, samples)| **samples > 0)
-                .map(|(index, samples)| (index, *samples))
-                .collect(),
+            heat: counted(&self.heat.cells),
+            passes: counted(&self.heat.passes),
+            trouble: self.trouble,
+            failing: self.failing,
             log: self.log.clone(),
         }
     }
@@ -174,6 +178,8 @@ impl World {
         world.time = save.time;
         world.books = save.books;
         world.log = save.log;
+        world.trouble = save.trouble;
+        world.failing = save.failing;
         if save.parcels.len() != world.layout.owned_parcels().len() {
             return Err(LoadError::Damaged("parcels"));
         }
@@ -209,6 +215,9 @@ impl World {
         }
         for (index, samples) in save.heat {
             *world.heat.cells.get_mut(index).ok_or(LoadError::Damaged("heat"))? = samples;
+        }
+        for (index, bags) in save.passes {
+            *world.heat.passes.get_mut(index).ok_or(LoadError::Damaged("passes"))? = bags;
         }
         Ok(world)
     }
@@ -275,6 +284,11 @@ impl World {
         }
         Ok(())
     }
+}
+
+/// The values that are not 0, with their index.
+fn counted(values: &[u32]) -> Vec<(usize, u32)> {
+    values.iter().copied().enumerate().filter(|(_, value)| *value > 0).collect()
 }
 
 /// Hands out each saved bag exactly once.

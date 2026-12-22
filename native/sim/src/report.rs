@@ -9,6 +9,7 @@ use crate::content::{Content, Medals};
 use crate::event::Loss;
 use crate::flight::Flights;
 use crate::grid::Cell;
+use crate::tip::Tip;
 
 /// Counts of the running day.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
@@ -22,6 +23,26 @@ pub struct Tally {
     /// Kinds that need care and came down today.
     #[serde(default)]
     pub special: BTreeSet<BagKind>,
+    #[serde(default)]
+    pub places: Vec<LossPlace>,
+}
+
+/// Bags that were lost for one reason in one place.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LossPlace {
+    pub reason: Loss,
+    pub cell: Cell,
+    pub bags: u32,
+}
+
+impl Tally {
+    pub fn lost_at(&mut self, reason: Loss, cell: Cell) {
+        let known = |place: &&mut LossPlace| (place.reason, place.cell) == (reason, cell);
+        match self.places.iter_mut().find(known) {
+            Some(place) => place.bags += 1,
+            None => self.places.push(LossPlace { reason, cell, bags: 1 }),
+        }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -64,6 +85,11 @@ pub struct Report {
     /// Bronze 1, silver 2, gold 3 for on time, compact and energy.
     pub medals: [u8; 3],
     pub goal_reached: bool,
+    #[serde(default)]
+    pub places: Vec<LossPlace>,
+    /// The one thing worth improving, see [`Tip`].
+    #[serde(default)]
+    pub tip: Option<Tip>,
 }
 
 pub fn flight_reports(flights: &Flights) -> Vec<FlightReport> {

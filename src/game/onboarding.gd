@@ -181,7 +181,10 @@ func _look_for_tip() -> void:
 		return
 	if _hud.has_open_panel() or not _hud.is_visible_in_tree() or _teach():
 		return
-	for tip: String in ["night", "floors", "drag", "security", "speed", "jam", "leftovers"]:
+	var trouble: String = "trouble_" + str(_airport.sim.trouble().get("what", ""))
+	for tip: String in [
+		"night", trouble, "floors", "drag", "security", "speed", "jam", "leftovers"
+	]:
 		if not SaveProfile.has_seen_hint(Save.data, tip) and _is_useful(tip):
 			_tip = tip
 			_hud.hint.show_hint("TIP_" + tip.to_upper(), null, false)
@@ -206,6 +209,8 @@ func _is_useful(tip: String) -> bool:
 
 
 func _is_useful_at_night(tip: String, day: int) -> bool:
+	if tip.begins_with("trouble_"):
+		return not _airport.sim.trouble().is_empty() and _hud.board.is_visible_in_tree()
 	match tip:
 		"night":
 			return day == 2 and _hud.board.is_visible_in_tree()

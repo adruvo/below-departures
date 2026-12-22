@@ -17,6 +17,9 @@ const SMALLEST_VIEW: Vector2 = Vector2(20.0, 11.0)
 const START_YAW: float = 15.0
 ## How fast one floor fades and the other comes up, in shares per second.
 const FLOOR_SPEED: float = 4.0
+## Seconds that a football team is there before its first bag, and after it.
+const TEAM_EARLY: float = 9.0
+const TEAM_STAYS: float = 14.0
 ## Above everything: the height of a deck that is not there.
 const NO_DECK: float = 1000.0
 
@@ -28,6 +31,8 @@ var floor: int = 0
 var overlay: FlowOverlay = FlowOverlay.new()
 var decor: DecorView = DecorView.new()
 var mishaps: MishapView = MishapView.new()
+var trouble: TroubleView = TroubleView.new()
+var cups: CupView = CupView.new()
 
 var _window: Rect2 = Rect2()
 var _floor_share: float = 0.0
@@ -67,6 +72,11 @@ func set_up(new_airport: Airport) -> void:
 	add_child(_weather)
 	_weather.set_up(look.word("weather"), Vector2(airport.size), GroundView.WEST, ground.depth())
 	add_child(mishaps)
+	add_child(trouble)
+	trouble.set_up(airport)
+	add_child(cups)
+	cups.set_up()
+	_show_medals()
 	add_child(overlay)
 	overlay.set_up(airport)
 	var stands: Array[Vector2i] = []
@@ -107,7 +117,11 @@ func advance(delta: float) -> void:
 	_lead_crowd()
 	_crowd.walk(seconds)
 	_crew.walk(seconds)
-	_weather.move(1.0 if delta <= 0.0 else seconds / delta)
+	var tempo: float = 1.0 if delta <= 0.0 else seconds / delta
+	_weather.move(tempo)
+	trouble.move(seconds, tempo, rig.current_distance(), floor)
+	_light.show_fog(1.0 if _is_foggy() else 0.0, delta)
+	_weather.show_mist(_is_foggy())
 	signs.follow(rig.camera, rig.current_distance(), delta)
 	mishaps.follow(rig.camera, rig.current_distance(), delta)
 	_light.follow(rig.current_distance())
@@ -169,6 +183,7 @@ func rebuild() -> void:
 	decor.refresh()
 	_crew.refresh_ground()
 	signs.rebuild()
+	trouble.refresh()
 	_take_snapshot()
 	_show_bags()
 
@@ -187,7 +202,7 @@ func _show_bags() -> void:
 
 
 func _react(motions: PackedInt32Array) -> void:
-	machine.react(motions, view_time)
+	machine.react(motions, view_time, _window)
 	for index: int in range(0, motions.size(), 3):
 		if motions[index + 2] != 0:
 			continue
@@ -205,6 +220,7 @@ func _lead_crowd() -> void:
 		var waiting: PackedInt32Array = airport.sim.queues()
 		for source: int in people.size():
 			people[source] = waiting[source] * 2
+		_lead_team(people)
 		for flight: Dictionary in airport.sim.flights():
 			var definition: Dictionary = airport.flight_defs[Fields.whole(flight, "id")]
 			var first: float = Fields.list(definition, "checkin")[0]
@@ -213,6 +229,26 @@ func _lead_crowd() -> void:
 				people[Fields.whole(definition, "source")] += mini(left, 7)
 	for source: int in people.size():
 		_crowd.set_demand(source, people[source])
+
+
+## A team stands in line before its bags come down.
+func _lead_team(people: PackedInt32Array) -> void:
+	var news: Dictionary = airport.sim.trouble()
+	var hall: int = -1
+	if news.get("what") == "team":
+		var from: float = Fields.number(news, "at") / Airport.TICKS_PER_SECOND
+		if airport.now() > from - TEAM_EARLY and airport.now() < from + TEAM_STAYS:
+			hall = Fields.whole(airport.flight_defs[Fields.whole(news, "flight")], "source")
+			people[hall] = CrowdView.PLAYERS
+	_crowd.lead_team(hall)
+
+
+func _is_foggy() -> bool:
+	return airport.is_day() and airport.sim.trouble().get("what") == "fog"
+
+
+func _show_medals() -> void:
+	cups.show_medals(Fields.list(airport.sim.books(), "medals"))
 
 
 func _on_event(event: Dictionary) -> void:
@@ -224,7 +260,14 @@ func _on_event(event: Dictionary) -> void:
 			mishaps.clear()
 			rebuild()
 		"day_ended":
+			_show_medals()
 			rebuild()
+		"trouble":
+			trouble.refresh()
+			if event["what"] == "motor" and event["stage"] == "begins":
+				var failing: Dictionary = airport.sim.failing()
+				var ticks: float = Fields.number(failing, "until") - Fields.number(failing, "at")
+				_crew.call_to(Fields.cell(event), ticks / Airport.TICKS_PER_SECOND)
 
 
 func _on_setting_changed(key: StringName) -> void:

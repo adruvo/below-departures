@@ -53,12 +53,7 @@ func _add_card(parent: Control, id: String) -> void:
 		return
 	var day: Dictionary = {"day": SaveProfile.day(Save.data, id)}
 	Ui.label(card.body, tr("SELECT_DAY").format(day), &"BodyLabel", false)
-	var medals: PackedInt32Array = SaveProfile.medals(Save.data, id)
-	var row: HBoxContainer = Ui.row(card.body, 8)
-	for index: int in medals.size():
-		var picture: TextureRect = Ui.picture(row, Ui.icon("medal"), 36.0)
-		picture.modulate = Color(ReportScreen.MEDAL_COLORS[medals[index]])
-		Ui.label(row, ReportScreen.MEDALS[index], &"DimLabel")
+	MedalRows.add_earned(card.body, SaveProfile.medals(Save.data, id))
 
 
 func _play(id: String) -> void:

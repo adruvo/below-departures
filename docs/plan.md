@@ -34,15 +34,19 @@ Done so far:
 - Old Harbour City is complete: fifteen contracts, two check-in halls on a second floor, lift and
   spiral, one floor shown at a time, sealed pouches, instruments and wet boxes
 
+- trouble announced on the board the night before: fog, gate change, broken motor, strike, football team
+- medals with today's value every night, cups in the terminal, one thing to improve named by the
+  report and shown in the hall
+
 Open:
 
 - the bot wins every bag at Costa Mirage: too easy for a machine, unknown for people
-- the bot leaves the southern half of Alpine Halt empty, so its pictures look emptier than they should
+- money piles up in the last third of Alpine Halt, Costa Mirage and Old Harbour City (numbers in
+  gdd.md); it needs something worth buying
 - Fogmoor International, Dune Gate Hub, Aurora North,
   Meridian Intercontinental, each with its new idea (see gdd.md)
 - express cart
 - power limit
-- disturbances announced on the board: fog, gate change, broken motor, strike, football team
 
 ## Milestone 3: a game that lasts
 

@@ -26,6 +26,7 @@ var _status: FlapLabel
 var _bar: ProgressBar
 var _lost: Label
 var _last: Dictionary = {}
+var _is_moved: bool = false
 
 
 static func create(airport: Airport, state: Dictionary) -> FlightRow:
@@ -43,7 +44,8 @@ func refresh(state: Dictionary) -> void:
 	var close: float = Fields.number(state, "close") / TICKS
 	_time.text = _airport.clock_text(close)
 	_stand.text = str(Fields.whole(state, "stand") + 1)
-	_stand.disabled = not (phase == "expected" or phase == "arrived") or _airport.is_day()
+	var is_waiting: bool = phase == "expected" or phase == "arrived"
+	_stand.disabled = not is_waiting or _airport.is_day() or _is_moved
 	var left: float = close - _airport.now()
 	_status.show_text(_status_text(phase, left))
 	_status.color = _status_color(phase, left)
@@ -62,6 +64,15 @@ func refresh(state: Dictionary) -> void:
 ## The short form leaves more of the airport free.
 func set_short(short: bool) -> void:
 	_destination.visible = not short
+
+
+## A gate that the airport gave away for tomorrow stands out and cannot be changed.
+func mark_moved(trouble: Dictionary) -> void:
+	_is_moved = trouble.get("what") == "gate_change" and Fields.whole(trouble, "flight") == flight
+	if _is_moved:
+		_stand.disabled = true
+		_stand.tooltip_text = "ERROR_GATE_FIXED"
+		_stand.add_theme_color_override("font_disabled_color", Palette.ACCENT)
 
 
 func stand_button() -> Button:

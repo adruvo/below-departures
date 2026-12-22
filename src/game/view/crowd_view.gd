@@ -7,6 +7,8 @@ extends Node3D
 const LEVEL: float = DayLight.LEVEL
 const LOOKS: int = 6
 const PER_LOOK: int = 9
+## A football team, all in the same shirt.
+const PLAYERS: int = 22
 const GAP: float = 0.62
 const DOOR_X: float = -12.5
 const DESK_X: float = -2.2
@@ -18,6 +20,9 @@ const HIDDEN: Transform3D = Transform3D(
 
 var _groups: Array[MultiMesh] = []
 var _free: Array[Vector2i] = []
+var _free_players: Array[Vector2i] = []
+## The hall where the team checks in now, -1 without one.
+var _team_hall: int = -1
 var _lines: Array[Array] = []
 var _leaving: Array[Walker] = []
 var _strollers: Array[Walker] = []
@@ -28,11 +33,8 @@ var _wanted: PackedInt32Array = PackedInt32Array()
 
 func set_up(airport: Airport, look: AirportLook) -> void:
 	for person: int in LOOKS:
-		var places: Array[Transform3D] = []
-		for instance: int in PER_LOOK:
-			places.append(HIDDEN)
-			_free.append(Vector2i(person, instance))
-		_groups.append(Prop.many(self, "passenger_%d" % person, places))
+		_free.append_array(_add_people("passenger_%d" % person, PER_LOOK))
+	_free_players = _add_people("player", PLAYERS)
 	_free.shuffle()
 	for source: int in airport.source_count():
 		var middle: float = Floors.flat(airport.source_cell(source)).y + 0.5
@@ -47,7 +49,7 @@ func set_up(airport: Airport, look: AirportLook) -> void:
 			)
 			Prop.paint(node, look.color("desk"))
 		for step: int in 4:
-			_spots.append(Vector2(-4.0 - step * 2.3, middle + 2.7))
+			_spots.append(Vector2(-4.0 - step * 2.3, minf(middle + 2.7, airport.size.y - 0.8)))
 	for step: int in int(airport.size.y / 2.6):
 		_spots.append(Vector2(DOOR_X + 0.6 + (step % 3) * 0.7, 1.4 + step * 2.4))
 		_spots.append(Vector2(-3.0 - (step % 4) * 2.2, GATE_Z + 1.2 + (step % 2) * 0.9))
@@ -67,6 +69,11 @@ func serve(source: int) -> void:
 	_leaving.append(walker)
 
 
+## Brings a team to a hall, or none with -1.
+func lead_team(source: int) -> void:
+	_team_hall = source
+
+
 ## How many people want to stand in the hall of a source.
 func set_demand(source: int, people: int) -> void:
 	_wanted[source * 2] = int((people + 1) / 2.0)
@@ -76,8 +83,12 @@ func set_demand(source: int, people: int) -> void:
 ## `seconds` that passed in the airport.
 func walk(seconds: float) -> void:
 	for line: int in _lines.size():
-		while _lines[line].size() < mini(_wanted[line], 10) and not _free.is_empty():
-			_enter(line)
+		while _lines[line].size() < mini(_wanted[line], 10):
+			var pool: Array[Vector2i] = _pool_of(line)
+			if pool.is_empty():
+				break
+			var place: Vector2i = pool.pop_front()
+			_enter(line, place)
 		for place: int in _lines[line].size():
 			var walker: Walker = _lines[line][place]
 			var goal: Vector2 = _desks[line] - Vector2(place * GAP + 0.15, 0.0)
@@ -91,7 +102,8 @@ func walk(seconds: float) -> void:
 		_show(walker)
 		if is_gone:
 			_groups[walker.look].set_instance_transform(walker.instance, HIDDEN)
-			_free.append(Vector2i(walker.look, walker.instance))
+			var pool: Array[Vector2i] = _free if walker.look < LOOKS else _free_players
+			pool.append(Vector2i(walker.look, walker.instance))
 			_leaving.remove_at(index)
 	for walker: Walker in _strollers:
 		if walker.follow(seconds):
@@ -102,8 +114,22 @@ func walk(seconds: float) -> void:
 		_show(walker)
 
 
-func _enter(line: int) -> void:
-	var place: Vector2i = _free.pop_front()
+func _pool_of(line: int) -> Array[Vector2i]:
+	return _free_players if int(line / 2.0) == _team_hall else _free
+
+
+## Adds hidden figures of one look. Returns where they are.
+func _add_people(model: String, count: int) -> Array[Vector2i]:
+	var hidden: Array[Transform3D] = []
+	var free: Array[Vector2i] = []
+	for instance: int in count:
+		hidden.append(HIDDEN)
+		free.append(Vector2i(_groups.size(), instance))
+	_groups.append(Prop.many(self, model, hidden))
+	return free
+
+
+func _enter(line: int, place: Vector2i) -> void:
 	var start: Vector2 = Vector2(DOOR_X - _lines[line].size() * 0.4, _desks[line].y)
 	var walker: Walker = Walker.create(place.x, place.y, start)
 	_lines[line].append(walker)

@@ -98,6 +98,7 @@
     {"kind": "belt", "cell": [8, 2], "dir": "north"},
     {"kind": "belt", "cell": [8, 1], "dir": "north"}
   ],
+  "troubles": {"from_day": 5, "every": 3, "kinds": ["team", "fog"]},
   "goal": 10,
-  "medals": {"on_time": [920, 960, 990], "compact": [500, 800, 1100], "energy": [110, 80, 55]}
+  "medals": {"on_time": [920, 960, 990], "compact": [300, 380, 450], "energy": [85, 70, 58]}
 }

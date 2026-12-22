@@ -144,6 +144,16 @@ jobs:
           test -s build/linux/BelowDepartures.x86_64
           test -s build/linux/libbelow_departures.so
 
+      - name: The Windows build carries our icon, name and version
+        run: |
+          pip install "pefile==2024.8.26" "pillow==12.0.0"
+          python tools/check_exe.py build/windows/BelowDepartures.exe out/exe_icon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exe-icon
+          path: out/exe_icon
+
       - name: Run the Linux export for a few seconds
         run: |
           chmod +x build/linux/BelowDepartures.x86_64

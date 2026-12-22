@@ -12,6 +12,7 @@ pub mod bag;
 pub mod campaign;
 pub mod command;
 pub mod content;
+mod day;
 pub mod edit;
 pub mod event;
 pub mod flight;
@@ -36,6 +37,8 @@ pub mod rule;
 pub mod save;
 pub mod shape;
 pub mod snapshot;
+pub mod tip;
+pub mod trouble;
 pub mod units;
 pub mod world;
 

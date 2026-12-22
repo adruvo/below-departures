@@ -14,6 +14,7 @@ var _body: VBoxContainer
 var _to_head: Label
 var _title: Label
 var _fold: Button
+var _trouble: TroubleLine = TroubleLine.new()
 var _until_refresh: float = 0.0
 
 
@@ -28,6 +29,7 @@ func set_up(airport: Airport) -> void:
 	_fold.focus_mode = Control.FOCUS_NONE
 	_fold.expand_icon = true
 	_fold.custom_minimum_size = Vector2(40.0, 40.0)
+	column.add_child(_trouble)
 	_body = Ui.column(column, 6)
 	_build_columns()
 	_rows = Ui.column(_body, 5)
@@ -56,14 +58,20 @@ func fold_button() -> Button:
 	return _fold
 
 
+func trouble_line() -> TroubleLine:
+	return _trouble
+
+
 ## Lists the flights again: a new day, a new contract.
 func rebuild() -> void:
 	Ui.clear(_rows)
 	_to_head.visible = not _airport.is_day()
+	_trouble.show_trouble(_airport)
 	_title.text = "BOARD_TODAY" if _airport.is_day() else "BOARD_TOMORROW"
 	for state: Dictionary in _airport.sim.flights():
 		var row: FlightRow = FlightRow.create(_airport, state)
 		row.stand_pressed.connect(_on_stand_pressed)
+		row.mark_moved(_airport.sim.trouble())
 		_rows.add_child(row)
 		row.set_short(_airport.is_day())
 		for child: Node in row.find_children("*", "FlapLabel", true, false):

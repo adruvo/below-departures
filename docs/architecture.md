@@ -36,6 +36,8 @@ and commands give the same day, on every machine.
 | `network`, `line`, `node`, `ring`, `flow/` | belts joined into lines, machines between them, sorter loops |
 | `rule`, `advice` | rules of diverters, and which of them can never match |
 | `flight`, `bag`, `campaign`, `report` | the day, contracts, stamps, money, the night report |
+| `day`, `trouble` | the timetable of tomorrow, and what goes wrong in it |
+| `tip` | the one thing worth improving, for the night report |
 | `heat`, `audit` | where bags stand; proof that none is lost or doubled |
 | `snapshot`, `models` | buffers for MultiMesh: bags, trays, belts, parts |
 | `save`, `old_save`, `replay`, `rng`, `content`, `units` | files, seeds, constants |
@@ -82,6 +84,10 @@ cross the border through `convert.rs`. A rule in there is in the wrong crate.
   limit on their number.
 - People are `Walker` figures in a MultiMesh: `CrowdView` in the terminal, `CrewView` in the hall.
   They mean nothing to the rules.
+- `TroubleView` shows where the trouble of the day is: sign at the gate, smoke, pickets. Fog belongs to
+  `DayLight` and `WeatherView`, the football team to `CrowdView`. All of them ask `SimWorld.trouble()` and
+  decide nothing. `TroubleText` has the words for the board.
+- `CupView` puts the medals of the airport into the terminal.
 - `FlowOverlay` answers one question at a time, heat or late bags. It sets global shader values,
   `overlay.gdshaderinc` turns the world grey and colours the answer. `OverlayLegend` explains it.
 - An airport may have a second floor (`"floors": 2`). A cell upstairs is the same cell 1000 rows
@@ -106,7 +112,7 @@ places it. `BuildView` draws plan, price and refusal. None of the three knows th
 so `BuildTool` is tested without a scene.
 
 `Game` connects tool, view, panels, onboarding, night pages, sound and save. `NightFlow` leads from
-report to contracts to unlocks. `Onboarding` watches the airport and shows one hint at a time.
+report to contracts to unlocks. `Improvement` then shows the place that the tip of the report is about. `Onboarding` watches the airport and shows one hint at a time.
 
 ## Autoloads
 

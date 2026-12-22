@@ -4,6 +4,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::bag::BagKind;
 use crate::grid::Cell;
+use crate::trouble::TroubleKind;
 
 /// Why a bag did not reach its plane.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
@@ -31,6 +32,32 @@ pub enum Loss {
     Incident,
     /// A soft box was pushed once too often.
     Burst,
+}
+
+impl Loss {
+    /// What it costs, as a multiple of the fee for a delivered bag.
+    pub const fn weight(self) -> u32 {
+        match self {
+            // Lost and found sorts it out: the cheapest way to fail.
+            Loss::GivenUp => 1,
+            Loss::Late | Loss::LeftBehind | Loss::TooWide => 2,
+            Loss::WrongChute | Loss::Unscreened => 3,
+            Loss::Broken | Loss::Upset | Loss::Burst => 3,
+            Loss::WrongPlane => 4,
+            // An ambassador calls.
+            Loss::Incident => 12,
+        }
+    }
+}
+
+/// How far trouble has come.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Stage {
+    /// It can still be prevented.
+    Soon,
+    Begins,
+    Ends,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -83,6 +110,12 @@ pub enum Event {
     },
     DayEnded {
         day: u32,
+    },
+    /// What the board announced the night before.
+    Trouble {
+        what: TroubleKind,
+        stage: Stage,
+        cell: Cell,
     },
     ContractSigned {
         contract: String,

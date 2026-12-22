@@ -135,7 +135,6 @@ REPORT_ON_TIME,of the bags caught their plane,batožiny stihlo svoje lietadlo
 REPORT_BAGS,{delivered} of {planned},{delivered} z {planned}
 REPORT_LOST,What went wrong,Čo sa pokazilo
 REPORT_NOTHING_LOST,Not one bag lost. Somebody should write that down.,Ani jeden stratený kufor. To by mal niekto zapísať.
-REPORT_HEAT_HINT,The heat map shows where bags stood longest.,"Teplotná mapa ukáže, kde batožina stála najdlhšie."
 REPORT_MONEY,Money,Peniaze
 REPORT_FEES,Bags delivered,Doručená batožina
 REPORT_REWARDS,Contracts on target,Splnené zmluvy
@@ -174,8 +173,7 @@ UNLOCK_LATER,Later,Neskôr
 SIGNED_TITLE,Your contracts,Tvoje zmluvy
 SIGNED_SMALL,The rating needs {goal} on target in one day,Hodnotenie chce {goal} splnených v jeden deň
 GOAL_SMALL,Target rating reached,Cieľové hodnotenie dosiahnuté
-GOAL_TEXT,This place runs like a clock now. Up in the mountains an airport is looking for somebody like you. You can always come back for the medals.,Tu to už beží ako hodinky. Hore v horách hľadajú niekoho ako ty. Po medaily sa môžeš kedykoľvek vrátiť.
-GOAL_TEXT_LAST,"Every ski is on its plane. This is as far as the network goes for now, the next airports are still being built. This one stays open for you.","Každé lyže sú vo svojom lietadle. Ďalej sieť zatiaľ nejde, nové letiská sa ešte stavajú. Toto ostáva otvorené."
+GOAL_TEXT_PUDDLETON,This place runs like a clock now. Up in the mountains an airport is looking for somebody like you. You can always come back for the medals.,Tu to už beží ako hodinky. Hore v horách hľadajú niekoho ako ty. Po medaily sa môžeš kedykoľvek vrátiť.
 GOAL_STAY,Stay here,Zostať tu
 GOAL_NEXT,Next airport,Ďalšie letisko
 LAND_TITLE,Buy this land?,Kúpiť tento pozemok?
@@ -400,3 +398,47 @@ TOAST_SAVE_RESET,The save file was damaged. Starting fresh.,Uložená hra bola p
 TOAST_SAVE_FAILED,Saving failed.,Ukladanie zlyhalo.
 TOAST_SETTINGS_RESET,Settings reset.,Nastavenia obnovené.
 TOAST_CONTROLS_RESET,Controls reset.,Ovládanie obnovené.
+TROUBLE_FOG,Fog: every plane from {time} leaves {minutes} minutes later,Hmla: každé lietadlo od {time} odletí o {minutes} minút neskôr
+TROUBLE_FOG_ANSWER,The bags come down on time all the same. Give them a rack or a long branch to wait in.,"Batožina príde načas aj tak. Daj jej regál alebo dlhú vetvu, kde počká."
+TROUBLE_GATE_CHANGE,{flight} leaves from gate {to} instead of gate {from},{flight} letí z východu {to} namiesto východu {from}
+TROUBLE_GATE_CHANGE_ANSWER,"Add the flight to the rule that leads to its new gate, and take it out of the old one.","Pridaj let do pravidla, ktoré vedie k novému východu, a vyhoď ho zo starého."
+TROUBLE_MOTOR,A belt motor smokes in the morning and stops at {time},Motor jedného pásu od rána dymí a o {time} zastane
+TROUBLE_MOTOR_ANSWER,Draw a new belt over the smoking one before it stops. Too late? A second way keeps the bags moving.,"Natiahni cez dymiaci pás nový, kým nezastane. Neskoro? Druhá cesta udrží batožinu v pohybe."
+TROUBLE_STRIKE,Strike at the desks of hall {hall} from {time} to {until},Štrajk pri pultoch v hale {hall} od {time} do {until}
+TROUBLE_STRIKE_ANSWER,Afterwards all bags come at once. Check that nothing narrow follows this hall.,"Potom príde všetka batožina naraz. Skontroluj, či za halou nie je úzke miesto."
+TROUBLE_TEAM,"A football team flies {flight}: {bags} duffels at {time}, all at once","Futbalový tím letí {flight}: {bags} tašiek o {time}, všetky naraz"
+TROUBLE_TEAM_ANSWER,"Split the belt behind that hall, or make it faster.",Rozdeľ pás za touto halou alebo ho zrýchli.
+TIP_TROUBLE_FOG,"Some days have trouble, and the board says so the night before. In fog the planes are late, the bags are not.","Niektoré dni prinesú problém a tabuľa ho večer vopred ohlási. V hmle meškajú lietadlá, batožina nie."
+TIP_TROUBLE_GATE_CHANGE,The board has news: one flight leaves from another gate. Its bags still follow your old rule.,Na tabuli je novinka: jeden let letí z iného východu. Jeho batožina ide stále podľa starého pravidla.
+TIP_TROUBLE_MOTOR,The board has news: a motor will give up tomorrow. Look for the smoke and put a new belt there.,Na tabuli je novinka: zajtra odíde motor. Hľadaj dym a polož tam nový pás.
+TIP_TROUBLE_STRIKE,"The board has news: one hall stands still for a while tomorrow, and then everybody wants to go at once.",Na tabuli je novinka: jedna hala zajtra chvíľu stojí a potom chcú ísť všetci naraz.
+TIP_TROUBLE_TEAM,"The board has news: a whole football team checks in at one desk. Red duffels, no gaps.",Na tabuli je novinka: celý futbalový tím sa odbavuje pri jednom pulte. Červené tašky bez medzier.
+ERROR_GATE_FIXED,The tower gave this flight its gate for tomorrow,Východ tohto letu na zajtra určila veža
+REPORT_TIP,ONE THING FOR TOMORROW,JEDNA VEC NA ZAJTRA
+REPORT_MEDALS_LATER,They count once the airport has reached its target rating.,"Počítajú sa, keď letisko dosiahne cieľové hodnotenie."
+TIP_NOTHING_LEFT,Nothing. Three gold medals and not a bag out of place. Go and look at the planes.,Nič. Tri zlaté medaily a všetko na svojom mieste. Choď sa pozerať na lietadlá.
+TIP_LOSS_WRONG_PLANE,{bags} bags flew somewhere else. Look at the rule before that gate: which flight does it let through?,"Inam odletelo: {bags} ks. Pozri pravidlo pred týmto východom, ktorý let púšťa ďalej?"
+TIP_LOSS_LATE,{bags} bags came to a closed door. They lost their time in one jam: a faster belt or a second way.,"K zavretým dverám prišlo: {bags} ks. Čas stratili v jednej zápche, pomôže rýchlejší pás alebo druhá cesta."
+TIP_LOSS_WRONG_CHUTE,{bags} bags stood at a gate that was not theirs. The rule that sent them there is one step back.,"Pri cudzom východe stálo: {bags} ks. Pravidlo, čo ich tam poslalo, je o krok späť."
+TIP_LOSS_UNSCREENED,{bags} bags never saw security. Somewhere a way leads around the scanners.,Kontrolu nevidelo: {bags} ks. Niekde vedie cesta okolo skenerov.
+TIP_LOSS_GIVEN_UP,{bags} bags ended in lost and found. What arrives there fits none of your rules.,"V stratách a nálezoch skončilo: {bags} ks. Čo tam dôjde, nesedí na žiadne pravidlo."
+TIP_LOSS_LEFT_BEHIND,{bags} bags were still below at closing time. Look where they stood longest and widen it.,"Po zatvorení ostalo dole: {bags} ks. Pozri, kde stáli najdlhšie, a rozšír to."
+TIP_LOSS_TOO_WIDE,{bags} bags were too wide for a rack. Lead them past it by their kind.,"Do regálu sa nezmestilo: {bags} ks. Veď ich okolo, pravidlom na druh."
+TIP_LOSS_BROKEN,"{bags} bags broke in a fall. Belts and lifts are gentle, trays and spirals are not.","Pádom sa rozbilo: {bags} ks. Pás a výťah sú šetrné, vozík a špirála nie."
+TIP_LOSS_UPSET,"{bags} animals froze while they waited. Let them stand over a heated grate, or not at all.",Pri čakaní premrzlo zvierat: {bags}. Nech stoja nad vyhrievaným roštom alebo vôbec.
+TIP_LOSS_INCIDENT,{bags} diplomatic pouches were scanned or opened. Lead them around security.,Skenované či otvorené diplomatické zásielky: {bags}. Veď ich mimo kontroly.
+TIP_LOSS_BURST,"{bags} wet boxes burst. An arm may push each of them once, not twice.","Mokré krabice, čo praskli: {bags}. Rameno smie každú postrčiť raz, nie dvakrát."
+MEDAL_LEVEL_1,bronze,bronz
+MEDAL_LEVEL_2,silver,striebro
+MEDAL_LEVEL_3,gold,zlato
+TIP_MEDAL_COMPACT,"Compact stands at {value}, {medal} needs {goal}: the same bags on fewer fields. {fields} have to go.","Úspornosť je {value}, {medal} chce {goal}: tie isté kufre na menšej ploche, o {fields} polí."
+TIP_MEDAL_ENERGY,"Energy stands at {value} per bag, {medal} needs {goal}. Slow belts are cheap to run.","Energia na kufor je {value}, {medal} chce {goal}. Pomalé pásy žerú najmenej."
+TIP_QUIET_IDLE,One long belt carried nothing all day.,Jeden dlhý pás za celý deň neodviezol nič.
+TIP_QUIET_COMPACT,One long belt carried only {bags} bags all day.,Jeden dlhý pás odviezol za celý deň len {bags} ks.
+TIP_QUIET_ENERGY,One long fast belt carried only {bags} bags all day.,Jeden dlhý rýchly pás odviezol za celý deň len {bags} ks.
+MEDAL_ON_TIME_TIP,Share of the bags that caught their plane,"Podiel batožiny, ktorá stihla lietadlo"
+MEDAL_COMPACT_TIP,Bags delivered per hundred fields of machine,Doručená batožina na sto polí stroja
+MEDAL_ENERGY_TIP,"Energy used per bag, less is better","Energia na jeden kufor, menej je lepšie"
+GOAL_TEXT_ALPINE_HALT,"Every ski is on its plane, every husky is warm. Down at the coast an airport opens its shutters and has no idea what is coming. The medals up here do not run away.","Každé lyže sú v lietadle a každý husky v teple. Dole pri mori práve otvárajú letisko a netušia, čo ich čaká. Medaily hore ti neutečú."
+GOAL_TEXT_COSTA_MIRAGE,The whole beach went home with its own suitcase. An old harbour city asks for you next: two floors and very little room. You can come back for the medals.,Celá pláž odletela domov s vlastným kufrom. Teraz ťa volá starý prístav: dve poschodia a málo miesta. Po medaily sa môžeš vrátiť.
+GOAL_TEXT_OLD_HARBOUR,"Two floors, one cellar, no diplomatic incident. All four airports run on your belts now. What is left are the medals, and whether you can do it with less.","Dve poschodia, jedna pivnica, žiadny diplomatický incident. Všetky štyri letiská bežia na tvojich pásoch. Ostávajú medaily a otázka, či to ide aj s menej."

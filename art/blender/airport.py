@@ -556,6 +556,62 @@ def passenger(name, jacket, trousers, hair, skin, case):
     return m
 
 
+def player():
+    """One of a football team: red shirt with a white number, white shorts, a red duffel."""
+    m = passenger("player", "d8232f", WHITE, "2b1c14", "b67c50", None)
+    m.box((-0.082, 0, 0.47), (0.012, 0.05, 0.14), WHITE, "paint", 0)
+    m.box((0.01, 0, 0.56), (0.17, 0.1, 0.02), WHITE, "paint", 0.004)
+    m.tube((-0.02, -0.42, 0.2), (-0.02, -0.16, 0.2), 0.1, "d8232f", "cloth", 12)
+    m.tube((-0.02, -0.29, 0.28), (0.03, -0.2, 0.5), 0.014, WHITE, "cloth", 6)
+    return m
+
+
+def picket(name, jacket, board, mark):
+    """Somebody from the desks with a sign on a stick. No words, so that no language is left out."""
+    m = Model(name)
+    person(m, 0, 0, 0, jacket, hair="4a2f22")
+    m.tube((0.09, 0.17, 0.3), (0.09, 0.17, 1.3), 0.016, "a87443", "cloth", 6)
+    m.box((0.09, 0.17, 1.34), (0.025, 0.56, 0.4), board, "paint", 0.01)
+    for side in (-0.13, 0.13):
+        m.box((0.107, 0.17 + side, 1.34), (0.01, 0.09, 0.26), mark, "paint", 0)
+    return m
+
+
+def gate_notice():
+    """Hangs above a gate that lost its plane. The frame has the color of the flight."""
+    m = Model("gate_notice")
+    # Its face looks to +z of Godot, which is -y here.
+    m.box((0, 0, 0), (2.1, 0.08, 0.78), "ffffff", "shell", 0.03, 2)
+    m.box((0, -0.045, 0), (1.86, 0.012, 0.5), DARK, "paint", 0)
+    for side in (-0.8, 0.8):
+        m.tube((side, 0, 0.38), (side, 0, 0.75), 0.02, STEEL, "metal", 6)
+    return m
+
+
+def pedestal():
+    m = Model("pedestal")
+    m.box((0, 0, 0.05), (0.8, 0.8, 0.1), GRAPHITE, "paint", 0.02)
+    m.box((0, 0, 0.45), (0.56, 0.56, 0.7), WHITE, "paint", 0.03, 2)
+    m.box((0, 0, 0.83), (0.68, 0.68, 0.07), GRAPHITE, "paint", 0.02)
+    return m
+
+
+def cup():
+    """Stands on the pedestal. All white parts take the color of the medal."""
+    m = Model("cup")
+    metal = "ffffff"
+    m.tube((0, 0, 0.87), (0, 0, 0.95), 0.2, "3b2a1e", "paint", 20, 0.18)
+    m.tube((0, 0, 0.95), (0, 0, 1.02), 0.13, metal, "shell", 20, 0.05)
+    m.tube((0, 0, 1.02), (0, 0, 1.16), 0.045, metal, "shell", 14)
+    m.tube((0, 0, 1.16), (0, 0, 1.6), 0.09, metal, "shell", 24, 0.27)
+    m.tube((0, 0, 1.6), (0, 0, 1.64), 0.29, metal, "shell", 24)
+    for side in (-1, 1):
+        points = [(0, side * (0.2 + 0.2 * math.sin(math.pi * step / 6)), 1.24 + 0.3 * step / 6) for step in range(7)]
+        for start, end in zip(points, points[1:]):
+            m.tube(start, end, 0.028, metal, "shell", 8)
+    return m
+
+
 def glass_wall():
     """Two tiles of terminal front with a mullion."""
     m = Model("glass_wall")
@@ -675,11 +731,13 @@ def models():
     yield tree("tree_fir", ((0.5, 0.75, 1.0), (1.05, 0.6, 0.9), (1.6, 0.42, 0.9)), "3f7a52")
     for index, (jacket, vest, helmet) in enumerate((("31456b", "ffe14d", YELLOW), ("3f4a57", "f0742b", WHITE), ("31456b", "ffe14d", "2f8fe0"))):
         yield worker(f"worker_{index}", jacket, vest, skins[index], helmet)
+    for index, (jacket, board, mark) in enumerate((("31456b", WHITE, "e5484d"), ("2fa36b", YELLOW, DARK), ("8b5cf6", "e5484d", WHITE))):
+        yield picket(f"picket_{index}", jacket, board, mark)
     for name, kind in (("wall_plain", ""), ("wall_pipes", "pipes"), ("wall_vent", "vent"), ("wall_door", "door")):
         yield wall(name, kind)
     for build in (jet, prop, propeller, jumbo, loader, tug, cart, stairs, wall_posters, wall_cables, wall_lamp,
                   hanging_lamp, tool_cart, reel, pallet, bin, pillar, barrier, deck_beam, deck_rail, cone, crates, shelf,
-                  desk, glass_wall, bench, plant, mast, tower, hangar, round_tree, windsock):
+                  desk, player, gate_notice, pedestal, cup, glass_wall, bench, plant, mast, tower, hangar, round_tree, windsock):
         yield build()
 
 

@@ -87,6 +87,9 @@ pub struct Bag {
     pub born: u32,
     /// Length on the belt, spacing included.
     pub length: i32,
+    /// One of a football team, which all look the same.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub team: bool,
     /// How often an arm pushed it. Only soft bags mind.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub pushes: u8,
@@ -112,11 +115,16 @@ impl Bag {
             flagged: false,
             born: 0,
             length,
+            team: false,
             pushes: 0,
             cold: 0,
             harm: None,
         }
     }
+}
+
+fn is_false(value: &bool) -> bool {
+    !*value
 }
 
 fn is_zero(value: &u8) -> bool {

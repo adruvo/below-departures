@@ -12,20 +12,16 @@ use crate::content::Content;
 use crate::event::{Event, Loss, Motion, MotionKind};
 use crate::flight::{Flights, GROUND_TICKS, Phase};
 use crate::flow::Flow;
-use crate::grid::Cell;
 use crate::heat::{Heat, SAMPLE_TICKS};
 use crate::history::{Direction, History};
 use crate::layout::Layout;
 use crate::line::{LineId, NO_LINE};
 use crate::network::{Loose, Network};
-use crate::node::{NodeState, PATIENCE_TICKS};
+use crate::node::PATIENCE_TICKS;
 use crate::part::{Config, OUT_FRONT, PartId, PartKind, PartSpec};
 use crate::replay::Logged;
 use crate::report::Report;
-use crate::units::seconds;
-
-/// After the last plane left, bags that are still below get this long to reach lost and found.
-const SWEEP_TICKS: u32 = seconds(12);
+use crate::trouble::{Failing, Trouble};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -50,10 +46,14 @@ pub struct World {
     pub queues: Vec<VecDeque<BagId>>,
     pub books: Books,
     pub heat: Heat,
+    /// Of the day on the board, known since the night before.
+    pub trouble: Option<Trouble>,
+    /// The belt whose motor smokes or stands still.
+    pub failing: Option<Failing>,
     pub(crate) history: History,
     pub(crate) log: Vec<Logged>,
     sources: Vec<PartId>,
-    events: Vec<Event>,
+    pub(crate) events: Vec<Event>,
     motions: Vec<Motion>,
 }
 
@@ -89,6 +89,8 @@ impl World {
             queues: vec![VecDeque::new(); airport.sources.len()],
             books: Books::new(&content),
             heat: Heat::new(&layout),
+            trouble: None,
+            failing: None,
             history: History::default(),
             log: Vec::new(),
             sources,
@@ -114,26 +116,6 @@ impl World {
         for id in bags {
             let source = self.bags.get(id).source as usize;
             self.queues[source].push_front(id);
-        }
-    }
-
-    /// Puts tomorrow's flights on the board and draws new contracts.
-    pub(crate) fn prepare_day(&mut self) {
-        self.flights.now = 0;
-        self.flights.list.iter_mut().for_each(|flight| flight.active = false);
-        for signed in self.books.signed.clone() {
-            self.schedule(&signed.contract);
-        }
-        self.books.draw_offers(&self.content, self.seed);
-    }
-
-    pub(crate) fn schedule(&mut self, contract: &str) {
-        let content = Arc::clone(&self.content);
-        let Some(contract) = content.contract(contract) else { return };
-        for code in &contract.flights {
-            if let Some(id) = content.flight_id(code) {
-                self.flights.schedule(&content, id, self.seed, self.books.day);
-            }
         }
     }
 
@@ -194,6 +176,7 @@ impl World {
             Command::SignContract { contract } => {
                 if self.books.sign(contract).is_ok() {
                     self.schedule(contract);
+                    self.settle_stands();
                     self.events.push(Event::ContractSigned { contract: contract.clone() });
                 }
             }
@@ -210,6 +193,7 @@ impl World {
                 self.heat.reset();
                 self.books.offers.clear();
                 self.events.push(Event::DayStarted { day: self.books.day });
+                self.pick_failing_belt();
             }
         }
     }
@@ -223,6 +207,9 @@ impl World {
         if !matches!(self.flights.phase(flight), Phase::Off | Phase::Expected) {
             return Err(CommandError::NotNow);
         }
+        if self.is_gate_fixed(flight) {
+            return Err(CommandError::GateFixed);
+        }
         if self.flights.fits(flight, stand) { Ok(()) } else { Err(CommandError::StandTaken) }
     }
 
@@ -233,7 +220,9 @@ impl World {
         }
         let first_new = self.events.len();
         self.announce();
+        self.watch_trouble();
         self.check_in();
+        let stopped = self.stopped_line();
         Flow {
             network: &mut self.network,
             layout: &mut self.layout,
@@ -244,6 +233,8 @@ impl World {
             motions: &mut self.motions,
             clock: self.clock,
             energy: &mut self.books.today.energy,
+            heat: &mut self.heat,
+            stopped,
         }
         .step();
         self.heat.sample(&self.layout, &self.network, self.clock);
@@ -297,6 +288,7 @@ impl World {
                 let bag = Bag {
                     priority: arrival.priority,
                     flagged: arrival.flagged,
+                    team: arrival.team,
                     born: now,
                     ..Bag::new(arrival.kind, id as u8, flight.source, length)
                 };
@@ -315,6 +307,7 @@ impl World {
                 let bag = self.bags.get(first);
                 let nature = self.content.bag(bag.kind).nature;
                 line.push(first, bag.length, 0, nature);
+                self.heat.count(&self.layout, line);
                 let cell = part.spec.cell;
                 self.motions.push(Motion { cell, what: MotionKind::CheckedIn });
                 let can_go_wrong = self.books.can_go_wrong(&self.content, nature);
@@ -349,43 +342,6 @@ impl World {
                 }
             }
         }
-    }
-
-    fn is_day_over(&self) -> bool {
-        let now = self.flights.now;
-        if now >= self.content.day_ticks() {
-            return true;
-        }
-        let last = self.flights.active().map(|(_, flight)| flight.close + GROUND_TICKS).max();
-        last.is_none_or(|last| now > last && (self.bags.is_empty() || now >= last + SWEEP_TICKS))
-    }
-
-    fn close_day(&mut self) {
-        let mut left = self.network.clear();
-        left.extend(self.queues.iter_mut().flat_map(|queue| queue.drain(..)));
-        left.sort_unstable_by_key(|id| self.bags.get(*id).serial);
-        for id in left {
-            let bag = self.bags.remove(id);
-            self.flights.get_mut(bag.flight).lost += 1;
-            let event =
-                Event::Lost { flight: bag.flight, reason: Loss::LeftBehind, cell: Cell::default() };
-            self.books.digest(&self.content, &event);
-            self.events.push(event);
-        }
-        let parts: Vec<PartId> = self.layout.iter().map(|(id, _)| id).collect();
-        for id in parts {
-            self.layout.part_mut(id).node = NodeState::default();
-        }
-        let day = self.books.day;
-        let slowest = self.heat.hottest(&self.layout);
-        let tiles = self.tiles();
-        let report = self.books.close_day(&self.content, &self.flights, tiles, slowest);
-        self.time = Time::Night;
-        self.events.push(Event::DayEnded { day });
-        if report.goal_reached {
-            self.events.push(Event::GoalReached { day });
-        }
-        self.prepare_day();
     }
 
     /// Cells covered by the player's parts.

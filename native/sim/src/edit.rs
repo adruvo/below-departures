@@ -62,11 +62,12 @@ impl World {
                     return Err(CommandError::Overlap);
                 }
             }
-            // Drawing over a part that is already there changes nothing.
+            // Drawing over a part that is already there changes nothing, unless it needs a new motor.
             let same = self
                 .layout
                 .at(spec.cell)
-                .filter(|id| self.layout.part(*id).spec == *spec && !gone.contains(id));
+                .filter(|id| self.layout.part(*id).spec == *spec && !gone.contains(id))
+                .filter(|_| !self.is_failing(spec.cell));
             if same.is_some() {
                 continue;
             }
@@ -160,6 +161,7 @@ impl World {
         self.network.dissolve(&mut self.layout, &around, &mut loose);
         let homeless = self.network.assemble(&mut self.layout, &self.bags, &self.content, loose);
         self.send_back(homeless);
+        cells.into_iter().for_each(|cell| self.mend(cell));
         self.books.money = (i64::from(self.books.money) - plan.cost) as u32;
         Command::Edit { remove, place: old }
     }

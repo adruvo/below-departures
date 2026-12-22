@@ -23,21 +23,63 @@ const KINDS: Dictionary[String, Dictionary] = {
 	},
 }
 
+const MIST_FIELDS: float = 7.0
+const MIST_SIZE: float = 9.0
+const MIST_SECONDS: float = 16.0
+const MIST_COLOR: Color = Color(0.86, 0.89, 0.92, 0.34)
+
 var _flakes: Array[GPUParticles3D] = []
+var _mist: GPUParticles3D
 
 
 ## `west` and `north` are how far the ground upstairs reaches from the corner of the pit.
 func set_up(kind: String, size: Vector2, west: float, north: float) -> void:
-	if not KINDS.has(kind):
-		return
 	var apron: Rect2 = Rect2(-west, -north, size.x + west, north - 0.6).grow(-1.2)
-	_flakes.append(_falling(KINDS[kind], apron))
+	_mist = _drifting(apron)
+	if KINDS.has(kind):
+		_flakes.append(_falling(KINDS[kind], apron))
+
+
+## Clouds of fog creep over the apron.
+func show_mist(is_foggy: bool) -> void:
+	_mist.emitting = is_foggy
 
 
 ## The weather stands still with the airport.
 func move(pace: float) -> void:
 	for flakes: GPUParticles3D in _flakes:
 		flakes.speed_scale = minf(pace, 2.0)
+	_mist.speed_scale = clampf(pace, 0.0, 2.0)
+
+
+func _drifting(area: Rect2) -> GPUParticles3D:
+	var course: ParticleProcessMaterial = ParticleProcessMaterial.new()
+	course.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	course.emission_box_extents = Vector3(area.size.x * 0.5, 0.5, area.size.y * 0.42)
+	course.direction = Vector3.RIGHT
+	course.spread = 8.0
+	course.gravity = Vector3.ZERO
+	course.initial_velocity_min = 0.3
+	course.initial_velocity_max = 0.8
+	course.scale_min = 0.7
+	course.scale_max = 1.4
+	course.alpha_curve = SoftPuff.come_and_go()
+	var mist: GPUParticles3D = GPUParticles3D.new()
+	mist.amount = maxi(int(area.get_area() / MIST_FIELDS), 1)
+	mist.lifetime = MIST_SECONDS
+	mist.preprocess = MIST_SECONDS
+	mist.process_material = course
+	mist.draw_pass_1 = SoftPuff.mesh(MIST_SIZE, MIST_COLOR)
+	mist.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mist.emitting = false
+	var middle: Vector2 = area.get_center()
+	mist.position = Vector3(middle.x, DayLight.LEVEL + 2.0, middle.y)
+	mist.visibility_aabb = AABB(
+		Vector3(-area.size.x * 0.6, -6.0, -area.size.y * 0.6),
+		Vector3(area.size.x * 1.2, 12.0, area.size.y * 1.2)
+	)
+	add_child(mist)
+	return mist
 
 
 func _falling(kind: Dictionary, area: Rect2) -> GPUParticles3D:
