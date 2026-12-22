@@ -1,0 +1,226 @@
+extends "res://tools/playtest.gd"
+## Plays whole airports: the solver bot says what to sign, buy and build, and this does it by hand.
+
+const MOST_DAYS: int = 26
+## A landmark may cost one part in so many of the money.
+const WELL_OFF: int = 3
+## The quickest speed is not enough to sit through forty days; the test lets the clock of the
+## engine run faster too.
+const HASTE: float = 4.0
+## Seconds of the day until the scripted player sees the smoke.
+const MENDS_AFTER: float = 12.0
+## Close enough to see the bags, far enough for all gates.
+const DAY_DISTANCE: float = 66.0
+## Seconds after which a day counts as stuck.
+const LONGEST_DAY: float = 120.0
+
+
+## Plays every airport from its first morning to its goal, or only the one named by airport=ID.
+func _career() -> void:
+	var airports: PackedStringArray = GameConfig.AIRPORTS
+	for argument_word: String in OS.get_cmdline_user_args():
+		if argument_word.begins_with("airport="):
+			airports = PackedStringArray([argument_word.trim_prefix("airport=")])
+	if airports[0] != GameConfig.AIRPORTS[0]:
+		SaveProfile.open_airport(Save.data, airports[0])
+		Save.save_game()
+	await _start_game()
+	for index: int in airports.size():
+		var game: Game = _game()
+		if game.airport.id != airports[index]:
+			_fail("expected %s, got %s" % [airports[index], game.airport.id])
+			return
+		await _shot("%s_first_night" % game.airport.id)
+		await _play_airport(game)
+		if _failed or index == airports.size() - 1:
+			return
+		await _travel_on(game)
+
+
+## The first airport to its goal, one day at the second, and the page that thanks.
+func _demo() -> void:
+	Edition.is_demo_forced = true
+	await _start_game()
+	await _play_airport(_game())
+	if _failed:
+		return
+	await _travel_on(_game())
+	var game: Game = _game()
+	await _build_and_open(game)
+	await _run_day(game, 1)
+	await _driver.wait(1.3)
+	await _driver.key(KEY_ENTER)
+	if not await _driver.until(_is_open.bind("DemoEndScreen"), PAGE_SECONDS):
+		_fail("the demo does not end after its last day")
+		return
+	await _driver.wait(0.5)
+	await _shot("demo_end")
+	var to_menu: Button = _find_node("DemoEndScreen").find_children("*", "Button", true, false)[0]
+	await _driver.press(to_menu)
+	await _driver.wait(2.5)
+	_expect_scene("MainMenu")
+	await _shot("demo_menu")
+
+
+## Day after day until the goal is reached.
+func _play_airport(game: Game) -> void:
+	if game.airport.id == Onboarding.FIRST_AIRPORT:
+		await _repair(game)
+	else:
+		await _build_and_open(game)
+	for day: int in MOST_DAYS:
+		await _run_day(game, day + 1)
+		if _failed or await _spend_night(game):
+			return
+		await _build_and_open(game)
+	_fail("%s was not finished in %d days" % [game.airport.id, MOST_DAYS])
+
+
+## From the page with the goal to the next airport.
+func _travel_on(game: Game) -> void:
+	# The old game is freed on the way, so only its number is remembered.
+	var old: int = game.get_instance_id()
+	await _driver.key(KEY_ENTER)
+	await _driver.until(
+		func() -> bool: return _game() != null and _game().get_instance_id() != old, 8.0
+	)
+	await _driver.wait(1.5)
+	await _pack()
+
+
+## Takes along the first thing the last airport can pay for.
+func _pack() -> void:
+	var page: Node = _find_node("PackingScreen")
+	if page == null:
+		return
+	await _shot("%s_packing" % _game().airport.id)
+	for card: ChoiceCard in page.find_children("*", "ChoiceCard", true, false):
+		if not card.disabled:
+			await _driver.press(card)
+			await _driver.wait(0.3)
+			break
+	if Fields.list(_game().airport.sim.books(), "gifts").is_empty():
+		_fail("nothing was packed")
+	var way_on: Button = page.find_children("*", "Button", true, false)[-1]
+	await _driver.press(way_on)
+	await _driver.wait(0.6)
+
+
+func _build_and_open(game: Game) -> void:
+	var hand: BuilderHand = BuilderHand.new(_driver, game)
+	var missing: int = await hand.build(game.airport.sim.bot_plan())
+	if missing > 0:
+		await _shot("not_as_planned")
+		_fail("%d parts are not as planned" % missing)
+	await _driver.key(KEY_SPACE)
+	if not game.airport.is_day():
+		_fail("the airport did not open")
+
+
+func _run_day(game: Game, day: int) -> void:
+	_look_from_above(game)
+	await _driver.press(game.hud().clock.speed_button(3))
+	Engine.time_scale = HASTE
+	var most: Array[int] = [0]
+	var left: float = LONGEST_DAY
+	while game.airport.is_day():
+		if game.airport.now() > MENDS_AFTER and not game.airport.sim.failing().is_empty():
+			await _mend(game)
+		left -= _driver.passed() * 2.0
+		if left <= 0.0:
+			await _shot("stuck")
+			_fail("day %d does not end" % day)
+			break
+		var bags: int = game.airport.sim.bag_count()
+		if bags > most[0] + 12:
+			most[0] = bags
+			var picture: String = "%s_day%02d_busy" % [game.airport.id, day]
+			await _shot(picture, picture)
+		await _driver.frames(2)
+	Engine.time_scale = 1.0
+
+
+func _look_from_above(game: Game) -> void:
+	var middle: Vector2 = Vector2(game.airport.size.x * 0.5, 5.0)
+	game.view.rig.look_at_cell(middle, DAY_DISTANCE, 16.0)
+
+
+## The smoking belt gets a new motor in the middle of the day, by hand.
+func _mend(game: Game) -> void:
+	Engine.time_scale = 1.0
+	await _shot("%s_smoke" % game.airport.id)
+	var hand: BuilderHand = BuilderHand.new(_driver, game)
+	if not await hand.mend(Fields.cell(game.airport.sim.failing())):
+		_fail("the smoking belt was not mended")
+	_look_from_above(game)
+	Engine.time_scale = HASTE
+
+
+## Returns true when the airport is finished. The page with the goal is still open then.
+func _spend_night(game: Game) -> bool:
+	await _driver.wait(1.3)
+	var report: Dictionary = Fields.group(game.airport.sim.books(), "report")
+	if Fields.flag(report, "goal_is_new"):
+		await _driver.wait(1.0)
+		await _shot("%s_joy" % game.airport.id)
+		await _driver.key(KEY_SPACE)
+		await _driver.wait(0.6)
+	print(
+		(
+			"%s day %d: %d of %d bags"
+			% [
+				game.airport.id,
+				Fields.whole(report, "day"),
+				Fields.whole(report, "delivered"),
+				Fields.whole(report, "planned")
+			]
+		)
+	)
+	await _shot("%s_report_day%02d" % [game.airport.id, Fields.whole(report, "day")])
+	var advice: Dictionary = game.airport.sim.bot_night()
+	await _driver.key(KEY_ENTER)
+	if Fields.flag(report, "goal_is_new"):
+		if not await _driver.until(_is_open.bind("GoalScreen"), PAGE_SECONDS):
+			_fail("the goal page of %s does not open" % game.airport.id)
+			return false
+		await _driver.wait(0.5)
+		await _shot("%s_goal" % game.airport.id)
+		return true
+	await _choose("ContractScreen", &"contract", advice.get("contract"))
+	var unlocks: Array = Fields.list(advice, "unlocks")
+	var group: Variant = null if unlocks.is_empty() else unlocks[0]
+	await _choose("UnlockScreen", &"group", group)
+	for work: String in Fields.list(advice, "works"):
+		await _build_work(game, work)
+	await _build_landmark(game)
+	return false
+
+
+## Buys the first thing to look at as soon as it is a small part of the money. The bot never does.
+func _build_landmark(game: Game) -> void:
+	var money: int = Fields.whole(game.airport.sim.books(), "money")
+	for work: Dictionary in WorkCatalog.of(game.airport):
+		var is_look: bool = Fields.group(work, "gives")["what"] == "look"
+		var is_cheap: bool = Fields.whole(work, "cost") * WELL_OFF <= money
+		var order: Dictionary = {"do": "build", "work": work["id"]}
+		if is_look and is_cheap and game.airport.sim.check(order).is_empty():
+			await _build_work(game, str(work["id"]))
+			return
+
+
+## One building work, bought on its page like a player would.
+func _build_work(game: Game, id: String) -> void:
+	await _driver.key(KEY_K)
+	await _choose("WorksScreen", &"work", id)
+	var dialog: ConfirmDialog = _find_node("ConfirmDialog")
+	if dialog == null:
+		_fail("nobody asks before %s is paid" % id)
+		return
+	await _shot("%s_works" % game.airport.id)
+	await _driver.press(dialog.confirm_button())
+	await _driver.wait(0.5)
+	await _driver.key(KEY_ESCAPE)
+	await _driver.wait(1.0)
+	await _shot("%s_%s" % [game.airport.id, id])
+	if not game.airport.sim.has_work(id):
+		_fail("%s was not built" % id)

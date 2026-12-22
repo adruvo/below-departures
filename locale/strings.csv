@@ -792,3 +792,21 @@ ENDING_TEXT,"Seven planes left in one evening, one for every place that once ask
 ENDING_CARD,"{days} days, {bags} bags","Dni: {days}, kufre: {bags}"
 ENDING_TOTAL,"{bags} bags in {days} days, each one in the right plane.","Kufrov: {bags}, dní: {days}. Každý kufor v správnom lietadle."
 ENDING_STAY,Back to work,Späť do práce
+WORK_BEACH_BAR,Beach bar,Plážový bar
+WORK_BEACH_BAR_TEXT,Cold lemonade ten steps from the belts. The crew found it first.,Studená limonáda desať krokov od pásov. Posádka ju našla prvá.
+WORK_ORANGE_COURT,Orange court,Pomarančový dvor
+WORK_ORANGE_COURT_TEXT,"Eight trees, eight arches, one fountain. It smells of holidays.","Osem stromov, osem oblúkov, jedna fontána. Vonia to dovolenkou."
+WORK_TEA_GARDEN,Tea garden,Čajová záhrada
+WORK_TEA_GARDEN_TEXT,Armchairs in the fog. The tea is hot and nobody can see the queue.,Kreslá v hmle. Čaj je horúci a na rad nevidno.
+WORK_MOOR_FARM,Moor farm,Farma na vresovisku
+WORK_MOOR_FARM_TEXT,The farmer never sold. Now the sheep have the best view of the belts.,Farmár nikdy nepredal. Ovce majú dnes na pásy najlepší výhľad.
+WORK_STONE_CIRCLE,Stone circle,Kamenný kruh
+WORK_STONE_CIRCLE_TEXT,Older than flying. Nobody knows who checked it in.,"Starší než lietanie. Nikto nevie, kto ho sem podal."
+WORK_CARAVAN,Caravan camp,Karavána
+WORK_CARAVAN_TEXT,"The first hub of the desert. Four camels, no delays.","Prvý prestupný uzol v púšti. Štyri ťavy, žiadne meškanie."
+WORK_WATER_GARDEN,Water garden,Vodná záhrada
+WORK_WATER_GARDEN_TEXT,"Two fountains and a stream between the dunes. Yes, it is allowed.","Dve fontány a potok medzi dunami. Áno, smie sa to."
+WORK_HUSKY_YARD,Husky yard,Dvor pre psy
+WORK_HUSKY_YARD_TEXT,Fourteen dogs with an opinion about every departure.,"Štrnásť psov, čo majú názor na každý odlet."
+WORK_STAR_STATION,Star station,Hviezdna stanica
+WORK_STAR_STATION_TEXT,In winter it is night for ten weeks. Somebody should look up.,V zime je desať týždňov noc. Niekto by sa mal pozrieť hore.

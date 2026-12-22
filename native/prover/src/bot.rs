@@ -157,20 +157,34 @@ fn build_towards(world: &mut World, contract: &str) {
 }
 
 /// Money that is not needed tomorrow buys what helps to run the airport, unless the bot has no plan
-/// for it: `most` contracts are on target without it. Looks are not for bots.
+/// for it: `most` contracts are on target without it. A landmark comes when the till could still pay
+/// for all of those.
 fn spend_rest(world: &mut World, mind: Mind, most: usize) {
     let content = Arc::clone(&world.content);
     let is_useful =
         |gives: &Gives| !matches!(gives, Gives::Wing { .. } | Gives::Look | Gives::Livery { .. });
-    for work in content.airport.works.iter().filter(|work| is_useful(&work.gives)) {
+    let (useful, others): (Vec<_>, Vec<_>) =
+        content.airport.works.iter().partition(|work| is_useful(&work.gives));
+    let landmarks = others.into_iter().filter(|work| work.gives == Gives::Look);
+    for work in &useful {
         let command = Command::Build { work: work.id.clone() };
-        if work.cost * 2 <= world.books.money && world.check(&command).is_ok() {
-            let mut trial = world.clone();
-            let built = trial.apply(command);
+        if work.cost * 2 > world.books.money || world.check(&command).is_err() {
+            continue;
+        }
+        let mut trial = world.clone();
+        let built = trial.apply(command);
+        debug_assert_eq!(built, Ok(()));
+        if build_best(&mut trial, mind).len() >= most {
+            *world = trial;
+        }
+    }
+    let missing = useful.iter().filter(|work| !world.has_work(&work.id));
+    let saved: u32 = missing.map(|work| work.cost).sum();
+    for work in landmarks {
+        let command = Command::Build { work: work.id.clone() };
+        if work.cost + work.cost.max(saved) <= world.books.money && world.check(&command).is_ok() {
+            let built = world.apply(command);
             debug_assert_eq!(built, Ok(()));
-            if build_best(&mut trial, mind).len() >= most {
-                *world = trial;
-            }
         }
     }
 }

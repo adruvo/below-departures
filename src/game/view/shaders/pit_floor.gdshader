@@ -53,6 +53,8 @@ uniform int room_count = 0;
 // Where the ceiling is low: corner and size.
 uniform vec4 low_ground[24];
 uniform int low_count = 0;
+// A yard in the open: there is no floor. Corner and size.
+uniform vec4 court = vec4(0.0);
 varying vec3 at;
 
 void vertex() {
@@ -168,6 +170,10 @@ float low_mark(vec2 spot) {
 
 void fragment() {
 	vec2 spot = at.xz;
+	vec2 in_court = step(court.xy, spot) * step(spot, court.xy + court.zw);
+	if (in_court.x * in_court.y > 0.0) {
+		discard;
+	}
 	float cloud = noise(spot * 0.55) * 0.55 + noise(spot * 2.7) * 0.3 + noise(spot * 13.0) * 0.15;
 	float usable = step(1.5, use_of(spot));
 	vec2 stone = floor_pattern(pattern, spot);
@@ -219,6 +225,17 @@ void fragment() {
 	float width = max(fwidth(spot.x), fwidth(spot.y));
 	float lines = smoothstep(0.5 - 0.02 - width, 0.5 - 0.005, max(edge.x, edge.y));
 	color = mix(color, vec3(0.75, 0.8, 0.85), lines * grid * usable * 0.5);
+	// While somebody builds, a striped rim says that a pillar is in the way.
+	if (grid > 0.0 && usable > 0.5) {
+		float solid = 0.0;
+		for (int side = 0; side < 8; side++) {
+			vec2 near = spot + 0.42 * vec2(cos(float(side) * TAU / 8.0), sin(float(side) * TAU / 8.0));
+			vec2 inside = step(vec2(0.0), near) * step(near, floor_size - 0.001);
+			solid = max(solid, step(use_of(near), 0.5) * inside.x * inside.y);
+		}
+		float warning = step(0.5, fract((spot.x + spot.y) * 1.3));
+		color = mix(color, mix(vec3(0.02), vec3(0.95, 0.55, 0.02), warning), solid * grid);
+	}
 	vec3 glow = vec3(0.0);
 	if (warmth_of(spot) > 0.5 && usable > 0.5) {
 		vec2 iron = floor_grate(spot, warm_rim(spot));

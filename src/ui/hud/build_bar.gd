@@ -54,7 +54,7 @@ func refresh() -> void:
 	var open: Array = Fields.list(books, "parts")
 	if open != _known:
 		_known = open
-		_list_parts(open)
+		list_parts(open)
 		_show_keys()
 	for kind: String in _buttons:
 		_buttons[kind].show_purse(Fields.whole(books, "money"))
@@ -95,7 +95,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-func _list_parts(open: Array) -> void:
+## Shows these parts, in the order of the catalog.
+func list_parts(open: Array) -> void:
 	Ui.clear(_parts)
 	_buttons.clear()
 	var width: float = ToolButton.NARROW if open.size() > MANY else ToolButton.WIDTH
@@ -106,7 +107,7 @@ func _list_parts(open: Array) -> void:
 			"%s\n%s" % [tr(PartCatalog.title(kind)), tr(PartCatalog.explanation(kind))]
 		)
 		var button: ToolButton = ToolButton.create(
-			PartCatalog.thumbnail(kind), tip, PartCatalog.cost(kind), width
+			PartCatalog.sign(kind), tip, PartCatalog.cost(kind), width
 		)
 		button.pressed.connect(_take.bind(kind))
 		_parts.add_child(button)

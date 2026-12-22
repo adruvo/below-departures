@@ -7,17 +7,16 @@
   "money": 22000,
   "fee": 1,
   "parcels": [
-    {"area": [0, 0, 52, 22], "cost": 0},
-    {"area": [52, 0, 12, 22], "cost": 3000},
-    {"area": [0, 22, 64, 12], "cost": 4000}
+    { "area": [0, 0, 52, 14], "cost": 0 },
+    { "area": [52, 0, 12, 14], "cost": 3000 },
+    { "area": [0, 22, 29, 12], "cost": 4000 },
+    { "area": [0, 14, 29, 8], "cost": 0 }
   ],
+  "court": [29, 14, 35, 20],
   "solid": [
     [33, 12, 1, 1],
     [45, 12, 1, 1],
-    [57, 12, 1, 1],
-    [33, 31, 1, 1],
-    [45, 31, 1, 1],
-    [57, 31, 1, 1]
+    [57, 12, 1, 1]
   ],
   "most": {"big_scanner": 0},
   "works": [
@@ -25,6 +24,9 @@
     {"id": "new_gate", "cost": 7000, "gives": {"what": "stand", "stand": 6}},
     {"id": "big_eye", "cost": 8000, "gives": {"what": "machine", "part": "big_scanner"}},
     {"id": "flap_board", "cost": 5000, "gives": {"what": "look"}},
+    {"id": "tea_garden", "cost": 7000, "gives": {"what": "look"}},
+    {"id": "moor_farm", "cost": 9000, "after": "tea_garden", "gives": {"what": "look"}},
+    {"id": "stone_circle", "cost": 13000, "after": "moor_farm", "gives": {"what": "look"}},
     {"id": "livery_moss", "cost": 2500, "gives": {"what": "livery", "livery": 0}},
     {"id": "livery_brass", "cost": 2500, "gives": {"what": "livery", "livery": 1}}
   ],

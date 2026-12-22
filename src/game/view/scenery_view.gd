@@ -27,9 +27,14 @@ static func area_of(thing: Dictionary, width: float) -> Rect2:
 	return Rect2(at.x + box.position.x, at.y + box.position.z, box.size.x, box.size.z)
 
 
-## The floor a thing stands on: upstairs, or the yard at the level of the pit.
+## The floor a thing stands on: upstairs, the strip beside the hall, or the yard in the open.
 static func level_of(thing: Dictionary) -> float:
-	return 0.0 if str(thing["from"]) == "yard" else LEVEL
+	match str(thing["from"]):
+		"yard":
+			return 0.0
+		"court":
+			return CourtView.LEVEL
+	return LEVEL
 
 
 ## How high a thing reaches above the floor.

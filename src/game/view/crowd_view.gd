@@ -24,6 +24,8 @@ const YARD_Z: float = 0.6
 const CUPS_Z: float = 2.7
 ## So many stroll in a hall, more where it is long.
 const STROLLERS: int = 14
+## Guests in the yard, for every field of it.
+const GUESTS_PER_FIELD: float = 0.03
 const STROLLERS_PER_FIELD: float = 0.55
 ## Nobody walks behind the desks.
 const DESK_ROOM: int = 3
@@ -35,7 +37,7 @@ var _free_players: Array[Vector2i] = []
 var _team_hall: int = -1
 var _lines: Array[Array] = []
 var _leaving: Array[Walker] = []
-## One for the hall upstairs, one for a hall in the south.
+## One for the hall upstairs, one for a hall in the south, one for the yard in the open.
 var _strollers: Array[Strollers] = []
 var _desks: PackedVector2Array = PackedVector2Array()
 var _wanted: PackedInt32Array = PackedInt32Array()
@@ -45,6 +47,7 @@ var _ways_out: PackedVector2Array = PackedVector2Array()
 var _south_door: float = DOOR_AWAY
 ## Size of the pit. Whoever is east or south of it stands at the level of the machine.
 var _hall: Vector2 = Vector2.ZERO
+var _court: Rect2 = Rect2()
 
 
 ## `upstairs` and `south` are the ground that furniture takes in the two halls.
@@ -52,13 +55,15 @@ func set_up(
 	airport: Airport, look: AirportLook, upstairs: Array[Rect2], south: Array[Rect2]
 ) -> void:
 	_hall = Vector2(airport.size)
+	_court = airport.court()
+	var early_outside: int = int(_court.get_area() * GUESTS_PER_FIELD)
 	var concourse: float = 0.0
 	if look.has_group("concourse"):
 		concourse = look.number("hall", "concourse", 0.0)
 		_south_door = concourse - 0.6
 	var early: int = maxi(STROLLERS, int(_hall.y * STROLLERS_PER_FIELD))
 	var early_south: int = int(_hall.x * STROLLERS_PER_FIELD * 0.5) if concourse > 0.0 else 0
-	var more: int = ceili((early + early_south - STROLLERS) / float(LOOKS))
+	var more: int = ceili((early + early_south + early_outside - STROLLERS) / float(LOOKS))
 	for person: int in LOOKS:
 		_free.append_array(_add_people("passenger_%d" % person, PER_LOOK + more))
 	_free_players = _add_people("player", PLAYERS)
@@ -73,6 +78,12 @@ func set_up(
 			0, airport.size.y + DESK_ROOM, airport.size.x, int(concourse) - DESK_ROOM
 		)
 		_send_strollers(Strollers.create(strip, PackedVector2Array(), south), early_south)
+	if _court.has_area():
+		var plants: Array[Rect2] = []
+		for thing: Dictionary in look.things_in_court():
+			plants.append(SceneryView.area_of(thing, 0.0))
+		var garden: Rect2i = Rect2i(_court.grow(-1.0))
+		_send_strollers(Strollers.create(garden, _spots_outside(), plants), early_outside)
 
 
 ## Desks and lines of one opening.
@@ -108,6 +119,15 @@ func _spots_upstairs(airport: Airport) -> PackedVector2Array:
 	for step: int in int(airport.size.y / 2.6):
 		spots.append(Vector2(DOOR_X + 0.6 + (step % 3) * 0.7, CUPS_Z + step * 2.4))
 		spots.append(Vector2(-3.8 - (step % 4) * 1.5, CUPS_Z + (step % 2) * 0.5))
+	return spots
+
+
+## All over the yard. Whatever is built there later takes some of them away.
+func _spots_outside() -> PackedVector2Array:
+	var spots: PackedVector2Array = PackedVector2Array()
+	for index: int in int(_court.get_area() * GUESTS_PER_FIELD * 4.0):
+		var share: Vector2 = Vector2(fposmod(index * 0.7549, 1.0), fposmod(index * 0.5698, 1.0))
+		spots.append(_court.grow(-2.0).position + share * _court.grow(-2.0).size)
 	return spots
 
 
@@ -214,4 +234,6 @@ func _show(walker: Walker) -> void:
 
 
 func _level_at(spot: Vector2) -> float:
+	if _court.has_point(spot):
+		return CourtView.LEVEL
 	return 0.0 if spot.x > _hall.x or spot.y > _hall.y else LEVEL

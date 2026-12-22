@@ -22,6 +22,8 @@ var _airport: Airport
 var _right: VBoxContainer
 var _top: HBoxContainer
 var _beside_menu: Control = Control.new()
+## Holds the menu button, and keeps the panels below it clear of the clock.
+var _head: Control = Control.new()
 
 
 func set_up(airport: Airport, tool: BuildTool, overlay: FlowOverlay) -> void:
@@ -47,12 +49,15 @@ func set_up(airport: Airport, tool: BuildTool, overlay: FlowOverlay) -> void:
 	_right = Ui.column(self, 12)
 	_dock(_right, Control.PRESET_TOP_RIGHT)
 	_right.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	menu_button = Ui.button(_right, "", &"ToolButton")
+	_right.add_child(_head)
+	_head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	menu_button = Ui.button(_head, "", &"ToolButton")
 	menu_button.icon = Ui.icon("menu")
 	menu_button.expand_icon = true
 	menu_button.custom_minimum_size = Vector2(MENU_WIDTH, MENU_WIDTH)
-	menu_button.size_flags_horizontal = Control.SIZE_SHRINK_END
 	menu_button.focus_mode = Control.FOCUS_NONE
+	menu_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	menu_button.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_right.add_child(legend)
 	legend.size_flags_horizontal = Control.SIZE_SHRINK_END
 	legend.set_up(overlay)
@@ -74,14 +79,22 @@ func set_up(airport: Airport, tool: BuildTool, overlay: FlowOverlay) -> void:
 	add_child(cursor)
 	cursor.set_up(tool)
 	add_child(radial)
+	board.folded.connect(_place_clock)
+	clock.resized.connect(_place_clock)
 
 
 func refresh() -> void:
 	purse.show_books(_airport.sim.books(), Fields.whole(_airport.map, "goal"))
 	power.show_power(_airport.sim.power())
 	bar.refresh()
-	# At night the board needs more room, and so does the power gauge: the clock moves out of the way.
-	var is_centered: bool = _airport.is_day() and not power.visible
+	_place_clock()
+
+
+## The middle of the picture is for the clock. When the board or the power gauge need it, the clock
+## stands beside the menu, and the panels on the right begin below it.
+func _place_clock() -> void:
+	var is_centered: bool = _airport.is_day() and not power.visible and board.is_folded()
+	_head.custom_minimum_size.y = MENU_WIDTH if is_centered else maxf(MENU_WIDTH, clock.size.y)
 	_beside_menu.visible = not is_centered
 	_top.alignment = (BoxContainer.ALIGNMENT_CENTER if is_centered else BoxContainer.ALIGNMENT_END)
 
@@ -89,6 +102,20 @@ func refresh() -> void:
 ## Whether a panel that takes the focus of a pad is open.
 func has_open_panel() -> bool:
 	return part.visible or blueprints.visible or radial.visible
+
+
+## Where panels lie over the airport.
+func covered() -> Array[Rect2]:
+	var places: Array[Rect2] = []
+	for panel: Control in panels():
+		if panel.is_visible_in_tree():
+			places.append(panel.get_global_rect())
+	return places
+
+
+## Everything that may lie over the airport, open or not.
+func panels() -> Array[Control]:
+	return [purse, power, clock, board, menu_button, legend, part, blueprints, hint, bar]
 
 
 static func _dock(control: Control, preset: Control.LayoutPreset) -> void:

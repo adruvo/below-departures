@@ -1,24 +1,48 @@
 class_name MishapView
 extends Node3D
-## Says in the picture what went wrong with a bag, at the place where it happened.
+## Says in the picture what went wrong with a bag, at the place where it happened. The same thing
+## close by is not said again, it is counted.
 
 const REASONS: PackedStringArray = ["too_wide", "broken", "upset", "incident", "burst"]
 const SECONDS: float = 3.0
-const HEIGHT: float = 1.4
-const RISE: float = 0.9
-const LETTERS: float = 0.42
-## Grows with the distance of the camera, so that it stays readable.
-const READING_DISTANCE: float = 24.0
+const HEIGHT: float = 1.6
+const PLATE: float = 0.6
+const LETTERS: float = 0.34
+const READING_DISTANCE: float = 26.0
 const MOST: int = 12
+## Fields between two places that count as the same one.
+const TOGETHER: float = 7.0
+## How long it takes to appear and to leave.
+const TURN_SECONDS: float = 0.18
 
 
 class Words:
-	extends Label3D
+	extends FloatingSign
 	var age: float = 0.0
 	var cell: Vector2i
+	var reason: String
+	var count: int = 0
+
+	func _init(what: String, at: Vector2i) -> void:
+		super()
+		reason = what
+		cell = at
+		reading_distance = READING_DISTANCE
+		_home = Floors.spot(at, HEIGHT)
+
+	## Once more, at about the same place.
+	func add_one() -> void:
+		count += 1
+		age = minf(age, TURN_SECONDS)
+		for child: Node in get_children():
+			child.free()
+		var text: String = tr(RuleText.LOSS_KEYS[reason])
+		if count > 1:
+			text += " x%d" % count
+		add_word(text, PLATE, LETTERS, Palette.TEXT, Palette.BACKGROUND_DEEP)
 
 
-var _shown: Array[Words] = []
+var _shown: Array[FloatingSign] = []
 
 
 func handle(event: Dictionary) -> void:
@@ -28,25 +52,21 @@ func handle(event: Dictionary) -> void:
 	# What was harmed on the way was told there, not again at the plane.
 	var is_told: bool = event["type"] == "lost" and reason in ["broken", "upset"]
 	if REASONS.has(reason) and not is_told:
-		_say(tr(RuleText.LOSS_KEYS[reason]), Fields.cell(event))
+		_say(reason, Fields.cell(event))
 
 
-func follow(camera: Camera3D, distance: float, delta: float) -> void:
+func age(delta: float) -> void:
 	for words: Words in _shown.duplicate():
 		words.age += delta
-		if words.age >= SECONDS:
+		var left: float = SECONDS - words.age
+		words.share = clampf(minf(words.age, left) / TURN_SECONDS, 0.0, 1.0)
+		if left <= 0.0:
 			_shown.erase(words)
 			words.queue_free()
-			continue
-		var share: float = words.age / SECONDS
-		var size: float = maxf(1.0, distance / READING_DISTANCE) * minf(1.0, words.age * 8.0 + 0.2)
-		words.basis = camera.global_basis.scaled(Vector3.ONE * size)
-		words.position.y = Floors.level(words.cell) + HEIGHT + RISE * share
-		words.modulate.a = clampf((1.0 - share) * 3.0, 0.0, 1.0)
 
 
-func shown_count() -> int:
-	return _shown.size()
+func shown() -> Array[FloatingSign]:
+	return _shown
 
 
 func clear() -> void:
@@ -55,17 +75,15 @@ func clear() -> void:
 	_shown.clear()
 
 
-## At one place new words do not come before the last ones are gone.
-func _say(text: String, cell: Vector2i) -> void:
-	var is_said: bool = _shown.any(func(other: Words) -> bool: return other.cell == cell)
-	if is_said or _shown.size() >= MOST:
+func _say(reason: String, cell: Vector2i) -> void:
+	for words: Words in _shown:
+		var is_near: bool = Vector2(words.cell).distance_to(cell) <= TOGETHER
+		if words.reason == reason and is_near:
+			words.add_one()
+			return
+	if _shown.size() >= MOST:
 		return
-	var words: Words = Words.new()
-	Prop.style(words, text, LETTERS, Palette.TEXT)
-	words.outline_size = 36
-	words.outline_modulate = Color(0.05, 0.04, 0.03)
-	words.no_depth_test = true
-	words.cell = cell
-	words.position = Floors.spot(cell, HEIGHT)
+	var words: Words = Words.new(reason, cell)
+	words.add_one()
 	add_child(words)
 	_shown.append(words)

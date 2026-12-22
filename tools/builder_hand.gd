@@ -6,9 +6,12 @@ const DIRS: PackedStringArray = ["east", "south", "west", "north"]
 ## Parts that turn to the belt beside them. They come last, when all belts are there.
 const SIDED: PackedStringArray = ["diverter", "scanner", "sorter_exit"]
 const RING: String = "sorter_track"
+const EXIT: String = "sorter_exit"
 const MENDING_DISTANCE: float = 30.0
 const PLANNING_DISTANCE: float = 88.0
 const FARTHEST: float = 150.0
+## Nobody clicks closer to the edge of the screen.
+const SCREEN_EDGE: float = 8.0
 const Driver: GDScript = preload("res://tools/driver.gd")
 
 var _driver: Driver
@@ -18,6 +21,10 @@ var _game: Game
 func _init(driver: Driver, game: Game) -> void:
 	_driver = driver
 	_game = game
+	game.tool.refused.connect(
+		func(problem: String) -> void:
+			printerr("%s refused at %s: %s" % [game.tool.kind, game.tool.cell, problem])
+	)
 
 
 ## Carries out an edit command of the bot by hand. Returns what could not be built.
@@ -33,7 +40,7 @@ func build(whole_plan: Dictionary) -> int:
 	for cell: Array in Fields.list(plan, "remove"):
 		var at: Vector2i = Fields.cell({"cell": cell})
 		await _look_at_floor(at)
-		await _driver.move(screen(at))
+		await _driver.move(await _reach(at))
 		await _driver.key(KEY_X)
 	for floor: int in range(_game.airport.floors - 1, -1, -1):
 		await _build_floor(
@@ -70,7 +77,13 @@ func _build_floor(parts: Array) -> void:
 			kinds[kind] = []
 		kinds[kind].append(part)
 	if kinds.has(RING):
-		await _draw_ring(kinds[RING])
+		var exits: Array = kinds.get(EXIT, [])
+		for ring: Array in _rings_of(kinds[RING] + exits):
+			for exit: Dictionary in await _draw_ring(ring):
+				if not exits.any(_stands_with.bind(exit)):
+					exits.append(exit)
+					parts.append(exit)
+		kinds[EXIT] = exits
 		kinds.erase(RING)
 	var order: Array[String] = kinds.keys()
 	order.sort_custom(
@@ -83,6 +96,11 @@ func _build_floor(parts: Array) -> void:
 	_game.tool.put_away()
 	for part: Dictionary in parts:
 		await _set_rule(part)
+		if not _has_rule(part):
+			var shown: Dictionary = _game.hud().part.part()
+			print("%s has no rule yet, the panel shows %s" % [Fields.cell(part), shown.get("cell")])
+			await _driver.wait(0.3)
+			await _set_rule(part)
 
 
 ## Parts that look the same way one after the other: that saves turning them.
@@ -114,7 +132,7 @@ func _buy(parcel: int) -> void:
 	var land: Dictionary = Fields.list(_game.airport.map, "parcels")[parcel]
 	var middle: Vector2i = Vector2i(Fields.area(Fields.list(land, "area")).get_center())
 	await _look_at_floor(middle)
-	await _driver.click(screen(middle))
+	await _driver.click(await _reach(middle))
 	await _driver.wait(0.5)
 	var dialog: ConfirmDialog = _game.find_child("ConfirmDialog", true, false)
 	await _driver.press(dialog.confirm_button())
@@ -129,15 +147,16 @@ func _see_everything() -> void:
 		await _driver.press(hint.done_button())
 	var rig: CameraRig = _game.view.rig
 	var distance: float = PLANNING_DISTANCE
-	_look_down(rig, distance)
+	var middle: Vector2 = Vector2(_game.airport.size) * 0.5 + Vector2(0.0, -1.0)
+	_look_down(rig, middle, distance)
 	while _is_under_the_bar() and distance < FARTHEST:
 		distance += 4.0
-		_look_down(rig, distance)
+		_look_down(rig, middle, distance)
 	await _driver.wait(0.9)
 
 
-func _look_down(rig: CameraRig, distance: float) -> void:
-	rig.look_at_cell(Vector2(_game.airport.size) * 0.5 + Vector2(0.0, -1.0), distance, 20.0)
+static func _look_down(rig: CameraRig, middle: Vector2, distance: float) -> void:
+	rig.look_at_cell(middle, distance, 20.0)
 	rig.cut()
 
 
@@ -146,6 +165,22 @@ func _is_under_the_bar() -> bool:
 	var size: Vector2i = _game.airport.size
 	var bar: float = _game.hud().bar.global_position.y
 	return maxf(screen(Vector2i(0, size.y)).y, screen(size).y) > bar
+
+
+## Where a field is on the screen, after a look at it if a panel lies over it.
+func _reach(cell: Vector2i) -> Vector2:
+	if _is_covered(screen(cell)):
+		_game.view.rig.look_at_cell(Vector2(Floors.flat(cell)), PLANNING_DISTANCE, 20.0)
+		_game.view.rig.cut()
+		await _driver.frames(2)
+	return screen(cell)
+
+
+func _is_covered(at: Vector2) -> bool:
+	var hud: Hud = _game.hud()
+	if not hud.get_global_rect().grow(-SCREEN_EDGE).has_point(at):
+		return true
+	return hud.covered().any(func(panel: Rect2) -> bool: return panel.has_point(at))
 
 
 ## Where a field is on the screen.
@@ -163,40 +198,101 @@ func _place(part: Dictionary) -> void:
 		await _driver.key(KEY_R)
 	if tool.mirror != Fields.flag(part, "mirror"):
 		await _driver.key(KEY_F)
-	await _driver.click(screen(Fields.cell(part)))
+	await _driver.click(await _reach(Fields.cell(part)))
 
 
-## The sorter is one drag from corner to corner. Its exits come later, on top of it.
-func _draw_ring(tracks: Array) -> void:
+## Tracks and exits that touch each other are one ring. When a ring grows the plan has only its new
+## end, so what stands already belongs to it as well.
+func _rings_of(tracks: Array) -> Array[Array]:
+	var left: Dictionary[Vector2i, Dictionary] = _standing_rings()
+	for track: Dictionary in tracks:
+		left[Fields.cell(track)] = track
+	var rings: Array[Array] = []
+	while not left.is_empty():
+		var open: Array[Vector2i] = [left.keys()[0]]
+		var ring: Array = []
+		while not open.is_empty():
+			var cell: Vector2i = open.pop_back()
+			if not left.has(cell):
+				continue
+			ring.append(left[cell])
+			left.erase(cell)
+			for way: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+				open.append(cell + way)
+		if ring.any(
+			func(part: Dictionary) -> bool: return part["kind"] == RING and tracks.has(part)
+		):
+			rings.append(ring)
+	return rings
+
+
+static func _stands_with(one: Dictionary, other: Dictionary) -> bool:
+	return Fields.cell(one) == Fields.cell(other)
+
+
+func _standing_rings() -> Dictionary[Vector2i, Dictionary]:
+	var there: Dictionary[Vector2i, Dictionary] = {}
+	var floor: Rect2i = Rect2i(Vector2i.ZERO, _game.airport.size)
+	for part: Dictionary in _game.airport.sim.parts_in(floor):
+		if part["kind"] in [RING, EXIT]:
+			there[Fields.cell(part)] = part
+	return there
+
+
+## The sorter is one drag from corner to corner. Its exits come later, on top of it. Returns those
+## that the drag took away.
+func _draw_ring(tracks: Array) -> Array:
+	var before: Dictionary[Vector2i, Dictionary] = _standing_rings()
 	var area: Rect2i = BuildTool.bounds_of(tracks)
 	var clockwise: bool = true
 	for part: Dictionary in tracks:
 		if Fields.cell(part).y == area.position.y and part["dir"] in ["east", "west"]:
 			clockwise = part["dir"] == "east"
-	await _driver.press(_game.hud().bar.button_of(RING))
+	if _game.tool.kind != RING:
+		await _driver.press(_game.hud().bar.button_of(RING))
 	if _game.tool.mirror == clockwise:
 		await _driver.key(KEY_F)
+	# The whole ring has to be in the picture, clear of the panels.
+	var last: Vector2i = area.end - Vector2i.ONE
+	var distance: float = PLANNING_DISTANCE
+	_look_down(_game.view.rig, Vector2(area.get_center()), distance)
+	while distance < FARTHEST and (_is_covered(screen(area.position)) or _is_covered(screen(last))):
+		distance += 4.0
+		_look_down(_game.view.rig, Vector2(area.get_center()), distance)
+	await _driver.frames(2)
 	var from: Vector2 = screen(area.position)
-	var to: Vector2 = screen(area.end - Vector2i.ONE)
+	var to: Vector2 = screen(last)
 	await _driver.drag(PackedVector2Array([from, from.lerp(to, 0.5), to]))
+	return before.values().filter(
+		func(part: Dictionary) -> bool:
+			var now: Dictionary = _game.airport.sim.part_at(Fields.cell(part))
+			return part["kind"] == EXIT and now.get("kind") == RING
+	)
+
+
+func _has_rule(part: Dictionary) -> bool:
+	var there: Dictionary = _game.airport.sim.part_at(Fields.cell(part))
+	return str(RuleText.rule_of(there)) == str(RuleText.rule_of(part))
 
 
 func _set_rule(part: Dictionary) -> void:
 	var rule: Dictionary = RuleText.rule_of(part)
-	if rule.is_empty():
+	if rule.is_empty() or _has_rule(part):
 		return
-	var at: Vector2 = screen(Fields.cell(part))
-	var panel: PartPanel = _game.hud().part
-	if panel.visible and panel.get_global_rect().has_point(at):
-		await _driver.key(KEY_ESCAPE)
-	await _driver.click(at)
+	var now: Dictionary = RuleText.rule_of(_game.airport.sim.part_at(Fields.cell(part)))
+	await _driver.click(await _reach(Fields.cell(part)))
 	var way: String = rule["by"]
 	if way != "flight":
 		await _driver.press((await _editor()).button_of_way(way))
 	# Flights and gates are lists, the others have one answer.
 	if way in ["flight", "gate"]:
+		var had: Array = Fields.list(now, way + "s") if now.get("by") == way else []
 		for number: int in Fields.list(rule, way + "s"):
-			await _driver.press((await _editor()).button_of_answer(number))
+			if number not in had:
+				await _driver.press((await _editor()).button_of_answer(number))
+		for number: int in had:
+			if number not in Fields.list(rule, way + "s"):
+				await _driver.press((await _editor()).button_of_answer(number))
 	else:
 		await _driver.press((await _editor()).button_of_answer(str(rule[way])))
 	await _driver.frames(2)

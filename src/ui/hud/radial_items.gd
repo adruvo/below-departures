@@ -23,7 +23,7 @@ static func list(airport: Airport) -> Array[Dictionary]:
 				. append(
 					{
 						"id": kind,
-						"picture": PartCatalog.thumbnail(kind),
+						"picture": PartCatalog.sign(kind),
 						"title": "%s\n%s" % [title, Ui.money(PartCatalog.cost(kind))],
 					}
 				)

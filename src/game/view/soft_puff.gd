@@ -5,6 +5,9 @@ extends RefCounted
 ## A cloud fades within this share of its size before the ground or a wall cuts it off.
 const EDGE: float = 0.35
 
+const IN_THE_AIR: StringName = &"in_the_air"
+const LOW_SHARE: float = 0.4
+
 
 ## How dense a cloud is during its life: it grows out of nothing and fades again.
 static func come_and_go() -> CurveTexture:
@@ -53,3 +56,14 @@ static func mesh(size: float, color: Color) -> QuadMesh:
 	quad.size = Vector2(size, size)
 	quad.material = paint
 	return quad
+
+
+## In the air at every quality, but fewer where the picture has to be cheap.
+static func thin_out(cloud: GPUParticles3D) -> void:
+	cloud.add_to_group(IN_THE_AIR)
+	cloud.amount_ratio = share()
+
+
+## How much of what is in the air the chosen quality shows.
+static func share() -> float:
+	return LOW_SHARE if Settings.data.quality == SettingsData.Quality.LOW else 1.0

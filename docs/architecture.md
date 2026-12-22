@@ -91,8 +91,10 @@ cross the border through `convert.rs`. A rule in there is in the wrong crate.
   loads only its own file. A new airport needs a look, not code; `airport_look_test.gd` checks it.
 - `DecorView` furnishes the free floor of the player's own hall, so that it looks inviting on the first
   day: first the `islands` of the look (a lounge, a workshop, a covered machine), each kind once before
-  one comes twice and never near its twin, then small groups of `decor`, also along the walls. An island
-  with a place of its own (`at`) goes there first: that composes the picture of the first day. Zones on the
+  one comes twice and never near its twin, then small groups of `decor`, only along walls, open edges and
+  beside pillars. While a tool is in the hand all of it sinks into the floor (`step_aside`, called by
+  `BuildView`) and the floor puts a striped rim around pillars: what still stands is really in the way.
+  An island with a place of its own (`at`) goes there first: that composes the picture of the first day. Zones on the
   floor, warm grates and, until something is built, the way of the first belt (`FirstWay`) stay free. They
   mean nothing to the rules. A thing goes when a part needs its fields, new ones come between days.
   One MultiMesh per model.
@@ -104,6 +106,10 @@ cross the border through `convert.rs`. A rule in there is in the wrong crate.
   `zones` with a word from the string table (sorting, storage, early bags) and `skylights`. One MultiMesh
   with a shader that multiplies, so that lamps and shadows work below it; only on land of the player,
   and gone in the overlays.
+- `CourtView` is the yard some halls go around (`court` in the content of the airport: fields that are never
+  for sale). It has a ground of its own one step lower, things that stand there from the first day
+  (`court_things` in the look), guests who stroll, and room for the landmarks. `LandForSaleView` fences the
+  land that can still be bought, writes its price on it and stacks leftovers along its rim.
 - `SolidsView` puts pillars and the blocks of ground that were never dug away. A block gets the walls of
   the airport on every side that is seen.
 - `ConcourseView` is for an airport whose people check in along the south edge: `concourse` in the look says
@@ -178,8 +184,10 @@ cross the border through `convert.rs`. A rule in there is in the wrong crate.
   machine above is a thin veil (`floors.gdshaderinc`), looking at the deck, the floor below lies in
   the shade. Leaving out pixels costs time, so airports with one floor use shaders without it.
 - `SignView` shows the rules. Neighbours with the same rule share one sign, flights that have left
-  are not on it. `SignLayout` moves signs up on the screen until none covers another; what finds no
-  room comes back when the camera is closer.
+  are not on it. All signs that float over the machine (rules, queues, mishaps) are a `FloatingSign`.
+  `FloatingSigns` gives them their places once a frame: queues first, then mishaps, then rules. `SignLayout`
+  moves one up on the screen until it covers no other, lies under no panel (`Hud.covered`) and is not cut
+  by the edge of the picture; what finds no room comes back when the camera is closer.
 - `BagView` has three models for each kind: close, `_mid` (outline, straps, wheels; the distance where
   people play) and `_far`.
 - `AirportView.look_at_machine` is the first look: `CameraRig.frame` fills the screen with what is

@@ -71,6 +71,11 @@ func scenery() -> Array:
 	return Fields.list(_data, "scenery")
 
 
+## What stands in the yard from the first day. `court` colors its ground.
+func things_in_court() -> Array:
+	return Fields.list(_data, "court_things") if _data.has("court_things") else []
+
+
 ## Ids of the landmarks one can buy here, in the order they are built.
 func works() -> Array:
 	return Fields.group(_data, "works").keys() if _data.has("works") else []
@@ -90,13 +95,13 @@ func things_outside() -> Array:
 	return things
 
 
-## Where a thing with `from` and `at` is, in fields. "west" counts from the corner of the pit,
-## "east" from its other end, "yard" too but at the level of the pit.
+## Where a thing with `from` and `at` is, in fields. "west" and "court" count from the corner of the
+## pit, "east" from its other end, "yard" too but at the level of the pit.
 static func place_of(thing: Dictionary, width: float) -> Vector2:
 	var pair: Array = Fields.list(thing, "at")
 	var x: float = pair[0]
 	var z: float = pair[1]
-	return Vector2(x if str(thing["from"]) == "west" else width + x, z)
+	return Vector2(x if str(thing["from"]) in ["west", "court"] else width + x, z)
 
 
 ## Water in the land, as the shader of the ground wants it: middle, half the width, half the depth.

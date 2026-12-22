@@ -1,12 +1,14 @@
 class_name ToolButton
 extends Button
-## A square of the build bar: number key and picture, the price on a strip of its own below.
+## A square of the build bar: number key and sign, the price on a strip of its own below.
 
 const WIDTH: float = 88.0
 ## Where many parts or tools without a price share the bar.
 const NARROW: float = 68.0
 const HEIGHT: float = 104.0
-const STRIP: float = 30.0
+const STRIP: float = 35.0
+## Between words and the edge of the button.
+const SIDE_MARGIN: float = 5.0
 
 const KEY_HEIGHT: float = 34.0
 
@@ -26,14 +28,20 @@ static func create(picture: Texture2D, tip: String, cost: int, width: float = WI
 	button._cost = cost
 	var image: TextureRect = Ui.picture(button, picture, 0.0)
 	image.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var side: float = 4.0 if cost > 0 else 14.0
+	var side: float = 6.0 if cost > 0 else 14.0
 	image.offset_left = side
 	image.offset_right = -side
-	image.offset_top = 6.0 if cost > 0 else 28.0
+	image.offset_top = 22.0 if cost > 0 else 28.0
 	image.offset_bottom = -STRIP if cost > 0 else -20.0
 	if cost > 0:
 		button._add_price(cost)
 	return button
+
+
+## A dear part gets a wider button: its price is never cut. The letters are known from here on.
+func _ready() -> void:
+	if _strip != null:
+		_make_room_for(_strip)
 
 
 ## What chooses it: the name of a key, or the picture of a button.
@@ -81,7 +89,12 @@ func _put_key(key: Control) -> void:
 	add_child(_key)
 	_key.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT, Control.PRESET_MODE_MINSIZE, 4)
 	# A long name makes the button wider, so that it never runs into its neighbor.
-	custom_minimum_size.x = maxf(custom_minimum_size.x, _key.get_combined_minimum_size().x + 10.0)
+	_make_room_for(_key)
+
+
+func _make_room_for(control: Control) -> void:
+	var width: float = control.get_combined_minimum_size().x + SIDE_MARGIN * 2.0
+	custom_minimum_size.x = maxf(custom_minimum_size.x, width)
 
 
 func _add_price(cost: int) -> void:

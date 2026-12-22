@@ -23,6 +23,7 @@ func test_parts_have_prices_pictures_and_words() -> void:
 		assert_int(PartCatalog.index_of(kind)).is_greater_equal(0)
 		assert_int(PartCatalog.cost(kind)).is_greater(0)
 		assert_object(PartCatalog.thumbnail(kind)).is_not_null()
+		assert_object(PartCatalog.sign(kind)).is_not_null()
 		_translated(PartCatalog.title(kind))
 		_translated(PartCatalog.explanation(kind))
 

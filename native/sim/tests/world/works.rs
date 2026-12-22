@@ -170,3 +170,11 @@ fn a_new_gate_brings_the_airline_that_waited_for_it() {
     assert!(table.world.flights.get(id).active);
     assert!(!table.world.books.has_star(&table.world.content));
 }
+
+#[test]
+fn no_piece_of_land_reaches_into_the_yard() {
+    let mut content = with(Vec::new());
+    content.airport.court = Some((0, 0, 2, 2).into());
+    let problems = content.check();
+    assert!(problems.contains(&"a piece of land reaches into the yard".into()), "{problems:?}");
+}

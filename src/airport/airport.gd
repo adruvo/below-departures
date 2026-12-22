@@ -210,6 +210,11 @@ func is_wing(source: int) -> bool:
 	)
 
 
+## The yard in the open that the hall goes around, without an area where there is none.
+func court() -> Rect2:
+	return Fields.area(Fields.list(map, "court")) if map.has("court") else Rect2()
+
+
 ## Rectangles of the lower floor where nothing tall can stand.
 func low_ground() -> Array:
 	return Fields.list(map, "low") if map.has("low") else []

@@ -8,15 +8,15 @@
   "fee": 1,
   "parcels": [
     {"area": [0, 0, 34, 24], "cost": 0},
-    {"area": [34, 0, 30, 24], "cost": 3000},
-    {"area": [0, 24, 64, 10], "cost": 3500}
+    {"area": [34, 0, 30, 20], "cost": 3000},
+    {"area": [0, 24, 34, 10], "cost": 3500}
   ],
+  "court": [34, 20, 30, 14],
   "solid": [
     [13, 12, 1, 1],
     [33, 12, 1, 1],
     [53, 12, 1, 1],
-    [23, 29, 1, 1],
-    [43, 29, 1, 1]
+    [23, 29, 1, 1]
   ],
   "low": [
     [34, 1, 18, 5]
@@ -26,6 +26,8 @@
     {"id": "new_gate", "cost": 7000, "gives": {"what": "stand", "stand": 6}},
     {"id": "express_cart", "cost": 8000, "gives": {"what": "machine", "part": "cart_start"}},
     {"id": "water_slide", "cost": 5000, "gives": {"what": "look"}},
+    {"id": "beach_bar", "cost": 8000, "after": "water_slide", "gives": {"what": "look"}},
+    {"id": "orange_court", "cost": 15000, "after": "beach_bar", "gives": {"what": "look"}},
     {"id": "livery_lagoon", "cost": 2000, "gives": {"what": "livery", "livery": 0}},
     {"id": "livery_coral", "cost": 2000, "gives": {"what": "livery", "livery": 1}}
   ],

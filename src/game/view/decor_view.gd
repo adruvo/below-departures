@@ -1,20 +1,19 @@
 class_name DecorView
 extends Node3D
-## What stands around in the player's own hall while there is room: furnished islands in the open
-## (a lounge, a workshop, spare machines under covers), small groups between them and along the
-## walls. They mean nothing to the rules and make way for every part: what is in the way goes,
-## the rest stays where it is. New things come only with new land or a new night.
+## What stands around in the player's own hall while there is room: a few furnished islands in the
+## open (a lounge, a workshop, spare machines under covers) and small groups along the walls, the
+## edges and the pillars. They mean nothing to the rules. While a tool is in the hand all of it
+## sinks into the floor, so whatever still stands then is really in the way. What is in the way of a
+## new part goes, the rest comes back. New things come only with new land or a new night.
 ## An island with a place of its own (`at`) goes there first: that is what the first day looks like.
 
-## One island and one group for so many free fields.
-const FIELDS_PER_ISLAND: float = 74.0
-const FIELDS_PER_GROUP: float = 88.0
-const MOST_OF_A_KIND: int = 4
+## One island for so many free fields.
+const FIELDS_PER_ISLAND: float = 120.0
+const MOST_OF_A_KIND: int = 2
 ## Two islands of the same kind are at least so far apart.
 const SAME_KIND: float = 28.0
-## An island keeps this far from machines and walls, a group a little less.
+## An island keeps this far from machines and walls.
 const ISLAND_ROOM: int = 1
-const GROUP_ROOM: int = 1
 ## Free fields between two of them.
 const AISLE: int = 2
 ## Fields around a gate or a check-in belt that stay empty: the first belt goes there.
@@ -22,6 +21,9 @@ const DOORSTEP: int = 3
 ## Of the places for a group along a wall one in so many is used.
 const ALONG_WALL: int = 3
 const WALL_STEP: int = 4
+## So far everything sinks while somebody builds, and how long that takes.
+const SUNK: float = -5.0
+const SINK_SECONDS: float = 0.25
 const GROUP_SIZE: Vector2i = Vector2i(3, 2)
 ## Where the things of a group stand, in fields from its corner. Close, but never in line.
 const GROUP_SPOTS: PackedVector2Array = [Vector2(0.75, 0.7), Vector2(1.9, 0.6), Vector2(1.25, 1.55)]
@@ -55,6 +57,7 @@ var _taken: Dictionary[Vector2i, bool] = {}
 ## How many fields that are not free lie north and west of a field, one row and column more than
 ## the hall has.
 var _blocked: PackedInt32Array = PackedInt32Array()
+var _is_aside: bool = false
 
 
 func set_up(airport: Airport, look: AirportLook) -> void:
@@ -85,9 +88,22 @@ func furnish() -> void:
 	_plots = _plots.filter(_is_in_use)
 	var free: int = _airport.size.x * _airport.size.y - _blocked[-1]
 	_put_islands(int(free / FIELDS_PER_ISLAND))
-	_put_groups_along_walls()
-	_put_groups(int(free / FIELDS_PER_GROUP))
+	_put_groups_at_edges()
+	_put_groups_at_pillars()
 	_draw()
+
+
+## Sinks into the floor while somebody builds, and comes back up.
+func step_aside(is_aside: bool) -> void:
+	if is_aside == _is_aside:
+		return
+	_is_aside = is_aside
+	var depth: float = SUNK if is_aside else 0.0
+	if Juice.reduced_motion:
+		position.y = depth
+		return
+	var sink: Tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	sink.tween_property(self, "position:y", depth, SINK_SECONDS).set_trans(Tween.TRANS_SINE)
 
 
 func stands_on(cell: Vector2i) -> bool:
@@ -119,8 +135,8 @@ func _is_in_use(plot: Plot) -> bool:
 	return _things.any(func(thing: Thing) -> bool: return plot.area.encloses(thing.fields))
 
 
-func _count_plots(is_group: bool) -> int:
-	return _plots.filter(func(plot: Plot) -> bool: return (plot.kind == -1) == is_group).size()
+func _count_islands() -> int:
+	return _plots.filter(func(plot: Plot) -> bool: return plot.kind >= 0).size()
 
 
 func _add_plot(area: Rect2i, kind: int) -> void:
@@ -144,7 +160,7 @@ func _put_islands(most: int) -> void:
 	used.resize(islands.size())
 	_put_islands_in_place(islands, used)
 	var cells: Array[Vector2i] = _shuffled()
-	var count: int = _count_plots(false)
+	var count: int = _count_islands()
 	for turn: int in MOST_OF_A_KIND:
 		for cell: Vector2i in cells:
 			for kind: int in islands.size():
@@ -185,22 +201,26 @@ func _furnish_island(island: Dictionary, plot: Rect2i) -> void:
 		_add(str(thing["model"]), place, thing.has("flat"))
 
 
-func _put_groups(most: int) -> void:
-	var count: int = _count_plots(true)
-	for cell: Vector2i in _shuffled():
-		if count >= most:
-			return
-		var plot: Rect2i = Rect2i(cell, GROUP_SIZE)
-		if _has_room(plot, GROUP_ROOM):
-			_put_group(plot, absi(hash(cell)))
-			count += 1
-
-
-func _put_groups_along_walls() -> void:
-	for x: int in range(1, _airport.size.x - GROUP_SIZE.x, WALL_STEP):
+## In the north and west those are walls, in the south and east the floor ends there.
+func _put_groups_at_edges() -> void:
+	var size: Vector2i = _airport.size
+	var court: Rect2i = Rect2i(_airport.court())
+	for x: int in range(1, size.x - GROUP_SIZE.x, WALL_STEP):
 		_put_at_wall(Rect2i(Vector2i(x, 0), GROUP_SIZE))
-	for y: int in range(GROUP_SIZE.y + 1, _airport.size.y - GROUP_SIZE.y, WALL_STEP):
+		var south: int = court.position.y if court.has_area() and x >= court.position.x else size.y
+		_put_at_wall(Rect2i(Vector2i(x, south - GROUP_SIZE.y), GROUP_SIZE))
+	for y: int in range(GROUP_SIZE.y + 1, size.y - GROUP_SIZE.y, WALL_STEP):
 		_put_at_wall(Rect2i(Vector2i(0, y), GROUP_SIZE))
+		var east: int = court.position.x if court.has_area() and y >= court.position.y else size.x
+		_put_at_wall(Rect2i(Vector2i(east - GROUP_SIZE.x, y), GROUP_SIZE))
+
+
+## Beside a pillar nobody builds much anyway.
+func _put_groups_at_pillars() -> void:
+	for solid: Array in Fields.list(_airport.map, "solid"):
+		var pillar: Rect2i = Rect2i(Fields.area(solid))
+		if pillar.size == Vector2i.ONE:
+			_put_at_wall(Rect2i(pillar.position + Vector2i.RIGHT, GROUP_SIZE))
 
 
 func _put_at_wall(plot: Rect2i) -> void:

@@ -118,3 +118,32 @@ func test_the_campaign_ends_once_with_all_that_was_carried() -> void:
 	assert_bool(said).is_true()
 	assert_bool(SaveProfile.has_seen_hint(Save.data, EndingScreen.SEEN)).is_true()
 	assert_bool(EndingScreen.is_due(_airport)).is_false()
+
+
+## The names of the pages of one night, until the player may build.
+func _pages_of_a_night() -> PackedStringArray:
+	var names: PackedStringArray = PackedStringArray()
+	_flow.begin()
+	while _layer.get_child_count() > 0:
+		var page: Node = _layer.get_child(-1)
+		names.append(page.name)
+		if page is GoalMoment:
+			(page as GoalMoment)._process(GoalMoment.SECONDS)
+		else:
+			(page as NightScreen).finish()
+		page.free()
+	return names
+
+
+func test_homecoming_opens_the_last_page_on_one_night_only() -> void:
+	var saved: String = Airport.open("meridian", 1).sim.save_text()
+	assert_str(saved).contains('"stamped_before":[]')
+	saved = saved.replace('"stamped_before":[]', '"stamped_before":["homecoming"]')
+	_airport = Airport.open("meridian", 1, saved)
+	_flow.set_up(_airport, _content, _layer)
+	_airport.order({"do": "open_day"})
+	while _airport.is_day():
+		_airport.run(400)
+	var first: PackedStringArray = _pages_of_a_night()
+	assert_array(first.slice(0, 3)).is_equal(["GoalMoment", "ReportScreen", "EndingScreen"])
+	assert_array(_pages_of_a_night()).not_contains(["GoalMoment", "EndingScreen"])

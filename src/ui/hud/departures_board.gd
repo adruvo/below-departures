@@ -4,6 +4,7 @@ extends PanelContainer
 ## gate of a flight can be changed. Its head folds it away.
 
 signal flapped
+signal folded
 
 const REFRESH_SECONDS: float = 0.2
 const MOST_ROWS: int = 9
@@ -37,9 +38,10 @@ func set_up(airport: Airport) -> void:
 	rebuild()
 
 
-func set_folded(folded: bool) -> void:
-	_body.visible = not folded
-	_fold.icon = Ui.icon("unfold" if folded else "fold")
+func set_folded(is_away: bool) -> void:
+	_body.visible = not is_away
+	_fold.icon = Ui.icon("unfold" if is_away else "fold")
+	folded.emit()
 
 
 func is_folded() -> bool:

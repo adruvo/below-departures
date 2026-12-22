@@ -163,6 +163,9 @@ pub struct Airport {
     pub parcels: Vec<Parcel>,
     #[serde(default)]
     pub solid: Vec<Area>,
+    /// A yard in the open that the building goes around. Nobody builds machines there.
+    #[serde(default)]
+    pub court: Option<Area>,
     /// Pipes hang low here: belts and small machines only.
     #[serde(default)]
     pub low: Vec<Area>,
@@ -317,6 +320,10 @@ impl Content {
         stands.sort_unstable();
         if !stands.is_empty() && !stands.into_iter().eq(0..airport.stands.len() as u8) {
             problems.push("every stand belongs to one pier".into());
+        }
+        let is_court = |cell| airport.court.is_some_and(|court| court.contains(cell));
+        if airport.parcels.iter().flat_map(|parcel| parcel.area.cells()).any(is_court) {
+            problems.push("a piece of land reaches into the yard".into());
         }
         if !airport.parcels.iter().any(|parcel| parcel.cost == 0) {
             problems.push("no ground to start on".into());

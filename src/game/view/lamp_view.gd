@@ -26,7 +26,8 @@ var _cones: MultiMesh
 var _fittings: Node3D = Node3D.new()
 
 
-func set_up(size: Vector2i, look: AirportLook) -> void:
+## No lamp hangs over the yard in the open, `court`.
+func set_up(size: Vector2i, court: Rect2, look: AirportLook) -> void:
 	_color = look.color("lamp", "light")
 	_pool = look.night_and_noon("pool", "light")
 	_fill = look.night_and_noon("fill", "light")
@@ -40,7 +41,8 @@ func set_up(size: Vector2i, look: AirportLook) -> void:
 		var column: float = (x + 0.5) * size.x / across
 		for z: int in down:
 			_places.append(Vector3(column, HEIGHT, (z + 0.5) * size.y / down))
-			lamps.append(Prop.turned(_places[-1], 0.0))
+			if not court.has_point(Vector2(column, _places[-1].z)):
+				lamps.append(Prop.turned(_places[-1], 0.0))
 	Prop.many(_fittings, look.word("lamp"), lamps)
 	for node: GeometryInstance3D in _fittings.get_children():
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -119,4 +121,5 @@ func _build_dust(size: Vector2i, lamps: int) -> void:
 	dust.position = Vector3(size.x * 0.5, HEIGHT * 0.5, size.y * 0.5)
 	dust.visibility_aabb = AABB(-dust.position, Vector3(size.x, HEIGHT + 1.0, size.y))
 	dust.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	SoftPuff.thin_out(dust)
 	add_child(dust)

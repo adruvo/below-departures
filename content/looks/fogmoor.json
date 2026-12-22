@@ -63,7 +63,7 @@
       {"model": "yard/stool", "at": [1.3, 2.7], "turn": 0},
       {"model": "reel", "at": [3.9, 2.6], "turn": 25}
     ]},
-    {"size": [4, 4], "at": [36, 15], "things": [
+    {"size": [4, 4], "at": [47, 9], "things": [
       {"model": "yard/bag_cart", "at": [1.0, 0.9], "turn": 8},
       {"model": "yard/bag_cart", "at": [2.9, 1.1], "turn": -12},
       {"model": "yard/crate_open", "at": [1.4, 2.6], "turn": -20},
@@ -168,6 +168,52 @@
       {"model": "fogmoor/old_cases", "from": "west", "at": [-9.7, 22.4], "turn": 20},
       {"model": "fogmoor/planter", "from": "west", "at": [-10.0, 23.5], "turn": 0},
       {"model": "fogmoor/planter", "from": "west", "at": [-4.1, 23.5], "turn": 60}
+    ],
+    "tea_garden": [
+      {"model": "fogmoor/tea_bar", "from": "court", "at": [35.4, 18.4], "turn": 0, "size": 1.25, "glow": 3.0},
+      {"model": "fogmoor/rug", "from": "court", "at": [35.6, 22.6], "turn": 0, "size": 1.5},
+      {"model": "fogmoor/kidney_table", "from": "court", "at": [33.8, 22.6], "turn": 0, "size": 1.1},
+      {"model": "fogmoor/armchair", "from": "court", "at": [32.5, 22.6], "turn": 90},
+      {"model": "fogmoor/armchair", "from": "court", "at": [35.2, 22.4], "turn": 270},
+      {"model": "fogmoor/globe_lamp", "from": "court", "at": [33.6, 25.2], "turn": 0, "size": 1.2, "glow": 1.6},
+      {"model": "fogmoor/kidney_table", "from": "court", "at": [37.6, 22.6], "turn": 40, "size": 1.1},
+      {"model": "fogmoor/armchair", "from": "court", "at": [36.3, 22.6], "turn": 90},
+      {"model": "fogmoor/armchair", "from": "court", "at": [39.0, 22.4], "turn": 270},
+      {"model": "fogmoor/globe_lamp", "from": "court", "at": [37.6, 25.2], "turn": 0, "size": 1.2, "glow": 1.6},
+      {"model": "fogmoor/tea_trolley", "from": "court", "at": [38.2, 19.4], "turn": 20},
+      {"model": "fogmoor/planter", "from": "court", "at": [32.6, 19], "turn": 0},
+      {"model": "fogmoor/planter", "from": "court", "at": [38.9, 24.6], "turn": 60},
+      {"model": "fogmoor/bench", "from": "court", "at": [31.6, 26], "turn": 0},
+      {"model": "fogmoor/sofa", "from": "court", "at": [35.6, 26.6], "turn": 180}
+    ],
+    "moor_farm": [
+      {"model": "fogmoor/cottage", "from": "court", "at": [44.6, 20.4], "turn": 90, "size": 1.15, "glow": 3.5},
+      {"model": "fogmoor/dry_wall", "from": "court", "at": [41, 26.8], "turn": 0},
+      {"model": "fogmoor/dry_wall", "from": "court", "at": [45, 26.8], "turn": 0},
+      {"model": "fogmoor/dry_wall", "from": "court", "at": [49, 26.8], "turn": 0},
+      {"model": "fogmoor/dry_wall", "from": "court", "at": [39.4, 24.8], "turn": 90},
+      {"model": "fogmoor/sheep", "from": "court", "at": [42, 24.4], "turn": 20},
+      {"model": "fogmoor/sheep_looking", "from": "court", "at": [44, 25.2], "turn": 140},
+      {"model": "fogmoor/sheep", "from": "court", "at": [46.4, 24.6], "turn": 220},
+      {"model": "fogmoor/sheep_looking", "from": "court", "at": [48, 25.4], "turn": 60},
+      {"model": "fogmoor/peat_stack", "from": "court", "at": [49.4, 22], "turn": 90},
+      {"model": "fogmoor/peat_stack", "from": "court", "at": [49.4, 20], "turn": 80}
+    ],
+    "stone_circle": [
+      {"model": "fogmoor/standing_stones", "from": "court", "at": [57, 24.8], "turn": 0, "size": 1.15, "glow": 4.0},
+      {"model": "fogmoor/heather", "from": "court", "at": [62.6, 24.8], "turn": 90, "size": 1.2},
+      {"model": "fogmoor/heather", "from": "court", "at": [61.3, 28.4], "turn": 50, "size": 1.2},
+      {"model": "fogmoor/heather", "from": "court", "at": [58.0, 30.3], "turn": 10, "size": 1.2},
+      {"model": "fogmoor/heather", "from": "court", "at": [54.2, 29.6], "turn": 330, "size": 1.2},
+      {"model": "fogmoor/heather", "from": "court", "at": [51.7, 26.7], "turn": 290, "size": 1.2},
+      {"model": "fogmoor/heather", "from": "court", "at": [51.7, 22.9], "turn": 250, "size": 1.2},
+      {"model": "fogmoor/heather", "from": "court", "at": [54.2, 20.0], "turn": 210, "size": 1.2},
+      {"model": "fogmoor/heather", "from": "court", "at": [58.0, 19.3], "turn": 170, "size": 1.2},
+      {"model": "fogmoor/heather", "from": "court", "at": [61.3, 21.2], "turn": 130, "size": 1.2},
+      {"model": "fogmoor/globe_lamp", "from": "court", "at": [61.5, 29.3], "turn": 45, "size": 1.1, "glow": 1.4},
+      {"model": "fogmoor/globe_lamp", "from": "court", "at": [52.5, 29.3], "turn": 315, "size": 1.1, "glow": 1.4},
+      {"model": "fogmoor/globe_lamp", "from": "court", "at": [52.5, 20.3], "turn": 225, "size": 1.1, "glow": 1.4},
+      {"model": "fogmoor/globe_lamp", "from": "court", "at": [61.5, 20.3], "turn": 135, "size": 1.1, "glow": 1.4}
     ]
   },
   "trees": [],
@@ -181,7 +227,7 @@
       [1.4, 8.2, 29.0, 8.2, 1.4],
       [2.4, 2.0, 2.4, 20.0, 1.3],
       [10.4, 8.0, 10.4, 20.0, 1.4],
-      [9.0, 15.2, 50.0, 15.2, 1.4]
+      [9.0, 12.2, 50.0, 12.2, 1.4]
     ],
     "skylights": [
       [2.4, 2.4, 5, 3.6, 0.35],
@@ -192,5 +238,54 @@
       [32, 3, 5, 3.6, 0.35],
       [38, 3, 5, 3.6, 0.35]
     ]
-  }
+  },
+  "court": {"low": "505429", "high": "7f793b", "patch_color": "6e4269", "patches": 0.42},
+  "court_things": [
+    {"model": "fogmoor/tree_bent", "from": "court", "at": [31.5, 16.5], "turn": 23},
+    {"model": "fogmoor/tree_bent", "from": "court", "at": [38.7, 16.7], "turn": 351},
+    {"model": "fogmoor/tree_bent", "from": "court", "at": [46.5, 16.0], "turn": 324},
+    {"model": "fogmoor/tree_bent", "from": "court", "at": [53.5, 16.7], "turn": 39},
+    {"model": "fogmoor/tree_bent", "from": "court", "at": [61.1, 16.0], "turn": 185},
+    {"model": "fogmoor/heather", "from": "court", "at": [32.7, 20.5], "turn": 130},
+    {"model": "fogmoor/heather", "from": "court", "at": [31.4, 19.8], "turn": 116},
+    {"model": "fogmoor/heather", "from": "court", "at": [37.4, 19.1], "turn": 137},
+    {"model": "fogmoor/heather", "from": "court", "at": [40.7, 23.1], "turn": 40},
+    {"model": "fogmoor/heather", "from": "court", "at": [38.6, 23.2], "turn": 265},
+    {"model": "fogmoor/heather", "from": "court", "at": [45.2, 21.0], "turn": 152},
+    {"model": "fogmoor/heather", "from": "court", "at": [45.1, 23.0], "turn": 230},
+    {"model": "fogmoor/heather", "from": "court", "at": [50.0, 27.8], "turn": 205},
+    {"model": "fogmoor/heather", "from": "court", "at": [49.9, 24.7], "turn": 234},
+    {"model": "fogmoor/heather", "from": "court", "at": [51.9, 25.9], "turn": 286},
+    {"model": "fogmoor/heather", "from": "court", "at": [55.4, 27.8], "turn": 65},
+    {"model": "fogmoor/heather", "from": "court", "at": [59.7, 27.9], "turn": 130},
+    {"model": "fogmoor/heather", "from": "court", "at": [62.1, 29.9], "turn": 287},
+    {"model": "fogmoor/heather", "from": "court", "at": [60.2, 30.7], "turn": 123},
+    {"model": "fogmoor/gorse", "from": "court", "at": [34.3, 32.9], "turn": 121},
+    {"model": "fogmoor/gorse", "from": "court", "at": [37.9, 31.1], "turn": 240},
+    {"model": "fogmoor/gorse", "from": "court", "at": [43.3, 27.7], "turn": 294},
+    {"model": "fogmoor/gorse", "from": "court", "at": [45.5, 28.9], "turn": 92},
+    {"model": "fogmoor/gorse", "from": "court", "at": [49.3, 27.0], "turn": 79},
+    {"model": "fogmoor/gorse", "from": "court", "at": [53.6, 25.5], "turn": 62},
+    {"model": "fogmoor/gorse", "from": "court", "at": [52.6, 23.8], "turn": 299},
+    {"model": "fogmoor/gorse", "from": "court", "at": [59.3, 22.6], "turn": 267},
+    {"model": "fogmoor/gorse", "from": "court", "at": [63.0, 20.4], "turn": 176},
+    {"model": "fogmoor/boulders", "from": "court", "at": [34.1, 25.8], "turn": 343},
+    {"model": "fogmoor/boulders", "from": "court", "at": [39.7, 23.2], "turn": 198},
+    {"model": "fogmoor/boulders", "from": "court", "at": [48.9, 24.5], "turn": 20},
+    {"model": "fogmoor/boulders", "from": "court", "at": [55.7, 28.4], "turn": 340},
+    {"model": "fogmoor/boulders", "from": "court", "at": [61.3, 28.6], "turn": 306},
+    {"model": "fogmoor/dry_wall", "from": "court", "at": [30.6, 33.2], "turn": 0},
+    {"model": "fogmoor/dry_wall", "from": "court", "at": [34.6, 33.2], "turn": 0},
+    {"model": "fogmoor/dry_wall", "from": "court", "at": [38.6, 33.2], "turn": 0},
+    {"model": "fogmoor/dry_wall", "from": "court", "at": [42.6, 33.2], "turn": 0},
+    {"model": "fogmoor/dry_wall", "from": "court", "at": [46.6, 33.2], "turn": 0},
+    {"model": "fogmoor/dry_wall", "from": "court", "at": [50.6, 33.2], "turn": 0},
+    {"model": "fogmoor/dry_wall", "from": "court", "at": [54.6, 33.2], "turn": 0},
+    {"model": "fogmoor/dry_wall", "from": "court", "at": [58.6, 33.2], "turn": 0},
+    {"model": "fogmoor/sheep", "from": "court", "at": [42, 31], "turn": 30},
+    {"model": "fogmoor/sheep_looking", "from": "court", "at": [44, 30.2], "turn": 120},
+    {"model": "fogmoor/sheep", "from": "court", "at": [45.4, 31.6], "turn": 250},
+    {"model": "fogmoor/reeds", "from": "court", "at": [31.2, 22.4], "turn": 0},
+    {"model": "fogmoor/reeds", "from": "court", "at": [31.4, 24], "turn": 60}
+  ]
 }

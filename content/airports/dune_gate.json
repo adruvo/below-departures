@@ -7,14 +7,14 @@
   "money": 26000,
   "fee": 1,
   "parcels": [
-    {"area": [0, 0, 88, 18], "cost": 0},
-    {"area": [0, 18, 88, 12], "cost": 4500}
+    { "area": [0, 0, 88, 14], "cost": 0 },
+    { "area": [0, 18, 24, 12], "cost": 4500 },
+    { "area": [0, 14, 24, 4], "cost": 0 }
   ],
+  "court": [24, 14, 64, 16],
   "solid": [
     [33, 10, 1, 1],
-    [51, 10, 1, 1],
-    [33, 28, 1, 1],
-    [51, 28, 1, 1]
+    [51, 10, 1, 1]
   ],
   "low": [
     [33, 1, 24, 4]
@@ -23,6 +23,8 @@
     {"id": "tug_crew", "cost": 14000, "gives": {"what": "crew", "seconds": 6}},
     {"id": "new_gate", "cost": 12000, "gives": {"what": "stand", "stand": 8}},
     {"id": "courtyard", "cost": 12000, "gives": {"what": "look"}},
+    {"id": "caravan", "cost": 16000, "after": "courtyard", "gives": {"what": "look"}},
+    {"id": "water_garden", "cost": 22000, "after": "caravan", "gives": {"what": "look"}},
     {"id": "livery_cobalt", "cost": 3000, "gives": {"what": "livery", "livery": 0}},
     {"id": "livery_sand", "cost": 3000, "gives": {"what": "livery", "livery": 1}}
   ],

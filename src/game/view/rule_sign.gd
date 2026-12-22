@@ -1,5 +1,5 @@
 class_name RuleSign
-extends Node3D
+extends FloatingSign
 ## Sign above a diverter: which bags leave here. Colored plates with the symbols of flights, or a
 ## short word for other rules. Grows with the distance, so that it stays readable.
 
@@ -10,14 +10,7 @@ const CODE: float = 0.4
 const MOST_PLATES: int = 3
 const MARGIN: float = 0.06
 const WORD: float = 0.34
-const LIFT_SPEED: float = 14.0
-
-## Room it needs in front of the camera, before it grows with the distance.
-var extent: Vector2 = Vector2.ZERO
-
-var _home: Vector3
-var _lift: float = 0.0
-var _wanted_lift: float = 0.0
+const WORD_PLATE: float = 0.5
 
 
 ## `at` is the middle of the parts it stands for, on their ground.
@@ -32,29 +25,10 @@ static func create(airport: Airport, rule: Dictionary, at: Vector3) -> RuleSign:
 	else:
 		var text: String = RuleText.short(airport, rule)
 		var color: Color = Palette.TEXT if rule.get("by", "none") != "none" else Palette.TEXT_DIM
-		sign._add_word(text, color, except)
+		var width: float = sign.add_word(text, WORD_PLATE, WORD, Palette.ACCENT_TEXT, color)
+		if except:
+			sign._strike(width)
 	return sign
-
-
-## The place on the screen it would like to have, for a sign of this size.
-func box(camera: Camera3D, size: float) -> Rect2:
-	var middle: Vector2 = camera.unproject_position(_home)
-	var edge: Vector2 = camera.unproject_position(_home + camera.global_basis.x * size)
-	var half: Vector2 = extent * middle.distance_to(edge) * 0.5
-	return Rect2(middle - half, half * 2.0)
-
-
-## Moves up by `lift` plates to make room for others. `SignLayout.NO_ROOM` takes it away.
-func make_room(lift: float) -> void:
-	visible = lift != SignLayout.NO_ROOM
-	if visible:
-		_wanted_lift = lift
-
-
-func face(camera: Camera3D, size: float, delta: float) -> void:
-	_lift = lerpf(_lift, _wanted_lift, 1.0 - exp(-LIFT_SPEED * delta))
-	basis = camera.global_basis.scaled(Vector3.ONE * size)
-	position = _home + camera.global_basis.y * _lift * extent.y * size
 
 
 ## One flight has room for its code. Of several there are only the symbols.
@@ -83,20 +57,6 @@ func _add_flights(airport: Airport, flights: Array, except: bool) -> void:
 		extent.x += 1.1
 	if except:
 		_strike(count * (width + MARGIN))
-
-
-func _add_word(text: String, color: Color, except: bool) -> void:
-	var words: Label3D = SignParts.words(
-		self, text, Vector3(0.0, -0.03, 0.012), WORD, Palette.ACCENT_TEXT
-	)
-	var letters: Vector2 = words.font.get_string_size(
-		text, HORIZONTAL_ALIGNMENT_LEFT, -1, words.font_size
-	)
-	var width: float = maxf(letters.x * words.pixel_size + 0.26, 0.6)
-	SignParts.plate(self, 0.0, Vector2(width, 0.5), color)
-	extent = Vector2(width, 0.5)
-	if except:
-		_strike(width)
 
 
 ## A red bar through the sign: everything except these.

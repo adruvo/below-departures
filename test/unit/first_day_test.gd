@@ -59,6 +59,24 @@ func test_every_airport_shows_furniture_on_the_first_day() -> void:
 		assert_int(decor.get_child_count()).is_greater(5)
 
 
+func test_furniture_sinks_out_of_the_way_while_somebody_builds() -> void:
+	Settings.use_path(create_temp_dir("first_day").path_join("settings.cfg"))
+	Settings.set_reduced_motion(true)
+	var decor: DecorView = auto_free(DecorView.new())
+	decor.step_aside(true)
+	assert_float(decor.position.y).is_equal(DecorView.SUNK)
+	decor.step_aside(false)
+	assert_float(decor.position.y).is_equal(0.0)
+	Settings.set_reduced_motion(false)
+
+
+func test_leftovers_lie_along_the_rim_of_the_land_for_sale() -> void:
+	var rim: Rect2 = Rect2(2.0, 3.0, 10.0, 6.0)
+	assert_vector(LandForSaleView.on_rim(rim, 4.0)).is_equal(Vector2(6.0, 3.0))
+	assert_vector(LandForSaleView.on_rim(rim, 13.0)).is_equal(Vector2(12.0, 6.0))
+	assert_vector(LandForSaleView.on_rim(rim, 20.0)).is_equal(Vector2(8.0, 9.0))
+
+
 func test_strollers_walk_around_the_furniture() -> void:
 	var stove: Rect2 = Rect2(3.0, 2.0, 2.0, 2.0)
 	var people: Strollers = Strollers.create(

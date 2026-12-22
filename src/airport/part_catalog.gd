@@ -29,6 +29,7 @@ const JOINS_FLOORS: PackedStringArray = ["lift", "spiral", "goods_lift"]
 ## A cart is one thing to buy and two stations on the floor.
 const STATIONS: PackedStringArray = ["cart_start", "cart_end"]
 const THUMBNAILS: String = "res://assets/textures/parts"
+const SIGNS: String = "res://assets/icons/parts"
 
 static var _costs: Dictionary = {}
 
@@ -55,6 +56,12 @@ static func title(kind: String) -> String:
 
 static func explanation(kind: String) -> String:
 	return "PART_%s_TEXT" % kind.to_upper()
+
+
+## A drawn sign of what the part does, clear at the size of a button.
+static func sign(kind: String) -> Texture2D:
+	var texture: Texture2D = load(SIGNS.path_join(kind + ".svg"))
+	return texture
 
 
 static func thumbnail(kind: String) -> Texture2D:

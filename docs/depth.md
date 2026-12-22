@@ -56,12 +56,17 @@ one belt a hall past all gates. Loop: towers and one sorter loop below all gates
 |---|---|---|
 | Puddleton | comb, single belts | nothing yet: it teaches |
 | Alpine Halt | comb with warm waiting | compactness against room to grow |
-| Costa Mirage | comb around the low ceiling; loop with towers; trunk with towers | comb: every bag on time, much floor. Loop: least energy, dearer. Trunk: simple, slowest |
+| Costa Mirage | comb around the low ceiling; loop with towers; trunk with towers | comb: every bag on time, but it needs the corner where the yard is and stops one contract short of the goal. Loop: least energy, dearer. Trunk: simple, slowest |
 | Old Harbour | comb; towers upstairs with a trunk; towers upstairs with a loop | comb: gold for punctuality, bronze for floor. Towers: gold for floor, the lift is their bottleneck |
 | Fogmoor | loop by gate; trunk by gate | loop: indifferent to gate changes, needs room. Trunk: cheaper, more energy |
 | Dune Gate | trunk with carts; loop | trunk: carts cross the hall. Loop: takes hatches directly, less energy |
 | Aurora North | trunk with towers; loop with an own way for instruments | trunk: safe for everything, more power. Loop: least power, breaks instruments |
 | Meridian | trunk a pier; loop a pier; a mix | trunk: one hall a line, 30 percent more floor. Loop: one ring a pier, two days sooner, dear to start |
+
+**The shape of the floor.** Costa Mirage, Fogmoor, Dune Gate and Aurora North go around a yard that is never
+for sale. A machine that spreads everywhere has to fold, one that stores by the hatches does not. At Costa
+Mirage this is the first airport where a plain comb gets stuck, at 14 of 15 contracts: near enough that one
+new idea, a store by the hatch or a loop, finishes it.
 
 ## Measured with the new rules
 
@@ -69,12 +74,12 @@ Careers, seed 1. "Never" means not within the days in brackets.
 
 | Airport | comb | trunk | loop |
 |---|---|---|---|
-| Costa Mirage | day 14, medals 3 3 1 | day 15, 2 3 0 | day 14, 2 3 2 |
-| Old Harbour | day 13, 3 1 1 | day 16, 3 3 0 | day 15, 2 3 0 |
-| Fogmoor | never (18), 6 of 14 contracts | day 14, 2 3 2 | day 14, 3 2 3 |
-| Dune Gate | never (20), 7 of 16 | day 16, 3 3 2 | day 16, 3 3 3 |
-| Aurora North | never (20), 13 of 14 | day 14, 3 2 2 | day 14, 3 2 3 |
-| Meridian | never (24), 3 of 16 | day 19, 2 2 1 | day 17, 2 3 2 |
+| Costa Mirage | never (21), 14 of 15 | day 18, medals 2 3 0 | day 15, 3 3 2 |
+| Old Harbour | day 18, 3 3 2 | day 16, 3 3 0 | day 15, 2 3 0 |
+| Fogmoor | never (18), 3 of 15 | day 15, 3 3 2 | day 15, 3 3 3 |
+| Dune Gate | never (20), 1 of 17 | day 17, 3 3 2 | day 17, 3 3 3 |
+| Aurora North | never (20), 12 of 15 | day 15, 3 3 0 | day 15, 3 3 1 |
+| Meridian | never (24), 3 of 17 | day 19, 2 2 2 | day 19, 2 3 3 |
 
 Medals are on time, compact, energy; 3 is gold.
 

@@ -1,0 +1,87 @@
+class_name FloatingSign
+extends Node3D
+## A sign that floats over a place in the hall and always faces the player. Grows with the distance,
+## so that it stays readable. Where it may be on the screen is decided by FloatingSigns.
+
+const SLIDE_SPEED: float = 14.0
+## A sign this close to its place, in its own heights, is there.
+const THERE: float = 0.002
+
+## Room it needs in front of the camera, before it grows with the distance.
+var extent: Vector2 = Vector2.ZERO
+## The distance at which it has its natural size, and how much it may shrink and grow.
+var reading_distance: float = 30.0
+var smallest: float = 0.75
+var largest: float = 2.1
+## Grows to 1 when the sign appears and falls to 0 when it leaves.
+var share: float = 1.0
+
+## Where it would like to be.
+var _home: Vector3
+## How far it is from there and how far it shall be, in its own heights.
+var _shift: Vector2 = Vector2.ZERO
+var _wanted: Vector2 = Vector2.ZERO
+var _is_placed: bool = false
+var _seen_from: Transform3D
+var _seen_share: float = -1.0
+
+
+func _init() -> void:
+	visible = false
+
+
+func size_at(distance: float) -> float:
+	return clampf(distance / reading_distance, smallest, largest)
+
+
+## The place on the screen it would like to have.
+func box(camera: Camera3D, distance: float) -> Rect2:
+	var middle: Vector2 = camera.unproject_position(_home)
+	var half: Vector2 = extent * _pixels(camera, distance) * 0.5
+	return Rect2(middle - half, half * 2.0)
+
+
+## Stands `shift` pixels beside its home. `SignLayout.NO_ROOM` takes it away.
+func make_room(shift: Vector2, camera: Camera3D, distance: float) -> void:
+	visible = shift != SignLayout.NO_ROOM
+	if not visible:
+		_is_placed = false
+		return
+	_wanted = shift / maxf(extent.y * _pixels(camera, distance), 1.0)
+	# What was not there before has no old place to come from.
+	if not _is_placed:
+		_shift = _wanted
+		_seen_share = -1.0
+	_is_placed = true
+
+
+func face(camera: Camera3D, distance: float, delta: float) -> void:
+	var is_there: bool = _shift.distance_to(_wanted) < THERE and share == _seen_share
+	if not visible or (is_there and camera.global_transform == _seen_from):
+		return
+	_seen_from = camera.global_transform
+	_seen_share = share
+	_shift = _shift.lerp(_wanted, 1.0 - exp(-SLIDE_SPEED * delta))
+	var size: float = size_at(distance)
+	var way: Vector3 = camera.global_basis.x * _shift.x - camera.global_basis.y * _shift.y
+	basis = camera.global_basis.scaled(Vector3.ONE * size * maxf(share, 0.001))
+	position = _home + way * extent.y * size
+
+
+## A dark or colored plate that is as wide as its words. Returns its width.
+func add_word(text: String, height: float, letters: float, ink: Color, color: Color) -> float:
+	var words: Label3D = SignParts.words(self, text, Vector3(0.0, -0.03, 0.012), letters, ink)
+	var size: Vector2 = words.font.get_string_size(
+		text, HORIZONTAL_ALIGNMENT_LEFT, -1, words.font_size
+	)
+	var width: float = maxf(size.x * words.pixel_size + 0.26, 0.6)
+	SignParts.plate(self, 0.0, Vector2(width, height), color)
+	extent = Vector2(width, height)
+	return width
+
+
+## How many pixels one unit of the sign takes on the screen.
+func _pixels(camera: Camera3D, distance: float) -> float:
+	var middle: Vector2 = camera.unproject_position(_home)
+	var side: Vector3 = _home + camera.global_basis.x * size_at(distance)
+	return middle.distance_to(camera.unproject_position(side))

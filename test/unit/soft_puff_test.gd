@@ -17,3 +17,17 @@ func test_a_puff_fades_to_nothing_at_its_rim() -> void:
 		var alpha: float = image.get_pixel(x, middle.y).a
 		assert_float(alpha).is_less_equal(before)
 		before = alpha
+
+
+func test_low_quality_thins_out_what_is_in_the_air() -> void:
+	Settings.use_path(create_temp_dir("soft_puff").path_join("settings.cfg"))
+	var before: SettingsData.Quality = Settings.data.quality
+	var cloud: GPUParticles3D = auto_free(GPUParticles3D.new())
+	Settings.data.quality = SettingsData.Quality.LOW
+	SoftPuff.thin_out(cloud)
+	assert_float(cloud.amount_ratio).is_equal_approx(SoftPuff.LOW_SHARE, 0.001)
+	Settings.data.quality = SettingsData.Quality.HIGH
+	SoftPuff.thin_out(cloud)
+	assert_float(cloud.amount_ratio).is_equal_approx(1.0, 0.001)
+	assert_bool(cloud.is_in_group(SoftPuff.IN_THE_AIR)).is_true()
+	Settings.data.quality = before

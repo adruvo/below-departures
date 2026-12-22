@@ -20,7 +20,7 @@
   "pillar": "meridian/pillar",
   "lamp": "meridian/lamp",
   "kerb": "f0b93a",
-  "liveries": ["22388f", "e9dfc6"],
+  "liveries": ["223887", "e9dfc6"],
   "leftovers": ["meridian/marble_slabs", "meridian/crated_statue", "meridian/carpet_rolls", "meridian/column_drums", "pallet", "meridian/chandelier", "meridian/marble_slabs", "crates", "meridian/carpet_rolls", "meridian/column_drums"],
   "decor": ["meridian/luggage_trolley", "meridian/planter", "meridian/globe", "meridian/ropes", "meridian/luggage_trolley", "meridian/planter", "meridian/carpet_rolls", "meridian/globe", "meridian/luggage_trolley", "meridian/planter", "meridian/ropes", "meridian/piano", "meridian/marble_slabs"],
   "front": "meridian/vault_front",
@@ -30,8 +30,8 @@
   "board": "141d42",
   "letters": "f0b93a",
   "floor": {
-    "pattern": 11, "low": "87888a", "high": "b4b1ab", "bare_low": "78736c", "bare_high": "9f988e",
-    "gloss": 0.9, "emblem": 9, "emblem_color": "566080", "strip_color": "8f8064"
+    "pattern": 11, "low": "4a505c", "high": "686d79", "bare_low": "5c5852", "bare_high": "7d776e",
+    "gloss": 0.9, "emblem": 9, "emblem_color": "a99468", "strip_color": "b39a62"
   },
   "land": {
     "slab_low": "b4b1aa", "slab_high": "cbc7bd", "land_low": "3f7a35", "land_high": "5f9a48",
@@ -87,24 +87,24 @@
       {"model": "meridian/dome_3", "from": "west", "at": [64.0, -33.2], "turn": 0, "instead_of": "dome_2"}
     ],
     "wing_a": [
-      {"model": "meridian/wing_a", "from": "yard", "at": [-106.5, 44.0], "turn": 0, "glow": 3.0},
-      {"model": "desk", "from": "yard", "at": [-107.6, 45.3], "turn": -90, "paint": "2142b5"},
-      {"model": "desk", "from": "yard", "at": [-105.4, 45.3], "turn": -90, "paint": "2142b5"}
+      {"model": "meridian/wing_a", "from": "yard", "at": [-106.5, 38.0], "turn": 0, "glow": 3.0},
+      {"model": "desk", "from": "yard", "at": [-107.6, 39.3], "turn": -90, "paint": "2142b5"},
+      {"model": "desk", "from": "yard", "at": [-105.4, 39.3], "turn": -90, "paint": "2142b5"}
     ],
     "wing_b": [
-      {"model": "meridian/wing_b", "from": "yard", "at": [-74.5, 44.0], "turn": 0, "glow": 3.0},
-      {"model": "desk", "from": "yard", "at": [-75.6, 45.3], "turn": -90, "paint": "2142b5"},
-      {"model": "desk", "from": "yard", "at": [-73.4, 45.3], "turn": -90, "paint": "2142b5"}
+      {"model": "meridian/wing_b", "from": "yard", "at": [-74.5, 38.0], "turn": 0, "glow": 3.0},
+      {"model": "desk", "from": "yard", "at": [-75.6, 39.3], "turn": -90, "paint": "2142b5"},
+      {"model": "desk", "from": "yard", "at": [-73.4, 39.3], "turn": -90, "paint": "2142b5"}
     ],
     "wing_c": [
-      {"model": "meridian/wing_c", "from": "yard", "at": [-42.5, 44.0], "turn": 0, "glow": 3.0},
-      {"model": "desk", "from": "yard", "at": [-43.6, 45.3], "turn": -90, "paint": "2142b5"},
-      {"model": "desk", "from": "yard", "at": [-41.4, 45.3], "turn": -90, "paint": "2142b5"}
+      {"model": "meridian/wing_c", "from": "yard", "at": [-42.5, 38.0], "turn": 0, "glow": 3.0},
+      {"model": "desk", "from": "yard", "at": [-43.6, 39.3], "turn": -90, "paint": "2142b5"},
+      {"model": "desk", "from": "yard", "at": [-41.4, 39.3], "turn": -90, "paint": "2142b5"}
     ],
     "wing_d": [
-      {"model": "meridian/wing_d", "from": "yard", "at": [-10.5, 44.0], "turn": 0, "glow": 3.0},
-      {"model": "desk", "from": "yard", "at": [-11.6, 45.3], "turn": -90, "paint": "2142b5"},
-      {"model": "desk", "from": "yard", "at": [-9.4, 45.3], "turn": -90, "paint": "2142b5"}
+      {"model": "meridian/wing_d", "from": "yard", "at": [-10.5, 38.0], "turn": 0, "glow": 3.0},
+      {"model": "desk", "from": "yard", "at": [-11.6, 39.3], "turn": -90, "paint": "2142b5"},
+      {"model": "desk", "from": "yard", "at": [-9.4, 39.3], "turn": -90, "paint": "2142b5"}
     ]
   },
   "trees": ["meridian/tree_cypress", "meridian/tree_topiary", "meridian/tree_cypress"],
@@ -133,7 +133,7 @@
       {"model": "meridian/planter", "at": [0.7, 0.6], "turn": 0},
       {"model": "meridian/planter", "at": [0.7, 6.4], "turn": 0}
     ]},
-    {"size": [5, 5], "at": [11, 36], "things": [
+    {"size": [5, 5], "at": [11, 33], "things": [
       {"model": "meridian_hall/rug_round", "at": [2.5, 2.5], "turn": 0, "size": 1.0, "flat": true},
       {"model": "meridian_hall/club_chair", "at": [1.0, 2.5], "turn": 90},
       {"model": "meridian_hall/club_chair", "at": [2.5, 1.0], "turn": 0},
@@ -156,7 +156,7 @@
       {"model": "meridian_hall/parts_trolley", "at": [3.0, 1.0], "turn": 8},
       {"model": "yard/crate_open", "at": [3.6, 2.8], "turn": -60}
     ]},
-    {"size": [5, 4], "at": [20, 37], "things": [
+    {"size": [5, 4], "at": [20, 33], "things": [
       {"model": "yard/covered_machine", "at": [1.7, 1.0], "turn": 4},
       {"model": "yard/covered_belt", "at": [2.1, 2.9], "turn": -3},
       {"model": "meridian/chandelier", "at": [4.3, 2.0], "turn": 0}
@@ -184,7 +184,7 @@
   "marks": {
     "ink": "98a3c0", "gain": 1.0,
     "zones": [
-      {"area": [19, 26.5, 11.5, 9.5], "letter": "A", "name": "FLOOR_SORTING"},
+      {"area": [19, 26.5, 11.5, 6], "letter": "A", "name": "FLOOR_SORTING"},
       {"area": [18.5, 8.5, 5, 8], "name": "FLOOR_STORAGE"},
       {"area": [1.7, 8.5, 3, 13], "name": "FLOOR_EARLY"},
       {"area": [36, 26, 14, 10], "letter": "B", "name": "FLOOR_SORTING"},
@@ -192,18 +192,18 @@
       {"area": [100, 26, 14, 10], "letter": "D", "name": "FLOOR_SORTING"}
     ],
     "ways": [
-      [9.6, 2.0, 9.6, 42.0, 1.8],
+      [9.6, 2.0, 9.6, 36.0, 1.8],
       [1.0, 8.0, 30.0, 8.0, 1.5],
       [9.6, 25.0, 30.0, 25.0, 1.5],
-      [18.0, 8.0, 18.0, 42.0, 1.5],
-      [7.0, 41.0, 29.0, 41.0, 1.6]
+      [18.0, 8.0, 18.0, 36.0, 1.5],
+      [7.0, 35.2, 29.0, 35.2, 1.6]
     ],
     "skylights": [
       [2.0, 9.0, 6.0, 4.2, 0.3],
       [2.0, 15.5, 6.0, 4.2, 0.3],
       [2.0, 22.0, 6.0, 4.2, 0.3],
       [2.0, 28.5, 6.0, 4.2, 0.3],
-      [2.0, 35.0, 6.0, 4.2, 0.3],
+      [2.0, 33.0, 6.0, 4.2, 0.3],
       [12.5, 23.2, 6, 4.2, 0.3],
       [12.5, 31.4, 6, 4.2, 0.3],
       [22, 29, 6, 4.2, 0.3],
@@ -217,7 +217,6 @@
     {"model": "meridian_hall/runner", "at": [-7.0, 16.6], "turn": 90, "flat": true},
     {"model": "meridian_hall/runner", "at": [-7.0, 24.6], "turn": 90, "flat": true},
     {"model": "meridian_hall/runner", "at": [-7.0, 32.6], "turn": 90, "flat": true},
-    {"model": "meridian_hall/runner", "at": [-7.0, 40.6], "turn": 90, "flat": true},
     {"model": "meridian_hall/orrery", "at": [-7.0, 12.6], "turn": 0},
     {"model": "meridian_south/newsstand", "at": [-11.2, 11.0], "turn": 90},
     {"model": "meridian/velvet_bench", "at": [-3.0, 12.2], "turn": 180},
@@ -232,14 +231,14 @@
     {"model": "meridian/velvet_bench", "at": [-11.4, 27.0], "turn": 0},
     {"model": "meridian/velvet_bench", "at": [-11.4, 29.4], "turn": 0},
     {"model": "meridian_south/clock_post", "at": [-7.0, 30.0], "turn": 0},
-    {"model": "meridian_south/newsstand", "at": [-11.2, 34.4], "turn": 90},
+    {"model": "meridian_south/newsstand", "at": [-11.2, 30.6], "turn": 90},
     {"model": "meridian_hall/club_chair", "at": [-3.6, 33.0], "turn": -70},
     {"model": "meridian_hall/club_table", "at": [-4.8, 34.0], "turn": 0},
     {"model": "meridian_hall/club_chair", "at": [-4.0, 35.6], "turn": -120},
-    {"model": "meridian_south/palm_bench", "at": [-10.4, 39.6], "turn": 0},
-    {"model": "meridian_south/bag_stack", "at": [-4.0, 38.6], "turn": 30},
-    {"model": "meridian/luggage_trolley", "at": [-3.2, 40.8], "turn": 80},
-    {"model": "meridian/planter", "at": [-2.0, 42.6], "turn": 0, "size": 1.3}
+    {"model": "meridian_south/palm_bench", "at": [-10.4, 34.6], "turn": 0},
+    {"model": "meridian_south/bag_stack", "at": [-1.6, 31.0], "turn": 30},
+    {"model": "meridian/luggage_trolley", "at": [-9.4, 36.6], "turn": 80},
+    {"model": "meridian/planter", "at": [-2.0, 36.8], "turn": 0, "size": 1.3}
   ],
   "concourse": {
     "hall": 10.0, "road": 5.2, "every": 32.0, "band": "2a3358",

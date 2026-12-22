@@ -127,7 +127,7 @@ Late ff3f24, hurry warm white.
 | fogmoor | 6f6454 / a3957a | 4f4130 / 6f6046 | 0.95 | f3f1e6 / ffa92e | ffd29a, 2.2 / 2.4 |
 | dune_gate | 5f5446 / 857662 | a58b60 / c2a878 | 0.75 | fff6e4 / ffa566 | ffd6a0, 2.3 / 1.5 |
 | aurora_north | 87827b / b1aba1 | 9fb4c4 / dbe7ef | 0.55 | ffd093 / ff8f4a | ffdcb4, 2.1 / 1.7 |
-| meridian | 87888a / b4b1ab | 78736c / 9f988e | 0.9 | fffaf0 / ffc58f | ffe6c6, 2.0 / 1.2 |
+| meridian | 4a505c / 686d79 | 5c5852 / 7d776e | 0.9 | fffaf0 / ffc58f | ffe6c6, 2.0 / 1.2 |
 
 Land, table, sky and scenery are in the same files. The floor is low in chroma everywhere: warm or
 cold, never coloured, so that bags stand out on it.
@@ -285,7 +285,8 @@ airport picker are `assets/textures/airports/*.png` (1120 x 400).
   to the horizon, a sun that never climbs and northern lights after it. Warm inside: stoves, hides,
   huskies in baskets, crates of an expedition; upstairs a wooden floor, a shop, a carved bear and glass
   from the floor to the roof with the icy sea behind.
-- Meridian Intercontinental: white halls with blue glass, a clock wall and a dome, four piers. It gets ready
+- Meridian Intercontinental: white halls with blue glass, a clock wall and a dome, four piers over one floor
+  of dark blue stone with a net of brass: on it twenty lines of colour show from far away. It gets ready
   for its opening: the airport as a model under glass, a grand piano under a cloth, a wall for the press,
   trolleys with parts of brass. Ultramarine carpet and an orrery upstairs, a marble concourse with queues,
   palms and taxis in the south.
@@ -319,20 +320,36 @@ that much for each of its two parts.
 | --- | --- | --- |
 | puddleton | `duck_pond` | willow and red bridge; ducklings in a row; one duck wants bread |
 | alpine_halt | `ice_rink` | fir under strings of lights; skaters; a goose without skates |
-| costa_mirage | `water_slide` | slide around a striped tower; swimmers; somebody at the top who thinks about it |
+| costa_mirage | `water_slide`, `beach_bar`, `orange_court` | slide around a striped tower, swimmers, somebody at the top who thinks about it; straw roofs and deck chairs; a fountain among orange trees and white walls |
 | old_harbour | `carousel` | striped roof that turns; horses and boats; a balloon |
-| fogmoor | `radar`, `flap_board` | the tower with the turning dish (a small mast stands there before); the old flap board on a rug |
-| dune_gate | `courtyard`, `tug_crew` | fountain, rugs, sails and tents in the yard; shelter with tea and two tugs |
-| aurora_north | `well`, `greenhouse` | hot well with steam; the green dome |
+| fogmoor | `radar`, `flap_board`, `tea_garden`, `moor_farm`, `stone_circle` | the tower with the turning dish (a small mast stands there before); the old flap board on a rug; round tables under lamps; a long roof and sheep behind a dry wall; a ring of old stones in heather |
+| dune_gate | `courtyard`, `tug_crew`, `caravan`, `water_garden` | fountain and rugs; shelter with tea and two tugs; sails, tents and resting camels; two fountains between long channels and palms |
+| aurora_north | `well`, `greenhouse`, `husky_yard`, `star_station` | hot well with steam; the green dome; sleds and huskies; a red station with a dish |
 | meridian | `dome_1` to `dome_3`, `wing_a` to `wing_d` | the great dome in three stages, each instead of the one before; carpet, rope and glass vault with the letter of the pier |
 
 `art/blender/works.py` has the first four and the shelter, `meridian_wing.py` the wings of Meridian, the others are in the file of their airport.
 
 ### Colours of the house (content/looks, `liveries`; `AirportView.paint_house`)
 
-Every airport sells two colours of its own. A colour covers the skirts of the belts at half its brightness,
+Every airport sells two colours of its own, each at least 0.1 (OKLab) away from every flight of that airport. A colour covers the skirts of the belts at half its brightness,
 so that bags stay the brightest things below, tints the cream of rails and machines, and replaces the yellow of
 vehicles and gear and the kerb around the hall. Bags, flights, warnings and the floor never take it.
+
+### Yards and the shape of the floor
+
+A late airport must not be a small machine on a huge floor. The halls of Costa Mirage, Fogmoor, Dune Gate and
+Aurora North go around a yard in the open: a garden by the sea, a moor, an oasis, a snow field. It is there
+from the first day, half empty, and its landmarks come one after the other, so late money is seen from the
+play camera. The yard is one step lower, has the ground of its landscape and no lamps of the hall, and
+nothing in it looks like a part. Meridian has no yard: it is the one hall that fills up with machine.
+
+### What is in the way
+
+- Small props stand along walls, open edges and beside pillars. In the open there are only furnished islands,
+  one for about 120 free fields and at most two of a kind.
+- With a tool in the hand all decoration sinks into the floor. Pillars stay and get a rim in black and yellow
+  stripes. So nobody has to guess what can be built over.
+- Land for sale is bare in the middle; what the last owner left is stacked along its rim.
 
 ## The departures board
 
@@ -386,8 +403,9 @@ is two thirds, before the UI scale setting; the smallest text is 24, so 16 px th
 | TinyLabel, PlateLabel, KeycapLabel, Tool and Chip buttons | | 24 | |
 | Flap letters | mono | about 22 | status colour |
 
-3D text (`Prop.text`, `Label3D`): mishap words 0.42 high with 36 px outline, gate sign 0.5, airport
-name 1.5; all grow with camera distance so they stay readable.
+3D text (`Prop.text`, `Label3D`): mishap words on a dark plate, the same reason at the same place only once
+with a count ("x4"), gate sign 0.5, airport name 1.5. They grow with camera distance so that they stay
+readable, up to a largest size, and never cover each other, a panel or the edge of the picture.
 
 ## UI style
 
@@ -398,7 +416,8 @@ name 1.5; all grow with camera distance so they stay readable.
   switches get a pill ring. Every screen sets a first focus and modals open through `UiOverlay`.
 - HUD (from the screenshots): purse with money, stamps and contract count top left, board below it,
   clock with day, time and speed buttons top centre, menu button top right, build bar bottom centre
-  with part thumbnails (`assets/textures/parts/*.png`, 256 x 256 renders), price strips and key
+  with a pictogram for each part (`assets/icons/parts/*.svg`: grey body, light outline, and in ACCENT
+  only what the part does with a bag; no flight colour), price strips as wide as the price and key
   hints, then tools (erase, copy, blueprints, undo, redo, heat, late), floor switch at Old Harbour.
 - Night pages and reports: large centred dialog (radius 12, 48 margin, 45% shadow), grey section
   heads, a big number, yellow tip card ("One thing for tomorrow"), cards with a yellow focus ring
@@ -449,6 +468,7 @@ into `assets/audio/*.ogg`. Buses: Master, Music, SFX, UI (`default_bus_layout.tr
 | Glow | off | on | on |
 | Shadow maps, sun and lamps | 2048 | 4096 | 4096 |
 | Sun shadow reach cap | 80 | 120 | 160 |
+| Snow, rain, blown snow, mist, dust | 40% | all | all |
 
 Text and panels are always drawn with every pixel. Fixed at every level: soft shadow filter 3, fog,
 dust, weather, bag LOD reaches. Other settings that change the picture: UI scale, reduced motion,
@@ -517,12 +537,8 @@ Take every shot with `tools/autoplay.cmd` at 1920 x 1080 and again at 1280 x 800
 
 ## Open gaps
 
-- Painted zones cross the inlay of the floor at Costa Mirage and Dune Gate; there the words are hard to read.
 - Nobody has listened to the music and the sounds for a whole evening; they were checked by numbers
   (length, loudness, seams) only.
 - The colours were checked by simulated colour blindness, not by colour-blind people.
-- A dust storm of small things (dust, snow, rain) is not less on Low.
 - Bags burn less under the night lamps since the pools went down to 2.0 to 2.4; on glossy dark floors
   a black bag still gets a bright spot.
-- **Liveries near flight colours.** Five of the sixteen lie within 0.08 (OKLab) of a flight of their airport,
-  the closest is cobalt at Dune Gate Hub with 0.05. Belts wear them darker, vehicles do not.

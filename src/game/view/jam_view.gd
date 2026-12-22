@@ -3,44 +3,54 @@ extends Node3D
 ## A red plate over every place where a queue begins, with the number of bags that stand behind it.
 ## The belts themselves are lit red by the shader.
 
-const HEIGHT: float = 1.9
+const HEIGHT: float = 2.3
 const PLATE: Vector2 = Vector2(1.5, 0.7)
 const ICON: float = 0.56
 const LETTERS: float = 0.42
 const READING_DISTANCE: float = 30.0
 const LARGEST: float = 2.6
 const LOOK_SECONDS: float = 0.5
-const BOUNCE: float = 0.1
 
 
 class Plate:
-	extends Node3D
+	extends FloatingSign
 	var words: Label3D
 	var cell: Vector2i
+
+	func _init(at: Vector2i) -> void:
+		super()
+		cell = at
+		extent = PLATE
+		reading_distance = READING_DISTANCE
+		largest = LARGEST
+		_home = Floors.spot(at, HEIGHT)
 
 
 var _airport: Airport
 var _plates: Dictionary[Vector2i, Plate] = {}
 var _until_look: float = 0.0
-var _age: float = 0.0
 
 
 func set_up(airport: Airport) -> void:
 	_airport = airport
 
 
-func follow(camera: Camera3D, distance: float, floor: int, delta: float) -> void:
-	_age += delta
+## The plates on one floor.
+func shown(floor: int) -> Array[FloatingSign]:
+	var plates: Array[FloatingSign] = []
+	for plate: Plate in _plates.values():
+		if Floors.of(plate.cell) == floor:
+			plates.append(plate)
+		else:
+			plate.visible = false
+	return plates
+
+
+func follow(delta: float) -> void:
 	_until_look -= delta
 	if _until_look <= 0.0:
 		_until_look = LOOK_SECONDS
 		refresh()
-	var size: float = clampf(distance / READING_DISTANCE, 0.8, LARGEST)
-	var bounce: float = 0.0 if Juice.reduced_motion else absf(sin(_age * 2.4)) * BOUNCE
-	for plate: Plate in _plates.values():
-		plate.visible = Floors.of(plate.cell) == floor
-		plate.basis = camera.global_basis.scaled(Vector3.ONE * size)
-		plate.position = Floors.spot(plate.cell, HEIGHT + size * 0.4 + bounce)
 
 
 ## Asks the simulation again where bags stand.
@@ -64,8 +74,7 @@ func shown_count() -> int:
 
 
 func _new_plate(cell: Vector2i) -> Plate:
-	var plate: Plate = Plate.new()
-	plate.cell = cell
+	var plate: Plate = Plate.new(cell)
 	add_child(plate)
 	SignParts.plate(plate, 0.0, PLATE, Palette.ALARM)
 	var icon: Texture2D = Ui.icon("jam")

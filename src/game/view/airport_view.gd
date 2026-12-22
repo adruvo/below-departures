@@ -28,9 +28,9 @@ const TEAM_EARLY: float = 9.0
 const TEAM_STAYS: float = 14.0
 ## In the north of the terminal, over the cups.
 const BOARD_AT: Vector3 = Vector3(-6.4, DayLight.LEVEL + 0.7, 1.05)
-## No colours of the house: everything stays as it was built.
 ## Microseconds a frame for the steps of a clock that runs ahead.
 const AHEAD_BUDGET: int = 9000
+## No colours of the house: everything stays as it was built.
 const BARE: Color = Color(0.0, 0.0, 0.0, 0.0)
 ## Above everything: the height of a deck that is not there.
 const NO_DECK: float = 1000.0
@@ -51,6 +51,7 @@ var gates: GateBoardView = GateBoardView.new()
 var cups: CupView = CupView.new()
 var board: HallBoardView = HallBoardView.new()
 var joy: CelebrationView = CelebrationView.new()
+var floating: FloatingSigns = FloatingSigns.new()
 var keepers: KeeperView = KeeperView.new()
 
 var _window: Rect2 = Rect2()
@@ -125,10 +126,7 @@ func set_up(new_airport: Airport) -> void:
 	show_livery()
 	add_child(overlay)
 	overlay.set_up(airport)
-	var stands: Array[Vector2i] = []
-	for stand: int in airport.stand_count():
-		stands.append(airport.chute_cell(stand))
-	_light.set_up(airport.size, stands, look)
+	_light.set_up(airport, look)
 	_light.light_land(_is_own)
 	rig.set_limits(airport.size)
 	look_at_machine()
@@ -164,12 +162,14 @@ func advance(delta: float) -> void:
 	var is_foggy: bool = _is_foggy()
 	_light.show_fog(1.0 if is_foggy else 0.0, delta)
 	_weather.show_mist(is_foggy)
-	signs.follow(rig.camera, rig.current_distance(), delta)
-	mishaps.follow(rig.camera, rig.current_distance(), delta)
+	signs.follow(rig.current_distance(), delta)
+	mishaps.age(delta)
 	gates.move(delta)
 	board.move(delta)
 	joy.move(delta, rig.window())
-	jams.follow(rig.camera, rig.current_distance(), floor, delta)
+	jams.follow(delta)
+	var groups: Array[Array] = [jams.shown(floor), mishaps.shown(), signs.shown()]
+	floating.follow(rig.camera, rig.current_distance(), groups, delta)
 	_light.follow(rig.current_distance())
 	_set_detail(rig.current_distance())
 	_fade_floors(delta)

@@ -43,8 +43,10 @@ Done so far:
 Open:
 
 - the depth rules of [depth.md](depth.md) are in, with bots that prove them; nobody but bots has tried them
-- Fogmoor International, Dune Gate Hub, Aurora North and Meridian Intercontinental can be played and are
-  proved by the bots; their pictures, the way from one to the next and the end of the game need work
+- Dune Gate Hub uses a quarter of its floor even on the last day: the band between the loop and the yard is
+  the emptiest place of the late game
+- the bot has money left over at the end of every airport. From Costa Mirage on more is for sale than it can
+  pay, but whether people want those things is not known (gdd.md, "What is left to want")
 - the solver bot draws no way from a hall to a gate straight above it when nothing else goes there
   (Meridian, hall 11 to gate 18); no contract needs that now
 - the whole campaign has not been timed with a person. The bot needs 120 to 127 days and 14 to 15 open hours
@@ -57,6 +59,10 @@ Added since:
 - endless mode, the schedule of the day, codes for blueprints and airports, the demo
 - the clock runs ahead to the next thing that needs the player
 - the end: Homecoming at Meridian and the page with the whole journey
+- Fogmoor International, Dune Gate Hub, Aurora North and Meridian Intercontinental are complete
+- yards: four late halls go around a garden that fills up with landmarks, Meridian is one full hall
+- decoration stands at the edges and sinks while somebody builds; pictograms in the build bar; signs in
+  the world keep clear of each other, of panels and of the edge of the picture, tested in all airports
 
 ## Milestone 3: a game that lasts
 

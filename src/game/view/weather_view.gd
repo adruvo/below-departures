@@ -87,6 +87,7 @@ var _steam: Array[GPUParticles3D] = []
 func set_up(kind: String, size: Vector2, west: float, north: float) -> void:
 	var apron: Rect2 = Rect2(-west, -north, size.x + west, north - 0.6).grow(-1.2)
 	_mist = _drifting(apron)
+	SoftPuff.thin_out(_mist)
 	if KINDS.has(kind):
 		_flakes.append(_falling(KINDS[kind], apron))
 	if DRIFTS.has(kind):
@@ -99,6 +100,8 @@ func set_up(kind: String, size: Vector2, west: float, north: float) -> void:
 		_haze = _sheet(apron, HAZE_HEIGHT, air)
 	if FLURRIES.has(kind):
 		_flakes.append(_blowing(FLURRIES[kind], apron))
+	for flakes: GPUParticles3D in _flakes:
+		SoftPuff.thin_out(flakes)
 
 
 ## Steam over everything in the scenery that has a hot pipe: `steam` is the place of its mouth in

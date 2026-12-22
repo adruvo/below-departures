@@ -3,7 +3,8 @@ extends Node
 ## Run: godot --path . --resolution 1920x1080 -- --shot=C:/shots/a.png \
 ##   airport=puddleton day=4 seconds=120 cell=22,12 distance=45 yaw=34
 ## Without a distance it is the first look of a player. works=all or works=id,id shows landmarks
-## that nobody bought, livery=1 the first colours of the house.
+## that nobody bought, livery=1 the first colours of the house, tool=on the floor while somebody
+## builds. save=FILE starts from a career written with keep=FILE, in the night before `day`.
 ## frames=600 measures that many frames before the picture, with pixels=3686400 as many of them as a
 ## 2560x1440 screen has, whatever fits on this one.
 
@@ -35,6 +36,9 @@ var _options: Dictionary[String, String] = {
 	"frames": "",
 	"pixels": "",
 	"language": "en",
+	"tool": "off",
+	"save": "",
+	"keep": "",
 }
 
 
@@ -47,7 +51,10 @@ func _ready() -> void:
 
 
 func _run() -> void:
-	var airport: Airport = Airport.open(_options["airport"], SEED)
+	var saved: String = _options["save"]
+	if not saved.is_empty():
+		saved = FileAccess.get_file_as_string(saved)
+	var airport: Airport = Airport.open(_options["airport"], SEED, saved)
 	if _options["stress"].is_empty():
 		_play_until_day(airport)
 	else:
@@ -65,6 +72,8 @@ func _run() -> void:
 	_show_works(view)
 	view.paint_house(_options["livery"].to_int())
 	view.signs.is_wanted = _options["signs"] != "off"
+	view.ground.show_grid(_options["tool"] == "on")
+	view.decor.step_aside(_options["tool"] == "on")
 	_aim(view)
 	var end: float = _end_of(airport)
 	while airport.is_day() and airport.now() < end - LEAD:
@@ -164,8 +173,12 @@ func _celebrate(view: AirportView) -> void:
 
 
 func _play_until_day(airport: Airport) -> void:
-	for day: int in _options["day"].to_int():
+	for day: int in range(Fields.whole(airport.sim.books(), "day") - 1, _options["day"].to_int()):
 		airport.sim.let_bot_prepare()
+		if not _options["keep"].is_empty() and day == _options["day"].to_int() - 1:
+			var file: FileAccess = FileAccess.open(_options["keep"], FileAccess.WRITE)
+			file.store_string(airport.sim.save_text())
+			file.close()
 		var problem: String = airport.order({"do": "open_day"})
 		assert(problem.is_empty(), problem)
 		while day < _options["day"].to_int() - 1 and airport.is_day():

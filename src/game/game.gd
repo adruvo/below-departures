@@ -65,6 +65,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	view.floating.panels = _hud.covered()
 	view.advance(delta)
 	_input.enabled = _hud.focus_behavior_recursive != Control.FOCUS_BEHAVIOR_DISABLED
 	_input.enabled = _input.enabled and not _hud.radial.visible

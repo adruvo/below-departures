@@ -9,10 +9,6 @@ const APRON: float = 26.0
 ## How far the ground upstairs goes west of the pit: the terminal and a strip of land.
 const WEST: float = 18.0
 const WALL: float = 4.0
-## Heaps of leftovers on land for sale: one for so many fields, so many things in one.
-const FIELDS_PER_HEAP: float = 27.0
-const HEAP: int = 3
-const HEAP_REACH: float = 0.85
 ## Size of the sign painted on the floor, in fields.
 const EMBLEM: float = 7.0
 ## The beam around the open sides.
@@ -31,7 +27,7 @@ const PAINT_ABOVE: float = 0.008
 var _airport: Airport
 var _look: AirportLook
 var _floor: ShaderMaterial
-var _barriers: Node3D
+var _for_sale: LandForSaleView = LandForSaleView.new()
 var _kerb: StandardMaterial3D = StandardMaterial3D.new()
 ## Only where there is an upper floor.
 var _deck: DeckView
@@ -44,6 +40,7 @@ func set_up(airport: Airport, look: AirportLook) -> void:
 	_airport = airport
 	_look = look
 	var size: Vector2 = Vector2(airport.size)
+	add_child(_for_sale)
 	_build_floor(size)
 	_build_plateau(size)
 	_build_walls(airport)
@@ -56,6 +53,9 @@ func set_up(airport: Airport, look: AirportLook) -> void:
 	var outskirts: OutskirtsView = OutskirtsView.new()
 	add_child(outskirts)
 	outskirts.set_up(look, block, -DEPTH)
+	var yard_view: CourtView = CourtView.new()
+	add_child(yard_view)
+	yard_view.set_up(airport.court(), look, -DEPTH)
 	if airport.floors > 1:
 		_deck = DeckView.new()
 		add_child(_deck)
@@ -70,17 +70,8 @@ func refresh_land() -> void:
 		size.x, size.y, false, Image.FORMAT_R8, _airport.sim.ground().slice(0, size.x * size.y)
 	)
 	_floor.set_shader_parameter("ground", ImageTexture.create_from_image(codes))
-	if _barriers != null:
-		_barriers.queue_free()
+	_for_sale.refresh(_airport, _look)
 	refresh_deck()
-	_barriers = Node3D.new()
-	add_child(_barriers)
-	var parcels: Array = _airport.map["parcels"]
-	var owned: PackedByteArray = _airport.sim.owned_parcels()
-	for index: int in parcels.size():
-		if owned[index] == 0:
-			var parcel: Dictionary = parcels[index]
-			_fence(parcel)
 	show_floor(_floor_shown)
 
 
@@ -95,8 +86,7 @@ func show_floor(floor: int) -> void:
 	_floor_shown = floor
 	if _deck != null:
 		_deck.show_fence(floor == 1)
-	for parcel: Node3D in _barriers.get_children():
-		parcel.visible = parcel.position.y == Floors.HEIGHT * floor
+	_for_sale.show_floor(floor)
 
 
 ## The edge above the walls shows the colours of the house.
@@ -106,8 +96,7 @@ func paint_kerb(color: Color) -> void:
 
 ## Prices on the land for sale. The menu has nothing to sell.
 func show_prices(on: bool) -> void:
-	for price: Node in _barriers.find_children("*", "Label3D", true, false):
-		(price as Label3D).visible = on
+	_for_sale.show_prices(on)
 
 
 func show_grid(on: bool) -> void:
@@ -165,9 +154,27 @@ func _build_floor(size: Vector2) -> void:
 	var plane: PlaneMesh = PlaneMesh.new()
 	plane.size = size
 	_mesh(plane, _floor, Vector3(size.x * 0.5, 0.0, size.y * 0.5))
+	var court: Rect2 = _airport.court()
+	_floor.set_shader_parameter(
+		"court", Vector4(court.position.x, court.position.y, court.size.x, court.size.y)
+	)
 	# The rim of the slab on the open sides.
 	var earth: ShaderMaterial = _apron_material(size)
-	_block(Vector3(0.0, -DEPTH, 0.0), Vector3(size.x, -0.01, size.y), earth)
+	for part: Rect2 in _slab(size):
+		_block(
+			Vector3(part.position.x, -DEPTH, part.position.y),
+			Vector3(part.end.x, -0.01, part.end.y),
+			earth
+		)
+
+
+## The ground plan of the hall: all of it, or the two arms around the yard.
+func _slab(size: Vector2) -> Array[Rect2]:
+	var court: Rect2 = _airport.court()
+	if not court.has_area():
+		return [Rect2(Vector2.ZERO, size)]
+	var north: Rect2 = Rect2(0.0, 0.0, size.x, court.position.y)
+	return [north, Rect2(0.0, court.position.y, court.position.x, court.size.y)]
 
 
 ## Check-in belts for the shader: where they are and which way they go.
@@ -235,12 +242,27 @@ func _build_edge(size: Vector2) -> void:
 	var stone: StandardMaterial3D = StandardMaterial3D.new()
 	stone.albedo_color = _look.color("kerb").lerp(Color(0.2, 0.2, 0.21), 0.6)
 	stone.roughness = 0.7
+	var court: Rect2 = _airport.court()
+	var corners: PackedVector2Array = [Vector2(0.0, size.y), Vector2(width(), size.y)]
+	if court.has_area():
+		# Around the yard, and around the strip for people beside the hall if there is one.
+		var inner: Vector2 = court.position
+		corners = [Vector2(0.0, size.y), Vector2(inner.x, size.y), inner, Vector2(size.x, inner.y)]
+		if yard() > 0.0:
+			corners.append_array([size, Vector2(width(), size.y)])
+	corners.append(Vector2(width(), 0.0))
+	for index: int in corners.size() - 1:
+		_beam(corners[index], corners[index + 1], stone)
+
+
+## A piece of the edge from corner to corner, outside of the floor.
+func _beam(from: Vector2, to: Vector2, stone: Material) -> void:
+	var along: Vector2 = (to - from).normalized()
+	var out: Vector2 = Vector2(-along.y, along.x) * EDGE_WIDTH
+	var area: Rect2 = Rect2(from, Vector2.ZERO).expand(to).expand(from + out).expand(to + out)
 	_block(
-		Vector3(0.0, -EDGE_DEPTH, size.y), Vector3(width(), EDGE_TOP, size.y + EDGE_WIDTH), stone
-	)
-	_block(
-		Vector3(width(), -EDGE_DEPTH, 0.0),
-		Vector3(width() + EDGE_WIDTH, EDGE_TOP, size.y + EDGE_WIDTH),
+		Vector3(area.position.x, -EDGE_DEPTH, area.position.y),
+		Vector3(area.end.x, EDGE_TOP, area.end.y),
 		stone
 	)
 
@@ -329,64 +351,6 @@ func _wall(index: int, middle: float, openings: Array[float]) -> String:
 		if _look.walls_with_furniture.has(wanted) and absf(opening - middle) < WALL * 0.5 + 0.4:
 			return _look.word("wall_plain")
 	return wanted
-
-
-## Barriers along the open sides of land that is for sale, and a sign with its price.
-func _fence(parcel: Dictionary) -> void:
-	var place_of: Rect2 = Fields.area(Fields.list(parcel, "area"))
-	var home: Node3D = Node3D.new()
-	home.position.y = Floors.level(Vector2i(place_of.position))
-	_barriers.add_child(home)
-	var area: Rect2 = Floors.flat_area(place_of)
-	var places: Array[Transform3D] = []
-	for step: int in int(area.size.x / 2.0):
-		places.append(
-			Prop.turned(
-				Vector3(area.position.x + 1.0 + step * 2.0, 0.0, area.position.y + 0.35), 90.0
-			)
-		)
-	for step: int in int(area.size.y / 2.0):
-		places.append(
-			Prop.turned(
-				Vector3(area.position.x + 0.35, 0.0, area.position.y + 1.0 + step * 2.0), 0.0
-			)
-		)
-	Prop.many(home, "barrier", places)
-	var middle: Vector2 = area.get_center()
-	var price: Label3D = Prop.text(
-		home, Ui.money(Fields.whole(parcel, "cost")), Vector3(middle.x, 0.03, middle.y), 2.0
-	)
-	price.modulate = Color(Palette.ACCENT, 0.85)
-	price.rotation_degrees.x = -90.0
-	var price_tag: Rect2 = Rect2(middle, Vector2.ZERO).grow_individual(4.5, 2.2, 4.5, 2.2)
-	_scatter_leftovers(home, area, price_tag)
-
-
-## What the last owner left behind lies in heaps, with bare ground between them.
-func _scatter_leftovers(home: Node3D, area: Rect2, price_tag: Rect2) -> void:
-	var places: Array[Array] = []
-	for model: String in _look.leftovers:
-		var none: Array[Transform3D] = []
-		places.append(none)
-	for heap: int in int(area.get_area() / FIELDS_PER_HEAP):
-		# Steps that never fall into rows.
-		var share: Vector2 = Vector2(
-			fposmod(0.5 + heap * 0.7549, 1.0), fposmod(0.5 + heap * 0.5698, 1.0)
-		)
-		var middle: Vector2 = (
-			area.position + Vector2.ONE * 2.0 + share * (area.size - Vector2.ONE * 4.0)
-		)
-		if price_tag.grow(1.0).has_point(middle):
-			continue
-		for part: int in HEAP:
-			var turn: float = heap * 71.0 + part * 360.0 / HEAP
-			var at: Vector2 = middle + Vector2.from_angle(deg_to_rad(turn)) * HEAP_REACH
-			var kind: int = (heap * 3 + part) % places.size()
-			places[kind].append(Prop.turned(Vector3(at.x, 0.0, at.y), turn + part * 31.0))
-	for kind: int in places.size():
-		var mine: Array[Transform3D] = places[kind]
-		if not mine.is_empty():
-			Prop.many(home, _look.leftovers[kind], mine)
 
 
 func _block(from: Vector3, to: Vector3, material: Material) -> void:

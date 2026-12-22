@@ -58,7 +58,8 @@ tools\autoplay.cmd 1920x1080 demo         the demo from its menu to its last pag
 
 `tools/autoplay.gd` sends real mouse, key and pad events, with its own save and settings, and leaves the
 real mouse pointer alone. In a career the solver bot says which contract to sign, what to unlock and what
-to build, and `builder_hand.gd` builds it with clicks. Every step checks what it expects; exit code 0 and
+to build, and `builder_hand.gd` builds it with clicks. `playtest.gd` holds what all of them share, `career_playtest.gd`
+the whole airports and the demo. Every step checks what it expects; exit code 0 and
 `AUTOPLAY OK` mean all of them held. The pictures in `out/autoplay` are there to be looked at.
 
 The windows of all these tools take neither focus nor clicks (`DevTools`), so one can go on working beside
@@ -67,7 +68,9 @@ belts were missing. Only one of them at a time: they share a save.
 
 `cargo run --release -p prover --example career -- puddleton 1 16` prints a career of the solver bot
 day by day: bags, peak on the floor, money, medals, and which flights fell short. A contract as fourth
-word makes the bot sign that one as soon as it is offered; `room` after it keeps room for it.
+word makes the bot sign that one as soon as it is offered; `room` after it keeps room for it. `ledger` in place
+of `career` prints the till, what is for sale and what was bought at each quarter of a career, and draws the
+floor of the last day.
 
 `-- --shot=FILE` takes one picture of an airport the bot built, at any hour and from any side, for
 example `airport=alpine_halt day=4 seconds=trouble+8`, eight seconds into the trouble of that day. All

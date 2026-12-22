@@ -99,21 +99,23 @@ func _ready() -> void:
 	_apply_quality()
 
 
-## Hangs lamps over a pit of this size and masts over its stands.
-func set_up(size: Vector2i, stands: Array[Vector2i], look: AirportLook) -> void:
+## Hangs lamps over the pit of an airport and masts over its stands.
+func set_up(airport: Airport, look: AirportLook) -> void:
 	_look = look
+	var size: Vector2i = airport.size
 	look.dress(_sky, "sky")
 	_haze = look.number("haze", "light", 0.0)
 	_room_light = look.number("hall", "light", 0.0)
 	_fog = _haze
 	_apply_fog()
 	add_child(_pit)
-	_pit.set_up(size, look)
+	_pit.set_up(size, airport.court(), look)
 	if look.number("aurora", "land", 0.0) > 0.0:
 		_aurora = AuroraView.new()
 		add_child(_aurora)
 		_aurora.set_up(size.x, look)
-	for stand: Vector2i in stands:
+	for number: int in airport.stand_count():
+		var stand: Vector2i = airport.chute_cell(number)
 		var spot: SpotLight3D = SpotLight3D.new()
 		spot.light_color = look.color_or("mast", "light", MAST)
 		spot.spot_range = 17.0
@@ -252,6 +254,7 @@ func _apply_quality() -> void:
 	screen.positional_shadow_atlas_size = LAMP_SHADOWS[quality]
 	RenderingServer.directional_shadow_atlas_set_size(SUN_SHADOWS[quality], true)
 	_environment.glow_enabled = quality != SettingsData.Quality.LOW
+	get_tree().set_group(SoftPuff.IN_THE_AIR, &"amount_ratio", SoftPuff.share())
 	screen.screen_space_aa = (
 		Viewport.SCREEN_SPACE_AA_FXAA
 		if quality == SettingsData.Quality.LOW

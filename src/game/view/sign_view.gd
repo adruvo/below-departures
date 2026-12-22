@@ -12,8 +12,6 @@ const FAR_AWAY: float = 220.0
 const TOGETHER: float = 2.3
 const WARNING_HEIGHT: float = 1.25
 const CHECK_SECONDS: float = 0.5
-## As long as signs glide to a new place after the camera has moved.
-const SETTLE_SECONDS: float = 0.8
 
 
 class Cluster:
@@ -42,17 +40,14 @@ var floor: int = 0:
 		rebuild()
 
 var _airport: Airport
-var _signs: Array[RuleSign] = []
+var _signs: Array[FloatingSign] = []
 var _warnings: Dictionary[Vector2i, Sprite3D] = {}
 ## Holds all warnings: they bounce together.
 var _bouncing: Node3D = Node3D.new()
 var _until_check: float = 0.0
 var _age: float = 0.0
 var _gone: Array[int] = []
-## Where the camera was when the signs got their places.
-var _seen_from: Transform3D
-var _settling: float = 0.0
-## How large signs are for this camera.
+## How large warnings are for this camera.
 var _size: float = 1.0
 
 
@@ -62,7 +57,7 @@ func set_up(airport: Airport) -> void:
 
 
 func rebuild() -> void:
-	for sign: RuleSign in _signs:
+	for sign: FloatingSign in _signs:
 		sign.queue_free()
 	_signs.clear()
 	_gone = _flights_gone()
@@ -72,11 +67,14 @@ func rebuild() -> void:
 		var sign: RuleSign = RuleSign.create(_airport, cluster.rule, cluster.middle())
 		add_child(sign)
 		_signs.append(sign)
-	_seen_from = Transform3D()
 	_check()
 
 
-func follow(camera: Camera3D, distance: float, delta: float) -> void:
+func shown() -> Array[FloatingSign]:
+	return _signs if visible else [] as Array[FloatingSign]
+
+
+func follow(distance: float, delta: float) -> void:
 	_age += delta
 	visible = is_wanted and distance < FAR_AWAY
 	if not visible:
@@ -86,32 +84,16 @@ func follow(camera: Camera3D, distance: float, delta: float) -> void:
 		_check()
 	var size: float = clampf(distance / NEAR, 0.75, LARGEST)
 	_bouncing.position.y = 0.0 if Juice.reduced_motion else absf(sin(_age * 3.0)) * 0.14
-	if camera.global_transform != _seen_from:
-		_seen_from = camera.global_transform
-		_make_room(camera, size)
-		_settling = SETTLE_SECONDS
+	if size != _size:
 		_size = size
 		for cell: Vector2i in _warnings:
 			_fit(cell)
-	if _settling > 0.0:
-		_settling -= delta
-		for sign: RuleSign in _signs:
-			sign.face(camera, size, delta)
 
 
 ## The farther away the camera, the larger a warning and the higher it hangs.
 func _fit(cell: Vector2i) -> void:
 	_warnings[cell].position.y = Floors.level(cell) + WARNING_HEIGHT + _size * 0.35
 	_warnings[cell].scale = Vector3.ONE * _size
-
-
-func _make_room(camera: Camera3D, size: float) -> void:
-	var boxes: Array[Rect2] = []
-	for sign: RuleSign in _signs:
-		boxes.append(sign.box(camera, size))
-	var lifts: PackedFloat32Array = SignLayout.arrange(boxes)
-	for index: int in _signs.size():
-		_signs[index].make_room(lifts[index] / maxf(boxes[index].size.y, 1.0))
 
 
 func _check() -> void:

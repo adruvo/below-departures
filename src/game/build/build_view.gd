@@ -22,7 +22,9 @@ func set_up(tool: BuildTool, view: AirportView) -> void:
 
 
 func _refresh() -> void:
-	_view.ground.show_grid(_tool.mode != BuildTool.Mode.SELECT)
+	var is_building: bool = _tool.mode != BuildTool.Mode.SELECT
+	_view.ground.show_grid(is_building)
+	_view.decor.step_aside(is_building)
 	if _tool.plan.is_empty():
 		_view.ghost.clear()
 	else:
