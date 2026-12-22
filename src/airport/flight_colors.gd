@@ -16,16 +16,15 @@ const SAFE: PackedStringArray = [
 	"5a5a5a",
 	"7a3b00"
 ]
-## Suitcases before anybody read their tag.
-const PLAIN: PackedStringArray = ["5b6470", "7a6f63", "4a5563", "8b8378", "66605a", "3f4a57"]
 
 
 ## Colors of the flights of an airport file, in its order.
 static func all_of(flights: Array[Dictionary]) -> PackedColorArray:
+	if Palette.color_safe:
+		return _safe_colors(flights)
 	var result: PackedColorArray = PackedColorArray()
-	for index: int in flights.size():
-		var hex: String = str(flights[index]["color"])
-		result.append(_free_safe_color(flights, result) if Palette.color_safe else Color(hex))
+	for flight: Dictionary in flights:
+		result.append(Color(str(flight["color"])))
 	return result
 
 
@@ -36,27 +35,36 @@ static func meet(one: Dictionary, two: Dictionary) -> bool:
 	return first < Fields.number(two, "close") and second < Fields.number(one, "close")
 
 
-static func plain() -> PackedColorArray:
-	var result: PackedColorArray = PackedColorArray()
-	for hex: String in PLAIN:
-		result.append(Color(hex).srgb_to_linear())
-	return result
-
-
 ## Black or white, whichever can be read on the color.
 static func ink_on(color: Color) -> Color:
 	return Palette.ACCENT_TEXT if color.get_luminance() > 0.45 else Palette.TEXT
 
 
-## The first safe color that no flight of the same hours has. `given` are the colors so far.
-static func _free_safe_color(flights: Array[Dictionary], given: PackedColorArray) -> Color:
-	var flight: int = given.size()
+## Given out in the order of the check-ins. Then a color is always free as long as no more
+## flights than colors are below at once.
+static func _safe_colors(flights: Array[Dictionary]) -> PackedColorArray:
+	var order: Array = range(flights.size())
+	order.sort_custom(func(a: int, b: int) -> bool: return _start(flights[a]) < _start(flights[b]))
+	var result: PackedColorArray = PackedColorArray()
+	result.resize(flights.size())
+	var done: PackedInt32Array = PackedInt32Array()
+	for flight: int in order:
+		var taken: PackedStringArray = PackedStringArray()
+		for other: int in done:
+			if meet(flights[flight], flights[other]):
+				taken.append(result[other].to_html(false))
+		result[flight] = Color(_free_color(done.size(), taken))
+		done.append(flight)
+	return result
+
+
+static func _free_color(turn: int, taken: PackedStringArray) -> String:
 	for step: int in SAFE.size():
-		var color: Color = Color(SAFE[(flight + step) % SAFE.size()])
-		var is_free: bool = true
-		for other: int in flight:
-			if given[other] == color and meet(flights[flight], flights[other]):
-				is_free = false
-		if is_free:
+		var color: String = SAFE[(turn + step) % SAFE.size()]
+		if not taken.has(color):
 			return color
-	return Color(SAFE[flight % SAFE.size()])
+	return SAFE[turn % SAFE.size()]
+
+
+static func _start(flight: Dictionary) -> float:
+	return Fields.list(flight, "checkin")[0]

@@ -167,7 +167,8 @@ impl Flow<'_> {
                 let ticks = now - bag.born;
                 flight.loaded += 1;
                 flight.travel += u64::from(ticks);
-                self.events.push(Event::Delivered { flight: bag.flight, cell, ticks });
+                let (flight, kind, serial) = (bag.flight, bag.kind, bag.serial);
+                self.events.push(Event::Delivered { flight, bag: kind, serial, cell, ticks });
                 self.motions.push(Motion { cell, what: MotionKind::Loaded });
             }
             Err(reason) => {

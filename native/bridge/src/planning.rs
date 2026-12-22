@@ -2,6 +2,7 @@
 
 use godot::prelude::*;
 use prover::{bot, stress};
+use serde::Serialize;
 use sim::Command;
 use sim::grid::{Cell, Dir};
 use sim::part::{PartKind, PartSpec};
@@ -9,6 +10,13 @@ use sim::planner;
 
 use crate::SimWorld;
 use crate::convert::{from_variant, to_dictionary, to_variant};
+
+#[derive(Serialize)]
+struct BotPlan {
+    parcels: Vec<usize>,
+    stands: Vec<(u8, u8)>,
+    machine: Command,
+}
 
 pub fn cell(cell: Vector2i) -> Cell {
     Cell::new(cell.x as i16, cell.y as i16)
@@ -100,21 +108,34 @@ impl SimWorld {
         bot::build_best(world);
     }
 
-    /// The bot's plan for the coming day as an edit command.
+    /// The bot's plan for the coming day: `parcels` to buy, `stands` as pairs of flight and
+    /// gate, then an edit command under `machine`.
     #[func]
     fn bot_plan(&self) -> VarDictionary {
-        let mut trial = self.world().clone();
+        let world = self.world();
+        let mut trial = world.clone();
+        bot::prepare_ground(&mut trial);
+        let land = trial.layout.owned_parcels().iter().zip(world.layout.owned_parcels());
+        let bought = land.enumerate().filter(|(_, (after, before))| **after && !**before);
+        let parcels: Vec<usize> = bought.map(|(parcel, _)| parcel).collect();
+        let flights = trial.flights.active();
+        let moved = flights.filter(|(id, flight)| world.flights.get(*id).stand != flight.stand);
+        let stands: Vec<(u8, u8)> = moved.map(|(id, flight)| (id, flight.stand)).collect();
         bot::build_best(&mut trial);
         let specs = trial.layout.iter().map(|(_, part)| part.spec.clone());
         let place = specs.filter(|spec| !spec.kind.is_fixed()).collect();
-        to_dictionary(&bot::rebuild(self.world(), place))
+        let machine = bot::rebuild(world, place);
+        to_dictionary(&BotPlan { parcels, stands, machine })
     }
 
-    /// The machine of the performance budget instead of an airport. For the bench tool.
+    /// The machine of the performance budget instead of an airport. For the bench tool. Returns
+    /// the size of its floor.
     #[func]
-    fn begin_stress(&mut self, blocks: i64) -> bool {
-        let Some(content) = self.content.clone() else { return false };
-        self.world = stress::world(&content, blocks as i16).ok();
-        self.world.is_some()
+    fn begin_stress(&mut self, blocks: i64) -> Vector2i {
+        let content = self.content.clone().expect("call read_content first");
+        let world = stress::world(&content, blocks as i16).expect("the stress machine fits");
+        let (width, height) = world.layout.size();
+        self.world = Some(world);
+        Vector2i::new(i32::from(width), i32::from(height))
     }
 }

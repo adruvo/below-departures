@@ -8,9 +8,9 @@
   "diverter": { "cost": 140, "energy": 5 },
   "scanner": { "cost": 700, "energy": 40 },
   "second_look": { "cost": 450, "energy": 12 },
-  "store": { "cost": 550, "energy": 6 },
-  "sorter_track": { "cost": 36, "energy": 8 },
-  "sorter_exit": { "cost": 220, "energy": 10 },
+  "store": { "cost": 360, "energy": 6 },
+  "sorter_track": { "cost": 24, "energy": 8 },
+  "sorter_exit": { "cost": 150, "energy": 10 },
   "lost_found": { "cost": 150, "energy": 1 },
   "chute": { "cost": 0, "energy": 0 },
   "source": { "cost": 0, "energy": 0 }

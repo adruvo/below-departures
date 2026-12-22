@@ -67,6 +67,18 @@ func is_day() -> bool:
 	return sim.is_day()
 
 
+## The parcels that belong to the player.
+func own_land() -> Array[Rect2]:
+	var land: Array[Rect2] = []
+	var owned: PackedByteArray = sim.owned_parcels()
+	var parcels: Array = map["parcels"]
+	for index: int in owned.size():
+		if owned[index] == 1:
+			var parcel: Dictionary = parcels[index]
+			land.append(Fields.area(Fields.list(parcel, "area")))
+	return land
+
+
 ## Seconds since the airport opened this morning.
 func now() -> float:
 	return float(sim.now()) / TICKS_PER_SECOND
@@ -149,7 +161,7 @@ func refresh_look() -> void:
 	for index: int in flight_defs.size():
 		linear.append(flight_color(index).srgb_to_linear())
 		symbols.append(flight_symbol(index) - 1)
-	sim.set_look(linear, symbols, FlightColors.plain())
+	sim.set_look(linear, symbols)
 
 
 func _minutes_at(seconds: float) -> int:

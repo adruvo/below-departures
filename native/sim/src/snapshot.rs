@@ -8,7 +8,7 @@ use crate::geometry::Point;
 use crate::line::{Line, NO_LINE};
 use crate::ring::{Ring, TRAY_TICKS};
 use crate::shape::tray_pose;
-use crate::units::TILE;
+use crate::units::{TICKS_PER_SECOND, TILE};
 use crate::world::World;
 
 /// Transform (12), color (4) and custom data (4).
@@ -24,17 +24,27 @@ pub const FLAG_READ: u32 = 32;
 pub const FLAG_PRIORITY: u32 = 64;
 pub const FLAG_LATE: u32 = 128;
 pub const FLAG_SUSPICIOUS: u32 = 256;
-pub const FLAG_CLEARED: u32 = 512;
+/// Above the flags: which of the eight coats the bag has. Its owner chose it, it means nothing.
+pub const COAT: u32 = 512;
+const COATS: u32 = 8;
+/// The door of its plane closes soon.
+pub const FLAG_HURRY: u32 = COAT * COATS;
+const HURRY_TICKS: u32 = 15 * TICKS_PER_SECOND;
+
+/// Neighbours on a belt differ, and the same bag keeps its coat.
+pub fn coat(serial: u32) -> u32 {
+    (serial.wrapping_mul(5) >> 1) % COATS
+}
 
 type Color = [f32; 3];
 
-/// Colors chosen by the view.
+/// The blank tag of a bag that nobody has read yet.
+const BLANK: Color = [0.5, 0.5, 0.48];
+
+/// Color and symbol per flight, chosen by the view.
 #[derive(Clone, Debug, Default)]
 pub struct Look {
-    /// Per flight, with its symbol.
     pub flights: Vec<(Color, u8)>,
-    /// Bags nobody has read yet get one of these, by serial.
-    pub plain: Vec<Color>,
 }
 
 #[derive(Clone, Copy, Debug, Default)]
@@ -137,18 +147,17 @@ impl Snapshot {
         let (color, symbol) = if bag.read {
             look.flights.get(bag.flight as usize).copied().unwrap_or(([1.0; 3], 0))
         } else {
-            let count = look.plain.len().max(1);
-            (look.plain.get(bag.serial as usize % count).copied().unwrap_or([0.6; 3]), 0)
+            (BLANK, 0)
         };
         let mut flags = u32::from(symbol);
         flags += if bag.read { FLAG_READ } else { 0 };
         flags += if bag.priority { FLAG_PRIORITY } else { 0 };
         flags += if world.flights.is_late(bag.flight) { FLAG_LATE } else { 0 };
-        flags += match bag.screening {
-            Screening::Unscreened => 0,
-            Screening::Suspicious => FLAG_SUSPICIOUS,
-            Screening::Cleared => FLAG_CLEARED,
-        };
+        flags += if bag.screening == Screening::Suspicious { FLAG_SUSPICIOUS } else { 0 };
+        flags += coat(bag.serial) * COAT;
+        let hurry =
+            world.flights.ticks_to_close(bag.flight).is_some_and(|ticks| ticks < HURRY_TICKS);
+        flags += if hurry { FLAG_HURRY } else { 0 };
         push(&mut self.bags[bag.kind.index()], now, was, color, flags as f32);
     }
 

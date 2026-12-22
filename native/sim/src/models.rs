@@ -42,6 +42,25 @@ pub struct Group {
     pub buffer: Vec<f32>,
     /// Cell of each instance.
     pub cells: Vec<Cell>,
+    /// Instances on each square of the floor, in their order. Only `build` fills it.
+    pub chunks: Vec<usize>,
+}
+
+/// Side of a square that is drawn, or left out, as a whole.
+const CHUNK: i16 = 16;
+
+impl Group {
+    /// Puts instances of the same square next to each other.
+    fn split(&mut self) {
+        let square = |cell: &Cell| (cell.y / CHUNK, cell.x / CHUNK);
+        let mut order: Vec<usize> = (0..self.cells.len()).collect();
+        order.sort_by_key(|index| square(&self.cells[*index]));
+        let floats = self.buffer.as_chunks::<FLOATS>().0;
+        self.buffer = order.iter().flat_map(|index| floats[*index]).collect();
+        self.cells = order.iter().map(|index| self.cells[*index]).collect();
+        self.chunks =
+            self.cells.chunk_by(|a, b| square(a) == square(b)).map(<[Cell]>::len).collect();
+    }
 }
 
 pub fn names() -> Vec<String> {
@@ -68,6 +87,7 @@ pub fn build(world: &World) -> Vec<Group> {
     for (_, part) in world.layout.iter() {
         add(&mut groups, &world.layout, &part.spec, &part.lines, bends.get(&part.spec.cell));
     }
+    groups.iter_mut().for_each(Group::split);
     groups
 }
 
@@ -214,6 +234,24 @@ mod tests {
                 PartKind::Crossing | PartKind::Diverter | PartKind::Scanner | PartKind::SorterExit
             );
             assert_eq!(mirrored == format!("{plain}_mirrored"), has_sides, "{kind:?}");
+        }
+    }
+
+    #[test]
+    fn a_group_is_split_by_squares_and_loses_nothing() {
+        let mut group = Group::default();
+        for (x, y) in [(1, 1), (40, 3), (2, 5), (17, 20), (41, 9)] {
+            push(
+                &mut group,
+                &PartSpec::new(PartKind::Belt, Cell::new(x, y), Dir::East),
+                [x as f32; 4],
+            );
+        }
+        group.split();
+        assert_eq!(group.chunks, [2, 2, 1]);
+        for (cell, floats) in group.cells.iter().zip(group.buffer.as_chunks::<FLOATS>().0) {
+            assert_eq!(floats[3], f32::from(cell.x) + 0.5);
+            assert_eq!(floats[12], f32::from(cell.x));
         }
     }
 

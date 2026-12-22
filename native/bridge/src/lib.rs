@@ -284,6 +284,28 @@ impl SimWorld {
         self.world().layout.ground_codes().into()
     }
 
+    /// Per cell: 1 where the player may walk and build and nothing stands yet.
+    #[func]
+    fn free_ground(&self) -> PackedByteArray {
+        let layout = &self.world().layout;
+        let mut free = layout.ground_codes();
+        free.iter_mut().for_each(|code| *code = u8::from(*code == 2));
+        for (_, part) in layout.iter() {
+            for index in part.spec.cells().filter_map(|cell| layout.index(cell)) {
+                free[index] = 0;
+            }
+        }
+        free.into()
+    }
+
+    /// Bags below that cannot reach their plane any more.
+    #[func]
+    fn late_count(&self) -> i64 {
+        let world = self.world();
+        world.bags.ids().filter(|id| world.flights.is_late(world.bags.get(*id).flight)).count()
+            as i64
+    }
+
     /// Per parcel of land: 1 when it belongs to the player.
     #[func]
     fn owned_parcels(&self) -> PackedByteArray {
@@ -340,20 +362,18 @@ impl SimWorld {
         cells.iter().flat_map(|cell| [i32::from(cell.x), i32::from(cell.y)]).collect()
     }
 
-    /// Colors and symbols per flight id, and the colors of bags nobody has read yet.
+    /// How many instances of a model stand on each square of the floor, in their order.
     #[func]
-    fn set_look(
-        &mut self,
-        flights: PackedColorArray,
-        symbols: PackedInt32Array,
-        plain: PackedColorArray,
-    ) {
+    fn model_chunks(&self, model: i64) -> PackedInt32Array {
+        self.models[model as usize].chunks.iter().map(|count| *count as i32).collect()
+    }
+
+    /// Colors and symbols per flight id.
+    #[func]
+    fn set_look(&mut self, flights: PackedColorArray, symbols: PackedInt32Array) {
         let color = |color: &Color| [color.r, color.g, color.b];
         let symbols = symbols.as_slice().iter().map(|symbol| *symbol as u8);
-        self.look = Look {
-            flights: flights.as_slice().iter().map(color).zip(symbols).collect(),
-            plain: plain.as_slice().iter().map(color).collect(),
-        };
+        self.look = Look { flights: flights.as_slice().iter().map(color).zip(symbols).collect() };
     }
 
     /// Prepares the buffers below from the present state.

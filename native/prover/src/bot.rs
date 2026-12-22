@@ -10,6 +10,7 @@ use sim::report::Report;
 use sim::world::{Time, World};
 
 use crate::comb::{self, Style};
+use crate::grand;
 use crate::screened;
 
 /// Unlocks in the order the bot likes them.
@@ -79,7 +80,27 @@ pub fn spend_night(world: &mut World, wish: Option<&str>) {
         let signed = world.apply(Command::SignContract { contract });
         debug_assert_eq!(signed, Ok(()));
     }
+    prepare_ground(world);
+}
+
+/// Buys land and moves flights so that every gate of tomorrow can be reached.
+pub fn prepare_ground(world: &mut World) {
     reach_stands(world);
+    if world.books.parts.contains(&PartKind::SorterTrack) {
+        buy_all_land(world);
+    }
+}
+
+/// A sorter loop needs room.
+fn buy_all_land(world: &mut World) {
+    for parcel in 0..world.content.airport.parcels.len() {
+        // What is owned or too dear stays as it is.
+        let command = Command::BuyParcel { parcel };
+        if world.check(&command).is_ok() {
+            let bought = world.apply(command);
+            debug_assert_eq!(bought, Ok(()));
+        }
+    }
 }
 
 /// Buys the land below every stand that is used tomorrow, or moves the flight to a stand
@@ -115,8 +136,7 @@ fn reach_stands(world: &mut World) {
 /// Builds the plan that keeps the most contracts on target tomorrow.
 pub fn build_best(world: &mut World) {
     let mut best: Option<((usize, u32), Vec<PartSpec>)> = None;
-    for style in styles(world) {
-        let place = plan(world, style);
+    for place in plans(world) {
         let mut trial = world.clone();
         if trial.apply(rebuild(&trial, place.clone())).is_err() {
             continue;
@@ -133,6 +153,12 @@ pub fn build_best(world: &mut World) {
         let built = world.apply(rebuild(world, place));
         debug_assert_eq!(built, Ok(()));
     }
+}
+
+/// All plans that come into question. Of equally good ones the first is taken.
+fn plans(world: &World) -> Vec<Vec<PartSpec>> {
+    let grand = Some(grand::draw(world)).filter(|place| !place.is_empty());
+    grand.into_iter().chain(styles(world).into_iter().map(|style| plan(world, style))).collect()
 }
 
 fn styles(world: &World) -> Vec<Style> {

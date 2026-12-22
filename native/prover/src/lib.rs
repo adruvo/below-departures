@@ -2,11 +2,12 @@
 //!
 //! - [`bot`] plays whole airports. The tests use it to prove that every contract can be won,
 //!   the game uses it for the airport behind the main menu.
-//! - [`comb`] and [`screened`] draw its floor plans.
+//! - [`comb`], [`screened`] and [`grand`] draw its floor plans.
 //! - [`stress`] makes the big machine of the performance budget.
 
 pub mod bot;
 pub mod comb;
+pub mod grand;
 pub mod screened;
 pub mod stress;
 

@@ -86,7 +86,7 @@ fn belts_shape_themselves() {
     assert_eq!(shape(&table, 8, 8), BeltShape::Merge(0b111));
 }
 
-/// Two full streams into one belt at (8, 5): PH from the hall at row 5, GG from row 12.
+/// Two full streams into one belt at (8, 5): PH from the hall at row 5, GG from row 10.
 fn merge_table(config: Config) -> (usize, usize) {
     let mut content = bare();
     for code in ["PH", "GG"] {
@@ -98,7 +98,7 @@ fn merge_table(config: Config) -> (usize, usize) {
     flight(&mut content, "GG").source = 1;
     let mut table = Table::new(content);
     table.belts(BELT, &[(1, 5), (16, 5), (16, 1)]);
-    table.belts(BELT, &[(1, 12), (8, 12), (8, 6)]);
+    table.belts(BELT, &[(1, 10), (8, 10), (8, 6)]);
     table.world.apply(Command::Configure { cell: Cell::new(8, 5), config }).unwrap();
     table.open();
     // Until the first bags reach the chute: count who is on the shared belt then.
@@ -161,7 +161,7 @@ fn two_belts_cross_without_mixing() {
     let mut table = Table::new(content);
     // PH (hall 0, row 5) goes to stand 0 over the top, GG (hall 1) crosses its way at (12, 5).
     table.belts(BELT, &[(1, 5), (18, 5), (18, 2), (8, 2), (8, 1)]);
-    table.belts(BELT, &[(1, 12), (12, 12), (12, 6)]);
+    table.belts(BELT, &[(1, 10), (12, 10), (12, 6)]);
     table.belts(BELT, &[(12, 4), (12, 3)]);
     table.place(vec![
         at(PartKind::Crossing, 12, 5, Dir::East).mirrored(true),
@@ -386,7 +386,7 @@ fn commands_are_refused_for_the_right_reason() {
         (edit(at(PartKind::Store, 4, 9, Dir::East)), CommandError::Locked),
         (edit(at(PartKind::Chute, 4, 9, Dir::East)), CommandError::Locked),
         (edit(at(BELT, 30, 9, Dir::East)), CommandError::NoGround),
-        (edit(at(BELT, 13, 10, Dir::East)), CommandError::NoGround),
+        (edit(at(BELT, 13, 11, Dir::East)), CommandError::NoGround),
         (edit(at(BELT, -1, 10, Dir::East)), CommandError::NoGround),
         (edit(at(BELT, 0, 5, Dir::East)), CommandError::InTheWay),
         (

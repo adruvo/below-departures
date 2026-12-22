@@ -2,6 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::bag::BagKind;
 use crate::grid::Cell;
 
 /// Why a bag did not reach its plane.
@@ -25,16 +26,49 @@ pub enum Loss {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum Event {
-    Delivered { flight: u8, cell: Cell, ticks: u32 },
-    Lost { flight: u8, reason: Loss, cell: Cell },
-    PlaneArrived { flight: u8, stand: u8 },
-    ChuteOpened { flight: u8, stand: u8 },
-    ChuteClosed { flight: u8, stand: u8, loaded: u32, planned: u32 },
-    PlaneLeft { flight: u8, stand: u8 },
-    DayStarted { day: u32 },
-    DayEnded { day: u32 },
-    ContractSigned { contract: String },
-    GoalReached { day: u32 },
+    /// `bag` is the kind, `serial` tells the bags of a kind apart.
+    Delivered {
+        flight: u8,
+        bag: BagKind,
+        serial: u32,
+        cell: Cell,
+        ticks: u32,
+    },
+    Lost {
+        flight: u8,
+        reason: Loss,
+        cell: Cell,
+    },
+    PlaneArrived {
+        flight: u8,
+        stand: u8,
+    },
+    ChuteOpened {
+        flight: u8,
+        stand: u8,
+    },
+    ChuteClosed {
+        flight: u8,
+        stand: u8,
+        loaded: u32,
+        planned: u32,
+    },
+    PlaneLeft {
+        flight: u8,
+        stand: u8,
+    },
+    DayStarted {
+        day: u32,
+    },
+    DayEnded {
+        day: u32,
+    },
+    ContractSigned {
+        contract: String,
+    },
+    GoalReached {
+        day: u32,
+    },
 }
 
 /// Small movements that only matter to eyes and ears.
