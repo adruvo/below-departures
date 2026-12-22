@@ -779,8 +779,16 @@ REPORT_RECORD,Most bags on a good day,Najviac kufrov za dobrý deň
 REPORT_GROWTH,Bags more than in the beginning,Kufrov viac než na začiatku
 DEMO_TITLE,That was the first day up here,To bol prvý deň tu hore
 DEMO_SMALL,End of the demo,Koniec dema
-DEMO_TEXT,"Thank you for carrying all those bags. The mountain is not done with you, and behind it wait a beach, an old harbour, a moor in the fog, a desert and the far north. They all have too many suitcases.","Vďaka, že si preniesol toľko kufrov. Hory s tebou ešte neskončili a za nimi čaká pláž, starý prístav, vresovisko v hmle, púšť a ďaleký sever. Všade majú priveľa kufrov."
+DEMO_TEXT,"Thank you for carrying all those bags. The mountain is not done with you, and behind it wait a beach, an old harbour, a moor in the fog, a desert and the far north. They all have too many suitcases.","Vďaka za všetky tie kufre. Hory s tebou ešte neskončili a za nimi čaká pláž, starý prístav, vresovisko v hmle, púšť a ďaleký sever. Všade majú priveľa kufrov."
 DEMO_SAVE,"The full game goes on from exactly here, with your machine, your money and your medals.","Plná hra pokračuje presne odtiaľto, s tvojím strojom, peniazmi aj medailami."
 DEMO_SHOP,To the full game,Do plnej hry
 DEMO_NO_SHOP,There is no shop to open here,Tu nie je žiadny obchod
 SELECT_FULL_GAME,In the full game,V plnej hre
+CONTRACT_HOMECOMING,Homecoming,Návrat domov
+CONTRACT_HOMECOMING_TEXT,"Seven small planes, one from every place you have worked. They want to see the lamp, and they all leave with the last light.","Sedem malých lietadiel, za každé miesto, čo ťa kedysi zavolalo, jedno. Chcú vidieť lampu a všetky odletia s posledným svetlom."
+ENDING_SMALL,Everybody came home,Všetci sa vrátili domov
+ENDING_TITLE,Nobody noticed a thing,Nikto si nič nevšimol
+ENDING_TEXT,"Seven planes left in one evening, one for every place that once asked for you. Up in the hall people looked at the light under the dome. Nobody asked how the bags got there. This is what lies below them.","V jeden večer odletelo sedem lietadiel, za každé miesto, čo ťa kedysi zavolalo, jedno. Ľudia v hale hľadeli na svetlo pod kupolou. Nikto sa nepýtal, ako sa tam dostali kufre. Toto všetko leží pod nimi."
+ENDING_CARD,"{days} days, {bags} bags","Dni: {days}, kufre: {bags}"
+ENDING_TOTAL,"{bags} bags in {days} days, each one in the right plane.","Kufrov: {bags}, dní: {days}. Každý kufor v správnom lietadle."
+ENDING_STAY,Back to work,Späť do práce

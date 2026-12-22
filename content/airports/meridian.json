@@ -155,7 +155,14 @@
     {"code": "GL", "number": "GL 1", "to": "Glacier Lodge", "color": "7544cd", "symbol": 4, "airline": "snowshoe_air", "source": 9, "stand": 19, "checkin": [396, 696], "open": 570, "close": 730, "bags": 400, "mix": {"trolley": 6, "cabin": 3}},
     {"code": "PE", "number": "PE 38", "to": "Peatholm", "color": "84098d", "symbol": 9, "airline": "moor_air", "source": 10, "stand": 16, "checkin": [444, 744], "open": 618, "close": 778, "bags": 440, "mix": {"duffel": 5, "trolley": 4}, "announce": 8},
     {"code": "HU", "number": "HU 75", "to": "Husky Point", "color": "096ead", "symbol": 21, "airline": "icebreaker_air", "source": 11, "stand": 18, "checkin": [492, 792], "open": 666, "close": 826, "bags": 500, "mix": {"pet_crate": 1, "trolley": 5, "duffel": 3}},
-    {"code": "LT", "number": "LT 15", "to": "Last Light", "color": "b12083", "symbol": 3, "airline": "midnight_sun", "source": 9, "stand": 15, "checkin": [540, 840], "open": 714, "close": 874, "bags": 520, "mix": {"cabin": 6, "trolley": 3}, "priority": 8, "announce": 8}
+    {"code": "LT", "number": "LT 15", "to": "Last Light", "color": "b12083", "symbol": 3, "airline": "midnight_sun", "source": 9, "stand": 15, "checkin": [540, 840], "open": 714, "close": 874, "bags": 520, "mix": {"cabin": 6, "trolley": 3}, "priority": 8, "announce": 8},
+    {"code": "PU", "number": "PU 1", "to": "Puddleton", "color": "c1b508", "symbol": 7, "airline": "puddle_hopper", "source": 0, "stand": 1, "checkin": [600, 822], "open": 772, "close": 878, "bags": 130, "mix": {"trolley": 6, "cabin": 3}},
+    {"code": "AH", "number": "AH 2", "to": "Alpine Halt", "color": "0a7e3a", "symbol": 14, "airline": "edelwings", "source": 1, "stand": 2, "checkin": [603, 825], "open": 774, "close": 880, "bags": 130, "mix": {"skis": 1, "duffel": 5, "trolley": 3}},
+    {"code": "CM", "number": "CM 3", "to": "Costa Mirage", "color": "8d2f03", "symbol": 19, "airline": "costa_breeze", "source": 4, "stand": 7, "checkin": [606, 828], "open": 776, "close": 882, "bags": 130, "mix": {"pram": 1, "trolley": 6, "duffel": 3}},
+    {"code": "OH", "number": "OH 4", "to": "Old Harbour City", "color": "2f7de1", "symbol": 25, "airline": "harbour_hopper", "source": 5, "stand": 9, "checkin": [609, 831], "open": 778, "close": 884, "bags": 130, "mix": {"instrument": 1, "trolley": 5, "cabin": 3}},
+    {"code": "FM", "number": "FM 5", "to": "Fogmoor", "color": "a3d12e", "symbol": 27, "airline": "moor_air", "source": 7, "stand": 12, "checkin": [612, 834], "open": 780, "close": 886, "bags": 130, "mix": {"duffel": 5, "trolley": 4}},
+    {"code": "DG", "number": "DG 6", "to": "Dune Gate", "color": "5db10a", "symbol": 28, "airline": "caravan_air", "source": 8, "stand": 14, "checkin": [615, 837], "open": 782, "close": 888, "bags": 130, "mix": {"cabin": 6, "trolley": 3}},
+    {"code": "AN", "number": "AN 7", "to": "Aurora North", "color": "f97316", "symbol": 2, "airline": "polar_post", "source": 11, "stand": 17, "checkin": [618, 840], "open": 784, "close": 890, "bags": 130, "mix": {"pet_crate": 1, "duffel": 4, "trolley": 4}}
   ],
   "contracts": [
     {"id": "opening_night", "airline": "meridian_air", "flights": ["EM", "NH"], "day": 1, "target": 88, "reward": 700, "stamps": 2},
@@ -183,7 +190,8 @@
     {"id": "union_day", "airline": "capital_union", "flights": ["WO", "SN", "CU"], "day": 12, "target": 88, "reward": 1160, "stamps": 1},
     {"id": "birch_and_stave", "airline": "moor_air", "flights": ["RE", "BI", "ST"], "day": 13, "target": 88, "reward": 1050, "stamps": 1},
     {"id": "glacier", "airline": "snowshoe_air", "flights": ["GL", "PE"], "day": 13, "target": 88, "reward": 670, "stamps": 1},
-    {"id": "last_light", "airline": "midnight_sun", "flights": ["HU", "LT"], "day": 14, "target": 88, "reward": 810, "stamps": 1}
+    {"id": "last_light", "airline": "midnight_sun", "flights": ["HU", "LT"], "day": 14, "target": 88, "reward": 810, "stamps": 1},
+    {"id": "homecoming", "airline": "meridian_air", "flights": ["PU", "AH", "CM", "OH", "FM", "DG", "AN"], "day": 1, "target": 90, "reward": 4000, "stamps": 1, "needs": "dome_3"}
   ],
   "signed": ["opening_night"],
   "troubles": {"from_day": 4, "every": 2, "kinds": ["fog", "motor", "gate_change", "team", "strike"]},

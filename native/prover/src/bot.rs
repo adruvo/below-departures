@@ -34,6 +34,8 @@ const WISHES: [PartKind; 6] = [
     PartKind::SorterTrack,
 ];
 
+/// What stays in the till when a building work is paid.
+const RESERVE: u32 = 4_000;
 /// Contracts that bring in money while the bot waits for the one it was told to win.
 const FEW: usize = 3;
 
@@ -130,7 +132,28 @@ pub fn prepare(world: &mut World, wish: Option<Wish>, mind: Mind) {
         }
     }
     *world = best;
+    if let Some(wish) = wish {
+        build_towards(world, wish.contract);
+    }
     spend_rest(world, mind, most);
+}
+
+/// Pays the building works a contract waits for, the first ones first, and keeps some money for belts.
+fn build_towards(world: &mut World, contract: &str) {
+    let content = Arc::clone(&world.content);
+    let mut next = content.contract(contract).and_then(|contract| contract.needs.clone());
+    let mut stages = Vec::new();
+    while let Some(work) = next.as_deref().and_then(|id| content.work(id)) {
+        next = work.after.clone();
+        stages.push(work);
+    }
+    for work in stages.into_iter().rev() {
+        let command = Command::Build { work: work.id.clone() };
+        if work.cost + RESERVE <= world.books.money && world.check(&command).is_ok() {
+            let built = world.apply(command);
+            debug_assert_eq!(built, Ok(()));
+        }
+    }
 }
 
 /// Money that is not needed tomorrow buys what helps to run the airport, unless the bot has no plan

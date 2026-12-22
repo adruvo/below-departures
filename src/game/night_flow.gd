@@ -23,12 +23,15 @@ func set_up(airport: Airport, content: Control, layer: Node) -> void:
 
 
 func begin() -> void:
-	if not _is_goal_new():
+	var is_ending: bool = EndingScreen.is_due(_airport)
+	if not _is_goal_new() and not is_ending:
 		_open_report()
 		return
 	Audio.play_sfx(&"goal")
 	goal_celebrated.emit()
-	var moment: GoalMoment = GoalMoment.create(_airport)
+	var moment: GoalMoment = GoalMoment.create(
+		_airport, "ENDING_SMALL" if is_ending else "GOAL_SMALL"
+	)
 	moment.done.connect(_open_report)
 	UiOverlay.open(_content, moment, _layer)
 
@@ -58,12 +61,22 @@ func _after_report() -> void:
 		_open_daily()
 	elif Edition.is_over(_airport):
 		open_demo_end()
+	elif EndingScreen.is_due(_airport):
+		_open_ending()
 	elif _is_goal_new():
 		var goal: GoalScreen = GoalScreen.create(_airport)
 		goal.next_pressed.connect(next_airport_pressed.emit)
 		_open(goal, open_contracts)
 	else:
 		open_contracts()
+
+
+## The end of the campaign. Whoever stays goes on as on any other night.
+func _open_ending() -> void:
+	Career.keep(_airport)
+	var page: EndingScreen = EndingScreen.create()
+	page.menu_pressed.connect(menu_pressed.emit)
+	_open(page, open_contracts)
 
 
 ## The demo has nothing more to play. The airport waits in the save for the full game.

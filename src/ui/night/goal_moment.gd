@@ -10,13 +10,15 @@ const FIRST_KEY: float = 0.8
 const BAND: float = 190.0
 
 var _airport: Airport
+var _words: String
 var _passed: float = 0.0
 
 
-static func create(airport: Airport) -> GoalMoment:
+static func create(airport: Airport, words: String = "GOAL_SMALL") -> GoalMoment:
 	var moment: GoalMoment = GoalMoment.new()
 	moment.name = "GoalMoment"
 	moment._airport = airport
+	moment._words = words
 	return moment
 
 
@@ -33,7 +35,7 @@ func _ready() -> void:
 	words.alignment = BoxContainer.ALIGNMENT_CENTER
 	for line: Label in [
 		Ui.label(words, "AIRPORT_" + _airport.id.to_upper(), &"TitleLabel"),
-		Ui.label(words, "GOAL_SMALL", &"AccentLabel"),
+		Ui.label(words, _words, &"AccentLabel"),
 	]:
 		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Juice.fade_in(self, 0.3)

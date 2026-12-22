@@ -86,6 +86,9 @@ pub struct Books {
     /// Most bags on time on one good day since then.
     #[serde(default)]
     pub record: u32,
+    /// All bags that ever left from here in the right plane.
+    #[serde(default)]
+    pub carried: u32,
 }
 
 impl Books {
@@ -112,6 +115,7 @@ impl Books {
             endless: false,
             growth: 0,
             record: 0,
+            carried: 0,
         }
     }
 
@@ -183,6 +187,7 @@ impl Books {
         for (best, now) in self.medals.iter_mut().zip(earned) {
             *best = now.max(*best);
         }
+        self.carried += today.delivered;
         let goal_is_new = goal_reached && !self.finished;
         self.finished |= goal_reached;
         let report = Report {

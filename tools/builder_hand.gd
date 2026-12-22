@@ -3,6 +3,8 @@ extends RefCounted
 ## fields, sets rules in the panel.
 
 const DIRS: PackedStringArray = ["east", "south", "west", "north"]
+## Parts that turn to the belt beside them. They come last, when all belts are there.
+const SIDED: PackedStringArray = ["diverter", "scanner", "sorter_exit"]
 const RING: String = "sorter_track"
 const MENDING_DISTANCE: float = 30.0
 const PLANNING_DISTANCE: float = 88.0
@@ -70,7 +72,11 @@ func _build_floor(parts: Array) -> void:
 	if kinds.has(RING):
 		await _draw_ring(kinds[RING])
 		kinds.erase(RING)
-	for kind: String in kinds:
+	var order: Array[String] = kinds.keys()
+	order.sort_custom(
+		func(one: String, other: String) -> bool: return one not in SIDED and other in SIDED
+	)
+	for kind: String in order:
 		kinds[kind].sort_custom(_turns_before)
 		for part: Dictionary in kinds[kind]:
 			await _place(part)
@@ -180,13 +186,14 @@ func _set_rule(part: Dictionary) -> void:
 	if rule.is_empty():
 		return
 	await _driver.click(screen(Fields.cell(part)))
-	if rule["by"] == "flight":
-		for flight: int in Fields.list(rule, "flights"):
-			var answer: Control = (await _editor()).button_of_flight(flight)
-			await _driver.press(answer)
-	elif rule["by"] in ["status", "kind"]:
-		var way: String = rule["by"]
+	var way: String = rule["by"]
+	if way != "flight":
 		await _driver.press((await _editor()).button_of_way(way))
+	# Flights and gates are lists, the others have one answer.
+	if way in ["flight", "gate"]:
+		for number: int in Fields.list(rule, way + "s"):
+			await _driver.press((await _editor()).button_of_answer(number))
+	else:
 		await _driver.press((await _editor()).button_of_answer(str(rule[way])))
 	await _driver.frames(2)
 
@@ -207,7 +214,7 @@ func _missing(parts: Array) -> int:
 			is_same = is_same and there.get(field) == part[field]
 		if not is_same:
 			missing += 1
-			printerr("not as planned at %s: %s" % [Fields.cell(part), part["kind"]])
+			printerr("not as planned at %s: %s, not %s" % [Fields.cell(part), there, part])
 		elif str(RuleText.rule_of(there)) != str(RuleText.rule_of(part)):
 			missing += 1
 			printerr("rule at %s: %s" % [Fields.cell(part), RuleText.rule_of(there)])

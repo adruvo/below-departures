@@ -80,11 +80,10 @@ func refresh() -> void:
 	purse.show_books(_airport.sim.books(), Fields.whole(_airport.map, "goal"))
 	power.show_power(_airport.sim.power())
 	bar.refresh()
-	# At night the board needs more room, and the clock moves out of its way.
-	_beside_menu.visible = not _airport.is_day()
-	_top.alignment = (
-		BoxContainer.ALIGNMENT_CENTER if _airport.is_day() else BoxContainer.ALIGNMENT_END
-	)
+	# At night the board needs more room, and so does the power gauge: the clock moves out of the way.
+	var is_centered: bool = _airport.is_day() and not power.visible
+	_beside_menu.visible = not is_centered
+	_top.alignment = (BoxContainer.ALIGNMENT_CENTER if is_centered else BoxContainer.ALIGNMENT_END)
 
 
 ## Whether a panel that takes the focus of a pad is open.

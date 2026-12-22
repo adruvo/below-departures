@@ -13,7 +13,7 @@ use crate::units::{HALF, LONGEST_BAG, seconds};
 use crate::works::{Gift, WorkDef};
 
 /// Flights fit into rules and stands; more would not fit on a board either.
-pub const MOST_FLIGHTS: usize = 64;
+pub const MOST_FLIGHTS: usize = 96;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]

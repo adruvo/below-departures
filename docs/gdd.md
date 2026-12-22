@@ -171,19 +171,25 @@ lasts as long as the fault.
 `cargo run --release -p prover --example career -- puddleton 1 16` prints every day. The bot signs a
 contract only when the plan for tomorrow can carry it.
 
-| Airport, seeds 1 to 5 | Days to the goal | Open hours at 1x | Most bags below at once | On time on the last day | Least money after building | Money at the end |
-| --- | --- | --- | --- | --- | --- | --- |
-| Puddleton | 10 to 11 | 30 to 36 min | 281 to 473 | 99.2 to 100% | 8 to 64 | 4,500 to 13,100 |
-| Alpine Halt | 10 to 11 | 52 to 64 min | 948 to 1120 | 98.5 to 99.7% | 10 to 110 | 9,400 to 14,900 |
-| Costa Mirage | 14 | 65 to 71 min | 1773 to 2119 | 100% | 40 to 365 | 28,200 to 30,800 |
-| Old Harbour City | 13 to 15 | 75 to 90 min | 965 to 1180 | 99.1 to 99.8% | 0 to 176 | 14,800 to 26,700 |
+| Airport, seeds 1 and 2 | Days to the goal | Open hours at 1x | Most bags below on the last day | On time on that day | Money at the end |
+| --- | --- | --- | --- | --- | --- |
+| Puddleton | 10 to 11 | 33 to 36 min | 281 to 425 | 99.5 to 99.9% | 4,700 to 5,200 |
+| Alpine Halt | 10 | 52 to 58 min | 948 to 1,116 | 99.3 to 99.7% | 11,400 to 15,000 |
+| Costa Mirage | 15 | 83 to 88 min | 1,008 to 1,011 | 100% | 18,300 to 19,200 |
+| Old Harbour City | 13 | 79 to 80 min | 468 to 647 | 99.9 to 100% | 16,300 to 18,600 |
+| Fogmoor International | 15 to 16 | 85 to 90 min | 733 to 871 | 99.2 to 100% | 15,800 to 21,000 |
+| Dune Gate Hub | 17 | 92 to 101 min | 367 to 381 | 100% | 55,400 |
+| Aurora North | 15 | 79 to 80 min | 378 to 395 | 99.1 to 99.5% | 36,400 to 37,400 |
+| Meridian Intercontinental, to the last contract | 24 to 28 | 311 to 371 min | 1,846 to 2,126 | 95.4 to 97.7% | 108,800 to 211,800 |
 
-These careers have trouble in them. The bot never ran out of money, but for the first two thirds it
-spends nearly all it has every night, so choosing matters. In the last days money piles up at the three
-later airports and buys nothing: that is a weakness, see plan.md. A contract pays every day, so the
-rewards were cut twice: those from day 3 on by half and more, and at Costa Mirage and Old Harbour City the
-first ones by an eighth to a third. The last cut took a third of the money left at Costa Mirage and not one
-day more to the goal. No career ended with three gold medals, so the medals are a reason to come back.
+These careers have trouble in them. The bot buys the works that a contract asks for, but no landmarks, no
+colours and nothing for the next airport, so the money at the end is what a player has for those.
+
+**How long the campaign is.** 120 to 127 days, and 14 to 15 open hours if nobody ever touches the clock.
+With the clock running ahead a day took 45 to 80 seconds at the first five airports, with five to nine
+stops of eight seconds each: the whole campaign can be watched in about two and a half hours. The rest is
+building. The target of 20 hours means some eight minutes of planning a night on top of that. That is an
+estimate: no person has been timed, see plan.md.
 
 The crowd comes from waiting, not from more traffic: late flights check in 60 to 100 seconds before
 their gate opens. The sorter loop takes 6.7 bags a second, so the two lower halls together stay below
@@ -238,6 +244,15 @@ celebrated in the world, by planes, lights, people and sound. The one exception 
 needed: a single soft swing of about 5 px, under half a second, for a truly rare moment such as the
 goal of an airport. The night report still brings the camera to the place of the one thing for
 tomorrow.
+
+## The end
+
+Meridian has its goal like every airport, and then one contract more. **Homecoming** asks for the finished
+dome (80,000 in three steps, seen in the hall and from the apron), and sends seven small planes, one from
+every airport of the campaign. They check in and leave together in the last minutes of the day, on top
+of the full timetable. Whoever gets 90% of their bags away sees the celebration once more and then the last
+page: all eight airports with their days, bags and medals, and the sum of every bag ever carried. It comes
+once. After it Meridian stays open. The bot needs 24 to 28 days for it.
 
 ## After the goal
 

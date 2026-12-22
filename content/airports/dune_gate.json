@@ -20,11 +20,11 @@
     [33, 1, 24, 4]
   ],
   "works": [
-    {"id": "tug_crew", "cost": 9000, "gives": {"what": "crew", "seconds": 6}},
-    {"id": "new_gate", "cost": 7000, "gives": {"what": "stand", "stand": 8}},
-    {"id": "courtyard", "cost": 6000, "gives": {"what": "look"}},
-    {"id": "livery_cobalt", "cost": 2500, "gives": {"what": "livery", "livery": 0}},
-    {"id": "livery_sand", "cost": 2500, "gives": {"what": "livery", "livery": 1}}
+    {"id": "tug_crew", "cost": 14000, "gives": {"what": "crew", "seconds": 6}},
+    {"id": "new_gate", "cost": 12000, "gives": {"what": "stand", "stand": 8}},
+    {"id": "courtyard", "cost": 12000, "gives": {"what": "look"}},
+    {"id": "livery_cobalt", "cost": 3000, "gives": {"what": "livery", "livery": 0}},
+    {"id": "livery_sand", "cost": 3000, "gives": {"what": "livery", "livery": 1}}
   ],
   "farewell": {"stamp": 8000, "land": 10000, "work": 15000},
   "head_start": "tug_crew",

@@ -102,3 +102,17 @@ func test_the_demo_ends_with_its_last_page() -> void:
 	assert_array(left).is_empty()
 	page.finish()
 	assert_int(left.size()).is_equal(1)
+
+
+func test_the_campaign_ends_once_with_all_that_was_carried() -> void:
+	SaveProfile.store_world(Save.data, "puddleton", "", 12, true, [3, 2, 1], true, 9500)
+	SaveProfile.store_world(Save.data, "meridian", "", 20, true, [1, 1, 1], true, 180000)
+	Settings.set_reduced_motion(true)
+	var page: EndingScreen = auto_free(EndingScreen.create())
+	add_child(page)
+	var said: bool = false
+	for label: Label in page.find_children("*", "Label", true, false):
+		said = said or label.text.contains(Ui.number(189500))
+	assert_bool(said).is_true()
+	assert_bool(SaveProfile.has_seen_hint(Save.data, EndingScreen.SEEN)).is_true()
+	assert_bool(EndingScreen.is_due(_airport)).is_false()

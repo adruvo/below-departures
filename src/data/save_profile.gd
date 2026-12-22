@@ -16,10 +16,16 @@ static func store_world(
 	day: int,
 	finished: bool,
 	medals: Array,
-	star: bool = false
+	star: bool = false,
+	carried_bags: int = 0
 ) -> void:
 	_part(data, "airports")[airport] = {
-		"world": text, "day": day, "finished": finished, "medals": medals, "star": star
+		"world": text,
+		"day": day,
+		"finished": finished,
+		"medals": medals,
+		"star": star,
+		"carried": carried_bags,
 	}
 	open_airport(data, airport)
 
@@ -63,6 +69,11 @@ static func medals(data: Dictionary, airport: String) -> PackedInt32Array:
 ## Whether the great contract of an airport was on target once.
 static func has_star(data: Dictionary, airport: String) -> bool:
 	return _airport(data, airport).get("star", false) == true
+
+
+## Bags that ever left from an airport in the right plane.
+static func carried(data: Dictionary, airport: String) -> int:
+	return _int_of(_airport(data, airport).get("carried", 0))
 
 
 ## The first airport is always open, each other one when the airport before it is finished.

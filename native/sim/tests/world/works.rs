@@ -170,26 +170,3 @@ fn a_new_gate_brings_the_airline_that_waited_for_it() {
     assert!(table.world.flights.get(id).active);
     assert!(!table.world.books.has_star(&table.world.content));
 }
-
-#[test]
-fn quiet_hours_end_just_before_something_happens() {
-    let mut content = bare();
-    for (code, checkin, open, close) in [("PH", (20, 30), 40, 70), ("GG", (120, 130), 140, 170)] {
-        let flight = flight(&mut content, code);
-        (flight.checkin, flight.open, flight.close) = (checkin, open, close);
-    }
-    let mut table = Table::new(content);
-    table.belts(PartKind::Belt, &[(1, 5), (8, 5), (8, 1)]);
-    assert_eq!(table.world.quiet_ticks(), None, "at night");
-    table.open();
-    let first = table.world.quiet_ticks().unwrap();
-    assert!((19 * 20..32 * 20).contains(&first), "{first}");
-    table.run(first + 40);
-    assert_eq!(table.world.quiet_ticks(), None, "bags are on their way");
-    table.run_until(|world| world.flights.now > 80 * 20);
-    let second = table.world.quiet_ticks().unwrap();
-    table.run(second);
-    assert_eq!(table.world.bags.len(), 0);
-    table.run(60);
-    assert!(table.world.flights.get(1).next > 0);
-}

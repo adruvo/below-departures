@@ -27,10 +27,10 @@
   ],
   "works": [
     {"id": "well", "cost": 9000, "gives": {"what": "power", "power": 450}},
-    {"id": "new_gate", "cost": 7000, "gives": {"what": "stand", "stand": 6}},
-    {"id": "greenhouse", "cost": 5000, "gives": {"what": "look"}},
-    {"id": "livery_ice", "cost": 2500, "gives": {"what": "livery", "livery": 0}},
-    {"id": "livery_rust", "cost": 2500, "gives": {"what": "livery", "livery": 1}}
+    {"id": "new_gate", "cost": 12000, "gives": {"what": "stand", "stand": 6}},
+    {"id": "greenhouse", "cost": 10000, "gives": {"what": "look"}},
+    {"id": "livery_ice", "cost": 3000, "gives": {"what": "livery", "livery": 0}},
+    {"id": "livery_rust", "cost": 3000, "gives": {"what": "livery", "livery": 1}}
   ],
   "farewell": {"stamp": 10000, "land": 12000, "work": 18000},
   "head_start": "well",

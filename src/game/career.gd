@@ -35,5 +35,6 @@ static func keep(airport: Airport) -> void:
 		Fields.whole(books, "day"),
 		Fields.flag(books, "finished"),
 		Fields.list(books, "medals"),
-		airport.sim.has_star()
+		airport.sim.has_star(),
+		Fields.whole(books, "carried")
 	)

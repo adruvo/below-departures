@@ -209,12 +209,6 @@ impl SimWorld {
         i64::from(self.world().flights.now)
     }
 
-    /// Ticks in which nothing asks for the player, 0 while something does.
-    #[func]
-    fn quiet_ticks(&self) -> i64 {
-        self.world().quiet_ticks().map_or(0, i64::from)
-    }
-
     #[func]
     fn money(&self) -> i64 {
         i64::from(self.world().books.money)

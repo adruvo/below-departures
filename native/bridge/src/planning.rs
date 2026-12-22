@@ -24,6 +24,7 @@ struct BotPlan {
 struct BotNight {
     contract: Option<String>,
     unlocks: Vec<usize>,
+    works: Vec<String>,
 }
 
 pub fn cell(cell: Vector2i) -> Cell {
@@ -121,7 +122,7 @@ impl SimWorld {
         bot::prepare(world, None, Mind::Open);
     }
 
-    /// What the bot would sign tonight, and the unlock groups it would take.
+    /// What the bot would sign and build tonight, and the unlock groups it would take.
     #[func]
     fn bot_night(&self) -> VarDictionary {
         let world = self.world();
@@ -130,7 +131,8 @@ impl SimWorld {
         let mut signed = trial.books.signed.iter().map(|signed| signed.contract.clone());
         let contract = signed.find(|contract| !world.books.has_signed(contract));
         let unlocks = trial.books.groups[world.books.groups.len()..].to_vec();
-        to_dictionary(&BotNight { contract, unlocks })
+        let works = trial.books.works[world.books.works.len()..].to_vec();
+        to_dictionary(&BotNight { contract, unlocks, works })
     }
 
     /// The bot's plan for the coming day: `parcels` to buy, `stands` as pairs of flight and

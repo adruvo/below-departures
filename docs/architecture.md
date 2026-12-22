@@ -39,7 +39,6 @@ and commands give the same day, on every machine.
 | `day`, `trouble` | the timetable of tomorrow, and what goes wrong in it |
 | `tip` | the one thing worth improving, for the night report |
 | `works` | extensions, one-off machines, liveries: what money buys beside parts |
-| `quiet` | how long until something happens again, for skipping empty minutes |
 | `heat`, `audit` | where bags stand; proof that none is lost or doubled |
 | `snapshot`, `batch`, `models` | buffers for MultiMesh: bags, trays, belts, parts |
 | `save`, `old_save`, `replay`, `rng`, `content`, `units` | files, seeds, constants |
@@ -199,7 +198,8 @@ so `BuildTool` is tested without a scene.
 `Game` connects tool, view, panels, onboarding, night pages, sound and save. `NightFlow` leads from report
 to contracts to unlocks. Whether the goal is new is written in the report by the simulation, never read
 from the profile: that may have been saved while the report was open. `Improvement` then shows the place
-that the tip of the report is about. `Onboarding` watches the airport and shows one hint at a time.
+that the tip of the report is about. The last contract of the last airport opens `EndingScreen` instead of the
+report, once: a mark beside the hints in the profile remembers it. `Onboarding` watches the airport and shows one hint at a time.
 
 ## Autoloads
 

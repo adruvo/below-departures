@@ -33,7 +33,6 @@ pub mod node;
 mod old_save;
 pub mod part;
 pub mod planner;
-pub mod quiet;
 pub mod replay;
 pub mod report;
 pub mod ring;

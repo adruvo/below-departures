@@ -11,12 +11,18 @@ extends Node
 const OUT_DIR: String = "res://out/autoplay"
 const SETTINGS_PATH: String = "user://autoplay_settings.cfg"
 const SAVE_PATH: String = "user://autoplay_save.json"
-const MOST_DAYS: int = 16
+const MOST_DAYS: int = 26
+## A landmark may cost one part in so many of the money.
+const WELL_OFF: int = 3
 ## The quickest speed is not enough to sit through forty days; the test lets the clock of the
 ## engine run faster too.
 const HASTE: float = 4.0
 ## As long as a page of the night may take to open.
 const PAGE_SECONDS: float = 2.0
+## As long as an airport may take to open on a busy machine.
+const LOADING_SECONDS: float = 30.0
+## As long as the menu slides in.
+const MENU_SECONDS: float = 0.6
 ## Seconds of the day until the scripted player sees the smoke.
 const MENDS_AFTER: float = 12.0
 ## Close enough to see the bags, far enough for all gates.
@@ -112,8 +118,11 @@ func _walk_menu() -> void:
 func _start_game() -> void:
 	var menu: MainMenu = get_tree().current_scene as MainMenu
 	var start: Button = menu.get_node("%Continue")
+	# The first frame of the menu can take longer than any wait; the buttons have no place before.
+	await _driver.frames(3)
+	await _driver.wait(MENU_SECONDS)
 	await _driver.press(start)
-	await _driver.until(func() -> bool: return _game() != null, 5.0)
+	await _driver.until(func() -> bool: return _game() != null, LOADING_SECONDS)
 	await _driver.wait(1.0)
 	_expect_scene("Game")
 
@@ -207,6 +216,12 @@ func _walk_night(game: Game) -> void:
 		await _driver.wait(0.5)
 	await _driver.wait(0.6)
 	await _shot("night")
+	await _driver.key(KEY_K)
+	await _driver.wait(0.6)
+	_expect_node("WorksScreen")
+	await _shot("works")
+	await _driver.key(KEY_ESCAPE)
+	await _driver.wait(0.4)
 	game.view.rig.look_at_cell(Vector2(game.airport.size) * 0.5, 95.0, 34.0)
 	await _driver.wait(0.8)
 	await _shot("night_wide")
@@ -232,6 +247,7 @@ func _walk_pause() -> void:
 	await _shot("pause")
 	await _driver.key(KEY_DOWN)
 	await _driver.key(KEY_DOWN)
+	await _driver.key(KEY_DOWN)
 	await _driver.key(KEY_ENTER)
 	await _driver.wait(0.4)
 	await _shot("pause_confirm")
@@ -245,6 +261,14 @@ func _walk_pause() -> void:
 	await _driver.wait(0.5)
 	_expect_node("AirportSelect")
 	await _shot("airports")
+	for page: String in ["DailyScreen", "CodeDialog"]:
+		await _driver.key(KEY_ESCAPE)
+		await _driver.wait(0.4)
+		await _driver.key(KEY_DOWN)
+		await _driver.key(KEY_ENTER)
+		await _driver.wait(0.5)
+		_expect_node(page)
+		await _shot(page.to_snake_case())
 
 
 ## Plays every airport from its first morning to its goal, or only the one named by airport=ID.
@@ -292,12 +316,32 @@ func _travel_on(game: Game) -> void:
 		func() -> bool: return _game() != null and _game().get_instance_id() != old, 8.0
 	)
 	await _driver.wait(1.5)
+	await _pack()
+
+
+## Takes along the first thing the last airport can pay for.
+func _pack() -> void:
+	var page: Node = _find_node("PackingScreen")
+	if page == null:
+		return
+	await _shot("%s_packing" % _game().airport.id)
+	for card: ChoiceCard in page.find_children("*", "ChoiceCard", true, false):
+		if not card.disabled:
+			await _driver.press(card)
+			await _driver.wait(0.3)
+			break
+	if Fields.list(_game().airport.sim.books(), "gifts").is_empty():
+		_fail("nothing was packed")
+	var way_on: Button = page.find_children("*", "Button", true, false)[-1]
+	await _driver.press(way_on)
+	await _driver.wait(0.6)
 
 
 func _build_and_open(game: Game) -> void:
 	var hand: BuilderHand = BuilderHand.new(_driver, game)
 	var missing: int = await hand.build(game.airport.sim.bot_plan())
 	if missing > 0:
+		await _shot("not_as_planned")
 		_fail("%d parts are not as planned" % missing)
 	await _driver.key(KEY_SPACE)
 	if not game.airport.is_day():
@@ -377,7 +421,40 @@ func _spend_night(game: Game) -> bool:
 	var unlocks: Array = Fields.list(advice, "unlocks")
 	var group: Variant = null if unlocks.is_empty() else unlocks[0]
 	await _choose("UnlockScreen", &"group", group)
+	for work: String in Fields.list(advice, "works"):
+		await _build_work(game, work)
+	await _build_landmark(game)
 	return false
+
+
+## Buys the first thing to look at as soon as it is a small part of the money. The bot never does.
+func _build_landmark(game: Game) -> void:
+	var money: int = Fields.whole(game.airport.sim.books(), "money")
+	for work: Dictionary in WorkCatalog.of(game.airport):
+		var is_look: bool = Fields.group(work, "gives")["what"] == "look"
+		var is_cheap: bool = Fields.whole(work, "cost") * WELL_OFF <= money
+		var order: Dictionary = {"do": "build", "work": work["id"]}
+		if is_look and is_cheap and game.airport.sim.check(order).is_empty():
+			await _build_work(game, str(work["id"]))
+			return
+
+
+## One building work, bought on its page like a player would.
+func _build_work(game: Game, id: String) -> void:
+	await _driver.key(KEY_K)
+	await _choose("WorksScreen", &"work", id)
+	var dialog: ConfirmDialog = _find_node("ConfirmDialog")
+	if dialog == null:
+		_fail("nobody asks before %s is paid" % id)
+		return
+	await _shot("%s_works" % game.airport.id)
+	await _driver.press(dialog.confirm_button())
+	await _driver.wait(0.5)
+	await _driver.key(KEY_ESCAPE)
+	await _driver.wait(1.0)
+	await _shot("%s_%s" % [game.airport.id, id])
+	if not game.airport.sim.has_work(id):
+		_fail("%s was not built" % id)
 
 
 func _is_open(screen_name: String) -> bool:
