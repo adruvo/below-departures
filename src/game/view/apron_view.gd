@@ -1,0 +1,246 @@
+class_name ApronView
+extends Node3D
+## The world upstairs: stands with their planes, loaders and chute doors, vehicles, the tower.
+
+const LEVEL: float = DayLight.LEVEL
+const DOOR_OPEN: float = 1.55
+const LOADER_POOL: int = 48
+const LOADER_SPEED: float = 2.1
+const TUG_SPEED: float = 2.4
+
+
+class Ride:
+	var plane: PlaneView
+	var from: Vector3
+	var to: Vector3
+	var share: float = 0.0
+	var color: Color
+
+
+var _airport: Airport
+var _planes: Array[PlaneView] = []
+## Per stand: the plane that stands there or comes in, or null.
+var _at_stand: Array[PlaneView] = []
+var _doors: Array[MeshInstance3D] = []
+var _open: PackedByteArray = PackedByteArray()
+var _rides: Array[Ride] = []
+var _bags: MultiMesh
+var _train: Array[MeshInstance3D] = []
+var _track: Curve3D = Curve3D.new()
+var _train_at: float = 0.0
+
+
+func set_up(airport: Airport) -> void:
+	_airport = airport
+	for stand: int in airport.stand_count():
+		_build_stand(stand)
+		_at_stand.append(null)
+		_open.append(0)
+	_build_scenery()
+	_build_train()
+	_build_bags()
+
+
+## Shows planes for the flights as they are now, without any arriving. For a loaded game.
+func restore(flights: Array) -> void:
+	clear()
+	for flight: Dictionary in flights:
+		var phase: String = flight["phase"]
+		var stand: int = Fields.whole(flight, "stand")
+		if phase in ["arrived", "open", "closed"]:
+			_bring_plane(Fields.whole(flight, "id"), stand, true)
+		if phase == "open":
+			_open[stand] = 1
+
+
+func clear() -> void:
+	for plane: PlaneView in _planes:
+		plane.queue_free()
+	_planes.clear()
+	_rides.clear()
+	for stand: int in _at_stand.size():
+		_at_stand[stand] = null
+		_open[stand] = 0
+
+
+func handle(event: Dictionary) -> void:
+	var stand: int = event.get("stand", 0)
+	match str(event["type"]):
+		"plane_arrived":
+			var flight: int = event["flight"]
+			_bring_plane(flight, stand, false)
+		"chute_opened":
+			_open[stand] = 1
+		"chute_closed":
+			_open[stand] = 0
+		"plane_left":
+			if _at_stand[stand] != null:
+				_at_stand[stand].leave()
+				_at_stand[stand] = null
+		"delivered":
+			_load(event)
+		"day_ended":
+			for plane: PlaneView in _planes:
+				plane.leave()
+
+
+func move(seconds: float) -> void:
+	for index: int in range(_planes.size() - 1, -1, -1):
+		_planes[index].roll(seconds)
+		if _planes[index].state == PlaneView.State.GONE:
+			_planes[index].queue_free()
+			_planes.remove_at(index)
+	for stand: int in _doors.size():
+		var goal: float = DOOR_OPEN if _open[stand] == 1 else 0.0
+		_doors[stand].position.y = move_toward(_doors[stand].position.y, 0.38 + goal, seconds * 1.4)
+	_move_rides(seconds)
+	_move_train(seconds)
+
+
+func _build_stand(stand: int) -> void:
+	var cell: Vector2i = _airport.chute_cell(stand)
+	var x: float = cell.x + 0.5
+	var door: MeshInstance3D = MeshInstance3D.new()
+	door.mesh = ModelLibrary.mesh(ModelLibrary.MACHINES, "chute_door")
+	door.material_override = Materials.prop()
+	door.rotation_degrees.y = 90.0
+	door.position = Vector3(x, 0.38, cell.y + 0.5)
+	add_child(door)
+	_doors.append(door)
+	# The number hangs over the chute and stands on the apron, so both belong together.
+	var sign: Label3D = Prop.text(
+		self, str(stand + 1), Vector3(x, 2.36, 0.33), 0.62, Palette.ACCENT
+	)
+	sign.outline_modulate = Palette.BACKGROUND_DEEP
+	var ground: Label3D = Prop.text(
+		self, str(stand + 1), Vector3(x + 1.5, LEVEL + 0.02, -2.7), 1.3, Palette.ACCENT
+	)
+	ground.rotation_degrees.x = -90.0
+	Prop.single(self, "loader", Vector3(x + 1.35, LEVEL, -2.7), 72.0)
+	Prop.single(self, "loadmaster", Vector3(x + 2.1, LEVEL, -2.2), 130.0)
+	Prop.single(self, "mast", Vector3(x + 4.0, LEVEL, -0.8), 90.0)
+
+
+func _build_scenery() -> void:
+	var w: float = _airport.size.x
+	Prop.single(self, "tower", Vector3(-8.5, LEVEL, -13.0), 0.0)
+	var hangar: MeshInstance3D = Prop.single(self, "hangar", Vector3(w - 6.0, LEVEL, -22.6), -90.0)
+	Prop.paint(hangar, Palette.ACCENT)
+	Prop.single(self, "windsock", Vector3(w - 13.0, LEVEL, -21.5), 25.0)
+	Prop.single(self, "stairs", Vector3(-3.0, LEVEL, -6.0), 20.0)
+	Prop.single(self, "stairs", Vector3(-4.6, LEVEL, -6.6), 14.0)
+	var firs: Array[Transform3D] = []
+	var rounds: Array[Transform3D] = []
+	for index: int in int(w / 1.9):
+		var at: Vector3 = Vector3(-15.0 + index * 2.1, LEVEL, -23.4 - fposmod(index * 1.7, 2.2))
+		if absf(at.x - (w - 6.0)) < 5.2:
+			continue
+		var tree: Transform3D = Prop.turned(at, index * 71.0, 0.85 + fposmod(index * 0.37, 0.6))
+		if index % 3 == 0:
+			rounds.append(tree)
+		else:
+			firs.append(tree)
+	for index: int in 7:
+		firs.append(Prop.turned(Vector3(-16.6, LEVEL, -20.0 + index * 3.1), index * 50.0, 1.1))
+	Prop.many(self, "tree_fir", firs)
+	Prop.many(self, "tree_round", rounds)
+	var cones: Array[Transform3D] = []
+	for stand: int in _airport.stand_count():
+		for side: float in [-3.55, 3.55]:
+			var x: float = _airport.chute_cell(stand).x + 0.5
+			cones.append(Prop.turned(Vector3(x + side, LEVEL, -5.6), 0.0))
+	Prop.many(self, "cone", cones)
+
+
+func _build_train() -> void:
+	var w: float = _airport.size.x
+	var z: float = -11.6
+	var points: PackedVector3Array = [
+		Vector3(2.0, LEVEL, -1.2),
+		Vector3(w - 3.0, LEVEL, -1.2),
+		Vector3(w - 1.6, LEVEL, -2.6),
+		Vector3(w - 1.6, LEVEL, z),
+		Vector3(w - 3.0, LEVEL, z - 1.4),
+		Vector3(0.5, LEVEL, z - 1.4),
+		Vector3(-1.0, LEVEL, z),
+		Vector3(-1.0, LEVEL, -2.6),
+		Vector3(2.0, LEVEL, -1.2),
+	]
+	for point: Vector3 in points:
+		_track.add_point(point)
+	_train.append(Prop.single(self, "tug", Vector3.ZERO))
+	for index: int in 3:
+		_train.append(Prop.single(self, "cart", Vector3.ZERO))
+
+
+func _build_bags() -> void:
+	_bags = MultiMesh.new()
+	_bags.transform_format = MultiMesh.TRANSFORM_3D
+	_bags.use_colors = true
+	_bags.use_custom_data = true
+	_bags.mesh = ModelLibrary.mesh(ModelLibrary.BAGS, "trolley")
+	_bags.instance_count = LOADER_POOL
+	_bags.visible_instance_count = 0
+	var node: MultiMeshInstance3D = MultiMeshInstance3D.new()
+	node.multimesh = _bags
+	node.material_override = Materials.bag()
+	node.custom_aabb = AABB(Vector3(-5.0, LEVEL - 1.0, -20.0), Vector3(200.0, 6.0, 24.0))
+	add_child(node)
+
+
+func _bring_plane(flight: int, stand: int, parked: bool) -> void:
+	var definition: Dictionary = _airport.flight_defs[flight]
+	var plane: PlaneView = PlaneView.create(
+		_airport.chute_cell(stand).x + 0.5,
+		Fields.whole(definition, "bags"),
+		_airport.airline_color(flight),
+		parked
+	)
+	add_child(plane)
+	_planes.append(plane)
+	_at_stand[stand] = plane
+
+
+func _load(event: Dictionary) -> void:
+	var cell: Vector2i = Fields.cell(event)
+	var flight: int = Fields.whole(event, "flight")
+	if _rides.size() >= LOADER_POOL:
+		return
+	for stand: int in _at_stand.size():
+		if _airport.chute_cell(stand) == cell and _at_stand[stand] != null:
+			var ride: Ride = Ride.new()
+			ride.plane = _at_stand[stand]
+			ride.from = Vector3(cell.x + 0.9, LEVEL + 0.62, -1.4)
+			ride.to = ride.plane.cargo_door()
+			ride.color = _airport.flight_color(flight).srgb_to_linear()
+			ride.color.a = 32.0 + _airport.flight_symbol(flight) - 1.0
+			_rides.append(ride)
+
+
+func _move_rides(seconds: float) -> void:
+	for index: int in range(_rides.size() - 1, -1, -1):
+		var ride: Ride = _rides[index]
+		ride.share += seconds * LOADER_SPEED / ride.from.distance_to(ride.to)
+		if ride.share >= 1.0:
+			_rides.remove_at(index)
+	_bags.visible_instance_count = _rides.size()
+	for index: int in _rides.size():
+		var ride: Ride = _rides[index]
+		var way: Vector3 = ride.to - ride.from
+		var basis: Basis = Basis(Vector3.UP, atan2(-way.z, way.x))
+		_bags.set_instance_transform(index, Transform3D(basis, ride.from.lerp(ride.to, ride.share)))
+		_bags.set_instance_color(index, ride.color)
+		_bags.set_instance_custom_data(index, Color(0.0, 0.0, 0.0, 0.0))
+
+
+func _move_train(seconds: float) -> void:
+	var length: float = _track.get_baked_length()
+	_train_at = fposmod(_train_at + seconds * TUG_SPEED, length)
+	for index: int in _train.size():
+		var at: float = fposmod(_train_at - index * 1.35, length)
+		var here: Vector3 = _track.sample_baked(at)
+		var way: Vector3 = _track.sample_baked(fposmod(at + 0.5, length)) - here
+		_train[index].position = here
+		_train[index].rotation.y = lerp_angle(
+			_train[index].rotation.y, atan2(-way.z, way.x), clampf(seconds * 7.0, 0.0, 1.0)
+		)

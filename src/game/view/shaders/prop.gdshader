@@ -1,0 +1,36 @@
+shader_type spatial;
+// The building, vehicles and people: models that stand alone or in a MultiMesh without data.
+
+#include "surface.gdshaderinc"
+
+// Color of the airline for everything painted with the "shell" material.
+instance uniform vec3 livery : source_color = vec3(0.75);
+
+varying vec3 model_at;
+varying vec3 model_facing;
+varying flat int kind;
+
+void vertex() {
+	kind = int(UV2.y + 0.5);
+	model_at = VERTEX;
+	model_facing = NORMAL;
+}
+
+void fragment() {
+	vec3 color = COLOR.rgb;
+	if (kind == SHELL && color.r > 0.98 && color.g > 0.98 && color.b > 0.98) {
+		color = livery;
+	}
+	Surface s = surface_of(kind, color, model_at, model_facing, 0.0);
+	if (kind == BELT) {
+		s = belt_surface(UV.x, UV.y - view_time * 1.4, 1.0);
+	}
+	if (kind == LAMP) {
+		s.emission *= 0.35 + 1.2 * night;
+	}
+	ALBEDO = s.albedo;
+	EMISSION = s.emission;
+	ROUGHNESS = s.roughness;
+	METALLIC = s.metallic;
+	SPECULAR = s.specular;
+}

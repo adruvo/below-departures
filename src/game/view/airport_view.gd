@@ -1,0 +1,133 @@
+class_name AirportView
+extends Node3D
+## The whole picture of one airport. `advance` runs the simulation at the player's pace and
+## shows the result; everything else here reacts to what the airport reports.
+
+## The simulation went on; `motions` are triples of cell and MotionKind.
+signal stepped(motions: PackedInt32Array)
+
+var airport: Airport
+var pace: Pace = Pace.new()
+var view_time: float = 0.0
+
+var _window: Rect2 = Rect2()
+
+@onready var rig: CameraRig = $CameraRig
+@onready var ground: GroundView = $Ground
+@onready var machine: MachineView = $Machine
+@onready var signs: SignView = $Signs
+@onready var ghost: GhostView = $Ghost
+@onready var _bags: BagView = $Bags
+@onready var _apron: ApronView = $Apron
+@onready var _crowd: CrowdView = $Crowd
+@onready var _terminal: TerminalView = $Terminal
+@onready var _light: DayLight = $DayLight
+
+
+func set_up(new_airport: Airport) -> void:
+	airport = new_airport
+	ground.set_up(airport)
+	signs.set_up(airport)
+	_apron.set_up(airport)
+	_terminal.set_up(airport)
+	_crowd.set_up(airport)
+	var stands: Array[Vector2i] = []
+	for stand: int in airport.stand_count():
+		stands.append(airport.chute_cell(stand))
+	_light.set_up(airport.size, stands)
+	rig.set_limits(airport.size)
+	rig.look_at_cell(Vector2(airport.size) * 0.5, 50.0, 34.0)
+	rig.cut()
+	airport.machine_changed.connect(rebuild)
+	airport.happened.connect(_on_event)
+	Events.setting_changed.connect(_on_setting_changed)
+	if airport.is_day():
+		_apron.restore(airport.sim.flights())
+	rebuild()
+
+
+## Runs the airport for one frame of `delta` real seconds.
+func advance(delta: float) -> void:
+	var steps: int = pace.advance(delta) if airport.is_day() else 0
+	var seconds: float = pace.airport_seconds(delta)
+	view_time += seconds
+	if steps > 0:
+		airport.run(steps)
+		airport.sim.take_snapshot()
+		machine.move_belts(airport.sim)
+		var motions: PackedInt32Array = airport.sim.motions()
+		_react(motions)
+		stepped.emit(motions)
+		_show_bags()
+	elif not _window.encloses(rig.window().grow(-3.0)):
+		_show_bags()
+	RenderingServer.global_shader_parameter_set(&"step_share", pace.share)
+	RenderingServer.global_shader_parameter_set(&"view_time", view_time)
+	_apron.move(seconds)
+	_lead_crowd()
+	_crowd.walk(seconds)
+	signs.follow(rig.camera, rig.current_distance(), delta)
+	_light.show_hour(airport.clock_minutes() / 60.0 if airport.is_day() else 22.5)
+
+
+func rebuild() -> void:
+	machine.rebuild(airport.sim)
+	signs.rebuild()
+	airport.sim.take_snapshot()
+	_show_bags()
+
+
+func shown_bags() -> int:
+	return _bags.shown_count()
+
+
+func _show_bags() -> void:
+	_window = rig.window()
+	_bags.refresh(airport.sim, _window, rig.current_distance())
+
+
+func _react(motions: PackedInt32Array) -> void:
+	machine.react(motions, view_time)
+	for index: int in range(0, motions.size(), 3):
+		if motions[index + 2] != 0:
+			continue
+		var cell: Vector2i = Vector2i(motions[index], motions[index + 1])
+		for source: int in airport.source_count():
+			if airport.source_cell(source) == cell:
+				_crowd.serve(source)
+
+
+## People come in while their flight checks in, and more of them when the belt is full.
+func _lead_crowd() -> void:
+	var people: PackedInt32Array = PackedInt32Array()
+	people.resize(airport.source_count())
+	if airport.is_day():
+		var waiting: PackedInt32Array = airport.sim.queues()
+		for source: int in people.size():
+			people[source] = waiting[source] * 2
+		for flight: Dictionary in airport.sim.flights():
+			var definition: Dictionary = airport.flight_defs[Fields.whole(flight, "id")]
+			var first: float = Fields.list(definition, "checkin")[0]
+			var left: int = Fields.whole(flight, "planned") - Fields.whole(flight, "checked_in")
+			if airport.now() > first - 8.0 and left > 0:
+				people[Fields.whole(definition, "source")] += mini(left, 7)
+	for source: int in people.size():
+		_crowd.set_demand(source, people[source])
+
+
+func _on_event(event: Dictionary) -> void:
+	_apron.handle(event)
+	match str(event["type"]):
+		"day_started":
+			_apron.clear()
+			rebuild()
+		"day_ended":
+			rebuild()
+			if ground.is_heat_shown():
+				ground.refresh_heat()
+
+
+func _on_setting_changed(key: StringName) -> void:
+	if key == &"color_safe_palette" or key == &"":
+		airport.refresh_look()
+		rebuild()

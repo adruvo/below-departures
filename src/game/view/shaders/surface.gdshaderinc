@@ -1,0 +1,109 @@
+// Materials shared by everything that art/blender builds. The number comes from UV2 y, the list
+// is MAT in art/blender/kit.py.
+
+global uniform float view_time;
+global uniform float night;
+
+const int PAINT = 0;
+const int METAL = 1;
+const int RUBBER = 2;
+const int BELT = 3;
+const int LAMP = 4;
+const int GLASS = 5;
+const int CLOTH = 6;
+const int SHELL = 7;
+const int SYMBOL = 8;
+const int ARM = 9;
+const int SCREEN = 10;
+const int HAZARD = 11;
+const int STRAP = 12;
+const int WINDOW = 13;
+
+struct Surface {
+	vec3 albedo;
+	vec3 emission;
+	float roughness;
+	float metallic;
+	float specular;
+};
+
+float hash(vec2 at) {
+	at = fract(at * vec2(123.34, 456.21));
+	at += dot(at, at + 45.32);
+	return fract(at.x * at.y);
+}
+
+float noise(vec2 at) {
+	vec2 cell = floor(at);
+	vec2 part = fract(at);
+	part = part * part * (3.0 - 2.0 * part);
+	float top = mix(hash(cell), hash(cell + vec2(1.0, 0.0)), part.x);
+	float bottom = mix(hash(cell + vec2(0.0, 1.0)), hash(cell + vec2(1.0, 1.0)), part.x);
+	return mix(top, bottom, part.y);
+}
+
+// Flat position on the side a surface faces, so that patterns lie on walls and floors alike.
+vec2 flat_on(vec3 at, vec3 facing) {
+	vec3 side = abs(facing);
+	if (side.y > side.x && side.y > side.z) {
+		return at.xz;
+	}
+	return side.x > side.z ? at.zy : at.xy;
+}
+
+// `at` is a position that moves with the thing, `facing` its normal in the same space.
+Surface surface_of(int kind, vec3 color, vec3 at, vec3 facing, float flash) {
+	vec2 spot = flat_on(at, facing);
+	float cloud = noise(spot * 3.1) * 0.6 + noise(spot * 11.0) * 0.4;
+	Surface s;
+	s.albedo = color * (0.93 + 0.1 * cloud);
+	s.emission = vec3(0.0);
+	s.roughness = 0.42 + 0.2 * cloud;
+	s.metallic = 0.0;
+	s.specular = 0.5;
+	if (kind == METAL) {
+		float brushed = noise(spot * vec2(6.0, 90.0));
+		s.metallic = 0.92;
+		s.roughness = 0.28 + 0.22 * brushed;
+	} else if (kind == RUBBER || kind == STRAP) {
+		s.roughness = 0.82;
+		s.specular = 0.3;
+	} else if (kind == CLOTH) {
+		s.albedo *= 0.92 + 0.12 * noise(spot * 70.0);
+		s.roughness = 0.9;
+		s.specular = 0.2;
+	} else if (kind == SHELL) {
+		s.roughness = 0.26 + 0.18 * cloud;
+	} else if (kind == LAMP) {
+		s.emission = color * (1.6 + 7.0 * flash);
+		s.roughness = 0.3;
+	} else if (kind == SCREEN) {
+		float lines = step(0.35, hash(floor(vec2(spot.y * 26.0, view_time * 0.6))));
+		s.albedo = vec3(0.02);
+		s.emission = color * (0.9 + 0.7 * lines);
+		s.roughness = 0.15;
+	} else if (kind == HAZARD) {
+		float stripe = step(0.5, fract((spot.x + spot.y) * 5.0));
+		s.albedo = mix(vec3(0.018), vec3(0.95, 0.52, 0.012), stripe) * (0.9 + 0.12 * cloud);
+	} else if (kind == WINDOW) {
+		s.roughness = 0.08;
+		s.metallic = 0.4;
+		s.emission = vec3(1.0, 0.66, 0.32) * 1.5 * night;
+	} else if (kind == GLASS) {
+		s.roughness = 0.05;
+	}
+	return s;
+}
+
+// The rubber of a belt. `run` counts tiles along the way and moves with the belt.
+Surface belt_surface(float across, float run, float detail) {
+	Surface s = surface_of(RUBBER, vec3(0.024, 0.026, 0.031), vec3(across, 0.0, run), vec3(0.0, 1.0, 0.0), 0.0);
+	float rib = smoothstep(0.35, 0.5, abs(fract(run * 10.0) - 0.5));
+	s.albedo *= mix(1.0, 0.7 + 0.75 * rib, detail);
+	// A pale arrow once a tile shows the way and the speed.
+	float along = fract(run) - 0.5 + abs(across - 0.5) * 0.36;
+	float arrow = smoothstep(0.05, 0.035, abs(along)) * smoothstep(0.3, 0.27, abs(across - 0.5));
+	s.albedo = mix(s.albedo, vec3(0.3, 0.3, 0.28), arrow * 0.62);
+	s.roughness = 0.68;
+	return s;
+}
