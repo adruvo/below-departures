@@ -6,14 +6,19 @@ const LEVEL: float = DayLight.LEVEL
 const DOOR_OPEN: float = 1.55
 const LOADER_POOL: int = 48
 const LOADER_SPEED: float = 2.1
+## The loader leans towards the cargo door, left of the nose. Its belt in its own space.
+const LOADER_AT: Vector3 = Vector3(-1.5, LEVEL, -3.1)
+const LOADER_TURN: float = 72.0
+const LOADER_FOOT: Vector3 = Vector3(-1.25, 0.57, 0.0)
+const LOADER_TOP: Vector3 = Vector3(1.1, 0.99, 0.0)
 const TUG_SPEED: float = 2.4
 
 
 class Ride:
 	var plane: PlaneView
-	var from: Vector3
-	var to: Vector3
-	var share: float = 0.0
+	## Foot of the loader, its top, the cargo door.
+	var way: PackedVector3Array
+	var gone: float = 0.0
 	var bag: int
 	var color: Color
 
@@ -118,8 +123,8 @@ func _build_stand(stand: int) -> void:
 		self, str(stand + 1), Vector3(x + 1.5, LEVEL + 0.02, -2.7), 1.3, Palette.ACCENT
 	)
 	ground.rotation_degrees.x = -90.0
-	Prop.single(self, "loader", Vector3(x + 1.35, LEVEL, -2.7), 72.0)
-	Prop.single(self, "loadmaster", Vector3(x + 2.1, LEVEL, -2.2), 130.0)
+	Prop.single(self, "loader", LOADER_AT + Vector3(x, 0.0, 0.0), LOADER_TURN)
+	Prop.single(self, "loadmaster", Vector3(x - 2.3, LEVEL, -2.7), 20.0)
 	Prop.single(self, "mast", Vector3(x + 4.0, LEVEL, -0.8), 90.0)
 
 
@@ -214,8 +219,10 @@ func _load(event: Dictionary) -> void:
 		if _airport.chute_cell(stand) == cell and _at_stand[stand] != null:
 			var ride: Ride = Ride.new()
 			ride.plane = _at_stand[stand]
-			ride.from = Vector3(cell.x + 0.9, LEVEL + 0.62, -1.4)
-			ride.to = ride.plane.cargo_door()
+			var loader: Transform3D = Prop.turned(
+				LOADER_AT + Vector3(cell.x + 0.5, 0.0, 0.0), LOADER_TURN
+			)
+			ride.way = [loader * LOADER_FOOT, loader * LOADER_TOP, ride.plane.cargo_door()]
 			ride.color = _airport.flight_color(flight).srgb_to_linear()
 			ride.bag = SimWorld.bag_kinds().find(str(event["bag"]))
 			ride.color.a = BagView.flags(
@@ -227,17 +234,22 @@ func _load(event: Dictionary) -> void:
 func _move_rides(seconds: float) -> void:
 	for index: int in range(_rides.size() - 1, -1, -1):
 		var ride: Ride = _rides[index]
-		ride.share += seconds * LOADER_SPEED / ride.from.distance_to(ride.to)
-		if ride.share >= 1.0:
+		ride.gone += seconds * LOADER_SPEED
+		var here: float = ride.way[0].distance_to(ride.way[1])
+		if ride.way.size() > 2 and ride.gone >= here:
+			ride.gone -= here
+			ride.way.remove_at(0)
+		elif ride.gone >= here:
 			_rides.remove_at(index)
 	var counts: PackedInt32Array = PackedInt32Array()
 	counts.resize(_bags.size())
 	for ride: Ride in _rides:
-		var way: Vector3 = ride.to - ride.from
-		var basis: Basis = Basis(Vector3.UP, atan2(-way.z, way.x))
+		var along: Vector3 = (ride.way[1] - ride.way[0]).normalized()
+		var tilt: Basis = Basis(Vector3.BACK, asin(along.y))
+		var basis: Basis = Basis(Vector3.UP, atan2(-along.z, along.x)) * tilt
 		var bags: MultiMesh = _bags[ride.bag]
 		var index: int = counts[ride.bag]
-		bags.set_instance_transform(index, Transform3D(basis, ride.from.lerp(ride.to, ride.share)))
+		bags.set_instance_transform(index, Transform3D(basis, ride.way[0] + along * ride.gone))
 		bags.set_instance_color(index, ride.color)
 		bags.set_instance_custom_data(index, Color(0.0, 0.0, 0.0, 0.0))
 		counts[ride.bag] += 1

@@ -102,22 +102,38 @@ def door(m, x, y, z, high=0.62):
     m.box((x, y, z), (0.34, 0.04, high), "d9d5ca", "paint", 0.012)
 
 
-def cockpit(m, x, y, z, wide):
-    for side in (-1, 1):
-        m.at(x, side * wide, z, side * 34, 32)
-        m.box((0, 0, 0), (0.05, 0.3, 0.2), GLASS, "window", 0.015)
-    m.at(x + 0.1, 0, z, 0, 38)
-    m.box((0, 0, 0), (0.05, 0.36, 0.22), GLASS, "window", 0.015)
-    m.at()
+def cockpit(m, sections, front, back, angles):
+    """Panes that lie on the hull between two places along it. `sections` are those of hull()."""
+    def skin(x, angle):
+        for (xa, ya, za, ca), (xb, yb, zb, cb) in zip(sections, sections[1:]):
+            if xb <= x <= xa:
+                share = (xa - x) / (xa - xb)
+                wide, high, middle = (a + (b - a) * share for a, b in ((ya, yb), (za, zb), (ca, cb)))
+                turn = math.radians(angle)
+                return x, wide * 1.025 * math.sin(turn), middle + high * 1.025 * math.cos(turn)
+        raise ValueError(x)
+    # The hull bends both ways: a flat pane would cut into it.
+    steps = 6
+    for start, end in angles:
+        for side in (-1, 1):
+            for along in range(steps):
+                for around in range(steps):
+                    corners = []
+                    for a, b in ((0, 0), (0, 1), (1, 1), (1, 0)):
+                        x = front + (back - front) * (along + a) / steps
+                        x, y, z = skin(x, start + (end - start) * (around + b) / steps)
+                        corners.append((x, side * y, z))
+                    quad(m, corners if side > 0 else corners[::-1], GLASS, "window")
 
 
 def jet():
     m = Model("plane_jet")
     r = 0.88
-    hull(m, [(4.0, 0.02, 0.02, 1.32), (3.86, 0.3, 0.28, 1.34), (3.55, 0.56, 0.54, 1.4), (3.0, 0.78, 0.78, 1.46), (2.3, r, r, 1.5),
-             (-1.6, r, r, 1.5), (-2.7, 0.7, 0.7, 1.64), (-3.6, 0.36, 0.38, 1.86), (-4.15, 0.1, 0.12, 2.02), (-4.2, 0.01, 0.01, 2.02)], WHITE, low="c9ccd1")
+    sections = [(4.0, 0.02, 0.02, 1.32), (3.86, 0.3, 0.28, 1.34), (3.55, 0.56, 0.54, 1.4), (3.0, 0.78, 0.78, 1.46), (2.3, r, r, 1.5),
+             (-1.6, r, r, 1.5), (-2.7, 0.7, 0.7, 1.64), (-3.6, 0.36, 0.38, 1.86), (-4.15, 0.1, 0.12, 2.02), (-4.2, 0.01, 0.01, 2.02)]
+    hull(m, sections, WHITE, low="c9ccd1")
     weld(m)
-    cockpit(m, 3.32, 0.32, 1.72, 0.32)
+    cockpit(m, sections, 3.5, 3.12, ((3, 30), (34, 58)))
     windows(m, 2.2, -1.9, 0.872, 1.62, skip=(2.0, -1.6))
     door(m, 2.0, 0.875, 1.52)
     door(m, -1.6, 0.86, 1.55)
@@ -136,7 +152,7 @@ def jet():
         gear(m, -0.4, side * 0.62, 0.9)
     gear(m, 2.75, 0, 0.8, 0.14)
     fin(m, -2.55, 2.05, 1.55, 1.35, 0.85)
-    m.box((0.4, 0, 1.2), (6.0, 1.774, 0.05), TINT, "shell", 0)
+    m.box((0.35, 0, 1.2), (3.9, 1.774, 0.05), TINT, "shell", 0)
     m.box((-0.2, 0, 2.36), (3.3, 0.5, 0.06), TINT, "shell", 0.02)
     m.tube((0.3, 0, 2.38), (0.3, 0, 2.45), 0.05, "ff3b2f", "lamp", 10, 0.03)
     return m
@@ -144,10 +160,11 @@ def jet():
 
 def prop():
     m = Model("plane_prop")
-    hull(m, [(3.1, 0.02, 0.02, 1.1), (2.95, 0.28, 0.28, 1.12), (2.6, 0.52, 0.52, 1.16), (2.0, 0.68, 0.7, 1.22), (1.4, 0.72, 0.76, 1.25),
-             (-1.0, 0.72, 0.76, 1.25), (-2.2, 0.46, 0.5, 1.42), (-3.1, 0.18, 0.2, 1.6), (-3.3, 0.02, 0.02, 1.62)], WHITE, low="c9ccd1")
+    sections = [(3.1, 0.02, 0.02, 1.1), (2.95, 0.28, 0.28, 1.12), (2.6, 0.52, 0.52, 1.16), (2.0, 0.68, 0.7, 1.22), (1.4, 0.72, 0.76, 1.25),
+             (-1.0, 0.72, 0.76, 1.25), (-2.2, 0.46, 0.5, 1.42), (-3.1, 0.18, 0.2, 1.6), (-3.3, 0.02, 0.02, 1.62)]
+    hull(m, sections, WHITE, low="c9ccd1")
     weld(m)
-    cockpit(m, 2.3, 0.3, 1.52, 0.3)
+    cockpit(m, sections, 2.52, 2.12, ((3, 30), (34, 58)))
     windows(m, 1.3, -1.2, 0.712, 1.38, 0.38, (-0.9,))
     door(m, -0.9, 0.712, 1.26, 0.56)
     m.box((1.3, -0.62, 0.9), (0.62, 0.06, 0.42), "8f959e", "paint", 0.012)
@@ -160,7 +177,7 @@ def prop():
         wing(m, (-2.45, side * 0.02, 2.62), (-2.75, side * 1.25, 2.64), 0.75, 0.45, 0.06, TINT, "shell")
     gear(m, 2.15, 0, 0.7, 0.14)
     fin(m, -2.0, 1.72, 0.95, 1.15, 0.5)
-    m.box((0.3, 0, 1.04), (3.6, 1.46, 0.07), TINT, "shell", 0)
+    m.box((0.2, 0, 1.04), (2.4, 1.46, 0.07), TINT, "shell", 0)
     m.box((-1.05, 0, 1.93), (0.9, 0.4, 0.06), TINT, "shell", 0.02)
     m.tube((0.0, 0, 2.02), (0.0, 0, 2.12), 0.05, "ff3b2f", "lamp", 10, 0.03)
     return m
@@ -179,10 +196,11 @@ def propeller():
 
 def jumbo():
     m = Model("plane_jumbo")
-    hull(m, [(4.5, 0.02, 0.02, 1.62), (4.3, 0.42, 0.44, 1.68), (3.9, 0.8, 0.92, 1.84), (3.2, 1.02, 1.24, 1.98), (2.4, 1.08, 1.34, 2.02),
-             (-1.8, 1.08, 1.34, 2.02), (-3.0, 0.84, 0.98, 2.24), (-4.1, 0.42, 0.48, 2.6), (-4.7, 0.05, 0.06, 2.8)], WHITE, low="c9ccd1")
+    sections = [(4.5, 0.02, 0.02, 1.62), (4.3, 0.42, 0.44, 1.68), (3.9, 0.8, 0.92, 1.84), (3.2, 1.02, 1.24, 1.98), (2.4, 1.08, 1.34, 2.02),
+             (-1.8, 1.08, 1.34, 2.02), (-3.0, 0.84, 0.98, 2.24), (-4.1, 0.42, 0.48, 2.6), (-4.7, 0.05, 0.06, 2.8)]
+    hull(m, sections, WHITE, low="c9ccd1")
     weld(m)
-    cockpit(m, 3.86, 0.4, 2.36, 0.36)
+    cockpit(m, sections, 4.02, 3.66, ((3, 30), (34, 58)))
     windows(m, 2.9, -2.3, 1.076, 1.92, skip=(2.6, -1.9))
     windows(m, 2.6, -1.6, 0.9, 2.74)
     door(m, 2.6, 1.08, 1.82)
@@ -200,7 +218,7 @@ def jumbo():
         gear(m, -0.85, side * 0.7, 1.1, 0.2)
     gear(m, 3.1, 0, 1.0, 0.17)
     fin(m, -2.9, 2.95, 1.7, 1.6, 1.0)
-    m.box((0.4, 0, 1.56), (6.4, 2.172, 0.07), TINT, "shell", 0)
+    m.box((0.3, 0, 1.56), (4.2, 2.172, 0.07), TINT, "shell", 0)
     m.box((-0.0, 0, 3.34), (3.6, 0.62, 0.06), TINT, "shell", 0.02)
     m.tube((0.3, 0, 3.36), (0.3, 0, 3.44), 0.05, "ff3b2f", "lamp", 10, 0.03)
     return m
