@@ -1,10 +1,10 @@
 # Below Departures - art bible
 
 This document describes the look and sound the game has today, read from the code, the content
-files, the build scripts in `art/` and the autoplay screenshots in `out/autoplay`. It is not a new
-direction. Where the game and the intent in [gdd.md](gdd.md) disagree, the disagreement is listed in
-"Gaps found" at the end instead of being smoothed over. Values are the ones in the files at the time
-of writing; the file named next to a value is the place to change it.
+files, the build scripts in `art/` and the autoplay screenshots in `out/autoplay`. Where the game and
+the intent in [gdd.md](gdd.md) disagree, the disagreement is listed in "Open gaps" at the end instead
+of being smoothed over. The file named next to a value is the place to change it, and whoever changes
+the look changes this page in the same commit.
 
 ## Purpose and mood
 
@@ -32,9 +32,11 @@ equivalent is given so they can be compared with the rest.
 | OUTLINE_BRIGHT | 6b7280 | hover border, keycap border, scroll grabber |
 | TEXT | f6f5f0 | all body text |
 | TEXT_DIM | a8adb8 | secondary text, column heads, gone flights |
-| ACCENT | ffc72c | primary buttons, focus ring, section labels, clock, sign panels, tip card, "Late" word signs, mishap words, closing status |
+| ACCENT | ffc72c | yours to press, choose or buy: primary buttons, focus ring, the chosen thing, tip card, ground prices. Nothing else is yellow |
 | ACCENT_BRIGHT | ffdb70 | primary hover, sign border |
 | ACCENT_TEXT | 17140a | ink on yellow |
+| ALARM | ff3322 | too late or stuck: bags that miss their plane, jams, closing status |
+| SUSPECT | e23bd2 | a bag that the scanner stopped |
 | positive() | 5fd38d, colour-safe 4cc9f0 | boarding status, checks |
 | negative() | ff6b6b, colour-safe f77f00 | lost counts, failures |
 
@@ -43,71 +45,66 @@ Boot splash and clear colour: 0e0f12 (`project.godot`). Main menu shade: 0b0c0f 
 
 ### Flights (content/airports/*.json, src/airport/flight_colors.gd)
 
-The default set, shared by all airports. Each airport file gives every flight a colour; the same
-colour is reused by flights that are never below at the same time (checked by
-`test/unit/content_test.gd`).
+Bags are the only saturated thing in the hall. Every flight has a colour of its own with a chroma of
+at least 0.135 (OKLab), so white, grey and beige never stand for a flight, and none is the yellow of a
+choice. `test/unit/content_test.gd` checks every pair of flights that is below at the same time: they
+never share a symbol, and their colours differ by more than 0.05 in OKLab. With the colour-safe palette
+the same distance holds for simulated protanopia, deuteranopia and tritanopia as well
+(`test/fixtures/color_sight.gd`); without it a colour-blind player tells some pairs apart by symbol and
+code only. No flight comes near a signal colour. Colours come back only when their first flight has left.
 
-| Hex | Name in use | Example flights |
-| --- | --- | --- |
-| ffc72c | yellow (same as UI ACCENT) | PH 101, CM 61 (Puddleton) |
-| 2f7de1 | blue | GG 22, CN 62 |
-| 56c6f0 | sky | EB 5 (Puddleton only) |
-| 14b8a6 | teal | SC 12, EN 71 |
-| 2fb36b | green | ST 31, LC 13 |
-| a3d12e | lime | DD 40 |
-| f97316 | orange | PP 7, NO 2 |
-| e5484d | red | BB 88 |
-| ec4899 | pink | HR 300 |
-| 8b5cf6 | violet | RT 4 |
-| a0673a | tan | DE 41 (Puddleton only) |
-| 7a4a2b | brown | Alpine Halt, Costa Mirage, Old Harbour City |
-| 1f2a44 | navy | Costa Mirage, Old Harbour City |
-| f2f2ee | white | GF 9 (the goose fair), EM 70 |
+Colour-safe set (`FlightColors.SAFE`, handed out in check-in order): 30 colours, Okabe and Ito
+without their yellow first, then tones found by search that stay apart in all four kinds of sight.
+Ink on a flight plate is ACCENT_TEXT when the colour's luminance is above 0.45, else TEXT
+(`FlightColors.ink_on`).
 
-Colour-safe set (`FlightColors.SAFE`, handed out in check-in order so no two flights below at once
-share one): e69f00, 56b4e9, 009e73, f0e442, 0072b2, d55e00, cc79a7 (Okabe and Ito), plus f4f4f4,
-5a5a5a, 7a3b00, 1c2038, ffc4cf. Ink on a flight plate is ACCENT_TEXT when the colour's luminance is
-above 0.45, else TEXT (`FlightColors.ink_on`).
-
-An unread bag's strap and tag are the blank colour linear 0.5, 0.5, 0.48 (sRGB bcbcb8,
-`native/sim/src/snapshot.rs` BLANK). The reader replaces it with the flight colour and the symbol.
+An unread bag carries a white tag with black bars and a pale strap, a pattern that no flight has.
+The reader replaces it with the flight colour and the symbol.
 
 ### Bags (art/blender/bags.py, src/game/view/shaders/bag.gdshaderinc)
 
-The body is the coat its owner bought, one of eight (linear in the shader, sRGB here):
-282b32 black, 3c526f navy, 7e353c burgundy, 9b9ba0 grey, 426152 green, 8b6f52 brown, 613f65
-plum, 3f6f76 petrol. Fixed paints from the scripts: card b98a55, tape e3d2a4, goose feathers
-fbfaf5, beak f28a1c, kit DARK 15171b, STEEL a9afb8, WHITE eeeae0.
+The body is the coat its owner bought, one of eight dull ones (linear in the shader): near black,
+slate, dark brown, grey, olive, sand, taupe, dark green. None reaches the chroma of a flight. Fixed
+paints from the scripts (`bag_paints.gdshaderinc`) are muted the same way: card, tape, goose feathers,
+beak, steel.
 
-States on a bag (all in `bag.gdshaderinc`):
+States on a bag. Every signal colour has one meaning:
 
-| State | Look | sRGB |
-| --- | --- | --- |
-| late flight or suspicious | pulsing red emission, 7 rad/s | ff3f27 |
-| trouble (a bag that rattles) | 45% orange-red albedo, blinking at 9 rad/s, shaking | f36119 |
-| priority | golden rim around the tag | f9bc27 |
-| late overlay | red, bag 35% larger | ff3f27 |
-| hurry overlay | amber, bag 35% larger | ffbc27 |
+| State | Look |
+| --- | --- |
+| cannot reach its gate any more | the whole bag glows ALARM red and pulses; strap and tag keep the flight |
+| suspicious | glows SUSPECT magenta |
+| trouble (a bag that rattles) | pale blink, shakes a little |
+| priority | black and white chequered rim around the tag |
+| late overlay | ALARM red, bag 35% larger |
+| hurry overlay | warm white, bag 35% larger |
+
+Red belongs to the bag that will really miss its plane: the simulation compares the way to the gate on
+the quickest belt with the time left (`FLAG_LATE` in `native/sim/src/snapshot.rs`). Its neighbours on the same
+flight that still make it stay calm.
 
 ### Belts and machines (art/blender/kit.py, art/blender/machines.py, surface.gdshaderinc)
 
-| Hex | Where |
+Machines are graphite, steel, white and black, never a colour. What a machine does is told by its form:
+
+| Part | How it is told |
 | --- | --- |
-| 2b2d31 (linear 0.024, 0.026, 0.031) | belt rubber, ribs, pale arrow 959590 once per tile |
-| f2b705 | side stripe of the normal belt |
-| 2f8fe0 | side stripe of the fast belt; reader body; source rails |
-| e8502f | side stripe of the express belt; sorter track; second look |
-| 2b2e35 GRAPHITE, a9afb8 STEEL, 15171b DARK | frames, legs, housings |
-| ffc21f YELLOW | machine accents, hazard caps |
-| 2fa36b | splitter disc and corners |
-| 7b61c9 | rack (early store) frames |
-| e07a2f, 2b9c8f | lift, spiral slide |
-| c7453a | lost and found walls |
-| 3fe0ff | reader light bars (lamp material) |
-| ffb020 | diverter, store, lift and exit lamps |
-| ff5a3c | scanner beacon |
-| 57ffb0 | screens and chute lights |
-| f9bf1d on 242424 | hazard stripes (HAZARD material, linear 0.95, 0.52, 0.012) |
+| normal, fast, express belt | one, two, three pale chevrons on the side rail |
+| reader | white arch with a scan slit |
+| diverter, exit | white posts and an arm |
+| splitter | white disc with arrows |
+| rack | steel lattice |
+| scanner | long white housing with a screen |
+| lost and found, second look | white room with a sign and people |
+| lamps | white; green 57ffb0 only on screens and gate slots |
+| hazard stripes | dull d9a92a-like yellow on black, only where a thing ends or moves |
+
+### Jams
+
+A jam is a place where a queue begins: at least five bags whose first has stood for four seconds,
+racks and stores excluded (`native/sim/src/jam.rs`). Its belts turn red along the edges, stronger the
+longer it stands (full after ten seconds), and a red plate with the number of bags behind it hangs
+over the head of the queue (`jam_view.gd`).
 
 ### Build tools (src/game/build/build_view.gd, ghost_view.gd)
 
@@ -117,30 +114,29 @@ Pointer ffc72b at 90%, erase ff5245, copy 54d6ff; ghost fits 53d6ff, ghost refus
 
 Everything else turns near black (luminance x 0.13 over 0.01) at 94%. Heat ramp: 306fad cold,
 30c4bc, ffc430, ff3f27 hot; the legend uses the same four stops (2f6fb0, 2fc4bb, ffc02f, ff3f24).
-Late ff3f24, hurry ffbb2f.
+Late ff3f24, hurry warm white.
 
 ### Airports (content/looks/*.json)
 
-| | Puddleton Regional | Alpine Halt | Costa Mirage | Old Harbour City |
-| --- | --- | --- | --- | --- |
-| Floor low / high | 68696a / 8b8983 | 565c64 / 7a7f84 | a3937c / c2b296 | 4a4b50 / 6c6a69 |
-| Bare floor | 534e4a / 746d66 | 6b5240 / 8e6f55 | a58f6c / c5ae87 | 4b4038 / 6c5a4d |
-| Floor gloss, pattern | 0.7, 0 | 0.35, 1 | 0.6, 2 | 0.95, 3 |
-| Emblem | symbol 22, ffd45c | 23, d9eef7 | 14, f7d774 | 11, c69a3f |
-| Land | 4e7335 / 739348 grass | dbe6f0 / f7fafd snow | d3b884 / ecd9ab sand, water 1e8fa8 | 6a645e / 8b847b stone, wet 0.7, water 2c4146 |
-| Kerb | d9553f | eef4f8 | c8683f | 2f5d54 |
-| Desk | ffc21f | b5433f | 2f8fe0 | 2f5d54 |
-| Name board / letters | 1b1f27 / ffc21f | 4a2f1d / fff3dc | f1e9da / 2b73b8 | 1f3430 / e9c877 |
-| Sky high / low / dusk | 86b3dc / ccdee9 / f9b57c | 7fa9d6 / dfe9f1 / f0b9b4 | 4f9fe0 / d8ecf0 / ff9a62 | 7f94a6 / c3ccd0 / e79a72 |
-| Table under the model | 415769 | 5b7185 | 3d7688 | 394a53 |
-| Sun noon / low | fffbf3 / ffcf9e | eaf3ff / ffc7a6 | fff3dc / ffcb9a | eef0ee / ffbe8a |
-| Pit lamps | ffc27a | ffb765 | ffd08c | ffb35c |
+| Airport | Floor low / high | Bare floor | Gloss | Sun noon / low | Pit lamps, pool night / noon |
+| --- | --- | --- | --- | --- | --- |
+| puddleton | 68696a / 8b8983 | 534e4a / 746d66 | 0.7 | fffbf3 / ffcf9e | ffc27a, 2.4 / 2.2 |
+| alpine_halt | 565c64 / 7a7f84 | 6b5240 / 8e6f55 | 0.35 | eaf3ff / ffc7a6 | ffd39c, 2.2 / 2.0 |
+| costa_mirage | a08a6c / bfa882 | a58f6c / c5ae87 | 0.6 | fff3dc / ffcb9a | ffdcac, 2.1 / 1.6 |
+| old_harbour | 4a4b50 / 6c6a69 | 4b4038 / 6c5a4d | 0.95 | eef0ee / ffbe8a | ffcf96, 2.3 / 2.2 |
+| fogmoor | 6f6454 / a3957a | 4f4130 / 6f6046 | 0.95 | f3f1e6 / ffa92e | ffd29a, 2.2 / 2.4 |
+| dune_gate | 5f5446 / 857662 | a58b60 / c2a878 | 0.75 | fff6e4 / ffa566 | ffd6a0, 2.3 / 1.5 |
+| aurora_north | 87827b / b1aba1 | 9fb4c4 / dbe7ef | 0.55 | ffd093 / ff8f4a | ffdcb4, 2.1 / 1.7 |
+| meridian | 87888a / b4b1ab | 78736c / 9f988e | 0.9 | fffaf0 / ffc58f | ffe6c6, 2.0 / 1.2 |
+
+Land, table, sky and scenery are in the same files. The floor is low in chroma everywhere: warm or
+cold, never coloured, so that bags stand out on it.
 
 ### Warnings
 
-Warning icon (`assets/icons/warning.svg`): ffc72c triangle, 17140a stroke and mark. Smoke over a
-failing motor: 4c4c54 soft puffs. Ground prices: ACCENT at 85%. Trouble words on the board use the
-ACCENT colour. There is no separate warning red in the UI palette; failure is `negative()`.
+Warning icon (`assets/icons/warning.svg`): dark triangle on a pale plate. Smoke over a failing motor:
+4c4c54 soft puffs. Trouble words on the board are plain text beside the icon. What needs a hurry is
+ALARM red, what went wrong in the books is `negative()`.
 
 ## Colour-blind safety of bags and tags
 
@@ -148,30 +144,20 @@ What carries a flight, by distance (`BagView.REACH`: close under 30, mid under 1
 24 and 60 when more than 2,500 bags are shown):
 
 - close and mid models: coloured strap plus a tag with the flight symbol in black or white ink
-  (luminance above 0.17 gets black ink) and a white or golden rim;
-- far models: only a flight-coloured lid (`lid()` in `art/blender/bags.py`), no symbol;
-- HUD: flight plate with colour, symbol and two-letter code (`src/ui/hud/flight_plate.gd`);
-- rule signs over diverters: plates in the flight colour with the symbol (`rule_sign.gd`).
+  (luminance above 0.17 gets black ink);
+- far models: a flight-coloured lid with the symbol of the flight over all of it;
+- over every gate: a lit board with colour, symbol, two-letter code and a bar for what is on board
+  (`gate_board_view.gd`), pale until the gate opens;
+- rule signs over diverters: plates in the flight colour with symbol and code (`rule_sign.gd`);
+- the departures board in the terminal and the one on the screen: plate with colour, symbol and code.
 
-The two-letter code never appears in the world. 24 symbols exist (`art/symbols/01_circle.svg` to
-`24_snowflake.svg`, plus `31_question.svg` for lost and found), packed into an 8 x 4 atlas
-`assets/textures/symbols.png` (1024 x 512) by `tools/build_symbols.cmd`; every flight in an airport
-has its own symbol (tested).
+30 symbols for flights exist (`art/symbols/01_circle.svg` to `30_*.svg`, plus `31_question.svg` for
+lost and found), packed into an 8 x 4 atlas `assets/textures/symbols.png` (1024 x 512) by
+`tools/build_symbols.cmd`.
 
 Colour-safe mode (`Settings > Colour-safe palette`, off by default) swaps flight colours to the
-SAFE set and turns positive/negative into blue/orange. It does not touch the shader alarm colours,
-belt stripes, rack frames or ghost colours.
-
-Known risky pairs in the default palette that are below at the same time (Puddleton, times from
-`content/airports/puddleton.json`):
-
-- BB e5484d red and ST 2fb36b green (check-in from 56 and 62, both open until after 150):
-  red-green for protanopes and deuteranopes;
-- GG 2f7de1 blue and RT 8b5cf6 violet: blue-violet merge for protan and deutan vision;
-- GG 2f7de1 and EB 56c6f0: two blues for everyone at distance;
-- SC 14b8a6 teal and ST 2fb36b green: close even for normal vision under warm pit light.
-
-At the mid distance the symbol saves these cases; at the far distance nothing does.
+SAFE set and turns positive/negative into blue/orange. Signals do not need it: late glows and pulses,
+suspicious glows without a pulse, priority is a pattern, a jam has a plate with a picture.
 
 ## Shape language
 
@@ -180,8 +166,8 @@ At the mid distance the symbol saves these cases; at the far distance nothing do
   are a little wider than the belt and each kind has its own silhouette: upright ribbed cabin case,
   big trolley with four corner balls, sagging duffel, card box with tape, cello-shaped instrument,
   pram, long skis, pet crate with a goose head, sealed pouch, soaked box.
-- Machines read by a coloured element on dark steel: a stripe on belts, a lamp on top of diverters
-  and stores, light bars on readers, a beacon on the scanner. Hazard stripes mark ends and caps.
+- Machines read by their outline and by white parts on dark steel, see the table above. Hazard stripes
+  mark ends and caps.
 - People (`walker.gd`, crew and crowd) are small capsule figures with hi-vis vests; they never
   matter to the rules.
 - Pictograms: filled white silhouettes on a 100 x 100 grid, no strokes, rounded, one idea each
@@ -215,7 +201,7 @@ Owned by `src/game/view/day_light.gd`; one `WorldEnvironment` built in code, no 
   height density -0.14 times the fog share, fades in and out at 0.5 per second, sky affect 1.0, light
   colour 333d57 at night to ccd6e0 by day. Fog lies upstairs, the pit stays clear.
 - Pit lamps (`lamp_view.gd`, `pit_light.gdshaderinc`, decision 10): not engine lights. A lamp every
-  8 tiles at height 3.5 on wires to masts, a light cone 3.1 wide, pool and fill strengths per airport
+  8 tiles at height 3.5 on a short cord, a light cone 3.1 wide, pool and fill strengths per airport
   (night, noon), lamps over unbought land at 12%. Fittings hide when the camera is nearer than 40.
 - Apron masts: real `SpotLight3D` per stand, ffedcc, range 17, angle 44, energy 9 at night, off by day.
 - Emissive: lamp material colour x (1.6 + 7 x flash) with a flash that decays at 5 per second when a
@@ -243,7 +229,8 @@ props; the material kind is a number in UV2 y (`MAT` in `art/blender/kit.py`, `s
 | lamp, screen, symbol, arm, car | | emissive, scan lines, atlas lookup, animated hinge, lift car |
 
 "Near" means the screen-space grain is under 0.12 per pixel; farther away every surface becomes
-flat colour on purpose. Floors (`floor_pattern.gdshaderinc`, pattern 0 to 3 per airport), apron
+flat colour on purpose: grain that is finer than a pixel only flickers. Bricks and planks are large
+enough and fade later. Floors (`floor_pattern.gdshaderinc`, pattern 0 to 3 per airport), apron
 (`apron.gdshader`), pit floor (`pit_floor.gdshader`) and ground are separate shaders fed by the look.
 
 ## VFX
@@ -258,13 +245,16 @@ flat colour on purpose. Floors (`floor_pattern.gdshaderinc`, pattern 0 to 3 per 
   billboard warning icon (1.1) that ignores depth (`trouble_view.gd`).
 - Trouble of the day: gate change sign at the gate with "CODE > gate", pickets in front of the
   desks for a strike, football team in the crowd.
-- Mishaps (`mishap_view.gd`): yellow 3D words with dark outline rise 0.9 and fade over 3 s where a
+- Mishaps (`mishap_view.gd`): white 3D words with dark outline rise 0.9 and fade over 3 s where a
   bag was harmed or lost; at most 12 at once, one per cell.
-- Jams: no dedicated effect. Bags stop and queue; the heat overlay (H) shows afterwards where they
-  stood. Late flights pulse red.
+- Jams: red belt edges and a plate with the number of bags, see above. The heat overlay (H) shows
+  afterwards where they stood.
 - Machines: diverter arms swing, lamps flash on action, lift cars ride, belts scroll.
-- Celebrations: none in the world. The night report counts the percentage up, stamps make a sound,
-  a goal plays a six-note chime, medals become cups in the terminal (`cup_view.gd`).
+- Celebrations (`celebration_view.gd`): paper in the colour of the flight bursts over a gate whose plane
+  left with every bag. When an airport reaches its goal, nine seconds of fireworks in the colours of
+  its flights light the picture where the player looks, all gates throw paper, and the name of the
+  airport stands in a band at the bottom (`goal_moment.gd`); any key goes on, the camera never moves.
+  With reduced motion a quarter of it is left. Medals become cups in the terminal (`cup_view.gd`).
 - Build feedback: ghost model in cyan or red, drag path, price label, erase and copy rectangles.
 
 ## Airports and their visual identity
@@ -287,14 +277,23 @@ airport picker are `assets/textures/airports/*.png` (1120 x 400).
   ship and red lighthouse on dark water; checkered terminal floor, two floors with lift and spiral.
   Weakest sun (1.05), most ambient (0.78), rain.
 
-Fogmoor International, Dune Gate Hub, Aurora North and Meridian Intercontinental have no look yet.
+- Fogmoor International: a grand old station in the moor, green iron and brass under permanent low haze,
+  lamps like small suns, a radar and a lighthouse of a tower.
+- Dune Gate Hub: a sand palace with patterned tiles, falcons, a fountain and carpets, dunes and rock
+  outside, long orange evenings.
+- Aurora North: a research station, pale plywood and orange tape, radar pictures, wooden gratings, snow
+  to the horizon, a sun that never climbs and northern lights after it.
+- Meridian Intercontinental: white halls with blue glass, a clock wall and a dome, four piers.
 
 ## The departures board
 
-The board is a HUD panel, not a prop in the terminal (`src/ui/hud/departures_board.gd`).
+There are two, and both say the same (`src/airport/flight_status.gd`). In the north of every terminal
+stands a real one, five flights high (`hall_board_view.gd`): time, plate, destination, gate and status in
+letters that turn over three at a time. It leans back a little so that it can be read from above. The one
+to work with is a panel on the screen (`src/ui/hud/departures_board.gd`):
 
 - `BoardPanel`: 0b0c0f at 93%, 2 px 24272e border, radius 8, 16 margin, soft shadow; top left
-  under the purse, folds to its head ("Departures" in ACCENT) with a fold button.
+  under the purse, folds to its head ("Departures" in TEXT_DIM) with a fold button.
 - Columns: Leaves (time, plain label), Flight (flight plate: colour, symbol, code; 40 px high),
   To (hidden by day, shown at night), Gate (a button at night that cycles to the next free stand),
   Status (10 split-flap cells) with a thin progress bar below and a lost count in `negative()`.
@@ -302,10 +301,10 @@ The board is a HUD panel, not a prop in the terminal (`src/ui/hud/departures_boa
   80% of the cell), cell SURFACE_RAISED with a 4.5% white upper half and a dark hinge line, letters
   run through the alphabet at 42 flaps a second with a click per flap; reduced motion shows the end
   text at once. The alphabet includes Slovak letters.
-- Status colours: boarding `positive()`, under 15 s to close ACCENT, gone and expected TEXT_DIM;
+- Status colours: boarding `positive()`, under 15 s to close ALARM, gone and expected TEXT_DIM;
   gone flights fade to 50% and drop off when more than 9 rows.
 - A trouble line with the warning icon sits under the head the night before and during the day.
-- In the world the terminal carries only a name board per airport (board and letters colours from
+- The terminal also carries a name board per airport (board and letters colours from
   the look, `terminal_view.gd`) and a gate sign when the gate changed.
 
 ## Typography
@@ -317,23 +316,24 @@ The board is a HUD panel, not a prop in the terminal (`src/ui/hud/departures_boa
 
 Overpass is a highway-signage typeface (after Highway Gothic), which fits wayfinding. Weights are
 variable instances: regular 400, medium 550, bold 750, mono 600 (`theme_builder.gd`). The OFL text
-is exported inside the pack (`export_presets.cfg` include filter) and credited in `README.md`.
+is exported inside the pack, and Credits in the main menu shows it together with the licence of the
+engine and of every library (`credits_screen.gd`, `content/libraries.txt` from `tools/build_credits.py`).
 
 Sizes at the 1920 x 1080 base (stretch mode canvas_items, aspect expand; at 1280 x 800 everything
-is two thirds, before the UI scale setting):
+is two thirds, before the UI scale setting; the smallest text is 24, so 16 px there):
 
 | Style | Font | Size | Colour |
 | --- | --- | --- | --- |
 | TitleLabel | bold | 120 | TEXT |
 | ScoreLabel | bold | 72 | TEXT |
 | HeaderLabel | bold | 60 | TEXT |
-| ClockLabel | mono | 52 | ACCENT |
+| ClockLabel | mono | 52 | TEXT |
 | MoneyLabel | bold | 38 | TEXT |
 | AccentLabel | medium | 34 | ACCENT |
 | PanelTitle | bold | 34 | TEXT |
 | Button | medium | 32 | TEXT |
 | default, SignLabel | regular, medium | 30 | TEXT, ACCENT_TEXT |
-| SectionLabel, DimLabel, BodyLabel, MonoLabel, SmallButton | | 26 | ACCENT, TEXT_DIM, TEXT |
+| SectionLabel, DimLabel, BodyLabel, MonoLabel, SmallButton | | 26 | TEXT_DIM, TEXT |
 | TinyLabel, PlateLabel, KeycapLabel, Tool and Chip buttons | | 24 | |
 | Flap letters | mono | about 22 | status colour |
 
@@ -351,7 +351,7 @@ name 1.5; all grow with camera distance so they stay readable.
   clock with day, time and speed buttons top centre, menu button top right, build bar bottom centre
   with part thumbnails (`assets/textures/parts/*.png`, 256 x 256 renders), price strips and key
   hints, then tools (erase, copy, blueprints, undo, redo, heat, late), floor switch at Old Harbour.
-- Night pages and reports: large centred dialog (radius 12, 48 margin, 45% shadow), yellow section
+- Night pages and reports: large centred dialog (radius 12, 48 margin, 45% shadow), grey section
   heads, a big number, yellow tip card ("One thing for tomorrow"), cards with a yellow focus ring
   for contracts.
 - The picture stands still in ordinary play: no camera shake, sway or freeze for anything (rule and
@@ -361,15 +361,17 @@ name 1.5; all grow with camera distance so they stay readable.
   scene fades 0.22 s (half with reduced motion); report percentage counts up. Reduced motion makes
   pops and slides jump, keeps fades, stops the menu drift, the sign bounce and the flaps.
 - Controller: radial build menu (`radial_menu.gd`) with ACCENT wedge for the selection and name and
-  price in the hub; hint bar of keycaps (`KeycapPanel`: SURFACE_RAISED, 5 px bottom border) with
-  text glyphs from `InputGlyphs` (Xbox names: A, B, X, Y, LB, RB, LT, RT, Back, Start). The hint bar
-  switches with the last used device; pictures for pad buttons are open (`docs/plan.md`).
+  price in the hub. Keys are keycaps with letters (`KeycapPanel`: SURFACE_RAISED, 5 px bottom border).
+  Buttons of a pad are drawn pictures (`pad_glyph.gd`) in four families, told by the name of the pad:
+  Xbox (letters, LB, RT), PlayStation (cross, circle, square, triangle, L1, R2), Steam Deck (letters,
+  L1, R2) and any other pad (four dots, the right one filled). Hint bar, build bar and key settings
+  switch with the device that was used last.
 - Toasts: SURFACE_RAISED with a 2 px ACCENT border.
 
 ## Audio direction
 
 All sounds are synthesised by `art/audio/effects.py` and `art/audio/music.py` (numpy, `synth.py`)
-into `assets/audio/*.ogg`; 33 files. Buses: Master, Music, SFX, UI (`default_bus_layout.tres`).
+into `assets/audio/*.ogg`. Buses: Master, Music, SFX, UI (`default_bus_layout.tres`).
 
 - Flow (`src/game/view/flow_sound.gd`): loops of rollers (louder with bags on belts near the camera),
   a distant hall and a night room tone; machine motions are voiced (read beep, push servo, scan
@@ -377,8 +379,11 @@ into `assets/audio/*.ogg`; 33 files. Buses: Master, Music, SFX, UI (`default_bus
 - Chimes: two- and three-note gongs for gate open and close, announcement, day start and end,
   last call, a six-note goal.
 - UI: short clicks, a soft bell for confirm and back, low buzz for errors, a flap click per flap.
-- Music: one track, `lounge.ogg`, a slow bossa at 84 bpm (electric piano, soft bass, brushes,
-  vibraphone), 32 bars, about 91 s, looped from the main menu through the whole session.
+- Music (`src/core/music_box.gd`): four pieces of 83 to 103 s: `lounge` (slow bossa, menu and nights),
+  `night_mail` (slow, minor, nights), `first_shift` (waltz) and `rush_hour` (light swing) for the day.
+  Each plays twice, then 14 s of quiet, then the next. Every piece has two layers that run together:
+  electric piano and bass always, brushes, shaker and vibraphone only as loud as the airport is full
+  (all of it at 260 bags). Nothing cuts: moods cross over in 2.5 s.
 - Mood words: an empty airport at night, warm, unhurried, never a siren.
 
 ## Quality levels
@@ -387,15 +392,19 @@ into `assets/audio/*.ogg`; 33 files. Buses: Master, Music, SFX, UI (`default_bus
 
 | | Low | Medium | High |
 | --- | --- | --- | --- |
+| Pixels of the world | 75%, FSR 1 | all | all |
 | MSAA 3D | off | 2x | 4x |
 | Screen-space AA | FXAA | off | off |
 | SSAO (near 200) | off | on | on |
 | SSR (near 200) | off | off | on |
+| Glow | off | on | on |
+| Shadow maps, sun and lamps | 2048 | 4096 | 4096 |
 | Sun shadow reach cap | 80 | 120 | 160 |
 
-Fixed at every level: shadow atlas 4096, soft shadow filter 3, glow, fog, dust, weather, bag LOD
-reaches. There is no render scale. Other settings that change the picture: UI scale, reduced
-motion, colour-safe palette, vsync.
+Text and panels are always drawn with every pixel. Fixed at every level: soft shadow filter 3, fog,
+dust, weather, bag LOD reaches. Other settings that change the picture: UI scale, reduced motion,
+colour-safe palette, vsync. Reduced motion also stops every pulse and blink on bags and belts (global
+shader value `calm`).
 
 ## References and comparables for screenshot review
 
@@ -457,102 +466,11 @@ Take every shot with `tools/autoplay.cmd` at 1920 x 1080 and again at 1280 x 800
 - A celebration exists that is worth a GIF (perfect day, goal reached).
 - Trailer frames hold at 1080p without HUD.
 
-## Gaps found
+## Open gaps
 
-1. **Machines wear the flight colours.** Belt speed stripes f2b705, 2f8fe0, e8502f
-   (`art/blender/machines.py` SPEEDS) sit next to flights ffc72c, 2f7de1, e5484d and f97316; the
-   splitter is 2fa36b against flight green 2fb36b; rack frames are 7b61c9 against flight violet
-   8b5cf6; reader bodies and source rails are 2f8fe0; lost and found holds props painted in flight
-   hues. The GDD says "bags are the colour". In `costa_mirage_day14_busy.png` and
-   `old_harbour_day12_busy.png` the purple rack lattice is the dominant colour of the picture, not
-   the bags.
-2. **Coats are not "dull enough".** `bag.gdshaderinc` says the coats are dull so flights stay the
-   brightest thing, but the coats include burgundy 7e353c, plum 613f65, navy 3c526f, brown 8b6f52,
-   petrol 3f6f76, and the flight set contains navy 1f2a44, brown 7a4a2b, tan a0673a, and in the
-   safe set navy 1c2038, grey 5a5a5a, brown 7a3b00. A navy-coated bag of a navy flight is one dark
-   blob. `13_belt_dragged.png` shows red and purple coats as loud as the straps; the 1.16
-   saturation boost in `day_light.gd` makes it worse.
-3. **The far view carries the flight by colour alone.** Far models have a flight-coloured lid and
-   no symbol (`far_models()` in `art/blender/bags.py`). The pairs listed under colour-blind safety
-   (BB red with ST green, GG blue with RT violet, GG with EB, SC teal with ST green) are below at the
-   same time in Puddleton. `content_test.gd` only checks that two colours below at once are not
-   exactly equal; there is no perceptual distance or colour-vision check. Colour-safe mode is off by
-   default.
-4. **Alarm states share colours.** Late and suspicious are the same red pulse
-   (`(flags & (LATE | SUSPICIOUS))` in `bag.gdshaderinc`); the priority rim f9bc27 is the same
-   amber as the hurry overlay ffbc27 and the hazard stripes f9bf1d; trouble orange f36119 sits
-   between them. None of these change in colour-safe mode.
-5. **Yellow means everything.** ACCENT ffc72c is also the PH and CM flight colour, the focus ring, the
-   pressed button, the clock, the closing status, "Late" and rule word signs, mishap words, the tip
-   card and the active speed button; kit YELLOW ffc21f is on every machine, Puddleton desks, hangar
-   and letters; belt stripe f2b705; hazard f9bf1d. The GDD wants yellow for signage, but a yellow
-   In `18_contracts.png` the yellow PH plate on the board sits beside the yellow "Open the airport"
-   button and the yellow focus ring; yellow bags ride on yellow-trimmed machines.
-6. **Jams are not visible as jams.** Pillar 1 ("any problem is visible as a jam, a gap or a red
-   tag") has no matching effect: stalled bags simply stand, nothing marks the head of a queue or a
-   full belt. The heat map shows it only as a share of the day. The red tag is per flight
-   (`world.flights.is_late` in `native/sim/src/snapshot.rs`), so every bag of that flight pulses alike,
-   the one already at the chute as well as the one stuck at check-in.
-7. **Reduced motion is partial.** It covers UI tweens, flaps, sign bounce and the menu drift
-   (`juice.gd`, `flap_label.gd`, `sign_view.gd`, `main_menu.gd`), but not the pulsing late bags
-   (7 rad/s), the shaking and blinking trouble bags (9 and 31 rad/s), lamp flashes, smoke, rain and
-   snow, dust or belt scroll.
-8. **Controller prompts are text and do not follow the device everywhere.** `InputGlyphs` gives
-   Xbox letters only; Steam Deck and PlayStation names do not exist, pictures are open in
-   `docs/plan.md`. The build bar takes its key text once at creation (`build_bar.gd`, no
-   `input_device_changed` handler): `22_pad_ring.png` shows 1 to 6, X, C, Ctrl+Z while the pad
-   drives the radial menu. In every in-game screenshot the narrow tool buttons print
-   "Ctrl+Z Ctrl+Y H" as one run of text that collides across buttons.
-9. **Steam Deck legibility is unchecked.** At 1280 x 800 the canvas scale is 0.667: TinyLabel 24
-   becomes 16 px, the flap letters about 15 px, keycaps 16 px. `out/autoplay` currently holds only
-   1920 x 1061 shots (window chrome cut the height), none at 1280 x 800, although `CLAUDE.md` asks for
-   both. Deck performance is also unmeasured (`docs/plan.md`).
-10. **The airport floats on a blue table.** Below the horizon the sky shader draws a flat table
-    colour (Puddleton 415769). In `puddleton_day10_busy.png` a third of the frame is that empty
-    blue-grey plane, and in the Old Harbour and Alpine shots a grey void surrounds the block. The
-    GDD never describes a diorama; it is either a deliberate tabletop look that needs an edge, a
-    base and a material, or it needs landscape to the frame edge.
-11. **Lamp wires read as scratches.** Thin black lines from the pit lamps to the masts cross the
-    whole machine at play distance (`lamp_view.gd` hides fittings only nearer than 40). Visible in
-    `puddleton_day10_busy.png`, `05_alpine_halt_smoke.png` and `01_menu.png`.
-12. **Night lamp pools clip.** In `old_harbour_day12_busy.png` bags under each lamp burn to white and
-    peach; flight colour and symbol are lost exactly where the player looks. Pool strength 5.0 at
-    night (`content/looks/old_harbour.json`), glow threshold 1.1 and the emissive pulse add up.
-13. **No celebration in the world.** A plane that leaves with every bag, a perfect day, a goal or a
-    medal changes nothing in the 3D picture; there are only a chime, a count-up and cups in the
-    terminal. The decision document wants "a departures board with personality" and the store
-    needs a GIF moment; neither has a visual payoff today.
-14. **The departures board is a small HUD widget.** Only the status column flaps (10 cells, 28 px
-    rows); times and destinations are plain labels; in most busy screenshots it is folded to the
-    word "Departures". There is no board in the terminal. The thing the theme is named after is the
-    least spectacular element on screen.
-15. **One 91-second music loop for a 20-hour game.** `art/audio/music.py` writes 32 bars at 84 bpm;
-    `main_menu.gd` starts it and nothing changes it for day, night, airport or goal. `docs/plan.md`
-    says nobody has listened to a whole day.
-16. **Scanner beeps do not rise with load.** The GDD wants beeps rising with load;
-    `flow_sound.gd` caps voices at 11 a second and makes each one thinner the more there are, so
-    a busy machine sounds the same as a medium one except for the rollers.
-17. **Signage colours follow the airport, not the GDD.** The GDD asks for strong yellow, black and
-    white; the terminal name boards are blue on cream (Costa), cream on brown (Alpine), gold on
-    green (Harbour). The HUD board, in turn, takes nothing from the airport. Decide which of the two
-    is the rule and write it into the GDD.
-18. **Materials vanish at play distance.** Brushed metal, cloth weave, brick and wood grain appear
-    only when the grain is finer than 0.12 per pixel (`surface.gdshaderinc` `is_near`); at the
-    distances in the busy screenshots everything is flat painted plastic. The GDD promises "real
-    bevels and materials: rubber, painted steel, brushed metal".
-19. **Unread and white bags are close.** The blank tag bcbcb8 sits between the grey coat 9b9ba0 and
-    the white flight f2f2ee (safe set f4f4f4); with no symbol at far distance, unread bags and white
-    flights differ by lightness only.
-20. **Quality levels change little.** Low still renders a 4096 shadow atlas with soft filter 3,
-    glow, dust, weather and full bag LOD reach, and there is no render scale or upscaler. That is the
-    lever a Steam Deck would need.
-21. **The code of a flight never appears in the world.** The GDD lists "colour, symbol and two-letter
-    code" for accessibility; the code is only on HUD plates. Rule signs and bags show colour and
-    symbol.
-22. **The font licence is not visible to players.** `OFL.txt` is inside the exported pack and in
-    `README.md`, but there is no credits screen; consider shipping `OFL.txt` next to the executable
-    and adding credits.
-23. **Half of the airports have no look.** Four looks exist; `content/airports/fogmoor.json`
-    appeared without a `content/looks/fogmoor.json` and is not in `GameConfig.AIRPORTS` while this
-    was written. Fogmoor, Dune Gate, Aurora North and Meridian need palettes before their art, and
-    each must be checked against the flight set and gaps 1 and 2.
+- Nobody has listened to the music and the sounds for a whole evening; they were checked by numbers
+  (length, loudness, seams) only.
+- The colours were checked by simulated colour blindness, not by colour-blind people.
+- A dust storm of small things (dust, snow, rain) is not less on Low.
+- Bags burn less under the night lamps since the pools went down to 2.0 to 2.4; on glossy dark floors
+  a black bag still gets a bright spot.

@@ -20,6 +20,8 @@ const FLOOR_SPEED: float = 4.0
 ## Seconds that a football team is there before its first bag, and after it.
 const TEAM_EARLY: float = 9.0
 const TEAM_STAYS: float = 14.0
+## In the north of the terminal, over the cups.
+const BOARD_AT: Vector3 = Vector3(-6.4, DayLight.LEVEL + 0.7, 1.05)
 ## Above everything: the height of a deck that is not there.
 const NO_DECK: float = 1000.0
 
@@ -32,7 +34,11 @@ var overlay: FlowOverlay = FlowOverlay.new()
 var decor: DecorView = DecorView.new()
 var mishaps: MishapView = MishapView.new()
 var trouble: TroubleView = TroubleView.new()
+var jams: JamView = JamView.new()
+var gates: GateBoardView = GateBoardView.new()
 var cups: CupView = CupView.new()
+var board: HallBoardView = HallBoardView.new()
+var joy: CelebrationView = CelebrationView.new()
 var keepers: KeeperView = KeeperView.new()
 
 var _window: Rect2 = Rect2()
@@ -77,6 +83,10 @@ func set_up(new_airport: Airport) -> void:
 	add_child(mishaps)
 	add_child(trouble)
 	trouble.set_up(airport)
+	add_child(gates)
+	gates.set_up(airport)
+	add_child(jams)
+	jams.set_up(airport)
 	var ducts: DuctView = DuctView.new()
 	add_child(ducts)
 	ducts.set_up(airport.low_ground())
@@ -85,6 +95,10 @@ func set_up(new_airport: Airport) -> void:
 	add_child(cups)
 	cups.set_up()
 	_show_medals()
+	add_child(board)
+	board.set_up(airport, BOARD_AT)
+	add_child(joy)
+	joy.set_up(airport)
 	add_child(overlay)
 	overlay.set_up(airport)
 	var stands: Array[Vector2i] = []
@@ -126,6 +140,10 @@ func advance(delta: float) -> void:
 	_weather.show_mist(is_foggy)
 	signs.follow(rig.camera, rig.current_distance(), delta)
 	mishaps.follow(rig.camera, rig.current_distance(), delta)
+	gates.move(delta)
+	board.move(delta)
+	joy.move(delta, rig.window())
+	jams.follow(rig.camera, rig.current_distance(), floor, delta)
 	_light.follow(rig.current_distance())
 	_set_detail(rig.current_distance())
 	_fade_floors(delta)
@@ -278,6 +296,10 @@ func _on_event(event: Dictionary) -> void:
 	_apron.handle(event)
 	mishaps.handle(event)
 	match str(event["type"]):
+		"plane_left":
+			for flight: Dictionary in airport.sim.flights():
+				if flight["id"] == event["flight"] and Fields.whole(flight, "lost") == 0:
+					joy.wave_off(Fields.whole(event, "stand"), Fields.whole(flight, "id"))
 		"day_started":
 			_apron.clear()
 			mishaps.clear()

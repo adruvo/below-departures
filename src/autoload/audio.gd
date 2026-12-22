@@ -1,10 +1,9 @@
 extends Node
-## Plays sounds through pooled players on the SFX and UI buses and one music player.
+## Plays sounds through pooled players on the SFX and UI buses, and has the band.
 ## Buttons get hover and click sounds automatically. No game rules here.
 
 const SFX_PLAYERS: int = 16
 const UI_PLAYERS: int = 4
-const MUSIC_FADE_SECONDS: float = 0.6
 const FOLDER: String = "res://assets/audio"
 ## Files in FOLDER, all written by art/audio/effects.py.
 const SOUNDS: Array[StringName] = [
@@ -45,14 +44,17 @@ const SOUNDS: Array[StringName] = [
 	&"gate_called",
 	&"cash_big",
 	&"skip",
+	&"spark",
 ]
+
+## The band, see MusicBox.
+var music: MusicBox = MusicBox.new()
 
 var _streams: Dictionary[StringName, AudioStream] = {}
 var _sfx_players: Array[AudioStreamPlayer] = []
 var _ui_players: Array[AudioStreamPlayer] = []
 var _next_sfx: int = 0
 var _next_ui: int = 0
-var _music: AudioStreamPlayer
 var _ui_quiet_until_msec: int = 0
 
 
@@ -65,7 +67,7 @@ func _ready() -> void:
 		_sfx_players.append(_make_player(&"SFX"))
 	for index: int in UI_PLAYERS:
 		_ui_players.append(_make_player(&"UI"))
-	_music = _make_player(&"Music")
+	add_child(music)
 	for sound: StringName in SOUNDS:
 		register(sound, stream(sound))
 	get_tree().node_added.connect(_on_node_added)
@@ -98,21 +100,6 @@ func play_ui(sound: StringName) -> void:
 ## Silences UI sounds briefly, used when a screen moves focus by itself.
 func quiet_ui(seconds: float = 0.15) -> void:
 	_ui_quiet_until_msec = Time.get_ticks_msec() + int(seconds * 1000.0)
-
-
-func play_music(stream: AudioStream) -> void:
-	if _music.stream == stream and _music.playing:
-		return
-	_music.stream = stream
-	_music.volume_db = -40.0
-	_music.play()
-	create_tween().tween_property(_music, "volume_db", 0.0, MUSIC_FADE_SECONDS)
-
-
-func stop_music() -> void:
-	var tween: Tween = create_tween()
-	tween.tween_property(_music, "volume_db", -40.0, MUSIC_FADE_SECONDS)
-	tween.tween_callback(_music.stop)
 
 
 func _play(

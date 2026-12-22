@@ -61,7 +61,7 @@ func _say(text: String, cell: Vector2i) -> void:
 	if is_said or _shown.size() >= MOST:
 		return
 	var words: Words = Words.new()
-	Prop.style(words, text, LETTERS, Palette.ACCENT)
+	Prop.style(words, text, LETTERS, Palette.TEXT)
 	words.outline_size = 36
 	words.outline_modulate = Color(0.05, 0.04, 0.03)
 	words.no_depth_test = true

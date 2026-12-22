@@ -68,11 +68,13 @@ impl Flow<'_> {
         line.stepped = self.clock;
         if id == self.stopped {
             line.halt();
+            line.watch();
             return;
         }
         let pace = line.pace();
         let Some(head) = line.head() else {
             line.advance(pace, 0);
+            line.watch();
             return;
         };
         let (end, near) = (line.end, head.gap < pace);
@@ -89,6 +91,7 @@ impl Flow<'_> {
         };
         let line = self.network.line_mut(id);
         line.advance(pace, limit);
+        line.watch();
         if line.moving {
             *self.energy += u64::from(line.power);
         }

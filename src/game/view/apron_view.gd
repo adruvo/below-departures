@@ -124,12 +124,10 @@ func _build_stand(stand: int) -> void:
 	add_child(door)
 	_doors.append(door)
 	# The number hangs over the chute and stands on the apron, so both belong together.
-	var sign: Label3D = Prop.text(
-		self, str(stand + 1), Vector3(x, 2.36, 0.33), 0.62, Palette.ACCENT
-	)
+	var sign: Label3D = Prop.text(self, str(stand + 1), Vector3(x, 2.36, 0.33), 0.62, Palette.TEXT)
 	sign.outline_modulate = Palette.BACKGROUND_DEEP
 	var ground: Label3D = Prop.text(
-		self, str(stand + 1), Vector3(x + 1.5, LEVEL + 0.02, -2.7), 1.3, Palette.ACCENT
+		self, str(stand + 1), Vector3(x + 1.5, LEVEL + 0.02, -2.7), 1.3, Palette.TEXT
 	)
 	ground.rotation_degrees.x = -90.0
 	Prop.single(self, "loader", LOADER_AT + Vector3(x, 0.0, 0.0), LOADER_TURN)

@@ -5,8 +5,8 @@ extends PanelContainer
 const BAR: Vector2 = Vector2(300.0, 16.0)
 ## The same colors as heat_color in overlay.gdshaderinc, as they look on screen.
 const HEAT: Array[Color] = [Color("2f6fb0"), Color("2fc4bb"), Color("ffc02f"), Color("ff3f24")]
-const LATE: Color = Color("ff3f24")
-const HURRY: Color = Color("ffbb2f")
+const LATE: Color = Palette.ALARM
+const HURRY: Color = Color("f2cda8")
 
 var _overlay: FlowOverlay
 var _heat: VBoxContainer

@@ -187,6 +187,10 @@ environment/defaults/default_clear_color=Color(0.055, 0.059, 0.07, 1)
 
 [shader_globals]
 
+calm={
+"type": "float",
+"value": 0.0
+}
 view_time={
 "type": "float",
 "value": 0.0

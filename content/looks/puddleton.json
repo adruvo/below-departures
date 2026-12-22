@@ -29,7 +29,7 @@
   },
   "light": {
     "noon": "fffbf3", "low": "ffcf9e", "strength": 1.5, "shade": 0.6,
-    "lamp": "ffc27a", "pool": [4.0, 2.4], "fill": [0.75, 0.75]
+    "lamp": "ffc27a", "pool": [2.4, 2.2], "fill": [0.95, 0.8]
   },
   "weather": "",
   "scenery": [

@@ -85,6 +85,8 @@ pub struct Line {
     pub from: LineId,
     /// Tick in which this line was moved last.
     pub stepped: u32,
+    /// Ticks it has been full without moving on, see [`crate::jam`].
+    pub(crate) stuck: u32,
 }
 
 impl Line {
@@ -116,6 +118,7 @@ impl Line {
             travel: 0,
             from: NO_LINE,
             stepped: u32::MAX,
+            stuck: 0,
         }
     }
 

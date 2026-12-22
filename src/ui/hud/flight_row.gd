@@ -5,7 +5,6 @@ extends HBoxContainer
 signal stand_pressed(flight: int, stand: int)
 
 const TICKS: float = 20.0
-const CLOSING_SECONDS: float = 15.0
 const STATUS_CELLS: int = 10
 const HEIGHT: float = 28.0
 const GAP: int = 8
@@ -51,9 +50,8 @@ func refresh(state: Dictionary) -> void:
 		_stand.tooltip_text = "BOARD_STAND_UNKNOWN"
 	elif not _is_moved:
 		_stand.tooltip_text = "BOARD_STAND_TIP"
-	var left: float = close - _airport.now()
-	_status.show_text(_status_text(phase, left))
-	_status.color = _status_color(phase, left)
+	_status.show_text(FlightStatus.text(_airport, state))
+	_status.color = FlightStatus.color(_airport, state)
 	var loaded: int = Fields.whole(state, "loaded")
 	var planned: int = Fields.whole(state, "planned")
 	_bar.max_value = planned
@@ -77,7 +75,7 @@ func mark_moved(trouble: Dictionary) -> void:
 	if _is_moved:
 		_stand.disabled = true
 		_stand.tooltip_text = "ERROR_GATE_FIXED"
-		_stand.add_theme_color_override("font_disabled_color", Palette.ACCENT)
+		_stand.add_theme_color_override("font_disabled_color", Palette.TEXT)
 
 
 func stand_button() -> Button:
@@ -122,23 +120,6 @@ func _build() -> void:
 
 func _on_stand() -> void:
 	stand_pressed.emit(flight, Fields.whole(_last, "stand"))
-
-
-func _status_text(phase: String, left: float) -> String:
-	if phase == "open" and left < CLOSING_SECONDS:
-		return "%s %d" % [tr("FLIGHT_CLOSING"), ceili(left)]
-	if phase == "expected" or phase == "arrived":
-		if phase == "expected" and _airport.is_day() and Fields.whole(_last, "checked_in") > 0:
-			return tr("FLIGHT_CHECKIN")
-		var open: float = Fields.number(_last, "open") / TICKS
-		return tr("FLIGHT_FROM").format({"time": _airport.clock_text(open)})
-	return tr("FLIGHT_" + phase.to_upper())
-
-
-func _status_color(phase: String, left: float) -> Color:
-	if phase == "open":
-		return Palette.ACCENT if left < CLOSING_SECONDS else Palette.positive()
-	return Palette.TEXT_DIM if phase in ["gone", "expected"] else Palette.TEXT
 
 
 static func _flat(color: Color) -> StyleBoxFlat:

@@ -43,7 +43,7 @@ static func _labels(theme: Theme, medium: Font, bold: Font) -> void:
 	theme.set_color("font_color", "Label", Palette.TEXT)
 	_label_variation(theme, "TitleLabel", bold, FONT_SIZE_TITLE, Palette.TEXT)
 	_label_variation(theme, "HeaderLabel", bold, FONT_SIZE_HEADER, Palette.TEXT)
-	_label_variation(theme, "SectionLabel", medium, FONT_SIZE_SMALL, Palette.ACCENT)
+	_label_variation(theme, "SectionLabel", medium, FONT_SIZE_SMALL, Palette.TEXT_DIM)
 	_label_variation(theme, "DimLabel", theme.default_font, FONT_SIZE_SMALL, Palette.TEXT_DIM)
 	_label_variation(theme, "AccentLabel", medium, 34, Palette.ACCENT)
 	_label_variation(theme, "KeycapLabel", medium, 24, Palette.TEXT)
@@ -192,7 +192,7 @@ static func _hud(theme: Theme, medium: Font, bold: Font) -> void:
 	var tag: int = TextServerManager.get_primary_interface().name_to_tag("wght")
 	mono.variation_opentype = {tag: 600}
 	_label_variation(theme, "MonoLabel", mono, 26, Palette.TEXT)
-	_label_variation(theme, "ClockLabel", mono, 52, Palette.ACCENT)
+	_label_variation(theme, "ClockLabel", mono, 52, Palette.TEXT)
 	_label_variation(theme, "PlateLabel", bold, 24, Palette.TEXT)
 	_label_variation(theme, "BodyLabel", theme.default_font, 26, Palette.TEXT)
 	_label_variation(theme, "TinyLabel", medium, 24, Palette.TEXT_DIM)

@@ -13,11 +13,12 @@ const OUTLINE: Color = Color("3a3f49")
 const OUTLINE_BRIGHT: Color = Color("6b7280")
 const TEXT: Color = Color("f6f5f0")
 const TEXT_DIM: Color = Color("a8adb8")
+## Yours to press, to choose or to buy, and nothing else.
 const ACCENT: Color = Color("ffc72c")
 const ACCENT_BRIGHT: Color = Color("ffdb70")
 const ACCENT_TEXT: Color = Color("17140a")
 ## Signals in the hall. No flight has a color close to one of these.
-## Too late for its plane.
+## Time runs out here: bags that are too late, belts that stand still, a door that closes.
 const ALARM: Color = Color("ff3322")
 ## Held back by the scanner.
 const SUSPECT: Color = Color("e23bd2")

@@ -7,6 +7,8 @@ const CUSTOM_OFFSET: int = 12
 const CUSTOM_EVENT: int = 2
 const STRIDE: int = 16
 const TRAVEL_WIDTH: int = 256
+## Numbers per line in the buffer of the belts, see sim::snapshot.
+const LINE_VALUES: int = 3
 ## Models whose arm or lamp reacts, by the kind of motion (sim::event::MotionKind).
 const READ: int = 1
 const PUSHED: int = 2
@@ -67,13 +69,13 @@ func rebuild(sim: SimWorld) -> void:
 	move_belts(sim)
 
 
-## Tells the shader how far each belt ran.
+## Tells the shader how far each belt ran and which ones are jammed.
 func move_belts(sim: SimWorld) -> void:
 	var travel: PackedFloat32Array = sim.belt_buffer()
-	var height: int = maxi(ceili(travel.size() / 2.0 / TRAVEL_WIDTH), 1)
-	travel.resize(TRAVEL_WIDTH * height * 2)
+	var height: int = maxi(ceili(travel.size() / float(LINE_VALUES) / TRAVEL_WIDTH), 1)
+	travel.resize(TRAVEL_WIDTH * height * LINE_VALUES)
 	var image: Image = Image.create_from_data(
-		TRAVEL_WIDTH, height, false, Image.FORMAT_RGF, travel.to_byte_array()
+		TRAVEL_WIDTH, height, false, Image.FORMAT_RGBF, travel.to_byte_array()
 	)
 	if _travel_texture == null or _travel_texture.get_height() != height:
 		_travel_texture = ImageTexture.create_from_image(image)

@@ -218,7 +218,7 @@ func _add_tip() -> void:
 	var tip: Variant = _report.get("tip")
 	var sign_panel: PanelContainer = Ui.panel(_page, &"SignPanel")
 	var words: VBoxContainer = Ui.column(sign_panel, 2)
-	Ui.label(words, "REPORT_TIP", &"SignLabel").add_theme_font_size_override("font_size", 16)
+	Ui.label(words, "REPORT_TIP", &"SignLabel").add_theme_font_size_override("font_size", 24)
 	var text: String = tr("TIP_NOTHING_LEFT")
 	if tip is Dictionary:
 		var found: Dictionary = tip

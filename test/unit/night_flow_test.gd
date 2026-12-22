@@ -50,11 +50,30 @@ func _report_says(key: String) -> bool:
 	return Fields.flag(Fields.group(_airport.sim.books(), "report"), key)
 
 
+func test_any_key_ends_the_moment_after_the_goal_and_so_does_time() -> void:
+	for by_key: bool in [true, false]:
+		var moment: GoalMoment = GoalMoment.create(_airport)
+		UiOverlay.open(_content, moment, _layer)
+		var ends: Array[bool] = []
+		moment.done.connect(ends.append.bind(true))
+		var key: InputEventKey = InputEventKey.new()
+		key.keycode = KEY_SPACE
+		key.pressed = true
+		moment._input(key)
+		assert_array(ends).is_empty()
+		moment._process(1.0 if by_key else GoalMoment.SECONDS)
+		moment._input(key)
+		assert_array(ends).is_equal([true])
+
+
 ## Goes through the report and says whether the page with the goal follows.
 func _opens_the_goal() -> bool:
 	for page: Node in _layer.get_children():
 		page.free()
 	_flow.begin()
+	if _layer.get_child(-1) is GoalMoment:
+		var moment: GoalMoment = _layer.get_child(-1)
+		moment._process(GoalMoment.SECONDS)
 	var report: NightScreen = _layer.get_child(-1)
 	report.finish()
 	return _layer.get_child(-1) is GoalScreen

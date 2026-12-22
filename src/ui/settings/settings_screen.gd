@@ -201,11 +201,20 @@ func _binding(action: StringName) -> void:
 func _refresh_bindings() -> void:
 	for action: StringName in _bind_buttons:
 		var button: Button = _bind_buttons[action]
+		Ui.clear(button)
 		if action == _listening_action:
 			button.text = tr("SETTINGS_PRESS_KEY")
 			continue
-		var glyph: String = InputHints.glyph(action)
-		button.text = glyph if not glyph.is_empty() else "-"
+		var event: InputEvent = InputGlyphs.action_event(action, InputHints.device)
+		if event != null and InputGlyphs.has_picture(event):
+			button.text = ""
+			var middle: CenterContainer = CenterContainer.new()
+			middle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			button.add_child(middle)
+			middle.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			middle.add_child(PadGlyph.create(event, InputHints.family))
+		else:
+			button.text = InputGlyphs.event_text(event) if event != null else "-"
 
 
 func _on_bind_pressed(action: StringName, button: Button) -> void:

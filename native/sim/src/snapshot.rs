@@ -5,13 +5,13 @@
 
 use crate::bag::{BagId, BagKind, Nature, Screening};
 use crate::batch::Batch;
-use crate::geometry::{Point, STOREY, Window};
+use crate::geometry::{Point, STOREY, Window, middle};
 use crate::line::{Line, LineEnd, NO_LINE};
 use crate::node::{LIFT_TICKS, PATIENCE_TICKS};
 use crate::part::PartKind;
 use crate::ring::{Ring, TRAY_TICKS};
 use crate::shape::tray_pose;
-use crate::units::{TICKS_PER_SECOND, TILE};
+use crate::units::{SPEED_FAST, TICKS_PER_SECOND, TILE};
 use crate::world::World;
 
 mod inside;
@@ -29,12 +29,16 @@ pub const COAT: u32 = 512;
 const COATS: u32 = 8;
 /// The red one in `COATS` of bag.gdshaderinc.
 const TEAM_COAT: u32 = 2;
-/// The door of its plane closes soon.
+/// The door of its plane closes soon. [`FLAG_LATE`] says that it cannot get there in time.
 pub const FLAG_HURRY: u32 = COAT * COATS;
 /// Something is wrong with the bag itself: broken, torn or fed up.
 pub const FLAG_TROUBLE: u32 = FLAG_HURRY * 2;
 /// On a high shelf of the lower floor: it does not belong to the deck beside it.
 pub const FLAG_SHELF: u32 = FLAG_TROUBLE * 2;
+/// A gate takes bags that stand this close to it, in tiles.
+const NEARBY: f32 = 1.5;
+/// Numbers per line in [`Snapshot::belts`].
+pub const BELT_VALUES: usize = 3;
 const HURRY_TICKS: u32 = 15 * TICKS_PER_SECOND;
 
 /// Neighbours on a belt differ, and the same bag keeps its coat.
@@ -79,7 +83,8 @@ pub struct Snapshot {
     pub trays: Batch,
     /// Express carts on their rails.
     pub carts: Batch,
-    /// Two values per line id: how far its belt ran at the last snapshot and now, in tiles.
+    /// [`BELT_VALUES`] per line id: how far its belt ran at the last snapshot and now, in tiles,
+    /// and how badly it is jammed, 0 to 1.
     pub belts: Vec<f32>,
     /// Per bag id.
     seen: Vec<Option<Seen>>,
@@ -164,14 +169,15 @@ impl Snapshot {
 
     fn add_belts(&mut self, world: &World) {
         let count = world.network.capacity();
-        self.belts.resize(count * 2, 0.0);
+        self.belts.resize(count * BELT_VALUES, 0.0);
         for (id, line) in world.network.iter() {
-            let at = id as usize * 2;
+            let at = id as usize * BELT_VALUES;
             // The pattern repeats every tile; wrapping at 64 keeps the numbers small.
             let now = (line.travel % i64::from(64 * TILE)) as f32 / TILE as f32;
             let was = self.belts[at + 1];
             self.belts[at] = if was <= now && now - was < 8.0 { was } else { now };
             self.belts[at + 1] = now;
+            self.belts[at + 2] = line.jam_share();
         }
     }
 }
@@ -266,7 +272,9 @@ impl Hand {
         let mut flags = u32::from(symbol) + mark;
         flags += if bag.read { FLAG_READ } else { 0 };
         flags += if bag.priority { FLAG_PRIORITY } else { 0 };
-        flags += if world.flights.is_late(bag.flight) { FLAG_LATE } else { 0 };
+        let way = ticks_to_gate(world, bag.flight, now.at);
+        let is_late = world.flights.is_lost_cause(bag.flight, way);
+        flags += if is_late { FLAG_LATE } else { 0 };
         flags += if bag.screening == Screening::Suspicious { FLAG_SUSPICIOUS } else { 0 };
         flags += if bag.team { TEAM_COAT } else { coat(bag.serial) } * COAT;
         let hurry =
@@ -277,6 +285,16 @@ impl Hand {
         flags += if bag.harm.is_some() || torn || shivers { FLAG_TROUBLE } else { 0 };
         push(&mut self.bags[bag.kind.index()], now, was, color, flags as f32);
     }
+}
+
+/// The least time a bag needs from here to its gate: on fast belts, without a detour. Nobody can say
+/// that of a gate that is not on the board yet.
+fn ticks_to_gate(world: &World, flight: u8, at: Point) -> u32 {
+    let Some(stand) = world.flights.known_gate(flight) else { return 0 };
+    let gate = middle(world.content.airport.stands[stand as usize].cell);
+    let tiles = (at.x - gate.x).abs() + (at.z - gate.z).abs();
+    let tiles_a_tick = SPEED_FAST as f32 / TILE as f32;
+    ((tiles - NEARBY).max(0.0) / tiles_a_tick) as u32
 }
 
 /// How far the first bag of a line is above it, or below: only a lift at its end changes that.

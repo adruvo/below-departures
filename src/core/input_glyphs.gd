@@ -1,9 +1,25 @@
 class_name InputGlyphs
 extends RefCounted
-## Text glyphs for input hints, chosen by the device the player used last.
-## Replace the text with icon textures per game if wanted; the lookup stays the same.
+## Names of keys and buttons for hints, chosen by the device the player used last. PadGlyph draws
+## the buttons of a pad.
 
 enum Device { KEYBOARD, GAMEPAD }
+## Pads whose buttons are called and marked differently.
+enum Family { GENERIC, XBOX, PLAYSTATION, DECK }
+
+## Parts of the names that pads tell the system, in small letters.
+const FAMILY_NAMES: Dictionary[Family, Array] = {
+	Family.DECK: ["steam deck", "steam virtual"],
+	Family.PLAYSTATION: ["playstation", "dualshock", "dualsense", "ps3", "ps4", "ps5", "sony"],
+	Family.XBOX: ["xbox", "xinput", "x-box"],
+}
+## Left bumper, right bumper, left trigger, right trigger.
+const SHOULDERS: Dictionary[Family, Array] = {
+	Family.GENERIC: ["L1", "R1", "L2", "R2"],
+	Family.XBOX: ["LB", "RB", "LT", "RT"],
+	Family.PLAYSTATION: ["L1", "R1", "L2", "R2"],
+	Family.DECK: ["L1", "R1", "L2", "R2"],
+}
 
 const STICK_DEADZONE: float = 0.5
 const PAD_BUTTONS: Dictionary[int, String] = {
@@ -71,15 +87,64 @@ static func event_text(event: InputEvent) -> String:
 	return ""
 
 
-## Glyph of the first binding of an action that matches the device. Empty when
-## nothing is bound.
+## Name of the first binding of an action that matches the device. Empty when nothing is bound.
 static func action_text(action: StringName, device: int) -> String:
+	return event_text(action_event(action, device))
+
+
+## Null when nothing is bound.
+static func action_event(action: StringName, device: int) -> InputEvent:
 	if not InputMap.has_action(action):
-		return ""
+		return null
 	for event: InputEvent in InputMap.action_get_events(action):
 		var is_pad: bool = event is InputEventJoypadButton or event is InputEventJoypadMotion
 		if device == Device.GAMEPAD and is_pad:
-			return event_text(event)
+			return event
 		if device == Device.KEYBOARD and event is InputEventKey:
-			return event_text(event)
-	return ""
+			return event
+	return null
+
+
+## Which pad this is, by the name it has in the system.
+static func family_of(joy_name: String) -> Family:
+	var name: String = joy_name.to_lower()
+	for family: Family in FAMILY_NAMES:
+		for part: String in FAMILY_NAMES[family]:
+			if name.contains(part):
+				return family
+	return Family.GENERIC
+
+
+## Whether PadGlyph can draw it. Paddles on the back have only a name.
+static func has_picture(event: InputEvent) -> bool:
+	if event is InputEventJoypadMotion:
+		return true
+	var button: InputEventJoypadButton = event as InputEventJoypadButton
+	return button != null and button.button_index <= JOY_BUTTON_DPAD_RIGHT
+
+
+static func is_shoulder(event: InputEvent) -> bool:
+	return not shoulder_name(event, Family.GENERIC).is_empty()
+
+
+## "" for everything that is no bumper and no trigger.
+static func shoulder_name(event: InputEvent, family: Family) -> String:
+	var place: int = -1
+	if event is InputEventJoypadButton:
+		var button: InputEventJoypadButton = event
+		place = [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER].find(button.button_index)
+	elif event is InputEventJoypadMotion:
+		var motion: InputEventJoypadMotion = event
+		place = [JOY_AXIS_TRIGGER_LEFT, JOY_AXIS_TRIGGER_RIGHT].find(motion.axis)
+		place = place + 2 if place >= 0 else -1
+	var names: Array = SHOULDERS[family]
+	return str(names[place]) if place >= 0 else ""
+
+
+static func stick_name(motion: InputEventJoypadMotion) -> String:
+	return "L" if motion.axis <= JOY_AXIS_LEFT_Y else "R"
+
+
+static func stick_way(motion: InputEventJoypadMotion) -> Vector2:
+	var is_flat: bool = motion.axis == JOY_AXIS_LEFT_X or motion.axis == JOY_AXIS_RIGHT_X
+	return (Vector2.RIGHT if is_flat else Vector2.DOWN) * signf(motion.axis_value)

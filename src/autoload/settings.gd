@@ -77,7 +77,7 @@ func apply_all() -> void:
 	_apply_ui_scale()
 	_apply_language()
 	_apply_bindings()
-	Juice.reduced_motion = data.reduced_motion
+	_apply_motion()
 	Palette.color_safe = data.color_safe_palette
 	Events.setting_changed.emit(&"")
 
@@ -132,7 +132,7 @@ func set_language(locale: String) -> void:
 
 func set_reduced_motion(enabled: bool) -> void:
 	data.reduced_motion = enabled
-	Juice.reduced_motion = enabled
+	_apply_motion()
 	_changed(&"reduced_motion")
 
 
@@ -145,6 +145,11 @@ func set_color_safe_palette(enabled: bool) -> void:
 func set_click_to_drag(enabled: bool) -> void:
 	data.click_to_drag = enabled
 	_changed(&"click_to_drag")
+
+
+func _apply_motion() -> void:
+	Juice.reduced_motion = data.reduced_motion
+	RenderingServer.global_shader_parameter_set(&"calm", 1.0 if data.reduced_motion else 0.0)
 
 
 ## Language in use right now ("en", "sk").

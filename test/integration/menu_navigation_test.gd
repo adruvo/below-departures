@@ -59,7 +59,7 @@ func test_keyboard_moves_focus_down_and_up() -> void:
 	await _key(runner, KEY_DOWN)
 	assert_str(_focused()).is_equal("Settings")
 	await _key(runner, KEY_DOWN)
-	assert_str(_focused()).is_equal("Quit")
+	assert_str(_focused()).is_equal("Credits")
 	await _key(runner, KEY_UP)
 	assert_str(_focused()).is_equal("Settings")
 

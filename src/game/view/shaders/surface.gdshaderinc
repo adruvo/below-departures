@@ -3,6 +3,17 @@
 
 global uniform float view_time;
 global uniform float night;
+// 1 for players who want less motion: nothing blinks, pulses or rattles.
+global uniform float calm;
+
+// What signals are made of, the same as in palette.gd. Nothing else in the hall has these colors.
+const vec3 ALARM = vec3(1.0, 0.033, 0.016);
+const vec3 SUSPECT = vec3(0.76, 0.044, 0.645);
+
+// Goes from 0 to 1 and back, `speed` in radians a second.
+float pulse_of(float speed) {
+	return mix(0.5 + 0.5 * sin(view_time * speed), 0.75, calm);
+}
 
 const int PAINT = 0;
 const int METAL = 1;
@@ -31,9 +42,9 @@ struct Surface {
 };
 
 float hash(vec2 at) {
-	at = fract(at * vec2(123.34, 456.21));
-	at += dot(at, at + 45.32);
-	return fract(at.x * at.y);
+	vec3 mixed = fract(vec3(at.xyx) * 0.1031);
+	mixed += dot(mixed, mixed.yzx + 33.33);
+	return fract((mixed.x + mixed.y) * mixed.z);
 }
 
 float noise(vec2 at) {
@@ -90,7 +101,7 @@ Surface surface_of(int kind, vec3 color, vec3 at, vec3 facing, float flash) {
 		s.roughness = 0.15;
 	} else if (kind == HAZARD) {
 		float stripe = step(0.5, fract((spot.x + spot.y) * 5.0));
-		s.albedo = mix(vec3(0.018), vec3(0.95, 0.52, 0.012), stripe) * (0.9 + 0.12 * cloud);
+		s.albedo = mix(vec3(0.018), vec3(0.42, 0.3, 0.09), stripe) * (0.9 + 0.12 * cloud);
 	} else if (kind == WINDOW) {
 		s.roughness = 0.08;
 		s.metallic = 0.4;
@@ -99,8 +110,11 @@ Surface surface_of(int kind, vec3 color, vec3 at, vec3 facing, float flash) {
 		vec2 at_brick = spot * vec2(2.6, 6.4);
 		at_brick.x += 0.5 * mod(floor(at_brick.y), 2.0);
 		vec2 rim = abs(fract(at_brick) - 0.5);
-		float mortar = is_near ? smoothstep(0.42, 0.47, rim.y) + smoothstep(0.455, 0.48, rim.x) : 0.12;
-		s.albedo *= 0.72 + 0.5 * (is_near ? hash(floor(at_brick)) : 0.5);
+		// Single bricks fade into one color before they are as small as a pixel.
+		float seen = 1.0 - smoothstep(0.035, 0.09, max(grain.x, grain.y));
+		float joint = smoothstep(0.42, 0.47, rim.y) + smoothstep(0.455, 0.48, rim.x);
+		float mortar = mix(0.3, joint, seen);
+		s.albedo *= 0.72 + 0.5 * mix(0.5, hash(floor(at_brick)), seen);
 		s.albedo = mix(s.albedo, vec3(0.34, 0.29, 0.23), min(mortar, 1.0) * 0.75);
 		s.roughness = 0.88;
 		s.specular = 0.25;

@@ -26,6 +26,11 @@ const SHADOW_STEP: float = 20.0
 ## The farthest reach, by quality.
 const SHADOW_MOST: PackedFloat32Array = [80.0, 120.0, 160.0]
 const SHADOW_SPLIT: float = 0.5
+## Pixels of the shadow maps: of the sun, and of all lamps together.
+const SUN_SHADOWS: PackedInt32Array = [2048, 4096, 4096]
+const LAMP_SHADOWS: PackedInt32Array = [2048, 4096, 4096]
+## How many of the pixels of the screen the world is drawn with. Text always has all of them.
+const PIXELS: PackedFloat32Array = [0.75, 1.0, 1.0]
 ## From farther away reflections and the dark of corners are smaller than the eye can see.
 const FINE_REACH: float = 200.0
 
@@ -216,8 +221,14 @@ func _apply_quality() -> void:
 	_environment.ssao_light_affect = 0.15
 	_environment.ssr_max_steps = 40
 	var samples: PackedInt32Array = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X]
-	get_viewport().msaa_3d = samples[quality] as Viewport.MSAA
-	get_viewport().screen_space_aa = (
+	var screen: Viewport = get_viewport()
+	screen.msaa_3d = samples[quality] as Viewport.MSAA
+	screen.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR
+	screen.scaling_3d_scale = PIXELS[quality]
+	screen.positional_shadow_atlas_size = LAMP_SHADOWS[quality]
+	RenderingServer.directional_shadow_atlas_set_size(SUN_SHADOWS[quality], true)
+	_environment.glow_enabled = quality != SettingsData.Quality.LOW
+	screen.screen_space_aa = (
 		Viewport.SCREEN_SPACE_AA_FXAA
 		if quality == SettingsData.Quality.LOW
 		else Viewport.SCREEN_SPACE_AA_DISABLED

@@ -131,7 +131,13 @@ cross the border through `convert.rs`. A rule in there is in the wrong crate.
 - `KeeperView` draws what moves inside towers: cranes, the board with the number of bags, and the rails and
   carts of express carts. `DuctView` hangs the low ceiling of an airport over the fields of `low`.
 - A look with `pier` has one set of walls for every pier of that width, in the order of the list.
-- `CupView` puts the medals of the airport into the terminal.
+- `CupView` puts the medals of the airport into the terminal, `HallBoardView` the departures board. That one
+  and the panel on the screen take their words from `FlightStatus`.
+- `GateBoardView` hangs a lit board over every gate: the flight that loads there now or next. `JamView` asks
+  `SimWorld.jams()` where queues begin and hangs a red plate there; the belts turn red in the shader from the
+  third value of a line in `belt_travel` (`sim::jam`). Both and `RuleSign` are put together from `SignParts`.
+- `CelebrationView` throws paper over a gate whose plane left complete and lights the sky at the goal. It never
+  moves the camera. `NightFlow` lets it play (`GoalMoment`) before the first page opens.
 - `FlowOverlay` answers one question at a time, heat or late bags. It sets global shader values,
   `overlay.gdshaderinc` turns the world grey and colours the answer. `OverlayLegend` explains it.
 - An airport may have a second floor (`"floors": 2`). A cell upstairs is the same cell 1000 rows

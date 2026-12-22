@@ -6,6 +6,7 @@ mod floors;
 mod invariants;
 mod machines;
 mod parts;
+mod signals;
 mod table;
 mod trouble;
 mod works;

@@ -94,8 +94,18 @@ func _walk_menu() -> void:
 	for step: int in 9:
 		await _driver.key(KEY_DOWN)
 	await _shot("settings_controls")
+	await _driver.pad(JOY_BUTTON_DPAD_DOWN)
+	await _shot("settings_pad")
 	await _driver.key(KEY_ESCAPE)
 	await _driver.wait(0.4)
+	await _driver.key(KEY_DOWN)
+	await _driver.key(KEY_ENTER)
+	await _driver.wait(0.5)
+	_expect_node("CreditsScreen")
+	await _shot("credits")
+	await _driver.key(KEY_ESCAPE)
+	await _driver.wait(0.4)
+	await _driver.key(KEY_UP)
 	await _driver.key(KEY_UP)
 
 
@@ -337,6 +347,11 @@ func _mend(game: Game) -> void:
 func _spend_night(game: Game) -> bool:
 	await _driver.wait(1.3)
 	var report: Dictionary = Fields.group(game.airport.sim.books(), "report")
+	if Fields.flag(report, "goal_is_new"):
+		await _driver.wait(1.0)
+		await _shot("%s_joy" % game.airport.id)
+		await _driver.key(KEY_SPACE)
+		await _driver.wait(0.6)
 	print(
 		(
 			"%s day %d: %d of %d bags"

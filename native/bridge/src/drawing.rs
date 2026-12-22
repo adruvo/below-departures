@@ -96,6 +96,15 @@ impl SimWorld {
         PackedFloat32Array::from(self.snapshot.belts.as_slice())
     }
 
+    /// Every place where a queue begins: x, y, bags that stand behind it.
+    #[func]
+    fn jams(&self) -> PackedInt32Array {
+        let jams = self.world().jams();
+        jams.into_iter()
+            .flat_map(|jam| [i32::from(jam.cell.x), i32::from(jam.cell.y), jam.bags as i32])
+            .collect()
+    }
+
     /// Every tower: x, y, direction, bags inside, and the place of the one that came in last.
     #[func]
     fn towers(&self) -> PackedInt32Array {

@@ -166,8 +166,31 @@ func test_every_sound_is_there_and_plays() -> void:
 	Audio.play_sfx(&"stamp", 0.1)
 	Audio.quiet_ui(0.01)
 	Audio.play_ui(&"ui_hover")
-	Audio.play_music(Audio.stream(&"lounge"))
-	Audio.stop_music()
+
+
+func test_every_piece_of_music_has_two_layers_of_the_same_length() -> void:
+	var box: MusicBox = auto_free(MusicBox.new())
+	add_child(box)
+	for mood: MusicBox.Mood in MusicBox.PIECES:
+		box.play(mood)
+		assert_array(MusicBox.PIECES[mood]).contains([box.piece()])
+		for title: StringName in MusicBox.PIECES[mood]:
+			var calm: float = Audio.stream(title + "_calm").get_length()
+			var drive: float = Audio.stream(title + "_drive").get_length()
+			assert_float(calm).is_greater(60.0)
+			assert_float(drive).is_equal_approx(calm, 0.01)
+
+
+func test_the_band_follows_the_belts_slowly() -> void:
+	var box: MusicBox = auto_free(MusicBox.new())
+	add_child(box)
+	box.play(MusicBox.Mood.DAY)
+	box.set_drive(3.0)
+	box._process(1.0)
+	assert_float(box.drive()).is_between(0.01, 0.5)
+	for second: int in 20:
+		box._process(1.0)
+	assert_float(box.drive()).is_equal(1.0)
 
 
 func test_buttons_get_ui_sounds_automatically() -> void:

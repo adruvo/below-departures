@@ -20,6 +20,8 @@ var _overlays: Dictionary[FlowOverlay.Mode, ToolButton] = {}
 var _undo: ToolButton
 var _redo: ToolButton
 var _known: Array = []
+## What the keyboard or the pad does on its own, by button.
+var _actions: Dictionary[ToolButton, StringName] = {}
 
 
 func set_up(airport: Airport, tool: BuildTool) -> void:
@@ -41,7 +43,9 @@ func set_up(airport: Airport, tool: BuildTool) -> void:
 	if airport.floors > 1:
 		_add(tools, "floors", "TOOL_FLOORS", &"show_floor", floor_pressed.emit)
 	tool.changed.connect(_refresh_tool)
+	Events.input_device_changed.connect(_on_device_changed)
 	refresh()
+	_show_keys()
 
 
 ## After money or unlocked parts changed.
@@ -51,6 +55,7 @@ func refresh() -> void:
 	if open != _known:
 		_known = open
 		_list_parts(open)
+		_show_keys()
 	for kind: String in _buttons:
 		_buttons[kind].show_purse(Fields.whole(books, "money"))
 		_buttons[kind].show_left(_airport.sim.left_of(PartCatalog.index_of(kind)))
@@ -97,23 +102,37 @@ func _list_parts(open: Array) -> void:
 	for kind: String in PartCatalog.kinds():
 		if not open.has(kind):
 			continue
-		var key: String = KEYS[_buttons.size()] if _buttons.size() < KEYS.length() else ""
 		var tip: String = (
 			"%s\n%s" % [tr(PartCatalog.title(kind)), tr(PartCatalog.explanation(kind))]
 		)
 		var button: ToolButton = ToolButton.create(
-			PartCatalog.thumbnail(kind), tip, key, PartCatalog.cost(kind), width
+			PartCatalog.thumbnail(kind), tip, PartCatalog.cost(kind), width
 		)
 		button.pressed.connect(_take.bind(kind))
 		_parts.add_child(button)
 		_buttons[kind] = button
 
 
+## Keys or buttons. A pad takes parts from its ring, so there they have none.
+func _show_keys() -> void:
+	var is_keyboard: bool = InputHints.device == InputGlyphs.Device.KEYBOARD
+	var index: int = 0
+	for kind: String in _buttons:
+		_buttons[kind].show_key(KEYS[index] if is_keyboard and index < KEYS.length() else "")
+		index += 1
+	for button: ToolButton in _actions:
+		button.show_action(_actions[button])
+
+
+func _on_device_changed(_device: int) -> void:
+	_show_keys()
+
+
 func _add(
 	parent: Control, icon_name: String, tip: String, action: StringName, on_press: Callable
 ) -> ToolButton:
-	var key: String = InputHints.glyph(action) if not action.is_empty() else ""
-	var button: ToolButton = ToolButton.create(Ui.icon(icon_name), tip, key, 0, ToolButton.NARROW)
+	var button: ToolButton = ToolButton.create(Ui.icon(icon_name), tip, 0, ToolButton.NARROW)
+	_actions[button] = action
 	button.pressed.connect(on_press)
 	parent.add_child(button)
 	_tools[icon_name] = button

@@ -25,6 +25,8 @@ var _options: Dictionary[String, String] = {
 	"look": "",
 	"floor": "0",
 	"signs": "on",
+	"quality": "2",
+	"joy": "",
 }
 
 
@@ -45,6 +47,7 @@ func _run() -> void:
 		airport.refresh_look()
 	if not _options["look"].is_empty():
 		airport.id = _options["look"]
+	Settings.data.quality = _options["quality"].to_int() as SettingsData.Quality
 	var scene: PackedScene = load("res://src/game/view/airport_view.tscn")
 	var view: AirportView = scene.instantiate()
 	add_child(view)
@@ -68,10 +71,26 @@ func _run() -> void:
 	for frame: int in SETTLE_FRAMES:
 		view.advance(1.0 / 60.0)
 		await get_tree().process_frame
+	await _celebrate(view)
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(argument)
-	print("%s: %d bags on screen, %d below, second %d" % [argument, view.shown_bags(), airport.sim.bag_count(), int(airport.now())])
+	print(
+		(
+			"%s: %d bags on screen, %d below, second %d"
+			% [argument, view.shown_bags(), airport.sim.bag_count(), int(airport.now())]
+		)
+	)
 	get_tree().quit()
+
+
+## "joy=1.5" is a second and a half after the airport reached its goal.
+func _celebrate(view: AirportView) -> void:
+	if _options["joy"].is_empty():
+		return
+	view.joy.show_goal()
+	for frame: int in int(_options["joy"].to_float() * 60.0):
+		view.advance(1.0 / 60.0)
+		await get_tree().process_frame
 
 
 func _play_until_day(airport: Airport) -> void:

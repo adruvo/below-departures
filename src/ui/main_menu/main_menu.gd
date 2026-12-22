@@ -9,6 +9,7 @@ const SHOWCASE_AIRPORT: String = "puddleton"
 const TURN_SPEED: float = 0.55
 const VIEW_FROM: Vector2 = Vector2(9.0, 7.0)
 const DISTANCE: float = 46.0
+const MENU_DRIVE: float = 0.4
 
 var _drift: float = 0.0
 
@@ -18,6 +19,7 @@ var _drift: float = 0.0
 @onready var _airports: Button = %Airports
 @onready var _new_game: Button = %NewGame
 @onready var _settings: Button = %Settings
+@onready var _credits: Button = %Credits
 @onready var _quit: Button = %Quit
 @onready var _where: Label = %Where
 @onready var _version: Label = %Version
@@ -32,15 +34,15 @@ func _ready() -> void:
 	_airports.pressed.connect(_on_airports)
 	_new_game.pressed.connect(_on_new_game)
 	_settings.pressed.connect(_on_settings)
+	_credits.pressed.connect(_on_credits)
 	_quit.pressed.connect(_on_quit)
 	_version.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_version.text = "v%s" % str(ProjectSettings.get_setting("application/config/version", ""))
 	_hints.set_hints([&"ui_accept", &"ui_cancel"], ["HINT_SELECT", "HINT_QUIT"])
 	_refresh_career()
 	Juice.slide_in(_content, Vector2(-60.0, 0.0), 0.4)
-	var music: AudioStreamOggVorbis = Audio.stream(&"lounge")
-	music.loop = true
-	Audio.play_music(music)
+	Audio.music.play(MusicBox.Mood.MENU)
+	Audio.music.set_drive(MENU_DRIVE)
 
 
 func _process(delta: float) -> void:
@@ -122,6 +124,10 @@ func _on_new_game_answer(confirmed: bool) -> void:
 func _on_settings() -> void:
 	var screen: Control = SETTINGS_SCENE.instantiate()
 	UiOverlay.open(_content, screen, $Layer)
+
+
+func _on_credits() -> void:
+	UiOverlay.open(_content, CreditsScreen.new(), $Layer)
 
 
 func _on_quit() -> void:

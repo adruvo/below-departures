@@ -180,10 +180,10 @@ GOAL_NEXT,Next airport,Ďalšie letisko
 LAND_TITLE,Buy this land?,Kúpiť tento pozemok?
 LAND_TEXT,It costs {cost} and is yours for good.,Stojí {cost} a je tvoj navždy.
 LAND_BUY,Buy,Kúpiť
-HINT_WATCH,"Look at the yellow circle. Its plane is at gate 1, but this belt only goes to gate 2.","Sleduj žltý kruh. Jeho lietadlo je pri východe 1, no tento pás vedie iba k východu 2."
+HINT_WATCH,"Look at the bags with the circle. Their plane is at gate 1, but this belt only goes to gate 2.","Sleduj kufre s kruhom. Ich lietadlo je pri východe 1, no tento pás vedie iba k východu 2."
 HINT_TAKE,Time is standing still. Take a diverter.,Čas stojí. Vezmi si výhybku.
 HINT_PLACE,"Put it on the belt, where the side belt begins.","Polož ju na pás, tam kde začína bočný pás."
-HINT_RULE,Tell it which bags to push aside: the yellow circle.,"Povedz jej, čo má odsunúť: žltý kruh."
+HINT_RULE,Tell it which bags to push aside: the ones with the circle.,"Povedz jej, čo má odsunúť: kufre s kruhom."
 HINT_RUN,Fixed. Let time run again.,Opravené. Spusti čas.
 HINT_DONE,"That is the whole trade: read the tag, send the bag. Pause and rebuild whenever you like.","To je celé remeslo: prečítaj štítok, pošli kufor. Zastaviť a prestavať môžeš kedykoľvek."
 HINT_GOT_IT,Got it,Jasné
@@ -632,3 +632,12 @@ GOAL_TEXT_FOGMOOR,"The fog is still there. Nobody minds any more. South of here,
 GOAL_TEXT_DUNE_GATE,"The caravan moves on, and every bag moves with it. Far up north somebody has just turned off the last heater to save power. Take a warm coat.","Karavána ide ďalej a každý kufor s ňou. Ďaleko na severe práve niekto vypol posledný ohrievač, aby ušetril prúd. Vezmi si teplý kabát."
 GOAL_TEXT_AURORA_NORTH,"No nose froze, no lamp went out. One letter is left on the desk: Meridian Intercontinental. Twenty gates. It says please.","Žiadny ňufák nezamrzol, žiadna lampa nezhasla. Na stole zostal jeden list: Meridian Intercontinental. Dvadsať východov. Píšu prosím."
 GOAL_TEXT_MERIDIAN,"You began with three belts under a terminal nobody could spell. Tonight four piers hum above you, and not one passenger knows your name. They just find their bags. That is how you know it was done well.","Začalo to tromi pásmi pod terminálom, ktorého meno nikto nevedel napísať. Dnes ti nad hlavou hučia štyri móla a ani jeden cestujúci nepozná tvoje meno. Len nájdu svoje kufre. Podľa toho sa pozná dobrá práca."
+MENU_CREDITS,Credits,Tvorcovia
+CREDITS_SMALL,Credits and licences,Tvorcovia a licencie
+CREDITS_MADE,The game,Hra
+CREDITS_MADE_TEXT,"Made by Adruvo. Every model, picture, sound and piece of music was made for this game.","Vytvorilo Adruvo. Všetky modely, obrázky, zvuky aj hudba vznikli pre túto hru."
+CREDITS_FONT,The letters: Overpass,Písmo: Overpass
+CREDITS_ENGINE,The engine: Godot,Herný engine: Godot
+CREDITS_LIBRARIES,Libraries,Knižnice
+CREDITS_IN_ENGINE,Inside the engine,Vnútri enginu
+CREDITS_BACK,Back,Späť

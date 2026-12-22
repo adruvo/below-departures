@@ -158,6 +158,11 @@ impl Flights {
         !flight.active || self.now >= flight.close
     }
 
+    /// Whether a bag so many ticks away from its gate cannot make it any more.
+    pub fn is_lost_cause(&self, id: u8, ticks: u32) -> bool {
+        self.ticks_to_close(id).is_none_or(|left| left < ticks)
+    }
+
     /// `None` once the door is closed.
     pub fn ticks_to_close(&self, id: u8) -> Option<u32> {
         let flight = self.get(id);

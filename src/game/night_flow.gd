@@ -4,6 +4,8 @@ extends Node
 ## the player builds with the clock stopped.
 
 signal finished
+## The airport has just reached its goal, before any page opens.
+signal goal_celebrated
 signal next_airport_pressed
 
 var _airport: Airport
@@ -18,6 +20,17 @@ func set_up(airport: Airport, content: Control, layer: Node) -> void:
 
 
 func begin() -> void:
+	if not _is_goal_new():
+		_open_report()
+		return
+	Audio.play_sfx(&"goal")
+	goal_celebrated.emit()
+	var moment: GoalMoment = GoalMoment.create(_airport)
+	moment.done.connect(_open_report)
+	UiOverlay.open(_content, moment, _layer)
+
+
+func _open_report() -> void:
 	_open(ReportScreen.create(_airport), _after_report)
 
 
@@ -38,14 +51,17 @@ func can_unlock() -> bool:
 
 
 func _after_report() -> void:
-	# The profile does not know: it may have been saved while the report was open.
-	if Fields.flag(Fields.group(_airport.sim.books(), "report"), "goal_is_new"):
-		Audio.play_sfx(&"goal")
+	if _is_goal_new():
 		var goal: GoalScreen = GoalScreen.create(_airport)
 		goal.next_pressed.connect(next_airport_pressed.emit)
 		_open(goal, open_contracts)
 	else:
 		open_contracts()
+
+
+## The profile does not know: it may have been saved while the report was open.
+func _is_goal_new() -> bool:
+	return Fields.flag(Fields.group(_airport.sim.books(), "report"), "goal_is_new")
 
 
 func _after_contract() -> void:

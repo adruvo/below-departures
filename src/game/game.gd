@@ -35,6 +35,7 @@ func _ready() -> void:
 	add_child(_night)
 	_night.set_up(airport, _hud, _layer)
 	_night.finished.connect(_on_night_ready)
+	_night.goal_celebrated.connect(view.joy.show_goal)
 	_night.next_airport_pressed.connect(_on_next_airport)
 	add_child(_onboarding)
 	_onboarding.set_up(view, _hud, tool)

@@ -8,7 +8,7 @@ const NEAR: float = 14.0
 const FAR: float = 95.0
 ## Motions of the simulation (sim::event::MotionKind) that are heard, and how loud.
 const VOICES: Dictionary[int, Array] = {
-	1: [&"read", -17.0],
+	1: [&"read", -13.0],
 	2: [&"push", -10.0],
 	4: [&"scan", -14.0],
 	6: [&"alarm", -9.0],
@@ -22,6 +22,8 @@ const VOICES: Dictionary[int, Array] = {
 }
 const MOST_A_SECOND: float = 11.0
 const FULL_BELTS: float = 70.0
+## Bags in the whole airport at which the band plays with everybody.
+const FULL_AIRPORT: float = 260.0
 
 var _view: AirportView
 var _rollers: AudioStreamPlayer
@@ -48,6 +50,8 @@ func _process(delta: float) -> void:
 	_lead(_rollers, wheels if is_running else SILENT, delta)
 	_lead(_hall, -17.0 - 6.0 * closeness if is_running else SILENT, delta)
 	_lead(_night, SILENT if _view.airport.is_day() else -19.0, delta)
+	Audio.music.play(MusicBox.Mood.DAY if _view.airport.is_day() else MusicBox.Mood.BUILD)
+	Audio.music.set_drive(_view.airport.sim.bag_count() / FULL_AIRPORT if is_running else 0.0)
 	_rollers.pitch_scale = 1.0 + 0.05 * _view.pace.level
 
 

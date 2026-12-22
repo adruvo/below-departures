@@ -22,6 +22,7 @@ pub mod geometry;
 pub mod grid;
 pub mod heat;
 pub mod history;
+pub mod jam;
 pub mod layout;
 pub mod line;
 pub mod models;

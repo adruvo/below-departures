@@ -8,14 +8,15 @@ const NARROW: float = 68.0
 const HEIGHT: float = 104.0
 const STRIP: float = 30.0
 
+const KEY_HEIGHT: float = 34.0
+
 var _price: Label
+var _key: Control
 var _strip: PanelContainer
 var _cost: int = 0
 
 
-static func create(
-	picture: Texture2D, tip: String, key: String, cost: int, width: float = WIDTH
-) -> ToolButton:
+static func create(picture: Texture2D, tip: String, cost: int, width: float = WIDTH) -> ToolButton:
 	var button: ToolButton = ToolButton.new()
 	button.theme_type_variation = &"ToolButton"
 	button.toggle_mode = true
@@ -32,8 +33,26 @@ static func create(
 	image.offset_bottom = -STRIP if cost > 0 else -20.0
 	if cost > 0:
 		button._add_price(cost)
-	button._add_key(key)
 	return button
+
+
+## What chooses it: the name of a key, or the picture of a button.
+func show_key(key: String) -> void:
+	var label: Label = Label.new()
+	label.theme_type_variation = &"TinyLabel"
+	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	label.text = key
+	label.add_theme_constant_override("outline_size", 6)
+	label.add_theme_color_override("font_outline_color", Palette.BACKGROUND_DEEP)
+	_put_key(label)
+
+
+func show_action(action: StringName) -> void:
+	var event: InputEvent = InputGlyphs.action_event(action, InputHints.device)
+	if event != null and InputGlyphs.has_picture(event):
+		_put_key(PadGlyph.create(event, InputHints.family, KEY_HEIGHT))
+	else:
+		show_key(InputGlyphs.event_text(event))
 
 
 func show_purse(money: int) -> void:
@@ -54,11 +73,15 @@ func price_strip() -> Control:
 	return _strip
 
 
-func _add_key(text: String) -> void:
-	var label: Label = Ui.label(self, text, &"TinyLabel", false)
-	label.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT, Control.PRESET_MODE_MINSIZE, 4)
-	label.add_theme_constant_override("outline_size", 6)
-	label.add_theme_color_override("font_outline_color", Palette.BACKGROUND_DEEP)
+func _put_key(key: Control) -> void:
+	if _key != null:
+		_key.queue_free()
+	_key = key
+	_key.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_key)
+	_key.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT, Control.PRESET_MODE_MINSIZE, 4)
+	# A long name makes the button wider, so that it never runs into its neighbor.
+	custom_minimum_size.x = maxf(custom_minimum_size.x, _key.get_combined_minimum_size().x + 10.0)
 
 
 func _add_price(cost: int) -> void:

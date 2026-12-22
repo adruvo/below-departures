@@ -195,6 +195,7 @@ EFFECTS = {
     "gate_called": gate_called,
     "cash_big": cash_big,
     "skip": skip,
+    "spark": lambda: room(mix((0, thud(62, 0.5, 260)), (0.05, band(decay(noise(0.9), 0.16), 900, 7000) * 0.35)), 1.8, 0.5),
 }
 
 

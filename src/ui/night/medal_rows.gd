@@ -43,8 +43,7 @@ static func add_progress(parent: Control, airport: Airport, report: Dictionary) 
 static func add_earned(parent: Control, levels: PackedInt32Array) -> void:
 	var row: HBoxContainer = Ui.row(parent, 8)
 	for index: int in levels.size():
-		_medal(row, levels[index], 36.0)
-		Ui.label(row, TITLES[index], &"DimLabel")
+		_medal(row, levels[index], 40.0)
 
 
 static func _medal(parent: Control, level: int, size: float) -> void:

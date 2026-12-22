@@ -71,3 +71,44 @@ func test_every_gameplay_action_has_keyboard_and_gamepad_binding() -> void:
 	for action: StringName in Settings.REMAPPABLE_ACTIONS:
 		assert_str(InputGlyphs.action_text(action, InputGlyphs.Device.KEYBOARD)).is_not_empty()
 		assert_str(InputGlyphs.action_text(action, InputGlyphs.Device.GAMEPAD)).is_not_empty()
+
+
+func test_pads_are_told_apart_by_their_names() -> void:
+	var names: Dictionary[String, InputGlyphs.Family] = {
+		"XInput Controller": InputGlyphs.Family.XBOX,
+		"Xbox Series X Controller": InputGlyphs.Family.XBOX,
+		"DualSense Wireless Controller": InputGlyphs.Family.PLAYSTATION,
+		"Sony PS4 Controller": InputGlyphs.Family.PLAYSTATION,
+		"Steam Deck Controller": InputGlyphs.Family.DECK,
+		"Wooden Joystick 3000": InputGlyphs.Family.GENERIC,
+	}
+	for name: String in names:
+		assert_int(InputGlyphs.family_of(name)).is_equal(names[name])
+
+
+func test_shoulders_have_the_name_of_their_pad() -> void:
+	var bumper: InputEventJoypadButton = _button(JOY_BUTTON_RIGHT_SHOULDER)
+	var trigger: InputEventJoypadMotion = _axis(JOY_AXIS_TRIGGER_LEFT, 1.0)
+	assert_str(InputGlyphs.shoulder_name(bumper, InputGlyphs.Family.XBOX)).is_equal("RB")
+	assert_str(InputGlyphs.shoulder_name(bumper, InputGlyphs.Family.DECK)).is_equal("R1")
+	assert_str(InputGlyphs.shoulder_name(trigger, InputGlyphs.Family.PLAYSTATION)).is_equal("L2")
+	assert_bool(InputGlyphs.is_shoulder(_button(JOY_BUTTON_A))).is_false()
+
+
+func test_every_button_of_a_pad_that_the_game_uses_has_a_picture_or_a_name() -> void:
+	for action: StringName in Settings.REMAPPABLE_ACTIONS:
+		var event: InputEvent = InputGlyphs.action_event(action, InputGlyphs.Device.GAMEPAD)
+		if not InputGlyphs.has_picture(event):
+			assert_str(InputGlyphs.event_text(event)).is_not_empty()
+	assert_bool(InputGlyphs.has_picture(_button(JOY_BUTTON_PADDLE1))).is_false()
+	assert_bool(InputGlyphs.has_picture(_key(KEY_A))).is_false()
+
+
+func test_hints_follow_the_pad() -> void:
+	InputHints.set_device(InputGlyphs.Device.GAMEPAD, InputGlyphs.Family.PLAYSTATION)
+	var picture: Control = auto_free(KeyGlyph.of(&"build"))
+	assert_object(picture).is_instanceof(PadGlyph)
+	InputHints.set_device(InputGlyphs.Device.KEYBOARD)
+	var cap: Control = auto_free(KeyGlyph.of(&"undo"))
+	assert_object(cap).is_instanceof(PanelContainer)
+	assert_object(KeyGlyph.of(&"no_such_action")).is_null()

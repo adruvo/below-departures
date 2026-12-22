@@ -14,7 +14,7 @@ func _init() -> void:
 	add_theme_constant_override("separation", 4)
 	var row: HBoxContainer = Ui.row(self, 10)
 	Ui.picture(row, Ui.icon("warning"), ICON)
-	_text = Ui.paragraph(row, "", &"AccentLabel", WIDTH - ICON - 10.0)
+	_text = Ui.paragraph(row, "", &"BodyLabel", WIDTH - ICON - 10.0)
 	_text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_answer = Ui.paragraph(self, "", &"DimLabel", WIDTH)
 	visible = false

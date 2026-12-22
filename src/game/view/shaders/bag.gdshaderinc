@@ -21,14 +21,14 @@ const int SHELF = 16384;
 
 // What people travel with. Dull enough that the flights stay the brightest thing on a belt.
 const vec3 COATS[8] = {
-	vec3(0.021, 0.024, 0.032),
-	vec3(0.045, 0.085, 0.16),
-	vec3(0.21, 0.035, 0.045),
-	vec3(0.33, 0.33, 0.35),
-	vec3(0.055, 0.12, 0.085),
-	vec3(0.26, 0.16, 0.085),
-	vec3(0.12, 0.05, 0.13),
-	vec3(0.05, 0.16, 0.18)
+	vec3(0.023, 0.024, 0.026),
+	vec3(0.074, 0.080, 0.089),
+	vec3(0.068, 0.051, 0.040),
+	vec3(0.184, 0.184, 0.195),
+	vec3(0.107, 0.109, 0.063),
+	vec3(0.323, 0.262, 0.168),
+	vec3(0.153, 0.122, 0.100),
+	vec3(0.050, 0.054, 0.042)
 };
 
 varying vec3 model_at;
@@ -48,8 +48,9 @@ void vertex() {
 	VERTEX *= 1.0 + (sought ? 0.35 : 0.0) * overlay_share * (1.0 - heat_share);
 	if ((flags & TROUBLE) != 0) {
 		// It rattles: something is loose in there, or somebody has had enough.
-		VERTEX.y += 0.03 * abs(sin(view_time * 19.0 + INSTANCE_CUSTOM.x * 7.0));
-		VERTEX.z += 0.025 * sin(view_time * 31.0 + INSTANCE_CUSTOM.y * 5.0);
+		float shake = 1.0 - calm;
+		VERTEX.y += shake * 0.03 * abs(sin(view_time * 19.0 + INSTANCE_CUSTOM.x * 7.0));
+		VERTEX.z += shake * 0.025 * sin(view_time * 31.0 + INSTANCE_CUSTOM.y * 5.0);
 	}
 	glide(VERTEX, NORMAL, INSTANCE_CUSTOM, mat3(MODEL_MATRIX));
 }
@@ -90,23 +91,28 @@ void fragment() {
 		}
 		vec2 rim = abs(UV - 0.5);
 		float edge = max(rim.x, rim.y);
-		if (edge > 0.45) {
-			// A white rim, a golden one for priority.
-			s.albedo = (flags & PRIORITY) != 0 ? vec3(0.95, 0.5, 0.02) : vec3(0.86);
+		bool is_priority = (flags & PRIORITY) != 0;
+		if (edge > (is_priority ? 0.39 : 0.45)) {
+			// A white rim, for priority a wide one in black and white checks.
+			float checks = mod(floor(UV.x * 9.0) + floor(UV.y * 9.0), 2.0);
+			s.albedo = is_priority ? mix(vec3(0.012), vec3(0.92), checks) : vec3(0.86);
 		}
 	}
+	// Signals light up the bag itself. Strap and tag keep the color of the flight, except from so far
+	// away that a bag is little more than its lid.
+	vec2 grain = fwidth(model_at.xz);
+	float lit = paint != 1 && kind != SYMBOL ? 1.0 : 0.6 * smoothstep(0.05, 0.09, max(grain.x, grain.y));
 	if ((flags & (LATE | SUSPICIOUS)) != 0) {
-		float pulse = 0.5 + 0.5 * sin(view_time * 7.0);
-		s.emission += vec3(1.0, 0.09, 0.03) * (0.25 + 0.9 * pulse);
-	}
-	if ((flags & TROUBLE) != 0) {
-		s.albedo = mix(s.albedo, vec3(0.9, 0.12, 0.01), 0.45);
-		s.emission += vec3(1.0, 0.3, 0.02) * (0.12 + 0.35 * step(0.0, sin(view_time * 9.0)));
+		vec3 light = (flags & SUSPICIOUS) != 0 ? SUSPECT : ALARM;
+		s.albedo = mix(s.albedo, light * 0.5, 0.8 * lit);
+		s.emission += light * lit * (0.12 + 0.5 * pulse_of(7.0));
+	} else if ((flags & TROUBLE) != 0) {
+		s.albedo = mix(s.albedo, vec3(0.8), 0.6 * lit * step(0.5, pulse_of(9.0)));
 	}
 	if ((flags & (LATE | HURRY)) == 0 || heat_share > 0.5) {
 		turn_grey(s.albedo, s.emission);
 	} else {
-		vec3 alarm = (flags & LATE) != 0 ? vec3(1.0, 0.05, 0.02) : vec3(1.0, 0.5, 0.02);
+		vec3 alarm = (flags & LATE) != 0 ? ALARM : vec3(0.9, 0.62, 0.4);
 		s.albedo = mix(s.albedo, alarm * 0.6, overlay_share);
 		s.emission += alarm * overlay_share * 0.7;
 	}

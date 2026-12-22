@@ -5,7 +5,8 @@
 #include "overlay.gdshaderinc"
 #include "pit_light.gdshaderinc"
 
-// Two values per line: how far its belt ran at the last snapshot and now.
+// Three values per line: how far its belt ran at the last snapshot and now, and how badly it is
+// jammed.
 global uniform sampler2D belt_travel : filter_nearest;
 global uniform float step_share;
 
@@ -15,6 +16,7 @@ varying vec3 model_at;
 varying vec3 model_facing;
 varying flat int kind;
 varying float flash;
+varying flat float jam;
 #ifdef TALL
 // The floor it stands on. Pieces that move up and down are told, all others stand on it.
 instance uniform float home = -1.0;
@@ -27,11 +29,13 @@ void vertex() {
 	kind = int(UV2.y + 0.5);
 	float since = max(view_time - INSTANCE_CUSTOM.z, 0.0);
 	flash = 0.0;
+	jam = 0.0;
 	if (kind == BELT) {
 		int line = int(INSTANCE_CUSTOM[int(UV2.x + 0.5)]);
 		if (line >= 0) {
-			vec2 ran = texelFetch(belt_travel, ivec2(line % 256, line / 256), 0).rg;
+			vec3 ran = texelFetch(belt_travel, ivec2(line % 256, line / 256), 0).rgb;
 			UV.y -= mix(ran.x, ran.y, step_share);
+			jam = ran.z;
 		}
 	} else if (kind == LAMP) {
 		flash = exp(-since * 5.0);
@@ -74,6 +78,10 @@ void fragment() {
 	if (kind == BELT) {
 		float detail = 1.0 - smoothstep(0.02, 0.07, fwidth(UV.y));
 		s = belt_surface(UV.x, UV.y, detail);
+		// A belt that stands still is lit red along both sides.
+		float side = smoothstep(0.3, 0.44, abs(UV.x - 0.5));
+		s.albedo = mix(s.albedo, ALARM * 0.6, side * jam);
+		s.emission += ALARM * side * jam * (0.7 + 0.6 * pulse_of(3.0));
 	} else {
 		s = surface_of(kind, COLOR.rgb, model_at, model_facing, flash);
 	}
