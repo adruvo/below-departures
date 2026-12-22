@@ -43,8 +43,9 @@ func test_event_text() -> void:
 	assert_str(InputGlyphs.event_text(_key(KEY_W))).is_equal("W")
 	assert_str(InputGlyphs.event_text(_button(JOY_BUTTON_A))).is_equal("A")
 	assert_str(InputGlyphs.event_text(_button(JOY_BUTTON_START))).is_equal("Start")
-	assert_str(InputGlyphs.event_text(_button(JOY_BUTTON_PADDLE1))).is_equal(
-		"Btn %d" % JOY_BUTTON_PADDLE1
+	assert_str(InputGlyphs.event_text(_button(JOY_BUTTON_PADDLE1))).is_equal("R4")
+	assert_str(InputGlyphs.event_text(_button(JOY_BUTTON_TOUCHPAD))).is_equal(
+		"Btn %d" % JOY_BUTTON_TOUCHPAD
 	)
 	assert_str(InputGlyphs.event_text(_axis(JOY_AXIS_LEFT_X, -1.0))).is_equal("LS Left")
 	assert_str(InputGlyphs.event_text(_axis(JOY_AXIS_RIGHT_Y, 1.0))).is_equal("RS Down")
