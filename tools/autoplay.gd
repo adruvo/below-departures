@@ -247,7 +247,11 @@ func _career() -> void:
 			_fail("the first airport was not finished in %d days" % MOST_DAYS)
 			return
 		await _build_and_open(game)
-	await _driver.until(func() -> bool: return _game() != null and _game() != game, 8.0)
+	# The old game is freed on the way, so only its number is remembered.
+	var old: int = game.get_instance_id()
+	await _driver.until(
+		func() -> bool: return _game() != null and _game().get_instance_id() != old, 8.0
+	)
 	await _driver.wait(1.5)
 	await _shot("second_airport")
 	game = _game()

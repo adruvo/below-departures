@@ -9,7 +9,8 @@ in the build and tested.
   and exits, scanner, second look, early store, chutes, lost and found; undo, saves, replays
 - Puddleton Regional complete, the first day of Alpine Halt
 - building with mouse, keyboard and pad: drags, copies, blueprints, rules, heat map and late bags
-- a solver bot that wins every contract; a scripted player that builds its plan by hand through the
+- a solver bot that wins every contract at least once and finishes the airport with five seeds, but
+  not every contract on every late day; a scripted player that builds its plan by hand through the
   whole first airport and the first day of the second
 - the frame budget with 60,000 bags on an RTX 3070 Ti, numbers in testing.md
 
