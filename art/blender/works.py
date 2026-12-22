@@ -383,13 +383,13 @@ def ice_rink():
             m.face([one - across, two - across, two + across, one + across], "f8fcff", "paint")
     boards_around(m, 2.98, 2.24, 0.52)
     for x, y, wide in ((-2.72, 1.98, 0.8), (2.7, 1.96, 0.9), (2.74, -1.96, 0.7), (-2.7, -1.98, 0.75), (-1.5, 2.06, 0.6), (1.7, 2.08, 0.55)):
-        m.ball((x, y, 0.17), (wide, wide * 0.7, 0.34), "f4f8fb", "cloth", 9)
+        m.ball((x, y, 0.17), (wide, wide * 0.7, 0.34), "f4f8fb", "cloth", 8)
     snowy_fir(m, 0, 0.1, 2.75, ("ff6b57", BULB, "7fc4ff", BULB))
     poles = [(-2.98, -2.24), (0, 2.34), (2.98, -2.24), (2.98, 2.24), (-2.98, 2.24)]
     for x, y in poles:
         m.tube((x, y, 0.1), (x, y, 2.35), 0.055, WOOD, "wood", 8, 0.04)
         m.ball((x, y, 2.42), (0.17, 0.17, 0.17), BULB, "lamp", 8)
-        m.ball((x, y, 0.62), (0.3, 0.3, 0.12), "f4f8fb", "cloth", 8)
+        m.ball((x, y, 0.62), (0.3, 0.3, 0.12), "f4f8fb", "cloth", 7)
     colors = (BULB, "ff8a6b", BULB, "8fd0ff")
     for index, (x, y) in enumerate(poles):
         string_of_lights(m, (x, y, 2.32), (0, 0.1, 2.95), 0.3, 9, colors, 0.1, index)
@@ -439,9 +439,9 @@ def ring_float(m, x, y, z, color, turn=0.0, tilt=0.0, radius=0.27):
 def swimmer(m, x, y, z, turn, skin, hair, suit):
     """Only what looks out of the water."""
     m.at(x, y, z, turn)
-    m.ball((0, 0, 0.03), (0.19, 0.29, 0.22), suit, "cloth", 9)
-    m.ball((0, 0, 0.2), (0.2, 0.2, 0.21), SKIN[skin], "cloth", 10)
-    m.ball((-0.015, 0, 0.235), (0.212, 0.212, 0.18), hair, "cloth", 10)
+    m.ball((0, 0, 0.03), (0.19, 0.29, 0.22), suit, "cloth", 7)
+    m.ball((0, 0, 0.2), (0.2, 0.2, 0.21), SKIN[skin], "cloth", 8)
+    m.ball((-0.015, 0, 0.235), (0.212, 0.212, 0.18), hair, "cloth", 8)
     for side in (-1, 1):
         m.tube((0, side * 0.1, 0.07), (0.15, side * 0.2, 0.05), 0.04, SKIN[skin], "cloth", 5)
     m.at()
@@ -480,9 +480,9 @@ def water_slide():
         m.at()
     # The tower: a mast, a platform with a striped roof, stairs behind it.
     cx, cy, top = -1.35, 1.0, 3.3
-    m.tube((cx, cy, 0.12), (cx, cy, 5.0), 0.13, LIME, "paint", 14)
+    m.tube((cx, cy, 0.12), (cx, cy, 5.0), 0.13, LIME, "paint", 12)
     for step in range(9):
-        m.tube((cx, cy, 0.3 + step * 0.42), (cx, cy, 0.46 + step * 0.42), 0.136, BLUE, "paint", 14)
+        m.tube((cx, cy, 0.3 + step * 0.42), (cx, cy, 0.46 + step * 0.42), 0.136, BLUE, "paint", 12)
     m.tube((cx, cy, 0.12), (cx, cy, 0.3), 0.36, LIME, "cloth", 16, 0.24)
     m.tube((cx, cy, top - 0.1), (cx, cy, top), 0.86, WOOD, "wood", 16)
     m.tube((cx, cy, top - 0.18), (cx, cy, top - 0.1), 0.9, BLUE, "paint", 16)
@@ -553,7 +553,7 @@ def water_slide():
     end = Vector(path[-1][0]) + ahead * 0.25
     for step in range(11):
         a = step * 0.62
-        m.ball((end.x + math.cos(a) * 0.3, end.y + math.sin(a) * 0.25, 0.37), (0.24, 0.22, 0.12 + 0.07 * (step % 3)), "eefcff", "cloth", 6)
+        m.ball((end.x + math.cos(a) * 0.3, end.y + math.sin(a) * 0.25, 0.37), (0.24, 0.22, 0.12 + 0.07 * (step % 3)), "eefcff", "cloth", 5)
     # Somebody comes down in a ring, somebody stands at the top and thinks about it.
     (x, y, z), heading = path[22]
     ring_float(m, x, y, z + 0.24, "f2b23c", heading, 6)
@@ -601,8 +601,8 @@ def horse(coat, mane, saddle):
     """One that has run in circles since 1911. It looks along +x, its pole goes through the middle."""
     m = Model("horse")
     m.ball((0, 0, 0.62), (0.72, 0.29, 0.34), coat, "shell", 10)
-    m.ball((0.22, 0, 0.66), (0.32, 0.28, 0.36), coat, "shell", 8)
-    m.tube((0.26, 0, 0.7), (0.47, 0, 1.05), 0.14, coat, "shell", 9, 0.085)
+    m.ball((0.22, 0, 0.66), (0.32, 0.28, 0.36), coat, "shell", 7)
+    m.tube((0.26, 0, 0.7), (0.47, 0, 1.05), 0.14, coat, "shell", 7, 0.085)
     m.at(0.55, 0, 1.06, 0, 38)
     m.ball((0, 0, 0), (0.36, 0.15, 0.18), coat, "shell", 8)
     m.ball((0.14, 0, -0.01), (0.12, 0.12, 0.13), "e9cfae", "shell", 6)
@@ -618,7 +618,7 @@ def horse(coat, mane, saddle):
         m.tube((x, side, 0.56), (knee[0], side, knee[1]), 0.07, coat, "shell", 5, 0.045)
         m.tube((knee[0], side, knee[1]), (hoof[0], side, hoof[1]), 0.042, coat, "shell", 5, 0.035)
         m.box((hoof[0], side, hoof[1] - 0.01), (0.09, 0.08, 0.08), "3b2a1e", "shell", 0)
-    m.ball((-0.02, 0, 0.76), (0.36, 0.31, 0.12), saddle, "cloth", 7)
+    m.ball((-0.02, 0, 0.76), (0.36, 0.31, 0.12), saddle, "cloth", 6)
     m.box((-0.02, 0, 0.66), (0.26, 0.31, 0.16), saddle, "cloth", 0)
     m.box((-0.02, 0, 0.6), (0.28, 0.315, 0.035), BRASS, "metal", 0)
     m.box((-0.18, 0, 0.84), (0.05, 0.2, 0.1), saddle, "cloth", 0)
@@ -675,7 +675,7 @@ def carousel_ride():
         m.box((0, 0, 1.6), (0.06, 0.45, 2.3), IVORY if step % 2 else WINE, "shell", 0)
         m.box((0.03, 0, 1.6), (0.03, 0.31, 1.5), "bfd3d6" if step % 2 else "e9c877", "shell" if step % 2 == 0 else "glass", 0)
         m.box((0.045, 0.225, 1.6), (0.05, 0.045, 2.35), BRASS, "metal", 0)
-        m.ball((0.07, 0, 2.55), (0.11, 0.11, 0.11), BULB, "lamp", 7)
+        m.ball((0.07, 0, 2.55), (0.11, 0.11, 0.11), BULB, "lamp", 5)
         m.at()
     # Under the roof it glows.
     m.tube((0, 0, rim - 0.12), (0, 0, rim - 0.1), 1.95, IVORY, "paint", 24)
@@ -697,7 +697,7 @@ def carousel_ride():
         bow = [(0.06, wide / 2 * math.cos(math.pi * s / 6), -0.14 - 0.15 * math.sin(math.pi * s / 6)) for s in range(7)]
         facets(m, [bow[::-1], bow], IVORY if step % 2 else WINE, "paint")
         m.box((0.06, 0, 0.0), (0.03, 0.17, 0.17), BRASS if step % 2 else BOTTLE, "shell", 0)
-        m.ball((0.09, wide / 2, 0.02), (0.13, 0.13, 0.13), BULB, "lamp", 6)
+        m.ball((0.09, wide / 2, 0.02), (0.13, 0.13, 0.13), BULB, "lamp", 5)
         m.ball((0.09, 0, -0.24), (0.085, 0.085, 0.085), BULB, "lamp", 5)
         m.at()
         m.ball((math.cos(a) * 1.47, math.sin(a) * 1.47, rim + 0.44), (0.1, 0.1, 0.1), BULB, "lamp", 5)
@@ -718,7 +718,7 @@ def carousel_ride():
         a = math.tau * index / 8
         lift = 0.13 * math.sin(index * 2.4)
         x, y, turn = math.cos(a) * 1.68, math.sin(a) * 1.68, math.degrees(a) + 90
-        m.tube((x, y, low), (x, y, rim - 0.1), 0.026, BRASS, "metal", 7)
+        m.tube((x, y, low), (x, y, rim - 0.1), 0.026, BRASS, "metal", 6)
         if look:
             insert(m, horse(*look), x, y, low + 0.08 + lift, turn, size=1.04)
         else:

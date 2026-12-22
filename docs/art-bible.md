@@ -291,7 +291,7 @@ What money buys because it is lovely. They stand in the departures hall upstairs
 apron, never over the machine, and clear of the lines at the desks (`airport_look_test.gd` checks that). Up
 there they may wear full color; the people and the bags below stay the strongest thing in the pit. Each has
 one silhouette that is read from the play camera, something alive in it, a joke for who comes closer, and
-lamps, so that it is a warm island at night. A landmark has about 12,000 triangles, one with a moving part
+lamps, so that it is a warm island at night. A landmark stays under 12,000 triangles, one with a moving part
 that much for each of its two parts.
 
 | Airport | Landmark | Silhouette, life, joke |
