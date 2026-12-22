@@ -72,6 +72,7 @@ func set_up(new_airport: Airport) -> void:
 	add_child(_weather)
 	var ceiling: Vector2 = Vector2(ground.width(), airport.size.y)
 	_weather.set_up(look.word("weather"), ceiling, GroundView.WEST, ground.depth())
+	_weather.add_steam(look.scenery(), airport.size.x)
 	add_child(mishaps)
 	add_child(trouble)
 	trouble.set_up(airport)

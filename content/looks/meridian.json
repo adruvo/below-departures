@@ -1,0 +1,79 @@
+{
+  "walls": [
+    "meridian/wall_fountain_a", "meridian/wall_window_a", "meridian/wall_globe_a", "meridian/wall_clock_a",
+    "meridian/wall_letter_a", "meridian/wall_flap_a", "meridian/wall_lift_a", "meridian/wall_figure_a",
+    "meridian/wall_lift_b", "meridian/wall_flap_b", "meridian/wall_fountain_b", "meridian/wall_figure_b",
+    "meridian/wall_letter_b", "meridian/wall_window_b", "meridian/wall_globe_b", "meridian/wall_clock_b",
+    "meridian/wall_globe_c", "meridian/wall_clock_c", "meridian/wall_lift_c", "meridian/wall_window_c",
+    "meridian/wall_letter_c", "meridian/wall_figure_c", "meridian/wall_fountain_c", "meridian/wall_flap_c",
+    "meridian/wall_fountain_d", "meridian/wall_figure_d", "meridian/wall_globe_d", "meridian/wall_flap_d",
+    "meridian/wall_letter_d", "meridian/wall_clock_d", "meridian/wall_lift_d", "meridian/wall_window_d"
+  ],
+  "walls_with_furniture": [
+    "meridian/wall_fountain_a", "meridian/wall_fountain_b", "meridian/wall_fountain_c", "meridian/wall_fountain_d",
+    "meridian/wall_globe_a", "meridian/wall_globe_b", "meridian/wall_globe_c", "meridian/wall_globe_d",
+    "meridian/wall_lift_a", "meridian/wall_lift_b", "meridian/wall_lift_c", "meridian/wall_lift_d"
+  ],
+  "wall_plain": "meridian/wall_plain",
+  "wall_lamp": "",
+  "pillar": "meridian/pillar",
+  "lamp": "meridian/lamp",
+  "kerb": "f0b93a",
+  "leftovers": ["meridian/marble_slabs", "meridian/crated_statue", "meridian/carpet_rolls", "meridian/column_drums", "pallet", "meridian/chandelier", "meridian/marble_slabs", "crates", "meridian/carpet_rolls", "meridian/column_drums"],
+  "decor": ["meridian/luggage_trolley", "meridian/planter", "meridian/globe", "meridian/ropes", "meridian/luggage_trolley", "meridian/planter", "meridian/carpet_rolls", "meridian/globe", "meridian/luggage_trolley", "meridian/planter", "meridian/ropes", "meridian/piano", "meridian/marble_slabs"],
+  "front": "meridian/vault_front",
+  "bench": "meridian/velvet_bench",
+  "plant": "meridian/planter",
+  "desk": "2142b5",
+  "board": "141d42",
+  "letters": "f0b93a",
+  "floor": {
+    "pattern": 11, "low": "87888a", "high": "b4b1ab", "bare_low": "78736c", "bare_high": "9f988e",
+    "gloss": 0.9, "emblem": 9, "emblem_color": "566080", "inlay": "8f8064"
+  },
+  "land": {
+    "slab_low": "b4b1aa", "slab_high": "cbc7bd", "land_low": "3f7a35", "land_high": "5f9a48",
+    "mown": 0.5, "hall_low": "bdb6a8", "hall_high": "dcd8cf", "depth": 53.0,
+    "water_from": -24.6, "water_color": "2370b8", "city": 1.0
+  },
+  "sky": {
+    "high_day": "3f86e0", "low_day": "d9ecfa", "low_dusk": "ff9f73", "table_day": "2c5c94"
+  },
+  "light": {
+    "noon": "fffaf0", "low": "ffc58f", "strength": 1.5, "shade": 0.66,
+    "lamp": "ffe6c6", "pool": [2.0, 1.2], "fill": [0.95, 0.85]
+  },
+  "weather": "",
+  "scenery": [
+    {"model": "meridian/colossus", "from": "west", "at": [-9.0, -13.0], "turn": -90},
+    {"model": "meridian/monument", "from": "west", "at": [27.0, -33.0], "turn": 0},
+    {"model": "meridian/saucer_tower", "from": "east", "at": [-24.0, -33.0], "turn": 0},
+    {"model": "meridian/meridian_line", "from": "west", "at": [64.0, 0.0], "turn": 0},
+    {"model": "meridian/quay", "from": "west", "at": [-36.25, -24.1], "turn": 0},
+    {"model": "meridian/quay", "from": "west", "at": [0.25, -24.1], "turn": 0},
+    {"model": "meridian/quay", "from": "west", "at": [36.75, -24.1], "turn": 0},
+    {"model": "meridian/quay", "from": "west", "at": [73.25, -24.1], "turn": 0},
+    {"model": "meridian/quay", "from": "west", "at": [109.75, -24.1], "turn": 0},
+    {"model": "meridian/quay", "from": "west", "at": [146.25, -24.1], "turn": 0},
+    {"model": "meridian/viaduct", "from": "west", "at": [-36.25, -42.4], "turn": 0},
+    {"model": "meridian/viaduct", "from": "west", "at": [0.25, -42.4], "turn": 0},
+    {"model": "meridian/viaduct", "from": "west", "at": [36.75, -42.4], "turn": 0},
+    {"model": "meridian/viaduct", "from": "west", "at": [73.25, -42.4], "turn": 0},
+    {"model": "meridian/viaduct", "from": "west", "at": [109.75, -42.4], "turn": 0},
+    {"model": "meridian/viaduct", "from": "west", "at": [146.25, -42.4], "turn": 0},
+    {"model": "meridian/skyline_b", "from": "west", "at": [-36.25, -48.2], "turn": 0},
+    {"model": "meridian/skyline_a", "from": "west", "at": [0.25, -48.2], "turn": 0},
+    {"model": "meridian/skyline_b", "from": "west", "at": [36.75, -48.2], "turn": 0},
+    {"model": "meridian/skyline_a", "from": "west", "at": [73.25, -48.2], "turn": 0},
+    {"model": "meridian/skyline_b", "from": "west", "at": [109.75, -48.2], "turn": 0},
+    {"model": "meridian/skyline_a", "from": "west", "at": [146.25, -48.2], "turn": 0},
+    {"model": "meridian/train", "from": "west", "at": [48.0, -42.4], "turn": 0},
+    {"model": "meridian/bridge", "from": "west", "at": [10.0, -33.2], "turn": 0},
+    {"model": "meridian/bridge", "from": "east", "at": [-9.0, -33.2], "turn": 0},
+    {"model": "meridian/fountain", "from": "west", "at": [46.0, -33.0], "turn": 0},
+    {"model": "meridian/fountain", "from": "west", "at": [82.0, -33.0], "turn": 0},
+    {"model": "meridian/globe", "from": "west", "at": [-4.0, -6.0], "turn": 0},
+    {"model": "stairs", "from": "west", "at": [-3.6, -4.6], "turn": 14}
+  ],
+  "trees": ["meridian/tree_cypress", "meridian/tree_topiary", "meridian/tree_cypress"]
+}

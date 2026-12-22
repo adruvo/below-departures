@@ -25,6 +25,8 @@ uniform float gloss = 0.7;
 uniform sampler2D symbols : source_color, filter_linear_mipmap;
 uniform int emblem = 0;
 uniform vec3 emblem_color : source_color;
+// Lines let into the floor, for the patterns that have some.
+uniform vec3 inlay : source_color = vec3(0.6, 0.45, 0.2);
 uniform vec2 emblem_at;
 uniform float emblem_size = 7.0;
 // Fields before the gates, at most eight, x and z. Unused ones lie far away.
@@ -153,6 +155,8 @@ void fragment() {
 		sealed = lay_lanes(sealed, spot);
 	}
 	sealed *= 1.0 - 0.45 * joint;
+	float inlaid = floor_inlay(pattern, spot);
+	sealed = mix(sealed, inlay * (0.8 + 0.4 * cloud), inlaid);
 	vec2 on_emblem = (spot - emblem_at) / emblem_size + 0.5;
 	if (on_emblem == clamp(on_emblem, 0.0, 1.0)) {
 		vec2 place = vec2(float(emblem % 8), float(emblem / 8));

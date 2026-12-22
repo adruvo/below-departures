@@ -104,6 +104,15 @@ cross the border through `convert.rs`. A rule in there is in the wrong crate.
   those people queue. `pools`, `growth` and a `runway` belong to the land, `spin` and `up` to scenery.
 - `WeatherView` knows `snow`, `rain`, `mist` (sheets of fog on the ground) and `sand` (drifting sand and
   hot air). The sheets lie over the apron and never over the pit.
+- Bags are the only strong color in the hall. `calm()` in `art/blender/forms.py` takes saturation out of
+  everything near the floor and gives it back towards the top of the walls; signs are added after it. The
+  floor and the light of the lamps of an airport stay pale for the same reason. The four piers of Meridian
+  differ by letter, by the form of the marks on the wall and by their light, not only by color.
+- A look can ask for more than its models: `aurora` (northern lights, `AuroraView` and `aurora.gdshaderinc`,
+  in land and sky), `frozen` and `blowing` (ice on the water, snow that drifts over the ground), `city`
+  (lights of a city on the water), `inlay` (lines in floor pattern 11), `sunrise`, `sunset` and `highest`
+  (the way of the sun), weather `drift`, and `steam` (place of the outlet: along, up, aside) of a thing in the
+  scenery. Without them everything looks as before.
 - `Materials`, `ModelLibrary` and `Prop` are the only places that load models and shaders.
 - `DayLight` owns sun, sky and the quality levels. The shadows of the sun have two splits and reach twice
   as far as the camera is away, because it always looks down from a distance. From more than 200 fields

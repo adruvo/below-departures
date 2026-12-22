@@ -1,0 +1,63 @@
+{
+  "walls": ["aurora/wall_porthole", "aurora/wall_gear", "aurora/wall_map", "aurora/wall_heating", "aurora/wall_twins", "aurora/wall_radio", "aurora/wall_hides", "aurora/wall_hatch", "aurora/wall_greens", "aurora/wall_porthole", "aurora/wall_bunk", "aurora/wall_twins", "aurora/wall_heating", "aurora/wall_hides"],
+  "walls_with_furniture": ["aurora/wall_gear", "aurora/wall_heating", "aurora/wall_radio", "aurora/wall_greens", "aurora/wall_bunk", "aurora/wall_hatch"],
+  "wall_plain": "aurora/wall_plain",
+  "wall_lamp": "",
+  "pillar": "aurora/pillar",
+  "lamp": "aurora/lamp",
+  "kerb": "f4f9fd",
+  "leftovers": ["aurora/drift", "aurora/cases", "aurora/drums", "aurora/drift", "aurora/dog_sled", "aurora/ice_cores", "aurora/drift", "aurora/snowmobile", "aurora/cases", "aurora/drums"],
+  "decor": ["aurora/huskies", "aurora/ice_cores", "aurora/cases", "aurora/stove", "aurora/drums", "aurora/planter", "aurora/dog_sled", "aurora/snowmobile"],
+  "front": "aurora/module_front",
+  "bench": "aurora/hide_bench",
+  "plant": "aurora/planter",
+  "desk": "f2601c",
+  "board": "1c3550",
+  "letters": "ffffff",
+  "floor": {
+    "pattern": 10, "low": "87827b", "high": "b1aba1", "bare_low": "9fb4c4", "bare_high": "dbe7ef",
+    "gloss": 0.55, "emblem": 24, "emblem_color": "a8816c"
+  },
+  "land": {
+    "slab_low": "7c8894", "slab_high": "98a4af", "land_low": "d3e0ec", "land_high": "f6fafd",
+    "mown": 0.0, "cover": 0.4, "cover_color": "eef5fb", "hall_low": "59676f", "hall_high": "74838b", "depth": 48.0,
+    "water_from": -23.4, "water_color": "3f86a8", "frozen": 1.0, "blowing": 0.35,
+    "aurora": 0.6, "aurora_low": "12ff86", "aurora_high": "7c2cff"
+  },
+  "sky": {
+    "high_day": "6fa3d8", "low_day": "f3ddc4", "low_dusk": "ff9a6b", "table_day": "8fa9bd",
+    "aurora": 1.0, "aurora_low": "12ff86", "aurora_high": "7c2cff"
+  },
+  "light": {
+    "noon": "ffd093", "low": "ff8f4a", "strength": 2.1, "shade": 0.55,
+    "sunrise": 6.5, "sunset": 18.0, "highest": 27.0,
+    "lamp": "ffdcb4", "pool": [2.1, 1.7], "fill": [0.95, 0.85]
+  },
+  "weather": "drift",
+  "scenery": [
+    {"model": "aurora/station", "from": "west", "at": [-8.4, -14.6], "turn": 0},
+    {"model": "aurora/pole", "from": "west", "at": [-9.0, -6.0], "turn": 0},
+    {"model": "aurora/radio_mast", "from": "west", "at": [-13.6, -26.5], "turn": 20},
+    {"model": "aurora/icebreaker", "from": "west", "at": [21.0, -30.0], "turn": 11},
+    {"model": "aurora/greenhouse", "from": "east", "at": [-6.0, -25.4], "turn": -70},
+    {"model": "aurora/well", "from": "east", "at": [-17.0, -22.4], "turn": 0, "steam": [1.1, 3.4, 0.0]},
+    {"model": "aurora/generator", "from": "east", "at": [-21.4, -21.6], "turn": 8},
+    {"model": "aurora/fells", "from": "west", "at": [19.0, -42.6], "turn": 0},
+    {"model": "aurora/fells", "from": "west", "at": [-52.0, -43.6], "turn": 0},
+    {"model": "aurora/fells", "from": "east", "at": [35.0, -43.6], "turn": 0},
+    {"model": "aurora/iceberg_flat", "from": "west", "at": [-26.0, -31.0], "turn": 40},
+    {"model": "aurora/iceberg_tall", "from": "east", "at": [12.0, -30.0], "turn": -70},
+    {"model": "aurora/iceberg_tall", "from": "east", "at": [-15.0, -33.0], "turn": 30},
+    {"model": "aurora/iceberg_flat", "from": "west", "at": [3.0, -33.5], "turn": -15},
+    {"model": "aurora/dish", "from": "west", "at": [-3.4, -21.4], "turn": -60},
+    {"model": "aurora/husky_team", "from": "west", "at": [6.4, -21.2], "turn": 6},
+    {"model": "aurora/snowcat", "from": "west", "at": [15.5, -21.2], "turn": 172},
+    {"model": "aurora/tent", "from": "west", "at": [11.6, -26.4], "turn": 40},
+    {"model": "aurora/tent", "from": "west", "at": [9.6, -27.6], "turn": -30},
+    {"model": "aurora/drift", "from": "west", "at": [-4.6, -8.6], "turn": 20},
+    {"model": "aurora/drift", "from": "west", "at": [27.0, -21.2], "turn": -8},
+    {"model": "aurora/drift", "from": "east", "at": [-1.8, -15.0], "turn": 80},
+    {"model": "stairs", "from": "west", "at": [-3.6, -4.6], "turn": 14}
+  ],
+  "trees": ["aurora/route_marker"]
+}
