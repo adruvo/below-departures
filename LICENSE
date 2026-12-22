@@ -1,0 +1,12 @@
+Copyright (c) 2026 Adruvo. All rights reserved.
+
+The source is public so that it can be read. No permission is granted to use, copy, modify or
+distribute the game, its code or its assets without prior written permission of the copyright
+holder.
+
+Third party components keep their own licenses:
+- addons/gdUnit4: MIT, see addons/gdUnit4/LICENSE
+- addons/godotsteam: MIT, see addons/godotsteam/license.md
+- assets/fonts/Overpass-Variable.ttf, assets/fonts/OverpassMono-Variable.ttf:
+  SIL Open Font License 1.1, see assets/fonts/OFL.txt
+- Rust crates listed in native/Cargo.lock: MIT, Apache-2.0 or MPL-2.0, each in its own package

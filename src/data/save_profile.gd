@@ -1,0 +1,121 @@
+class_name SaveProfile
+extends RefCounted
+## Typed access to the save data, so views never touch raw keys.
+
+
+## Text of the simulation at this airport, "" when it was never played.
+static func world(data: Dictionary, airport: String) -> String:
+	return str(_airport(data, airport).get("world", ""))
+
+
+## Stores the state of an airport and makes it the one "Continue" opens.
+static func store_world(
+	data: Dictionary, airport: String, text: String, day: int, finished: bool, medals: Array
+) -> void:
+	_part(data, "airports")[airport] = {
+		"world": text, "day": day, "finished": finished, "medals": medals
+	}
+	open_airport(data, airport)
+
+
+## Makes an airport the one "Continue" opens.
+static func open_airport(data: Dictionary, airport: String) -> void:
+	data["current"] = airport
+
+
+## A new career. Blueprints stay, they belong to the player.
+static func start_over(data: Dictionary) -> void:
+	data["airports"] = {}
+	data["hints"] = []
+	data["current"] = ""
+
+
+## The airport played last, "" for a new player.
+static func current(data: Dictionary) -> String:
+	return str(data.get("current", ""))
+
+
+static func day(data: Dictionary, airport: String) -> int:
+	return _int_of(_airport(data, airport).get("day", 1))
+
+
+static func is_finished(data: Dictionary, airport: String) -> bool:
+	return _airport(data, airport).get("finished", false) == true
+
+
+## Bronze 1, silver 2, gold 3 for on time, compact and energy.
+static func medals(data: Dictionary, airport: String) -> PackedInt32Array:
+	var result: PackedInt32Array = [0, 0, 0]
+	var stored: Variant = _airport(data, airport).get("medals")
+	if stored is Array:
+		var items: Array = stored
+		for index: int in mini(items.size(), result.size()):
+			result[index] = _int_of(items[index])
+	return result
+
+
+## The first airport is always open, each other one when the airport before it is finished.
+static func is_open(data: Dictionary, airport: String) -> bool:
+	var index: int = GameConfig.AIRPORTS.find(airport)
+	return index == 0 or (index > 0 and is_finished(data, GameConfig.AIRPORTS[index - 1]))
+
+
+## Each one {name, parts}; parts as the simulation describes them.
+static func blueprints(data: Dictionary) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	var stored: Variant = data.get("blueprints")
+	if stored is Array:
+		var items: Array = stored
+		for item: Variant in items:
+			if item is Dictionary:
+				var blueprint: Dictionary = item
+				result.append(blueprint)
+	return result
+
+
+static func store_blueprints(data: Dictionary, blueprints_now: Array[Dictionary]) -> void:
+	data["blueprints"] = blueprints_now
+
+
+static func has_seen_hint(data: Dictionary, hint: String) -> bool:
+	return _hints(data).has(hint)
+
+
+static func mark_hint(data: Dictionary, hint: String) -> void:
+	var seen: Array = _hints(data)
+	if not seen.has(hint):
+		seen.append(hint)
+	data["hints"] = seen
+
+
+static func _hints(data: Dictionary) -> Array:
+	var stored: Variant = data.get("hints")
+	if stored is Array:
+		var hints: Array = stored
+		return hints
+	return []
+
+
+static func _airport(data: Dictionary, airport: String) -> Dictionary:
+	var stored: Variant = _part(data, "airports").get(airport)
+	if stored is Dictionary:
+		var result: Dictionary = stored
+		return result
+	return {}
+
+
+static func _part(data: Dictionary, key: String) -> Dictionary:
+	var stored: Variant = data.get(key)
+	if stored is Dictionary:
+		var part: Dictionary = stored
+		return part
+	var fresh: Dictionary = {}
+	data[key] = fresh
+	return fresh
+
+
+static func _int_of(value: Variant) -> int:
+	if value is int or value is float:
+		var number: float = value
+		return int(number)
+	return 0
