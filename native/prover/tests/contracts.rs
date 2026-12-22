@@ -2,6 +2,7 @@
 
 use std::path::Path;
 use std::sync::Arc;
+use std::thread;
 
 use prover::bot::{self, Wish};
 use sim::content::Content;
@@ -20,19 +21,27 @@ fn content(airport: &str) -> Arc<Content> {
 
 fn each_contract_is_met(airport: &str, seed: u64) {
     let content = content(airport);
-    let mut problems = Vec::new();
-    for contract in &content.airport.contracts {
+    let is_never_won = |contract: &&str| {
         let is_won = |keeps_room: &bool| {
-            let wish = Wish { contract: &contract.id, keeps_room: *keeps_room };
+            let wish = Wish { contract, keeps_room: *keeps_room };
             let career = bot::play(Arc::clone(&content), seed, Some(wish), DAYS);
             let mut reports = career.reports.iter().flat_map(|report| &report.contracts);
-            reports.any(|report| report.contract == contract.id && report.met)
+            reports.any(|report| report.contract == *contract && report.met)
         };
-        match [false, true].into_iter().find(is_won) {
-            Some(room) => println!("{airport} seed {seed}: {} won, kept room {room}", contract.id),
-            None => problems.push(contract.id.clone()),
-        }
-    }
+        let room = [false, true].into_iter().find(is_won);
+        println!("{airport} seed {seed}: {contract} won with room kept {room:?}");
+        room.is_none()
+    };
+    let problems: Vec<&str> = thread::scope(|scope| {
+        let careers: Vec<_> = content
+            .airport
+            .contracts
+            .iter()
+            .map(|contract| contract.id.as_str())
+            .map(|contract| scope.spawn(move || is_never_won(&contract).then_some(contract)))
+            .collect();
+        careers.into_iter().filter_map(|career| career.join().expect("the bot plays on")).collect()
+    });
     assert!(problems.is_empty(), "never on target: {problems:?}");
 }
 

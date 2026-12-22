@@ -126,9 +126,10 @@ held, asks the simulation for a plan (`plan_belts`, `plan_ring`, `plan_machine`,
 places it. `BuildView` draws plan, price and refusal. None of the three knows the others' business,
 so `BuildTool` is tested without a scene.
 
-`Game` connects tool, view, panels, onboarding, night pages, sound and save. `NightFlow` leads from
-report to contracts to unlocks. Whether the goal is new is written in the report by the simulation, never
-read from the profile: that may have been saved while the report was open. `Improvement` then shows the place that the tip of the report is about. `Onboarding` watches the airport and shows one hint at a time.
+`Game` connects tool, view, panels, onboarding, night pages, sound and save. `NightFlow` leads from report
+to contracts to unlocks. Whether the goal is new is written in the report by the simulation, never read
+from the profile: that may have been saved while the report was open. `Improvement` then shows the place
+that the tip of the report is about. `Onboarding` watches the airport and shows one hint at a time.
 
 ## Autoloads
 

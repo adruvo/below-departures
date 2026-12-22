@@ -47,7 +47,16 @@ static func attach_if_requested(host: Node) -> void:
 		var value: String = argument(arguments, flag)
 		if value.is_empty() or not ResourceLoader.exists(TOOLS[flag]):
 			continue
+		_leave_alone(host.get_window())
 		var script: GDScript = load(TOOLS[flag])
 		var tool_node: Node = script.new()
 		tool_node.set("argument", value)
 		host.add_child.call_deferred(tool_node)
+
+
+## The window of a tool takes neither the keyboard nor the mouse from whoever works at this
+## machine. Nor can they disturb it: a window that loses focus lets go of all keys and buttons, and
+## the click that a script was just about to finish would be lost.
+static func _leave_alone(window: Window) -> void:
+	window.unfocusable = true
+	window.mouse_passthrough = true

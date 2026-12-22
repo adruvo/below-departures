@@ -35,18 +35,19 @@ Done so far:
   spiral, one floor shown at a time, sealed pouches, instruments and wet boxes
 
 - trouble announced on the board the night before: fog, gate change, broken motor, strike, football team
+- Alpine Halt and Old Harbour City have an evening wave of their own: a thousand bags wait in racks three
+  deep, and the bot leads a main belt from each hall when one does not carry it all
 - medals with today's value every night, cups in the terminal, one thing to improve named by the
   report and shown in the hall
 
 Open:
 
-- "thousands of bags on screen" is true for one airport so far, and just: Costa Mirage holds 1,300 to
-  1,800 bags at once. Alpine Halt and Old Harbour City stay under 400
-- the south of Alpine Halt and of the lower floor of Old Harbour City stays empty even on the last day
-  of the bot: half of the picture is bare floor there
+- "thousands of bags on screen" is just true: Costa Mirage holds 1,800 to 2,100 bags at once, Alpine Halt
+  and Old Harbour City about a thousand
 - the bot wins every bag at Costa Mirage: too easy for a machine, unknown for people
 - money piles up in the last days of Alpine Halt, Costa Mirage and Old Harbour City (numbers in
   gdd.md); it needs something worth buying
+- a career at Old Harbour City takes up to 90 minutes at 1x: long, if a player does not speed it up
 - Fogmoor International, Dune Gate Hub, Aurora North,
   Meridian Intercontinental, each with its new idea (see gdd.md)
 - express cart

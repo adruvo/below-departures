@@ -2,6 +2,9 @@ class_name SoftPuff
 extends RefCounted
 ## A round soft cloud that always faces the camera, for smoke and mist.
 
+## A cloud fades within this share of its size before the ground or a wall cuts it off.
+const EDGE: float = 0.35
+
 
 ## How dense a cloud is during its life: it grows out of nothing and fades again.
 static func come_and_go() -> CurveTexture:
@@ -44,6 +47,8 @@ static func mesh(size: float, color: Color) -> QuadMesh:
 	paint.vertex_color_use_as_albedo = true
 	paint.albedo_color = color
 	paint.albedo_texture = picture()
+	paint.proximity_fade_enabled = true
+	paint.proximity_fade_distance = size * EDGE
 	var quad: QuadMesh = QuadMesh.new()
 	quad.size = Vector2(size, size)
 	quad.material = paint

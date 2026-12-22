@@ -59,7 +59,8 @@ impl Style {
         GATHER + self.depth * RACK_LENGTH + 3
     }
 
-    fn row_of(self, main: usize) -> i16 {
+    /// Row of a main belt, counted from the north.
+    pub fn row_of(self, main: usize) -> i16 {
         self.main_row() + main as i16 * NEXT_MAIN
     }
 
@@ -167,10 +168,13 @@ fn wait_together(world: &World, flights: &[u8]) -> bool {
     })
 }
 
-/// The check-in halls that are used today, from north to south.
+/// The check-in halls that are used today, from north to south, whatever floor they are on.
 fn halls(world: &World) -> Vec<usize> {
+    let sources = &world.content.airport.sources;
     let used = |hall: &usize| world.flights.active().any(|(_, f)| f.source as usize == *hall);
-    (0..world.content.airport.sources.len()).filter(used).collect()
+    let mut halls: Vec<usize> = (0..sources.len()).filter(used).collect();
+    halls.sort_by_key(|hall| sources[*hall].cell.downstairs().y);
+    halls
 }
 
 pub fn early_bags(world: &World, flight: u8) -> usize {

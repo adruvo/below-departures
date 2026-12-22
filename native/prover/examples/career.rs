@@ -6,6 +6,7 @@ use std::sync::Arc;
 
 use prover::bot::{self, Wish};
 use sim::content::Content;
+use sim::part::PartKind;
 use sim::world::{Time, World};
 use sim::{Command, units};
 
@@ -19,7 +20,7 @@ fn main() {
     let keeps_room = words.next().is_some_and(|word| word == "room");
     let mut world = World::new(content(&airport), u64::from(seed));
     println!(
-        "day flights planned loaded on_time  met  peak floor money before/spent/after energy compact"
+        "day flights planned loaded on_time  met  peak (second, upstairs) floor money before/spent/after energy compact"
     );
     for _ in 0..days {
         let before = world.books.money;
@@ -31,7 +32,7 @@ fn main() {
         let Some(report) = world.report() else { break };
         let met = report.contracts.iter().filter(|contract| contract.met).count();
         println!(
-            "{:3} {:7} {:7} {:6} {:7} {:2}/{:<2} {:5} {:5} {:6}/{}/{} {} {} {:?} racks {}",
+            "{:3} {:7} {:7} {:6} {:7} {:2}/{:<2} {:5} ({}, {}) {:5} {:6}/{}/{} {} {} {:?} racks {} scanners {} mains {}",
             report.day,
             report.flights.len(),
             report.planned,
@@ -39,19 +40,19 @@ fn main() {
             report.on_time,
             met,
             report.contracts.len(),
-            peak.0,
-            peak.1,
+            peak.bags,
+            peak.second,
+            peak.upstairs,
+            peak.average,
             before,
             i64::from(before) - i64::from(built),
             world.books.money,
             report.energy,
             report.compact,
             report.medals,
-            world
-                .layout
-                .iter()
-                .filter(|(_, part)| part.spec.kind == sim::part::PartKind::Store)
-                .count(),
+            count(&world, PartKind::Store),
+            count(&world, PartKind::Scanner),
+            count(&world, PartKind::Reader),
         );
         let short: Vec<String> = report
             .flights
@@ -76,11 +77,27 @@ fn main() {
     );
 }
 
-/// Most bags below ground at once, and the average over the day.
-fn watch_day(world: &mut World) -> (usize, usize) {
-    let (mut peak, mut sum, mut steps) = (0, 0, 0);
+fn count(world: &World, kind: PartKind) -> usize {
+    world.layout.iter().filter(|(_, part)| part.spec.kind == kind).count()
+}
+
+/// How full it gets below ground.
+#[derive(Default)]
+struct Peak {
+    /// Most bags at once, and the second of the day it happened.
+    bags: usize,
+    second: u32,
+    /// Most bags at once that could not get into the hall yet.
+    upstairs: usize,
+    /// Bags below, averaged over the day.
+    average: usize,
+}
+
+fn watch_day(world: &mut World) -> Peak {
+    let mut peak = Peak::default();
+    let (mut sum, mut steps) = (0, 0);
     if world.apply(Command::OpenDay).is_err() {
-        return (0, 0);
+        return peak;
     }
     while world.time == Time::Day {
         bot::tend(world);
@@ -89,11 +106,15 @@ fn watch_day(world: &mut World) -> (usize, usize) {
         world.drain_motions();
         let waiting: usize = world.queues.iter().map(|queue| queue.len()).sum();
         let below = world.bags.len() - waiting;
-        peak = peak.max(below);
+        peak.upstairs = peak.upstairs.max(waiting);
+        if below > peak.bags {
+            (peak.bags, peak.second) = (below, steps as u32 / units::TICKS_PER_SECOND);
+        }
         sum += below;
         steps += 1;
     }
-    (peak, sum / steps.max(1))
+    peak.average = sum / steps.max(1);
+    peak
 }
 
 fn content(airport: &str) -> Arc<Content> {

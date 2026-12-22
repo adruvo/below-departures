@@ -1,7 +1,7 @@
 //! The plan of a baggage hall with security. Every check-in hall shares its bags out over a few
 //! scanner lanes, more of them the more bags it has; a bag that raises the alarm leaves its
 //! scanner to the side, takes the second look and joins its lane again. Sealed bags pass all
-//! scanners by. What is clean meets on the main belt of [`crate::comb`].
+//! scanners by. What is clean meets on the main belt of [`crate::comb`], or each hall has its own.
 //!
 //! ```text
 //!      +->---- pouches ------+
@@ -136,7 +136,9 @@ fn lanes_more(world: &World, halls: &[Hall], index: usize) -> Vec<Vec<Hall>> {
 fn with_lanes(world: &World, style: Style, halls: &[Hall]) -> Vec<PartSpec> {
     let has_way_down = halls.iter().any(Hall::is_upstairs);
     let start = if has_way_down { LANDING } else { GATHER };
-    let mut place = comb::branches(world, style, start + 1);
+    let ways = ways(style, halls, start);
+    let end = ways.iter().map(|way| way.column).max().unwrap_or(start);
+    let mut place = comb::branches(world, style, end + 1);
     for hall in halls {
         place.extend(leg(style.main, &[(DOOR, hall.row), (SHARE, hall.row)]));
         for lane in &hall.lanes {
@@ -153,18 +155,82 @@ fn with_lanes(world: &World, style: Style, halls: &[Hall]) -> Vec<PartSpec> {
             place.extend(leg(style.main, &[(GATHER, hall.row), (LANDING, hall.row)]));
         }
     }
-    let ends: Vec<i16> = if has_way_down {
-        halls.iter().map(|hall| Cell::new(0, hall.row).downstairs().y).collect()
-    } else {
-        halls.iter().flat_map(|hall| hall.lanes.iter().copied()).collect()
-    };
-    for end in [ends.iter().min(), ends.iter().max()].into_iter().flatten() {
-        for spec in leg(style.main, &[(start, *end), (start, style.main_row())]) {
+    for way in ways {
+        for spec in way.belts(style.main, start, end) {
             put(&mut place, spec);
         }
     }
-    put(&mut place, PartSpec::new(style.main, Cell::new(start, style.main_row()), Dir::East));
     place
+}
+
+/// The way of clean bags to a main belt: they come together in column `start` and leave it as near
+/// to their main belt as they can.
+struct Way {
+    first: i16,
+    last: i16,
+    main_row: i16,
+    /// Where it goes up or down to the main belt.
+    column: i16,
+}
+
+impl Way {
+    fn exit(&self) -> i16 {
+        self.main_row.clamp(self.first, self.last)
+    }
+
+    fn belts(&self, belt: PartKind, start: i16, end: i16) -> Vec<PartSpec> {
+        let exit = (start, self.exit());
+        let mut belts = leg(belt, &[(start, self.first), exit]);
+        belts.extend(leg(belt, &[(start, self.last), exit]));
+        let row = self.main_row;
+        belts.extend(leg(belt, &[exit, (self.column, exit.1), (self.column, row), (end + 1, row)]));
+        belts
+    }
+}
+
+/// One way for all halls, or one for each of them. Those that go down leave column `start` the
+/// further to the east the further north they are, those that go up the other way round: so none
+/// of them crosses another one.
+fn ways(style: Style, halls: &[Hall], start: i16) -> Vec<Way> {
+    let has_way_down = halls.iter().any(Hall::is_upstairs);
+    let mut ways: Vec<Way> = halls
+        .iter()
+        .map(|hall| {
+            let landing = Cell::new(0, hall.row).downstairs().y;
+            let (first, last) = if has_way_down {
+                (landing, landing)
+            } else {
+                (hall.first_lane(), hall.last_lane())
+            };
+            Way { first, last, main_row: style.main_row(), column: start }
+        })
+        .collect();
+    if !style.split {
+        let first = ways.iter().map(|way| way.first).min();
+        let last = ways.iter().map(|way| way.last).max();
+        let together = first.zip(last).map(|(first, last)| Way {
+            first,
+            last,
+            main_row: style.main_row(),
+            column: start,
+        });
+        return together.into_iter().collect();
+    }
+    ways.sort_by_key(|way| way.first);
+    for (index, way) in ways.iter_mut().enumerate() {
+        way.main_row = style.row_of(index);
+    }
+    let goes_down: Vec<bool> = ways.iter().map(|way| way.main_row > way.last).collect();
+    let goes_up: Vec<bool> = ways.iter().map(|way| way.main_row < way.first).collect();
+    let count = |some: &[bool]| some.iter().filter(|is| **is).count() as i16;
+    for (index, way) in ways.iter_mut().enumerate() {
+        way.column += match (goes_down[index], goes_up[index]) {
+            (true, _) => count(&goes_down[index + 1..]),
+            (_, true) => count(&goes_up[..index]),
+            _ => 0,
+        };
+    }
+    ways
 }
 
 /// Brings the lanes of a hall together in its own row.
@@ -186,7 +252,9 @@ fn way_down(place: &mut Vec<PartSpec>, belt: PartKind, hall: &Hall) {
     place.push(PartSpec::new(belt, Cell::new(PARTING, row - 1), Dir::East));
     let lift = Cell::new(SLIDE, row - 1);
     place.push(PartSpec::new(PartKind::Lift, lift, Dir::East));
-    place.push(PartSpec::new(belt, lift.other_floor().step(Dir::East), Dir::East));
+    // Next to the end of the slide, wherever the main belt is.
+    let below = lift.downstairs().y;
+    place.extend(leg(belt, &[(SLIDE + 1, below), (LANDING, below), (LANDING, below + 1)]));
 }
 
 /// Leads bags of a kind around all scanners of their hall, above its first lane.

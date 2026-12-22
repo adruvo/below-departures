@@ -215,7 +215,12 @@ pub fn build_best(world: &mut World) -> Vec<String> {
             (met.len(), report.delivered) > (before.len(), *delivered)
         });
         if is_better {
+            let is_flawless =
+                met.len() == report.contracts.len() && report.delivered == report.planned;
             best = Some((report.delivered, met, place));
+            if is_flawless {
+                break;
+            }
         }
     }
     let Some((_, met, place)) = best else { return Vec::new() };
@@ -224,12 +229,19 @@ pub fn build_best(world: &mut World) -> Vec<String> {
     met
 }
 
-/// All plans that come into question. Of equally good ones the first is taken.
+/// All plans that come into question, each of them once. Of equally good ones the first is taken.
 fn plans(world: &World) -> Vec<Vec<PartSpec>> {
     let styles = styles(world);
     let grand = styles.iter().map(|style| grand::draw(world, *style));
     let plain = styles.iter().map(|style| plan(world, *style));
-    grand.filter(|place| !place.is_empty()).chain(plain).collect()
+    let mut plans: Vec<Vec<PartSpec>> = Vec::new();
+    for place in grand.chain(plain) {
+        // Styles differ on paper only while there are few bags.
+        if !place.is_empty() && !plans.contains(&place) {
+            plans.push(place);
+        }
+    }
+    plans
 }
 
 fn styles(world: &World) -> Vec<Style> {
@@ -246,7 +258,7 @@ fn styles(world: &World) -> Vec<Style> {
                 shapes.push(Style { racks: true, depth: deepest, ..plain });
             }
         }
-        if deepest > 1 && !world.content.airport.security {
+        if deepest > 1 {
             // Room for a main belt more goes with room for deep fans.
             shapes.extend(shapes.clone().into_iter().map(|style| Style { split: true, ..style }));
         }
