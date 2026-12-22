@@ -14,7 +14,11 @@ const FAR_DETAIL: float = 220.0
 ## What the first look shows beside the machine: apron above the gates, and floor to build on.
 const GATES_ABOVE: float = 1.0
 const SMALLEST_VIEW: Vector2 = Vector2(20.0, 11.0)
+## On the first day it shows no more than this of a machine, from the first opening on.
+const FIRST_VIEW: Vector2 = Vector2(38.0, 22.0)
+## From the south, or from the east when the machine lies along the west wall.
 const START_YAW: float = 15.0
+const SIDE_YAW: float = 64.0
 ## How fast one floor fades and the other comes up, in shares per second.
 const FLOOR_SPEED: float = 4.0
 ## Seconds that a football team is there before its first bag, and after it.
@@ -33,6 +37,7 @@ var view_time: float = 0.0
 ## The floor on show, see Floors.
 var floor: int = 0
 var overlay: FlowOverlay = FlowOverlay.new()
+var marks: FloorMarksView = FloorMarksView.new()
 var decor: DecorView = DecorView.new()
 var works: WorksView = WorksView.new()
 var mishaps: MishapView = MishapView.new()
@@ -71,13 +76,19 @@ func set_up(new_airport: Airport) -> void:
 	rig.top = Floors.HEIGHT if has_deck else 0.0
 	var look: AirportLook = AirportLook.of(airport.id)
 	ground.set_up(airport, look)
+	add_child(marks)
+	marks.set_up(look)
+	marks.refresh(_is_own)
 	add_child(decor)
 	decor.set_up(airport, look)
 	decor.furnish()
 	signs.set_up(airport)
 	_apron.set_up(airport, look)
 	_terminal.set_up(airport, look)
-	_crowd.set_up(airport, look)
+	var concourse: ConcourseView = ConcourseView.new()
+	add_child(concourse)
+	concourse.set_up(airport, look)
+	_crowd.set_up(airport, look, _terminal.taken, concourse.taken)
 	_crew.set_up(airport, decor)
 	add_child(_weather)
 	var ceiling: Vector2 = Vector2(ground.width(), airport.size.y)
@@ -208,17 +219,29 @@ func _set_detail(distance: float) -> void:
 
 
 ## The start of every visit: the machine with its gates and check-in halls, filling the screen.
+## Where nothing is built yet, it is the way that the first belt will take.
 func look_at_machine() -> void:
-	var machine_area: Rect2 = Rect2(airport.sim.machine_area())
+	var way: FirstWay = FirstWay.of(airport)
+	var area: Rect2 = Rect2(airport.sim.machine_area())
+	if not area.has_area():
+		area = way.area()
 	# The gates and the noses of the planes above them.
-	var area: Rect2 = Rect2(0.0, -GATES_ABOVE, 1.0, 1.0).merge(machine_area)
-	area = area.expand(SMALLEST_VIEW)
-	rig.frame(area.grow(1.0), START_YAW)
+	area = Rect2(0.0, -GATES_ABOVE, 1.0, 1.0).merge(area).expand(SMALLEST_VIEW)
+	if Fields.whole(airport.sim.books(), "day") <= 1:
+		area = area.intersection(_first_view(way))
+	rig.frame(area.grow(1.0), [START_YAW, SIDE_YAW])
+
+
+## On the first day the eye belongs to one belt, not to the whole hall.
+func _first_view(way: FirstWay) -> Rect2:
+	var corner: Vector2 = Vector2(0.0, -GATES_ABOVE)
+	return Rect2(corner, FIRST_VIEW).merge(way.area())
 
 
 ## The player bought land.
 func refresh_land() -> void:
 	ground.refresh_land()
+	marks.refresh(_is_own)
 	decor.furnish()
 	_crew.refresh_ground()
 	_light.light_land(_is_own)

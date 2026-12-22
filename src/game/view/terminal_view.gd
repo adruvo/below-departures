@@ -1,6 +1,7 @@
 class_name TerminalView
 extends Node3D
-## The departures hall above the west wall: glass front, benches, plants, the big name.
+## The departures hall above the west wall: glass front, benches, plants, the big name, and what
+## the look puts there (`hall`).
 
 const LEVEL: float = DayLight.LEVEL
 const FRONT: float = -13.0
@@ -8,7 +9,10 @@ const MODULE: float = 2.0
 ## A bench or a plant this near to a landmark makes room for it.
 const NEAR_LANDMARK: float = 0.15
 
-## Benches and plants, and where each of them stands.
+## The ground under everything that people walk around, seen from above.
+var taken: Array[Rect2] = []
+
+## Everything that stands in the hall, and where.
 var _furniture: Dictionary[MultiMesh, Array] = {}
 
 
@@ -21,18 +25,25 @@ func set_up(airport: Airport, look: AirportLook) -> void:
 	for index: int in int(-FRONT / MODULE):
 		glass.append(Prop.turned(Vector3(-1.2 - index * MODULE, LEVEL, 0.1), 90.0))
 	Prop.many(self, look.word("front"), glass)
+	var is_furnished: bool = not look.hall().is_empty()
 	var benches: Array[Transform3D] = []
 	var plants: Array[Transform3D] = []
 	for source: int in airport.source_count():
 		var z: float = Floors.flat(airport.source_cell(source)).y + 4.0
-		if z > length - 1.0 or airport.outwards(source) != Vector2.LEFT:
+		if is_furnished or z > length - 1.0 or airport.outwards(source) != Vector2.LEFT:
 			continue
 		for column: int in 3:
 			benches.append(Prop.turned(Vector3(-3.4 - column * 2.6, LEVEL, z), 90.0))
 		plants.append(Prop.turned(Vector3(-1.2, LEVEL, z), 40.0, 1.2))
 		plants.append(Prop.turned(Vector3(-11.6, LEVEL, z - 0.4), 10.0, 1.4))
-	_furniture[Prop.many(self, look.word("bench"), benches)] = benches
-	_furniture[Prop.many(self, look.word("plant"), plants)] = plants
+	_furnish({look.word("bench"): benches, look.word("plant"): plants})
+	var things: Dictionary[String, Array] = {}
+	var carpets: Dictionary[String, Array] = {}
+	for thing: Dictionary in look.hall():
+		var sorted: Dictionary[String, Array] = carpets if thing.has("flat") else things
+		Prop.sort_things([thing], Vector3(0.0, LEVEL, 0.0), sorted)
+	_furnish(things)
+	Prop.scatter(self, carpets)
 	var title: String = "AIRPORT_" + airport.id.to_upper()
 	var name_sign: Label3D = Prop.text(
 		self,
@@ -58,6 +69,14 @@ func make_room(area: Rect2) -> void:
 			var ground: Rect2 = Rect2(box.position.x, box.position.z, box.size.x, box.size.z)
 			if area.grow(NEAR_LANDMARK).intersects(ground):
 				kind.set_instance_transform(index, Prop.HIDDEN)
+
+
+func _furnish(things: Dictionary[String, Array]) -> void:
+	for model: String in things:
+		var places: Array[Transform3D] = things[model]
+		_furniture[Prop.many(self, model, places)] = places
+		for place: Transform3D in places:
+			taken.append(Prop.footprint(model, place))
 
 
 ## The board behind the letters.

@@ -119,7 +119,8 @@ func growth() -> Dictionary:
 
 
 ## Furnished pieces of floor, each with its `size` in fields and `things`: `model`, `at` from its
-## corner, `turn`, sometimes `size` and `flat` for what one may walk over. See DecorView.
+## corner, `turn`, sometimes `size` and `flat` for what one may walk over. `at` of the island itself
+## is where it stands on the first day. See DecorView.
 func islands() -> Array:
 	return Fields.list(_data, "islands") if _data.has("islands") else []
 
@@ -127,6 +128,24 @@ func islands() -> Array:
 ## Colour of the house that can be painted at this airport.
 func livery(index: int) -> Color:
 	return Color(str(Fields.list(_data, "liveries")[index]))
+
+
+## What stands in the departures hall upstairs: `model`, `at` in fields from the north west corner
+## of the pit (so x is negative), `turn`, sometimes `size` and `flat`.
+func hall() -> Array:
+	return Fields.list(_data, "hall") if _data.has("hall") else []
+
+
+## Fields painted for machines that will stand there, see FloorMarksView.
+func zones() -> Array[Rect2i]:
+	var zones_of_it: Array[Rect2i] = []
+	if not has_group("marks"):
+		return zones_of_it
+	for zone: Dictionary in Fields.list(group("marks"), "zones"):
+		var area: Rect2 = Fields.area(Fields.list(zone, "area"))
+		var from: Vector2i = Vector2i(area.position.floor())
+		zones_of_it.append(Rect2i(from, Vector2i(area.end.ceil()) - from))
+	return zones_of_it
 
 
 func has_group(key: String) -> bool:

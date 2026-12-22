@@ -66,7 +66,8 @@ word makes the bot sign that one as soon as it is offered; `room` after it keeps
 
 `-- --shot=FILE` takes one picture of an airport the bot built, at any hour and from any side, for
 example `airport=alpine_halt day=4 seconds=trouble+8`, eight seconds into the trouble of that day. All
-options are in `tools/shot.gd`. Days end when the last plane has left, so `seconds` has to lie before that.
+options are in `tools/shot.gd`. `day=0` is the first look before anything is built; `frames=600` also
+prints GPU time, triangles and draw calls of that view, to compare two states of the code. Days end when the last plane has left, so `seconds` has to lie before that.
 
 ## Picture, speed
 

@@ -16,7 +16,7 @@
   "board": "25485a",
   "letters": "f0d9a4",
   "islands": [
-    {"size": [7, 5], "things": [
+    {"size": [7, 5], "at": [3, 1], "things": [
       {"model": "dune/rug", "at": [3.4, 2.6], "turn": 0, "size": 1.25, "flat": true},
       {"model": "dune/divan", "at": [3.4, 0.9], "turn": 0},
       {"model": "dune/divan", "at": [0.9, 2.9], "turn": 90, "size": 0.9},
@@ -25,23 +25,30 @@
       {"model": "dune/floor_lantern", "at": [6.1, 0.8], "turn": 0},
       {"model": "dune/potted_palm", "at": [0.7, 0.7], "turn": 0}
     ]},
-    {"size": [5, 4], "things": [
-      {"model": "yard/covered_machine", "at": [1.7, 1.0], "turn": 4},
-      {"model": "yard/covered_belt", "at": [2.1, 2.9], "turn": -3},
-      {"model": "yard/roller_rack", "at": [4.4, 1.2], "turn": 90}
+    {"size": [6, 5], "at": [3, 11], "things": [
+      {"model": "dune/tent", "at": [2.6, 2.2], "turn": 0, "size": 1.05},
+      {"model": "dune/carpet_rolls", "at": [5.3, 1.4], "turn": 8},
+      {"model": "dune/pouf", "at": [4.9, 3.7], "turn": 120},
+      {"model": "dune/jars", "at": [0.7, 4.3], "turn": 0}
     ]},
-    {"size": [5, 5], "things": [
+    {"size": [5, 5], "at": [11, 11], "things": [
       {"model": "dune/fountain", "at": [2.5, 2.5], "turn": 22.5, "size": 1.1},
       {"model": "dune/potted_palm", "at": [0.5, 0.5], "turn": 0},
       {"model": "dune/potted_palm", "at": [4.5, 0.5], "turn": 0},
       {"model": "dune/potted_palm", "at": [0.5, 4.5], "turn": 0},
       {"model": "dune/potted_palm", "at": [4.5, 4.5], "turn": 0}
     ]},
-    {"size": [6, 5], "things": [
-      {"model": "dune/tent", "at": [2.6, 2.2], "turn": 0, "size": 1.05},
-      {"model": "dune/carpet_rolls", "at": [5.3, 1.4], "turn": 8},
-      {"model": "dune/pouf", "at": [4.9, 3.7], "turn": 120},
-      {"model": "dune/jars", "at": [0.7, 4.3], "turn": 0}
+    {"size": [5, 4], "at": [13, 1], "things": [
+      {"model": "dune/star_screen", "at": [2.5, 0.8], "turn": 0, "size": 1.1},
+      {"model": "dune/falcon_perch", "at": [1.2, 2.0], "turn": -60},
+      {"model": "dune/falcon_perch", "at": [3.8, 2.0], "turn": -110},
+      {"model": "dune/bench", "at": [2.5, 3.2], "turn": 90},
+      {"model": "dune/floor_lantern", "at": [0.6, 3.2], "turn": 0}
+    ]},
+    {"size": [5, 4], "at": [26, 12], "things": [
+      {"model": "yard/covered_machine", "at": [1.7, 1.0], "turn": 4},
+      {"model": "yard/covered_belt", "at": [2.1, 2.9], "turn": -3},
+      {"model": "yard/roller_rack", "at": [4.4, 1.2], "turn": 90}
     ]},
     {"size": [5, 4], "things": [
       {"model": "yard/workbench", "at": [1.7, 0.7], "turn": 0},
@@ -49,13 +56,6 @@
       {"model": "yard/crate_open", "at": [1.1, 2.7], "turn": 8},
       {"model": "yard/ladder", "at": [3.6, 2.6], "turn": 60},
       {"model": "yard/stool", "at": [2.2, 1.75], "turn": 0}
-    ]},
-    {"size": [5, 4], "things": [
-      {"model": "dune/star_screen", "at": [2.5, 0.8], "turn": 0, "size": 1.1},
-      {"model": "dune/falcon_perch", "at": [1.2, 2.0], "turn": -60},
-      {"model": "dune/falcon_perch", "at": [3.8, 2.0], "turn": -110},
-      {"model": "dune/bench", "at": [2.5, 3.2], "turn": 90},
-      {"model": "dune/floor_lantern", "at": [0.6, 3.2], "turn": 0}
     ]},
     {"size": [5, 4], "things": [
       {"model": "yard/plan_table", "at": [1.8, 1.5], "turn": 0},
@@ -187,5 +187,27 @@
       {"model": "cone", "from": "west", "at": [17.4, -3.6], "turn": 0, "size": 1.2}
     ]
   },
-  "trees": []
+  "trees": [],
+  "marks": {
+    "ink": "f6e4bd", "gain": 2.4,
+    "zones": [
+      {"area": [11.4, 6, 9.6, 5], "letter": "A", "name": "FLOOR_SORTING"},
+      {"area": [36, 10.8, 10, 6], "name": "FLOOR_STORAGE"},
+      {"area": [54, 10.8, 9, 6], "name": "FLOOR_EARLY"}
+    ],
+    "ways": [
+      [1.4, 10.2, 32.0, 10.2, 1.4],
+      [2.2, 2.0, 2.2, 16.5, 1.3],
+      [10.4, 2.0, 10.4, 16.5, 1.3],
+      [32.0, 10.2, 86.0, 9.6, 1.4]
+    ],
+    "skylights": [
+      [2.4, 2.2, 4.6, 3.4, 0.35],
+      [2.4, 11.4, 4.6, 3.4, 0.35],
+      [11, 4, 4.6, 3.4, 0.35],
+      [17.4, 3.2, 4.6, 3.4, 0.35],
+      [17.4, 11.6, 4.6, 3.4, 0.35],
+      [27, 11, 4.6, 3.4, 0.35]
+    ]
+  }
 }

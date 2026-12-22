@@ -2,7 +2,7 @@ class_name CrowdView
 extends Node3D
 ## Passengers in the terminal: they walk in, stand at a desk until the belt takes their bag and
 ## walk on to the gates. How many there are follows the bags the simulation checks in. Others are
-## early and stroll between the benches and the windows.
+## early and stroll through the hall, see Strollers.
 
 const LEVEL: float = DayLight.LEVEL
 const LOOKS: int = 6
@@ -22,9 +22,11 @@ const GATE_Z: float = -3.2
 const YARD_Z: float = 0.6
 ## In front of the cups, see CupView. Nobody strolls further north, or they would walk through them.
 const CUPS_Z: float = 2.7
+## So many stroll in a hall, more where it is long.
 const STROLLERS: int = 14
-## So often somebody looks for a way that leads through no landmark before staying where they are.
-const TRIES: int = 6
+const STROLLERS_PER_FIELD: float = 0.55
+## Nobody walks behind the desks.
+const DESK_ROOM: int = 3
 
 var _groups: Array[MultiMesh] = []
 var _free: Array[Vector2i] = []
@@ -33,52 +35,87 @@ var _free_players: Array[Vector2i] = []
 var _team_hall: int = -1
 var _lines: Array[Array] = []
 var _leaving: Array[Walker] = []
-var _strollers: Array[Walker] = []
-var _spots: PackedVector2Array = PackedVector2Array()
-## Landmarks in the hall. Nobody strolls through them.
-var _kept_free: Array[Rect2] = []
+## One for the hall upstairs, one for a hall in the south.
+var _strollers: Array[Strollers] = []
 var _desks: PackedVector2Array = PackedVector2Array()
 var _wanted: PackedInt32Array = PackedInt32Array()
 ## Per line: from the pit to its door.
 var _ways_out: PackedVector2Array = PackedVector2Array()
+## How far from the pit the doors of the south side are.
+var _south_door: float = DOOR_AWAY
 ## Size of the pit. Whoever is east or south of it stands at the level of the machine.
 var _hall: Vector2 = Vector2.ZERO
 
 
-func set_up(airport: Airport, look: AirportLook) -> void:
+## `upstairs` and `south` are the ground that furniture takes in the two halls.
+func set_up(
+	airport: Airport, look: AirportLook, upstairs: Array[Rect2], south: Array[Rect2]
+) -> void:
 	_hall = Vector2(airport.size)
+	var concourse: float = 0.0
+	if look.has_group("concourse"):
+		concourse = look.number("hall", "concourse", 0.0)
+		_south_door = concourse - 0.6
+	var early: int = maxi(STROLLERS, int(_hall.y * STROLLERS_PER_FIELD))
+	var early_south: int = int(_hall.x * STROLLERS_PER_FIELD * 0.5) if concourse > 0.0 else 0
+	var more: int = ceili((early + early_south - STROLLERS) / float(LOOKS))
 	for person: int in LOOKS:
-		_free.append_array(_add_people("passenger_%d" % person, PER_LOOK))
+		_free.append_array(_add_people("passenger_%d" % person, PER_LOOK + more))
 	_free_players = _add_people("player", PLAYERS)
 	_free.shuffle()
+	var spots: PackedVector2Array = _spots_upstairs(airport)
 	for source: int in airport.source_count():
-		var out: Vector2 = airport.outwards(source)
-		var opening: Vector2 = Vector2(Floors.flat(airport.source_cell(source))) + Vector2(0.5, 0.5)
-		# The edge of the pit, wherever on it this hall lies.
-		var edge: Vector2 = opening + out * 0.5
-		for side: float in [-1.0, 1.0]:
-			var desk: Vector2 = edge + out * DESK_AWAY + out.orthogonal() * side * 1.1
-			_desks.append(desk)
-			_ways_out.append(out)
-			var line: Array[Walker] = []
-			_lines.append(line)
-			_wanted.append(0)
-			if airport.is_hatch(source) or airport.is_wing(source):
-				continue
-			var stand: Vector2 = desk - out * 0.9
-			var node: MeshInstance3D = Prop.single(
-				self, "desk", Vector3(stand.x, _level_at(desk), stand.y), rad_to_deg(-out.angle())
-			)
-			Prop.paint(node, look.color("desk"))
-		if out == Vector2.LEFT:
+		_open_hall(airport, look, source)
+	var floor_of_it: Rect2i = Rect2i(int(DOOR_X), 1, int(-DOOR_X) - DESK_ROOM, airport.size.y - 1)
+	_send_strollers(Strollers.create(floor_of_it, spots, upstairs), early)
+	if concourse > 0.0:
+		var strip: Rect2i = Rect2i(
+			0, airport.size.y + DESK_ROOM, airport.size.x, int(concourse) - DESK_ROOM
+		)
+		_send_strollers(Strollers.create(strip, PackedVector2Array(), south), early_south)
+
+
+## Desks and lines of one opening.
+func _open_hall(airport: Airport, look: AirportLook, source: int) -> void:
+	var out: Vector2 = airport.outwards(source)
+	var opening: Vector2 = Vector2(Floors.flat(airport.source_cell(source))) + Vector2(0.5, 0.5)
+	# The edge of the pit, wherever on it this hall lies.
+	var edge: Vector2 = opening + out * 0.5
+	for side: float in [-1.0, 1.0]:
+		var desk: Vector2 = edge + out * DESK_AWAY + out.orthogonal() * side * 1.1
+		_desks.append(desk)
+		_ways_out.append(out)
+		var line: Array[Walker] = []
+		_lines.append(line)
+		_wanted.append(0)
+		if airport.is_hatch(source) or airport.is_wing(source):
+			continue
+		var stand: Vector2 = desk - out * 0.9
+		var node: MeshInstance3D = Prop.single(
+			self, "desk", Vector3(stand.x, _level_at(desk), stand.y), rad_to_deg(-out.angle())
+		)
+		Prop.paint(node, look.color("desk"))
+
+
+## Between the lines, along the windows and in the north.
+func _spots_upstairs(airport: Airport) -> PackedVector2Array:
+	var spots: PackedVector2Array = PackedVector2Array()
+	for source: int in airport.source_count():
+		if airport.outwards(source) == Vector2.LEFT:
+			var z: float = Floors.flat(airport.source_cell(source)).y + 3.2
 			for step: int in 4:
-				_spots.append(Vector2(-4.0 - step * 2.3, minf(edge.y + 2.7, airport.size.y - 0.8)))
+				spots.append(Vector2(-4.0 - step * 2.3, minf(z, airport.size.y - 0.8)))
 	for step: int in int(airport.size.y / 2.6):
-		_spots.append(Vector2(DOOR_X + 0.6 + (step % 3) * 0.7, CUPS_Z + step * 2.4))
-		_spots.append(Vector2(-3.8 - (step % 4) * 1.5, CUPS_Z + (step % 2) * 0.5))
-	for stroller: int in STROLLERS:
+		spots.append(Vector2(DOOR_X + 0.6 + (step % 3) * 0.7, CUPS_Z + step * 2.4))
+		spots.append(Vector2(-3.8 - (step % 4) * 1.5, CUPS_Z + (step % 2) * 0.5))
+	return spots
+
+
+func _send_strollers(people: Strollers, count: int) -> void:
+	for person: int in count:
 		var place: Vector2i = _free.pop_front()
-		_strollers.append(Walker.create(place.x, place.y, _spots[stroller * 5 % _spots.size()]))
+		people.add(place.x, place.y)
+	_strollers.append(people)
 
 
 ## One bag of this hall went down: the first passenger is done.
@@ -97,7 +134,7 @@ func serve(source: int) -> void:
 	elif _ways_out[line] == Vector2.DOWN:
 		# Behind the hall in the south there are stairs beside every desk.
 		aisle += _ways_out[line].orthogonal() * (STAIRS if line % 2 == 1 else -STAIRS)
-		last = aisle + _ways_out[line] * (DOOR_AWAY - DESK_AWAY)
+		last = aisle + _ways_out[line] * (_south_door - DESK_AWAY - AISLE_AWAY)
 	walker.way = [aisle, last]
 	_leaving.append(walker)
 
@@ -137,45 +174,16 @@ func walk(seconds: float) -> void:
 			var pool: Array[Vector2i] = _free if walker.look < LOOKS else _free_players
 			pool.append(Vector2i(walker.look, walker.instance))
 			_leaving.remove_at(index)
-	for walker: Walker in _strollers:
-		if walker.follow(seconds):
-			walker.rest -= seconds
-			if walker.rest <= 0.0:
-				walker.rest = randf_range(2.0, 14.0)
-				_stroll_on(walker)
-		_show(walker)
+	for people: Strollers in _strollers:
+		people.walk(seconds)
+		for walker: Walker in people.walkers:
+			_show(walker)
 
 
-## A landmark stands there now.
+## A landmark stands there now: everybody walks around it.
 func keep_free(area: Rect2) -> void:
-	_kept_free.append(area)
-	var spots: PackedVector2Array = PackedVector2Array()
-	for spot: Vector2 in _spots:
-		if not area.has_point(spot):
-			spots.append(spot)
-	_spots = spots
-	for walker: Walker in _strollers:
-		walker.way.clear()
-		if area.has_point(walker.at):
-			walker.at = _spots[randi() % _spots.size()]
-
-
-func _stroll_on(walker: Walker) -> void:
-	for attempt: int in TRIES:
-		var goal: Vector2 = _spots[randi() % _spots.size()]
-		if _is_open(walker.at, goal):
-			walker.way.append(goal)
-			return
-
-
-func _is_open(from: Vector2, to: Vector2) -> bool:
-	for area: Rect2 in _kept_free:
-		var block: AABB = AABB(
-			Vector3(area.position.x, -1.0, area.position.y), Vector3(area.size.x, 2.0, area.size.y)
-		)
-		if block.intersects_segment(Vector3(from.x, 0.0, from.y), Vector3(to.x, 0.0, to.y)):
-			return false
-	return true
+	for people: Strollers in _strollers:
+		people.keep_free(area)
 
 
 func _pool_of(line: int) -> Array[Vector2i]:
@@ -194,7 +202,8 @@ func _add_people(model: String, count: int) -> Array[Vector2i]:
 
 
 func _enter(line: int, place: Vector2i) -> void:
-	var away: float = DOOR_AWAY - DESK_AWAY + _lines[line].size() * 0.4
+	var door: float = _south_door if _ways_out[line] == Vector2.DOWN else DOOR_AWAY
+	var away: float = door - DESK_AWAY + _lines[line].size() * 0.4
 	var start: Vector2 = _desks[line] + _ways_out[line] * away
 	var walker: Walker = Walker.create(place.x, place.y, start)
 	_lines[line].append(walker)

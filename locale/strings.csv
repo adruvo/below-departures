@@ -737,3 +737,6 @@ CONTRACT_SULTANS_GUESTS,The sultan's guests,Sultánovi hostia
 CONTRACT_SULTANS_GUESTS_TEXT,"They change planes once in their life, and they expect it to work.","Prestupujú raz za život a čakajú, že to vyjde."
 CONTRACT_EXPEDITION,Expedition,Expedícia
 CONTRACT_EXPEDITION_TEXT,"Six dogs, one telescope, food for a year. The ship leaves tonight.","Šesť psov, ďalekohľad a jedlo na rok. Loď odchádza dnes večer."
+FLOOR_SORTING,Sorting,Triedenie
+FLOOR_STORAGE,Storage,Sklad
+FLOOR_EARLY,Early bags,Skoré kufre

@@ -1,6 +1,9 @@
 extends GdUnitTestSuite
+
 ## Every airport has a look, and a look names only models and shader values that exist.
 
+## Works that are to be seen elsewhere: on belts, between the machines, at a gate.
+const WITHOUT_LANDMARK: PackedStringArray = ["livery", "machine", "stand"]
 const LISTS: PackedStringArray = ["walls", "leftovers", "decor", "trees"]
 const SINGLE: PackedStringArray = [
 	"wall_plain", "wall_lamp", "pillar", "lamp", "front", "bench", "plant"
@@ -37,6 +40,12 @@ func test_all_models_exist() -> void:
 		for island: Dictionary in look.islands():
 			for thing: Dictionary in Fields.list(island, "things"):
 				models.append(thing["model"])
+		for thing: Dictionary in look.hall():
+			models.append(thing["model"])
+		if look.has_group("concourse"):
+			for list: String in ["things", "once"]:
+				for thing: Dictionary in Fields.list(look.group("concourse"), list):
+					models.append(thing["model"])
 		for model: String in models:
 			if not model.is_empty():
 				assert_object(ModelLibrary.building(model)).is_not_null()
@@ -60,7 +69,7 @@ func test_every_landmark_has_a_picture() -> void:
 		var map: Dictionary = ContentFiles.parsed("airports/%s.json" % id)
 		if map.has("works"):
 			for work: Dictionary in Fields.list(map, "works"):
-				if Fields.group(work, "gives")["what"] != "livery":
+				if not WITHOUT_LANDMARK.has(str(Fields.group(work, "gives")["what"])):
 					assert_array(works).contains([work["id"]])
 
 
@@ -122,6 +131,28 @@ func test_shaders_know_every_value() -> void:
 			for key: String in Fields.group(data, group):
 				if not FOR_SCRIPTS.has(key):
 					assert_array(known).contains([key])
+
+
+func test_zones_have_a_name_in_every_language() -> void:
+	for id: String in _looks():
+		var look: AirportLook = AirportLook.of(id)
+		if not look.has_group("marks"):
+			continue
+		for zone: Dictionary in Fields.list(look.group("marks"), "zones"):
+			var key: String = str(zone["name"])
+			for language: String in ["en", "sk"]:
+				var words: Translation = TranslationServer.get_translation_object(language)
+				assert_str(String(words.get_message(key))).is_not_empty()
+
+
+## In the first four halls the west half is kept for landmarks that can be bought.
+func test_things_of_the_departures_hall_stand_in_it() -> void:
+	for id: String in GameConfig.AIRPORTS:
+		for thing: Dictionary in AirportLook.of(id).hall():
+			var x: float = Fields.list(thing, "at")[0]
+			assert_float(x).is_between(TerminalView.FRONT, 0.0)
+			if GameConfig.AIRPORTS.find(id) < 4:
+				assert_float(x).is_greater(TerminalView.FRONT * 0.5)
 
 
 func _looks() -> PackedStringArray:

@@ -19,6 +19,9 @@ const FOG_SPEED: float = 0.5
 const ROOM_LAMP: float = 3.6
 const ROOM_LAMP_GAP: float = 9.0
 const ROOM_LAMP_REACH: float = 13.0
+## A hall in the south is one long room: fewer lamps, but strong ones.
+const CONCOURSE_LAMP_GAP: float = 10.0
+const CONCOURSE_LAMP: float = 1.7
 ## How far the shadows of the sun reach, in distances of the camera: to the far edge of the picture.
 const SHADOW_REACH: float = 2.0
 ## The reach changes in steps, or shadows would shimmer all the time while the camera zooms.
@@ -52,6 +55,8 @@ var _haze: float = 0.0
 var _apron_lamps: Array[SpotLight3D] = []
 ## In the terminal and in the yard. Only airports that ask for them have these.
 var _room_lamps: Array[OmniLight3D] = []
+## How strong each of them is beside the others.
+var _room_lamp_shares: PackedFloat32Array = PackedFloat32Array()
 var _room_light: float = 0.0
 ## Only where there are northern lights.
 var _aurora: AuroraView
@@ -122,18 +127,36 @@ func set_up(size: Vector2i, stands: Array[Vector2i], look: AirportLook) -> void:
 		_hang_room_lamps(Vector2(size.x + yard * 0.5, 0.0), size.y)
 	if _room_light > 0.0:
 		_hang_room_lamps(Vector2(TerminalView.FRONT * 0.5, LEVEL), size.y)
+	if look.has_group("concourse"):
+		_hang_concourse_lamps(size)
+
+
+## Along the hall in the south.
+func _hang_concourse_lamps(size: Vector2i) -> void:
+	var west: float = TerminalView.FRONT
+	var length: float = size.x - west
+	var count: int = roundi(length / CONCOURSE_LAMP_GAP)
+	for index: int in count:
+		var column: float = west + (index + 0.5) * length / count
+		_hang_room_lamp(Vector3(column, ROOM_LAMP + 0.8, size.y + 5.0), CONCOURSE_LAMP)
 
 
 ## A row of lamps from north to south. `at` is its column and the height of the floor.
 func _hang_room_lamps(at: Vector2, length: float) -> void:
 	var count: int = maxi(roundi(length / ROOM_LAMP_GAP), 1)
 	for index: int in count:
-		var lamp: OmniLight3D = OmniLight3D.new()
-		lamp.light_color = _look.color("lamp", "light")
-		lamp.omni_range = ROOM_LAMP_REACH
-		lamp.position = Vector3(at.x, at.y + ROOM_LAMP, (index + 0.5) * length / count)
-		add_child(lamp)
-		_room_lamps.append(lamp)
+		_hang_room_lamp(Vector3(at.x, at.y + ROOM_LAMP, (index + 0.5) * length / count))
+
+
+## `share` makes it stronger than the other lamps of the airport.
+func _hang_room_lamp(at: Vector3, share: float = 1.0) -> void:
+	var lamp: OmniLight3D = OmniLight3D.new()
+	lamp.light_color = _look.color("lamp", "light")
+	lamp.omni_range = ROOM_LAMP_REACH
+	lamp.position = at
+	_room_lamp_shares.append(share)
+	add_child(lamp)
+	_room_lamps.append(lamp)
 
 
 func light_land(is_own: Callable) -> void:
@@ -204,8 +227,9 @@ func show_hour(hour: float) -> void:
 	for spot: SpotLight3D in _apron_lamps:
 		spot.light_energy = lerpf(9.0, 0.0, day)
 		spot.visible = day < 0.98
-	for lamp: OmniLight3D in _room_lamps:
-		lamp.light_energy = lerpf(_room_light, 0.0, day)
+	for index: int in _room_lamps.size():
+		var lamp: OmniLight3D = _room_lamps[index]
+		lamp.light_energy = lerpf(_room_light * _room_lamp_shares[index], 0.0, day)
 		lamp.visible = day < 0.98
 
 

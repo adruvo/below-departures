@@ -92,13 +92,26 @@ cross the border through `convert.rs`. A rule in there is in the wrong crate.
   loads only its own file. A new airport needs a look, not code; `airport_look_test.gd` checks it.
 - `DecorView` furnishes the free floor of the player's own hall, so that it looks inviting on the first
   day: first the `islands` of the look (a lounge, a workshop, a covered machine), each kind once before
-  one comes twice and never near its twin, then small groups of `decor`, also along the walls. They
+  one comes twice and never near its twin, then small groups of `decor`, also along the walls. An island
+  with a place of its own (`at`) goes there first: that composes the picture of the first day. Zones on the
+  floor, warm grates and, until something is built, the way of the first belt (`FirstWay`) stay free. They
   mean nothing to the rules. A thing goes when a part needs its fields, new ones come between days.
   One MultiMesh per model.
 - The floor of the hall has an inlay from the look (`floor_inlay.gdshaderinc`): an emblem, a border,
   ornaments and a painted lane with a number in front of every gate. Large surfaces in the pit stay low
   in saturation, because the bags are the color there. Strong color goes high up, outside or into small
   things.
+- `FloorMarksView` lays on that floor what years left there, from `marks` in the look: worn `ways`, painted
+  `zones` with a word from the string table (sorting, storage, early bags) and `skylights`. One MultiMesh
+  with a shader that multiplies, so that lamps and shadows work below it; only on land of the player,
+  and gone in the overlays.
+- `SolidsView` puts pillars and the blocks of ground that were never dug away. A block gets the walls of
+  the airport on every side that is seen.
+- `ConcourseView` is for an airport whose people check in along the south edge: `concourse` in the look says
+  how deep the hall and the road before it are, and what stands there for every pier (`things`) or only once.
+- `TerminalView` furnishes the departures hall upstairs with `hall` of the look, or with benches and plants.
+  `hall` in the group `light` gives it lamps at night. People walk around all of it (`Strollers`, a grid
+  with A*), `CrowdView` draws them.
 - `OutskirtsView` lays the country around the block to the edge of the picture: `surround` in the look has
   its colors, farms, ripples, fog or a shore, `outskirts` what grows there. Without them it is the
   land of the airport.
@@ -161,7 +174,9 @@ cross the border through `convert.rs`. A rule in there is in the wrong crate.
 - `BagView` has three models for each kind: close, `_mid` (outline, straps, wheels; the distance where
   people play) and `_far`.
 - `AirportView.look_at_machine` is the first look: `CameraRig.frame` fills the screen with what is
-  built, not with the plot.
+  built, not with the plot. While nothing is built that is the way from the first check-in opening to the gate
+  next to it, and on the first day never much more. Of two sides it takes the one that comes closer: a hall
+  that runs away from the camera, as at Meridian, is seen from the east.
 - Parts are drawn in squares of 32 by 32 tiles, so that what is off screen costs nothing.
 
 ## The player's hand
@@ -214,4 +229,5 @@ Everything in `assets/models` comes from `art/blender`, run by Blender without a
 (mesh, materials, export), `forms` (rounded shapes, `calm`), `shapes`, `craft`. Machines: `belting`,
 `machines`, `gates`, `tower`, `express`, `harbour_lift`, `ducts`; bags: `bags`. Airports, one file each:
 `airport` (Puddleton), `alpine`, `costa`, `harbour`, `fogmoor`, `dune`, `aurora`, `meridian`, with `yard` for
-the furniture of all halls and `lighthouse` for the coasts.
+the furniture of all halls and `lighthouse` for the coasts. What only stands around has files of its own:
+`aurora_hall` (pit) and `aurora_front` (departures hall), `meridian_hall` and `meridian_south` (concourse, taxis).

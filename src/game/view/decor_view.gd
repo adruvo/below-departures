@@ -4,13 +4,14 @@ extends Node3D
 ## (a lounge, a workshop, spare machines under covers), small groups between them and along the
 ## walls. They mean nothing to the rules and make way for every part: what is in the way goes,
 ## the rest stays where it is. New things come only with new land or a new night.
+## An island with a place of its own (`at`) goes there first: that is what the first day looks like.
 
 ## One island and one group for so many free fields.
 const FIELDS_PER_ISLAND: float = 74.0
 const FIELDS_PER_GROUP: float = 88.0
 const MOST_OF_A_KIND: int = 4
 ## Two islands of the same kind are at least so far apart.
-const SAME_KIND: float = 19.0
+const SAME_KIND: float = 28.0
 ## An island keeps this far from machines and walls, a group a little less.
 const ISLAND_ROOM: int = 1
 const GROUP_ROOM: int = 1
@@ -24,8 +25,6 @@ const WALL_STEP: int = 4
 const GROUP_SIZE: Vector2i = Vector2i(3, 2)
 ## Where the things of a group stand, in fields from its corner. Close, but never in line.
 const GROUP_SPOTS: PackedVector2Array = [Vector2(0.75, 0.7), Vector2(1.9, 0.6), Vector2(1.25, 1.55)]
-## So much of a field at its rim does not count when a thing reaches into it.
-const RIM: float = 0.2
 
 
 class Thing:
@@ -45,6 +44,9 @@ class Plot:
 
 var _airport: Airport
 var _look: AirportLook
+## Where nothing is put by chance: zones painted for machines, warm
+## grates, and the way of the first belt.
+var _kept_free: Array[Rect2i] = []
 var _things: Array[Thing] = []
 ## Where islands and groups were put, with the things on them or without.
 var _plots: Array[Plot] = []
@@ -58,6 +60,11 @@ var _blocked: PackedInt32Array = PackedInt32Array()
 func set_up(airport: Airport, look: AirportLook) -> void:
 	_airport = airport
 	_look = look
+	_kept_free = look.zones()
+	for grate: Array in airport.map.get("warm", []):
+		_kept_free.append(Rect2i(Fields.area(grate)))
+	if not airport.sim.machine_area().has_area():
+		_kept_free.append_array(FirstWay.of(airport).legs())
 
 
 ## The machine changed: what is in its way goes.
@@ -134,6 +141,7 @@ func _put_islands(most: int) -> void:
 	var islands: Array = _look.islands()
 	var used: PackedInt32Array = PackedInt32Array()
 	used.resize(islands.size())
+	_put_islands_in_place(islands, used)
 	var cells: Array[Vector2i] = _shuffled()
 	var count: int = _count_plots(false)
 	for turn: int in MOST_OF_A_KIND:
@@ -150,6 +158,19 @@ func _put_islands(most: int) -> void:
 					_furnish_island(island, plot)
 					count += 1
 					used[kind] += 1
+
+
+## Those with a place of their own, as long as nothing else is there. `used` counts them by kind.
+func _put_islands_in_place(islands: Array, used: PackedInt32Array) -> void:
+	for kind: int in islands.size():
+		var island: Dictionary = islands[kind]
+		if not island.has("at"):
+			continue
+		var plot: Rect2i = Rect2i(Fields.cell(island, "at"), Fields.cell(island, "size"))
+		if _is_clear(plot) and not _is_beside_plot(plot):
+			_add_plot(plot, kind)
+			_furnish_island(island, plot)
+			used[kind] += 1
 
 
 func _furnish_island(island: Dictionary, plot: Rect2i) -> void:
@@ -197,8 +218,7 @@ func _put_group(plot: Rect2i, roll: int) -> void:
 
 
 func _add(model: String, place: Transform3D, is_flat: bool) -> void:
-	var box: AABB = place * ModelLibrary.building(model).get_aabb()
-	var ground: Rect2 = Rect2(box.position.x, box.position.z, box.size.x, box.size.z).grow(-RIM)
+	var ground: Rect2 = Prop.footprint(model, place)
 	var from: Vector2i = Vector2i(ground.position.floor())
 	var thing: Thing = Thing.new()
 	thing.model = model
@@ -213,9 +233,10 @@ func _add(model: String, place: Transform3D, is_flat: bool) -> void:
 func _has_room(plot: Rect2i, room: int) -> bool:
 	if not _is_clear(plot.grow(room)):
 		return false
-	var around: Rect2i = plot.grow(AISLE)
-	for other: Plot in _plots:
-		if around.intersects(other.area):
+	if _is_beside_plot(plot.grow(AISLE)):
+		return false
+	for kept: Rect2i in _kept_free:
+		if kept.intersects(plot):
 			return false
 	for stand: int in _airport.stand_count():
 		if plot.grow(DOORSTEP - 1).has_point(_airport.chute_cell(stand)):
@@ -224,6 +245,10 @@ func _has_room(plot: Rect2i, room: int) -> bool:
 		if plot.grow(DOORSTEP - 1).has_point(_airport.source_cell(source)):
 			return false
 	return true
+
+
+func _is_beside_plot(area: Rect2i) -> bool:
+	return _plots.any(func(other: Plot) -> bool: return area.intersects(other.area))
 
 
 ## All fields in an order that looks like chance and is the same every time.
@@ -241,15 +266,10 @@ func _draw() -> void:
 	_taken.clear()
 	var places: Dictionary[String, Array] = {}
 	for thing: Thing in _things:
-		if not places.has(thing.model):
-			var none: Array[Transform3D] = []
-			places[thing.model] = none
-		places[thing.model].append(thing.place)
+		Prop.add_place(places, thing.model, thing.place)
 		if thing.is_flat:
 			continue
 		for y: int in range(thing.fields.position.y, thing.fields.end.y):
 			for x: int in range(thing.fields.position.x, thing.fields.end.x):
 				_taken[Vector2i(x, y)] = true
-	for model: String in places:
-		var list: Array[Transform3D] = places[model]
-		Prop.many(self, model, list)
+	Prop.scatter(self, places)

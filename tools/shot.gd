@@ -4,6 +4,7 @@ extends Node
 ##   airport=puddleton day=4 seconds=120 cell=22,12 distance=45 yaw=34
 ## Without a distance it is the first look of a player. works=all or works=id,id shows landmarks
 ## that nobody bought.
+## frames=600 measures that many frames before the picture.
 
 const SEED: int = 7
 const STEPS_A_FRAME: int = 40
@@ -29,6 +30,7 @@ var _options: Dictionary[String, String] = {
 	"quality": "2",
 	"joy": "",
 	"works": "",
+	"frames": "",
 }
 
 
@@ -75,6 +77,8 @@ func _run() -> void:
 		view.advance(1.0 / 60.0)
 		await get_tree().process_frame
 	await _celebrate(view)
+	if not _options["frames"].is_empty():
+		await _measure(view, _options["frames"].to_int())
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(argument)
 	print(
@@ -92,6 +96,32 @@ func _show_works(view: AirportView) -> void:
 	for id: String in known:
 		if wanted.has(id) or _options["works"] == "all":
 			view.works.show_work(id, false)
+
+
+## Time on the graphics card. The tenth percentile is what other programs did not disturb.
+func _measure(view: AirportView, count: int) -> void:
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	var viewport: RID = get_viewport().get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(viewport, true)
+	var gpu: PackedFloat32Array = PackedFloat32Array()
+	for frame: int in count + SETTLE_FRAMES:
+		view.advance(1.0 / 60.0)
+		await get_tree().process_frame
+		if frame >= SETTLE_FRAMES:
+			gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(viewport))
+	gpu.sort()
+	var kind: Viewport.RenderInfoType = Viewport.RENDER_INFO_TYPE_VISIBLE
+	print(
+		(
+			"gpu %.2f ms undisturbed, %.2f median, %d triangles in %d draw calls"
+			% [
+				gpu[int(count * 0.1)],
+				gpu[int(count * 0.5)],
+				get_viewport().get_render_info(kind, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME),
+				get_viewport().get_render_info(kind, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)
+			]
+		)
+	)
 
 
 ## "joy=1.5" is a second and a half after the airport reached its goal.

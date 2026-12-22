@@ -160,7 +160,7 @@ show_late={
 }
 show_works={
 "deadzone": 0.4,
-"events": [Object(InputEventKey,"physical_keycode":75)]
+"events": [Object(InputEventKey,"physical_keycode":75), Object(InputEventJoypadButton,"button_index":17)]
 }
 show_heat={
 "deadzone": 0.4,
