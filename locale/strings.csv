@@ -10,7 +10,7 @@ NEW_GAME_TITLE,Start a new career?,Začať novú kariéru?
 NEW_GAME_TEXT,All your airports start again from day one. Your blueprints stay.,Všetky letiská začnú znova od prvého dňa. Plány ostanú.
 NEW_GAME_CONFIRM,Start over,Začať odznova
 SELECT_TITLE,Airports,Letiská
-SELECT_LOCKED,Reach the target rating of the airport before this one.,Najprv dosiahni cieľové hodnotenie na predošlom letisku.
+SELECT_LOCKED,Finish the airport before it first.,Najprv dokonči predošlé letisko.
 SELECT_DAY,Day {day},Deň {day}
 AIRPORT_PUDDLETON,Puddleton Regional,Puddleton Regional
 AIRPORT_PUDDLETON_TEXT,"Three check-in halls, five gates, one confused belt.","Tri haly, päť východov a jeden popletený pás."
@@ -140,6 +140,7 @@ REPORT_FEES,Bags delivered,Doručená batožina
 REPORT_REWARDS,Contracts on target,Splnené zmluvy
 REPORT_FINES,Fines,Pokuty
 REPORT_CONTRACTS,Contracts,Zmluvy
+REPORT_MORE_FULL,and {count} more with every bag on board,a ďalšie so všetkou batožinou: {count}
 REPORT_MORE_MET,and {count} more on target,a ďalšie na cieli: {count}
 REPORT_LEAVES_SOON,One more day like this and they will fly from somewhere else.,Ešte jeden taký deň a budú lietať odinakiaľ.
 REPORT_HAS_LEFT,They have had enough for now. They may ask again.,Zatiaľ majú dosť. Možno sa ešte ozvú.

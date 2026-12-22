@@ -7,7 +7,9 @@ const COLUMN: float = 560.0
 ## Free above and below the page.
 const MARGIN: float = 24.0
 ## Contracts that are listed one by one, unless more of them failed.
-const MOST_CONTRACTS: int = 7
+const MOST_CONTRACTS: int = 5
+## Flights that are listed one by one, unless more of them left without a bag.
+const MOST_FLIGHTS: int = 6
 const COUNT_SECONDS: float = 0.9
 
 var _airport: Airport
@@ -33,8 +35,8 @@ func _build() -> void:
 	right.custom_minimum_size.x = COLUMN
 	_add_result(left)
 	_add_losses(left)
-	_add_flights(left)
 	_add_medals(left)
+	_add_flights(left)
 	_add_contracts(right)
 	_add_money(right)
 	_add_tip()
@@ -174,7 +176,18 @@ func _add_flights(parent: Control) -> void:
 	Ui.label(parent, "REPORT_FLIGHTS", &"SectionLabel")
 	var grid: HFlowContainer = Ui.flow(parent, 10)
 	grid.custom_minimum_size.x = COLUMN
-	for state: Dictionary in Fields.list(_report, "flights"):
+	var missing: Callable = func(state: Dictionary) -> int:
+		return Fields.whole(state, "planned") - Fields.whole(state, "loaded")
+	var flights: Array = Fields.list(_report, "flights").duplicate()
+	flights.sort_custom(
+		func(one: Dictionary, other: Dictionary) -> bool:
+			return missing.call(one) > missing.call(other)
+	)
+	var incomplete: int = (
+		flights.filter(func(state: Dictionary) -> bool: return missing.call(state) > 0).size()
+	)
+	var shown: int = maxi(MOST_FLIGHTS, incomplete)
+	for state: Dictionary in flights.slice(0, shown):
 		var box: HBoxContainer = Ui.row(grid, 6)
 		box.custom_minimum_size.x = 176.0
 		box.add_child(FlightPlate.create(_airport, Fields.whole(state, "flight")))
@@ -183,6 +196,9 @@ func _add_flights(parent: Control) -> void:
 		var count: Label = Ui.label(box, "%d/%d" % [loaded, planned], &"TinyLabel", false)
 		if loaded < planned:
 			count.add_theme_color_override("font_color", Palette.negative())
+	if flights.size() > shown:
+		var more: String = tr("REPORT_MORE_FULL").format({"count": flights.size() - shown})
+		Ui.label(parent, more, &"DimLabel", false)
 
 
 func _add_medals(parent: Control) -> void:

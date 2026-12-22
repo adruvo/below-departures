@@ -9,6 +9,7 @@
 pub mod advice;
 pub mod audit;
 pub mod bag;
+pub mod batch;
 pub mod campaign;
 pub mod command;
 pub mod content;

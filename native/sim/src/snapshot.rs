@@ -4,7 +4,8 @@
 //! shader moves along that way, so the picture is smooth at any frame rate.
 
 use crate::bag::{BagId, BagKind, Nature, Screening};
-use crate::geometry::{Point, STOREY};
+use crate::batch::Batch;
+use crate::geometry::{Point, STOREY, Window};
 use crate::line::{Line, LineEnd, NO_LINE};
 use crate::node::{LIFT_TICKS, PATIENCE_TICKS};
 use crate::part::PartKind;
@@ -13,8 +14,6 @@ use crate::shape::tray_pose;
 use crate::units::{TICKS_PER_SECOND, TILE};
 use crate::world::World;
 
-/// Transform (12), color (4) and custom data (4).
-pub const FLOATS: usize = 20;
 /// Bags stand this high on a tray.
 const TRAY_HEIGHT: f32 = 0.1;
 
@@ -38,6 +37,10 @@ const HURRY_TICKS: u32 = 15 * TICKS_PER_SECOND;
 pub fn coat(serial: u32) -> u32 {
     (serial.wrapping_mul(5) >> 1) % COATS
 }
+
+/// Threads that share the lines of a big airport, and from how many bags on they are quicker.
+const HANDS: usize = 4;
+const WORTH_SHARING: usize = 6000;
 
 type Color = [f32; 3];
 
@@ -68,28 +71,62 @@ struct Seen {
 #[derive(Clone, Debug, Default)]
 pub struct Snapshot {
     /// Per bag kind.
-    pub bags: [Vec<f32>; BagKind::ALL.len()],
-    pub trays: Vec<f32>,
+    pub bags: [Batch; BagKind::ALL.len()],
+    pub trays: Batch,
     /// Two values per line id: how far its belt ran at the last snapshot and now, in tiles.
     pub belts: Vec<f32>,
+    /// Per bag id.
     seen: Vec<Option<Seen>>,
+    beat: u32,
+    hands: [Hand; HANDS],
+}
+
+/// What one thread works out: the bags of some lines, and where it saw them.
+#[derive(Clone, Debug, Default)]
+struct Hand {
+    bags: [Batch; BagKind::ALL.len()],
+    trays: Batch,
+    seen: Vec<(BagId, Seen)>,
+}
+
+/// Everything a thread may look at.
+#[derive(Clone, Copy)]
+struct Scene<'a> {
+    world: &'a World,
+    look: &'a Look,
+    window: Window,
+    seen: &'a [Option<Seen>],
     beat: u32,
 }
 
 impl Snapshot {
     /// Bags and trays outside of `window` are left out: working out where each bag of a big
-    /// airport is takes longer than the rules do.
+    /// airport is takes longer than the rules do. The result does not depend on the threads.
     pub fn build(&mut self, world: &World, look: &Look, window: Window) {
         self.beat = self.beat.wrapping_add(1);
-        self.bags.iter_mut().for_each(Vec::clear);
-        self.trays.clear();
         self.seen.resize(world.bags.capacity(), None);
-        for (_, line) in world.network.iter() {
-            self.add_line(world, look, line, window);
-        }
+        let scene = Scene { world, look, window, seen: &self.seen, beat: self.beat };
+        let lines: Vec<&Line> = world
+            .network
+            .iter()
+            .map(|(_, line)| line)
+            .filter(|line| line.bounds.meets(window))
+            .collect();
+        let bags: usize = lines.iter().map(|line| line.items().len()).sum();
+        let count = if bags < WORTH_SHARING { 1 } else { HANDS };
+        let (first, others) = self.hands[..count].split_first_mut().expect("at least one hand");
+        let mut shares = lines.chunks(lines.len().div_ceil(count).max(1));
+        let own = shares.next().unwrap_or_default();
+        std::thread::scope(|scope| {
+            for (hand, share) in others.iter_mut().zip(shares) {
+                scope.spawn(move || hand.add_lines(scene, share));
+            }
+            first.add_lines(scene, own);
+        });
         for ring in &world.network.rings {
-            self.add_ring(world, look, ring, window);
+            first.add_ring(scene, ring);
         }
+        self.join();
         self.add_belts(world);
     }
 
@@ -99,7 +136,45 @@ impl Snapshot {
         self.belts.clear();
     }
 
-    fn add_line(&mut self, world: &World, look: &Look, line: &Line, window: Window) {
+    fn join(&mut self) {
+        self.bags.iter_mut().for_each(Batch::clear);
+        self.trays.clear();
+        for hand in &mut self.hands {
+            for (all, some) in self.bags.iter_mut().zip(&mut hand.bags) {
+                all.append(some);
+            }
+            self.trays.append(&mut hand.trays);
+            for (id, seen) in hand.seen.drain(..) {
+                self.seen[id as usize] = Some(seen);
+            }
+        }
+        self.bags.iter_mut().for_each(Batch::close);
+        self.trays.close();
+    }
+
+    fn add_belts(&mut self, world: &World) {
+        let count = world.network.capacity();
+        self.belts.resize(count * 2, 0.0);
+        for (id, line) in world.network.iter() {
+            let at = id as usize * 2;
+            // The pattern repeats every tile; wrapping at 64 keeps the numbers small.
+            let now = (line.travel % i64::from(64 * TILE)) as f32 / TILE as f32;
+            let was = self.belts[at + 1];
+            self.belts[at] = if was <= now && now - was < 8.0 { was } else { now };
+            self.belts[at + 1] = now;
+        }
+    }
+}
+
+impl Hand {
+    fn add_lines(&mut self, scene: Scene, lines: &[&Line]) {
+        for line in lines {
+            self.add_line(scene, line);
+        }
+    }
+
+    fn add_line(&mut self, scene: Scene, line: &Line) {
+        let world = scene.world;
         let start = line.point(0);
         // Whoever comes out of a lift has left everything on the other floor behind.
         let before = world.network.get(line.from).filter(|before| {
@@ -116,7 +191,7 @@ impl Snapshot {
             }
             let (start, form) = &line.pieces[piece];
             let head = form.point(front - start);
-            if !window.contains(head) {
+            if !scene.window.contains(head) {
                 continue;
             }
             let tail = if rear >= *start {
@@ -128,11 +203,12 @@ impl Snapshot {
             };
             let mut pose = between(head, tail);
             pose.at.y += rise;
-            self.add_bag(world, look, item.bag, pose);
+            self.add_bag(scene, item.bag, pose);
         }
     }
 
-    fn add_ring(&mut self, world: &World, look: &Look, ring: &Ring, window: Window) {
+    fn add_ring(&mut self, scene: Scene, ring: &Ring) {
+        let world = scene.world;
         let since = (world.clock + TRAY_TICKS - 1) % TRAY_TICKS;
         let step = TILE / TRAY_TICKS as i32;
         let pose = |tile: usize, at: i32| {
@@ -147,26 +223,26 @@ impl Snapshot {
         for (tile, tray) in ring.trays.iter().enumerate() {
             let at = TILE / 2 + since as i32 * step;
             let now = pose(tile, at);
-            if !window.contains(now.at) {
+            if !scene.window.contains(now.at) {
                 continue;
             }
             let was = if at >= step { pose(tile, at - step) } else { now };
             push(&mut self.trays, now, was, [1.0; 3], 0.0);
             if let Some(bag) = tray {
                 let raised = Point { y: now.at.y + TRAY_HEIGHT, ..now.at };
-                self.add_bag(world, look, *bag, Pose { at: raised, ..now });
+                self.add_bag(scene, *bag, Pose { at: raised, ..now });
             }
         }
     }
 
-    fn add_bag(&mut self, world: &World, look: &Look, id: BagId, now: Pose) {
+    fn add_bag(&mut self, scene: Scene, id: BagId, now: Pose) {
+        let Scene { world, look, beat, .. } = scene;
         let bag = world.bags.get(id);
-        let slot = &mut self.seen[id as usize];
-        let was = match slot {
-            Some(seen) if seen.serial == bag.serial && seen.beat + 1 == self.beat => seen.pose,
+        let was = match &scene.seen[id as usize] {
+            Some(seen) if seen.serial == bag.serial && seen.beat + 1 == beat => seen.pose,
             _ => now,
         };
-        *slot = Some(Seen { serial: bag.serial, beat: self.beat, pose: now });
+        self.seen.push((id, Seen { serial: bag.serial, beat, pose: now }));
         let (color, symbol) = if bag.read {
             look.flights.get(bag.flight as usize).copied().unwrap_or(([1.0; 3], 0))
         } else {
@@ -185,34 +261,6 @@ impl Snapshot {
         let shivers = bag.cold > PATIENCE_TICKS / 2;
         flags += if bag.harm.is_some() || torn || shivers { FLAG_TROUBLE } else { 0 };
         push(&mut self.bags[bag.kind.index()], now, was, color, flags as f32);
-    }
-
-    fn add_belts(&mut self, world: &World) {
-        let count = world.network.capacity();
-        self.belts.resize(count * 2, 0.0);
-        for (id, line) in world.network.iter() {
-            let at = id as usize * 2;
-            // The pattern repeats every tile; wrapping at 64 keeps the numbers small.
-            let now = (line.travel % i64::from(64 * TILE)) as f32 / TILE as f32;
-            let was = self.belts[at + 1];
-            self.belts[at] = if was <= now && now - was < 8.0 { was } else { now };
-            self.belts[at + 1] = now;
-        }
-    }
-}
-
-/// A part of the ground: x and z of two corners.
-#[derive(Clone, Copy, Debug)]
-pub struct Window {
-    pub from: (f32, f32),
-    pub to: (f32, f32),
-}
-
-impl Window {
-    pub const EVERYTHING: Window = Window { from: (f32::MIN, f32::MIN), to: (f32::MAX, f32::MAX) };
-
-    fn contains(self, at: Point) -> bool {
-        at.x >= self.from.0 && at.x <= self.to.0 && at.z >= self.from.1 && at.z <= self.to.1
     }
 }
 
@@ -236,7 +284,7 @@ fn between(head: Point, tail: Point) -> Pose {
     }
 }
 
-fn push(buffer: &mut Vec<f32>, now: Pose, was: Pose, color: Color, alpha: f32) {
+fn push(batch: &mut Batch, now: Pose, was: Pose, color: Color, alpha: f32) {
     let x = now.dir;
     let flat = (x.x * x.x + x.z * x.z).sqrt().max(1e-4);
     let z = Point::new(-x.z / flat, 0.0, x.x / flat);
@@ -245,7 +293,7 @@ fn push(buffer: &mut Vec<f32>, now: Pose, was: Pose, color: Color, alpha: f32) {
     let cross = x.z * was.dir.x - x.x * was.dir.z;
     let dot = x.x * was.dir.x + x.z * was.dir.z;
     let turn = if cross.abs() < 1e-6 && dot > 0.0 { 0.0 } else { cross.atan2(dot) };
-    buffer.extend_from_slice(&[
+    batch.push(&[
         x.x,
         y.x,
         z.x,

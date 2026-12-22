@@ -44,6 +44,7 @@ tools\bench.cmd [blocks]            frame times of the picture
 tools\build_theme.cmd               src\ui\theme\main_theme.tres from ThemeBuilder
 tools\build_symbols.cmd             flight symbols from art\symbols
 tools\build_thumbnails.cmd          pictures of the parts and the app icon
+tools\build_postcards.cmd           pictures of the airports for the page where one is chosen
 tools\build_showcase.cmd            the airport behind the menu, after content or save changes
 tools\export.cmd                    release builds in build\
 tools\steam_check.cmd               the Steam adapter against the running Steam client
@@ -67,6 +68,7 @@ python art\audio\<effects|music>.py
 - Scripts started with `-s` cannot use the names of autoloads. Tools that need them are attached
   through `DevTools`.
 - An open Godot holds the simulation library. Close it before `build_native.cmd` on Windows.
+- Set `custom_aabb` on a MultiMesh that is filled again and again, not only on its node.
 - Do not tween the position of a child of a container. `Juice.slide_in` is for anchored nodes.
 - Typed parameters reject freed objects at the call. Hold possibly freed nodes in a `Variant` and
   check `is_instance_valid` first.

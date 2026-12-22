@@ -16,6 +16,7 @@
 - `native/sim/tests/world`: whole worlds. `table.rs` draws small machines as text, `parts.rs` checks
   each part, `care.rs` the bags that need care, `career.rs` the nights between the days, `invariants.rs` holds the properties (proptest): no bag is lost or doubled, the same
   commands give the same day, a save goes on exactly like the original, undo restores the layout.
+- `native/prover/tests/snapshot.rs`: threads that share a big picture leave no bag out.
 - `native/prover/tests/contracts.rs`: the solver bot plays each airport with money, stamps and
   unlocks as a player has them, reaches the target of every contract and prints how long it took.
   To win one certain contract it plays in two ways, growing with everything else first or keeping

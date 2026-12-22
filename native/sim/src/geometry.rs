@@ -29,6 +29,41 @@ impl Point {
     }
 }
 
+/// A part of the ground: x and z of two corners.
+#[derive(Clone, Copy, Debug)]
+pub struct Window {
+    pub from: (f32, f32),
+    pub to: (f32, f32),
+}
+
+impl Window {
+    pub const EVERYTHING: Window = Window { from: (f32::MIN, f32::MIN), to: (f32::MAX, f32::MAX) };
+    const NOTHING: Window = Window { from: (f32::MAX, f32::MAX), to: (f32::MIN, f32::MIN) };
+
+    /// The ground that bags on these pieces can be on. The first one can still hang out behind.
+    pub fn around<'a>(pieces: impl Iterator<Item = &'a Piece>) -> Self {
+        let corners = pieces.flat_map(|piece| match piece.form {
+            Form::Straight { from, to } => [from, to],
+            Form::Arc { center, .. } => [center, center],
+        });
+        corners.fold(Self::NOTHING, |window, corner| Self {
+            from: (window.from.0.min(corner.x - 1.0), window.from.1.min(corner.z - 1.0)),
+            to: (window.to.0.max(corner.x + 1.0), window.to.1.max(corner.z + 1.0)),
+        })
+    }
+
+    pub fn contains(self, at: Point) -> bool {
+        at.x >= self.from.0 && at.x <= self.to.0 && at.z >= self.from.1 && at.z <= self.to.1
+    }
+
+    pub fn meets(self, other: Window) -> bool {
+        self.from.0 <= other.to.0
+            && self.to.0 >= other.from.0
+            && self.from.1 <= other.to.1
+            && self.to.1 >= other.from.1
+    }
+}
+
 /// One piece of a lane.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Piece {
@@ -150,6 +185,25 @@ mod tests {
                 assert!(close(piece.point(CURVE), edge(cell, to)), "{from:?} {to:?} end");
             }
         }
+    }
+
+    #[test]
+    fn a_window_holds_every_point_of_its_pieces() {
+        let cell = Cell::new(3, 5);
+        let pieces = [
+            across(cell, Dir::West),
+            quarter(cell.step(Dir::East), Dir::West, Dir::South),
+            slide(cell, Dir::North, TILE),
+        ];
+        let window = Window::around(pieces.iter());
+        for piece in &pieces {
+            for at in (0..=piece.length).step_by(50) {
+                assert!(window.contains(piece.point(at)), "{piece:?} at {at}");
+            }
+        }
+        let far = Window { from: (20.0, 0.0), to: (30.0, 9.0) };
+        assert!(!window.meets(far) && window.meets(Window::EVERYTHING));
+        assert!(!Window::NOTHING.meets(window));
     }
 
     #[test]

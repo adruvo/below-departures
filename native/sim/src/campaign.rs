@@ -138,6 +138,7 @@ impl Books {
         for (best, now) in self.medals.iter_mut().zip(earned) {
             *best = now.max(*best);
         }
+        let goal_is_new = goal_reached && !self.finished;
         self.finished |= goal_reached;
         let report = Report {
             day: self.day,
@@ -155,6 +156,7 @@ impl Books {
             energy,
             medals: earned,
             goal_reached,
+            goal_is_new,
             places: today.places,
             tip: None,
         };

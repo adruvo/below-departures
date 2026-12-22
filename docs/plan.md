@@ -64,8 +64,9 @@ Open:
 - A real Steam Deck: performance and controls. The Deck numbers of the budget are not measured.
 - Steam overlay, achievements and cloud with an own app id; `tools\steam_check.cmd` with this build.
 - Sound has been checked by levels and spectrum only. Nobody has listened to a whole day yet.
-- The longest frames come once per step of the rules, when all bags go to the graphics card. With
-  60,000 bags they take about 3 ms more than the average; a second thread would hide that.
+- The frame budget: the 99th percentile has to be under 8 ms with 60,000 bags. The long frames came from
+  Godot looking for the bounds of every bag after each upload, and that is gone; the number itself still
+  has to be measured on a machine that does nothing else.
 
 ## Needs the owner
 

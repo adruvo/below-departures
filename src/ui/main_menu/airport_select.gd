@@ -2,7 +2,10 @@ class_name AirportSelect
 extends Control
 ## All airports of the career with their medals. Finished ones stay playable.
 
-const CARD: Vector2 = Vector2(560.0, 330.0)
+const CARD: Vector2 = Vector2(560.0, 392.0)
+const PICTURE_HEIGHT: float = 150.0
+## A locked airport is a promise, not a secret: its picture is there, in the dark.
+const LOCKED: Color = Color(0.42, 0.45, 0.55)
 const COLUMNS: int = 2
 
 
@@ -46,14 +49,26 @@ func _add_card(parent: Control, id: String) -> void:
 	var is_open: bool = SaveProfile.is_open(Save.data, id)
 	card.disabled = not is_open
 	card.pressed.connect(_play.bind(id))
-	Ui.label(card.body, "AIRPORT_" + id.to_upper(), &"PanelTitle")
+	_add_picture(card.body, id).modulate = Color.WHITE if is_open else LOCKED
+	var head: HBoxContainer = Ui.row(card.body)
+	var title: Label = Ui.label(head, "AIRPORT_" + id.to_upper(), &"PanelTitle")
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	Ui.paragraph(card.body, "AIRPORT_%s_TEXT" % id.to_upper(), &"DimLabel", CARD.x - 60.0)
 	if not is_open:
-		Ui.paragraph(card.body, "SELECT_LOCKED", &"AccentLabel", CARD.x - 60.0)
+		Ui.label(card.body, "SELECT_LOCKED", &"DimLabel").modulate = Palette.ACCENT
 		return
 	var day: Dictionary = {"day": SaveProfile.day(Save.data, id)}
-	Ui.label(card.body, tr("SELECT_DAY").format(day), &"BodyLabel", false)
+	Ui.label(head, tr("SELECT_DAY").format(day), &"DimLabel", false)
 	MedalRows.add_earned(card.body, SaveProfile.medals(Save.data, id))
+
+
+func _add_picture(parent: Control, id: String) -> TextureRect:
+	var texture: Texture2D = load("res://assets/textures/airports/%s.png" % id)
+	var picture: TextureRect = Ui.picture(parent, texture, PICTURE_HEIGHT)
+	picture.size_flags_horizontal = Control.SIZE_FILL
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	return picture
 
 
 func _play(id: String) -> void:

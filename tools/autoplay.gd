@@ -15,6 +15,8 @@ const MOST_DAYS: int = 16
 ## The quickest speed is not enough to sit through forty days; the test lets the clock of the
 ## engine run faster too.
 const HASTE: float = 4.0
+## As long as a page of the night may take to open.
+const PAGE_SECONDS: float = 2.0
 ## Seconds of the day until the scripted player sees the smoke.
 const MENDS_AFTER: float = 12.0
 ## Close enough to see the bags, far enough for all gates.
@@ -349,8 +351,11 @@ func _spend_night(game: Game) -> bool:
 	await _shot("%s_report_day%02d" % [game.airport.id, Fields.whole(report, "day")])
 	var advice: Dictionary = game.airport.sim.bot_night()
 	await _driver.key(KEY_ENTER)
-	await _driver.wait(0.5)
-	if _find_node("GoalScreen") != null:
+	if Fields.flag(report, "goal_is_new"):
+		if not await _driver.until(_is_open.bind("GoalScreen"), PAGE_SECONDS):
+			_fail("the goal page of %s does not open" % game.airport.id)
+			return false
+		await _driver.wait(0.5)
 		await _shot("%s_goal" % game.airport.id)
 		return true
 	await _choose("ContractScreen", &"contract", advice.get("contract"))
@@ -360,11 +365,18 @@ func _spend_night(game: Game) -> bool:
 	return false
 
 
+func _is_open(screen_name: String) -> bool:
+	return _find_node(screen_name) != null
+
+
 ## Clicks the card with this value on a page of the night, or the button that skips the page.
 func _choose(screen_name: String, meta: StringName, wanted: Variant) -> void:
-	var screen: Node = _find_node(screen_name)
-	if screen == null:
+	if not await _driver.until(_is_open.bind(screen_name), PAGE_SECONDS):
+		if wanted != null:
+			_fail("%s does not open" % screen_name)
 		return
+	await _driver.wait(0.3)
+	var screen: Node = _find_node(screen_name)
 	var choice: Control = null
 	for node: Node in screen.find_children("*", "Button", true, false):
 		if not node.has_meta(meta):

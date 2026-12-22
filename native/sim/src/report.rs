@@ -85,6 +85,9 @@ pub struct Report {
     /// Bronze 1, silver 2, gold 3 for on time, compact and energy.
     pub medals: [u8; 3],
     pub goal_reached: bool,
+    /// The goal was reached for the first time on this day.
+    #[serde(default)]
+    pub goal_is_new: bool,
     #[serde(default)]
     pub places: Vec<LossPlace>,
     /// The one thing worth improving, see [`Tip`].

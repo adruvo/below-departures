@@ -24,6 +24,7 @@ var _options: Dictionary[String, String] = {
 	"stress": "",
 	"look": "",
 	"floor": "0",
+	"signs": "on",
 }
 
 
@@ -49,6 +50,7 @@ func _run() -> void:
 	add_child(view)
 	view.set_up(airport)
 	view.show_floor(_options["floor"].to_int())
+	view.signs.is_wanted = _options["signs"] != "off"
 	_aim(view)
 	var end: float = _end_of(airport)
 	while airport.is_day() and airport.now() < end - LEAD:

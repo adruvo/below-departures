@@ -38,7 +38,8 @@ func can_unlock() -> bool:
 
 
 func _after_report() -> void:
-	if _goal_is_new():
+	# The profile does not know: it may have been saved while the report was open.
+	if Fields.flag(Fields.group(_airport.sim.books(), "report"), "goal_is_new"):
 		Audio.play_sfx(&"goal")
 		var goal: GoalScreen = GoalScreen.create(_airport)
 		goal.next_pressed.connect(next_airport_pressed.emit)
@@ -52,14 +53,6 @@ func _after_contract() -> void:
 		_open(UnlockScreen.create(_airport), finished.emit)
 	else:
 		finished.emit()
-
-
-## Only the day that reached the goal celebrates it.
-func _goal_is_new() -> bool:
-	var report: Dictionary = Fields.group(_airport.sim.books(), "report")
-	return (
-		Fields.flag(report, "goal_reached") and not SaveProfile.is_finished(Save.data, _airport.id)
-	)
 
 
 func _open(screen: NightScreen, next: Callable) -> void:

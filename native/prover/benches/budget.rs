@@ -9,9 +9,10 @@ use criterion::{Criterion, criterion_group, criterion_main};
 use prover::stress;
 use sim::Command;
 use sim::content::Content;
+use sim::geometry::Window;
 use sim::grid::{Cell, Dir};
 use sim::part::{PartKind, PartSpec};
-use sim::snapshot::{Look, Snapshot, Window};
+use sim::snapshot::{Look, Snapshot};
 use sim::world::World;
 
 const BLOCKS: i16 = 155;

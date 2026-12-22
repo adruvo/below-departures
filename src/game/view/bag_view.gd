@@ -11,6 +11,11 @@ const REACH: PackedFloat32Array = [30.0, 140.0, INF]
 const REACH_WHEN_MANY: PackedFloat32Array = [24.0, 60.0, INF]
 const MANY: int = 2500
 
+## Numbers per bag in a buffer.
+const FLOATS: int = 20
+## More ground than any airport has. Without it Godot looks at every bag after every step to find
+## out where they are, and that takes ten times as long as sending them to the graphics card.
+const BOUNDS: AABB = AABB(Vector3(-20.0, -2.0, -30.0), Vector3(600.0, 12.0, 400.0))
 ## Flags of the simulation, see sim::snapshot.
 const READ: int = 32
 const COAT: int = 512
@@ -52,8 +57,8 @@ func refresh(sim: SimWorld, distance: float) -> void:
 	for kind: int in _bags.size():
 		if _bags[kind].multimesh.mesh != meshes[kind]:
 			_bags[kind].multimesh.mesh = meshes[kind]
-		_fill(_bags[kind].multimesh, sim.bag_buffer(kind))
-	_fill(_trays.multimesh, sim.tray_buffer())
+		_fill(_bags[kind].multimesh, sim.bag_buffer(kind), sim.bags_shown(kind))
+	_fill(_trays.multimesh, sim.tray_buffer(), sim.trays_shown())
 
 
 ## What a bag outside of the simulation needs in the alpha of its color.
@@ -64,14 +69,16 @@ static func flags(symbol: int, serial: int) -> float:
 func shown_count() -> int:
 	var count: int = 0
 	for bags: MultiMeshInstance3D in _bags:
-		count += bags.multimesh.instance_count
+		count += bags.multimesh.visible_instance_count
 	return count
 
 
-func _fill(multimesh: MultiMesh, buffer: PackedFloat32Array) -> void:
-	var count: int = int(buffer.size() / 20.0)
-	if multimesh.instance_count != count:
-		multimesh.instance_count = count
+## The buffer has free room behind the bags on show, so that it rarely changes its size.
+func _fill(multimesh: MultiMesh, buffer: PackedFloat32Array, count: int) -> void:
+	var room: int = int(buffer.size() / float(FLOATS))
+	if multimesh.instance_count != room:
+		multimesh.instance_count = room
+	multimesh.visible_instance_count = count
 	if count > 0:
 		multimesh.buffer = buffer
 
@@ -82,10 +89,10 @@ func _instances(mesh: Mesh, material: Material) -> MultiMeshInstance3D:
 	multimesh.use_colors = true
 	multimesh.use_custom_data = true
 	multimesh.mesh = mesh
+	multimesh.custom_aabb = BOUNDS
+	multimesh.visible_instance_count = 0
 	var node: MultiMeshInstance3D = MultiMeshInstance3D.new()
 	node.multimesh = multimesh
 	node.material_override = material
-	# The bounds follow the airport, not the few bags on screen.
-	node.custom_aabb = AABB(Vector3(-20.0, -2.0, -30.0), Vector3(600.0, 12.0, 400.0))
 	add_child(node)
 	return node

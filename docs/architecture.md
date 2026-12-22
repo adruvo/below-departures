@@ -39,7 +39,7 @@ and commands give the same day, on every machine.
 | `day`, `trouble` | the timetable of tomorrow, and what goes wrong in it |
 | `tip` | the one thing worth improving, for the night report |
 | `heat`, `audit` | where bags stand; proof that none is lost or doubled |
-| `snapshot`, `models` | buffers for MultiMesh: bags, trays, belts, parts |
+| `snapshot`, `batch`, `models` | buffers for MultiMesh: bags, trays, belts, parts |
 | `save`, `old_save`, `replay`, `rng`, `content`, `units` | files, seeds, constants |
 
 **Lines.** Belts that follow each other are one line. A line keeps its bags front to back with the
@@ -69,6 +69,13 @@ cross the border through `convert.rs`. A rule in there is in the wrong crate.
 - Bags, trays and parts are MultiMesh instances. A bag's custom data is the way back to where it was
   at the last snapshot; `glide.gdshaderinc` moves along it with the global `step_share`, so the
   picture is smooth at any frame rate. Belts move by the distances in the texture `belt_travel`.
+- A snapshot holds only what the camera can see: whole lines are left out by their bounds, then single
+  bags. From 6,000 bags on, four threads share the lines. A `Batch` keeps some free room behind its
+  rows, so a buffer on the graphics card changes its size rarely, up and down.
+- Every MultiMesh that is filled often has a `custom_aabb`. Without it Godot walks over all instances
+  after every upload to find their bounds; that took ten times as long as the upload itself.
+- `SignView` turns its signs only while the camera or a sign moves, `MachineView.react` changes only
+  machines in view, the crowd is counted once per step.
 - Models carry their material number in UV2, so all machines share one material and all bags another
   (`surface.gdshaderinc`, list in `art/blender/kit.py`).
 - `AirportLook` reads `content/looks/<airport>.json`: walls, pillars, lamps, what stands around, the
@@ -112,7 +119,8 @@ places it. `BuildView` draws plan, price and refusal. None of the three knows th
 so `BuildTool` is tested without a scene.
 
 `Game` connects tool, view, panels, onboarding, night pages, sound and save. `NightFlow` leads from
-report to contracts to unlocks. `Improvement` then shows the place that the tip of the report is about. `Onboarding` watches the airport and shows one hint at a time.
+report to contracts to unlocks. Whether the goal is new is written in the report by the simulation, never
+read from the profile: that may have been saved while the report was open. `Improvement` then shows the place that the tip of the report is about. `Onboarding` watches the airport and shows one hint at a time.
 
 ## Autoloads
 

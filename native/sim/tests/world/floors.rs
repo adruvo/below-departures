@@ -2,13 +2,15 @@
 
 use sim::CommandError;
 use sim::bag::BagKind;
+use sim::batch::Batch;
 use sim::command::Command;
 use sim::content::Content;
 use sim::event::Loss;
+use sim::geometry::Window;
 use sim::grid::{Area, Cell, Dir, UPSTAIRS};
 use sim::part::PartKind::{Belt, Lift, Reader, Spiral};
 use sim::planner;
-use sim::snapshot::{Look, Snapshot, Window};
+use sim::snapshot::{Look, Snapshot};
 
 use crate::care::only;
 use crate::table::{Table, at, bare};
@@ -114,7 +116,7 @@ fn bags_glide_from_floor_to_floor() {
         for _ in 0..20 * 60 {
             table.run(1);
             snapshot.build(&table.world, &Look::default(), Window::EVERYTHING);
-            for bag in snapshot.bags.iter().flat_map(|bags| bags.chunks(sim::snapshot::FLOATS)) {
+            for bag in snapshot.bags.iter().flat_map(Batch::rows) {
                 heights.push(bag[7]);
                 assert!(bag[17].abs() < 0.4, "{way:?}: a bag jumps by {}", bag[17]);
             }

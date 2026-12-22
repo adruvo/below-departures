@@ -1,0 +1,60 @@
+extends GdUnitTestSuite
+
+## The pages after a day, and the one page that comes only once.
+
+var _airport: Airport
+var _content: Control
+var _layer: Node
+var _flow: NightFlow
+
+
+func before_test() -> void:
+	Settings.use_path(create_temp_dir("night").path_join("settings.cfg"))
+	Settings.set_reduced_motion(true)
+	Save.use_path(create_temp_dir("night").path_join("save.json"))
+	_airport = Airport.open("puddleton", 5)
+	_content = auto_free(Control.new())
+	_layer = auto_free(Node.new())
+	_flow = auto_free(NightFlow.new())
+	for node: Node in [_content, _layer, _flow]:
+		add_child(node)
+	_flow.set_up(_airport, _content, _layer)
+
+
+func after() -> void:
+	Settings.set_reduced_motion(false)
+
+
+func test_the_goal_is_celebrated_once_whatever_was_saved_meanwhile() -> void:
+	for day: int in 16:
+		_play_a_day()
+		if _report_says("goal_reached"):
+			break
+	assert_bool(_report_says("goal_is_new")).is_true()
+	# Saved by the clock while the report is still open.
+	SaveProfile.store_world(Save.data, _airport.id, "", 11, true, [0, 0, 0])
+	assert_bool(_opens_the_goal()).is_true()
+	_play_a_day()
+	assert_bool(_report_says("goal_is_new")).is_false()
+	assert_bool(_opens_the_goal()).is_false()
+
+
+func _play_a_day() -> void:
+	_airport.sim.let_bot_prepare()
+	_airport.order({"do": "open_day"})
+	while _airport.is_day():
+		_airport.run(400)
+
+
+func _report_says(key: String) -> bool:
+	return Fields.flag(Fields.group(_airport.sim.books(), "report"), key)
+
+
+## Goes through the report and says whether the page with the goal follows.
+func _opens_the_goal() -> bool:
+	for page: Node in _layer.get_children():
+		page.free()
+	_flow.begin()
+	var report: NightScreen = _layer.get_child(-1)
+	report.finish()
+	return _layer.get_child(-1) is GoalScreen

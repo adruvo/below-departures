@@ -51,7 +51,7 @@ func _run() -> void:
 	get_tree().quit(0 if is_ok else 1)
 
 
-## Returns whether the view keeps the budget.
+## Returns whether 99 of 100 frames of this view keep the budget.
 func _measure(view: String) -> bool:
 	_view.rig.look_at_cell(Vector2(_view.airport.size) * 0.5, VIEWS[view], 34.0)
 	_view.rig.cut()
@@ -61,29 +61,56 @@ func _measure(view: String) -> bool:
 	var viewport: RID = get_viewport().get_viewport_rid()
 	var frames: PackedFloat32Array = PackedFloat32Array()
 	var scripts: float = 0.0
+	# The frames in which the rules went on and all bags moved on.
+	var stepping: PackedFloat32Array = PackedFloat32Array()
+	var counted: Array[int] = [0]
+	var on_step: Callable = func(_motions: PackedInt32Array) -> void: counted[0] += 1
+	_view.stepped.connect(on_step)
 	var gpu: PackedFloat32Array = PackedFloat32Array()
 	var drawing: float = 0.0
 	var before: int = Time.get_ticks_usec()
 	for frame: int in MEASURED_FRAMES:
 		var start: int = Time.get_ticks_usec()
+		var steps: int = counted[0]
 		_view.advance(float(start - before) / 1e6)
-		scripts += float(Time.get_ticks_usec() - start) / 1000.0
+		var script: float = float(Time.get_ticks_usec() - start) / 1000.0
+		scripts += script
+		if counted[0] > steps:
+			stepping.append(script)
 		await get_tree().process_frame
 		frames.append(float(Time.get_ticks_usec() - start) / 1000.0)
 		gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(viewport))
 		drawing += RenderingServer.viewport_get_measured_render_time_cpu(viewport)
 		before = start
+	_view.stepped.disconnect(on_step)
 	var total: float = 0.0
 	for time: float in frames:
 		total += time
 	frames.sort()
 	var average: float = _per_frame(total)
 	print("%-8s %6d bags on screen" % [view, _view.shown_bags()])
-	print("  frame %.2f ms average, %.2f p99" % [average, frames[_at(0.99)]])
+	var slow: float = frames[_at(0.99)]
+	stepping.sort()
+	print("  frame %.2f ms average, %.2f median, %.2f p99" % [average, frames[_at(0.5)], slow])
 	print("  script %.2f, drawing %.2f" % [_per_frame(scripts), _per_frame(drawing)])
+	print(
+		(
+			"  script in the %d frames with a step: %.2f median, %.2f p99"
+			% [
+				stepping.size(),
+				stepping[stepping.size() / 2],
+				stepping[int(stepping.size() * 0.99)]
+			]
+		)
+	)
 	# Other programs on the graphics card make frames longer, never shorter.
 	gpu.sort()
-	print("  gpu %.2f median, %.2f undisturbed" % [gpu[_at(0.5)], gpu[_at(0.1)]])
+	print(
+		(
+			"  gpu %.2f median, %.2f undisturbed, %.2f p99"
+			% [gpu[_at(0.5)], gpu[_at(0.1)], gpu[_at(0.99)]]
+		)
+	)
 	var kind: Viewport.RenderInfoType = Viewport.RENDER_INFO_TYPE_VISIBLE
 	var triangles: int = get_viewport().get_render_info(
 		kind, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME
@@ -92,7 +119,7 @@ func _measure(view: String) -> bool:
 	print("  %d triangles in %d draw calls" % [triangles, calls])
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [OUT_DIR, view])
-	return average <= BUDGET_MS
+	return slow <= BUDGET_MS
 
 
 func _per_frame(total: float) -> float:

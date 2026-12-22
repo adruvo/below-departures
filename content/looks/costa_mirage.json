@@ -15,7 +15,7 @@
   "board": "f1e9da",
   "letters": "2b73b8",
   "floor": {
-    "pattern": 2, "low": "9c6046", "high": "b87a5b", "bare_low": "a58f6c", "bare_high": "c5ae87",
+    "pattern": 2, "low": "a3937c", "high": "c2b296", "bare_low": "a58f6c", "bare_high": "c5ae87",
     "gloss": 0.6, "emblem": 14, "emblem_color": "f7d774"
   },
   "land": {
@@ -27,7 +27,7 @@
     "high_day": "4f9fe0", "low_day": "d8ecf0", "low_dusk": "ff9a62", "table_day": "3d7688"
   },
   "light": {
-    "noon": "fff3dc", "low": "ffb877", "strength": 1.75, "shade": 0.66,
+    "noon": "fff3dc", "low": "ffcb9a", "strength": 1.75, "shade": 0.66,
     "lamp": "ffd08c", "pool": [3.8, 2.0], "fill": [0.8, 0.95]
   },
   "weather": "",

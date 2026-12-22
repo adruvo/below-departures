@@ -10,9 +10,10 @@ use godot::prelude::*;
 use sim::bag::BagKind;
 use sim::content::Content;
 use sim::flight::Phase;
+use sim::geometry::Window;
 use sim::models::{self, Group};
 use sim::part::{PartId, PartKind, PartSpec};
-use sim::snapshot::{Look, Snapshot, Window};
+use sim::snapshot::{Look, Snapshot};
 use sim::world::{Time, World};
 use sim::{Command, advice};
 
@@ -427,15 +428,26 @@ impl SimWorld {
         self.snapshot.build(world, &self.look, window);
     }
 
-    /// Bags of a kind in the last snapshot, 20 numbers each, see `sim::snapshot`.
+    /// How many bags of a kind are in the last snapshot.
+    #[func]
+    fn bags_shown(&self, kind: i64) -> i64 {
+        self.snapshot.bags[kind as usize].count() as i64
+    }
+
+    #[func]
+    fn trays_shown(&self) -> i64 {
+        self.snapshot.trays.count() as i64
+    }
+
+    /// The bags of a kind in the last snapshot and free room behind them, see `sim::batch`.
     #[func]
     fn bag_buffer(&self, kind: i64) -> PackedFloat32Array {
-        PackedFloat32Array::from(self.snapshot.bags[kind as usize].as_slice())
+        PackedFloat32Array::from(self.snapshot.bags[kind as usize].buffer())
     }
 
     #[func]
     fn tray_buffer(&self) -> PackedFloat32Array {
-        PackedFloat32Array::from(self.snapshot.trays.as_slice())
+        PackedFloat32Array::from(self.snapshot.trays.buffer())
     }
 
     #[func]

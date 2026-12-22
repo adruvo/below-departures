@@ -11,7 +11,7 @@
 use std::collections::VecDeque;
 
 use crate::bag::{BagId, Nature};
-use crate::geometry::{Piece, Point};
+use crate::geometry::{Piece, Point, Window};
 use crate::grid::Cell;
 use crate::part::{PartId, Slot};
 use crate::units::SPEED_BELT;
@@ -55,6 +55,8 @@ pub struct Line {
     pub lanes: Vec<LaneRef>,
     /// Start along the line and form, for drawing.
     pub pieces: Vec<(i32, Piece)>,
+    /// Ground it covers, for drawing.
+    pub bounds: Window,
     pub length: i32,
     pub speed: i32,
     pub curved: bool,
@@ -95,6 +97,7 @@ impl Line {
     ) -> Self {
         Self {
             lanes,
+            bounds: Window::around(pieces.iter().map(|(_, piece)| piece)),
             pieces,
             length,
             speed,

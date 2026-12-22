@@ -170,6 +170,7 @@ func _on_event(event: Dictionary) -> void:
 func _on_day_ended() -> void:
 	view.pace.level = 0
 	tool.put_away()
+	_hud.refresh()
 	var report: Dictionary = Fields.group(airport.sim.books(), "report")
 	Platform.backend.unlock_achievement(GameConfig.ACHIEVEMENT_FIRST_DAY)
 	if Fields.group(report, "losses").is_empty():

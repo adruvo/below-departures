@@ -108,20 +108,21 @@ func advance(delta: float) -> void:
 		_react(motions)
 		stepped.emit(motions)
 		_show_bags()
+		_lead_crowd()
 	elif not _window.encloses(rig.window().grow(-3.0)):
 		_take_snapshot()
 		_show_bags()
 	RenderingServer.global_shader_parameter_set(&"step_share", pace.share)
 	RenderingServer.global_shader_parameter_set(&"view_time", view_time)
 	_apron.move(seconds)
-	_lead_crowd()
 	_crowd.walk(seconds)
 	_crew.walk(seconds)
 	var tempo: float = 1.0 if delta <= 0.0 else seconds / delta
 	_weather.move(tempo)
 	trouble.move(seconds, tempo, rig.current_distance(), floor)
-	_light.show_fog(1.0 if _is_foggy() else 0.0, delta)
-	_weather.show_mist(_is_foggy())
+	var is_foggy: bool = _is_foggy()
+	_light.show_fog(1.0 if is_foggy else 0.0, delta)
+	_weather.show_mist(is_foggy)
 	signs.follow(rig.camera, rig.current_distance(), delta)
 	mishaps.follow(rig.camera, rig.current_distance(), delta)
 	_light.follow(rig.current_distance())
@@ -186,6 +187,7 @@ func rebuild() -> void:
 	trouble.refresh()
 	_take_snapshot()
 	_show_bags()
+	_lead_crowd()
 
 
 func shown_bags() -> int:

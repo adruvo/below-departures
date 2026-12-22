@@ -123,3 +123,19 @@ func test_the_ring_of_tools_opens_for_a_pad() -> void:
 	var game: Game = await _open_veteran()
 	await _key(KEY_TAB)
 	assert_bool(game.hud().radial.visible).is_true()
+
+
+func test_the_day_pays_out_behind_the_report() -> void:
+	var game: Game = await _open_veteran()
+	game.airport.sim.let_bot_prepare()
+	game.open_day()
+	await _end_day(game)
+	await _runner.simulate_frames(80, 20)
+	var books: Dictionary = game.airport.sim.books()
+	var goal: int = Fields.whole(game.airport.map, "goal")
+	var words: Array[String] = []
+	for node: Node in game.hud().purse.find_children("*", "Label", true, false):
+		words.append((node as Label).text)
+	for node: Node in game.hud().purse.find_children("*", "Button", true, false):
+		words.append((node as Button).text)
+	assert_array(words).contains([Ui.money(Fields.whole(books, "money")), "1 / %d" % goal])

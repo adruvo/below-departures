@@ -1,9 +1,11 @@
 //! The nights between the days: contracts, stamps, land, reports.
 
 use sim::advice::{Advice, advice};
+use sim::batch::Batch;
+use sim::geometry::Window;
 use sim::grid::{Cell, Dir};
 use sim::part::PartKind;
-use sim::snapshot::{self, FLOATS, Look, Snapshot, Window};
+use sim::snapshot::{self, Look, Snapshot};
 use sim::world::Time;
 use sim::{Command, CommandError};
 
@@ -170,9 +172,9 @@ fn a_snapshot_shows_every_bag_and_the_way_it_came() {
     snapshot.build(&table.world, &look, Window::EVERYTHING);
     let below =
         table.world.bags.len() - table.world.queues.iter().map(|queue| queue.len()).sum::<usize>();
-    let shown: usize = snapshot.bags.iter().map(|buffer| buffer.len() / FLOATS).sum();
+    let shown: usize = snapshot.bags.iter().map(Batch::count).sum();
     assert_eq!(shown, below);
-    let bags = snapshot.bags.iter().flat_map(|buffer| buffer.as_chunks::<FLOATS>().0);
+    let bags = snapshot.bags.iter().flat_map(Batch::rows);
     let mut moved = 0;
     for bag in bags {
         let way_back = bag[16].hypot(bag[18]);
@@ -208,15 +210,13 @@ fn a_snapshot_leaves_out_what_the_camera_does_not_see() {
     table.open();
     table.run(20 * 25);
     let mut snapshot = Snapshot::default();
-    let shown = |snapshot: &Snapshot| -> usize {
-        snapshot.bags.iter().map(|buffer| buffer.len() / FLOATS).sum()
-    };
+    let shown = |snapshot: &Snapshot| -> usize { snapshot.bags.iter().map(Batch::count).sum() };
     snapshot.build(&table.world, &Look::default(), Window::EVERYTHING);
     let all = shown(&snapshot);
     let window = Window { from: (4.0, 0.0), to: (9.0, 20.0) };
     snapshot.build(&table.world, &Look::default(), window);
     assert!(shown(&snapshot) > 0 && shown(&snapshot) < all);
-    for bag in snapshot.bags.iter().flat_map(|buffer| buffer.as_chunks::<FLOATS>().0) {
+    for bag in snapshot.bags.iter().flat_map(Batch::rows) {
         assert!(bag[3] > 3.0 && bag[3] < 10.0, "a bag at {}", bag[3]);
     }
     // A bag that comes back into view starts where it is instead of flying in.
@@ -225,7 +225,7 @@ fn a_snapshot_leaves_out_what_the_camera_does_not_see() {
     snapshot.build(&table.world, &Look::default(), window);
     table.run(40);
     snapshot.build(&table.world, &Look::default(), Window::EVERYTHING);
-    for bag in snapshot.bags.iter().flat_map(|buffer| buffer.as_chunks::<FLOATS>().0) {
+    for bag in snapshot.bags.iter().flat_map(Batch::rows) {
         let outside = bag[3] + bag[16] < 3.9 || bag[3] + bag[16] > 9.1;
         assert!(!outside || bag[16] == 0.0, "a bag flew in");
     }

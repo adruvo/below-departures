@@ -12,6 +12,8 @@ const FAR_AWAY: float = 220.0
 const TOGETHER: float = 2.3
 const WARNING_HEIGHT: float = 1.25
 const CHECK_SECONDS: float = 0.5
+## As long as signs glide to a new place after the camera has moved.
+const SETTLE_SECONDS: float = 0.8
 
 
 class Cluster:
@@ -47,6 +49,7 @@ var _age: float = 0.0
 var _gone: Array[int] = []
 ## Where the camera was when the signs got their places.
 var _seen_from: Transform3D
+var _settling: float = 0.0
 
 
 func set_up(airport: Airport) -> void:
@@ -80,8 +83,11 @@ func follow(camera: Camera3D, distance: float, delta: float) -> void:
 	if camera.global_transform != _seen_from:
 		_seen_from = camera.global_transform
 		_make_room(camera, size)
-	for sign: RuleSign in _signs:
-		sign.face(camera, size, delta)
+		_settling = SETTLE_SECONDS
+	if _settling > 0.0:
+		_settling -= delta
+		for sign: RuleSign in _signs:
+			sign.face(camera, size, delta)
 	var bounce: float = 0.0 if Juice.reduced_motion else absf(sin(_age * 3.0)) * 0.14
 	for cell: Vector2i in _warnings:
 		_warnings[cell].position.y = (Floors.level(cell) + WARNING_HEIGHT + size * 0.35 + bounce)
