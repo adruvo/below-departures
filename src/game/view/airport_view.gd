@@ -34,6 +34,7 @@ var view_time: float = 0.0
 var floor: int = 0
 var overlay: FlowOverlay = FlowOverlay.new()
 var decor: DecorView = DecorView.new()
+var works: WorksView = WorksView.new()
 var mishaps: MishapView = MishapView.new()
 var trouble: TroubleView = TroubleView.new()
 var jams: JamView = JamView.new()
@@ -82,6 +83,9 @@ func set_up(new_airport: Airport) -> void:
 	var ceiling: Vector2 = Vector2(ground.width(), airport.size.y)
 	_weather.set_up(look.word("weather"), ceiling, GroundView.WEST, ground.depth())
 	_weather.add_steam(look.scenery(), airport.size.x)
+	add_child(works)
+	works.built.connect(_make_room)
+	works.set_up(airport, look)
 	add_child(mishaps)
 	add_child(trouble)
 	trouble.set_up(airport)
@@ -114,6 +118,7 @@ func set_up(new_airport: Airport) -> void:
 	rig.cut()
 	airport.machine_changed.connect(rebuild)
 	airport.happened.connect(_on_event)
+	airport.books_changed.connect(works.refresh)
 	Events.setting_changed.connect(_on_setting_changed)
 	if airport.is_day():
 		_apron.restore(airport.sim.flights())
@@ -134,6 +139,7 @@ func advance(delta: float) -> void:
 	_apron.move(seconds)
 	_crowd.walk(seconds)
 	_crew.walk(seconds)
+	works.move(seconds)
 	keepers.move(seconds)
 	var tempo: float = 1.0 if delta <= 0.0 else seconds / delta
 	_weather.move(tempo)
@@ -152,6 +158,7 @@ func advance(delta: float) -> void:
 	_fade_floors(delta)
 	_light.show_hour(airport.clock_minutes() / 60.0 if airport.is_day() else 22.5)
 	_weather.show_day(_light.day, _light.dusk)
+	works.show_day(_light.day)
 
 
 func _run_day(delta: float) -> void:
@@ -235,6 +242,15 @@ func rebuild() -> void:
 	_take_snapshot()
 	_show_bags()
 	_lead_crowd()
+
+
+## A landmark stands now: nobody sits or walks where it is.
+func _make_room(things: Array) -> void:
+	_weather.add_steam(things, airport.size.x)
+	for thing: Dictionary in things:
+		var area: Rect2 = SceneryView.area_of(thing, airport.size.x)
+		_terminal.make_room(area)
+		_crowd.keep_free(area)
 
 
 func shown_bags() -> int:

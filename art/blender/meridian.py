@@ -1174,6 +1174,9 @@ KINDS = ("letter", "clock", "flap", "figure", "window", "lift", "fountain", "glo
 
 
 def models():
+    # It takes colors and letters from here.
+    import meridian_south
+
     yield wall_plain()
     for kind in KINDS:
         for pier in PIERS:
@@ -1191,6 +1194,7 @@ def models():
         yield build()
     for name, (seed, plan) in CITY.items():
         yield skyline(name, seed, plan)
+    yield from meridian_south.models()
 
 
 if __name__ == "__main__":

@@ -10,6 +10,8 @@ const DRESSED: Dictionary[String, String] = {
 }
 ## Read by the scripts, not by the shader.
 const FOR_SCRIPTS: PackedStringArray = ["depth", "lane_letters", "yard"]
+## Half the depth of a check-in hall: both lines, and the people in them with their bags.
+const HALL_HALF: float = 1.45
 
 
 func test_every_airport_has_a_look_of_its_own() -> void:
@@ -30,7 +32,7 @@ func test_all_models_exist() -> void:
 			models.append_array(Fields.list(data, list))
 		for key: String in SINGLE:
 			models.append(look.word(key))
-		for thing: Dictionary in look.scenery():
+		for thing: Dictionary in look.things_outside():
 			models.append(thing["model"])
 		for island: Dictionary in look.islands():
 			for thing: Dictionary in Fields.list(island, "things"):
@@ -49,6 +51,52 @@ func test_things_stand_on_their_island() -> void:
 				var x: float = pair[0]
 				var z: float = pair[1]
 				assert_bool(floor_of_it.has_point(Vector2(x, z))).is_true()
+
+
+func test_every_landmark_has_a_picture() -> void:
+	for id: String in GameConfig.AIRPORTS:
+		var works: Array = AirportLook.of(id).works()
+		assert_array(works).is_not_empty()
+		var map: Dictionary = ContentFiles.parsed("airports/%s.json" % id)
+		if map.has("works"):
+			for work: Dictionary in Fields.list(map, "works"):
+				if Fields.group(work, "gives")["what"] != "livery":
+					assert_array(works).contains([work["id"]])
+
+
+func test_a_landmark_takes_the_place_of_an_earlier_one() -> void:
+	for id: String in _looks():
+		var look: AirportLook = AirportLook.of(id)
+		var earlier: Array = []
+		for work: String in look.works():
+			for thing: Dictionary in look.work(work):
+				if thing.has("instead_of"):
+					assert_array(earlier).contains([thing["instead_of"]])
+			earlier.append(work)
+
+
+func test_landmarks_leave_the_lines_at_the_desks_free() -> void:
+	for id: String in GameConfig.AIRPORTS:
+		var airport: Airport = Airport.open(id, 1)
+		var look: AirportLook = AirportLook.of(id)
+		var halls: Array[Rect2] = []
+		for source: int in airport.source_count():
+			if airport.outwards(source) == Vector2.LEFT:
+				var z: float = Floors.flat(airport.source_cell(source)).y + 0.5
+				halls.append(
+					Rect2(TerminalView.FRONT, z - HALL_HALF, -TerminalView.FRONT, 2.0 * HALL_HALF)
+				)
+		for work: String in look.works():
+			for thing: Dictionary in look.work(work):
+				var area: Rect2 = SceneryView.area_of(thing, airport.size.x)
+				for hall: Rect2 in halls:
+					(
+						assert_bool(area.intersects(hall))
+						. override_failure_message(
+							"%s of %s stands in a line" % [thing["model"], id]
+						)
+						. is_false()
+					)
 
 
 func test_furniture_is_part_of_the_walls() -> void:

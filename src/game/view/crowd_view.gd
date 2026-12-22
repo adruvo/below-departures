@@ -23,9 +23,8 @@ const YARD_Z: float = 0.6
 ## In front of the cups, see CupView. Nobody strolls further north, or they would walk through them.
 const CUPS_Z: float = 2.7
 const STROLLERS: int = 14
-const HIDDEN: Transform3D = Transform3D(
-	Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3(0.0, -50.0, 0.0)
-)
+## So often somebody looks for a way that leads through no landmark before staying where they are.
+const TRIES: int = 6
 
 var _groups: Array[MultiMesh] = []
 var _free: Array[Vector2i] = []
@@ -36,6 +35,8 @@ var _lines: Array[Array] = []
 var _leaving: Array[Walker] = []
 var _strollers: Array[Walker] = []
 var _spots: PackedVector2Array = PackedVector2Array()
+## Landmarks in the hall. Nobody strolls through them.
+var _kept_free: Array[Rect2] = []
 var _desks: PackedVector2Array = PackedVector2Array()
 var _wanted: PackedInt32Array = PackedInt32Array()
 ## Per line: from the pit to its door.
@@ -62,7 +63,7 @@ func set_up(airport: Airport, look: AirportLook) -> void:
 			var line: Array[Walker] = []
 			_lines.append(line)
 			_wanted.append(0)
-			if airport.is_hatch(source):
+			if airport.is_hatch(source) or airport.is_wing(source):
 				continue
 			var stand: Vector2 = desk - out * 0.9
 			var node: MeshInstance3D = Prop.single(
@@ -132,7 +133,7 @@ func walk(seconds: float) -> void:
 		var is_gone: bool = walker.follow(seconds)
 		_show(walker)
 		if is_gone:
-			_groups[walker.look].set_instance_transform(walker.instance, HIDDEN)
+			_groups[walker.look].set_instance_transform(walker.instance, Prop.HIDDEN)
 			var pool: Array[Vector2i] = _free if walker.look < LOOKS else _free_players
 			pool.append(Vector2i(walker.look, walker.instance))
 			_leaving.remove_at(index)
@@ -141,8 +142,40 @@ func walk(seconds: float) -> void:
 			walker.rest -= seconds
 			if walker.rest <= 0.0:
 				walker.rest = randf_range(2.0, 14.0)
-				walker.way.append(_spots[randi() % _spots.size()])
+				_stroll_on(walker)
 		_show(walker)
+
+
+## A landmark stands there now.
+func keep_free(area: Rect2) -> void:
+	_kept_free.append(area)
+	var spots: PackedVector2Array = PackedVector2Array()
+	for spot: Vector2 in _spots:
+		if not area.has_point(spot):
+			spots.append(spot)
+	_spots = spots
+	for walker: Walker in _strollers:
+		walker.way.clear()
+		if area.has_point(walker.at):
+			walker.at = _spots[randi() % _spots.size()]
+
+
+func _stroll_on(walker: Walker) -> void:
+	for attempt: int in TRIES:
+		var goal: Vector2 = _spots[randi() % _spots.size()]
+		if _is_open(walker.at, goal):
+			walker.way.append(goal)
+			return
+
+
+func _is_open(from: Vector2, to: Vector2) -> bool:
+	for area: Rect2 in _kept_free:
+		var block: AABB = AABB(
+			Vector3(area.position.x, -1.0, area.position.y), Vector3(area.size.x, 2.0, area.size.y)
+		)
+		if block.intersects_segment(Vector3(from.x, 0.0, from.y), Vector3(to.x, 0.0, to.y)):
+			return false
+	return true
 
 
 func _pool_of(line: int) -> Array[Vector2i]:
@@ -154,7 +187,7 @@ func _add_people(model: String, count: int) -> Array[Vector2i]:
 	var hidden: Array[Transform3D] = []
 	var free: Array[Vector2i] = []
 	for instance: int in count:
-		hidden.append(HIDDEN)
+		hidden.append(Prop.HIDDEN)
 		free.append(Vector2i(_groups.size(), instance))
 	_groups.append(Prop.many(self, model, hidden))
 	return free

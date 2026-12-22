@@ -71,6 +71,25 @@ func scenery() -> Array:
 	return Fields.list(_data, "scenery")
 
 
+## Ids of the landmarks one can buy here, in the order they are built.
+func works() -> Array:
+	return Fields.group(_data, "works").keys() if _data.has("works") else []
+
+
+## The things of a landmark, like those in the scenery. Some have `glow`, a lamp for the night as
+## strong as this. One with `instead_of` takes the place of the work with that id.
+func work(id: String) -> Array:
+	return Fields.list(Fields.group(_data, "works"), id)
+
+
+## Everything that stands outside or will stand there one day.
+func things_outside() -> Array:
+	var things: Array = scenery().duplicate()
+	for id: String in works():
+		things.append_array(work(id))
+	return things
+
+
 ## Where a thing with `from` and `at` is, in fields. "west" counts from the corner of the pit,
 ## "east" from its other end, "yard" too but at the level of the pit.
 static func place_of(thing: Dictionary, width: float) -> Vector2:

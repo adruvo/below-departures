@@ -40,8 +40,7 @@ var _bags: Array[MultiMesh] = []
 var _train: Array[MeshInstance3D] = []
 var _track: Curve3D = Curve3D.new()
 var _train_at: float = 0.0
-## Things that turn all the time, and how many degrees a second.
-var _turning: Dictionary[Node3D, float] = {}
+var _scenery: SceneryView
 
 
 func set_up(airport: Airport, look: AirportLook) -> void:
@@ -109,8 +108,7 @@ func move(seconds: float) -> void:
 		_doors[stand].position.y = move_toward(_doors[stand].position.y, 0.38 + goal, seconds * 1.4)
 	_move_rides(seconds)
 	_move_train(seconds)
-	for thing: Node3D in _turning:
-		thing.rotation_degrees.y += _turning[thing] * seconds
+	_scenery.move(seconds)
 
 
 func _build_stand(stand: int) -> void:
@@ -136,22 +134,11 @@ func _build_stand(stand: int) -> void:
 
 
 func _build_scenery(look: AirportLook) -> void:
-	var w: float = _airport.size.x
+	_scenery = SceneryView.of(look.scenery(), _airport.size.x)
+	add_child(_scenery)
 	var standing: Array[float] = []
-	for thing: Dictionary in look.scenery():
-		var at: Vector2 = AirportLook.place_of(thing, w)
-		var level: float = 0.0 if str(thing["from"]) == "yard" else LEVEL
-		if thing.has("up"):
-			level += Fields.number(thing, "up")
-		var node: MeshInstance3D = Prop.single(
-			self, str(thing["model"]), Vector3(at.x, level, at.y), Fields.number(thing, "turn")
-		)
-		if thing.has("size"):
-			node.scale = Vector3.ONE * Fields.number(thing, "size")
-		if thing.has("spin"):
-			_turning[node] = Fields.number(thing, "spin")
-		if thing.has("paint"):
-			Prop.paint(node, Color(str(thing["paint"])))
+	for thing: Dictionary in look.things_outside():
+		var at: Vector2 = AirportLook.place_of(thing, _airport.size.x)
 		if at.y < TREES:
 			standing.append(at.x)
 	_plant_trees(look, standing)
@@ -214,16 +201,11 @@ func _scatter_growth(look: AirportLook) -> void:
 		Prop.many(self, str(models[kind]), places)
 
 
-## Where nothing may grow: under the scenery, in the water, on the runway.
+## Where nothing may grow: under the scenery and the landmarks to come, in the water, on the runway.
 func _blocked_land(look: AirportLook, land: Rect2) -> Array[Rect2]:
 	var blocked: Array[Rect2] = []
-	for thing: Dictionary in look.scenery():
-		var place: Transform3D = Prop.turned(Vector3.ZERO, Fields.number(thing, "turn"))
-		var box: AABB = place * ModelLibrary.building(str(thing["model"])).get_aabb()
-		var at: Vector2 = AirportLook.place_of(thing, _airport.size.x)
-		blocked.append(
-			Rect2(at.x + box.position.x, at.y + box.position.z, box.size.x, box.size.z).grow(0.2)
-		)
+	for thing: Dictionary in look.things_outside():
+		blocked.append(SceneryView.area_of(thing, _airport.size.x).grow(0.2))
 	for pool: Vector4 in look.pools(_airport.size.x, GroundView.MOST_POOLS):
 		blocked.append(Rect2(pool.x - pool.z, pool.y - pool.w, pool.z * 2.0, pool.w * 2.0))
 	var runway: float = look.number("runway", "land", -1000.0)

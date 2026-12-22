@@ -164,6 +164,17 @@ func is_hatch(source: int) -> bool:
 	return Fields.flag(place, "hatch")
 
 
+## True for an opening that waits for a wing of the terminal: its desks come with the wing.
+func is_wing(source: int) -> bool:
+	if not map.has("works"):
+		return false
+	return Fields.list(map, "works").any(
+		func(work: Dictionary) -> bool:
+			var gives: Dictionary = Fields.group(work, "gives")
+			return gives["what"] == "wing" and Fields.whole(gives, "source") == source
+	)
+
+
 ## Rectangles of the lower floor where nothing tall can stand.
 func low_ground() -> Array:
 	return Fields.list(map, "low") if map.has("low") else []

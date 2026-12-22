@@ -5,6 +5,11 @@ extends Node3D
 const LEVEL: float = DayLight.LEVEL
 const FRONT: float = -13.0
 const MODULE: float = 2.0
+## A bench or a plant this near to a landmark makes room for it.
+const NEAR_LANDMARK: float = 0.15
+
+## Benches and plants, and where each of them stands.
+var _furniture: Dictionary[MultiMesh, Array] = {}
 
 
 func set_up(airport: Airport, look: AirportLook) -> void:
@@ -26,8 +31,8 @@ func set_up(airport: Airport, look: AirportLook) -> void:
 			benches.append(Prop.turned(Vector3(-3.4 - column * 2.6, LEVEL, z), 90.0))
 		plants.append(Prop.turned(Vector3(-1.2, LEVEL, z), 40.0, 1.2))
 		plants.append(Prop.turned(Vector3(-11.6, LEVEL, z - 0.4), 10.0, 1.4))
-	Prop.many(self, look.word("bench"), benches)
-	Prop.many(self, look.word("plant"), plants)
+	_furniture[Prop.many(self, look.word("bench"), benches)] = benches
+	_furniture[Prop.many(self, look.word("plant"), plants)] = plants
 	var title: String = "AIRPORT_" + airport.id.to_upper()
 	var name_sign: Label3D = Prop.text(
 		self,
@@ -42,6 +47,17 @@ func set_up(airport: Airport, look: AirportLook) -> void:
 		Vector3(0.16, 1.5, length * 0.86),
 		look.color("board")
 	)
+
+
+## A landmark stands there now and brings seats of its own.
+func make_room(area: Rect2) -> void:
+	for kind: MultiMesh in _furniture:
+		var places: Array[Transform3D] = _furniture[kind]
+		for index: int in places.size():
+			var box: AABB = places[index] * kind.mesh.get_aabb()
+			var ground: Rect2 = Rect2(box.position.x, box.position.z, box.size.x, box.size.z)
+			if area.grow(NEAR_LANDMARK).intersects(ground):
+				kind.set_instance_transform(index, Prop.HIDDEN)
 
 
 ## The board behind the letters.

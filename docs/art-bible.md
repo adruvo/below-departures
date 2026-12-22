@@ -285,6 +285,29 @@ airport picker are `assets/textures/airports/*.png` (1120 x 400).
   to the horizon, a sun that never climbs and northern lights after it.
 - Meridian Intercontinental: white halls with blue glass, a clock wall and a dome, four piers.
 
+### Landmarks (content/looks, group `works`)
+
+What money buys because it is lovely. They stand in the departures hall upstairs, in the yard or beside the
+apron, never over the machine, and clear of the lines at the desks (`airport_look_test.gd` checks that). Up
+there they may wear full color; the people and the bags below stay the strongest thing in the pit. Each has
+one silhouette that is read from the play camera, something alive in it, a joke for who comes closer, and
+lamps, so that it is a warm island at night. A landmark stays under 12,000 triangles, one with a moving part
+that much for each of its two parts.
+
+| Airport | Landmark | Silhouette, life, joke |
+| --- | --- | --- |
+| puddleton | `duck_pond` | willow and red bridge; ducklings in a row; one duck wants bread |
+| alpine_halt | `ice_rink` | fir under strings of lights; skaters; a goose without skates |
+| costa_mirage | `water_slide` | slide around a striped tower; swimmers; somebody at the top who thinks about it |
+| old_harbour | `carousel` | striped roof that turns; horses and boats; a balloon |
+| fogmoor | `radar`, `flap_board` | the tower with the turning dish (a small mast stands there before); the old flap board on a rug |
+| dune_gate | `courtyard`, `tug_crew` | fountain, rugs, sails and tents in the yard; shelter with tea and two tugs |
+| aurora_north | `well`, `greenhouse` | hot well with steam; the green dome |
+| meridian | `dome_1` to `dome_3`, `wing_a` to `wing_d` | the great dome in three stages, each instead of the one before; carpet, rope and glass vault with the letter of the pier |
+
+`art/blender/works.py` has the first four and the shelter, `meridian_south.py` the wings and the forecourt
+of marble in front of all halls of Meridian, the others are in the file of their airport.
+
 ## The departures board
 
 There are two, and both say the same (`src/airport/flight_status.gd`). In the north of every terminal

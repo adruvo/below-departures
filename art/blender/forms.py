@@ -7,7 +7,7 @@ import math
 
 import bmesh
 from kit import MAT
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 
 def turned(m, center, profile, color, mat="paint", sides=16, flutes=0, depth=0.0, start=0.0, end=360.0):
@@ -147,6 +147,26 @@ def calm(m, limit=0.24, low=None, high=None, free=0.9):
             keep = most * grey / ((top - bottom) - most * (top - grey))
             loop[m.color] = (*((grey + (channel - grey) * keep) ** 2.2 for channel in paint), 1.0)
     return m
+
+
+def insert(m, other, x=0.0, y=0.0, z=0.0, turn=0.0, tilt=0.0, roll=0.0, size=1.0):
+    """Puts a whole model into another one and uses it up."""
+    place = (
+        Matrix.Translation((x, y, z))
+        @ Matrix.Rotation(math.radians(turn), 4, "Z")
+        @ Matrix.Rotation(math.radians(tilt), 4, "Y")
+        @ Matrix.Rotation(math.radians(roll), 4, "X")
+        @ Matrix.Scale(size, 4)
+    )
+    copies = {vert: m.mesh.verts.new(place @ vert.co) for vert in other.mesh.verts}
+    for face in other.mesh.faces:
+        made = m.mesh.faces.new([copies[vert] for vert in face.verts])
+        made.smooth = True
+        for loop, origin in zip(made.loops, face.loops):
+            loop[m.color] = origin[other.color]
+            loop[m.uv].uv = origin[other.uv].uv
+            loop[m.info].uv = origin[other.info].uv
+    other.mesh.free()
 
 
 def triangles(models):

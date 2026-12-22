@@ -88,5 +88,8 @@
     {"model": "costa/deckchair", "from": "west", "at": [16.2, -20.8], "turn": -95},
     {"model": "stairs", "from": "west", "at": [-3.6, -5.0], "turn": 14}
   ],
+  "works": {
+    "water_slide": [{"model": "works/water_slide", "from": "west", "at": [-7.2, 12.0], "turn": 0, "glow": 3.5}]
+  },
   "trees": ["costa/tree_palm"]
 }

@@ -104,6 +104,16 @@ cross the border through `convert.rs`. A rule in there is in the wrong crate.
   land of the airport.
 - An airport with sources on the east side has a `yard` in its look: a court at the level of the pit where
   those people queue. `pools`, `growth` and a `runway` belong to the land, `spin` and `up` to scenery.
+- `SceneryView` places single things of a look (`model`, `from`, `at`, `turn`, `size`, `up`, `paint`, `spin`)
+  and turns what spins. `ApronView` has one for the scenery, `WorksView` one for every landmark.
+- `WorksView` shows what `SimWorld.has_work` says was bought. `works` in the look has a list of things for
+  every id, in the format of the scenery, with two more keys: `glow` hangs a lamp over the thing for the
+  night, `instead_of` names the work whose place it takes (the stages of the dome). A new one rises out of
+  the ground when `Airport.books_changed` comes, one of a loaded game is simply there. Its signal `built`
+  tells `TerminalView` to take benches and plants away, `CrowdView` to stroll around it and `WeatherView` to
+  let it steam. Trees and growth leave its place free from the first day
+  (`AirportLook.things_outside`). `tools/shot.gd works=all` shows all of them without buying.
+- The desks of an opening that belongs to a wing (`Airport.is_wing`) come with the wing, not with the airport.
 - `WeatherView` knows `snow`, `rain`, `mist` (sheets of fog on the ground) and `sand` (drifting sand and
   hot air). The sheets lie over the apron and never over the pit.
 - Bags are the only strong color in the hall. `calm()` in `art/blender/forms.py` takes saturation out of

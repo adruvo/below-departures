@@ -2,7 +2,8 @@ extends Node
 ## Takes one picture of an airport that the solver bot built, for judging the look.
 ## Run: godot --path . --resolution 1920x1080 -- --shot=C:/shots/a.png \
 ##   airport=puddleton day=4 seconds=120 cell=22,12 distance=45 yaw=34
-## Without a distance it is the first look of a player.
+## Without a distance it is the first look of a player. works=all or works=id,id shows landmarks
+## that nobody bought.
 
 const SEED: int = 7
 const STEPS_A_FRAME: int = 40
@@ -27,6 +28,7 @@ var _options: Dictionary[String, String] = {
 	"signs": "on",
 	"quality": "2",
 	"joy": "",
+	"works": "",
 }
 
 
@@ -53,6 +55,7 @@ func _run() -> void:
 	add_child(view)
 	view.set_up(airport)
 	view.show_floor(_options["floor"].to_int())
+	_show_works(view)
 	view.signs.is_wanted = _options["signs"] != "off"
 	_aim(view)
 	var end: float = _end_of(airport)
@@ -81,6 +84,14 @@ func _run() -> void:
 		)
 	)
 	get_tree().quit()
+
+
+func _show_works(view: AirportView) -> void:
+	var known: Array = AirportLook.of(view.airport.id).works()
+	var wanted: PackedStringArray = _options["works"].split(",", false)
+	for id: String in known:
+		if wanted.has(id) or _options["works"] == "all":
+			view.works.show_work(id, false)
 
 
 ## "joy=1.5" is a second and a half after the airport reached its goal.
