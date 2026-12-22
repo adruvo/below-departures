@@ -3,7 +3,7 @@
 use sim::advice::{Advice, advice};
 use sim::grid::{Cell, Dir};
 use sim::part::PartKind;
-use sim::snapshot::{self, FLOATS, Look, Snapshot};
+use sim::snapshot::{self, FLOATS, Look, Snapshot, Window};
 use sim::world::Time;
 use sim::{Command, CommandError};
 
@@ -127,9 +127,9 @@ fn a_snapshot_shows_every_bag_and_the_way_it_came() {
     table.run(20 * 25);
     let mut snapshot = Snapshot::default();
     let look = Look { flights: vec![([1.0, 0.0, 0.0], 3); 32] };
-    snapshot.build(&table.world, &look);
+    snapshot.build(&table.world, &look, Window::EVERYTHING);
     table.run(1);
-    snapshot.build(&table.world, &look);
+    snapshot.build(&table.world, &look, Window::EVERYTHING);
     let below =
         table.world.bags.len() - table.world.queues.iter().map(|queue| queue.len()).sum::<usize>();
     let shown: usize = snapshot.bags.iter().map(|buffer| buffer.len() / FLOATS).sum();
@@ -162,4 +162,33 @@ fn the_report_counts_what_happened() {
     let gg = table.world.content.flight_id("GG").unwrap();
     let line = report.flights.iter().find(|line| line.flight == gg).unwrap();
     assert_eq!((line.planned, line.loaded), (24, 0));
+}
+
+#[test]
+fn a_snapshot_leaves_out_what_the_camera_does_not_see() {
+    let mut table = delivering();
+    table.open();
+    table.run(20 * 25);
+    let mut snapshot = Snapshot::default();
+    let shown = |snapshot: &Snapshot| -> usize {
+        snapshot.bags.iter().map(|buffer| buffer.len() / FLOATS).sum()
+    };
+    snapshot.build(&table.world, &Look::default(), Window::EVERYTHING);
+    let all = shown(&snapshot);
+    let window = Window { from: (4.0, 0.0), to: (9.0, 20.0) };
+    snapshot.build(&table.world, &Look::default(), window);
+    assert!(shown(&snapshot) > 0 && shown(&snapshot) < all);
+    for bag in snapshot.bags.iter().flat_map(|buffer| buffer.as_chunks::<FLOATS>().0) {
+        assert!(bag[3] > 3.0 && bag[3] < 10.0, "a bag at {}", bag[3]);
+    }
+    // A bag that comes back into view starts where it is instead of flying in.
+    table.run(40);
+    snapshot.build(&table.world, &Look::default(), Window::EVERYTHING);
+    snapshot.build(&table.world, &Look::default(), window);
+    table.run(40);
+    snapshot.build(&table.world, &Look::default(), Window::EVERYTHING);
+    for bag in snapshot.bags.iter().flat_map(|buffer| buffer.as_chunks::<FLOATS>().0) {
+        let outside = bag[3] + bag[16] < 3.9 || bag[3] + bag[16] > 9.1;
+        assert!(!outside || bag[16] == 0.0, "a bag flew in");
+    }
 }

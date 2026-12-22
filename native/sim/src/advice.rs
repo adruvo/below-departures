@@ -1,5 +1,7 @@
 //! Parts that cannot do their job as they stand. The view puts a small sign over them.
 
+use std::collections::HashSet;
+
 use crate::grid::Cell;
 use crate::part::PartKind;
 use crate::rule::Condition;
@@ -21,9 +23,9 @@ pub enum Advice {
 pub fn advice(world: &World) -> Vec<(Cell, Advice)> {
     let mut found = Vec::new();
     let layout = &world.layout;
-    let on_ring = |cell: Cell| {
-        world.network.rings.iter().any(|ring| ring.tiles.iter().any(|tile| tile.cell == cell))
-    };
+    let rings = world.network.rings.iter();
+    let on_ring: HashSet<Cell> =
+        rings.flat_map(|ring| ring.tiles.iter().map(|tile| tile.cell)).collect();
     for (_, part) in layout.iter() {
         let spec = &part.spec;
         let no_rule = spec.kind.has_rule()
@@ -38,7 +40,7 @@ pub fn advice(world: &World) -> Vec<(Cell, Advice)> {
         let busy = part.lines.iter().any(|id| {
             world.network.get(*id).is_some_and(|line| line.head().is_some() && !line.moving)
         });
-        let advice = if spec.kind.is_track() && !on_ring(spec.cell) {
+        let advice = if spec.kind.is_track() && !on_ring.contains(&spec.cell) {
             Some(Advice::OpenLoop)
         } else if needs_side && !has_side {
             Some(Advice::NoSideBelt)

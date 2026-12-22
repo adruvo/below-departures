@@ -12,7 +12,7 @@ use sim::content::Content;
 use sim::flight::Phase;
 use sim::models::{self, Group};
 use sim::part::{PartId, PartKind, PartSpec};
-use sim::snapshot::{self, Look, Snapshot, Window};
+use sim::snapshot::{Look, Snapshot, Window};
 use sim::world::{Time, World};
 use sim::{Command, advice};
 
@@ -376,34 +376,30 @@ impl SimWorld {
         self.look = Look { flights: flights.as_slice().iter().map(color).zip(symbols).collect() };
     }
 
-    /// Prepares the buffers below from the present state.
+    /// Prepares the buffers below from the present state, for bags on a piece of the ground.
     #[func]
-    fn take_snapshot(&mut self) {
+    fn take_snapshot(&mut self, window: Rect2) {
+        let end = window.end();
+        let window = Window { from: (window.position.x, window.position.y), to: (end.x, end.y) };
         let world = self.world.as_ref().expect("call begin or resume first");
-        self.snapshot.build(world, &self.look);
+        self.snapshot.build(world, &self.look, window);
     }
 
-    /// Bags of a kind on a piece of the ground, 20 numbers each, see `sim::snapshot`.
+    /// Bags of a kind in the last snapshot, 20 numbers each, see `sim::snapshot`.
     #[func]
-    fn bag_buffer(&self, kind: i64, window: Rect2) -> PackedFloat32Array {
-        visible(&self.snapshot.bags[kind as usize], window)
+    fn bag_buffer(&self, kind: i64) -> PackedFloat32Array {
+        PackedFloat32Array::from(self.snapshot.bags[kind as usize].as_slice())
     }
 
     #[func]
-    fn tray_buffer(&self, window: Rect2) -> PackedFloat32Array {
-        visible(&self.snapshot.trays, window)
+    fn tray_buffer(&self) -> PackedFloat32Array {
+        PackedFloat32Array::from(self.snapshot.trays.as_slice())
     }
 
     #[func]
     fn belt_buffer(&self) -> PackedFloat32Array {
         PackedFloat32Array::from(self.snapshot.belts.as_slice())
     }
-}
-
-fn visible(buffer: &[f32], window: Rect2) -> PackedFloat32Array {
-    let end = window.end();
-    let window = Window { from: (window.position.x, window.position.y), to: (end.x, end.y) };
-    PackedFloat32Array::from(snapshot::inside(buffer, window).as_slice())
 }
 
 fn name_of(value: &impl serde::Serialize) -> GString {

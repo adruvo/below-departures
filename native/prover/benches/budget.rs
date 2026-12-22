@@ -11,7 +11,7 @@ use sim::Command;
 use sim::content::Content;
 use sim::grid::{Cell, Dir};
 use sim::part::{PartKind, PartSpec};
-use sim::snapshot::{Look, Snapshot};
+use sim::snapshot::{Look, Snapshot, Window};
 use sim::world::World;
 
 const BLOCKS: i16 = 155;
@@ -50,7 +50,7 @@ fn budget(criterion: &mut Criterion) {
     criterion.bench_function("step", |bencher| bencher.iter(|| step(&mut world)));
     let mut snapshot = Snapshot::default();
     criterion.bench_function("snapshot", |bencher| {
-        bencher.iter(|| snapshot.build(&world, &Look::default()));
+        bencher.iter(|| snapshot.build(&world, &Look::default(), Window::EVERYTHING));
     });
     let belt = PartSpec::new(PartKind::Belt, Cell::new(200, 1), Dir::East);
     criterion.bench_function("place and undo one belt", |bencher| {

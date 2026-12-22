@@ -7,7 +7,7 @@ use sim::bag::{Bag, BagKind, Bags, Screening};
 use sim::content::{Content, Parcel};
 use sim::grid::{Area, Cell, Dir};
 use sim::part::{PartKind, PartSpec};
-use sim::rule::Rule;
+use sim::rule::{Condition, Rule, Status};
 use sim::world::World;
 use sim::{Command, CommandError};
 
@@ -18,8 +18,18 @@ const WIDTH: i16 = 32;
 const HEIGHT: i16 = 14;
 const STORES: i16 = 13;
 const COLUMNS: i16 = 14;
+/// What lies on the belts, in turns.
+const KINDS: [BagKind; 7] = [
+    BagKind::Cabin,
+    BagKind::Trolley,
+    BagKind::Duffel,
+    BagKind::Cabin,
+    BagKind::Box,
+    BagKind::PetCrate,
+    BagKind::Cabin,
+];
 
-/// A world with `blocks` blocks (about 130 parts and 400 bags each) in the middle of a busy day.
+/// A world with `blocks` blocks (almost 150 parts and 400 bags each) in the middle of a busy day.
 pub fn world(content: &Content, blocks: i16) -> Result<World, CommandError> {
     let mut content = content.clone();
     let airport = &mut content.airport;
@@ -31,13 +41,14 @@ pub fn world(content: &Content, blocks: i16) -> Result<World, CommandError> {
     airport.built.clear();
     airport.money = u32::MAX / 2;
     airport.parts = PartKind::ALL.into_iter().filter(|kind| !kind.is_fixed()).collect();
-    // One flight that opens late: its bags stay in the stores and go round on the loops.
+    // Flights that open late: their bags stay in the stores and go round on the loops.
     airport.day_seconds = 100_000;
-    let flight = &mut airport.flights[0];
-    flight.open = 90_000;
-    flight.checkin = (80_000, 85_000);
-    flight.close = 95_000;
-    airport.contracts[0].flights = vec![airport.flights[0].code.clone()];
+    for flight in &mut airport.flights {
+        flight.open = 90_000;
+        flight.checkin = (80_000, 85_000);
+        flight.close = 95_000;
+    }
+    airport.contracts[0].flights = airport.flights.iter().map(|it| it.code.clone()).collect();
     airport.signed = vec![airport.contracts[0].id.clone()];
     let mut world = World::new(Arc::new(content), 1);
     let place = (0..blocks)
@@ -59,12 +70,19 @@ fn draw_block(x: i16, y: i16) -> Vec<PartSpec> {
     place.push(PartSpec::new(PartKind::FastBelt, Cell::new(x + 4, bottom - 1), Dir::South));
     put(&mut place, PartSpec::new(PartKind::Reader, Cell::new(x + 4, y), Dir::East));
     let never = PartSpec::new(PartKind::Diverter, Cell::new(x + 8, y), Dir::East);
-    put(&mut place, never.with_rule(Rule::flights(vec![1])));
+    put(
+        &mut place,
+        never.with_rule(Rule {
+            condition: Condition::Status { status: Status::Unread },
+            except: false,
+        }),
+    );
+    place.push(PartSpec::new(PartKind::FastBelt, Cell::new(x + 8, y + 1), Dir::South));
     for index in 0..STORES {
-        let column = x + 3 + index * 2;
-        place.push(PartSpec::new(PartKind::Store, Cell::new(column, y + 8), Dir::North));
-        place.push(PartSpec::new(PartKind::FastBelt, Cell::new(column, y + 3), Dir::North));
+        let store = Cell::new(x + 3 + index * 2, y + 8);
+        place.push(PartSpec::new(PartKind::Store, store, Dir::North));
     }
+    place.extend(leg(PartKind::FastBelt, &[(x + 3, y + 3), (x + 1 + STORES * 2, y + 3)]));
     place
 }
 
@@ -81,24 +99,25 @@ fn fill(world: &mut World) {
         }
         let gap = if kind == PartKind::Store { 0 } else { 260 };
         let mut front = line.length;
-        for index in 0.. {
-            let kind = [BagKind::Cabin, BagKind::Trolley, BagKind::Cabin, BagKind::Box][index % 4];
+        for index in id as usize.. {
+            let kind = KINDS[index % KINDS.len()];
+            let flight = (index / 5 % content.airport.flights.len()) as u8;
             let length = content.bag(kind).length;
             if front < length {
                 break;
             }
-            line.push(check_in(&mut bags, kind, length), length, front, false);
+            line.push(check_in(&mut bags, kind, flight, length), length, front, false);
             front -= length + gap;
         }
     }
     world.bags = bags;
 }
 
-fn check_in(bags: &mut Bags, kind: BagKind, length: i32) -> u32 {
+fn check_in(bags: &mut Bags, kind: BagKind, flight: u8, length: i32) -> u32 {
     bags.check_in(Bag {
         serial: 0,
         kind,
-        flight: 0,
+        flight,
         source: 0,
         read: true,
         priority: false,

@@ -52,6 +52,22 @@ them held. The pictures in `out/autoplay` are there to be looked at.
 `-- --shot=FILE` takes one picture of an airport the bot built, at any hour and from any side
 (`tools/shot.gd`).
 
+## Picture, speed
+
+`tools\bench.cmd` builds the stress machine of `native/prover/src/stress.rs` and measures 600 frames
+of a working view and of the whole floor, both with 2560x1440 pixels. "Undisturbed" is the tenth
+percentile of the GPU time: other programs on the graphics card make frames longer, never shorter.
+Look at the pictures in `out/bench` too; a camera that misses the airport is very fast.
+
+RTX 3070 Ti, high quality, 63,706 bags, almost 23,000 parts, nothing else running:
+
+| View | Frame | 99th percentile | GPU |
+| --- | --- | --- | --- |
+| working, 4,600 bags on screen | 6.96 ms | 10.2 ms | 6.4 ms |
+| whole floor | 6.61 ms | 9.0 ms | 6.0 ms |
+
+One step of the rules with the same machine: 0.24 ms (`cargo bench -p prover`, 4 ms allowed).
+
 ## CI
 
 `.github/workflows/ci.yml`, on every push to `main` and on pull requests:

@@ -14,6 +14,8 @@ var _sun: DirectionalLight3D
 var _environment: Environment
 var _sky: ShaderMaterial
 var _pit: LampView = LampView.new()
+## The hour on show.
+var _hour: float = -1.0
 var _apron_lamps: Array[SpotLight3D] = []
 
 
@@ -66,11 +68,19 @@ func set_up(size: Vector2i, stands: Array[Vector2i]) -> void:
 
 
 func light_land(is_own: Callable) -> void:
+	_hour = -1.0
 	_pit.light_land(is_own)
+
+
+func follow(distance: float) -> void:
+	_pit.follow(distance)
 
 
 ## `hour` of the day, 0 to 24.
 func show_hour(hour: float) -> void:
+	if hour == _hour:
+		return
+	_hour = hour
 	var course: float = inverse_lerp(SUNRISE, SUNSET, hour)
 	var height: float = sin(clampf(course, 0.0, 1.0) * PI)
 	var day: float = smoothstep(0.0, 0.25, height)
@@ -102,9 +112,7 @@ func _apply_quality() -> void:
 	_environment.ssao_light_affect = 0.15
 	_environment.ssr_enabled = quality == SettingsData.Quality.HIGH
 	_environment.ssr_max_steps = 40
-	_environment.ssil_enabled = quality == SettingsData.Quality.HIGH
-	_environment.ssil_intensity = 0.7
-	_sun.directional_shadow_max_distance = 150.0 if quality == SettingsData.Quality.HIGH else 95.0
+	_sun.directional_shadow_max_distance = 120.0 if quality == SettingsData.Quality.HIGH else 80.0
 	if quality == SettingsData.Quality.LOW:
 		_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	else:

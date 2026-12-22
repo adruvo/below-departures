@@ -6,6 +6,10 @@ extends Node3D
 ## The simulation went on; `motions` are triples of cell and MotionKind.
 signal stepped(motions: PackedInt32Array)
 
+## Between these distances of the camera models lose their details.
+const NEAR_DETAIL: float = 60.0
+const FAR_DETAIL: float = 220.0
+
 var airport: Airport
 var pace: Pace = Pace.new()
 var view_time: float = 0.0
@@ -59,13 +63,14 @@ func advance(delta: float) -> void:
 	view_time += seconds
 	if steps > 0:
 		airport.run(steps)
-		airport.sim.take_snapshot()
+		_take_snapshot()
 		machine.move_belts(airport.sim)
 		var motions: PackedInt32Array = airport.sim.motions()
 		_react(motions)
 		stepped.emit(motions)
 		_show_bags()
 	elif not _window.encloses(rig.window().grow(-3.0)):
+		_take_snapshot()
 		_show_bags()
 	RenderingServer.global_shader_parameter_set(&"step_share", pace.share)
 	RenderingServer.global_shader_parameter_set(&"view_time", view_time)
@@ -74,7 +79,15 @@ func advance(delta: float) -> void:
 	_crowd.walk(seconds)
 	_crew.walk(seconds)
 	signs.follow(rig.camera, rig.current_distance(), delta)
+	_light.follow(rig.current_distance())
+	_set_detail(rig.current_distance())
 	_light.show_hour(airport.clock_minutes() / 60.0 if airport.is_day() else 22.5)
+
+
+## The further away, the coarser models may get without anybody seeing it.
+func _set_detail(distance: float) -> void:
+	var far: float = clampf(inverse_lerp(NEAR_DETAIL, FAR_DETAIL, distance), 0.0, 1.0)
+	get_viewport().mesh_lod_threshold = lerpf(1.0, 4.0, far)
 
 
 ## The start of every visit: the land of the player with the gates above it.
@@ -105,7 +118,7 @@ func rebuild() -> void:
 	machine.rebuild(airport.sim)
 	_crew.refresh_ground()
 	signs.rebuild()
-	airport.sim.take_snapshot()
+	_take_snapshot()
 	_show_bags()
 
 
@@ -113,9 +126,13 @@ func shown_bags() -> int:
 	return _bags.shown_count()
 
 
-func _show_bags() -> void:
+func _take_snapshot() -> void:
 	_window = rig.window()
-	_bags.refresh(airport.sim, _window, rig.current_distance())
+	airport.sim.take_snapshot(_window)
+
+
+func _show_bags() -> void:
+	_bags.refresh(airport.sim, rig.current_distance())
 
 
 func _react(motions: PackedInt32Array) -> void:

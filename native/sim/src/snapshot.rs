@@ -13,9 +13,6 @@ use crate::world::World;
 
 /// Transform (12), color (4) and custom data (4).
 pub const FLOATS: usize = 20;
-/// Where x and z of an instance are in its transform.
-const X: usize = 3;
-const Z: usize = 11;
 /// Bags stand this high on a tray.
 const TRAY_HEIGHT: f32 = 0.1;
 
@@ -57,6 +54,8 @@ struct Pose {
 #[derive(Clone, Copy, Debug)]
 struct Seen {
     serial: u32,
+    /// Number of the snapshot. An older position is no way to glide from.
+    beat: u32,
     pose: Pose,
 }
 
@@ -68,18 +67,22 @@ pub struct Snapshot {
     /// Two values per line id: how far its belt ran at the last snapshot and now, in tiles.
     pub belts: Vec<f32>,
     seen: Vec<Option<Seen>>,
+    beat: u32,
 }
 
 impl Snapshot {
-    pub fn build(&mut self, world: &World, look: &Look) {
+    /// Bags and trays outside of `window` are left out: working out where each bag of a big
+    /// airport is takes longer than the rules do.
+    pub fn build(&mut self, world: &World, look: &Look, window: Window) {
+        self.beat = self.beat.wrapping_add(1);
         self.bags.iter_mut().for_each(Vec::clear);
         self.trays.clear();
         self.seen.resize(world.bags.capacity(), None);
         for (_, line) in world.network.iter() {
-            self.add_line(world, look, line);
+            self.add_line(world, look, line, window);
         }
         for ring in &world.network.rings {
-            self.add_ring(world, look, ring);
+            self.add_ring(world, look, ring, window);
         }
         self.add_belts(world);
     }
@@ -90,7 +93,7 @@ impl Snapshot {
         self.belts.clear();
     }
 
-    fn add_line(&mut self, world: &World, look: &Look, line: &Line) {
+    fn add_line(&mut self, world: &World, look: &Look, line: &Line, window: Window) {
         let before = world.network.get(line.from).filter(|_| line.from != NO_LINE);
         // Bags come front to rear, so the piece they are on only moves towards the start.
         let mut piece = line.pieces.len() - 1;
@@ -101,6 +104,9 @@ impl Snapshot {
             }
             let (start, form) = &line.pieces[piece];
             let head = form.point(front - start);
+            if !window.contains(head) {
+                continue;
+            }
             let tail = if rear >= *start {
                 form.point(rear - start)
             } else if rear >= 0 {
@@ -112,7 +118,7 @@ impl Snapshot {
         }
     }
 
-    fn add_ring(&mut self, world: &World, look: &Look, ring: &Ring) {
+    fn add_ring(&mut self, world: &World, look: &Look, ring: &Ring, window: Window) {
         let since = (world.clock + TRAY_TICKS - 1) % TRAY_TICKS;
         let step = TILE / TRAY_TICKS as i32;
         let pose = |tile: usize, at: i32| {
@@ -127,6 +133,9 @@ impl Snapshot {
         for (tile, tray) in ring.trays.iter().enumerate() {
             let at = TILE / 2 + since as i32 * step;
             let now = pose(tile, at);
+            if !window.contains(now.at) {
+                continue;
+            }
             let was = if at >= step { pose(tile, at - step) } else { now };
             push(&mut self.trays, now, was, [1.0; 3], 0.0);
             if let Some(bag) = tray {
@@ -140,10 +149,10 @@ impl Snapshot {
         let bag = world.bags.get(id);
         let slot = &mut self.seen[id as usize];
         let was = match slot {
-            Some(seen) if seen.serial == bag.serial => seen.pose,
+            Some(seen) if seen.serial == bag.serial && seen.beat + 1 == self.beat => seen.pose,
             _ => now,
         };
-        *slot = Some(Seen { serial: bag.serial, pose: now });
+        *slot = Some(Seen { serial: bag.serial, beat: self.beat, pose: now });
         let (color, symbol) = if bag.read {
             look.flights.get(bag.flight as usize).copied().unwrap_or(([1.0; 3], 0))
         } else {
@@ -182,16 +191,12 @@ pub struct Window {
     pub to: (f32, f32),
 }
 
-/// Only the instances inside the window. What nobody sees need not reach the graphics card.
-pub fn inside(buffer: &[f32], window: Window) -> Vec<f32> {
-    let mut seen = Vec::with_capacity(buffer.len());
-    for instance in buffer.as_chunks::<FLOATS>().0 {
-        let (x, z) = (instance[X], instance[Z]);
-        if x >= window.from.0 && x <= window.to.0 && z >= window.from.1 && z <= window.to.1 {
-            seen.extend_from_slice(instance);
-        }
+impl Window {
+    pub const EVERYTHING: Window = Window { from: (f32::MIN, f32::MIN), to: (f32::MAX, f32::MAX) };
+
+    fn contains(self, at: Point) -> bool {
+        at.x >= self.from.0 && at.x <= self.to.0 && at.z >= self.from.1 && at.z <= self.to.1
     }
-    seen
 }
 
 fn between(head: Point, tail: Point) -> Pose {

@@ -49,3 +49,10 @@ sees.
 `native/prover` knows how to build a comb of belts and diverters for any contract, with the money and
 the parts a player has at that point. Tests use it as a proof, autoplay as a plan for its hands, the
 menu as the builder of its airport. The game itself never helps the player with it.
+
+## 10. The lamps of the pit are no lights of the engine
+They hang on a regular grid, so the shader works out what the next lamp does to a surface
+(`pit_light.gdshaderinc`). Measured before the change: a fill light and a spot per lamp cost more GPU
+time than all bags and parts together, and the engine shows only a limited number of lights at once,
+so a big airport had dark regions. Sun, moon and the masts on the apron stay real lights.
+Consequence: a lamp casts no shadow. The sun does.

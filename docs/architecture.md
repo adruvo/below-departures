@@ -69,15 +69,17 @@ cross the border through `convert.rs`. A rule in there is in the wrong crate.
 - Models carry their material number in UV2, so all machines share one material and all bags another
   (`surface.gdshaderinc`, list in `art/blender/kit.py`).
 - `Materials`, `ModelLibrary` and `Prop` are the only places that load models and shaders.
-- `DayLight` owns sun, sky, lamps and the quality levels. `LampView` hangs lamps with light cones
-  over land the player owns.
+- `DayLight` owns sun, sky and the quality levels. `LampView` hangs lamps with light cones
+  over the pit. Their light is no light of the engine: the lamps hang on a grid, so
+  `pit_light.gdshaderinc` works out what the next one does to a surface. That is cheaper and has no
+  limit on their number.
 - People are `Walker` figures in a MultiMesh: `CrowdView` in the terminal, `CrewView` in the hall.
   They mean nothing to the rules.
 - `FlowOverlay` answers one question at a time, heat or late bags. It sets global shader values,
   `overlay.gdshaderinc` turns the world grey and colours the answer. `OverlayLegend` explains it.
 - `SignView` shows the rules. Neighbours with the same rule share one sign, flights that have left
   are not on it.
-- Parts are drawn in squares of 16 by 16 tiles, so that what is off screen costs nothing.
+- Parts are drawn in squares of 32 by 32 tiles, so that what is off screen costs nothing.
 
 ## The player's hand
 

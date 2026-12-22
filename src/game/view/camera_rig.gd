@@ -120,4 +120,6 @@ func _place() -> void:
 	var away: Vector3 = Vector3(0.0, 0.0, 1.0).rotated(Vector3.RIGHT, -deg_to_rad(pitch))
 	away = away.rotated(Vector3.UP, deg_to_rad(_now_yaw))
 	camera.position = _now_target + away * _now_distance
+	camera.near = maxf(0.1, _now_distance * 0.02)
+	camera.far = 300.0 + _now_distance * 2.0
 	camera.look_at_from_position(camera.position, _now_target, Vector3.UP)

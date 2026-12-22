@@ -10,7 +10,7 @@ const MEASURED_FRAMES: int = 600
 const BUDGET_MS: float = 8.0
 const PIXELS: float = 2560.0 * 1440.0
 ## Distance of the camera for a working view and for the widest one.
-const VIEWS: Dictionary[String, float] = {"working": 55.0, "whole": 1000.0}
+const VIEWS: Dictionary[String, float] = {"working": 55.0, "whole": 520.0}
 
 ## Blocks of the stress machine, from --bench=N.
 var argument: String = "155"
@@ -54,7 +54,6 @@ func _run() -> void:
 ## Returns whether the view keeps the budget.
 func _measure(view: String) -> bool:
 	_view.rig.look_at_cell(Vector2(_view.airport.size) * 0.5, VIEWS[view], 34.0)
-	_view.rig.zoom(0.0)
 	_view.rig.cut()
 	for frame: int in WARMUP_FRAMES:
 		_view.advance(1.0 / 60.0)
@@ -62,7 +61,8 @@ func _measure(view: String) -> bool:
 	var viewport: RID = get_viewport().get_viewport_rid()
 	var frames: PackedFloat32Array = PackedFloat32Array()
 	var scripts: float = 0.0
-	var gpu: float = 0.0
+	var gpu: PackedFloat32Array = PackedFloat32Array()
+	var drawing: float = 0.0
 	var before: int = Time.get_ticks_usec()
 	for frame: int in MEASURED_FRAMES:
 		var start: int = Time.get_ticks_usec()
@@ -70,26 +70,34 @@ func _measure(view: String) -> bool:
 		scripts += float(Time.get_ticks_usec() - start) / 1000.0
 		await get_tree().process_frame
 		frames.append(float(Time.get_ticks_usec() - start) / 1000.0)
-		gpu += RenderingServer.viewport_get_measured_render_time_gpu(viewport)
+		gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(viewport))
+		drawing += RenderingServer.viewport_get_measured_render_time_cpu(viewport)
 		before = start
 	var total: float = 0.0
 	for time: float in frames:
 		total += time
 	frames.sort()
-	var average: float = total / MEASURED_FRAMES
-	print(
-		(
-			"%-8s %6d bags on screen, frame %.2f ms average, %.2f ms p99, script %.2f, gpu %.2f"
-			% [
-				view,
-				_view.shown_bags(),
-				average,
-				frames[int(MEASURED_FRAMES * 0.99)],
-				scripts / MEASURED_FRAMES,
-				gpu / MEASURED_FRAMES,
-			]
-		)
+	var average: float = _per_frame(total)
+	print("%-8s %6d bags on screen" % [view, _view.shown_bags()])
+	print("  frame %.2f ms average, %.2f p99" % [average, frames[_at(0.99)]])
+	print("  script %.2f, drawing %.2f" % [_per_frame(scripts), _per_frame(drawing)])
+	# Other programs on the graphics card make frames longer, never shorter.
+	gpu.sort()
+	print("  gpu %.2f median, %.2f undisturbed" % [gpu[_at(0.5)], gpu[_at(0.1)]])
+	var kind: Viewport.RenderInfoType = Viewport.RENDER_INFO_TYPE_VISIBLE
+	var triangles: int = get_viewport().get_render_info(
+		kind, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME
 	)
+	var calls: int = get_viewport().get_render_info(kind, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)
+	print("  %d triangles in %d draw calls" % [triangles, calls])
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [OUT_DIR, view])
 	return average <= BUDGET_MS
+
+
+func _per_frame(total: float) -> float:
+	return total / MEASURED_FRAMES
+
+
+func _at(share: float) -> int:
+	return int(MEASURED_FRAMES * share)

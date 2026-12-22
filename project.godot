@@ -211,6 +211,18 @@ heat_map={
 "type": "sampler2D",
 "value": ""
 }
+lamp_light={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+pit_light={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+pit_lamps={
+"type": "sampler2D",
+"value": ""
+}
 floor_size={
 "type": "vec2",
 "value": Vector2(44, 24)

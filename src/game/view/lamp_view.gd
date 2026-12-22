@@ -6,112 +6,106 @@ extends Node3D
 const EVERY: float = 8.0
 const HEIGHT: float = 3.5
 const COLOR: Color = Color(1.0, 0.76, 0.48)
-const SPOT_ENERGY: Vector2 = Vector2(5.5, 14.0)
-const FILL_ENERGY: Vector2 = Vector2(0.7, 0.8)
+## Strength at night and at noon of the light under a lamp and of what all lamps together leave
+## in the air, see pit_light.gdshaderinc.
+const POOL: Vector2 = Vector2(4.0, 2.4)
+const FILL: Vector2 = Vector2(0.75, 0.75)
 ## What is left of a lamp over land for sale.
 const UNLIT: float = 0.12
 const CONE_WIDTH: float = 3.1
-const CLOSE_UP: float = 24.0
+## Nothing hangs between the player and the belts when the camera is down there.
+const CLOSE_UP: float = 40.0
+## From here a lamp is smaller than a pixel. Its light stays.
+const FAR_AWAY: float = 200.0
 const DUST_PER_LAMP: int = 14
 
-var _day: float = 1.0
-## Per lamp: whether it hangs over land of the player.
-var _lit: PackedByteArray = PackedByteArray()
+var _size: Vector2
+var _grid: Vector2i
+var _places: Array[Vector3] = []
 var _cones: MultiMesh
-var _spots: Array[SpotLight3D] = []
-var _fills: Array[OmniLight3D] = []
+## Lamps, wires and masts.
+var _fittings: Node3D = Node3D.new()
 
 
 func set_up(size: Vector2i) -> void:
 	var across: int = maxi(roundi(size.x / EVERY), 1)
 	var down: int = maxi(roundi(size.y / EVERY), 1)
-	var places: Array[Transform3D] = []
+	_size = size
+	_grid = Vector2i(across, down)
+	add_child(_fittings)
+	var lamps: Array[Transform3D] = []
+	var wires: Array[Transform3D] = []
+	var masts: Array[Transform3D] = []
+	var level: float = HEIGHT + 1.6
+	var flat: Basis = Basis(Vector3.RIGHT, PI * 0.5)
 	for x: int in across:
 		var column: float = (x + 0.5) * size.x / across
-		_hang_wire(column, size.y)
+		wires.append(Transform3D(flat, Vector3(column, level, size.y * 0.5)))
+		masts.append(Prop.turned(Vector3(column, level * 0.5, size.y - 0.12), 0.0))
 		for z: int in down:
-			var at: Vector3 = Vector3(column, HEIGHT, (z + 0.5) * size.y / down)
-			places.append(Prop.turned(at, 0.0))
-			_light(at)
-	for place: Transform3D in places:
-		_leave_close_ups(Prop.single(self, "hanging_lamp", place.origin))
-	_build_cones(places)
-	_build_dust(size, places.size())
+			_places.append(Vector3(column, HEIGHT, (z + 0.5) * size.y / down))
+			lamps.append(Prop.turned(_places[-1], 0.0))
+	Prop.many(_fittings, "hanging_lamp", lamps)
+	_many_rods(wires, size.y, 0.014)
+	_many_rods(masts, level, 0.045)
+	for node: GeometryInstance3D in _fittings.get_children():
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_build_cones()
+	_build_dust(size, _places.size())
+
+
+func follow(distance: float) -> void:
+	_fittings.visible = distance > CLOSE_UP and distance < FAR_AWAY
 
 
 ## `day` is 1 at noon and 0 at night.
 func show_day(day: float) -> void:
-	_day = day
-	for lamp: int in _spots.size():
-		var share: float = 1.0 if _lit[lamp] == 1 else UNLIT
-		_spots[lamp].light_energy = lerpf(SPOT_ENERGY.y, SPOT_ENERGY.x, day) * share
-		_fills[lamp].light_energy = lerpf(FILL_ENERGY.y, FILL_ENERGY.x, day) * share
+	_set_light(&"lamp_light", lerpf(POOL.x, POOL.y, day))
+	_set_light(&"pit_light", lerpf(FILL.x, FILL.y, day))
 
 
 ## Only the land of the player has power. `is_own` answers that for a field.
 func light_land(is_own: Callable) -> void:
-	for lamp: int in _spots.size():
-		var at: Vector3 = _spots[lamp].position
-		_lit[lamp] = 1 if is_own.call(Vector2(at.x, at.z)) else 0
-		var size: Vector3 = Vector3.ONE * float(_lit[lamp])
+	var lamps: Image = Image.create_empty(_grid.x, _grid.y, false, Image.FORMAT_RF)
+	for lamp: int in _places.size():
+		var at: Vector3 = _places[lamp]
+		var is_lit: bool = is_own.call(Vector2(at.x, at.z))
+		var field: Vector2i = Vector2i(at.x * _grid.x / _size.x, at.z * _grid.y / _size.y)
+		lamps.set_pixelv(field, Color(1.0 if is_lit else UNLIT, 0.0, 0.0))
+		var size: Vector3 = Vector3.ONE * float(is_lit)
 		var middle: Vector3 = Vector3(at.x, _cones.mesh.get_aabb().size.y * 0.5, at.z)
 		_cones.set_instance_transform(lamp, Transform3D(Basis.from_scale(size), middle))
-	show_day(_day)
+	RenderingServer.global_shader_parameter_set(&"pit_lamps", ImageTexture.create_from_image(lamps))
 
 
-func _light(at: Vector3) -> void:
-	var spot: SpotLight3D = SpotLight3D.new()
-	spot.light_color = COLOR
-	spot.spot_range = 8.5
-	spot.spot_angle = 58.0
-	spot.spot_angle_attenuation = 0.8
-	spot.spot_attenuation = 0.8
-	spot.position = at - Vector3(0.0, 0.1, 0.0)
-	spot.rotation_degrees.x = -90.0
-	add_child(spot)
-	_spots.append(spot)
-	_lit.append(1)
-	var fill: OmniLight3D = OmniLight3D.new()
-	fill.light_color = COLOR
-	fill.omni_range = EVERY * 1.2
-	fill.position = at + Vector3(0.0, 0.7, 0.0)
-	add_child(fill)
-	_fills.append(fill)
+func _set_light(parameter: StringName, strength: float) -> void:
+	var light: Color = COLOR.srgb_to_linear() * strength
+	RenderingServer.global_shader_parameter_set(parameter, Vector3(light.r, light.g, light.b))
 
 
-func _hang_wire(x: float, length: float) -> void:
+func _many_rods(places: Array[Transform3D], length: float, radius: float) -> void:
 	var steel: StandardMaterial3D = StandardMaterial3D.new()
 	steel.albedo_color = Color(0.05, 0.055, 0.06)
 	steel.roughness = 0.5
-	var level: float = HEIGHT + 1.6
-	_rod(Vector3(x, level, length * 0.5), Vector3(90.0, 0.0, 0.0), length, 0.014, steel)
-	_rod(Vector3(x, level * 0.5, length - 0.12), Vector3.ZERO, level, 0.045, steel)
-
-
-func _rod(at: Vector3, turn: Vector3, length: float, radius: float, paint: Material) -> void:
 	var rod: CylinderMesh = CylinderMesh.new()
 	rod.top_radius = radius
 	rod.bottom_radius = radius
 	rod.height = length
 	rod.radial_segments = 8
 	rod.rings = 1
-	rod.material = paint
-	var node: MeshInstance3D = MeshInstance3D.new()
-	node.mesh = rod
-	node.position = at
-	node.rotation_degrees = turn
-	add_child(node)
-	_leave_close_ups(node)
+	var rods: MultiMesh = MultiMesh.new()
+	rods.transform_format = MultiMesh.TRANSFORM_3D
+	rods.mesh = rod
+	rods.instance_count = places.size()
+	for index: int in places.size():
+		rods.set_instance_transform(index, places[index])
+	var node: MultiMeshInstance3D = MultiMeshInstance3D.new()
+	node.multimesh = rods
+	node.material_override = steel
+	_fittings.add_child(node)
 
 
-## Nothing hangs between the player and the belts when the camera is down there.
-func _leave_close_ups(node: GeometryInstance3D) -> void:
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	node.visibility_range_begin = CLOSE_UP
-	node.visibility_range_begin_margin = 1.0
-
-
-func _build_cones(places: Array[Transform3D]) -> void:
+func _build_cones() -> void:
 	var cone: CylinderMesh = CylinderMesh.new()
 	cone.top_radius = 0.3
 	cone.bottom_radius = CONE_WIDTH
@@ -124,7 +118,7 @@ func _build_cones(places: Array[Transform3D]) -> void:
 	_cones = MultiMesh.new()
 	_cones.transform_format = MultiMesh.TRANSFORM_3D
 	_cones.mesh = cone
-	_cones.instance_count = places.size()
+	_cones.instance_count = _places.size()
 	var node: MultiMeshInstance3D = MultiMeshInstance3D.new()
 	node.multimesh = _cones
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

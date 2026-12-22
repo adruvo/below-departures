@@ -4,6 +4,7 @@ shader_type spatial;
 
 #include "surface.gdshaderinc"
 #include "overlay.gdshaderinc"
+#include "pit_light.gdshaderinc"
 
 // Two values per line: how far its belt ran at the last snapshot and now.
 global uniform sampler2D belt_travel : filter_nearest;
@@ -63,6 +64,7 @@ void fragment() {
 	if (kind == BELT) {
 		show_heat(s.albedo, s.emission, world_at);
 	}
+	s.emission += pit_shine(s, (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, mat3(INV_VIEW_MATRIX) * NORMAL, mat3(INV_VIEW_MATRIX) * VIEW);
 	ALBEDO = s.albedo;
 	EMISSION = s.emission;
 	ROUGHNESS = s.roughness;

@@ -4,6 +4,7 @@ shader_type spatial;
 
 #include "surface.gdshaderinc"
 #include "overlay.gdshaderinc"
+#include "pit_light.gdshaderinc"
 
 // Per field: 0 solid, 1 for sale, 2 usable.
 uniform sampler2D ground : filter_nearest;
@@ -62,6 +63,8 @@ void fragment() {
 	color = mix(color, vec3(0.75, 0.8, 0.85), lines * grid * usable * 0.5);
 	vec3 glow = vec3(0.0);
 	turn_grey(color, glow);
+	Surface plain = Surface(color, vec3(0.0), rough, 0.0, 0.45);
+	EMISSION = pit_shine(plain, at, vec3(0.0, 1.0, 0.0), mat3(INV_VIEW_MATRIX) * VIEW);
 	ALBEDO = color;
 	ROUGHNESS = rough;
 	SPECULAR = 0.45;

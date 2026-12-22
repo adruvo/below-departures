@@ -4,8 +4,10 @@ extends Node3D
 ## of them. Only what the camera can see is handed over.
 
 const BELT_HEIGHT: float = 0.505
-## Beyond this distance the plain models take over.
-const FAR_DISTANCE: float = 46.0
+## Beyond this distance the plain models take over, sooner when there are many bags on screen.
+const FAR_DISTANCE: float = 125.0
+const FAR_WHEN_MANY: float = 46.0
+const MANY: int = 1500
 
 ## Flags of the simulation, see sim::snapshot.
 const READ: int = 32
@@ -28,14 +30,15 @@ func _ready() -> void:
 	_trays = _instances(tray, Materials.fresh("tray"))
 
 
-## Takes over the last snapshot. `window` is the part of the floor on screen.
-func refresh(sim: SimWorld, window: Rect2, distance: float) -> void:
-	var meshes: Array[Mesh] = _far if distance > FAR_DISTANCE else _near
+## Takes over the last snapshot.
+func refresh(sim: SimWorld, distance: float) -> void:
+	var limit: float = FAR_WHEN_MANY if shown_count() > MANY else FAR_DISTANCE
+	var meshes: Array[Mesh] = _far if distance > limit else _near
 	for kind: int in _bags.size():
 		if _bags[kind].multimesh.mesh != meshes[kind]:
 			_bags[kind].multimesh.mesh = meshes[kind]
-		_fill(_bags[kind].multimesh, sim.bag_buffer(kind, window))
-	_fill(_trays.multimesh, sim.tray_buffer(window))
+		_fill(_bags[kind].multimesh, sim.bag_buffer(kind))
+	_fill(_trays.multimesh, sim.tray_buffer())
 
 
 ## What a bag outside of the simulation needs in the alpha of its color.

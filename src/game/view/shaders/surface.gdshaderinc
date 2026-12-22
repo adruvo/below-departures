@@ -54,7 +54,10 @@ vec2 flat_on(vec3 at, vec3 facing) {
 // `at` is a position that moves with the thing, `facing` its normal in the same space.
 Surface surface_of(int kind, vec3 color, vec3 at, vec3 facing, float flash) {
 	vec2 spot = flat_on(at, facing);
-	float cloud = noise(spot * 3.1) * 0.6 + noise(spot * 11.0) * 0.4;
+	// From far away the grain of a surface is finer than a pixel.
+	vec2 grain = fwidth(spot);
+	bool is_near = max(grain.x, grain.y) < 0.12;
+	float cloud = is_near ? noise(spot * 3.1) * 0.6 + noise(spot * 11.0) * 0.4 : 0.5;
 	Surface s;
 	s.albedo = color * (0.93 + 0.1 * cloud);
 	s.emission = vec3(0.0);
@@ -62,14 +65,14 @@ Surface surface_of(int kind, vec3 color, vec3 at, vec3 facing, float flash) {
 	s.metallic = 0.0;
 	s.specular = 0.5;
 	if (kind == METAL) {
-		float brushed = noise(spot * vec2(6.0, 90.0));
+		float brushed = is_near ? noise(spot * vec2(6.0, 90.0)) : 0.5;
 		s.metallic = 0.92;
 		s.roughness = 0.28 + 0.22 * brushed;
 	} else if (kind == RUBBER || kind == STRAP) {
 		s.roughness = 0.82;
 		s.specular = 0.3;
 	} else if (kind == CLOTH) {
-		s.albedo *= 0.92 + 0.12 * noise(spot * 70.0);
+		s.albedo *= 0.92 + 0.12 * (is_near ? noise(spot * 70.0) : 0.5);
 		s.roughness = 0.9;
 		s.specular = 0.2;
 	} else if (kind == SHELL) {

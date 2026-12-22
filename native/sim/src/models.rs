@@ -47,7 +47,7 @@ pub struct Group {
 }
 
 /// Side of a square that is drawn, or left out, as a whole.
-const CHUNK: i16 = 16;
+const CHUNK: i16 = 32;
 
 impl Group {
     /// Puts instances of the same square next to each other.
@@ -240,7 +240,7 @@ mod tests {
     #[test]
     fn a_group_is_split_by_squares_and_loses_nothing() {
         let mut group = Group::default();
-        for (x, y) in [(1, 1), (40, 3), (2, 5), (17, 20), (41, 9)] {
+        for (x, y) in [(1, 1), (CHUNK + 8, 3), (2, 5), (1, CHUNK + 4), (CHUNK + 9, 9)] {
             push(
                 &mut group,
                 &PartSpec::new(PartKind::Belt, Cell::new(x, y), Dir::East),

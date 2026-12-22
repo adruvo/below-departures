@@ -4,6 +4,7 @@ shader_type spatial;
 
 #include "surface.gdshaderinc"
 #include "overlay.gdshaderinc"
+#include "pit_light.gdshaderinc"
 #include "bag_paints.gdshaderinc"
 #include "glide.gdshaderinc"
 
@@ -90,6 +91,7 @@ void fragment() {
 		s.albedo = mix(s.albedo, alarm * 0.6, overlay_share);
 		s.emission += alarm * overlay_share * 0.7;
 	}
+	s.emission += pit_shine(s, (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, mat3(INV_VIEW_MATRIX) * NORMAL, mat3(INV_VIEW_MATRIX) * VIEW);
 	ALBEDO = s.albedo;
 	EMISSION = s.emission;
 	ROUGHNESS = s.roughness;
