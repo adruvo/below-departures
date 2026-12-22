@@ -282,8 +282,27 @@ airport picker are `assets/textures/airports/*.png` (1120 x 400).
 - Dune Gate Hub: a sand palace with patterned tiles, falcons, a fountain and carpets, dunes and rock
   outside, long orange evenings.
 - Aurora North: a research station, pale plywood and orange tape, radar pictures, wooden gratings, snow
-  to the horizon, a sun that never climbs and northern lights after it.
-- Meridian Intercontinental: white halls with blue glass, a clock wall and a dome, four piers.
+  to the horizon, a sun that never climbs and northern lights after it. Warm inside: stoves, hides,
+  huskies in baskets, crates of an expedition; upstairs a wooden floor, a shop, a carved bear and glass
+  from the floor to the roof with the icy sea behind.
+- Meridian Intercontinental: white halls with blue glass, a clock wall and a dome, four piers. It gets ready
+  for its opening: the airport as a model under glass, a grand piano under a cloth, a wall for the press,
+  trolleys with parts of brass. Ultramarine carpet and an orrery upstairs, a marble concourse with queues,
+  palms and taxis in the south.
+
+### The first day
+
+A player starts with nothing built, so the room has to carry the picture.
+
+- The first look shows the first check-in opening, the gate next to it and three or four furnished islands,
+  never the whole empty hall. The way of the first belt is free.
+- Islands with a place of their own (`at`) stand around that way, the largest where the eye lands first.
+- The floor tells a story in three quiet layers: worn ways, painted zones that say what will stand here,
+  and light through windows above. Marks only shade the floor (a factor on its colour, never a colour of
+  their own), are worn off in places, have no arrows, and never lie where a hint would be. They
+  may not look like a part of the machine.
+- Props in the pit stay under about 1,500 triangles and go through `calm`; only the pieces a hall is
+  remembered by (piano, orrery, shop, bar) have more.
 
 ## The departures board
 
@@ -468,6 +487,7 @@ Take every shot with `tools/autoplay.cmd` at 1920 x 1080 and again at 1280 x 800
 
 ## Open gaps
 
+- Painted zones cross the inlay of the floor at Costa Mirage and Dune Gate; there the words are hard to read.
 - Nobody has listened to the music and the sounds for a whole evening; they were checked by numbers
   (length, loudness, seams) only.
 - The colours were checked by simulated colour blindness, not by colour-blind people.

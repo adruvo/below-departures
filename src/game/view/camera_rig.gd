@@ -50,17 +50,27 @@ func look_at_cell(cell: Vector2, new_distance: float, new_yaw: float) -> void:
 	yaw = new_yaw
 
 
-## Shows a whole piece of floor as large as it fits between the panels of the screen.
-func frame(area: Rect2, new_yaw: float) -> void:
+## Shows a whole piece of floor as large as it fits between the panels of the screen, from the
+## side out of `yaws` that brings it closest.
+func frame(area: Rect2, yaws: PackedFloat32Array) -> void:
+	var best: float = INF
+	for side: float in yaws:
+		var away: float = _distance_for(area, side)
+		if away < best:
+			best = away
+			look_at_cell(area.get_center(), away, side)
+
+
+func _distance_for(area: Rect2, side: float) -> float:
 	var near: float = NEAREST
 	var far: float = _farthest
 	for step: int in FRAME_STEPS:
 		var middle: float = (near + far) * 0.5
-		if _fits(area, middle, new_yaw):
+		if _fits(area, middle, side):
 			far = middle
 		else:
 			near = middle
-	look_at_cell(area.get_center(), far, new_yaw)
+	return far
 
 
 ## Jumps to the target without a glide.

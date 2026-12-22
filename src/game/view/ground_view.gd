@@ -46,9 +46,12 @@ func set_up(airport: Airport, look: AirportLook) -> void:
 	_build_floor(size)
 	_build_plateau(size)
 	_build_walls(airport)
-	_build_solids()
+	var solids: SolidsView = SolidsView.new()
+	add_child(solids)
+	solids.set_up(airport, look, _apron_material(size))
 	_build_edge(size)
-	var block: Rect2 = Rect2(-WEST, -depth(), width() + WEST, depth() + size.y)
+	var south: float = size.y + ConcourseView.depth_of(look)
+	var block: Rect2 = Rect2(-WEST, -depth(), width() + WEST, depth() + south)
 	var outskirts: OutskirtsView = OutskirtsView.new()
 	add_child(outskirts)
 	outskirts.set_up(look, block, -DEPTH)
@@ -320,26 +323,6 @@ func _wall(index: int, middle: float, openings: Array[float]) -> String:
 		if _look.walls_with_furniture.has(wanted) and absf(opening - middle) < WALL * 0.5 + 0.4:
 			return _look.word("wall_plain")
 	return wanted
-
-
-func _build_solids() -> void:
-	var pillars: Array[Transform3D] = []
-	var solids: Array = _airport.map["solid"]
-	for solid: Array in solids:
-		var area: Rect2 = Fields.area(solid)
-		if Floors.of(Vector2i(area.position)) > 0:
-			# A pillar goes through both floors and is built from the ground up.
-			continue
-		if area.size == Vector2.ONE:
-			var middle: Vector2 = area.get_center()
-			pillars.append(Prop.turned(Vector3(middle.x, 0.0, middle.y), 0.0))
-		else:
-			_block(
-				Vector3(area.position.x, 0.0, area.position.y),
-				Vector3(area.end.x, LEVEL, area.end.y),
-				_apron_material(Vector2(_airport.size))
-			)
-	Prop.many(self, _look.word("pillar"), pillars)
 
 
 ## Barriers along the open sides of land that is for sale, and a sign with its price.

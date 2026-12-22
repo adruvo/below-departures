@@ -3,6 +3,8 @@ extends RefCounted
 ## Places models of the building, single or many at once.
 
 const LIVERY: StringName = &"livery"
+## So much of a field at its rim does not count when a thing reaches into it.
+const RIM: float = 0.2
 
 
 static func single(parent: Node3D, model: String, at: Vector3, turn: float = 0.0) -> MeshInstance3D:
@@ -32,6 +34,41 @@ static func many(parent: Node3D, model: String, places: Array[Transform3D]) -> M
 	node.material_override = Materials.prop()
 	parent.add_child(node)
 	return multimesh
+
+
+## Reads `things` of a look, each with `model`, `at`, `turn` and sometimes `size`, and adds their
+## places to `sorted` by model. `at` counts from `corner`.
+static func sort_things(things: Array, corner: Vector3, sorted: Dictionary[String, Array]) -> void:
+	for thing: Dictionary in things:
+		var pair: Array = Fields.list(thing, "at")
+		var x: float = pair[0]
+		var z: float = pair[1]
+		var size: float = Fields.number(thing, "size") if thing.has("size") else 1.0
+		add_place(
+			sorted,
+			str(thing["model"]),
+			turned(corner + Vector3(x, 0.0, z), Fields.number(thing, "turn"), size)
+		)
+
+
+static func add_place(sorted: Dictionary[String, Array], model: String, place: Transform3D) -> void:
+	if not sorted.has(model):
+		var none: Array[Transform3D] = []
+		sorted[model] = none
+	sorted[model].append(place)
+
+
+## Places everything that was sorted by its model.
+static func scatter(parent: Node3D, sorted: Dictionary[String, Array]) -> void:
+	for model: String in sorted:
+		var places: Array[Transform3D] = sorted[model]
+		many(parent, model, places)
+
+
+## The ground under a model at a place, seen from above, without its rim.
+static func footprint(model: String, place: Transform3D) -> Rect2:
+	var box: AABB = place * ModelLibrary.building(model).get_aabb()
+	return Rect2(box.position.x, box.position.z, box.size.x, box.size.z).grow(-RIM)
 
 
 static func turned(at: Vector3, degrees: float, size: float = 1.0) -> Transform3D:
