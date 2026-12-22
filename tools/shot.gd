@@ -1,0 +1,74 @@
+extends Node
+## Takes one picture of an airport that the solver bot built, for judging the look.
+## Run: godot --path . --resolution 1920x1080 -- --shot=C:/shots/a.png \
+##   airport=puddleton day=4 seconds=120 cell=22,12 distance=45 yaw=34
+
+const SEED: int = 7
+const STEPS_A_FRAME: int = 40
+const SETTLE_FRAMES: int = 40
+
+## Where the picture goes, from --shot=FILE.
+var argument: String = ""
+
+var _options: Dictionary[String, String] = {
+	"airport": "puddleton",
+	"day": "1",
+	"seconds": "60",
+	"cell": "",
+	"distance": "45",
+	"yaw": "34",
+	"heat": "",
+	"stress": "",
+}
+
+
+func _ready() -> void:
+	for argument: String in OS.get_cmdline_user_args():
+		_options[argument.get_slice("=", 0)] = argument.get_slice("=", 1)
+	get_tree().current_scene.queue_free()
+	_run()
+
+
+func _run() -> void:
+	var airport: Airport = Airport.open(_options["airport"], SEED)
+	if _options["stress"].is_empty():
+		_play_until_day(airport)
+	else:
+		airport.sim.begin_stress(_options["stress"].to_int())
+		airport.refresh_look()
+	var scene: PackedScene = load("res://src/game/view/airport_view.tscn")
+	var view: AirportView = scene.instantiate()
+	add_child(view)
+	view.set_up(airport)
+	_aim(view)
+	while airport.is_day() and airport.now() < _options["seconds"].to_float():
+		airport.run(STEPS_A_FRAME)
+	for frame: int in SETTLE_FRAMES:
+		view.advance(1.0 / 60.0)
+		await get_tree().process_frame
+	view.ground.show_heat(not _options["heat"].is_empty())
+	for frame: int in SETTLE_FRAMES:
+		view.advance(1.0 / 60.0)
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(argument)
+	print("%s: %d bags on screen" % [argument, view.shown_bags()])
+	get_tree().quit()
+
+
+func _play_until_day(airport: Airport) -> void:
+	for day: int in _options["day"].to_int():
+		airport.sim.let_bot_prepare()
+		var problem: String = airport.order({"do": "open_day"})
+		assert(problem.is_empty(), problem)
+		while day < _options["day"].to_int() - 1 and airport.is_day():
+			airport.run(STEPS_A_FRAME)
+
+
+func _aim(view: AirportView) -> void:
+	var cell: Vector2 = Vector2(view.airport.size) * 0.5
+	if not _options["cell"].is_empty():
+		var parts: PackedStringArray = _options["cell"].split(",")
+		cell = Vector2(parts[0].to_float(), parts[1].to_float())
+	view.rig.look_at_cell(cell, _options["distance"].to_float(), _options["yaw"].to_float())
+	view.rig.cut()

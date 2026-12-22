@@ -1,0 +1,133 @@
+extends GdUnitTestSuite
+
+## The hand of the player, without a mouse: point, press, release.
+
+var _airport: Airport
+var _tool: BuildTool
+var _refused: Array[String] = []
+var _selected: Dictionary = {}
+
+
+func before_test() -> void:
+	_airport = Airport.open("puddleton", 3)
+	_tool = BuildTool.new(_airport)
+	_refused = []
+	_selected = {}
+	_tool.refused.connect(func(problem: String) -> void: _refused.append(problem))
+	_tool.selected.connect(func(part: Dictionary) -> void: _selected = part)
+
+
+func _drag(from: Vector2i, to: Vector2i) -> void:
+	_tool.point_at(from)
+	_tool.press()
+	_tool.point_at(to)
+	_tool.release()
+
+
+func _kind_at(x: int, y: int) -> String:
+	return _airport.sim.part_at(Vector2i(x, y)).get("kind", "")
+
+
+func test_a_drag_lays_belts_round_a_corner() -> void:
+	_tool.take_part("belt")
+	_drag(Vector2i(3, 9), Vector2i(7, 9))
+	assert_str(_kind_at(5, 9)).is_equal("belt")
+	_drag(Vector2i(9, 9), Vector2i(12, 12))
+	assert_str(_kind_at(12, 12)).is_equal("belt")
+	assert_str(_kind_at(9, 12)).is_equal("")
+
+
+func test_the_price_is_known_before_building() -> void:
+	_tool.take_part("belt")
+	_tool.point_at(Vector2i(3, 9))
+	_tool.press()
+	_tool.point_at(Vector2i(6, 9))
+	assert_int(_tool.cost).is_equal(4 * PartCatalog.cost("belt"))
+	assert_str(_kind_at(3, 9)).is_equal("")
+	_tool.cancel()
+	assert_bool(_tool.is_dragging).is_false()
+	assert_str(_tool.kind).is_equal("belt")
+	_tool.cancel()
+	assert_str(_tool.kind).is_equal("")
+
+
+func test_undo_and_redo() -> void:
+	_tool.take_part("reader")
+	_tool.point_at(Vector2i(4, 9))
+	_tool.press()
+	assert_str(_kind_at(4, 9)).is_equal("reader")
+	_tool.undo()
+	assert_str(_kind_at(4, 9)).is_equal("")
+	_tool.redo()
+	assert_str(_kind_at(4, 9)).is_equal("reader")
+
+
+func test_turning_and_mirroring() -> void:
+	_tool.take_part("diverter")
+	_tool.point_at(Vector2i(4, 9))
+	_tool.rotate()
+	_tool.flip()
+	_tool.press()
+	var part: Dictionary = _airport.sim.part_at(Vector2i(4, 9))
+	assert_str(str(part["dir"])).is_equal("south")
+	assert_bool(Fields.flag(part, "mirror")).is_true()
+
+
+func test_foreign_land_is_refused() -> void:
+	_tool.take_part("belt")
+	_tool.point_at(Vector2i(40, 20))
+	assert_str(_tool.problem).is_equal("no_ground")
+	_tool.press()
+	_tool.release()
+	assert_array(_refused).is_equal(["no_ground"])
+
+
+func test_an_area_is_erased() -> void:
+	_tool.take_part("belt")
+	_drag(Vector2i(3, 9), Vector2i(7, 9))
+	_tool.take_eraser()
+	_drag(Vector2i(2, 8), Vector2i(5, 10))
+	assert_str(_kind_at(5, 9)).is_equal("")
+	assert_str(_kind_at(6, 9)).is_equal("belt")
+	_tool.point_at(Vector2i(6, 9))
+	_tool.erase_here()
+	assert_str(_kind_at(6, 9)).is_equal("")
+
+
+func test_a_copy_can_be_put_down_elsewhere() -> void:
+	_tool.take_part("belt")
+	_drag(Vector2i(3, 9), Vector2i(6, 9))
+	_tool.take_copier()
+	_drag(Vector2i(3, 9), Vector2i(6, 9))
+	assert_int(_tool.mode).is_equal(BuildTool.Mode.PASTE)
+	_tool.point_at(Vector2i(20, 12))
+	_tool.press()
+	var found: int = _airport.sim.parts_in(Rect2i(15, 12, 10, 1)).size()
+	assert_int(found).is_equal(4)
+
+
+func test_bounds_of_parts() -> void:
+	var parts: Array = [{"cell": [4, 5]}, {"cell": [6, 9]}, {"cell": [3, 7]}]
+	assert_object(BuildTool.bounds_of(parts)).is_equal(Rect2i(3, 5, 4, 5))
+
+
+func test_pointing_without_a_tool_selects_or_offers_land() -> void:
+	var offered: Array[int] = []
+	_tool.land_pressed.connect(func(parcel: int) -> void: offered.append(parcel))
+	_tool.point_at(Vector2i(5, 5))
+	_tool.press()
+	assert_str(str(_selected["kind"])).is_equal("reader")
+	_tool.point_at(Vector2i(35, 5))
+	_tool.press()
+	assert_dict(_selected).is_empty()
+	assert_array(offered).is_equal([1])
+
+
+func test_configure_changes_a_rule() -> void:
+	_tool.take_part("diverter")
+	_tool.point_at(Vector2i(4, 9))
+	_tool.press()
+	var rule: Dictionary = {"by": "flight", "flights": [1]}
+	assert_bool(_tool.configure(Vector2i(4, 9), {"rule": rule})).is_true()
+	var there: Dictionary = RuleText.rule_of(_airport.sim.part_at(Vector2i(4, 9)))
+	assert_str(str(there["by"])).is_equal("flight")

@@ -1,0 +1,91 @@
+extends Node
+## Frame times of the design budget: a machine of 20 000 parts with 60 000 bags on it, seen in
+## two ways. Prints the numbers and saves a picture of each view in out/bench/.
+##
+## Run: tools\bench.cmd            (155 blocks at 2560x1440, needs a window)
+##      tools\bench.cmd 40 1280x800
+
+const OUT_DIR: String = "res://out/bench"
+const WARMUP_FRAMES: int = 120
+const MEASURED_FRAMES: int = 600
+const BUDGET_MS: float = 8.0
+## Distance of the camera for a working view and for the widest one.
+const VIEWS: Dictionary[String, float] = {"working": 55.0, "whole": 1000.0}
+
+## Blocks of the stress machine, from --bench=N.
+var argument: String = "155"
+
+var _view: AirportView
+
+
+func _ready() -> void:
+	get_tree().current_scene.queue_free()
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT_DIR))
+	_run()
+
+
+func _run() -> void:
+	var airport: Airport = Airport.open(GameConfig.AIRPORTS[0], 1)
+	airport.sim.begin_stress(argument.to_int())
+	airport.refresh_look()
+	var scene: PackedScene = load("res://src/game/view/airport_view.tscn")
+	_view = scene.instantiate()
+	add_child(_view)
+	_view.set_up(airport)
+	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
+	var size: Vector2i = get_window().size
+	print(
+		(
+			"%d bags, window %dx%d, %s"
+			% [airport.sim.bag_count(), size.x, size.y, RenderingServer.get_video_adapter_name()]
+		)
+	)
+	var is_ok: bool = true
+	for view: String in VIEWS:
+		is_ok = await _measure(view) and is_ok
+	get_tree().quit(0 if is_ok else 1)
+
+
+## Returns whether the view keeps the budget.
+func _measure(view: String) -> bool:
+	_view.rig.look_at_cell(Vector2(_view.airport.size) * 0.5, VIEWS[view], 34.0)
+	_view.rig.zoom(0.0)
+	_view.rig.cut()
+	for frame: int in WARMUP_FRAMES:
+		_view.advance(1.0 / 60.0)
+		await get_tree().process_frame
+	var viewport: RID = get_viewport().get_viewport_rid()
+	var frames: PackedFloat32Array = PackedFloat32Array()
+	var scripts: float = 0.0
+	var gpu: float = 0.0
+	var before: int = Time.get_ticks_usec()
+	for frame: int in MEASURED_FRAMES:
+		var start: int = Time.get_ticks_usec()
+		_view.advance(float(start - before) / 1e6)
+		scripts += float(Time.get_ticks_usec() - start) / 1000.0
+		await get_tree().process_frame
+		frames.append(float(Time.get_ticks_usec() - start) / 1000.0)
+		gpu += RenderingServer.viewport_get_measured_render_time_gpu(viewport)
+		before = start
+	var total: float = 0.0
+	for time: float in frames:
+		total += time
+	frames.sort()
+	var average: float = total / MEASURED_FRAMES
+	print(
+		(
+			"%-8s %6d bags on screen, frame %.2f ms average, %.2f ms p99, script %.2f, gpu %.2f"
+			% [
+				view,
+				_view.shown_bags(),
+				average,
+				frames[int(MEASURED_FRAMES * 0.99)],
+				scripts / MEASURED_FRAMES,
+				gpu / MEASURED_FRAMES,
+			]
+		)
+	)
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [OUT_DIR, view])
+	return average <= BUDGET_MS

@@ -1,0 +1,125 @@
+extends GdUnitTestSuite
+
+## Runs the real game scene: the first day with its hint, the night and its pages.
+
+const GAME: String = "res://src/game/game.tscn"
+
+var _runner: GdUnitSceneRunner
+
+
+func before_test() -> void:
+	DevTools.force_automated = true
+	var dir: String = create_temp_dir("game")
+	Settings.use_path(dir.path_join("settings.cfg"))
+	Settings.set_language("en")
+	Settings.set_reduced_motion(true)
+	Save.use_path(dir.path_join("save.json"))
+	Save.data = SaveMigrations.defaults()
+	InputHints.set_device(InputGlyphs.Device.KEYBOARD)
+
+
+func after_test() -> void:
+	DevTools.force_automated = false
+	get_tree().paused = false
+	Settings.set_reduced_motion(false)
+	Save.data = SaveMigrations.defaults()
+
+
+func _open() -> Game:
+	_runner = scene_runner(GAME)
+	await _runner.simulate_frames(3)
+	return _runner.scene() as Game
+
+
+func _open_veteran() -> Game:
+	SaveProfile.mark_hint(Save.data, Onboarding.REPAIR)
+	return await _open()
+
+
+func _key(key: Key) -> void:
+	_runner.simulate_key_pressed(key)
+	await _runner.await_input_processed()
+	await _runner.simulate_frames(2)
+
+
+func _end_day(game: Game) -> void:
+	while game.airport.is_day():
+		game.airport.run(200)
+	await _runner.simulate_frames(4)
+
+
+func test_a_new_player_starts_in_a_running_day_with_a_hint() -> void:
+	var game: Game = await _open()
+	assert_bool(game.airport.is_day()).is_true()
+	assert_str(game.hud().hint.current()).is_equal("HINT_WATCH")
+	game.airport.run(int(Onboarding.WATCH_SECONDS) * Airport.TICKS_PER_SECOND)
+	await _runner.simulate_frames(30, 20)
+	assert_bool(game.view.pace.paused).is_true()
+	assert_str(game.hud().hint.current()).is_equal("HINT_TAKE")
+	game.tool.take_part("diverter")
+	await _runner.simulate_frames(30, 20)
+	assert_str(game.hud().hint.current()).is_equal("HINT_PLACE")
+	game.tool.point_at(Onboarding.REPAIR_CELL)
+	game.tool.press()
+	await _runner.simulate_frames(30, 20)
+	assert_str(game.hud().hint.current()).is_equal("HINT_RULE")
+	var button: BaseButton = game.hud().part.rule_editor().button_of_flight(0)
+	button.pressed.emit()
+	await _runner.simulate_frames(30, 20)
+	assert_str(game.hud().hint.current()).is_equal("HINT_RUN")
+
+
+func test_hints_end_with_the_day() -> void:
+	var game: Game = await _open()
+	await _end_day(game)
+	await _runner.simulate_frames(30, 20)
+	assert_str(game.hud().hint.current()).not_contains("HINT_")
+	assert_bool(SaveProfile.has_seen_hint(Save.data, Onboarding.REPAIR)).is_true()
+
+
+func test_keys_run_the_clock() -> void:
+	var game: Game = await _open_veteran()
+	assert_bool(game.airport.is_day()).is_false()
+	await _key(KEY_SPACE)
+	assert_bool(game.airport.is_day()).is_true()
+	await _key(KEY_SPACE)
+	assert_bool(game.view.pace.paused).is_true()
+	await _key(KEY_1)
+	assert_str(game.tool.kind).is_equal("belt")
+	await _key(KEY_ESCAPE)
+	assert_str(game.tool.kind).is_equal("")
+	await _key(KEY_ESCAPE)
+	assert_bool(get_tree().paused).is_true()
+	assert_object(game.find_child("PauseMenu", true, false)).is_not_null()
+
+
+func test_the_night_leads_from_report_to_tomorrow() -> void:
+	var game: Game = await _open_veteran()
+	game.airport.sim.let_bot_prepare()
+	game.open_day()
+	await _end_day(game)
+	assert_object(game.find_child("ReportScreen", true, false)).is_not_null()
+	await _key(KEY_ENTER)
+	assert_object(game.find_child("ContractScreen", true, false)).is_not_null()
+	await _key(KEY_ENTER)
+	assert_object(game.find_child("UnlockScreen", true, false)).is_not_null()
+	await _key(KEY_ENTER)
+	assert_object(game.find_child("UnlockScreen", true, false)).is_null()
+	assert_int(SaveProfile.day(Save.data, "puddleton")).is_equal(2)
+
+
+func test_the_game_goes_on_from_its_save() -> void:
+	var game: Game = await _open_veteran()
+	game.open_day()
+	game.airport.run(400)
+	game.store()
+	var before: float = game.airport.now()
+	var again: Game = await _open()
+	assert_float(again.airport.now()).is_equal_approx(before, 1.0)
+	assert_bool(again.airport.is_day()).is_true()
+
+
+func test_the_ring_of_tools_opens_for_a_pad() -> void:
+	var game: Game = await _open_veteran()
+	await _key(KEY_TAB)
+	assert_bool(game.hud().radial.visible).is_true()

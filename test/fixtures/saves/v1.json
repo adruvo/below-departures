@@ -1,0 +1,1 @@
+{"version": 1, "airports": {"puddleton": {"world": "", "day": 4, "finished": true, "medals": [2, 1, 0]}, "alpine_halt": {"world": "", "day": 2, "finished": false, "medals": [0, 0, 0]}}, "current": "alpine_halt", "blueprints": [{"name": "Loop", "parts": []}], "hints": ["repair"]}
