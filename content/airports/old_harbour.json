@@ -24,6 +24,15 @@
     [22, 1021, 1, 1],
     [17, 1018, 1, 1]
   ],
+  "most": {"goods_lift": 0},
+  "works": [
+    {"id": "goods_lift", "cost": 7000, "gives": {"what": "machine", "part": "goods_lift"}},
+    {"id": "carousel", "cost": 5000, "gives": {"what": "look"}},
+    {"id": "livery_tram", "cost": 2000, "gives": {"what": "livery", "livery": 0}},
+    {"id": "livery_brick", "cost": 2000, "gives": {"what": "livery", "livery": 1}}
+  ],
+  "farewell": {"stamp": 6000, "land": 8000, "work": 12000},
+  "head_start": "goods_lift",
   "sources": [
     {"cell": [0, 1013], "dir": "east"},
     {"cell": [0, 1019], "dir": "east"},
@@ -46,7 +55,7 @@
     {"code": "FG", "number": "FG 8", "to": "Foghorn Bay", "color": "2f7de1", "symbol": 12, "airline": "harbour_hopper", "source": 1, "stand": 1, "checkin": [20, 100], "open": 64, "close": 150, "bags": 60, "mix": {"trolley": 5, "duffel": 4, "cabin": 2}},
     {"code": "OP", "number": "OP 5", "to": "Aria Heights", "color": "a7fb0f", "symbol": 7, "airline": "grand_opera_air", "source": 0, "stand": 2, "checkin": [60, 150], "open": 110, "close": 196, "bags": 100, "mix": {"instrument": 3, "trolley": 4, "cabin": 3}},
     {"code": "AM", "number": "AM 1", "to": "Protocol City", "color": "c1b508", "symbol": 1, "airline": "embassy_wings", "source": 0, "stand": 3, "checkin": [30, 110], "open": 76, "close": 150, "bags": 80, "mix": {"pouch": 3, "cabin": 5, "trolley": 2}, "priority": 30},
-    {"code": "FM", "number": "FM 44", "to": "Market Quay", "color": "2fb36b", "symbol": 9, "airline": "fishwife_freight", "source": 2, "stand": 1, "checkin": [94, 210], "open": 168, "close": 240, "bags": 180, "mix": {"wet_box": 6, "box": 3}},
+    {"code": "FM", "number": "FM 44", "to": "Market Quay", "color": "5db10a", "symbol": 21, "airline": "fishwife_freight", "source": 2, "stand": 1, "checkin": [94, 210], "open": 168, "close": 240, "bags": 180, "mix": {"wet_box": 6, "box": 3}},
     {"code": "KW", "number": "KW 6", "to": "Kettle Wharf", "color": "8b5cf6", "symbol": 19, "airline": "royal_teacup", "source": 1, "stand": 0, "checkin": [60, 166], "open": 136, "close": 196, "bags": 240, "mix": {"trolley": 5, "cabin": 4, "duffel": 2}},
     {"code": "SB", "number": "SB 30", "to": "Sandbank", "color": "f97316", "symbol": 16, "airline": "harbour_hopper", "source": 1, "stand": 3, "checkin": [72, 180], "open": 156, "close": 218, "bags": 240, "mix": {"cabin": 6, "trolley": 3}},
     {"code": "PH", "number": "PH 2", "to": "Philharmonia", "color": "ec4899", "symbol": 14, "airline": "grand_opera_air", "source": 0, "stand": 0, "checkin": [206, 350], "open": 330, "close": 400, "bags": 180, "mix": {"instrument": 4, "trolley": 4, "cabin": 2}, "priority": 20},
@@ -57,7 +66,8 @@
     {"code": "OL", "number": "OL 1", "to": "Old Lantern", "color": "eb005f", "symbol": 24, "airline": "royal_teacup", "source": 2, "stand": 1, "checkin": [260, 400], "open": 420, "close": 478, "bags": 230, "mix": {"trolley": 6, "cabin": 4, "duffel": 2}, "priority": 20},
     {"code": "LA", "number": "LA 3", "to": "La Scaletta", "color": "c1b508", "symbol": 6, "airline": "grand_opera_air", "source": 0, "stand": 3, "checkin": [330, 460], "open": 440, "close": 510, "bags": 220, "mix": {"instrument": 3, "trolley": 5, "cabin": 3}},
     {"code": "NM", "number": "NM 88", "to": "Night Mail", "color": "2f7de1", "symbol": 23, "airline": "fishwife_freight", "source": 2, "stand": 2, "checkin": [330, 456], "open": 450, "close": 516, "bags": 230, "mix": {"box": 6, "wet_box": 2, "cabin": 2}},
-    {"code": "HB", "number": "HB 4", "to": "Harbour Bells", "color": "14b8a6", "symbol": 15, "airline": "harbour_hopper", "source": 1, "stand": 0, "checkin": [330, 460], "open": 420, "close": 490, "bags": 240, "mix": {"cabin": 5, "trolley": 4, "duffel": 3}}
+    {"code": "HB", "number": "HB 4", "to": "Harbour Bells", "color": "14b8a6", "symbol": 15, "airline": "harbour_hopper", "source": 1, "stand": 0, "checkin": [330, 460], "open": 420, "close": 490, "bags": 240, "mix": {"cabin": 5, "trolley": 4, "duffel": 3}},
+    {"code": "RG", "number": "RG 8", "to": "Regatta Point", "color": "2fb36b", "symbol": 2, "airline": "harbour_hopper", "source": 1, "stand": 3, "checkin": [236, 390], "open": 340, "close": 424, "bags": 260, "mix": {"trolley": 5, "instrument": 1, "duffel": 3}, "priority": 30}
   ],
   "contracts": [
     {"id": "two_floors", "airline": "harbour_hopper", "flights": ["LT", "FG"], "day": 1, "target": 85, "reward": 700, "stamps": 2},
@@ -74,7 +84,8 @@
     {"id": "old_lantern", "airline": "royal_teacup", "flights": ["OL"], "day": 6, "target": 90, "reward": 200, "stamps": 1},
     {"id": "night_mail", "airline": "fishwife_freight", "flights": ["NM"], "day": 6, "target": 88, "reward": 200, "stamps": 1},
     {"id": "last_aria", "airline": "grand_opera_air", "flights": ["LA"], "day": 7, "target": 88, "reward": 200, "stamps": 1},
-    {"id": "harbour_bells", "airline": "harbour_hopper", "flights": ["HB"], "day": 7, "target": 90, "reward": 200, "stamps": 1}
+    {"id": "harbour_bells", "airline": "harbour_hopper", "flights": ["HB"], "day": 7, "target": 90, "reward": 200, "stamps": 1},
+    {"id": "regatta", "airline": "harbour_hopper", "flights": ["RG"], "day": 1, "target": 95, "reward": 700, "stamps": 1, "needs": "goods_lift"}
   ],
   "signed": ["two_floors"],
   "built": [],

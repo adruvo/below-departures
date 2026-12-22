@@ -10,7 +10,7 @@ use crate::grid::{Area, Cell, Dir};
 use crate::part::{PartKind, PartSpec};
 use crate::trouble::Troubles;
 use crate::units::{HALF, LONGEST_BAG, seconds};
-use crate::works::WorkDef;
+use crate::works::{Gift, WorkDef};
 
 /// Flights fit into rules and stands; more would not fit on a board either.
 pub const MOST_FLIGHTS: usize = 64;
@@ -119,6 +119,9 @@ pub struct ContractDef {
     /// Money for every day on target.
     pub reward: u32,
     pub stamps: u32,
+    /// The building work it waits for. Such a contract is a great one: it asks more than the others.
+    #[serde(default)]
+    pub needs: Option<String>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -140,6 +143,9 @@ const fn one() -> u8 {
 #[serde(deny_unknown_fields)]
 pub struct Airport {
     pub id: String,
+    /// Set when this is the schedule of one date, see [`crate::daily`].
+    #[serde(skip)]
+    pub date: Option<u32>,
     pub size: (i16, i16),
     /// 1, or 2 with a deck above the floor. Its cells start in row [`crate::grid::UPSTAIRS`].
     #[serde(default = "one")]
@@ -172,6 +178,12 @@ pub struct Airport {
     /// What money can build for good.
     #[serde(default)]
     pub works: Vec<WorkDef>,
+    /// The work an engineer can bring along for the first day.
+    #[serde(default)]
+    pub head_start: Option<String>,
+    /// What it costs here to take something along to the next airport.
+    #[serde(default)]
+    pub farewell: BTreeMap<Gift, u32>,
     /// Heated grates in the floor. A belt on top of one is a warm belt.
     #[serde(default)]
     pub warm: Vec<Area>,

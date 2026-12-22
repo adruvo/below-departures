@@ -20,6 +20,15 @@
     [11, 1, 7, 6],
     [27, 1, 7, 6]
   ],
+  "most": {"big_scanner": 0},
+  "works": [
+    {"id": "big_eye", "cost": 4500, "gives": {"what": "machine", "part": "big_scanner"}},
+    {"id": "ice_rink", "cost": 3000, "gives": {"what": "look"}},
+    {"id": "livery_pine", "cost": 1500, "gives": {"what": "livery", "livery": 0}},
+    {"id": "livery_berry", "cost": 1500, "gives": {"what": "livery", "livery": 1}}
+  ],
+  "farewell": {"stamp": 4000, "land": 5000, "work": 7000},
+  "head_start": "big_eye",
   "sources": [
     {"cell": [0, 6], "dir": "east"},
     {"cell": [0, 12], "dir": "east"},
@@ -48,7 +57,8 @@
     {"code": "RF", "number": "RF 9", "to": "Reindeer Fair", "color": "eb005f", "symbol": 9, "airline": "husky_hop", "source": 1, "stand": 0, "checkin": [190, 226], "open": 218, "close": 258, "bags": 60, "mix": {"pet_crate": 5, "box": 2}},
     {"code": "RW", "number": "RW 100", "to": "Race Weekend", "color": "c1b508", "symbol": 4, "airline": "edelwings", "source": 2, "stand": 1, "checkin": [226, 382], "open": 404, "close": 438, "bags": 200, "mix": {"skis": 1, "duffel": 6, "trolley": 3}},
     {"code": "GS", "number": "GS 7", "to": "Grand Slalom", "color": "8d2f03", "symbol": 6, "airline": "edelwings", "source": 0, "stand": 0, "checkin": [232, 382], "open": 406, "close": 440, "bags": 210, "mix": {"skis": 1, "trolley": 6, "duffel": 4}},
-    {"code": "LL", "number": "LL 5", "to": "Last Lift", "color": "2fb36b", "symbol": 2, "airline": "chalet_cargo", "source": 1, "stand": 3, "checkin": [218, 380], "open": 382, "close": 441, "bags": 320, "mix": {"box": 5, "trolley": 4, "cabin": 2}}
+    {"code": "LL", "number": "LL 5", "to": "Last Lift", "color": "2fb36b", "symbol": 2, "airline": "chalet_cargo", "source": 1, "stand": 3, "checkin": [218, 380], "open": 382, "close": 441, "bags": 320, "mix": {"box": 5, "trolley": 4, "cabin": 2}},
+    {"code": "WG", "number": "WG 26", "to": "Olympus Pass", "color": "ce570a", "symbol": 1, "airline": "edelwings", "source": 0, "stand": 0, "checkin": [216, 330], "open": 292, "close": 356, "bags": 280, "mix": {"skis": 3, "duffel": 5, "trolley": 3}, "priority": 20}
   ],
   "contracts": [
     {"id": "first_snow", "airline": "edelwings", "flights": ["EW", "SL", "CH", "AV"], "day": 1, "target": 85, "reward": 700, "stamps": 2},
@@ -61,7 +71,8 @@
     {"id": "reindeer_fair", "airline": "husky_hop", "flights": ["RF"], "day": 5, "target": 88, "reward": 150, "stamps": 1},
     {"id": "race_weekend", "airline": "edelwings", "flights": ["RW"], "day": 5, "target": 88, "reward": 150, "stamps": 1},
     {"id": "grand_slalom", "airline": "edelwings", "flights": ["GS"], "day": 6, "target": 88, "reward": 150, "stamps": 1},
-    {"id": "last_lift", "airline": "chalet_cargo", "flights": ["LL"], "day": 6, "target": 88, "reward": 160, "stamps": 1}
+    {"id": "last_lift", "airline": "chalet_cargo", "flights": ["LL"], "day": 6, "target": 88, "reward": 160, "stamps": 1},
+    {"id": "winter_games", "airline": "edelwings", "flights": ["WG"], "day": 1, "target": 95, "reward": 500, "stamps": 1, "needs": "big_eye"}
   ],
   "signed": ["first_snow"],
   "built": [],

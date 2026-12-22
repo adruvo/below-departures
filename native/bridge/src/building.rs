@@ -29,6 +29,13 @@ impl SimWorld {
         self.world().has_work(&id.to_string())
     }
 
+    /// Whether the great contract of this airport was on target once.
+    #[func]
+    fn has_star(&self) -> bool {
+        let world = self.world();
+        world.books.has_star(&world.content)
+    }
+
     /// Per stand: 1 when its bridge is there.
     #[func]
     fn built_stands(&self) -> PackedByteArray {

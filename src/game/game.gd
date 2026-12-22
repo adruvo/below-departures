@@ -22,7 +22,7 @@ var _is_closing: bool = false
 
 
 func _ready() -> void:
-	airport = _open_airport()
+	airport = Career.open_current()
 	view.set_up(airport)
 	tool = BuildTool.new(airport)
 	var build_view: BuildView = BuildView.new()
@@ -56,6 +56,7 @@ func _ready() -> void:
 	Platform.backend.set_rich_presence("steam_display", "#Playing_" + airport.id)
 	if _onboarding.is_leading():
 		open_day()
+	_unpack.call_deferred()
 
 
 func _process(delta: float) -> void:
@@ -95,6 +96,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_change_floor()
 	elif event.is_action_pressed(&"show_board"):
 		_on_show_board()
+	elif event.is_action_pressed(&"show_works"):
+		_on_works()
 	elif event.is_action_pressed(&"build_menu"):
 		_hud.radial.open(RadialItems.list(airport))
 	else:
@@ -120,28 +123,8 @@ func store() -> void:
 	_until_save = AUTOSAVE_SECONDS
 	if _is_closing:
 		return
-	var books: Dictionary = airport.sim.books()
-	SaveProfile.store_world(
-		Save.data,
-		airport.id,
-		airport.sim.save_text(),
-		Fields.whole(books, "day"),
-		Fields.flag(books, "finished"),
-		Fields.list(books, "medals")
-	)
+	Career.keep(airport)
 	Save.save_game()
-
-
-func _open_airport() -> Airport:
-	var id: String = SaveProfile.current(Save.data)
-	if not GameConfig.AIRPORTS.has(id):
-		id = GameConfig.AIRPORTS[0]
-	var saved: String = SaveProfile.world(Save.data, id)
-	var opened: Airport = Airport.open(id, randi(), saved)
-	if opened == null:
-		Events.toast_requested.emit("TOAST_AIRPORT_RESET")
-		opened = Airport.open(id, randi())
-	return opened
 
 
 func _connect_hud() -> void:
@@ -149,6 +132,7 @@ func _connect_hud() -> void:
 	_hud.clock.pause_pressed.connect(_on_time_pause)
 	_hud.clock.speed_pressed.connect(_on_speed_pressed)
 	_hud.purse.contracts_pressed.connect(_on_contracts)
+	_hud.purse.works_pressed.connect(_on_works)
 	_hud.bar.overlay_pressed.connect(view.overlay.toggle)
 	view.overlay.changed.connect(_hud.bar.show_overlay)
 	_hud.bar.floor_pressed.connect(_change_floor)
@@ -240,6 +224,37 @@ func _on_contracts() -> void:
 		UiOverlay.open(_hud, ContractList.create(airport), _layer)
 
 
+func _on_works() -> void:
+	if WorkCatalog.of(airport).is_empty():
+		return
+	var works: WorksScreen = WorksScreen.create(airport)
+	works.built.connect(_on_work_built)
+	UiOverlay.open(_hud, works, _layer)
+
+
+func _on_work_built() -> void:
+	view.show_works()
+	_hud.refresh()
+	_hud.board.rebuild()
+	store()
+
+
+## A new airport starts with what the engineer brings along from the last one.
+func _unpack() -> void:
+	var last: Airport = Career.before(airport)
+	if last == null or not PackingScreen.has_choice(airport, last):
+		return
+	var packing: PackingScreen = PackingScreen.create(airport, last)
+	packing.done.connect(_on_unpacked.bind(last))
+	UiOverlay.open(_hud, packing, _layer)
+
+
+func _on_unpacked(last: Airport) -> void:
+	Career.keep(last)
+	view.refresh_land()
+	_on_work_built()
+
+
 func _on_time_pause() -> void:
 	if airport.is_day():
 		view.pace.paused = not view.pace.paused
@@ -282,6 +297,8 @@ func _on_radial(id: String) -> void:
 			_change_floor()
 		"contract":
 			_on_contracts()
+		"works":
+			_on_works()
 		_:
 			tool.take_part(id)
 

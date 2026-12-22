@@ -3,7 +3,9 @@
 use serde::{Deserialize, Serialize};
 
 use crate::bag::{BagKind, Nature};
+use crate::campaign::Books;
 use crate::content::{Content, FlightDef};
+use crate::endless::grown;
 use crate::rng::Rng;
 use crate::units::seconds;
 
@@ -99,7 +101,7 @@ impl Flights {
     }
 
     /// Fills the day of flight `id`. The same seed and day give the same bags.
-    pub fn schedule(&mut self, content: &Content, id: u8, seed: u64, day: u32) {
+    pub fn schedule(&mut self, content: &Content, id: u8, seed: u64, books: &Books) {
         let def = &content.airport.flights[id as usize];
         let flight = &mut self.list[id as usize];
         flight.active = true;
@@ -107,7 +109,7 @@ impl Flights {
         flight.close = seconds(def.close);
         flight.announced =
             def.announce.map_or(0, |before| flight.open.saturating_sub(seconds(before)));
-        flight.arrivals = arrivals(content, id, seed, day);
+        flight.arrivals = arrivals(content, id, seed, books);
         flight.next = 0;
         flight.loaded = 0;
         flight.lost = 0;
@@ -217,12 +219,12 @@ impl Flights {
 }
 
 /// Bags come in a hump: few at first, most in the middle, some at the last minute.
-fn arrivals(content: &Content, id: u8, seed: u64, day: u32) -> Vec<Arrival> {
+fn arrivals(content: &Content, id: u8, seed: u64, books: &Books) -> Vec<Arrival> {
     let def = &content.airport.flights[id as usize];
     let security = content.airport.security;
-    let mut rng = Rng::stream(seed, &[1, u64::from(day), u64::from(id)]);
+    let mut rng = Rng::stream(seed, &[1, u64::from(books.day), u64::from(id)]);
     let (first, last) = (seconds(def.checkin.0), seconds(def.checkin.1));
-    let mut arrivals: Vec<Arrival> = (0..def.bags)
+    let mut arrivals: Vec<Arrival> = (0..grown(def.bags, books.growth))
         .map(|_| {
             let span = last - first;
             let tick = first + (rng.below(span) + rng.below(span)) / 2;
@@ -240,7 +242,7 @@ fn arrivals(content: &Content, id: u8, seed: u64, day: u32) -> Vec<Arrival> {
         .collect();
     for transfer in &def.transfers {
         let first = seconds(transfer.at);
-        arrivals.extend((0..transfer.bags).map(|_| Arrival {
+        arrivals.extend((0..grown(transfer.bags, books.growth)).map(|_| Arrival {
             tick: first + rng.below(TRANSFER_TICKS),
             kind: pick_kind(def, &mut rng),
             priority: true,

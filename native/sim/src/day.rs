@@ -42,7 +42,7 @@ impl World {
         let Some(contract) = content.contract(contract) else { return };
         for code in &contract.flights {
             if let Some(id) = content.flight_id(code) {
-                self.flights.schedule(&content, id, self.seed, self.books.day);
+                self.flights.schedule(&content, id, self.seed, &self.books);
                 self.help_flight(id);
                 self.trouble_flight(id);
             }
@@ -142,6 +142,7 @@ impl World {
         if let Some(report) = &mut self.books.report {
             report.tip = tip;
         }
+        self.grow(&report);
         self.time = Time::Night;
         self.events.push(Event::DayEnded { day });
         if report.goal_reached {

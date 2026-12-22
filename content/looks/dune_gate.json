@@ -6,6 +6,7 @@
   "pillar": "dune/pillar",
   "lamp": "dune/lamp",
   "kerb": "dcc7a2",
+  "liveries": ["2c5fa8", "c7a062"],
   "leftovers": ["dune/sand_heap", "dune/jars", "dune/stone_blocks", "dune/carpet_rolls", "dune/sand_heap", "dune/date_baskets", "dune/stone_blocks"],
   "decor": ["dune/floor_lantern", "dune/potted_palm", "dune/pouf", "dune/jars", "dune/date_baskets", "dune/potted_palm", "dune/carpet_rolls", "dune/falcon_perch"],
   "front": "dune/screen_front",

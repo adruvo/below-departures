@@ -26,11 +26,14 @@
     [34, 8, 6, 4]
   ],
   "works": [
-    {"id": "well", "cost": 9000, "gives": {"what": "power", "power": 900}},
+    {"id": "well", "cost": 9000, "gives": {"what": "power", "power": 450}},
+    {"id": "new_gate", "cost": 7000, "gives": {"what": "stand", "stand": 6}},
     {"id": "greenhouse", "cost": 5000, "gives": {"what": "look"}},
     {"id": "livery_ice", "cost": 2500, "gives": {"what": "livery", "livery": 0}},
     {"id": "livery_rust", "cost": 2500, "gives": {"what": "livery", "livery": 1}}
   ],
+  "farewell": {"stamp": 10000, "land": 12000, "work": 18000},
+  "head_start": "well",
   "sources": [
     {"cell": [0, 6], "dir": "east"},
     {"cell": [0, 15], "dir": "east"},
@@ -42,7 +45,8 @@
     {"cell": [38, 0], "dir": "north"},
     {"cell": [44, 0], "dir": "north"},
     {"cell": [50, 0], "dir": "north"},
-    {"cell": [56, 0], "dir": "north"}
+    {"cell": [56, 0], "dir": "north"},
+    {"cell": [20, 0], "dir": "north"}
   ],
   "parts": ["belt", "fast_belt", "crossing", "reader", "diverter", "splitter", "store", "tower", "lost_found"],
   "unlocks": [
@@ -68,29 +72,31 @@
     {"code": "OB", "number": "OB 45", "to": "Observatory", "color": "b93004", "symbol": 3, "airline": "polar_post", "source": 2, "stand": 2, "checkin": [238, 362], "open": 336, "close": 408, "bags": 220, "mix": {"instrument": 2, "box": 6, "cabin": 2}},
     {"code": "GR", "number": "GR 82", "to": "Greenhouse", "color": "5db10a", "symbol": 10, "airline": "polar_post", "source": 0, "stand": 3, "checkin": [254, 378], "open": 352, "close": 424, "bags": 220, "mix": {"wet_box": 4, "box": 4}},
     {"code": "KE", "number": "KE 22", "to": "Kennel Club", "color": "a3d12e", "symbol": 17, "airline": "icebreaker_air", "source": 1, "stand": 4, "checkin": [270, 394], "open": 368, "close": 440, "bags": 230, "mix": {"pet_crate": 4, "duffel": 4, "trolley": 2}},
-    {"code": "LL", "number": "LL 59", "to": "Long Light", "color": "c1b508", "symbol": 24, "airline": "midnight_sun", "source": 2, "stand": 5, "checkin": [286, 410], "open": 384, "close": 456, "bags": 240, "mix": {"trolley": 5, "cabin": 5}}
+    {"code": "LL", "number": "LL 59", "to": "Long Light", "color": "c1b508", "symbol": 24, "airline": "midnight_sun", "source": 2, "stand": 5, "checkin": [286, 410], "open": 384, "close": 456, "bags": 240, "mix": {"trolley": 5, "cabin": 5}},
+    {"code": "EX", "number": "EX 90", "to": "Ninety North", "color": "ce570a", "symbol": 4, "airline": "polar_post", "source": 2, "stand": 6, "checkin": [250, 376], "open": 366, "close": 436, "bags": 260, "mix": {"box": 5, "pet_crate": 3, "instrument": 1}, "priority": 30}
   ],
   "contracts": [
     {"id": "first_light", "airline": "polar_post", "flights": ["NP", "HU"], "day": 1, "target": 85, "reward": 700, "stamps": 2},
     {"id": "midnight_sun", "airline": "midnight_sun", "flights": ["MS"], "day": 2, "target": 88, "reward": 350, "stamps": 1},
     {"id": "ice_cores", "airline": "polar_post", "flights": ["IC"], "day": 2, "target": 86, "reward": 380, "stamps": 1},
-    {"id": "seal_bay", "airline": "icebreaker_air", "flights": ["SV"], "day": 2, "target": 88, "reward": 350, "stamps": 1},
+    {"id": "seal_bay", "airline": "icebreaker_air", "flights": ["SV"], "day": 2, "target": 95, "reward": 350, "stamps": 1},
     {"id": "glacier_lodge", "airline": "midnight_sun", "flights": ["GL"], "day": 3, "target": 88, "reward": 240, "stamps": 1},
     {"id": "reindeer", "airline": "icebreaker_air", "flights": ["RE"], "day": 3, "target": 90, "reward": 260, "stamps": 1},
     {"id": "polar_night", "airline": "midnight_sun", "flights": ["PO"], "day": 3, "target": 90, "reward": 230, "stamps": 1},
     {"id": "steam_vents", "airline": "midnight_sun", "flights": ["ST"], "day": 4, "target": 88, "reward": 230, "stamps": 1},
-    {"id": "whale_song", "airline": "icebreaker_air", "flights": ["WH"], "day": 4, "target": 90, "reward": 230, "stamps": 1},
+    {"id": "whale_song", "airline": "icebreaker_air", "flights": ["WH"], "day": 4, "target": 94, "reward": 230, "stamps": 1},
     {"id": "compass_rock", "airline": "polar_post", "flights": ["CO"], "day": 4, "target": 90, "reward": 230, "stamps": 1},
     {"id": "sled_race", "airline": "icebreaker_air", "flights": ["SL"], "day": 5, "target": 90, "reward": 270, "stamps": 1},
     {"id": "aurora_cruise", "airline": "midnight_sun", "flights": ["AU"], "day": 6, "target": 90, "reward": 250, "stamps": 1},
-    {"id": "fjord_ferry", "airline": "icebreaker_air", "flights": ["FJ"], "day": 6, "target": 90, "reward": 250, "stamps": 1},
+    {"id": "fjord_ferry", "airline": "icebreaker_air", "flights": ["FJ"], "day": 6, "target": 94, "reward": 250, "stamps": 1},
     {"id": "observatory", "airline": "polar_post", "flights": ["OB"], "day": 6, "target": 86, "reward": 280, "stamps": 1},
     {"id": "greenhouse", "airline": "polar_post", "flights": ["GR"], "day": 7, "target": 88, "reward": 250, "stamps": 1},
     {"id": "kennel_club", "airline": "icebreaker_air", "flights": ["KE"], "day": 7, "target": 90, "reward": 280, "stamps": 1},
-    {"id": "long_light", "airline": "midnight_sun", "flights": ["LL"], "day": 7, "target": 90, "reward": 250, "stamps": 1}
+    {"id": "long_light", "airline": "midnight_sun", "flights": ["LL"], "day": 7, "target": 90, "reward": 250, "stamps": 1},
+    {"id": "expedition", "airline": "polar_post", "flights": ["EX"], "day": 1, "target": 95, "reward": 900, "stamps": 1, "needs": "new_gate"}
   ],
   "signed": ["first_light"],
   "troubles": {"from_day": 4, "every": 2, "kinds": ["motor", "fog", "team", "strike"]},
-  "goal": 14,
+  "goal": 15,
   "medals": {"on_time": [920, 960, 990], "compact": [420, 520, 620], "energy": [130, 105, 82]}
 }

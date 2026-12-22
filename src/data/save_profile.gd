@@ -10,10 +10,16 @@ static func world(data: Dictionary, airport: String) -> String:
 
 ## Stores the state of an airport and makes it the one "Continue" opens.
 static func store_world(
-	data: Dictionary, airport: String, text: String, day: int, finished: bool, medals: Array
+	data: Dictionary,
+	airport: String,
+	text: String,
+	day: int,
+	finished: bool,
+	medals: Array,
+	star: bool = false
 ) -> void:
 	_part(data, "airports")[airport] = {
-		"world": text, "day": day, "finished": finished, "medals": medals
+		"world": text, "day": day, "finished": finished, "medals": medals, "star": star
 	}
 	open_airport(data, airport)
 
@@ -52,6 +58,11 @@ static func medals(data: Dictionary, airport: String) -> PackedInt32Array:
 		for index: int in mini(items.size(), result.size()):
 			result[index] = _int_of(items[index])
 	return result
+
+
+## Whether the great contract of an airport was on target once.
+static func has_star(data: Dictionary, airport: String) -> bool:
+	return _airport(data, airport).get("star", false) == true
 
 
 ## The first airport is always open, each other one when the airport before it is finished.

@@ -21,10 +21,13 @@
   ],
   "works": [
     {"id": "tug_crew", "cost": 9000, "gives": {"what": "crew", "seconds": 6}},
+    {"id": "new_gate", "cost": 7000, "gives": {"what": "stand", "stand": 8}},
     {"id": "courtyard", "cost": 6000, "gives": {"what": "look"}},
     {"id": "livery_cobalt", "cost": 2500, "gives": {"what": "livery", "livery": 0}},
     {"id": "livery_sand", "cost": 2500, "gives": {"what": "livery", "livery": 1}}
   ],
+  "farewell": {"stamp": 8000, "land": 10000, "work": 15000},
+  "head_start": "tug_crew",
   "sources": [
     {"cell": [0, 8], "dir": "east"},
     {"cell": [0, 20], "dir": "east"},
@@ -42,7 +45,8 @@
     {"cell": [48, 0], "dir": "north"},
     {"cell": [54, 0], "dir": "north"},
     {"cell": [60, 0], "dir": "north"},
-    {"cell": [66, 0], "dir": "north"}
+    {"cell": [66, 0], "dir": "north"},
+    {"cell": [18, 0], "dir": "north"}
   ],
   "parts": ["belt", "fast_belt", "crossing", "reader", "diverter", "splitter", "store", "tower", "cart_start", "cart_end", "lost_found"],
   "unlocks": [
@@ -69,7 +73,8 @@
     {"code": "MO", "number": "MO 22", "to": "Moon Well", "color": "a3d12e", "symbol": 17, "airline": "oasis_link", "source": 2, "stand": 0, "checkin": [275, 401], "open": 393, "close": 459, "bags": 140, "mix": {"cabin": 6, "trolley": 3}, "transfers": [{"source": 5, "at": 421, "bags": 60}]},
     {"code": "KH", "number": "KH 59", "to": "Khamsin", "color": "f97316", "symbol": 24, "airline": "falcon_express", "source": 1, "stand": 2, "checkin": [296, 422], "open": 414, "close": 480, "bags": 140, "mix": {"trolley": 6, "cabin": 2}, "priority": 20, "transfers": [{"source": 6, "at": 442, "bags": 60}], "announce": 14},
     {"code": "ST", "number": "ST 96", "to": "Star Lattice", "color": "14b8a6", "symbol": 4, "airline": "lattice_wings", "source": 0, "stand": 4, "checkin": [317, 443], "open": 435, "close": 501, "bags": 140, "mix": {"trolley": 5, "duffel": 3}, "transfers": [{"source": 3, "at": 463, "bags": 60}]},
-    {"code": "LC", "number": "LC 36", "to": "Last Caravan", "color": "c1b508", "symbol": 14, "airline": "caravan_air", "source": 2, "stand": 5, "checkin": [338, 464], "open": 456, "close": 522, "bags": 140, "mix": {"trolley": 4, "duffel": 4}, "transfers": [{"source": 4, "at": 484, "bags": 60}]}
+    {"code": "LC", "number": "LC 36", "to": "Last Caravan", "color": "c1b508", "symbol": 14, "airline": "caravan_air", "source": 2, "stand": 5, "checkin": [338, 464], "open": 456, "close": 522, "bags": 140, "mix": {"trolley": 4, "duffel": 4}, "transfers": [{"source": 4, "at": 484, "bags": 60}]},
+    {"code": "SG", "number": "SG 1", "to": "Pearl Palace", "color": "ce570a", "symbol": 6, "airline": "falcon_express", "source": 1, "stand": 8, "checkin": [290, 420], "open": 410, "close": 482, "bags": 200, "mix": {"cabin": 5, "instrument": 1, "trolley": 3}, "priority": 40, "transfers": [{"source": 3, "at": 440, "bags": 60}]}
   ],
   "contracts": [
     {"id": "first_caravan", "airline": "caravan_air", "flights": ["SW", "AZ"], "day": 1, "target": 85, "reward": 700, "stamps": 2},
@@ -90,10 +95,11 @@
     {"id": "moon_well", "airline": "oasis_link", "flights": ["MO"], "day": 7, "target": 88, "reward": 250, "stamps": 1},
     {"id": "khamsin", "airline": "falcon_express", "flights": ["KH"], "day": 7, "target": 88, "reward": 250, "stamps": 1},
     {"id": "star_lattice", "airline": "lattice_wings", "flights": ["ST"], "day": 7, "target": 88, "reward": 250, "stamps": 1},
-    {"id": "last_caravan", "airline": "caravan_air", "flights": ["LC"], "day": 7, "target": 88, "reward": 250, "stamps": 1}
+    {"id": "last_caravan", "airline": "caravan_air", "flights": ["LC"], "day": 7, "target": 88, "reward": 250, "stamps": 1},
+    {"id": "sultans_guests", "airline": "falcon_express", "flights": ["SG"], "day": 1, "target": 95, "reward": 900, "stamps": 1, "needs": "new_gate"}
   ],
   "signed": ["first_caravan"],
   "troubles": {"from_day": 4, "every": 2, "kinds": ["strike", "gate_change", "motor", "team"]},
-  "goal": 16,
+  "goal": 17,
   "medals": {"on_time": [920, 960, 990], "compact": [450, 560, 680], "energy": [130, 105, 80]}
 }

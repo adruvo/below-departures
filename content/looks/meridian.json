@@ -20,6 +20,7 @@
   "pillar": "meridian/pillar",
   "lamp": "meridian/lamp",
   "kerb": "f0b93a",
+  "liveries": ["22388f", "e9dfc6"],
   "leftovers": ["meridian/marble_slabs", "meridian/crated_statue", "meridian/carpet_rolls", "meridian/column_drums", "pallet", "meridian/chandelier", "meridian/marble_slabs", "crates", "meridian/carpet_rolls", "meridian/column_drums"],
   "decor": ["meridian/luggage_trolley", "meridian/planter", "meridian/globe", "meridian/ropes", "meridian/luggage_trolley", "meridian/planter", "meridian/carpet_rolls", "meridian/globe", "meridian/luggage_trolley", "meridian/planter", "meridian/ropes", "meridian/piano", "meridian/marble_slabs"],
   "front": "meridian/vault_front",

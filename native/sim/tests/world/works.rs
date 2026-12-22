@@ -34,6 +34,21 @@ fn a_work_is_paid_once_and_waits_for_the_one_before() {
 }
 
 #[test]
+fn colours_are_paid_once_and_changed_for_nothing() {
+    let liveries = [("moss", 0), ("brass", 1)];
+    let mut table =
+        Table::new(with(liveries.map(|(id, livery)| (id, Gives::Livery { livery })).to_vec()));
+    build(&mut table, "moss").unwrap();
+    let money = table.world.books.money;
+    let paint = |livery| Command::Paint { livery };
+    assert_eq!(table.world.books.livery, 1);
+    table.world.apply(paint(0)).unwrap();
+    table.world.apply(paint(1)).unwrap();
+    assert_eq!((table.world.books.livery, table.world.books.money), (1, money));
+    assert_eq!(table.world.check(&paint(2)), Err(CommandError::NotOffered));
+}
+
+#[test]
 fn a_stand_can_be_used_once_it_is_built() {
     let mut table = Table::new(with(vec![("pier", Gives::Stand { stand: 4 })]));
     let go = Command::MoveFlight { flight: 0, stand: 4 };
@@ -90,7 +105,8 @@ fn the_radar_and_the_crew_give_time() {
 
 #[test]
 fn gifts_come_before_the_first_morning() {
-    let mut content = with(vec![]);
+    let mut content = with(vec![("crane", Gives::Machine { part: PartKind::Tower })]);
+    content.airport.head_start = Some("crane".into());
     content.airport.parcels[0].area = Area { x: 0, y: 0, w: 20, h: 13 };
     content
         .airport
@@ -102,14 +118,57 @@ fn gifts_come_before_the_first_morning() {
     table.world.apply(take(Gift::Land)).unwrap();
     assert!(table.world.layout.owns_parcel(1));
     assert_eq!(table.world.check(&take(Gift::Land)), Err(CommandError::NotOffered));
-    table.world.apply(take(Gift::Machine { part: PartKind::Tower })).unwrap();
+    let money = table.world.books.money;
+    table.world.apply(take(Gift::Work)).unwrap();
     assert_eq!(table.world.most(PartKind::Tower), Some(1));
+    assert_eq!(table.world.books.money, money);
     assert_eq!(table.world.check(&take(Gift::Stamp)), Err(CommandError::NotOffered));
     let replay = table.world.replay();
     let again = replay.run(std::sync::Arc::clone(&table.world.content)).unwrap();
     assert_eq!(again.to_json(), table.world.to_json());
     table.open();
     assert_eq!(table.world.check(&take(Gift::Stamp)), Err(CommandError::NotNow));
+}
+
+#[test]
+fn only_a_finished_airport_pays_for_the_next_one() {
+    let mut content = with(vec![]);
+    content.airport.money = 5000;
+    content.airport.goal = 1;
+    content.airport.farewell = [(Gift::Stamp, 3000), (Gift::Land, 4000)].into();
+    let mut table = Table::new(content);
+    let pack = |gift| Command::Pack { gift };
+    assert_eq!(table.world.check(&pack(Gift::Stamp)), Err(CommandError::NotNow));
+    table.world.books.finished = true;
+    assert_eq!(table.world.check(&pack(Gift::Work)), Err(CommandError::NothingThere));
+    table.world.apply(pack(Gift::Stamp)).unwrap();
+    assert_eq!(table.world.books.money, 2000);
+    assert_eq!(table.world.books.packed, [Gift::Stamp]);
+    assert_eq!(table.world.check(&pack(Gift::Stamp)), Err(CommandError::NotOffered));
+    assert_eq!(table.world.check(&pack(Gift::Land)), Err(CommandError::TooExpensive));
+}
+
+#[test]
+fn a_new_gate_brings_the_airline_that_waited_for_it() {
+    let mut content = with(vec![("pier", Gives::Stand { stand: 5 })]);
+    content.airport.stands.push(Opening { cell: Cell::new(3, 0), dir: Dir::North, hatch: false });
+    let code = content.airport.flights.last().unwrap().code.clone();
+    flight(&mut content, &code).stand = 5;
+    let mut great = content.airport.contracts[0].clone();
+    (great.id, great.flights) = ("great".into(), vec![code.clone()]);
+    great.needs = Some("pier".into());
+    content.airport.contracts.retain(|contract| !contract.flights.contains(&code));
+    content.airport.contracts.push(great);
+    content.airport.goal = 1;
+    assert_eq!(content.check(), Vec::<String>::new());
+    let mut table = Table::new(content);
+    let sign = Command::SignContract { contract: "great".into() };
+    assert_eq!(table.world.check(&sign), Err(CommandError::NotOffered));
+    build(&mut table, "pier").unwrap();
+    table.world.apply(sign).unwrap();
+    let id = table.world.content.flight_id(&code).unwrap();
+    assert!(table.world.flights.get(id).active);
+    assert!(!table.world.books.has_star(&table.world.content));
 }
 
 #[test]

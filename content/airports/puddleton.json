@@ -15,6 +15,14 @@
     [12, 10, 1, 1],
     [28, 10, 1, 1]
   ],
+  "most": {"tower": 0},
+  "works": [
+    {"id": "used_tower", "cost": 3500, "gives": {"what": "machine", "part": "tower"}},
+    {"id": "duck_pond", "cost": 1500, "gives": {"what": "look"}},
+    {"id": "livery_meadow", "cost": 800, "gives": {"what": "livery", "livery": 0}},
+    {"id": "livery_plum", "cost": 800, "gives": {"what": "livery", "livery": 1}}
+  ],
+  "farewell": {"stamp": 2500, "land": 3000, "work": 4500},
   "sources": [
     {"cell": [0, 5], "dir": "east"},
     {"cell": [0, 12], "dir": "east"},
@@ -53,7 +61,8 @@
     {"code": "EN", "number": "EN 71", "to": "Penny Dock", "color": "14b8a6", "symbol": 16, "airline": "parcel_pigeon", "source": 2, "stand": 1, "checkin": [148, 226], "open": 236, "close": 280, "bags": 144, "mix": {"box": 7, "duffel": 1}},
     {"code": "HR", "number": "HR 300", "to": "Sunny Side", "color": "ec4899", "symbol": 22, "airline": "lumen_lines", "source": 0, "stand": 3, "checkin": [82, 182], "open": 188, "close": 244, "bags": 270, "mix": {"trolley": 6, "duffel": 5}},
     {"code": "LC", "number": "LC 13", "to": "Midnight Bay", "color": "2fb36b", "symbol": 8, "airline": "royal_teacup", "source": 1, "stand": 2, "checkin": [152, 232], "open": 240, "close": 284, "bags": 124, "mix": {"cabin": 6, "trolley": 3}, "priority": 60},
-    {"code": "NO", "number": "NO 2", "to": "Hootley", "color": "f97316", "symbol": 10, "airline": "grey_goose", "source": 1, "stand": 4, "checkin": [96, 188], "open": 194, "close": 250, "bags": 180, "mix": {"trolley": 5, "cabin": 4, "duffel": 1}}
+    {"code": "NO", "number": "NO 2", "to": "Hootley", "color": "f97316", "symbol": 10, "airline": "grey_goose", "source": 1, "stand": 4, "checkin": [96, 188], "open": 194, "close": 250, "bags": 180, "mix": {"trolley": 5, "cabin": 4, "duffel": 1}},
+    {"code": "AS", "number": "AS 1", "to": "Loop the Loop", "color": "0a7e3a", "symbol": 3, "airline": "grey_goose", "source": 2, "stand": 3, "checkin": [60, 170], "open": 250, "close": 298, "bags": 240, "mix": {"trolley": 5, "cabin": 4, "duffel": 2}, "priority": 30}
   ],
   "contracts": [
     {"id": "first_light", "airline": "puddle_hopper", "flights": ["PH", "GG"], "day": 1, "target": 85, "reward": 150, "stamps": 1},
@@ -69,7 +78,8 @@
     {"id": "evening_mail", "airline": "parcel_pigeon", "flights": ["EM", "EN"], "day": 6, "target": 90, "reward": 340, "stamps": 1},
     {"id": "holiday_rush", "airline": "lumen_lines", "flights": ["HR"], "day": 6, "target": 88, "reward": 360, "stamps": 1},
     {"id": "last_call", "airline": "royal_teacup", "flights": ["LC"], "day": 7, "target": 90, "reward": 340, "stamps": 1},
-    {"id": "night_owls", "airline": "grey_goose", "flights": ["NO"], "day": 7, "target": 90, "reward": 340, "stamps": 1}
+    {"id": "night_owls", "airline": "grey_goose", "flights": ["NO"], "day": 7, "target": 90, "reward": 340, "stamps": 1},
+    {"id": "air_show", "airline": "grey_goose", "flights": ["AS"], "day": 1, "target": 95, "reward": 700, "stamps": 1, "needs": "used_tower"}
   ],
   "signed": ["first_light"],
   "built": [

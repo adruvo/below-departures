@@ -22,6 +22,8 @@ const TEAM_EARLY: float = 9.0
 const TEAM_STAYS: float = 14.0
 ## In the north of the terminal, over the cups.
 const BOARD_AT: Vector3 = Vector3(-6.4, DayLight.LEVEL + 0.7, 1.05)
+## No colours of the house: everything stays as it was built.
+const BARE: Color = Color(0.0, 0.0, 0.0, 0.0)
 ## Above everything: the height of a deck that is not there.
 const NO_DECK: float = 1000.0
 
@@ -99,6 +101,7 @@ func set_up(new_airport: Airport) -> void:
 	board.set_up(airport, BOARD_AT)
 	add_child(joy)
 	joy.set_up(airport)
+	show_works()
 	add_child(overlay)
 	overlay.set_up(airport)
 	var stands: Array[Vector2i] = []
@@ -165,6 +168,13 @@ func _run_day(delta: float) -> void:
 		stepped.emit(motions)
 		_show_bags()
 		_lead_crowd()
+
+
+## Something was built for good, or the house got other colours.
+func show_works() -> void:
+	var livery: int = Fields.whole(airport.sim.books(), "livery")
+	var paint: Color = AirportLook.of(airport.id).livery(livery - 1) if livery > 0 else BARE
+	RenderingServer.global_shader_parameter_set(&"house", paint)
 
 
 ## Shows the upper floor or the lower one, where there are two.

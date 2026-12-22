@@ -155,7 +155,10 @@ impl World {
                 Ok(())
             }
             Command::Build { work } => self.check_work(work),
+            Command::Paint { livery } => self.check_paint(*livery),
+            Command::Pack { gift } => self.check_pack(*gift),
             Command::Take { gift } => self.check_gift(*gift),
+            Command::StayOpen => self.check_stay(),
             Command::OpenDay => night_only(night),
             Command::Undo | Command::Redo => {
                 let direction = direction_of(command);
@@ -192,7 +195,10 @@ impl World {
                 self.layout.own_parcel(*parcel);
             }
             Command::Build { work } => self.build_work(work),
+            Command::Paint { livery } => self.books.livery = *livery,
+            Command::Pack { gift } => self.pack(*gift),
             Command::Take { gift } => self.take_gift(*gift),
+            Command::StayOpen => self.books.endless = true,
             Command::OpenDay => {
                 self.time = Time::Day;
                 self.heat.reset();

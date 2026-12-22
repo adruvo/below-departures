@@ -6,6 +6,7 @@
   "pillar": "alpine/pillar",
   "lamp": "alpine/lamp",
   "kerb": "eef4f8",
+  "liveries": ["2f6b52", "a8425a"],
   "leftovers": ["alpine/ski_rack", "alpine/logs", "alpine/barrel", "alpine/sled", "crates", "alpine/logs", "alpine/ski_rack", "pallet", "alpine/barrel"],
   "decor": ["alpine/ski_rack", "alpine/logs", "alpine/barrel", "alpine/sled", "alpine/wood_bench", "alpine/barrel"],
   "front": "alpine/timber_front",

@@ -33,6 +33,7 @@ pub fn bare() -> Content {
     let mut content = content("puddleton");
     let airport = &mut content.airport;
     airport.built.clear();
+    airport.most.clear();
     airport.solid.clear();
     airport.parcels[0].area = Area { x: 0, y: 0, w: airport.size.0, h: airport.size.1 };
     airport.parcels.truncate(1);

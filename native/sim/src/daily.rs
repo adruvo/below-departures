@@ -1,0 +1,62 @@
+//! The schedule of the day: the same empty hall, the same flights and the same money for everybody
+//! in the world, made from the date. Whoever has the most in the till in the evening is ahead.
+
+use std::sync::Arc;
+
+use crate::content::{Content, ContractDef};
+use crate::rng::Rng;
+use crate::world::World;
+
+/// Contracts on the board of one day.
+const FEWEST: usize = 6;
+const MORE: u32 = 4;
+/// Money to start with: this much, and more for each bag.
+const PURSE: u32 = 14_000;
+const PER_BAG: u32 = 9;
+/// Days on which something goes wrong, in percent.
+const TROUBLED: u32 = 40;
+
+/// The airport of a day, out of those in `ids`. The same everywhere.
+pub fn airport_of(date: u32, ids: &[String]) -> Option<&String> {
+    // Neighbouring days show different places, and every place comes once in a round.
+    let round = date / ids.len().max(1) as u32;
+    let mut order: Vec<&String> = ids.iter().collect();
+    Rng::stream(u64::from(round), &[8]).shuffle(&mut order);
+    order.get(date as usize % ids.len().max(1)).copied()
+}
+
+/// Rewrites an airport for one day. `date` counts days, from any day on.
+pub fn schedule(content: &Content, date: u32) -> Content {
+    let mut content = content.clone();
+    let mut rng = Rng::stream(u64::from(date), &[9]);
+    let airport = &mut content.airport;
+    airport.date = Some(date);
+    let mut open: Vec<ContractDef> =
+        airport.contracts.drain(..).filter(|contract| contract.needs.is_none()).collect();
+    rng.shuffle(&mut open);
+    open.truncate(FEWEST + rng.below(MORE) as usize);
+    open.sort_by_key(|contract| (contract.day, contract.id.clone()));
+    let flies = |code: &String| open.iter().any(|contract| contract.flights.contains(code));
+    let planned: u32 =
+        airport.flights.iter().filter(|def| flies(&def.code)).map(|def| def.all_bags()).sum();
+    airport.money = (PURSE + PER_BAG * planned).next_multiple_of(500);
+    airport.signed = open.iter().map(|contract| contract.id.clone()).collect();
+    airport.goal = open.len() as u32;
+    airport.contracts = open;
+    airport.parts.extend(std::mem::take(&mut airport.unlocks).into_iter().flatten());
+    airport.parts.sort_unstable();
+    airport.parts.dedup();
+    airport.built.clear();
+    airport.troubles = airport.troubles.take().filter(|_| rng.percent(TROUBLED));
+    if let Some(troubles) = &mut airport.troubles {
+        (troubles.from_day, troubles.every) = (1, 1);
+        rng.shuffle(&mut troubles.kinds);
+    }
+    content
+}
+
+impl World {
+    pub fn daily(content: &Content, date: u32) -> Self {
+        Self::new(Arc::new(schedule(content, date)), u64::from(date))
+    }
+}

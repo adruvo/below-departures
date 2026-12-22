@@ -4,6 +4,7 @@ use std::sync::Arc;
 use std::thread;
 
 use prover::bot::{self, Mind, Wish};
+use sim::content::ContractDef;
 
 use crate::content;
 
@@ -32,6 +33,7 @@ fn each_contract_is_met(airport: &str, seed: u64) {
             .airport
             .contracts
             .iter()
+            .filter(|contract| contract.needs.is_none())
             .map(|contract| contract.id.as_str())
             .map(|contract| scope.spawn(move || is_never_won(&contract).then_some(contract)))
             .collect();
@@ -66,20 +68,27 @@ fn every_contract_of_old_harbour_can_be_won() {
 
 /// The second half has too many contracts for a career each. One night and one day have to do:
 /// everything is unlocked, the purse is an ordinary one, and nothing else is signed.
-fn each_contract_can_be_met_alone(airport: &str, purse: u32) {
+fn each_contract_can_be_met_alone(airport: &str, purse: u32, is_meant: fn(&ContractDef) -> bool) {
     let whole = content(airport);
     let is_missed = |contract: &str| {
         let mut content = (*whole).clone();
         content.airport.money = purse;
         content.airport.signed = vec![contract.to_owned()];
+        // Nothing has to be built first.
+        content.airport.works.clear();
+        content.airport.parts.extend(content.airport.most.keys());
+        content.airport.most.clear();
         let unlocks = content.airport.unlocks.concat();
         content.airport.parts.extend(unlocks);
         let career = bot::play(Arc::new(content), 1, None, Mind::Open, 1);
-        let mut met = career.reports.iter().flat_map(|report| &report.contracts);
-        !met.any(|report| report.contract == contract && report.met)
+        let report = &career.reports[0];
+        let percent = report.contracts.iter().find(|report| report.contract == contract);
+        println!("{airport}: {contract} alone {percent:?}, lost {:?}", report.losses);
+        percent.is_none_or(|report| !report.met)
     };
     let missed: Vec<&str> = thread::scope(|scope| {
-        let contracts = whole.airport.contracts.iter().map(|contract| contract.id.as_str());
+        let contracts = whole.airport.contracts.iter().filter(|contract| is_meant(contract));
+        let contracts = contracts.map(|contract| contract.id.as_str());
         let days: Vec<_> = contracts
             .map(|contract| scope.spawn(move || is_missed(contract).then_some(contract)))
             .collect();
@@ -90,10 +99,26 @@ fn each_contract_can_be_met_alone(airport: &str, purse: u32) {
 
 #[test]
 fn every_contract_of_the_second_half_can_be_won() {
-    each_contract_can_be_met_alone("fogmoor", PURSE);
-    each_contract_can_be_met_alone("dune_gate", PURSE);
-    each_contract_can_be_met_alone("aurora_north", PURSE);
-    each_contract_can_be_met_alone("meridian", BIG_PURSE);
+    each_contract_can_be_met_alone("fogmoor", PURSE, |_| true);
+    each_contract_can_be_met_alone("dune_gate", PURSE, |_| true);
+    each_contract_can_be_met_alone("aurora_north", PURSE, |_| true);
+    each_contract_can_be_met_alone("meridian", BIG_PURSE, |_| true);
+}
+
+#[test]
+fn every_great_contract_can_be_won() {
+    let airports = [
+        "puddleton",
+        "alpine_halt",
+        "costa_mirage",
+        "old_harbour",
+        "fogmoor",
+        "dune_gate",
+        "aurora_north",
+    ];
+    for airport in airports {
+        each_contract_can_be_met_alone(airport, PURSE, |contract| contract.needs.is_some());
+    }
 }
 
 #[test]

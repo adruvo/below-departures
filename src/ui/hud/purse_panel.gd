@@ -3,12 +3,14 @@ extends PanelContainer
 ## Money, stamps and how many contracts are on target.
 
 signal contracts_pressed
+signal works_pressed
 
 const COUNT_SECONDS: float = 0.45
 
 var _money: Label
 var _stamps: Label
 var _contracts: Button
+var _works: Button
 var _shown_money: float = -1.0
 var _tween: Tween
 
@@ -20,12 +22,19 @@ func _init() -> void:
 	var stamps: HBoxContainer = Ui.row(row, 6)
 	Ui.picture(stamps, Ui.icon("stamp"), 36.0)
 	_stamps = Ui.label(stamps, "", &"MoneyLabel", false)
-	_contracts = Ui.button(row, "", &"ChipButton", func() -> void: contracts_pressed.emit())
+	_contracts = _chip(row, "contract", contracts_pressed)
 	_contracts.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	_contracts.icon = Ui.icon("contract")
-	_contracts.add_theme_constant_override("icon_max_width", 34)
-	_contracts.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_contracts.focus_mode = Control.FOCUS_NONE
+	_works = _chip(row, "works", works_pressed)
+	_works.tooltip_text = "TOOL_WORKS"
+
+
+func _chip(parent: Control, icon: String, pressed: Signal) -> Button:
+	var chip: Button = Ui.button(parent, "", &"ChipButton", func() -> void: pressed.emit())
+	chip.icon = Ui.icon(icon)
+	chip.add_theme_constant_override("icon_max_width", 34)
+	chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	chip.focus_mode = Control.FOCUS_NONE
+	return chip
 
 
 func show_books(books: Dictionary, goal: int) -> void:

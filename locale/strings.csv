@@ -568,7 +568,7 @@ CONTRACT_PORT_SONGS_TEXT,"Lemons, olives, and a tune you will not get rid of.","
 CONTRACT_SIESTA,Siesta,Siesta
 CONTRACT_SIESTA_TEXT,"They sleep at noon and travel in the evening, thirteen hundred of them.","Na obed spia a večer cestujú, tisíc tristo ľudí."
 CONTRACT_CARNIVAL,Carnival,Karneval
-CONTRACT_CARNIVAL_TEXT,"Feathers, prams, drums. Nothing here fits in a rack.","Perie, kočíky, bubny. Do regálu sa nezmestí nič."
+CONTRACT_CARNIVAL_TEXT,"Two planes in one minute, drums in the hold. Nobody checks in early for a party.",Dve lietadlá v jednej minúte a v nákladnom priestore bubny. Na zábavu nikto nechodí priskoro.
 CONTRACT_NIGHT_SWIM,Night swim,Nočné kúpanie
 CONTRACT_NIGHT_SWIM_TEXT,Leaves with the last light and with wet hair.,Odlieta s posledným svetlom a s mokrými vlasmi.
 CONTRACT_MERMAID,Mermaid rock,Skala morskej panny
@@ -641,3 +641,100 @@ CREDITS_ENGINE,The engine: Godot,Herný engine: Godot
 CREDITS_LIBRARIES,Libraries,Knižnice
 CREDITS_IN_ENGINE,Inside the engine,Vnútri enginu
 CREDITS_BACK,Back,Späť
+TOOL_WORKS,Building works,Stavba
+ACTION_SHOW_WORKS,Building works,Stavba
+WORKS_TITLE,What shall we build?,Čo postavíme?
+WORKS_SMALL,{money} in the till,{money} v pokladnici
+WORKS_TEXT,All of this stays for good. Nobody gives the money back.,Všetko tu zostane navždy. Peniaze ti nikto nevráti.
+WORKS_DAY,Builders come at night. Today you can only look.,Stavbári prídu v noci. Dnes sa môžeš len pozerať.
+WORKS_BUILT,It stands,Stojí
+WORKS_AFTER,After: {work},Najprv: {work}
+WORKS_AIRLINE,{airline} is waiting for it,Čaká naň {airline}
+WORKS_COLORS,Colours of the house,Farby domu
+WORKS_BARE,As it was,Ako predtým
+WORKS_ASK,It costs {cost} and stays for good.,Stojí {cost} a zostane tu navždy.
+WORKS_BUILD,Build,Postaviť
+WORKS_CALLED,An airline has called. Its contract is on your desk.,Volala letecká spoločnosť. Zmluva je na tvojom stole.
+PACKING_TITLE,What comes along?,Čo si vezmeš so sebou?
+PACKING_SMALL,{money} left at {airport},{airport}: zostalo {money}
+PACKING_TEXT,Two things fit into the van. The rest of the money stays where you earned it.,"Do dodávky sa zmestia dve veci. Zvyšok peňazí zostane tam, kde ho máš zarobený."
+PACKING_STAMP,A good word,Dobré slovo
+PACKING_STAMP_TEXT,The last airport writes a letter about you. It counts as one stamp.,Z posledného letiska o tebe napíšu list. Platí ako jedna pečiatka.
+PACKING_LAND,A piece of land,Kus pozemku
+PACKING_LAND_TEXT,The deed is signed before you arrive: the cheapest piece that is for sale.,"Zmluva je podpísaná skôr, než prídeš: najlacnejší kus, čo je na predaj."
+PACKING_WORK_TEXT,The builders drive ahead. It stands when you open the door.,"Stavbári idú napred. Keď otvoríš dvere, už to stojí."
+PACKING_TAKEN,In the van,V dodávke
+PACKING_GO,Drive on,Vyraziť
+SELECT_STAR,The great contract was kept here,Veľká zmluva je tu splnená
+WORK_USED_TOWER,Second-hand tower,Veža z druhej ruky
+WORK_USED_TOWER_TEXT,"From a port that closed. A crane, a hundred places, only this one.","Z prístavu, čo skončil. Žeriav, sto miest, len táto jedna."
+WORK_DUCK_POND,Duck pond,Kačací rybník
+WORK_DUCK_POND_TEXT,In the middle of the hall. Nobody minds a late plane any more.,"Uprostred haly. Zrazu nikomu nevadí, že lietadlo mešká."
+WORK_LIVERY_MEADOW,Meadow,Lúka
+WORK_LIVERY_PLUM,Plum,Slivka
+WORK_BIG_EYE,The Big Eye,Veľké oko
+WORK_BIG_EYE_TEXT,One scanner for a whole hall. Bags do not even stop.,Jeden skener pre celú halu. Kufre ani nezastanú.
+WORK_ICE_RINK,Ice rink,Klzisko
+WORK_ICE_RINK_TEXT,"Two hours to the flight, skates for hire, music from a horn.","Dve hodiny do odletu, korčule na požičanie, hudba z trúby."
+WORK_LIVERY_PINE,Pine,Borovica
+WORK_LIVERY_BERRY,Lingonberry,Brusnica
+WORK_NEW_GATE,One more gate,Ešte jeden východ
+WORK_NEW_GATE_TEXT,"A bridge, a chute and a number. Any flight can go there.","Most, sklz a číslo. Môžeš tam poslať ktorýkoľvek let."
+WORK_EXPRESS_CART,Express cart,Expresný vozík
+WORK_EXPRESS_CART_TEXT,Ten bags at a time over everything in the way. There is one of it.,Desať kufrov naraz ponad všetko. Je len jeden.
+WORK_WATER_SLIDE,Pool with a slide,Bazén so šmykľavkou
+WORK_WATER_SLIDE_TEXT,The holiday starts behind check-in. Please leave the suitcase outside.,"Dovolenka začína hneď za odbavením. Kufor nechaj vonku, prosím."
+WORK_LIVERY_LAGOON,Lagoon,Lagúna
+WORK_LIVERY_CORAL,Coral,Korál
+WORK_GOODS_LIFT,Harbour lift,Prístavný výťah
+WORK_GOODS_LIFT_TEXT,"Four bags at once between the floors, and nothing breaks.",Štyri kufre naraz medzi poschodiami a nič sa nerozbije.
+WORK_CAROUSEL,Carousel,Kolotoč
+WORK_CAROUSEL_TEXT,"Horses, boats and an organ that knows one song.","Kone, loďky a organ, ktorý vie jednu pesničku."
+WORK_LIVERY_TRAM,Tram green,Električková zelená
+WORK_LIVERY_BRICK,Old brick,Stará tehla
+WORK_RADAR,New radar,Nový radar
+WORK_RADAR_TEXT,Sees through soup. The tower knows its gates twelve seconds sooner.,Vidí aj cez polievku. Veža pozná východy o dvanásť sekúnd skôr.
+WORK_FLAP_BOARD,The big board,Veľká tabuľa
+WORK_FLAP_BOARD_TEXT,A tower of clattering letters. People miss flights to watch it.,Veža klapotajúcich písmen. Ľudia kvôli nej zmeškajú let.
+WORK_LIVERY_MOSS,Moss,Mach
+WORK_LIVERY_BRASS,Brass,Mosadz
+WORK_TUG_CREW,A second tug crew,Druhá partia s ťahačom
+WORK_TUG_CREW_TEXT,Connecting bags are below six seconds sooner.,Prestupujúce kufre sú dole o šesť sekúnd skôr.
+WORK_COURTYARD,Courtyard,Nádvorie
+WORK_COURTYARD_TEXT,"A fountain, shade and tea. The best place to miss a plane.","Fontána, tieň a čaj. Najlepšie miesto, kde zmeškať lietadlo."
+WORK_LIVERY_COBALT,Cobalt,Kobalt
+WORK_LIVERY_SAND,Sand,Piesok
+WORK_WELL,A deeper well,Hlbší vrt
+WORK_WELL_TEXT,Hot water from two kilometres down. A fifth more power.,Horúca voda z dvoch kilometrov. O pätinu viac prúdu.
+WORK_GREENHOUSE,Greenhouse,Skleník
+WORK_GREENHOUSE_TEXT,"Tomatoes at eighty degrees north, with a view of the ice.",Paradajky na osemdesiatej rovnobežke s výhľadom na ľad.
+WORK_LIVERY_ICE,Ice,Ľad
+WORK_LIVERY_RUST,Expedition red,Expedičná červená
+WORK_DOME_1,The dome: ribs,Kupola: rebrá
+WORK_DOME_1_TEXT,Forty ribs of brass over the middle of the world.,Štyridsať mosadzných rebier nad stredom sveta.
+WORK_DOME_2,The dome: glass,Kupola: sklo
+WORK_DOME_2_TEXT,Nine hundred panes. Somebody has to clean them.,Deväťsto tabúľ skla. Niekto ich bude musieť umývať.
+WORK_DOME_3,The dome: light,Kupola: svetlo
+WORK_DOME_3_TEXT,The lamp on top is seen from every plane in the sky.,Lampu na vrchu vidno z každého lietadla na oblohe.
+WORK_WING_A,West wing,Západné krídlo
+WORK_WING_A_TEXT,A second belt for hall 2. Every other bag comes down there.,Druhý pás pre halu 2. Každý druhý kufor zíde tadiaľ.
+WORK_WING_B,Garden wing,Záhradné krídlo
+WORK_WING_B_TEXT,A second belt for hall 5. Every other bag comes down there.,Druhý pás pre halu 5. Každý druhý kufor zíde tadiaľ.
+WORK_WING_C,River wing,Riečne krídlo
+WORK_WING_C_TEXT,A second belt for hall 8. Every other bag comes down there.,Druhý pás pre halu 8. Každý druhý kufor zíde tadiaľ.
+WORK_WING_D,East wing,Východné krídlo
+WORK_WING_D_TEXT,A second belt for hall 11. Every other bag comes down there.,Druhý pás pre halu 11. Každý druhý kufor zíde tadiaľ.
+WORK_LIVERY_ULTRAMARINE,Ultramarine,Ultramarín
+WORK_LIVERY_IVORY,Ivory,Slonovina
+CONTRACT_AIR_SHOW,Air show,Letecký deň
+CONTRACT_AIR_SHOW_TEXT,They come for the loops and stay for the cake. The bags are here two hours early.,"Prídu na premety, zostanú na koláč. Kufre sú tu o dve hodiny skôr."
+CONTRACT_WINTER_GAMES,Winter games,Zimné hry
+CONTRACT_WINTER_GAMES_TEXT,"Nine nations, one plane, and security wants to see every ski.","Deväť krajín, jedno lietadlo a kontrola chce vidieť každú lyžu."
+CONTRACT_REGATTA,The regatta,Regata
+CONTRACT_REGATTA_TEXT,"Sails, trumpets and wet socks, all of it from the upper floor.","Plachty, trúbky a mokré ponožky, a všetko z horného poschodia."
+CONTRACT_ROYAL_VISIT,Royal visit,Kráľovská návšteva
+CONTRACT_ROYAL_VISIT_TEXT,"Two hundred and eighty suitcases full of hats. The gate is known for once, the fog will be there anyway.","Dvestoosemdesiat kufrov plných klobúkov. Východ je tentoraz známy, hmla bude aj tak."
+CONTRACT_SULTANS_GUESTS,The sultan's guests,Sultánovi hostia
+CONTRACT_SULTANS_GUESTS_TEXT,"They change planes once in their life, and they expect it to work.","Prestupujú raz za život a čakajú, že to vyjde."
+CONTRACT_EXPEDITION,Expedition,Expedícia
+CONTRACT_EXPEDITION_TEXT,"Six dogs, one telescope, food for a year. The ship leaves tonight.","Šesť psov, ďalekohľad a jedlo na rok. Loď odchádza dnes večer."

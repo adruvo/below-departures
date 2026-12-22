@@ -6,6 +6,7 @@
   "pillar": "costa/pillar",
   "lamp": "costa/lamp",
   "kerb": "c8683f",
+  "liveries": ["2f9ca6", "e08a6d"],
   "leftovers": ["costa/deckchair", "costa/oranges", "costa/amphora", "costa/parasol", "costa/deckchair", "costa/oranges", "costa/amphora"],
   "decor": ["costa/amphora", "costa/oranges", "costa/deckchair", "plant", "costa/amphora", "costa/parasol"],
   "front": "costa/arcade",

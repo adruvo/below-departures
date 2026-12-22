@@ -61,6 +61,8 @@ func _add_card(parent: Control, id: String) -> void:
 	var foot: HBoxContainer = Ui.row(card.body)
 	var past: Label = Ui.label(foot, tr("SELECT_DAY").format(day), &"DimLabel", false)
 	past.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if SaveProfile.has_star(Save.data, id):
+		Ui.picture(foot, Ui.icon("star"), 40.0).modulate = Palette.ACCENT
 	MedalRows.add_earned(foot, SaveProfile.medals(Save.data, id))
 
 

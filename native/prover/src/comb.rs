@@ -117,13 +117,16 @@ impl Gate {
 
 pub fn gates(world: &World, style: Style) -> Vec<Gate> {
     let stands = world.content.airport.stands.iter().enumerate();
-    stands
+    let gates = stands
         .map(|(stand, opening)| Gate {
             x: opening.cell.x,
             groups: groups_at(world, style, stand as u8),
         })
-        .filter(|gate| !gate.groups.is_empty())
-        .collect()
+        .filter(|gate| !gate.groups.is_empty());
+    // A gate that was built later may stand west of the others.
+    let mut gates: Vec<Gate> = gates.collect();
+    gates.sort_by_key(|gate| gate.x);
+    gates
 }
 
 fn groups_at(world: &World, style: Style, stand: u8) -> Vec<Group> {

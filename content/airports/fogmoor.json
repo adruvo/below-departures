@@ -19,12 +19,17 @@
     [45, 31, 1, 1],
     [57, 31, 1, 1]
   ],
+  "most": {"big_scanner": 0},
   "works": [
     {"id": "radar", "cost": 9000, "gives": {"what": "radar", "seconds": 12}},
+    {"id": "new_gate", "cost": 7000, "gives": {"what": "stand", "stand": 6}},
+    {"id": "big_eye", "cost": 8000, "gives": {"what": "machine", "part": "big_scanner"}},
     {"id": "flap_board", "cost": 5000, "gives": {"what": "look"}},
     {"id": "livery_moss", "cost": 2500, "gives": {"what": "livery", "livery": 0}},
     {"id": "livery_brass", "cost": 2500, "gives": {"what": "livery", "livery": 1}}
   ],
+  "farewell": {"stamp": 8000, "land": 10000, "work": 15000},
+  "head_start": "radar",
   "sources": [
     {"cell": [0, 6], "dir": "east"},
     {"cell": [0, 16], "dir": "east"},
@@ -36,7 +41,8 @@
     {"cell": [42, 0], "dir": "north"},
     {"cell": [48, 0], "dir": "north"},
     {"cell": [54, 0], "dir": "north"},
-    {"cell": [60, 0], "dir": "north"}
+    {"cell": [60, 0], "dir": "north"},
+    {"cell": [24, 0], "dir": "north"}
   ],
   "parts": ["belt", "fast_belt", "crossing", "reader", "diverter", "splitter", "scanner", "second_look", "store", "tower", "sorter_track", "sorter_exit", "lost_found"],
   "unlocks": [
@@ -61,7 +67,8 @@
     {"code": "FL", "number": "FL 45", "to": "Flood Meadow", "color": "b93004", "symbol": 3, "airline": "moor_air", "source": 2, "stand": 2, "checkin": [226, 362], "open": 350, "close": 424, "bags": 270, "mix": {"trolley": 5, "duffel": 4}, "announce": 14},
     {"code": "NI", "number": "NI 82", "to": "Night Heath", "color": "5db10a", "symbol": 10, "airline": "bracken_mail", "source": 0, "stand": 3, "checkin": [244, 376], "open": 364, "close": 438, "bags": 260, "mix": {"box": 6, "trolley": 3}, "announce": 14},
     {"code": "GH", "number": "GH 22", "to": "Greyhound Halt", "color": "a3d12e", "symbol": 17, "airline": "grey_goose", "source": 1, "stand": 4, "checkin": [256, 390], "open": 378, "close": 452, "bags": 270, "mix": {"trolley": 5, "cabin": 4}, "announce": 14},
-    {"code": "LA", "number": "LA 59", "to": "Last Lamp", "color": "c1b508", "symbol": 24, "airline": "moor_air", "source": 2, "stand": 5, "checkin": [270, 402], "open": 390, "close": 464, "bags": 270, "mix": {"trolley": 5, "duffel": 3, "cabin": 2}, "announce": 14}
+    {"code": "LA", "number": "LA 59", "to": "Last Lamp", "color": "c1b508", "symbol": 24, "airline": "moor_air", "source": 2, "stand": 5, "checkin": [270, 402], "open": 390, "close": 464, "bags": 270, "mix": {"trolley": 5, "duffel": 3, "cabin": 2}, "announce": 14},
+    {"code": "RV", "number": "RV 1", "to": "Palace Green", "color": "ce570a", "symbol": 4, "airline": "capital_union", "source": 1, "stand": 6, "checkin": [236, 370], "open": 358, "close": 432, "bags": 280, "mix": {"cabin": 5, "pouch": 1, "trolley": 3}, "priority": 40}
   ],
   "contracts": [
     {"id": "first_fog", "airline": "moor_air", "flights": ["MO", "PT"], "day": 1, "target": 85, "reward": 700, "stamps": 2},
@@ -80,10 +87,11 @@
     {"id": "flood_meadow", "airline": "moor_air", "flights": ["FL"], "day": 6, "target": 88, "reward": 240, "stamps": 1},
     {"id": "night_heath", "airline": "bracken_mail", "flights": ["NI"], "day": 7, "target": 88, "reward": 240, "stamps": 1},
     {"id": "greyhound_halt", "airline": "grey_goose", "flights": ["GH"], "day": 7, "target": 90, "reward": 240, "stamps": 1},
-    {"id": "last_lamp", "airline": "moor_air", "flights": ["LA"], "day": 7, "target": 90, "reward": 240, "stamps": 1}
+    {"id": "last_lamp", "airline": "moor_air", "flights": ["LA"], "day": 7, "target": 90, "reward": 240, "stamps": 1},
+    {"id": "royal_visit", "airline": "capital_union", "flights": ["RV"], "day": 1, "target": 95, "reward": 900, "stamps": 1, "needs": "new_gate"}
   ],
   "signed": ["first_fog"],
   "troubles": {"from_day": 4, "every": 2, "kinds": ["fog", "team", "motor", "strike"]},
-  "goal": 14,
+  "goal": 15,
   "medals": {"on_time": [920, 960, 990], "compact": [330, 420, 520], "energy": [230, 205, 180]}
 }

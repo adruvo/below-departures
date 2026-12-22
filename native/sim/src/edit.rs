@@ -3,13 +3,14 @@
 
 use std::collections::BTreeSet;
 
+use crate::campaign::Mode;
 use crate::command::{Command, CommandError};
 use crate::grid::Cell;
 use crate::history::Direction;
 use crate::network::Loose;
 use crate::part::{Config, PartId, PartKind, PartSpec};
 use crate::rule::Condition;
-use crate::world::World;
+use crate::world::{Time, World};
 
 /// An edit that was checked: the parts that go and the ones that come.
 #[derive(Clone, Debug, Default)]
@@ -89,7 +90,11 @@ impl World {
         }
         self.check_supply(&gone, &new)?;
         let price = |spec: &PartSpec| i64::from(self.content.part(spec.kind).cost);
-        let back: i64 = gone.iter().map(|id| price(&self.layout.part(*id).spec)).sum();
+        // In the schedule of the day the till decides who is ahead, so nobody sells the machine
+        // when the last bag is through.
+        let is_sold = self.time == Time::Night || !matches!(self.books.mode, Mode::Daily { .. });
+        let back = gone.iter().map(|id| price(&self.layout.part(*id).spec)).sum::<i64>();
+        let back = if is_sold { back } else { 0 };
         let cost = new.iter().map(price).sum::<i64>() - back;
         Ok(EditPlan { gone: gone.into_iter().collect(), new, cost })
     }
@@ -142,7 +147,7 @@ impl World {
         Ok(())
     }
 
-    fn is_valid_config(&self, spec: &PartSpec, config: &Config) -> bool {
+    pub(crate) fn is_valid_config(&self, spec: &PartSpec, config: &Config) -> bool {
         let known = match config {
             Config::Rule(rule) => match &rule.condition {
                 Condition::Flight { flights } => {

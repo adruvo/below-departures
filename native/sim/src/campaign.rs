@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::bag::Nature;
 use crate::command::CommandError;
-use crate::content::Content;
+use crate::content::{Content, ContractDef};
 use crate::event::{Event, Loss};
 use crate::flight::Flights;
 use crate::grid::Cell;
@@ -32,8 +32,22 @@ pub struct Signed {
     pub missed: u8,
 }
 
+/// What an airport is opened for.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "is", rename_all = "snake_case")]
+pub enum Mode {
+    #[default]
+    Career,
+    /// The one schedule of a date, the same for everybody.
+    Daily { date: u32 },
+    /// Somebody else built it.
+    Guest,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Books {
+    #[serde(default)]
+    pub mode: Mode,
     /// The day that runs or comes next, from 1.
     pub day: u32,
     pub money: u32,
@@ -57,14 +71,28 @@ pub struct Books {
     /// The colours of the house plus one, 0 for bare metal.
     #[serde(default)]
     pub livery: u8,
+    /// What was brought along from the airport before.
     #[serde(default)]
     pub gifts: Vec<Gift>,
+    /// What was paid here for the next airport.
+    #[serde(default)]
+    pub packed: Vec<Gift>,
+    /// The airport stays open after its goal, see [`crate::endless`].
+    #[serde(default)]
+    pub endless: bool,
+    /// Percent of bags more than in the timetable.
+    #[serde(default)]
+    pub growth: u32,
+    /// Most bags on time on one good day since then.
+    #[serde(default)]
+    pub record: u32,
 }
 
 impl Books {
     pub fn new(content: &Content) -> Self {
         let airport = &content.airport;
         Self {
+            mode: airport.date.map_or(Mode::Career, |date| Mode::Daily { date }),
             day: 1,
             money: airport.money,
             stamps: 0,
@@ -80,6 +108,10 @@ impl Books {
             works: Vec::new(),
             livery: 0,
             gifts: Vec::new(),
+            packed: Vec::new(),
+            endless: false,
+            growth: 0,
+            record: 0,
         }
     }
 
@@ -142,7 +174,8 @@ impl Books {
         let energy = (today.energy / ticks / u64::from(today.delivered.max(1))) as u32;
         let met = contracts.iter().filter(|contract| contract.met).count() as u32;
         let goal_reached = met >= content.airport.goal;
-        let earned = if goal_reached {
+        // Medals are for the timetable as it is.
+        let earned = if goal_reached && self.growth == 0 {
             medals(&content.airport.medals, on_time, compact, energy)
         } else {
             [0; 3]
@@ -195,18 +228,37 @@ impl Books {
         }
     }
 
-    /// Three contracts for tonight, drawn from everything that is open by now.
+    /// Three contracts for tonight, drawn from everything that is open by now, and those that wait
+    /// for something the player has built.
     pub fn draw_offers(&mut self, content: &Content, seed: u64) {
-        let mut open: Vec<&crate::content::ContractDef> = content
-            .airport
-            .contracts
-            .iter()
-            .filter(|contract| contract.day <= self.day && !self.has_signed(&contract.id))
-            .collect();
+        let contracts = content.airport.contracts.iter();
+        let (called, mut open): (Vec<&ContractDef>, Vec<&ContractDef>) = contracts
+            .filter(|contract| !self.has_signed(&contract.id))
+            .filter(|contract| match &contract.needs {
+                Some(work) => self.works.contains(work),
+                None => contract.day <= self.day,
+            })
+            .partition(|contract| contract.needs.is_some());
         Rng::stream(seed, &[2, u64::from(self.day)]).shuffle(&mut open);
         open.truncate(OFFERS);
         open.sort_by_key(|contract| contract.day);
-        self.offers = open.into_iter().map(|contract| contract.id.clone()).collect();
+        self.offers = open.into_iter().chain(called).map(|contract| contract.id.clone()).collect();
+    }
+
+    /// A new gate is ready: the airline that waited for it calls the same night.
+    pub(crate) fn call_airlines(&mut self, content: &Content, work: &str) {
+        let contracts = content.airport.contracts.iter();
+        let waiting = contracts.filter(|contract| contract.needs.as_deref() == Some(work));
+        self.offers.extend(waiting.map(|contract| contract.id.clone()));
+    }
+
+    /// Whether the great contract was on target once: the one that needs something built for it.
+    pub fn has_star(&self, content: &Content) -> bool {
+        let mut great = content.airport.contracts.iter().filter(|c| c.needs.is_some());
+        great.any(|contract| {
+            let signed = self.signed.iter().find(|signed| signed.contract == contract.id);
+            signed.map_or(self.stamped_before.contains(&contract.id), |signed| signed.stamped)
+        })
     }
 
     /// Whether the rule of such a bag can be broken here, with the parts the player has.
@@ -265,7 +317,7 @@ impl Books {
 }
 
 impl Signed {
-    fn new(id: &str, stamped: bool) -> Self {
+    pub(crate) fn new(id: &str, stamped: bool) -> Self {
         Self { contract: id.to_owned(), met: false, stamped, missed: 0 }
     }
 }

@@ -15,6 +15,20 @@ float pulse_of(float speed) {
 	return mix(0.5 + 0.5 * sin(view_time * speed), 0.75, calm);
 }
 
+// The colour the player has given the house. Alpha 0: nobody has painted yet.
+global uniform vec4 house : source_color;
+// What takes it on: the cream of rails and machines, softly, for bags are the colour down here, and
+// the yellow of vehicles and gear.
+const vec3 CREAM = vec3(0.730, 0.701, 0.631);
+const vec3 GEAR = vec3(1.0, 0.539, 0.0137);
+
+vec3 painted(vec3 color) {
+	float cream = 1.0 - smoothstep(0.02, 0.06, distance(color, CREAM));
+	float gear = 1.0 - smoothstep(0.02, 0.06, distance(color, GEAR));
+	vec3 soft = CREAM * mix(vec3(1.0), house.rgb * 1.6, 0.6);
+	return mix(mix(color, soft, cream * house.a), house.rgb, gear * house.a);
+}
+
 const int PAINT = 0;
 const int METAL = 1;
 const int RUBBER = 2;
@@ -73,7 +87,7 @@ Surface surface_of(int kind, vec3 color, vec3 at, vec3 facing, float flash) {
 	bool is_near = max(grain.x, grain.y) < 0.12;
 	float cloud = is_near ? noise(spot * 3.1) * 0.6 + noise(spot * 11.0) * 0.4 : 0.5;
 	Surface s;
-	s.albedo = color * (0.93 + 0.1 * cloud);
+	s.albedo = (kind == PAINT ? painted(color) : color) * (0.93 + 0.1 * cloud);
 	s.emission = vec3(0.0);
 	s.roughness = 0.42 + 0.2 * cloud;
 	s.metallic = 0.0;

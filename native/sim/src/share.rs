@@ -1,0 +1,282 @@
+//! Codes players send each other: a machine, or a whole airport. A code comes from strangers, so
+//! nothing in it is believed: it is short, it is whole, and every part of it is checked like an
+//! order of the player before it stands anywhere.
+//!
+//! `BELOW1-` and base64url of a checksum and packed JSON. The number is the version of the format.
+
+use std::sync::Arc;
+
+use miniz_oxide::deflate::compress_to_vec;
+use miniz_oxide::inflate::decompress_to_vec_with_limit;
+use serde::{Deserialize, Serialize};
+
+use crate::campaign::{Mode, Signed};
+use crate::content::Content;
+use crate::grid::{Cell, UPSTAIRS};
+use crate::layout::Layout;
+use crate::part::{Config, PartSpec};
+use crate::rule::Condition;
+use crate::world::World;
+
+pub const VERSION: u32 = 1;
+const MARK: &str = "BELOW";
+/// No code of the game comes near these.
+const LONGEST_CODE: usize = 100_000;
+const LONGEST_TEXT: usize = 2_000_000;
+pub const MOST_PARTS: usize = 6000;
+/// No airport is wider or deeper than this.
+const FARTHEST: i16 = 400;
+/// Packs well enough; more takes longer than it saves.
+const EFFORT: u8 = 8;
+/// A guest may build on with this.
+const GUEST_MONEY: u32 = 50_000;
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "is", rename_all = "snake_case", deny_unknown_fields)]
+pub enum Shared {
+    Blueprint {
+        /// Where it was copied: rules about flights and gates mean something there only.
+        airport: String,
+        parts: Vec<PartSpec>,
+    },
+    Airport {
+        airport: String,
+        /// Pieces of land that were bought.
+        parcels: Vec<usize>,
+        works: Vec<String>,
+        livery: u8,
+        contracts: Vec<String>,
+        parts: Vec<PartSpec>,
+    },
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ShareError {
+    /// Some other text.
+    NoCode,
+    /// A letter is missing or wrong.
+    Damaged,
+    /// From a newer game.
+    TooNew,
+    /// It is whole, but no airport of this game looks like that.
+    Impossible,
+}
+
+impl ShareError {
+    pub const fn code(self) -> &'static str {
+        match self {
+            ShareError::NoCode => "no_code",
+            ShareError::Damaged => "damaged",
+            ShareError::TooNew => "too_new",
+            ShareError::Impossible => "impossible",
+        }
+    }
+}
+
+impl Shared {
+    pub fn encode(&self) -> String {
+        let text = serde_json::to_vec(self).expect("codes hold plain data");
+        let packed = compress_to_vec(&text, EFFORT);
+        let bytes: Vec<u8> = checksum(&packed).to_le_bytes().into_iter().chain(packed).collect();
+        format!("{MARK}{VERSION}-{}", to_letters(&bytes))
+    }
+
+    /// Reads a code. Spaces and line breaks of a chat do not matter.
+    pub fn decode(text: &str) -> Result<Self, ShareError> {
+        if text.len() > LONGEST_CODE {
+            return Err(ShareError::NoCode);
+        }
+        let text: String = text.chars().filter(|letter| !letter.is_whitespace()).collect();
+        let (version, letters) = text
+            .strip_prefix(MARK)
+            .and_then(|rest| rest.split_once('-'))
+            .ok_or(ShareError::NoCode)?;
+        let version: u32 = version.parse().map_err(|_| ShareError::NoCode)?;
+        if version > VERSION {
+            return Err(ShareError::TooNew);
+        }
+        let bytes = from_letters(letters).ok_or(ShareError::Damaged)?;
+        let (sum, packed) = bytes.split_first_chunk().ok_or(ShareError::Damaged)?;
+        if u32::from_le_bytes(*sum) != checksum(packed) {
+            return Err(ShareError::Damaged);
+        }
+        let text = decompress_to_vec_with_limit(packed, LONGEST_TEXT)
+            .map_err(|_| ShareError::Impossible)?;
+        let shared: Self = serde_json::from_slice(&text).map_err(|_| ShareError::Impossible)?;
+        if shared.is_sane() { Ok(shared) } else { Err(ShareError::Impossible) }
+    }
+
+    pub fn airport(&self) -> &str {
+        match self {
+            Shared::Blueprint { airport, .. } | Shared::Airport { airport, .. } => airport,
+        }
+    }
+
+    fn parts(&self) -> &[PartSpec] {
+        match self {
+            Shared::Blueprint { parts, .. } | Shared::Airport { parts, .. } => parts,
+        }
+    }
+
+    /// Before anything is reckoned with its numbers.
+    fn is_sane(&self) -> bool {
+        let is_near = |cell: Cell| {
+            let row = if cell.is_upstairs() { cell.y - UPSTAIRS } else { cell.y };
+            (0..FARTHEST).contains(&cell.x) && (0..FARTHEST).contains(&row)
+        };
+        let parts = self.parts();
+        parts.len() <= MOST_PARTS
+            && (matches!(self, Shared::Airport { .. }) || !parts.is_empty())
+            && parts.iter().all(|part| {
+                is_near(part.cell)
+                    && part.partner().is_none_or(is_near)
+                    && !part.kind.is_fixed()
+                    && part.is_on_its_floor()
+                    && part.accepts(&part.config)
+            })
+    }
+}
+
+impl World {
+    /// The whole airport as a code.
+    pub fn share(&self) -> Shared {
+        let bought = self.content.airport.parcels.iter().enumerate();
+        let bought = bought.filter(|(id, parcel)| parcel.cost > 0 && self.layout.owns_parcel(*id));
+        Shared::Airport {
+            airport: self.content.airport.id.clone(),
+            parcels: bought.map(|(id, _)| id).collect(),
+            works: self.books.works.clone(),
+            livery: self.books.livery,
+            contracts: self.books.signed.iter().map(|signed| signed.contract.clone()).collect(),
+            parts: own_parts(&self.layout),
+        }
+    }
+
+    /// Parts copied somewhere as they can stand here: rules nobody here can follow are gone.
+    pub fn fit_parts(&self, airport: &str, mut parts: Vec<PartSpec>) -> Vec<PartSpec> {
+        let is_home = airport == self.content.airport.id;
+        for part in &mut parts {
+            let is_local = part.rule().is_some_and(|rule| {
+                matches!(rule.condition, Condition::Flight { .. } | Condition::Gate { .. })
+            });
+            if (is_local && !is_home) || !self.is_valid_config(part, &part.config) {
+                part.config = Config::None;
+            }
+        }
+        parts
+    }
+
+    /// Opens somebody's airport as a guest. Nothing of it reaches the career.
+    pub fn visit(content: Arc<Content>, shared: Shared, seed: u64) -> Result<Self, ShareError> {
+        let Shared::Airport { airport, parcels, works, livery, contracts, parts } = shared else {
+            return Err(ShareError::Impossible);
+        };
+        if airport != content.airport.id {
+            return Err(ShareError::Impossible);
+        }
+        let mut world = Self::bare(content, seed);
+        world.books.mode = Mode::Guest;
+        world.books.parts.extend(world.content.airport.unlocks.iter().flatten());
+        world.books.groups = (0..world.content.airport.unlocks.len()).collect();
+        for parcel in parcels {
+            if parcel >= world.layout.owned_parcels().len() {
+                return Err(ShareError::Impossible);
+            }
+            world.layout.own_parcel(parcel);
+        }
+        for id in works {
+            let gives = world.content.work(&id).map(|work| work.gives);
+            let gives = gives.filter(|_| !world.has_work(&id)).ok_or(ShareError::Impossible)?;
+            world.finish_work(&id, gives);
+        }
+        world.check_paint(livery).map_err(|_| ShareError::Impossible)?;
+        world.books.livery = livery;
+        world.books.signed.clear();
+        for id in contracts {
+            let contract = world.content.contract(&id).filter(|_| !world.books.has_signed(&id));
+            let contract = contract.ok_or(ShareError::Impossible)?;
+            if contract.needs.as_ref().is_some_and(|work| !world.has_work(work)) {
+                return Err(ShareError::Impossible);
+            }
+            world.books.signed.push(Signed::new(&id, true));
+        }
+        world.books.money = u32::MAX;
+        let plan = world.check_edit(&[], &parts).map_err(|_| ShareError::Impossible)?;
+        if !plan.gone.is_empty() {
+            return Err(ShareError::Impossible);
+        }
+        for part in plan.new {
+            world.layout.place(part);
+        }
+        world.books.money = GUEST_MONEY;
+        world.assemble_all();
+        world.prepare_day();
+        Ok(world)
+    }
+}
+
+/// Everything the player has built, in the order of the floor.
+fn own_parts(layout: &Layout) -> Vec<PartSpec> {
+    let parts = layout.sorted_ids().into_iter().map(|id| &layout.part(id).spec);
+    parts.filter(|spec| !spec.kind.is_fixed()).cloned().collect()
+}
+
+/// CRC-32 as in ZIP files.
+fn checksum(bytes: &[u8]) -> u32 {
+    let turn = |sum: u32| if sum & 1 == 1 { sum >> 1 ^ 0xedb8_8320 } else { sum >> 1 };
+    let add = |sum: u32, byte: &u8| (0..8).fold(sum ^ u32::from(*byte), |sum, _| turn(sum));
+    !bytes.iter().fold(!0, add)
+}
+
+const LETTERS: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+
+/// Six bits a letter. Three bytes give four letters, a rest gives one letter more than bytes.
+fn to_letters(bytes: &[u8]) -> String {
+    let mut text = String::with_capacity(bytes.len() * 4 / 3 + 3);
+    for chunk in bytes.chunks(3) {
+        let bits = (0..3).fold(0, |bits, at| bits << 8 | u32::from(*chunk.get(at).unwrap_or(&0)));
+        for at in 0..=chunk.len() {
+            text.push(char::from(LETTERS[(bits >> (18 - 6 * at) & 63) as usize]));
+        }
+    }
+    text
+}
+
+fn from_letters(text: &str) -> Option<Vec<u8>> {
+    let mut bytes = Vec::with_capacity(text.len() * 3 / 4);
+    for chunk in text.as_bytes().chunks(4) {
+        if chunk.len() == 1 {
+            return None;
+        }
+        let mut bits = 0;
+        for at in 0..4 {
+            let value = match chunk.get(at) {
+                Some(letter) => LETTERS.iter().position(|known| known == letter)?,
+                None => 0,
+            };
+            bits = bits << 6 | value as u32;
+        }
+        bytes.extend((1..chunk.len()).map(|at| (bits >> (24 - 8 * at)) as u8));
+    }
+    Some(bytes)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn letters_carry_every_length() {
+        for length in 0..20_u8 {
+            let bytes: Vec<u8> = (0..length).map(|byte| byte.wrapping_mul(97)).collect();
+            assert_eq!(from_letters(&to_letters(&bytes)), Some(bytes));
+        }
+        assert_eq!(from_letters("AAAAB"), None);
+        assert_eq!(from_letters("AA!A"), None);
+    }
+
+    #[test]
+    fn the_checksum_is_the_common_one() {
+        assert_eq!(checksum(b"123456789"), 0xcbf4_3926);
+    }
+}

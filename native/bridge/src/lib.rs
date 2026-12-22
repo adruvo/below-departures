@@ -5,6 +5,7 @@ mod building;
 mod convert;
 mod drawing;
 mod planning;
+mod sharing;
 
 use std::sync::Arc;
 

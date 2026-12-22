@@ -10,6 +10,8 @@ description = "The rules of Below Departures: deterministic, integer only, no en
 workspace = true
 
 [dependencies]
+# Packs share codes. No code of its own needs unsafe, and it is what flate2 uses by default.
+miniz_oxide = "0.8"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 

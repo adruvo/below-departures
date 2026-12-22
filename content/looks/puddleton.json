@@ -6,6 +6,7 @@
   "pillar": "pillar",
   "lamp": "hanging_lamp",
   "kerb": "d9553f",
+  "liveries": ["5f9e6a", "8f5a9b"],
   "leftovers": ["crates", "pallet", "shelf", "reel", "pallet", "cart", "crates", "tool_cart", "bin"],
   "decor": ["plant", "bin", "tool_cart", "pallet", "crates", "reel"],
   "front": "glass_wall",

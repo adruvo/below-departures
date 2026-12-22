@@ -40,10 +40,20 @@ pub enum Command {
     Build {
         work: String,
     },
+    /// Colours of the house that were paid before, or 0 for the bare ones.
+    Paint {
+        livery: u8,
+    },
+    /// After the goal: pays for something that comes along to the next airport.
+    Pack {
+        gift: Gift,
+    },
     /// Before the first morning: what comes along from the last airport.
     Take {
         gift: Gift,
     },
+    /// After the goal: the airport stays open and the world grows with it.
+    StayOpen,
     OpenDay,
     Undo,
     Redo,

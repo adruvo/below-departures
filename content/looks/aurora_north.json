@@ -6,6 +6,7 @@
   "pillar": "aurora/pillar",
   "lamp": "aurora/lamp",
   "kerb": "f4f9fd",
+  "liveries": ["7fb6d6", "a8522f"],
   "leftovers": ["aurora/drift", "aurora/cases", "aurora/drums", "aurora/drift", "aurora/dog_sled", "aurora/ice_cores", "aurora/drift", "aurora/snowmobile", "aurora/cases", "aurora/drums"],
   "decor": ["aurora/huskies", "aurora/ice_cores", "aurora/cases", "aurora/stove", "aurora/drums", "aurora/planter", "aurora/dog_sled", "aurora/snowmobile"],
   "front": "aurora/module_front",

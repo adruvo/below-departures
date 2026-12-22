@@ -6,6 +6,7 @@
   "pillar": "fogmoor/pillar",
   "lamp": "fogmoor/lamp",
   "kerb": "c6bca4",
+  "liveries": ["5b6b42", "b08a3c"],
   "leftovers": ["fogmoor/boulders", "fogmoor/formwork", "fogmoor/peat_stack", "fogmoor/heather", "fogmoor/gorse", "fogmoor/formwork", "fogmoor/heather", "fogmoor/old_cases"],
   "decor": ["fogmoor/globe_lamp", "fogmoor/pouf", "fogmoor/planter", "fogmoor/old_cases", "fogmoor/tea_trolley", "fogmoor/planter", "fogmoor/pouf"],
   "front": "fogmoor/fin_front",

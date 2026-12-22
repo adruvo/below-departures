@@ -7,6 +7,7 @@ use sim::Command;
 use sim::content::Content;
 use sim::part::{PartKind, PartSpec};
 use sim::report::Report;
+use sim::works::Gives;
 use sim::world::{Time, World};
 
 use crate::comb::{self, Style};
@@ -129,6 +130,26 @@ pub fn prepare(world: &mut World, wish: Option<Wish>, mind: Mind) {
         }
     }
     *world = best;
+    spend_rest(world, mind, most);
+}
+
+/// Money that is not needed tomorrow buys what helps to run the airport, unless the bot has no plan
+/// for it: `most` contracts are on target without it. Looks are not for bots.
+fn spend_rest(world: &mut World, mind: Mind, most: usize) {
+    let content = Arc::clone(&world.content);
+    let is_useful =
+        |gives: &Gives| !matches!(gives, Gives::Wing { .. } | Gives::Look | Gives::Livery { .. });
+    for work in content.airport.works.iter().filter(|work| is_useful(&work.gives)) {
+        let command = Command::Build { work: work.id.clone() };
+        if work.cost * 2 <= world.books.money && world.check(&command).is_ok() {
+            let mut trial = world.clone();
+            let built = trial.apply(command);
+            debug_assert_eq!(built, Ok(()));
+            if build_best(&mut trial, mind).len() >= most {
+                *world = trial;
+            }
+        }
+    }
 }
 
 /// Signs `offer`, buys land, builds, and says which contracts will be on target.

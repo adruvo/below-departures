@@ -39,6 +39,7 @@
     {"id": "livery_ultramarine", "cost": 4000, "gives": {"what": "livery", "livery": 0}},
     {"id": "livery_ivory", "cost": 4000, "gives": {"what": "livery", "livery": 1}}
   ],
+  "head_start": "wing_a",
   "sources": [
     {"cell": [6, 43], "dir": "north"},
     {"cell": [16, 43], "dir": "north"},

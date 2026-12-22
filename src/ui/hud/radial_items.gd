@@ -7,6 +7,7 @@ const TOOLS: Dictionary[String, String] = {
 	"copy": "TOOL_COPY",
 	"blueprint": "TOOL_BLUEPRINTS",
 	"contract": "TOOL_CONTRACTS",
+	"works": "TOOL_WORKS",
 	"floors": "TOOL_FLOORS",
 }
 

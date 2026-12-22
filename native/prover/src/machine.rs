@@ -198,7 +198,8 @@ fn pier(world: &World, stands: &[u8]) -> Option<Pier> {
     let any_gate = flights.iter().any(is_late);
     let is_used = |stand: &u8| {
         let below = airport.stands[usize::from(*stand)].cell.step(Dir::South);
-        world.layout.is_usable(below)
+        world.is_stand_built(*stand)
+            && world.layout.is_usable(below)
             && (any_gate || flights.iter().any(|id| world.flights.get(*id).stand == *stand))
     };
     let mut gates: Vec<(u8, i16)> = stands

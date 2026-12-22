@@ -4,6 +4,9 @@ extends RefCounted
 ## colors and values for the shaders. A model "alpine/lamp" is "lamp" in alpine.glb, one without
 ## a slash stands in every airport.
 
+## Rails and machines before anybody paints them.
+const BARE: Color = Color("dedad0")
+
 ## Wall modules in the order they follow each other.
 var walls: PackedStringArray
 ## These have something at the height of a gate or a belt.
@@ -100,6 +103,11 @@ func growth() -> Dictionary:
 ## corner, `turn`, sometimes `size` and `flat` for what one may walk over. See DecorView.
 func islands() -> Array:
 	return Fields.list(_data, "islands") if _data.has("islands") else []
+
+
+## Colour of the house that can be painted at this airport.
+func livery(index: int) -> Color:
+	return Color(str(Fields.list(_data, "liveries")[index]))
 
 
 func has_group(key: String) -> bool:
