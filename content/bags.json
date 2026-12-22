@@ -1,0 +1,10 @@
+{
+  "cabin": { "length": 640 },
+  "trolley": { "length": 800 },
+  "duffel": { "length": 880 },
+  "box": { "length": 760 },
+  "instrument": { "length": 1280 },
+  "pram": { "length": 1040 },
+  "skis": { "length": 1960, "long": true },
+  "pet_crate": { "length": 920 }
+}

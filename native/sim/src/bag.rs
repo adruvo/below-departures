@@ -1,0 +1,165 @@
+//! Bags and the store that owns them. Lines, trays and queues only hold ids.
+
+use serde::{Deserialize, Serialize};
+
+pub type BagId = u32;
+
+/// Shapes a player can tell apart from far away. Lengths come from `content/bags.json`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum BagKind {
+    Cabin,
+    Trolley,
+    Duffel,
+    Box,
+    Instrument,
+    Pram,
+    Skis,
+    PetCrate,
+}
+
+impl BagKind {
+    pub const ALL: [BagKind; 8] = [
+        BagKind::Cabin,
+        BagKind::Trolley,
+        BagKind::Duffel,
+        BagKind::Box,
+        BagKind::Instrument,
+        BagKind::Pram,
+        BagKind::Skis,
+        BagKind::PetCrate,
+    ];
+
+    pub const fn index(self) -> usize {
+        self as usize
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Screening {
+    /// The airport has no security, or the bag did not get there yet.
+    Unscreened,
+    Suspicious,
+    Cleared,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Bag {
+    /// Unique for the whole run. Ids are reused, serials are not.
+    pub serial: u32,
+    pub kind: BagKind,
+    pub flight: u8,
+    /// Which check-in hall it came from. It goes back there when its belt is removed.
+    pub source: u8,
+    pub read: bool,
+    pub priority: bool,
+    pub screening: Screening,
+    /// Decided when the bag is checked in, hidden from the player until a scanner sees it.
+    pub flagged: bool,
+    /// Tick of the day it came down from check-in.
+    pub born: u32,
+    /// Length on the belt, spacing included.
+    pub length: i32,
+}
+
+/// Slab of bags. Freed ids are used again, newest first.
+#[derive(Clone, Debug, Default)]
+pub struct Bags {
+    slots: Vec<Option<Bag>>,
+    free: Vec<BagId>,
+    next_serial: u32,
+}
+
+impl Bags {
+    pub fn with_next_serial(next_serial: u32) -> Self {
+        Self { next_serial, ..Self::default() }
+    }
+
+    /// Stores a bag under a fresh serial.
+    pub fn check_in(&mut self, mut bag: Bag) -> BagId {
+        bag.serial = self.next_serial;
+        self.next_serial += 1;
+        self.insert(bag)
+    }
+
+    /// Stores a bag that already has a serial (loading a save).
+    pub fn insert(&mut self, bag: Bag) -> BagId {
+        if let Some(id) = self.free.pop() {
+            self.slots[id as usize] = Some(bag);
+            return id;
+        }
+        self.slots.push(Some(bag));
+        self.slots.len() as BagId - 1
+    }
+
+    pub fn remove(&mut self, id: BagId) -> Bag {
+        let bag = self.slots[id as usize].take().expect("a bag leaves the airport once");
+        self.free.push(id);
+        bag
+    }
+
+    pub fn get(&self, id: BagId) -> &Bag {
+        self.slots[id as usize].as_ref().expect("ids on belts are alive")
+    }
+
+    pub fn get_mut(&mut self, id: BagId) -> &mut Bag {
+        self.slots[id as usize].as_mut().expect("ids on belts are alive")
+    }
+
+    pub fn len(&self) -> usize {
+        self.slots.len() - self.free.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
+
+    /// Highest id in use plus one.
+    pub fn capacity(&self) -> usize {
+        self.slots.len()
+    }
+
+    pub fn next_serial(&self) -> u32 {
+        self.next_serial
+    }
+
+    pub fn ids(&self) -> impl Iterator<Item = BagId> {
+        self.slots.iter().enumerate().filter(|(_, slot)| slot.is_some()).map(|(id, _)| id as BagId)
+    }
+}
+
+#[cfg(test)]
+pub(crate) fn sample(kind: BagKind, flight: u8) -> Bag {
+    Bag {
+        serial: 0,
+        kind,
+        flight,
+        source: 0,
+        read: false,
+        priority: false,
+        screening: Screening::Unscreened,
+        flagged: false,
+        born: 0,
+        length: 800,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn ids_are_reused_and_serials_are_not() {
+        let mut bags = Bags::default();
+        let first = bags.check_in(sample(BagKind::Cabin, 0));
+        let second = bags.check_in(sample(BagKind::Box, 0));
+        assert_eq!((bags.get(first).serial, bags.get(second).serial), (0, 1));
+        bags.remove(first);
+        let third = bags.check_in(sample(BagKind::Skis, 0));
+        assert_eq!(third, first);
+        assert_eq!(bags.get(third).serial, 2);
+        assert_eq!(bags.len(), 2);
+        assert_eq!(bags.ids().count(), 2);
+    }
+}

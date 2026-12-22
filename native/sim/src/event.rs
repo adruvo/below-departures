@@ -1,0 +1,63 @@
+//! What happened in a tick, for the view, the sounds and the books.
+
+use serde::{Deserialize, Serialize};
+
+use crate::grid::Cell;
+
+/// Why a bag did not reach its plane.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Loss {
+    /// Loaded into another plane.
+    WrongPlane,
+    /// Its door was closed when it got to a chute.
+    Late,
+    /// Stood at a chute that never loads its flight.
+    WrongChute,
+    /// Never passed security.
+    Unscreened,
+    /// Ended in lost and found while its plane could still have taken it.
+    GivenUp,
+    /// Still below when the airport closed.
+    LeftBehind,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(tag = "type", rename_all = "snake_case")]
+pub enum Event {
+    Delivered { flight: u8, cell: Cell, ticks: u32 },
+    Lost { flight: u8, reason: Loss, cell: Cell },
+    PlaneArrived { flight: u8, stand: u8 },
+    ChuteOpened { flight: u8, stand: u8 },
+    ChuteClosed { flight: u8, stand: u8, loaded: u32, planned: u32 },
+    PlaneLeft { flight: u8, stand: u8 },
+    DayStarted { day: u32 },
+    DayEnded { day: u32 },
+    ContractSigned { contract: String },
+    GoalReached { day: u32 },
+}
+
+/// Small movements that only matter to eyes and ears.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Motion {
+    pub cell: Cell,
+    pub what: MotionKind,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[repr(u8)]
+pub enum MotionKind {
+    CheckedIn,
+    Read,
+    /// A diverter or sorter exit pushed a bag to the side.
+    Pushed,
+    Passed,
+    ScanStarted,
+    ScanCleared,
+    ScanAlarm,
+    SecondLook,
+    Opened,
+    Stored,
+    Released,
+    Loaded,
+}

@@ -1,0 +1,8 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 78bb19cee50cc7516154ac820ebb73846605297b7126299afd627ef22224ab0c # shrinks to whims = [Drag { kind: Belt, from: Cell { y: 1, x: 1 }, to: Cell { y: 1, x: 1 }, bend: false }]
+cc 1a6a65823e67ad9b194679f96e02682bf711e73feb300830b4862c611501f43b # shrinks to whims = [Machine { kind: LostFound, cell: Cell { y: 6, x: 2 }, dir: East, mirror: false }, Wait { ticks: 31 }]

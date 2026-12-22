@@ -1,0 +1,17 @@
+{
+  "belt": { "cost": 4, "energy": 2 },
+  "fast_belt": { "cost": 14, "energy": 5 },
+  "express_belt": { "cost": 40, "energy": 11 },
+  "crossing": { "cost": 40, "energy": 4 },
+  "splitter": { "cost": 100, "energy": 4 },
+  "reader": { "cost": 180, "energy": 6 },
+  "diverter": { "cost": 140, "energy": 5 },
+  "scanner": { "cost": 700, "energy": 40 },
+  "second_look": { "cost": 450, "energy": 12 },
+  "store": { "cost": 550, "energy": 6 },
+  "sorter_track": { "cost": 36, "energy": 8 },
+  "sorter_exit": { "cost": 220, "energy": 10 },
+  "lost_found": { "cost": 150, "energy": 1 },
+  "chute": { "cost": 0, "energy": 0 },
+  "source": { "cost": 0, "energy": 0 }
+}

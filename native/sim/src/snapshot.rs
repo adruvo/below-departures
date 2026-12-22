@@ -1,0 +1,228 @@
+//! What to draw after a tick, as buffers a MultiMesh takes without another look.
+//!
+//! Each instance has its transform now and the way back to where it was one snapshot ago. The
+//! shader moves along that way, so the picture is smooth at any frame rate.
+
+use crate::bag::{BagId, BagKind, Screening};
+use crate::geometry::Point;
+use crate::line::{Line, NO_LINE};
+use crate::ring::{Ring, TRAY_TICKS};
+use crate::shape::tray_pose;
+use crate::units::TILE;
+use crate::world::World;
+
+/// Transform (12), color (4) and custom data (4).
+pub const FLOATS: usize = 20;
+/// Where x and z of an instance are in its transform.
+const X: usize = 3;
+const Z: usize = 11;
+/// Bags stand this high on a tray.
+const TRAY_HEIGHT: f32 = 0.1;
+
+/// Bits in the alpha channel of the color, above the symbol in the lowest 32 values.
+pub const FLAG_READ: u32 = 32;
+pub const FLAG_PRIORITY: u32 = 64;
+pub const FLAG_LATE: u32 = 128;
+pub const FLAG_SUSPICIOUS: u32 = 256;
+pub const FLAG_CLEARED: u32 = 512;
+
+type Color = [f32; 3];
+
+/// Colors chosen by the view.
+#[derive(Clone, Debug, Default)]
+pub struct Look {
+    /// Per flight, with its symbol.
+    pub flights: Vec<(Color, u8)>,
+    /// Bags nobody has read yet get one of these, by serial.
+    pub plain: Vec<Color>,
+}
+
+#[derive(Clone, Copy, Debug, Default)]
+struct Pose {
+    at: Point,
+    /// Unit vector along the bag.
+    dir: Point,
+}
+
+#[derive(Clone, Copy, Debug)]
+struct Seen {
+    serial: u32,
+    pose: Pose,
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct Snapshot {
+    /// Per bag kind.
+    pub bags: [Vec<f32>; BagKind::ALL.len()],
+    pub trays: Vec<f32>,
+    /// Two values per line id: how far its belt ran at the last snapshot and now, in tiles.
+    pub belts: Vec<f32>,
+    seen: Vec<Option<Seen>>,
+}
+
+impl Snapshot {
+    pub fn build(&mut self, world: &World, look: &Look) {
+        self.bags.iter_mut().for_each(Vec::clear);
+        self.trays.clear();
+        self.seen.resize(world.bags.capacity(), None);
+        for (_, line) in world.network.iter() {
+            self.add_line(world, look, line);
+        }
+        for ring in &world.network.rings {
+            self.add_ring(world, look, ring);
+        }
+        self.add_belts(world);
+    }
+
+    /// Forgets old positions: the next snapshot shows everything standing where it is.
+    pub fn cut(&mut self) {
+        self.seen.clear();
+        self.belts.clear();
+    }
+
+    fn add_line(&mut self, world: &World, look: &Look, line: &Line) {
+        let before = world.network.get(line.from).filter(|_| line.from != NO_LINE);
+        // Bags come front to rear, so the piece they are on only moves towards the start.
+        let mut piece = line.pieces.len() - 1;
+        for (item, front) in line.fronts() {
+            let rear = front - item.length;
+            while piece > 0 && line.pieces[piece].0 > front {
+                piece -= 1;
+            }
+            let (start, form) = &line.pieces[piece];
+            let head = form.point(front - start);
+            let tail = if rear >= *start {
+                form.point(rear - start)
+            } else if rear >= 0 {
+                line.point(rear)
+            } else {
+                before.map_or_else(|| line.point(rear), |before| before.point(before.length + rear))
+            };
+            self.add_bag(world, look, item.bag, between(head, tail));
+        }
+    }
+
+    fn add_ring(&mut self, world: &World, look: &Look, ring: &Ring) {
+        let since = (world.clock + TRAY_TICKS - 1) % TRAY_TICKS;
+        let step = TILE / TRAY_TICKS as i32;
+        let pose = |tile: usize, at: i32| {
+            // Trays start in the middle of a tile and roll over into the next one.
+            let (tile, at) =
+                if at >= TILE { ((tile + 1) % ring.tiles.len(), at - TILE) } else { (tile, at) };
+            let info = ring.tiles[tile];
+            let piece = tray_pose(&world.layout.part(info.part).spec, info.from);
+            let at = at * piece.length / TILE;
+            between(piece.point(at + 60), piece.point(at - 60))
+        };
+        for (tile, tray) in ring.trays.iter().enumerate() {
+            let at = TILE / 2 + since as i32 * step;
+            let now = pose(tile, at);
+            let was = if at >= step { pose(tile, at - step) } else { now };
+            push(&mut self.trays, now, was, [1.0; 3], 0.0);
+            if let Some(bag) = tray {
+                let raised = Point { y: now.at.y + TRAY_HEIGHT, ..now.at };
+                self.add_bag(world, look, *bag, Pose { at: raised, ..now });
+            }
+        }
+    }
+
+    fn add_bag(&mut self, world: &World, look: &Look, id: BagId, now: Pose) {
+        let bag = world.bags.get(id);
+        let slot = &mut self.seen[id as usize];
+        let was = match slot {
+            Some(seen) if seen.serial == bag.serial => seen.pose,
+            _ => now,
+        };
+        *slot = Some(Seen { serial: bag.serial, pose: now });
+        let (color, symbol) = if bag.read {
+            look.flights.get(bag.flight as usize).copied().unwrap_or(([1.0; 3], 0))
+        } else {
+            let count = look.plain.len().max(1);
+            (look.plain.get(bag.serial as usize % count).copied().unwrap_or([0.6; 3]), 0)
+        };
+        let mut flags = u32::from(symbol);
+        flags += if bag.read { FLAG_READ } else { 0 };
+        flags += if bag.priority { FLAG_PRIORITY } else { 0 };
+        flags += if world.flights.is_late(bag.flight) { FLAG_LATE } else { 0 };
+        flags += match bag.screening {
+            Screening::Unscreened => 0,
+            Screening::Suspicious => FLAG_SUSPICIOUS,
+            Screening::Cleared => FLAG_CLEARED,
+        };
+        push(&mut self.bags[bag.kind.index()], now, was, color, flags as f32);
+    }
+
+    fn add_belts(&mut self, world: &World) {
+        let count = world.network.capacity();
+        self.belts.resize(count * 2, 0.0);
+        for (id, line) in world.network.iter() {
+            let at = id as usize * 2;
+            // The pattern repeats every tile; wrapping at 64 keeps the numbers small.
+            let now = (line.travel % i64::from(64 * TILE)) as f32 / TILE as f32;
+            let was = self.belts[at + 1];
+            self.belts[at] = if was <= now && now - was < 8.0 { was } else { now };
+            self.belts[at + 1] = now;
+        }
+    }
+}
+
+/// A part of the ground: x and z of two corners.
+#[derive(Clone, Copy, Debug)]
+pub struct Window {
+    pub from: (f32, f32),
+    pub to: (f32, f32),
+}
+
+/// Only the instances inside the window. What nobody sees need not reach the graphics card.
+pub fn inside(buffer: &[f32], window: Window) -> Vec<f32> {
+    let mut seen = Vec::with_capacity(buffer.len());
+    for instance in buffer.as_chunks::<FLOATS>().0 {
+        let (x, z) = (instance[X], instance[Z]);
+        if x >= window.from.0 && x <= window.to.0 && z >= window.from.1 && z <= window.to.1 {
+            seen.extend_from_slice(instance);
+        }
+    }
+    seen
+}
+
+fn between(head: Point, tail: Point) -> Pose {
+    let (dx, dy, dz) = (head.x - tail.x, head.y - tail.y, head.z - tail.z);
+    let size = (dx * dx + dy * dy + dz * dz).sqrt().max(1e-4);
+    Pose {
+        at: Point::new((head.x + tail.x) * 0.5, (head.y + tail.y) * 0.5, (head.z + tail.z) * 0.5),
+        dir: Point::new(dx / size, dy / size, dz / size),
+    }
+}
+
+fn push(buffer: &mut Vec<f32>, now: Pose, was: Pose, color: Color, alpha: f32) {
+    let x = now.dir;
+    let flat = (x.x * x.x + x.z * x.z).sqrt().max(1e-4);
+    let z = Point::new(-x.z / flat, 0.0, x.x / flat);
+    let y = Point::new(-z.z * x.y, z.z * x.x - z.x * x.z, z.x * x.y);
+    // Turn from now back to then, the short way round.
+    let cross = x.z * was.dir.x - x.x * was.dir.z;
+    let dot = x.x * was.dir.x + x.z * was.dir.z;
+    let turn = if cross.abs() < 1e-6 && dot > 0.0 { 0.0 } else { cross.atan2(dot) };
+    buffer.extend_from_slice(&[
+        x.x,
+        y.x,
+        z.x,
+        now.at.x, //
+        x.y,
+        y.y,
+        z.y,
+        now.at.y, //
+        x.z,
+        y.z,
+        z.z,
+        now.at.z, //
+        color[0],
+        color[1],
+        color[2],
+        alpha, //
+        was.at.x - now.at.x,
+        was.at.y - now.at.y,
+        was.at.z - now.at.z,
+        turn,
+    ]);
+}

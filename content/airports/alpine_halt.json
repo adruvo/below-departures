@@ -1,0 +1,43 @@
+{
+  "id": "alpine_halt",
+  "size": [42, 26],
+  "security": true,
+  "day_seconds": 310,
+  "clock": [360, 1320],
+  "money": 12000,
+  "fee": 4,
+  "parcels": [
+    {"area": [0, 0, 42, 20], "cost": 0},
+    {"area": [0, 20, 42, 6], "cost": 1800}
+  ],
+  "solid": [
+    [12, 13, 1, 1],
+    [26, 13, 1, 1],
+    [0, 0, 3, 3]
+  ],
+  "sources": [
+    {"cell": [0, 7], "dir": "east"},
+    {"cell": [0, 15], "dir": "east"}
+  ],
+  "stands": [
+    {"cell": [11, 0], "dir": "north"},
+    {"cell": [20, 0], "dir": "north"},
+    {"cell": [29, 0], "dir": "north"},
+    {"cell": [38, 0], "dir": "north"}
+  ],
+  "parts": ["belt", "fast_belt", "crossing", "reader", "diverter", "splitter", "scanner", "second_look", "store", "lost_found"],
+  "unlocks": [],
+  "flights": [
+    {"code": "EW", "number": "EW 1", "to": "Glacier Gate", "color": "e5484d", "symbol": 24, "airline": "edelwings", "source": 0, "stand": 0, "checkin": [8, 92], "open": 44, "close": 150, "bags": 44, "mix": {"skis": 3, "trolley": 5, "duffel": 3}},
+    {"code": "SL", "number": "SL 8", "to": "Slalom City", "color": "2f7de1", "symbol": 22, "airline": "edelwings", "source": 0, "stand": 1, "checkin": [30, 120], "open": 70, "close": 176, "bags": 46, "mix": {"skis": 3, "trolley": 4, "cabin": 3}},
+    {"code": "CH", "number": "CH 55", "to": "Cocoa Junction", "color": "2fb36b", "symbol": 19, "airline": "royal_teacup", "source": 1, "stand": 2, "checkin": [60, 150], "open": 100, "close": 206, "bags": 44, "mix": {"trolley": 5, "cabin": 4, "box": 1}, "priority": 20},
+    {"code": "AV", "number": "AV 90", "to": "Avalanche Pass", "color": "ffc72c", "symbol": 10, "airline": "edelwings", "source": 1, "stand": 3, "checkin": [96, 180], "open": 140, "close": 238, "bags": 44, "mix": {"skis": 4, "duffel": 4, "trolley": 2}}
+  ],
+  "contracts": [
+    {"id": "first_snow", "airline": "edelwings", "flights": ["EW", "SL", "CH", "AV"], "day": 1, "target": 85, "reward": 900, "stamps": 2}
+  ],
+  "signed": ["first_snow"],
+  "built": [],
+  "goal": 1,
+  "medals": {"on_time": [850, 920, 970], "compact": [60, 90, 120], "energy": [260, 180, 120]}
+}

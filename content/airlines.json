@@ -1,0 +1,8 @@
+{
+  "puddle_hopper": { "name": "Puddle Hopper", "color": "ffc72c" },
+  "grey_goose": { "name": "Grey Goose Air", "color": "9fb4c7" },
+  "royal_teacup": { "name": "Royal Teacup", "color": "8b5cf6" },
+  "parcel_pigeon": { "name": "Parcel Pigeon", "color": "e5743a" },
+  "lumen_lines": { "name": "Lumen Lines", "color": "2f9de1" },
+  "edelwings": { "name": "Edelwings", "color": "e5484d" }
+}

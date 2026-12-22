@@ -1,0 +1,245 @@
+//! The floor plan: which part stands on which cell, and who can hand bags to whom.
+
+use std::collections::HashSet;
+
+use crate::content::Airport;
+use crate::grid::{Cell, Dir};
+use crate::line::NO_LINE;
+use crate::node::NodeState;
+use crate::part::{PartId, PartKind, PartSpec, Port, SLOTS};
+use crate::units::{SPEED_BELT, SPEED_EXPRESS, SPEED_FAST};
+
+/// How far a machine looks for the belt whose speed it takes over.
+const SPEED_LOOKUP: usize = 64;
+
+#[derive(Clone, Debug)]
+pub struct Part {
+    pub spec: PartSpec,
+    /// Lines that run through each lane of the part, [`NO_LINE`] where there is none.
+    pub lines: [u32; SLOTS],
+    pub node: NodeState,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Ground {
+    /// Rock and columns, never usable.
+    Solid,
+    /// Usable once parcel `.0` is bought.
+    Parcel(u8),
+}
+
+#[derive(Clone, Debug)]
+pub struct Layout {
+    width: i16,
+    height: i16,
+    ground: Vec<Ground>,
+    owned: Vec<bool>,
+    cells: Vec<Option<PartId>>,
+    parts: Vec<Option<Part>>,
+    free: Vec<PartId>,
+}
+
+impl Layout {
+    pub fn new(airport: &Airport) -> Self {
+        let (width, height) = airport.size;
+        let size = width as usize * height as usize;
+        let mut layout = Self {
+            width,
+            height,
+            ground: vec![Ground::Solid; size],
+            owned: airport.parcels.iter().map(|parcel| parcel.cost == 0).collect(),
+            cells: vec![None; size],
+            parts: Vec::new(),
+            free: Vec::new(),
+        };
+        for (id, parcel) in airport.parcels.iter().enumerate() {
+            for cell in parcel.area.cells() {
+                if let Some(index) = layout.index(cell) {
+                    layout.ground[index] = Ground::Parcel(id as u8);
+                }
+            }
+        }
+        for cell in airport.solid.iter().flat_map(|area| area.cells()) {
+            if let Some(index) = layout.index(cell) {
+                layout.ground[index] = Ground::Solid;
+            }
+        }
+        layout
+    }
+
+    pub fn size(&self) -> (i16, i16) {
+        (self.width, self.height)
+    }
+
+    pub fn index(&self, cell: Cell) -> Option<usize> {
+        let inside = cell.x >= 0 && cell.y >= 0 && cell.x < self.width && cell.y < self.height;
+        inside.then(|| cell.y as usize * self.width as usize + cell.x as usize)
+    }
+
+    /// The player owns the ground here and it is not solid.
+    pub fn is_usable(&self, cell: Cell) -> bool {
+        self.index(cell).is_some_and(|index| match self.ground[index] {
+            Ground::Solid => false,
+            Ground::Parcel(id) => self.owned[id as usize],
+        })
+    }
+
+    /// Per cell: 0 solid, 1 for sale, 2 usable.
+    pub fn ground_codes(&self) -> Vec<u8> {
+        self.ground
+            .iter()
+            .map(|ground| match ground {
+                Ground::Solid => 0,
+                Ground::Parcel(id) => 1 + u8::from(self.owned[*id as usize]),
+            })
+            .collect()
+    }
+
+    pub fn owns_parcel(&self, id: usize) -> bool {
+        self.owned.get(id).copied().unwrap_or(false)
+    }
+
+    pub fn own_parcel(&mut self, id: usize) {
+        self.owned[id] = true;
+    }
+
+    pub fn owned_parcels(&self) -> &[bool] {
+        &self.owned
+    }
+
+    pub fn at(&self, cell: Cell) -> Option<PartId> {
+        self.index(cell).and_then(|index| self.cells[index])
+    }
+
+    pub fn part(&self, id: PartId) -> &Part {
+        self.parts[id as usize].as_ref().expect("part ids in the grid are alive")
+    }
+
+    pub fn part_mut(&mut self, id: PartId) -> &mut Part {
+        self.parts[id as usize].as_mut().expect("part ids in the grid are alive")
+    }
+
+    pub fn part_at(&self, cell: Cell) -> Option<&Part> {
+        self.at(cell).map(|id| self.part(id))
+    }
+
+    pub fn kind_at(&self, cell: Cell) -> Option<PartKind> {
+        self.part_at(cell).map(|part| part.spec.kind)
+    }
+
+    pub fn iter(&self) -> impl Iterator<Item = (PartId, &Part)> {
+        self.parts
+            .iter()
+            .enumerate()
+            .filter_map(|(id, part)| part.as_ref().map(|part| (id as PartId, part)))
+    }
+
+    /// Parts sorted by cell: the same order for the same plan, however it was built.
+    pub fn sorted_ids(&self) -> Vec<PartId> {
+        let mut ids: Vec<PartId> = self.iter().map(|(id, _)| id).collect();
+        ids.sort_unstable_by_key(|id| self.part(*id).spec.cell);
+        ids
+    }
+
+    pub fn place(&mut self, spec: PartSpec) -> PartId {
+        let part = Part { spec, lines: [NO_LINE; SLOTS], node: NodeState::default() };
+        let id = self.free.pop().unwrap_or_else(|| {
+            self.parts.push(None);
+            self.parts.len() as PartId - 1
+        });
+        for cell in part.spec.cells() {
+            let index = self.index(cell).expect("placement was checked");
+            debug_assert!(self.cells[index].is_none());
+            self.cells[index] = Some(id);
+        }
+        self.parts[id as usize] = Some(part);
+        id
+    }
+
+    pub fn remove(&mut self, id: PartId) -> Part {
+        let part = self.parts[id as usize].take().expect("part ids in the grid are alive");
+        for cell in part.spec.cells() {
+            let index = self.index(cell).expect("placed parts are inside");
+            self.cells[index] = None;
+        }
+        self.free.push(id);
+        part
+    }
+
+    /// The part that hands bags to `port`, with the lane they come from.
+    pub fn feeder(&self, port: Port) -> Option<(PartId, Port)> {
+        self.partner(port, |spec| spec.exits())
+    }
+
+    /// The part that takes bags from `port`, with the lane they go to.
+    pub fn taker(&self, port: Port) -> Option<(PartId, Port)> {
+        self.partner(port, |spec| spec.entries())
+    }
+
+    fn partner(&self, port: Port, ports: fn(&PartSpec) -> Vec<Port>) -> Option<(PartId, Port)> {
+        let cell = port.cell.step(port.side);
+        let id = self.at(cell)?;
+        ports(&self.part(id).spec)
+            .into_iter()
+            .find(|other| other.cell == cell && other.side == port.side.back())
+            .map(|other| (id, other))
+    }
+
+    /// Speed of the lanes of a part. Belts have their own, machines run with the belt that
+    /// feeds them, and machines at the start of everything run with the belt they feed.
+    pub fn speed(&self, id: PartId) -> i32 {
+        let mut current = id;
+        let mut upstream = true;
+        for _ in 0..SPEED_LOOKUP {
+            let spec = &self.part(current).spec;
+            match spec.kind {
+                PartKind::Belt => return SPEED_BELT,
+                PartKind::FastBelt => return SPEED_FAST,
+                PartKind::ExpressBelt => return SPEED_EXPRESS,
+                PartKind::Source | PartKind::SorterExit => upstream = false,
+                _ => {}
+            }
+            let next = if upstream {
+                spec.entries().first().and_then(|port| self.feeder(*port))
+            } else {
+                spec.exits().first().and_then(|port| self.taker(*port))
+            };
+            match next {
+                Some((next, _)) => current = next,
+                None => return SPEED_BELT,
+            }
+        }
+        SPEED_BELT
+    }
+
+    /// Parts whose lanes may change when something on `cells` changed: whatever touches them,
+    /// and the groups of machines behind that share one speed.
+    pub fn affected(&self, cells: &[Cell]) -> Vec<PartId> {
+        let mut found: Vec<PartId> = Vec::new();
+        for cell in cells {
+            let around = Dir::ALL.into_iter().map(|dir| cell.step(dir));
+            for near in std::iter::once(*cell).chain(around) {
+                found.extend(self.at(near));
+            }
+        }
+        found.sort_unstable();
+        found.dedup();
+        let mut seen: HashSet<PartId> = found.iter().copied().collect();
+        let mut next = 0;
+        while next < found.len() {
+            let spec = &self.part(found[next]).spec;
+            next += 1;
+            if spec.kind.is_belt() {
+                continue;
+            }
+            let before = spec.entries().into_iter().filter_map(|port| self.feeder(port));
+            let after = spec.exits().into_iter().filter_map(|port| self.taker(port));
+            for (near, _) in before.chain(after) {
+                if seen.insert(near) {
+                    found.push(near);
+                }
+            }
+        }
+        found
+    }
+}

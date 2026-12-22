@@ -1,0 +1,285 @@
+//! Game data from `content/*.json`: what parts cost, what bags look like, airports with their
+//! flights and contracts. [`Content::check`] finds mistakes a schema cannot see.
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use serde::{Deserialize, Serialize};
+
+use crate::bag::BagKind;
+use crate::grid::{Area, Cell, Dir};
+use crate::part::{PartKind, PartSpec};
+use crate::units::{HALF, LONGEST_BAG, seconds};
+
+/// Flights fit into rules and stands; more would not fit on a board either.
+pub const MOST_FLIGHTS: usize = 64;
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PartInfo {
+    /// Paid when placed, returned in full when removed.
+    pub cost: u32,
+    /// Energy per second while it works, in watts of a small kettle. Only medals use it.
+    pub energy: u32,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct BagInfo {
+    /// Room on the belt in length units, spacing included.
+    pub length: i32,
+    /// Does not fit on trays and slows down curves at top speed.
+    #[serde(default)]
+    pub long: bool,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Airline {
+    pub name: String,
+    pub color: String,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Parcel {
+    pub area: Area,
+    /// 0: the airport owns it from the start.
+    pub cost: u32,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Opening {
+    pub cell: Cell,
+    pub dir: Dir,
+}
+
+/// All times are seconds after the airport opens in the morning.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FlightDef {
+    /// Two letters painted on bags and signs.
+    pub code: String,
+    pub number: String,
+    pub to: String,
+    pub color: String,
+    pub symbol: u8,
+    pub airline: String,
+    pub source: u8,
+    pub stand: u8,
+    /// First and last bag at the check-in desk.
+    pub checkin: (u32, u32),
+    /// The chute takes bags from `open` to `close`.
+    pub open: u32,
+    pub close: u32,
+    pub bags: u32,
+    pub mix: BTreeMap<BagKind, u32>,
+    /// Percent of bags with a priority tag.
+    #[serde(default)]
+    pub priority: u32,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ContractDef {
+    pub id: String,
+    pub airline: String,
+    pub flights: Vec<String>,
+    /// Offered from this day on.
+    pub day: u32,
+    /// Percent of bags that have to make it.
+    pub target: u32,
+    /// Money for every day on target.
+    pub reward: u32,
+    pub stamps: u32,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Medals {
+    /// Thousandths of bags delivered on time, bronze to gold.
+    pub on_time: [u32; 3],
+    /// Bags per hundred tiles.
+    pub compact: [u32; 3],
+    /// Energy per bag, bronze to gold, so falling.
+    pub energy: [u32; 3],
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Airport {
+    pub id: String,
+    pub size: (i16, i16),
+    pub security: bool,
+    /// Length of the day, and what the clock shows at both ends (minutes after midnight).
+    pub day_seconds: u32,
+    pub clock: (u32, u32),
+    pub money: u32,
+    /// Paid for each delivered bag.
+    pub fee: u32,
+    pub parcels: Vec<Parcel>,
+    #[serde(default)]
+    pub solid: Vec<Area>,
+    pub sources: Vec<Opening>,
+    pub stands: Vec<Opening>,
+    /// Parts that can be built from the first day.
+    pub parts: Vec<PartKind>,
+    /// Groups of parts that stamps unlock, one group per stamp.
+    pub unlocks: Vec<Vec<PartKind>>,
+    pub flights: Vec<FlightDef>,
+    pub contracts: Vec<ContractDef>,
+    /// Contracts signed before the first morning, and what the last engineer left behind.
+    pub signed: Vec<String>,
+    #[serde(default)]
+    pub built: Vec<PartSpec>,
+    /// Contracts on target on one day that finish the airport.
+    pub goal: u32,
+    pub medals: Medals,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct Content {
+    pub parts: BTreeMap<PartKind, PartInfo>,
+    pub bags: BTreeMap<BagKind, BagInfo>,
+    pub airlines: BTreeMap<String, Airline>,
+    pub airport: Airport,
+}
+
+impl Content {
+    /// `parts`, `bags`, `airlines` and one airport, each a JSON text.
+    pub fn parse(parts: &str, bags: &str, airlines: &str, airport: &str) -> Result<Self, String> {
+        fn read<T: serde::de::DeserializeOwned>(name: &str, text: &str) -> Result<T, String> {
+            serde_json::from_str(text).map_err(|error| format!("{name}: {error}"))
+        }
+        let content = Self {
+            parts: read("parts", parts)?,
+            bags: read("bags", bags)?,
+            airlines: read("airlines", airlines)?,
+            airport: read("airport", airport)?,
+        };
+        let problems = content.check();
+        if problems.is_empty() { Ok(content) } else { Err(problems.join("\n")) }
+    }
+
+    pub fn part(&self, kind: PartKind) -> &PartInfo {
+        &self.parts[&kind]
+    }
+
+    pub fn bag(&self, kind: BagKind) -> &BagInfo {
+        &self.bags[&kind]
+    }
+
+    pub fn contract(&self, id: &str) -> Option<&ContractDef> {
+        self.airport.contracts.iter().find(|contract| contract.id == id)
+    }
+
+    pub fn flight_id(&self, code: &str) -> Option<u8> {
+        self.airport.flights.iter().position(|flight| flight.code == code).map(|id| id as u8)
+    }
+
+    pub fn day_ticks(&self) -> u32 {
+        seconds(self.airport.day_seconds)
+    }
+
+    /// Problems in the data, empty when it is fine.
+    pub fn check(&self) -> Vec<String> {
+        let mut problems = Vec::new();
+        for kind in PartKind::ALL {
+            if !self.parts.contains_key(&kind) {
+                problems.push(format!("part {kind:?} has no entry"));
+            }
+        }
+        for kind in BagKind::ALL {
+            match self.bags.get(&kind) {
+                None => problems.push(format!("bag {kind:?} has no entry")),
+                Some(bag) if bag.length < HALF / 2 || bag.length > LONGEST_BAG => {
+                    problems.push(format!("bag {kind:?} has a length no belt can carry"));
+                }
+                Some(_) => {}
+            }
+        }
+        self.check_airport(&mut problems);
+        self.check_flights(&mut problems);
+        self.check_contracts(&mut problems);
+        problems
+    }
+
+    fn check_airport(&self, problems: &mut Vec<String>) {
+        let airport = &self.airport;
+        let (width, height) = airport.size;
+        let inside = |cell: Cell| cell.x >= 0 && cell.y >= 0 && cell.x < width && cell.y < height;
+        for opening in airport.sources.iter().chain(&airport.stands) {
+            if !inside(opening.cell) {
+                problems.push(format!("opening at {:?} is outside", opening.cell));
+            }
+        }
+        if airport.goal as usize > airport.contracts.len() || airport.goal == 0 {
+            problems.push("the goal needs more contracts than there are".into());
+        }
+        if airport.clock.0 >= airport.clock.1 || airport.day_seconds == 0 {
+            problems.push("the day has no length".into());
+        }
+        if !airport.parcels.iter().any(|parcel| parcel.cost == 0) {
+            problems.push("no ground to start on".into());
+        }
+    }
+
+    fn check_flights(&self, problems: &mut Vec<String>) {
+        let airport = &self.airport;
+        if airport.flights.len() > MOST_FLIGHTS {
+            problems.push(format!("more than {MOST_FLIGHTS} flights"));
+        }
+        let mut codes = BTreeSet::new();
+        for flight in &airport.flights {
+            let code = &flight.code;
+            if code.chars().count() != 2 || !codes.insert(code) {
+                problems.push(format!("flight code {code} is not two letters or used twice"));
+            }
+            if !self.airlines.contains_key(&flight.airline) {
+                problems.push(format!("flight {code}: unknown airline"));
+            }
+            if flight.source as usize >= airport.sources.len()
+                || flight.stand as usize >= airport.stands.len()
+            {
+                problems.push(format!("flight {code}: no such hall or stand"));
+            }
+            let ordered = flight.checkin.0 < flight.checkin.1
+                && flight.checkin.1 < flight.close
+                && flight.open < flight.close
+                && flight.close < airport.day_seconds;
+            if !ordered {
+                problems.push(format!("flight {code}: times out of order"));
+            }
+            if flight.bags == 0 || flight.mix.values().sum::<u32>() == 0 {
+                problems.push(format!("flight {code}: nothing to load"));
+            }
+        }
+        for (index, a) in airport.flights.iter().enumerate() {
+            for b in &airport.flights[index + 1..] {
+                let apart = a.close <= b.open || b.close <= a.open;
+                if a.stand == b.stand && !apart {
+                    problems.push(format!("{} and {} share stand {}", a.code, b.code, a.stand));
+                }
+            }
+        }
+    }
+
+    fn check_contracts(&self, problems: &mut Vec<String>) {
+        let mut taken = BTreeSet::new();
+        for contract in &self.airport.contracts {
+            for code in &contract.flights {
+                if self.flight_id(code).is_none() || !taken.insert(code) {
+                    problems.push(format!("contract {}: flight {code} is wrong", contract.id));
+                }
+            }
+            if contract.target > 100 || contract.flights.is_empty() {
+                problems.push(format!("contract {} cannot be judged", contract.id));
+            }
+        }
+        for id in &self.airport.signed {
+            if self.contract(id).is_none() {
+                problems.push(format!("signed contract {id} does not exist"));
+            }
+        }
+    }
+}

@@ -1,0 +1,219 @@
+//! Money, contracts, stamps and what they unlock: everything between two days.
+
+use std::collections::BTreeSet;
+
+use serde::{Deserialize, Serialize};
+
+use crate::command::CommandError;
+use crate::content::Content;
+use crate::event::{Event, Loss};
+use crate::flight::Flights;
+use crate::part::PartKind;
+use crate::report::{ContractReport, Report, Tally, contract_percent, flight_reports, medals};
+use crate::rng::Rng;
+
+/// Contracts and unlocks are offered in threes.
+pub const OFFERS: usize = 3;
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Signed {
+    pub contract: String,
+    /// On target on the last day.
+    pub met: bool,
+    /// Stamps are paid once.
+    pub stamped: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Books {
+    /// The day that runs or comes next, from 1.
+    pub day: u32,
+    pub money: u32,
+    pub stamps: u32,
+    pub parts: BTreeSet<PartKind>,
+    /// Unlock groups that were taken.
+    pub groups: Vec<usize>,
+    pub signed: Vec<Signed>,
+    /// One contract may be signed per night.
+    pub offers: Vec<String>,
+    pub today: Tally,
+    pub report: Option<Report>,
+    pub finished: bool,
+    /// Best medals so far, see [`Report::medals`].
+    pub medals: [u8; 3],
+}
+
+impl Books {
+    pub fn new(content: &Content) -> Self {
+        let airport = &content.airport;
+        Self {
+            day: 1,
+            money: airport.money,
+            stamps: 0,
+            parts: airport.parts.iter().copied().collect(),
+            groups: Vec::new(),
+            signed: airport.signed.iter().map(|id| Signed::new(id)).collect(),
+            offers: Vec::new(),
+            today: Tally::default(),
+            report: None,
+            finished: false,
+            medals: [0; 3],
+        }
+    }
+
+    /// Books one bag that left.
+    pub fn digest(&mut self, content: &Content, event: &Event) {
+        match event {
+            Event::Delivered { .. } => {
+                self.today.delivered += 1;
+                self.today.income += content.airport.fee;
+                self.money += content.airport.fee;
+            }
+            Event::Lost { reason, .. } => {
+                let fine = fine(content.airport.fee, *reason);
+                *self.today.losses.entry(*reason).or_insert(0) += 1;
+                let paid = fine.min(self.money);
+                self.today.fines += paid;
+                self.money -= paid;
+            }
+            _ => {}
+        }
+    }
+
+    /// Closes the day: judges the contracts, pays rewards, writes the report.
+    pub fn close_day(
+        &mut self,
+        content: &Content,
+        flights: &Flights,
+        tiles: u32,
+        slowest: Option<(crate::grid::Cell, u32)>,
+    ) -> Report {
+        let today = std::mem::take(&mut self.today);
+        let flights = flight_reports(flights);
+        let planned: u32 = flights.iter().map(|flight| flight.planned).sum();
+        let mut contracts = Vec::new();
+        for signed in &mut self.signed {
+            let Some(contract) = content.contract(&signed.contract) else { continue };
+            let percent = contract_percent(content, &flights, &contract.id);
+            signed.met = percent >= contract.target;
+            let stamps = if signed.met && !signed.stamped { contract.stamps } else { 0 };
+            signed.stamped |= signed.met;
+            self.stamps += stamps;
+            let reward = if signed.met { contract.reward } else { 0 };
+            self.money += reward;
+            contracts.push(ContractReport {
+                contract: contract.id.clone(),
+                percent,
+                target: contract.target,
+                met: signed.met,
+                reward,
+                stamps,
+            });
+        }
+        let on_time = today.delivered * 1000 / planned.max(1);
+        let compact = today.delivered * 100 / tiles.max(1);
+        let ticks = u64::from(crate::units::TICKS_PER_SECOND);
+        let energy = (today.energy / ticks / u64::from(today.delivered.max(1))) as u32;
+        let met = contracts.iter().filter(|contract| contract.met).count() as u32;
+        let goal_reached = met >= content.airport.goal;
+        let earned = if goal_reached {
+            medals(&content.airport.medals, on_time, compact, energy)
+        } else {
+            [0; 3]
+        };
+        for (best, now) in self.medals.iter_mut().zip(earned) {
+            *best = now.max(*best);
+        }
+        self.finished |= goal_reached;
+        let report = Report {
+            day: self.day,
+            planned,
+            delivered: today.delivered,
+            losses: today.losses,
+            income: today.income,
+            fines: today.fines,
+            rewards: contracts.iter().map(|contract| contract.reward).sum(),
+            flights,
+            contracts,
+            slowest,
+            on_time,
+            compact,
+            energy,
+            medals: earned,
+            goal_reached,
+        };
+        self.report = Some(report.clone());
+        self.day += 1;
+        report
+    }
+
+    /// Three contracts for tonight, drawn from everything that is open by now.
+    pub fn draw_offers(&mut self, content: &Content, seed: u64) {
+        let mut open: Vec<&crate::content::ContractDef> = content
+            .airport
+            .contracts
+            .iter()
+            .filter(|contract| contract.day <= self.day && !self.has_signed(&contract.id))
+            .collect();
+        Rng::stream(seed, &[2, u64::from(self.day)]).shuffle(&mut open);
+        open.truncate(OFFERS);
+        open.sort_by_key(|contract| contract.day);
+        self.offers = open.into_iter().map(|contract| contract.id.clone()).collect();
+    }
+
+    pub fn has_signed(&self, id: &str) -> bool {
+        self.signed.iter().any(|signed| signed.contract == id)
+    }
+
+    pub fn sign(&mut self, id: &str) -> Result<(), CommandError> {
+        if !self.offers.iter().any(|offer| offer == id) {
+            return Err(CommandError::NotOffered);
+        }
+        self.offers.clear();
+        self.signed.push(Signed::new(id));
+        Ok(())
+    }
+
+    /// Unlock groups on offer: the same three until one is taken.
+    pub fn choices(&self, content: &Content, seed: u64) -> Vec<usize> {
+        let mut open: Vec<usize> = (0..content.airport.unlocks.len())
+            .filter(|group| !self.groups.contains(group))
+            .collect();
+        Rng::stream(seed, &[3, self.groups.len() as u64]).shuffle(&mut open);
+        open.truncate(OFFERS);
+        open.sort_unstable();
+        open
+    }
+
+    pub fn unlock(
+        &mut self,
+        content: &Content,
+        seed: u64,
+        group: usize,
+    ) -> Result<(), CommandError> {
+        if self.stamps == 0 || !self.choices(content, seed).contains(&group) {
+            return Err(CommandError::NotOffered);
+        }
+        self.stamps -= 1;
+        self.groups.push(group);
+        self.parts.extend(&content.airport.unlocks[group]);
+        Ok(())
+    }
+}
+
+impl Signed {
+    fn new(id: &str) -> Self {
+        Self { contract: id.to_owned(), met: false, stamped: false }
+    }
+}
+
+/// What a lost bag costs, as a multiple of the fee for a delivered one.
+fn fine(fee: u32, reason: Loss) -> u32 {
+    fee * match reason {
+        // Lost and found sorts it out: the cheapest way to fail.
+        Loss::GivenUp => 1,
+        Loss::Late | Loss::LeftBehind => 2,
+        Loss::WrongChute | Loss::Unscreened => 3,
+        Loss::WrongPlane => 4,
+    }
+}

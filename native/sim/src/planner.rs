@@ -1,0 +1,172 @@
+//! Turns gestures into parts: a drag becomes belts with the right directions, crossings and
+//! diverters. Nothing here changes the airport; the result goes into an edit command.
+
+use crate::grid::{Cell, Dir};
+use crate::layout::Layout;
+use crate::part::{PartKind, PartSpec};
+use crate::shape::{BeltShape, belt_shape};
+
+/// Cells from `from` to `to` with one bend. `across_first` picks which leg comes first.
+pub fn route(from: Cell, to: Cell, across_first: bool) -> Vec<Cell> {
+    let corner = if across_first { Cell::new(to.x, from.y) } else { Cell::new(from.x, to.y) };
+    let mut cells = vec![from];
+    for goal in [corner, to] {
+        let mut at = cells[cells.len() - 1];
+        while at != goal {
+            let dir = if at.x != goal.x {
+                if goal.x > at.x { Dir::East } else { Dir::West }
+            } else if goal.y > at.y {
+                Dir::South
+            } else {
+                Dir::North
+            };
+            at = at.step(dir);
+            cells.push(at);
+        }
+    }
+    cells
+}
+
+/// Belts along `path`. `fallback` is the direction of a single tile.
+///
+/// - Crossing a belt at a right angle makes a crossing.
+/// - Ending on something that takes bags connects to it and leaves it alone.
+/// - Starting on the loose end of a belt continues it.
+/// - Starting on the side of a running belt puts a diverter there.
+/// - One-tile machines that already point the right way are kept.
+pub fn belts(layout: &Layout, kind: PartKind, path: &[Cell], fallback: Dir) -> Vec<PartSpec> {
+    let mut place = Vec::new();
+    for (index, cell) in path.iter().enumerate() {
+        let came = index.checked_sub(1).and_then(|before| path[before].dir_to(*cell));
+        let goes = path.get(index + 1).and_then(|next| cell.dir_to(*next));
+        let dir = goes.or(came).unwrap_or(fallback);
+        let first = index == 0 && path.len() > 1;
+        let last = index + 1 == path.len() && index > 0;
+        let Some(part) = layout.part_at(*cell) else {
+            place.push(PartSpec::new(kind, *cell, dir));
+            continue;
+        };
+        let spec = &part.spec;
+        if first {
+            place.extend(start_on(layout, kind, spec, dir));
+            continue;
+        }
+        if last && came.is_some_and(|came| takes_from(spec, *cell, came.back())) {
+            continue;
+        }
+        let straight = came.is_none() || goes.is_none() || came == goes;
+        if spec.kind.is_belt() {
+            let crossing = came == goes
+                && came.is_some_and(|came| came != spec.dir && came != spec.dir.back())
+                && belt_shape(layout, spec) == BeltShape::Straight;
+            if crossing {
+                let mirror = came == Some(spec.dir.left());
+                place.push(PartSpec::new(PartKind::Crossing, *cell, spec.dir).mirrored(mirror));
+            } else {
+                place.push(PartSpec::new(kind, *cell, dir));
+            }
+            continue;
+        }
+        let kept =
+            straight && (spec.dir == dir && spec.kind.size() == (1, 1) || carries(spec, dir));
+        if !kept {
+            // A machine is in the way. The belt stops in front of it.
+            break;
+        }
+    }
+    place
+}
+
+/// Whether `spec` takes bags that come over side `side` of `cell`.
+fn takes_from(spec: &PartSpec, cell: Cell, side: Dir) -> bool {
+    spec.entries().iter().any(|port| port.cell == cell && port.side == side)
+}
+
+/// Whether a crossing already has a lane in this direction.
+fn carries(spec: &PartSpec, dir: Dir) -> bool {
+    let second = if spec.mirror { spec.dir.left() } else { spec.dir.right() };
+    spec.kind == PartKind::Crossing && (dir == spec.dir || dir == second)
+}
+
+fn start_on(layout: &Layout, kind: PartKind, spec: &PartSpec, dir: Dir) -> Option<PartSpec> {
+    if !spec.kind.is_belt() || spec.dir == dir {
+        return None;
+    }
+    let leads_on = layout.taker(spec.exits()[0]).is_some();
+    let sideways = dir != spec.dir.back();
+    if leads_on && sideways && belt_shape(layout, spec) == BeltShape::Straight {
+        let mirror = dir == spec.dir.left();
+        return Some(PartSpec::new(PartKind::Diverter, spec.cell, spec.dir).mirrored(mirror));
+    }
+    (!leads_on && sideways).then(|| PartSpec::new(kind, spec.cell, dir))
+}
+
+/// A closed sorter loop along the edge of the rectangle between two corners. Empty when the
+/// rectangle is thinner than two tiles.
+pub fn ring(a: Cell, b: Cell, clockwise: bool) -> Vec<PartSpec> {
+    let (left, right) = (a.x.min(b.x), a.x.max(b.x));
+    let (top, bottom) = (a.y.min(b.y), a.y.max(b.y));
+    if left == right || top == bottom {
+        return Vec::new();
+    }
+    let mut specs = Vec::new();
+    let mut track = |x: i16, y: i16, dir: Dir| {
+        specs.push(PartSpec::new(PartKind::SorterTrack, Cell::new(x, y), dir));
+    };
+    if clockwise {
+        (left..right).for_each(|x| track(x, top, Dir::East));
+        (top..bottom).for_each(|y| track(right, y, Dir::South));
+        (left + 1..=right).rev().for_each(|x| track(x, bottom, Dir::West));
+        (top + 1..=bottom).rev().for_each(|y| track(left, y, Dir::North));
+    } else {
+        (left + 1..=right).rev().for_each(|x| track(x, top, Dir::West));
+        (top..bottom).for_each(|y| track(left, y, Dir::South));
+        (left..right).for_each(|x| track(x, bottom, Dir::East));
+        (top + 1..=bottom).rev().for_each(|y| track(right, y, Dir::North));
+    }
+    specs
+}
+
+/// A machine at `cell`. On a belt it takes over the direction of the belt, and its side exit
+/// points at whatever already waits for bags there.
+pub fn machine(layout: &Layout, kind: PartKind, cell: Cell, dir: Dir, mirror: bool) -> PartSpec {
+    let under = layout.part_at(cell).map(|part| &part.spec);
+    let inline = under.filter(|spec| {
+        let one_tile = spec.kind.size() == (1, 1) && !spec.kind.is_fixed();
+        let fits = if kind == PartKind::SorterExit {
+            spec.kind.is_track()
+        } else {
+            !spec.kind.is_track() && spec.kind != PartKind::Crossing
+        };
+        one_tile && fits
+    });
+    let dir = inline.map_or(dir, |spec| spec.dir);
+    let spec = PartSpec::new(kind, cell, dir);
+    let has_side = matches!(kind, PartKind::Diverter | PartKind::Scanner | PartKind::SorterExit);
+    if !has_side {
+        return spec.mirrored(mirror && kind == PartKind::Crossing);
+    }
+    let waits = |mirror: bool| {
+        let (slot, _) = spec.clone().mirrored(mirror).exit_side();
+        let ports = spec.clone().mirrored(mirror).exits();
+        ports.into_iter().filter(|port| port.slot == slot).any(|port| layout.taker(port).is_some())
+    };
+    let other = !waits(mirror) && waits(!mirror);
+    spec.mirrored(mirror != other)
+}
+
+/// Copies parts so that `anchor` lands on `target`, turned right `turns` times around it.
+pub fn moved(specs: &[PartSpec], anchor: Cell, target: Cell, turns: usize) -> Vec<PartSpec> {
+    specs
+        .iter()
+        .map(|spec| {
+            let (mut x, mut y) = (spec.cell.x - anchor.x, spec.cell.y - anchor.y);
+            let mut dir = spec.dir;
+            for _ in 0..turns % 4 {
+                (x, y) = (-y, x);
+                dir = dir.right();
+            }
+            PartSpec { cell: Cell::new(target.x + x, target.y + y), dir, ..spec.clone() }
+        })
+        .collect()
+}
