@@ -1,5 +1,7 @@
-//! The plan of a baggage hall without a sorter loop: one belt that passes below all gates, with
-//! a diverter at each of them. Bags that come before their gate opens wait in a fan of racks.
+//! The plan of a baggage hall without a sorter loop: a main belt that passes below all gates,
+//! with a diverter at each of them. Bags that come before their gate opens wait in a fan of racks,
+//! several racks deep where the floor is large. Busy airports have a main belt for each check-in
+//! hall, one below the other; the ways up to the gates cross those above.
 //!
 //! ```text
 //!        gate            gate
@@ -13,7 +15,9 @@
 //! ```
 
 use std::cmp::Ordering;
+use std::collections::BTreeSet;
 
+use sim::bag::Nature;
 use sim::grid::{Cell, Dir};
 use sim::part::{PartKind, PartSpec};
 use sim::rule::{Rule, Status};
@@ -21,16 +25,20 @@ use sim::world::World;
 
 use crate::bot;
 
-/// Row of the main belt: far enough down for a fan of racks between it and a gate.
-pub const MAIN_ROW: i16 = 9;
-/// Rows of a fan: where bags are shared out, where the racks start, where they meet again.
-const SHARE: i16 = MAIN_ROW - 2;
-const RACKS: i16 = SHARE - 1;
+/// Row where the bags of a fan meet again below their gate.
 const GATHER: i16 = 1;
+/// Fields a rack is long.
+const RACK_LENGTH: i16 = 5;
+/// Rows from one main belt to the next: the lost and found for late bags stands between them.
+const NEXT_MAIN: i16 = 3;
+/// Column where the bags of the halls turn to their main belt.
+const START: i16 = 2;
 /// Racks of a fan on each side of the one in the middle.
 const MOST_ON_A_SIDE: i16 = 3;
 /// Bags that surely fit into one rack.
 pub const RACK: usize = 18;
+/// Rows of an airport that a fan of one rack and everything below it need.
+const SHALLOW: i16 = 13;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Style {
@@ -39,12 +47,46 @@ pub struct Style {
     pub branch: PartKind,
     /// Racks for bags that come before their gate opens.
     pub racks: bool,
+    /// How many racks stand one behind the other in a column of a fan.
+    pub depth: i16,
+    /// A main belt for each check-in hall instead of one for all.
+    pub split: bool,
+}
+
+impl Style {
+    /// Row of the first main belt: far enough down for a fan between it and a gate.
+    pub fn main_row(self) -> i16 {
+        GATHER + self.depth * RACK_LENGTH + 3
+    }
+
+    fn row_of(self, main: usize) -> i16 {
+        self.main_row() + main as i16 * NEXT_MAIN
+    }
+
+    /// Row of a fan where bags are shared out. The racks start right above it.
+    fn share_row(self) -> i16 {
+        self.main_row() - 2
+    }
+
+    fn rack_rows(self) -> impl Iterator<Item = i16> {
+        (0..self.depth).map(move |step| self.share_row() - 1 - step * RACK_LENGTH)
+    }
+}
+
+/// The deepest fan that leaves room for the rest of the machine.
+pub fn deepest(world: &World) -> i16 {
+    let (_, height) = world.layout.size();
+    ((height - SHALLOW) / RACK_LENGTH).max(1)
 }
 
 /// Flights that share the racks of a gate because they never wait at the same time.
 #[derive(Clone, Debug, Default)]
 pub struct Group {
     pub flights: Vec<u8>,
+    /// The main belt they come on.
+    pub main: usize,
+    /// Some of its bags do not fit into a rack.
+    pub wide: bool,
     /// Most bags of one flight that are here before it opens.
     pub early: usize,
 }
@@ -72,31 +114,63 @@ impl Gate {
     }
 }
 
-pub fn gates(world: &World) -> Vec<Gate> {
+pub fn gates(world: &World, style: Style) -> Vec<Gate> {
     let stands = world.content.airport.stands.iter().enumerate();
     stands
-        .map(|(stand, opening)| Gate { x: opening.cell.x, groups: groups_at(world, stand as u8) })
+        .map(|(stand, opening)| Gate {
+            x: opening.cell.x,
+            groups: groups_at(world, style, stand as u8),
+        })
         .filter(|gate| !gate.groups.is_empty())
         .collect()
 }
 
-fn groups_at(world: &World, stand: u8) -> Vec<Group> {
+fn groups_at(world: &World, style: Style, stand: u8) -> Vec<Group> {
     let on_stand = world.flights.active().filter(|(_, flight)| flight.stand == stand);
     let mut flights: Vec<u8> = on_stand.map(|(id, _)| id).collect();
     flights.sort_by_key(|id| world.flights.get(*id).open);
-    let wait_together = flights.windows(2).any(|pair| {
+    let halls = halls(world);
+    let main = |id: u8| {
+        let hall = world.flights.get(id).source as usize;
+        halls.iter().position(|other| *other == hall).filter(|_| style.split).unwrap_or(0)
+    };
+    let mains: BTreeSet<usize> = flights.iter().map(|id| main(*id)).collect();
+    let mut groups: Vec<Group> = Vec::new();
+    if mains.len() > 1 {
+        groups.extend(mains.iter().map(|main| Group { main: *main, ..Group::default() }));
+    } else {
+        let first = mains.first().copied().unwrap_or(0);
+        let halves = if wait_together(world, &flights) { 2 } else { 1 };
+        groups.resize(halves.min(flights.len()), Group { main: first, ..Group::default() });
+    }
+    for (turn, id) in flights.into_iter().enumerate() {
+        let index = if mains.len() > 1 {
+            groups.iter().position(|group| group.main == main(id)).unwrap_or(0)
+        } else {
+            turn % groups.len()
+        };
+        let group = &mut groups[index];
+        group.flights.push(id);
+        group.early = group.early.max(early_bags(world, id));
+        let kinds = world.content.airport.flights[id as usize].mix.keys();
+        group.wide |= kinds.into_iter().any(|kind| world.content.bag(*kind).nature == Nature::Wide);
+    }
+    groups
+}
+
+/// Whether bags of the next flight come before the one before it has left.
+fn wait_together(world: &World, flights: &[u8]) -> bool {
+    flights.windows(2).any(|pair| {
         let next = world.flights.get(pair[1]);
         let first = next.arrivals.first().map_or(next.open, |arrival| arrival.tick);
         first < world.flights.get(pair[0]).close
-    });
-    let halves = if wait_together { 2 } else { 1 };
-    let mut groups = vec![Group::default(); halves.min(flights.len())];
-    for (turn, id) in flights.into_iter().enumerate() {
-        let group = &mut groups[turn % halves];
-        group.flights.push(id);
-        group.early = group.early.max(early_bags(world, id));
-    }
-    groups
+    })
+}
+
+/// The check-in halls that are used today, from north to south.
+fn halls(world: &World) -> Vec<usize> {
+    let used = |hall: &usize| world.flights.active().any(|(_, f)| f.source as usize == *hall);
+    (0..world.content.airport.sources.len()).filter(used).collect()
 }
 
 pub fn early_bags(world: &World, flight: u8) -> usize {
@@ -131,17 +205,16 @@ pub fn put(place: &mut Vec<PartSpec>, spec: PartSpec) {
 }
 
 pub fn draw(world: &World, style: Style) -> Vec<PartSpec> {
-    let mut place = branches(world, style, 3);
-    let halls = world.content.airport.sources.iter().enumerate();
-    let used = |hall: usize| world.flights.active().any(|(_, f)| f.source as usize == hall);
-    for (_, opening) in halls.filter(|(hall, _)| used(*hall)) {
-        let y = opening.cell.y;
-        for spec in leg(style.main, &[(1, y), (2, y), (2, MAIN_ROW)]) {
+    let mut place = branches(world, style, START + 1);
+    for (index, hall) in halls(world).into_iter().enumerate() {
+        let y = world.content.airport.sources[hall].cell.y;
+        let row = style.row_of(if style.split { index } else { 0 });
+        for spec in leg(style.main, &[(1, y), (START, y), (START, row)]) {
             put(&mut place, spec);
         }
+        put(&mut place, PartSpec::new(style.main, Cell::new(START, row), Dir::East));
     }
-    place.push(PartSpec::new(style.main, Cell::new(2, MAIN_ROW), Dir::East));
-    if style.racks { with_fans(world, place, style.branch) } else { place }
+    if style.racks { with_fans(world, place, style) } else { place }
 }
 
 /// Column behind the last diverter of the main belt.
@@ -149,35 +222,52 @@ pub fn end_of_main(gates: &[Gate]) -> i16 {
     gates.iter().map(|gate| gate.last_column() + 1).max().unwrap_or(0)
 }
 
-/// The main belt from column `start` on, with a reader first, the way out for late bags, and
+/// The main belts from column `start` on, with a reader first, the way out for late bags, and
 /// a branch below each gate that is used today.
 pub fn branches(world: &World, style: Style, start: i16) -> Vec<PartSpec> {
-    let gates = gates(world);
+    let gates = gates(world, style);
     let Some(first) = gates.iter().map(|gate| gate.x).min() else { return Vec::new() };
     let end = end_of_main(&gates);
-    let mut place = leg(style.main, &[(start, MAIN_ROW), (end, MAIN_ROW)]);
-    put(&mut place, PartSpec::new(PartKind::Reader, Cell::new(start, MAIN_ROW), Dir::East));
-    if start + 1 < first {
-        let late = Rule::status(Status::Late);
-        let way_out = PartSpec::new(PartKind::Diverter, Cell::new(start + 1, MAIN_ROW), Dir::East);
-        put(&mut place, way_out.with_rule(late));
-        let lost = Cell::new(start + 1, MAIN_ROW + 1);
-        place.push(PartSpec::new(PartKind::LostFound, lost, Dir::South));
+    let used: BTreeSet<usize> =
+        gates.iter().flat_map(|gate| &gate.groups).map(|group| group.main).collect();
+    let mut place = Vec::new();
+    for main in &used {
+        place.extend(main_belt(style, style.row_of(*main), start, first, end));
     }
-    place.push(PartSpec::new(PartKind::LostFound, Cell::new(end, MAIN_ROW), Dir::East));
     for gate in gates {
-        place.extend(leg(style.branch, &[(gate.x, MAIN_ROW - 1), (gate.x, 0)]));
+        let top = style.main_row() - 1;
+        place.extend(leg(style.branch, &[(gate.x, top), (gate.x, 0)]));
         for (index, group) in gate.groups.iter().enumerate() {
             let x = gate.column(index);
             if index > 0 {
-                let way = [(x, MAIN_ROW - 1), (x, GATHER), (gate.x, GATHER)];
+                let way = [(x, top), (x, GATHER), (gate.x, GATHER)];
                 place.extend(leg(style.branch, &way));
             }
-            let turn_off = PartSpec::new(PartKind::Diverter, Cell::new(x, MAIN_ROW), Dir::East);
+            let row = style.row_of(group.main);
+            place.extend(leg(style.branch, &[(x, row - 1), (x, top)]));
+            for main in used.iter().filter(|main| **main < group.main) {
+                let over =
+                    PartSpec::new(PartKind::Crossing, Cell::new(x, style.row_of(*main)), Dir::East);
+                put(&mut place, over.mirrored(true));
+            }
+            let turn_off = PartSpec::new(PartKind::Diverter, Cell::new(x, row), Dir::East);
             let rule = Rule::flights(group.flights.clone());
             put(&mut place, turn_off.mirrored(true).with_rule(rule));
         }
     }
+    place
+}
+
+fn main_belt(style: Style, row: i16, start: i16, first_gate: i16, end: i16) -> Vec<PartSpec> {
+    let mut place = leg(style.main, &[(start, row), (end, row)]);
+    put(&mut place, PartSpec::new(PartKind::Reader, Cell::new(start, row), Dir::East));
+    if start + 1 < first_gate {
+        let way_out = PartSpec::new(PartKind::Diverter, Cell::new(start + 1, row), Dir::East);
+        put(&mut place, way_out.with_rule(Rule::status(Status::Late)));
+        let lost = Cell::new(start + 1, row + 1);
+        place.push(PartSpec::new(PartKind::LostFound, lost, Dir::South));
+    }
+    place.push(PartSpec::new(PartKind::LostFound, Cell::new(end, row), Dir::East));
     place
 }
 
@@ -193,16 +283,27 @@ struct Fan {
 }
 
 impl Fan {
-    fn shortage(&self) -> usize {
-        self.early.saturating_sub(self.built * RACK)
+    fn shortage(&self, style: Style) -> usize {
+        self.early.saturating_sub(self.built * RACK * style.depth as usize)
     }
 }
 
-fn fans(world: &World) -> Vec<Fan> {
+/// Fans may grow into columns where `place` has nothing yet.
+fn fans(world: &World, place: &[PartSpec], style: Style) -> Vec<Fan> {
+    let rows = GATHER..=style.share_row();
+    let taken: BTreeSet<i16> = place
+        .iter()
+        .flat_map(PartSpec::cells)
+        .filter(|cell| rows.contains(&cell.y))
+        .map(|cell| cell.x)
+        .collect();
+    let is_free = |x: &i16| {
+        !taken.contains(x) && rows.clone().all(|y| world.layout.is_usable(Cell::new(*x, y)))
+    };
     let can_share = world.books.parts.contains(&PartKind::Splitter);
     let most = if can_share { MOST_ON_A_SIDE } else { 0 };
     let mut fans = Vec::new();
-    for gate in gates(world) {
+    for gate in gates(world, style) {
         for (index, group) in gate.groups.iter().enumerate() {
             let feed = gate.column(index);
             let steps = 1..=most;
@@ -211,8 +312,10 @@ fn fans(world: &World) -> Vec<Fan> {
                 (_, 0) => steps.map(|step| feed - step).collect(),
                 _ => steps.map(|step| feed + step).collect(),
             };
-            let is_land = |x: &i16| world.layout.is_usable(Cell::new(*x, RACKS));
-            let columns = std::iter::once(feed).chain(columns.into_iter().take_while(is_land));
+            if group.wide {
+                continue;
+            }
+            let columns = std::iter::once(feed).chain(columns.into_iter().filter(is_free));
             fans.push(Fan {
                 gate: gate.x,
                 feed,
@@ -226,32 +329,41 @@ fn fans(world: &World) -> Vec<Fan> {
 }
 
 /// Adds racks where most bags have to wait, as many as there is money for.
-pub fn with_fans(world: &World, place: Vec<PartSpec>, belt: PartKind) -> Vec<PartSpec> {
-    let mut fans = fans(world);
+pub fn with_fans(world: &World, place: Vec<PartSpec>, style: Style) -> Vec<PartSpec> {
+    let mut fans = fans(world, &place, style);
     let mut best = place.clone();
     loop {
-        let open = fans.iter_mut().filter(|fan| fan.built < fan.columns.len());
-        let Some(neediest) = open.filter(|fan| fan.shortage() > 0).max_by_key(|fan| fan.shortage())
+        let open = (0..fans.len()).filter(|index| fans[*index].built < fans[*index].columns.len());
+        let Some(index) = open
+            .filter(|index| fans[*index].shortage(style) > 0)
+            .max_by_key(|index| fans[*index].shortage(style))
         else {
             return best;
         };
-        neediest.built += 1;
+        fans[index].built += 1;
         let mut wider = place.clone();
         for fan in &fans {
-            add_fan(&mut wider, fan, belt);
+            add_fan(&mut wider, fan, style);
         }
         if world.check(&bot::rebuild(world, wider.clone())).is_err() {
-            return best;
+            // Too dear, or something is in the way: this fan is as wide as it gets.
+            fans[index].built -= 1;
+            let built = fans[index].built;
+            fans[index].columns.truncate(built);
+            continue;
         }
         best = wider;
     }
 }
 
-fn add_fan(place: &mut Vec<PartSpec>, fan: &Fan, belt: PartKind) {
+fn add_fan(place: &mut Vec<PartSpec>, fan: &Fan, style: Style) {
+    let belt = style.branch;
     let columns = &fan.columns[..fan.built];
     for x in columns {
         let x = *x;
-        put(place, PartSpec::new(PartKind::Store, Cell::new(x, RACKS), Dir::North));
+        for row in style.rack_rows() {
+            put(place, PartSpec::new(PartKind::Store, Cell::new(x, row), Dir::North));
+        }
         let outwards = match x.cmp(&fan.feed) {
             Ordering::Less => Dir::West,
             Ordering::Equal => Dir::North,
@@ -262,9 +374,9 @@ fn add_fan(place: &mut Vec<PartSpec>, fan: &Fan, belt: PartKind) {
             _ => columns.contains(&(x + outwards.delta().0)),
         };
         let share = if goes_on {
-            PartSpec::new(PartKind::Splitter, Cell::new(x, SHARE), outwards)
+            PartSpec::new(PartKind::Splitter, Cell::new(x, style.share_row()), outwards)
         } else {
-            PartSpec::new(belt, Cell::new(x, SHARE), Dir::North)
+            PartSpec::new(belt, Cell::new(x, style.share_row()), Dir::North)
         };
         put(place, share);
         let inwards = match x.cmp(&fan.gate) {

@@ -8,10 +8,14 @@ const STEAM_APP_ID: int = 480
 const SUPPORTED_LOCALES: PackedStringArray = ["en", "sk"]
 
 ## Airports in the order a career visits them.
-const AIRPORTS: PackedStringArray = ["puddleton", "alpine_halt"]
+const AIRPORTS: PackedStringArray = ["puddleton", "alpine_halt", "costa_mirage"]
 
 ## Achievement api names exactly as created in Steamworks.
 const ACHIEVEMENT_FIRST_DAY: String = "ACH_FIRST_DAY"
 const ACHIEVEMENT_CLEAN_DAY: String = "ACH_CLEAN_DAY"
-const ACHIEVEMENT_PUDDLETON: String = "ACH_PUDDLETON"
-const ACHIEVEMENT_SECURITY: String = "ACH_SECURITY"
+## For reaching the goal of an airport.
+const ACHIEVEMENT_AIRPORTS: Dictionary[String, String] = {
+	"puddleton": "ACH_PUDDLETON",
+	"alpine_halt": "ACH_SECURITY",
+	"costa_mirage": "ACH_HIGH_SEASON",
+}

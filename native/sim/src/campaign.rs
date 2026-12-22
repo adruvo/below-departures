@@ -4,6 +4,7 @@ use std::collections::BTreeSet;
 
 use serde::{Deserialize, Serialize};
 
+use crate::bag::Nature;
 use crate::command::CommandError;
 use crate::content::Content;
 use crate::event::{Event, Loss};
@@ -182,6 +183,20 @@ impl Books {
         open.truncate(OFFERS);
         open.sort_by_key(|contract| contract.day);
         self.offers = open.into_iter().map(|contract| contract.id.clone()).collect();
+    }
+
+    /// Whether the rule of such a bag can be broken here, with the parts the player has.
+    pub fn can_go_wrong(&self, content: &Content, nature: Nature) -> bool {
+        let has = |kind: PartKind| self.parts.contains(&kind);
+        match nature {
+            Nature::Plain => false,
+            Nature::Long => has(PartKind::ExpressBelt) || has(PartKind::SorterTrack),
+            Nature::Wide => has(PartKind::Store),
+            Nature::Fragile => has(PartKind::SorterExit),
+            Nature::Alive => content.airport.cold,
+            Nature::Sealed => content.airport.security,
+            Nature::Soft => has(PartKind::Diverter),
+        }
     }
 
     pub fn has_signed(&self, id: &str) -> bool {

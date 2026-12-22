@@ -6,6 +6,9 @@ use std::sync::Arc;
 use prover::bot::{self, Wish};
 use sim::content::Content;
 
+/// Days within which the bot has to reach every goal.
+const DAYS: u32 = 16;
+
 fn content(airport: &str) -> Arc<Content> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
     let read = |path: &str| std::fs::read_to_string(root.join(path)).expect("content files exist");
@@ -21,7 +24,7 @@ fn each_contract_is_met(airport: &str, seed: u64) {
     for contract in &content.airport.contracts {
         let is_won = |keeps_room: &bool| {
             let wish = Wish { contract: &contract.id, keeps_room: *keeps_room };
-            let career = bot::play(Arc::clone(&content), seed, Some(wish), 16);
+            let career = bot::play(Arc::clone(&content), seed, Some(wish), DAYS);
             let mut reports = career.reports.iter().flat_map(|report| &report.contracts);
             reports.any(|report| report.contract == contract.id && report.met)
         };
@@ -46,10 +49,16 @@ fn every_contract_of_alpine_halt_can_be_won() {
 }
 
 #[test]
-fn both_airports_can_be_finished() {
-    for (airport, days) in [("puddleton", 16), ("alpine_halt", 16)] {
+fn every_contract_of_costa_mirage_can_be_won() {
+    each_contract_is_met("costa_mirage", 1);
+    each_contract_is_met("costa_mirage", 2);
+}
+
+#[test]
+fn all_airports_can_be_finished() {
+    for airport in ["puddleton", "alpine_halt", "costa_mirage"] {
         for seed in 1..=5 {
-            let career = bot::play(content(airport), seed, None, days);
+            let career = bot::play(content(airport), seed, None, DAYS);
             for report in &career.reports {
                 let met = report.contracts.iter().filter(|contract| contract.met).count();
                 println!(

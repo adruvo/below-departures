@@ -264,9 +264,14 @@ impl Flow<'_> {
     }
 
     /// A store lets its first bag go when the chute of that bag is open. Bags without a known
-    /// flight have nothing to wait for.
+    /// flight have nothing to wait for. Stores one behind the other are one long store: only the
+    /// last of them holds bags back.
     fn judge_store(&mut self, part: PartId, bag: BagId) -> Verdict {
         let details = self.bags.get(bag);
+        let ahead = self.lane(part, OUT_FRONT);
+        if ahead.is_some_and(|line| self.network.line(line).rack.is_some()) {
+            return self.pass_front(part);
+        }
         if details.read && self.flights.is_early(details.flight) {
             return Verdict::Wait;
         }

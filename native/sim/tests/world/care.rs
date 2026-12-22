@@ -62,6 +62,30 @@ fn other_bags_wait_in_the_rack_for_their_plane() {
     assert_eq!(table.lost(), []);
 }
 
+#[test]
+fn racks_one_behind_the_other_are_one_long_rack() {
+    let mut content = only(BagKind::Trolley, 9);
+    let late = flight(&mut content, "PH");
+    late.checkin = (1, 10);
+    late.open = 60;
+    late.close = 110;
+    let mut table = Table::new(content);
+    table.belts(BELT, &[(1, 5), (1, 14), (8, 14), (8, 12)]);
+    table.place(vec![
+        at(PartKind::Reader, 4, 14, Dir::East),
+        at(PartKind::Store, 8, 11, Dir::North),
+        at(PartKind::Store, 8, 6, Dir::North),
+        at(BELT, 8, 1, Dir::North),
+    ]);
+    table.open();
+    table.run(50 * 20);
+    let line =
+        table.world.network.line(table.world.layout.part_at(Cell::new(8, 6)).unwrap().lines[0]);
+    assert!(line.items().len() >= 4, "the bags wait in the rack at the gate");
+    table.run_day();
+    assert_eq!(table.lost(), []);
+}
+
 /// A loop with one exit to the gate of PH.
 fn loop_table(kind: BagKind) -> Table {
     let mut table = Table::new(only(kind, 6));

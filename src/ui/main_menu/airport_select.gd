@@ -2,7 +2,8 @@ class_name AirportSelect
 extends Control
 ## All airports of the career with their medals. Finished ones stay playable.
 
-const CARD: Vector2 = Vector2(520.0, 420.0)
+const CARD: Vector2 = Vector2(560.0, 330.0)
+const COLUMNS: int = 2
 
 
 func _ready() -> void:
@@ -17,13 +18,17 @@ func _ready() -> void:
 	add_child(center)
 	var page: VBoxContainer = Ui.column(Ui.panel(center, &"PanelContainer"), 20)
 	Ui.label(page, "SELECT_TITLE", &"HeaderLabel")
-	var row: HBoxContainer = Ui.row(page, 24)
+	var cards: GridContainer = GridContainer.new()
+	cards.columns = COLUMNS
+	for gap: StringName in [&"h_separation", &"v_separation"]:
+		cards.add_theme_constant_override(gap, 20)
+	page.add_child(cards)
 	for id: String in GameConfig.AIRPORTS:
-		_add_card(row, id)
+		_add_card(cards, id)
 	var foot: HBoxContainer = Ui.row(page)
 	foot.alignment = BoxContainer.ALIGNMENT_END
 	Ui.button(foot, "COMMON_BACK", &"SmallButton", _close)
-	var first: Button = row.get_child(0)
+	var first: Button = cards.get_child(0)
 	UiOverlay.focus(first)
 	Juice.fade_in(self, 0.16)
 
@@ -49,8 +54,8 @@ func _add_card(parent: Control, id: String) -> void:
 	var day: Dictionary = {"day": SaveProfile.day(Save.data, id)}
 	Ui.label(card.body, tr("SELECT_DAY").format(day), &"BodyLabel", false)
 	var medals: PackedInt32Array = SaveProfile.medals(Save.data, id)
+	var row: HBoxContainer = Ui.row(card.body, 8)
 	for index: int in medals.size():
-		var row: HBoxContainer = Ui.row(card.body, 8)
 		var picture: TextureRect = Ui.picture(row, Ui.icon("medal"), 36.0)
 		picture.modulate = Color(ReportScreen.MEDAL_COLORS[medals[index]])
 		Ui.label(row, ReportScreen.MEDALS[index], &"DimLabel")

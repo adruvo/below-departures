@@ -121,11 +121,17 @@ contract only when the plan for tomorrow can carry it.
 | Airport | Days to the goal | Open hours at 1x | Most bags below at once | On time on the last day |
 | --- | --- | --- | --- | --- |
 | Puddleton, seeds 1 to 5 | 10 to 11 | 30 to 36 min | 246 to 454 | 99.2 to 100% |
-| Alpine Halt, seeds 1 to 5 | 8 to 11 | 33 to 48 min | 194 to 200 | 94.6 to 99.3% |
+| Alpine Halt, seeds 1 to 5 | 8 to 11 | 33 to 48 min | 189 to 215 | 94.6 to 99.3% |
+| Costa Mirage, seeds 1 to 5 | 12 | 51 to 57 min | 920 to 1184 | 100% |
 
 The crowd comes from waiting, not from more traffic: late flights check in 60 to 100 seconds before
 their gate opens. The sorter loop takes 6.7 bags a second, so the two lower halls together stay below
 that. A rack costs 140, because a good hall needs forty of them.
+
+Costa Mirage pays 1 a bag where Puddleton pays 2, because it has three times as many. Until day 6 the
+bot spends nearly all it earns on racks; after that the money piles up (36,000 on the last day). One
+evening wave checks in at every gate from 180 to 320 seconds and leaves after 326: whoever has too
+few racks sees the queue go back up the hatches. Racks one behind the other work as one long rack.
 
 ## Onboarding
 

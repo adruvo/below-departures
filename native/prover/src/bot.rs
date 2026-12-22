@@ -225,13 +225,22 @@ fn plans(world: &World) -> Vec<Vec<PartSpec>> {
 fn styles(world: &World) -> Vec<Style> {
     let has = |part: &PartKind| world.books.parts.contains(part);
     let belts = [PartKind::Belt, PartKind::FastBelt, PartKind::ExpressBelt];
+    let deepest = comb::deepest(world);
     let mut styles = Vec::new();
     for main in belts.into_iter().filter(has) {
-        for racks in [false, true] {
-            if !racks || has(&PartKind::Store) {
-                styles.push(Style { main, branch: main, racks });
+        let plain = Style { main, branch: main, racks: false, depth: 1, split: false };
+        let mut shapes = vec![plain];
+        if has(&PartKind::Store) {
+            shapes.push(Style { racks: true, ..plain });
+            if deepest > 1 {
+                shapes.push(Style { racks: true, depth: deepest, ..plain });
             }
         }
+        if deepest > 1 && !world.content.airport.security {
+            // Room for a main belt more goes with room for deep fans.
+            shapes.extend(shapes.clone().into_iter().map(|style| Style { split: true, ..style }));
+        }
+        styles.extend(shapes);
     }
     styles
 }

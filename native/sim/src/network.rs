@@ -223,8 +223,9 @@ impl Network {
         let curved = forms.iter().any(|(_, piece)| shape::is_curve(piece));
         let mut line = Line::new(lanes, forms, start, pieces[chain[0]].speed, curved);
         line.power = power;
-        let is_store = |lane: &&LaneRef| layout.part(lane.part).spec.kind == PartKind::Store;
-        line.rack = line.lanes.iter().find(is_store).map(|lane| lane.start);
+        let into_store =
+            |lane: &&LaneRef| lane.enters && layout.part(lane.part).spec.kind == PartKind::Store;
+        line.rack = line.lanes.iter().find(into_store).map(|lane| lane.start);
         if let Some((length, moving, travel)) = known.get(&line.key()) {
             line.travel = *travel;
             line.moving = *length != line.length || *moving;

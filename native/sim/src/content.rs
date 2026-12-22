@@ -174,16 +174,6 @@ impl Content {
         &self.bags[&kind]
     }
 
-    /// Whether the rule of this kind can be broken at this airport.
-    pub fn needs_care(&self, kind: BagKind) -> bool {
-        match self.bag(kind).nature {
-            Nature::Plain => false,
-            Nature::Alive => self.airport.cold,
-            Nature::Sealed => self.airport.security,
-            Nature::Long | Nature::Wide | Nature::Fragile | Nature::Soft => true,
-        }
-    }
-
     pub fn contract(&self, id: &str) -> Option<&ContractDef> {
         self.airport.contracts.iter().find(|contract| contract.id == id)
     }

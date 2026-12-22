@@ -156,10 +156,7 @@ func _on_event(event: Dictionary) -> void:
 		"day_ended":
 			_on_day_ended()
 		"goal_reached":
-			if airport.id == GameConfig.AIRPORTS[0]:
-				Platform.backend.unlock_achievement(GameConfig.ACHIEVEMENT_PUDDLETON)
-			else:
-				Platform.backend.unlock_achievement(GameConfig.ACHIEVEMENT_SECURITY)
+			Platform.backend.unlock_achievement(GameConfig.ACHIEVEMENT_AIRPORTS[airport.id])
 
 
 func _on_day_ended() -> void:

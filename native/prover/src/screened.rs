@@ -17,7 +17,7 @@ use sim::part::{PartKind, PartSpec};
 use sim::world::World;
 
 use crate::bot;
-use crate::comb::{self, MAIN_ROW, Style, leg, put};
+use crate::comb::{self, Style, leg, put};
 
 /// Column where the bags of a hall are shared out, of the scanners, and where all lanes meet.
 const SHARE: i16 = 2;
@@ -46,7 +46,7 @@ pub fn draw(world: &World, style: Style) -> Vec<PartSpec> {
         }
         (halls, place) = (more, wider);
     }
-    if style.racks { comb::with_fans(world, place, style.branch) } else { place }
+    if style.racks { comb::with_fans(world, place, style) } else { place }
 }
 
 fn halls(world: &World) -> Vec<Hall> {
@@ -98,9 +98,9 @@ fn with_lanes(world: &World, style: Style, halls: &[Hall]) -> Vec<PartSpec> {
     }
     let rows = || halls.iter().flat_map(|hall| hall.lanes.iter().copied());
     for end in [rows().min(), rows().max()].into_iter().flatten() {
-        place.extend(leg(style.main, &[(GATHER, end), (GATHER, MAIN_ROW)]));
+        place.extend(leg(style.main, &[(GATHER, end), (GATHER, style.main_row())]));
     }
-    place.push(PartSpec::new(style.main, Cell::new(GATHER, MAIN_ROW), Dir::East));
+    place.push(PartSpec::new(style.main, Cell::new(GATHER, style.main_row()), Dir::East));
     place
 }
 

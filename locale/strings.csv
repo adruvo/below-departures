@@ -13,8 +13,10 @@ SELECT_TITLE,Airports,Letiská
 SELECT_LOCKED,Reach the target rating of the airport before this one.,Najprv dosiahni cieľové hodnotenie na predošlom letisku.
 SELECT_DAY,Day {day},Deň {day}
 AIRPORT_PUDDLETON,Puddleton Regional,Puddleton Regional
-AIRPORT_PUDDLETON_TEXT,"Two check-in halls, five gates, one confused belt.","Dve haly, päť východov a jeden popletený pás."
+AIRPORT_PUDDLETON_TEXT,"Three check-in halls, five gates, one confused belt.","Tri haly, päť východov a jeden popletený pás."
 AIRPORT_ALPINE_HALT,Alpine Halt,Alpine Halt
+AIRPORT_COSTA_MIRAGE,Costa Mirage,Costa Mirage
+AIRPORT_COSTA_MIRAGE_TEXT,"Everybody comes early and leaves at sunset. Racks save the day.","Všetci prídu skoro a odletia pri západe slnka. Zachránia ťa regály."
 AIRPORT_ALPINE_HALT_TEXT,"Long skis, cold huskies, and nothing boards without security.","Dlhé lyže, premrznutí huskyovia a nič neodletí bez kontroly."
 PART_BELT,Belt,Pás
 PART_BELT_TEXT,Drag it from place to place. Curves and junctions come by themselves.,Ťahaj z miesta na miesto. Zákruty a spojenia vzniknú samy.
@@ -257,6 +259,36 @@ CONTRACT_GRAND_SLALOM,Grand slalom,Veľký slalom
 CONTRACT_GRAND_SLALOM_TEXT,"One plane, the whole team, every pair of spare skis.","Jedno lietadlo, celý tím a všetky náhradné lyže."
 CONTRACT_LAST_LIFT,Last lift,Posledný vlek
 CONTRACT_LAST_LIFT_TEXT,It leaves when the lights on the slope go out. Not a minute later.,"Odlieta, keď na svahu zhasnú svetlá. Ani o minútu neskôr."
+CONTRACT_FIRST_CHARTER,First charter,Prvý charter
+CONTRACT_FIRST_CHARTER_TEXT,"Two planes, one long queue and the first sunburn of the season.","Dve lietadlá, jeden dlhý rad a prvé spálené plecia sezóny."
+CONTRACT_PRAM_PARADE,Pram parade,Prehliadka kočíkov
+CONTRACT_PRAM_PARADE_TEXT,"Wide, folded badly and dearly loved. No rack will have them.","Široké, zle zložené a veľmi milované. Do regálu nevojdú."
+CONTRACT_CRUISE_CROWD,Cruise crowd,Výletníci z lode
+CONTRACT_CRUISE_CROWD_TEXT,The ship docks once. Everybody is here at the same minute.,Loď prirazí raz. Všetci sú tu v tej istej minúte.
+CONTRACT_BEACH_TOWELS,Beach towels,Plážové uteráky
+CONTRACT_BEACH_TOWELS_TEXT,They came three hours early to be first. All of them.,"Prišli o tri hodiny skôr, aby boli prví. Všetci."
+CONTRACT_KIDS_CLUB,Kids club,Detský klub
+CONTRACT_KIDS_CLUB_TEXT,Two hundred small bags and one lost giraffe.,Dvesto malých tašiek a jedna stratená žirafa.
+CONTRACT_SILVER_SEASON,Silver season,Strieborná sezóna
+CONTRACT_SILVER_SEASON_TEXT,Packed on Monday for a flight on Friday.,"Zbalené v pondelok, odlet v piatok."
+CONTRACT_SURF_CAMP,Surf camp,Surfový tábor
+CONTRACT_SURF_CAMP_TEXT,"The bags are soft, the sand is everywhere.","Tašky sú mäkké, piesok je všade."
+CONTRACT_SANGRIA_SHUTTLE,Sangria shuttle,Sangriový spoj
+CONTRACT_SANGRIA_SHUTTLE_TEXT,"Leaves on time, lands in a good mood.","Odlieta načas, pristáva v dobrej nálade."
+CONTRACT_BIG_WEDDING,Big wedding,Veľká svadba
+CONTRACT_BIG_WEDDING_TEXT,"One box has the rings. Nobody knows which.","V jednej krabici sú prstene. Nikto nevie v ktorej."
+CONTRACT_HALF_BOARD,Half board,Polpenzia
+CONTRACT_HALF_BOARD_TEXT,"Breakfast, dinner and a very full evening.","Raňajky, večera a veľmi plný večer."
+CONTRACT_FAMILY_MEGA,Big family,Veľká rodina
+CONTRACT_FAMILY_MEGA_TEXT,Three hundred cousins on one booking.,Tristo bratrancov na jednej rezervácii.
+CONTRACT_ALL_INCLUSIVE,All inclusive,Všetko v cene
+CONTRACT_ALL_INCLUSIVE_TEXT,"Everything is included, above all the luggage.","Všetko je v cene, najmä batožina."
+CONTRACT_FLAMENCO_NIGHT,Flamenco night,Noc flamenca
+CONTRACT_FLAMENCO_NIGHT_TEXT,"They stamp their feet when the gate opens late.","Keď sa východ otvorí neskoro, dupú."
+CONTRACT_LAST_SUNSET,Last sunset,Posledný západ slnka
+CONTRACT_LAST_SUNSET_TEXT,One more photo. The bags wait downstairs.,Ešte jedna fotka. Batožina čaká dole.
+CONTRACT_MOONLIGHT_PRAMS,Moonlight prams,Kočíky pri mesiaci
+CONTRACT_MOONLIGHT_PRAMS_TEXT,"They sleep, if the belt keeps moving.","Spia, kým sa pás hýbe."
 SETTINGS_QUALITY,Picture quality,Kvalita obrazu
 SETTINGS_QUALITY_LOW,Low,Nízka
 SETTINGS_QUALITY_MEDIUM,Medium,Stredná

@@ -24,9 +24,10 @@ use sim::units::seconds;
 use sim::world::World;
 
 use crate::bot;
-use crate::comb::{self, Gate, MAIN_ROW, RACK, Style, early_bags, leg, put};
+use crate::comb::{self, Gate, RACK, Style, early_bags, leg, put};
 
-/// One row is left free below the main belt, for its lost and found.
+/// The main belt above the loop, and the loop. One row is left free below the main belt, for its lost and found.
+const MAIN_ROW: i16 = 9;
 const TOP: i16 = MAIN_ROW + 2;
 const BOTTOM: i16 = TOP + 6;
 const LEFT: i16 = 4;
@@ -41,7 +42,12 @@ pub fn draw(world: &World, style: Style) -> Vec<PartSpec> {
         .all(|kind| world.books.parts.contains(kind));
     let right = airport.size.0 - 1;
     let corner = Cell::new(right, BOTTOM + 2);
-    if !is_open || airport.security || !world.layout.is_usable(corner) {
+    if style.main_row() != MAIN_ROW
+        || style.split
+        || !is_open
+        || airport.security
+        || !world.layout.is_usable(corner)
+    {
         return Vec::new();
     }
     let belt = style.main;
@@ -54,7 +60,7 @@ pub fn draw(world: &World, style: Style) -> Vec<PartSpec> {
     put(&mut place, PartSpec::new(belt, Cell::new(LEFT, MAIN_ROW), Dir::East));
     let end = place.iter().position(|spec| spec.kind == PartKind::LostFound);
     end.map(|end| place.remove(end));
-    let gates = comb::gates(world);
+    let gates = comb::gates(world, style);
     let last = comb::end_of_main(&gates);
     place.push(PartSpec::new(PartKind::LostFound, Cell::new(last, MAIN_ROW), Dir::East));
 
@@ -74,7 +80,7 @@ pub fn draw(world: &World, style: Style) -> Vec<PartSpec> {
         place.push(PartSpec::new(belt, Cell::new(x - 1, TOP - 1), Dir::North));
     }
     if style.racks {
-        place = comb::with_fans(world, place, style.branch);
+        place = comb::with_fans(world, place, style);
         for (x, flights) in from_loop {
             add_racks(world, &mut place, x, right, &flights);
         }

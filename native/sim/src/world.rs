@@ -317,7 +317,8 @@ impl World {
                 line.push(first, bag.length, 0, nature);
                 let cell = part.spec.cell;
                 self.motions.push(Motion { cell, what: MotionKind::CheckedIn });
-                if self.content.needs_care(bag.kind) && self.books.today.special.insert(bag.kind) {
+                let can_go_wrong = self.books.can_go_wrong(&self.content, nature);
+                if can_go_wrong && self.books.today.special.insert(bag.kind) {
                     self.events.push(Event::SpecialBag { bag: bag.kind, cell });
                 }
             }

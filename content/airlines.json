@@ -7,5 +7,8 @@
   "edelwings": { "name": "Edelwings", "color": "e5484d" },
   "snowshoe_air": { "name": "Snowshoe Air", "color": "7dc4e8" },
   "husky_hop": { "name": "Husky Hop", "color": "6b7a8f" },
-  "chalet_cargo": { "name": "Chalet Cargo", "color": "a3683a" }
+  "chalet_cargo": { "name": "Chalet Cargo", "color": "a3683a" },
+  "costa_breeze": { "name": "Costa Breeze", "color": "17b3a6" },
+  "flip_flop": { "name": "Flip Flop Air", "color": "ff8a3d" },
+  "sunny_side": { "name": "Sunny Side Jets", "color": "f4c430" }
 }
