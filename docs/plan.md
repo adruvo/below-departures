@@ -28,7 +28,7 @@ Done so far:
 - Alpine Halt is complete: eleven contracts, three check-in halls, heated grates for animals, unlocks,
   goal and medals
 
-- Costa Mirage is complete: fifteen contracts, an evening wave of 1,500 bags that waits in racks,
+- Costa Mirage is complete: fifteen contracts, an evening wave of 2,200 bags that waits in racks,
   prams that fit into none; the bot builds racks several deep and a main belt for each hall
 
 - Old Harbour City is complete: fifteen contracts, two check-in halls on a second floor, lift and
@@ -40,8 +40,10 @@ Done so far:
 
 Open:
 
+- "thousands of bags on screen" is true for one airport so far, and just: Costa Mirage holds 1,300 to
+  1,800 bags at once. Alpine Halt and Old Harbour City stay under 400
 - the bot wins every bag at Costa Mirage: too easy for a machine, unknown for people
-- money piles up in the last third of Alpine Halt, Costa Mirage and Old Harbour City (numbers in
+- money piles up in the last days of Alpine Halt, Costa Mirage and Old Harbour City (numbers in
   gdd.md); it needs something worth buying
 - Fogmoor International, Dune Gate Hub, Aurora North,
   Meridian Intercontinental, each with its new idea (see gdd.md)

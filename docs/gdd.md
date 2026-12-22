@@ -143,13 +143,14 @@ contract only when the plan for tomorrow can carry it.
 | Airport, seeds 1 to 5 | Days to the goal | Open hours at 1x | Most bags below at once | On time on the last day | Least money after building | Money at the end |
 | --- | --- | --- | --- | --- | --- | --- |
 | Puddleton | 10 to 11 | 30 to 36 min | 281 to 473 | 99.2 to 100% | 8 to 64 | 4,500 to 13,100 |
-| Alpine Halt | 8 to 13 | 34 to 58 min | 226 to 355 | 91.7 to 99.3% | 86 to 226 | 16,600 to 42,400 |
-| Costa Mirage | 12 | 51 to 57 min | 920 to 1184 | 100% | 158 to 502 | 35,300 to 42,400 |
-| Old Harbour City | 10 to 13 | 41 to 55 min | 334 to 361 | 97.9 to 99.6% | 19 to 120 | 20,700 to 30,800 |
+| Alpine Halt | 8 to 13 | 34 to 58 min | 226 to 355 | 90.5 to 99.3% | 24 to 126 | 13,500 to 35,200 |
+| Costa Mirage | 12 | 51 to 57 min | 1273 to 1808 | 100% | 20 to 430 | 24,900 to 27,600 |
+| Old Harbour City | 11 to 13 | 46 to 55 min | 334 to 381 | 98.4 to 99.9% | 19 to 120 | 14,300 to 22,700 |
 
 These careers have trouble in them. The bot never ran out of money, but for the first two thirds it
-spends nearly all it has every night, so choosing matters. In the last third money piles up at the three
-later airports and buys nothing: that is a weakness, see plan.md. No career ended with three gold medals,
+spends nearly all it has every night, so choosing matters. In the last days money piles up at the three
+later airports and buys nothing: that is a weakness, see plan.md. Contracts from day 3 on once paid twice
+as much there; halving them moved the days to the goal by at most one and kept money short for two days longer. No career ended with three gold medals,
 the best had two of three, so the medals are a reason to come back.
 
 The crowd comes from waiting, not from more traffic: late flights check in 60 to 100 seconds before
@@ -157,7 +158,7 @@ their gate opens. The sorter loop takes 6.7 bags a second, so the two lower hall
 that. A rack costs 140, because a good hall needs forty of them.
 
 Costa Mirage pays 1 a bag where Puddleton pays 2, because it has three times as many. Until day 6 the
-bot spends nearly all it earns on racks; after that the money piles up (36,000 on the last day). One
+bot spends nearly all it earns on racks; after that it piles up. One
 evening wave checks in at every gate from 180 to 320 seconds and leaves after 326: whoever has too
 few racks sees the queue go back up the hatches. Racks one behind the other work as one long rack.
 

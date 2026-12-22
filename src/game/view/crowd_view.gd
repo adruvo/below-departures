@@ -13,6 +13,9 @@ const GAP: float = 0.62
 const DOOR_X: float = -12.5
 const DESK_X: float = -2.2
 const GATE_Z: float = -3.2
+const AISLE_X: float = DESK_X - 0.7
+## In front of the cups, see CupView. Nobody strolls further north, or they would walk through them.
+const CUPS_Z: float = 2.7
 const STROLLERS: int = 14
 const HIDDEN: Transform3D = Transform3D(
 	Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3(0.0, -50.0, 0.0)
@@ -51,8 +54,8 @@ func set_up(airport: Airport, look: AirportLook) -> void:
 		for step: int in 4:
 			_spots.append(Vector2(-4.0 - step * 2.3, minf(middle + 2.7, airport.size.y - 0.8)))
 	for step: int in int(airport.size.y / 2.6):
-		_spots.append(Vector2(DOOR_X + 0.6 + (step % 3) * 0.7, 1.4 + step * 2.4))
-		_spots.append(Vector2(-3.0 - (step % 4) * 2.2, GATE_Z + 1.2 + (step % 2) * 0.9))
+		_spots.append(Vector2(DOOR_X + 0.6 + (step % 3) * 0.7, CUPS_Z + step * 2.4))
+		_spots.append(Vector2(-3.8 - (step % 4) * 1.5, CUPS_Z + (step % 2) * 0.5))
 	for stroller: int in STROLLERS:
 		var place: Vector2i = _free.pop_front()
 		_strollers.append(Walker.create(place.x, place.y, _spots[stroller * 5 % _spots.size()]))
@@ -66,6 +69,8 @@ func serve(source: int) -> void:
 	if _lines[line].is_empty():
 		return
 	var walker: Walker = _lines[line].pop_front()
+	# Past the desk first: straight to the planes would lead through the cups.
+	walker.way = [Vector2(AISLE_X, walker.at.y), Vector2(AISLE_X, GATE_Z)]
 	_leaving.append(walker)
 
 
@@ -97,8 +102,7 @@ func walk(seconds: float) -> void:
 			_show(walker)
 	for index: int in range(_leaving.size() - 1, -1, -1):
 		var walker: Walker = _leaving[index]
-		var aisle: Vector2 = Vector2(DESK_X - 0.5, GATE_Z)
-		var is_gone: bool = walker.go(aisle, seconds)
+		var is_gone: bool = walker.follow(seconds)
 		_show(walker)
 		if is_gone:
 			_groups[walker.look].set_instance_transform(walker.instance, HIDDEN)
