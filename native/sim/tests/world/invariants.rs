@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use crate::table::{at, bare, content, to_flight};
 use proptest::prelude::*;
-use sim::grid::{Cell, Dir};
+use sim::grid::{Area, Cell, Dir, UPSTAIRS};
 use sim::part::{Config, PartKind, PartSpec, Side};
 use sim::planner;
 use sim::rule::{Condition, Rule, Status};
@@ -12,7 +12,7 @@ use sim::save::LoadError;
 use sim::world::{Time, World};
 use sim::{Command, CommandError};
 
-const KINDS: [PartKind; 12] = [
+const KINDS: [PartKind; 14] = [
     PartKind::Belt,
     PartKind::FastBelt,
     PartKind::ExpressBelt,
@@ -25,6 +25,8 @@ const KINDS: [PartKind; 12] = [
     PartKind::Store,
     PartKind::SorterExit,
     PartKind::LostFound,
+    PartKind::Lift,
+    PartKind::Spiral,
 ];
 
 /// A step of a player who has no plan at all.
@@ -41,9 +43,16 @@ enum Whim {
     Wait { ticks: u32 },
 }
 
-/// A corner of the pit around the check-in openings and two chutes, so that things meet.
+/// A corner of the pit around the check-in openings and two chutes, so that things meet. Now and
+/// then the same corner on the floor above.
 fn cell() -> impl Strategy<Value = Cell> {
-    (1i16..18, 1i16..14).prop_map(|(x, y)| Cell::new(x, y))
+    let floor = prop_oneof![3 => Just(0), 1 => Just(UPSTAIRS)];
+    (1i16..18, 1i16..14, floor).prop_map(|(x, y, floor)| Cell::new(x, y + floor))
+}
+
+/// `cell`, on the floor where `other` is. A drag stays on one floor.
+fn beside(other: Cell, cell: Cell) -> Cell {
+    if other.is_upstairs() == cell.is_upstairs() { cell } else { cell.other_floor() }
 }
 
 fn dir() -> impl Strategy<Value = Dir> {
@@ -90,7 +99,7 @@ fn whim() -> impl Strategy<Value = Whim> {
 fn follow(world: &mut World, whim: &Whim) {
     let command = match whim {
         Whim::Drag { kind, from, to, bend } => {
-            let path = planner::route(*from, *to, *bend);
+            let path = planner::route(*from, beside(*from, *to), *bend);
             let place = planner::belts(&world.layout, *kind, &path, Dir::East);
             Command::Edit { remove: Vec::new(), place }
         }
@@ -99,7 +108,8 @@ fn follow(world: &mut World, whim: &Whim) {
             Command::Edit { remove: Vec::new(), place }
         }
         Whim::Ring { from, to, clockwise } => {
-            Command::Edit { remove: Vec::new(), place: planner::ring(*from, *to, *clockwise) }
+            let place = planner::ring(*from, beside(*from, *to), *clockwise);
+            Command::Edit { remove: Vec::new(), place }
         }
         Whim::Remove { cells } => {
             let there = |cell: &Cell| world.layout.at(*cell).is_some();
@@ -128,6 +138,10 @@ fn follow(world: &mut World, whim: &Whim) {
 fn busy(security: bool) -> World {
     let mut content = bare();
     content.airport.security = security;
+    content.airport.floors = 2;
+    let mut upper = content.airport.parcels[0].clone();
+    upper.area = Area { y: UPSTAIRS, ..upper.area };
+    content.airport.parcels.push(upper);
     for (code, source) in [("PH", 0), ("GG", 1)] {
         let flight = crate::table::flight(&mut content, code);
         flight.source = source;

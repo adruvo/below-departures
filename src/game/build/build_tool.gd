@@ -72,7 +72,7 @@ func take_stamp(parts: Array) -> void:
 	_take(Mode.PASTE)
 	_stamp = parts
 	var bounds: Rect2i = bounds_of(parts)
-	_stamp_anchor = bounds.position + bounds.size / 2
+	_stamp_anchor = Floors.on(home_floor(parts), bounds.position + bounds.size / 2)
 	_plan()
 
 
@@ -168,12 +168,23 @@ func configure(at: Vector2i, config: Variant) -> bool:
 	return _order({"do": "configure", "cell": [at.x, at.y], "config": config})
 
 
+## The fields around some parts, seen from above.
 static func bounds_of(parts: Array) -> Rect2i:
 	var first: Dictionary = parts[0]
-	var bounds: Rect2i = Rect2i(Fields.cell(first), Vector2i.ONE)
+	var bounds: Rect2i = Rect2i(Floors.flat(Fields.cell(first)), Vector2i.ONE)
 	for part: Dictionary in parts:
-		bounds = bounds.expand(Fields.cell(part)).expand(Fields.cell(part) + Vector2i.ONE)
+		var cell: Vector2i = Floors.flat(Fields.cell(part))
+		bounds = bounds.expand(cell).expand(cell + Vector2i.ONE)
 	return bounds
+
+
+## The floor that copied parts were on: of the first one that stands on one floor only.
+static func home_floor(parts: Array) -> int:
+	for part: Dictionary in parts:
+		if not PartCatalog.JOINS_FLOORS.has(str(part["kind"])):
+			return Floors.of(Fields.cell(part))
+	var first: Dictionary = parts[0]
+	return Floors.of(Fields.cell(first))
 
 
 func _take(new_mode: Mode) -> void:

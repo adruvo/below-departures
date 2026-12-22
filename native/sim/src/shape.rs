@@ -1,7 +1,7 @@
 //! Turns a placed part into lanes, looking at its neighbours. This is where curves and merges
 //! come from: a belt has no shape of its own.
 
-use crate::geometry::{Form, Piece, Point, across, edge, half_in, half_out, middle, quarter};
+use crate::geometry::{Form, Piece, Point, across, edge, half_in, half_out, quarter, slide};
 use crate::grid::Dir;
 use crate::layout::Layout;
 use crate::part::{IN_BACK, IN_LEFT, IN_RIGHT, OUT_FRONT, PartId, PartKind, PartSpec, Port, Slot};
@@ -60,6 +60,8 @@ pub fn lanes(layout: &Layout, id: PartId) -> Vec<Lane> {
         PartKind::Scanner => scanner_lanes(layout, spec),
         PartKind::SecondLook => long_lanes(spec, TILE),
         PartKind::Store => store_lanes(spec),
+        PartKind::Lift => lift_lanes(spec),
+        PartKind::Spiral => spiral_lanes(spec),
         PartKind::LostFound => vec![Lane::new(
             IN_BACK,
             Piece::straight(
@@ -95,7 +97,38 @@ pub fn lanes(layout: &Layout, id: PartId) -> Vec<Lane> {
 }
 
 fn raised(point: Point, height: f32) -> Point {
-    Point { y: height, ..point }
+    Point { y: point.y + height, ..point }
+}
+
+/// What is left of the tile of a lift behind its cabin.
+const DOORSTEP: i32 = 120;
+
+/// Into the cabin on one floor, out of it on the other. The cabin itself is the node.
+fn lift_lanes(spec: &PartSpec) -> Vec<Lane> {
+    let (entry, front) = (spec.entries()[0], spec.exits()[0]);
+    let door = |cell| across(cell, spec.dir.back()).point(TILE - DOORSTEP);
+    let cabin = Piece::straight(edge(spec.cell, entry.side), door(spec.cell), TILE - DOORSTEP);
+    let step = Piece::straight(door(front.cell), edge(front.cell, front.side), DOORSTEP);
+    vec![
+        Lane::new(IN_BACK, cabin, Some(entry), None),
+        Lane::new(OUT_FRONT, step, None, Some(front)),
+    ]
+}
+
+/// Length of the slide of a spiral. Shorter than it looks: bags are fast on it.
+const SLIDE: i32 = 4 * TILE;
+
+fn spiral_lanes(spec: &PartSpec) -> Vec<Lane> {
+    let (entry, front) = (spec.entries()[0], spec.exits()[0]);
+    let pieces = vec![
+        across(spec.cell, entry.side),
+        slide(spec.cell, spec.dir, SLIDE),
+        half_in(front.cell, spec.dir.back()),
+    ];
+    vec![
+        Lane { slot: IN_BACK, pieces, entry: Some(entry), exit: None },
+        Lane::new(OUT_FRONT, half_out(front.cell, spec.dir), None, Some(front)),
+    ]
 }
 
 fn belt_lanes(layout: &Layout, spec: &PartSpec) -> Vec<Lane> {
@@ -170,7 +203,7 @@ fn scanner_lanes(layout: &Layout, spec: &PartSpec) -> Vec<Lane> {
 fn long_lanes(spec: &PartSpec, half: i32) -> Vec<Lane> {
     let (entry, front) = (spec.entries()[0], spec.exits()[0]);
     let (from, to) = (edge(entry.cell, entry.side), edge(front.cell, front.side));
-    let center = Point::new((from.x + to.x) * 0.5, 0.0, (from.z + to.z) * 0.5);
+    let center = Point::new((from.x + to.x) * 0.5, from.y, (from.z + to.z) * 0.5);
     vec![
         Lane::new(IN_BACK, Piece::straight(from, center, half), Some(entry), None),
         Lane::new(OUT_FRONT, Piece::straight(center, to, half), None, Some(front)),
@@ -196,8 +229,11 @@ fn store_lanes(spec: &PartSpec) -> Vec<Lane> {
     let mut from = start;
     let mut pieces = Vec::with_capacity(STORE_LEGS.len());
     for (along, height, length) in STORE_LEGS {
-        let to =
-            Point::new(start.x + f32::from(dx) * along, height, start.z + f32::from(dz) * along);
+        let to = Point::new(
+            start.x + f32::from(dx) * along,
+            start.y + height,
+            start.z + f32::from(dz) * along,
+        );
         pieces.push(Piece::straight(from, to, length));
         from = to;
     }
@@ -216,15 +252,7 @@ pub fn tray_pose(spec: &PartSpec, from: Dir) -> Piece {
     quarter(spec.cell, from, spec.dir)
 }
 
-/// Middle of the lane end where a node works on a bag.
-pub fn node_point(spec: &PartSpec) -> Point {
-    let (long, _) = spec.kind.size();
-    let first = middle(spec.cell);
-    let last = middle(spec.cell.offset(spec.dir, long - 1));
-    Point::new((first.x + last.x) * 0.5, 0.0, (first.z + last.z) * 0.5)
-}
-
 /// Whether bags change direction inside this piece.
 pub fn is_curve(piece: &Piece) -> bool {
-    matches!(piece.form, Form::Quarter { .. })
+    matches!(piece.form, Form::Arc { .. })
 }

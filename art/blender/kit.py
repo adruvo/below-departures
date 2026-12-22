@@ -38,6 +38,7 @@ MAT = {
     "window": 13,
     "brick": 14,
     "wood": 15,
+    "car": 16,
 }
 
 BELT = 0.5

@@ -23,6 +23,7 @@ var _options: Dictionary[String, String] = {
 	"overlay": "",
 	"stress": "",
 	"look": "",
+	"floor": "0",
 }
 
 
@@ -47,6 +48,7 @@ func _run() -> void:
 	var view: AirportView = scene.instantiate()
 	add_child(view)
 	view.set_up(airport)
+	view.show_floor(_options["floor"].to_int())
 	_aim(view)
 	var end: float = _options["seconds"].to_float()
 	while airport.is_day() and airport.now() < end - LEAD:

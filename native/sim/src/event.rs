@@ -117,4 +117,6 @@ pub enum MotionKind {
     Loaded,
     /// Something dropped, tore or cried out.
     Harmed,
+    /// A lift starts with a bag.
+    Lifted,
 }

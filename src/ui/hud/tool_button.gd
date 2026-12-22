@@ -3,6 +3,8 @@ extends Button
 ## A square of the build bar: number key and picture, the price on a strip of its own below.
 
 const WIDTH: float = 88.0
+## Where many parts or tools without a price share the bar.
+const NARROW: float = 68.0
 const HEIGHT: float = 104.0
 const STRIP: float = 30.0
 
@@ -11,17 +13,19 @@ var _strip: PanelContainer
 var _cost: int = 0
 
 
-static func create(picture: Texture2D, tip: String, key: String, cost: int) -> ToolButton:
+static func create(
+	picture: Texture2D, tip: String, key: String, cost: int, width: float = WIDTH
+) -> ToolButton:
 	var button: ToolButton = ToolButton.new()
 	button.theme_type_variation = &"ToolButton"
 	button.toggle_mode = true
 	button.focus_mode = Control.FOCUS_NONE
-	button.custom_minimum_size = Vector2(WIDTH, HEIGHT)
+	button.custom_minimum_size = Vector2(width, HEIGHT)
 	button.tooltip_text = tip
 	button._cost = cost
 	var image: TextureRect = Ui.picture(button, picture, 0.0)
 	image.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var side: float = 4.0 if cost > 0 else 20.0
+	var side: float = 4.0 if cost > 0 else 14.0
 	image.offset_left = side
 	image.offset_right = -side
 	image.offset_top = 6.0 if cost > 0 else 28.0

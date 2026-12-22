@@ -16,7 +16,6 @@ class Words:
 	extends Label3D
 	var age: float = 0.0
 	var cell: Vector2i
-	var floor_height: float = HEIGHT
 
 
 var _shown: Array[Words] = []
@@ -42,7 +41,7 @@ func follow(camera: Camera3D, distance: float, delta: float) -> void:
 		var share: float = words.age / SECONDS
 		var size: float = maxf(1.0, distance / READING_DISTANCE) * minf(1.0, words.age * 8.0 + 0.2)
 		words.basis = camera.global_basis.scaled(Vector3.ONE * size)
-		words.position.y = words.floor_height + RISE * share
+		words.position.y = Floors.level(words.cell) + HEIGHT + RISE * share
 		words.modulate.a = clampf((1.0 - share) * 3.0, 0.0, 1.0)
 
 
@@ -67,6 +66,6 @@ func _say(text: String, cell: Vector2i) -> void:
 	words.outline_modulate = Color(0.05, 0.04, 0.03)
 	words.no_depth_test = true
 	words.cell = cell
-	words.position = Vector3(cell.x + 0.5, HEIGHT, cell.y + 0.5)
+	words.position = Floors.spot(cell, HEIGHT)
 	add_child(words)
 	_shown.append(words)

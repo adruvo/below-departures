@@ -4,8 +4,11 @@ extends PanelContainer
 
 signal blueprints_pressed
 signal overlay_pressed(mode: FlowOverlay.Mode)
+signal floor_pressed
 
 const KEYS: String = "123456789"
+## More parts than this only fit side by side when they are narrow.
+const MANY: int = 12
 
 var _tool: BuildTool
 var _airport: Airport
@@ -35,6 +38,8 @@ func set_up(airport: Airport, tool: BuildTool) -> void:
 	_redo.toggle_mode = false
 	_add_overlay(tools, FlowOverlay.Mode.HEAT, "heat", &"show_heat")
 	_add_overlay(tools, FlowOverlay.Mode.LATE, "late", &"show_late")
+	if airport.floors > 1:
+		_add(tools, "floors", "TOOL_FLOORS", &"show_floor", floor_pressed.emit)
 	tool.changed.connect(_refresh_tool)
 	refresh()
 
@@ -56,6 +61,11 @@ func refresh() -> void:
 func show_overlay(mode: FlowOverlay.Mode) -> void:
 	for other: FlowOverlay.Mode in _overlays:
 		_overlays[other].set_pressed_no_signal(other == mode)
+
+
+## Pressed while the upper floor is on show.
+func show_floor(floor: int) -> void:
+	_tools["floors"].set_pressed_no_signal(floor > 0)
 
 
 ## The button of a part, null while it is locked. Hints point at it.
@@ -82,6 +92,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 func _list_parts(open: Array) -> void:
 	Ui.clear(_parts)
 	_buttons.clear()
+	var width: float = ToolButton.NARROW if open.size() > MANY else ToolButton.WIDTH
 	for kind: String in PartCatalog.kinds():
 		if not open.has(kind):
 			continue
@@ -90,7 +101,7 @@ func _list_parts(open: Array) -> void:
 			"%s\n%s" % [tr(PartCatalog.title(kind)), tr(PartCatalog.explanation(kind))]
 		)
 		var button: ToolButton = ToolButton.create(
-			PartCatalog.thumbnail(kind), tip, key, PartCatalog.cost(kind)
+			PartCatalog.thumbnail(kind), tip, key, PartCatalog.cost(kind), width
 		)
 		button.pressed.connect(_take.bind(kind))
 		_parts.add_child(button)
@@ -101,7 +112,7 @@ func _add(
 	parent: Control, icon_name: String, tip: String, action: StringName, on_press: Callable
 ) -> ToolButton:
 	var key: String = InputHints.glyph(action) if not action.is_empty() else ""
-	var button: ToolButton = ToolButton.create(Ui.icon(icon_name), tip, key, 0)
+	var button: ToolButton = ToolButton.create(Ui.icon(icon_name), tip, key, 0, ToolButton.NARROW)
 	button.pressed.connect(on_press)
 	parent.add_child(button)
 	_tools[icon_name] = button

@@ -19,6 +19,8 @@ var sim: SimWorld = SimWorld.new()
 ## Content of the airport file.
 var map: Dictionary
 var size: Vector2i
+## 1, or 2 with a deck above the floor.
+var floors: int = 1
 var flight_defs: Array[Dictionary] = []
 var airlines: Dictionary
 
@@ -180,6 +182,8 @@ func _read_map() -> void:
 	map = ContentFiles.parsed("airports/%s.json" % id)
 	airlines = ContentFiles.parsed("airlines.json")
 	size = Fields.cell(map, "size")
+	if map.has("floors"):
+		floors = Fields.whole(map, "floors")
 	var flights: Array = map["flights"]
 	for flight: Dictionary in flights:
 		flight_defs.append(flight)

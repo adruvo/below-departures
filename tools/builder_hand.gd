@@ -26,10 +26,28 @@ func build(whole_plan: Dictionary) -> int:
 		await _buy(parcel)
 	var plan: Dictionary = Fields.group(whole_plan, "machine")
 	for cell: Array in Fields.list(plan, "remove"):
-		await _driver.move(_screen(Fields.cell({"cell": cell})))
+		var at: Vector2i = Fields.cell({"cell": cell})
+		await _look_at_floor(at)
+		await _driver.move(screen(at))
 		await _driver.key(KEY_X)
+	for floor: int in range(_game.airport.floors - 1, -1, -1):
+		await _build_floor(
+			Fields.list(plan, "place").filter(
+				func(part: Dictionary) -> bool: return Floors.of(Fields.cell(part)) == floor
+			)
+		)
+	await _driver.key(KEY_ESCAPE)
+	return _missing(Fields.list(plan, "place"))
+
+
+## All parts that stand on one floor, kind by kind, then their rules.
+func _build_floor(parts: Array) -> void:
+	if parts.is_empty():
+		return
+	var first: Dictionary = parts[0]
+	await _look_at_floor(Fields.cell(first))
 	var kinds: Dictionary[String, Array] = {}
-	for part: Dictionary in Fields.list(plan, "place"):
+	for part: Dictionary in parts:
 		var kind: String = part["kind"]
 		if not kinds.has(kind):
 			kinds[kind] = []
@@ -41,10 +59,15 @@ func build(whole_plan: Dictionary) -> int:
 		for part: Dictionary in kinds[kind]:
 			await _place(part)
 	_game.tool.put_away()
-	for part: Dictionary in Fields.list(plan, "place"):
+	for part: Dictionary in parts:
 		await _set_rule(part)
-	await _driver.key(KEY_ESCAPE)
-	return _missing(Fields.list(plan, "place"))
+
+
+## The key for the other floor, and the time the camera takes to get there.
+func _look_at_floor(cell: Vector2i) -> void:
+	if _game.view.floor != Floors.of(cell):
+		await _driver.key(KEY_V)
+		await _driver.wait(0.9)
 
 
 ## Presses the gate on the board until the flight is where it should be.
@@ -62,8 +85,9 @@ func _send_to_stand(flight: int, stand: int) -> void:
 
 func _buy(parcel: int) -> void:
 	var land: Dictionary = Fields.list(_game.airport.map, "parcels")[parcel]
-	var middle: Vector2 = Fields.area(Fields.list(land, "area")).get_center()
-	await _driver.click(_screen(Vector2i(middle)))
+	var middle: Vector2i = Vector2i(Fields.area(Fields.list(land, "area")).get_center())
+	await _look_at_floor(middle)
+	await _driver.click(screen(middle))
 	await _driver.wait(0.5)
 	var dialog: ConfirmDialog = _game.find_child("ConfirmDialog", true, false)
 	await _driver.press(dialog.confirm_button())
@@ -78,9 +102,10 @@ func _see_everything() -> void:
 	await _driver.wait(0.9)
 
 
-func _screen(cell: Vector2i) -> Vector2:
-	var point: Vector3 = Vector3(cell.x + 0.5, BagView.BELT_HEIGHT * 0.5, cell.y + 0.5)
-	return _game.view.rig.camera.unproject_position(point)
+## Where a field is on the screen.
+func screen(cell: Vector2i) -> Vector2:
+	var middle: Vector3 = Floors.spot(cell, BagView.BELT_HEIGHT * 0.5)
+	return _game.view.rig.camera.unproject_position(middle)
 
 
 func _place(part: Dictionary) -> void:
@@ -92,7 +117,7 @@ func _place(part: Dictionary) -> void:
 		await _driver.key(KEY_R)
 	if tool.mirror != Fields.flag(part, "mirror"):
 		await _driver.key(KEY_F)
-	await _driver.click(_screen(Fields.cell(part)))
+	await _driver.click(screen(Fields.cell(part)))
 
 
 ## The sorter is one drag from corner to corner. Its exits come later, on top of it.
@@ -105,8 +130,8 @@ func _draw_ring(tracks: Array) -> void:
 	await _driver.press(_game.hud().bar.button_of(RING))
 	if _game.tool.mirror == clockwise:
 		await _driver.key(KEY_F)
-	var from: Vector2 = _screen(area.position)
-	var to: Vector2 = _screen(area.end - Vector2i.ONE)
+	var from: Vector2 = screen(area.position)
+	var to: Vector2 = screen(area.end - Vector2i.ONE)
 	await _driver.drag(PackedVector2Array([from, from.lerp(to, 0.5), to]))
 
 
@@ -114,14 +139,15 @@ func _set_rule(part: Dictionary) -> void:
 	var rule: Dictionary = RuleText.rule_of(part)
 	if rule.is_empty():
 		return
-	await _driver.click(_screen(Fields.cell(part)))
+	await _driver.click(screen(Fields.cell(part)))
 	if rule["by"] == "flight":
 		for flight: int in Fields.list(rule, "flights"):
 			var answer: Control = (await _editor()).button_of_flight(flight)
 			await _driver.press(answer)
-	elif rule["by"] == "status":
-		await _driver.press((await _editor()).button_of_way("status"))
-		await _driver.press((await _editor()).button_of_answer(str(rule["status"])))
+	elif rule["by"] in ["status", "kind"]:
+		var way: String = rule["by"]
+		await _driver.press((await _editor()).button_of_way(way))
+		await _driver.press((await _editor()).button_of_answer(str(rule[way])))
 	await _driver.frames(2)
 
 

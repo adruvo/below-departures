@@ -20,6 +20,7 @@ const int STRAP = 12;
 const int WINDOW = 13;
 const int BRICK = 14;
 const int WOOD = 15;
+const int CAR = 16;
 
 struct Surface {
 	vec3 albedo;

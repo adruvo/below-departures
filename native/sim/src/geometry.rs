@@ -5,6 +5,9 @@
 use crate::grid::{Cell, Dir};
 use crate::units::{CURVE, HALF, TILE};
 
+/// Height of the upper floor above the lower one.
+pub const STOREY: f32 = 2.6;
+
 #[derive(Clone, Copy, Debug, PartialEq, Default)]
 pub struct Point {
     pub x: f32,
@@ -39,11 +42,12 @@ pub enum Form {
         from: Point,
         to: Point,
     },
-    /// Quarter turn around a corner of the tile, radius half a tile.
-    Quarter {
+    /// Turn around a corner of the tile, radius half a tile. It climbs by `rise` on the way.
+    Arc {
         center: Point,
         start: f32,
         turn: f32,
+        rise: f32,
     },
 }
 
@@ -57,23 +61,25 @@ impl Piece {
         let t = at as f32 / self.length as f32;
         match self.form {
             Form::Straight { from, to } => from.towards(to, t),
-            Form::Quarter { center, start, turn } => {
-                let (sin, cos) = (start + turn * t.clamp(0.0, 1.0)).sin_cos();
-                Point::new(center.x + cos * 0.5, center.y, center.z + sin * 0.5)
+            Form::Arc { center, start, turn, rise } => {
+                let t = t.clamp(0.0, 1.0);
+                let (sin, cos) = (start + turn * t).sin_cos();
+                Point::new(center.x + cos * 0.5, center.y + rise * t, center.z + sin * 0.5)
             }
         }
     }
 }
 
 pub fn middle(cell: Cell) -> Point {
-    Point::new(f32::from(cell.x) + 0.5, 0.0, f32::from(cell.y) + 0.5)
+    let height = if cell.is_upstairs() { STOREY } else { 0.0 };
+    Point::new(f32::from(cell.x) + 0.5, height, f32::from(cell.downstairs().y) + 0.5)
 }
 
 /// Middle of a side of a cell.
 pub fn edge(cell: Cell, side: Dir) -> Point {
     let (dx, dz) = side.delta();
     let mid = middle(cell);
-    Point::new(mid.x + f32::from(dx) * 0.5, 0.0, mid.z + f32::from(dz) * 0.5)
+    Point::new(mid.x + f32::from(dx) * 0.5, mid.y, mid.z + f32::from(dz) * 0.5)
 }
 
 pub fn across(cell: Cell, from: Dir) -> Piece {
@@ -95,7 +101,7 @@ pub fn quarter(cell: Cell, from: Dir, to: Dir) -> Piece {
     let (tx, tz) = to.delta();
     let corner = Point::new(
         mid.x + (f32::from(fx) + f32::from(tx)) * 0.5,
-        0.0,
+        mid.y,
         mid.z + (f32::from(fz) + f32::from(tz)) * 0.5,
     );
     // Seen from the corner, the way in lies towards `to.back()` and the way out towards
@@ -108,7 +114,22 @@ pub fn quarter(cell: Cell, from: Dir, to: Dir) -> Piece {
     } else if turn < -std::f32::consts::PI {
         turn += std::f32::consts::TAU;
     }
-    Piece { form: Form::Quarter { center: corner, start, turn }, length: CURVE }
+    Piece { form: Form::Arc { center: corner, start, turn, rise: 0.0 }, length: CURVE }
+}
+
+/// Rounds of a slide from the upper floor to the lower one.
+const ROUNDS: f32 = 2.0;
+
+/// Slide around the corner in front of `cell` and to its right, down to the lower floor. It
+/// starts and ends in the direction `dir`.
+pub fn slide(cell: Cell, dir: Dir, length: i32) -> Piece {
+    let front = edge(cell, dir);
+    let (rx, rz) = dir.right().delta();
+    let (rx, rz) = (f32::from(rx), f32::from(rz));
+    let center = Point::new(front.x + rx * 0.5, front.y, front.z + rz * 0.5);
+    let start = (-rz).atan2(-rx);
+    let turn = ROUNDS * std::f32::consts::TAU;
+    Piece { form: Form::Arc { center, start, turn, rise: -STOREY }, length }
 }
 
 #[cfg(test)]
@@ -128,6 +149,19 @@ mod tests {
                 assert!(close(piece.point(0), edge(cell, from)), "{from:?} {to:?} start");
                 assert!(close(piece.point(CURVE), edge(cell, to)), "{from:?} {to:?} end");
             }
+        }
+    }
+
+    #[test]
+    fn a_slide_ends_below_its_start() {
+        for dir in Dir::ALL {
+            let cell = Cell::new(3, 5).other_floor();
+            let piece = slide(cell, dir, TILE);
+            assert!(close(piece.point(0), edge(cell, dir)), "{dir:?} start");
+            assert!(close(piece.point(TILE), edge(cell.downstairs(), dir)), "{dir:?} end");
+            let (a, b) = (piece.point(0), piece.point(10));
+            let (dx, dz) = dir.delta();
+            assert!((b.x - a.x) * f32::from(dx) + (b.z - a.z) * f32::from(dz) > 0.0, "{dir:?}");
         }
     }
 

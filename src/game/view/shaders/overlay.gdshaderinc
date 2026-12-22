@@ -1,8 +1,10 @@
 // Overlays turn the airport grey, so that only what they show has a color. See FlowOverlay.
 
+#include "floors.gdshaderinc"
+
 global uniform float overlay_share;
 global uniform float heat_share;
-// Per field: the share of the day that a bag stood there, 0 to 1.
+// Per field, the upper floor below the lower one: the share of the day that a bag stood there, 0 to 1.
 global uniform sampler2D heat_map : filter_nearest, repeat_disable;
 global uniform vec2 floor_size;
 
@@ -20,7 +22,8 @@ void turn_grey(inout vec3 albedo, inout vec3 emission) {
 
 // Only the belts glow: that is where bags stand.
 void show_heat(inout vec3 albedo, inout vec3 emission, vec3 world) {
-	float value = texture(heat_map, world.xz / floor_size).r;
+	vec2 field = world.xz + vec2(0.0, is_upstairs(world) ? floor_size.y : 0.0);
+	float value = texelFetch(heat_map, ivec2(field), 0).r;
 	vec3 color = heat_color(value);
 	albedo = mix(albedo, color * 0.5, heat_share);
 	emission += color * heat_share * (0.25 + 0.6 * value);

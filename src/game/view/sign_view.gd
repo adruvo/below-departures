@@ -16,23 +16,28 @@ const CHECK_SECONDS: float = 0.5
 
 class Cluster:
 	var rule: Dictionary
-	var cells: PackedVector2Array
+	var places: PackedVector3Array
 
-	func middle() -> Vector2:
-		var sum: Vector2 = Vector2.ZERO
-		for cell: Vector2 in cells:
-			sum += cell
-		return sum / cells.size()
+	func middle() -> Vector3:
+		var sum: Vector3 = Vector3.ZERO
+		for place: Vector3 in places:
+			sum += place
+		return sum / places.size()
 
-	func touches(cell: Vector2) -> bool:
-		for mine: Vector2 in cells:
-			if mine.distance_to(cell) <= TOGETHER:
+	func touches(place: Vector3) -> bool:
+		for mine: Vector3 in places:
+			if mine.distance_to(place) <= TOGETHER:
 				return true
 		return false
 
 
 ## Off in the menu, where nobody reads rules.
 var is_wanted: bool = true
+## The floor whose signs are on show.
+var floor: int = 0:
+	set(value):
+		floor = value
+		rebuild()
 
 var _airport: Airport
 var _signs: Array[RuleSign] = []
@@ -53,6 +58,8 @@ func rebuild() -> void:
 		sign.queue_free()
 	_signs.clear()
 	_gone = _flights_gone()
+	for cell: Vector2i in _warnings:
+		_warnings[cell].visible = Floors.of(cell) == floor
 	for cluster: Cluster in _clusters():
 		var sign: RuleSign = RuleSign.create(_airport, cluster.rule, cluster.middle())
 		add_child(sign)
@@ -77,7 +84,7 @@ func follow(camera: Camera3D, distance: float, delta: float) -> void:
 		sign.face(camera, size, delta)
 	var bounce: float = 0.0 if Juice.reduced_motion else absf(sin(_age * 3.0)) * 0.14
 	for cell: Vector2i in _warnings:
-		_warnings[cell].position.y = WARNING_HEIGHT + size * 0.35 + bounce
+		_warnings[cell].position.y = (Floors.level(cell) + WARNING_HEIGHT + size * 0.35 + bounce)
 		_warnings[cell].scale = Vector3.ONE * size
 
 
@@ -112,9 +119,9 @@ func _clusters() -> Array[Cluster]:
 	var clusters: Array[Cluster] = []
 	for spec: Dictionary in _airport.sim.signs():
 		var rule: Dictionary = _still_true(RuleText.rule_of(spec))
-		if rule.is_empty():
+		if rule.is_empty() or Floors.of(Fields.cell(spec)) != floor:
 			continue
-		var at: Vector2 = Vector2(Fields.cell(spec)) + Vector2(0.5, 0.5)
+		var at: Vector3 = Floors.spot(Fields.cell(spec))
 		var home: Cluster = null
 		for cluster: Cluster in clusters:
 			if cluster.rule == rule and rule.get("by", "none") != "none" and cluster.touches(at):
@@ -123,7 +130,7 @@ func _clusters() -> Array[Cluster]:
 			home = Cluster.new()
 			home.rule = rule
 			clusters.append(home)
-		home.cells.append(at)
+		home.places.append(at)
 	return clusters
 
 
@@ -157,6 +164,7 @@ func _warning(cell: Vector2i) -> Sprite3D:
 	sprite.no_depth_test = true
 	sprite.shaded = false
 	sprite.render_priority = 4
-	sprite.position = Vector3(cell.x + 0.5, WARNING_HEIGHT, cell.y + 0.5)
+	sprite.position = Floors.spot(cell, WARNING_HEIGHT)
+	sprite.visible = Floors.of(cell) == floor
 	add_child(sprite)
 	return sprite

@@ -1,6 +1,12 @@
 //! Cells and directions. +x is east, +y is south. North is the apron wall.
+//!
+//! The upper floor uses the same cells, [`UPSTAIRS`] rows further south. No belt ever gets there by
+//! going on: only parts that stand on both floors lead from one to the other.
 
 use serde::{Deserialize, Serialize};
+
+/// Row of the first cell of the upper floor.
+pub const UPSTAIRS: i16 = 1000;
 
 #[derive(
     Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize, Default,
@@ -14,6 +20,20 @@ pub struct Cell {
 impl Cell {
     pub const fn new(x: i16, y: i16) -> Self {
         Self { y, x }
+    }
+
+    pub const fn is_upstairs(self) -> bool {
+        self.y >= UPSTAIRS
+    }
+
+    /// The cell of the lower floor below this one, or this one.
+    pub const fn downstairs(self) -> Self {
+        if self.is_upstairs() { Self::new(self.x, self.y - UPSTAIRS) } else { self }
+    }
+
+    /// The cell above or below this one.
+    pub const fn other_floor(self) -> Self {
+        if self.is_upstairs() { self.downstairs() } else { Self::new(self.x, self.y + UPSTAIRS) }
     }
 
     pub fn step(self, dir: Dir) -> Self {
@@ -142,6 +162,18 @@ mod tests {
             assert_eq!(cell.dir_to(cell.step(dir)), Some(dir));
         }
         assert_eq!(cell.dir_to(Cell::new(6, 4)), None);
+    }
+
+    #[test]
+    fn floors_lie_above_each_other() {
+        let below = Cell::new(3, 7);
+        let above = below.other_floor();
+        assert!(above.is_upstairs() && !below.is_upstairs());
+        assert_eq!(
+            (above.other_floor(), above.downstairs(), below.downstairs()),
+            (below, below, below)
+        );
+        assert_eq!(above.step(Dir::East).downstairs(), below.step(Dir::East));
     }
 
     #[test]

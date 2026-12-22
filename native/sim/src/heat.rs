@@ -15,8 +15,7 @@ pub struct Heat {
 
 impl Heat {
     pub fn new(layout: &Layout) -> Self {
-        let (width, height) = layout.size();
-        Self { cells: vec![0; width as usize * height as usize] }
+        Self { cells: vec![0; layout.cell_count()] }
     }
 
     pub fn reset(&mut self) {
@@ -42,9 +41,7 @@ impl Heat {
             .iter()
             .enumerate()
             .max_by_key(|(index, value)| (**value, usize::MAX - index))?;
-        let width = layout.size().0 as usize;
-        let cell = Cell::new((index % width) as i16, (index / width) as i16);
         let seconds = samples * SAMPLE_TICKS as u32 / crate::units::TICKS_PER_SECOND;
-        (seconds > 0).then_some((cell, seconds))
+        (seconds > 0).then(|| (layout.cell_at(index), seconds))
     }
 }

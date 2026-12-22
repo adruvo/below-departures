@@ -2,6 +2,7 @@
 
 use std::collections::HashMap;
 
+use crate::geometry::middle;
 use crate::grid::{Cell, Dir};
 use crate::layout::Layout;
 use crate::part::{
@@ -15,7 +16,7 @@ pub const FLOATS: usize = 16;
 
 /// Models of one belt speed: straight, left, right and the merges of 3, 5, 6 and 7.
 const BELT_MODELS: usize = 7;
-const MACHINES: [&str; 18] = [
+const MACHINES: [&str; 21] = [
     "crossing",
     "crossing_mirrored",
     "splitter",
@@ -32,6 +33,9 @@ const MACHINES: [&str; 18] = [
     "sorter_exit",
     "sorter_exit_mirrored",
     "lost_found",
+    "lift_up",
+    "lift_down",
+    "spiral",
     "chute",
     "source",
 ];
@@ -46,7 +50,7 @@ pub struct Group {
     pub chunks: Vec<usize>,
 }
 
-/// Side of a square that is drawn, or left out, as a whole.
+/// Side of a square that is drawn, or left out, as a whole. No square lies on both floors.
 const CHUNK: i16 = 32;
 
 impl Group {
@@ -185,8 +189,10 @@ fn machine(spec: &PartSpec, bend: Option<&Dir>) -> usize {
         },
         PartKind::SorterExit => 13 + mirrored,
         PartKind::LostFound => 15,
-        PartKind::Chute => 16,
-        PartKind::Source => 17,
+        PartKind::Lift => 16 + usize::from(spec.cell.is_upstairs()),
+        PartKind::Spiral => 18,
+        PartKind::Chute => 19,
+        PartKind::Source => 20,
         // Belts have their own models, only the crossing is left.
         PartKind::Crossing | PartKind::Belt | PartKind::FastBelt | PartKind::ExpressBelt => {
             mirrored
@@ -195,14 +201,14 @@ fn machine(spec: &PartSpec, bend: Option<&Dir>) -> usize {
 }
 
 fn push(group: &mut Group, spec: &PartSpec, custom: [f32; 4]) {
-    let (x, z) = (f32::from(spec.cell.x) + 0.5, f32::from(spec.cell.y) + 0.5);
+    let at = middle(spec.cell);
     let (dx, dz) = spec.dir.delta();
     let (dx, dz) = (f32::from(dx), f32::from(dz));
     group.cells.push(spec.cell);
     group.buffer.extend_from_slice(&[
-        dx, 0.0, -dz, x, //
-        0.0, 1.0, 0.0, 0.0, //
-        dz, 0.0, dx, z, //
+        dx, 0.0, -dz, at.x, //
+        0.0, 1.0, 0.0, at.y, //
+        dz, 0.0, dx, at.z, //
     ]);
     group.buffer.extend_from_slice(&custom);
 }

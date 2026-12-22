@@ -14,6 +14,7 @@ const VOICES: Dictionary[int, Array] = {
 	6: [&"alarm", -9.0],
 	11: [&"load", -8.0],
 	12: [&"mishap", -5.0],
+	13: [&"lift", -15.0],
 }
 const MOST_A_SECOND: float = 11.0
 const FULL_BELTS: float = 70.0
@@ -57,10 +58,8 @@ func _on_stepped(motions: PackedInt32Array) -> void:
 		if _budget < 1.0:
 			return
 		var what: int = motions[index + 2]
-		if (
-			not VOICES.has(what)
-			or not window.has_point(Vector2(motions[index], motions[index + 1]))
-		):
+		var at: Vector2i = Floors.flat(Vector2i(motions[index], motions[index + 1]))
+		if not VOICES.has(what) or not window.has_point(Vector2(at)):
 			continue
 		_budget -= 1.0
 		var sound: StringName = VOICES[what][0]

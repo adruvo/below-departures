@@ -3,15 +3,16 @@ extends Node
 ## Needs a real window (not --headless).
 ##
 ## Run: tools\autoplay.cmd                       every screen, the first repair, one night
-##      tools\autoplay.cmd 1920x1080 career      the whole first airport and the first day of
-##                                               the second one, built by the solver bot's plan
+##      tools\autoplay.cmd 1920x1080 career      every airport up to its goal, built by hand from
+##                                               the plans of the solver bot
+##      ... career airport=alpine_halt           only this airport
 ## Exit code 0 means every step saw what it expected.
 
 const OUT_DIR: String = "res://out/autoplay"
 const SETTINGS_PATH: String = "user://autoplay_settings.cfg"
 const SAVE_PATH: String = "user://autoplay_save.json"
 const MOST_DAYS: int = 16
-## The quickest speed is not enough to sit through eleven days; the test lets the clock of the
+## The quickest speed is not enough to sit through forty days; the test lets the clock of the
 ## engine run faster too.
 const HASTE: float = 4.0
 ## Close enough to see the bags, far enough for all gates.
@@ -232,33 +233,51 @@ func _walk_pause() -> void:
 	await _shot("airports")
 
 
-## Plays day after day until the first airport is done, then the first day of the next.
+## Plays every airport from its first morning to its goal, or only the one named by airport=ID.
 func _career() -> void:
+	var airports: PackedStringArray = GameConfig.AIRPORTS
+	for argument_word: String in OS.get_cmdline_user_args():
+		if argument_word.begins_with("airport="):
+			airports = PackedStringArray([argument_word.trim_prefix("airport=")])
+	if airports[0] != GameConfig.AIRPORTS[0]:
+		SaveProfile.open_airport(Save.data, airports[0])
+		Save.save_game()
 	await _start_game()
-	var game: Game = _game()
-	await _repair(game)
+	for index: int in airports.size():
+		var game: Game = _game()
+		if game.airport.id != airports[index]:
+			_fail("expected %s, got %s" % [airports[index], game.airport.id])
+			return
+		await _shot("%s_first_night" % game.airport.id)
+		await _play_airport(game)
+		if _failed or index == airports.size() - 1:
+			return
+		await _travel_on(game)
+
+
+## Day after day until the goal is reached.
+func _play_airport(game: Game) -> void:
+	if game.airport.id == Onboarding.FIRST_AIRPORT:
+		await _repair(game)
+	else:
+		await _build_and_open(game)
 	for day: int in MOST_DAYS:
 		await _run_day(game, day + 1)
-		if _failed:
-			return
-		if await _spend_night(game):
-			break
-		if day == MOST_DAYS - 1:
-			_fail("the first airport was not finished in %d days" % MOST_DAYS)
+		if _failed or await _spend_night(game):
 			return
 		await _build_and_open(game)
+	_fail("%s was not finished in %d days" % [game.airport.id, MOST_DAYS])
+
+
+## From the page with the goal to the next airport.
+func _travel_on(game: Game) -> void:
 	# The old game is freed on the way, so only its number is remembered.
 	var old: int = game.get_instance_id()
+	await _driver.key(KEY_ENTER)
 	await _driver.until(
 		func() -> bool: return _game() != null and _game().get_instance_id() != old, 8.0
 	)
 	await _driver.wait(1.5)
-	await _shot("second_airport")
-	game = _game()
-	await _build_and_open(game)
-	await _run_day(game, 1)
-	await _driver.wait(1.2)
-	await _shot("second_airport_report")
 
 
 func _build_and_open(game: Game) -> void:
@@ -287,32 +306,33 @@ func _run_day(game: Game, day: int) -> void:
 		var bags: int = game.airport.sim.bag_count()
 		if bags > most[0] + 12:
 			most[0] = bags
-			await _shot("day%02d_busy" % day, "day%02d_busy" % day)
+			var picture: String = "%s_day%02d_busy" % [game.airport.id, day]
+			await _shot(picture, picture)
 		await _driver.frames(2)
 	Engine.time_scale = 1.0
 
 
-## Returns true when the way to the next airport was taken.
+## Returns true when the airport is finished. The page with the goal is still open then.
 func _spend_night(game: Game) -> bool:
 	await _driver.wait(1.3)
 	var report: Dictionary = Fields.group(game.airport.sim.books(), "report")
 	print(
 		(
-			"day %d: %d of %d bags"
+			"%s day %d: %d of %d bags"
 			% [
+				game.airport.id,
 				Fields.whole(report, "day"),
 				Fields.whole(report, "delivered"),
 				Fields.whole(report, "planned")
 			]
 		)
 	)
-	await _shot("report_day%02d" % Fields.whole(report, "day"))
+	await _shot("%s_report_day%02d" % [game.airport.id, Fields.whole(report, "day")])
 	var advice: Dictionary = game.airport.sim.bot_night()
 	await _driver.key(KEY_ENTER)
 	await _driver.wait(0.5)
 	if _find_node("GoalScreen") != null:
-		await _shot("goal")
-		await _driver.key(KEY_ENTER)
+		await _shot("%s_goal" % game.airport.id)
 		return true
 	await _choose("ContractScreen", &"contract", advice.get("contract"))
 	var unlocks: Array = Fields.list(advice, "unlocks")
@@ -345,8 +365,8 @@ func _game() -> Game:
 
 
 func _screen(game: Game, cell: Vector2i) -> Vector2:
-	var point: Vector3 = Vector3(cell.x + 0.5, BagView.BELT_HEIGHT * 0.5, cell.y + 0.5)
-	return game.view.rig.camera.unproject_position(point)
+	var hand: BuilderHand = BuilderHand.new(_driver, game)
+	return hand.screen(cell)
 
 
 ## Saves a picture. With a `file` name of its own the same one is written again.

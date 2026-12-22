@@ -109,7 +109,7 @@ void fragment() {
 	turn_grey(color, glow);
 	Surface plain = Surface(color, vec3(0.0), rough, 0.0, 0.45);
 	EMISSION = glow + pit_shine(plain, at, vec3(0.0, 1.0, 0.0), mat3(INV_VIEW_MATRIX) * VIEW);
-	ALBEDO = color;
+	ALBEDO = color * shade_of(at);
 	ROUGHNESS = rough;
 	SPECULAR = 0.45;
 }

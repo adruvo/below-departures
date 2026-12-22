@@ -4,9 +4,10 @@
 //! shader moves along that way, so the picture is smooth at any frame rate.
 
 use crate::bag::{BagId, BagKind, Nature, Screening};
-use crate::geometry::Point;
-use crate::line::{Line, NO_LINE};
-use crate::node::PATIENCE_TICKS;
+use crate::geometry::{Point, STOREY};
+use crate::line::{Line, LineEnd, NO_LINE};
+use crate::node::{LIFT_TICKS, PATIENCE_TICKS};
+use crate::part::PartKind;
 use crate::ring::{Ring, TRAY_TICKS};
 use crate::shape::tray_pose;
 use crate::units::{TICKS_PER_SECOND, TILE};
@@ -97,11 +98,17 @@ impl Snapshot {
     }
 
     fn add_line(&mut self, world: &World, look: &Look, line: &Line, window: Window) {
-        let before = world.network.get(line.from).filter(|_| line.from != NO_LINE);
+        let start = line.point(0);
+        // Whoever comes out of a lift has left everything on the other floor behind.
+        let before = world.network.get(line.from).filter(|before| {
+            line.from != NO_LINE && (before.point(before.length).y - start.y).abs() < STOREY / 2.0
+        });
+        let mut lifted = lifted(world, line);
         // Bags come front to rear, so the piece they are on only moves towards the start.
         let mut piece = line.pieces.len() - 1;
         for (item, front) in line.fronts() {
             let rear = front - item.length;
+            let rise = std::mem::take(&mut lifted);
             while piece > 0 && line.pieces[piece].0 > front {
                 piece -= 1;
             }
@@ -117,7 +124,9 @@ impl Snapshot {
             } else {
                 before.map_or_else(|| line.point(rear), |before| before.point(before.length + rear))
             };
-            self.add_bag(world, look, item.bag, between(head, tail));
+            let mut pose = between(head, tail);
+            pose.at.y += rise;
+            self.add_bag(world, look, item.bag, pose);
         }
     }
 
@@ -203,6 +212,17 @@ impl Window {
     fn contains(self, at: Point) -> bool {
         at.x >= self.from.0 && at.x <= self.to.0 && at.z >= self.from.1 && at.z <= self.to.1
     }
+}
+
+/// How far the first bag of a line is above it, or below: only a lift at its end changes that.
+fn lifted(world: &World, line: &Line) -> f32 {
+    let LineEnd::Node(part) = line.end else { return 0.0 };
+    let part = world.layout.part(part);
+    if part.spec.kind != PartKind::Lift {
+        return 0.0;
+    }
+    let share = part.node.wait.min(LIFT_TICKS) as f32 / LIFT_TICKS as f32;
+    if part.spec.cell.is_upstairs() { -STOREY * share } else { STOREY * share }
 }
 
 fn between(head: Point, tail: Point) -> Pose {

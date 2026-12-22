@@ -102,6 +102,7 @@ EFFECTS = {
     "push": lambda: mix((0, servo(420, 300, 0.09)), (0.04, thud(120, 0.16, 800) * 0.8)),
     "scan": lambda: decay(band(sine(glide(240, 480, 0.5), 0.5) + noise(0.5) * 0.4, 200, 1600), 0.2, 0.05) * 0.5,
     "alarm": lambda: mix((0, decay(sine(988, 0.14), 0.08)), (0.16, decay(sine(740, 0.18), 0.09))) * 0.5,
+    "lift": lambda: mix((0, servo(170, 340, 0.5) * 0.7), (0.5, thud(150, 0.12, 900) * 0.6)),
     "mishap": lambda: mix((0, thud(140, 0.2, 1900)), (0.04, band(decay(noise(0.22), 0.05), 1500, 6000) * 0.5), (0.16, decay(sine(glide(520, 300, 0.3), 0.3), 0.1) * 0.5)) * 0.8,
     "load": lambda: mix((0, thud(75, 0.22, 420)), (0.03, band(decay(noise(0.12), 0.03), 300, 1800) * 0.5)),
     "lost": lambda: mix((0, decay(sine(glide(392, 330, 0.24), 0.24), 0.1)), (0.2, decay(sine(glide(311, 247, 0.34), 0.34), 0.12))) * 0.45,

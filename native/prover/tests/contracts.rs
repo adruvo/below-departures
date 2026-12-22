@@ -55,8 +55,14 @@ fn every_contract_of_costa_mirage_can_be_won() {
 }
 
 #[test]
+fn every_contract_of_old_harbour_can_be_won() {
+    each_contract_is_met("old_harbour", 1);
+    each_contract_is_met("old_harbour", 2);
+}
+
+#[test]
 fn all_airports_can_be_finished() {
-    for airport in ["puddleton", "alpine_halt", "costa_mirage"] {
+    for airport in ["puddleton", "alpine_halt", "costa_mirage", "old_harbour"] {
         for seed in 1..=5 {
             let career = bot::play(content(airport), seed, None, DAYS);
             for report in &career.reports {

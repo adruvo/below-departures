@@ -56,3 +56,10 @@ They hang on a regular grid, so the shader works out what the next lamp does to 
 time than all bags and parts together, and the engine shows only a limited number of lights at once,
 so a big airport had dark regions. Sun, moon and the masts on the apron stay real lights.
 Consequence: a lamp casts no shadow. The sun does.
+
+## 11. The upper floor is a row offset, not a third coordinate
+A cell upstairs is the cell below plus 1000 rows (`grid::UPSTAIRS`). Neighbours, drags, copies, rules,
+undo, saves and replays work on both floors without knowing about them, old saves and commands stay
+valid, and a belt can never lead to the other floor by accident. Only the parts that join floors, the
+heights in `geometry` and the class `Floors` in the view know the number. Consequence: whoever turns a
+cell into a place must ask `Floors`, and a third floor would be one more offset.

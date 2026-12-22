@@ -50,7 +50,8 @@ and airport share codes.
 | Second look table | slow; clears or opens the bag |
 | Early store | lanes that hold a bag until its flight opens; first in, first out per lane |
 | Sorter loop | fast tray ring with many exits; full trays go around again |
-| Lift and spiral | between two floors |
+| Lift | between two floors, both ways; one bag at a time, 1.2 seconds each, gentle |
+| Spiral | from the upper floor down, as fast as a belt; fragile bags break |
 | Express cart | point to point, few bags, very fast; for tight transfers |
 | Chute | one flight at a time; open and close times; assigned by the board or by the player |
 | Lost and found | catches what nobody wanted; costs reputation, tells you why the bag came there |
@@ -123,6 +124,7 @@ contract only when the plan for tomorrow can carry it.
 | Puddleton, seeds 1 to 5 | 10 to 11 | 30 to 36 min | 246 to 454 | 99.2 to 100% |
 | Alpine Halt, seeds 1 to 5 | 8 to 11 | 33 to 48 min | 189 to 215 | 94.6 to 99.3% |
 | Costa Mirage, seeds 1 to 5 | 12 | 51 to 57 min | 920 to 1184 | 100% |
+| Old Harbour City, seeds 1 to 5 | 10 to 11 | 41 to 46 min | 312 to 347 | 98 to 99.8% |
 
 The crowd comes from waiting, not from more traffic: late flights check in 60 to 100 seconds before
 their gate opens. The sorter loop takes 6.7 bags a second, so the two lower halls together stay below
@@ -132,6 +134,11 @@ Costa Mirage pays 1 a bag where Puddleton pays 2, because it has three times as 
 bot spends nearly all it earns on racks; after that the money piles up (36,000 on the last day). One
 evening wave checks in at every gate from 180 to 320 seconds and leaves after 326: whoever has too
 few racks sees the queue go back up the hatches. Racks one behind the other work as one long rack.
+
+Old Harbour City is small on purpose: 44 by 25 fields, of which the player owns two thirds, and a deck
+above half of them. Two of three check-in halls are upstairs, all gates downstairs. Every bag is
+screened, instruments must not take the slide, pouches must not see the scanner, wet boxes stand only
+one push. Its flights stay at 60 to 320 bags: the puzzle is the way, not the crowd.
 
 ## Onboarding
 

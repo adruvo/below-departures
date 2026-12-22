@@ -24,6 +24,10 @@ pub enum PartKind {
     SorterTrack,
     SorterExit,
     LostFound,
+    /// Carries one bag after the other to the other floor, slowly and without a bump.
+    Lift,
+    /// A slide from the upper floor to the lower one, down only.
+    Spiral,
     /// Fixed: the hole in the apron wall below a stand.
     Chute,
     /// Fixed: where bags come down from a check-in hall.
@@ -84,7 +88,7 @@ pub struct PartSpec {
 }
 
 impl PartKind {
-    pub const ALL: [PartKind; 15] = [
+    pub const ALL: [PartKind; 17] = [
         PartKind::Belt,
         PartKind::FastBelt,
         PartKind::ExpressBelt,
@@ -98,6 +102,8 @@ impl PartKind {
         PartKind::SorterTrack,
         PartKind::SorterExit,
         PartKind::LostFound,
+        PartKind::Lift,
+        PartKind::Spiral,
         PartKind::Chute,
         PartKind::Source,
     ];
@@ -115,6 +121,11 @@ impl PartKind {
         matches!(self, PartKind::Chute | PartKind::Source)
     }
 
+    /// Stands on both floors. Bags come in on the floor of its cell and leave on the other.
+    pub const fn joins_floors(self) -> bool {
+        matches!(self, PartKind::Lift | PartKind::Spiral)
+    }
+
     pub const fn has_rule(self) -> bool {
         matches!(self, PartKind::Diverter | PartKind::SorterExit)
     }
@@ -125,7 +136,7 @@ impl PartKind {
             PartKind::Scanner => (3, 1),
             PartKind::SecondLook => (2, 2),
             PartKind::Store => (5, 1),
-            PartKind::LostFound => (2, 2),
+            PartKind::LostFound | PartKind::Spiral => (2, 2),
             _ => (1, 1),
         }
     }
@@ -165,12 +176,21 @@ impl PartSpec {
         }
     }
 
+    /// All cells the part stands on, those of the floor where bags come in first.
     pub fn cells(&self) -> impl Iterator<Item = Cell> + use<> {
         let (long, wide) = self.kind.size();
-        let (cell, dir) = (self.cell, self.dir);
-        (0..wide).flat_map(move |across| {
-            (0..long).map(move |along| cell.offset(dir, along).offset(dir.right(), across))
+        let dir = self.dir;
+        let floors = if self.kind.joins_floors() { 2 } else { 1 };
+        [self.cell, self.cell.other_floor()].into_iter().take(floors).flat_map(move |cell| {
+            (0..wide).flat_map(move |across| {
+                (0..long).map(move |along| cell.offset(dir, along).offset(dir.right(), across))
+            })
         })
+    }
+
+    /// Whether the part can work on this floor at all: nothing slides upwards.
+    pub fn is_on_its_floor(&self) -> bool {
+        self.kind != PartKind::Spiral || self.cell.is_upstairs()
     }
 
     /// The side that side exits use.
@@ -194,7 +214,8 @@ impl PartSpec {
     /// Places where bags may go out. Whether one is used depends on the neighbour.
     pub fn exits(&self) -> Vec<Port> {
         let (long, _) = self.kind.size();
-        let last = self.cell.offset(self.dir, long - 1);
+        let first = if self.kind.joins_floors() { self.cell.other_floor() } else { self.cell };
+        let last = first.offset(self.dir, long - 1);
         let front = Port { slot: OUT_FRONT, cell: last, side: self.dir };
         let (slot, side) = self.exit_side();
         match self.kind {
@@ -236,6 +257,18 @@ mod tests {
         assert_eq!((side.cell, side.side), (Cell::new(3, 2), Dir::South));
         let side = scanner.mirrored(true).exits()[1];
         assert_eq!((side.cell, side.side), (Cell::new(3, 2), Dir::North));
+    }
+
+    #[test]
+    fn lift_and_spiral_stand_on_both_floors() {
+        let lift = PartSpec::new(PartKind::Lift, Cell::new(3, 3), Dir::East);
+        assert_eq!(lift.cells().count(), 2);
+        assert_eq!(lift.exits()[0].cell, Cell::new(3, 3).other_floor());
+        let spiral = PartSpec::new(PartKind::Spiral, Cell::new(3, 3).other_floor(), Dir::East);
+        assert_eq!(spiral.cells().filter(|cell| cell.is_upstairs()).count(), 4);
+        assert_eq!(spiral.exits()[0].cell, Cell::new(4, 3));
+        assert!(spiral.is_on_its_floor());
+        assert!(!PartSpec::new(PartKind::Spiral, Cell::new(3, 3), Dir::East).is_on_its_floor());
     }
 
     #[test]

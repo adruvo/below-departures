@@ -7,6 +7,7 @@ const TOOLS: Dictionary[String, String] = {
 	"copy": "TOOL_COPY",
 	"blueprint": "TOOL_BLUEPRINTS",
 	"contract": "TOOL_CONTRACTS",
+	"floors": "TOOL_FLOORS",
 }
 
 
@@ -27,6 +28,8 @@ static func list(airport: Airport) -> Array[Dictionary]:
 				)
 			)
 	for id: String in TOOLS:
+		if id == "floors" and airport.floors < 2:
+			continue
 		items.append(
 			{
 				"id": id,

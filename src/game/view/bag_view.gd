@@ -32,7 +32,14 @@ func _ready() -> void:
 	for mesh: Mesh in _meshes[0]:
 		_bags.append(_instances(mesh, Materials.bag()))
 	var tray: Mesh = ModelLibrary.mesh(ModelLibrary.MACHINES, "tray")
-	_trays = _instances(tray, Materials.fresh("tray"))
+	_trays = _instances(tray, Materials.tray())
+
+
+## Bags of an airport with two floors can be on the one that is not on show.
+func set_up(floors: int) -> void:
+	for bags: MultiMeshInstance3D in _bags:
+		bags.material_override = Materials.bag(floors)
+	_trays.material_override = Materials.tray(floors)
 
 
 ## Takes over the last snapshot.

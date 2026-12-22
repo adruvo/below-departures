@@ -18,7 +18,10 @@ const LAY: Dictionary[String, Lay] = {
 	"sorter_track": Lay.RING,
 	"sorter_exit": Lay.CLICK,
 	"lost_found": Lay.CLICK,
+	"lift": Lay.CLICK,
+	"spiral": Lay.CLICK,
 }
+const JOINS_FLOORS: PackedStringArray = ["lift", "spiral"]
 const THUMBNAILS: String = "res://assets/textures/parts"
 
 static var _costs: Dictionary = {}

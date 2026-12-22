@@ -192,7 +192,7 @@ impl Books {
             Nature::Plain => false,
             Nature::Long => has(PartKind::ExpressBelt) || has(PartKind::SorterTrack),
             Nature::Wide => has(PartKind::Store),
-            Nature::Fragile => has(PartKind::SorterExit),
+            Nature::Fragile => has(PartKind::SorterExit) || has(PartKind::Spiral),
             Nature::Alive => content.airport.cold,
             Nature::Sealed => content.airport.security,
             Nature::Soft => has(PartKind::Diverter),

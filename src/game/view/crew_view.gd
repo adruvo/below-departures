@@ -43,7 +43,7 @@ func refresh_ground() -> void:
 	_posts.clear()
 	var free: PackedByteArray = _airport.sim.free_ground()
 	var width: int = _airport.size.x
-	for index: int in free.size():
+	for index: int in width * _airport.size.y:
 		var cell: Vector2i = Vector2i(index % width, int(index / float(width)))
 		var is_open: bool = free[index] == 1 and not _decor.stands_on(cell)
 		_grid.set_point_solid(cell, not is_open)

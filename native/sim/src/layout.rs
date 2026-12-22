@@ -32,6 +32,7 @@ enum Ground {
 pub struct Layout {
     width: i16,
     height: i16,
+    floors: u8,
     ground: Vec<Ground>,
     owned: Vec<bool>,
     warm: Vec<bool>,
@@ -43,10 +44,11 @@ pub struct Layout {
 impl Layout {
     pub fn new(airport: &Airport) -> Self {
         let (width, height) = airport.size;
-        let size = width as usize * height as usize;
+        let size = width as usize * height as usize * airport.floors as usize;
         let mut layout = Self {
             width,
             height,
+            floors: airport.floors,
             ground: vec![Ground::Solid; size],
             owned: airport.parcels.iter().map(|parcel| parcel.cost == 0).collect(),
             warm: vec![false; size],
@@ -78,9 +80,29 @@ impl Layout {
         (self.width, self.height)
     }
 
+    pub fn floors(&self) -> u8 {
+        self.floors
+    }
+
+    /// Place of a cell in lists over all cells: the lower floor row by row, then the upper one.
     pub fn index(&self, cell: Cell) -> Option<usize> {
-        let inside = cell.x >= 0 && cell.y >= 0 && cell.x < self.width && cell.y < self.height;
-        inside.then(|| cell.y as usize * self.width as usize + cell.x as usize)
+        let (x, y) = (cell.x, cell.downstairs().y);
+        let inside = x >= 0 && y >= 0 && x < self.width && y < self.height;
+        let exists = !cell.is_upstairs() || self.floors > 1;
+        let above = if cell.is_upstairs() { self.height as usize } else { 0 };
+        (inside && exists).then(|| (above + y as usize) * self.width as usize + x as usize)
+    }
+
+    /// The cell at a place of such a list.
+    pub fn cell_at(&self, index: usize) -> Cell {
+        let (width, height) = (self.width as usize, self.height as usize);
+        let cell = Cell::new((index % width) as i16, (index / width % height) as i16);
+        if index < width * height { cell } else { cell.other_floor() }
+    }
+
+    /// How many cells there are on all floors.
+    pub fn cell_count(&self) -> usize {
+        self.cells.len()
     }
 
     /// The player owns the ground here and it is not solid.
@@ -151,10 +173,11 @@ impl Layout {
             .filter_map(|(id, part)| part.as_ref().map(|part| (id as PartId, part)))
     }
 
-    /// First cell and the cell behind the last one of everything the player built.
+    /// First cell and the cell behind the last one of everything the player built, seen from
+    /// above: both floors in one.
     pub fn built_bounds(&self) -> (Cell, Cell) {
         let built = self.iter().filter(|(_, part)| !part.spec.kind.is_fixed());
-        let mut cells = built.flat_map(|(_, part)| part.spec.cells());
+        let mut cells = built.flat_map(|(_, part)| part.spec.cells()).map(Cell::downstairs);
         let Some(first) = cells.next() else { return Default::default() };
         let (from, to) = cells.fold((first, first), |(from, to), cell| {
             let low = Cell::new(from.x.min(cell.x), from.y.min(cell.y));

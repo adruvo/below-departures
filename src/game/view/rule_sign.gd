@@ -20,10 +20,10 @@ var _lift: float = 0.0
 var _wanted_lift: float = 0.0
 
 
-## `at` is the middle of the parts it stands for.
-static func create(airport: Airport, rule: Dictionary, at: Vector2) -> RuleSign:
+## `at` is the middle of the parts it stands for, on their ground.
+static func create(airport: Airport, rule: Dictionary, at: Vector3) -> RuleSign:
 	var sign: RuleSign = RuleSign.new()
-	sign._home = Vector3(at.x, HEIGHT, at.y)
+	sign._home = at + Vector3.UP * HEIGHT
 	sign.position = sign._home
 	var except: bool = rule.get("except", false)
 	if rule.get("by", "none") == "flight":

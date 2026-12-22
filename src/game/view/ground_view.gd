@@ -19,6 +19,9 @@ var _airport: Airport
 var _look: AirportLook
 var _floor: ShaderMaterial
 var _barriers: Node3D
+## Only where there is an upper floor.
+var _deck: DeckView
+var _floor_shown: int = 0
 var _grid: float = 0.0
 var _grid_wanted: float = 0.0
 
@@ -31,6 +34,10 @@ func set_up(airport: Airport, look: AirportLook) -> void:
 	_build_plateau(size)
 	_build_walls(airport)
 	_build_solids()
+	if airport.floors > 1:
+		_deck = DeckView.new()
+		add_child(_deck)
+		_deck.set_up(airport, look)
 	refresh_land()
 
 
@@ -38,11 +45,12 @@ func set_up(airport: Airport, look: AirportLook) -> void:
 func refresh_land() -> void:
 	var size: Vector2i = _airport.size
 	var codes: Image = Image.create_from_data(
-		size.x, size.y, false, Image.FORMAT_R8, _airport.sim.ground()
+		size.x, size.y, false, Image.FORMAT_R8, _airport.sim.ground().slice(0, size.x * size.y)
 	)
 	_floor.set_shader_parameter("ground", ImageTexture.create_from_image(codes))
 	if _barriers != null:
 		_barriers.queue_free()
+	refresh_deck()
 	_barriers = Node3D.new()
 	add_child(_barriers)
 	var parcels: Array = _airport.map["parcels"]
@@ -51,11 +59,27 @@ func refresh_land() -> void:
 		if owned[index] == 0:
 			var parcel: Dictionary = parcels[index]
 			_fence(parcel)
+	show_floor(_floor_shown)
+
+
+## A slide or a lift was built or taken away.
+func refresh_deck() -> void:
+	if _deck != null:
+		_deck.refresh()
+
+
+## `floor` is what the player looks at.
+func show_floor(floor: int) -> void:
+	_floor_shown = floor
+	if _deck != null:
+		_deck.show_fence(floor == 1)
+	for parcel: Node3D in _barriers.get_children():
+		parcel.visible = parcel.position.y == Floors.HEIGHT * floor
 
 
 ## Prices on the land for sale. The menu has nothing to sell.
 func show_prices(on: bool) -> void:
-	for price: Node in _barriers.find_children("*", "Label3D", false, false):
+	for price: Node in _barriers.find_children("*", "Label3D", true, false):
 		(price as Label3D).visible = on
 
 
@@ -72,6 +96,8 @@ func _process(delta: float) -> void:
 	if _grid != _grid_wanted:
 		_grid = move_toward(_grid, _grid_wanted, delta * 5.0)
 		_floor.set_shader_parameter("grid", _grid)
+		if _deck != null:
+			_deck.show_grid(_grid)
 
 
 func _build_floor(size: Vector2) -> void:
@@ -81,7 +107,11 @@ func _build_floor(size: Vector2) -> void:
 	_floor.set_shader_parameter("emblem_at", _emblem_place(size))
 	_look.dress(_floor, "floor")
 	var warm: Image = Image.create_from_data(
-		_airport.size.x, _airport.size.y, false, Image.FORMAT_R8, _airport.sim.warm_ground()
+		_airport.size.x,
+		_airport.size.y,
+		false,
+		Image.FORMAT_R8,
+		_airport.sim.warm_ground().slice(0, _airport.size.x * _airport.size.y)
 	)
 	_floor.set_shader_parameter("warm", ImageTexture.create_from_image(warm))
 	var gates: PackedVector2Array = PackedVector2Array()
@@ -135,7 +165,7 @@ func _build_walls(airport: Airport) -> void:
 		gates.append(airport.chute_cell(stand).x + 0.5)
 	var openings: Array[float] = []
 	for source: int in airport.source_count():
-		openings.append(airport.source_cell(source).y + 0.5)
+		openings.append(Floors.flat(airport.source_cell(source)).y + 0.5)
 	var north: int = roundi(size.x / WALL)
 	var stretch: float = size.x / (north * WALL)
 	for index: int in north:
@@ -181,6 +211,9 @@ func _build_solids() -> void:
 	var solids: Array = _airport.map["solid"]
 	for solid: Array in solids:
 		var area: Rect2 = Fields.area(solid)
+		if Floors.of(Vector2i(area.position)) > 0:
+			# A pillar goes through both floors and is built from the ground up.
+			continue
 		if area.size == Vector2.ONE:
 			var middle: Vector2 = area.get_center()
 			pillars.append(Prop.turned(Vector3(middle.x, 0.0, middle.y), 0.0))
@@ -195,7 +228,11 @@ func _build_solids() -> void:
 
 ## Barriers along the open sides of land that is for sale, and a sign with its price.
 func _fence(parcel: Dictionary) -> void:
-	var area: Rect2 = Fields.area(Fields.list(parcel, "area"))
+	var place_of: Rect2 = Fields.area(Fields.list(parcel, "area"))
+	var home: Node3D = Node3D.new()
+	home.position.y = Floors.level(Vector2i(place_of.position))
+	_barriers.add_child(home)
+	var area: Rect2 = Floors.flat_area(place_of)
 	var places: Array[Transform3D] = []
 	for step: int in int(area.size.x / 2.0):
 		places.append(
@@ -209,10 +246,10 @@ func _fence(parcel: Dictionary) -> void:
 				Vector3(area.position.x + 0.35, 0.0, area.position.y + 1.0 + step * 2.0), 0.0
 			)
 		)
-	Prop.many(_barriers, "barrier", places)
+	Prop.many(home, "barrier", places)
 	var middle: Vector2 = area.get_center()
 	var price: Label3D = Prop.text(
-		_barriers, Ui.money(Fields.whole(parcel, "cost")), Vector3(middle.x, 0.03, middle.y), 2.0
+		home, Ui.money(Fields.whole(parcel, "cost")), Vector3(middle.x, 0.03, middle.y), 2.0
 	)
 	price.modulate = Color(Palette.ACCENT, 0.85)
 	price.rotation_degrees.x = -90.0
@@ -232,7 +269,7 @@ func _fence(parcel: Dictionary) -> void:
 		var mine: Array[Transform3D] = []
 		for place: int in range(index, clutter.size(), _look.leftovers.size()):
 			mine.append(clutter[place])
-		Prop.many(_barriers, _look.leftovers[index], mine)
+		Prop.many(home, _look.leftovers[index], mine)
 
 
 func _block(from: Vector3, to: Vector3, material: Material) -> void:

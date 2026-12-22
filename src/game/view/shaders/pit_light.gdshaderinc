@@ -2,6 +2,8 @@
 // next one does to it. As lights of the engine they would cost more than the whole machine,
 // and a big airport has more of them than the engine takes. See LampView.
 
+#include "floors.gdshaderinc"
+
 // Color times strength: of the light under a lamp, and of what all lamps leave in the air.
 global uniform vec3 lamp_light;
 global uniform vec3 pit_light;
@@ -17,7 +19,12 @@ const float LAMP_CORE = 0.95;
 // Light between the walls. `world`, `facing` and `towards` (to the camera) in world space.
 vec3 pit_shine(Surface s, vec3 world, vec3 facing, vec3 towards) {
 	vec2 inside = step(vec2(-0.6), world.xz) * step(world.xz, floor_size + 0.6);
-	float depth = inside.x * inside.y * (1.0 - smoothstep(PIT_HEIGHT - 0.6, PIT_HEIGHT, world.y));
+	float shade = shade_of(world);
+	if (is_upstairs(world)) {
+		// Every floor has its own lamps at the same height.
+		world.y -= deck;
+	}
+	float depth = shade * inside.x * inside.y * (1.0 - smoothstep(PIT_HEIGHT - 0.6, PIT_HEIGHT, world.y));
 	if (depth <= 0.0) {
 		return vec3(0.0);
 	}

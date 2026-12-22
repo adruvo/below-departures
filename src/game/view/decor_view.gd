@@ -32,7 +32,7 @@ func refresh() -> void:
 	for model: String in _look.decor:
 		var none: Array[Transform3D] = []
 		places[model] = none
-	for index: int in free.size():
+	for index: int in _airport.size.x * _airport.size.y:
 		var cell: Vector2i = Vector2i(index % _airport.size.x, int(index / float(_airport.size.x)))
 		var roll: int = absi(hash(cell))
 		if free[index] == 0 or not _is_place(cell, roll, free):

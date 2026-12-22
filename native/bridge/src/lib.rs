@@ -278,7 +278,7 @@ impl SimWorld {
         to_dictionary(&PartView { id, spec, cost, entries })
     }
 
-    /// Per cell: 0 solid, 1 for sale, 2 usable.
+    /// Per cell, the upper floor after the lower one: 0 solid, 1 for sale, 2 usable.
     #[func]
     fn ground(&self) -> PackedByteArray {
         self.world().layout.ground_codes().into()
@@ -288,6 +288,20 @@ impl SimWorld {
     #[func]
     fn warm_ground(&self) -> PackedByteArray {
         self.world().layout.warm_codes().into()
+    }
+
+    /// Per cell of the upper floor: 0 nothing, 1 for sale, 2 usable, 3 a part goes through it.
+    #[func]
+    fn deck(&self) -> PackedByteArray {
+        let layout = &self.world().layout;
+        let below = layout.cell_count() / usize::from(layout.floors());
+        let mut deck = layout.ground_codes();
+        for (_, part) in layout.iter().filter(|(_, part)| part.spec.kind.joins_floors()) {
+            for index in part.spec.cells().filter_map(|cell| layout.index(cell)) {
+                deck[index] = 3;
+            }
+        }
+        deck[below..].into()
     }
 
     /// Smallest rectangle around everything the player built.

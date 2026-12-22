@@ -14,6 +14,7 @@ const ICON_FLIGHT: Color = Color("2f7de1")
 const ICON_SYMBOL: int = 2
 ## Model for parts whose name is not the name of a model.
 const MODELS: Dictionary[String, String] = {
+	"lift": "lift_up",
 	"belt": "belt_straight",
 	"fast_belt": "fast_belt_straight",
 	"express_belt": "express_belt_straight",

@@ -340,6 +340,13 @@ pub fn with_fans(world: &World, place: Vec<PartSpec>, style: Style) -> Vec<PartS
         else {
             return best;
         };
+        let next = fans[index].columns[fans[index].built];
+        if fans.iter().any(|fan| fan.columns[..fan.built].contains(&next)) {
+            // The fan next to it was faster.
+            let built = fans[index].built;
+            fans[index].columns.truncate(built);
+            continue;
+        }
         fans[index].built += 1;
         let mut wider = place.clone();
         for fan in &fans {

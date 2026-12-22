@@ -35,7 +35,7 @@ func set_up(airport: Airport, look: AirportLook) -> void:
 		_groups.append(Prop.many(self, "passenger_%d" % person, places))
 	_free.shuffle()
 	for source: int in airport.source_count():
-		var middle: float = airport.source_cell(source).y + 0.5
+		var middle: float = Floors.flat(airport.source_cell(source)).y + 0.5
 		for side: float in [-1.0, 1.0]:
 			var desk: Vector2 = Vector2(DESK_X, middle + side * 1.1)
 			_desks.append(desk)

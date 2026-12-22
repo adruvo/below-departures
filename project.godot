@@ -162,6 +162,10 @@ show_heat={
 "deadzone": 0.4,
 "events": [Object(InputEventKey,"physical_keycode":72), Object(InputEventJoypadButton,"button_index":12)]
 }
+show_floor={
+"deadzone": 0.4,
+"events": [Object(InputEventKey,"physical_keycode":86), Object(InputEventJoypadButton,"button_index":16)]
+}
 pause={
 "deadzone": 0.4,
 "events": [Object(InputEventKey,"physical_keycode":4194305), Object(InputEventJoypadButton,"button_index":6)]
@@ -226,4 +230,12 @@ pit_lamps={
 floor_size={
 "type": "vec2",
 "value": Vector2(44, 24)
+}
+deck={
+"type": "float",
+"value": 1000.0
+}
+shown_floor={
+"type": "float",
+"value": 0.0
 }

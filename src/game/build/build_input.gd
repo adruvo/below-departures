@@ -11,6 +11,7 @@ const MOUSE_TURN: float = 0.35
 var enabled: bool = true
 
 var _tool: BuildTool
+var _view: AirportView
 var _rig: CameraRig
 var _pan_from: Vector3 = Vector3.INF
 var _turning: bool = false
@@ -18,9 +19,10 @@ var _pressed_at: Vector2
 var _moved: bool = false
 
 
-func set_up(tool: BuildTool, rig: CameraRig) -> void:
+func set_up(tool: BuildTool, view: AirportView) -> void:
 	_tool = tool
-	_rig = rig
+	_view = view
+	_rig = view.rig
 
 
 func _process(delta: float) -> void:
@@ -141,4 +143,5 @@ func _point() -> void:
 	if InputHints.device == InputGlyphs.Device.KEYBOARD:
 		at = InputHints.pointer
 	var floor_at: Vector3 = _rig.floor_point(at)
-	_tool.point_at(Vector2i(floori(floor_at.x), floori(floor_at.z)))
+	var field: Vector2i = Vector2i(floori(floor_at.x), floori(floor_at.z))
+	_tool.point_at(Floors.on(_view.floor, field))

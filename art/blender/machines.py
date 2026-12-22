@@ -320,6 +320,72 @@ def store():
     return m
 
 
+STOREY = 2.6
+"""Height of the upper floor above the lower one, as in sim::geometry."""
+LIFT = "e07a2f"
+SLIDE = "2b9c8f"
+
+
+def lift(name, way):
+    """A cabin between two floors. `way` is 1 when bags go up from here and -1 when they go down."""
+    m = Model(name)
+    low, high = min(0.0, way * STOREY), max(0.0, way * STOREY)
+    for x in (-0.44, 0.44):
+        for y in (-0.44, 0.44):
+            m.box((x, y, (low + high) / 2 + 0.75), (0.07, 0.07, high - low + 1.5), LIFT, "paint", 0.012)
+    for height in (low + 0.06, low + 1.44, high - 0.14, high + 1.44):
+        for side in (-0.44, 0.44):
+            m.box((0, side, height), (0.88, 0.06, 0.07), LIFT, "paint", 0.012)
+    for side in (-0.44, 0.44):
+        m.box((side, 0, high + 1.44), (0.06, 0.88, 0.07), LIFT, "paint", 0.012)
+    # The chain on both sides, the motor on top.
+    for side in (-0.4, 0.4):
+        m.tube((0, side, low + 0.1), (0, side, high + 1.4), 0.018, STEEL, "metal", 8)
+    m.box((0, 0, high + 1.54), (0.5, 0.62, 0.18), GRAPHITE, "paint", 0.03, 2)
+    m.tube((0, -0.36, high + 1.54), (0, 0.36, high + 1.54), 0.06, STEEL, "metal", 12)
+    m.box((-0.26, 0, high + 1.54), (0.02, 0.3, 0.06), "ffb020", "lamp", 0)
+    # Doorsteps: in on this floor, out on the other.
+    for x, height in ((-0.47, 0.0), (0.45, way * STOREY)):
+        m.box((x, 0, height + BELT - 0.03), (0.1, WIDTH, 0.05), STEEL, "metal", 0.012)
+        m.box((x, 0, height + 0.25), (0.06, 0.6, 0.42), GRAPHITE, "paint", 0.012)
+    travel = (0.0, way * STOREY)
+    for center, size, color in (
+        ((0, 0, BELT - 0.045), (0.8, 0.72, 0.07), DARK),
+        ((0, 0.35, BELT + 0.03), (0.8, 0.03, 0.1), LIFT),
+        ((0, -0.35, BELT + 0.03), (0.8, 0.03, 0.1), LIFT),
+    ):
+        m.box(center, size, color, "car", 0.012, uv=travel)
+    return m
+
+
+def spiral():
+    """A slide around a post, two rounds down. The origin is upstairs, where bags come in."""
+    m = Model("spiral")
+    turn = arc((0.5, -0.5), 0.5, 90, 90 - 720, 72)
+    drop = STOREY / (len(turn) - 1)
+    down = [((x, y, -step * drop), heading) for step, ((x, y, _), heading) in enumerate(turn)]
+    path = line((-0.5, 0, 0), (0.5, 0, 0))[:1] + down + line((0.5, 0, -STOREY), (1.5, 0, -STOREY))[1:]
+    bottom = [(-0.34, -0.05), (0.34, -0.05), (0.34, 0.0), (-0.34, 0.0)]
+    m.sweep([(y, z + BELT) for y, z in bottom], path, STEEL, "metal")
+    for side in (-1, 1):
+        lip = [(-0.02, -0.06), (0.02, -0.06), (0.02, 0.16), (-0.02, 0.16)]
+        m.sweep([(side * 0.36 + y, z + BELT) for y, z in lip], path, SLIDE)
+    m.tube((0.5, -0.5, -STOREY), (0.5, -0.5, BELT + 0.42), 0.075, GRAPHITE, "paint", 16)
+    m.ball((0.5, -0.5, BELT + 0.45), (0.1, 0.1, 0.1), YELLOW)
+    m.tube((0.5, -0.5, -STOREY), (0.5, -0.5, -STOREY + 0.06), 0.3, GRAPHITE, "paint", 20)
+    # Arms that carry the slide.
+    for index in range(4, 72, 9):
+        (x, y, z), _ = down[index]
+        out = (0.5 + (x - 0.5) * 1.6, -0.5 + (y + 0.5) * 1.6)
+        m.tube((0.5, -0.5, z + BELT - 0.09), (out[0], out[1], z + BELT - 0.07), 0.022, STEEL, "metal", 6)
+    # A collar where it goes through the upper floor.
+    hole = arc((0.5, -0.5), 0.96, 0, 360, 40)
+    m.sweep([(-0.03, 0.0), (0.03, 0.0), (0.03, 0.07), (-0.03, 0.07)], hole, YELLOW, "hazard", caps=False)
+    leg(m, -0.25)
+    m.box((1.2, 0, -STOREY + 0.24), (0.07, 0.6, 0.44), GRAPHITE, "paint", 0.012)
+    return m
+
+
 TRACK = [(-0.05, 0.28), (0.05, 0.28), (0.05, 0.4), (-0.05, 0.4)]
 
 
@@ -464,7 +530,9 @@ def models():
     curved = track_curve()
     yield curved.mirrored("sorter_track_right")
     yield curved
-    for build in (splitter, reader, second_look, store, track_straight, tray, lost_found, chute, chute_door, source, cap):
+    yield lift("lift_up", 1)
+    yield lift("lift_down", -1)
+    for build in (splitter, reader, second_look, store, track_straight, tray, lost_found, spiral, chute, chute_door, source, cap):
         yield build()
 
 

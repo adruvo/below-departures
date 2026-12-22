@@ -4,7 +4,9 @@ use super::{Flow, Verdict, WAYS_IN};
 use crate::bag::{Bag, BagId, Nature, Screening};
 use crate::event::{Loss, Motion, MotionKind};
 use crate::line::{LineEnd, LineId, NO_LINE};
-use crate::node::{CARRY_OFF_TICKS, OPENING_TICKS, SCAN_TICKS, SECOND_LOOK_TICKS, SOFT_PUSHES};
+use crate::node::{
+    CARRY_OFF_TICKS, LIFT_TICKS, OPENING_TICKS, SCAN_TICKS, SECOND_LOOK_TICKS, SOFT_PUSHES,
+};
 use crate::part::{
     Config, IN_BACK, IN_LEFT, IN_RIGHT, OUT_FRONT, OUT_LEFT, OUT_RIGHT, PartId, PartKind, SLOTS,
     Side, Slot,
@@ -39,6 +41,14 @@ impl Flow<'_> {
                 let bag = self.bags.get(bag);
                 let late = self.flights.is_late(bag.flight);
                 Verdict::Leave(Err(if late { Loss::Late } else { Loss::GivenUp }))
+            }
+            PartKind::Lift => self.judge_lift(part, gap),
+            PartKind::Spiral => {
+                let verdict = self.pass_front(part);
+                if matches!(verdict, Verdict::Pass(_)) && self.nature(bag) == Nature::Fragile {
+                    self.harm(bag, part, Loss::Broken);
+                }
+                verdict
             }
             // Trays take the bags themselves, see `step_ring`.
             PartKind::SorterTrack | PartKind::SorterExit | PartKind::Source => Verdict::Wait,
@@ -260,6 +270,20 @@ impl Flow<'_> {
         }
         self.bags.get_mut(bag).screening = Screening::Cleared;
         self.note(part, MotionKind::ScanCleared);
+        Verdict::Pass(OUT_FRONT)
+    }
+
+    fn judge_lift(&mut self, part: PartId, gap: i32) -> Verdict {
+        if gap > 0 {
+            return Verdict::Wait;
+        }
+        if self.layout.part(part).node.wait == 0 {
+            self.note(part, MotionKind::Lifted);
+        }
+        if !self.works(part, LIFT_TICKS) || !self.is_clear(part) {
+            return Verdict::Wait;
+        }
+        self.layout.part_mut(part).node.wait = 0;
         Verdict::Pass(OUT_FRONT)
     }
 

@@ -22,7 +22,7 @@ Done so far:
   the camera starts on the machine, rule signs never cover each other, bags have a middle model
 
 - every airport has its own architecture, floor, light, landscape and weather, as data in
-  `content/looks`; the look of Old Harbour City is made and waits for its content
+  `content/looks`
 
 - special bags have rules (table in gdd.md), show what went wrong where it happened, and are explained once
 - Alpine Halt is complete: eleven contracts, three check-in halls, heated grates for animals, unlocks,
@@ -31,19 +31,18 @@ Done so far:
 - Costa Mirage is complete: fifteen contracts, an evening wave of 1,500 bags that waits in racks,
   prams that fit into none; the bot builds racks several deep and a main belt for each hall
 
+- Old Harbour City is complete: fifteen contracts, two check-in halls on a second floor, lift and
+  spiral, one floor shown at a time, sealed pouches, instruments and wet boxes
+
 Open:
 
 - the bot wins every bag at Costa Mirage: too easy for a machine, unknown for people
 - the bot leaves the southern half of Alpine Halt empty, so its pictures look emptier than they should
-- Old Harbour City, Fogmoor International, Dune Gate Hub, Aurora North,
+- Fogmoor International, Dune Gate Hub, Aurora North,
   Meridian Intercontinental, each with its new idea (see gdd.md)
-- a second floor: lift and spiral, view of one floor at a time
 - express cart
 - power limit
-- instruments, diplomatic pouches and wet boxes have their rules, models and words, but only a few
-  instruments fly yet: the rest comes with Old Harbour City
 - disturbances announced on the board: fog, gate change, broken motor, strike, football team
-- the arrival of these airports in the solver bot
 
 ## Milestone 3: a game that lasts
 

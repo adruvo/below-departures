@@ -104,11 +104,18 @@ pub struct Medals {
     pub energy: [u32; 3],
 }
 
+const fn one() -> u8 {
+    1
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Airport {
     pub id: String,
     pub size: (i16, i16),
+    /// 1, or 2 with a deck above the floor. Its cells start in row [`crate::grid::UPSTAIRS`].
+    #[serde(default = "one")]
+    pub floors: u8,
     pub security: bool,
     /// Winter comes in: animals only wait where the floor is heated.
     #[serde(default)]
@@ -212,7 +219,13 @@ impl Content {
     fn check_airport(&self, problems: &mut Vec<String>) {
         let airport = &self.airport;
         let (width, height) = airport.size;
-        let inside = |cell: Cell| cell.x >= 0 && cell.y >= 0 && cell.x < width && cell.y < height;
+        if !(1..=2).contains(&airport.floors) {
+            problems.push("an airport has one floor or two".into());
+        }
+        let inside = |cell: Cell| {
+            let (below, exists) = (cell.downstairs(), !cell.is_upstairs() || airport.floors > 1);
+            exists && below.x >= 0 && below.y >= 0 && below.x < width && below.y < height
+        };
         for opening in airport.sources.iter().chain(&airport.stands) {
             if !inside(opening.cell) {
                 problems.push(format!("opening at {:?} is outside", opening.cell));

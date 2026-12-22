@@ -15,9 +15,13 @@ const SCAN_ALARM: int = 6
 const OPENED: int = 8
 const RELEASED: int = 10
 const LOADED: int = 11
+const LIFTED: int = 13
 const REACTIONS: PackedInt32Array = [
-	READ, PUSHED, SCAN_STARTED, SCAN_ALARM, OPENED, RELEASED, LOADED
+	READ, PUSHED, SCAN_STARTED, SCAN_ALARM, OPENED, RELEASED, LOADED, LIFTED
 ]
+
+## How many floors the airport has.
+var floors: int = 1
 
 var _meshes: Array[Mesh] = []
 ## One per model and square. They stay, a smaller machine leaves some of them empty.
@@ -106,6 +110,6 @@ func _new_group() -> MultiMesh:
 	multimesh.use_custom_data = true
 	var node: MultiMeshInstance3D = MultiMeshInstance3D.new()
 	node.multimesh = multimesh
-	node.material_override = Materials.machine()
+	node.material_override = Materials.machine(floors)
 	add_child(node)
 	return multimesh

@@ -51,6 +51,9 @@ impl World {
             if !self.is_valid_config(spec, &spec.config) {
                 return Err(CommandError::WrongConfig);
             }
+            if !spec.is_on_its_floor() {
+                return Err(CommandError::NoGround);
+            }
             for cell in spec.cells() {
                 if !self.layout.is_usable(cell) {
                     return Err(CommandError::NoGround);

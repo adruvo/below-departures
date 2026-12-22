@@ -30,7 +30,7 @@ func _ready() -> void:
 	_layer.add_child(_hud)
 	_hud.set_up(airport, tool, view.overlay)
 	add_child(_input)
-	_input.set_up(tool, view.rig)
+	_input.set_up(tool, view)
 	add_child(_night)
 	_night.set_up(airport, _hud, _layer)
 	_night.finished.connect(_on_night_ready)
@@ -87,6 +87,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		view.overlay.toggle(FlowOverlay.Mode.HEAT)
 	elif event.is_action_pressed(&"show_late"):
 		view.overlay.toggle(FlowOverlay.Mode.LATE)
+	elif event.is_action_pressed(&"show_floor"):
+		_change_floor()
 	elif event.is_action_pressed(&"show_board"):
 		_on_show_board()
 	elif event.is_action_pressed(&"build_menu"):
@@ -144,6 +146,8 @@ func _connect_hud() -> void:
 	_hud.purse.contracts_pressed.connect(_on_contracts)
 	_hud.bar.overlay_pressed.connect(view.overlay.toggle)
 	view.overlay.changed.connect(_hud.bar.show_overlay)
+	_hud.bar.floor_pressed.connect(_change_floor)
+	view.floor_changed.connect(_hud.bar.show_floor)
 	_hud.bar.blueprints_pressed.connect(_hud.blueprints.toggle)
 	_hud.blueprints.taken.connect(tool.take_stamp)
 	_hud.menu_button.pressed.connect(_open_pause)
@@ -242,6 +246,12 @@ func _on_speed_pressed(level: int) -> void:
 	view.pace.paused = false
 
 
+func _change_floor() -> void:
+	if airport.floors > 1:
+		view.show_floor(1 - view.floor)
+		Audio.play_ui(&"ui_click")
+
+
 func _on_show_board() -> void:
 	if InputHints.device == InputGlyphs.Device.GAMEPAD and not _hud.board.is_folded():
 		if _hud.board.focus_first():
@@ -261,6 +271,8 @@ func _on_radial(id: String) -> void:
 			tool.take_copier()
 		"blueprint":
 			_hud.blueprints.toggle()
+		"floors":
+			_change_floor()
 		"contract":
 			_on_contracts()
 		_:

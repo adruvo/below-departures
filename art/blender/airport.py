@@ -476,6 +476,25 @@ def barrier():
     return m
 
 
+def deck_beam():
+    """Edge of the upper floor, one field long. The origin is under the bars."""
+    m = Model("deck_beam")
+    m.box((0, 0, 0.13), (0.07, 1.0, 0.05), GRAPHITE, "metal", 0)
+    m.box((0, 0, 0.0), (0.03, 1.0, 0.24), GRAPHITE, "metal", 0)
+    m.box((0, 0, -0.12), (0.12, 1.0, 0.03), GRAPHITE, "metal", 0)
+    return m
+
+
+def deck_rail():
+    """Railing along the edge of the upper floor, one field long."""
+    m = Model("deck_rail")
+    m.box((0, 0, 0.06), (0.02, 1.0, 0.12), YELLOW, "hazard", 0)
+    m.box((0, 0.5, 0.44), (0.045, 0.045, 0.88), YELLOW, "paint", 0.01)
+    for height in (0.45, 0.88):
+        m.tube((0, -0.5, height), (0, 0.5, height), 0.022, YELLOW, "paint", 8)
+    return m
+
+
 def cone():
     m = Model("cone")
     m.box((0, 0, 0.02), (0.28, 0.28, 0.04), DARK, "rubber", 0.01)
@@ -659,7 +678,7 @@ def models():
     for name, kind in (("wall_plain", ""), ("wall_pipes", "pipes"), ("wall_vent", "vent"), ("wall_door", "door")):
         yield wall(name, kind)
     for build in (jet, prop, propeller, jumbo, loader, tug, cart, stairs, wall_posters, wall_cables, wall_lamp,
-                  hanging_lamp, tool_cart, reel, pallet, bin, pillar, barrier, cone, crates, shelf,
+                  hanging_lamp, tool_cart, reel, pallet, bin, pillar, barrier, deck_beam, deck_rail, cone, crates, shelf,
                   desk, glass_wall, bench, plant, mast, tower, hangar, round_tree, windsock):
         yield build()
 

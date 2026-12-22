@@ -141,7 +141,7 @@ pub fn machine(layout: &Layout, kind: PartKind, cell: Cell, dir: Dir, mirror: bo
         one_tile && fits
     });
     let dir = inline.map_or(dir, |spec| spec.dir);
-    let spec = PartSpec::new(kind, cell, dir);
+    let spec = on_its_floor(PartSpec::new(kind, cell, dir));
     let has_side = matches!(kind, PartKind::Diverter | PartKind::Scanner | PartKind::SorterExit);
     if !has_side {
         return spec.mirrored(mirror && kind == PartKind::Crossing);
@@ -155,18 +155,29 @@ pub fn machine(layout: &Layout, kind: PartKind, cell: Cell, dir: Dir, mirror: bo
     spec.mirrored(mirror != other)
 }
 
-/// Copies parts so that `anchor` lands on `target`, turned right `turns` times around it.
+/// A slide starts upstairs, whichever floor the player looks at.
+fn on_its_floor(spec: PartSpec) -> PartSpec {
+    if spec.is_on_its_floor() { spec } else { PartSpec { cell: spec.cell.other_floor(), ..spec } }
+}
+
+/// Copies parts so that `anchor` lands on `target`, turned right `turns` times around it. A part
+/// that lies on the other floor than `anchor` lies on the other floor than `target` too.
 pub fn moved(specs: &[PartSpec], anchor: Cell, target: Cell, turns: usize) -> Vec<PartSpec> {
+    let (from, to) = (anchor.downstairs(), target.downstairs());
     specs
         .iter()
         .map(|spec| {
-            let (mut x, mut y) = (spec.cell.x - anchor.x, spec.cell.y - anchor.y);
+            let at = spec.cell.downstairs();
+            let (mut x, mut y) = (at.x - from.x, at.y - from.y);
             let mut dir = spec.dir;
             for _ in 0..turns % 4 {
                 (x, y) = (-y, x);
                 dir = dir.right();
             }
-            PartSpec { cell: Cell::new(target.x + x, target.y + y), dir, ..spec.clone() }
+            let changes = spec.cell.is_upstairs() != anchor.is_upstairs();
+            let below = Cell::new(to.x + x, to.y + y);
+            let cell = if changes != target.is_upstairs() { below.other_floor() } else { below };
+            on_its_floor(PartSpec { cell, dir, ..spec.clone() })
         })
         .collect()
 }

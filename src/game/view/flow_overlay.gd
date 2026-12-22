@@ -78,7 +78,7 @@ func _refresh_heat() -> void:
 	for samples: int in _airport.sim.heat():
 		bytes.append(int(255.0 * minf(samples / most, 1.0)))
 	var picture: Image = Image.create_from_data(
-		_airport.size.x, _airport.size.y, false, Image.FORMAT_R8, bytes
+		_airport.size.x, _airport.size.y * _airport.floors, false, Image.FORMAT_R8, bytes
 	)
 	RenderingServer.global_shader_parameter_set(
 		&"heat_map", ImageTexture.create_from_image(picture)

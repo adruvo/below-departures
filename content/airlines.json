@@ -10,5 +10,9 @@
   "chalet_cargo": { "name": "Chalet Cargo", "color": "a3683a" },
   "costa_breeze": { "name": "Costa Breeze", "color": "17b3a6" },
   "flip_flop": { "name": "Flip Flop Air", "color": "ff8a3d" },
-  "sunny_side": { "name": "Sunny Side Jets", "color": "f4c430" }
+  "sunny_side": { "name": "Sunny Side Jets", "color": "f4c430" },
+  "harbour_hopper": { "name": "Harbour Hopper", "color": "2f6f6a" },
+  "grand_opera_air": { "name": "Grand Opera Air", "color": "9b2c3f" },
+  "embassy_wings": { "name": "Embassy Wings", "color": "23395b" },
+  "fishwife_freight": { "name": "Fishwife Freight", "color": "5a7d8c" }
 }

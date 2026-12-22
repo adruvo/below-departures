@@ -11,7 +11,7 @@ const HEIGHT: float = 28.0
 const GAP: int = 8
 ## Widths of the columns, the head of the board uses them too.
 const TIME_WIDTH: float = 80.0
-const TO_WIDTH: float = 176.0
+const TO_WIDTH: float = 208.0
 const PLATE_WIDTH: float = 92.0
 const STAND_WIDTH: float = 76.0
 const LOST_WIDTH: float = 40.0
@@ -82,6 +82,8 @@ func _build() -> void:
 	add_child(plate)
 	_destination = Ui.label(self, str(_airport.flight_defs[flight]["to"]), &"BodyLabel", false)
 	_destination.custom_minimum_size.x = TO_WIDTH
+	_destination.clip_text = true
+	_destination.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_stand = Ui.button(self, "", &"ToolButton", _on_stand)
 	_stand.custom_minimum_size = Vector2(STAND_WIDTH, HEIGHT + 4.0)
 	_stand.tooltip_text = "BOARD_STAND_TIP"

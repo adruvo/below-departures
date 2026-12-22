@@ -12,6 +12,8 @@
   "sorter_track": { "cost": 24, "energy": 8 },
   "sorter_exit": { "cost": 150, "energy": 10 },
   "lost_found": { "cost": 150, "energy": 1 },
+  "lift": { "cost": 320, "energy": 14 },
+  "spiral": { "cost": 220, "energy": 0 },
   "chute": { "cost": 0, "energy": 0 },
   "source": { "cost": 0, "energy": 0 }
 }

@@ -18,8 +18,8 @@ func show_over(area: Rect2i, color: Color) -> void:
 	var fields: Vector2 = Vector2(area.size)
 	var plane: PlaneMesh = mesh
 	plane.size = fields
-	var middle: Vector2 = Vector2(area.position) + fields * 0.5
-	position = Vector3(middle.x, HEIGHT, middle.y)
+	var half: Vector3 = Vector3(fields.x - 1.0, 0.0, fields.y - 1.0) * 0.5
+	position = Floors.spot(area.position, HEIGHT) + half
 	_material.set_shader_parameter("fields", fields)
 	_material.set_shader_parameter("tint", color)
 	visible = true

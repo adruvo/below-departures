@@ -84,6 +84,11 @@ cross the border through `convert.rs`. A rule in there is in the wrong crate.
   They mean nothing to the rules.
 - `FlowOverlay` answers one question at a time, heat or late bags. It sets global shader values,
   `overlay.gdshaderinc` turns the world grey and colours the answer. `OverlayLegend` explains it.
+- An airport may have a second floor (`"floors": 2`). A cell upstairs is the same cell 1000 rows
+  further south; `Floors` is the only class in GDScript that turns cells into places. `DeckView` is
+  the deck. `AirportView.show_floor` moves the global shader value `shown_floor`: looking down, the
+  machine above is a thin veil (`floors.gdshaderinc`), looking at the deck, the floor below lies in
+  the shade. Leaving out pixels costs time, so airports with one floor use shaders without it.
 - `SignView` shows the rules. Neighbours with the same rule share one sign, flights that have left
   are not on it. `SignLayout` moves signs up on the screen until none covers another; what finds no
   room comes back when the camera is closer.

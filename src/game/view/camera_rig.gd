@@ -21,6 +21,8 @@ const FREE: Vector2 = Vector2(1.0, 0.95)
 var target: Vector3 = Vector3.ZERO
 var yaw: float = 34.0
 var distance: float = 48.0
+## Height of the highest floor of the airport.
+var top: float = 0.0
 
 var _limits: Rect2 = Rect2(0.0, 0.0, 10.0, 10.0)
 var _farthest: float = 100.0
@@ -43,7 +45,7 @@ func set_limits(size: Vector2i) -> void:
 
 
 func look_at_cell(cell: Vector2, new_distance: float, new_yaw: float) -> void:
-	target = Vector3(cell.x, 0.0, cell.y)
+	target = Vector3(cell.x, target.y, cell.y)
 	distance = new_distance
 	yaw = new_yaw
 
@@ -97,23 +99,33 @@ func current_distance() -> float:
 	return _now_distance
 
 
-## Point on the floor under a position on the screen.
+## Point on the floor that is on show, under a position on the screen.
 func floor_point(screen: Vector2) -> Vector3:
+	return _point_at(screen, _now_target.y)
+
+
+## Looks at the ground at this height from now on.
+func set_level(height: float) -> void:
+	target.y = height
+
+
+func _point_at(screen: Vector2, level: float) -> Vector3:
 	var from: Vector3 = camera.project_ray_origin(screen)
 	var along: Vector3 = camera.project_ray_normal(screen)
-	var height: float = BagView.BELT_HEIGHT * 0.5
+	var height: float = level + BagView.BELT_HEIGHT * 0.5
 	if along.y > -0.01:
 		return target
 	return from + along * ((height - from.y) / along.y)
 
 
-## Rectangle of the floor that covers everything on screen, with room for what comes in.
+## Rectangle that covers what is on screen of all floors, with room for what comes in.
 func window() -> Rect2:
 	var view: Vector2 = get_viewport().get_visible_rect().size
 	var rect: Rect2 = Rect2(Vector2(_now_target.x, _now_target.z), Vector2.ZERO)
 	for corner: Vector2 in [Vector2.ZERO, Vector2(view.x, 0.0), Vector2(0.0, view.y), view]:
-		var point: Vector3 = floor_point(corner)
-		rect = rect.expand(Vector2(point.x, point.z))
+		for level: float in [0.0, top]:
+			var point: Vector3 = _point_at(corner, level)
+			rect = rect.expand(Vector2(point.x, point.z))
 	return rect.grow(4.0)
 
 

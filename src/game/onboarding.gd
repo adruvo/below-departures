@@ -181,7 +181,7 @@ func _look_for_tip() -> void:
 		return
 	if _hud.has_open_panel() or not _hud.is_visible_in_tree() or _teach():
 		return
-	for tip: String in ["night", "drag", "security", "speed", "jam", "leftovers"]:
+	for tip: String in ["night", "floors", "drag", "security", "speed", "jam", "leftovers"]:
 		if not SaveProfile.has_seen_hint(Save.data, tip) and _is_useful(tip):
 			_tip = tip
 			_hud.hint.show_hint("TIP_" + tip.to_upper(), null, false)
@@ -189,22 +189,30 @@ func _look_for_tip() -> void:
 
 
 func _is_useful(tip: String) -> bool:
-	var day: int = Fields.whole(_airport.sim.books(), "day")
-	var is_day: bool = _airport.is_day()
 	if tip.begins_with("bag_"):
-		return is_day
+		return _airport.is_day()
+	var day: int = Fields.whole(_airport.sim.books(), "day")
+	if not _airport.is_day():
+		return _is_useful_at_night(tip, day)
 	match tip:
-		"night":
-			return not is_day and day == 2 and _hud.board.is_visible_in_tree()
-		"drag":
-			return not is_day and SaveProfile.has_seen_hint(Save.data, "night")
-		"security":
-			return not is_day and Fields.flag(_airport.map, "security")
 		"speed":
-			return is_day and day == 2 and _airport.now() > 20.0
+			return day == 2 and _airport.now() > 20.0
 		"jam":
 			var waiting: PackedInt32Array = _airport.sim.queues()
-			return is_day and day > 1 and Array(waiting).max() >= JAM
+			return day > 1 and Array(waiting).max() >= JAM
 		"leftovers":
-			return is_day and day > 1 and _airport.now() > 100.0
+			return day > 1 and _airport.now() > 100.0
+	return false
+
+
+func _is_useful_at_night(tip: String, day: int) -> bool:
+	match tip:
+		"night":
+			return day == 2 and _hud.board.is_visible_in_tree()
+		"floors":
+			return _airport.floors > 1
+		"drag":
+			return SaveProfile.has_seen_hint(Save.data, "night")
+		"security":
+			return Fields.flag(_airport.map, "security")
 	return false

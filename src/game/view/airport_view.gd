@@ -5,6 +5,8 @@ extends Node3D
 
 ## The simulation went on; `motions` are triples of cell and MotionKind.
 signal stepped(motions: PackedInt32Array)
+## The player looks at another floor.
+signal floor_changed(floor: int)
 
 ## Between these distances of the camera models lose their details.
 const NEAR_DETAIL: float = 60.0
@@ -13,15 +15,22 @@ const FAR_DETAIL: float = 220.0
 const GATES_ABOVE: float = 1.0
 const SMALLEST_VIEW: Vector2 = Vector2(20.0, 11.0)
 const START_YAW: float = 15.0
+## How fast one floor fades and the other comes up, in shares per second.
+const FLOOR_SPEED: float = 4.0
+## Above everything: the height of a deck that is not there.
+const NO_DECK: float = 1000.0
 
 var airport: Airport
 var pace: Pace = Pace.new()
 var view_time: float = 0.0
+## The floor on show, see Floors.
+var floor: int = 0
 var overlay: FlowOverlay = FlowOverlay.new()
 var decor: DecorView = DecorView.new()
 var mishaps: MishapView = MishapView.new()
 
 var _window: Rect2 = Rect2()
+var _floor_share: float = 0.0
 var _weather: WeatherView = WeatherView.new()
 
 @onready var rig: CameraRig = $CameraRig
@@ -39,6 +48,12 @@ var _weather: WeatherView = WeatherView.new()
 
 func set_up(new_airport: Airport) -> void:
 	airport = new_airport
+	var has_deck: bool = airport.floors > 1
+	RenderingServer.global_shader_parameter_set(&"deck", Floors.HEIGHT if has_deck else NO_DECK)
+	RenderingServer.global_shader_parameter_set(&"shown_floor", 0.0)
+	machine.floors = airport.floors
+	_bags.set_up(airport.floors)
+	rig.top = Floors.HEIGHT if has_deck else 0.0
 	var look: AirportLook = AirportLook.of(airport.id)
 	ground.set_up(airport, look)
 	add_child(decor)
@@ -97,7 +112,25 @@ func advance(delta: float) -> void:
 	mishaps.follow(rig.camera, rig.current_distance(), delta)
 	_light.follow(rig.current_distance())
 	_set_detail(rig.current_distance())
+	_fade_floors(delta)
 	_light.show_hour(airport.clock_minutes() / 60.0 if airport.is_day() else 22.5)
+
+
+## Shows the upper floor or the lower one, where there are two.
+func show_floor(wanted: int) -> void:
+	if wanted == floor or wanted >= airport.floors:
+		return
+	floor = wanted
+	rig.set_level(Floors.HEIGHT * floor)
+	ground.show_floor(floor)
+	signs.floor = floor
+	floor_changed.emit(floor)
+
+
+func _fade_floors(delta: float) -> void:
+	if _floor_share != float(floor):
+		_floor_share = move_toward(_floor_share, float(floor), delta * FLOOR_SPEED)
+		RenderingServer.global_shader_parameter_set(&"shown_floor", _floor_share)
 
 
 ## The further away, the coarser models may get without anybody seeing it.
@@ -132,6 +165,7 @@ func _is_own(field: Vector2) -> bool:
 
 func rebuild() -> void:
 	machine.rebuild(airport.sim)
+	ground.refresh_deck()
 	decor.refresh()
 	_crew.refresh_ground()
 	signs.rebuild()

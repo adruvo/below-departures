@@ -19,7 +19,7 @@ func set_up(airport: Airport, look: AirportLook) -> void:
 	var benches: Array[Transform3D] = []
 	var plants: Array[Transform3D] = []
 	for source: int in airport.source_count():
-		var z: float = airport.source_cell(source).y + 4.0
+		var z: float = Floors.flat(airport.source_cell(source)).y + 4.0
 		for column: int in 3:
 			benches.append(Prop.turned(Vector3(-3.4 - column * 2.6, LEVEL, z), 90.0))
 		plants.append(Prop.turned(Vector3(-1.2, LEVEL, z), 40.0, 1.2))

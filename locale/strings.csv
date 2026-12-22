@@ -15,6 +15,8 @@ SELECT_DAY,Day {day},Deň {day}
 AIRPORT_PUDDLETON,Puddleton Regional,Puddleton Regional
 AIRPORT_PUDDLETON_TEXT,"Three check-in halls, five gates, one confused belt.","Tri haly, päť východov a jeden popletený pás."
 AIRPORT_ALPINE_HALT,Alpine Halt,Alpine Halt
+AIRPORT_OLD_HARBOUR,Old Harbour City,Starý prístav
+AIRPORT_OLD_HARBOUR_TEXT,"Two floors, one narrow cellar, and cargo that takes offence.","Dve poschodia, jedna úzka pivnica a náklad, ktorý sa urazí."
 AIRPORT_COSTA_MIRAGE,Costa Mirage,Costa Mirage
 AIRPORT_COSTA_MIRAGE_TEXT,"Everybody comes early and leaves at sunset. Racks save the day.","Všetci prídu skoro a odletia pri západe slnka. Zachránia ťa regály."
 AIRPORT_ALPINE_HALT_TEXT,"Long skis, cold huskies, and nothing boards without security.","Dlhé lyže, premrznutí huskyovia a nič neodletí bez kontroly."
@@ -44,6 +46,10 @@ PART_SORTER_EXIT,Sorter exit,Výstup z okruhu
 PART_SORTER_EXIT_TEXT,Tips the bags you choose out of the loop.,Vyklopí vybranú batožinu z okruhu.
 PART_LOST_FOUND,Lost and found,Straty a nálezy
 PART_LOST_FOUND_TEXT,"Takes what nobody else wanted, for a small fine. Keeps the belt moving.","Vezme, čo nikto nechcel, za malú pokutu. Pás sa nezastaví."
+PART_LIFT,Lift,Výťah
+PART_LIFT_TEXT,"One bag at a time to the other floor. Slow, but nothing breaks.","Po jednom kuse na druhé poschodie. Pomalý, ale nič sa nerozbije."
+PART_SPIRAL,Spiral,Špirála
+PART_SPIRAL_TEXT,"Down from the upper floor, as fast as bags like. Instruments do not survive it.","Z poschodia nadol, rýchlo a stále. Hudobné nástroje to neprežijú."
 PART_CHUTE,Gate,Východ
 PART_CHUTE_TEXT,"Bags go up to the plane here, while its door is open.","Tadiaľ ide batožina do lietadla, kým má otvorené dvere."
 PART_SOURCE,Check-in,Odbavenie
@@ -54,6 +60,7 @@ TOOL_BLUEPRINTS,Blueprints,Plány
 TOOL_UNDO,Undo,Späť
 TOOL_REDO,Redo,Znova
 TOOL_HEAT,Heat map: where bags stand,Teplotná mapa: kde batožina stojí
+TOOL_FLOORS,Look at the other floor,Pozri sa na druhé poschodie
 TOOL_LATE,Late bags: which ones miss their plane,"Meškajúca batožina: čo nestihne lietadlo"
 OVERLAY_HEAT,Where bags stand,Kde batožina stojí
 OVERLAY_HEAT_LOW,Flows,Ide plynule
@@ -188,6 +195,7 @@ TIP_BAG_INSTRUMENT,"Instruments break when they drop: off a tray, down a spiral.
 TIP_BAG_POUCH,A diplomatic pouch needs no scanner and must never be opened. Lead it around security.,Diplomatická pošta nepotrebuje skener a nikto ju nesmie otvoriť. Veď ju mimo kontroly.
 TIP_BAG_WET_BOX,A wet box takes one push of an arm. The second one goes through the cardboard.,"Mokrá krabica znesie jedno postrčenie ramenom, druhé prejde kartónom."
 TIP_NIGHT,"The board shows tomorrow. Build as long as you like, then open the airport.","Tabuľa ukazuje zajtrajšok. Stavaj, ako dlho chceš, potom otvor letisko."
+TIP_FLOORS,"Check-in is upstairs, the gates are downstairs. Look at the other floor and join the two with a spiral or a lift.","Odbavenie je hore, východy dole. Pozri sa na druhé poschodie a spoj ich špirálou alebo výťahom."
 TIP_DRAG,Take a belt and drag it. Pull it out of the side of another belt and a diverter comes along.,"Vezmi pás a ťahaj. Keď ho vytiahneš z boku iného pásu, výhybka pribudne sama."
 TIP_SECURITY,"Nothing boards here without security. Lead every bag through a scanner, and the odd ones to a second look.",Bez kontroly tu nič neodletí. Každý kufor musí cez skener a podozrivé na druhý pohľad.
 TIP_SPEED,All calm? Let the day run faster.,Všetko v pokoji? Pusti deň rýchlejšie.
@@ -289,6 +297,36 @@ CONTRACT_LAST_SUNSET,Last sunset,Posledný západ slnka
 CONTRACT_LAST_SUNSET_TEXT,One more photo. The bags wait downstairs.,Ešte jedna fotka. Batožina čaká dole.
 CONTRACT_MOONLIGHT_PRAMS,Moonlight prams,Kočíky pri mesiaci
 CONTRACT_MOONLIGHT_PRAMS_TEXT,"They sleep, if the belt keeps moving.","Spia, kým sa pás hýbe."
+CONTRACT_TWO_FLOORS,Two floors,Dve poschodia
+CONTRACT_TWO_FLOORS_TEXT,"The passengers are upstairs, the planes are downstairs. Mind the gap.","Cestujúci sú hore, lietadlá dole. Medzi nimi je diera."
+CONTRACT_DRY_DOCK,Dry dock,Suchý dok
+CONTRACT_DRY_DOCK_TEXT,Tools that must be there before the ship is.,"Náradie, ktoré tam musí byť skôr ako loď."
+CONTRACT_OPERA_SEASON,Opera season,Operná sezóna
+CONTRACT_OPERA_SEASON_TEXT,"Cellos, tubas and nerves. None of them likes a slide.","Violončelá, tuby a nervy. Šmykľavku nemá rado nič z toho."
+CONTRACT_EMBASSY_ROW,Embassy row,Ulica veľvyslanectiev
+CONTRACT_EMBASSY_ROW_TEXT,"There is nothing in the pouch, and you may not look.",V kuriérskom vaku nič nie je. A pozrieť sa nesmieš.
+CONTRACT_OYSTER_BOAT,Oyster boat,Ustricový čln
+CONTRACT_OYSTER_BOAT_TEXT,Fresh this morning. Soggy by noon.,"Ráno čerstvé, na obed rozmočené."
+CONTRACT_KETTLE_WHARF,Kettle wharf,Čajové mólo
+CONTRACT_KETTLE_WHARF_TEXT,"One suitcase whistles. It is the kettle, probably.",Jeden kufor píska. Asi je to kanvica.
+CONTRACT_SANDBANK_SHUTTLE,Sandbank shuttle,Spoj na piesočinu
+CONTRACT_SANDBANK_SHUTTLE_TEXT,"Lands at low tide, leaves before high tide.","Pristáva za odlivu, odlieta pred prílivom."
+CONTRACT_FISH_MARKET,Fish market,Rybí trh
+CONTRACT_FISH_MARKET_TEXT,Wet cardboard. One push is fine. Two are a puddle.,"Mokrý kartón. Jedno strčenie znesie, dve sú mláka."
+CONTRACT_PHILHARMONIA,Philharmonia,Filharmónia
+CONTRACT_PHILHARMONIA_TEXT,"The whole orchestra, and the drums came as well.",Celý orchester. A prišli aj bubny.
+CONTRACT_TRAM_STRIKERS,Tram drivers' outing,Výlet električkárov
+CONTRACT_TRAM_STRIKERS_TEXT,They will be on time. They want to see how that feels.,"Prídu načas. Chcú vedieť, aký je to pocit."
+CONTRACT_STATE_VISIT,State visit,Štátna návšteva
+CONTRACT_STATE_VISIT_TEXT,"Sealed pouches, one red carpet, no questions.","Zapečatené vaky, jeden červený koberec, žiadne otázky."
+CONTRACT_OLD_LANTERN,Old lantern,Stará lucerna
+CONTRACT_OLD_LANTERN_TEXT,The evening boat never waits. This plane does not either.,Večerný čln nikdy nečaká. Toto lietadlo tiež nie.
+CONTRACT_NIGHT_MAIL,Night mail,Nočná pošta
+CONTRACT_NIGHT_MAIL_TEXT,"Letters, parcels and a parcel that drips.","Listy, balíky a jeden balík, z ktorého kvapká."
+CONTRACT_LAST_ARIA,Last aria,Posledná ária
+CONTRACT_LAST_ARIA_TEXT,"It is not over until the double bass is on board.","Nie je koniec, kým nie je na palube kontrabas."
+CONTRACT_HARBOUR_BELLS,Harbour bells,Prístavné zvony
+CONTRACT_HARBOUR_BELLS_TEXT,Three hundred people heard them. All at once.,Počulo ich tristo ľudí. Všetci naraz.
 SETTINGS_QUALITY,Picture quality,Kvalita obrazu
 SETTINGS_QUALITY_LOW,Low,Nízka
 SETTINGS_QUALITY_MEDIUM,Medium,Stredná
@@ -314,6 +352,7 @@ ACTION_SLOWER,Slower,Pomalšie
 ACTION_FASTER,Faster,Rýchlejšie
 ACTION_SHOW_BOARD,Departures board,Tabuľa odletov
 ACTION_SHOW_HEAT,Heat map,Teplotná mapa
+ACTION_SHOW_FLOOR,Other floor,Druhé poschodie
 ACTION_SHOW_LATE,Late bags,Meškajúca batožina
 ACTION_BUILD,Build,Stavať
 ACTION_CANCEL_TOOL,Put the tool away,Odložiť nástroj

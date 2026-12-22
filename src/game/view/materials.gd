@@ -7,12 +7,16 @@ const SYMBOLS: Texture2D = preload("res://assets/textures/symbols.png")
 static var _shared: Dictionary[String, ShaderMaterial] = {}
 
 
-static func bag() -> ShaderMaterial:
-	return _named("bag", true)
+static func bag(floors: int = 1) -> ShaderMaterial:
+	return _named("bag" + _variant(floors), true)
 
 
-static func machine() -> ShaderMaterial:
-	return _named("machine", true)
+static func machine(floors: int = 1) -> ShaderMaterial:
+	return _named("machine" + _variant(floors), true)
+
+
+static func tray(floors: int = 1) -> ShaderMaterial:
+	return _named("tray" + _variant(floors), false)
 
 
 static func prop() -> ShaderMaterial:
@@ -25,6 +29,10 @@ static func fresh(shader: String) -> ShaderMaterial:
 	var code: Shader = load("res://src/game/view/shaders/%s.gdshader" % shader)
 	material.shader = code
 	return material
+
+
+static func _variant(floors: int) -> String:
+	return "_two_floors" if floors > 1 else ""
 
 
 static func _named(shader: String, with_symbols: bool) -> ShaderMaterial:

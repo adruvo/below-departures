@@ -15,7 +15,7 @@ use sim::rule::Rule;
 const BELT: PartKind = PartKind::Belt;
 
 /// PH brings only bags of this kind, early enough for all of them. GG stays at home.
-fn only(kind: BagKind, bags: u32) -> Content {
+pub fn only(kind: BagKind, bags: u32) -> Content {
     let mut content = bare();
     let id = content.flight_id("PH").unwrap() as usize;
     content.airport.flights.truncate(id + 1);

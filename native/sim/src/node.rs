@@ -7,6 +7,8 @@ use crate::units::seconds;
 /// A scanner looks at a bag for this long, twice for long ones.
 pub const SCAN_TICKS: u32 = 10;
 pub const SECOND_LOOK_TICKS: u32 = seconds(4);
+/// A lift takes a bag to the other floor in this time.
+pub const LIFT_TICKS: u32 = 24;
 /// Extra time when the bag has to be opened.
 pub const OPENING_TICKS: u32 = seconds(5);
 /// A bag that a chute will never take is carried off by hand after this time.
