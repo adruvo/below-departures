@@ -27,6 +27,7 @@ const SOUNDS: Array[StringName] = [
 	&"alarm",
 	&"load",
 	&"mishap",
+	&"lift",
 	&"lost",
 	&"gate_open",
 	&"gate_close",
