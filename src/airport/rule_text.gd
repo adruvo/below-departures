@@ -1,0 +1,73 @@
+class_name RuleText
+extends RefCounted
+## Rules of diverters in words.
+
+const KIND_KEYS: Dictionary[String, String] = {
+	"cabin": "BAG_CABIN",
+	"trolley": "BAG_TROLLEY",
+	"duffel": "BAG_DUFFEL",
+	"box": "BAG_BOX",
+	"instrument": "BAG_INSTRUMENT",
+	"pram": "BAG_PRAM",
+	"skis": "BAG_SKIS",
+	"pet_crate": "BAG_PET_CRATE",
+}
+const STATUS_KEYS: Dictionary[String, String] = {
+	"unread": "STATUS_UNREAD",
+	"unscreened": "STATUS_UNSCREENED",
+	"cleared": "STATUS_CLEARED",
+	"suspicious": "STATUS_SUSPICIOUS",
+	"early": "STATUS_EARLY",
+	"late": "STATUS_LATE",
+}
+
+
+## The rule of a part as the simulation describes it, {} when it has none.
+static func rule_of(spec: Dictionary) -> Dictionary:
+	var config: Variant = spec.get("config")
+	if config is Dictionary:
+		var fields: Dictionary = config
+		if fields.has("rule"):
+			var rule: Dictionary = fields["rule"]
+			return rule
+	return {}
+
+
+## A few letters for the sign above the part.
+static func short(airport: Airport, rule: Dictionary) -> String:
+	match str(rule.get("by", "none")):
+		"flight":
+			return _codes(airport, rule)
+		"airline":
+			return str(airport.airlines[rule["airline"]]["name"])
+		"class":
+			return _tr("RULE_PRIORITY" if rule["class"] == "priority" else "RULE_STANDARD")
+		"kind":
+			return _tr(KIND_KEYS[str(rule["kind"])])
+		"status":
+			return _tr(STATUS_KEYS[str(rule["status"])])
+		"time_left":
+			return "< %d s" % Fields.whole(rule, "seconds")
+	return "?"
+
+
+## A whole sentence for the panel.
+static func sentence(airport: Airport, rule: Dictionary) -> String:
+	if rule.get("by", "none") == "none" or _codes(airport, rule).is_empty():
+		return _tr("RULE_SENTENCE_NONE")
+	var except: bool = rule.get("except", false)
+	var pattern: String = _tr("RULE_SENTENCE_EXCEPT" if except else "RULE_SENTENCE")
+	return pattern.format({"what": short(airport, rule)})
+
+
+static func _codes(airport: Airport, rule: Dictionary) -> String:
+	if rule.get("by", "none") != "flight":
+		return "-"
+	var codes: PackedStringArray = PackedStringArray()
+	for flight: int in Fields.list(rule, "flights"):
+		codes.append(str(airport.flight_defs[flight]["code"]))
+	return ", ".join(codes)
+
+
+static func _tr(key: String) -> String:
+	return TranslationServer.translate(key)

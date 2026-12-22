@@ -1,0 +1,282 @@
+keys,en,sk
+GAME_TITLE,Below Departures,Pod odletmi
+GAME_TAGLINE,Every suitcase has a plane to catch.,Každý kufor má svoje lietadlo.
+MENU_PLAY,Play,Hrať
+MENU_CONTINUE,Continue,Pokračovať
+MENU_AIRPORTS,Airports,Letiská
+MENU_NEW_GAME,New career,Nová kariéra
+MENU_WHERE,"{airport}, day {day}","{airport}, deň {day}"
+NEW_GAME_TITLE,Start a new career?,Začať novú kariéru?
+NEW_GAME_TEXT,All your airports start again from day one. Your blueprints stay.,Všetky letiská začnú znova od prvého dňa. Plány ostanú.
+NEW_GAME_CONFIRM,Start over,Začať odznova
+SELECT_TITLE,Airports,Letiská
+SELECT_LOCKED,Reach the target rating of the airport before this one.,Najprv dosiahni cieľové hodnotenie na predošlom letisku.
+SELECT_DAY,Day {day},Deň {day}
+AIRPORT_PUDDLETON,Puddleton Regional,Puddleton Regional
+AIRPORT_PUDDLETON_TEXT,"Two check-in halls, five gates, one confused belt.","Dve haly, päť východov a jeden popletený pás."
+AIRPORT_ALPINE_HALT,Alpine Halt,Alpine Halt
+AIRPORT_ALPINE_HALT_TEXT,"Skis are long, and nothing boards without security.",Lyže sú dlhé a nič neodletí bez kontroly.
+PART_BELT,Belt,Pás
+PART_BELT_TEXT,Drag it from place to place. Curves and junctions come by themselves.,Ťahaj z miesta na miesto. Zákruty a spojenia vzniknú samy.
+PART_FAST_BELT,Fast belt,Rýchly pás
+PART_FAST_BELT_TEXT,Twice as quick. Long bags slow down in its curves.,Dvakrát rýchlejší. Dlhé kusy v zákrutách spomalia.
+PART_EXPRESS_BELT,Express belt,Expresný pás
+PART_EXPRESS_BELT_TEXT,For bags with seconds to spare. Hungry for power.,"Pre batožinu, ktorej ostávajú sekundy. Žerie veľa prúdu."
+PART_CROSSING,Crossing,Križovanie
+PART_CROSSING_TEXT,Two belts cross here and never mix.,Dva pásy sa skrížia a nepomiešajú.
+PART_SPLITTER,Splitter,Rozdeľovač
+PART_SPLITTER_TEXT,"Deals bags out to its exits in turn, or fills one side first.",Rozdeľuje batožinu na striedačku alebo najprv plní jednu stranu.
+PART_READER,Tag reader,Čítačka štítkov
+PART_READER_TEXT,Before it a bag is a mystery. After it the bag shows its flight.,Pred ňou je kufor záhada. Za ňou ukáže svoj let.
+PART_DIVERTER,Diverter,Výhybka
+PART_DIVERTER_TEXT,"Pushes the bags you choose off the belt, to the side.",Vybranú batožinu odsunie z pásu nabok.
+PART_SCANNER,Security scanner,Bezpečnostný skener
+PART_SCANNER_TEXT,"Takes its time. Good bags go straight on, odd ones leave by the side.","Potrebuje čas. Dobré kufre idú rovno, podozrivé nabok."
+PART_SECOND_LOOK,Second look,Druhý pohľad
+PART_SECOND_LOOK_TEXT,Somebody opens the bag and has a look. It is usually shampoo.,Niekto kufor otvorí a pozrie sa. Zvyčajne je to šampón.
+PART_STORE,Early store,Sklad
+PART_STORE_TEXT,"Holds bags until their gate opens. First in, first out.","Podrží batožinu, kým sa otvorí východ. Prvý dnu, prvý von."
+PART_SORTER_TRACK,Sorter loop,Triediaci okruh
+PART_SORTER_TRACK_TEXT,A quick ring of trays. Drag a rectangle. What finds no exit goes round again.,"Rýchly okruh vaničiek. Ťahaj obdĺžnik. Čo nenájde východ, ide ešte raz dokola."
+PART_SORTER_EXIT,Sorter exit,Výstup z okruhu
+PART_SORTER_EXIT_TEXT,Tips the bags you choose out of the loop.,Vyklopí vybranú batožinu z okruhu.
+PART_LOST_FOUND,Lost and found,Straty a nálezy
+PART_LOST_FOUND_TEXT,"Takes what nobody else wanted, for a small fine. Keeps the belt moving.","Vezme, čo nikto nechcel, za malú pokutu. Pás sa nezastaví."
+PART_CHUTE,Gate,Východ
+PART_CHUTE_TEXT,"Bags go up to the plane here, while its door is open.","Tadiaľ ide batožina do lietadla, kým má otvorené dvere."
+PART_SOURCE,Check-in,Odbavenie
+PART_SOURCE_TEXT,The hall upstairs sends its bags down here.,Hala hore sem posiela batožinu.
+TOOL_ERASE,Remove an area,Odstrániť oblasť
+TOOL_COPY,Copy an area,Kopírovať oblasť
+TOOL_BLUEPRINTS,Blueprints,Plány
+TOOL_UNDO,Undo,Späť
+TOOL_REDO,Redo,Znova
+TOOL_HEAT,Heat map: where bags stand,Teplotná mapa: kde batožina stojí
+TOOL_CONTRACTS,Contracts,Zmluvy
+BLUEPRINTS_TITLE,Blueprints,Plány
+BLUEPRINTS_EMPTY,Copy part of your machine and it can be kept here.,Skopíruj kus stroja a môžeš si ho tu odložiť.
+BLUEPRINTS_KEEP,Keep the last copy,Odložiť poslednú kópiu
+BLUEPRINTS_LINE,"{parts} parts, {cost}","{parts} dielov, {cost}"
+PANEL_MIRROR,Other side,Druhá strana
+PANEL_REMOVE,Remove,Odstrániť
+SIDE_MERGE_TITLE,Who goes first?,Kto má prednosť?
+SIDE_SPLIT_TITLE,Which exit first?,Ktorý výstup najprv?
+SIDE_TURNS,Take turns,Striedavo
+SIDE_BACK,Straight,Rovno
+SIDE_FRONT,Straight,Rovno
+SIDE_LEFT,Left,Vľavo
+SIDE_RIGHT,Right,Vpravo
+RULE_SENTENCE_NONE,Pick what leaves here,"Vyber, čo tu odbočí"
+RULE_SENTENCE,Leaves here: {what},Tu odbočí: {what}
+RULE_SENTENCE_EXCEPT,Leaves here: all but {what},Tu odbočí všetko okrem: {what}
+RULE_BY_FLIGHT,Flight,Let
+RULE_BY_STATUS,State,Stav
+RULE_BY_KIND,Shape,Tvar
+RULE_BY_AIRLINE,Airline,Aerolinka
+RULE_BY_CLASS,Class,Trieda
+RULE_BY_TIME,Time left,Zostáva
+RULE_EXCEPT,Everything except these,Všetko okrem týchto
+RULE_PRIORITY,Priority,Prednostná
+RULE_STANDARD,Standard,Bežná
+STATUS_UNREAD,Unread,Neprečítané
+STATUS_UNSCREENED,Unscreened,Bez kontroly
+STATUS_CLEARED,Cleared,Po kontrole
+STATUS_SUSPICIOUS,Suspicious,Podozrivé
+STATUS_EARLY,Early,Priskoro
+STATUS_LATE,Late,Neskoro
+BAG_CABIN,Cabin case,Príručný kufor
+BAG_TROLLEY,Trolley,Kufor
+BAG_DUFFEL,Duffel,Taška
+BAG_BOX,Box,Krabica
+BAG_INSTRUMENT,Instrument,Nástroj
+BAG_PRAM,Pram,Kočík
+BAG_SKIS,Skis,Lyže
+BAG_PET_CRATE,Pet crate,Prepravka
+CLOCK_DAY,Day {day},Deň {day}
+CLOCK_NIGHT,Night before day {day},Noc pred dňom {day}
+NIGHT_OPEN,Open the airport,Otvoriť letisko
+BOARD_TODAY,Departures,Odlety
+BOARD_TOMORROW,Tomorrow,Zajtra
+BOARD_STAND_TIP,Click to send this flight to another gate,Klikni a let pôjde k inému východu
+FLIGHT_EXPECTED,Planned,V pláne
+FLIGHT_CHECKIN,Check-in,Check-in
+FLIGHT_ARRIVED,Landed,Pristál
+FLIGHT_OPEN,Boarding,Nakladá
+FLIGHT_CLOSING,Last,Už len
+FLIGHT_CLOSED,Closed,Zavretý
+FLIGHT_GONE,Departed,Odletel
+REPORT_DAY,Day {day},Deň {day}
+REPORT_TITLE_GOOD,All contracts on target,Všetky zmluvy splnené
+REPORT_TITLE_BAD,Some people are still waiting,Niektorí ešte čakajú
+REPORT_ON_TIME,of the bags caught their plane,batožiny stihlo svoje lietadlo
+REPORT_BAGS,{delivered} of {planned},{delivered} z {planned}
+REPORT_LOST,What went wrong,Čo sa pokazilo
+REPORT_NOTHING_LOST,Not one bag lost. Somebody should write that down.,Ani jeden stratený kufor. To by mal niekto zapísať.
+REPORT_HEAT_HINT,The heat map shows where bags stood longest.,"Teplotná mapa ukáže, kde batožina stála najdlhšie."
+REPORT_MONEY,Money,Peniaze
+REPORT_FEES,Bags delivered,Doručená batožina
+REPORT_REWARDS,Contracts on target,Splnené zmluvy
+REPORT_FINES,Fines,Pokuty
+REPORT_CONTRACTS,Contracts,Zmluvy
+REPORT_FLIGHTS,Flights,Lety
+REPORT_MEDALS,Medals,Medaily
+REPORT_NEXT,To the night shift,Na nočnú zmenu
+LOSS_WRONG_PLANE,Flew somewhere else,Odletelo inam
+LOSS_LATE,Came to a closed door,Prišlo k zavretým dverám
+LOSS_WRONG_CHUTE,Stood at the wrong gate,Stálo pri zlom východe
+LOSS_UNSCREENED,Never saw security,Nevidelo kontrolu
+LOSS_GIVEN_UP,Sent to lost and found,Skončilo v stratách a nálezoch
+LOSS_LEFT_BEHIND,Still below at closing time,Zostalo dole po zatvorení
+MEDAL_ON_TIME,On time,Včas
+MEDAL_COMPACT,Compact,Úsporne
+MEDAL_ENERGY,Energy,Energia
+CONTRACTS_TITLE,Who flies from here tomorrow?,Kto odtiaľto zajtra poletí?
+CONTRACTS_SMALL,New contract,Nová zmluva
+CONTRACTS_TEXT,"One a night. It pays every day it is on target, the stamp comes once.","Jedna za noc. Platí každý deň, keď ju splníš, pečiatku dostaneš raz."
+CONTRACTS_TARGET,{percent}% on time,{percent} % včas
+CONTRACTS_FLIGHT,"{bags} bags, {open} to {close}","{bags} kusov, {open} až {close}"
+CONTRACTS_SKIP,Not tonight,Dnes nie
+UNLOCK_TITLE,Spend a stamp,Minúť pečiatku
+UNLOCK_SMALL,New equipment,Nové vybavenie
+UNLOCK_TEXT,Pick one. The others come back another night.,Vyber jedno. Ostatné sa vrátia inokedy.
+UNLOCK_LATER,Later,Neskôr
+SIGNED_TITLE,Your contracts,Tvoje zmluvy
+SIGNED_SMALL,The rating needs {goal} on target in one day,Hodnotenie chce {goal} splnených v jeden deň
+GOAL_SMALL,Target rating reached,Cieľové hodnotenie dosiahnuté
+GOAL_TEXT,This place runs like a clock now. Up in the mountains an airport is looking for somebody like you. You can always come back for the medals.,Tu to už beží ako hodinky. Hore v horách hľadajú niekoho ako ty. Po medaily sa môžeš kedykoľvek vrátiť.
+GOAL_TEXT_LAST,"Every ski is on its plane. This is as far as the network goes for now, the next airports are still being built. This one stays open for you.","Každé lyže sú vo svojom lietadle. Ďalej sieť zatiaľ nejde, nové letiská sa ešte stavajú. Toto ostáva otvorené."
+GOAL_STAY,Stay here,Zostať tu
+GOAL_NEXT,Next airport,Ďalšie letisko
+LAND_TITLE,Buy this land?,Kúpiť tento pozemok?
+LAND_TEXT,It costs {cost} and is yours for good.,Stojí {cost} a je tvoj navždy.
+LAND_BUY,Buy,Kúpiť
+HINT_WATCH,"Look at the yellow circle. Its plane is at gate 1, but this belt only goes to gate 2.","Sleduj žltý kruh. Jeho lietadlo je pri východe 1, no tento pás vedie iba k východu 2."
+HINT_TAKE,Time is standing still. Take a diverter.,Čas stojí. Vezmi si výhybku.
+HINT_PLACE,"Put it on the belt, where the side belt begins.","Polož ju na pás, tam kde začína bočný pás."
+HINT_RULE,Tell it which bags to push aside: the yellow circle.,"Povedz jej, čo má odsunúť: žltý kruh."
+HINT_RUN,Fixed. Let time run again.,Opravené. Spusti čas.
+HINT_DONE,"That is the whole trade: read the tag, send the bag. Pause and rebuild whenever you like.","To je celé remeslo: prečítaj štítok, pošli kufor. Zastaviť a prestavať môžeš kedykoľvek."
+HINT_GOT_IT,Got it,Jasné
+TIP_NIGHT,"The board shows tomorrow. Build as long as you like, then open the airport.","Tabuľa ukazuje zajtrajšok. Stavaj, ako dlho chceš, potom otvor letisko."
+TIP_DRAG,Take a belt and drag it. Pull it out of the side of another belt and a diverter comes along.,"Vezmi pás a ťahaj. Keď ho vytiahneš z boku iného pásu, výhybka pribudne sama."
+TIP_SECURITY,"Nothing boards here without security. Lead every bag through a scanner, and the odd ones to a second look.",Bez kontroly tu nič neodletí. Každý kufor musí cez skener a podozrivé na druhý pohľad.
+TIP_SPEED,All calm? Let the day run faster.,Všetko v pokoji? Pusti deň rýchlejšie.
+TIP_JAM,Bags are waiting to come down. The heat map shows where they stand.,"Batožina čaká hore. Teplotná mapa ukáže, kde to stojí."
+TIP_LEFTOVERS,What fits no rule rides to the end and blocks it. Put a lost and found there.,"Čo nesedí na žiadne pravidlo, dôjde na koniec a upchá ho. Daj tam straty a nálezy."
+HINT_SELECT,Select,Vybrať
+HINT_BACK,Back,Späť
+HINT_QUIT,Quit,Ukončiť
+HINT_CHANGE,Change,Zmeniť
+HINT_RESUME,Resume,Pokračovať
+ERROR_NO_GROUND,Not your land,Nie je to tvoj pozemok
+ERROR_IN_THE_WAY,Something is in the way,Niečo tam prekáža
+ERROR_OVERLAP,Two parts in one place,Dva diely na jednom mieste
+ERROR_LOCKED,Not unlocked yet,Ešte nie je odomknuté
+ERROR_TOO_EXPENSIVE,Not enough money,Málo peňazí
+ERROR_NOTHING_THERE,Nothing here,Nič tu nie je
+ERROR_WRONG_CONFIG,That does not work here,Tu to nejde
+ERROR_NOT_NOW,Not at this hour,Teraz nie
+ERROR_NOT_OFFERED,Not on offer,Nie je v ponuke
+ERROR_STAND_TAKEN,All other gates are busy at that time,Ostatné východy sú vtedy obsadené
+ERROR_NOTHING_TO_UNDO,Nothing to undo,Nie je čo vrátiť
+CONTRACT_FIRST_LIGHT,First light,Prvé svetlo
+CONTRACT_FIRST_LIGHT_TEXT,"Two small planes, two gates, and a belt that knows only one of them.","Dve malé lietadlá, dva východy a pás, ktorý pozná len jeden."
+CONTRACT_MAIL_RUN,Mail run,Poštový let
+CONTRACT_MAIL_RUN_TEXT,"Boxes, tape and one very serious pigeon on the letterhead.","Krabice, páska a na hlavičke jeden veľmi vážny holub."
+CONTRACT_SCHOOL_TRIP,School trip,Školský výlet
+CONTRACT_SCHOOL_TRIP_TEXT,Ninety bags in twenty seconds. Twelve contain the same sandwich.,Deväťdesiat tašiek za dvadsať sekúnd. V dvanástich je ten istý chlebík.
+CONTRACT_TEA_TIME,Tea time,Čas na čaj
+CONTRACT_TEA_TIME_TEXT,Fine china in hand luggage and in the hold. Kindly do not rattle.,Porcelán na palube aj v nákladovom priestore. Prosíme neštrngať.
+CONTRACT_BRASS_BAND,Brass band,Dychovka
+CONTRACT_BRASS_BAND_TEXT,Tubas travel flat. The band insists they do not.,"Tuby cestujú naležato. Kapela tvrdí, že nie."
+CONTRACT_EARLY_BIRDS,Early birds,Skoré vtáčatá
+CONTRACT_EARLY_BIRDS_TEXT,They are here long before their gate. Their bags need somewhere to wait.,Prídu dávno pred otvorením. Ich batožina musí niekde počkať.
+CONTRACT_COMMUTERS,Commuters,Dochádzajúci
+CONTRACT_COMMUTERS_TEXT,Two flights at the same minute to two towns that look the same.,"Dva lety v tej istej minúte do dvoch miest, ktoré vyzerajú rovnako."
+CONTRACT_PRAM_CLUB,Pram club,Klub kočíkov
+CONTRACT_PRAM_CLUB_TEXT,"Wide, folded badly and dearly loved.","Široké, zle zložené a veľmi milované."
+CONTRACT_DOUBLE_DECKER,Double decker,Poschodové
+CONTRACT_DOUBLE_DECKER_TEXT,"One plane too full for one gate, so it became two.","Jedno lietadlo sa nezmestilo na jeden východ, tak sú z neho dve."
+CONTRACT_GOOSE_FAIR,Goose fair,Husí jarmok
+CONTRACT_GOOSE_FAIR_TEXT,The geese fly free. Their luggage does not.,Husi letia zadarmo. Ich batožina nie.
+CONTRACT_EVENING_MAIL,Evening mail,Večerná pošta
+CONTRACT_EVENING_MAIL_TEXT,Everything somebody forgot to send before lunch.,"Všetko, čo niekto zabudol poslať pred obedom."
+CONTRACT_HOLIDAY_RUSH,Holiday rush,Dovolenkový nápor
+CONTRACT_HOLIDAY_RUSH_TEXT,"One hundred and fifty suitcases, one inflatable flamingo.",Stopäťdesiat kufrov a jeden nafukovací plameniak.
+CONTRACT_LAST_CALL,Last call,Posledná výzva
+CONTRACT_LAST_CALL_TEXT,"Checks in late, leaves on time, apologises to nobody.","Príde neskoro, odletí načas a nikomu sa neospravedlní."
+CONTRACT_NIGHT_OWLS,Night owls,Nočné sovy
+CONTRACT_NIGHT_OWLS_TEXT,They sleep in the plane. Their bags should be in it too.,Spať budú v lietadle. Kufre by tam mali byť tiež.
+CONTRACT_FIRST_SNOW,First snow,Prvý sneh
+CONTRACT_FIRST_SNOW_TEXT,"Four flights, a lot of skis and a security desk that takes its work seriously.","Štyri lety, veľa lyží a kontrola, ktorá berie prácu vážne."
+SETTINGS_QUALITY,Picture quality,Kvalita obrazu
+SETTINGS_QUALITY_LOW,Low,Nízka
+SETTINGS_QUALITY_MEDIUM,Medium,Stredná
+SETTINGS_QUALITY_HIGH,High,Vysoká
+SETTINGS_CLICK_TO_DRAG,Click instead of holding,Klikať namiesto držania
+ACTION_CAMERA_LEFT,Camera left,Kamera vľavo
+ACTION_CAMERA_RIGHT,Camera right,Kamera vpravo
+ACTION_CAMERA_UP,Camera up,Kamera hore
+ACTION_CAMERA_DOWN,Camera down,Kamera dole
+ACTION_TURN_LEFT,Turn left,Otočiť vľavo
+ACTION_TURN_RIGHT,Turn right,Otočiť vpravo
+ACTION_ZOOM_IN,Zoom in,Priblížiť
+ACTION_ZOOM_OUT,Zoom out,Oddialiť
+ACTION_REMOVE,Remove a part,Odstrániť diel
+ACTION_BUILD_MENU,Tool ring,Kruh nástrojov
+ACTION_ROTATE_PART,Rotate,Otočiť diel
+ACTION_MIRROR_PART,Mirror,Zrkadliť diel
+ACTION_UNDO,Undo,Späť
+ACTION_REDO,Redo,Znova
+ACTION_COPY_AREA,Copy an area,Kopírovať oblasť
+ACTION_TIME_PAUSE,"Stop time, open the airport","Zastaviť čas, otvoriť letisko"
+ACTION_SLOWER,Slower,Pomalšie
+ACTION_FASTER,Faster,Rýchlejšie
+ACTION_SHOW_BOARD,Departures board,Tabuľa odletov
+ACTION_SHOW_HEAT,Heat map,Teplotná mapa
+ACTION_BUILD,Build,Stavať
+ACTION_CANCEL_TOOL,Put the tool away,Odložiť nástroj
+TOAST_AIRPORT_RESET,This airport was saved by another version and starts again.,"Toto letisko uložila iná verzia, začína odznova."
+MENU_SETTINGS,Settings,Nastavenia
+MENU_QUIT,Quit,Ukončiť
+COMMON_BACK,Back,Späť
+COMMON_CANCEL,Cancel,Zrušiť
+QUIT_TITLE,Quit the game?,Ukončiť hru?
+QUIT_TEXT,Your progress is saved.,Tvoj postup je uložený.
+QUIT_CONFIRM,Quit,Ukončiť
+SETTINGS_TITLE,Settings,Nastavenia
+SETTINGS_AUDIO,Audio,Zvuk
+SETTINGS_MASTER,Master volume,Celková hlasitosť
+SETTINGS_MUSIC,Music,Hudba
+SETTINGS_SFX,Sound effects,Zvukové efekty
+SETTINGS_DISPLAY,Display,Obraz
+SETTINGS_WINDOW_MODE,Window mode,Režim okna
+SETTINGS_WINDOW_WINDOWED,Windowed,V okne
+SETTINGS_WINDOW_BORDERLESS,Borderless,Bez okrajov
+SETTINGS_WINDOW_FULLSCREEN,Fullscreen,Celá obrazovka
+SETTINGS_VSYNC,Vertical sync,Vertikálna synchronizácia
+SETTINGS_UI_SCALE,Interface size,Veľkosť rozhrania
+SETTINGS_ACCESSIBILITY,Game and accessibility,Hra a prístupnosť
+SETTINGS_LANGUAGE,Language,Jazyk
+SETTINGS_LANGUAGE_SYSTEM,System,Podľa systému
+SETTINGS_REDUCED_MOTION,Reduced motion,Obmedziť pohyb
+SETTINGS_COLOR_SAFE,Color-safe palette,Paleta pre farbosleposť
+SETTINGS_CONTROLS,Controls,Ovládanie
+SETTINGS_PRESS_KEY,Press a key...,Stlač kláves...
+SETTINGS_RESET_CONTROLS,Reset controls,Obnoviť ovládanie
+SETTINGS_RESET,Reset all,Obnoviť všetko
+SETTINGS_RESET_TITLE,Reset all settings?,Obnoviť všetky nastavenia?
+SETTINGS_RESET_TEXT,"Volume, display, language and controls return to their defaults.","Hlasitosť, obraz, jazyk aj ovládanie sa vrátia na pôvodné hodnoty."
+SETTINGS_RESET_CONFIRM,Reset,Obnoviť
+ACTION_PAUSE,Pause,Pauza
+PAUSE_TITLE,Paused,Pauza
+PAUSE_RESUME,Resume,Pokračovať
+PAUSE_TO_MENU,Main menu,Hlavné menu
+PAUSE_TO_MENU_TITLE,Return to the main menu?,Vrátiť sa do hlavného menu?
+PAUSE_TO_MENU_TEXT,The airport is saved exactly as it is now.,"Letisko sa uloží presne tak, ako je."
+PAUSE_TO_MENU_CONFIRM,Main menu,Hlavné menu
+TOAST_SAVE_RECOVERED,Save restored from backup.,Uložená hra obnovená zo zálohy.
+TOAST_SAVE_RESET,The save file was damaged. Starting fresh.,Uložená hra bola poškodená. Začíname odznova.
+TOAST_SAVE_FAILED,Saving failed.,Ukladanie zlyhalo.
+TOAST_SETTINGS_RESET,Settings reset.,Nastavenia obnovené.
+TOAST_CONTROLS_RESET,Controls reset.,Ovládanie obnovené.

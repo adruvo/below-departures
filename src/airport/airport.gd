@@ -1,0 +1,173 @@
+class_name Airport
+extends RefCounted
+## One airport of a career: the simulation plus the data that only views need. Every change goes
+## through `order`, everything that happened comes out as signals.
+
+## Parts were placed, removed or configured.
+signal machine_changed
+## Money, stamps, contracts or the day changed.
+signal books_changed
+## One event of the simulation, see native/sim/src/event.rs.
+signal happened(event: Dictionary)
+
+const TICKS_PER_SECOND: int = 20
+## Commands that change the machine; undo and redo may do either.
+const MACHINE_ORDERS: PackedStringArray = ["edit", "configure", "undo", "redo"]
+
+var id: String
+var sim: SimWorld = SimWorld.new()
+## Content of the airport file.
+var map: Dictionary
+var size: Vector2i
+var flight_defs: Array[Dictionary] = []
+var airlines: Dictionary
+
+var _colors: PackedColorArray = PackedColorArray()
+
+
+## Opens an airport from a save, or fresh when `saved` is empty. Null when the save does not
+## fit this version; the caller decides what to tell the player.
+static func open(airport_id: String, sim_seed: int, saved: String = "") -> Airport:
+	var airport: Airport = Airport.new()
+	airport.id = airport_id
+	var problem: String = airport.sim.read_content(
+		ContentFiles.text("parts.json"),
+		ContentFiles.text("bags.json"),
+		ContentFiles.text("airlines.json"),
+		ContentFiles.airport_text(airport_id)
+	)
+	assert(problem.is_empty(), problem)
+	airport._read_map()
+	if saved.is_empty():
+		airport.sim.begin(sim_seed)
+	elif not airport.sim.resume(saved).is_empty():
+		return null
+	airport.refresh_look()
+	return airport
+
+
+## Gives an order. Returns "" when it was carried out, else the reason (see CommandError).
+func order(command: Dictionary) -> String:
+	var problem: String = sim.apply(command)
+	if not problem.is_empty():
+		return problem
+	if MACHINE_ORDERS.has(str(command["do"])):
+		machine_changed.emit()
+	books_changed.emit()
+	_pass_on_events()
+	return ""
+
+
+func run(steps: int) -> void:
+	sim.step(steps)
+	_pass_on_events()
+
+
+func is_day() -> bool:
+	return sim.is_day()
+
+
+## Seconds since the airport opened this morning.
+func now() -> float:
+	return float(sim.now()) / TICKS_PER_SECOND
+
+
+## Minutes since midnight on the clock in the hall.
+func clock_minutes() -> int:
+	return _minutes_at(now() if is_day() else 0.0)
+
+
+## A moment of the day in seconds as "14:35".
+func clock_text(seconds: float) -> String:
+	var minutes: int = _minutes_at(seconds)
+	return "%02d:%02d" % [int(minutes / 60.0), minutes % 60]
+
+
+func contract(contract_id: String) -> Dictionary:
+	var contracts: Array = map["contracts"]
+	for entry: Dictionary in contracts:
+		if entry["id"] == contract_id:
+			return entry
+	return {}
+
+
+## Number of the parcel at a field, -1 when it is not for sale.
+func parcel_for_sale(cell: Vector2i) -> int:
+	var owned: PackedByteArray = sim.owned_parcels()
+	var parcels: Array = Fields.list(map, "parcels")
+	for index: int in parcels.size():
+		var parcel: Dictionary = parcels[index]
+		var area: Rect2 = Fields.area(Fields.list(parcel, "area"))
+		if owned[index] == 0 and area.has_point(Vector2(cell)):
+			return index
+	return -1
+
+
+func flight_index(code: String) -> int:
+	for index: int in flight_defs.size():
+		if flight_defs[index]["code"] == code:
+			return index
+	return -1
+
+
+func flight_color(index: int) -> Color:
+	return _colors[index]
+
+
+func airline_color(index: int) -> Color:
+	var airline: Dictionary = airlines[flight_defs[index]["airline"]]
+	return Color(str(airline["color"]))
+
+
+func flight_symbol(index: int) -> int:
+	return Fields.whole(flight_defs[index], "symbol")
+
+
+func chute_cell(stand: int) -> Vector2i:
+	var place: Dictionary = Fields.list(map, "stands")[stand]
+	return Fields.cell(place)
+
+
+func source_cell(source: int) -> Vector2i:
+	var place: Dictionary = Fields.list(map, "sources")[source]
+	return Fields.cell(place)
+
+
+func stand_count() -> int:
+	return Fields.list(map, "stands").size()
+
+
+func source_count() -> int:
+	return Fields.list(map, "sources").size()
+
+
+## Hands the colors to the simulation again, after the palette changed.
+func refresh_look() -> void:
+	_colors = FlightColors.all_of(flight_defs)
+	var linear: PackedColorArray = PackedColorArray()
+	var symbols: PackedInt32Array = PackedInt32Array()
+	for index: int in flight_defs.size():
+		linear.append(flight_color(index).srgb_to_linear())
+		symbols.append(flight_symbol(index) - 1)
+	sim.set_look(linear, symbols, FlightColors.plain())
+
+
+func _minutes_at(seconds: float) -> int:
+	var clock: Array = Fields.list(map, "clock")
+	var first: float = clock[0]
+	var last: float = clock[1]
+	return int(lerpf(first, last, clampf(seconds / Fields.number(map, "day_seconds"), 0.0, 1.0)))
+
+
+func _pass_on_events() -> void:
+	for event: Dictionary in sim.events():
+		happened.emit(event)
+
+
+func _read_map() -> void:
+	map = ContentFiles.parsed("airports/%s.json" % id)
+	airlines = ContentFiles.parsed("airlines.json")
+	size = Fields.cell(map, "size")
+	var flights: Array = map["flights"]
+	for flight: Dictionary in flights:
+		flight_defs.append(flight)
