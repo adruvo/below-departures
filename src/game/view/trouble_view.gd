@@ -88,14 +88,16 @@ static func is_on_strike(airport: Airport) -> bool:
 func _walk_pickets() -> void:
 	var hall: int = Fields.whole(_airport.sim.trouble(), "hall")
 	var middle: float = Floors.flat(_airport.source_cell(hall)).y + 0.5
+	var is_east: bool = _airport.is_east(hall)
 	for index: int in PICKETS:
 		var beat: float = _time * PICKET_BEAT + index * 1.7
+		var away: float = PICKET_X - (index % 2) * 0.5
 		var at: Vector3 = Vector3(
-			PICKET_X - (index % 2) * 0.5,
-			DayLight.LEVEL + absf(sin(beat)) * 0.09,
+			_airport.size.x - away if is_east else away,
+			(0.0 if is_east else DayLight.LEVEL) + absf(sin(beat)) * 0.09,
 			middle + (index - (PICKETS - 1) * 0.5) * PICKET_GAP
 		)
-		var place: Transform3D = Prop.turned(at, 180.0 + 14.0 * sin(beat * 0.5))
+		var place: Transform3D = Prop.turned(at, (0.0 if is_east else 180.0) + 14.0 * sin(beat * 0.5))
 		_pickets[index % PICKET_LOOKS].set_instance_transform(
 			int(index / float(PICKET_LOOKS)), place
 		)

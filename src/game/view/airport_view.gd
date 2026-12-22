@@ -70,7 +70,8 @@ func set_up(new_airport: Airport) -> void:
 	_crowd.set_up(airport, look)
 	_crew.set_up(airport, decor)
 	add_child(_weather)
-	_weather.set_up(look.word("weather"), Vector2(airport.size), GroundView.WEST, ground.depth())
+	var ceiling: Vector2 = Vector2(ground.width(), airport.size.y)
+	_weather.set_up(look.word("weather"), ceiling, GroundView.WEST, ground.depth())
 	add_child(mishaps)
 	add_child(trouble)
 	trouble.set_up(airport)
@@ -121,6 +122,7 @@ func advance(delta: float) -> void:
 	_set_detail(rig.current_distance())
 	_fade_floors(delta)
 	_light.show_hour(airport.clock_minutes() / 60.0 if airport.is_day() else 22.5)
+	_weather.show_day(_light.day, _light.dusk)
 
 
 func _run_day(delta: float) -> void:

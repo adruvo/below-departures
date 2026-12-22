@@ -24,6 +24,21 @@ uniform float wet = 0.0;
 // North of this line there is water.
 uniform float water_from = -1000.0;
 uniform vec3 water_color : source_color = vec3(0.1, 0.3, 0.4);
+// Pools and ponds in the land: middle x and z, half their width and depth. 0 wide for none.
+uniform vec4 pools[8];
+uniform vec3 pool_color : source_color = vec3(0.03, 0.03, 0.025);
+// Flowers in drifts over the land, how much of it they cover.
+uniform vec3 bloom_color : source_color = vec3(0.4, 0.2, 0.4);
+uniform float bloom = 0.0;
+// Ripples that the wind leaves in sand.
+uniform float ripples = 0.0;
+// Middle of a runway that crosses the land from west to east, with lights along both sides.
+uniform float runway = -1000.0;
+uniform vec3 runway_color : source_color = vec3(0.06, 0.062, 0.066);
+uniform vec3 runway_light : source_color = vec3(1.0, 0.72, 0.36);
+// Yard at the level of the pit, east of it: its stones and what the lines between them are.
+uniform vec3 yard_low : source_color = vec3(0.5);
+uniform vec3 yard_high : source_color = vec3(0.6);
 // Floor of the terminal, in tiles or in planks.
 uniform vec3 hall_low : source_color;
 uniform vec3 hall_high : source_color;
@@ -42,8 +57,23 @@ float line(float distance_to, float half_width) {
 	return 1.0 - smoothstep(half_width - soft, half_width + soft, abs(distance_to));
 }
 
+// How deep a spot lies in the nearest pool: 1 in the middle, 0 at the shore, less on land.
+float pool_at(vec2 spot) {
+	float deep = -1.0;
+	float wave = (noise(spot * 0.8) - 0.5) * 0.5 + (noise(spot * 2.6) - 0.5) * 0.2;
+	for (int index = 0; index < 8; index++) {
+		if (pools[index].z > 0.0) {
+			deep = max(deep, 1.0 - length((spot - pools[index].xy) / pools[index].zw) + wave);
+		}
+	}
+	return deep;
+}
+
+const float RUNWAY_HALF = 2.7;
+
 void fragment() {
 	vec2 spot = at.xz;
+	vec3 glow = vec3(0.0);
 	float cloud = noise(spot * 0.4) * 0.5 + noise(spot * 2.1) * 0.3 + noise(spot * 17.0) * 0.2;
 	vec3 color;
 	float rough = 0.88;
@@ -58,6 +88,14 @@ void fragment() {
 		color *= 0.75 + 0.35 * noise(wall * vec2(2.0, 7.0));
 		float stone = smoothstep(0.74, 0.8, noise(wall * 2.3 + 3.0)) * step(0.8, depth);
 		color = mix(color, vec3(0.3, 0.29, 0.27), stone);
+	} else if (at.y < 1.0) {
+		vec2 stone = spot * vec2(0.8, 1.6);
+		stone.x += 0.5 * mod(floor(stone.y), 2.0);
+		vec2 rim = abs(fract(stone) - 0.5);
+		float gap = max(smoothstep(0.47, 0.49, rim.x), smoothstep(0.45, 0.475, rim.y));
+		color = mix(yard_low, yard_high, 0.5 * cloud + 0.5 * hash(floor(stone))) * (1.0 - 0.35 * gap);
+		float sand = smoothstep(0.55, 0.8, noise(spot * 0.35) * 0.7 + noise(spot * 1.9) * 0.3);
+		color = mix(color, mix(land_low, land_high, cloud), sand * step(0.01, ripples));
 	} else if (indoors) {
 		vec2 plank = vec2(spot.x * 0.34 + 0.5 * mod(floor(spot.y * 3.0), 3.0), spot.y * 3.0);
 		vec2 field = mix(spot, plank, hall_planks);
@@ -100,10 +138,30 @@ void fragment() {
 		vec3 land = mix(land_low, land_high, cloud);
 		land *= mix(0.95, 0.65, step(0.01, mown)) + mix(0.1, 0.6, step(0.01, mown)) * noise(spot * 26.0);
 		land *= 1.0 - step(0.01, mown) * (0.1 - 0.16 * step(0.5, fract(spot.x * mown)));
+		// Drifts of flowers, denser towards their middle.
+		float drifts = noise(spot * vec2(0.24, 0.34) + 9.0) * 0.6 + noise(spot * 0.9) * 0.4;
+		float flowers = smoothstep(1.0 - bloom, 1.12 - bloom, drifts) * (0.55 + 0.45 * step(0.42, noise(spot * 7.0)));
+		land = mix(land, bloom_color * (0.7 + 0.6 * noise(spot * 13.0)), flowers * step(0.01, bloom));
+		float ripple_line = sin(spot.y * 7.0 + spot.x * 1.6 + 3.5 * noise(spot * 0.5) + 1.2 * noise(spot * 1.7));
+		land *= 1.0 + ripples * ripple_line * (0.4 + 0.6 * noise(spot * 0.3 + 4.0));
+		// The shore of a pool is dark and wet, its water lies still.
+		float pool = pool_at(spot);
+		land = mix(land, pool_color * 1.4 + land * 0.25, smoothstep(-0.3, 0.0, pool) * 0.75);
+		land = mix(land, pool_color * (0.8 + 0.3 * noise(spot * 1.2 + view_time * 0.06)), smoothstep(-0.02, 0.05, pool));
+		float strip = abs(spot.y - runway);
+		float paved = smoothstep(RUNWAY_HALF + 0.05, RUNWAY_HALF - 0.05, strip + (noise(spot * 4.0) - 0.5) * 0.12);
+		vec3 tarmac = runway_color * (0.8 + 0.5 * cloud);
+		tarmac = mix(tarmac, vec3(0.7), line(spot.y - runway, 0.11) * step(0.42, fract(spot.x / 5.0)) * (0.6 + 0.4 * cloud));
+		tarmac = mix(tarmac, vec3(0.7), line(strip - RUNWAY_HALF + 0.35, 0.06) * 0.8);
+		tarmac *= 1.0 - 0.3 * smoothstep(1.3, 0.2, abs(strip - 0.7)) * noise(spot * vec2(0.3, 5.0));
+		land = mix(land, tarmac, paved);
+		vec2 bulb = vec2((fract(spot.x / 3.0) - 0.5) * 3.0, strip - RUNWAY_HALF - 0.2);
+		float shine = exp(-dot(bulb, bulb) * 5.0) * 0.5 + smoothstep(0.14, 0.09, length(bulb)) * 3.0;
 		float edge = max(taxiway - 2.6 - spot.y, max(spot.x - east + 0.6, terminal.x + 1.0 - spot.x));
 		float green = smoothstep(-0.04, 0.04, edge + (noise(spot * 5.0) - 0.5) * 0.12);
 		color = mix(concrete, land, green);
-		rough = mix(rough, 0.9, green);
+		glow = runway_light * shine * green * (0.35 + 1.1 * night) * (1.0 - paved);
+		rough = mix(rough, mix(0.9, 0.06, smoothstep(-0.02, 0.05, pool)), green);
 		// Water: darker with depth, foam where it meets the land, waves that glitter.
 		float shore = water_from - spot.y + 0.35 * sin(spot.x * 0.5 + view_time * 0.35) * step(0.5, water_from - taxiway + 6.0);
 		float water = smoothstep(0.0, 0.08, shore);
@@ -115,9 +173,9 @@ void fragment() {
 		color = mix(color, sea, water);
 		rough = mix(rough, 0.12 + 0.2 * ripple, water);
 	}
-	vec3 glow = vec3(0.0);
 	turn_grey(color, glow);
 	ALBEDO = color;
+	EMISSION = glow;
 	ROUGHNESS = rough;
 	SPECULAR = 0.4;
 }

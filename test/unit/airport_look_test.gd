@@ -7,7 +7,7 @@ const SINGLE: PackedStringArray = [
 ]
 const DRESSED: Dictionary[String, String] = {"floor": "pit_floor", "land": "apron", "sky": "sky"}
 ## Read by the scripts, not by the shader.
-const FOR_SCRIPTS: PackedStringArray = ["depth", "lane_letters"]
+const FOR_SCRIPTS: PackedStringArray = ["depth", "lane_letters", "yard"]
 
 
 func test_every_airport_has_a_look_of_its_own() -> void:

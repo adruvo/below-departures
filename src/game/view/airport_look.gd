@@ -35,6 +35,10 @@ func color(key: String, group: String = "") -> Color:
 	return Color(str(_group(group)[key]))
 
 
+func color_or(key: String, group: String, otherwise: Color) -> Color:
+	return color(key, group) if _group(group).has(key) else otherwise
+
+
 func number(key: String, group: String, otherwise: float) -> float:
 	var values: Dictionary = _group(group)
 	return Fields.number(values, key) if values.has(key) else otherwise
@@ -62,6 +66,34 @@ func dress(material: ShaderMaterial, group: String) -> void:
 ## Single things outside, each with `model`, `from`, `at`, `turn` and sometimes `paint`.
 func scenery() -> Array:
 	return Fields.list(_data, "scenery")
+
+
+## Where a thing with `from` and `at` is, in fields. "west" counts from the corner of the pit,
+## "east" from its other end, "yard" too but at the level of the pit.
+static func place_of(thing: Dictionary, width: float) -> Vector2:
+	var pair: Array = Fields.list(thing, "at")
+	var x: float = pair[0]
+	var z: float = pair[1]
+	return Vector2(x if str(thing["from"]) == "west" else width + x, z)
+
+
+## Water in the land, as the shader of the ground wants it: middle, half the width, half the depth.
+func pools(width: float, most: int) -> PackedVector4Array:
+	var pools_of_it: PackedVector4Array = PackedVector4Array()
+	if _data.has("pools"):
+		for pool: Dictionary in Fields.list(_data, "pools"):
+			var at: Vector2 = place_of(pool, width)
+			var reach: Array = Fields.list(pool, "size")
+			var wide: float = reach[0]
+			var deep: float = reach[1]
+			pools_of_it.append(Vector4(at.x, at.y, wide, deep))
+	pools_of_it.resize(most)
+	return pools_of_it
+
+
+## What grows all over the land: `models`, and one of them for so many `fields`. Empty for nothing.
+func growth() -> Dictionary:
+	return Fields.group(_data, "growth") if _data.has("growth") else {}
 
 
 ## Furnished pieces of floor, each with its `size` in fields and `things`: `model`, `at` from its

@@ -17,6 +17,7 @@ const HEAP_REACH: float = 0.85
 const EMBLEM: float = 7.0
 ## The shader draws boxes before this many gates.
 const MOST_GATES: int = 8
+const MOST_POOLS: int = 8
 ## The number of a gate on the floor: its height, how far from the wall it lies, above the stone.
 const NUMBER_HEIGHT: float = 2.6
 const NUMBER_AWAY: float = 5.6
@@ -97,6 +98,16 @@ func show_grid(on: bool) -> void:
 ## How far the ground upstairs goes north.
 func depth() -> float:
 	return _look.number("depth", "land", APRON)
+
+
+## How far the ground upstairs goes east: over the hall and the yard beside it.
+func width() -> float:
+	return _airport.size.x + yard()
+
+
+## Width of the yard for people who check in on the east side, at the level of the pit.
+func yard() -> float:
+	return _look.number("yard", "land", 0.0)
 
 
 func _process(delta: float) -> void:
@@ -189,7 +200,9 @@ func _build_plateau(size: Vector2) -> void:
 	var material: ShaderMaterial = _apron_material(size)
 	var north: float = -depth()
 	_block(Vector3(-WEST, -DEPTH, north), Vector3(-0.2, LEVEL, size.y), material)
-	_block(Vector3(-0.2, -DEPTH, north), Vector3(size.x, LEVEL, -0.2), material)
+	_block(Vector3(-0.2, -DEPTH, north), Vector3(width(), LEVEL, -0.2), material)
+	if yard() > 0.0:
+		_block(Vector3(size.x, -DEPTH, -0.2), Vector3(width(), 0.0, size.y), material)
 
 
 func _apron_material(size: Vector2) -> ShaderMaterial:
@@ -200,7 +213,8 @@ func _apron_material(size: Vector2) -> ShaderMaterial:
 	material.set_shader_parameter("stand_count", stands.size())
 	stands.resize(8)
 	material.set_shader_parameter("stands", stands)
-	material.set_shader_parameter("east", size.x)
+	material.set_shader_parameter("east", size.x + yard())
+	material.set_shader_parameter("pools", _look.pools(size.x, MOST_POOLS))
 	_look.dress(material, "land")
 	return material
 
@@ -216,7 +230,8 @@ func _build_walls(airport: Airport) -> void:
 		gates.append(airport.chute_cell(stand).x + 0.5)
 	var openings: Array[float] = []
 	for source: int in airport.source_count():
-		openings.append(Floors.flat(airport.source_cell(source)).y + 0.5)
+		if not airport.is_east(source):
+			openings.append(Floors.flat(airport.source_cell(source)).y + 0.5)
 	var north: int = roundi(size.x / WALL)
 	var stretch: float = size.x / (north * WALL)
 	for index: int in north:
@@ -229,6 +244,10 @@ func _build_walls(airport: Airport) -> void:
 		var basis: Basis = Basis.from_scale(Vector3(1.0, 1.0, stretch))
 		var at: Vector3 = Vector3(0.0, 0.0, (index + 0.5) * WALL * stretch)
 		places[_wall(index + 3, at.z, openings)].append(Transform3D(basis, at))
+	var beside: int = roundi(yard() / WALL)
+	for index: int in beside:
+		var at: Vector3 = Vector3(size.x + (index + 0.5) * yard() / beside, 0.0, 0.0)
+		places[_wall(north + index, at.x, gates)].append(Prop.turned(at, -90.0))
 	for model: String in places:
 		var list: Array[Transform3D] = places[model]
 		Prop.many(self, model, list)
@@ -243,7 +262,7 @@ func _build_walls(airport: Airport) -> void:
 	var kerb: StandardMaterial3D = StandardMaterial3D.new()
 	kerb.albedo_color = _look.color("kerb")
 	kerb.roughness = 0.6
-	_block(Vector3(-0.22, LEVEL, -0.22), Vector3(size.x, LEVEL + 0.12, 0.0), kerb)
+	_block(Vector3(-0.22, LEVEL, -0.22), Vector3(width(), LEVEL + 0.12, 0.0), kerb)
 	_block(Vector3(-0.22, LEVEL, 0.0), Vector3(0.0, LEVEL + 0.12, size.y), kerb)
 
 

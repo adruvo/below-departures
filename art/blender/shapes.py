@@ -138,7 +138,13 @@ def lattice(m, x, low, high, size, color, mat="paint", hole=0.42, inside=None):
 
 def cushion(m, center, size, color, mat="cloth", bevel=0.4):
     """A soft block."""
-    m.box(center, size, color, mat, min(size) * bevel, 3)
+    m.box(center, size, color, mat, min(size) * bevel, 2)
+
+
+def front(m, x, y, z, wide, tall, color, mat="paint"):
+    """A thin piece of pattern on a wall: only the side that faces the room."""
+    a, b = wide / 2, tall / 2
+    m.face([(x, y - a, z - b), (x, y + a, z - b), (x, y + a, z + b), (x, y - a, z + b)], color, mat)
 
 
 def flat(m, x, y, z, wide, deep, color, mat="cloth"):

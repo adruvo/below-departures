@@ -9,6 +9,8 @@ extends Node3D
 const FIELDS_PER_ISLAND: float = 74.0
 const FIELDS_PER_GROUP: float = 88.0
 const MOST_OF_A_KIND: int = 4
+## Two islands of the same kind are at least so far apart.
+const SAME_KIND: float = 19.0
 ## An island keeps this far from machines and walls, a group a little less.
 const ISLAND_ROOM: int = 1
 const GROUP_ROOM: int = 1
@@ -35,11 +37,17 @@ class Thing:
 	var is_flat: bool = false
 
 
+class Plot:
+	var area: Rect2i
+	## Number of the island in the look, or -1 for a group.
+	var kind: int = -1
+
+
 var _airport: Airport
 var _look: AirportLook
 var _things: Array[Thing] = []
 ## Where islands and groups were put, with the things on them or without.
-var _plots: Array[Rect2i] = []
+var _plots: Array[Plot] = []
 ## Fields with something on them.
 var _taken: Dictionary[Vector2i, bool] = {}
 ## How many fields that are not free lie north and west of a field, one row and column more than
@@ -99,8 +107,26 @@ func _is_clear(fields: Rect2i) -> bool:
 	return inside == _blocked[to.y * width + from.x] - _blocked[from.y * width + from.x]
 
 
-func _is_in_use(plot: Rect2i) -> bool:
-	return _things.any(func(thing: Thing) -> bool: return plot.encloses(thing.fields))
+func _is_in_use(plot: Plot) -> bool:
+	return _things.any(func(thing: Thing) -> bool: return plot.area.encloses(thing.fields))
+
+
+func _count_plots(is_group: bool) -> int:
+	return _plots.filter(func(plot: Plot) -> bool: return (plot.kind == -1) == is_group).size()
+
+
+func _add_plot(area: Rect2i, kind: int) -> void:
+	var plot: Plot = Plot.new()
+	plot.area = area
+	plot.kind = kind
+	_plots.append(plot)
+
+
+func _is_near_its_kind(cell: Vector2i, kind: int) -> bool:
+	for plot: Plot in _plots:
+		if plot.kind == kind and plot.area.position.distance_to(cell) < SAME_KIND:
+			return true
+	return false
 
 
 ## Every kind of island once before any stands twice.
@@ -109,26 +135,24 @@ func _put_islands(most: int) -> void:
 	var used: PackedInt32Array = PackedInt32Array()
 	used.resize(islands.size())
 	var cells: Array[Vector2i] = _shuffled()
-	var count: int = (
-		_plots.filter(func(plot: Rect2i) -> bool: return plot.size != GROUP_SIZE).size()
-	)
+	var count: int = _count_plots(false)
 	for turn: int in MOST_OF_A_KIND:
 		for cell: Vector2i in cells:
 			for kind: int in islands.size():
 				if count >= most:
 					return
-				if used[kind] > turn:
+				if used[kind] > turn or _is_near_its_kind(cell, kind):
 					continue
 				var island: Dictionary = islands[kind]
 				var plot: Rect2i = Rect2i(cell, Fields.cell(island, "size"))
 				if _has_room(plot, ISLAND_ROOM):
+					_add_plot(plot, kind)
 					_furnish_island(island, plot)
 					count += 1
 					used[kind] += 1
 
 
 func _furnish_island(island: Dictionary, plot: Rect2i) -> void:
-	_plots.append(plot)
 	for thing: Dictionary in Fields.list(island, "things"):
 		var pair: Array = Fields.list(thing, "at")
 		var x: float = pair[0]
@@ -140,9 +164,7 @@ func _furnish_island(island: Dictionary, plot: Rect2i) -> void:
 
 
 func _put_groups(most: int) -> void:
-	var count: int = (
-		_plots.filter(func(plot: Rect2i) -> bool: return plot.size == GROUP_SIZE).size()
-	)
+	var count: int = _count_plots(true)
 	for cell: Vector2i in _shuffled():
 		if count >= most:
 			return
@@ -166,7 +188,7 @@ func _put_at_wall(plot: Rect2i) -> void:
 
 
 func _put_group(plot: Rect2i, roll: int) -> void:
-	_plots.append(plot)
+	_add_plot(plot, -1)
 	for index: int in GROUP_SPOTS.size():
 		var spot: Vector2 = Vector2(plot.position) + GROUP_SPOTS[index]
 		var model: String = _look.decor[(int(roll / 13.0) + index) % _look.decor.size()]
@@ -192,8 +214,8 @@ func _has_room(plot: Rect2i, room: int) -> bool:
 	if not _is_clear(plot.grow(room)):
 		return false
 	var around: Rect2i = plot.grow(AISLE)
-	for other: Rect2i in _plots:
-		if around.intersects(other):
+	for other: Plot in _plots:
+		if around.intersects(other.area):
 			return false
 	for stand: int in _airport.stand_count():
 		if plot.grow(DOORSTEP - 1).has_point(_airport.chute_cell(stand)):
