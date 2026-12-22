@@ -9,6 +9,8 @@ const MOST: int = 12
 const REST_SHORT: float = 3.0
 const REST_LONG: float = 9.0
 const TRIES: int = 6
+## Nobody walks farther in one go. It would look odd, and to find such a way takes long.
+const FARTHEST: float = 40.0
 
 var _airport: Airport
 var _decor: DecorView
@@ -95,7 +97,10 @@ func _send(worker: Walker) -> void:
 	for attempt: int in TRIES:
 		if places.is_empty():
 			return
-		var way: Array[Vector2i] = _grid.get_id_path(from, _any_of(places))
+		var goal: Vector2i = _any_of(places)
+		if from.distance_to(goal) > FARTHEST:
+			continue
+		var way: Array[Vector2i] = _grid.get_id_path(from, goal)
 		if way.size() < 2:
 			continue
 		for cell: Vector2i in way:

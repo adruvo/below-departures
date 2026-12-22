@@ -39,7 +39,7 @@ pub fn coat(serial: u32) -> u32 {
 }
 
 /// Threads that share the lines of a big airport, and from how many bags on they are quicker.
-const HANDS: usize = 4;
+const HANDS: usize = 6;
 const WORTH_SHARING: usize = 6000;
 
 type Color = [f32; 3];

@@ -44,16 +44,21 @@ var floor: int = 0:
 var _airport: Airport
 var _signs: Array[RuleSign] = []
 var _warnings: Dictionary[Vector2i, Sprite3D] = {}
+## Holds all warnings: they bounce together.
+var _bouncing: Node3D = Node3D.new()
 var _until_check: float = 0.0
 var _age: float = 0.0
 var _gone: Array[int] = []
 ## Where the camera was when the signs got their places.
 var _seen_from: Transform3D
 var _settling: float = 0.0
+## How large signs are for this camera.
+var _size: float = 1.0
 
 
 func set_up(airport: Airport) -> void:
 	_airport = airport
+	add_child(_bouncing)
 
 
 func rebuild() -> void:
@@ -80,18 +85,24 @@ func follow(camera: Camera3D, distance: float, delta: float) -> void:
 	if _until_check <= 0.0:
 		_check()
 	var size: float = clampf(distance / NEAR, 0.75, LARGEST)
+	_bouncing.position.y = 0.0 if Juice.reduced_motion else absf(sin(_age * 3.0)) * 0.14
 	if camera.global_transform != _seen_from:
 		_seen_from = camera.global_transform
 		_make_room(camera, size)
 		_settling = SETTLE_SECONDS
+		_size = size
+		for cell: Vector2i in _warnings:
+			_fit(cell)
 	if _settling > 0.0:
 		_settling -= delta
 		for sign: RuleSign in _signs:
 			sign.face(camera, size, delta)
-	var bounce: float = 0.0 if Juice.reduced_motion else absf(sin(_age * 3.0)) * 0.14
-	for cell: Vector2i in _warnings:
-		_warnings[cell].position.y = (Floors.level(cell) + WARNING_HEIGHT + size * 0.35 + bounce)
-		_warnings[cell].scale = Vector3.ONE * size
+
+
+## The farther away the camera, the larger a warning and the higher it hangs.
+func _fit(cell: Vector2i) -> void:
+	_warnings[cell].position.y = Floors.level(cell) + WARNING_HEIGHT + _size * 0.35
+	_warnings[cell].scale = Vector3.ONE * _size
 
 
 func _make_room(camera: Camera3D, size: float) -> void:
@@ -119,6 +130,7 @@ func _check() -> void:
 	for cell: Vector2i in found:
 		if not _warnings.has(cell):
 			_warnings[cell] = _warning(cell)
+			_fit(cell)
 
 
 func _clusters() -> Array[Cluster]:
@@ -172,5 +184,5 @@ func _warning(cell: Vector2i) -> Sprite3D:
 	sprite.render_priority = 4
 	sprite.position = Floors.spot(cell, WARNING_HEIGHT)
 	sprite.visible = Floors.of(cell) == floor
-	add_child(sprite)
+	_bouncing.add_child(sprite)
 	return sprite

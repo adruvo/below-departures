@@ -70,10 +70,13 @@ cross the border through `convert.rs`. A rule in there is in the wrong crate.
   at the last snapshot; `glide.gdshaderinc` moves along it with the global `step_share`, so the
   picture is smooth at any frame rate. Belts move by the distances in the texture `belt_travel`.
 - A snapshot holds only what the camera can see: whole lines are left out by their bounds, then single
-  bags. From 6,000 bags on, four threads share the lines. A `Batch` keeps some free room behind its
+  bags. From 6,000 bags on, six threads share the lines. A `Batch` keeps some free room behind its
   rows, so a buffer on the graphics card changes its size rarely, up and down.
 - Every MultiMesh that is filled often has a `custom_aabb`. Without it Godot walks over all instances
   after every upload to find their bounds; that took ten times as long as the upload itself.
+- Nothing reads from a MultiMesh or sets a single instance after its buffer was sent whole: Godot then
+  fetches the buffer back and waits for the graphics card, up to 110 ms. `MachineView` keeps its own copy
+  of the numbers.
 - `SignView` turns its signs only while the camera or a sign moves, `MachineView.react` changes only
   machines in view, the crowd is counted once per step.
 - Models carry their material number in UV2, so all machines share one material and all bags another
@@ -85,10 +88,12 @@ cross the border through `convert.rs`. A rule in there is in the wrong crate.
 - `DecorView` puts things on free fields of the player's own hall, so that it never looks bare. They
   mean nothing to the rules and make way for every part.
 - `Materials`, `ModelLibrary` and `Prop` are the only places that load models and shaders.
-- `DayLight` owns sun, sky and the quality levels. `LampView` hangs lamps with light cones
-  over the pit. Their light is no light of the engine: the lamps hang on a grid, so
-  `pit_light.gdshaderinc` works out what the next one does to a surface. That is cheaper and has no
-  limit on their number.
+- `DayLight` owns sun, sky and the quality levels. The shadows of the sun have two splits and reach twice
+  as far as the camera is away, because it always looks down from a distance. From more than 200 fields
+  away reflections and contact shadows are off: they would be smaller than a pixel or two.
+- `LampView` hangs lamps with light cones over the pit. Their light is no light of the engine: the lamps
+  hang on a grid, so `pit_light.gdshaderinc` works out what the next one does to a surface. That is
+  cheaper and has no limit on their number.
 - People are `Walker` figures in a MultiMesh: `CrowdView` in the terminal, `CrewView` in the hall.
   They mean nothing to the rules.
 - `TroubleView` shows where the trouble of the day is: sign at the gate, smoke, pickets. Fog belongs to

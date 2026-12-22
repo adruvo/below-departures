@@ -68,12 +68,17 @@ of a working view and of the whole floor, both with 2560x1440 pixels. "Undisturb
 percentile of the GPU time: other programs on the graphics card make frames longer, never shorter.
 Look at the pictures in `out/bench` too; a camera that misses the airport is very fast.
 
-RTX 3070 Ti, high quality, 63,706 bags, almost 23,000 parts, nothing else running:
+It fails when the 99th percentile of a view is above 8 ms. RTX 3070 Ti, high quality, 63,705 bags,
+almost 23,000 parts, three rounds; the card was idle before each of them and after the first and third:
 
-| View | Frame | 99th percentile | GPU |
+| View | Frame, average | 99th percentile | GPU, median |
 | --- | --- | --- | --- |
-| working, 4,600 bags on screen | 6.96 ms | 10.2 ms | 6.4 ms |
-| whole floor | 6.61 ms | 9.0 ms | 6.0 ms |
+| working, 4,600 bags on screen | 6.2, 6.7, 6.3 ms | 7.3, 8.3, 7.6 ms | 5.6, 6.0, 5.6 ms |
+| whole floor | 4.9, 5.9, 5.2 ms | 7.8, 8.2, 7.6 ms | 4.2, 5.2, 4.2 ms |
+
+In the second round another program began to draw (19% load right after it). There is little room left
+below the 8 ms: whoever adds to the picture measures again. A frame in which all 63,705 bags move on
+costs 4.8 ms of script, most of it the snapshot.
 
 One step of the rules with the same machine: 0.24 ms (`cargo bench -p prover`, 4 ms allowed).
 

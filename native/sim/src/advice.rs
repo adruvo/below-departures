@@ -33,20 +33,24 @@ pub fn advice(world: &World) -> Vec<(Cell, Advice)> {
         let (side, _) = spec.exit_side();
         let needs_side =
             matches!(spec.kind, PartKind::Diverter | PartKind::Scanner | PartKind::SorterExit);
-        let has_side =
-            spec.exits().into_iter().any(|port| port.slot == side && layout.taker(port).is_some());
-        let front = spec.exits().into_iter().find(|port| port.slot == crate::part::OUT_FRONT);
-        let leads_on = front.is_none_or(|port| layout.taker(port).is_some());
+        // Closures, because most parts are belts that run and need none of the answers.
+        let has_side = || {
+            spec.exits().into_iter().any(|port| port.slot == side && layout.taker(port).is_some())
+        };
+        let leads_on = || {
+            let front = spec.exits().into_iter().find(|port| port.slot == crate::part::OUT_FRONT);
+            front.is_none_or(|port| layout.taker(port).is_some())
+        };
         let busy = part.lines.iter().any(|id| {
             world.network.get(*id).is_some_and(|line| line.head().is_some() && !line.moving)
         });
         let advice = if spec.kind.is_track() && !on_ring.contains(&spec.cell) {
             Some(Advice::OpenLoop)
-        } else if needs_side && !has_side {
+        } else if needs_side && !has_side() {
             Some(Advice::NoSideBelt)
         } else if no_rule {
             Some(Advice::NoRule)
-        } else if !leads_on && busy && spec.kind != PartKind::Splitter {
+        } else if busy && spec.kind != PartKind::Splitter && !leads_on() {
             Some(Advice::DeadEnd)
         } else {
             None

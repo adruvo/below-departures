@@ -19,16 +19,22 @@ static func fading(points: PackedVector2Array) -> CurveTexture:
 	return texture
 
 
-static func mesh(size: float, color: Color) -> QuadMesh:
+## Dense in the middle, nothing at the rim.
+static func picture() -> GradientTexture2D:
 	var fade: Gradient = Gradient.new()
-	fade.set_color(0, Color.WHITE)
-	fade.add_point(0.35, Color(1.0, 1.0, 1.0, 0.8))
-	fade.set_color(1, Color(1.0, 1.0, 1.0, 0.0))
+	fade.offsets = PackedFloat32Array([0.0, 0.35, 1.0])
+	fade.colors = PackedColorArray(
+		[Color.WHITE, Color(1.0, 1.0, 1.0, 0.6), Color(1.0, 1.0, 1.0, 0.0)]
+	)
 	var texture: GradientTexture2D = GradientTexture2D.new()
 	texture.gradient = fade
 	texture.fill = GradientTexture2D.FILL_RADIAL
 	texture.fill_from = Vector2(0.5, 0.5)
 	texture.fill_to = Vector2(1.0, 0.5)
+	return texture
+
+
+static func mesh(size: float, color: Color) -> QuadMesh:
 	var paint: StandardMaterial3D = StandardMaterial3D.new()
 	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	paint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -37,7 +43,7 @@ static func mesh(size: float, color: Color) -> QuadMesh:
 	paint.disable_fog = true
 	paint.vertex_color_use_as_albedo = true
 	paint.albedo_color = color
-	paint.albedo_texture = texture
+	paint.albedo_texture = picture()
 	var quad: QuadMesh = QuadMesh.new()
 	quad.size = Vector2(size, size)
 	quad.material = paint

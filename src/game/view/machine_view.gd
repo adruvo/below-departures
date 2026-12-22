@@ -26,6 +26,9 @@ var floors: int = 1
 var _meshes: Array[Mesh] = []
 ## One per model and square. They stay, a smaller machine leaves some of them empty.
 var _groups: Array[MultiMesh] = []
+## What each of them shows. To ask a MultiMesh for a number of its buffer, or to set a single one,
+## makes Godot fetch all of it from the graphics card and wait until that has time.
+var _numbers: Array[PackedFloat32Array] = []
 ## Cell to (group, instance) for models that react.
 var _places: Dictionary[Vector2i, Vector2i] = {}
 var _events: Dictionary[Vector2i, float] = {}
@@ -54,6 +57,7 @@ func rebuild(sim: SimWorld) -> void:
 			group += 1
 	for index: int in range(group, _groups.size()):
 		_groups[index].instance_count = 0
+		_numbers[index] = PackedFloat32Array()
 	move_belts(sim)
 
 
@@ -72,9 +76,10 @@ func move_belts(sim: SimWorld) -> void:
 		_travel_texture.update(image)
 
 
-## Lets arms swing and lamps flash inside `window`. Nobody sees the others, and every one that
-## changes is a piece of a buffer that has to go to the graphics card.
+## Lets arms swing and lamps flash inside `window`. Nobody sees the others, and the buffer of every
+## one that changes has to go to the graphics card.
 func react(motions: PackedInt32Array, view_time: float, window: Rect2) -> void:
+	var changed: Dictionary[int, bool] = {}
 	for index: int in range(0, motions.size(), 3):
 		if not REACTIONS.has(motions[index + 2]):
 			continue
@@ -83,14 +88,16 @@ func react(motions: PackedInt32Array, view_time: float, window: Rect2) -> void:
 			continue
 		_events[cell] = view_time
 		var place: Vector2i = _places[cell]
-		var data: Color = _groups[place.x].get_instance_custom_data(place.y)
-		data.b = view_time
-		_groups[place.x].set_instance_custom_data(place.y, data)
+		_numbers[place.x][place.y * STRIDE + CUSTOM_OFFSET + CUSTOM_EVENT] = view_time
+		changed[place.x] = true
+	for group: int in changed:
+		_groups[group].buffer = _numbers[group]
 
 
 func _fill(group: int, mesh: Mesh, buffer: PackedFloat32Array, cells: PackedInt32Array) -> void:
 	if group == _groups.size():
 		_groups.append(_new_group())
+		_numbers.append(buffer)
 	var count: int = int(cells.size() / 2.0)
 	# Models that never react have another value there, and all instances are of one model.
 	if buffer[CUSTOM_OFFSET + CUSTOM_EVENT] < -2.0:
@@ -103,6 +110,7 @@ func _fill(group: int, mesh: Mesh, buffer: PackedFloat32Array, cells: PackedInt3
 	_groups[group].mesh = mesh
 	_groups[group].instance_count = count
 	_groups[group].buffer = buffer
+	_numbers[group] = buffer
 
 
 func _new_group() -> MultiMesh:

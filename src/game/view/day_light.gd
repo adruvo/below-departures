@@ -11,6 +11,15 @@ const SUNSET: float = 20.3
 ## denser it gets per unit of height, and how fast it comes.
 const FOG_DENSITY: float = -0.14
 const FOG_SPEED: float = 0.5
+## How far the shadows of the sun reach, in distances of the camera: to the far edge of the picture.
+const SHADOW_REACH: float = 2.0
+## The reach changes in steps, or shadows would shimmer all the time while the camera zooms.
+const SHADOW_STEP: float = 20.0
+## The farthest reach, by quality.
+const SHADOW_MOST: PackedFloat32Array = [80.0, 120.0, 160.0]
+const SHADOW_SPLIT: float = 0.5
+## From farther away reflections and the dark of corners are smaller than the eye can see.
+const FINE_REACH: float = 200.0
 
 var _look: AirportLook
 var _sun: DirectionalLight3D
@@ -28,9 +37,9 @@ func _ready() -> void:
 	_sun.shadow_enabled = true
 	_sun.shadow_bias = 0.03
 	_sun.shadow_normal_bias = 1.2
-	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
-	_sun.directional_shadow_blend_splits = true
-	_sun.light_angular_distance = 0.6
+	# The camera looks down from afar: nothing stands in the first splits of four.
+	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	_sun.directional_shadow_split_1 = SHADOW_SPLIT
 	add_child(_sun)
 	_environment = Environment.new()
 	_sky = Materials.fresh("sky")
@@ -83,6 +92,12 @@ func light_land(is_own: Callable) -> void:
 
 
 func follow(distance: float) -> void:
+	var quality: SettingsData.Quality = Settings.data.quality
+	var reach: float = ceilf(distance * SHADOW_REACH / SHADOW_STEP) * SHADOW_STEP
+	_sun.directional_shadow_max_distance = minf(reach, SHADOW_MOST[quality])
+	var is_near: bool = distance < FINE_REACH
+	_environment.ssao_enabled = is_near and quality != SettingsData.Quality.LOW
+	_environment.ssr_enabled = is_near and quality == SettingsData.Quality.HIGH
 	_pit.follow(distance)
 
 
@@ -132,17 +147,10 @@ func _on_setting_changed(key: StringName) -> void:
 
 func _apply_quality() -> void:
 	var quality: SettingsData.Quality = Settings.data.quality
-	_environment.ssao_enabled = quality != SettingsData.Quality.LOW
 	_environment.ssao_radius = 0.7
 	_environment.ssao_intensity = 2.6
 	_environment.ssao_light_affect = 0.15
-	_environment.ssr_enabled = quality == SettingsData.Quality.HIGH
 	_environment.ssr_max_steps = 40
-	_sun.directional_shadow_max_distance = 120.0 if quality == SettingsData.Quality.HIGH else 80.0
-	if quality == SettingsData.Quality.LOW:
-		_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-	else:
-		_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	var samples: PackedInt32Array = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X]
 	get_viewport().msaa_3d = samples[quality] as Viewport.MSAA
 	get_viewport().screen_space_aa = (

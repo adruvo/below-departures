@@ -42,6 +42,8 @@ Open:
 
 - "thousands of bags on screen" is true for one airport so far, and just: Costa Mirage holds 1,300 to
   1,800 bags at once. Alpine Halt and Old Harbour City stay under 400
+- the south of Alpine Halt and of the lower floor of Old Harbour City stays empty even on the last day
+  of the bot: half of the picture is bare floor there
 - the bot wins every bag at Costa Mirage: too easy for a machine, unknown for people
 - money piles up in the last days of Alpine Halt, Costa Mirage and Old Harbour City (numbers in
   gdd.md); it needs something worth buying
@@ -66,9 +68,8 @@ Open:
 - A real Steam Deck: performance and controls. The Deck numbers of the budget are not measured.
 - Steam overlay, achievements and cloud with an own app id; `tools\steam_check.cmd` with this build.
 - Sound has been checked by levels and spectrum only. Nobody has listened to a whole day yet.
-- The frame budget: the 99th percentile has to be under 8 ms with 60,000 bags. The long frames came from
-  Godot looking for the bounds of every bag after each upload, and that is gone; the number itself still
-  has to be measured on a machine that does nothing else.
+- The frame budget holds (numbers in testing.md) with little to spare: the snapshot of all bags is the
+  largest part of the longest frames.
 
 ## Needs the owner
 

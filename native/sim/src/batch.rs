@@ -7,6 +7,8 @@
 pub const FLOATS: usize = 20;
 /// Room is made for this many rows at once.
 const STEP: usize = 256;
+/// Room for one more in so many. All of it is sent along every time, so it is little.
+const SPARE: usize = 16;
 /// Room is given back when less than this share of it is in use.
 const LEAST_USE: usize = 4;
 
@@ -52,7 +54,7 @@ impl Batch {
     /// Fills up the room. Nothing is pushed after this until `clear`.
     pub(crate) fn close(&mut self) {
         if self.count > self.room || self.count * LEAST_USE < self.room {
-            self.room = (self.count + self.count / LEAST_USE).next_multiple_of(STEP);
+            self.room = (self.count + self.count / SPARE).next_multiple_of(STEP);
         }
         self.data.resize(self.room * FLOATS, 0.0);
     }
@@ -77,7 +79,7 @@ mod tests {
         let mut batch = Batch::default();
         let room = fill(&mut batch, 1000);
         assert_eq!(room, 1280);
-        for count in [1100, 1280, 700, 320] {
+        for count in [1100, 1280, 700, 320, 1200] {
             assert_eq!(fill(&mut batch, count), room, "{count}");
         }
     }
