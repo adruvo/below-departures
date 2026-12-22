@@ -105,7 +105,7 @@ func set_up(new_airport: Airport) -> void:
 	board.set_up(airport, BOARD_AT)
 	add_child(joy)
 	joy.set_up(airport)
-	show_works()
+	show_livery()
 	add_child(overlay)
 	overlay.set_up(airport)
 	var stands: Array[Vector2i] = []
@@ -177,8 +177,8 @@ func _run_day(delta: float) -> void:
 		_lead_crowd()
 
 
-## Something was built for good, or the house got other colours.
-func show_works() -> void:
+## Paints rails, machines and vehicles in the colours of the house.
+func show_livery() -> void:
 	var livery: int = Fields.whole(airport.sim.books(), "livery")
 	var paint: Color = AirportLook.of(airport.id).livery(livery - 1) if livery > 0 else BARE
 	RenderingServer.global_shader_parameter_set(&"house", paint)

@@ -1,10 +1,12 @@
 extends Node
-## Photographs every part for the build bar into assets/textures/parts/, and one bag for the app
-## icon and the start picture in assets/icon/.
+## Photographs every part for the build bar into assets/textures/parts/, every building work into
+## assets/textures/works/, and one bag for the app icon and the start picture in assets/icon/.
 ## Run: tools\build_thumbnails.cmd (needs a window, the pictures come from the renderer)
 
 const SIZE: int = 256
+const LENS: float = 24.0
 const SETTLE_FRAMES: int = 6
+const WORK_LIGHT: float = 0.5
 const ICON_DIR: String = "res://assets/icon"
 const ICON_SIZE: int = 512
 const ICON_CORNER: float = 96.0
@@ -22,6 +24,13 @@ const MODELS: Dictionary[String, String] = {
 	"sorter_track": "sorter_track_left",
 }
 
+## A new gate has no model of its own: this is what stands at every gate.
+const GATE: Array[Dictionary] = [
+	{"model": "loader", "from": "west", "at": [0.0, 0.0], "turn": 20},
+	{"model": "loadmaster", "from": "west", "at": [-0.9, 0.9], "turn": 20},
+	{"model": "cone", "from": "west", "at": [1.4, 0.9], "turn": 0},
+]
+
 ## Only here because every dev tool gets one.
 var argument: String = ""
 
@@ -37,7 +46,9 @@ func _ready() -> void:
 	for kind: String in PartCatalog.kinds():
 		await _photograph(kind)
 	await _photograph_icon()
-	print("%d pictures in %s" % [PartCatalog.kinds().size(), PartCatalog.THUMBNAILS])
+	_dim_lamps()
+	var works: int = await _photograph_works()
+	print("%d parts, %d works" % [PartCatalog.kinds().size(), works])
 	get_tree().quit()
 
 
@@ -51,7 +62,7 @@ func _build_studio() -> void:
 	_model.material_override = Materials.fresh("machine")
 	(_model.material_override as ShaderMaterial).set_shader_parameter("symbols", Materials.SYMBOLS)
 	_viewport.add_child(_model)
-	_camera.fov = 24.0
+	_camera.fov = LENS
 	_viewport.add_child(_camera)
 	for angle: Vector3 in [Vector3(-48.0, 40.0, 0.0), Vector3(-20.0, -70.0, 0.0)]:
 		var lamp: DirectionalLight3D = DirectionalLight3D.new()
@@ -66,6 +77,15 @@ func _build_studio() -> void:
 	_viewport.add_child(world)
 
 
+## White buildings in the light for grey machines would be white spots.
+func _dim_lamps() -> void:
+	for child: Node in _viewport.get_children():
+		if child is DirectionalLight3D:
+			(child as DirectionalLight3D).light_energy *= WORK_LIGHT
+		elif child is WorldEnvironment:
+			(child as WorldEnvironment).environment.ambient_light_energy *= WORK_LIGHT
+
+
 func _photograph(kind: String) -> void:
 	var name_of_model: String = MODELS.get(kind, kind)
 	_model.mesh = ModelLibrary.mesh(ModelLibrary.MACHINES, name_of_model)
@@ -78,6 +98,41 @@ func _photograph(kind: String) -> void:
 	await RenderingServer.frame_post_draw
 	var picture: Image = _viewport.get_texture().get_image()
 	picture.save_png(PartCatalog.THUMBNAILS.path_join(kind + ".png"))
+
+
+## Every work with things of its own, once. Returns how many there are.
+func _photograph_works() -> int:
+	DirAccess.make_dir_recursive_absolute(WorkCatalog.PICTURES)
+	await _photograph_work("new_gate", GATE, 0.0)
+	var count: int = 1
+	for id: String in GameConfig.AIRPORTS:
+		var look: AirportLook = AirportLook.of(id)
+		var width: float = Fields.cell(ContentFiles.parsed("airports/%s.json" % id), "size").x
+		for work: String in look.works():
+			if WorkCatalog.SAME_PICTURE.has(work):
+				continue
+			await _photograph_work(work, look.work(work), width)
+			count += 1
+	return count
+
+
+func _photograph_work(work: String, things: Array, width: float) -> void:
+	var view: SceneryView = SceneryView.of(things, width)
+	_viewport.add_child(view)
+	var bounds: AABB = AABB()
+	for child: Node in view.get_children():
+		var thing: MeshInstance3D = child
+		var box: AABB = thing.transform * thing.get_aabb()
+		bounds = box if bounds.size == Vector3.ZERO else bounds.merge(box)
+	var middle: Vector3 = bounds.get_center()
+	var away: Vector3 = Vector3(0.4, 0.8, 1.0).normalized()
+	_camera.look_at_from_position(middle + away * bounds.size.length() * 1.75, middle)
+	for frame: int in SETTLE_FRAMES:
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	var picture: Image = _viewport.get_texture().get_image()
+	picture.save_png(WorkCatalog.PICTURES.path_join(work + ".png"))
+	view.queue_free()
 
 
 func _photograph_icon() -> void:
@@ -109,6 +164,9 @@ func _photograph_icon() -> void:
 	var icon: Image = _rounded_ground()
 	icon.blend_rect(picture, Rect2i(Vector2i.ZERO, picture.get_size()), Vector2i.ZERO)
 	icon.save_png(ICON_DIR.path_join("icon.png"))
+	instance.queue_free()
+	_viewport.size = Vector2i(SIZE, SIZE)
+	_camera.fov = LENS
 
 
 func _rounded_ground() -> Image:

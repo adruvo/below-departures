@@ -116,9 +116,6 @@ func _card(screen: NightScreen, key: StringName, id: String) -> ChoiceCard:
 
 ## An airport that has reached its goal and has more money than it needs.
 func _rich(id: String) -> Airport:
-	var fresh: Airport = Airport.open(id, 1)
-	var save: Dictionary = JSON.parse_string(fresh.sim.save_text())
-	var books: Dictionary = save["books"]
-	books["money"] = 90000
-	books["finished"] = true
-	return Airport.open(id, 1, JSON.stringify(save))
+	var saved: String = Airport.open(id, 1).sim.save_text()
+	saved = RegEx.create_from_string('"money":\\d+').sub(saved, '"money":90000')
+	return Airport.open(id, 1, saved.replace('"finished":false', '"finished":true'))

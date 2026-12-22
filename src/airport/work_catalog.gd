@@ -41,6 +41,15 @@ static func of(airport: Airport) -> Array[Dictionary]:
 	return works
 
 
+## Of a building that grows in stages only one is on offer: the last one built, or the next.
+static func is_next_stage(airport: Airport, work: Dictionary) -> bool:
+	if work.has("after") and not airport.sim.has_work(str(work["after"])):
+		return false
+	if not airport.sim.has_work(str(work["id"])):
+		return true
+	return of(airport).all(func(other: Dictionary) -> bool: return other.get("after") != work["id"])
+
+
 static func find(airport: Airport, id: String) -> Dictionary:
 	for work: Dictionary in of(airport):
 		if work["id"] == id:

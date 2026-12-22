@@ -648,7 +648,6 @@ WORKS_SMALL,{money} in the till,{money} v pokladnici
 WORKS_TEXT,All of this stays for good. Nobody gives the money back.,Všetko tu zostane navždy. Peniaze ti nikto nevráti.
 WORKS_DAY,Builders come at night. Today you can only look.,Stavbári prídu v noci. Dnes sa môžeš len pozerať.
 WORKS_BUILT,It stands,Stojí
-WORKS_AFTER,After: {work},Najprv: {work}
 WORKS_AIRLINE,{airline} is waiting for it,Čaká naň {airline}
 WORKS_COLORS,Colours of the house,Farby domu
 WORKS_BARE,As it was,Ako predtým

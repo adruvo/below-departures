@@ -12,6 +12,9 @@ const LOADER_TURN: float = 72.0
 const LOADER_FOOT: Vector3 = Vector3(-1.25, 0.57, 0.0)
 const LOADER_TOP: Vector3 = Vector3(1.1, 0.99, 0.0)
 const TUG_SPEED: float = 2.4
+## A fence around a gate to come: along its line, and down both sides.
+const FENCE_LINE: float = -5.2
+const FENCE: PackedFloat32Array = [-2.0, 0.0, 2.0]
 ## The row of trees at the back starts here and keeps this far from what stands in it.
 const TREES: float = -20.0
 const TREE_GAP: float = 5.0
@@ -33,6 +36,9 @@ var _planes: Array[PlaneView] = []
 ## Per stand: the plane that stands there or comes in, or null.
 var _at_stand: Array[PlaneView] = []
 var _doors: Array[MeshInstance3D] = []
+## Per stand: what is there once its gate is built, and the fence until then.
+var _gear: Array[Node3D] = []
+var _fences: Array[Node3D] = []
 var _open: PackedByteArray = PackedByteArray()
 var _rides: Array[Ride] = []
 ## One per kind of bag.
@@ -49,6 +55,8 @@ func set_up(airport: Airport, look: AirportLook) -> void:
 		_build_stand(stand)
 		_at_stand.append(null)
 		_open.append(0)
+	show_stands()
+	airport.books_changed.connect(show_stands)
 	_build_scenery(look)
 	_build_train()
 	_build_bags()
@@ -64,6 +72,14 @@ func restore(flights: Array) -> void:
 			_bring_plane(Fields.whole(flight, "id"), stand, true)
 		if phase == "open":
 			_open[stand] = 1
+
+
+## A gate that nobody has paid for yet is a place behind a fence.
+func show_stands() -> void:
+	var built: PackedByteArray = _airport.sim.built_stands()
+	for stand: int in built.size():
+		_gear[stand].visible = built[stand] == 1
+		_fences[stand].visible = built[stand] == 0
 
 
 func clear() -> void:
@@ -121,16 +137,28 @@ func _build_stand(stand: int) -> void:
 	door.position = Vector3(x, 0.38, cell.y + 0.5)
 	add_child(door)
 	_doors.append(door)
+	var gear: Node3D = Node3D.new()
+	add_child(gear)
+	_gear.append(gear)
 	# The number hangs over the chute and stands on the apron, so both belong together.
-	var sign: Label3D = Prop.text(self, str(stand + 1), Vector3(x, 2.36, 0.33), 0.62, Palette.TEXT)
+	var sign: Label3D = Prop.text(gear, str(stand + 1), Vector3(x, 2.36, 0.33), 0.62, Palette.TEXT)
 	sign.outline_modulate = Palette.BACKGROUND_DEEP
 	var ground: Label3D = Prop.text(
-		self, str(stand + 1), Vector3(x + 1.5, LEVEL + 0.02, -2.7), 1.3, Palette.TEXT
+		gear, str(stand + 1), Vector3(x + 1.5, LEVEL + 0.02, -2.7), 1.3, Palette.TEXT
 	)
 	ground.rotation_degrees.x = -90.0
-	Prop.single(self, "loader", LOADER_AT + Vector3(x, 0.0, 0.0), LOADER_TURN)
-	Prop.single(self, "loadmaster", Vector3(x - 2.3, LEVEL, -2.7), 20.0)
+	Prop.single(gear, "loader", LOADER_AT + Vector3(x, 0.0, 0.0), LOADER_TURN)
+	Prop.single(gear, "loadmaster", Vector3(x - 2.3, LEVEL, -2.7), 20.0)
+	_build_fence(x)
 	Prop.single(self, "mast", Vector3(minf(x + 4.0, _airport.size.x - 0.7), LEVEL, -0.8), 90.0)
+
+
+func _build_fence(x: float) -> void:
+	var fence: Node3D = Node3D.new()
+	add_child(fence)
+	_fences.append(fence)
+	for side: float in FENCE:
+		Prop.single(fence, "barrier", Vector3(x + side, LEVEL, FENCE_LINE), 90.0)
 
 
 func _build_scenery(look: AirportLook) -> void:

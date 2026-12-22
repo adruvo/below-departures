@@ -233,7 +233,7 @@ func _on_works() -> void:
 
 
 func _on_work_built() -> void:
-	view.show_works()
+	view.show_livery()
 	_hud.refresh()
 	_hud.board.rebuild()
 	store()

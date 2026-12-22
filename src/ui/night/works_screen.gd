@@ -6,9 +6,8 @@ extends NightScreen
 ## Something new stands, or the house has other colours.
 signal built
 
-const COLUMNS: int = 4
-const CARD: Vector2 = Vector2(404.0, 348.0)
-const PICTURE_HEIGHT: float = 124.0
+const CARD: Vector2 = Vector2(344.0, 470.0)
+const PICTURE_HEIGHT: float = 170.0
 const TITLE_SIZE: int = 28
 const SWATCH: int = 32
 
@@ -37,14 +36,10 @@ func _build() -> void:
 	var money: Dictionary = {"money": Ui.money(_money())}
 	_title("WORKS_TITLE", tr("WORKS_SMALL").format(money))
 	Ui.label(_page, "WORKS_TEXT" if not _airport.is_day() else "WORKS_DAY", &"DimLabel")
-	var cards: GridContainer = GridContainer.new()
-	cards.columns = COLUMNS
-	for gap: StringName in [&"h_separation", &"v_separation"]:
-		cards.add_theme_constant_override(gap, 18)
-	_page.add_child(cards)
+	var cards: HBoxContainer = Ui.row(_page, 18)
 	var focus: Control = null
 	for work: Dictionary in WorkCatalog.of(_airport):
-		if WorkCatalog.is_livery(work):
+		if WorkCatalog.is_livery(work) or not WorkCatalog.is_next_stage(_airport, work):
 			continue
 		var card: ChoiceCard = _add_card(cards, work)
 		if focus == null or work["id"] == _last:
@@ -80,9 +75,7 @@ func _add_card(parent: Control, work: Dictionary) -> ChoiceCard:
 	var airline: String = WorkCatalog.waiting_airline(_airport, id)
 	var note: Label = Ui.label(foot, "", &"TinyLabel", false)
 	note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	if work.has("after") and not _airport.sim.has_work(str(work["after"])):
-		note.text = tr("WORKS_AFTER").format({"work": tr(WorkCatalog.title(str(work["after"])))})
-	elif not airline.is_empty():
+	if not airline.is_empty():
 		note.text = tr("WORKS_AIRLINE").format({"airline": airline})
 	_add_price(foot, Fields.whole(work, "cost"))
 	return card
