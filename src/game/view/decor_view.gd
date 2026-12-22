@@ -44,7 +44,7 @@ class Plot:
 
 var _airport: Airport
 var _look: AirportLook
-## Where nothing is put by chance: zones painted for machines, warm
+## Where nothing is put by chance: zones painted for machines, the emblem, warm
 ## grates, and the way of the first belt.
 var _kept_free: Array[Rect2i] = []
 var _things: Array[Thing] = []
@@ -61,6 +61,7 @@ func set_up(airport: Airport, look: AirportLook) -> void:
 	_airport = airport
 	_look = look
 	_kept_free = look.zones()
+	_kept_free.append(Rect2i(GroundView.emblem_area(airport)))
 	for grate: Array in airport.map.get("warm", []):
 		_kept_free.append(Rect2i(Fields.area(grate)))
 	if not airport.sim.machine_area().has_area():

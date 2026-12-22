@@ -108,3 +108,14 @@ func _painted(marks: FloorMarksView) -> int:
 			var lying: MultiMeshInstance3D = child
 			count += lying.multimesh.instance_count
 	return count
+
+
+func test_nothing_stands_on_the_duck() -> void:
+	var airport: Airport = Airport.open("puddleton", 1)
+	var decor: DecorView = auto_free(DecorView.new())
+	decor.set_up(airport, AirportLook.of("puddleton"))
+	decor.furnish()
+	var duck: Rect2i = Rect2i(GroundView.emblem_area(airport))
+	for x: int in range(duck.position.x, duck.end.x):
+		for y: int in range(duck.position.y, duck.end.y):
+			assert_bool(decor.stands_on(Vector2i(x, y))).is_false()

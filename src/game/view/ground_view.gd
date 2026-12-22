@@ -141,7 +141,7 @@ func _build_floor(size: Vector2) -> void:
 	_floor = Materials.fresh("pit_floor")
 	_floor.set_shader_parameter("symbols", Materials.SYMBOLS)
 	_floor.set_shader_parameter("emblem_size", EMBLEM)
-	_floor.set_shader_parameter("emblem_at", _emblem_place(size))
+	_floor.set_shader_parameter("emblem_at", emblem_area(_airport).get_center())
 	_look.dress(_floor, "floor")
 	var warm: Image = Image.create_from_data(
 		_airport.size.x,
@@ -224,9 +224,10 @@ func _paint_gate_numbers() -> void:
 
 
 ## The emblem lies in the middle of the land the airport starts with.
-func _emblem_place(size: Vector2) -> Vector2:
-	var land: Array[Rect2] = _airport.own_land()
-	return size * 0.5 if land.is_empty() else land[0].get_center()
+static func emblem_area(airport: Airport) -> Rect2:
+	var land: Array[Rect2] = airport.own_land()
+	var middle: Vector2 = airport.size * 0.5 if land.is_empty() else land[0].get_center()
+	return Rect2(middle, Vector2.ZERO).grow(EMBLEM * 0.5)
 
 
 ## A clean edge where the hall is cut open towards the camera.

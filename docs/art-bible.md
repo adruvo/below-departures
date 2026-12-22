@@ -297,6 +297,8 @@ A player starts with nothing built, so the room has to carry the picture.
 - The first look shows the first check-in opening, the gate next to it and three or four furnished islands,
   never the whole empty hall. The way of the first belt is free.
 - Islands with a place of their own (`at`) stand around that way, the largest where the eye lands first.
+- The emblem in the middle of the first land stays clear; only an island with a place of its own may stand
+  on it.
 - The floor tells a story in three quiet layers: worn ways, painted zones that say what will stand here,
   and light through windows above. Marks only shade the floor (a factor on its colour, never a colour of
   their own), are worn off in places, have no arrows, and never lie where a hint would be. They

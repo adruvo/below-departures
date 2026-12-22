@@ -15,6 +15,64 @@
   "desk": "ffc21f",
   "board": "1b1f27",
   "letters": "ffc21f",
+  "islands": [
+    {"size": [6, 4], "things": [
+      {"model": "yard/crew_table", "at": [2.6, 2.2], "turn": 0},
+      {"model": "yard/snack_machine", "at": [0.7, 0.7], "turn": 0},
+      {"model": "plant", "at": [1.9, 0.6], "turn": 0},
+      {"model": "yard/stool", "at": [4.3, 1.6], "turn": 20},
+      {"model": "yard/stool", "at": [4.0, 3.2], "turn": 70},
+      {"model": "yard/notice_board", "at": [5.4, 2.2], "turn": 0}
+    ]},
+    {"size": [5, 4], "things": [
+      {"model": "yard/covered_machine", "at": [1.7, 1.0], "turn": 4},
+      {"model": "yard/covered_belt", "at": [2.1, 2.9], "turn": -3},
+      {"model": "yard/roller_rack", "at": [4.4, 1.2], "turn": 90}
+    ]},
+    {"size": [5, 4], "things": [
+      {"model": "yard/workbench", "at": [1.7, 0.7], "turn": 0},
+      {"model": "tool_cart", "at": [3.7, 0.9], "turn": 20},
+      {"model": "yard/crate_open", "at": [1.1, 2.7], "turn": 8},
+      {"model": "yard/ladder", "at": [3.6, 2.6], "turn": 60},
+      {"model": "yard/stool", "at": [2.2, 1.75], "turn": 0}
+    ]},
+    {"size": [5, 4], "things": [
+      {"model": "yard/plan_table", "at": [1.8, 1.5], "turn": 0},
+      {"model": "yard/notice_board", "at": [1.8, 0.3], "turn": -90},
+      {"model": "yard/stool", "at": [3.3, 1.5], "turn": 0},
+      {"model": "yard/stool", "at": [1.3, 2.7], "turn": 0},
+      {"model": "reel", "at": [3.9, 2.6], "turn": 25}
+    ]},
+    {"size": [5, 3], "things": [
+      {"model": "yard/bag_cart", "at": [1.0, 1.4], "turn": 86},
+      {"model": "yard/bag_cart", "at": [2.5, 1.5], "turn": 94},
+      {"model": "yard/bag_cart", "at": [4.0, 1.4], "turn": 90}
+    ]}
+  ],
+  "marks": {
+    "ink": "f4e3b0",
+    "gain": 2.0,
+    "zones": [
+      {"area": [4.6, 13.8, 9, 5.4], "letter": "A", "name": "FLOOR_SORTING"},
+      {"area": [29.6, 6.4, 9, 5.4], "letter": "B", "name": "FLOOR_STORAGE"}
+    ],
+    "ways": [
+      [1.4, 8.2, 42.0, 8.2, 1.4],
+      [14.6, 2.0, 14.6, 19.0, 1.3],
+      [2.0, 13.2, 42.0, 13.2, 1.3],
+      [27.4, 3.0, 27.4, 19.0, 1.3]
+    ],
+    "skylights": [
+      [3, 2.4, 5, 3.4, 0.35],
+      [10.4, 2.4, 5, 3.4, 0.35],
+      [17.8, 9.4, 5, 3.4, 0.35],
+      [25, 9.4, 5, 3.4, 0.35],
+      [32.5, 2.6, 5, 3.4, 0.35],
+      [8, 14.6, 5, 3.4, 0.35],
+      [21, 14.6, 5, 3.4, 0.35],
+      [34, 14.6, 5, 3.4, 0.35]
+    ]
+  },
   "floor": {
     "pattern": 0, "low": "68696a", "high": "8b8983", "bare_low": "534e4a", "bare_high": "746d66",
     "gloss": 0.7, "emblem": 22, "emblem_color": "ffd45c"
