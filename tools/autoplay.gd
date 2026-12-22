@@ -6,6 +6,7 @@ extends Node
 ##      tools\autoplay.cmd 1920x1080 career      every airport up to its goal, built by hand from
 ##                                               the plans of the solver bot
 ##      ... career airport=alpine_halt           only this airport
+##      ... demo                                 the demo from its menu to its last page
 ## Exit code 0 means every step saw what it expected.
 
 const OUT_DIR: String = "res://out/autoplay"
@@ -32,7 +33,7 @@ const LONGEST_DAY: float = 120.0
 const Driver: GDScript = preload("res://tools/driver.gd")
 const BuilderHand: GDScript = preload("res://tools/builder_hand.gd")
 
-## Scenario name from --autoplay=NAME: "smoke" or "career".
+## Scenario name from --autoplay=NAME: "smoke", "career" or "demo".
 var argument: String = "smoke"
 
 var _shot_index: int = 0
@@ -58,10 +59,13 @@ func _ready() -> void:
 	Save.use_path(SAVE_PATH)
 	get_tree().change_scene_to_file(SceneRouter.MAIN_MENU)
 	await _driver.wait(3.0)
-	if argument == "career":
-		await _career()
-	else:
-		await _smoke()
+	match argument:
+		"career":
+			await _career()
+		"demo":
+			await _demo()
+		_:
+			await _smoke()
 	if not _failed:
 		print("AUTOPLAY OK: %d screenshots in %s" % [_shot_index, OUT_DIR])
 	get_tree().quit(1 if _failed else 0)
@@ -291,6 +295,31 @@ func _career() -> void:
 		if _failed or index == airports.size() - 1:
 			return
 		await _travel_on(game)
+
+
+## The first airport to its goal, one day at the second, and the page that thanks.
+func _demo() -> void:
+	Edition.is_demo_forced = true
+	await _start_game()
+	await _play_airport(_game())
+	if _failed:
+		return
+	await _travel_on(_game())
+	var game: Game = _game()
+	await _build_and_open(game)
+	await _run_day(game, 1)
+	await _driver.wait(1.3)
+	await _driver.key(KEY_ENTER)
+	if not await _driver.until(_is_open.bind("DemoEndScreen"), PAGE_SECONDS):
+		_fail("the demo does not end after its last day")
+		return
+	await _driver.wait(0.5)
+	await _shot("demo_end")
+	var to_menu: Button = _find_node("DemoEndScreen").find_children("*", "Button", true, false)[0]
+	await _driver.press(to_menu)
+	await _driver.wait(2.5)
+	_expect_scene("MainMenu")
+	await _shot("demo_menu")
 
 
 ## Day after day until the goal is reached.

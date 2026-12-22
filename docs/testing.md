@@ -53,6 +53,7 @@ tools\autoplay.cmd                        every screen at 1920x1080
 tools\autoplay.cmd 1280x800               the same at the size of a Steam Deck
 tools\autoplay.cmd 1920x1080 career       all airports, each up to its goal (about three hours)
 tools\autoplay.cmd 1920x1080 career costa_mirage   only one of them
+tools\autoplay.cmd 1920x1080 demo         the demo from its menu to its last page
 ```
 
 `tools/autoplay.gd` sends real mouse, key and pad events, with its own save and settings, and leaves the
@@ -71,7 +72,9 @@ word makes the bot sign that one as soon as it is offered; `room` after it keeps
 `-- --shot=FILE` takes one picture of an airport the bot built, at any hour and from any side, for
 example `airport=alpine_halt day=4 seconds=trouble+8`, eight seconds into the trouble of that day. All
 options are in `tools/shot.gd`. `day=0` is the first look before anything is built; `frames=600` also
-prints GPU time, triangles and draw calls of that view, to compare two states of the code. Days end when the last plane has left, so `seconds` has to lie before that.
+prints the times of script, frame and GPU, triangles and draw calls of that view, to compare two states of
+the code; `pixels=3686400` measures them with as many pixels as a 2560x1440 screen has. Days end when the
+last plane has left, so `seconds` has to lie before that.
 
 ## Picture, speed
 

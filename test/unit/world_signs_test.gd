@@ -83,6 +83,7 @@ func test_every_gate_has_its_board() -> void:
 
 
 func test_calm_reaches_the_shaders() -> void:
+	Settings.use_path(create_temp_dir("signs").path_join("settings.cfg"))
 	Settings.set_reduced_motion(true)
 	assert_bool(Juice.reduced_motion).is_true()
 	Settings.set_reduced_motion(false)

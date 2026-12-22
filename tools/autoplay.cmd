@@ -4,6 +4,7 @@ rem   tools\autoplay.cmd               1920x1080
 rem   tools\autoplay.cmd 1280x800      Steam Deck size (any WxH works)
 rem   tools\autoplay.cmd 1920x1080 career   every airport up to its goal
 rem   tools\autoplay.cmd 1920x1080 career old_harbour   only that one
+rem   tools\autoplay.cmd 1920x1080 demo     the demo from its menu to its last page
 setlocal
 cd /d "%~dp0.."
 call "%~dp0_godot.cmd" || exit /b 1

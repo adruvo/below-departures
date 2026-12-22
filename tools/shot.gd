@@ -4,7 +4,8 @@ extends Node
 ##   airport=puddleton day=4 seconds=120 cell=22,12 distance=45 yaw=34
 ## Without a distance it is the first look of a player. works=all or works=id,id shows landmarks
 ## that nobody bought, livery=1 the first colours of the house.
-## frames=600 measures that many frames before the picture.
+## frames=600 measures that many frames before the picture, with pixels=3686400 as many of them as a
+## 2560x1440 screen has, whatever fits on this one.
 
 const SEED: int = 7
 const STEPS_A_FRAME: int = 40
@@ -32,6 +33,7 @@ var _options: Dictionary[String, String] = {
 	"works": "",
 	"livery": "0",
 	"frames": "",
+	"pixels": "",
 }
 
 
@@ -100,18 +102,41 @@ func _show_works(view: AirportView) -> void:
 			view.works.show_work(id, false)
 
 
-## Time on the graphics card. The tenth percentile is what other programs did not disturb.
+## Times of the graphics card, the script and the whole frame. The tenth percentile is what other
+## programs did not disturb.
 func _measure(view: AirportView, count: int) -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	var viewport: RID = get_viewport().get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(viewport, true)
+	if not _options["pixels"].is_empty():
+		var window: Vector2 = get_window().size
+		get_viewport().scaling_3d_scale = sqrt(_options["pixels"].to_float() / window.x / window.y)
 	var gpu: PackedFloat32Array = PackedFloat32Array()
+	var script: PackedFloat32Array = PackedFloat32Array()
+	var whole: PackedFloat32Array = PackedFloat32Array()
 	for frame: int in count + SETTLE_FRAMES:
+		var start: int = Time.get_ticks_usec()
 		view.advance(1.0 / 60.0)
+		var advanced: int = Time.get_ticks_usec()
 		await get_tree().process_frame
 		if frame >= SETTLE_FRAMES:
 			gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(viewport))
-	gpu.sort()
+			script.append((advanced - start) / 1000.0)
+			whole.append((Time.get_ticks_usec() - start) / 1000.0)
+	for times: PackedFloat32Array in [gpu, script, whole]:
+		times.sort()
+	print(
+		(
+			"script %.2f ms median, %.2f at 99 of 100; frame %.2f ms undisturbed, %.2f median, %.2f"
+			% [
+				script[int(count * 0.5)],
+				script[int(count * 0.99)],
+				whole[int(count * 0.1)],
+				whole[int(count * 0.5)],
+				whole[int(count * 0.99)]
+			]
+		)
+	)
 	var kind: Viewport.RenderInfoType = Viewport.RENDER_INFO_TYPE_VISIBLE
 	print(
 		(

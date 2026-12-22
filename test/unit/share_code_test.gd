@@ -7,10 +7,14 @@ var _airport: Airport
 
 
 func before_test() -> void:
+	Settings.use_path(create_temp_dir("codes").path_join("settings.cfg"))
 	Settings.set_reduced_motion(true)
-	DevTools.force_automated = true
 	Save.use_path(create_temp_dir("codes").path_join("save.json"))
 	_airport = Airport.open("puddleton", 1)
+
+
+func after() -> void:
+	Settings.set_reduced_motion(false)
 
 
 func _dialog(wanted: String) -> CodeDialog:

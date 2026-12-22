@@ -326,6 +326,12 @@ that much for each of its two parts.
 
 `art/blender/works.py` has the first four and the shelter, `meridian_wing.py` the wings of Meridian, the others are in the file of their airport.
 
+### Colours of the house (content/looks, `liveries`; `AirportView.paint_house`)
+
+Every airport sells two colours of its own. A colour covers the skirts of the belts at half its brightness,
+so that bags stay the brightest things below, tints the cream of rails and machines, and replaces the yellow of
+vehicles and gear and the kerb around the hall. Bags, flights, warnings and the floor never take it.
+
 ## The departures board
 
 There are two, and both say the same (`src/airport/flight_status.gd`). In the north of every terminal
@@ -516,3 +522,5 @@ Take every shot with `tools/autoplay.cmd` at 1920 x 1080 and again at 1280 x 800
 - A dust storm of small things (dust, snow, rain) is not less on Low.
 - Bags burn less under the night lamps since the pools went down to 2.0 to 2.4; on glossy dark floors
   a black bag still gets a bright spot.
+- **Liveries near flight colours.** Five of the sixteen lie within 0.08 (OKLab) of a flight of their airport,
+  the closest is cobalt at Dune Gate Hub with 0.05. Belts wear them darker, vehicles do not.
