@@ -48,11 +48,14 @@ and airport share codes.
 | Diverter | sends bags to the side by one readable rule: flights (one or several), airline, class, kind of bag, status, time left; "everything except" turns a rule round |
 | Security scanner | takes time; 6% go to the second look; unscreened bags never load |
 | Second look table | slow; clears or opens the bag |
-| Early store | lanes that hold a bag until its flight opens; first in, first out per lane |
+| Early store | a rack of three lanes that holds bags until their flight opens; first in, first out per lane |
+| Tower | a high rack with a crane, 100 bags on 4 x 4 fields; gives any bag back, keeps it warm; not under a low ceiling |
+| Big scanner | screens a moving belt, four bags a second; dear and long |
 | Sorter loop | fast tray ring with many exits; full trays go around again |
 | Lift | between two floors, both ways; one bag at a time, 1.2 seconds each, gentle |
+| Goods lift | carries four at a time, one for each airport with two floors |
 | Spiral | from the upper floor down, as fast as a belt; fragile bags break |
-| Express cart | point to point, few bags, very fast; for tight transfers |
+| Express cart | two stations and a rail over everything; ten bags, 15 fields a second; for tight transfers |
 | Chute | one flight at a time; open and close times; assigned by the board or by the player |
 | Lost and found | catches what nobody wanted; costs reputation, tells you why the bag came there |
 
@@ -61,6 +64,11 @@ stream would otherwise need a detour round the whole hall. **Several flights in 
 **kind of bag** came with it: two gates on one branch are normal, and long bags need their own way
 from the second airport on. Dragging a belt out of the side of another one puts a diverter there by
 itself, because that is what the player means.
+
+Racks and towers have one setting, the **lead**: let go so many seconds before the gate opens. A rule can
+also name a **gate** instead of flights, then it follows the board. Where the tower calls gates late the
+board shows "?" until it does. Why these rules exist and which machines win where is in
+[depth.md](depth.md).
 
 Staff carry a bag away by hand when it stands at a chute that will never load it for 8 seconds. It is
 lost and costs its fine, but it does not block the gate for the rest of the day: one wrong rule should
@@ -110,10 +118,10 @@ wins every contract with trouble switched on and only ever replaces the smoking 
 | 2 | Alpine Halt | long bags, security |
 | 3 | Costa Mirage | holiday peaks, early store |
 | 4 | Old Harbour City | tight odd-shaped basement, two floors |
-| 5 | Fogmoor International | delays and gate changes, loops |
-| 6 | Dune Gate Hub | transfers with short connections, express carts |
-| 7 | Aurora North | pets, fragile, cold; power limit |
-| 8 | Meridian Intercontinental | everything, 40,000 bags a day |
+| 5 | Fogmoor International | gates are called late: rules by gate, sorter loops |
+| 6 | Dune Gate Hub | transfers come out of the wall between the gates, express carts |
+| 7 | Aurora North | pets, fragile, cold; all parts share one power limit |
+| 8 | Meridian Intercontinental | everything: four piers, twenty gates, 26,000 bags on a full day |
 
 ## Progress and rewards
 
@@ -196,6 +204,15 @@ Hints are one sentence at the place where they matter. Undo and redo everywhere.
 - Sound is mixed from the flow itself: rollers, thuds, scanner beeps rising with load; airport
   chimes mark openings and closings. Quiet lounge music.
 - Zoomed out, the machine must look beautiful as a pattern. That picture sells the game.
+
+### The picture stands still
+
+The owner's rule for every game. In ordinary play the camera moves only when the player moves it.
+No shake, no sway, no freeze, not for jams, alarms, trouble or a departure. Departures and goals are
+celebrated in the world, by planes, lights, people and sound. The one exception that is allowed, not
+needed: a single soft swing of about 5 px, under half a second, for a truly rare moment such as the
+goal of an airport. The night report still brings the camera to the place of the one thing for
+tomorrow.
 
 ## Accessibility
 

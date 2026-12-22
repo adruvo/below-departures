@@ -4,6 +4,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::grid::Cell;
 use crate::part::{Config, PartSpec};
+use crate::works::Gift;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "do", rename_all = "snake_case")]
@@ -35,6 +36,14 @@ pub enum Command {
     BuyParcel {
         parcel: usize,
     },
+    /// Building works that stay for the whole career.
+    Build {
+        work: String,
+    },
+    /// Before the first morning: what comes along from the last airport.
+    Take {
+        gift: Gift,
+    },
     OpenDay,
     Undo,
     Redo,
@@ -45,6 +54,14 @@ pub enum Command {
 pub enum CommandError {
     /// Not the player's ground, solid rock or outside.
     NoGround,
+    /// The ceiling is too low for this part here.
+    TooLow,
+    /// The building has no more power for it.
+    NoPower,
+    /// There is no second one of these.
+    OnlyOne,
+    /// A cart needs two stations on one floor, neither too near nor too far.
+    NoPartner,
     /// A chute or a check-in opening is in the way.
     InTheWay,
     /// Two new parts want the same cell.
@@ -66,6 +83,10 @@ impl CommandError {
     pub const fn code(self) -> &'static str {
         match self {
             CommandError::NoGround => "no_ground",
+            CommandError::TooLow => "too_low",
+            CommandError::NoPower => "no_power",
+            CommandError::OnlyOne => "only_one",
+            CommandError::NoPartner => "no_partner",
             CommandError::InTheWay => "in_the_way",
             CommandError::Overlap => "overlap",
             CommandError::Locked => "locked",

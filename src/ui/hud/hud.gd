@@ -7,6 +7,7 @@ const EDGE: float = 20.0
 const MENU_WIDTH: float = 60.0
 
 var purse: PursePanel = PursePanel.new()
+var power: PowerGauge = PowerGauge.new()
 var clock: ClockPanel = ClockPanel.new()
 var board: DeparturesBoard = DeparturesBoard.new()
 var bar: BuildBar = BuildBar.new()
@@ -30,8 +31,10 @@ func set_up(airport: Airport, tool: BuildTool, overlay: FlowOverlay) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var left: VBoxContainer = Ui.column(self, 12)
 	left.position = Vector2(EDGE, EDGE)
-	left.add_child(purse)
-	purse.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	var purses: HBoxContainer = Ui.row(left)
+	purses.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	purses.add_child(purse)
+	purses.add_child(power)
 	left.add_child(board)
 	board.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	board.set_up(airport)
@@ -74,6 +77,7 @@ func set_up(airport: Airport, tool: BuildTool, overlay: FlowOverlay) -> void:
 
 func refresh() -> void:
 	purse.show_books(_airport.sim.books(), Fields.whole(_airport.map, "goal"))
+	power.show_power(_airport.sim.power())
 	bar.refresh()
 	# At night the board needs more room, and the clock moves out of its way.
 	_beside_menu.visible = not _airport.is_day()

@@ -57,8 +57,8 @@ func refresh(sim: SimWorld, distance: float) -> void:
 	for kind: int in _bags.size():
 		if _bags[kind].multimesh.mesh != meshes[kind]:
 			_bags[kind].multimesh.mesh = meshes[kind]
-		_fill(_bags[kind].multimesh, sim.bag_buffer(kind), sim.bags_shown(kind))
-	_fill(_trays.multimesh, sim.tray_buffer(), sim.trays_shown())
+		fill(_bags[kind].multimesh, sim.bag_buffer(kind), sim.bags_shown(kind))
+	fill(_trays.multimesh, sim.tray_buffer(), sim.trays_shown())
 
 
 ## What a bag outside of the simulation needs in the alpha of its color.
@@ -74,7 +74,7 @@ func shown_count() -> int:
 
 
 ## The buffer has free room behind the bags on show, so that it rarely changes its size.
-func _fill(multimesh: MultiMesh, buffer: PackedFloat32Array, count: int) -> void:
+static func fill(multimesh: MultiMesh, buffer: PackedFloat32Array, count: int) -> void:
 	var room: int = int(buffer.size() / float(FLOATS))
 	if multimesh.instance_count != room:
 		multimesh.instance_count = room

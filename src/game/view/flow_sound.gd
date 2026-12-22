@@ -12,9 +12,13 @@ const VOICES: Dictionary[int, Array] = {
 	2: [&"push", -10.0],
 	4: [&"scan", -14.0],
 	6: [&"alarm", -9.0],
+	9: [&"tower_in", -20.0],
+	10: [&"tower_out", -19.0],
 	11: [&"load", -8.0],
 	12: [&"mishap", -5.0],
 	13: [&"lift", -15.0],
+	14: [&"cart_go", -10.0],
+	15: [&"cart_stop", -12.0],
 }
 const MOST_A_SECOND: float = 11.0
 const FULL_BELTS: float = 70.0
@@ -71,6 +75,8 @@ func _on_event(event: Dictionary) -> void:
 	match str(event["type"]):
 		"plane_arrived", "plane_left":
 			Audio.play_sfx(&"jet", 0.08, -13.0)
+		"gate_called":
+			Audio.play_sfx(&"gate_called", 0.0, -9.0)
 		"chute_opened":
 			Audio.play_sfx(&"gate_open", 0.0, -9.0)
 		"chute_closed":

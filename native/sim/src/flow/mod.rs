@@ -16,6 +16,7 @@ use crate::ring::TRAY_TICKS;
 use crate::units::{HALF, LONGEST_BAG};
 
 mod judge;
+pub mod keep;
 mod ring;
 
 const WAYS_IN: [Slot; 3] = [IN_BACK, IN_LEFT, IN_RIGHT];
@@ -44,6 +45,8 @@ enum Verdict {
     Pass(Slot),
     /// Out of the airport below: loaded, lost or given up.
     Leave(Result<(), Loss>),
+    /// Into the machine, off the belts.
+    Stow,
 }
 
 impl Flow<'_> {
@@ -57,6 +60,7 @@ impl Flow<'_> {
                 self.step_ring(index);
             }
         }
+        self.step_keepers();
     }
 
     fn step_line(&mut self, id: LineId) {
@@ -134,6 +138,11 @@ impl Flow<'_> {
                 Verdict::Pass(slot) => {
                     let next = self.layout.part(part).lines[slot];
                     self.transfer(id, next, pace - head.gap);
+                    true
+                }
+                Verdict::Stow => {
+                    self.take_off(id);
+                    self.stow(part, head.bag);
                     true
                 }
                 Verdict::Leave(result) => {

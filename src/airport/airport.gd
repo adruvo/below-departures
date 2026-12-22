@@ -14,6 +14,11 @@ const TICKS_PER_SECOND: int = 20
 ## Commands that change the machine; undo and redo may do either.
 const MACHINE_ORDERS: PackedStringArray = ["edit", "configure", "undo", "redo"]
 
+## Where an opening leads, by the way its bags go.
+const OUTWARDS: Dictionary[String, Vector2] = {
+	"east": Vector2.LEFT, "west": Vector2.RIGHT, "north": Vector2.DOWN, "south": Vector2.UP
+}
+
 var id: String
 var sim: SimWorld = SimWorld.new()
 ## Content of the airport file.
@@ -147,10 +152,21 @@ func source_cell(source: int) -> Vector2i:
 	return Fields.cell(place)
 
 
-## True for a check-in belt that comes in on the east side of the hall.
-func is_east(source: int) -> bool:
+## From an opening away from the machine: to the west for most check-in belts.
+func outwards(source: int) -> Vector2:
 	var place: Dictionary = Fields.list(map, "sources")[source]
-	return str(place["dir"]) == "west"
+	return OUTWARDS[str(place["dir"])]
+
+
+## True for an opening to the apron, where bags of passengers who change planes come in.
+func is_hatch(source: int) -> bool:
+	var place: Dictionary = Fields.list(map, "sources")[source]
+	return Fields.flag(place, "hatch")
+
+
+## Rectangles of the lower floor where nothing tall can stand.
+func low_ground() -> Array:
+	return Fields.list(map, "low") if map.has("low") else []
 
 
 func stand_count() -> int:

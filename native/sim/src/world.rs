@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
 
-use crate::bag::{Bag, BagId, Bags, Nature};
+use crate::bag::{Bag, BagId, Bags, Nature, Screening};
 use crate::campaign::Books;
 use crate::command::{Command, CommandError};
 use crate::content::Content;
@@ -74,7 +74,8 @@ impl World {
         let mut sources = Vec::new();
         let airport = &content.airport;
         for (id, opening) in airport.sources.iter().enumerate() {
-            sources.push(layout.place(fixed(PartKind::Source, opening, id)));
+            let kind = if opening.hatch { PartKind::Hatch } else { PartKind::Source };
+            sources.push(layout.place(fixed(kind, opening, id)));
         }
         for (id, opening) in airport.stands.iter().enumerate() {
             layout.place(fixed(PartKind::Chute, opening, id));
@@ -153,6 +154,8 @@ impl World {
                 }
                 Ok(())
             }
+            Command::Build { work } => self.check_work(work),
+            Command::Take { gift } => self.check_gift(*gift),
             Command::OpenDay => night_only(night),
             Command::Undo | Command::Redo => {
                 let direction = direction_of(command);
@@ -188,12 +191,15 @@ impl World {
                 self.books.money -= self.content.airport.parcels[*parcel].cost;
                 self.layout.own_parcel(*parcel);
             }
+            Command::Build { work } => self.build_work(work),
+            Command::Take { gift } => self.take_gift(*gift),
             Command::OpenDay => {
                 self.time = Time::Day;
                 self.heat.reset();
                 self.books.offers.clear();
                 self.events.push(Event::DayStarted { day: self.books.day });
                 self.pick_failing_belt();
+                self.draw_gates();
             }
         }
     }
@@ -207,8 +213,11 @@ impl World {
         if !matches!(self.flights.phase(flight), Phase::Off | Phase::Expected) {
             return Err(CommandError::NotNow);
         }
-        if self.is_gate_fixed(flight) {
+        if self.is_gate_fixed(flight) || self.flights.get(flight).announced > 0 {
             return Err(CommandError::GateFixed);
+        }
+        if !self.is_stand_built(stand) {
+            return Err(CommandError::NothingThere);
         }
         if self.flights.fits(flight, stand) { Ok(()) } else { Err(CommandError::StandTaken) }
     }
@@ -255,6 +264,9 @@ impl World {
         let now = self.flights.now;
         for (id, flight) in self.flights.active() {
             let stand = flight.stand;
+            if flight.announced > 0 && now == flight.announced {
+                self.events.push(Event::GateCalled { flight: id, stand });
+            }
             if now == flight.open.saturating_sub(GROUND_TICKS) {
                 self.events.push(Event::PlaneArrived { flight: id, stand });
             }
@@ -285,16 +297,18 @@ impl World {
                 && arrival.tick <= now
             {
                 let length = self.content.bag(arrival.kind).length;
+                let source = arrival.source;
+                let is_transfer = self.content.airport.sources[usize::from(source)].hatch;
                 let bag = Bag {
                     priority: arrival.priority,
                     flagged: arrival.flagged,
                     team: arrival.team,
                     born: now,
-                    ..Bag::new(arrival.kind, id as u8, flight.source, length)
+                    screening: if is_transfer { Screening::Cleared } else { Screening::Unscreened },
+                    ..Bag::new(arrival.kind, id as u8, source, length)
                 };
                 flight.next += 1;
-                let source = bag.source as usize;
-                self.queues[source].push_back(self.bags.check_in(bag));
+                self.queues[usize::from(source)].push_back(self.bags.check_in(bag));
             }
         }
         for (source, queue) in self.queues.iter_mut().enumerate() {

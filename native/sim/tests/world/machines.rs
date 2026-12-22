@@ -1,0 +1,275 @@
+//! The machines that hold bags on no belt, the ground they need, and flights that nobody knows
+//! the gate of yet.
+
+use crate::table::{Table, at, bare, belts, flight, to_flight};
+use sim::content::{Content, Opening, Transfer};
+use sim::event::Event;
+use sim::grid::{Area, Cell, Dir};
+use sim::part::{Config, PartKind, PartSpec};
+use sim::planner;
+use sim::rule::Rule;
+use sim::world::World;
+use sim::{Command, CommandError};
+use std::sync::Arc;
+
+const BELT: PartKind = PartKind::Belt;
+
+fn edit(place: Vec<PartSpec>) -> Command {
+    Command::Edit { remove: Vec::new(), place }
+}
+
+/// PH with an early check-in and a late gate; everything rides through one tower on row 8 to a
+/// diverter below stand 0. GG goes straight on to stand 1.
+fn tower_table(mut content: Content, lead: Option<u32>) -> Table {
+    let early = flight(&mut content, "PH");
+    early.checkin = (1, 20);
+    early.open = 60;
+    early.close = 100;
+    early.bags = 40;
+    let rule = to_flight(&content, "PH");
+    let mut table = Table::new(content);
+    table.belts(BELT, &[(1, 5), (2, 5), (2, 8), (16, 8), (16, 1)]);
+    table.belts(BELT, &[(8, 7), (8, 1)]);
+    let mut tower = at(PartKind::Tower, 3, 8, Dir::East);
+    if let Some(seconds) = lead {
+        tower.config = Config::Lead(seconds);
+    }
+    table.place(vec![
+        at(PartKind::Reader, 2, 6, Dir::South),
+        tower,
+        at(PartKind::Diverter, 8, 8, Dir::East).mirrored(true).with_rule(rule),
+    ]);
+    table.open();
+    table
+}
+
+fn stock(table: &Table, x: i16, y: i16) -> usize {
+    table.world.layout.part_at(Cell::new(x, y)).unwrap().node.stock.len()
+}
+
+#[test]
+fn a_tower_keeps_early_bags_and_lets_the_others_through() {
+    let mut table = tower_table(bare(), None);
+    table.run(58 * 20);
+    assert_eq!((stock(&table, 3, 8), table.delivered("PH")), (40, 0));
+    assert!(table.delivered("GG") > 10, "a gate that is open does not wait");
+    table.run_day();
+    assert_eq!((table.delivered("PH"), table.delivered("GG"), table.lost()), (40, 24, vec![]));
+}
+
+#[test]
+fn a_tower_with_a_head_start_has_bags_at_the_gate_when_it_opens() {
+    let first = |lead| {
+        let mut table = tower_table(bare(), lead);
+        table.run_until(|world| world.flights.get(0).loaded > 0);
+        table.world.flights.now
+    };
+    assert!(first(Some(10)) + 60 < first(None));
+}
+
+#[test]
+fn a_tower_that_is_torn_down_gives_its_bags_back() {
+    let mut table = tower_table(bare(), None);
+    table.run(40 * 20);
+    let inside = stock(&table, 3, 8);
+    assert!(inside > 20);
+    let remove = vec![Cell::new(4, 10)];
+    table.world.apply(Command::Edit { remove, place: Vec::new() }).unwrap();
+    assert!(table.world.queues[0].len() >= inside);
+    table.world.audit().unwrap();
+}
+
+#[test]
+fn machines_with_bags_inside_survive_a_save() {
+    let mut table = tower_table(bare(), None);
+    table.run(40 * 20);
+    let content = Arc::clone(&table.world.content);
+    let mut again = World::from_json(content, &table.world.to_json()).unwrap();
+    for _ in 0..40 * 20 {
+        table.world.step();
+        again.step();
+    }
+    assert_eq!(again.to_json(), table.world.to_json());
+}
+
+fn cart_table() -> Table {
+    let mut table = Table::new(bare());
+    table.belts(BELT, &[(1, 5), (2, 5)]);
+    table.place(planner::cart(Cell::new(3, 5), Cell::new(24, 9), 0));
+    // The cart ends far from its gates; one belt leads back below both.
+    table.belts(BELT, &[(26, 9), (27, 9), (27, 3), (8, 3), (8, 1)]);
+    table.belts(BELT, &[(16, 2), (16, 1)]);
+    let rule = to_flight(&table.world.content, "GG");
+    table.place(vec![
+        at(PartKind::Reader, 2, 5, Dir::East),
+        at(PartKind::Diverter, 16, 3, Dir::West).with_rule(rule),
+    ]);
+    table
+}
+
+#[test]
+fn a_cart_carries_bags_over_everything() {
+    let mut table = cart_table();
+    table.open();
+    table.run_day();
+    assert_eq!((table.delivered("PH"), table.delivered("GG"), table.lost()), (26, 24, vec![]));
+}
+
+#[test]
+fn a_cart_is_built_and_removed_as_a_pair() {
+    let mut table = cart_table();
+    let alone = planner::cart(Cell::new(3, 8), Cell::new(20, 11), 0).remove(0);
+    assert_eq!(table.world.check(&edit(vec![alone])), Err(CommandError::NoPartner));
+    let near = planner::cart(Cell::new(3, 8), Cell::new(5, 8), 0);
+    assert_eq!(table.world.check(&edit(near)), Err(CommandError::NoPartner));
+    let money = table.world.books.money;
+    let remove = vec![Cell::new(24, 9)];
+    table.world.apply(Command::Edit { remove, place: Vec::new() }).unwrap();
+    assert!(table.world.layout.at(Cell::new(3, 5)).is_none());
+    assert_eq!(table.world.books.money, money + 800);
+    table.world.apply(Command::Undo).unwrap();
+    assert_eq!(table.world.layout.count(PartKind::CartEnd), 1);
+}
+
+#[test]
+fn copies_of_a_cart_point_at_each_other() {
+    let pair = planner::cart(Cell::new(3, 5), Cell::new(20, 9), 1);
+    let copy = planner::moved(&pair, Cell::new(3, 5), Cell::new(6, 7), 1);
+    assert_eq!(copy[0].partner(), Some(copy[1].cell));
+    assert_eq!(copy[1].partner(), Some(copy[0].cell));
+    assert_eq!(copy[1].cell, Cell::new(2, 24));
+    assert!(planner::moved(&pair[..1], Cell::new(3, 5), Cell::new(6, 7), 0).is_empty());
+}
+
+#[test]
+fn a_big_scanner_looks_without_stopping() {
+    let through = |kind: PartKind| {
+        let mut content = bare();
+        content.airport.security = true;
+        let busy = flight(&mut content, "PH");
+        busy.checkin = (1, 20);
+        busy.bags = 60;
+        let mut table = Table::new(content);
+        table.belts(PartKind::FastBelt, &[(1, 5), (18, 5)]);
+        table.place(vec![at(kind, 4, 5, Dir::East), at(PartKind::LostFound, 19, 5, Dir::East)]);
+        table.open();
+        table.run_until(|world| world.flights.get(0).next == 60 && world.queues[0].is_empty());
+        table.world.flights.now
+    };
+    assert!(through(PartKind::BigScanner) + 100 < through(PartKind::Scanner));
+}
+
+#[test]
+fn a_goods_lift_takes_four_bags_at_once() {
+    let day = |kind: PartKind| {
+        let mut content = bare();
+        content.airport.floors = 2;
+        let mut upper = content.airport.parcels[0].clone();
+        upper.area = Area { y: sim::grid::UPSTAIRS, ..upper.area };
+        content.airport.parcels.push(upper);
+        let busy = flight(&mut content, "PH");
+        busy.checkin = (1, 20);
+        busy.bags = 60;
+        let mut table = Table::new(content);
+        table.belts(PartKind::FastBelt, &[(1, 5), (3, 5)]);
+        table.place(vec![at(kind, 4, 5, Dir::East)]);
+        let after = Cell::new(6, 5).other_floor();
+        table.belts(PartKind::FastBelt, &[(6, after.y), (20, after.y)]);
+        table.open();
+        table.run(24 * 20);
+        table.world.queues[0].len()
+    };
+    assert!(day(PartKind::GoodsLift) + 10 < day(PartKind::Lift));
+}
+
+#[test]
+fn high_machines_do_not_fit_under_low_pipes() {
+    let mut content = bare();
+    content.airport.low.push(Area { x: 6, y: 1, w: 5, h: 6 });
+    let table = Table::new(content);
+    let rack = |y| edit(vec![at(PartKind::Store, 8, y, Dir::North)]);
+    assert_eq!(table.world.check(&rack(5)), Err(CommandError::TooLow));
+    assert_eq!(table.world.check(&rack(11)), Ok(()));
+    assert_eq!(table.world.check(&edit(belts(BELT, &[(8, 5), (8, 1)]))), Ok(()));
+}
+
+#[test]
+fn power_and_single_machines_run_out() {
+    let mut content = bare();
+    content.airport.power = Some(20);
+    content.airport.most.insert(PartKind::Reader, 1);
+    let mut table = Table::new(content);
+    let reader = |x| edit(vec![at(PartKind::Reader, x, 9, Dir::East)]);
+    table.world.apply(reader(4)).unwrap();
+    assert_eq!(table.world.check(&reader(6)), Err(CommandError::OnlyOne));
+    assert_eq!(
+        table.world.check(&edit(belts(BELT, &[(1, 5), (20, 5)]))),
+        Err(CommandError::NoPower)
+    );
+    // Changing what is there does not need more.
+    assert_eq!(table.world.check(&edit(vec![at(PartKind::Reader, 4, 9, Dir::North)])), Ok(()));
+    assert!(table.world.power() <= 20);
+}
+
+/// PH is called 20 seconds before it opens.
+fn late_call() -> Content {
+    let mut content = bare();
+    flight(&mut content, "PH").announce = Some(10);
+    content
+}
+
+#[test]
+fn the_gate_of_a_late_call_is_secret_and_a_rule_by_gate_follows_it() {
+    let mut stands = std::collections::BTreeSet::new();
+    for seed in 1..=8 {
+        let mut content = late_call();
+        let ph = flight(&mut content, "PH");
+        (ph.checkin, ph.open) = ((1, 8), 24);
+        let mut table = Table { world: World::new(Arc::new(content), seed), events: Vec::new() };
+        table.belts(BELT, &[(1, 5), (2, 5), (2, 8), (40, 8), (40, 1)]);
+        let mut place =
+            vec![at(PartKind::Reader, 2, 6, Dir::South), at(PartKind::Tower, 3, 8, Dir::East)];
+        for (stand, x) in [(0, 8), (1, 16), (2, 24), (3, 32)] {
+            place.push(
+                at(PartKind::Diverter, x, 8, Dir::East)
+                    .mirrored(true)
+                    .with_rule(Rule::gates(vec![stand])),
+            );
+            table.belts(BELT, &[(x, 7), (x, 1)]);
+        }
+        table.place(place);
+        table.open();
+        table.run(13 * 20);
+        assert_eq!(table.world.flights.known_gate(0), None);
+        table.run(2 * 20);
+        let gate = table.world.flights.known_gate(0).unwrap();
+        assert!(table.events.contains(&Event::GateCalled { flight: 0, stand: gate }));
+        stands.insert(gate);
+        table.run_day();
+        assert_eq!((table.delivered("PH"), table.lost()), (26, vec![]), "gate {gate}");
+    }
+    assert!(stands.len() > 2, "{stands:?}");
+}
+
+#[test]
+fn a_flight_with_a_late_call_cannot_be_moved() {
+    let table = Table::new(late_call());
+    let go = Command::MoveFlight { flight: 0, stand: 3 };
+    assert_eq!(table.world.check(&go), Err(CommandError::GateFixed));
+}
+
+#[test]
+fn connecting_bags_come_in_at_the_hatch_and_were_screened_before() {
+    let mut content = bare();
+    content.airport.security = true;
+    content.airport.sources.push(Opening { cell: Cell::new(12, 0), dir: Dir::South, hatch: true });
+    let hatch = content.airport.sources.len() as u8 - 1;
+    let ph = flight(&mut content, "PH");
+    ph.transfers = vec![Transfer { source: hatch, at: 50, bags: 12 }];
+    ph.bags = 1;
+    let mut table = Table::new(content);
+    table.belts(BELT, &[(12, 1), (12, 3), (8, 3), (8, 1)]);
+    table.open();
+    table.run_day();
+    assert_eq!(table.delivered("PH"), 12);
+}

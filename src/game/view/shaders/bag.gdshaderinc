@@ -17,6 +17,7 @@ const int SUSPICIOUS = 256;
 const int COAT = 512;
 const int HURRY = 4096;
 const int TROUBLE = 8192;
+const int SHELF = 16384;
 
 // What people travel with. Dull enough that the flights stay the brightest thing on a belt.
 const vec3 COATS[8] = {
@@ -55,10 +56,13 @@ void vertex() {
 
 void fragment() {
 	vec3 world = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	float shade = shade_of(world);
 #ifdef TWO_FLOORS
-	if (is_veiled(world, FRAGCOORD.xy)) {
+	bool on_shelf = (flags & SHELF) != 0;
+	if (on_shelf ? is_cut_off(world, FRAGCOORD.xy) : is_veiled(world, FRAGCOORD.xy)) {
 		discard;
 	}
+	shade = on_shelf ? shade_below() : shade;
 #endif
 	vec3 color = PAINTS[paint];
 	if (paint == 0) {
@@ -106,8 +110,8 @@ void fragment() {
 		s.albedo = mix(s.albedo, alarm * 0.6, overlay_share);
 		s.emission += alarm * overlay_share * 0.7;
 	}
-	s.emission = s.emission * shade_of(world) + pit_shine(s, world, mat3(INV_VIEW_MATRIX) * NORMAL, mat3(INV_VIEW_MATRIX) * VIEW);
-	ALBEDO = s.albedo * shade_of(world);
+	s.emission = s.emission * shade + pit_shine(s, world, mat3(INV_VIEW_MATRIX) * NORMAL, mat3(INV_VIEW_MATRIX) * VIEW);
+	ALBEDO = s.albedo * shade;
 	EMISSION = s.emission;
 	ROUGHNESS = s.roughness;
 	METALLIC = s.metallic;

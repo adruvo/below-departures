@@ -6,7 +6,7 @@ extends Node3D
 
 const PICKETS: int = 6
 const PICKET_LOOKS: int = 3
-const PICKET_X: float = -1.75
+const PICKET_AWAY: float = 1.75
 const PICKET_GAP: float = 0.8
 const PICKET_BEAT: float = 5.0
 const SIGN_HEIGHT: float = 2.7
@@ -87,19 +87,16 @@ static func is_on_strike(airport: Airport) -> bool:
 
 func _walk_pickets() -> void:
 	var hall: int = Fields.whole(_airport.sim.trouble(), "hall")
-	var middle: float = Floors.flat(_airport.source_cell(hall)).y + 0.5
-	var is_east: bool = _airport.is_east(hall)
+	var out: Vector2 = _airport.outwards(hall)
+	var opening: Vector2 = Vector2(Floors.flat(_airport.source_cell(hall))) + Vector2(0.5, 0.5)
+	var level: float = DayLight.LEVEL if out == Vector2.LEFT else 0.0
 	for index: int in PICKETS:
 		var beat: float = _time * PICKET_BEAT + index * 1.7
-		var away: float = PICKET_X - (index % 2) * 0.5
-		var at: Vector3 = Vector3(
-			_airport.size.x - away if is_east else away,
-			(0.0 if is_east else DayLight.LEVEL) + absf(sin(beat)) * 0.09,
-			middle + (index - (PICKETS - 1) * 0.5) * PICKET_GAP
-		)
-		var place: Transform3D = Prop.turned(
-			at, (0.0 if is_east else 180.0) + 14.0 * sin(beat * 0.5)
-		)
+		var away: float = PICKET_AWAY + (index % 2) * 0.5
+		var along: float = (index - (PICKETS - 1) * 0.5) * PICKET_GAP
+		var spot: Vector2 = opening + out * (0.5 + away) + out.orthogonal() * along
+		var at: Vector3 = Vector3(spot.x, level + absf(sin(beat)) * 0.09, spot.y)
+		var place: Transform3D = Prop.turned(at, rad_to_deg(-out.angle()) + 14.0 * sin(beat * 0.5))
 		_pickets[index % PICKET_LOOKS].set_instance_transform(
 			int(index / float(PICKET_LOOKS)), place
 		)

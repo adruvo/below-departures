@@ -29,4 +29,16 @@ bool is_veiled(vec3 world, vec2 at) {
 	return is_upstairs(world) && grain > mix(VEIL, 1.0, shown_floor);
 }
 
+// The same for a high thing that stands on the lower floor. It goes up through the deck, so it is
+// whole while its own floor is on show and ends at the deck while the other one is.
+bool is_cut_off(vec3 world, vec2 at) {
+	float grain = fract(52.9829189 * fract(dot(at, vec2(0.06711056, 0.00583715))));
+	return is_upstairs(world) && grain < shown_floor;
+}
+
+// How bright such a thing is, all the way up.
+float shade_below() {
+	return mix(1.0, SHADE, shown_floor);
+}
+
 #endif

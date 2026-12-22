@@ -14,6 +14,7 @@
     "meridian/wall_globe_a", "meridian/wall_globe_b", "meridian/wall_globe_c", "meridian/wall_globe_d",
     "meridian/wall_lift_a", "meridian/wall_lift_b", "meridian/wall_lift_c", "meridian/wall_lift_d"
   ],
+  "pier": 32,
   "wall_plain": "meridian/wall_plain",
   "wall_lamp": "",
   "pillar": "meridian/pillar",
@@ -29,7 +30,7 @@
   "letters": "f0b93a",
   "floor": {
     "pattern": 11, "low": "87888a", "high": "b4b1ab", "bare_low": "78736c", "bare_high": "9f988e",
-    "gloss": 0.9, "emblem": 9, "emblem_color": "566080", "inlay": "8f8064"
+    "gloss": 0.9, "emblem": 9, "emblem_color": "566080", "strip_color": "8f8064"
   },
   "land": {
     "slab_low": "b4b1aa", "slab_high": "cbc7bd", "land_low": "3f7a35", "land_high": "5f9a48",

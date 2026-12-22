@@ -32,6 +32,18 @@ pub enum PartKind {
     Chute,
     /// Fixed: where bags come down from a check-in hall.
     Source,
+    /// A glazed high rack with a crane. It takes any bag, keeps it warm and hands it out when its
+    /// gate opens, whatever stands behind it.
+    Tower,
+    /// Stations of an express cart. Both are placed together and point at each other.
+    CartStart,
+    CartEnd,
+    /// Looks into bags while they ride through.
+    BigScanner,
+    /// Takes several bags at once to the other floor.
+    GoodsLift,
+    /// Fixed: where bags of connecting passengers come in from the apron.
+    Hatch,
 }
 
 /// A side of a part, seen from a bag that travels through it.
@@ -72,6 +84,10 @@ pub enum Config {
     Rule(Rule),
     /// Chutes: the stand above. Sources: the check-in hall.
     Fixed(u8),
+    /// Racks and towers: they let bags go this many seconds before their gate opens.
+    Lead(u32),
+    /// Stations of a cart: where the other one stands.
+    Partner(Cell),
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -87,8 +103,11 @@ pub struct PartSpec {
     pub config: Config,
 }
 
+/// The longest time a store may let bags go before their gate opens.
+pub const LONGEST_LEAD: u32 = 60;
+
 impl PartKind {
-    pub const ALL: [PartKind; 17] = [
+    pub const ALL: [PartKind; 23] = [
         PartKind::Belt,
         PartKind::FastBelt,
         PartKind::ExpressBelt,
@@ -106,6 +125,12 @@ impl PartKind {
         PartKind::Spiral,
         PartKind::Chute,
         PartKind::Source,
+        PartKind::Tower,
+        PartKind::CartStart,
+        PartKind::CartEnd,
+        PartKind::BigScanner,
+        PartKind::GoodsLift,
+        PartKind::Hatch,
     ];
 
     pub const fn is_belt(self) -> bool {
@@ -118,12 +143,34 @@ impl PartKind {
 
     /// Belongs to the building. Players cannot place or remove it.
     pub const fn is_fixed(self) -> bool {
-        matches!(self, PartKind::Chute | PartKind::Source)
+        matches!(self, PartKind::Chute | PartKind::Source | PartKind::Hatch)
     }
 
     /// Stands on both floors. Bags come in on the floor of its cell and leave on the other.
     pub const fn joins_floors(self) -> bool {
-        matches!(self, PartKind::Lift | PartKind::Spiral)
+        matches!(self, PartKind::Lift | PartKind::Spiral | PartKind::GoodsLift)
+    }
+
+    pub const fn is_station(self) -> bool {
+        matches!(self, PartKind::CartStart | PartKind::CartEnd)
+    }
+
+    /// Has bags inside that are on no belt: towers, stations and the goods lift.
+    pub const fn keeps_bags(self) -> bool {
+        matches!(self, PartKind::Tower | PartKind::GoodsLift) || self.is_station()
+    }
+
+    /// Bags wait in it for their gate.
+    pub const fn is_store(self) -> bool {
+        matches!(self, PartKind::Store | PartKind::Tower)
+    }
+
+    /// Too high for a place with a low ceiling.
+    pub const fn is_tall(self) -> bool {
+        matches!(
+            self,
+            PartKind::Store | PartKind::Tower | PartKind::BigScanner | PartKind::GoodsLift
+        ) || self.is_station()
     }
 
     pub const fn has_rule(self) -> bool {
@@ -136,6 +183,9 @@ impl PartKind {
             PartKind::Scanner => (3, 1),
             PartKind::SecondLook => (2, 2),
             PartKind::Store => (5, 1),
+            PartKind::Tower => (4, 4),
+            PartKind::CartStart | PartKind::CartEnd | PartKind::GoodsLift => (2, 1),
+            PartKind::BigScanner => (3, 2),
             PartKind::LostFound | PartKind::Spiral => (2, 2),
             _ => (1, 1),
         }
@@ -173,6 +223,8 @@ impl PartSpec {
             }
             Config::Rule(_) => self.kind.has_rule(),
             Config::Fixed(_) => self.kind.is_fixed(),
+            Config::Lead(seconds) => self.kind.is_store() && *seconds <= LONGEST_LEAD,
+            Config::Partner(_) => self.kind.is_station(),
         }
     }
 
@@ -193,9 +245,29 @@ impl PartSpec {
         self.kind != PartKind::Spiral || self.cell.is_upstairs()
     }
 
-    /// The side that side exits use.
+    /// How long before its gate opens a store lets a bag go, in seconds.
+    pub fn lead(&self) -> u32 {
+        match self.config {
+            Config::Lead(seconds) => seconds,
+            _ => 0,
+        }
+    }
+
+    /// The other station of a cart.
+    pub fn partner(&self) -> Option<Cell> {
+        match self.config {
+            Config::Partner(cell) => Some(cell),
+            _ => None,
+        }
+    }
+
+    /// The side that side exits use. The body of a big scanner is on the right.
     pub fn exit_side(&self) -> (Slot, Dir) {
-        if self.mirror { (OUT_LEFT, self.dir.left()) } else { (OUT_RIGHT, self.dir.right()) }
+        if self.mirror || self.kind == PartKind::BigScanner {
+            (OUT_LEFT, self.dir.left())
+        } else {
+            (OUT_RIGHT, self.dir.right())
+        }
     }
 
     /// Places where bags may come in. Whether one is used depends on the neighbour.
@@ -206,7 +278,7 @@ impl PartSpec {
         match self.kind {
             kind if kind.is_belt() || kind.is_track() => vec![back, left, right],
             PartKind::Crossing => vec![back, if self.mirror { right } else { left }],
-            PartKind::Source => Vec::new(),
+            PartKind::Source | PartKind::Hatch | PartKind::CartEnd => Vec::new(),
             _ => vec![back],
         }
     }
@@ -227,11 +299,13 @@ impl PartSpec {
             PartKind::Diverter | PartKind::Crossing => {
                 vec![front, Port { slot, cell: self.cell, side }]
             }
-            PartKind::Scanner => {
+            PartKind::Scanner | PartKind::BigScanner => {
                 vec![front, Port { slot, cell: self.cell.step(self.dir), side }]
             }
             PartKind::SorterExit => vec![Port { slot, cell: self.cell, side }],
-            PartKind::SorterTrack | PartKind::LostFound | PartKind::Chute => Vec::new(),
+            PartKind::SorterTrack | PartKind::LostFound | PartKind::Chute | PartKind::CartStart => {
+                Vec::new()
+            }
             _ => vec![front],
         }
     }

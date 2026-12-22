@@ -241,6 +241,9 @@ func _plan() -> void:
 	if not plan.is_empty():
 		var command: Dictionary = {"do": "edit", "place": plan}
 		problem = _airport.sim.check(command)
+		if kind == "cart_start" and not is_dragging and problem == "no_partner":
+			# The way of a cart begins with the first press.
+			problem = ""
 		cost = _airport.sim.cost_of(command)
 	changed.emit()
 
@@ -253,6 +256,8 @@ func _part_plan() -> Array:
 			return _airport.sim.plan_belts(index, from, cell, _across_first, dir)
 		PartCatalog.Lay.RING:
 			return _airport.sim.plan_ring(from, cell, not mirror)
+		PartCatalog.Lay.CART:
+			return _airport.sim.plan_cart(from, cell, _turns)
 	return _airport.sim.plan_machine(index, cell, dir, mirror)
 
 

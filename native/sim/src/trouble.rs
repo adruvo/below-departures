@@ -104,11 +104,16 @@ impl Trouble {
             Trouble::Fog { from, delay } if flight.open >= from => {
                 flight.open += delay;
                 flight.close += delay;
+                if flight.announced > 0 {
+                    flight.announced += delay;
+                }
             }
             Trouble::GateChange { flight: changed, to, .. } if changed == id => flight.stand = to,
             Trouble::Strike { hall, from, until } if hall == flight.source => {
-                let waiting =
-                    flight.arrivals.iter_mut().filter(|bag| (from..until).contains(&bag.tick));
+                let waiting = flight
+                    .arrivals
+                    .iter_mut()
+                    .filter(|bag| bag.source == hall && (from..until).contains(&bag.tick));
                 for (bag, tick) in waiting.zip((until..).step_by(RUSH_TICKS as usize)) {
                     bag.tick = tick;
                 }
@@ -122,6 +127,7 @@ impl Trouble {
                     priority: false,
                     flagged: security && rng.percent(crate::flight::FLAGGED_PERCENT),
                     team: true,
+                    source: flight.source,
                 }));
                 flight.arrivals.sort_by_key(|bag| bag.tick);
             }
@@ -199,19 +205,17 @@ impl World {
     /// flight of tomorrow is in the way. If a contract signed later tonight brings one, the change
     /// is called off, see [`World::settle_stands`].
     fn gate_changes(&self) -> Vec<Trouble> {
-        let stands = &self.content.airport.stands;
-        let is_free = |id: u8, stand: usize| {
-            let below = stands[stand].cell.step(stands[stand].dir.back());
-            self.layout.is_usable(below) && self.flights.fits(id, stand as u8)
-        };
+        let is_free = |id: u8, stand: u8| self.is_reachable(stand) && self.flights.fits(id, stand);
         self.flights
             .active()
+            .filter(|(_, flight)| flight.announced == 0)
             .flat_map(|(id, flight)| {
-                let others = (0..stands.len()).filter(move |s| *s != usize::from(flight.stand));
+                let pier = self.content.pier_of(flight.stand).into_iter();
+                let others = pier.filter(move |stand| *stand != flight.stand);
                 others.map(move |stand| (id, flight.stand, stand))
             })
             .filter(|(id, _, stand)| is_free(*id, *stand))
-            .map(|(flight, from, to)| Trouble::GateChange { flight, from, to: to as u8 })
+            .map(|(flight, from, to)| Trouble::GateChange { flight, from, to })
             .collect()
     }
 

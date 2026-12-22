@@ -1,4 +1,4 @@
-//! Sorter loops: a closed ring of track tiles with one tray per tile. Every third tick all trays
+//! Sorter loops: a closed ring of track tiles with one tray per tile. Every second tick all trays
 //! enter the next tile, which is one rotation of a queue, not one update per tray.
 
 use std::collections::{BTreeMap, HashSet, VecDeque};

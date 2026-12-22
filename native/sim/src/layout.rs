@@ -36,6 +36,7 @@ pub struct Layout {
     ground: Vec<Ground>,
     owned: Vec<bool>,
     warm: Vec<bool>,
+    low: Vec<bool>,
     cells: Vec<Option<PartId>>,
     parts: Vec<Option<Part>>,
     free: Vec<PartId>,
@@ -52,6 +53,7 @@ impl Layout {
             ground: vec![Ground::Solid; size],
             owned: airport.parcels.iter().map(|parcel| parcel.cost == 0).collect(),
             warm: vec![false; size],
+            low: vec![false; size],
             cells: vec![None; size],
             parts: Vec::new(),
             free: Vec::new(),
@@ -66,6 +68,11 @@ impl Layout {
         for cell in airport.solid.iter().flat_map(|area| area.cells()) {
             if let Some(index) = layout.index(cell) {
                 layout.ground[index] = Ground::Solid;
+            }
+        }
+        for cell in airport.low.iter().flat_map(|area| area.cells()) {
+            if let Some(index) = layout.index(cell) {
+                layout.low[index] = true;
             }
         }
         for cell in airport.warm.iter().flat_map(|area| area.cells()) {
@@ -116,6 +123,21 @@ impl Layout {
     /// A heated grate is in the floor here.
     pub fn is_warm(&self, cell: Cell) -> bool {
         self.index(cell).is_some_and(|index| self.warm[index])
+    }
+
+    /// Pipes hang so low here that nothing high fits.
+    pub fn is_low(&self, cell: Cell) -> bool {
+        self.index(cell).is_some_and(|index| self.low[index])
+    }
+
+    /// Per cell: 1 where pipes hang low.
+    pub fn low_codes(&self) -> Vec<u8> {
+        self.low.iter().map(|low| u8::from(*low)).collect()
+    }
+
+    /// How many parts of a kind there are.
+    pub fn count(&self, kind: PartKind) -> u32 {
+        self.iter().filter(|(_, part)| part.spec.kind == kind).count() as u32
     }
 
     /// Per cell: 1 with a heated grate.
@@ -248,7 +270,9 @@ impl Layout {
                 PartKind::Belt => return SPEED_BELT,
                 PartKind::FastBelt => return SPEED_FAST,
                 PartKind::ExpressBelt => return SPEED_EXPRESS,
-                PartKind::Source | PartKind::SorterExit => upstream = false,
+                PartKind::Source | PartKind::Hatch | PartKind::SorterExit | PartKind::CartEnd => {
+                    upstream = false;
+                }
                 _ => {}
             }
             let next = if upstream {

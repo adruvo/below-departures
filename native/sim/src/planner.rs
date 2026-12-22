@@ -3,7 +3,7 @@
 
 use crate::grid::{Cell, Dir};
 use crate::layout::Layout;
-use crate::part::{PartKind, PartSpec};
+use crate::part::{Config, PartKind, PartSpec};
 use crate::shape::{BeltShape, belt_shape};
 
 /// Cells from `from` to `to` with one bend. `across_first` picks which leg comes first.
@@ -160,24 +160,52 @@ fn on_its_floor(spec: PartSpec) -> PartSpec {
     if spec.is_on_its_floor() { spec } else { PartSpec { cell: spec.cell.other_floor(), ..spec } }
 }
 
+/// The two stations of a cart: bags get on at `from` and off at `to`. Both point along the longer
+/// leg of the way; `turns` turns the second one to the right.
+pub fn cart(from: Cell, to: Cell, turns: usize) -> Vec<PartSpec> {
+    let (dx, dy) = (to.x - from.x, to.y - from.y);
+    let dir = match (dx.abs() >= dy.abs(), dx >= 0, dy >= 0) {
+        (true, true, _) => Dir::East,
+        (true, false, _) => Dir::West,
+        (false, _, true) => Dir::South,
+        (false, _, false) => Dir::North,
+    };
+    let turned = Dir::from_index(dir.index() + turns);
+    let station = |kind, cell, dir, other| PartSpec {
+        config: Config::Partner(other),
+        ..PartSpec::new(kind, cell, dir)
+    };
+    vec![station(PartKind::CartStart, from, dir, to), station(PartKind::CartEnd, to, turned, from)]
+}
+
 /// Copies parts so that `anchor` lands on `target`, turned right `turns` times around it. A part
-/// that lies on the other floor than `anchor` lies on the other floor than `target` too.
+/// that lies on the other floor than `anchor` lies on the other floor than `target` too. A station
+/// without its other half is left out.
 pub fn moved(specs: &[PartSpec], anchor: Cell, target: Cell, turns: usize) -> Vec<PartSpec> {
     let (from, to) = (anchor.downstairs(), target.downstairs());
+    let place = |cell: Cell| {
+        let at = cell.downstairs();
+        let (mut x, mut y) = (at.x - from.x, at.y - from.y);
+        for _ in 0..turns % 4 {
+            (x, y) = (-y, x);
+        }
+        let changes = cell.is_upstairs() != anchor.is_upstairs();
+        let below = Cell::new(to.x + x, to.y + y);
+        if changes != target.is_upstairs() { below.other_floor() } else { below }
+    };
+    let is_whole = |spec: &&PartSpec| {
+        spec.partner().is_none_or(|cell| specs.iter().any(|other| other.cell == cell))
+    };
     specs
         .iter()
+        .filter(is_whole)
         .map(|spec| {
-            let at = spec.cell.downstairs();
-            let (mut x, mut y) = (at.x - from.x, at.y - from.y);
-            let mut dir = spec.dir;
-            for _ in 0..turns % 4 {
-                (x, y) = (-y, x);
-                dir = dir.right();
-            }
-            let changes = spec.cell.is_upstairs() != anchor.is_upstairs();
-            let below = Cell::new(to.x + x, to.y + y);
-            let cell = if changes != target.is_upstairs() { below.other_floor() } else { below };
-            on_its_floor(PartSpec { cell, dir, ..spec.clone() })
+            let dir = Dir::from_index(spec.dir.index() + turns);
+            let config = match spec.config {
+                Config::Partner(cell) => Config::Partner(place(cell)),
+                ref other => other.clone(),
+            };
+            on_its_floor(PartSpec { cell: place(spec.cell), dir, config, ..spec.clone() })
         })
         .collect()
 }

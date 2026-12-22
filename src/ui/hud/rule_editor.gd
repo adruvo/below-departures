@@ -8,6 +8,7 @@ signal changed(rule: Dictionary)
 
 const WAYS: Array[Dictionary] = [
 	{"by": "flight", "name": "RULE_BY_FLIGHT"},
+	{"by": "gate", "name": "RULE_BY_GATE"},
 	{"by": "status", "name": "RULE_BY_STATUS"},
 	{"by": "kind", "name": "RULE_BY_KIND"},
 	{"by": "airline", "name": "RULE_BY_AIRLINE"},
@@ -73,14 +74,12 @@ func button_of_way(by: String) -> Control:
 	return _find(_ways, &"by", by)
 
 
-## Class and time only matter where there are such bags; status is always good to know.
+## Class only matters where there are such bags, and gates where they are not certain.
 func _is_useful(by: String) -> bool:
-	if by != "class":
+	if not by in ["class", "gate"]:
 		return true
-	for flight: Dictionary in _airport.flight_defs:
-		if flight.has("priority"):
-			return true
-	return false
+	var field: String = "priority" if by == "class" else "announce"
+	return _airport.flight_defs.any(func(flight: Dictionary) -> bool: return flight.has(field))
 
 
 func _choose_way(by: String) -> void:
@@ -97,6 +96,9 @@ func _refresh() -> void:
 	match _by:
 		"flight":
 			_list_flights()
+		"gate":
+			for stand: int in _airport.stand_count():
+				_list_gate(stand)
 		"status":
 			var keys: PackedStringArray = PackedStringArray(RuleText.STATUS_KEYS.keys())
 			for status: String in keys:
@@ -118,16 +120,23 @@ func _refresh() -> void:
 
 
 func _list_flights() -> void:
-	var chosen: Array = _chosen_flights()
+	var chosen: Array = _chosen("flight", "flights")
 	for state: Dictionary in _airport.sim.flights():
 		var flight: int = Fields.whole(state, "id")
-		var button: Button = _chip(_answers, "", _toggle_flight.bind(flight))
+		var button: Button = _chip(_answers, "", _toggle.bind("flight", "flights", flight))
 		button.set_meta(&"answer", flight)
 		button.set_pressed_no_signal(chosen.has(flight))
 		var plate: FlightPlate = FlightPlate.create(_airport, flight)
 		plate.position = Vector2(8.0, 7.0)
 		button.add_child(plate)
 		button.custom_minimum_size = Vector2(plate.get_combined_minimum_size().x + 16.0, 54.0)
+
+
+func _list_gate(stand: int) -> void:
+	var button: Button = _chip(_answers, str(stand + 1), _toggle.bind("gate", "gates", stand))
+	button.set_meta(&"answer", stand)
+	button.set_pressed_no_signal(_chosen("gate", "gates").has(stand))
+	button.custom_minimum_size.x = 56.0
 
 
 func _answer(text: String, field: String, value: Variant) -> void:
@@ -141,23 +150,24 @@ func _choose(field: String, value: Variant) -> void:
 	_set_rule({"by": _by, field: value})
 
 
-func _toggle_flight(flight: int) -> void:
-	var chosen: Array = _chosen_flights()
-	if chosen.has(flight):
-		chosen.erase(flight)
+## Adds a number to the list of the rule or takes it out. Another kind of rule starts anew.
+func _toggle(by: String, field: String, number: int) -> void:
+	var chosen: Array = _chosen(by, field)
+	if chosen.has(number):
+		chosen.erase(number)
 	else:
-		chosen.append(flight)
+		chosen.append(number)
 	chosen.sort()
-	_set_rule({"by": "flight", "flights": chosen})
+	_set_rule({"by": by, field: chosen})
 
 
-func _chosen_flights() -> Array:
-	if _rule.get("by", "none") != "flight":
+func _chosen(by: String, field: String) -> Array:
+	if _rule.get("by", "none") != by:
 		return []
-	var flights: Array = []
-	for flight: int in Fields.list(_rule, "flights"):
-		flights.append(flight)
-	return flights
+	var numbers: Array = []
+	for number: int in Fields.list(_rule, field):
+		numbers.append(number)
+	return numbers
 
 
 func _on_except(on: bool) -> void:

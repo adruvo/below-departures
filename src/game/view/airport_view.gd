@@ -33,6 +33,7 @@ var decor: DecorView = DecorView.new()
 var mishaps: MishapView = MishapView.new()
 var trouble: TroubleView = TroubleView.new()
 var cups: CupView = CupView.new()
+var keepers: KeeperView = KeeperView.new()
 
 var _window: Rect2 = Rect2()
 var _floor_share: float = 0.0
@@ -76,6 +77,11 @@ func set_up(new_airport: Airport) -> void:
 	add_child(mishaps)
 	add_child(trouble)
 	trouble.set_up(airport)
+	var ducts: DuctView = DuctView.new()
+	add_child(ducts)
+	ducts.set_up(airport.low_ground())
+	add_child(keepers)
+	keepers.set_up(airport.floors)
 	add_child(cups)
 	cups.set_up()
 	_show_medals()
@@ -111,6 +117,7 @@ func advance(delta: float) -> void:
 	_apron.move(seconds)
 	_crowd.walk(seconds)
 	_crew.walk(seconds)
+	keepers.move(seconds)
 	var tempo: float = 1.0 if delta <= 0.0 else seconds / delta
 	_weather.move(tempo)
 	trouble.move(seconds, tempo, rig.current_distance(), floor)
@@ -196,6 +203,7 @@ func rebuild() -> void:
 	_crew.refresh_ground()
 	signs.rebuild()
 	trouble.refresh()
+	keepers.rebuild(airport.sim)
 	_take_snapshot()
 	_show_bags()
 	_lead_crowd()
@@ -212,6 +220,7 @@ func _take_snapshot() -> void:
 
 func _show_bags() -> void:
 	_bags.refresh(airport.sim, rig.current_distance())
+	keepers.refresh(airport.sim)
 
 
 func _react(motions: PackedInt32Array) -> void:
@@ -238,8 +247,9 @@ func _lead_crowd() -> void:
 			var definition: Dictionary = airport.flight_defs[Fields.whole(flight, "id")]
 			var first: float = Fields.list(definition, "checkin")[0]
 			var left: int = Fields.whole(flight, "planned") - Fields.whole(flight, "checked_in")
-			if airport.now() > first - 8.0 and left > 0:
-				people[Fields.whole(definition, "source")] += mini(left, 7)
+			var hall: int = Fields.whole(definition, "source")
+			if airport.now() > first - 8.0 and left > 0 and not airport.is_hatch(hall):
+				people[hall] += mini(left, 7)
 	for source: int in people.size():
 		_crowd.set_demand(source, people[source])
 

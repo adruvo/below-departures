@@ -9,8 +9,11 @@ pub const TICKS_PER_SECOND: u32 = 20;
 pub const SPEED_BELT: i32 = 120;
 pub const SPEED_FAST: i32 = 210;
 pub const SPEED_EXPRESS: i32 = 320;
-/// Sorter trays: 6.7 tiles per second, so a tray enters a new tile every third tick.
-pub const SPEED_TRAY: i32 = 400;
+/// Sorter trays: 10 tiles per second, so a tray enters a new tile every second tick. The loop is
+/// the quickest way for many bags, faster than any belt.
+pub const SPEED_TRAY: i32 = 600;
+/// Express carts: 15 tiles per second.
+pub const SPEED_CART: i32 = 900;
 
 /// The longest bag that may exist, spacing included. Bounds every look back along a line.
 pub const LONGEST_BAG: i32 = 2 * TILE;

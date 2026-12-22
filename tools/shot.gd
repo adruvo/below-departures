@@ -70,7 +70,7 @@ func _run() -> void:
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(argument)
-	print("%s: %d bags on screen" % [argument, view.shown_bags()])
+	print("%s: %d bags on screen, %d below, second %d" % [argument, view.shown_bags(), airport.sim.bag_count(), int(airport.now())])
 	get_tree().quit()
 
 

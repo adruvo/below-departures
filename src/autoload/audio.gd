@@ -37,6 +37,14 @@ const SOUNDS: Array[StringName] = [
 	&"day_end",
 	&"goal",
 	&"jet",
+	&"tower_in",
+	&"tower_out",
+	&"cart_go",
+	&"cart_stop",
+	&"goods_lift",
+	&"gate_called",
+	&"cash_big",
+	&"skip",
 ]
 
 var _streams: Dictionary[StringName, AudioStream] = {}

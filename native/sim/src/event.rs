@@ -87,6 +87,11 @@ pub enum Event {
         bag: BagKind,
         cell: Cell,
     },
+    /// The tower has decided where the flight leaves from.
+    GateCalled {
+        flight: u8,
+        stand: u8,
+    },
     PlaneArrived {
         flight: u8,
         stand: u8,
@@ -152,4 +157,6 @@ pub enum MotionKind {
     Harmed,
     /// A lift starts with a bag.
     Lifted,
+    CartLeft,
+    CartArrived,
 }

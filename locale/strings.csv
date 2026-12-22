@@ -18,7 +18,7 @@ AIRPORT_ALPINE_HALT,Alpine Halt,Alpine Halt
 AIRPORT_OLD_HARBOUR,Old Harbour City,Starý prístav
 AIRPORT_OLD_HARBOUR_TEXT,"Two floors, one narrow cellar, and cargo that takes offence.","Dve poschodia, jedna úzka pivnica a náklad, ktorý sa urazí."
 AIRPORT_COSTA_MIRAGE,Costa Mirage,Costa Mirage
-AIRPORT_COSTA_MIRAGE_TEXT,"Everybody comes early and leaves at sunset. Racks save the day.","Všetci prídu skoro a odletia pri západe slnka. Zachránia ťa regály."
+AIRPORT_COSTA_MIRAGE_TEXT,Everybody comes early and leaves at sunset. Racks save the day.,Všetci prídu skoro a odletia pri západe slnka. Zachránia ťa regály.
 AIRPORT_ALPINE_HALT_TEXT,"Long skis, cold huskies, and nothing boards without security.","Dlhé lyže, premrznutí huskyovia a nič neodletí bez kontroly."
 PART_BELT,Belt,Pás
 PART_BELT_TEXT,Drag it from place to place. Curves and junctions come by themselves.,Ťahaj z miesta na miesto. Zákruty a spojenia vzniknú samy.
@@ -41,7 +41,7 @@ PART_SECOND_LOOK_TEXT,Somebody opens the bag and has a look. It is usually shamp
 PART_STORE,Early store,Sklad
 PART_STORE_TEXT,"Holds bags until their gate opens. First in, first out.","Podrží batožinu, kým sa otvorí východ. Prvý dnu, prvý von."
 PART_SORTER_TRACK,Sorter loop,Triediaci okruh
-PART_SORTER_TRACK_TEXT,A quick ring of trays. Drag a rectangle. What finds no exit goes round again.,"Rýchly okruh vaničiek. Ťahaj obdĺžnik. Čo nenájde východ, ide ešte raz dokola."
+PART_SORTER_TRACK_TEXT,A quick ring of trays. Drag a rectangle. What finds no exit goes round again. Instruments break in it.,"Rýchly okruh vaničiek. Ťahaj obdĺžnik. Čo nenájde výstup, ide ešte raz dokola. Nástroje sa v ňom rozbijú."
 PART_SORTER_EXIT,Sorter exit,Výstup z okruhu
 PART_SORTER_EXIT_TEXT,Tips the bags you choose out of the loop.,Vyklopí vybranú batožinu z okruhu.
 PART_LOST_FOUND,Lost and found,Straty a nálezy
@@ -61,11 +61,11 @@ TOOL_UNDO,Undo,Späť
 TOOL_REDO,Redo,Znova
 TOOL_HEAT,Heat map: where bags stand,Teplotná mapa: kde batožina stojí
 TOOL_FLOORS,Look at the other floor,Pozri sa na druhé poschodie
-TOOL_LATE,Late bags: which ones miss their plane,"Meškajúca batožina: čo nestihne lietadlo"
+TOOL_LATE,Late bags: which ones miss their plane,Meškajúca batožina: čo nestihne lietadlo
 OVERLAY_HEAT,Where bags stand,Kde batožina stojí
 OVERLAY_HEAT_LOW,Flows,Ide plynule
 OVERLAY_HEAT_HIGH,Stands most of the day,Stojí väčšinu dňa
-OVERLAY_LATE,"Missed their plane: {count}","Nestihli lietadlo: {count}"
+OVERLAY_LATE,Missed their plane: {count},Nestihli lietadlo: {count}
 OVERLAY_LATE_MISSED,The door is closed,Dvere sú zatvorené
 OVERLAY_LATE_HURRY,The door closes within 15 seconds,Dvere sa zatvoria do 15 sekúnd
 TOOL_CONTRACTS,Contracts,Zmluvy
@@ -120,7 +120,7 @@ BOARD_FLIGHT,Flight,Let
 BOARD_TO,To,Kam
 BOARD_GATE,Gate,Východ
 BOARD_STATUS,Status,Stav
-BOARD_ROW_TIP,"{to}: {loaded} of {planned} bags on board","{to}: na palube {loaded} z {planned} ks"
+BOARD_ROW_TIP,{to}: {loaded} of {planned} bags on board,{to}: na palube {loaded} z {planned} ks
 BOARD_STAND_TIP,Click to send this flight to another gate,Klikni a let pôjde k inému východu
 FLIGHT_FROM,From {time},Od {time}
 FLIGHT_CHECKIN,Check-in,Odbavenie
@@ -253,7 +253,7 @@ CONTRACT_COCOA_RUN_TEXT,"Up early, off early. The gate opens before most people 
 CONTRACT_SKI_SCHOOL,Ski school,Lyžiarska škola
 CONTRACT_SKI_SCHOOL_TEXT,"Small skis, big bags, nobody knows which is whose.","Malé lyže, veľké tašky a nikto nevie, čo je čie."
 CONTRACT_CHALET_POST,Chalet post,Chatová pošta
-CONTRACT_CHALET_POST_TEXT,"Two hundred boxes for villages the road gave up on.","Dvesto krabíc pre dediny, kam sa už nedá dôjsť."
+CONTRACT_CHALET_POST_TEXT,Two hundred boxes for villages the road gave up on.,"Dvesto krabíc pre dediny, kam sa už nedá dôjsť."
 CONTRACT_FONDUE_NIGHT,Fondue night,Večer s fondue
 CONTRACT_FONDUE_NIGHT_TEXT,Everybody comes early and nobody shares a fork.,Všetci prídu priskoro a nikto sa nedelí o vidličku.
 CONTRACT_GONDOLA_SHUTTLE,Gondola shuttle,Kyvadlová lanovka
@@ -283,7 +283,7 @@ CONTRACT_SURF_CAMP_TEXT,"The bags are soft, the sand is everywhere.","Tašky sú
 CONTRACT_SANGRIA_SHUTTLE,Sangria shuttle,Sangriový spoj
 CONTRACT_SANGRIA_SHUTTLE_TEXT,"Leaves on time, lands in a good mood.","Odlieta načas, pristáva v dobrej nálade."
 CONTRACT_BIG_WEDDING,Big wedding,Veľká svadba
-CONTRACT_BIG_WEDDING_TEXT,"One box has the rings. Nobody knows which.","V jednej krabici sú prstene. Nikto nevie v ktorej."
+CONTRACT_BIG_WEDDING_TEXT,One box has the rings. Nobody knows which.,V jednej krabici sú prstene. Nikto nevie v ktorej.
 CONTRACT_HALF_BOARD,Half board,Polpenzia
 CONTRACT_HALF_BOARD_TEXT,"Breakfast, dinner and a very full evening.","Raňajky, večera a veľmi plný večer."
 CONTRACT_FAMILY_MEGA,Big family,Veľká rodina
@@ -291,7 +291,7 @@ CONTRACT_FAMILY_MEGA_TEXT,Three hundred cousins on one booking.,Tristo bratranco
 CONTRACT_ALL_INCLUSIVE,All inclusive,Všetko v cene
 CONTRACT_ALL_INCLUSIVE_TEXT,"Everything is included, above all the luggage.","Všetko je v cene, najmä batožina."
 CONTRACT_FLAMENCO_NIGHT,Flamenco night,Noc flamenca
-CONTRACT_FLAMENCO_NIGHT_TEXT,"They stamp their feet when the gate opens late.","Keď sa východ otvorí neskoro, dupú."
+CONTRACT_FLAMENCO_NIGHT_TEXT,They stamp their feet when the gate opens late.,"Keď sa východ otvorí neskoro, dupú."
 CONTRACT_LAST_SUNSET,Last sunset,Posledný západ slnka
 CONTRACT_LAST_SUNSET_TEXT,One more photo. The bags wait downstairs.,Ešte jedna fotka. Batožina čaká dole.
 CONTRACT_MOONLIGHT_PRAMS,Moonlight prams,Kočíky pri mesiaci
@@ -323,7 +323,7 @@ CONTRACT_OLD_LANTERN_TEXT,The evening boat never waits. This plane does not eith
 CONTRACT_NIGHT_MAIL,Night mail,Nočná pošta
 CONTRACT_NIGHT_MAIL_TEXT,"Letters, parcels and a parcel that drips.","Listy, balíky a jeden balík, z ktorého kvapká."
 CONTRACT_LAST_ARIA,Last aria,Posledná ária
-CONTRACT_LAST_ARIA_TEXT,"It is not over until the double bass is on board.","Nie je koniec, kým nie je na palube kontrabas."
+CONTRACT_LAST_ARIA_TEXT,It is not over until the double bass is on board.,"Nie je koniec, kým nie je na palube kontrabas."
 CONTRACT_HARBOUR_BELLS,Harbour bells,Prístavné zvony
 CONTRACT_HARBOUR_BELLS_TEXT,Three hundred people heard them. All at once.,Počulo ich tristo ľudí. Všetci naraz.
 SETTINGS_QUALITY,Picture quality,Kvalita obrazu
@@ -442,4 +442,193 @@ MEDAL_COMPACT_TIP,Bags delivered per hundred fields of machine,Doručená batož
 MEDAL_ENERGY_TIP,"Energy used per bag, less is better","Energia na jeden kufor, menej je lepšie"
 GOAL_TEXT_ALPINE_HALT,"Every ski is on its plane, every husky is warm. Down at the coast an airport opens its shutters and has no idea what is coming. The medals up here do not run away.","Každé lyže sú v lietadle a každý husky v teple. Dole pri mori práve otvárajú letisko a netušia, čo ich čaká. Medaily hore ti neutečú."
 GOAL_TEXT_COSTA_MIRAGE,The whole beach went home with its own suitcase. An old harbour city asks for you next: two floors and very little room. You can come back for the medals.,Celá pláž odletela domov s vlastným kufrom. Teraz ťa volá starý prístav: dve poschodia a málo miesta. Po medaily sa môžeš vrátiť.
-GOAL_TEXT_OLD_HARBOUR,"Two floors, one cellar, no diplomatic incident. All four airports run on your belts now. What is left are the medals, and whether you can do it with less.","Dve poschodia, jedna pivnica, žiadny diplomatický incident. Všetky štyri letiská bežia na tvojich pásoch. Ostávajú medaily a otázka, či to ide aj s menej."
+GOAL_TEXT_OLD_HARBOUR,"Two floors, one cellar, no diplomatic incident. Up on the moor lies an airport that cannot see its own planes. They say you can work without looking.","Dve poschodia, jedna pivnica, žiadny diplomatický incident. Hore na vresovisku je letisko, ktoré nevidí vlastné lietadlá. Vraj vieš robiť aj poslepiačky."
+CONTRACT_FIRST_FOG,First fog,Prvá hmla
+CONTRACT_FIRST_FOG_TEXT,Two flights and one question mark. The tower says where they leave when the tower can see them.,"Dva lety a jeden otáznik. Veža povie, odkiaľ letia, keď ich sama uvidí."
+CONTRACT_MINISTRY_MAIL,Ministry mail,Ministerská pošta
+CONTRACT_MINISTRY_MAIL_TEXT,"A hundred and fifty boxes of forms, in triplicate, for a village with one letterbox.",Stopäťdesiat krabíc tlačív v troch kópiách pre dedinu s jednou schránkou.
+CONTRACT_HEATHER_LINE,Heather line,Vresová linka
+CONTRACT_HEATHER_LINE_TEXT,"Purple hills, purple luggage tags, and a gate that is anybody's guess.","Fialové kopce, fialové štítky a východ, ktorý nikto neuhádne."
+CONTRACT_OLD_CAPITAL,Old capital,Staré hlavné mesto
+CONTRACT_OLD_CAPITAL_TEXT,"Everybody important lives there. They would like their bags at once, please.","Býva tam každý, kto je dôležitý. Kufre by chceli hneď, prosím."
+CONTRACT_LANTERN_CROSS,Lantern Cross,Lampášová križovatka
+CONTRACT_LANTERN_CROSS_TEXT,A town where four roads meet and none of them can see the others.,"Mesto, kde sa stretnú štyri cesty a jedna druhú nevidí."
+CONTRACT_SHEEP_FAIR,Sheep fair,Ovčí trh
+CONTRACT_SHEEP_FAIR_TEXT,"The sheep walk. Their owners fly, with wool in every bag.",Ovce idú pešo. Majitelia letia a v každej taške majú vlnu.
+CONTRACT_STANDING_STONES,Standing stones,Stojace kamene
+CONTRACT_STANDING_STONES_TEXT,Four thousand years in the same place. Their visitors are in more of a hurry.,Štyritisíc rokov na jednom mieste. Návštevníci sa ponáhľajú viac.
+CONTRACT_RED_BOXES,Red boxes,Červené búdky
+CONTRACT_RED_BOXES_TEXT,A hill full of telephone boxes and nobody left to call.,"Kopec plný telefónnych búdok a nikto, komu by sa dalo volať."
+CONTRACT_COTTON_MILL,Cotton mill,Pradiareň
+CONTRACT_COTTON_MILL_TEXT,Bales in the rain. One push and the cardboard gives up.,Balíky na daždi. Jedno drgnutie a kartón to vzdá.
+CONTRACT_RADAR_CREW,Radar crew,Radarová posádka
+CONTRACT_RADAR_CREW_TEXT,They know where every plane is. They do not know their own gate.,"Vedia, kde je každé lietadlo. Svoj východ nevedia."
+CONTRACT_WILL_O_WISP,Will o' the wisp,Bludička
+CONTRACT_WILL_O_WISP_TEXT,The brochure says do not follow the light. The board says gate unknown.,V brožúre stojí: nechoď za svetlom. Na tabuli stojí: východ neznámy.
+CONTRACT_MINISTRY_EAST,Ministry East,Ministerstvo Východ
+CONTRACT_MINISTRY_EAST_TEXT,Sends everything to Ministry West.,Všetko posiela na Ministerstvo Západ.
+CONTRACT_MINISTRY_WEST,Ministry West,Ministerstvo Západ
+CONTRACT_MINISTRY_WEST_TEXT,Sends everything back.,Všetko posiela späť.
+CONTRACT_FLOOD_MEADOW,Flood meadow,Zaplavená lúka
+CONTRACT_FLOOD_MEADOW_TEXT,"Duffels, wellingtons and one very optimistic picnic basket.","Vaky, gumáky a jeden veľmi optimistický piknikový kôš."
+CONTRACT_NIGHT_HEATH,Night heath,Nočné vresovisko
+CONTRACT_NIGHT_HEATH_TEXT,"Parcels that travel after dark, because that is when the moor is quiet.","Balíky, ktoré cestujú po zotmení, lebo vtedy je na vresovisku ticho."
+CONTRACT_GREYHOUND_HALT,Greyhound Halt,Zastávka Chrt
+CONTRACT_GREYHOUND_HALT_TEXT,"Fast dogs, slow fog, two hundred and seventy bags.","Rýchle psy, pomalá hmla, dvestosedemdesiat kufrov."
+CONTRACT_LAST_LAMP,Last lamp,Posledná lampa
+CONTRACT_LAST_LAMP_TEXT,After this flight somebody turns the light off. Make sure it is not you.,Po tomto lete niekto zhasne. Nech to nie si ty.
+CONTRACT_FIRST_CARAVAN,First caravan,Prvá karavána
+CONTRACT_FIRST_CARAVAN_TEXT,"Two planes, and the first passengers who only came to change into another one.","Dve lietadlá a prví cestujúci, ktorí prišli len prestúpiť."
+CONTRACT_QUIET_OASIS,Quiet oasis,Tichá oáza
+CONTRACT_QUIET_OASIS_TEXT,"No music, no phones, no lost luggage. They mean the last one.","Žiadna hudba, žiadne telefóny, žiadne stratené kufre. To posledné myslia vážne."
+CONTRACT_FALCON_ROCK,Falcon rock,Sokolia skala
+CONTRACT_FALCON_ROCK_TEXT,Priority passengers with falcons on their arms. The falcons have seats.,Prednostní cestujúci so sokolom na ramene. Sokoly majú vlastné sedadlo.
+CONTRACT_TEA_HOUSE,Tea house,Čajovňa
+CONTRACT_TEA_HOUSE_TEXT,"Boxes of mint, trolleys of sugar, a very long afternoon.","Krabice mäty, kufre cukru a veľmi dlhé popoludnie."
+CONTRACT_MIRROR_DUNES,Mirror dunes,Zrkadlové duny
+CONTRACT_MIRROR_DUNES_TEXT,The lake you see from the plane is not there. The suitcases are.,"Jazero, ktoré vidíš z lietadla, tam nie je. Kufre áno."
+CONTRACT_CAMEL_MARKET,Camel market,Ťaví trh
+CONTRACT_CAMEL_MARKET_TEXT,You can bargain about everything except the closing time of the gate.,Dá sa zjednávať o všetkom okrem zatvorenia východu.
+CONTRACT_LATTICE_BAY,Lattice bay,Mrežový záliv
+CONTRACT_LATTICE_BAY_TEXT,"Shade in small squares, bags in large numbers.","Tieň v malých štvorčekoch, kufre vo veľkých počtoch."
+CONTRACT_DATE_HARVEST,Date harvest,Zber datlí
+CONTRACT_DATE_HARVEST_TEXT,They travel in boxes and get heavier every time you look.,"Cestujú v krabiciach a vždy, keď sa pozrieš, sú ťažšie."
+CONTRACT_SHADE_GARDEN,Shade garden,Záhrada v tieni
+CONTRACT_SHADE_GARDEN_TEXT,"Families, prams, and a promise of the only cold wind in the desert.","Rodiny, kočíky a sľub jediného studeného vetra v púšti."
+CONTRACT_RUBY_FORT,Ruby fort,Rubínová pevnosť
+CONTRACT_RUBY_FORT_TEXT,It has stood for nine hundred years. The connection takes less.,Stojí deväťsto rokov. Prestup trvá menej.
+CONTRACT_WIND_TOWER,Wind tower,Veterná veža
+CONTRACT_WIND_TOWER_TEXT,Built to catch the breeze. It mostly catches hats.,"Postavili ju, aby chytala vánok. Chytá najmä klobúky."
+CONTRACT_BRASS_LANTERN,Brass lantern,Mosadzný lampáš
+CONTRACT_BRASS_LANTERN_TEXT,Rub it and a man asks whether you have packed it yourself.,"Pošúchaj ho a niekto sa spýta, či si ho balil sám."
+CONTRACT_SILK_CORNER,Silk corner,Hodvábny roh
+CONTRACT_SILK_CORNER_TEXT,"A hundred and forty suitcases, all of them lighter than they look.","Stoštyridsať kufrov a každý je ľahší, než vyzerá."
+CONTRACT_NIGHT_BAZAAR,Night bazaar,Nočný bazár
+CONTRACT_NIGHT_BAZAAR_TEXT,"Opens when the heat goes home. So do the shoppers, all at once.","Otvára, keď horúčava ide domov. Kupujúci potom idú tiež, všetci naraz."
+CONTRACT_ORANGE_DUSK,Orange dusk,Oranžový súmrak
+CONTRACT_ORANGE_DUSK_TEXT,A flight that leaves exactly when everybody looks at the sky.,"Let, ktorý odletí práve vtedy, keď sa všetci pozerajú na oblohu."
+CONTRACT_MOON_WELL,Moon well,Mesačná studňa
+CONTRACT_MOON_WELL_TEXT,The water is said to grant wishes. Most of them are about luggage.,Voda vraj plní želania. Väčšina sa týka batožiny.
+CONTRACT_KHAMSIN,Khamsin,Chamsín
+CONTRACT_KHAMSIN_TEXT,"Fifty days of wind, one plane that will not wait for it to stop.","Päťdesiat dní vetra a jedno lietadlo, ktoré nebude čakať, kým prestane."
+CONTRACT_STAR_LATTICE,Star lattice,Hviezdna mreža
+CONTRACT_STAR_LATTICE_TEXT,Astronomers with duffels. They have slept through the day and mean it.,Astronómovia s vakmi. Deň prespali a myslia to vážne.
+CONTRACT_LAST_CARAVAN,Last caravan,Posledná karavána
+CONTRACT_LAST_CARAVAN_TEXT,"The last flight out. Whoever changes planes now, changes quickly.","Posledný let. Kto teraz prestupuje, prestupuje rýchlo."
+CONTRACT_MIDNIGHT_SUN,Midnight sun,Polnočné slnko
+CONTRACT_MIDNIGHT_SUN_TEXT,The evening flight leaves in bright daylight. So does the morning one.,Večerný let odlieta za jasného dňa. Ranný tiež.
+CONTRACT_ICE_CORES,Ice cores,Ľadové jadrá
+CONTRACT_ICE_CORES_TEXT,"Instruments that listen to ice. They hear everything, above all a fall.","Prístroje, ktoré počúvajú ľad. Počujú všetko, najmä pád."
+CONTRACT_SEAL_BAY,Seal bay,Tulení záliv
+CONTRACT_SEAL_BAY_TEXT,"Huskies out, seals not included. Somebody asked.","Huskyovia áno, tulene nie. Niekto sa pýtal."
+CONTRACT_GLACIER_LODGE,Glacier lodge,Chata pri ľadovci
+CONTRACT_GLACIER_LODGE_TEXT,The rooms are carved from ice. The guests bring their dogs to stay warm.,"Izby sú vytesané z ľadu. Hostia si berú psov, aby nezmrzli."
+CONTRACT_REINDEER,Reindeer hill,Sobí vrch
+CONTRACT_REINDEER_TEXT,The small ones travel in crates. The large ones pull the bus.,Malé cestujú v prepravkách. Veľké ťahajú autobus.
+CONTRACT_POLAR_NIGHT,Polar night,Polárna noc
+CONTRACT_POLAR_NIGHT_TEXT,Nine weeks without a sunrise and a crowd that wants to see it.,"Deväť týždňov bez východu slnka a dav, ktorý to chce vidieť."
+CONTRACT_STEAM_VENTS,Steam vents,Parné pramene
+CONTRACT_STEAM_VENTS_TEXT,Everything that comes from there is a little damp.,"Všetko, čo odtiaľ príde, je trochu vlhké."
+CONTRACT_WHALE_SONG,Whale song,Spev veľrýb
+CONTRACT_WHALE_SONG_TEXT,"People who whisper all the way, and one dog that does not.","Ľudia, ktorí celú cestu šepkajú, a jeden pes, ktorý nie."
+CONTRACT_COMPASS_ROCK,Compass rock,Kompasová skala
+CONTRACT_COMPASS_ROCK_TEXT,Every needle points at it. So does every parcel.,Ukazuje na ňu každá strelka. A každý balík.
+CONTRACT_SLED_RACE,Sled race,Preteky záprahov
+CONTRACT_SLED_RACE_TEXT,"Twelve teams, a hundred dogs. They are ready. Are you?","Dvanásť záprahov, sto psov. Oni sú pripravení. A ty?"
+CONTRACT_AURORA_CRUISE,Aurora cruise,Plavba za žiarou
+CONTRACT_AURORA_CRUISE_TEXT,They have a wake-up call for the northern lights and a name on every crate.,Na polárnu žiaru ich zobudia a na každej prepravke je meno.
+CONTRACT_FJORD_FERRY,Fjord ferry,Trajekt cez fjord
+CONTRACT_FJORD_FERRY_TEXT,The ferry is frozen in. For once everybody flies.,Trajekt zamrzol. Pre raz letia všetci.
+CONTRACT_OBSERVATORY,Observatory,Hvezdáreň
+CONTRACT_OBSERVATORY_TEXT,"Mirrors, lenses, and a professor who walks beside the belt.","Zrkadlá, šošovky a profesor, ktorý kráča vedľa pásu."
+CONTRACT_GREENHOUSE,Greenhouse,Skleník
+CONTRACT_GREENHOUSE_TEXT,Tomatoes for the coldest dinner table in the world. The boxes sweat.,Paradajky na najchladnejší stôl na svete. Krabice sa potia.
+CONTRACT_KENNEL_CLUB,Kennel club,Chovateľský klub
+CONTRACT_KENNEL_CLUB_TEXT,"Best in show, all of them, and they know it.","Víťazi výstavy, úplne všetci, a vedia o tom."
+CONTRACT_LONG_LIGHT,Long light,Dlhé svetlo
+CONTRACT_LONG_LIGHT_TEXT,The last plane of the season. It takes the sun with it.,Posledné lietadlo sezóny. Slnko si berie so sebou.
+CONTRACT_OPENING_NIGHT,Opening night,Slávnostné otvorenie
+CONTRACT_OPENING_NIGHT_TEXT,"The curtain goes up. Two planes, four hundred bags and a gate nobody has announced.","Opona ide hore. Dve lietadlá, štyristo kufrov a východ, ktorý ešte nikto neohlásil."
+CONTRACT_CLOCKWORK,Clockwork,Hodinový stroj
+CONTRACT_CLOCKWORK_TEXT,A city that is never late. It has heard about you.,"Mesto, ktoré nikdy nemešká. Už o tebe počulo."
+CONTRACT_GRAND_STATION,Grand station,Veľká stanica
+CONTRACT_GRAND_STATION_TEXT,They used to have trains. They still arrive with that much luggage.,Kedysi mali vlaky. Batožiny majú stále toľko.
+CONTRACT_FANFARE,Fanfare,Fanfára
+CONTRACT_FANFARE_TEXT,An orchestra with a thousand opinions and one harp.,Orchester s tisícom názorov a jednou harfou.
+CONTRACT_PALACE_GUARD,Palace guard,Palácová stráž
+CONTRACT_PALACE_GUARD_TEXT,"Diplomats, violins and a bear that is only a hat.","Diplomati, husle a medveď, ktorý je len čiapka."
+CONTRACT_ZENITH,Zenith,Zenit
+CONTRACT_ZENITH_TEXT,From a loch where nothing moves to a tower where nothing stands still.,"Od jazera, kde sa nič nehýbe, k veži, kde nič nestojí."
+CONTRACT_MARBLE_MAIL,Marble mail,Mramorová pošta
+CONTRACT_MARBLE_MAIL_TEXT,"Letters, boxes, one small statue. The statue has the window seat.","Listy, krabice a jedna malá socha. Socha sedí pri okne."
+CONTRACT_BACK_TO_COSTA,Back to Costa,Späť na Costu
+CONTRACT_BACK_TO_COSTA_TEXT,Three beaches you know. They have told their friends about you.,"Tri pláže, ktoré poznáš. Povedali o tebe priateľom."
+CONTRACT_PORT_SONGS,Port songs,Prístavné piesne
+CONTRACT_PORT_SONGS_TEXT,"Lemons, olives, and a tune you will not get rid of.","Citróny, olivy a melódia, ktorej sa nezbavíš."
+CONTRACT_SIESTA,Siesta,Siesta
+CONTRACT_SIESTA_TEXT,"They sleep at noon and travel in the evening, thirteen hundred of them.","Na obed spia a večer cestujú, tisíc tristo ľudí."
+CONTRACT_CARNIVAL,Carnival,Karneval
+CONTRACT_CARNIVAL_TEXT,"Feathers, prams, drums. Nothing here fits in a rack.","Perie, kočíky, bubny. Do regálu sa nezmestí nič."
+CONTRACT_NIGHT_SWIM,Night swim,Nočné kúpanie
+CONTRACT_NIGHT_SWIM_TEXT,Leaves with the last light and with wet hair.,Odlieta s posledným svetlom a s mokrými vlasmi.
+CONTRACT_MERMAID,Mermaid rock,Skala morskej panny
+CONTRACT_MERMAID_TEXT,Fish in wet boxes and swimmers in no hurry.,"Ryby v mokrých krabiciach a plavci, ktorí sa neponáhľajú."
+CONTRACT_BACK_TO_DUNE,Back to the dunes,Späť k dunám
+CONTRACT_BACK_TO_DUNE_TEXT,The desert calls. It says the connection was very smooth.,Volá púšť. Vraj to bol veľmi hladký prestup.
+CONTRACT_FALCON_AND_SPICE,Falcon and spice,Sokol a korenie
+CONTRACT_FALCON_AND_SPICE_TEXT,The falcon is back. It brought its cousins and a lot of pepper.,Sokol je späť. Priviezol bratrancov a veľa korenia.
+CONTRACT_PAPER_GARDEN,Paper garden,Papierová záhrada
+CONTRACT_PAPER_GARDEN_TEXT,"Everything folded, everything flat, until you open it.","Všetko poskladané, všetko ploché, kým to neotvoríš."
+CONTRACT_MONSOON,Monsoon,Monzún
+CONTRACT_MONSOON_TEXT,It rains on the boxes there and it will rain on them here.,Na krabice pršalo tam a bude pršať aj tu.
+CONTRACT_DRAGON_BOATS,Dragon boats,Dračie lode
+CONTRACT_DRAGON_BOATS_TEXT,A thousand rowers who are used to going at the same moment.,"Tisíc veslárov, ktorí sú zvyknutí vyraziť v tej istej chvíli."
+CONTRACT_LANTERN_NIGHT,Lantern night,Noc lampiónov
+CONTRACT_LANTERN_NIGHT_TEXT,For one evening nobody needs the runway lights.,Na jeden večer nikto nepotrebuje svetlá na dráhe.
+CONTRACT_BACK_NORTH,Back north,Späť na sever
+CONTRACT_BACK_NORTH_TEXT,"Alpine Halt, Aurora North and the fog. They ask how your belts are.","Alpine Halt, Aurora North a hmla. Pýtajú sa, ako sa majú tvoje pásy."
+CONTRACT_ICEBREAKERS,Icebreakers,Ľadoborce
+CONTRACT_ICEBREAKERS_TEXT,"Three ports, frozen for half the year, and everyone moves in the other half.","Tri prístavy, pol roka zamrznuté, a v druhej polovici sa sťahujú všetci."
+CONTRACT_UNION_DAY,Union day,Deň únie
+CONTRACT_UNION_DAY_TEXT,"A holiday with parades, wolves and priority boarding.","Sviatok s prehliadkou, vlkmi a prednostným nástupom."
+CONTRACT_BIRCH_AND_STAVE,Birch and stave,Breza a drevo
+CONTRACT_BIRCH_AND_STAVE_TEXT,Fiddles from a church of wood. They have survived eight hundred winters and fear one sorter.,Husle z dreveného kostola. Prežili osemsto zím a boja sa jednej triedičky.
+CONTRACT_GLACIER,Glacier,Ľadovec
+CONTRACT_GLACIER_TEXT,It moves a metre a year. Its passengers would like to be quicker.,Posunie sa o meter za rok. Cestujúci by chceli byť rýchlejší.
+CONTRACT_LAST_LIGHT,Last light,Posledné svetlo
+CONTRACT_LAST_LIGHT_TEXT,"The last plane on the board. When it leaves, the whole day has worked.","Posledné lietadlo na tabuli. Keď odletí, vyšiel celý deň."
+AIRPORT_FOGMOOR,Fogmoor International,Fogmoor International
+AIRPORT_FOGMOOR_TEXT,The tower names a gate when it can see one. Until then: go round.,"Veža povie východ, keď ho uvidí. Dovtedy krúž."
+AIRPORT_DUNE_GATE,Dune Gate Hub,Dune Gate Hub
+AIRPORT_DUNE_GATE_TEXT,Bags come out of planes and want into others. In minutes.,Kufre vyjdú z lietadla a chcú do iného. O pár minút.
+AIRPORT_AURORA_NORTH,Aurora North,Aurora North
+AIRPORT_AURORA_NORTH_TEXT,"Cold animals, fragile science and just enough power for one of them.","Uzimené zvieratá, krehká veda a prúdu len tak pre jedno z nich."
+AIRPORT_MERIDIAN,Meridian Intercontinental,Meridian Intercontinental
+AIRPORT_MERIDIAN_TEXT,"Four piers, twelve halls, the whole world before midnight.","Štyri móla, dvanásť hál a do polnoci celý svet."
+PART_TOWER,Tower store,Vežový sklad
+PART_TOWER_TEXT,"A crane and room for a hundred bags on sixteen fields. Warm inside, so animals may wait here too.","Žeriav a miesto pre sto kufrov na šestnástich poliach. Vnútri je teplo, počkajú tu aj zvieratá."
+PART_BIG_SCANNER,Big Eye,Veľké oko
+PART_BIG_SCANNER_TEXT,"One scanner for a whole hall. Looks at bags while they roll, odd ones leave to the left.","Jeden skener pre celú halu. Kufre kontroluje v pohybe, podozrivé idú doľava."
+PART_CART_START,Express cart,Expresný vozík
+PART_CART_START_TEXT,Ten bags at a time over everything that stands in between. Drag from where they get on to where they get off.,"Desať kufrov naraz ponad všetko, čo stojí v ceste. Ťahaj odtiaľ, kde nastúpia, tam, kde vystúpia."
+PART_CART_END,"Express cart, last stop","Expresný vozík, cieľ"
+PART_CART_END_TEXT,The cart brings its bags here and floats back for more.,Vozík sem privezie kufre a vznesie sa po ďalšie.
+PART_GOODS_LIFT,Harbour lift,Prístavný výťah
+PART_GOODS_LIFT_TEXT,"Four bags at once to the other floor, nothing breaks. There is only one of it.",Štyri kufre naraz na druhé poschodie a nič sa nerozbije. Je len jeden.
+PART_HATCH,Transfer hatch,Prestupný otvor
+PART_HATCH_TEXT,"Bags from a plane that has just landed. They were screened where they came from, and they are in a hurry.","Kufre z lietadla, ktoré práve pristálo. Kontrolu majú za sebou a ponáhľajú sa."
+ERROR_TOO_LOW,The ceiling is too low here,Je tu príliš nízky strop
+ERROR_NO_POWER,Not enough power for that,Na to tu nie je dosť prúdu
+ERROR_ONLY_ONE,There is no second one,Druhý už nie je
+ERROR_NO_PARTNER,The cart needs a longer way,Vozík potrebuje dlhšiu cestu
+RULE_BY_GATE,Gate,Východ
+RULE_GATES,gate {gates},východ {gates}
+LEAD_TITLE,Let bags go early,Púšťať skôr
+LEAD_TEXT,So many seconds before the gate opens. For a long way to the gate.,Toľko sekúnd pred otvorením východu. Keď je k nemu ďaleko.
+BOARD_STAND_UNKNOWN,The tower has not named the gate yet,Veža ešte východ neurčila
+POWER_TIP,"Power of all your parts, and what the building can give",Príkon všetkých dielov a koľko budova dá
+PART_LEFT,{count} left,ešte {count}
+GOAL_TEXT_FOGMOOR,"The fog is still there. Nobody minds any more. South of here, in the desert, people change planes in ten minutes and their bags would like to do the same.","Hmla je tu stále. Už nikomu nevadí. Na juhu, v púšti, ľudia prestupujú za desať minút a ich kufre by to chceli stihnúť tiež."
+GOAL_TEXT_DUNE_GATE,"The caravan moves on, and every bag moves with it. Far up north somebody has just turned off the last heater to save power. Take a warm coat.","Karavána ide ďalej a každý kufor s ňou. Ďaleko na severe práve niekto vypol posledný ohrievač, aby ušetril prúd. Vezmi si teplý kabát."
+GOAL_TEXT_AURORA_NORTH,"No nose froze, no lamp went out. One letter is left on the desk: Meridian Intercontinental. Twenty gates. It says please.","Žiadny ňufák nezamrzol, žiadna lampa nezhasla. Na stole zostal jeden list: Meridian Intercontinental. Dvadsať východov. Píšu prosím."
+GOAL_TEXT_MERIDIAN,"You began with three belts under a terminal nobody could spell. Tonight four piers hum above you, and not one passenger knows your name. They just find their bags. That is how you know it was done well.","Začalo to tromi pásmi pod terminálom, ktorého meno nikto nevedel napísať. Dnes ti nad hlavou hučia štyri móla a ani jeden cestujúci nepozná tvoje meno. Len nájdu svoje kufre. Podľa toho sa pozná dobrá práca."

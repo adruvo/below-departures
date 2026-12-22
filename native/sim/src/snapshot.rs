@@ -14,6 +14,8 @@ use crate::shape::tray_pose;
 use crate::units::{TICKS_PER_SECOND, TILE};
 use crate::world::World;
 
+mod inside;
+
 /// Bags stand this high on a tray.
 const TRAY_HEIGHT: f32 = 0.1;
 
@@ -31,6 +33,8 @@ const TEAM_COAT: u32 = 2;
 pub const FLAG_HURRY: u32 = COAT * COATS;
 /// Something is wrong with the bag itself: broken, torn or fed up.
 pub const FLAG_TROUBLE: u32 = FLAG_HURRY * 2;
+/// On a high shelf of the lower floor: it does not belong to the deck beside it.
+pub const FLAG_SHELF: u32 = FLAG_TROUBLE * 2;
 const HURRY_TICKS: u32 = 15 * TICKS_PER_SECOND;
 
 /// Neighbours on a belt differ, and the same bag keeps its coat.
@@ -73,6 +77,8 @@ pub struct Snapshot {
     /// Per bag kind.
     pub bags: [Batch; BagKind::ALL.len()],
     pub trays: Batch,
+    /// Express carts on their rails.
+    pub carts: Batch,
     /// Two values per line id: how far its belt ran at the last snapshot and now, in tiles.
     pub belts: Vec<f32>,
     /// Per bag id.
@@ -126,7 +132,11 @@ impl Snapshot {
         for ring in &world.network.rings {
             first.add_ring(scene, ring);
         }
+        for id in &world.network.keepers {
+            first.add_inside(scene, world.layout.part(*id));
+        }
         self.join();
+        self.add_carts(world);
         self.add_belts(world);
     }
 
@@ -236,6 +246,11 @@ impl Hand {
     }
 
     fn add_bag(&mut self, scene: Scene, id: BagId, now: Pose) {
+        self.add_marked(scene, id, now, 0);
+    }
+
+    /// `mark` is one more flag than those the bag has by itself.
+    fn add_marked(&mut self, scene: Scene, id: BagId, now: Pose, mark: u32) {
         let Scene { world, look, beat, .. } = scene;
         let bag = world.bags.get(id);
         let was = match &scene.seen[id as usize] {
@@ -248,7 +263,7 @@ impl Hand {
         } else {
             (BLANK, 0)
         };
-        let mut flags = u32::from(symbol);
+        let mut flags = u32::from(symbol) + mark;
         flags += if bag.read { FLAG_READ } else { 0 };
         flags += if bag.priority { FLAG_PRIORITY } else { 0 };
         flags += if world.flights.is_late(bag.flight) { FLAG_LATE } else { 0 };

@@ -51,15 +51,44 @@ func test_flights_have_their_own_symbol_and_no_color_twice_at_the_same_time() ->
 			var symbols: Dictionary[int, bool] = {}
 			for flight: int in airport.flight_defs.size():
 				symbols[airport.flight_symbol(flight)] = true
+				var color: Color = airport.flight_color(flight)
+				for signal_color: Color in ColorSight.SIGNALS:
+					(
+						assert_float(ColorSight.distance(color, signal_color))
+						. override_failure_message("%s: %d looks like a signal" % [id, flight])
+						. is_greater(ColorSight.APART)
+					)
 				assert_object(Symbols.of(airport.flight_symbol(flight)).atlas).is_not_null()
 				for other: int in flight:
 					if FlightColors.meet(airport.flight_defs[flight], airport.flight_defs[other]):
-						(
-							assert_object(airport.flight_color(flight))
-							. override_failure_message("%s: %d and %d" % [id, flight, other])
-							. is_not_equal(airport.flight_color(other))
-						)
-			assert_int(symbols.size()).is_equal(airport.flight_defs.size())
+						_can_be_told_apart(airport, flight, other, safe)
+			assert_int(symbols.size()).is_equal(
+				mini(airport.flight_defs.size(), Symbols.FLIGHT_SYMBOLS)
+			)
+
+
+## Never the same symbol, and colors that differ. The color-safe palette keeps that promise to
+## color-blind eyes too.
+func _can_be_told_apart(airport: Airport, one: int, other: int, safe: bool) -> void:
+	var what: String = "%s: %d and %d" % [airport.id, one, other]
+	(
+		assert_int(airport.flight_symbol(one))
+		. override_failure_message(what + " have one symbol")
+		. is_not_equal(airport.flight_symbol(other))
+	)
+	var first: Color = airport.flight_color(one)
+	var second: Color = airport.flight_color(other)
+	(
+		assert_float(ColorSight.distance(first, second))
+		. override_failure_message(what + " look alike")
+		. is_greater(ColorSight.APART)
+	)
+	if safe:
+		(
+			assert_float(ColorSight.worst_distance(first, second))
+			. override_failure_message(what + " look alike to a color-blind player")
+			. is_greater(ColorSight.APART)
+		)
 
 
 func test_ink_can_be_read_on_every_flight() -> void:

@@ -12,7 +12,8 @@ impl World {
     pub fn audit(&self) -> Result<(), String> {
         let mut places: BTreeMap<BagId, u32> = BTreeMap::new();
         let waiting = self.queues.iter().flatten().copied();
-        for bag in self.network.bags().chain(waiting) {
+        let stock = self.layout.iter().flat_map(|(_, part)| part.node.inside());
+        for bag in self.network.bags().chain(waiting).chain(stock) {
             *places.entry(bag).or_insert(0) += 1;
         }
         for id in self.bags.ids() {

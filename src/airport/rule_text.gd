@@ -54,6 +54,11 @@ static func short(airport: Airport, rule: Dictionary) -> String:
 	match str(rule.get("by", "none")):
 		"flight":
 			return _codes(airport, rule)
+		"gate":
+			var gates: PackedStringArray = PackedStringArray()
+			for stand: int in Fields.list(rule, "gates"):
+				gates.append(str(stand + 1))
+			return _tr("RULE_GATES").format({"gates": ", ".join(gates)})
 		"airline":
 			return str(airport.airlines[rule["airline"]]["name"])
 		"class":
@@ -69,16 +74,24 @@ static func short(airport: Airport, rule: Dictionary) -> String:
 
 ## A whole sentence for the panel.
 static func sentence(airport: Airport, rule: Dictionary) -> String:
-	if rule.get("by", "none") == "none" or _codes(airport, rule).is_empty():
+	if rule.get("by", "none") == "none" or _is_empty(rule):
 		return _tr("RULE_SENTENCE_NONE")
 	var except: bool = rule.get("except", false)
 	var pattern: String = _tr("RULE_SENTENCE_EXCEPT" if except else "RULE_SENTENCE")
 	return pattern.format({"what": short(airport, rule)})
 
 
+## Whether a rule that lists things lists none.
+static func _is_empty(rule: Dictionary) -> bool:
+	match str(rule["by"]):
+		"flight":
+			return Fields.list(rule, "flights").is_empty()
+		"gate":
+			return Fields.list(rule, "gates").is_empty()
+	return false
+
+
 static func _codes(airport: Airport, rule: Dictionary) -> String:
-	if rule.get("by", "none") != "flight":
-		return "-"
 	var codes: PackedStringArray = PackedStringArray()
 	for flight: int in Fields.list(rule, "flights"):
 		codes.append(str(airport.flight_defs[flight]["code"]))

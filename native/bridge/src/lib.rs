@@ -1,7 +1,9 @@
 //! The Godot side of the simulation. Every method translates its arguments, calls `sim` and
 //! translates the result. A rule that turns up in here is in the wrong crate.
 
+mod building;
 mod convert;
+mod drawing;
 mod planning;
 
 use std::sync::Arc;
@@ -10,8 +12,7 @@ use godot::prelude::*;
 use sim::bag::BagKind;
 use sim::content::Content;
 use sim::flight::Phase;
-use sim::geometry::Window;
-use sim::models::{self, Group};
+use sim::models::Group;
 use sim::part::{PartId, PartKind, PartSpec};
 use sim::snapshot::{Look, Snapshot};
 use sim::world::{Time, World};
@@ -39,6 +40,10 @@ struct SimWorld {
 struct FlightView {
     id: u8,
     stand: u8,
+    /// Whether the gate is on the board. Else `stand` is only what the player planned.
+    is_known: bool,
+    /// Its bags come from planes that have just landed.
+    is_transfer: bool,
     phase: Phase,
     open: u32,
     close: u32,
@@ -61,6 +66,10 @@ struct PartView {
 impl SimWorld {
     fn world(&self) -> &World {
         self.world.as_ref().expect("call begin or resume first")
+    }
+
+    fn is_transfer(&self, source: u8) -> bool {
+        self.world().content.airport.sources[usize::from(source)].hatch
     }
 
     fn world_mut(&mut self) -> &mut World {
@@ -199,6 +208,12 @@ impl SimWorld {
         i64::from(self.world().flights.now)
     }
 
+    /// Ticks in which nothing asks for the player, 0 while something does.
+    #[func]
+    fn quiet_ticks(&self) -> i64 {
+        self.world().quiet_ticks().map_or(0, i64::from)
+    }
+
     #[func]
     fn money(&self) -> i64 {
         i64::from(self.world().books.money)
@@ -247,6 +262,8 @@ impl SimWorld {
             .map(|(id, flight)| FlightView {
                 id,
                 stand: flight.stand,
+                is_known: flights.known_gate(id).is_some(),
+                is_transfer: self.is_transfer(flight.source),
                 phase: flights.phase(id),
                 open: flight.open,
                 close: flight.close,
@@ -297,68 +314,12 @@ impl SimWorld {
         to_dictionary(&PartView { id, spec, cost, entries })
     }
 
-    /// Per cell, the upper floor after the lower one: 0 solid, 1 for sale, 2 usable.
-    #[func]
-    fn ground(&self) -> PackedByteArray {
-        self.world().layout.ground_codes().into()
-    }
-
-    /// Per cell: 1 where a heated grate is in the floor.
-    #[func]
-    fn warm_ground(&self) -> PackedByteArray {
-        self.world().layout.warm_codes().into()
-    }
-
-    /// Per cell of the upper floor: 0 nothing, 1 for sale, 2 usable, 3 a part goes through it.
-    #[func]
-    fn deck(&self) -> PackedByteArray {
-        let layout = &self.world().layout;
-        let below = layout.cell_count() / usize::from(layout.floors());
-        let mut deck = layout.ground_codes();
-        for (_, part) in layout.iter().filter(|(_, part)| part.spec.kind.joins_floors()) {
-            for index in part.spec.cells().filter_map(|cell| layout.index(cell)) {
-                deck[index] = 3;
-            }
-        }
-        deck[below..].into()
-    }
-
-    /// Smallest rectangle around everything the player built.
-    #[func]
-    fn machine_area(&self) -> Rect2i {
-        let (from, to) = self.world().layout.built_bounds();
-        Rect2i::from_position_end(
-            Vector2i::new(from.x.into(), from.y.into()),
-            Vector2i::new(to.x.into(), to.y.into()),
-        )
-    }
-
-    /// Per cell: 1 where the player may walk and build and nothing stands yet.
-    #[func]
-    fn free_ground(&self) -> PackedByteArray {
-        let layout = &self.world().layout;
-        let mut free = layout.ground_codes();
-        free.iter_mut().for_each(|code| *code = u8::from(*code == 2));
-        for (_, part) in layout.iter() {
-            for index in part.spec.cells().filter_map(|cell| layout.index(cell)) {
-                free[index] = 0;
-            }
-        }
-        free.into()
-    }
-
     /// Bags below that cannot reach their plane any more.
     #[func]
     fn late_count(&self) -> i64 {
         let world = self.world();
         world.bags.ids().filter(|id| world.flights.is_late(world.bags.get(*id).flight)).count()
             as i64
-    }
-
-    /// Per parcel of land: 1 when it belongs to the player.
-    #[func]
-    fn owned_parcels(&self) -> PackedByteArray {
-        self.world().layout.owned_parcels().iter().map(|owned| u8::from(*owned)).collect()
     }
 
     #[func]
@@ -373,92 +334,6 @@ impl SimWorld {
             .into_iter()
             .flat_map(|(cell, advice)| [i32::from(cell.x), i32::from(cell.y), advice as i32])
             .collect()
-    }
-
-    // Drawing
-
-    /// Names of the models in `assets/models/machines.glb` that parts are made of.
-    #[func]
-    fn model_names() -> PackedStringArray {
-        models::names().iter().map(GString::from).collect()
-    }
-
-    /// Sorts all parts by model. Call after every change of the machine.
-    #[func]
-    fn build_models(&mut self) {
-        self.models = models::build(self.world());
-    }
-
-    /// The models of parts that are not built yet, in the same order as `model_names`. Each
-    /// entry is a buffer for a MultiMesh.
-    #[func]
-    fn preview_models(&self, place: Array<Variant>) -> Array<PackedFloat32Array> {
-        let specs = from_variant::<Vec<PartSpec>>(&place.to_variant()).unwrap_or_default();
-        let groups = models::preview(self.world(), &specs);
-        groups.iter().map(|group| PackedFloat32Array::from(group.buffer.as_slice())).collect()
-    }
-
-    /// Transform (12) and custom data (4) for each instance of a model.
-    #[func]
-    fn model_buffer(&self, model: i64) -> PackedFloat32Array {
-        PackedFloat32Array::from(self.models[model as usize].buffer.as_slice())
-    }
-
-    /// Cells of those instances: x, y for each.
-    #[func]
-    fn model_cells(&self, model: i64) -> PackedInt32Array {
-        let cells = &self.models[model as usize].cells;
-        cells.iter().flat_map(|cell| [i32::from(cell.x), i32::from(cell.y)]).collect()
-    }
-
-    /// How many instances of a model stand on each square of the floor, in their order.
-    #[func]
-    fn model_chunks(&self, model: i64) -> PackedInt32Array {
-        self.models[model as usize].chunks.iter().map(|count| *count as i32).collect()
-    }
-
-    /// Colors and symbols per flight id.
-    #[func]
-    fn set_look(&mut self, flights: PackedColorArray, symbols: PackedInt32Array) {
-        let color = |color: &Color| [color.r, color.g, color.b];
-        let symbols = symbols.as_slice().iter().map(|symbol| *symbol as u8);
-        self.look = Look { flights: flights.as_slice().iter().map(color).zip(symbols).collect() };
-    }
-
-    /// Prepares the buffers below from the present state, for bags on a piece of the ground.
-    #[func]
-    fn take_snapshot(&mut self, window: Rect2) {
-        let end = window.end();
-        let window = Window { from: (window.position.x, window.position.y), to: (end.x, end.y) };
-        let world = self.world.as_ref().expect("call begin or resume first");
-        self.snapshot.build(world, &self.look, window);
-    }
-
-    /// How many bags of a kind are in the last snapshot.
-    #[func]
-    fn bags_shown(&self, kind: i64) -> i64 {
-        self.snapshot.bags[kind as usize].count() as i64
-    }
-
-    #[func]
-    fn trays_shown(&self) -> i64 {
-        self.snapshot.trays.count() as i64
-    }
-
-    /// The bags of a kind in the last snapshot and free room behind them, see `sim::batch`.
-    #[func]
-    fn bag_buffer(&self, kind: i64) -> PackedFloat32Array {
-        PackedFloat32Array::from(self.snapshot.bags[kind as usize].buffer())
-    }
-
-    #[func]
-    fn tray_buffer(&self) -> PackedFloat32Array {
-        PackedFloat32Array::from(self.snapshot.trays.buffer())
-    }
-
-    #[func]
-    fn belt_buffer(&self) -> PackedFloat32Array {
-        PackedFloat32Array::from(self.snapshot.belts.as_slice())
     }
 }
 

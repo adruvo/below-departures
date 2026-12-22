@@ -42,6 +42,14 @@ func show_purse(money: int) -> void:
 	modulate.a = 1.0 if enough else 0.6
 
 
+## How many more of a rare machine there are, -1 for as many as one wants.
+func show_left(count: int) -> void:
+	if count < 0:
+		return
+	_price.text = tr("PART_LEFT").format({"count": count})
+	disabled = count == 0
+
+
 func price_strip() -> Control:
 	return _strip
 

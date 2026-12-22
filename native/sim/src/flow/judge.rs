@@ -6,6 +6,7 @@ use crate::event::{Loss, Motion, MotionKind};
 use crate::line::{LineEnd, LineId, NO_LINE};
 use crate::node::{
     CARRY_OFF_TICKS, LIFT_TICKS, OPENING_TICKS, SCAN_TICKS, SECOND_LOOK_TICKS, SOFT_PUSHES,
+    TOWER_BAGS,
 };
 use crate::part::{
     Config, IN_BACK, IN_LEFT, IN_RIGHT, OUT_FRONT, OUT_LEFT, OUT_RIGHT, PartId, PartKind, SLOTS,
@@ -34,6 +35,15 @@ impl Flow<'_> {
             }
             PartKind::Diverter => self.judge_diverter(part, bag),
             PartKind::Scanner => self.judge_scanner(part, bag, gap),
+            PartKind::BigScanner => self.judge_big_scanner(part, bag),
+            PartKind::Tower => self.judge_tower(part, bag, gap),
+            PartKind::CartStart | PartKind::GoodsLift => {
+                if gap == 0 && self.has_place(part) {
+                    Verdict::Stow
+                } else {
+                    Verdict::Wait
+                }
+            }
             PartKind::SecondLook => self.judge_second_look(part, bag, gap),
             PartKind::Store => self.judge_store(part, bag),
             PartKind::Chute => self.judge_chute(part, bag, gap),
@@ -51,7 +61,11 @@ impl Flow<'_> {
                 verdict
             }
             // Trays take the bags themselves, see `step_ring`.
-            PartKind::SorterTrack | PartKind::SorterExit | PartKind::Source => Verdict::Wait,
+            PartKind::SorterTrack
+            | PartKind::SorterExit
+            | PartKind::Source
+            | PartKind::Hatch
+            | PartKind::CartEnd => Verdict::Wait,
             PartKind::Belt | PartKind::FastBelt | PartKind::ExpressBelt => {
                 self.judge_merge(part, from)
             }
@@ -223,26 +237,57 @@ impl Flow<'_> {
         if self.layout.part(part).node.wait == 0 {
             self.note(part, MotionKind::ScanStarted);
         }
-        let details = self.bags.get(bag);
-        let (length, flagged) = (details.length, details.flagged);
-        let known = details.screening == Screening::Cleared;
-        // A scanner sees nothing but lead, however often it looks.
-        let sealed = self.nature(bag) == Nature::Sealed;
+        let length = self.bags.get(bag).length;
         let long = self.nature(bag) == Nature::Long;
         if !self.works(part, if long { SCAN_TICKS * 2 } else { SCAN_TICKS }) {
             return Verdict::Wait;
         }
-        let alarm = sealed || (flagged && !known);
+        let alarm = self.raises_alarm(bag);
         let side = self.layout.part(part).spec.exit_side().0;
         let slot = if alarm && self.lane(part, side).is_some() { side } else { OUT_FRONT };
         if !self.is_clear(part) || !self.admits(part, slot, length) {
             return Verdict::Wait;
         }
         self.layout.part_mut(part).node.wait = 0;
+        self.screen(part, bag, alarm);
+        Verdict::Pass(slot)
+    }
+
+    /// The big one looks while the bag rides on.
+    fn judge_big_scanner(&mut self, part: PartId, bag: BagId) -> Verdict {
+        let alarm = self.raises_alarm(bag);
+        let side = self.layout.part(part).spec.exit_side().0;
+        let slot = if alarm && self.lane(part, side).is_some() { side } else { OUT_FRONT };
+        if !self.is_clear(part) || !self.admits(part, slot, self.bags.get(bag).length) {
+            return Verdict::Wait;
+        }
+        self.screen(part, bag, alarm);
+        Verdict::Pass(slot)
+    }
+
+    /// Whether a scanner sends the bag to the second look. It sees nothing but lead in a sealed
+    /// one, however often it looks.
+    fn raises_alarm(&self, bag: BagId) -> bool {
+        let details = self.bags.get(bag);
+        let known = details.screening == Screening::Cleared;
+        self.nature(bag) == Nature::Sealed || (details.flagged && !known)
+    }
+
+    fn screen(&mut self, part: PartId, bag: BagId, alarm: bool) {
         self.bags.get_mut(bag).screening =
             if alarm { Screening::Suspicious } else { Screening::Cleared };
         self.note(part, if alarm { MotionKind::ScanAlarm } else { MotionKind::ScanCleared });
-        Verdict::Pass(slot)
+    }
+
+    /// Bags whose gate is open ride straight through a tower, all others go up into it as long as
+    /// it has room.
+    fn judge_tower(&mut self, part: PartId, bag: BagId, gap: i32) -> Verdict {
+        let lead = self.layout.part(part).spec.lead();
+        let is_full = self.layout.part(part).node.stock.len() >= TOWER_BAGS;
+        if (is_full || !self.must_wait(bag, lead)) && self.is_clear(part) {
+            return Verdict::Pass(OUT_FRONT);
+        }
+        if gap == 0 && self.has_place(part) { Verdict::Stow } else { Verdict::Wait }
     }
 
     fn judge_second_look(&mut self, part: PartId, bag: BagId, gap: i32) -> Verdict {
@@ -291,12 +336,11 @@ impl Flow<'_> {
     /// flight have nothing to wait for. Stores one behind the other are one long store: only the
     /// last of them holds bags back.
     fn judge_store(&mut self, part: PartId, bag: BagId) -> Verdict {
-        let details = self.bags.get(bag);
         let ahead = self.lane(part, OUT_FRONT);
         if ahead.is_some_and(|line| self.network.line(line).rack.is_some()) {
             return self.pass_front(part);
         }
-        if details.read && self.flights.is_early(details.flight) {
+        if self.must_wait(bag, self.layout.part(part).spec.lead()) {
             return Verdict::Wait;
         }
         let verdict = self.pass_front(part);
@@ -340,6 +384,8 @@ impl Flow<'_> {
         if self.flights.is_late(bag.flight) {
             return Some(Loss::Late);
         }
+        // Nobody can say yet that it is the wrong one.
+        self.flights.known_gate(bag.flight)?;
         (self.flights.get(bag.flight).stand != stand).then_some(Loss::WrongChute)
     }
 }

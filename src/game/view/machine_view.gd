@@ -24,8 +24,10 @@ const REACTIONS: PackedInt32Array = [
 var floors: int = 1
 
 var _meshes: Array[Mesh] = []
+var _tall: int = -1
 ## One per model and square. They stay, a smaller machine leaves some of them empty.
 var _groups: Array[MultiMesh] = []
+var _nodes: Array[MultiMeshInstance3D] = []
 ## What each of them shows. To ask a MultiMesh for a number of its buffer, or to set a single one,
 ## makes Godot fetch all of it from the graphics card and wait until that has time.
 var _numbers: Array[PackedFloat32Array] = []
@@ -36,6 +38,7 @@ var _travel_texture: ImageTexture
 
 
 func _ready() -> void:
+	_tall = SimWorld.model_names().find("tower")
 	for model: String in SimWorld.model_names():
 		_meshes.append(ModelLibrary.mesh(ModelLibrary.MACHINES, model))
 
@@ -53,6 +56,9 @@ func rebuild(sim: SimWorld) -> void:
 			var here: PackedFloat32Array = buffer.slice(first * STRIDE, (first + count) * STRIDE)
 			var place: PackedInt32Array = cells.slice(first * 2, (first + count) * 2)
 			_fill(group, _meshes[model], here, place)
+			_nodes[group].material_override = (
+				Materials.tall_machine(floors) if model == _tall else Materials.machine(floors)
+			)
 			first += count
 			group += 1
 	for index: int in range(group, _groups.size()):
@@ -119,6 +125,6 @@ func _new_group() -> MultiMesh:
 	multimesh.use_custom_data = true
 	var node: MultiMeshInstance3D = MultiMeshInstance3D.new()
 	node.multimesh = multimesh
-	node.material_override = Materials.machine(floors)
 	add_child(node)
+	_nodes.append(node)
 	return multimesh

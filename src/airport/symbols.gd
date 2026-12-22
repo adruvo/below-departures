@@ -7,6 +7,8 @@ const COLUMNS: int = 8
 const FIELD: int = 128
 ## The question mark of lost and found.
 const UNKNOWN: int = 32
+## Pictures that flights can have, from 1.
+const FLIGHT_SYMBOLS: int = 30
 
 static var _cut: Dictionary[int, AtlasTexture] = {}
 

@@ -20,7 +20,7 @@ func set_up(airport: Airport, look: AirportLook) -> void:
 	var plants: Array[Transform3D] = []
 	for source: int in airport.source_count():
 		var z: float = Floors.flat(airport.source_cell(source)).y + 4.0
-		if z > length - 1.0 or airport.is_east(source):
+		if z > length - 1.0 or airport.outwards(source) != Vector2.LEFT:
 			continue
 		for column: int in 3:
 			benches.append(Prop.turned(Vector3(-3.4 - column * 2.6, LEVEL, z), 90.0))

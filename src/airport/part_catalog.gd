@@ -2,7 +2,7 @@ class_name PartCatalog
 extends RefCounted
 ## The parts a player builds, in the order of the build bar, with how each one is laid.
 
-enum Lay { DRAG, RING, CLICK }
+enum Lay { DRAG, RING, CART, CLICK }
 
 const LAY: Dictionary[String, Lay] = {
 	"belt": Lay.DRAG,
@@ -14,14 +14,20 @@ const LAY: Dictionary[String, Lay] = {
 	"diverter": Lay.CLICK,
 	"scanner": Lay.CLICK,
 	"second_look": Lay.CLICK,
+	"big_scanner": Lay.CLICK,
 	"store": Lay.CLICK,
+	"tower": Lay.CLICK,
 	"sorter_track": Lay.RING,
 	"sorter_exit": Lay.CLICK,
+	"cart_start": Lay.CART,
 	"lost_found": Lay.CLICK,
 	"lift": Lay.CLICK,
 	"spiral": Lay.CLICK,
+	"goods_lift": Lay.CLICK,
 }
-const JOINS_FLOORS: PackedStringArray = ["lift", "spiral"]
+const JOINS_FLOORS: PackedStringArray = ["lift", "spiral", "goods_lift"]
+## A cart is one thing to buy and two stations on the floor.
+const STATIONS: PackedStringArray = ["cart_start", "cart_end"]
 const THUMBNAILS: String = "res://assets/textures/parts"
 
 static var _costs: Dictionary = {}
@@ -34,6 +40,13 @@ static func kinds() -> PackedStringArray:
 ## Number of the kind in the simulation.
 static func index_of(kind: String) -> int:
 	return SimWorld.part_kinds().find(kind)
+
+
+## The kind in the build bar that a part on the floor belongs to, "" for what is not for sale.
+static func sold_as(kind: String) -> String:
+	if STATIONS.has(kind):
+		return STATIONS[0]
+	return kind if LAY.has(kind) else ""
 
 
 static func title(kind: String) -> String:
@@ -52,4 +65,10 @@ static func thumbnail(kind: String) -> Texture2D:
 static func cost(kind: String) -> int:
 	if _costs.is_empty():
 		_costs = ContentFiles.parsed("parts.json")
-	return Fields.whole(Fields.group(_costs, kind), "cost")
+	var kinds_of_it: PackedStringArray = (
+		STATIONS if STATIONS.has(kind) else PackedStringArray([kind])
+	)
+	var sum: int = 0
+	for one: String in kinds_of_it:
+		sum += Fields.whole(Fields.group(_costs, one), "cost")
+	return sum

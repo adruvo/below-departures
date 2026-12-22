@@ -3,7 +3,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::bag::{BagKind, Nature};
-use crate::content::Content;
+use crate::content::{Content, FlightDef};
 use crate::rng::Rng;
 use crate::units::seconds;
 
@@ -18,6 +18,8 @@ pub struct Arrival {
     pub flagged: bool,
     /// Belongs to a football team.
     pub team: bool,
+    /// The opening it comes down at: the hall of its flight, or a hatch of the apron.
+    pub source: u8,
 }
 
 #[derive(Clone, Debug)]
@@ -27,6 +29,8 @@ pub struct Flight {
     pub airline: String,
     pub source: u8,
     pub stand: u8,
+    /// Nobody below knows the stand before this tick.
+    pub announced: u32,
     pub open: u32,
     pub close: u32,
     /// Bags of the day in the order they come down.
@@ -81,6 +85,7 @@ impl Flights {
                 airline: def.airline.clone(),
                 source: def.source,
                 stand: def.stand,
+                announced: 0,
                 open: seconds(def.open),
                 close: seconds(def.close),
                 arrivals: Vec::new(),
@@ -100,6 +105,8 @@ impl Flights {
         flight.active = true;
         flight.open = seconds(def.open);
         flight.close = seconds(def.close);
+        flight.announced =
+            def.announce.map_or(0, |before| flight.open.saturating_sub(seconds(before)));
         flight.arrivals = arrivals(content, id, seed, day);
         flight.next = 0;
         flight.loaded = 0;
@@ -125,6 +132,20 @@ impl Flights {
 
     pub fn airline(&self, id: u8) -> Option<&String> {
         self.list.get(id as usize).map(|flight| &flight.airline)
+    }
+
+    /// The gate of a flight, once it is on the board.
+    pub fn known_gate(&self, id: u8) -> Option<u8> {
+        let flight = self.list.get(id as usize)?;
+        (flight.active && self.now >= flight.announced).then_some(flight.stand)
+    }
+
+    /// Whether bags of a flight should not come to its gate yet: it opens in more than `lead`
+    /// seconds, or nobody knows which one it is.
+    pub fn is_waiting(&self, id: u8, lead: u32) -> bool {
+        let flight = self.get(id);
+        self.is_early(id)
+            && (self.now + seconds(lead) < flight.open || self.known_gate(id).is_none())
     }
 
     pub fn is_early(&self, id: u8) -> bool {
@@ -196,21 +217,11 @@ fn arrivals(content: &Content, id: u8, seed: u64, day: u32) -> Vec<Arrival> {
     let security = content.airport.security;
     let mut rng = Rng::stream(seed, &[1, u64::from(day), u64::from(id)]);
     let (first, last) = (seconds(def.checkin.0), seconds(def.checkin.1));
-    let total: u32 = def.mix.values().sum();
     let mut arrivals: Vec<Arrival> = (0..def.bags)
         .map(|_| {
             let span = last - first;
             let tick = first + (rng.below(span) + rng.below(span)) / 2;
-            let mut pick = rng.below(total);
-            let kind = def
-                .mix
-                .iter()
-                .find(|(_, share)| {
-                    let hit = pick < **share;
-                    pick = pick.wrapping_sub(**share);
-                    hit
-                })
-                .map_or(BagKind::Trolley, |(kind, _)| *kind);
+            let kind = pick_kind(def, &mut rng);
             let nature = content.bag(kind).nature;
             Arrival {
                 tick,
@@ -218,12 +229,37 @@ fn arrivals(content: &Content, id: u8, seed: u64, day: u32) -> Vec<Arrival> {
                 priority: rng.percent(def.priority),
                 flagged: security && (rng.percent(FLAGGED_PERCENT) || nature == Nature::Sealed),
                 team: false,
+                source: def.source,
             }
         })
         .collect();
+    for transfer in &def.transfers {
+        let first = seconds(transfer.at);
+        arrivals.extend((0..transfer.bags).map(|_| Arrival {
+            tick: first + rng.below(TRANSFER_TICKS),
+            kind: pick_kind(def, &mut rng),
+            priority: true,
+            flagged: false,
+            team: false,
+            source: transfer.source,
+        }));
+    }
     arrivals.sort_by_key(|arrival| arrival.tick);
     arrivals
 }
+
+fn pick_kind(def: &FlightDef, rng: &mut Rng) -> BagKind {
+    let mut pick = rng.below(def.mix.values().sum());
+    let hit = |(_, share): &(&BagKind, &u32)| {
+        let hit = pick < **share;
+        pick = pick.wrapping_sub(**share);
+        hit
+    };
+    def.mix.iter().find(hit).map_or(BagKind::Trolley, |(kind, _)| *kind)
+}
+
+/// All bags of an inbound plane are on the hatch within this time.
+const TRANSFER_TICKS: u32 = seconds(8);
 
 /// Share of bags a scanner sends to the second look.
 pub(crate) const FLAGGED_PERCENT: u32 = 6;

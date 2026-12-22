@@ -1,0 +1,264 @@
+//! What stands between a check-in hall and the way to the gates: scanners where the law wants
+//! them, a reader, and a bank of towers in which early bags wait.
+//!
+//! ```text
+//!                      +- tower - tower -+
+//!  hall - scanners - R S                 +--- to the gates
+//!                      +- tower - tower -+
+//! ```
+//!
+//! It is drawn once, running east, and turned to where the hall is.
+
+use sim::bag::Nature;
+use sim::grid::{Cell, Dir};
+use sim::part::{Config, PartKind, PartSpec};
+use sim::planner;
+use sim::rule::Rule;
+use sim::world::World;
+
+use crate::canvas::Canvas;
+use crate::screened::{self, Hall};
+
+/// Where the hall lies in the drawing.
+const ROW: i16 = 40;
+/// Column in which the lanes of the scanners meet.
+const BEHIND_SCANNERS: i16 = 9;
+/// Rows of the tower belts, counted from the hall. The body of a tower lies south of its belt.
+const TOWER_ROWS: [i16; 2] = [-3, 1];
+const TOWER_LENGTH: i16 = 4;
+/// Rows of the second and the third scanner, counted from the hall.
+const LANE_ROWS: [i16; 2] = [3, -3];
+const TOWER_DEPTH: i16 = 4;
+/// In one row.
+const MOST_TOWERS: usize = 6;
+/// Bags the bot trusts a tower with. Some come sooner than the average.
+pub const TOWER: usize = 90;
+
+#[derive(Clone, Copy, Debug)]
+pub struct Yard {
+    pub hall: usize,
+    pub belt: PartKind,
+    pub scanners: usize,
+    /// Whether there is room for one more on the right and on the left.
+    pub lanes: [bool; 2],
+    pub towers: usize,
+    /// How many of them fit on the left and on the right.
+    pub room: [usize; 2],
+    /// How long before the gate opens the towers let bags go.
+    pub lead: u32,
+}
+
+/// The parts, and the first cell behind them. The way on starts there in the direction of the hall.
+/// A way down keeps clear of what is `drawn` already.
+pub fn draw(world: &World, yard: Yard, drawn: &Canvas) -> (Vec<PartSpec>, Cell) {
+    let opening = &world.content.airport.sources[yard.hall];
+    let is_upstairs = opening.cell.is_upstairs();
+    let row = if is_upstairs { Cell::new(0, ROW).other_floor().y } else { ROW };
+    let turns = (opening.dir.index() + 4 - Dir::East.index()) % 4;
+    let turned = |specs: &[PartSpec]| planner::moved(specs, Cell::new(0, row), opening.cell, turns);
+    let mut canvas = Canvas::default();
+    let mut end = 1;
+    if world.content.airport.security {
+        end = BEHIND_SCANNERS + 1;
+        canvas.extend(scanners(world, yard, row));
+        canvas.put(PartSpec::new(yard.belt, Cell::new(BEHIND_SCANNERS, row), Dir::East));
+    }
+    canvas.put(PartSpec::new(PartKind::Reader, Cell::new(end, row), Dir::East));
+    end = bank(&mut canvas, yard, row, end + 1);
+    let mut below = row;
+    if is_upstairs {
+        let fragile = Hall::of(world, yard.hall, row).fragile;
+        let way_down = |x: i16| screened::way_down(yard.belt, (x, row), fragile);
+        let is_free = |x: &i16| {
+            let there = turned(&way_down(*x));
+            let mut cells = there.iter().flat_map(PartSpec::cells);
+            cells.all(|cell| world.layout.is_usable(cell) && drawn.at(cell).is_none())
+        };
+        // Past pillars and past the towers of a hall below.
+        let parting = (end..world.layout.size().0).find(is_free).unwrap_or(end);
+        canvas.lay(yard.belt, &[(end, row), (parting, row)]);
+        canvas.extend(way_down(parting));
+        end = parting + 3;
+        below = Cell::new(end, row).downstairs().y;
+    }
+    let marker = PartSpec::new(PartKind::Belt, Cell::new(end, below), Dir::East);
+    (turned(&canvas.finish()), turned(&[marker])[0].cell)
+}
+
+fn scanners(world: &World, yard: Yard, row: i16) -> Vec<PartSpec> {
+    let is_big = world.books.parts.contains(&PartKind::BigScanner)
+        && world.most(PartKind::BigScanner).is_none();
+    if is_big {
+        return big_eye(world, yard, row);
+    }
+    let mut hall = Hall::of(world, yard.hall, row);
+    let more = LANE_ROWS.into_iter().zip(yard.lanes).filter(|(_, free)| *free);
+    hall.lanes.extend(more.map(|(at, _)| row + at).take(yard.scanners.saturating_sub(1)));
+    let mut canvas = Canvas::default();
+    canvas.extend(screened::lanes(yard.belt, &hall));
+    canvas.finish()
+}
+
+/// One scanner that keeps up with the belt. What it does not like turns off to the left. Sealed
+/// bags leave before it and come back behind it, on the right.
+fn big_eye(world: &World, yard: Yard, row: i16) -> Vec<PartSpec> {
+    let belt = yard.belt;
+    let mut canvas = Canvas::default();
+    canvas.lay(belt, &[(1, row), (4, row)]);
+    canvas.put(PartSpec::new(PartKind::BigScanner, Cell::new(4, row), Dir::East));
+    canvas.lay(belt, &[(7, row), (BEHIND_SCANNERS, row)]);
+    // Two of them share the second look: one alone keeps the scanner waiting.
+    canvas.lay(belt, &[(5, row - 1), (5, row - 3), (6, row - 3)]);
+    canvas.put(PartSpec::new(PartKind::Splitter, Cell::new(5, row - 2), Dir::North));
+    for desk in [row - 2, row - 3] {
+        canvas.put(PartSpec::new(PartKind::SecondLook, Cell::new(6, desk), Dir::East));
+    }
+    canvas.lay(belt, &[(8, row - 3), (8, row)]);
+    let hall = Hall::of(world, yard.hall, row);
+    if let Some(kind) = hall.sealed {
+        let door = PartSpec::new(PartKind::Diverter, Cell::new(2, row), Dir::East);
+        canvas.put(door.with_rule(Rule::kind(kind)));
+        canvas.lay(belt, &[(2, row + 1), (2, row + 2), (8, row + 2), (8, row)]);
+    }
+    canvas.finish()
+}
+
+/// Shares the bags out over two rows of towers. Returns the first column behind it.
+fn bank(canvas: &mut Canvas, yard: Yard, row: i16, start: i16) -> i16 {
+    let counts = yard.rows();
+    let Some(deepest) = counts.into_iter().max().filter(|count| *count > 0) else { return start };
+    let belt = yard.belt;
+    let end = start + 1 + deepest as i16 * TOWER_LENGTH;
+    for (side, count) in TOWER_ROWS.into_iter().zip(counts).filter(|(_, count)| *count > 0) {
+        let at = row + side;
+        canvas.lay(belt, &[(start, row + side.signum()), (start, at), (start + 1, at)]);
+        for step in 0..count as i16 {
+            let cell = Cell::new(start + 1 + step * TOWER_LENGTH, at);
+            let mut tower = PartSpec::new(PartKind::Tower, cell, Dir::East);
+            if yard.lead > 0 {
+                tower.config = Config::Lead(yard.lead);
+            }
+            canvas.put(tower);
+        }
+        let behind = start + 1 + count as i16 * TOWER_LENGTH;
+        canvas.lay(belt, &[(behind, at), (end, at), (end, row)]);
+    }
+    let share = match counts {
+        [_, 0] => PartSpec::new(belt, Cell::new(start, row), Dir::North),
+        [0, _] => PartSpec::new(belt, Cell::new(start, row), Dir::South),
+        _ => PartSpec::new(PartKind::Splitter, Cell::new(start, row), Dir::East),
+    };
+    canvas.put(share);
+    canvas.put(PartSpec::new(belt, Cell::new(end, row), Dir::East));
+    end + 1
+}
+
+impl Yard {
+    /// Towers in each row, about as many on both sides.
+    fn rows(&self) -> [usize; 2] {
+        let mut counts = [0; 2];
+        for _ in 0..self.towers {
+            let free = (0..counts.len()).filter(|side| counts[*side] < self.room[*side]);
+            let Some(side) = free.min_by_key(|side| counts[*side]) else { break };
+            counts[side] += 1;
+        }
+        counts
+    }
+}
+
+/// On which sides of every hall there is room for another scanner. Halls next to each other
+/// share the ground between them, the one with more bags chooses first.
+pub fn lanes(world: &World) -> Vec<[bool; 2]> {
+    let sources = &world.content.airport.sources;
+    let mut taken: Vec<(usize, Dir, i16)> = Vec::new();
+    // How far to the right of the first opening, seen by the bags that come out.
+    let across = |opening: &sim::content::Opening| match opening.dir {
+        Dir::East => opening.cell.y,
+        Dir::West => -opening.cell.y,
+        Dir::South => -opening.cell.x,
+        Dir::North => opening.cell.x,
+    };
+    let mut halls: Vec<usize> = (0..sources.len()).filter(|hall| !sources[*hall].hatch).collect();
+    halls.sort_by_key(|hall| std::cmp::Reverse(bags(world, *hall)));
+    taken.extend(halls.iter().map(|hall| (*hall, sources[*hall].dir, across(&sources[*hall]))));
+    let mut lanes = vec![[false; 2]; sources.len()];
+    for hall in halls {
+        let opening = &sources[hall];
+        for (side, row) in LANE_ROWS.into_iter().enumerate() {
+            let at = across(opening) + row;
+            let is_free = taken.iter().all(|(other, dir, taken)| {
+                *other == hall || *dir != opening.dir || (taken - at).abs() >= LANE_ROWS[0]
+            });
+            if is_free {
+                lanes[hall][side] = true;
+                taken.push((hall, opening.dir, at));
+            }
+        }
+    }
+    lanes
+}
+
+/// How many towers fit on each side of every hall. Halls that lie close together share the
+/// ground between them.
+pub fn room(world: &World) -> Vec<[usize; 2]> {
+    let airport = &world.content.airport;
+    let start = if airport.security { BEHIND_SCANNERS + 3 } else { 3 };
+    let sources = &airport.sources;
+    let mut room = vec![[0; 2]; sources.len()];
+    let mut taken: Vec<(usize, Cell)> = Vec::new();
+    for (side, from) in TOWER_ROWS.into_iter().enumerate() {
+        for (hall, opening) in sources.iter().enumerate().filter(|(_, opening)| !opening.hatch) {
+            let turns = (opening.dir.index() + 4 - Dir::East.index()) % 4;
+            // Drawn running east with the belt behind it, then turned to where the hall is.
+            let ground = |step: usize| -> Vec<Cell> {
+                let x = start + step as i16 * TOWER_LENGTH;
+                let drawn: Vec<PartSpec> = (from..from + TOWER_DEPTH)
+                    .flat_map(|y| (x..=x + TOWER_LENGTH).map(move |x| Cell::new(x, y)))
+                    .map(|cell| PartSpec::new(PartKind::Belt, cell, Dir::East))
+                    .collect();
+                let there = planner::moved(&drawn, Cell::new(0, 0), opening.cell, turns);
+                there.into_iter().map(|spec| spec.cell).collect()
+            };
+            let is_free = |cell: &Cell| {
+                world.layout.is_usable(*cell)
+                    && !world.layout.is_low(*cell)
+                    && taken.iter().all(|(other, at)| *other == hall || at != cell)
+            };
+            let count = (0..MOST_TOWERS).take_while(|step| ground(*step).iter().all(is_free));
+            room[hall][side] = count.count();
+            taken.extend((0..room[hall][side]).flat_map(ground).map(|cell| (hall, cell)));
+        }
+    }
+    room
+}
+
+/// Bags that come from a hall tomorrow.
+pub fn bags(world: &World, hall: usize) -> usize {
+    let arrivals = world.flights.active().flat_map(|(_, flight)| &flight.arrivals);
+    arrivals.filter(|bag| usize::from(bag.source) == hall).count()
+}
+
+/// Most bags of a hall that wait for their gate at the same time.
+pub fn waiting(world: &World, hall: usize) -> usize {
+    let mut changes: Vec<(u32, isize)> = Vec::new();
+    for (_, flight) in world.flights.active() {
+        let mine = flight.arrivals.iter().filter(|bag| usize::from(bag.source) == hall);
+        for bag in mine.filter(|bag| bag.tick < flight.open) {
+            changes.extend([(bag.tick, 1), (flight.open, -1)]);
+        }
+    }
+    changes.sort_unstable();
+    let mut now = 0;
+    let counts = changes.into_iter().map(|(_, change)| {
+        now += change;
+        now
+    });
+    counts.max().unwrap_or(0).max(0) as usize
+}
+
+/// Whether some bag of the hall is too long for trays.
+pub fn has_long_bags(world: &World, hall: usize) -> bool {
+    let mine = world.flights.active().filter(|(_, flight)| usize::from(flight.source) == hall);
+    mine.flat_map(|(id, _)| world.content.airport.flights[usize::from(id)].mix.keys())
+        .any(|kind| world.content.bag(*kind).nature == Nature::Long)
+}

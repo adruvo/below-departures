@@ -31,11 +31,10 @@ const DOOR: i16 = 1;
 const SHARE: i16 = 2;
 const SCANNER: i16 = 4;
 const GATHER: i16 = 9;
-/// Columns of the way down: where instruments turn off, the slide, and the belt all bags from
-/// upstairs end on.
+/// Columns of the way down: where instruments turn off, and the belt all bags from upstairs end
+/// on.
 const PARTING: i16 = GATHER + 1;
-const SLIDE: i16 = GATHER + 2;
-const LANDING: i16 = GATHER + 4;
+const LANDING: i16 = PARTING + 3;
 /// Rows a lane needs: its own, two for the second look below. Lanes of a hall lie this far apart.
 const LANE_ROWS: i16 = 3;
 /// A lane more is worth its money when each of the others has more bags than this.
@@ -43,16 +42,34 @@ const BAGS_A_LANE: usize = 50;
 
 /// A check-in hall that is used today, with the rows of its lanes.
 #[derive(Clone, Debug)]
-struct Hall {
-    row: i16,
-    bags: usize,
-    lanes: Vec<i16>,
+pub struct Hall {
+    pub row: i16,
+    pub bags: usize,
+    pub lanes: Vec<i16>,
     /// The kind of its bags no scanner can see into, and the kind that must not slide.
-    sealed: Option<BagKind>,
-    fragile: Option<BagKind>,
+    pub sealed: Option<BagKind>,
+    pub fragile: Option<BagKind>,
 }
 
 impl Hall {
+    /// Check-in hall `id` with one lane, as if its opening was in `row`.
+    pub fn of(world: &World, id: usize, row: i16) -> Self {
+        let mine = || world.flights.active().filter(|(_, f)| f.source as usize == id);
+        let bags = mine().map(|(_, flight)| flight.arrivals.len()).sum();
+        let kind_of = |nature: Nature| {
+            let mut kinds =
+                mine().flat_map(|(id, _)| world.content.airport.flights[id as usize].mix.keys());
+            kinds.find(|kind| world.content.bag(**kind).nature == nature).copied()
+        };
+        Self {
+            row,
+            bags,
+            lanes: vec![row],
+            sealed: kind_of(Nature::Sealed),
+            fragile: kind_of(Nature::Fragile),
+        }
+    }
+
     fn is_upstairs(&self) -> bool {
         Cell::new(0, self.row).is_upstairs()
     }
@@ -86,22 +103,8 @@ pub fn draw(world: &World, style: Style) -> Vec<PartSpec> {
 fn halls(world: &World) -> Vec<Hall> {
     let sources = world.content.airport.sources.iter().enumerate();
     sources
-        .map(|(id, opening)| {
-            let mine = || world.flights.active().filter(|(_, f)| f.source as usize == id);
-            let bags = mine().map(|(_, flight)| flight.arrivals.len()).sum();
-            let kind_of = |nature: Nature| {
-                let mut kinds = mine()
-                    .flat_map(|(id, _)| world.content.airport.flights[id as usize].mix.keys());
-                kinds.find(|kind| world.content.bag(**kind).nature == nature).copied()
-            };
-            Hall {
-                row: opening.cell.y,
-                bags,
-                lanes: vec![opening.cell.y],
-                sealed: kind_of(Nature::Sealed),
-                fragile: kind_of(Nature::Fragile),
-            }
-        })
+        .filter(|(_, opening)| !opening.hatch)
+        .map(|(id, opening)| Hall::of(world, id, opening.cell.y))
         .filter(|hall| hall.bags > 0)
         .collect()
 }
@@ -140,16 +143,11 @@ fn with_lanes(world: &World, style: Style, halls: &[Hall]) -> Vec<PartSpec> {
     let end = ways.iter().map(|way| way.column).max().unwrap_or(start);
     let mut place = comb::branches(world, style, end + 1);
     for hall in halls {
-        place.extend(leg(style.main, &[(DOOR, hall.row), (SHARE, hall.row)]));
-        for lane in &hall.lanes {
-            place.extend(scanner_lane(style.main, *lane));
-        }
-        place.extend(share_out(style.main, hall));
-        if let Some(kind) = hall.sealed {
-            pass_by(&mut place, style.main, hall, kind);
-        }
+        place.extend(in_front(style.main, hall));
         if hall.is_upstairs() {
-            way_down(&mut place, style.main, hall);
+            gather(&mut place, style.main, hall);
+            place.extend(leg(style.main, &[(GATHER, hall.row), (PARTING, hall.row)]));
+            place.extend(way_down(style.main, (PARTING, hall.row), hall.fragile));
         } else if has_way_down {
             gather(&mut place, style.main, hall);
             place.extend(leg(style.main, &[(GATHER, hall.row), (LANDING, hall.row)]));
@@ -160,6 +158,26 @@ fn with_lanes(world: &World, style: Style, halls: &[Hall]) -> Vec<PartSpec> {
             put(&mut place, spec);
         }
     }
+    place
+}
+
+/// From the hall to where its lanes end, each for itself.
+fn in_front(belt: PartKind, hall: &Hall) -> Vec<PartSpec> {
+    let mut place = leg(belt, &[(DOOR, hall.row), (SHARE, hall.row)]);
+    for lane in &hall.lanes {
+        place.extend(scanner_lane(belt, *lane));
+    }
+    place.extend(share_out(belt, hall));
+    if let Some(kind) = hall.sealed {
+        pass_by(&mut place, belt, hall, kind);
+    }
+    place
+}
+
+/// All scanners of a hall. Its clean bags come together in its row.
+pub fn lanes(belt: PartKind, hall: &Hall) -> Vec<PartSpec> {
+    let mut place = in_front(belt, hall);
+    gather(&mut place, belt, hall);
     place
 }
 
@@ -240,21 +258,24 @@ fn gather(place: &mut Vec<PartSpec>, belt: PartKind, hall: &Hall) {
     }
 }
 
-/// The slide, and a lift beside it for what would break on it.
-fn way_down(place: &mut Vec<PartSpec>, belt: PartKind, hall: &Hall) {
-    gather(place, belt, hall);
-    let row = hall.row;
-    place.extend(leg(belt, &[(GATHER, row), (SLIDE, row)]));
-    place.push(PartSpec::new(PartKind::Spiral, Cell::new(SLIDE, row), Dir::East));
-    let Some(kind) = hall.fragile else { return };
-    let parting = PartSpec::new(PartKind::Diverter, Cell::new(PARTING, row), Dir::East);
-    put(place, parting.mirrored(true).with_rule(Rule::kind(kind)));
-    place.push(PartSpec::new(belt, Cell::new(PARTING, row - 1), Dir::East));
-    let lift = Cell::new(SLIDE, row - 1);
+/// The slide, and a lift beside it for what would break on it. It starts at `(x, row)`, all bags
+/// come out three columns further downstairs.
+pub fn way_down(belt: PartKind, (x, row): (i16, i16), fragile: Option<BagKind>) -> Vec<PartSpec> {
+    let slide = x + 1;
+    let parting = PartSpec::new(PartKind::Diverter, Cell::new(x, row), Dir::East);
+    let mut place = vec![PartSpec::new(PartKind::Spiral, Cell::new(slide, row), Dir::East)];
+    let Some(kind) = fragile else {
+        place.push(PartSpec::new(belt, parting.cell, Dir::East));
+        return place;
+    };
+    place.push(parting.mirrored(true).with_rule(Rule::kind(kind)));
+    place.push(PartSpec::new(belt, Cell::new(x, row - 1), Dir::East));
+    let lift = Cell::new(slide, row - 1);
     place.push(PartSpec::new(PartKind::Lift, lift, Dir::East));
     // Next to the end of the slide, wherever the main belt is.
     let below = lift.downstairs().y;
-    place.extend(leg(belt, &[(SLIDE + 1, below), (LANDING, below), (LANDING, below + 1)]));
+    place.extend(leg(belt, &[(slide + 1, below), (x + 3, below), (x + 3, below + 1)]));
+    place
 }
 
 /// Leads bags of a kind around all scanners of their hall, above its first lane.

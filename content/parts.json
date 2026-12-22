@@ -15,5 +15,11 @@
   "lift": { "cost": 320, "energy": 14 },
   "spiral": { "cost": 220, "energy": 0 },
   "chute": { "cost": 0, "energy": 0 },
-  "source": { "cost": 0, "energy": 0 }
+  "source": { "cost": 0, "energy": 0 },
+  "tower": { "cost": 1500, "energy": 30 },
+  "cart_start": { "cost": 600, "energy": 20 },
+  "cart_end": { "cost": 200, "energy": 0 },
+  "big_scanner": { "cost": 5200, "energy": 90 },
+  "goods_lift": { "cost": 2800, "energy": 40 },
+  "hatch": { "cost": 0, "energy": 0 }
 }

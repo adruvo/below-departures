@@ -20,6 +20,7 @@ func test_words_for_every_kind_of_rule() -> void:
 		tr("RULE_PRIORITY"): {"by": "class", "class": "priority"},
 		tr("BAG_PRAM"): {"by": "kind", "kind": "pram"},
 		tr("STATUS_LATE"): {"by": "status", "status": "late"},
+		"gate 1, 3": {"by": "gate", "gates": [0, 2]},
 		"?": {"by": "none"},
 	}
 	for words: String in rules:
@@ -33,6 +34,5 @@ func test_sentences() -> void:
 	rule["except"] = true
 	assert_str(plain).contains("PH")
 	assert_str(RuleText.sentence(airport, rule)).is_not_equal(plain)
-	assert_str(RuleText.sentence(airport, {"by": "flight", "flights": []})).is_equal(
-		tr("RULE_SENTENCE_NONE")
-	)
+	for empty: Dictionary in [{"by": "flight", "flights": []}, {"by": "gate", "gates": []}]:
+		assert_str(RuleText.sentence(airport, empty)).is_equal(tr("RULE_SENTENCE_NONE"))

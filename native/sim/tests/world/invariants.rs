@@ -13,7 +13,7 @@ use sim::trouble::{TroubleKind, Troubles};
 use sim::world::{Time, World};
 use sim::{Command, CommandError};
 
-const KINDS: [PartKind; 14] = [
+const KINDS: [PartKind; 17] = [
     PartKind::Belt,
     PartKind::FastBelt,
     PartKind::ExpressBelt,
@@ -28,6 +28,9 @@ const KINDS: [PartKind; 14] = [
     PartKind::LostFound,
     PartKind::Lift,
     PartKind::Spiral,
+    PartKind::Tower,
+    PartKind::BigScanner,
+    PartKind::GoodsLift,
 ];
 
 /// A step of a player who has no plan at all.
@@ -35,6 +38,8 @@ const KINDS: [PartKind; 14] = [
 enum Whim {
     Drag { kind: PartKind, from: Cell, to: Cell, bend: bool },
     Machine { kind: PartKind, cell: Cell, dir: Dir, mirror: bool },
+    Cart { from: Cell, to: Cell, turns: usize },
+    Lead { cell: Cell, seconds: u32 },
     Ring { from: Cell, to: Cell, clockwise: bool },
     Remove { cells: Vec<Cell> },
     First { cell: Cell, side: Option<Side> },
@@ -64,6 +69,7 @@ fn rule() -> impl Strategy<Value = Rule> {
     let condition = prop_oneof![
         Just(Condition::None),
         (0u8..2).prop_map(|flight| Condition::Flight { flights: vec![flight] }),
+        (0u8..3).prop_map(|gate| Condition::Gate { gates: vec![gate] }),
         Just(Condition::Status { status: Status::Unread }),
         Just(Condition::Status { status: Status::Late }),
         (10u32..60).prop_map(|seconds| Condition::TimeLeft { seconds }),
@@ -87,6 +93,9 @@ fn whim() -> impl Strategy<Value = Whim> {
             .prop_map(|(kind, cell, dir, mirror)| Whim::Machine { kind, cell, dir, mirror }),
         1 => (cell(), cell(), any::<bool>())
             .prop_map(|(from, to, clockwise)| Whim::Ring { from, to, clockwise }),
+        2 => (cell(), cell(), 0usize..4)
+            .prop_map(|(from, to, turns)| Whim::Cart { from, to, turns }),
+        1 => (cell(), 0u32..70).prop_map(|(cell, seconds)| Whim::Lead { cell, seconds }),
         2 => prop::collection::vec(cell(), 1..6).prop_map(|cells| Whim::Remove { cells }),
         1 => (cell(), side).prop_map(|(cell, side)| Whim::First { cell, side }),
         2 => (cell(), rule()).prop_map(|(cell, rule)| Whim::Rule { cell, rule }),
@@ -111,6 +120,13 @@ fn follow(world: &mut World, whim: &Whim) {
         Whim::Ring { from, to, clockwise } => {
             let place = planner::ring(*from, beside(*from, *to), *clockwise);
             Command::Edit { remove: Vec::new(), place }
+        }
+        Whim::Cart { from, to, turns } => {
+            let place = planner::cart(*from, beside(*from, *to), *turns);
+            Command::Edit { remove: Vec::new(), place }
+        }
+        Whim::Lead { cell, seconds } => {
+            Command::Configure { cell: *cell, config: Config::Lead(*seconds) }
         }
         Whim::Remove { cells } => {
             let there = |cell: &Cell| world.layout.at(*cell).is_some();
@@ -310,7 +326,8 @@ fn broken_saves_are_refused_not_loaded() {
     overlapping.parts.push(copy.clone());
     overlapping.parts.last_mut().unwrap().spec.dir = copy.spec.dir.back();
     assert_eq!(load(overlapping), LoadError::Damaged("parts overlap"));
-    let newer = world.to_json().replacen("\"version\":2", "\"version\":99", 1);
+    let version = format!("\"version\":{}", sim::save::VERSION);
+    let newer = world.to_json().replacen(&version, "\"version\":99", 1);
     let error = World::from_json(Arc::clone(&content), &newer).map(|_| ()).unwrap_err();
     assert_eq!(error, LoadError::TooNew(99));
     assert!(matches!(

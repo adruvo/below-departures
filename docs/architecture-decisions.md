@@ -63,3 +63,12 @@ undo, saves and replays work on both floors without knowing about them, old save
 valid, and a belt can never lead to the other floor by accident. Only the parts that join floors, the
 heights in `geometry` and the class `Floors` in the view know the number. Consequence: whoever turns a
 cell into a place must ask `Floors`, and a third floor would be one more offset.
+
+## 12. The bot has a mind
+`prover::bot::Mind` says which machines a bot may think of: only the comb, only one idea of
+`machine::Idea`, or all of them. Contracts are proved with all, the conditions of depth.md with one at a
+time. That is how "the comb must not win" can be a test and not an opinion.
+
+## 13. What an airport forbids is data
+Low ceilings, power limits, cold halls, late gates, hatches and works are fields of the airport file. The
+rules know the field and never the name of an airport.

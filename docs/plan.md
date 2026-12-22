@@ -42,16 +42,14 @@ Done so far:
 
 Open:
 
-- "thousands of bags on screen" is just true: Costa Mirage holds 1,800 to 2,100 bags at once, Alpine Halt
-  and Old Harbour City about a thousand
-- the bot wins every bag at Costa Mirage: too easy for a machine, unknown for people
+- the depth rules of [depth.md](depth.md) are in, with bots that prove them; nobody but bots has tried them
 - money piles up in the last days of Alpine Halt, Costa Mirage and Old Harbour City (numbers in
-  gdd.md); it needs something worth buying
-- a career at Old Harbour City takes up to 90 minutes at 1x: long, if a player does not speed it up
-- Fogmoor International, Dune Gate Hub, Aurora North,
-  Meridian Intercontinental, each with its new idea (see gdd.md)
-- express cart
-- power limit
+  gdd.md); the works of the later airports are in the rules but have no page to buy them yet
+- the first days of all airports show much empty floor
+- Fogmoor International, Dune Gate Hub, Aurora North and Meridian Intercontinental can be played and are
+  proved by the bots; their pictures, the way from one to the next and the end of the game need work
+- the check-in halls of Meridian stand on grass
+- the whole campaign has not been timed; the target is about 20 hours
 
 ## Milestone 3: a game that lasts
 

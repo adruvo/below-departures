@@ -354,6 +354,8 @@ name 1.5; all grow with camera distance so they stay readable.
 - Night pages and reports: large centred dialog (radius 12, 48 margin, 45% shadow), yellow section
   heads, a big number, yellow tip card ("One thing for tomorrow"), cards with a yellow focus ring
   for contracts.
+- The picture stands still in ordinary play: no camera shake, sway or freeze for anything (rule and
+  its one exception in gdd.md). Celebrations and warnings move things in the world, never the camera.
 - Motion (`src/core/juice.gd`): pop 0.22 s with back ease from 0.8, punch 0.18 s, fades 0.2 s, slide
   in 0.28 s cubic out; main menu slides in 0.4 s from 60 px left over a slowly swaying camera;
   scene fades 0.22 s (half with reduced motion); report percentage counts up. Reduced motion makes
@@ -417,6 +419,7 @@ Take every shot with `tools/autoplay.cmd` at 1920 x 1080 and again at 1280 x 800
 
 ### Every milestone
 
+- Does the camera stay where the player left it through jams, alarms, trouble and departures?
 - One look at the frame says "airport, bags, machine underneath" without reading text.
 - The flights are the brightest saturated things in the pit; machines, racks and coats are not.
 - Two flights below at the same time can be told apart at the play distance, also through a

@@ -171,7 +171,9 @@ fn wait_together(world: &World, flights: &[u8]) -> bool {
 /// The check-in halls that are used today, from north to south, whatever floor they are on.
 fn halls(world: &World) -> Vec<usize> {
     let sources = &world.content.airport.sources;
-    let used = |hall: &usize| world.flights.active().any(|(_, f)| f.source as usize == *hall);
+    let used = |hall: &usize| {
+        !sources[*hall].hatch && world.flights.active().any(|(_, f)| f.source as usize == *hall)
+    };
     let mut halls: Vec<usize> = (0..sources.len()).filter(used).collect();
     halls.sort_by_key(|hall| sources[*hall].cell.downstairs().y);
     halls
@@ -255,11 +257,22 @@ pub fn branches(world: &World, style: Style, start: i16) -> Vec<PartSpec> {
                 put(&mut place, over.mirrored(true));
             }
             let turn_off = PartSpec::new(PartKind::Diverter, Cell::new(x, row), Dir::East);
-            let rule = Rule::flights(group.flights.clone());
+            let rule = rule(world, &gate, group);
             put(&mut place, turn_off.mirrored(true).with_rule(rule));
         }
     }
     place
+}
+
+/// By flight, or by gate where the board tells the gates only when the bags are below already.
+fn rule(world: &World, gate: &Gate, group: &Group) -> Rule {
+    if world.flights.active().all(|(_, flight)| flight.announced == 0) {
+        return Rule::flights(group.flights.clone());
+    }
+    let stands = world.content.airport.stands.iter();
+    Rule::gates(
+        stands.enumerate().filter(|(_, s)| s.cell.x == gate.x).map(|(id, _)| id as u8).collect(),
+    )
 }
 
 fn main_belt(style: Style, row: i16, start: i16, first_gate: i16, end: i16) -> Vec<PartSpec> {
@@ -277,7 +290,7 @@ fn main_belt(style: Style, row: i16, start: i16, first_gate: i16, end: i16) -> V
 
 /// Racks beside each other that share the bags which come up in column `feed`.
 #[derive(Clone, Debug)]
-struct Fan {
+pub struct Fan {
     gate: i16,
     feed: i16,
     early: usize,
@@ -287,23 +300,36 @@ struct Fan {
 }
 
 impl Fan {
+    /// The only fan of the gate in column `x`, as wide as `place` leaves room for it.
+    pub fn alone(world: &World, place: &[PartSpec], style: Style, x: i16) -> Self {
+        let taken = taken_columns(place, style);
+        let around = (1..=MOST_ON_A_SIDE).flat_map(|step| [x - step, x + step]);
+        let columns =
+            std::iter::once(x).chain(around.filter(|x| is_open(world, style, &taken, *x)));
+        Self { gate: x, feed: x, early: usize::MAX, columns: columns.collect(), built: 0 }
+    }
+
     fn shortage(&self, style: Style) -> usize {
         self.early.saturating_sub(self.built * RACK * style.depth as usize)
     }
 }
 
+/// Columns between the main belts and the gates in which something stands.
+fn taken_columns(place: &[PartSpec], style: Style) -> BTreeSet<i16> {
+    let rows = GATHER..=style.share_row();
+    let cells = place.iter().flat_map(PartSpec::cells);
+    cells.filter(|cell| rows.contains(&cell.y)).map(|cell| cell.x).collect()
+}
+
+fn is_open(world: &World, style: Style, taken: &BTreeSet<i16>, x: i16) -> bool {
+    let mut rows = GATHER..=style.share_row();
+    !taken.contains(&x) && rows.all(|y| world.layout.is_usable(Cell::new(x, y)))
+}
+
 /// Fans may grow into columns where `place` has nothing yet.
 fn fans(world: &World, place: &[PartSpec], style: Style) -> Vec<Fan> {
-    let rows = GATHER..=style.share_row();
-    let taken: BTreeSet<i16> = place
-        .iter()
-        .flat_map(PartSpec::cells)
-        .filter(|cell| rows.contains(&cell.y))
-        .map(|cell| cell.x)
-        .collect();
-    let is_free = |x: &i16| {
-        !taken.contains(x) && rows.clone().all(|y| world.layout.is_usable(Cell::new(*x, y)))
-    };
+    let taken = taken_columns(place, style);
+    let is_free = |x: &i16| is_open(world, style, &taken, *x);
     let can_share = world.books.parts.contains(&PartKind::Splitter);
     let most = if can_share { MOST_ON_A_SIDE } else { 0 };
     let mut fans = Vec::new();
@@ -334,7 +360,17 @@ fn fans(world: &World, place: &[PartSpec], style: Style) -> Vec<Fan> {
 
 /// Adds racks where most bags have to wait, as many as there is money for.
 pub fn with_fans(world: &World, place: Vec<PartSpec>, style: Style) -> Vec<PartSpec> {
-    let mut fans = fans(world, &place, style);
+    let fans = fans(world, &place, style);
+    grow(world, place, fans, style)
+}
+
+/// Lets the fans grow where most bags have to wait.
+pub fn grow(
+    world: &World,
+    place: Vec<PartSpec>,
+    mut fans: Vec<Fan>,
+    style: Style,
+) -> Vec<PartSpec> {
     let mut best = place.clone();
     loop {
         let open = (0..fans.len()).filter(|index| fans[*index].built < fans[*index].columns.len());

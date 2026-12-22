@@ -18,7 +18,9 @@
   the properties (proptest): no bag is lost or doubled, the same commands give the same day, a save goes
   on exactly like the original, undo restores the layout.
 - `native/prover/tests/snapshot.rs`: threads that share a big picture leave no bag out.
-- `native/prover/tests/contracts.rs`: the solver bot plays each airport with money, stamps and
+- `native/prover/tests/campaign`: `contracts.rs` proves every contract, the rest holds the hard
+  conditions of [depth.md](depth.md): where a plain comb must fail and which machines must win. About six
+  minutes in release. The solver bot plays each airport with money, stamps and
   unlocks as a player has them, reaches the target of every contract and prints how long it took.
   To win one certain contract it plays in two ways, growing with everything else first or keeping
   room for it: one of them has to succeed.
@@ -64,7 +66,7 @@ word makes the bot sign that one as soon as it is offered; `room` after it keeps
 
 `-- --shot=FILE` takes one picture of an airport the bot built, at any hour and from any side, for
 example `airport=alpine_halt day=4 seconds=trouble+8`, eight seconds into the trouble of that day. All
-options are in `tools/shot.gd`.
+options are in `tools/shot.gd`. Days end when the last plane has left, so `seconds` has to lie before that.
 
 ## Picture, speed
 

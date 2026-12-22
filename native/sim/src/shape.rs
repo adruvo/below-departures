@@ -57,8 +57,22 @@ pub fn lanes(layout: &Layout, id: PartId) -> Vec<Lane> {
     match spec.kind {
         kind if kind.is_belt() => belt_lanes(layout, spec),
         PartKind::SorterTrack | PartKind::SorterExit => track_lanes(layout, spec),
-        PartKind::Scanner => scanner_lanes(layout, spec),
+        PartKind::Scanner | PartKind::BigScanner => scanner_lanes(layout, spec),
         PartKind::SecondLook => long_lanes(spec, TILE),
+        PartKind::Tower => long_lanes(spec, 2 * TILE),
+        PartKind::GoodsLift => goods_lift_lanes(spec),
+        PartKind::CartStart => vec![Lane::new(
+            IN_BACK,
+            across(spec.cell, spec.dir.back()),
+            Some(spec.entries()[0]),
+            None,
+        )],
+        PartKind::CartEnd => vec![Lane::new(
+            OUT_FRONT,
+            across(spec.cell.step(spec.dir), spec.dir.back()),
+            None,
+            Some(spec.exits()[0]),
+        )],
         PartKind::Store => store_lanes(spec),
         PartKind::Lift => lift_lanes(spec),
         PartKind::Spiral => spiral_lanes(spec),
@@ -82,7 +96,7 @@ pub fn lanes(layout: &Layout, id: PartId) -> Vec<Lane> {
             Some(spec.entries()[0]),
             None,
         )],
-        PartKind::Source => vec![Lane::new(
+        PartKind::Source | PartKind::Hatch => vec![Lane::new(
             OUT_FRONT,
             Piece::straight(
                 raised(edge(spec.cell, spec.dir.back()), 0.6),
@@ -112,6 +126,15 @@ fn lift_lanes(spec: &PartSpec) -> Vec<Lane> {
     vec![
         Lane::new(IN_BACK, cabin, Some(entry), None),
         Lane::new(OUT_FRONT, step, None, Some(front)),
+    ]
+}
+
+/// Onto the platform on one floor, off it on the other.
+fn goods_lift_lanes(spec: &PartSpec) -> Vec<Lane> {
+    let (entry, front) = (spec.entries()[0], spec.exits()[0]);
+    vec![
+        Lane::new(IN_BACK, across(entry.cell, entry.side), Some(entry), None),
+        Lane::new(OUT_FRONT, across(front.cell, spec.dir.back()), None, Some(front)),
     ]
 }
 

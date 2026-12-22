@@ -1,30 +1,25 @@
-//! Every contract in the game can be won, and every airport can be finished.
+//! Every contract in the game can be won.
 
-use std::path::Path;
 use std::sync::Arc;
 use std::thread;
 
-use prover::bot::{self, Wish};
-use sim::content::Content;
+use prover::bot::{self, Mind, Wish};
 
+use crate::content;
+
+/// What a small airport of the second half has to spend when its contracts come up.
+const PURSE: u32 = 40_000;
+/// The same at Meridian, where the land alone costs more than half of it.
+const BIG_PURSE: u32 = 160_000;
 /// Days within which the bot has to reach every goal.
 const DAYS: u32 = 16;
-
-fn content(airport: &str) -> Arc<Content> {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
-    let read = |path: &str| std::fs::read_to_string(root.join(path)).expect("content files exist");
-    let airport = read(&format!("airports/{airport}.json"));
-    let content =
-        Content::parse(&read("parts.json"), &read("bags.json"), &read("airlines.json"), &airport);
-    Arc::new(content.expect("content is valid"))
-}
 
 fn each_contract_is_met(airport: &str, seed: u64) {
     let content = content(airport);
     let is_never_won = |contract: &&str| {
         let is_won = |keeps_room: &bool| {
             let wish = Wish { contract, keeps_room: *keeps_room };
-            let career = bot::play(Arc::clone(&content), seed, Some(wish), DAYS);
+            let career = bot::play(Arc::clone(&content), seed, Some(wish), Mind::Open, DAYS);
             let mut reports = career.reports.iter().flat_map(|report| &report.contracts);
             reports.any(|report| report.contract == *contract && report.met)
         };
@@ -69,11 +64,43 @@ fn every_contract_of_old_harbour_can_be_won() {
     each_contract_is_met("old_harbour", 2);
 }
 
+/// The second half has too many contracts for a career each. One night and one day have to do:
+/// everything is unlocked, the purse is an ordinary one, and nothing else is signed.
+fn each_contract_can_be_met_alone(airport: &str, purse: u32) {
+    let whole = content(airport);
+    let is_missed = |contract: &str| {
+        let mut content = (*whole).clone();
+        content.airport.money = purse;
+        content.airport.signed = vec![contract.to_owned()];
+        let unlocks = content.airport.unlocks.concat();
+        content.airport.parts.extend(unlocks);
+        let career = bot::play(Arc::new(content), 1, None, Mind::Open, 1);
+        let mut met = career.reports.iter().flat_map(|report| &report.contracts);
+        !met.any(|report| report.contract == contract && report.met)
+    };
+    let missed: Vec<&str> = thread::scope(|scope| {
+        let contracts = whole.airport.contracts.iter().map(|contract| contract.id.as_str());
+        let days: Vec<_> = contracts
+            .map(|contract| scope.spawn(move || is_missed(contract).then_some(contract)))
+            .collect();
+        days.into_iter().filter_map(|day| day.join().expect("the bot plays on")).collect()
+    });
+    assert!(missed.is_empty(), "{airport}: never on target: {missed:?}");
+}
+
 #[test]
-fn all_airports_can_be_finished() {
+fn every_contract_of_the_second_half_can_be_won() {
+    each_contract_can_be_met_alone("fogmoor", PURSE);
+    each_contract_can_be_met_alone("dune_gate", PURSE);
+    each_contract_can_be_met_alone("aurora_north", PURSE);
+    each_contract_can_be_met_alone("meridian", BIG_PURSE);
+}
+
+#[test]
+fn the_first_half_can_be_finished() {
     for airport in ["puddleton", "alpine_halt", "costa_mirage", "old_harbour"] {
         for seed in 1..=5 {
-            let career = bot::play(content(airport), seed, None, DAYS);
+            let career = bot::play(content(airport), seed, None, Mind::Open, DAYS);
             for report in &career.reports {
                 let met = report.contracts.iter().filter(|contract| contract.met).count();
                 println!(

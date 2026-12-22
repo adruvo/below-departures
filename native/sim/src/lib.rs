@@ -30,6 +30,7 @@ pub mod node;
 mod old_save;
 pub mod part;
 pub mod planner;
+pub mod quiet;
 pub mod replay;
 pub mod report;
 pub mod ring;
@@ -41,6 +42,7 @@ pub mod snapshot;
 pub mod tip;
 pub mod trouble;
 pub mod units;
+pub mod works;
 pub mod world;
 
 pub use command::{Command, CommandError};

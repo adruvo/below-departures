@@ -1,0 +1,136 @@
+//! Building works, gifts from the airport before, and hours that can be skipped.
+
+use crate::table::{Table, at, bare, flight};
+use sim::content::{Content, Opening, Transfer};
+use sim::grid::{Area, Cell, Dir};
+use sim::part::PartKind;
+use sim::works::{Gift, Gives, WorkDef};
+use sim::{Command, CommandError};
+
+fn with(works: Vec<(&str, Gives)>) -> Content {
+    let mut content = bare();
+    content.airport.works = works
+        .into_iter()
+        .map(|(id, gives)| WorkDef { id: id.into(), cost: 1000, after: None, gives })
+        .collect();
+    content
+}
+
+fn build(table: &mut Table, work: &str) -> Result<(), CommandError> {
+    table.world.apply(Command::Build { work: work.into() })
+}
+
+#[test]
+fn a_work_is_paid_once_and_waits_for_the_one_before() {
+    let mut content = with(vec![("dome", Gives::Look), ("lights", Gives::Look)]);
+    content.airport.works[1].after = Some("dome".into());
+    content.airport.money = 2500;
+    let mut table = Table::new(content);
+    assert_eq!(build(&mut table, "lights"), Err(CommandError::NotOffered));
+    assert_eq!(build(&mut table, "dome"), Ok(()));
+    assert_eq!(build(&mut table, "dome"), Err(CommandError::NothingThere));
+    assert_eq!(build(&mut table, "lights"), Ok(()));
+    assert_eq!(table.world.books.money, 500);
+}
+
+#[test]
+fn a_stand_can_be_used_once_it_is_built() {
+    let mut table = Table::new(with(vec![("pier", Gives::Stand { stand: 4 })]));
+    let go = Command::MoveFlight { flight: 0, stand: 4 };
+    assert_eq!(table.world.check(&go), Err(CommandError::NothingThere));
+    build(&mut table, "pier").unwrap();
+    assert_eq!(table.world.apply(go), Ok(()));
+}
+
+#[test]
+fn a_wing_takes_half_of_the_bags_of_a_hall() {
+    let mut table = Table::new(with(vec![("wing", Gives::Wing { source: 2, hall: 0 })]));
+    build(&mut table, "wing").unwrap();
+    table.open();
+    table.run_until(|world| world.flights.get(1).next == 24);
+    assert!(table.world.queues[2].len() >= 20);
+}
+
+#[test]
+fn a_machine_there_is_only_one_of_can_be_bought() {
+    let mut content = with(vec![("big_eye", Gives::Machine { part: PartKind::BigScanner })]);
+    content.airport.parts.retain(|kind| *kind != PartKind::BigScanner);
+    content.airport.most.insert(PartKind::BigScanner, 0);
+    let mut table = Table::new(content);
+    let eye = |x| Command::Edit {
+        remove: Vec::new(),
+        place: vec![at(PartKind::BigScanner, x, 8, Dir::East)],
+    };
+    assert_eq!(table.world.check(&eye(4)), Err(CommandError::Locked));
+    build(&mut table, "big_eye").unwrap();
+    assert_eq!(table.world.apply(eye(4)), Ok(()));
+    assert_eq!(table.world.check(&eye(10)), Err(CommandError::OnlyOne));
+}
+
+#[test]
+fn the_radar_and_the_crew_give_time() {
+    let gives = [("radar", Gives::Radar { seconds: 5 }), ("crew", Gives::Crew { seconds: 6 })];
+    let mut content = with(gives.to_vec());
+    content.airport.sources.push(Opening { cell: Cell::new(12, 0), dir: Dir::South, hatch: true });
+    let source = content.airport.sources.len() as u8 - 1;
+    let ph = flight(&mut content, "PH");
+    ph.announce = Some(10);
+    ph.transfers = vec![Transfer { source, at: 40, bags: 5 }];
+    let mut table = Table::new(content);
+    let hatch = |table: &Table| {
+        let bags = table.world.flights.get(0).arrivals.iter();
+        bags.filter(|bag| bag.source == source).map(|bag| bag.tick).min().unwrap()
+    };
+    let (gate, first) = (table.world.flights.get(0).announced, hatch(&table));
+    build(&mut table, "radar").unwrap();
+    build(&mut table, "crew").unwrap();
+    assert_eq!(table.world.flights.get(0).announced, gate - 100);
+    assert_eq!(hatch(&table), first - 120);
+}
+
+#[test]
+fn gifts_come_before_the_first_morning() {
+    let mut content = with(vec![]);
+    content.airport.parcels[0].area = Area { x: 0, y: 0, w: 20, h: 13 };
+    content
+        .airport
+        .parcels
+        .push(sim::content::Parcel { area: Area { x: 20, y: 0, w: 10, h: 13 }, cost: 900 });
+    content.airport.most.insert(PartKind::Tower, 0);
+    let mut table = Table::new(content);
+    let take = |gift| Command::Take { gift };
+    table.world.apply(take(Gift::Land)).unwrap();
+    assert!(table.world.layout.owns_parcel(1));
+    assert_eq!(table.world.check(&take(Gift::Land)), Err(CommandError::NotOffered));
+    table.world.apply(take(Gift::Machine { part: PartKind::Tower })).unwrap();
+    assert_eq!(table.world.most(PartKind::Tower), Some(1));
+    assert_eq!(table.world.check(&take(Gift::Stamp)), Err(CommandError::NotOffered));
+    let replay = table.world.replay();
+    let again = replay.run(std::sync::Arc::clone(&table.world.content)).unwrap();
+    assert_eq!(again.to_json(), table.world.to_json());
+    table.open();
+    assert_eq!(table.world.check(&take(Gift::Stamp)), Err(CommandError::NotNow));
+}
+
+#[test]
+fn quiet_hours_end_just_before_something_happens() {
+    let mut content = bare();
+    for (code, checkin, open, close) in [("PH", (20, 30), 40, 70), ("GG", (120, 130), 140, 170)] {
+        let flight = flight(&mut content, code);
+        (flight.checkin, flight.open, flight.close) = (checkin, open, close);
+    }
+    let mut table = Table::new(content);
+    table.belts(PartKind::Belt, &[(1, 5), (8, 5), (8, 1)]);
+    assert_eq!(table.world.quiet_ticks(), None, "at night");
+    table.open();
+    let first = table.world.quiet_ticks().unwrap();
+    assert!((19 * 20..32 * 20).contains(&first), "{first}");
+    table.run(first + 40);
+    assert_eq!(table.world.quiet_ticks(), None, "bags are on their way");
+    table.run_until(|world| world.flights.now > 80 * 20);
+    let second = table.world.quiet_ticks().unwrap();
+    table.run(second);
+    assert_eq!(table.world.bags.len(), 0);
+    table.run(60);
+    assert!(table.world.flights.get(1).next > 0);
+}

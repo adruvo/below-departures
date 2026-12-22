@@ -14,5 +14,18 @@
   "harbour_hopper": { "name": "Harbour Hopper", "color": "2f6f6a" },
   "grand_opera_air": { "name": "Grand Opera Air", "color": "9b2c3f" },
   "embassy_wings": { "name": "Embassy Wings", "color": "23395b" },
-  "fishwife_freight": { "name": "Fishwife Freight", "color": "5a7d8c" }
+  "fishwife_freight": { "name": "Fishwife Freight", "color": "5a7d8c" },
+  "moor_air": { "name": "Moor Air", "color": "6b4a7a" },
+  "capital_union": { "name": "Capital Union", "color": "1f5f4a" },
+  "bracken_mail": { "name": "Bracken Mail", "color": "b5792a" },
+  "caravan_air": { "name": "Caravan Air", "color": "c9822b" },
+  "lattice_wings": { "name": "Lattice Wings", "color": "0f8f9c" },
+  "oasis_link": { "name": "Oasis Link", "color": "2f9e5b" },
+  "falcon_express": { "name": "Falcon Express", "color": "7a2f2f" },
+  "polar_post": { "name": "Polar Post", "color": "3a6ea5" },
+  "midnight_sun": { "name": "Midnight Sun Air", "color": "f2a03d" },
+  "icebreaker_air": { "name": "Icebreaker Air", "color": "c8452f" },
+  "meridian_air": { "name": "Meridian Air", "color": "1d2f7a" },
+  "orbit_line": { "name": "Orbit Line", "color": "6d5bd0" },
+  "golden_mean": { "name": "Golden Mean", "color": "c79a2b" }
 }

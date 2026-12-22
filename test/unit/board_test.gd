@@ -62,6 +62,19 @@ func test_a_gate_can_be_changed_at_night_only() -> void:
 	assert_bool(_board.stand_button(0).disabled).is_true()
 
 
+func test_a_gate_that_nobody_knows_is_a_question_mark() -> void:
+	var fogmoor: Airport = Airport.open("fogmoor", 3)
+	fogmoor.order({"do": "open_day"})
+	var state: Dictionary = fogmoor.sim.flights()[0]
+	var row: FlightRow = auto_free(FlightRow.create(fogmoor, state))
+	assert_str(row.stand_button().text).is_equal("?")
+	fogmoor.run(int(Fields.number(state, "open")))
+	for later: Dictionary in fogmoor.sim.flights():
+		if later["id"] == state["id"]:
+			row.refresh(later)
+	assert_str(row.stand_button().text).is_not_equal("?")
+
+
 func test_every_status_fits_on_the_flaps_in_both_languages() -> void:
 	var before: String = TranslationServer.get_locale()
 	for locale: String in ["en", "sk"]:

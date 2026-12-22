@@ -13,6 +13,7 @@ use crate::grid::Cell;
 use crate::part::PartKind;
 use crate::report::{ContractReport, Report, Tally, contract_percent, flight_reports, medals};
 use crate::rng::Rng;
+use crate::works::Gift;
 
 /// Contracts and unlocks are offered in threes.
 pub const OFFERS: usize = 3;
@@ -50,6 +51,14 @@ pub struct Books {
     pub finished: bool,
     /// Best medals so far, see [`Report::medals`].
     pub medals: [u8; 3],
+    /// Building works, in the order they were paid.
+    #[serde(default)]
+    pub works: Vec<String>,
+    /// The colours of the house plus one, 0 for bare metal.
+    #[serde(default)]
+    pub livery: u8,
+    #[serde(default)]
+    pub gifts: Vec<Gift>,
 }
 
 impl Books {
@@ -68,6 +77,9 @@ impl Books {
             report: None,
             finished: false,
             medals: [0; 3],
+            works: Vec::new(),
+            livery: 0,
+            gifts: Vec::new(),
         }
     }
 

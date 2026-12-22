@@ -1,0 +1,109 @@
+//! The building around the machine: its land, its power, its works, its stands and halls.
+
+use godot::prelude::*;
+use sim::part::PartKind;
+
+use crate::SimWorld;
+
+#[godot_api(secondary)]
+impl SimWorld {
+    /// Power the machine takes and the most the building gives. The second is 0 where that does
+    /// not matter.
+    #[func]
+    fn power(&self) -> Vector2i {
+        let world = self.world();
+        Vector2i::new(world.power() as i32, world.power_limit().unwrap_or(0) as i32)
+    }
+
+    /// How many more of a kind may be built, -1 for as many as fit.
+    #[func]
+    fn left_of(&self, kind: i64) -> i64 {
+        let world = self.world();
+        let kind = PartKind::ALL[kind as usize];
+        let left = |most: u32| i64::from(most.saturating_sub(world.layout.count(kind)));
+        world.most(kind).map_or(-1, left)
+    }
+
+    #[func]
+    fn has_work(&self, id: GString) -> bool {
+        self.world().has_work(&id.to_string())
+    }
+
+    /// Per stand: 1 when its bridge is there.
+    #[func]
+    fn built_stands(&self) -> PackedByteArray {
+        let world = self.world();
+        let stands = 0..world.content.airport.stands.len() as u8;
+        stands.map(|stand| u8::from(world.is_stand_built(stand))).collect()
+    }
+
+    /// Per check-in hall or hatch: 1 when bags come down there.
+    #[func]
+    fn built_sources(&self) -> PackedByteArray {
+        let world = self.world();
+        let sources = 0..world.content.airport.sources.len() as u8;
+        sources.map(|source| u8::from(world.is_source_built(source))).collect()
+    }
+
+    /// Per cell, the upper floor after the lower one: 0 solid, 1 for sale, 2 usable.
+    #[func]
+    fn ground(&self) -> PackedByteArray {
+        self.world().layout.ground_codes().into()
+    }
+
+    /// Per cell: 1 where a heated grate is in the floor.
+    #[func]
+    fn warm_ground(&self) -> PackedByteArray {
+        self.world().layout.warm_codes().into()
+    }
+
+    /// Per cell: 1 where the ceiling is too low for tall machines.
+    #[func]
+    fn low_ground(&self) -> PackedByteArray {
+        self.world().layout.low_codes().into()
+    }
+
+    /// Per cell of the upper floor: 0 nothing, 1 for sale, 2 usable, 3 a part goes through it.
+    #[func]
+    fn deck(&self) -> PackedByteArray {
+        let layout = &self.world().layout;
+        let below = layout.cell_count() / usize::from(layout.floors());
+        let mut deck = layout.ground_codes();
+        for (_, part) in layout.iter().filter(|(_, part)| part.spec.kind.joins_floors()) {
+            for index in part.spec.cells().filter_map(|cell| layout.index(cell)) {
+                deck[index] = 3;
+            }
+        }
+        deck[below..].into()
+    }
+
+    /// Per cell: 1 where the player may walk and build and nothing stands yet.
+    #[func]
+    fn free_ground(&self) -> PackedByteArray {
+        let layout = &self.world().layout;
+        let mut free = layout.ground_codes();
+        free.iter_mut().for_each(|code| *code = u8::from(*code == 2));
+        for (_, part) in layout.iter() {
+            for index in part.spec.cells().filter_map(|cell| layout.index(cell)) {
+                free[index] = 0;
+            }
+        }
+        free.into()
+    }
+
+    /// Per parcel of land: 1 when it belongs to the player.
+    #[func]
+    fn owned_parcels(&self) -> PackedByteArray {
+        self.world().layout.owned_parcels().iter().map(|owned| u8::from(*owned)).collect()
+    }
+
+    /// Smallest rectangle around everything the player built.
+    #[func]
+    fn machine_area(&self) -> Rect2i {
+        let (from, to) = self.world().layout.built_bounds();
+        Rect2i::from_position_end(
+            Vector2i::new(from.x.into(), from.y.into()),
+            Vector2i::new(to.x.into(), to.y.into()),
+        )
+    }
+}

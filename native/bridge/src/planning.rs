@@ -1,7 +1,8 @@
 //! Gestures to parts, and plans that draw themselves.
 
 use godot::prelude::*;
-use prover::{bot, stress};
+use prover::bot::{self, Mind};
+use prover::stress;
 use serde::Serialize;
 use sim::Command;
 use sim::grid::{Cell, Dir};
@@ -59,6 +60,12 @@ impl SimWorld {
         hand_over(planner::ring(cell(from), cell(to), clockwise))
     }
 
+    /// Both stations of an express cart.
+    #[func]
+    fn plan_cart(&self, from: Vector2i, to: Vector2i, turns: i64) -> Array<Variant> {
+        hand_over(planner::cart(cell(from), cell(to), turns as usize))
+    }
+
     #[func]
     fn plan_machine(&self, kind: i64, at: Vector2i, dir: i64, mirror: bool) -> Array<Variant> {
         let dir = Dir::from_index(dir as usize);
@@ -111,7 +118,7 @@ impl SimWorld {
     #[func]
     fn let_bot_prepare(&mut self) {
         let world = self.world_mut();
-        bot::prepare(world, None);
+        bot::prepare(world, None, Mind::Open);
     }
 
     /// What the bot would sign tonight, and the unlock groups it would take.
@@ -119,7 +126,7 @@ impl SimWorld {
     fn bot_night(&self) -> VarDictionary {
         let world = self.world();
         let mut trial = world.clone();
-        bot::prepare(&mut trial, None);
+        bot::prepare(&mut trial, None, Mind::Open);
         let mut signed = trial.books.signed.iter().map(|signed| signed.contract.clone());
         let contract = signed.find(|contract| !world.books.has_signed(contract));
         let unlocks = trial.books.groups[world.books.groups.len()..].to_vec();
@@ -139,7 +146,7 @@ impl SimWorld {
         let flights = trial.flights.active();
         let moved = flights.filter(|(id, flight)| world.flights.get(*id).stand != flight.stand);
         let stands: Vec<(u8, u8)> = moved.map(|(id, flight)| (id, flight.stand)).collect();
-        bot::build_best(&mut trial);
+        bot::build_best(&mut trial, Mind::Open);
         let specs = trial.layout.iter().map(|(_, part)| part.spec.clone());
         let place = specs.filter(|spec| !spec.kind.is_fixed()).collect();
         let machine = bot::rebuild(world, place);

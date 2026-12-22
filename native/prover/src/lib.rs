@@ -3,13 +3,18 @@
 //! - [`bot`] plays whole airports. The tests use it to prove that every contract can be won,
 //!   the game uses it for the airport behind the main menu.
 //! - [`comb`], [`screened`] and [`grand`] draw its floor plans.
+//! - [`machine`] puts whole machines together from one idea each, out of a [`yard`] behind every
+//!   check-in hall and a way to the gates.
 //! - [`stress`] makes the big machine of the performance budget.
 
 pub mod bot;
+pub mod canvas;
 pub mod comb;
 pub mod grand;
+pub mod machine;
 pub mod screened;
 pub mod stress;
+pub mod yard;
 
 #[cfg(test)]
 mod tests {

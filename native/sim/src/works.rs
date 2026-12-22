@@ -1,0 +1,234 @@
+//! What money buys besides belts: building works that stay, and gifts from the last airport.
+//! Each of them changes what can be built or what the place looks like, never a number alone.
+
+use serde::{Deserialize, Serialize};
+
+use crate::command::CommandError;
+use crate::content::Content;
+use crate::part::PartKind;
+use crate::units::seconds;
+use crate::world::{Time, World};
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct WorkDef {
+    pub id: String,
+    pub cost: u32,
+    /// Another one that has to stand first.
+    #[serde(default)]
+    pub after: Option<String>,
+    pub gives: Gives,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "what", rename_all = "snake_case", deny_unknown_fields)]
+pub enum Gives {
+    /// A second opening for a check-in hall. Its bags come down at both in turn.
+    Wing { source: u8, hall: u8 },
+    /// A stand no flight has in its timetable. Any flight can be sent there.
+    Stand { stand: u8 },
+    /// One more of a machine there are only a few of.
+    Machine { part: PartKind },
+    /// More power for the whole building.
+    Power { power: u32 },
+    /// The tower knows the gates this many seconds sooner.
+    Radar { seconds: u32 },
+    /// Bags of connecting passengers are on the hatch this many seconds sooner.
+    Crew { seconds: u32 },
+    /// Only to be looked at.
+    Look,
+    /// Colours of the house. The last ones that were painted count, each is paid once.
+    Livery { livery: u8 },
+}
+
+/// What an engineer brings along from the airport before.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "what", rename_all = "snake_case")]
+pub enum Gift {
+    Stamp,
+    /// The cheapest piece of land that is for sale.
+    Land,
+    /// A second-hand machine: one more than the airport has room for in its plans.
+    Machine {
+        part: PartKind,
+    },
+}
+
+/// At most this many gifts, each kind once.
+pub const GIFTS: usize = 2;
+
+impl Content {
+    pub fn work(&self, id: &str) -> Option<&WorkDef> {
+        self.airport.works.iter().find(|work| work.id == id)
+    }
+
+    pub(crate) fn check_works(&self, problems: &mut Vec<String>) {
+        let airport = &self.airport;
+        for (index, work) in airport.works.iter().enumerate() {
+            let id = &work.id;
+            if airport.works[..index].iter().any(|other| other.id == *id) {
+                problems.push(format!("work {id} is there twice"));
+            }
+            let is_known = |name: &String| airport.works[..index].iter().any(|o| o.id == *name);
+            if work.after.as_ref().is_some_and(|after| !is_known(after)) {
+                problems.push(format!("work {id} waits for one that comes later"));
+            }
+            let fits = match work.gives {
+                Gives::Wing { source, hall } => {
+                    let is_hall = |id: u8| airport.sources.get(usize::from(id)).is_some();
+                    let used = airport.flights.iter().any(|flight| flight.source == source);
+                    is_hall(source) && is_hall(hall) && source != hall && !used
+                }
+                Gives::Stand { stand } => {
+                    let used = airport.flights.iter().any(|flight| flight.stand == stand);
+                    usize::from(stand) < airport.stands.len() && !used
+                }
+                Gives::Machine { part } => airport.most.contains_key(&part),
+                _ => true,
+            };
+            if !fits {
+                problems.push(format!("work {id} gives something that is not there"));
+            }
+        }
+    }
+}
+
+impl World {
+    pub fn has_work(&self, id: &str) -> bool {
+        self.books.works.iter().any(|built| built == id)
+    }
+
+    fn built(&self) -> impl Iterator<Item = Gives> {
+        let works = self.content.airport.works.iter();
+        works.filter(|work| self.has_work(&work.id)).map(|work| work.gives)
+    }
+
+    pub(crate) fn check_work(&self, id: &str) -> Result<(), CommandError> {
+        let work = self.content.work(id).ok_or(CommandError::NothingThere)?;
+        if self.has_work(id) {
+            return Err(CommandError::NothingThere);
+        }
+        if self.time != Time::Night {
+            return Err(CommandError::NotNow);
+        }
+        if work.after.as_ref().is_some_and(|after| !self.has_work(after)) {
+            return Err(CommandError::NotOffered);
+        }
+        if work.cost > self.books.money { Err(CommandError::TooExpensive) } else { Ok(()) }
+    }
+
+    pub(crate) fn build_work(&mut self, id: &str) {
+        let Some((cost, gives)) = self.content.work(id).map(|work| (work.cost, work.gives)) else {
+            return;
+        };
+        self.books.money -= cost;
+        self.books.works.push(id.to_owned());
+        match gives {
+            Gives::Machine { part } => {
+                self.books.parts.insert(part);
+            }
+            Gives::Livery { livery } => self.books.livery = livery + 1,
+            // Tomorrow's bags come from two openings, or sooner.
+            Gives::Wing { .. } | Gives::Crew { .. } | Gives::Radar { .. } => self.schedule_all(),
+            Gives::Stand { .. } | Gives::Power { .. } | Gives::Look => {}
+        }
+    }
+
+    pub(crate) fn check_gift(&self, gift: Gift) -> Result<(), CommandError> {
+        let books = &self.books;
+        let same = |other: &Gift| std::mem::discriminant(other) == std::mem::discriminant(&gift);
+        if self.clock > 0 || self.time != Time::Night || books.day > 1 {
+            return Err(CommandError::NotNow);
+        }
+        if books.gifts.len() >= GIFTS || books.gifts.iter().any(same) {
+            return Err(CommandError::NotOffered);
+        }
+        let exists = match gift {
+            Gift::Stamp => true,
+            Gift::Land => self.cheapest_land().is_some(),
+            Gift::Machine { part } => self.content.airport.most.contains_key(&part),
+        };
+        if exists { Ok(()) } else { Err(CommandError::NothingThere) }
+    }
+
+    pub(crate) fn take_gift(&mut self, gift: Gift) {
+        match gift {
+            Gift::Stamp => self.books.stamps += 1,
+            Gift::Land => {
+                if let Some(parcel) = self.cheapest_land() {
+                    self.layout.own_parcel(parcel);
+                }
+            }
+            Gift::Machine { part } => {
+                self.books.parts.insert(part);
+            }
+        }
+        self.books.gifts.push(gift);
+    }
+
+    fn cheapest_land(&self) -> Option<usize> {
+        let parcels = self.content.airport.parcels.iter().enumerate();
+        let for_sale = parcels.filter(|(id, _)| !self.layout.owns_parcel(*id));
+        for_sale.min_by_key(|(id, parcel)| (parcel.cost, *id)).map(|(id, _)| id)
+    }
+
+    /// How many parts of a kind the airport may have, `None` for as many as fit.
+    pub fn most(&self, kind: PartKind) -> Option<u32> {
+        let most = *self.content.airport.most.get(&kind)?;
+        let bought = self.built().filter(|gives| *gives == Gives::Machine { part: kind }).count();
+        let given =
+            self.books.gifts.iter().filter(|gift| **gift == Gift::Machine { part: kind }).count();
+        Some(most + (bought + given) as u32)
+    }
+
+    /// What the building can give, `None` where that does not matter.
+    pub fn power_limit(&self) -> Option<u32> {
+        let extra = |gives| if let Gives::Power { power } = gives { power } else { 0 };
+        Some(self.content.airport.power? + self.built().map(extra).sum::<u32>())
+    }
+
+    /// Whether a stand has its bridge already.
+    pub fn is_stand_built(&self, stand: u8) -> bool {
+        self.is_built(Gives::Stand { stand })
+    }
+
+    /// Whether bags come down at an opening.
+    pub fn is_source_built(&self, source: u8) -> bool {
+        let works = &self.content.airport.works;
+        works.iter().all(|work| match work.gives {
+            Gives::Wing { source: other, .. } if other == source => self.has_work(&work.id),
+            _ => true,
+        })
+    }
+
+    fn is_built(&self, gives: Gives) -> bool {
+        let works = &self.content.airport.works;
+        works.iter().all(|work| work.gives != gives || self.has_work(&work.id))
+    }
+
+    /// Changes the day of a flight by what was built.
+    pub(crate) fn help_flight(&mut self, id: u8) {
+        let hatches: Vec<bool> =
+            self.content.airport.sources.iter().map(|opening| opening.hatch).collect();
+        for gives in self.built().collect::<Vec<_>>() {
+            let flight = self.flights.get_mut(id);
+            match gives {
+                Gives::Wing { source, hall } => {
+                    let mine = flight.arrivals.iter_mut().filter(|bag| bag.source == hall);
+                    mine.skip(1).step_by(2).for_each(|bag| bag.source = source);
+                }
+                // At 0 nobody has to be told.
+                Gives::Radar { seconds: sooner } if flight.announced > 0 => {
+                    flight.announced = flight.announced.saturating_sub(seconds(sooner)).max(1);
+                }
+                Gives::Crew { seconds: sooner } => {
+                    let bags = flight.arrivals.iter_mut();
+                    bags.filter(|bag| hatches[usize::from(bag.source)])
+                        .for_each(|bag| bag.tick = bag.tick.saturating_sub(seconds(sooner)));
+                    flight.arrivals.sort_by_key(|bag| bag.tick);
+                }
+                _ => {}
+            }
+        }
+    }
+}

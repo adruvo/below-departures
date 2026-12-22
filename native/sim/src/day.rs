@@ -5,8 +5,8 @@ use std::sync::Arc;
 use crate::event::{Event, Loss};
 use crate::flight::{Flights, GROUND_TICKS};
 use crate::grid::Cell;
-use crate::node::NodeState;
 use crate::part::PartId;
+use crate::rng::Rng;
 use crate::tip::Tip;
 use crate::trouble::Trouble;
 use crate::units::seconds;
@@ -43,6 +43,7 @@ impl World {
         for code in &contract.flights {
             if let Some(id) = content.flight_id(code) {
                 self.flights.schedule(&content, id, self.seed, self.books.day);
+                self.help_flight(id);
                 self.trouble_flight(id);
             }
         }
@@ -67,6 +68,37 @@ impl World {
         }
     }
 
+    /// Decides in the morning where the flights with a late call leave from. They were on the board
+    /// with a stand of their own, so one that suits is always left. The board does not show it
+    /// before the call.
+    pub(crate) fn draw_gates(&mut self) {
+        let mut rng = Rng::stream(self.seed, &[7, u64::from(self.books.day)]);
+        let mut late: Vec<u8> = self
+            .flights
+            .active()
+            .filter(|(_, flight)| flight.announced > 0)
+            .map(|(id, _)| id)
+            .collect();
+        rng.shuffle(&mut late);
+        for id in late {
+            let pier = self.content.pier_of(self.flights.get(id).stand);
+            let mut free: Vec<u8> = pier
+                .into_iter()
+                .filter(|stand| self.is_reachable(*stand) && self.flights.fits(id, *stand))
+                .collect();
+            rng.shuffle(&mut free);
+            if let Some(stand) = free.pop() {
+                self.flights.get_mut(id).stand = stand;
+            }
+        }
+    }
+
+    /// Whether the ground below a stand belongs to the player.
+    pub(crate) fn is_reachable(&self, stand: u8) -> bool {
+        let opening = &self.content.airport.stands[usize::from(stand)];
+        self.is_stand_built(stand) && self.layout.is_usable(opening.cell.step(opening.dir.back()))
+    }
+
     pub(crate) fn is_day_over(&self) -> bool {
         let now = self.flights.now;
         if now >= self.day_ticks() {
@@ -88,6 +120,11 @@ impl World {
     pub(crate) fn close_day(&mut self) {
         let mut left = self.network.clear();
         left.extend(self.queues.iter_mut().flat_map(|queue| queue.drain(..)));
+        let parts: Vec<PartId> = self.layout.iter().map(|(id, _)| id).collect();
+        for id in parts {
+            let node = std::mem::take(&mut self.layout.part_mut(id).node);
+            left.extend(node.inside());
+        }
         left.sort_unstable_by_key(|id| self.bags.get(*id).serial);
         for id in left {
             let bag = self.bags.remove(id);
@@ -96,10 +133,6 @@ impl World {
                 Event::Lost { flight: bag.flight, reason: Loss::LeftBehind, cell: Cell::default() };
             self.books.digest(&self.content, &event);
             self.events.push(event);
-        }
-        let parts: Vec<PartId> = self.layout.iter().map(|(id, _)| id).collect();
-        for id in parts {
-            self.layout.part_mut(id).node = NodeState::default();
         }
         let day = self.books.day;
         let slowest = self.heat.hottest(&self.layout);

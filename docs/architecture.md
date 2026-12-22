@@ -38,6 +38,8 @@ and commands give the same day, on every machine.
 | `flight`, `bag`, `campaign`, `report` | the day, contracts, stamps, money, the night report |
 | `day`, `trouble` | the timetable of tomorrow, and what goes wrong in it |
 | `tip` | the one thing worth improving, for the night report |
+| `works` | extensions, one-off machines, liveries: what money buys beside parts |
+| `quiet` | how long until something happens again, for skipping empty minutes |
 | `heat`, `audit` | where bags stand; proof that none is lost or doubled |
 | `snapshot`, `batch`, `models` | buffers for MultiMesh: bags, trays, belts, parts |
 | `save`, `old_save`, `replay`, `rng`, `content`, `units` | files, seeds, constants |
@@ -126,6 +128,9 @@ cross the border through `convert.rs`. A rule in there is in the wrong crate.
 - `TroubleView` shows where the trouble of the day is: sign at the gate, smoke, pickets. Fog belongs to
   `DayLight` and `WeatherView`, the football team to `CrowdView`. All of them ask `SimWorld.trouble()` and
   decide nothing. `TroubleText` has the words for the board.
+- `KeeperView` draws what moves inside towers: cranes, the board with the number of bags, and the rails and
+  carts of express carts. `DuctView` hangs the low ceiling of an airport over the fields of `low`.
+- A look with `pier` has one set of walls for every pier of that width, in the order of the list.
 - `CupView` puts the medals of the airport into the terminal.
 - `FlowOverlay` answers one question at a time, heat or late bags. It sets global shader values,
   `overlay.gdshaderinc` turns the world grey and colours the answer. `OverlayLegend` explains it.
@@ -186,3 +191,11 @@ which keeps achievements in a local file. See [steam-integration.md](steam-integ
 
 `DevTools` attaches a script from `tools/` when the game starts with `-- --autoplay`, `--shot`,
 `--thumbnails` or `--bench`. Exports do not contain the folder.
+
+## Models from scripts
+
+Everything in `assets/models` comes from `art/blender`, run by Blender without a window. Shared: `kit`
+(mesh, materials, export), `forms` (rounded shapes, `calm`), `shapes`, `craft`. Machines: `belting`,
+`machines`, `gates`, `tower`, `express`, `harbour_lift`, `ducts`; bags: `bags`. Airports, one file each:
+`airport` (Puddleton), `alpine`, `costa`, `harbour`, `fogmoor`, `dune`, `aurora`, `meridian`, with `yard` for
+the furniture of all halls and `lighthouse` for the coasts.

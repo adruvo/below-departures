@@ -2,6 +2,7 @@
 //! come out the same, because they depend on the plan alone.
 
 use std::collections::BTreeMap;
+use std::convert::Infallible;
 use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
@@ -13,14 +14,14 @@ use crate::flight::FlightState;
 use crate::grid::Cell;
 use crate::node::NodeState;
 use crate::old_save;
-use crate::part::{PartKind, PartSpec, Slot};
+use crate::part::{PartSpec, Slot};
 use crate::replay::Logged;
 use crate::trouble::{Failing, Trouble};
 use crate::world::{Time, World};
 
 /// Bump when the shape of [`Save`] or the floor of an airport changes, and teach
 /// [`crate::old_save`] what came before.
-pub const VERSION: u32 = 2;
+pub const VERSION: u32 = 3;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Save {
@@ -101,7 +102,9 @@ impl World {
         lines.sort_by_key(|line| (line.start, line.slot));
         let part = |id| {
             let part = self.layout.part(id);
-            SavedPart { spec: part.spec.clone(), node: part.node.clone() }
+            let mut node = part.node.clone();
+            let Ok(()) = node.renumber(|bag| Ok::<_, Infallible>(index[&bag]));
+            SavedPart { spec: part.spec.clone(), node }
         };
         Save {
             version: VERSION,
@@ -163,7 +166,8 @@ impl World {
         if header.version > VERSION {
             return Err(LoadError::TooNew(header.version));
         }
-        if header.version < VERSION {
+        // Version 2 only lacks parts that did not exist yet.
+        if header.version < 2 {
             return old_save::load(content, serde_json::from_str(text).map_err(unreadable)?);
         }
         Self::load(content, serde_json::from_str(text).map_err(unreadable)?)
@@ -193,6 +197,9 @@ impl World {
         world.load_flights(save.now, &save.flights);
         world.bags = Bags::with_next_serial(save.next_serial);
         let mut places = Places::new(save.bags, &mut world.bags);
+        for id in world.layout.sorted_ids() {
+            world.layout.part_mut(id).node.renumber(|bag| places.take(bag))?;
+        }
         world.load_lines(save.lines, &mut places)?;
         for (cell, bag) in save.trays {
             let bag = places.take(bag)?;
@@ -222,12 +229,16 @@ impl World {
         Ok(world)
     }
 
+    /// Places the parts. Bags inside of them still have their numbers from the save.
     fn load_parts(&mut self, parts: Vec<SavedPart>) -> Result<(), LoadError> {
         for SavedPart { spec, node } in parts {
+            if !spec.kind.keeps_bags() && node.inside().next().is_some() {
+                return Err(LoadError::Damaged("bags inside a part that takes none"));
+            }
             let id = match self.layout.at(spec.cell) {
                 Some(id) if self.layout.part(id).spec == spec => id,
                 Some(_) => return Err(LoadError::Damaged("parts overlap")),
-                None if matches!(spec.kind, PartKind::Chute | PartKind::Source) => {
+                None if spec.kind.is_fixed() => {
                     return Err(LoadError::Damaged("openings"));
                 }
                 None => {

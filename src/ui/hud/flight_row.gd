@@ -43,9 +43,14 @@ func refresh(state: Dictionary) -> void:
 	var phase: String = state["phase"]
 	var close: float = Fields.number(state, "close") / TICKS
 	_time.text = _airport.clock_text(close)
-	_stand.text = str(Fields.whole(state, "stand") + 1)
+	var is_known: bool = Fields.flag(state, "is_known")
+	_stand.text = str(Fields.whole(state, "stand") + 1) if is_known else "?"
 	var is_waiting: bool = phase == "expected" or phase == "arrived"
 	_stand.disabled = not is_waiting or _airport.is_day() or _is_moved
+	if not is_known and _airport.is_day():
+		_stand.tooltip_text = "BOARD_STAND_UNKNOWN"
+	elif not _is_moved:
+		_stand.tooltip_text = "BOARD_STAND_TIP"
 	var left: float = close - _airport.now()
 	_status.show_text(_status_text(phase, left))
 	_status.color = _status_color(phase, left)

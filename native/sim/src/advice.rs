@@ -31,8 +31,10 @@ pub fn advice(world: &World) -> Vec<(Cell, Advice)> {
         let no_rule = spec.kind.has_rule()
             && spec.rule().is_none_or(|rule| rule.condition == Condition::None);
         let (side, _) = spec.exit_side();
-        let needs_side =
-            matches!(spec.kind, PartKind::Diverter | PartKind::Scanner | PartKind::SorterExit);
+        let needs_side = matches!(
+            spec.kind,
+            PartKind::Diverter | PartKind::Scanner | PartKind::BigScanner | PartKind::SorterExit
+        );
         // Closures, because most parts are belts that run and need none of the answers.
         let has_side = || {
             spec.exits().into_iter().any(|port| port.slot == side && layout.taker(port).is_some())

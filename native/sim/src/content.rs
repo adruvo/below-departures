@@ -10,6 +10,7 @@ use crate::grid::{Area, Cell, Dir};
 use crate::part::{PartKind, PartSpec};
 use crate::trouble::Troubles;
 use crate::units::{HALF, LONGEST_BAG, seconds};
+use crate::works::WorkDef;
 
 /// Flights fit into rules and stands; more would not fit on a board either.
 pub const MOST_FLIGHTS: usize = 64;
@@ -52,6 +53,19 @@ pub struct Parcel {
 pub struct Opening {
     pub cell: Cell,
     pub dir: Dir,
+    /// Bags come in from the apron, from planes that have just landed.
+    #[serde(default)]
+    pub hatch: bool,
+}
+
+/// Bags of passengers who change planes. They all come down at once and were screened where they
+/// came from.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Transfer {
+    pub source: u8,
+    pub at: u32,
+    pub bags: u32,
 }
 
 /// All times are seconds after the airport opens in the morning.
@@ -77,6 +91,19 @@ pub struct FlightDef {
     /// Percent of bags with a priority tag.
     #[serde(default)]
     pub priority: u32,
+    #[serde(default)]
+    pub transfers: Vec<Transfer>,
+    /// The tower decides on the gate only this many seconds before it opens, on another one
+    /// every day.
+    #[serde(default)]
+    pub announce: Option<u32>,
+}
+
+impl FlightDef {
+    /// Bags of a day without trouble.
+    pub fn all_bags(&self) -> u32 {
+        self.bags + self.transfers.iter().map(|transfer| transfer.bags).sum::<u32>()
+    }
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -130,11 +157,30 @@ pub struct Airport {
     pub parcels: Vec<Parcel>,
     #[serde(default)]
     pub solid: Vec<Area>,
+    /// Pipes hang low here: belts and small machines only.
+    #[serde(default)]
+    pub low: Vec<Area>,
+    /// All the parts together may not take more energy than this.
+    #[serde(default)]
+    pub power: Option<u32>,
+    /// Parts that take another amount of energy here than elsewhere.
+    #[serde(default)]
+    pub energy: BTreeMap<PartKind, u32>,
+    /// Parts of which there are only so many.
+    #[serde(default)]
+    pub most: BTreeMap<PartKind, u32>,
+    /// What money can build for good.
+    #[serde(default)]
+    pub works: Vec<WorkDef>,
     /// Heated grates in the floor. A belt on top of one is a warm belt.
     #[serde(default)]
     pub warm: Vec<Area>,
     pub sources: Vec<Opening>,
     pub stands: Vec<Opening>,
+    /// Stands that belong together. A gate that is called late or changes stays in its pier.
+    /// Empty: all stands are one.
+    #[serde(default)]
+    pub piers: Vec<Vec<u8>>,
     /// Parts that can be built from the first day.
     pub parts: Vec<PartKind>,
     /// Groups of parts that stamps unlock, one group per stamp.
@@ -166,12 +212,17 @@ impl Content {
         fn read<T: serde::de::DeserializeOwned>(name: &str, text: &str) -> Result<T, String> {
             serde_json::from_str(text).map_err(|error| format!("{name}: {error}"))
         }
-        let content = Self {
+        let mut content = Self {
             parts: read("parts", parts)?,
             bags: read("bags", bags)?,
             airlines: read("airlines", airlines)?,
             airport: read("airport", airport)?,
         };
+        for (kind, energy) in &content.airport.energy {
+            if let Some(part) = content.parts.get_mut(kind) {
+                part.energy = *energy;
+            }
+        }
         let problems = content.check();
         if problems.is_empty() { Ok(content) } else { Err(problems.join("\n")) }
     }
@@ -190,6 +241,12 @@ impl Content {
 
     pub fn flight_id(&self, code: &str) -> Option<u8> {
         self.airport.flights.iter().position(|flight| flight.code == code).map(|id| id as u8)
+    }
+
+    /// The stands a flight of `stand` may be sent to by the tower.
+    pub fn pier_of(&self, stand: u8) -> Vec<u8> {
+        let mine = self.airport.piers.iter().find(|pier| pier.contains(&stand));
+        mine.cloned().unwrap_or_else(|| (0..self.airport.stands.len() as u8).collect())
     }
 
     pub fn day_ticks(&self) -> u32 {
@@ -216,6 +273,7 @@ impl Content {
         self.check_airport(&mut problems);
         self.check_flights(&mut problems);
         self.check_contracts(&mut problems);
+        self.check_works(&mut problems);
         problems
     }
 
@@ -242,6 +300,11 @@ impl Content {
         }
         if airport.troubles.as_ref().is_some_and(|plan| plan.every == 0 || plan.kinds.is_empty()) {
             problems.push("trouble without a kind or a rhythm".into());
+        }
+        let mut stands: Vec<u8> = airport.piers.concat();
+        stands.sort_unstable();
+        if !stands.is_empty() && !stands.into_iter().eq(0..airport.stands.len() as u8) {
+            problems.push("every stand belongs to one pier".into());
         }
         if !airport.parcels.iter().any(|parcel| parcel.cost == 0) {
             problems.push("no ground to start on".into());
@@ -273,6 +336,15 @@ impl Content {
                 && flight.close < airport.day_seconds;
             if !ordered {
                 problems.push(format!("flight {code}: times out of order"));
+            }
+            for transfer in &flight.transfers {
+                let hatch = airport.sources.get(transfer.source as usize);
+                if hatch.is_none_or(|opening| !opening.hatch) || transfer.at + 8 >= flight.close {
+                    problems.push(format!("flight {code}: transfer that cannot arrive"));
+                }
+            }
+            if airport.sources.get(flight.source as usize).is_some_and(|opening| opening.hatch) {
+                problems.push(format!("flight {code}: checks in at a hatch"));
             }
             if flight.bags == 0 || flight.mix.values().sum::<u32>() == 0 {
                 problems.push(format!("flight {code}: nothing to load"));

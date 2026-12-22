@@ -1,10 +1,12 @@
 //! Prints what the bot lived through, one line per day: the numbers behind money and pacing.
-//! `cargo run --release -p prover --example career -- puddleton 1 16 mail_run room`
+//! `cargo run --release -p prover --example career -- puddleton 1 16 mail_run room`,
+//! or with one kind of machine only `-- costa_mirage 1 16 - - loop`
 
 use std::path::Path;
 use std::sync::Arc;
 
-use prover::bot::{self, Wish};
+use prover::bot::{self, Mind, Wish};
+use prover::machine::Idea;
 use sim::content::Content;
 use sim::part::PartKind;
 use sim::world::{Time, World};
@@ -16,8 +18,16 @@ fn main() {
     let mut number =
         |default: u32| words.next().and_then(|word| word.parse().ok()).unwrap_or(default);
     let (seed, days) = (number(1), number(16));
-    let wish = words.next();
+    let wish = words.next().filter(|word| word != "-");
     let keeps_room = words.next().is_some_and(|word| word == "room");
+    let mind = match words.next().as_deref() {
+        Some("comb") => Mind::Only(Idea::Comb),
+        Some("trunk") => Mind::Only(Idea::Trunk),
+        Some("loop") => Mind::Only(Idea::Loop),
+        _ => Mind::Open,
+    };
+    // Days it goes on after the goal, for the medals.
+    let mut more: u32 = words.next().and_then(|word| word.parse().ok()).unwrap_or(1);
     let mut world = World::new(content(&airport), u64::from(seed));
     println!(
         "day flights planned loaded on_time  met  peak (second, upstairs) floor money before/spent/after energy compact"
@@ -25,14 +35,14 @@ fn main() {
     for _ in 0..days {
         let before = world.books.money;
         let wish = wish.as_deref().map(|contract| Wish { contract, keeps_room });
-        bot::prepare(&mut world, wish);
+        bot::prepare(&mut world, wish, mind);
         let built = world.books.money;
         let trouble = world.trouble;
         let peak = watch_day(&mut world);
         let Some(report) = world.report() else { break };
         let met = report.contracts.iter().filter(|contract| contract.met).count();
         println!(
-            "{:3} {:7} {:7} {:6} {:7} {:2}/{:<2} {:5} ({}, {}) {:5} {:6}/{}/{} {} {} {:?} racks {} scanners {} mains {}",
+            "{:3} {:7} {:7} {:6} {:7} {:2}/{:<2} {:5} ({}, {}) {:5} {:6}/{}/{} {} {} {:?} racks {} scanners {} mains {} towers {}",
             report.day,
             report.flights.len(),
             report.planned,
@@ -53,6 +63,7 @@ fn main() {
             count(&world, PartKind::Store),
             count(&world, PartKind::Scanner),
             count(&world, PartKind::Reader),
+            count(&world, PartKind::Tower),
         );
         let short: Vec<String> = report
             .flights
@@ -67,12 +78,16 @@ fn main() {
         println!("     trouble {trouble:?} tip {:?}", report.tip);
         let wish_done = wish.is_none_or(|wish| world.books.has_signed(wish.contract));
         if world.books.finished && wish_done {
+            more -= 1;
+        }
+        if more == 0 {
             break;
         }
     }
     println!(
-        "finished {}, {} minutes open",
+        "finished {}, best medals {:?}, {} minutes open",
         world.books.finished,
+        world.books.medals,
         world.clock / units::seconds(60)
     );
 }

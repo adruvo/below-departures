@@ -15,6 +15,11 @@ varying vec3 model_at;
 varying vec3 model_facing;
 varying flat int kind;
 varying float flash;
+#ifdef TALL
+// The floor it stands on. Pieces that move up and down are told, all others stand on it.
+instance uniform float home = -1.0;
+varying flat float ground;
+#endif
 
 const float ARM_ANGLE = 0.82;
 
@@ -46,11 +51,21 @@ void vertex() {
 	}
 	model_at = VERTEX;
 	model_facing = NORMAL;
+#ifdef TALL
+	ground = home < 0.0 ? MODEL_MATRIX[3].y : home;
+#endif
 }
 
 void fragment() {
 	vec3 world = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
-#ifdef TWO_FLOORS
+	float shade = shade_of(world);
+#ifdef TALL
+	bool is_below = ground < deck - 0.5;
+	if (is_below ? is_cut_off(world, FRAGCOORD.xy) : is_veiled(world, FRAGCOORD.xy)) {
+		discard;
+	}
+	shade = is_below ? shade_below() : shade;
+#elif defined(TWO_FLOORS)
 	if (is_veiled(world, FRAGCOORD.xy)) {
 		discard;
 	}
@@ -71,8 +86,8 @@ void fragment() {
 	if (kind == BELT) {
 		show_heat(s.albedo, s.emission, world);
 	}
-	s.emission = s.emission * shade_of(world) + pit_shine(s, world, mat3(INV_VIEW_MATRIX) * NORMAL, mat3(INV_VIEW_MATRIX) * VIEW);
-	ALBEDO = s.albedo * shade_of(world);
+	s.emission = s.emission * shade + pit_shine(s, world, mat3(INV_VIEW_MATRIX) * NORMAL, mat3(INV_VIEW_MATRIX) * VIEW);
+	ALBEDO = s.albedo * shade;
 	EMISSION = s.emission;
 	ROUGHNESS = s.roughness;
 	METALLIC = s.metallic;

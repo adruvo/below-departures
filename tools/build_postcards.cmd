@@ -8,3 +8,7 @@ set "PHOTO="%GODOT_BIN%" --path . --resolution 1120x400 -- --shot=res://assets/t
 %PHOTO%/alpine_halt.png airport=alpine_halt day=10 seconds=352 cell=24,7 distance=34 yaw=24 signs=off || exit /b 1
 %PHOTO%/costa_mirage.png airport=costa_mirage day=12 seconds=318 cell=47,8 distance=34 yaw=24 signs=off || exit /b 1
 %PHOTO%/old_harbour.png airport=old_harbour day=14 seconds=378 cell=26,7 distance=34 yaw=24 signs=off || exit /b 1
+%PHOTO%/fogmoor.png airport=fogmoor day=8 seconds=158 cell=40,7 distance=36 yaw=24 signs=off || exit /b 1
+%PHOTO%/dune_gate.png airport=dune_gate day=7 seconds=134 cell=44,6 distance=36 yaw=24 signs=off || exit /b 1
+%PHOTO%/aurora_north.png airport=aurora_north day=6 seconds=148 cell=36,6 distance=36 yaw=24 signs=off || exit /b 1
+%PHOTO%/meridian.png airport=meridian day=3 seconds=168 cell=17,8 distance=40 yaw=24 signs=off || exit /b 1

@@ -19,6 +19,12 @@ pub enum Condition {
     Airline {
         airline: String,
     },
+    /// Its flight leaves from one of these gates. Follows the board; as long as nobody knows the
+    /// gate of a flight, its bags match no gate.
+    Gate {
+        /// Numbers of stands, each at most once, sorted.
+        gates: Vec<u8>,
+    },
     Class {
         class: TravelClass,
     },
@@ -73,6 +79,12 @@ impl Rule {
         Self { condition: Condition::Flight { flights }, except: false }
     }
 
+    pub fn gates(mut gates: Vec<u8>) -> Self {
+        gates.sort_unstable();
+        gates.dedup();
+        Self { condition: Condition::Gate { gates }, except: false }
+    }
+
     pub fn status(status: Status) -> Self {
         Self { condition: Condition::Status { status }, except: false }
     }
@@ -88,7 +100,14 @@ impl Rule {
             Condition::Status { status } => status_of(*status, bag, flights),
             // An unread bag has no known flight: it neither matches nor counts as an exception.
             _ if !bag.read => return false,
+            // A bag that missed its plane has no business at the gate any more.
+            Condition::Flight { .. } | Condition::Gate { .. } if flights.is_late(bag.flight) => {
+                false
+            }
             Condition::Flight { flights } => flights.contains(&bag.flight),
+            Condition::Gate { gates } => {
+                flights.known_gate(bag.flight).is_some_and(|gate| gates.contains(&gate))
+            }
             Condition::Airline { airline } => flights.airline(bag.flight) == Some(airline),
             Condition::Class { class } => (*class == TravelClass::Priority) == bag.priority,
             Condition::TimeLeft { seconds } => flights

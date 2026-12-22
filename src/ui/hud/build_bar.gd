@@ -53,6 +53,7 @@ func refresh() -> void:
 		_list_parts(open)
 	for kind: String in _buttons:
 		_buttons[kind].show_purse(Fields.whole(books, "money"))
+		_buttons[kind].show_left(_airport.sim.left_of(PartCatalog.index_of(kind)))
 	_undo.disabled = not _airport.sim.can_undo()
 	_redo.disabled = not _airport.sim.can_redo()
 	_refresh_tool()

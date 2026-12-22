@@ -21,6 +21,8 @@ pub struct Network {
     /// Lines in the order they move: whatever takes bags moves before whoever hands them over.
     pub order: Vec<LineId>,
     pub rings: Vec<Ring>,
+    /// Machines with bags inside, sorted by cell.
+    pub keepers: Vec<PartId>,
 }
 
 /// Everything taken apart around an edit, waiting to be put together again.
@@ -127,6 +129,9 @@ impl Network {
         self.link(layout);
         self.sort(layout);
         homeless.extend(self.rebuild_rings(layout));
+        let keepers = layout.iter().filter(|(_, part)| part.spec.kind.keeps_bags());
+        self.keepers = keepers.map(|(id, _)| id).collect();
+        self.keepers.sort_unstable_by_key(|id| layout.part(*id).spec.cell);
         homeless
     }
 
@@ -202,7 +207,8 @@ impl Network {
             let OpenLane { part, lane, .. } = &pieces[*index];
             let spec = &layout.part(*part).spec;
             let cell = spec.cell;
-            if lane.entry.is_some() {
+            // Machines that keep bags work even when their belt stands.
+            if lane.entry.is_some() && !spec.kind.keeps_bags() {
                 power += content.part(spec.kind).energy;
             }
             lanes.push(LaneRef {

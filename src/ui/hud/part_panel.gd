@@ -14,6 +14,9 @@ const SPLIT_SIDES: Dictionary[String, String] = {
 }
 const WITH_RULE: PackedStringArray = ["diverter", "sorter_exit"]
 const WITH_MIRROR: PackedStringArray = ["crossing", "diverter", "scanner", "sorter_exit"]
+const WITH_LEAD: PackedStringArray = ["store", "tower"]
+## Seconds before its gate opens that a store may let a bag go.
+const LEADS: PackedInt32Array = [0, 5, 10, 15, 20, 30]
 const WITH_SIDES: PackedStringArray = ["belt", "fast_belt", "express_belt"]
 
 var _airport: Airport
@@ -67,8 +70,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _build(kind: String) -> void:
 	var head: HBoxContainer = Ui.row(_content, 14)
-	if PartCatalog.LAY.has(kind):
-		Ui.picture(head, PartCatalog.thumbnail(kind), 64.0)
+	var sold_as: String = PartCatalog.sold_as(kind)
+	if not sold_as.is_empty():
+		Ui.picture(head, PartCatalog.thumbnail(sold_as), 64.0)
 	var title: Label = Ui.label(head, PartCatalog.title(kind), &"PanelTitle")
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var close: Button = Ui.button(head, "", &"ToolButton", _close)
@@ -87,7 +91,9 @@ func _build(kind: String) -> void:
 		_add_sides("SIDE_MERGE_TITLE", MERGE_SIDES)
 	elif kind == "splitter":
 		_add_sides("SIDE_SPLIT_TITLE", SPLIT_SIDES)
-	if PartCatalog.LAY.has(kind):
+	elif WITH_LEAD.has(kind):
+		_add_leads()
+	if not sold_as.is_empty():
 		_add_actions(kind)
 
 
@@ -104,6 +110,22 @@ func _add_sides(title: String, sides: Dictionary[String, String]) -> void:
 		var button: Button = Ui.button(row, sides[side], &"ChipButton", _on_side.bind(side))
 		button.toggle_mode = true
 		button.set_pressed_no_signal(side == now)
+
+
+func _add_leads() -> void:
+	Ui.label(_content, "LEAD_TITLE", &"SectionLabel")
+	Ui.paragraph(_content, "LEAD_TEXT", &"DimLabel", RuleEditor.WIDTH)
+	var row: HFlowContainer = Ui.flow(_content)
+	row.custom_minimum_size.x = RuleEditor.WIDTH
+	var config: Variant = _part.get("config")
+	var now: int = 0
+	if config is Dictionary:
+		var fields: Dictionary = config
+		now = Fields.whole(fields, "lead")
+	for seconds: int in LEADS:
+		var button: Button = Ui.button(row, "%d s" % seconds, &"ChipButton", _on_lead.bind(seconds))
+		button.toggle_mode = true
+		button.set_pressed_no_signal(seconds == now)
 
 
 func _add_actions(kind: String) -> void:
@@ -138,6 +160,11 @@ func _on_rule_changed(rule: Dictionary) -> void:
 func _on_side(side: String) -> void:
 	var first: Variant = null if side.is_empty() else side
 	if _tool.configure(Fields.cell(_part), {"first": first}):
+		_reload()
+
+
+func _on_lead(seconds: int) -> void:
+	if _tool.configure(Fields.cell(_part), {"lead": seconds}):
 		_reload()
 
 

@@ -15,13 +15,14 @@ const HEAP: int = 3
 const HEAP_REACH: float = 0.85
 ## Size of the sign painted on the floor, in fields.
 const EMBLEM: float = 7.0
-## The shader draws boxes before this many gates.
 ## The beam around the open sides.
 const EDGE_WIDTH: float = 0.24
 const EDGE_TOP: float = 0.05
 const EDGE_DEPTH: float = 0.35
-const MOST_GATES: int = 8
+## The shaders have room for this many gates, openings and pieces of land.
+const MOST: int = 24
 const MOST_POOLS: int = 8
+const LISTS: Dictionary[String, String] = {"door": "doors", "room": "rooms", "low": "low_ground"}
 ## The number of a gate on the floor: its height, how far from the wall it lies, above the stone.
 const NUMBER_HEIGHT: float = 2.6
 const NUMBER_AWAY: float = 5.6
@@ -144,11 +145,12 @@ func _build_floor(size: Vector2) -> void:
 	var gates: PackedVector2Array = PackedVector2Array()
 	for stand: int in _airport.stand_count():
 		gates.append(Vector2(_airport.chute_cell(stand)) + Vector2(0.5, 0.5))
-	while gates.size() < MOST_GATES:
-		gates.append(Vector2(-100.0, -100.0))
+	_floor.set_shader_parameter("gate_count", gates.size())
+	gates.resize(MOST)
 	_floor.set_shader_parameter("gates", gates)
-	_floor.set_shader_parameter("doors", _doors())
-	_floor.set_shader_parameter("rooms", _rooms())
+	_tell_shader("door", _doors())
+	_tell_shader("room", _rooms())
+	_tell_shader("low", _low_ground())
 	if _look.number("lane_ink", "floor", 0.0) > 0.0:
 		_paint_gate_numbers()
 	var plane: PlaneMesh = PlaneMesh.new()
@@ -160,14 +162,13 @@ func _build_floor(size: Vector2) -> void:
 
 
 ## Check-in belts for the shader: where they are and which way they go.
-func _doors() -> PackedVector3Array:
-	var doors: PackedVector3Array = PackedVector3Array()
+func _doors() -> PackedVector4Array:
+	var doors: PackedVector4Array = PackedVector4Array()
 	for source: int in _airport.source_count():
 		var at: Vector2 = Vector2(Floors.flat(_airport.source_cell(source))) + Vector2(0.5, 0.5)
-		if Floors.of(_airport.source_cell(source)) == 0:
-			doors.append(Vector3(at.x, at.y, -1.0 if _airport.is_east(source) else 1.0))
-	while doors.size() < MOST_GATES:
-		doors.append(Vector3(-100.0, -100.0, 1.0))
+		if Floors.of(_airport.source_cell(source)) == 0 and not _airport.is_hatch(source):
+			var way: Vector2 = -_airport.outwards(source)
+			doors.append(Vector4(at.x, at.y, way.x, way.y))
 	return doors
 
 
@@ -179,8 +180,22 @@ func _rooms() -> PackedVector4Array:
 		var area: Rect2 = Fields.area(Fields.list(parcel, "area"))
 		if Floors.of(Vector2i(area.position)) == 0:
 			rooms.append(Vector4(area.position.x, area.position.y, area.size.x, area.size.y))
-	rooms.resize(MOST_GATES)
 	return rooms
+
+
+func _low_ground() -> PackedVector4Array:
+	var low: PackedVector4Array = PackedVector4Array()
+	for numbers: Array in _airport.low_ground():
+		var area: Rect2 = Fields.area(numbers)
+		low.append(Vector4(area.position.x, area.position.y, area.size.x, area.size.y))
+	return low
+
+
+## A list and how long it is.
+func _tell_shader(what: String, list: PackedVector4Array) -> void:
+	_floor.set_shader_parameter(what + "_count", list.size())
+	list.resize(MOST)
+	_floor.set_shader_parameter(LISTS[what], list)
 
 
 ## The number of every gate, large on the floor where its lane ends.
@@ -235,7 +250,7 @@ func _apron_material(size: Vector2) -> ShaderMaterial:
 	for stand: int in _airport.stand_count():
 		stands.append(Vector4(_airport.chute_cell(stand).x + 0.5, 0.0, 0.0, 0.0))
 	material.set_shader_parameter("stand_count", stands.size())
-	stands.resize(8)
+	stands.resize(MOST)
 	material.set_shader_parameter("stands", stands)
 	material.set_shader_parameter("east", size.x + yard())
 	material.set_shader_parameter("pools", _look.pools(size.x, MOST_POOLS))
@@ -254,7 +269,9 @@ func _build_walls(airport: Airport) -> void:
 		gates.append(airport.chute_cell(stand).x + 0.5)
 	var openings: Array[float] = []
 	for source: int in airport.source_count():
-		if not airport.is_east(source):
+		if airport.is_hatch(source):
+			gates.append(airport.source_cell(source).x + 0.5)
+		elif airport.outwards(source) == Vector2.LEFT:
 			openings.append(Floors.flat(airport.source_cell(source)).y + 0.5)
 	var north: int = roundi(size.x / WALL)
 	var stretch: float = size.x / (north * WALL)
@@ -263,11 +280,16 @@ func _build_walls(airport: Airport) -> void:
 		var at: Vector3 = Vector3((index + 0.5) * WALL * stretch, 0.0, 0.0)
 		places[_wall(index, at.x, gates)].append(Transform3D(basis, at))
 	var west: int = roundi(size.y / WALL)
+	# A look with walls for every pier starts with those of the first one, and the west side is hers.
+	var walls_of_it: int = mini(_look.walls.size(), roundi(_look.number("pier", "", 4000.0) / WALL))
+	var first_in_west: int = 0 if walls_of_it < _look.walls.size() else 3
 	stretch = size.y / (west * WALL)
 	for index: int in west:
 		var basis: Basis = Basis.from_scale(Vector3(1.0, 1.0, stretch))
 		var at: Vector3 = Vector3(0.0, 0.0, (index + 0.5) * WALL * stretch)
-		places[_wall(index + 3, at.z, openings)].append(Transform3D(basis, at))
+		places[_wall(first_in_west + index % walls_of_it, at.z, openings)].append(
+			Transform3D(basis, at)
+		)
 	var beside: int = roundi(yard() / WALL)
 	for index: int in beside:
 		var at: Vector3 = Vector3(size.x + (index + 0.5) * yard() / beside, 0.0, 0.0)

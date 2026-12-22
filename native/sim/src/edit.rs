@@ -7,7 +7,7 @@ use crate::command::{Command, CommandError};
 use crate::grid::Cell;
 use crate::history::Direction;
 use crate::network::Loose;
-use crate::part::{Config, PartId, PartSpec};
+use crate::part::{Config, PartId, PartKind, PartSpec};
 use crate::rule::Condition;
 use crate::world::World;
 
@@ -41,6 +41,7 @@ impl World {
                 return Err(CommandError::InTheWay);
             }
             gone.insert(id);
+            gone.extend(self.partner_of(id));
         }
         let mut new = Vec::with_capacity(place.len());
         let mut taken: BTreeSet<Cell> = BTreeSet::new();
@@ -58,9 +59,15 @@ impl World {
                 if !self.layout.is_usable(cell) {
                     return Err(CommandError::NoGround);
                 }
+                if spec.kind.is_tall() && self.layout.is_low(cell) {
+                    return Err(CommandError::TooLow);
+                }
                 if !taken.insert(cell) {
                     return Err(CommandError::Overlap);
                 }
+            }
+            if spec.kind.is_station() && !has_partner(spec, place) {
+                return Err(CommandError::NoPartner);
             }
             // Drawing over a part that is already there changes nothing, unless it needs a new motor.
             let same = self
@@ -76,13 +83,47 @@ impl World {
                     return Err(CommandError::InTheWay);
                 }
                 gone.insert(id);
+                gone.extend(self.partner_of(id));
             }
             new.push(spec.clone());
         }
+        self.check_supply(&gone, &new)?;
         let price = |spec: &PartSpec| i64::from(self.content.part(spec.kind).cost);
         let back: i64 = gone.iter().map(|id| price(&self.layout.part(*id).spec)).sum();
         let cost = new.iter().map(price).sum::<i64>() - back;
         Ok(EditPlan { gone: gone.into_iter().collect(), new, cost })
+    }
+
+    /// The other station of a cart.
+    fn partner_of(&self, id: PartId) -> Option<PartId> {
+        self.layout.part(id).spec.partner().and_then(|cell| self.layout.at(cell))
+    }
+
+    /// Power and the parts of which there are only a few.
+    fn check_supply(&self, gone: &BTreeSet<PartId>, new: &[PartSpec]) -> Result<(), CommandError> {
+        let old = || gone.iter().map(|id| self.layout.part(*id).spec.kind);
+        for kind in self.content.airport.most.keys() {
+            let Some(most) = self.most(*kind) else { continue };
+            let more = new.iter().filter(|spec| spec.kind == *kind).count() as u32;
+            let less = old().filter(|other| other == kind).count() as u32;
+            if more > less && self.layout.count(*kind) + more - less > most {
+                return Err(CommandError::OnlyOne);
+            }
+        }
+        let Some(limit) = self.power_limit() else { return Ok(()) };
+        let energy = |kind: PartKind| self.content.part(kind).energy;
+        let more: u32 = new.iter().map(|spec| energy(spec.kind)).sum();
+        let less: u32 = old().map(energy).sum();
+        // Whoever has too much already may still make it less.
+        if more > less && self.power() + more - less > limit {
+            return Err(CommandError::NoPower);
+        }
+        Ok(())
+    }
+
+    /// What all parts of the player take together when everything runs.
+    pub fn power(&self) -> u32 {
+        self.layout.iter().map(|(_, part)| self.content.part(part.spec.kind).energy).sum()
     }
 
     /// What an edit would cost, even if there is not enough money. 0 when it cannot be done.
@@ -92,7 +133,10 @@ impl World {
 
     pub(crate) fn check_config(&self, cell: Cell, config: &Config) -> Result<(), CommandError> {
         let part = self.layout.part_at(cell).ok_or(CommandError::NothingThere)?;
-        if part.spec.kind.is_fixed() || !self.is_valid_config(&part.spec, config) {
+        if part.spec.kind.is_fixed()
+            || part.spec.kind.is_station()
+            || !self.is_valid_config(&part.spec, config)
+        {
             return Err(CommandError::WrongConfig);
         }
         Ok(())
@@ -104,6 +148,10 @@ impl World {
                 Condition::Flight { flights } => {
                     flights.is_sorted_by(|a, b| a < b)
                         && flights.iter().all(|id| (*id as usize) < self.flights.list.len())
+                }
+                Condition::Gate { gates } => {
+                    gates.is_sorted_by(|a, b| a < b)
+                        && gates.iter().all(|id| (*id as usize) < self.content.airport.stands.len())
                 }
                 Condition::Airline { airline } => self.content.airlines.contains_key(airline),
                 _ => true,
@@ -143,8 +191,10 @@ impl World {
         let mut loose = Loose::default();
         let around = self.layout.affected(&cells);
         self.network.dissolve(&mut self.layout, &around, &mut loose);
+        let mut inside = Vec::new();
         for id in plan.gone {
-            self.layout.remove(id);
+            let part = self.layout.remove(id);
+            inside.extend(part.node.inside());
         }
         // What was replaced comes back with undo; only new parts on free ground are removed.
         let covered: BTreeSet<Cell> = old.iter().flat_map(|spec| spec.cells()).collect();
@@ -159,10 +209,30 @@ impl World {
         }
         let around = self.layout.affected(&cells);
         self.network.dissolve(&mut self.layout, &around, &mut loose);
-        let homeless = self.network.assemble(&mut self.layout, &self.bags, &self.content, loose);
+        let mut homeless =
+            self.network.assemble(&mut self.layout, &self.bags, &self.content, loose);
+        homeless.extend(inside);
         self.send_back(homeless);
         cells.into_iter().for_each(|cell| self.mend(cell));
         self.books.money = (i64::from(self.books.money) - plan.cost) as u32;
         Command::Edit { remove, place: old }
     }
+}
+
+/// Stations nearer than this are quicker reached on a belt, and no rail is longer.
+const CART_REACH: std::ops::RangeInclusive<u32> = 4..=70;
+
+/// Whether the other station of a cart is built in the same edit, within reach, on this floor.
+fn has_partner(spec: &PartSpec, place: &[PartSpec]) -> bool {
+    let Some(cell) = spec.partner() else { return false };
+    let apart = u32::from(cell.x.abs_diff(spec.cell.x)) + u32::from(cell.y.abs_diff(spec.cell.y));
+    let fits = |other: &PartSpec| {
+        other.cell == cell
+            && other.kind.is_station()
+            && other.kind != spec.kind
+            && other.partner() == Some(spec.cell)
+    };
+    cell.is_upstairs() == spec.cell.is_upstairs()
+        && CART_REACH.contains(&apart)
+        && place.iter().any(fits)
 }

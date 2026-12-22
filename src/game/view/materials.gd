@@ -15,6 +15,11 @@ static func machine(floors: int = 1) -> ShaderMaterial:
 	return _named("machine" + _variant(floors), true)
 
 
+## For towers, which are higher than the deck of an airport with two floors.
+static func tall_machine(floors: int = 1) -> ShaderMaterial:
+	return _named("machine_tall", true) if floors > 1 else machine()
+
+
 static func tray(floors: int = 1) -> ShaderMaterial:
 	return _named("tray" + _variant(floors), false)
 

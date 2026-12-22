@@ -26,11 +26,12 @@ uniform sampler2D symbols : source_color, filter_linear_mipmap;
 uniform int emblem = 0;
 uniform vec3 emblem_color : source_color;
 // Lines let into the floor, for the patterns that have some.
-uniform vec3 inlay : source_color = vec3(0.6, 0.45, 0.2);
+uniform vec3 strip_color : source_color = vec3(0.6, 0.45, 0.2);
 uniform vec2 emblem_at;
 uniform float emblem_size = 7.0;
-// Fields before the gates, at most eight, x and z. Unused ones lie far away.
-uniform vec2 gates[8];
+// Fields before the gates, x and z.
+uniform vec2 gates[24];
+uniform int gate_count = 0;
 // What is laid into the floor, see floor_inlay.gdshaderinc: the kind of ornament, 0 for none,
 // its two colors and how much of them is left.
 uniform int inlay = 0;
@@ -43,10 +44,15 @@ uniform float bay = 0.0;
 uniform vec3 lane_color : source_color;
 uniform float lane_ink = 0.0;
 uniform float lane_length = 8.0;
-// Check-in belts: x, z and the way they go, 1 to the east or -1. Unused ones lie far away.
-uniform vec3 doors[8];
+// Check-in belts: x, z and the way they go.
+uniform vec4 doors[24];
+uniform int door_count = 0;
 // Pieces of land: corner and size. Each has a frieze of its own.
-uniform vec4 rooms[8];
+uniform vec4 rooms[24];
+uniform int room_count = 0;
+// Where the ceiling is low: corner and size.
+uniform vec4 low_ground[24];
+uniform int low_count = 0;
 varying vec3 at;
 
 void vertex() {
@@ -84,7 +90,7 @@ float lane_at(vec2 local) {
 
 // Distance to the border of the piece of land around a spot, and the way along that border.
 vec2 room_rim(vec2 spot) {
-	for (int index = 0; index < 8; index++) {
+	for (int index = 0; index < room_count; index++) {
 		vec2 from = spot - rooms[index].xy;
 		vec2 to = rooms[index].zw - from;
 		vec2 rim = min(from, to);
@@ -135,12 +141,29 @@ vec3 lay_inlay(vec3 stone, vec2 spot) {
 
 vec3 lay_lanes(vec3 stone, vec2 spot) {
 	float way = 0.0;
-	for (int index = 0; index < 8; index++) {
+	for (int index = 0; index < gate_count; index++) {
 		way = max(way, lane_at(spot - gates[index] + vec2(0.0, 0.5)));
+	}
+	for (int index = 0; index < door_count; index++) {
 		vec2 from = spot - doors[index].xy;
-		way = max(way, lane_at(vec2(from.y, from.x * doors[index].z + 0.5)));
+		vec2 ahead = doors[index].zw;
+		way = max(way, lane_at(vec2(from.x * ahead.y - from.y * ahead.x, dot(from, ahead) + 0.5)));
 	}
 	return mix(stone, lane_color, way * lane_ink * (0.75 + 0.25 * smoothstep(0.3, 0.6, noise(spot * 5.0))));
+}
+
+// Thin white lines across the floor and around it where nothing tall can stand.
+float low_mark(vec2 spot) {
+	float mark = 0.0;
+	for (int index = 0; index < low_count; index++) {
+		vec2 from = spot - low_ground[index].xy;
+		vec2 rim = min(from, low_ground[index].zw - from);
+		float inside = step(0.0, min(rim.x, rim.y));
+		float stripe = within(abs(fract((spot.x - spot.y) * 0.5) - 0.5) - 0.045, fwidth(spot.x) * 0.5);
+		float frame = step(min(rim.x, rim.y), 0.1);
+		mark = max(mark, inside * max(stripe * 0.6, frame));
+	}
+	return mark;
 }
 
 void fragment() {
@@ -156,7 +179,7 @@ void fragment() {
 	}
 	sealed *= 1.0 - 0.45 * joint;
 	float inlaid = floor_inlay(pattern, spot);
-	sealed = mix(sealed, inlay * (0.8 + 0.4 * cloud), inlaid);
+	sealed = mix(sealed, strip_color * (0.8 + 0.4 * cloud), inlaid);
 	vec2 on_emblem = (spot - emblem_at) / emblem_size + 0.5;
 	if (on_emblem == clamp(on_emblem, 0.0, 1.0)) {
 		vec2 place = vec2(float(emblem % 8), float(emblem / 8));
@@ -184,7 +207,8 @@ void fragment() {
 	float worn = 0.55 + 0.45 * smoothstep(0.25, 0.6, noise(spot * 7.0));
 	float walk = max(step(abs(spot.x - 1.35), 0.05), step(abs(spot.y - 1.35), 0.05)) * step(1.3, min(spot.x, spot.y));
 	color = mix(color, vec3(0.75, 0.73, 0.66), walk * usable * worn * 0.7);
-	for (int gate = 0; gate < 8; gate++) {
+	color = mix(color, vec3(0.8, 0.79, 0.74), low_mark(spot) * usable * worn * 0.75);
+	for (int gate = 0; gate < gate_count; gate++) {
 		vec2 off = abs(spot - gates[gate] - vec2(0.0, 1.0));
 		float inside = step(max(off.x - 0.85, off.y - 0.9), 0.0);
 		float stripe = step(0.62, fract((spot.x + spot.y) * 1.6));
