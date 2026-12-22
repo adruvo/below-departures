@@ -266,7 +266,7 @@ impl World {
             Some(Trouble::Team { flight, at, bags }) => {
                 let hall = self.flights.get(flight).source;
                 let cell = place(&airport.sources[usize::from(hall)]);
-                (TroubleKind::Team, at, Some(at + bags * PLAYER_TICKS), cell)
+                (TroubleKind::Team, at, Some(team_until(at, bags)), cell)
             }
             _ => return,
         };
@@ -274,6 +274,21 @@ impl World {
             self.tell(kind, Stage::Begins, cell);
         } else if Some(now) == until {
             self.tell(kind, Stage::Ends, cell);
+        }
+    }
+
+    /// Whether nothing more comes of the trouble of today, so that nobody has to be warned.
+    pub fn is_trouble_over(&self) -> bool {
+        let now = self.flights.now;
+        match self.trouble {
+            None => true,
+            // Planes stay late for the whole day.
+            Some(Trouble::Fog { .. }) => false,
+            Some(Trouble::GateChange { flight, .. }) => now >= self.flights.get(flight).close,
+            // The night before nobody knows yet which belt it will be.
+            Some(Trouble::Motor { .. }) => now > 0 && self.failing.is_none(),
+            Some(Trouble::Strike { until, .. }) => now >= until,
+            Some(Trouble::Team { at, bags, .. }) => now >= team_until(at, bags),
         }
     }
 
@@ -301,6 +316,11 @@ impl World {
     fn tell(&mut self, what: TroubleKind, stage: Stage, cell: Cell) {
         self.events.push(Event::Trouble { what, stage, cell });
     }
+}
+
+/// When the last player of a team has checked in.
+const fn team_until(at: u32, bags: u32) -> u32 {
+    at + bags * PLAYER_TICKS
 }
 
 fn desk_ticks(def: &FlightDef) -> (u32, u32) {

@@ -6,6 +6,8 @@ extends NightScreen
 const COLUMN: float = 560.0
 ## Free above and below the page.
 const MARGIN: float = 24.0
+## Between the numbers and the scroll bar.
+const BAR_GAP: int = 16
 ## Contracts that are listed one by one, unless more of them failed.
 const MOST_CONTRACTS: int = 5
 ## Flights that are listed one by one, unless more of them left without a bag.
@@ -28,8 +30,11 @@ func _build() -> void:
 	var day: int = Fields.whole(_report, "day")
 	var title: String = "REPORT_TITLE_GOOD" if _all_met() else "REPORT_TITLE_BAD"
 	_title(title, tr("REPORT_DAY").format({"day": day}))
-	var columns: HBoxContainer = Ui.row(_scroll(), 48)
-	var left: VBoxContainer = Ui.column(columns, 14)
+	var clear: MarginContainer = MarginContainer.new()
+	clear.add_theme_constant_override("margin_right", BAR_GAP)
+	_scroll().add_child(clear)
+	var columns: HBoxContainer = Ui.row(clear, 48)
+	var left: VBoxContainer = Ui.column(columns, 12)
 	left.custom_minimum_size.x = COLUMN
 	var right: VBoxContainer = Ui.column(columns, 12)
 	right.custom_minimum_size.x = COLUMN

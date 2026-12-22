@@ -1,7 +1,7 @@
 class_name TroubleLine
 extends VBoxContainer
 ## The announcement under the head of the departures board: what goes wrong and, at night, what
-## can be done about it. Stays when the board is folded.
+## can be done about it. Stays when the board is folded, and goes when the trouble is over.
 
 const WIDTH: float = 500.0
 const ICON: float = 30.0
@@ -22,7 +22,7 @@ func _init() -> void:
 
 func show_trouble(airport: Airport) -> void:
 	var trouble: Dictionary = airport.sim.trouble()
-	visible = not trouble.is_empty()
+	visible = not airport.sim.is_trouble_over()
 	if not visible:
 		return
 	_text.text = TroubleText.sentence(airport, trouble)

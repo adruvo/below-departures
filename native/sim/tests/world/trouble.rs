@@ -143,6 +143,33 @@ fn a_team_adds_bags_that_look_the_same() {
 }
 
 #[test]
+fn the_board_warns_until_the_trouble_is_over() {
+    let kinds = [
+        (TroubleKind::Fog, false),
+        (TroubleKind::GateChange, true),
+        (TroubleKind::Motor, true),
+        (TroubleKind::Strike, true),
+        (TroubleKind::Team, true),
+    ];
+    for (kind, goes_by) in kinds {
+        let mut table = table_with(kind);
+        assert!(!table.world.is_trouble_over(), "{kind:?} is announced the night before");
+        table.open();
+        let mut seen = vec![table.world.is_trouble_over()];
+        while table.world.time == Time::Day {
+            table.run(1);
+            if table.world.time == Time::Day {
+                seen.push(table.world.is_trouble_over());
+            }
+        }
+        assert!(!seen[0], "{kind:?} is announced in the morning");
+        assert!(seen.is_sorted(), "{kind:?} comes back after it was over");
+        assert_eq!(seen.last(), Some(&goes_by), "{kind:?} in the evening");
+    }
+    assert!(Table::new(bare()).world.is_trouble_over());
+}
+
+#[test]
 fn kinds_take_turns_with_quiet_days_between() {
     let mut table = Table::new(with(&[TroubleKind::Fog, TroubleKind::Motor]));
     let mut seen = Vec::new();

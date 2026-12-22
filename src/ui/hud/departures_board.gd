@@ -99,9 +99,11 @@ func focus_first() -> bool:
 
 func _process(delta: float) -> void:
 	_until_refresh -= delta
-	if _until_refresh <= 0.0 and _rows.is_visible_in_tree():
+	if _until_refresh <= 0.0 and is_visible_in_tree():
 		_until_refresh = REFRESH_SECONDS
-		refresh()
+		_trouble.show_trouble(_airport)
+		if not is_folded():
+			refresh()
 
 
 func _build_columns() -> void:

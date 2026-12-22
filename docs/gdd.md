@@ -88,7 +88,7 @@ happened. The first bag of a kind on the first day it can go wrong stops for one
 
 Every second or third day from day 4 or 5 on something goes wrong. The board says it the night before,
 with the hour and with what helps; the kinds take turns, so each airport shows all of its own. The
-first time a kind comes up, one more sentence explains it.
+first time a kind comes up, one more sentence explains it. When the trouble is over, the line goes.
 
 | Trouble | What happens | What helps | In the picture |
 | --- | --- | --- | --- |

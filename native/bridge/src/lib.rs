@@ -266,6 +266,12 @@ impl SimWorld {
         self.world().trouble.as_ref().map(to_dictionary).unwrap_or_default()
     }
 
+    /// Whether the trouble of today is behind us, see `World::is_trouble_over`.
+    #[func]
+    fn is_trouble_over(&self) -> bool {
+        self.world().is_trouble_over()
+    }
+
     /// The belt whose motor smokes or stands still, empty when all are fine.
     #[func]
     fn failing(&self) -> VarDictionary {

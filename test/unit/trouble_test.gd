@@ -66,6 +66,21 @@ func test_the_board_announces_trouble_the_night_before() -> void:
 	assert_bool(board.trouble_line().is_visible_in_tree()).is_true()
 
 
+func test_the_announcement_goes_when_the_trouble_is_over() -> void:
+	var airport: Airport = _airport_with_trouble()
+	var line: TroubleLine = TroubleLine.new()
+	add_child(line)
+	auto_free(line)
+	airport.order({"do": "open_day"})
+	line.show_trouble(airport)
+	assert_str(line.text()).is_not_empty()
+	while airport.is_day() and not airport.sim.is_trouble_over():
+		airport.run(20)
+	assert_bool(airport.is_day()).is_true()
+	line.show_trouble(airport)
+	assert_str(line.text()).is_empty()
+
+
 func test_a_quiet_day_announces_nothing() -> void:
 	var line: TroubleLine = TroubleLine.new()
 	add_child(line)
