@@ -48,9 +48,7 @@ func set_up(airport: Airport, look: AirportLook) -> void:
 		var middle: float = Floors.flat(airport.source_cell(source)).y + 0.5
 		for side: float in [-1.0, 1.0]:
 			var is_east: bool = airport.is_east(source)
-			var desk: Vector2 = Vector2(
-				_east - DESK_X if is_east else DESK_X, middle + side * 1.1
-			)
+			var desk: Vector2 = Vector2(_east - DESK_X if is_east else DESK_X, middle + side * 1.1)
 			_desks.append(desk)
 			var line: Array[Walker] = []
 			_lines.append(line)

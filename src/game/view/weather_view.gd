@@ -29,25 +29,25 @@ const DRIFTS: Dictionary[String, Dictionary] = {
 	{
 		"heights": [0.25, 0.7, 1.25, 1.9],
 		"cover": 0.5,
-		"dense": 0.42,
+		"dense": 0.35,
 		"patches": Vector2(12.0, 6.5),
 		"wind": Vector2(0.55, 0.12),
 		"soft": 1.1,
 		"color_day": Color("eef1f0"),
-		"color_dusk": Color("f3c681"),
+		"color_dusk": Color("ffd080"),
 		"color_night": Color("5a6a80"),
 	},
 	"sand":
 	{
 		"heights": [0.12, 0.45, 1.0],
-		"cover": 0.46,
-		"dense": 0.34,
-		"patches": Vector2(17.0, 1.7),
+		"cover": 0.5,
+		"dense": 0.5,
+		"patches": Vector2(9.0, 2.4),
 		"wind": Vector2(4.6, 0.5),
 		"soft": 0.5,
-		"color_day": Color("f0d6a2"),
-		"color_dusk": Color("f0a560"),
-		"color_night": Color("55607e"),
+		"color_day": Color("dcb67a"),
+		"color_dusk": Color("e89a58"),
+		"color_night": Color("5d6482"),
 	},
 }
 ## So far the sheets go on over the country around the airport.
@@ -77,6 +77,8 @@ func set_up(kind: String, size: Vector2, west: float, north: float) -> void:
 	if HOT.has(kind):
 		var air: ShaderMaterial = Materials.fresh("heat_haze")
 		air.set_shader_parameter("field_size", apron.size)
+		# It shows the picture behind it again, so whatever drifts has to come after it.
+		air.render_priority = -1
 		_haze = _sheet(apron, HAZE_HEIGHT, air)
 
 

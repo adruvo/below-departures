@@ -39,7 +39,7 @@ void fragment() {
 	float behind = texture(depth_texture, SCREEN_UV).r;
 	vec4 view = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, behind, 1.0);
 	float gap = VERTEX.z - view.z / view.w;
-	vec3 tint = mix(mix(color_day, color_dusk, dusk), color_night, night);
+	vec3 tint = mix(mix(color_day, color_dusk, min(dusk * 1.8, 1.0)), color_night, night * night);
 	ALBEDO = tint * (0.86 + 0.24 * cloud);
 	ALPHA = dense * body * inside * smoothstep(0.0, soft, gap);
 }

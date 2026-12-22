@@ -18,6 +18,7 @@ uniform float farms = 0.0;
 uniform float ripples = 0.0;
 // Fog that lies on the land and grows with the distance.
 uniform float mist = 0.0;
+uniform vec3 mist_color : source_color = vec3(0.82);
 // Water from this far away from the block on. -1 for none.
 uniform float shore = -1.0;
 uniform vec3 water_color : source_color = vec3(0.1, 0.25, 0.3);
@@ -65,12 +66,12 @@ void fragment() {
 	if (mist > 0.0) {
 		float bank = drift(spot * vec2(0.05, 0.09) - vec2(view_time * 0.03, 0.0), vec2(0.0));
 		float veil = clamp(away / 60.0, 0.0, 1.0) * 0.7 + smoothstep(0.38, 0.75, bank) * 0.65;
-		color = mix(color, vec3(0.62, 0.65, 0.66), mist * clamp(veil, 0.0, 1.0));
+		color = mix(color, mist_color, mist * clamp(veil, 0.0, 1.0));
 	}
 	// The block stands on the ground: a dark line where they meet.
 	color *= 0.55 + 0.45 * smoothstep(0.0, 1.6, away);
 	// Moonlight, so that the country does not sink into black.
-	vec3 glow = color * vec3(0.05, 0.085, 0.16) * night;
+	vec3 glow = color * vec3(0.05, 0.085, 0.16) * night * (1.0 + 0.7 * mist);
 	turn_grey(color, glow);
 	ALBEDO = color;
 	EMISSION = glow;

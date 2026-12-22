@@ -17,5 +17,5 @@ void fragment() {
 	float fade = pow(1.0 - clamp(down, 0.0, 1.0), 1.6);
 	// Thin at the rim, dense where the eye looks through the middle.
 	float middle = pow(abs(dot(NORMAL, VIEW)), 2.2);
-	ALBEDO = lamp * fade * middle * mix(0.035, 0.17, night) * (1.0 - overlay_share);
+	ALBEDO = lamp * fade * middle * mix(0.035, 0.12, night) * (1.0 - overlay_share);
 }

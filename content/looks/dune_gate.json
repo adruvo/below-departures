@@ -71,20 +71,20 @@
     ]}
   ],
   "floor": {
-    "pattern": 5, "low": "8f7a5c", "high": "b09a78", "bare_low": "a58b60", "bare_high": "c2a878",
-    "gloss": 0.75, "emblem": 10, "emblem_color": "e8d8b4", "inlay": 5, "inlay_color": "5b7480",
-    "inlay_second": "9a7f52", "inlay_ink": 0.9, "bay": 0.1, "lane_color": "6d8583",
+    "pattern": 5, "low": "5f5446", "high": "857662", "bare_low": "a58b60", "bare_high": "c2a878",
+    "gloss": 0.75, "emblem": 10, "emblem_color": "e8d8b4", "inlay": 5, "inlay_color": "a9b4ae",
+    "inlay_second": "b3996a", "inlay_ink": 0.9, "bay": 0.1, "lane_color": "47595a",
     "lane_ink": 0.75, "lane_length": 8.0, "lane_letters": "efe2c4"
   },
   "land": {
-    "slab_low": "b3a68f", "slab_high": "cbbda3", "land_low": "c69f68", "land_high": "dfc08a",
+    "slab_low": "9c9181", "slab_high": "b5a994", "land_low": "bd8f58", "land_high": "d9b47a",
     "mown": 0.0, "ripples": 0.12, "bloom_color": "a59a5c", "bloom": 0.12, "pool_color": "3f8f8c",
     "runway": -25.6, "runway_color": "75695a", "runway_light": "ffd28a", "hall_low": "cdb894",
     "hall_high": "e3d3b2", "yard": 14.0, "yard_low": "b79f7a", "yard_high": "d3bd96",
     "depth": 46.0
   },
   "surround": {
-    "low": "c69f68", "high": "dfc08a", "ripples": 0.16, "patch_color": "b48852", "patches": 0.3
+    "low": "bd8f58", "high": "d9b47a", "ripples": 0.22, "patch_color": "b48852", "patches": 0.3
   },
   "outskirts": {
     "models": ["dune/dune_long", "dune/scrub", "dune/dune_small", "dune/scrub", "dune/rocks", "dune/scrub", "dune/dune_small", "dune/tree_date"],
@@ -94,7 +94,7 @@
     "high_day": "6aa7dc", "low_day": "f0e6d2", "low_dusk": "ff8c4a", "table_day": "b0905f"
   },
   "light": {
-    "noon": "fff6e4", "low": "ffa566", "strength": 1.65, "shade": 0.6, "lamp": "ffd6a0",
+    "noon": "fff6e4", "low": "ffa566", "strength": 1.45, "shade": 0.55, "lamp": "ffd6a0",
     "mast": "ffd9a0", "pool": [2.3, 1.5], "fill": [1.05, 0.95], "hall": 3.2
   },
   "weather": "sand",
@@ -149,6 +149,14 @@
     {"model": "dune/floor_lantern", "from": "yard", "at": [9.9, 2.0], "turn": 30},
     {"model": "dune/floor_lantern", "from": "yard", "at": [10.0, 16.4], "turn": 120},
     {"model": "dune/jars", "from": "yard", "at": [13.1, 5.6], "turn": 40},
+    {"model": "dune/rug", "from": "yard", "at": [6.4, 6.8], "turn": 90, "size": 0.95},
+    {"model": "dune/divan", "from": "yard", "at": [4.6, 6.8], "turn": 90, "size": 0.95},
+    {"model": "dune/tea_table", "from": "yard", "at": [6.4, 6.4], "turn": 10},
+    {"model": "dune/pouf", "from": "yard", "at": [7.7, 8.0], "turn": 60},
+    {"model": "dune/tent", "from": "yard", "at": [6.6, 19.0], "turn": 90},
+    {"model": "dune/star_screen", "from": "yard", "at": [6.4, 3.2], "turn": 0},
+    {"model": "dune/carpet_rolls", "from": "yard", "at": [13.0, 10.8], "turn": 10},
+    {"model": "dune/falcon_perch", "from": "yard", "at": [9.7, 12.0], "turn": 180},
     {"model": "dune/floor_lantern", "from": "yard", "at": [9.8, 28.4], "turn": 10}
   ],
   "trees": []

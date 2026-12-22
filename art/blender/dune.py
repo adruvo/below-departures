@@ -18,7 +18,7 @@ EARTH = ("b99c76", "ac8e69", "c3a780", "a58561", "b69670")
 SAND, PALE, SHADE = "c9ae86", "dcc7a2", "8a6d4d"
 BRASS, OLD_BRASS = "c79a45", "8f6d35"
 TURQUOISE, COBALT, IVORY = "2f9c98", "2f5597", "ece0c6"
-CLARET, INDIGO, OCHRE = "7c4b43", "4b5468", "b08f58"
+CLARET, INDIGO, OCHRE = "6d4a43", "4a505c", "a3895d"
 WALNUT, DARK_WALNUT = "6d472c", "46301f"
 GLOW, WARM = "ffd493", "ffb866"
 FROND, FROND_DARK, TRUNK = "5f8a4c", "47703d", "8d6c49"
@@ -318,8 +318,8 @@ def lamp():
     m.ball((0, 0, 0), (0.42, 0.42, 0.4), GLOW, "lamp", 12)
     for step in range(8):
         a = math.tau * step / 8
-        m.tube((math.cos(a) * 0.2, math.sin(a) * 0.2, 0), (math.cos(a) * 0.42, math.sin(a) * 0.42, 0), 0.075, BRASS, "metal", 4, 0.005)
-    lathe(m, [(0.24, 0.1), (0.18, 0.26), (0.06, 0.38), (0.03, 0.44), (0, 0.44)], BRASS, "metal", 12)
+        m.tube((math.cos(a) * 0.2, math.sin(a) * 0.2, 0), (math.cos(a) * 0.42, math.sin(a) * 0.42, 0), 0.085, "d8b066", "paint", 4, 0.005)
+    lathe(m, [(0.24, 0.1), (0.18, 0.26), (0.06, 0.38), (0.03, 0.44), (0, 0.44)], "d8b066", "paint", 12)
     return m
 
 
@@ -615,7 +615,7 @@ def dune(name, length, height, seed):
         y = across * height * 2.4 - bend * length * (2 * (u - 0.5)) ** 2 * 0.6
         return (x, y, tall - 0.03)
 
-    cloth(m, spot, 22, 14, "d3b27c", thick=0.0)
+    cloth(m, spot, 22, 14, "d0a66c", thick=0.0)
     return m
 
 

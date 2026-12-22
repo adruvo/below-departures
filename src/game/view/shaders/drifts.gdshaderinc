@@ -1,4 +1,4 @@
-// Soft clouds of noise for fog, land and water. Needs surface.gdshaderinc for nothing but time.
+// Soft clouds of noise for fog, land and water.
 
 // The hash in surface.gdshaderinc runs out of digits some fields away from the airport.
 float far_hash(vec2 at) {

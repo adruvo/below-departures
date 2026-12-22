@@ -97,7 +97,9 @@ func _walk_pickets() -> void:
 			(0.0 if is_east else DayLight.LEVEL) + absf(sin(beat)) * 0.09,
 			middle + (index - (PICKETS - 1) * 0.5) * PICKET_GAP
 		)
-		var place: Transform3D = Prop.turned(at, (0.0 if is_east else 180.0) + 14.0 * sin(beat * 0.5))
+		var place: Transform3D = Prop.turned(
+			at, (0.0 if is_east else 180.0) + 14.0 * sin(beat * 0.5)
+		)
 		_pickets[index % PICKET_LOOKS].set_instance_transform(
 			int(index / float(PICKET_LOOKS)), place
 		)

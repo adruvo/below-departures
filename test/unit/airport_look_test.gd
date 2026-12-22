@@ -5,7 +5,9 @@ const LISTS: PackedStringArray = ["walls", "leftovers", "decor", "trees"]
 const SINGLE: PackedStringArray = [
 	"wall_plain", "wall_lamp", "pillar", "lamp", "front", "bench", "plant"
 ]
-const DRESSED: Dictionary[String, String] = {"floor": "pit_floor", "land": "apron", "sky": "sky", "surround": "surround"}
+const DRESSED: Dictionary[String, String] = {
+	"floor": "pit_floor", "land": "apron", "sky": "sky", "surround": "surround"
+}
 ## Read by the scripts, not by the shader.
 const FOR_SCRIPTS: PackedStringArray = ["depth", "lane_letters", "yard"]
 

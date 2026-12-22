@@ -210,7 +210,9 @@ func _build_edge(size: Vector2) -> void:
 	var stone: StandardMaterial3D = StandardMaterial3D.new()
 	stone.albedo_color = _look.color("kerb").lerp(Color(0.2, 0.2, 0.21), 0.6)
 	stone.roughness = 0.7
-	_block(Vector3(0.0, -EDGE_DEPTH, size.y), Vector3(width(), EDGE_TOP, size.y + EDGE_WIDTH), stone)
+	_block(
+		Vector3(0.0, -EDGE_DEPTH, size.y), Vector3(width(), EDGE_TOP, size.y + EDGE_WIDTH), stone
+	)
 	_block(
 		Vector3(width(), -EDGE_DEPTH, 0.0),
 		Vector3(width() + EDGE_WIDTH, EDGE_TOP, size.y + EDGE_WIDTH),

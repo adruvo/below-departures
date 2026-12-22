@@ -20,7 +20,7 @@ void fragment() {
 	float other = noise(spot * vec2(2.3, 1.7) + vec2(view_time * 0.9, view_time * 1.1) + 7.0);
 	vec2 rim = min(UV, 1.0 - UV) * field_size;
 	float inside = smoothstep(0.0, 5.0, min(rim.x, rim.y)) * heat;
-	vec2 bend = (vec2(wave, other) - 0.5) * inside * 0.16 / max(-VERTEX.z, 1.0);
+	vec2 bend = (vec2(wave, other) - 0.5) * inside * 0.06 / max(-VERTEX.z, 1.0);
 	ALBEDO = textureLod(screen, SCREEN_UV + bend, 0.0).rgb;
 	ALPHA = step(0.01, inside);
 }

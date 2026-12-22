@@ -170,11 +170,14 @@ func show_hour(hour: float) -> void:
 	)
 	_sun.light_color = MOON.lerp(sunlight, day)
 	_sun.light_energy = (
-		lerpf(0.2, _look.number("strength", "light", 1.5), day) * (1.0 - 0.45 * maxf(_fog - _haze, 0.0))
+		lerpf(0.2, _look.number("strength", "light", 1.5), day)
+		* (1.0 - 0.45 * maxf(_fog - _haze, 0.0))
 	)
 	var mist: Color = Color(0.2, 0.24, 0.34).lerp(Color(0.8, 0.84, 0.88), day)
 	# Where fog is at home, the low sun shines through it.
-	_environment.fog_light_color = mist.lerp(_look.color("low", "light"), dusk * minf(_haze * 3.0, 0.7))
+	_environment.fog_light_color = mist.lerp(
+		_look.color("low", "light"), dusk * minf(_haze * 3.0, 0.7)
+	)
 	_environment.ambient_light_energy = lerpf(0.4, _look.number("shade", "light", 0.6), day)
 	_sky.set_shader_parameter("day", day)
 	_sky.set_shader_parameter("dusk", dusk)

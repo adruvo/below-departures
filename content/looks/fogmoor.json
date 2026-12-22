@@ -82,7 +82,8 @@
     "hall_planks": 1.0, "depth": 44.0
   },
   "surround": {
-    "low": "5a5a30", "high": "8d7a42", "patch_color": "74466f", "patches": 0.5, "mist": 0.75
+    "low": "5a5a30", "high": "8d7a42", "patch_color": "74466f", "patches": 0.5, "mist": 0.5,
+    "mist_color": "dcd9cc"
   },
   "outskirts": {
     "models": ["fogmoor/heather", "fogmoor/gorse", "fogmoor/heather", "fogmoor/boulders", "fogmoor/heather", "fogmoor/tree_bent", "fogmoor/heather", "fogmoor/sheep"],
@@ -92,7 +93,7 @@
     "high_day": "b3bfc4", "low_day": "e6e6df", "low_dusk": "f2b44c", "table_day": "59675f"
   },
   "light": {
-    "noon": "f3f1e6", "low": "ffbf52", "strength": 1.0, "shade": 0.78, "lamp": "ffd29a",
+    "noon": "f3f1e6", "low": "ffa92e", "strength": 1.15, "shade": 0.78, "lamp": "ffd29a",
     "mast": "ffb04a", "pool": [2.2, 2.4], "fill": [1.15, 0.8], "haze": 0.2, "hall": 3.0
   },
   "weather": "mist",

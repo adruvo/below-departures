@@ -44,9 +44,7 @@ func _settle(outskirts: Dictionary, block: Rect2) -> void:
 	for model: String in models:
 		var none: Array[Transform3D] = []
 		kinds.append(none)
-	var kept_free: Rect2 = block.grow_individual(
-		NEAR_BLOCK, NEAR_BLOCK, NEAR_CAMERA, NEAR_CAMERA
-	)
+	var kept_free: Rect2 = block.grow_individual(NEAR_BLOCK, NEAR_BLOCK, NEAR_CAMERA, NEAR_CAMERA)
 	var area: Rect2 = block.grow(SETTLED)
 	for index: int in int(area.get_area() / Fields.number(outskirts, "fields")):
 		var share: Vector2 = Vector2(fposmod(index * 0.7549, 1.0), fposmod(index * 0.5698, 1.0))

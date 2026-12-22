@@ -88,13 +88,28 @@ cross the border through `convert.rs`. A rule in there is in the wrong crate.
   landscape, colours and values for the shaders of floor, ground and sky, light and weather. No view
   names a wall or a lamp itself. A model `alpine/lamp` is `lamp` in `alpine.glb`, so that an airport
   loads only its own file. A new airport needs a look, not code; `airport_look_test.gd` checks it.
-- `DecorView` puts things on free fields of the player's own hall, so that it never looks bare. They
-  mean nothing to the rules and make way for every part.
+- `DecorView` furnishes the free floor of the player's own hall, so that it looks inviting on the first
+  day: first the `islands` of the look (a lounge, a workshop, a covered machine), each kind once before
+  one comes twice and never near its twin, then small groups of `decor`, also along the walls. They
+  mean nothing to the rules. A thing goes when a part needs its fields, new ones come between days.
+  One MultiMesh per model.
+- The floor of the hall has an inlay from the look (`floor_inlay.gdshaderinc`): an emblem, a border,
+  ornaments and a painted lane with a number in front of every gate. Large surfaces in the pit stay low
+  in saturation, because the bags are the color there. Strong color goes high up, outside or into small
+  things.
+- `OutskirtsView` lays the country around the block to the edge of the picture: `surround` in the look has
+  its colors, farms, ripples, fog or a shore, `outskirts` what grows there. Without them it is the
+  land of the airport.
+- An airport with sources on the east side has a `yard` in its look: a court at the level of the pit where
+  those people queue. `pools`, `growth` and a `runway` belong to the land, `spin` and `up` to scenery.
+- `WeatherView` knows `snow`, `rain`, `mist` (sheets of fog on the ground) and `sand` (drifting sand and
+  hot air). The sheets lie over the apron and never over the pit.
 - `Materials`, `ModelLibrary` and `Prop` are the only places that load models and shaders.
 - `DayLight` owns sun, sky and the quality levels. The shadows of the sun have two splits and reach twice
   as far as the camera is away, because it always looks down from a distance. From more than 200 fields
   away reflections and contact shadows are off: they would be smaller than a pixel or two.
-- `LampView` hangs lamps with light cones over the pit. Their light is no light of the engine: the lamps
+- `LampView` hangs lamps with light cones over the pit, without wires, which looked like scratches.
+  The pools of light are weak enough at night that a bag under a lamp keeps its color. Their light is no light of the engine: the lamps
   hang on a grid, so `pit_light.gdshaderinc` works out what the next one does to a surface. That is
   cheaper and has no limit on their number.
 - People are `Walker` figures in a MultiMesh: `CrowdView` in the terminal, `CrewView` in the hall.
