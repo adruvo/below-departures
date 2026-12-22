@@ -1,0 +1,134 @@
+# Below Departures - game design
+
+One line: build the hidden machine under an airport that gets every suitcase onto the right
+plane before the doors close.
+
+Steam only (Windows, Linux, Steam Deck). Single player. Target price 14.99 USD, demo first.
+
+## Why this game
+
+- Automation keeps the best odds of the strategy genres: tag "Automation" about 13.6% of games
+  reach 1,000 reviews against 3 to 4% on Steam overall. Store counts on 2026-12-21: shapez 2
+  9,525 reviews at 97%, Sandustry 3,929 at 97%, MineMogul 3,589 at 96%, Modulus 891 at 90%.
+- Airport interest exists: Airport CEO 4,715, SimAirport 2,693. Nobody made the baggage system
+  itself the factory game. Nearest: Airport Baggage Simulator, first person, 122 reviews at 92%.
+  Baggage Belt is an idle game, Baggage Bedlam and Carry On are party games.
+- Everybody has stood at a carousel and wondered. The theme explains the goal without a tutorial.
+- The three second clip: a cutaway airport, planes above, thousands of coloured bags pouring
+  through loops below, one goose in a crate going the wrong way.
+
+## Pillars
+
+1. Flow you can read. Any problem is visible as a jam, a gap or a red tag. No hidden numbers.
+2. Time is the resource. Every bag has a door that closes. That is what other factory games lack.
+3. Growth without teardown pain. Rebuilding is free of penalty, blueprints from the start.
+4. Dry humour in the bags, never in the interface.
+
+## Loop
+
+- Minute: watch the flow, find the pinch, change a junction, see it clear.
+- Day (4 to 6 min at 1x; pause, 2x, 4x, 8x): the departures board shows today's flights with their
+  open and close times. Bags arrive, get read, screened, sorted, stored, loaded.
+- Night: report (delivered, missed, slowest path as a heat map), earnings, choose tomorrow's new
+  airline contract from three, buy land or machines, plan with time stopped.
+- Airport (2 to 4 h): grows through contracts to its target rating, then the next airport opens.
+  Each one stays playable.
+
+Length: 8 airports, about 20 h; then endless mode, daily schedule with leaderboard, blueprints
+and airport share codes.
+
+## Parts
+
+| Part | Rule |
+| --- | --- |
+| Belt | carries bags in order; three speeds |
+| Curve, merge, splitter | merge has a priority side; splitter alternates or prefers |
+| Tag reader | before it a bag is unknown; after it the bag shows its flight colour and symbol |
+| Crossing | two belts pass through each other without mixing |
+| Diverter | sends bags to the side by one readable rule: flights (one or several), airline, class, kind of bag, status, time left; "everything except" turns a rule round |
+| Security scanner | takes time; 6% go to the second look; unscreened bags never load |
+| Second look table | slow; clears or opens the bag |
+| Early store | lanes that hold a bag until its flight opens; first in, first out per lane |
+| Sorter loop | fast tray ring with many exits; full trays go around again |
+| Lift and spiral | between two floors |
+| Express cart | point to point, few bags, very fast; for tight transfers |
+| Chute | one flight at a time; open and close times; assigned by the board or by the player |
+| Lost and found | catches what nobody wanted; costs reputation, tells you why the bag came there |
+
+Two of these were added while building. The **crossing** is there because on one floor any second
+stream would otherwise need a detour round the whole hall. **Several flights in one rule** and the
+**kind of bag** came with it: two gates on one branch are normal, and long bags need their own way
+from the second airport on. Dragging a belt out of the side of another one puts a diverter there by
+itself, because that is what the player means.
+
+Staff carry a bag away by hand when it stands at a chute that will never load it for 8 seconds. It is
+lost and costs its fine, but it does not block the gate for the rest of the day: one wrong rule should
+hurt, not end the day.
+
+Bags: cabin case, trolley, duffel, pram (wide), skis (long, no curves at top speed), instrument
+(fragile, no drops), pet crate (never waits long, warm belt), diplomatic pouch (not opened),
+wet cardboard box (may break), priority tag. Each new kind asks for a new shape of solution, not a
+bigger number.
+
+Disturbances announced ahead on the board: fog delays (flights stay open longer, stores fill),
+gate change, early school holidays, a broken belt motor, a strike at the desks, a football team.
+
+## Airports
+
+| # | Place | New idea |
+| --- | --- | --- |
+| 1 | Puddleton Regional | belts, reader, diverter, chutes |
+| 2 | Alpine Halt | long bags, security |
+| 3 | Costa Mirage | holiday peaks, early store |
+| 4 | Old Harbour City | tight odd-shaped basement, two floors |
+| 5 | Fogmoor International | delays and gate changes, loops |
+| 6 | Dune Gate Hub | transfers with short connections, express carts |
+| 7 | Aurora North | pets, fragile, cold; power limit |
+| 8 | Meridian Intercontinental | everything, 40,000 bags a day |
+
+## Progress and rewards
+
+Each airport is a floor of parcels. The first one belongs to the player, others are bought. Every
+delivered bag pays a small fee, every lost one costs a fine, contracts pay a reward when their target
+is met. Parts cost money once; removing one gives all of it back (pillar 3).
+
+Contracts give money and stamps. Stamps unlock parts in an order the player picks from three.
+Efficiency medals per airport (on time share, bags per tile, energy). No upgrade is only
+"+10% speed".
+
+## Onboarding
+
+First airport starts with a running, slightly wrong system: two flights, one bag stream, one missing
+diverter. The player watches for 15 seconds as the first yellow bags ride past their gate, then time
+stops by itself: take a diverter, put it down, give it the yellow circle, run. (The first plan was
+"playing in two inputs". Four are needed, because the rule of a diverter is the heart of the game and
+must be chosen once by hand.)
+Hints are one sentence at the place where they matter. Undo and redo everywhere.
+
+## Look and sound
+
+- Isometric-like perspective cutaway: the bright terminal and apron on top, the machine below in
+  warm industrial light. Clean, slightly toy-like industrial design with real bevels and
+  materials: rubber, painted steel, brushed metal. Signage in the spirit of airport wayfinding:
+  strong yellow, black, white, one symbol per flight.
+- Bags are the colour. Shapes differ so that a kind is readable from far.
+- Sound is mixed from the flow itself: rollers, thuds, scanner beeps rising with load; airport
+  chimes mark openings and closings. Quiet lounge music.
+- Zoomed out, the machine must look beautiful as a pattern. That picture sells the game.
+
+## Accessibility
+
+Flights have colour, symbol and two-letter code. UI scale, reduced motion, rebinding, pause and
+plan at any time, no reflex input, full controller play with a radial build menu.
+
+## Performance budget
+
+60,000 bags and 20,000 parts moving: simulation step under 4 ms at 20 steps per second on a
+Ryzen 5800X, frame under 8 ms on an RTX 3070 Ti at 1440p; 60 fps with 10,000 bags on Steam Deck.
+
+## Demo
+
+Puddleton complete and the first day of Alpine Halt. The save carries over. The open hours of
+Puddleton take about 35 minutes at 1x when the solver bot plays; the time a person spends building at
+night comes on top and has not been measured with people yet, so the 90 minutes planned here are a
+guess.

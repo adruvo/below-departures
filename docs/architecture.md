@@ -1,0 +1,114 @@
+# Architecture
+
+Two languages with one border between them. The rules of the game are a Rust library that knows
+nothing about Godot. Godot 4.7.2 draws what the library reports and sends it what the player wants.
+The reasons are in [architecture-decisions.md](architecture-decisions.md).
+
+```
+content/*.json                 airports, flights, contracts, parts, bags
+      |
+native/sim                     the rules: world, lines, flights, money, undo, saves
+native/prover                  solver bot, proof of every contract, stress machine
+native/bridge                  GDExtension class SimWorld: translates, decides nothing
+      |
+src/airport                    Airport: one SimWorld plus the content that views need, signals
+      |
+src/game                       the airport on screen: picture, tools of the player, sound, night
+src/ui                         panels, pages, menus, theme
+      |
+src/autoload, src/core, src/data, src/platform      settings, save files, input, Steam
+```
+
+Dependencies go upwards in this picture and never back: `sim` knows nobody, `src/airport` knows
+`SimWorld`, views know `Airport`. `src/data` and `src/platform` are plain classes that know no node.
+
+## The simulation
+
+`native/sim` is deterministic. Time is a tick (20 a second), length is a thousandth of a tile, money
+is whole. The only random numbers come from a seeded generator inside the world. Same content, seed
+and commands give the same day, on every machine.
+
+| Module | Job |
+| --- | --- |
+| `world` | one airport: applies commands, runs ticks, collects events |
+| `command`, `edit`, `history` | what the player may do, checks with reasons, undo as inverse edits |
+| `layout`, `part`, `grid`, `geometry`, `shape` | which part stands where, its lanes and curves |
+| `network`, `line`, `node`, `ring`, `flow/` | belts joined into lines, machines between them, sorter loops |
+| `rule`, `advice` | rules of diverters, and which of them can never match |
+| `flight`, `bag`, `campaign`, `report` | the day, contracts, stamps, money, the night report |
+| `heat`, `audit` | where bags stand; proof that none is lost or doubled |
+| `snapshot`, `models` | buffers for MultiMesh: bags, trays, belts, parts |
+| `save`, `replay`, `rng`, `content`, `units` | files, seeds, constants |
+
+**Lines.** Belts that follow each other are one line. A line keeps its bags front to back with the
+gaps between them. Bags that ride need no work at all, only the first one and those that close up
+do. Lines are cut and joined again only around the cells that were edited.
+
+**Commands.** `apply` checks and carries out, `check` and `cost_of` only answer. The answer is empty
+or a reason (`no_ground`, `too_expensive`, ...), whose text is `ERROR_<REASON>`. An edit is a list of
+removals and placements that happens as a whole, so one drag is one step of undo.
+
+**Events and motions.** Events matter to the books (delivered, lost, plane left, day ended). Motions
+matter only to eyes and ears (a bag was read, an arm pushed) and carry a cell and a kind.
+
+**Saves.** `save_text` holds the whole world with a version and a fingerprint of the content.
+A replay is the seed and the list of commands; tests and bug reports use it.
+
+## The bridge
+
+`SimWorld` in `native/bridge` takes and returns dictionaries and packed arrays. Plain serde types
+cross the border through `convert.rs`. A rule in there is in the wrong crate.
+
+## The picture
+
+- `AirportView.advance(delta)` asks `Pace` how many ticks are due, runs them, takes one snapshot per
+  beat (20 a second at every speed) and hands the buffers to the views.
+- Bags, trays and parts are MultiMesh instances. A bag's custom data is the way back to where it was
+  at the last snapshot; `glide.gdshaderinc` moves along it with the global `step_share`, so the
+  picture is smooth at any frame rate. Belts move by the distances in the texture `belt_travel`.
+- Models carry their material number in UV2, so all machines share one material and all bags another
+  (`surface.gdshaderinc`, list in `art/blender/kit.py`).
+- `Materials`, `ModelLibrary` and `Prop` are the only places that load models and shaders.
+- `DayLight` owns sun, sky, lamps and the quality levels.
+
+## The player's hand
+
+`BuildInput` turns mouse, keys and pad into calls of `BuildTool`. `BuildTool` knows which tool is
+held, asks the simulation for a plan (`plan_belts`, `plan_ring`, `plan_machine`, `plan_copy`) and
+places it. `BuildView` draws plan, price and refusal. None of the three knows the others' business,
+so `BuildTool` is tested without a scene.
+
+`Game` connects tool, view, panels, onboarding, night pages, sound and save. `NightFlow` leads from
+report to contracts to unlocks. `Onboarding` watches the airport and shows one hint at a time.
+
+## Autoloads
+
+Order in `project.godot` matters.
+
+| Name | Job |
+| --- | --- |
+| `Events` | signals for toasts, settings, input device |
+| `Settings` | loads `user://settings.cfg` into `SettingsData`, applies it |
+| `Platform` | the platform backend: Steam or a local file |
+| `Save` | the loaded profile; files are handled by `SaveStore` |
+| `Audio` | pooled players, music, sounds of buttons |
+| `InputHints` | last used device, last mouse position, glyphs |
+| `SceneRouter` | scene changes with a fade, toast, dev tools |
+
+## Profile and settings
+
+`SaveStore` writes JSON to a temporary file, reads it back, keeps the old file as backup and renames.
+A broken file is set aside and the backup used; a file of a newer version is never overwritten.
+`SaveMigrations` upgrades old versions step by step. `SaveProfile` is the only place that knows the
+keys: airports with their world text, day, medals; blueprints; seen hints.
+
+## Platform
+
+`Platform.backend` is a `PlatformBackend`: achievements, rich presence, store page. `PlatformFactory`
+picks `SteamBackend` when the GodotSteam extension is loaded and Steam answers, else `NullBackend`,
+which keeps achievements in a local file. See [steam-integration.md](steam-integration.md).
+
+## Tools in the game
+
+`DevTools` attaches a script from `tools/` when the game starts with `-- --autoplay`, `--shot`,
+`--thumbnails` or `--bench`. Exports do not contain the folder.
