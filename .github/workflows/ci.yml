@@ -1,0 +1,214 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  GODOT_VERSION: 4.7.2
+  # Tests and tools run on NullBackend and FakeSteam. CI has no Steam client anyway.
+  NO_STEAM: "1"
+  GDUNIT: res://addons/gdUnit4/bin/GdUnitCmdTool.gd
+
+jobs:
+  rules:
+    name: Rules (Rust)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: native
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: native
+      - name: Format check
+        run: cargo fmt --check
+      - name: Clippy
+        run: cargo clippy --all-targets -- -D warnings
+      - name: Tests, properties and the proof of every contract
+        run: cargo test --release
+
+  library:
+    name: Library (${{ matrix.system }})
+    strategy:
+      matrix:
+        include:
+          - system: linux
+            os: ubuntu-22.04
+            build: sh tools/build_native.sh
+          - system: windows
+            os: windows-latest
+            build: tools\build_native.cmd
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: native
+      - name: Build
+        run: ${{ matrix.build }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: library-${{ matrix.system }}
+          path: addons/simulation/bin/${{ matrix.system }}/
+          if-no-files-found: error
+
+  game:
+    name: Lint, tests, export
+    needs: library
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install gdtoolkit
+        run: pip install "gdtoolkit==4.5.0"
+
+      - name: Format check
+        run: gdformat --check src test tools
+
+      - name: Lint
+        run: gdlint src test tools
+
+      - &libraries
+        name: Get the simulation
+        uses: actions/download-artifact@v4
+        with:
+          pattern: library-*
+          path: libraries
+
+      - &install
+        name: Put it where Godot loads it
+        run: |
+          mkdir -p addons/simulation/bin
+          mv libraries/library-linux addons/simulation/bin/linux
+          mv libraries/library-windows addons/simulation/bin/windows
+
+      - name: Setup Godot
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: ${{ env.GODOT_VERSION }}
+          use-dotnet: false
+          include-templates: true
+
+      - &steam
+        name: Fetch GodotSteam binaries (not in git, see docs/steam-integration.md)
+        run: sh tools/fetch_godotsteam.sh
+
+      - &import
+        name: Import project
+        run: |
+          godot --headless --path . --import || true
+          godot --headless --path . --import
+
+      - name: Type check (compile every script, unsafe code is an error)
+        run: godot --headless --path . -s res://tools/check_scripts.gd
+
+      - name: Tests
+        run: >
+          godot --headless --path . -s -d --remote-debug tcp://127.0.0.1:0
+          $GDUNIT -a res://test -c --ignoreHeadlessMode
+
+      - name: Coverage report (every non-view class has a test)
+        run: godot --headless --path . -s res://tools/coverage_report.gd
+
+      - name: Export Windows and Linux
+        run: |
+          mkdir -p build/windows build/linux
+          godot --headless --path . --export-release "Windows Desktop" build/windows/BelowDepartures.exe
+          godot --headless --path . --export-release "Linux" build/linux/BelowDepartures.x86_64
+          test -s build/windows/BelowDepartures.exe
+          test -s build/windows/BelowDepartures.pck
+          test -s build/windows/below_departures.dll
+          test -s build/windows/steam_api64.dll
+          test -s build/linux/BelowDepartures.x86_64
+          test -s build/linux/libbelow_departures.so
+
+      - name: Run the Linux export for a few seconds
+        run: |
+          chmod +x build/linux/BelowDepartures.x86_64
+          build/linux/BelowDepartures.x86_64 --headless --quit-after 240 2>&1 | tee linux_run.log
+          grep -q "Platform: null" linux_run.log
+          ! grep -q "SCRIPT ERROR" linux_run.log
+
+      - name: Run it with the Steam extension loaded and no Steam client (must fall back)
+        env:
+          NO_STEAM: "0"
+        run: |
+          test -s build/linux/libsteam_api.so
+          build/linux/BelowDepartures.x86_64 --headless --quit-after 240 2>&1 | tee linux_steam_run.log
+          grep -q "Steam not used" linux_steam_run.log
+          grep -q "Platform: null" linux_steam_run.log
+          ! grep -q "SCRIPT ERROR" linux_steam_run.log
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: reports/
+          if-no-files-found: ignore
+
+      - name: Upload builds
+        uses: actions/upload-artifact@v4
+        with:
+          name: builds
+          path: build/
+          retention-days: 14
+
+  pictures:
+    name: Scripted player (screenshots)
+    needs: library
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - *libraries
+      - *install
+
+      - name: Setup Godot
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: ${{ env.GODOT_VERSION }}
+          use-dotnet: false
+          include-templates: false
+
+      - name: Install virtual display and software Vulkan
+        run: sudo apt-get update && sudo apt-get install -y xvfb mesa-vulkan-drivers
+
+      - *steam
+      - *import
+
+      - name: Autoplay at Steam Deck size
+        run: >
+          xvfb-run -a -s "-screen 0 1280x800x24"
+          godot --path . --rendering-driver vulkan --audio-driver Dummy
+          --resolution 1280x800 -- --autoplay=smoke quality=low
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: autoplay-screenshots
+          path: out/autoplay/
+          if-no-files-found: error
