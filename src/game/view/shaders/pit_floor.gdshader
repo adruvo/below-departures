@@ -9,6 +9,8 @@ shader_type spatial;
 
 // Per field: 0 solid, 1 for sale, 2 usable.
 uniform sampler2D ground : filter_nearest;
+// Per field: 1 where warm air comes up through iron bars.
+uniform sampler2D warm : filter_nearest;
 uniform float grid = 0.0;
 // 0 concrete plates, 1 flagstones, 2 square tiles, 3 cobbles.
 uniform int pattern = 0;
@@ -18,8 +20,6 @@ uniform vec3 bare_low : source_color;
 uniform vec3 bare_high : source_color;
 // How much of the light the sealed floor throws back.
 uniform float gloss = 0.7;
-// Warm air comes up through iron bars, where the winter is.
-uniform float grates = 0.0;
 // The sign of the airport, painted on the floor long ago.
 uniform sampler2D symbols : source_color, filter_linear_mipmap;
 uniform int emblem = 0;
@@ -36,6 +36,21 @@ void vertex() {
 
 float use_of(vec2 field) {
 	return texture(ground, (clamp(floor(field), vec2(0.0), floor_size - 1.0) + 0.5) / floor_size).r * 255.0;
+}
+
+float warmth_of(vec2 field) {
+	vec2 inside = step(vec2(0.0), field) * step(field, floor_size - 0.001);
+	return texture(warm, (floor(field) + 0.5) / floor_size).r * 255.0 * inside.x * inside.y;
+}
+
+// Distance to the next field that is not warm, half a field at most.
+float warm_rim(vec2 spot) {
+	vec2 part = fract(spot);
+	float rim = 0.5;
+	rim = min(rim, mix(part.x, 1.0, warmth_of(spot - vec2(1.0, 0.0))));
+	rim = min(rim, mix(1.0 - part.x, 1.0, warmth_of(spot + vec2(1.0, 0.0))));
+	rim = min(rim, mix(part.y, 1.0, warmth_of(spot - vec2(0.0, 1.0))));
+	return min(rim, mix(1.0 - part.y, 1.0, warmth_of(spot + vec2(0.0, 1.0))));
 }
 
 void fragment() {
@@ -85,11 +100,11 @@ void fragment() {
 	float lines = smoothstep(0.5 - 0.02 - width, 0.5 - 0.005, max(edge.x, edge.y));
 	color = mix(color, vec3(0.75, 0.8, 0.85), lines * grid * usable * 0.5);
 	vec3 glow = vec3(0.0);
-	if (grates > 0.0 && usable > 0.5) {
-		vec2 iron = floor_grate(spot);
+	if (warmth_of(spot) > 0.5 && usable > 0.5) {
+		vec2 iron = floor_grate(spot, warm_rim(spot));
 		color = mix(color, vec3(0.03, 0.032, 0.036), iron.x);
 		rough = mix(rough, 0.45, iron.x);
-		glow = vec3(1.0, 0.2, 0.02) * iron.y * grates * (0.95 + 0.15 * sin(view_time * 0.8 + floor(spot.x / 8.0)));
+		glow = vec3(1.0, 0.2, 0.02) * iron.y * (0.95 + 0.15 * sin(view_time * 0.8 + floor(spot.x / 8.0)));
 	}
 	turn_grey(color, glow);
 	Surface plain = Surface(color, vec3(0.0), rough, 0.0, 0.45);

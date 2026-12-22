@@ -2,15 +2,15 @@
 //! made room. At the end of its line a bag meets a [`LineEnd`]: another line, or a part that
 //! decides (merge, diverter, scanner, chute...).
 
-use crate::bag::{BagId, Bags};
+use crate::bag::{BagId, Bags, Nature};
 use crate::content::Content;
 use crate::event::{Event, Loss, Motion, MotionKind};
 use crate::flight::Flights;
 use crate::grid::Cell;
 use crate::layout::Layout;
-use crate::line::{LineEnd, LineId};
+use crate::line::{Item, LineEnd, LineId};
 use crate::network::{Network, targets};
-use crate::part::{IN_BACK, IN_LEFT, IN_RIGHT, Slot};
+use crate::part::{IN_BACK, IN_LEFT, IN_RIGHT, PartId, Slot};
 use crate::ring::TRAY_TICKS;
 use crate::units::{HALF, LONGEST_BAG};
 
@@ -80,6 +80,7 @@ impl Flow<'_> {
         if line.moving {
             *self.energy += u64::from(line.power);
         }
+        self.refuse_wide(id);
     }
 
     /// Distance the front bag has to keep to the end of its line.
@@ -137,24 +138,43 @@ impl Flow<'_> {
         }
     }
 
+    /// A wide bag does not fit into a rack: somebody lifts it off where the rack begins.
+    fn refuse_wide(&mut self, id: LineId) {
+        let line = self.network.line_mut(id);
+        let Some(rack) = line.rack.filter(|_| line.wide_bags > 0) else { return };
+        let is_in_rack = |(item, front): &(Item, i32)| item.nature == Nature::Wide && *front > rack;
+        let Some(index) = line.fronts().position(|bag| is_in_rack(&bag)) else { return };
+        let Some(item) = line.remove(index) else { return };
+        let cell = line.lane_at(rack).cell;
+        self.motions.push(Motion { cell, what: MotionKind::Harmed });
+        self.leave(item.bag, cell, Err(Loss::TooWide));
+    }
+
+    /// Something spoils a bag. It goes on, and its plane will take it, but it counts as lost.
+    fn harm(&mut self, id: BagId, part: PartId, reason: Loss) {
+        let bag = self.bags.get_mut(id);
+        if bag.harm.is_none() {
+            bag.harm = Some(reason);
+            let cell = self.layout.part(part).spec.cell;
+            self.events.push(Event::Harmed { flight: bag.flight, reason, cell });
+            self.motions.push(Motion { cell, what: MotionKind::Harmed });
+        }
+    }
+
     fn take_off(&mut self, id: LineId) {
         let line = self.network.line_mut(id);
-        if let Some(head) = line.head() {
-            let long = self.content.bag(self.bags.get(head.bag).kind).long;
-            line.pop(long);
-        }
+        line.pop();
     }
 
     /// Moves the front bag to the start of `next`, `ahead` units past it.
     fn transfer(&mut self, id: LineId, next: LineId, ahead: i32) {
         let Some(head) = self.network.line(id).head().copied() else { return };
         self.take_off(id);
-        let long = self.content.bag(self.bags.get(head.bag).kind).long;
         let room = self.room(next, LONGEST_BAG);
         let line = self.network.line_mut(next);
         // A line that still has to move this tick takes the rest of the step itself.
         let front = if line.stepped == self.clock { ahead.min(room) } else { 0 };
-        line.push(head.bag, head.length, front, long);
+        line.push(head.bag, head.length, front, head.nature);
         line.from = id;
     }
 
@@ -162,7 +182,7 @@ impl Flow<'_> {
         let bag = self.bags.remove(id);
         let now = self.flights.now;
         let flight = self.flights.get_mut(bag.flight);
-        match result {
+        match result.and(bag.harm.map_or(Ok(()), Err)) {
             Ok(()) => {
                 let ticks = now - bag.born;
                 flight.loaded += 1;
@@ -174,6 +194,9 @@ impl Flow<'_> {
             Err(reason) => {
                 flight.lost += 1;
                 self.events.push(Event::Lost { flight: bag.flight, reason, cell });
+                if reason == Loss::Burst {
+                    self.motions.push(Motion { cell, what: MotionKind::Harmed });
+                }
             }
         }
     }

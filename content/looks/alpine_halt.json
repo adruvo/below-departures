@@ -16,7 +16,7 @@
   "letters": "fff3dc",
   "floor": {
     "pattern": 1, "low": "565c64", "high": "7a7f84", "bare_low": "6b5240", "bare_high": "8e6f55",
-    "gloss": 0.35, "grates": 1.0, "emblem": 23, "emblem_color": "d9eef7"
+    "gloss": 0.35, "emblem": 23, "emblem_color": "d9eef7"
   },
   "land": {
     "slab_low": "8b939b", "slab_high": "a5adb4", "land_low": "dbe6f0", "land_high": "f7fafd",

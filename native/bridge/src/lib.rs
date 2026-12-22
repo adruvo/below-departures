@@ -284,6 +284,12 @@ impl SimWorld {
         self.world().layout.ground_codes().into()
     }
 
+    /// Per cell: 1 where a heated grate is in the floor.
+    #[func]
+    fn warm_ground(&self) -> PackedByteArray {
+        self.world().layout.warm_codes().into()
+    }
+
     /// Smallest rectangle around everything the player built.
     #[func]
     fn machine_area(&self) -> Rect2i {

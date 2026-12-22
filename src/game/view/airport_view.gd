@@ -19,6 +19,7 @@ var pace: Pace = Pace.new()
 var view_time: float = 0.0
 var overlay: FlowOverlay = FlowOverlay.new()
 var decor: DecorView = DecorView.new()
+var mishaps: MishapView = MishapView.new()
 
 var _window: Rect2 = Rect2()
 var _weather: WeatherView = WeatherView.new()
@@ -50,6 +51,7 @@ func set_up(new_airport: Airport) -> void:
 	_crew.set_up(airport, decor)
 	add_child(_weather)
 	_weather.set_up(look.word("weather"), Vector2(airport.size), GroundView.WEST, ground.depth())
+	add_child(mishaps)
 	add_child(overlay)
 	overlay.set_up(airport)
 	var stands: Array[Vector2i] = []
@@ -92,6 +94,7 @@ func advance(delta: float) -> void:
 	_crew.walk(seconds)
 	_weather.move(1.0 if delta <= 0.0 else seconds / delta)
 	signs.follow(rig.camera, rig.current_distance(), delta)
+	mishaps.follow(rig.camera, rig.current_distance(), delta)
 	_light.follow(rig.current_distance())
 	_set_detail(rig.current_distance())
 	_light.show_hour(airport.clock_minutes() / 60.0 if airport.is_day() else 22.5)
@@ -180,9 +183,11 @@ func _lead_crowd() -> void:
 
 func _on_event(event: Dictionary) -> void:
 	_apron.handle(event)
+	mishaps.handle(event)
 	match str(event["type"]):
 		"day_started":
 			_apron.clear()
+			mishaps.clear()
 			rebuild()
 		"day_ended":
 			rebuild()

@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
 
-use crate::bag::{Bag, BagId, Bags, Screening};
+use crate::bag::{Bag, BagId, Bags, Nature};
 use crate::campaign::Books;
 use crate::command::{Command, CommandError};
 use crate::content::Content;
@@ -13,12 +13,12 @@ use crate::event::{Event, Loss, Motion, MotionKind};
 use crate::flight::{Flights, GROUND_TICKS, Phase};
 use crate::flow::Flow;
 use crate::grid::Cell;
-use crate::heat::Heat;
+use crate::heat::{Heat, SAMPLE_TICKS};
 use crate::history::{Direction, History};
 use crate::layout::Layout;
 use crate::line::{LineId, NO_LINE};
 use crate::network::{Loose, Network};
-use crate::node::NodeState;
+use crate::node::{NodeState, PATIENCE_TICKS};
 use crate::part::{Config, OUT_FRONT, PartId, PartKind, PartSpec};
 use crate::replay::Logged;
 use crate::report::Report;
@@ -247,6 +247,9 @@ impl World {
         }
         .step();
         self.heat.sample(&self.layout, &self.network, self.clock);
+        if self.content.airport.cold {
+            self.watch_animals();
+        }
         for event in &self.events[first_new..] {
             self.books.digest(&self.content, event);
         }
@@ -290,17 +293,12 @@ impl World {
                 && let Some(arrival) = flight.arrivals.get(flight.next)
                 && arrival.tick <= now
             {
+                let length = self.content.bag(arrival.kind).length;
                 let bag = Bag {
-                    serial: 0,
-                    kind: arrival.kind,
-                    flight: id as u8,
-                    source: flight.source,
-                    read: false,
                     priority: arrival.priority,
-                    screening: Screening::Unscreened,
                     flagged: arrival.flagged,
                     born: now,
-                    length: self.content.bag(arrival.kind).length,
+                    ..Bag::new(arrival.kind, id as u8, flight.source, length)
                 };
                 flight.next += 1;
                 let source = bag.source as usize;
@@ -315,8 +313,39 @@ impl World {
             if line.tail() >= 0 {
                 queue.pop_front();
                 let bag = self.bags.get(first);
-                line.push(first, bag.length, 0, self.content.bag(bag.kind).long);
-                self.motions.push(Motion { cell: part.spec.cell, what: MotionKind::CheckedIn });
+                let nature = self.content.bag(bag.kind).nature;
+                line.push(first, bag.length, 0, nature);
+                let cell = part.spec.cell;
+                self.motions.push(Motion { cell, what: MotionKind::CheckedIn });
+                if self.content.needs_care(bag.kind) && self.books.today.special.insert(bag.kind) {
+                    self.events.push(Event::SpecialBag { bag: bag.kind, cell });
+                }
+            }
+        }
+    }
+
+    /// Animals that stand where the floor is cold lose their patience. Every line is looked at
+    /// once in [`SAMPLE_TICKS`], like for the heat map.
+    fn watch_animals(&mut self) {
+        let first = self.clock as usize % SAMPLE_TICKS;
+        for id in self.network.order.iter().skip(first).step_by(SAMPLE_TICKS) {
+            let line = self.network.line(*id);
+            if line.animals == 0 {
+                continue;
+            }
+            for (item, front) in line.fronts().take(line.standing) {
+                let cell = line.lane_at(front - 1).cell;
+                if item.nature != Nature::Alive || self.layout.is_warm(cell) {
+                    continue;
+                }
+                let bag = self.bags.get_mut(item.bag);
+                bag.cold += SAMPLE_TICKS as u32;
+                if bag.cold >= PATIENCE_TICKS && bag.harm.is_none() {
+                    bag.harm = Some(Loss::Upset);
+                    let (flight, reason) = (bag.flight, Loss::Upset);
+                    self.events.push(Event::Harmed { flight, reason, cell });
+                    self.motions.push(Motion { cell, what: MotionKind::Harmed });
+                }
             }
         }
     }

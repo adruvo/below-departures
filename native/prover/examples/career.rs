@@ -1,10 +1,10 @@
 //! Prints what the bot lived through, one line per day: the numbers behind money and pacing.
-//! `cargo run --release -p prover --example career -- puddleton 1 16 mail_run`
+//! `cargo run --release -p prover --example career -- puddleton 1 16 mail_run room`
 
 use std::path::Path;
 use std::sync::Arc;
 
-use prover::bot;
+use prover::bot::{self, Wish};
 use sim::content::Content;
 use sim::world::{Time, World};
 use sim::{Command, units};
@@ -16,13 +16,15 @@ fn main() {
         |default: u32| words.next().and_then(|word| word.parse().ok()).unwrap_or(default);
     let (seed, days) = (number(1), number(16));
     let wish = words.next();
+    let keeps_room = words.next().is_some_and(|word| word == "room");
     let mut world = World::new(content(&airport), u64::from(seed));
     println!(
         "day flights planned loaded on_time  met  peak floor money before/spent/after energy compact"
     );
     for _ in 0..days {
         let before = world.books.money;
-        bot::prepare(&mut world, wish.as_deref());
+        let wish = wish.as_deref().map(|contract| Wish { contract, keeps_room });
+        bot::prepare(&mut world, wish);
         let built = world.books.money;
         let peak = watch_day(&mut world);
         let Some(report) = world.report() else { break };
@@ -60,7 +62,7 @@ fn main() {
             })
             .collect();
         println!("     losses {:?} {}", report.losses, short.join(", "));
-        let wish_done = wish.as_deref().is_none_or(|wish| world.books.has_signed(wish));
+        let wish_done = wish.is_none_or(|wish| world.books.has_signed(wish.contract));
         if world.books.finished && wish_done {
             break;
         }

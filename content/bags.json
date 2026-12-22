@@ -3,8 +3,10 @@
   "trolley": { "length": 800 },
   "duffel": { "length": 880 },
   "box": { "length": 760 },
-  "instrument": { "length": 1280 },
-  "pram": { "length": 1040 },
-  "skis": { "length": 1960, "long": true },
-  "pet_crate": { "length": 920 }
+  "instrument": { "length": 1280, "nature": "fragile" },
+  "pram": { "length": 1040, "nature": "wide" },
+  "skis": { "length": 1960, "nature": "long" },
+  "pet_crate": { "length": 920, "nature": "alive" },
+  "pouch": { "length": 700, "nature": "sealed" },
+  "wet_box": { "length": 760, "nature": "soft" }
 }

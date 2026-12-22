@@ -70,6 +70,19 @@ Bags: cabin case, trolley, duffel, pram (wide), skis (long, no curves at top spe
 wet cardboard box (may break), priority tag. Each new kind asks for a new shape of solution, not a
 bigger number.
 
+| Bag | What goes wrong | The way around it | Taught at |
+| --- | --- | --- | --- |
+| skis | one pair slows a curved express belt; they do not fit on trays | a straight way, or a belt of their own | Alpine Halt |
+| pet crate | in a cold hall it has enough after 15 seconds of standing, all stops together | waiting over a heated grate | Alpine Halt |
+| pram | too wide for a rack: staff lift it out where the rack begins | a diverter for prams before the rack | Costa Mirage |
+| instrument | breaks when it drops, off a tray for example | belts and diverters | Old Harbour City |
+| diplomatic pouch | needs no screening; a scanner cannot see into it, and the second look opens it: an incident, twelve times the fee | around security, by kind | Old Harbour City |
+| wet box | one push of an arm softens it, the second bursts it | fewer arms on its way | Old Harbour City |
+
+The kind has one `nature` in `content/bags.json`, the rules are in `native/sim/src/flow`. A bag that
+was harmed goes on to its plane, rattling, and counts as lost there; the words for it appear where it
+happened. The first bag of a kind on the first day it can go wrong stops for one sentence of advice.
+
 Disturbances announced ahead on the board: fog delays (flights stay open longer, stores fill),
 gate change, early school holidays, a broken belt motor, a strike at the desks, a football team.
 
@@ -107,7 +120,8 @@ contract only when the plan for tomorrow can carry it.
 
 | Airport | Days to the goal | Open hours at 1x | Most bags below at once | On time on the last day |
 | --- | --- | --- | --- | --- |
-| Puddleton, seeds 1 to 5 | 10 to 11 | 30 to 37 min | 246 to 461 | 99.0 to 100% |
+| Puddleton, seeds 1 to 5 | 10 to 11 | 30 to 36 min | 246 to 454 | 99.2 to 100% |
+| Alpine Halt, seeds 1 to 5 | 8 to 11 | 33 to 48 min | 194 to 200 | 94.6 to 99.3% |
 
 The crowd comes from waiting, not from more traffic: late flights check in 60 to 100 seconds before
 their gate opens. The sorter loop takes 6.7 bags a second, so the two lower halls together stay below

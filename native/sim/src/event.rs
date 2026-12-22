@@ -21,6 +21,16 @@ pub enum Loss {
     GivenUp,
     /// Still below when the airport closed.
     LeftBehind,
+    /// A wide bag at the way into an early store.
+    TooWide,
+    /// A fragile bag dropped.
+    Broken,
+    /// An animal stood in the cold for too long.
+    Upset,
+    /// Somebody opened a sealed pouch.
+    Incident,
+    /// A soft box was pushed once too often.
+    Burst,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -37,6 +47,17 @@ pub enum Event {
     Lost {
         flight: u8,
         reason: Loss,
+        cell: Cell,
+    },
+    /// Something spoiled a bag that travels on.
+    Harmed {
+        flight: u8,
+        reason: Loss,
+        cell: Cell,
+    },
+    /// The first bag of the day of a kind that needs care comes down.
+    SpecialBag {
+        bag: BagKind,
         cell: Cell,
     },
     PlaneArrived {
@@ -94,4 +115,6 @@ pub enum MotionKind {
     Stored,
     Released,
     Loaded,
+    /// Something dropped, tore or cried out.
+    Harmed,
 }

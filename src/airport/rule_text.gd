@@ -11,6 +11,22 @@ const KIND_KEYS: Dictionary[String, String] = {
 	"pram": "BAG_PRAM",
 	"skis": "BAG_SKIS",
 	"pet_crate": "BAG_PET_CRATE",
+	"pouch": "BAG_POUCH",
+	"wet_box": "BAG_WET_BOX",
+}
+## Why a bag did not make it, from sim::event::Loss.
+const LOSS_KEYS: Dictionary[String, String] = {
+	"wrong_plane": "LOSS_WRONG_PLANE",
+	"late": "LOSS_LATE",
+	"wrong_chute": "LOSS_WRONG_CHUTE",
+	"unscreened": "LOSS_UNSCREENED",
+	"given_up": "LOSS_GIVEN_UP",
+	"left_behind": "LOSS_LEFT_BEHIND",
+	"too_wide": "LOSS_TOO_WIDE",
+	"broken": "LOSS_BROKEN",
+	"upset": "LOSS_UPSET",
+	"incident": "LOSS_INCIDENT",
+	"burst": "LOSS_BURST",
 }
 const STATUS_KEYS: Dictionary[String, String] = {
 	"unread": "STATUS_UNREAD",

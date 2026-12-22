@@ -34,6 +34,7 @@ pub struct Layout {
     height: i16,
     ground: Vec<Ground>,
     owned: Vec<bool>,
+    warm: Vec<bool>,
     cells: Vec<Option<PartId>>,
     parts: Vec<Option<Part>>,
     free: Vec<PartId>,
@@ -48,6 +49,7 @@ impl Layout {
             height,
             ground: vec![Ground::Solid; size],
             owned: airport.parcels.iter().map(|parcel| parcel.cost == 0).collect(),
+            warm: vec![false; size],
             cells: vec![None; size],
             parts: Vec::new(),
             free: Vec::new(),
@@ -62,6 +64,11 @@ impl Layout {
         for cell in airport.solid.iter().flat_map(|area| area.cells()) {
             if let Some(index) = layout.index(cell) {
                 layout.ground[index] = Ground::Solid;
+            }
+        }
+        for cell in airport.warm.iter().flat_map(|area| area.cells()) {
+            if let Some(index) = layout.index(cell) {
+                layout.warm[index] = true;
             }
         }
         layout
@@ -82,6 +89,16 @@ impl Layout {
             Ground::Solid => false,
             Ground::Parcel(id) => self.owned[id as usize],
         })
+    }
+
+    /// A heated grate is in the floor here.
+    pub fn is_warm(&self, cell: Cell) -> bool {
+        self.index(cell).is_some_and(|index| self.warm[index])
+    }
+
+    /// Per cell: 1 with a heated grate.
+    pub fn warm_codes(&self) -> Vec<u8> {
+        self.warm.iter().map(|warm| u8::from(*warm)).collect()
     }
 
     /// Per cell: 0 solid, 1 for sale, 2 usable.

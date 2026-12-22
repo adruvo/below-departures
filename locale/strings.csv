@@ -15,7 +15,7 @@ SELECT_DAY,Day {day},Deň {day}
 AIRPORT_PUDDLETON,Puddleton Regional,Puddleton Regional
 AIRPORT_PUDDLETON_TEXT,"Two check-in halls, five gates, one confused belt.","Dve haly, päť východov a jeden popletený pás."
 AIRPORT_ALPINE_HALT,Alpine Halt,Alpine Halt
-AIRPORT_ALPINE_HALT_TEXT,"Skis are long, and nothing boards without security.",Lyže sú dlhé a nič neodletí bez kontroly.
+AIRPORT_ALPINE_HALT_TEXT,"Long skis, cold huskies, and nothing boards without security.","Dlhé lyže, premrznutí huskyovia a nič neodletí bez kontroly."
 PART_BELT,Belt,Pás
 PART_BELT_TEXT,Drag it from place to place. Curves and junctions come by themselves.,Ťahaj z miesta na miesto. Zákruty a spojenia vzniknú samy.
 PART_FAST_BELT,Fast belt,Rýchly pás
@@ -99,6 +99,8 @@ BAG_INSTRUMENT,Instrument,Nástroj
 BAG_PRAM,Pram,Kočík
 BAG_SKIS,Skis,Lyže
 BAG_PET_CRATE,Pet crate,Prepravka
+BAG_POUCH,Diplomatic pouch,Diplomatická pošta
+BAG_WET_BOX,Wet box,Mokrá krabica
 CLOCK_DAY,Day {day},Deň {day}
 CLOCK_NIGHT,Night before day {day},Noc pred dňom {day}
 NIGHT_OPEN,Open the airport,Otvoriť letisko
@@ -142,6 +144,11 @@ LOSS_WRONG_CHUTE,Stood at the wrong gate,Stálo pri zlom východe
 LOSS_UNSCREENED,Never saw security,Nevidelo kontrolu
 LOSS_GIVEN_UP,Sent to lost and found,Skončilo v stratách a nálezoch
 LOSS_LEFT_BEHIND,Still below at closing time,Zostalo dole po zatvorení
+LOSS_TOO_WIDE,Too wide for the rack,Príliš široké do regálu
+LOSS_BROKEN,Dropped and broken,Spadlo a rozbilo sa
+LOSS_UPSET,Froze and lost patience,Premrzlo a stratilo trpezlivosť
+LOSS_INCIDENT,Diplomatic incident,Diplomatický incident
+LOSS_BURST,Pushed until it burst,Pretlačené a roztrhnuté
 MEDAL_ON_TIME,On time,Včas
 MEDAL_COMPACT,Compact,Úsporne
 MEDAL_ENERGY,Energy,Energia
@@ -172,6 +179,12 @@ HINT_RULE,Tell it which bags to push aside: the yellow circle.,"Povedz jej, čo 
 HINT_RUN,Fixed. Let time run again.,Opravené. Spusti čas.
 HINT_DONE,"That is the whole trade: read the tag, send the bag. Pause and rebuild whenever you like.","To je celé remeslo: prečítaj štítok, pošli kufor. Zastaviť a prestavať môžeš kedykoľvek."
 HINT_GOT_IT,Got it,Jasné
+TIP_BAG_SKIS,"Skis take no curve at top speed: one pair slows the whole express belt. Give them a straight way, or a belt of their own.","Lyže nezvládnu zákrutu v plnej rýchlosti, jeden pár spomalí celý expresný pás. Daj im rovnú cestu alebo vlastný pás."
+TIP_BAG_PET_CRATE,Animals do not like to stand in the cold. Let them wait over a heated grate.,Zvieratá neznášajú státie v zime. Nech čakajú nad vyhrievaným roštom.
+TIP_BAG_PRAM,"Prams are too wide for a rack. Lead them past it, with a diverter for prams.","Kočík sa do regálu nezmestí. Veď ho okolo, výhybkou na kočíky."
+TIP_BAG_INSTRUMENT,"Instruments break when they drop: off a tray, down a spiral. Belts and lifts are gentle.","Nástroj sa pádom rozbije, z vozíka aj zo špirály. Pás a výťah sú šetrné."
+TIP_BAG_POUCH,A diplomatic pouch needs no scanner and must never be opened. Lead it around security.,Diplomatická pošta nepotrebuje skener a nikto ju nesmie otvoriť. Veď ju mimo kontroly.
+TIP_BAG_WET_BOX,A wet box takes one push of an arm. The second one goes through the cardboard.,"Mokrá krabica znesie jedno postrčenie ramenom, druhé prejde kartónom."
 TIP_NIGHT,"The board shows tomorrow. Build as long as you like, then open the airport.","Tabuľa ukazuje zajtrajšok. Stavaj, ako dlho chceš, potom otvor letisko."
 TIP_DRAG,Take a belt and drag it. Pull it out of the side of another belt and a diverter comes along.,"Vezmi pás a ťahaj. Keď ho vytiahneš z boku iného pásu, výhybka pribudne sama."
 TIP_SECURITY,"Nothing boards here without security. Lead every bag through a scanner, and the odd ones to a second look.",Bez kontroly tu nič neodletí. Každý kufor musí cez skener a podozrivé na druhý pohľad.
@@ -208,8 +221,8 @@ CONTRACT_EARLY_BIRDS,Early birds,Skoré vtáčatá
 CONTRACT_EARLY_BIRDS_TEXT,They are here long before their gate. Their bags need somewhere to wait.,Prídu dávno pred otvorením. Ich batožina musí niekde počkať.
 CONTRACT_COMMUTERS,Commuters,Dochádzajúci
 CONTRACT_COMMUTERS_TEXT,Two flights at the same minute to two towns that look the same.,"Dva lety v tej istej minúte do dvoch miest, ktoré vyzerajú rovnako."
-CONTRACT_PRAM_CLUB,Pram club,Klub kočíkov
-CONTRACT_PRAM_CLUB_TEXT,"Wide, folded badly and dearly loved.","Široké, zle zložené a veľmi milované."
+CONTRACT_SWIM_CLUB,Swim club,Plavecký klub
+CONTRACT_SWIM_CLUB_TEXT,"Forty duffels, thirty nine of them damp.","Štyridsať vakov, tridsaťdeväť vlhkých."
 CONTRACT_DOUBLE_DECKER,Double decker,Poschodové
 CONTRACT_DOUBLE_DECKER_TEXT,"One plane too full for one gate, so it became two.","Jedno lietadlo sa nezmestilo na jeden východ, tak sú z neho dve."
 CONTRACT_GOOSE_FAIR,Goose fair,Husí jarmok
@@ -224,6 +237,26 @@ CONTRACT_NIGHT_OWLS,Night owls,Nočné sovy
 CONTRACT_NIGHT_OWLS_TEXT,They sleep in the plane. Their bags should be in it too.,Spať budú v lietadle. Kufre by tam mali byť tiež.
 CONTRACT_FIRST_SNOW,First snow,Prvý sneh
 CONTRACT_FIRST_SNOW_TEXT,"Four flights, a lot of skis and a security desk that takes its work seriously.","Štyri lety, veľa lyží a kontrola, ktorá berie prácu vážne."
+CONTRACT_HUSKY_EXPRESS,Husky express,Husky expres
+CONTRACT_HUSKY_EXPRESS_TEXT,"Forty crates of opinion. They wait over a warm grate, or they complain.","Štyridsať prepraviek s názorom. Čakajú na teplom rošte, alebo sa sťažujú."
+CONTRACT_COCOA_RUN,Cocoa run,Kakaový spoj
+CONTRACT_COCOA_RUN_TEXT,"Up early, off early. The gate opens before most people do.","Skoro hore, skoro preč. Východ otvára skôr ako väčšina ľudí."
+CONTRACT_SKI_SCHOOL,Ski school,Lyžiarska škola
+CONTRACT_SKI_SCHOOL_TEXT,"Small skis, big bags, nobody knows which is whose.","Malé lyže, veľké tašky a nikto nevie, čo je čie."
+CONTRACT_CHALET_POST,Chalet post,Chatová pošta
+CONTRACT_CHALET_POST_TEXT,"Two hundred boxes for villages the road gave up on.","Dvesto krabíc pre dediny, kam sa už nedá dôjsť."
+CONTRACT_FONDUE_NIGHT,Fondue night,Večer s fondue
+CONTRACT_FONDUE_NIGHT_TEXT,Everybody comes early and nobody shares a fork.,Všetci prídu priskoro a nikto sa nedelí o vidličku.
+CONTRACT_GONDOLA_SHUTTLE,Gondola shuttle,Kyvadlová lanovka
+CONTRACT_GONDOLA_SHUTTLE_TEXT,"Upper and lower station, two gates, one name on every tag.","Horná a dolná stanica, dva východy a na štítku to isté meno."
+CONTRACT_REINDEER_FAIR,Reindeer fair,Sobí jarmok
+CONTRACT_REINDEER_FAIR_TEXT,The reindeer have boarding passes. Keep them warm.,Soby majú palubné lístky. Drž ich v teple.
+CONTRACT_RACE_WEEKEND,Race weekend,Pretekársky víkend
+CONTRACT_RACE_WEEKEND_TEXT,The fastest people in the world carry the slowest luggage.,Najrýchlejší ľudia na svete majú najpomalšiu batožinu.
+CONTRACT_GRAND_SLALOM,Grand slalom,Veľký slalom
+CONTRACT_GRAND_SLALOM_TEXT,"One plane, the whole team, every pair of spare skis.","Jedno lietadlo, celý tím a všetky náhradné lyže."
+CONTRACT_LAST_LIFT,Last lift,Posledný vlek
+CONTRACT_LAST_LIFT_TEXT,It leaves when the lights on the slope go out. Not a minute later.,"Odlieta, keď na svahu zhasnú svetlá. Ani o minútu neskôr."
 SETTINGS_QUALITY,Picture quality,Kvalita obrazu
 SETTINGS_QUALITY_LOW,Low,Nízka
 SETTINGS_QUALITY_MEDIUM,Medium,Stredná

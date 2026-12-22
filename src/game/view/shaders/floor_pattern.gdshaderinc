@@ -29,12 +29,12 @@ vec2 floor_pattern(int pattern, vec2 spot) {
 	return vec2(joint_of(fract(spot / 4.0), vec2(4.0), 0.015), 0.5);
 }
 
-// Iron bars over a warm duct: x the iron, y the glow between the bars.
-vec2 floor_grate(vec2 spot) {
-	vec2 middle = (floor(spot / 8.0) + 0.5) * 8.0;
-	vec2 off = abs(spot - middle);
-	float inside = step(off.x, 1.9) * step(off.y, 0.42);
-	float frame = inside * (1.0 - step(off.x, 1.8) * step(off.y, 0.34));
-	float bar = step(0.5, fract(spot.x * 5.0));
-	return vec2(inside, inside * (1.0 - frame) * bar);
+// Iron bars over a warm duct: x the iron, y the glow between the bars. `rim` is the distance to
+// the next field without a grate.
+vec2 floor_grate(vec2 spot, float rim) {
+	float iron = step(0.06, rim);
+	float frame = iron * (1.0 - step(0.15, rim));
+	float cross_bar = step(abs(fract(spot.y) - 0.5), 0.05);
+	float gap = step(0.5, fract(spot.x * 5.0)) * (1.0 - cross_bar);
+	return vec2(iron, iron * (1.0 - frame) * gap);
 }

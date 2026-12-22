@@ -80,6 +80,10 @@ func _build_floor(size: Vector2) -> void:
 	_floor.set_shader_parameter("emblem_size", EMBLEM)
 	_floor.set_shader_parameter("emblem_at", _emblem_place(size))
 	_look.dress(_floor, "floor")
+	var warm: Image = Image.create_from_data(
+		_airport.size.x, _airport.size.y, false, Image.FORMAT_R8, _airport.sim.warm_ground()
+	)
+	_floor.set_shader_parameter("warm", ImageTexture.create_from_image(warm))
 	var gates: PackedVector2Array = PackedVector2Array()
 	for stand: int in _airport.stand_count():
 		gates.append(Vector2(_airport.chute_cell(stand)) + Vector2(0.5, 0.5))

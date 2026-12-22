@@ -5,7 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
 
-use crate::bag::BagKind;
+use crate::bag::{BagKind, Nature};
 use crate::grid::{Area, Cell, Dir};
 use crate::part::{PartKind, PartSpec};
 use crate::units::{HALF, LONGEST_BAG, seconds};
@@ -27,9 +27,8 @@ pub struct PartInfo {
 pub struct BagInfo {
     /// Room on the belt in length units, spacing included.
     pub length: i32,
-    /// Does not fit on trays and slows down curves at top speed.
     #[serde(default)]
-    pub long: bool,
+    pub nature: Nature,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -111,6 +110,9 @@ pub struct Airport {
     pub id: String,
     pub size: (i16, i16),
     pub security: bool,
+    /// Winter comes in: animals only wait where the floor is heated.
+    #[serde(default)]
+    pub cold: bool,
     /// Length of the day, and what the clock shows at both ends (minutes after midnight).
     pub day_seconds: u32,
     pub clock: (u32, u32),
@@ -120,6 +122,9 @@ pub struct Airport {
     pub parcels: Vec<Parcel>,
     #[serde(default)]
     pub solid: Vec<Area>,
+    /// Heated grates in the floor. A belt on top of one is a warm belt.
+    #[serde(default)]
+    pub warm: Vec<Area>,
     pub sources: Vec<Opening>,
     pub stands: Vec<Opening>,
     /// Parts that can be built from the first day.
@@ -167,6 +172,16 @@ impl Content {
 
     pub fn bag(&self, kind: BagKind) -> &BagInfo {
         &self.bags[&kind]
+    }
+
+    /// Whether the rule of this kind can be broken at this airport.
+    pub fn needs_care(&self, kind: BagKind) -> bool {
+        match self.bag(kind).nature {
+            Nature::Plain => false,
+            Nature::Alive => self.airport.cold,
+            Nature::Sealed => self.airport.security,
+            Nature::Long | Nature::Wide | Nature::Fragile | Nature::Soft => true,
+        }
     }
 
     pub fn contract(&self, id: &str) -> Option<&ContractDef> {

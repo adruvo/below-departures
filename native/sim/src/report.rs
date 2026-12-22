@@ -1,9 +1,10 @@
 //! The page the player reads at night.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
 
+use crate::bag::BagKind;
 use crate::content::{Content, Medals};
 use crate::event::Loss;
 use crate::flight::Flights;
@@ -18,6 +19,9 @@ pub struct Tally {
     pub fines: u32,
     /// Energy in units of one tick.
     pub energy: u64,
+    /// Kinds that need care and came down today.
+    #[serde(default)]
+    pub special: BTreeSet<BagKind>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

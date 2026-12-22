@@ -2,22 +2,28 @@
   "id": "alpine_halt",
   "size": [42, 26],
   "security": true,
+  "cold": true,
   "day_seconds": 310,
   "clock": [360, 1320],
-  "money": 12000,
-  "fee": 4,
+  "money": 9000,
+  "fee": 2,
   "parcels": [
-    {"area": [0, 0, 42, 20], "cost": 0},
-    {"area": [0, 20, 42, 6], "cost": 1800}
+    {"area": [0, 0, 42, 18], "cost": 0},
+    {"area": [0, 18, 42, 8], "cost": 1800}
   ],
   "solid": [
-    [12, 13, 1, 1],
-    [26, 13, 1, 1],
+    [13, 13, 1, 1],
+    [27, 13, 1, 1],
     [0, 0, 3, 3]
+  ],
+  "warm": [
+    [8, 1, 7, 6],
+    [26, 1, 7, 6]
   ],
   "sources": [
     {"cell": [0, 7], "dir": "east"},
-    {"cell": [0, 15], "dir": "east"}
+    {"cell": [0, 13], "dir": "east"},
+    {"cell": [0, 20], "dir": "east"}
   ],
   "stands": [
     {"cell": [11, 0], "dir": "north"},
@@ -25,19 +31,40 @@
     {"cell": [29, 0], "dir": "north"},
     {"cell": [38, 0], "dir": "north"}
   ],
-  "parts": ["belt", "fast_belt", "crossing", "reader", "diverter", "splitter", "scanner", "second_look", "store", "lost_found"],
-  "unlocks": [],
+  "parts": ["belt", "fast_belt", "crossing", "reader", "diverter", "splitter", "scanner", "second_look", "lost_found"],
+  "unlocks": [["store"], ["express_belt"], ["sorter_track", "sorter_exit"]],
   "flights": [
-    {"code": "EW", "number": "EW 1", "to": "Glacier Gate", "color": "e5484d", "symbol": 24, "airline": "edelwings", "source": 0, "stand": 0, "checkin": [8, 92], "open": 44, "close": 150, "bags": 44, "mix": {"skis": 3, "trolley": 5, "duffel": 3}},
-    {"code": "SL", "number": "SL 8", "to": "Slalom City", "color": "2f7de1", "symbol": 22, "airline": "edelwings", "source": 0, "stand": 1, "checkin": [30, 120], "open": 70, "close": 176, "bags": 46, "mix": {"skis": 3, "trolley": 4, "cabin": 3}},
-    {"code": "CH", "number": "CH 55", "to": "Cocoa Junction", "color": "2fb36b", "symbol": 19, "airline": "royal_teacup", "source": 1, "stand": 2, "checkin": [60, 150], "open": 100, "close": 206, "bags": 44, "mix": {"trolley": 5, "cabin": 4, "box": 1}, "priority": 20},
-    {"code": "AV", "number": "AV 90", "to": "Avalanche Pass", "color": "ffc72c", "symbol": 10, "airline": "edelwings", "source": 1, "stand": 3, "checkin": [96, 180], "open": 140, "close": 238, "bags": 44, "mix": {"skis": 4, "duffel": 4, "trolley": 2}}
+    {"code": "EW", "number": "EW 1", "to": "Glacier Gate", "color": "e5484d", "symbol": 24, "airline": "edelwings", "source": 0, "stand": 0, "checkin": [8, 82], "open": 44, "close": 130, "bags": 44, "mix": {"skis": 3, "trolley": 5, "duffel": 3}},
+    {"code": "SL", "number": "SL 8", "to": "Slalom City", "color": "2f7de1", "symbol": 22, "airline": "edelwings", "source": 0, "stand": 1, "checkin": [30, 110], "open": 70, "close": 150, "bags": 46, "mix": {"skis": 3, "trolley": 4, "cabin": 3}},
+    {"code": "CH", "number": "CH 55", "to": "Cocoa Junction", "color": "2fb36b", "symbol": 19, "airline": "royal_teacup", "source": 1, "stand": 2, "checkin": [60, 140], "open": 100, "close": 184, "bags": 44, "mix": {"trolley": 5, "cabin": 4, "box": 1}, "priority": 20},
+    {"code": "AV", "number": "AV 90", "to": "Avalanche Pass", "color": "ffc72c", "symbol": 10, "airline": "edelwings", "source": 1, "stand": 3, "checkin": [96, 176], "open": 130, "close": 216, "bags": 44, "mix": {"skis": 4, "duffel": 4, "trolley": 2}},
+    {"code": "HU", "number": "HU 3", "to": "Sledge Town", "color": "f2f2ee", "symbol": 23, "airline": "husky_hop", "source": 1, "stand": 2, "checkin": [6, 50], "open": 30, "close": 88, "bags": 56, "mix": {"pet_crate": 6, "duffel": 2}},
+    {"code": "CO", "number": "CO 21", "to": "Marshmallow Bay", "color": "f97316", "symbol": 16, "airline": "snowshoe_air", "source": 0, "stand": 3, "checkin": [4, 40], "open": 16, "close": 58, "bags": 90, "mix": {"cabin": 7, "trolley": 2}},
+    {"code": "SS", "number": "SS 40", "to": "Nursery Slopes", "color": "8b5cf6", "symbol": 18, "airline": "snowshoe_air", "source": 1, "stand": 0, "checkin": [126, 196], "open": 152, "close": 210, "bags": 180, "mix": {"skis": 1, "duffel": 6, "cabin": 3}},
+    {"code": "CP", "number": "CP 77", "to": "Letterbox Ridge", "color": "a3d12e", "symbol": 12, "airline": "chalet_cargo", "source": 1, "stand": 3, "checkin": [10, 92], "open": 66, "close": 124, "bags": 200, "mix": {"box": 8, "trolley": 2}},
+    {"code": "FN", "number": "FN 12", "to": "Fondue Valley", "color": "ec4899", "symbol": 7, "airline": "royal_teacup", "source": 0, "stand": 2, "checkin": [116, 200], "open": 188, "close": 246, "bags": 240, "mix": {"cabin": 6, "trolley": 4}, "priority": 30},
+    {"code": "GA", "number": "GA 1", "to": "Upper Gondola", "color": "14b8a6", "symbol": 20, "airline": "snowshoe_air", "source": 0, "stand": 1, "checkin": [96, 190], "open": 152, "close": 214, "bags": 150, "mix": {"cabin": 8, "duffel": 2}},
+    {"code": "GB", "number": "GB 2", "to": "Lower Gondola", "color": "2f7de1", "symbol": 14, "airline": "snowshoe_air", "source": 1, "stand": 3, "checkin": [176, 244], "open": 218, "close": 270, "bags": 140, "mix": {"cabin": 8, "duffel": 2}},
+    {"code": "RF", "number": "RF 9", "to": "Reindeer Fair", "color": "e5484d", "symbol": 9, "airline": "husky_hop", "source": 1, "stand": 0, "checkin": [212, 254], "open": 218, "close": 274, "bags": 60, "mix": {"pet_crate": 5, "box": 2}},
+    {"code": "RW", "number": "RW 100", "to": "Race Weekend", "color": "f2f2ee", "symbol": 4, "airline": "edelwings", "source": 0, "stand": 1, "checkin": [198, 254], "open": 222, "close": 278, "bags": 96, "mix": {"skis": 4, "duffel": 4, "trolley": 2}},
+    {"code": "GS", "number": "GS 7", "to": "Grand Slalom", "color": "7a4a2b", "symbol": 6, "airline": "edelwings", "source": 2, "stand": 2, "checkin": [186, 266], "open": 256, "close": 304, "bags": 270, "mix": {"skis": 1, "trolley": 6, "duffel": 4}},
+    {"code": "LL", "number": "LL 5", "to": "Last Lift", "color": "2fb36b", "symbol": 3, "airline": "chalet_cargo", "source": 2, "stand": 3, "checkin": [206, 280], "open": 274, "close": 307, "bags": 220, "mix": {"box": 5, "trolley": 4, "cabin": 2}}
   ],
   "contracts": [
-    {"id": "first_snow", "airline": "edelwings", "flights": ["EW", "SL", "CH", "AV"], "day": 1, "target": 85, "reward": 900, "stamps": 2}
+    {"id": "first_snow", "airline": "edelwings", "flights": ["EW", "SL", "CH", "AV"], "day": 1, "target": 85, "reward": 700, "stamps": 2},
+    {"id": "husky_express", "airline": "husky_hop", "flights": ["HU"], "day": 2, "target": 88, "reward": 300, "stamps": 1},
+    {"id": "cocoa_run", "airline": "snowshoe_air", "flights": ["CO"], "day": 2, "target": 90, "reward": 300, "stamps": 1},
+    {"id": "ski_school", "airline": "snowshoe_air", "flights": ["SS"], "day": 3, "target": 88, "reward": 360, "stamps": 1},
+    {"id": "chalet_post", "airline": "chalet_cargo", "flights": ["CP"], "day": 3, "target": 90, "reward": 360, "stamps": 1},
+    {"id": "fondue_night", "airline": "royal_teacup", "flights": ["FN"], "day": 4, "target": 90, "reward": 420, "stamps": 1},
+    {"id": "gondola_shuttle", "airline": "snowshoe_air", "flights": ["GA", "GB"], "day": 4, "target": 88, "reward": 520, "stamps": 1},
+    {"id": "reindeer_fair", "airline": "husky_hop", "flights": ["RF"], "day": 5, "target": 88, "reward": 420, "stamps": 1},
+    {"id": "race_weekend", "airline": "edelwings", "flights": ["RW"], "day": 5, "target": 88, "reward": 480, "stamps": 1},
+    {"id": "grand_slalom", "airline": "edelwings", "flights": ["GS"], "day": 6, "target": 88, "reward": 600, "stamps": 1},
+    {"id": "last_lift", "airline": "chalet_cargo", "flights": ["LL"], "day": 6, "target": 88, "reward": 600, "stamps": 1}
   ],
   "signed": ["first_snow"],
   "built": [],
-  "goal": 1,
-  "medals": {"on_time": [850, 920, 970], "compact": [60, 90, 120], "energy": [260, 180, 120]}
+  "goal": 8,
+  "medals": {"on_time": [920, 960, 990], "compact": [330, 390, 450], "energy": [165, 145, 125]}
 }

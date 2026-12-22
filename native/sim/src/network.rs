@@ -10,7 +10,7 @@ use crate::content::Content;
 use crate::grid::Cell;
 use crate::layout::Layout;
 use crate::line::{LaneRef, Line, LineEnd, LineId, NO_LINE};
-use crate::part::{PartId, SLOTS, Slot};
+use crate::part::{PartId, PartKind, SLOTS, Slot};
 use crate::ring::{self, Ring};
 use crate::shape::{self, Lane};
 
@@ -223,6 +223,8 @@ impl Network {
         let curved = forms.iter().any(|(_, piece)| shape::is_curve(piece));
         let mut line = Line::new(lanes, forms, start, pieces[chain[0]].speed, curved);
         line.power = power;
+        let is_store = |lane: &&LaneRef| layout.part(lane.part).spec.kind == PartKind::Store;
+        line.rack = line.lanes.iter().find(is_store).map(|lane| lane.start);
         if let Some((length, moving, travel)) = known.get(&line.key()) {
             line.travel = *travel;
             line.moving = *length != line.length || *moving;
@@ -259,7 +261,7 @@ impl Network {
                     continue;
                 }
                 let details = bags.get(bag);
-                line.push(bag, details.length, front, content.bag(details.kind).long);
+                line.push(bag, details.length, front, content.bag(details.kind).nature);
             }
         }
         homeless
@@ -369,8 +371,7 @@ impl Network {
     pub fn clear(&mut self) -> Vec<BagId> {
         let bags: Vec<BagId> = self.bags().collect();
         for line in self.lines.iter_mut().flatten() {
-            while line.pop(false).is_some() {}
-            line.long_bags = 0;
+            while line.pop().is_some() {}
             line.moving = true;
         }
         for ring in &mut self.rings {

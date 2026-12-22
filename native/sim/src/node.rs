@@ -4,13 +4,18 @@ use serde::{Deserialize, Serialize};
 
 use crate::units::seconds;
 
-/// Seconds a scanner looks at a bag, twice for long ones.
-pub const SCAN_TICKS: u32 = seconds(1) + 4;
+/// A scanner looks at a bag for this long, twice for long ones.
+pub const SCAN_TICKS: u32 = 10;
 pub const SECOND_LOOK_TICKS: u32 = seconds(4);
 /// Extra time when the bag has to be opened.
 pub const OPENING_TICKS: u32 = seconds(5);
 /// A bag that a chute will never take is carried off by hand after this time.
 pub const CARRY_OFF_TICKS: u32 = seconds(8);
+
+/// An animal stands this long in the cold before it has enough, all stops together.
+pub const PATIENCE_TICKS: u32 = seconds(15);
+/// An arm may push a soft box this often. The next push goes through the cardboard.
+pub const SOFT_PUSHES: u8 = 1;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
 pub struct NodeState {

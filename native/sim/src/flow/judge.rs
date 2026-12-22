@@ -1,10 +1,10 @@
 //! What each part does with the bag that stands in front of it.
 
 use super::{Flow, Verdict, WAYS_IN};
-use crate::bag::{Bag, BagId, Screening};
+use crate::bag::{Bag, BagId, Nature, Screening};
 use crate::event::{Loss, Motion, MotionKind};
 use crate::line::{LineEnd, LineId, NO_LINE};
-use crate::node::{CARRY_OFF_TICKS, OPENING_TICKS, SCAN_TICKS, SECOND_LOOK_TICKS};
+use crate::node::{CARRY_OFF_TICKS, OPENING_TICKS, SCAN_TICKS, SECOND_LOOK_TICKS, SOFT_PUSHES};
 use crate::part::{
     Config, IN_BACK, IN_LEFT, IN_RIGHT, OUT_FRONT, OUT_LEFT, OUT_RIGHT, PartId, PartKind, SLOTS,
     Side, Slot,
@@ -181,7 +181,22 @@ impl Flow<'_> {
             return Verdict::Wait;
         }
         self.note(part, if wanted { MotionKind::Pushed } else { MotionKind::Passed });
+        if wanted && self.push_bursts(bag) {
+            return Verdict::Leave(Err(Loss::Burst));
+        }
         Verdict::Pass(slot)
+    }
+
+    /// An arm pushes a bag. True when that was too much for it.
+    pub(super) fn push_bursts(&mut self, id: BagId) -> bool {
+        let nature = self.nature(id);
+        let bag = self.bags.get_mut(id);
+        bag.pushes = bag.pushes.saturating_add(1);
+        nature == Nature::Soft && bag.pushes > SOFT_PUSHES
+    }
+
+    pub(super) fn nature(&self, id: BagId) -> Nature {
+        self.content.bag(self.bags.get(id).kind).nature
     }
 
     /// Counts ticks while a bag stands in the middle. True once `needed` are over.
@@ -201,11 +216,13 @@ impl Flow<'_> {
         let details = self.bags.get(bag);
         let (length, flagged) = (details.length, details.flagged);
         let known = details.screening == Screening::Cleared;
-        let long = self.content.bag(details.kind).long;
+        // A scanner sees nothing but lead, however often it looks.
+        let sealed = self.nature(bag) == Nature::Sealed;
+        let long = self.nature(bag) == Nature::Long;
         if !self.works(part, if long { SCAN_TICKS * 2 } else { SCAN_TICKS }) {
             return Verdict::Wait;
         }
-        let alarm = flagged && !known;
+        let alarm = sealed || (flagged && !known);
         let side = self.layout.part(part).spec.exit_side().0;
         let slot = if alarm && self.lane(part, side).is_some() { side } else { OUT_FRONT };
         if !self.is_clear(part) || !self.admits(part, slot, length) {
@@ -225,7 +242,8 @@ impl Flow<'_> {
         // One in three flagged bags has to be opened. The serial decides, so it is the same
         // in every replay.
         let details = self.bags.get(bag);
-        let opened = details.flagged && details.serial.is_multiple_of(3);
+        let sealed = self.nature(bag) == Nature::Sealed;
+        let opened = sealed || (details.flagged && details.serial.is_multiple_of(3));
         let wait = self.layout.part(part).node.wait;
         if wait == 0 {
             self.note(part, MotionKind::SecondLook);
@@ -237,6 +255,9 @@ impl Flow<'_> {
             return Verdict::Wait;
         }
         self.layout.part_mut(part).node.wait = 0;
+        if sealed {
+            return Verdict::Leave(Err(Loss::Incident));
+        }
         self.bags.get_mut(bag).screening = Screening::Cleared;
         self.note(part, MotionKind::ScanCleared);
         Verdict::Pass(OUT_FRONT)
@@ -279,7 +300,8 @@ impl Flow<'_> {
 
     /// Why a chute will never load this bag, `None` when it does or may do so later.
     fn refusal(&self, stand: u8, bag: &Bag) -> Option<Loss> {
-        if self.content.airport.security && bag.screening != Screening::Cleared {
+        let sealed = self.content.bag(bag.kind).nature == Nature::Sealed;
+        if self.content.airport.security && !sealed && bag.screening != Screening::Cleared {
             return Some(Loss::Unscreened);
         }
         // An open chute is a hole in the wall: whatever slides in is loaded.

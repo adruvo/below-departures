@@ -10,7 +10,7 @@
 
 use std::collections::VecDeque;
 
-use crate::bag::BagId;
+use crate::bag::{BagId, Nature};
 use crate::geometry::{Piece, Point};
 use crate::grid::Cell;
 use crate::part::{PartId, Slot};
@@ -24,6 +24,7 @@ pub struct Item {
     pub bag: BagId,
     pub gap: i32,
     pub length: i32,
+    pub nature: Nature,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -65,6 +66,11 @@ pub struct Line {
     tail: i32,
     /// Bags too long to take curves at top speed.
     pub long_bags: u32,
+    pub animals: u32,
+    /// Bags too wide for an early store.
+    pub wide_bags: u32,
+    /// Where the first early store of this line begins.
+    pub rack: Option<i32>,
     /// The last bag moved its full step in the latest tick.
     pub moving: bool,
     /// Bags at the front that did not move in the latest tick.
@@ -98,6 +104,9 @@ impl Line {
             first_gap: 1,
             tail: length,
             long_bags: 0,
+            animals: 0,
+            wide_bags: 0,
+            rack: None,
             moving: true,
             standing: 0,
             power: 0,
@@ -165,15 +174,17 @@ impl Line {
 
     /// Adds a bag behind the last one. Its front is put at `front`, or further back if the
     /// bag before it is in the way.
-    pub fn push(&mut self, bag: BagId, length: i32, front: i32, long: bool) {
+    pub fn push(&mut self, bag: BagId, length: i32, front: i32, nature: Nature) {
         let front = front.min(self.tail);
         let gap = self.tail - front;
-        self.items.push_back(Item { bag, gap, length });
+        self.items.push_back(Item { bag, gap, length, nature });
         self.tail = front - length;
-        self.long_bags += u32::from(long);
+        if let Some(count) = self.count_of(nature) {
+            *count += 1;
+        }
     }
 
-    pub fn pop(&mut self, long: bool) -> Option<Item> {
+    pub fn pop(&mut self) -> Option<Item> {
         let head = self.items.pop_front()?;
         if let Some(next) = self.items.front_mut() {
             next.gap += head.length + head.gap;
@@ -181,8 +192,38 @@ impl Line {
             self.tail = self.length;
         }
         self.first_gap = self.first_gap.saturating_sub(1).max(1);
-        self.long_bags -= u32::from(long);
+        if let Some(count) = self.count_of(head.nature) {
+            *count -= 1;
+        }
         Some(head)
+    }
+
+    /// Takes a bag out of the queue. Those behind it get its place as a gap.
+    pub fn remove(&mut self, index: usize) -> Option<Item> {
+        if index == 0 {
+            return self.pop();
+        }
+        let item = self.items.remove(index)?;
+        if let Some(next) = self.items.get_mut(index) {
+            next.gap += item.length + item.gap;
+        } else {
+            self.tail += item.length + item.gap;
+        }
+        self.first_gap = self.first_gap.min(index);
+        if let Some(count) = self.count_of(item.nature) {
+            *count -= 1;
+        }
+        Some(item)
+    }
+
+    /// The counter of the kinds of bags a line has to know about.
+    fn count_of(&mut self, nature: Nature) -> Option<&mut u32> {
+        match nature {
+            Nature::Long => Some(&mut self.long_bags),
+            Nature::Alive => Some(&mut self.animals),
+            Nature::Wide => Some(&mut self.wide_bags),
+            Nature::Plain | Nature::Fragile | Nature::Sealed | Nature::Soft => None,
+        }
     }
 
     /// Bags with the position of their front, first bag first.
@@ -234,8 +275,8 @@ mod tests {
     #[test]
     fn bags_keep_their_gaps_while_moving() {
         let mut belt = line(5 * TILE);
-        belt.push(0, 800, 3000, false);
-        belt.push(1, 800, 1000, false);
+        belt.push(0, 800, 3000, Nature::Plain);
+        belt.push(1, 800, 1000, Nature::Plain);
         belt.advance(120, 0);
         assert_eq!(fronts(&belt), [3120, 1120]);
         assert_eq!(belt.tail(), 320);
@@ -244,9 +285,9 @@ mod tests {
     #[test]
     fn bags_close_up_behind_a_stop() {
         let mut belt = line(3000);
-        belt.push(0, 800, 2950, false);
-        belt.push(1, 800, 2050, false);
-        belt.push(2, 800, 500, false);
+        belt.push(0, 800, 2950, Nature::Plain);
+        belt.push(1, 800, 2050, Nature::Plain);
+        belt.push(2, 800, 500, Nature::Plain);
         belt.advance(120, 0);
         assert_eq!(fronts(&belt), [3000, 2170, 620]);
         belt.advance(120, 0);
@@ -261,26 +302,40 @@ mod tests {
     #[test]
     fn taking_the_front_bag_keeps_the_others_in_place() {
         let mut belt = line(3000);
-        belt.push(0, 800, 3000, false);
-        belt.push(1, 800, 2200, false);
-        belt.push(2, 800, 900, false);
-        assert_eq!(belt.pop(false).unwrap().bag, 0);
+        belt.push(0, 800, 3000, Nature::Plain);
+        belt.push(1, 800, 2200, Nature::Plain);
+        belt.push(2, 800, 900, Nature::Plain);
+        assert_eq!(belt.pop().unwrap().bag, 0);
         assert_eq!(fronts(&belt), [2200, 900]);
         belt.advance(100, 0);
         assert_eq!(fronts(&belt), [2300, 1000]);
-        belt.pop(false);
-        belt.pop(false);
+        belt.pop();
+        belt.pop();
         assert_eq!(belt.tail(), 3000);
-        assert!(belt.pop(false).is_none());
+        assert!(belt.pop().is_none());
     }
 
     #[test]
     fn a_limit_holds_the_front_bag_back() {
         let mut belt = line(2000);
-        belt.push(0, 500, 1500, false);
+        belt.push(0, 500, 1500, Nature::Plain);
         belt.advance(400, 300);
         assert_eq!(fronts(&belt), [1700]);
         belt.advance(400, 300);
         assert_eq!(fronts(&belt), [1700]);
+    }
+
+    #[test]
+    fn a_bag_taken_out_leaves_its_place_empty() {
+        let mut belt = line(6 * TILE);
+        belt.push(1, 800, 3000, Nature::Plain);
+        belt.push(2, 1000, 2000, Nature::Wide);
+        belt.push(3, 800, 900, Nature::Plain);
+        assert_eq!(belt.remove(1).map(|item| item.bag), Some(2));
+        let fronts: Vec<(BagId, i32)> = belt.fronts().map(|(item, at)| (item.bag, at)).collect();
+        assert_eq!(fronts, [(1, 3000), (3, 900)]);
+        assert_eq!((belt.tail(), belt.wide_bags), (100, 0));
+        belt.remove(1);
+        assert_eq!(belt.tail(), 2200, "behind the first bag");
     }
 }

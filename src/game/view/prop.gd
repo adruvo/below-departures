@@ -43,6 +43,14 @@ static func text(
 	parent: Node3D, words: String, at: Vector3, height: float, color: Color = Palette.TEXT
 ) -> Label3D:
 	var label: Label3D = Label3D.new()
+	style(label, words, height, color)
+	label.position = at
+	parent.add_child(label)
+	return label
+
+
+## The letters of the airport, `height` high.
+static func style(label: Label3D, words: String, height: float, color: Color) -> void:
 	label.text = words
 	label.font = get_font()
 	label.font_size = 128
@@ -53,9 +61,6 @@ static func text(
 	label.double_sided = false
 	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	label.alpha_cut = Label3D.ALPHA_CUT_OPAQUE_PREPASS
-	label.position = at
-	parent.add_child(label)
-	return label
 
 
 static func get_font() -> Font:

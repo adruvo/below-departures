@@ -3,9 +3,10 @@
 //! Each instance has its transform now and the way back to where it was one snapshot ago. The
 //! shader moves along that way, so the picture is smooth at any frame rate.
 
-use crate::bag::{BagId, BagKind, Screening};
+use crate::bag::{BagId, BagKind, Nature, Screening};
 use crate::geometry::Point;
 use crate::line::{Line, NO_LINE};
+use crate::node::PATIENCE_TICKS;
 use crate::ring::{Ring, TRAY_TICKS};
 use crate::shape::tray_pose;
 use crate::units::{TICKS_PER_SECOND, TILE};
@@ -26,6 +27,8 @@ pub const COAT: u32 = 512;
 const COATS: u32 = 8;
 /// The door of its plane closes soon.
 pub const FLAG_HURRY: u32 = COAT * COATS;
+/// Something is wrong with the bag itself: broken, torn or fed up.
+pub const FLAG_TROUBLE: u32 = FLAG_HURRY * 2;
 const HURRY_TICKS: u32 = 15 * TICKS_PER_SECOND;
 
 /// Neighbours on a belt differ, and the same bag keeps its coat.
@@ -167,6 +170,9 @@ impl Snapshot {
         let hurry =
             world.flights.ticks_to_close(bag.flight).is_some_and(|ticks| ticks < HURRY_TICKS);
         flags += if hurry { FLAG_HURRY } else { 0 };
+        let torn = bag.pushes > 0 && world.content.bag(bag.kind).nature == Nature::Soft;
+        let shivers = bag.cold > PATIENCE_TICKS / 2;
+        flags += if bag.harm.is_some() || torn || shivers { FLAG_TROUBLE } else { 0 };
         push(&mut self.bags[bag.kind.index()], now, was, color, flags as f32);
     }
 

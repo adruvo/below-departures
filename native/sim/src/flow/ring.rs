@@ -1,8 +1,8 @@
 //! Sorter loops: bags get on empty trays and are tipped off at their exit.
 
 use super::{Flow, WAYS_IN};
-use crate::bag::BagId;
-use crate::event::MotionKind;
+use crate::bag::{BagId, Nature};
+use crate::event::{Loss, MotionKind};
 use crate::line::NO_LINE;
 use crate::part::PartId;
 use crate::units::{HALF, LONGEST_BAG};
@@ -38,11 +38,17 @@ impl Flow<'_> {
         if room < bag.length / 2 {
             return false;
         }
-        let long = self.content.bag(bag.kind).long;
-        let (length, front) = (bag.length, bag.length / 2);
-        self.network.line_mut(line).push(id, length, front, long);
-        self.network.line_mut(line).from = NO_LINE;
+        let (length, front, nature) = (bag.length, bag.length / 2, self.nature(id));
         self.note(part, MotionKind::Pushed);
+        if self.push_bursts(id) {
+            self.leave(id, self.layout.part(part).spec.cell, Err(Loss::Burst));
+            return true;
+        }
+        if nature == Nature::Fragile {
+            self.harm(id, part, Loss::Broken);
+        }
+        self.network.line_mut(line).push(id, length, front, nature);
+        self.network.line_mut(line).from = NO_LINE;
         true
     }
 
@@ -51,8 +57,7 @@ impl Flow<'_> {
         for slot in WAYS_IN {
             let Some(line) = self.lane(part, slot) else { continue };
             let Some(head) = self.network.line(line).head().copied() else { continue };
-            let long = self.content.bag(self.bags.get(head.bag).kind).long;
-            if head.gap <= HALF && !long {
+            if head.gap <= HALF && head.nature != Nature::Long {
                 self.take_off(line);
                 return Some(head.bag);
             }

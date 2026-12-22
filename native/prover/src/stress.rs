@@ -3,7 +3,7 @@
 
 use std::sync::Arc;
 
-use sim::bag::{Bag, BagKind, Bags, Screening};
+use sim::bag::{Bag, BagKind, Bags};
 use sim::content::{Content, Parcel};
 use sim::grid::{Area, Cell, Dir};
 use sim::part::{PartKind, PartSpec};
@@ -106,7 +106,12 @@ fn fill(world: &mut World) {
             if front < length {
                 break;
             }
-            line.push(check_in(&mut bags, kind, flight, length), length, front, false);
+            line.push(
+                check_in(&mut bags, kind, flight, length),
+                length,
+                front,
+                content.bag(kind).nature,
+            );
             front -= length + gap;
         }
     }
@@ -114,18 +119,7 @@ fn fill(world: &mut World) {
 }
 
 fn check_in(bags: &mut Bags, kind: BagKind, flight: u8, length: i32) -> u32 {
-    bags.check_in(Bag {
-        serial: 0,
-        kind,
-        flight,
-        source: 0,
-        read: true,
-        priority: false,
-        screening: Screening::Unscreened,
-        flagged: false,
-        born: 0,
-        length,
-    })
+    bags.check_in(Bag { read: true, ..Bag::new(kind, flight, 0, length) })
 }
 
 #[cfg(test)]

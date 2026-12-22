@@ -2,8 +2,8 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::bag::BagKind;
-use crate::content::{Content, FlightDef};
+use crate::bag::{BagKind, Nature};
+use crate::content::Content;
 use crate::rng::Rng;
 use crate::units::seconds;
 
@@ -93,10 +93,9 @@ impl Flights {
 
     /// Fills the day of flight `id`. The same seed and day give the same bags.
     pub fn schedule(&mut self, content: &Content, id: u8, seed: u64, day: u32) {
-        let def = &content.airport.flights[id as usize];
         let flight = &mut self.list[id as usize];
         flight.active = true;
-        flight.arrivals = arrivals(def, content.airport.security, seed, day, id);
+        flight.arrivals = arrivals(content, id, seed, day);
         flight.next = 0;
         flight.loaded = 0;
         flight.lost = 0;
@@ -187,7 +186,9 @@ impl Flights {
 }
 
 /// Bags come in a hump: few at first, most in the middle, some at the last minute.
-fn arrivals(def: &FlightDef, security: bool, seed: u64, day: u32, id: u8) -> Vec<Arrival> {
+fn arrivals(content: &Content, id: u8, seed: u64, day: u32) -> Vec<Arrival> {
+    let def = &content.airport.flights[id as usize];
+    let security = content.airport.security;
     let mut rng = Rng::stream(seed, &[1, u64::from(day), u64::from(id)]);
     let (first, last) = (seconds(def.checkin.0), seconds(def.checkin.1));
     let total: u32 = def.mix.values().sum();
@@ -205,11 +206,12 @@ fn arrivals(def: &FlightDef, security: bool, seed: u64, day: u32, id: u8) -> Vec
                     hit
                 })
                 .map_or(BagKind::Trolley, |(kind, _)| *kind);
+            let nature = content.bag(kind).nature;
             Arrival {
                 tick,
                 kind,
                 priority: rng.percent(def.priority),
-                flagged: security && rng.percent(FLAGGED_PERCENT),
+                flagged: security && (rng.percent(FLAGGED_PERCENT) || nature == Nature::Sealed),
             }
         })
         .collect();

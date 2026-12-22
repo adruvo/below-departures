@@ -238,6 +238,10 @@ fn fine(fee: u32, reason: Loss) -> u32 {
         Loss::GivenUp => 1,
         Loss::Late | Loss::LeftBehind => 2,
         Loss::WrongChute | Loss::Unscreened => 3,
+        Loss::TooWide => 2,
+        Loss::Broken | Loss::Upset | Loss::Burst => 3,
         Loss::WrongPlane => 4,
+        // An ambassador calls.
+        Loss::Incident => 12,
     }
 }

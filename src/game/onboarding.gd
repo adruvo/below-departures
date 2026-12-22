@@ -26,6 +26,8 @@ var _marker: Marker = Marker.new()
 var _until_check: float = 0.0
 var _done_at: float = 0.0
 var _tip: String = ""
+## Kinds of bags that came down today, need care and were never explained, with their hall.
+var _lessons: Dictionary[String, Vector2i] = {}
 
 
 func set_up(view: AirportView, hud: Hud, tool: BuildTool) -> void:
@@ -35,6 +37,7 @@ func set_up(view: AirportView, hud: Hud, tool: BuildTool) -> void:
 	_tool = tool
 	view.add_child(_marker)
 	hud.hint.dismissed.connect(_on_dismissed)
+	_airport.happened.connect(_on_event)
 	var is_new: bool = Fields.whole(_airport.sim.books(), "day") == 1 and _airport.now() < 1.0
 	if _airport.id == FIRST_AIRPORT and is_new and not SaveProfile.has_seen_hint(Save.data, REPAIR):
 		view.rig.look_at_cell(Vector2(9.0, 4.5), 27.0, 30.0)
@@ -148,6 +151,26 @@ func _on_dismissed() -> void:
 	elif not _tip.is_empty():
 		SaveProfile.mark_hint(Save.data, _tip)
 		_tip = ""
+		_marker.visible = false
+
+
+func _on_event(event: Dictionary) -> void:
+	if str(event["type"]) == "special_bag":
+		var lesson: String = "bag_" + str(event["bag"])
+		if not SaveProfile.has_seen_hint(Save.data, lesson):
+			_lessons[lesson] = Fields.cell(event)
+
+
+## The first bag of a kind is shown where it comes in, on the first day it can go wrong.
+func _teach() -> bool:
+	if _lessons.is_empty() or not _airport.is_day():
+		_lessons.clear()
+		return false
+	_tip = _lessons.keys()[0]
+	_marker.show_over(Rect2i(_lessons[_tip], Vector2i.ONE), MARK)
+	_lessons.erase(_tip)
+	_hud.hint.show_hint("TIP_" + _tip.to_upper(), null, false)
+	return true
 
 
 func _look_for_tip() -> void:
@@ -156,7 +179,7 @@ func _look_for_tip() -> void:
 			# Its moment is over: it was read, or the player is busy with something else.
 			_on_dismissed()
 		return
-	if _hud.has_open_panel() or not _hud.is_visible_in_tree():
+	if _hud.has_open_panel() or not _hud.is_visible_in_tree() or _teach():
 		return
 	for tip: String in ["night", "drag", "security", "speed", "jam", "leftovers"]:
 		if not SaveProfile.has_seen_hint(Save.data, tip) and _is_useful(tip):
@@ -168,6 +191,8 @@ func _look_for_tip() -> void:
 func _is_useful(tip: String) -> bool:
 	var day: int = Fields.whole(_airport.sim.books(), "day")
 	var is_day: bool = _airport.is_day()
+	if tip.begins_with("bag_"):
+		return is_day
 	match tip:
 		"night":
 			return not is_day and day == 2 and _hud.board.is_visible_in_tree()

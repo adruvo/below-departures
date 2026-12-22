@@ -24,17 +24,20 @@ Done so far:
 - every airport has its own architecture, floor, light, landscape and weather, as data in
   `content/looks`; the looks of Costa Mirage and Old Harbour City are made and wait for their content
 
+- special bags have rules (table in gdd.md), show what went wrong where it happened, and are explained once
+- Alpine Halt is complete: eleven contracts, three check-in halls, heated grates for animals, unlocks,
+  goal and medals
+
 Open:
 
-- Alpine Halt after its first day: a week of contracts, unlocks, its goal and medals
+- the bot leaves the southern half of Alpine Halt empty, so its pictures look emptier than they should
 - Costa Mirage, Old Harbour City, Fogmoor International, Dune Gate Hub, Aurora North,
   Meridian Intercontinental, each with its new idea (see gdd.md)
 - a second floor: lift and spiral, view of one floor at a time
 - express cart
 - power limit
-- rules of special bags: pram is wide, instrument must not drop, pet crate must not wait and needs a
-  warm belt, diplomatic pouch is never opened, wet box may break. Today pram, instrument, skis and pet
-  crate differ in shape and length only; pouch and wet box are not in the game
+- prams, instruments, diplomatic pouches and wet boxes have their rules, models and words, but no
+  flight carries them yet: they come with Costa Mirage and Old Harbour City
 - disturbances announced on the board: fog, gate change, broken motor, strike, football team
 - the arrival of these airports in the solver bot
 

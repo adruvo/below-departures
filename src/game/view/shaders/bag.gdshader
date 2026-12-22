@@ -17,6 +17,7 @@ const int SUSPICIOUS = 256;
 // Above the flags, see sim::snapshot.
 const int COAT = 512;
 const int HURRY = 4096;
+const int TROUBLE = 8192;
 
 // What people travel with. Dull enough that the flights stay the brightest thing on a belt.
 const vec3 COATS[8] = {
@@ -45,6 +46,11 @@ void vertex() {
 	// The overlay for late bags makes them stick out from far away.
 	bool sought = (flags & (LATE | HURRY)) != 0;
 	VERTEX *= 1.0 + (sought ? 0.35 : 0.0) * overlay_share * (1.0 - heat_share);
+	if ((flags & TROUBLE) != 0) {
+		// It rattles: something is loose in there, or somebody has had enough.
+		VERTEX.y += 0.03 * abs(sin(view_time * 19.0 + INSTANCE_CUSTOM.x * 7.0));
+		VERTEX.z += 0.025 * sin(view_time * 31.0 + INSTANCE_CUSTOM.y * 5.0);
+	}
 	glide(VERTEX, NORMAL, INSTANCE_CUSTOM, mat3(MODEL_MATRIX));
 }
 
@@ -83,6 +89,10 @@ void fragment() {
 	if ((flags & (LATE | SUSPICIOUS)) != 0) {
 		float pulse = 0.5 + 0.5 * sin(view_time * 7.0);
 		s.emission += vec3(1.0, 0.09, 0.03) * (0.25 + 0.9 * pulse);
+	}
+	if ((flags & TROUBLE) != 0) {
+		s.albedo = mix(s.albedo, vec3(0.9, 0.12, 0.01), 0.45);
+		s.emission += vec3(1.0, 0.3, 0.02) * (0.12 + 0.35 * step(0.0, sin(view_time * 9.0)));
 	}
 	if ((flags & (LATE | HURRY)) == 0 || heat_share > 0.5) {
 		turn_grey(s.albedo, s.emission);

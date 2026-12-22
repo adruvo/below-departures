@@ -14,10 +14,12 @@
 
 - `native/sim/src/*`: unit tests next to the code.
 - `native/sim/tests/world`: whole worlds. `table.rs` draws small machines as text, `parts.rs` checks
-  each part, `career.rs` the nights between the days, `invariants.rs` holds the properties (proptest): no bag is lost or doubled, the same
+  each part, `care.rs` the bags that need care, `career.rs` the nights between the days, `invariants.rs` holds the properties (proptest): no bag is lost or doubled, the same
   commands give the same day, a save goes on exactly like the original, undo restores the layout.
 - `native/prover/tests/contracts.rs`: the solver bot plays each airport with money, stamps and
   unlocks as a player has them, reaches the target of every contract and prints how long it took.
+  To win one certain contract it plays in two ways, growing with everything else first or keeping
+  room for it: one of them has to succeed.
   A bot proves that content can be won and how long a day is. It does not prove that it is fun.
 
 Properties that failed once are kept in `proptest-regressions`.
@@ -50,8 +52,8 @@ builds it with clicks. Every step checks what it expects; exit code 0 and `AUTOP
 them held. The pictures in `out/autoplay` are there to be looked at.
 
 `cargo run --release -p prover --example career -- puddleton 1 16` prints a career of the solver bot
-day by day: bags, peak on the floor, money, medals, and which flights fell short. A contract as last
-word makes the bot sign that one as soon as it is offered.
+day by day: bags, peak on the floor, money, medals, and which flights fell short. A contract as fourth
+word makes the bot sign that one as soon as it is offered; `room` after it keeps room for it.
 
 `-- --shot=FILE` takes one picture of an airport the bot built, at any hour and from any side
 (`tools/shot.gd`).

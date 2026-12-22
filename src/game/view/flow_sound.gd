@@ -13,6 +13,7 @@ const VOICES: Dictionary[int, Array] = {
 	4: [&"scan", -14.0],
 	6: [&"alarm", -9.0],
 	11: [&"load", -8.0],
+	12: [&"mishap", -5.0],
 }
 const MOST_A_SECOND: float = 11.0
 const FULL_BELTS: float = 70.0

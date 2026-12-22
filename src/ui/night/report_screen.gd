@@ -2,14 +2,6 @@ class_name ReportScreen
 extends NightScreen
 ## What the day brought: bags, reasons, contracts, money, medals.
 
-const LOSS_KEYS: Dictionary[String, String] = {
-	"wrong_plane": "LOSS_WRONG_PLANE",
-	"late": "LOSS_LATE",
-	"wrong_chute": "LOSS_WRONG_CHUTE",
-	"unscreened": "LOSS_UNSCREENED",
-	"given_up": "LOSS_GIVEN_UP",
-	"left_behind": "LOSS_LEFT_BEHIND",
-}
 const MEDALS: PackedStringArray = ["MEDAL_ON_TIME", "MEDAL_COMPACT", "MEDAL_ENERGY"]
 const MEDAL_COLORS: PackedStringArray = ["3a3f49", "c98a55", "c9d2dc", "ffc72c"]
 const COLUMN: float = 560.0
@@ -100,7 +92,12 @@ func _add_losses(parent: Control) -> void:
 		return
 	Ui.label(parent, "REPORT_LOST", &"SectionLabel")
 	for reason: String in losses:
-		_line(parent, tr(LOSS_KEYS[reason]), str(Fields.whole(losses, reason)), Palette.negative())
+		_line(
+			parent,
+			tr(RuleText.LOSS_KEYS[reason]),
+			str(Fields.whole(losses, reason)),
+			Palette.negative()
+		)
 	var slowest: Variant = _report.get("slowest")
 	if slowest != null:
 		Ui.paragraph(parent, "REPORT_HEAT_HINT", &"DimLabel", COLUMN)

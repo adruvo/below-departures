@@ -22,6 +22,18 @@ const WISHES: [PartKind; 5] = [
     PartKind::SorterTrack,
 ];
 
+/// Contracts that bring in money while the bot waits for the one it was told to win.
+const FEW: usize = 3;
+
+/// The contract the bot is told to win.
+#[derive(Clone, Copy, Debug)]
+pub struct Wish<'a> {
+    pub contract: &'a str,
+    /// Keep room for it, or grow with everything else first. Neither suits every contract: some
+    /// need the free belts, others the money.
+    pub keeps_room: bool,
+}
+
 /// What a run looked like from the outside.
 #[derive(Clone, Debug)]
 pub struct Career {
@@ -33,14 +45,14 @@ pub struct Career {
 
 /// Plays `days` days, or until the goal is reached. With a `wish` it goes on until that
 /// contract was signed and judged once.
-pub fn play(content: Arc<Content>, seed: u64, wish: Option<&str>, days: u32) -> Career {
+pub fn play(content: Arc<Content>, seed: u64, wish: Option<Wish>, days: u32) -> Career {
     let mut world = World::new(content, seed);
     let mut reports = Vec::new();
     for _ in 0..days {
         prepare(&mut world, wish);
         run_day(&mut world);
         reports.extend(world.report().cloned());
-        let wish_done = wish.is_none_or(|wish| world.books.has_signed(wish));
+        let wish_done = wish.is_none_or(|wish| world.books.has_signed(wish.contract));
         if world.books.finished && wish_done {
             break;
         }
@@ -61,19 +73,25 @@ pub fn run_day(world: &mut World) {
 }
 
 /// A whole night: spends stamps, signs what the airport can carry, buys land and builds.
-pub fn prepare(world: &mut World, wish: Option<&str>) {
+pub fn prepare(world: &mut World, wish: Option<Wish>) {
     spend_stamps(world);
     let mut best = world.clone();
-    let mut most = prepare_for(&mut best, None);
+    let mut most = prepare_for(&mut best, None).len();
     let mut offers = world.books.offers.clone();
-    offers.sort_by_key(|offer| Some(offer.as_str()) != wish);
+    let is_wish = |offer: &str| wish.is_some_and(|wish| wish.contract == offer);
+    offers.sort_by_key(|offer| !is_wish(offer));
+    let waits = wish.is_some_and(|wish| wish.keeps_room && !world.books.has_signed(wish.contract));
+    if waits && world.books.signed.len() >= FEW {
+        offers.retain(|offer| is_wish(offer));
+    }
     for offer in offers {
         let mut trial = world.clone();
-        let is_wish = wish == Some(offer.as_str());
-        let met = prepare_for(&mut trial, Some(offer));
-        if met > most || (is_wish && met == most) {
-            let is_enough = met == trial.books.signed.len();
-            (best, most) = (trial, met);
+        let met = prepare_for(&mut trial, Some(offer.clone()));
+        // A wish is worth another contract, as long as it is on target itself.
+        let comes_true = is_wish(&offer) && met.contains(&offer);
+        if met.len() > most || comes_true {
+            let is_enough = comes_true || met.len() == trial.books.signed.len();
+            (best, most) = (trial, met.len());
             if is_enough {
                 break;
             }
@@ -82,8 +100,8 @@ pub fn prepare(world: &mut World, wish: Option<&str>) {
     *world = best;
 }
 
-/// Signs `offer`, buys land, builds, and says how many contracts will be on target.
-fn prepare_for(world: &mut World, offer: Option<String>) -> usize {
+/// Signs `offer`, buys land, builds, and says which contracts will be on target.
+fn prepare_for(world: &mut World, offer: Option<String>) -> Vec<String> {
     if let Some(contract) = offer {
         let signed = world.apply(Command::SignContract { contract });
         debug_assert_eq!(signed, Ok(()));
@@ -171,9 +189,9 @@ fn reach_stands(world: &mut World) {
     }
 }
 
-/// Builds the plan that keeps the most contracts on target tomorrow, and says how many.
-pub fn build_best(world: &mut World) -> usize {
-    let mut best: Option<((usize, u32), Vec<PartSpec>)> = None;
+/// Builds the plan that keeps the most contracts on target tomorrow, and says which.
+pub fn build_best(world: &mut World) -> Vec<String> {
+    let mut best: Option<(u32, Vec<String>, Vec<PartSpec>)> = None;
     for place in plans(world) {
         let mut trial = world.clone();
         if trial.apply(rebuild(&trial, place.clone())).is_err() {
@@ -181,13 +199,16 @@ pub fn build_best(world: &mut World) -> usize {
         }
         run_day(&mut trial);
         let Some(report) = trial.report() else { continue };
-        let met = report.contracts.iter().filter(|contract| contract.met).count();
-        let score = (met, report.delivered);
-        if best.as_ref().is_none_or(|(top, _)| score > *top) {
-            best = Some((score, place));
+        let on_target = report.contracts.iter().filter(|contract| contract.met);
+        let met: Vec<String> = on_target.map(|contract| contract.contract.clone()).collect();
+        let is_better = best.as_ref().is_none_or(|(delivered, before, _)| {
+            (met.len(), report.delivered) > (before.len(), *delivered)
+        });
+        if is_better {
+            best = Some((report.delivered, met, place));
         }
     }
-    let Some(((met, _), place)) = best else { return 0 };
+    let Some((_, met, place)) = best else { return Vec::new() };
     let built = world.apply(rebuild(world, place));
     debug_assert_eq!(built, Ok(()));
     met

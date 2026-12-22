@@ -196,6 +196,38 @@ def pet_crate():
     return m
 
 
+POUCH, SEAL, SOAKED = "7a1626", "e8b33c", "8a6238"
+
+
+def pouch_shape():
+    """A sack that is tied up at one end."""
+    return outline([(-0.3, 0.16), (-0.24, 0.25), (0.1, 0.27), (0.2, 0.2), (0.25, 0.08), (0.31, 0.13)])
+
+
+def pouch():
+    m = Model("pouch", PAINTS)
+    # The dark red sack of an embassy: a gold cord, a seal, nobody asks.
+    m.slab(pouch_shape(), 0.03, 0.27, POUCH, "cloth", 0.07)
+    m.tube((0.245, 0, 0.03), (0.245, 0, 0.27), 0.095, SEAL, "metal", 10)
+    m.tube((0.29, -0.06, 0.25), (0.29, -0.06, 0.3), 0.055, SEAL, "metal", 12)
+    band(m, -0.05, 0.09, 0.54, 0.03, 0.27)
+    m.plate((-0.05, 0, 0.292), (0.28, 0.28))
+    return m
+
+
+def wet_box():
+    m = Model("wet_box", PAINTS)
+    # It stood in the rain: a dark foot, a sagging lid, tape that gave up.
+    m.box((0, 0, 0.11), (0.7, 0.62, 0.2), SOAKED, "cloth", 0.05, 2)
+    m.box((0, 0, 0.29), (0.64, 0.55, 0.22), CARD, "cloth", 0.025)
+    m.box((-0.17, 0.14, 0.41), (0.31, 0.3, 0.02), SOAKED, "cloth", 0.004)
+    m.box((0.2, -0.12, 0.405), (0.26, 0.34, 0.02), CARD, "cloth", 0.004)
+    m.box((0.0, 0.05, 0.415), (0.66, 0.07, 0.008), TAPE, "paint", 0)
+    band(m, -0.04, 0.1, 0.62, 0.01, 0.4)
+    m.plate((-0.04, 0, 0.425), (0.29, 0.29))
+    return m
+
+
 def mid_wheels(m, places, radius, out):
     for x in places:
         for y in (-out, out):
@@ -312,10 +344,30 @@ def mid_pet_crate():
     return m
 
 
+def mid_pouch():
+    m = Model("pouch_mid", PAINTS)
+    m.slab(pouch_shape(), 0.03, 0.27, POUCH, "cloth", 0.03)
+    m.tube((0.245, 0, 0.03), (0.245, 0, 0.275), 0.095, SEAL, "metal", 6)
+    band(m, -0.05, 0.09, 0.54, 0.03, 0.27)
+    m.plate((-0.05, 0, 0.292), (0.28, 0.28))
+    return m
+
+
+def mid_wet_box():
+    m = Model("wet_box_mid", PAINTS)
+    m.box((0, 0, 0.11), (0.7, 0.62, 0.2), SOAKED, "cloth", 0)
+    m.box((0, 0, 0.29), (0.64, 0.55, 0.22), CARD, "cloth", 0)
+    m.box((-0.17, 0.14, 0.41), (0.31, 0.3, 0.02), SOAKED, "cloth", 0)
+    band(m, -0.04, 0.1, 0.62, 0.01, 0.4)
+    m.plate((-0.04, 0, 0.425), (0.29, 0.29))
+    return m
+
+
 def mid_models():
     return [
         mid_cabin(), mid_trolley(), mid_duffel(), mid_box(),
         mid_instrument(), mid_pram(), mid_skis(), mid_pet_crate(),
+        mid_pouch(), mid_wet_box(),
     ]
 
 
@@ -345,6 +397,8 @@ def far_models():
         far("pram", (0.66, 0.42, 0.46), pram_wheels),
         far("skis", (1.8, 0.26, 0.19)),
         far("pet_crate", (0.78, 0.57, 0.48), goose),
+        far_pouch(),
+        far_wet_box(),
     ]
 
 
@@ -362,6 +416,22 @@ def far_instrument():
     return m
 
 
+def far_pouch():
+    m = Model("pouch_far", PAINTS)
+    m.slab(pouch_shape(), 0.02, 0.27, POUCH, "cloth")
+    m.box((-0.05, 0, 0.28), (0.3, 0.4, 0.02), FLIGHT, "paint", 0)
+    m.box((0.245, 0, 0.16), (0.08, 0.2, 0.26), SEAL, "metal", 0)
+    return m
+
+
+def far_wet_box():
+    m = Model("wet_box_far", PAINTS)
+    m.box((0, 0, 0.11), (0.7, 0.62, 0.2), SOAKED, "cloth", 0)
+    m.box((0, 0, 0.29), (0.64, 0.55, 0.22), CARD, "cloth", 0)
+    lid(m, (0.64, 0.55, 0.4), 0.5)
+    return m
+
+
 if __name__ == "__main__":
-    export("bags", [cabin(), trolley(), duffel(), box(), instrument(), pram(), skis(), pet_crate(), *mid_models(), *far_models()])
+    export("bags", [cabin(), trolley(), duffel(), box(), instrument(), pram(), skis(), pet_crate(), pouch(), wet_box(), *mid_models(), *far_models()])
     write_paints(PAINTS)

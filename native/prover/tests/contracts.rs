@@ -3,7 +3,7 @@
 use std::path::Path;
 use std::sync::Arc;
 
-use prover::bot;
+use prover::bot::{self, Wish};
 use sim::content::Content;
 
 fn content(airport: &str) -> Arc<Content> {
@@ -19,14 +19,15 @@ fn each_contract_is_met(airport: &str, seed: u64) {
     let content = content(airport);
     let mut problems = Vec::new();
     for contract in &content.airport.contracts {
-        let career = bot::play(Arc::clone(&content), seed, Some(&contract.id), 16);
-        let met = career
-            .reports
-            .iter()
-            .flat_map(|report| &report.contracts)
-            .any(|report| report.contract == contract.id && report.met);
-        if !met {
-            problems.push(contract.id.clone());
+        let is_won = |keeps_room: &bool| {
+            let wish = Wish { contract: &contract.id, keeps_room: *keeps_room };
+            let career = bot::play(Arc::clone(&content), seed, Some(wish), 16);
+            let mut reports = career.reports.iter().flat_map(|report| &report.contracts);
+            reports.any(|report| report.contract == contract.id && report.met)
+        };
+        match [false, true].into_iter().find(is_won) {
+            Some(room) => println!("{airport} seed {seed}: {} won, kept room {room}", contract.id),
+            None => problems.push(contract.id.clone()),
         }
     }
     assert!(problems.is_empty(), "never on target: {problems:?}");
@@ -46,7 +47,7 @@ fn every_contract_of_alpine_halt_can_be_won() {
 
 #[test]
 fn both_airports_can_be_finished() {
-    for (airport, days) in [("puddleton", 16), ("alpine_halt", 1)] {
+    for (airport, days) in [("puddleton", 16), ("alpine_halt", 16)] {
         for seed in 1..=5 {
             let career = bot::play(content(airport), seed, None, days);
             for report in &career.reports {

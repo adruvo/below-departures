@@ -2,6 +2,8 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::event::Loss;
+
 pub type BagId = u32;
 
 /// Shapes a player can tell apart from far away. Lengths come from `content/bags.json`.
@@ -16,10 +18,12 @@ pub enum BagKind {
     Pram,
     Skis,
     PetCrate,
+    Pouch,
+    WetBox,
 }
 
 impl BagKind {
-    pub const ALL: [BagKind; 8] = [
+    pub const ALL: [BagKind; 10] = [
         BagKind::Cabin,
         BagKind::Trolley,
         BagKind::Duffel,
@@ -28,11 +32,33 @@ impl BagKind {
         BagKind::Pram,
         BagKind::Skis,
         BagKind::PetCrate,
+        BagKind::Pouch,
+        BagKind::WetBox,
     ];
 
     pub const fn index(self) -> usize {
         self as usize
     }
+}
+
+/// The one thing about a kind that a machine has to respect. Given in `content/bags.json`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum Nature {
+    #[default]
+    Plain,
+    /// Does not fit on trays and slows down a top speed belt with curves.
+    Long,
+    /// Does not fit into an early store.
+    Wide,
+    /// Breaks when it drops: off a tray, down a spiral.
+    Fragile,
+    /// Loses patience when it stands in the cold.
+    Alive,
+    /// Needs no screening. A scanner cannot see into it, and nobody may open it.
+    Sealed,
+    /// The second push by an arm is one too many.
+    Soft,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -61,6 +87,44 @@ pub struct Bag {
     pub born: u32,
     /// Length on the belt, spacing included.
     pub length: i32,
+    /// How often an arm pushed it. Only soft bags mind.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub pushes: u8,
+    /// Ticks it stood in the cold. Only counted for bags that are alive.
+    #[serde(default, skip_serializing_if = "is_no_time")]
+    pub cold: u32,
+    /// What spoiled it on the way. It travels on, but its owner will not be pleased.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub harm: Option<Loss>,
+}
+
+impl Bag {
+    /// A bag as it comes from the desk: unread, unscreened, in one piece.
+    pub fn new(kind: BagKind, flight: u8, source: u8, length: i32) -> Self {
+        Self {
+            serial: 0,
+            kind,
+            flight,
+            source,
+            read: false,
+            priority: false,
+            screening: Screening::Unscreened,
+            flagged: false,
+            born: 0,
+            length,
+            pushes: 0,
+            cold: 0,
+            harm: None,
+        }
+    }
+}
+
+fn is_zero(value: &u8) -> bool {
+    *value == 0
+}
+
+fn is_no_time(value: &u32) -> bool {
+    *value == 0
 }
 
 /// Slab of bags. Freed ids are used again, newest first.
@@ -130,33 +194,17 @@ impl Bags {
 }
 
 #[cfg(test)]
-pub(crate) fn sample(kind: BagKind, flight: u8) -> Bag {
-    Bag {
-        serial: 0,
-        kind,
-        flight,
-        source: 0,
-        read: false,
-        priority: false,
-        screening: Screening::Unscreened,
-        flagged: false,
-        born: 0,
-        length: 800,
-    }
-}
-
-#[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
     fn ids_are_reused_and_serials_are_not() {
         let mut bags = Bags::default();
-        let first = bags.check_in(sample(BagKind::Cabin, 0));
-        let second = bags.check_in(sample(BagKind::Box, 0));
+        let first = bags.check_in(Bag::new(BagKind::Cabin, 0, 0, 800));
+        let second = bags.check_in(Bag::new(BagKind::Box, 0, 0, 800));
         assert_eq!((bags.get(first).serial, bags.get(second).serial), (0, 1));
         bags.remove(first);
-        let third = bags.check_in(sample(BagKind::Skis, 0));
+        let third = bags.check_in(Bag::new(BagKind::Skis, 0, 0, 800));
         assert_eq!(third, first);
         assert_eq!(bags.get(third).serial, 2);
         assert_eq!(bags.len(), 2);
