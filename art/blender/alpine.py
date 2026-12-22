@@ -10,6 +10,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from kit import DARK, GRAPHITE, STEEL, WHITE, YELLOW, Model, export, line  # noqa: E402
+from craft import flat, lathe  # noqa: E402
 
 GLASS = "0d1a26"
 LARCH, BEAM, PALE_WOOD = "a8713f", "5e3b22", "c9935a"
@@ -310,10 +311,132 @@ def wood_bench():
     return m
 
 
+def rug():
+    """Knitted by somebody's grandmother, wide as a room."""
+    m = Model("rug")
+    m.box((0, 0, 0.015), (4.4, 3.2, 0.03), "764645", "cloth", 0)
+    knit = "d3cab6"
+    for side in (-1, 1):
+        flat(m, 0, side * 1.42, 0.036, 4.2, 0.09, knit)
+        for step in range(28):
+            flat(m, -2.02 + step * 0.15, side * (1.2 + 0.075 * (step % 2)), 0.036, 0.15, 0.075, knit)
+            flat(m, -2.02 + step * 0.15, side * (1.05 - 0.075 * (step % 2)), 0.036, 0.15, 0.06, "53665a")
+        for step in range(18):
+            m.box((side * 2.26, -1.5 + step * 0.177, 0.01), (0.16, 0.06, 0.016), knit, "cloth", 0)
+    star_rows = ("...#.....#...", "...##...##...", "...###.###...", "####.#.#.####", ".####.#.####.", "..###.#.###..", "......#......", "..###.#.###..", ".####.#.####.", "####.#.#.####", "...###.###...", "...##...##...", "...#.....#...")
+    for middle in (-1.25, 1.25):
+        for row, stitches in enumerate(star_rows):
+            for column, stitch in enumerate(stitches):
+                if stitch == "#":
+                    flat(m, middle + (column - 6) * 0.12, (row - 6) * 0.12, 0.036, 0.12, 0.12, knit)
+    for step in range(5):
+        flat(m, 0, -0.48 + step * 0.24, 0.036, 0.12, 0.12, knit)
+    return m
+
+
+def tiled_stove():
+    """The warm heart of the hall, with a bench around it."""
+    m = Model("tiled_stove")
+    m.box((0, 0, 0.12), (2.2, 1.7, 0.24), STONES[1], "cloth", 0.04)
+    m.box((0, 0, 0.5), (2.3, 1.8, 0.08), PALE_WOOD, "wood", 0.02)
+    for x in (-1.0, 1.0):
+        m.box((x, -0.7, 0.35), (0.12, 0.12, 0.24), LARCH, "wood", 0.01)
+    m.box((0, 0.1, 1.15), (1.3, 1.1, 1.25), "2f6b57", "shell", 0.03)
+    for row in range(4):
+        for step in range(5):
+            m.box((-0.52 + step * 0.26, -0.46, 0.72 + row * 0.27), (0.235, 0.03, 0.245), "3a8069" if (row + step) % 3 else "46957b", "shell", 0)
+        for step in range(4):
+            for side in (-1, 1):
+                m.box((side * 0.66, -0.29 + step * 0.26, 0.72 + row * 0.27), (0.03, 0.235, 0.245), "3a8069" if (row + step) % 3 else "46957b", "shell", 0)
+    m.box((0, 0.1, 1.83), (1.5, 1.3, 0.12), "e9dcc0", "shell", 0.04)
+    m.box((0, 0.15, 2.15), (1.0, 0.85, 0.54), "3a8069", "shell", 0.03)
+    m.box((0, 0.15, 2.46), (1.16, 1.0, 0.1), "e9dcc0", "shell", 0.03)
+    m.tube((0, 0.15, 2.5), (0, 0.15, 3.1), 0.14, IRON, "metal", 12)
+    m.box((0, -0.49, 0.9), (0.5, 0.06, 0.42), IRON, "metal", 0.02)
+    m.box((0, -0.525, 0.9), (0.38, 0.02, 0.3), "ff9340", "lamp", 0)
+    for step in range(3):
+        m.box((-0.1 + step * 0.1, -0.54, 0.9), (0.02, 0.02, 0.3), IRON, "metal", 0)
+    for x, color in ((-0.8, "b5433f"), (0.85, "e0b04a")):
+        m.box((x, -0.55, 0.6), (0.42, 0.4, 0.14), color, "cloth", 0.05, 2)
+    for step in range(3):
+        m.tube((0.9, 0.2 + step * 0.2, 0.62), (1.05, 0.2 + step * 0.2, 0.62), 0.09, "e9dcc0", "wood", 9)
+    return m
+
+
+def gondola():
+    """The first cabin of the old cable car. Four seats, no wind, a kettle."""
+    m = Model("gondola")
+    m.box((0, 0, 0.1), (2.5, 1.8, 0.14), BEAM, "wood", 0.02)
+    m.box((0, 0, 0.55), (2.3, 1.6, 0.76), "c8433a", "paint", 0.1, 3)
+    m.box((0, 0, 0.62), (2.33, 1.63, 0.12), "f3ead6", "paint", 0.05)
+    m.box((0, 0.0, 1.3), (2.16, 1.46, 0.8), "ffd79a", "lamp", 0.02)
+    for x in (-1.09, -0.36, 0.36, 1.09):
+        for y in (-0.75, 0.75):
+            m.box((x, y, 1.3), (0.11, 0.08, 0.84), "c8433a", "paint", 0.015)
+    for x in (-1.1, 1.1):
+        m.box((x, 0, 1.3), (0.07, 0.09, 0.84), "c8433a", "paint", 0.015)
+    m.box((0, 0, 1.76), (2.42, 1.72, 0.14), "f3ead6", "paint", 0.06, 2)
+    m.box((0, 0, 1.86), (2.0, 1.3, 0.1), "c8433a", "paint", 0.05, 2)
+    m.box((0, 0, 2.2), (0.16, 0.14, 0.7), IRON, "metal", 0.02)
+    m.box((0, 0, 2.55), (1.1, 0.12, 0.14), IRON, "metal", 0.02)
+    for x in (-0.42, 0.42):
+        m.tube((x, -0.1, 2.68), (x, 0.1, 2.68), 0.17, YELLOW, "metal", 16)
+    m.box((0.0, -0.83, 0.55), (0.62, 0.04, 0.7), "a8342d", "paint", 0.02)
+    m.box((0.22, -0.86, 0.6), (0.05, 0.04, 0.16), BRASS, "metal", 0.01)
+    m.tube((-0.72, -0.82, 0.55), (-0.72, -0.86, 0.55), 0.17, "f3ead6", "paint", 16)
+    m.box((0, -1.05, 0.08), (0.8, 0.4, 0.12), PALE_WOOD, "wood", 0.02)
+    return m
+
+
+def fondue_table():
+    m = Model("fondue_table")
+    m.box((0, 0, 0.72), (1.9, 0.95, 0.08), PALE_WOOD, "wood", 0.02)
+    m.box((0, 0, 0.765), (0.5, 0.96, 0.012), "b5433f", "cloth", 0)
+    for x in (-0.7, 0.7):
+        for side in (-1, 1):
+            m.at(x, side * 0.02, 0.36, 0, 0, side * 32)
+            m.box((0, 0, 0), (0.09, 0.09, 0.86), LARCH, "wood", 0.01)
+        m.at()
+    for y in (-0.78, 0.78):
+        m.box((0, y, 0.44), (1.8, 0.32, 0.07), LARCH, "wood", 0.015)
+        for x in (-0.65, 0.65):
+            m.box((x, y, 0.2), (0.08, 0.26, 0.42), BEAM, "wood", 0.01)
+        for x in (-0.5, 0.45):
+            m.box((x, y, 0.49), (0.5, 0.3, 0.05), "e9dcc0" if x < 0 else "3c6b4f", "cloth", 0.02)
+    lathe(m, [(0.1, 0.77), (0.19, 0.86), (0.2, 0.98), (0.17, 0.98), (0, 0.95)], "c8433a", "shell", 14)
+    m.tube((0, 0, 0.94), (0, 0, 0.96), 0.165, "f5cf6a", "shell", 14)
+    m.tube((0.18, 0, 0.93), (0.42, 0, 0.97), 0.025, BEAM, "wood", 7)
+    for x, y in ((-0.6, 0.25), (-0.55, -0.25), (0.6, 0.22), (0.62, -0.25)):
+        m.tube((x, y, 0.76), (x, y, 0.775), 0.13, WHITE, "shell", 12)
+        m.tube((x + 0.2, y, 0.76), (x + 0.2, y, 0.88), 0.045, "3c6b4f", "shell", 8)
+    return m
+
+
+def snowmobile():
+    m = Model("snowmobile")
+    m.box((-0.25, 0, 0.2), (1.5, 0.42, 0.3), DARK, "rubber", 0.1, 2)
+    m.box((-0.3, 0, 0.5), (1.3, 0.4, 0.2), "f0742b", "paint", 0.07, 2)
+    m.box((-0.45, 0, 0.64), (0.95, 0.36, 0.14), DARK, "strap", 0.05, 2)
+    m.slab([(0.3, -0.36), (0.95, -0.24), (1.15, 0), (0.95, 0.24), (0.3, 0.36)], 0.34, 0.66, "f0742b", "paint", 0.05, 2)
+    m.box((0.5, 0, 0.7), (0.5, 0.46, 0.12), "f0742b", "paint", 0.05, 2)
+    m.at(0.56, 0, 0.9, 0, -28)
+    m.box((0, 0, 0), (0.03, 0.5, 0.34), "9fd0de", "glass", 0.01)
+    m.at()
+    m.tube((0.3, -0.36, 0.95), (0.3, 0.36, 0.95), 0.025, DARK, "rubber", 7)
+    m.tube((0.45, 0, 0.6), (0.3, 0, 0.95), 0.03, STEEL, "metal", 7)
+    for y in (-0.42, 0.42):
+        m.box((0.75, y, 0.05), (1.2, 0.16, 0.05), YELLOW, "paint", 0.015)
+        m.box((1.38, y, 0.12), (0.2, 0.16, 0.05), YELLOW, "paint", 0.015)
+        m.tube((0.75, y, 0.08), (0.7, y * 0.5, 0.42), 0.035, STEEL, "metal", 7)
+    for y in (-0.12, 0.12):
+        m.box((1.08, y, 0.54), (0.06, 0.12, 0.09), "fff2cc", "lamp", 0.01)
+    return m
+
+
 def models():
     for kind in ("plain", "brace", "window", "skis", "heater", "clock"):
         yield wall(kind)
-    for build in (pillar, lamp, ski_rack, sled, logs, barrel, snow_heap, snow_fir, mountains, chalet, cable_car, snow_plough, timber_front, wood_bench):
+    for build in (pillar, lamp, ski_rack, sled, logs, barrel, snow_heap, snow_fir, mountains, chalet, cable_car, snow_plough, timber_front, wood_bench, rug, tiled_stove, gondola, fondue_table, snowmobile):
         yield build()
 
 

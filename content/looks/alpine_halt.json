@@ -16,21 +16,58 @@
   "letters": "fff3dc",
   "floor": {
     "pattern": 1, "low": "565c64", "high": "7a7f84", "bare_low": "6b5240", "bare_high": "8e6f55",
-    "gloss": 0.35, "emblem": 23, "emblem_color": "d9eef7"
+    "gloss": 0.35, "emblem": 23, "emblem_color": "d9eef7",
+    "inlay": 3, "inlay_color": "7f5253", "inlay_second": "d8d2c4", "inlay_ink": 0.8, "bay": 0.1,
+    "lane_color": "56675d", "lane_ink": 0.6, "lane_length": 6.5, "lane_letters": "f3ead6"
   },
   "land": {
     "slab_low": "8b939b", "slab_high": "a5adb4", "land_low": "dbe6f0", "land_high": "f7fafd",
     "mown": 0.0, "cover": 0.42, "cover_color": "eef4f9", "hall_low": "a87f55", "hall_high": "bd9366",
     "hall_planks": 1.0, "depth": 33.0
   },
+  "surround": {"low": "ccd8e3", "high": "e6edf3", "ripples": 0.13},
+  "outskirts": {"models": ["alpine/tree_snow", "alpine/tree_snow", "alpine/snow_heap"], "fields": 48},
   "sky": {
     "high_day": "7fa9d6", "low_day": "dfe9f1", "low_dusk": "f0b9b4", "table_day": "5b7185"
   },
   "light": {
     "noon": "eaf3ff", "low": "ffc7a6", "strength": 1.3, "shade": 0.72,
-    "lamp": "ffb765", "pool": [4.6, 3.1], "fill": [0.8, 0.72]
+    "lamp": "ffd39c", "pool": [2.2, 2.0], "fill": [1.1, 0.85]
   },
   "weather": "snow",
+  "islands": [
+    {"size": [6, 5], "things": [
+      {"model": "alpine/rug", "at": [3, 3.2], "turn": 0, "size": 1.05, "flat": true},
+      {"model": "alpine/tiled_stove", "at": [3, 1.2], "turn": 0},
+      {"model": "alpine/fondue_table", "at": [3, 3.3], "turn": 0},
+      {"model": "alpine/logs", "at": [5.3, 1.0], "turn": 90},
+      {"model": "alpine/ski_rack", "at": [0.8, 1.2], "turn": 0}
+    ]},
+    {"size": [5, 4], "things": [
+      {"model": "yard/covered_machine", "at": [1.7, 1.0], "turn": 4},
+      {"model": "yard/covered_belt", "at": [2.1, 2.9], "turn": -3},
+      {"model": "yard/roller_rack", "at": [4.4, 1.2], "turn": 90}
+    ]},
+    {"size": [5, 4], "things": [
+      {"model": "alpine/gondola", "at": [1.8, 1.6], "turn": 10, "size": 1.15},
+      {"model": "alpine/snowmobile", "at": [3.4, 3.1], "turn": 20},
+      {"model": "alpine/barrel", "at": [4.2, 1.0], "turn": 0}
+    ]},
+    {"size": [5, 4], "things": [
+      {"model": "yard/workbench", "at": [1.7, 0.7], "turn": 0},
+      {"model": "tool_cart", "at": [3.7, 0.9], "turn": 20},
+      {"model": "yard/crate_open", "at": [1.1, 2.7], "turn": 8},
+      {"model": "yard/ladder", "at": [3.6, 2.6], "turn": 60},
+      {"model": "yard/stool", "at": [2.2, 1.75], "turn": 0}
+    ]},
+    {"size": [5, 4], "things": [
+      {"model": "yard/plan_table", "at": [1.8, 1.5], "turn": 0},
+      {"model": "yard/notice_board", "at": [1.8, 0.3], "turn": -90},
+      {"model": "yard/stool", "at": [3.3, 1.5], "turn": 0},
+      {"model": "yard/stool", "at": [1.3, 2.7], "turn": 0},
+      {"model": "reel", "at": [3.9, 2.6], "turn": 25}
+    ]}
+  ],
   "scenery": [
     {"model": "alpine/chalet", "from": "west", "at": [-8.0, -13.0], "turn": -90},
     {"model": "alpine/cable_car", "from": "east", "at": [-9.0, -22.4], "turn": 0},

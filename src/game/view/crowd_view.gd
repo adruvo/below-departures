@@ -14,6 +14,8 @@ const DOOR_X: float = -12.5
 const DESK_X: float = -2.2
 const GATE_Z: float = -3.2
 const AISLE_X: float = DESK_X - 0.7
+## Where people from an east side leave through the north wall of their yard.
+const YARD_Z: float = 0.6
 ## In front of the cups, see CupView. Nobody strolls further north, or they would walk through them.
 const CUPS_Z: float = 2.7
 const STROLLERS: int = 14
@@ -32,9 +34,12 @@ var _strollers: Array[Walker] = []
 var _spots: PackedVector2Array = PackedVector2Array()
 var _desks: PackedVector2Array = PackedVector2Array()
 var _wanted: PackedInt32Array = PackedInt32Array()
+## East end of the pit. Whoever is beyond it stands in the yard, at the level of the machine.
+var _east: float = 0.0
 
 
 func set_up(airport: Airport, look: AirportLook) -> void:
+	_east = airport.size.x
 	for person: int in LOOKS:
 		_free.append_array(_add_people("passenger_%d" % person, PER_LOOK))
 	_free_players = _add_people("player", PLAYERS)
@@ -42,16 +47,22 @@ func set_up(airport: Airport, look: AirportLook) -> void:
 	for source: int in airport.source_count():
 		var middle: float = Floors.flat(airport.source_cell(source)).y + 0.5
 		for side: float in [-1.0, 1.0]:
-			var desk: Vector2 = Vector2(DESK_X, middle + side * 1.1)
+			var is_east: bool = airport.is_east(source)
+			var desk: Vector2 = Vector2(_east - DESK_X if is_east else DESK_X, middle + side * 1.1)
 			_desks.append(desk)
 			var line: Array[Walker] = []
 			_lines.append(line)
 			_wanted.append(0)
 			var node: MeshInstance3D = Prop.single(
-				self, "desk", Vector3(desk.x + 0.9, LEVEL, desk.y), 180.0
+				self,
+				"desk",
+				Vector3(desk.x + (-0.9 if is_east else 0.9), _level_at(desk), desk.y),
+				0.0 if is_east else 180.0
 			)
 			Prop.paint(node, look.color("desk"))
 		for step: int in 4:
+			if airport.is_east(source):
+				break
 			_spots.append(Vector2(-4.0 - step * 2.3, minf(middle + 2.7, airport.size.y - 0.8)))
 	for step: int in int(airport.size.y / 2.6):
 		_spots.append(Vector2(DOOR_X + 0.6 + (step % 3) * 0.7, CUPS_Z + step * 2.4))
@@ -70,7 +81,9 @@ func serve(source: int) -> void:
 		return
 	var walker: Walker = _lines[line].pop_front()
 	# Past the desk first: straight to the planes would lead through the cups.
-	walker.way = [Vector2(AISLE_X, walker.at.y), Vector2(AISLE_X, GATE_Z)]
+	var is_east: bool = walker.at.x > _east
+	var aisle: float = _east - AISLE_X if is_east else AISLE_X
+	walker.way = [Vector2(aisle, walker.at.y), Vector2(aisle, YARD_Z if is_east else GATE_Z)]
 	_leaving.append(walker)
 
 
@@ -96,9 +109,10 @@ func walk(seconds: float) -> void:
 			_enter(line, place)
 		for place: int in _lines[line].size():
 			var walker: Walker = _lines[line][place]
-			var goal: Vector2 = _desks[line] - Vector2(place * GAP + 0.15, 0.0)
-			if walker.go(goal, seconds):
-				walker.turn(0.0, seconds)
+			var is_east: bool = _desks[line].x > _east
+			var behind: float = (place * GAP + 0.15) * (1.0 if is_east else -1.0)
+			if walker.go(_desks[line] + Vector2(behind, 0.0), seconds):
+				walker.turn(PI if is_east else 0.0, seconds)
 			_show(walker)
 	for index: int in range(_leaving.size() - 1, -1, -1):
 		var walker: Walker = _leaving[index]
@@ -135,9 +149,15 @@ func _add_people(model: String, count: int) -> Array[Vector2i]:
 
 func _enter(line: int, place: Vector2i) -> void:
 	var start: Vector2 = Vector2(DOOR_X - _lines[line].size() * 0.4, _desks[line].y)
+	if _desks[line].x > _east:
+		start.x = _east - start.x
 	var walker: Walker = Walker.create(place.x, place.y, start)
 	_lines[line].append(walker)
 
 
 func _show(walker: Walker) -> void:
-	_groups[walker.look].set_instance_transform(walker.instance, walker.pose(LEVEL))
+	_groups[walker.look].set_instance_transform(walker.instance, walker.pose(_level_at(walker.at)))
+
+
+func _level_at(spot: Vector2) -> float:
+	return 0.0 if spot.x > _east else LEVEL

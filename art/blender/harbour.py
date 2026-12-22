@@ -10,6 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from kit import DARK, GRAPHITE, WHITE, YELLOW, Model, export, line  # noqa: E402
 from lighthouse import lighthouse  # noqa: E402
+from craft import cloth, flat, lathe, star  # noqa: E402
 
 GLASS = "0d1a26"
 PALE_WOOD = "c9935a"
@@ -240,10 +241,148 @@ def leather_bench():
     return m
 
 
+def rug():
+    """Came with a ship that never paid its fee."""
+    m = Model("rug")
+    m.box((0, 0, 0.012), (4.4, 3.2, 0.024), "34343c", "cloth", 0)
+    m.box((0, 0, 0.028), (4.05, 2.85, 0.01), "5f4a45", "cloth", 0)
+    m.box((0, 0, 0.036), (3.5, 2.3, 0.008), "34343c", "cloth", 0)
+    m.box((0, 0, 0.042), (3.34, 2.14, 0.008), "6a5048", "cloth", 0)
+    for step in range(20):
+        for side in (-1, 1):
+            m.at(-1.9 + step * 0.2, side * 1.29, 0.0345, 45)
+            flat(m, 0, 0, 0, 0.1, 0.1, "ab9468")
+    for step in range(12):
+        for side in (-1, 1):
+            m.at(side * 1.89, -1.1 + step * 0.2, 0.0345, 45)
+            flat(m, 0, 0, 0, 0.1, 0.1, "ab9468")
+    m.at()
+    for reach, color, z in ((1.0, "34343c", 0.049), (0.78, "ab9468", 0.055), (0.56, "5f4a45", 0.061), (0.3, "cfc3a8", 0.067)):
+        m.slab([(-1.35 * reach, 0), (0, -0.92 * reach), (1.35 * reach, 0), (0, 0.92 * reach)], z - 0.004, z, color, "cloth")
+    for x in (-1.3, 1.3):
+        for y in (-0.8, 0.8):
+            m.slab([(x + a * 0.8, y + b * 0.8) for a, b in star(0.3, 6, 0.5)], 0.046, 0.052, "ab9468", "cloth")
+    for step in range(22):
+        for side in (-1, 1):
+            m.box((side * 2.27, -1.52 + step * 0.145, 0.01), (0.16, 0.05, 0.014), "cfc3a8", "cloth", 0)
+    return m
+
+
+def dinghy():
+    """A rowing boat on trestles. It has been nearly finished for years."""
+    m = Model("dinghy")
+    ribs = 12
+
+    def half(share):
+        return 0.68 * math.sin(math.pi * min(0.22 + share * 0.78, 1.0)) ** 0.7
+
+    def outer(u, v):
+        x = -1.7 + u * 3.4
+        angle = (v - 0.5) * math.pi
+        wide, sheer = max(half(u), 0.02), 0.1 * (u * 2 - 0.9) ** 2
+        return (x + 0.1 * u, math.sin(angle) * wide, 0.56 + sheer + 0.52 * (1 - math.cos(angle) ** 0.8) if abs(v - 0.5) < 0.499 else 1.08 + sheer)
+
+    cloth(m, outer, ribs, 10, "56758c", "wood", 0.045)
+    for step in range(ribs):
+        for v in (0.0, 1.0):
+            a, b = outer(step / ribs, v), outer((step + 1) / ribs, v)
+            m.tube(a, b, 0.045, "f1e9da", "paint", 6)
+    m.box((-1.68, 0, 0.93), (0.06, 0.88, 0.5), "f1e9da", "paint", 0.02)
+    for x in (-0.8, 0.1, 0.9):
+        m.box((x, 0, 0.92), (0.24, 1.1 if x < 0.5 else 0.7, 0.05), PALE_WOOD, "wood", 0.01)
+    for side in (-1, 1):
+        m.tube((-1.2, side * 0.3, 1.02), (1.1, side * 0.16, 1.05), 0.03, PALE_WOOD, "wood", 7)
+        m.box((-1.35, side * 0.32, 1.02), (0.5, 0.15, 0.025), "b8402f", "paint", 0.01)
+    for x in (-0.95, 0.85):
+        m.box((x, 0, 0.52), (0.12, 1.3, 0.1), "8a6038", "wood", 0.01)
+        for y in (-0.52, 0.52):
+            for tilt in (-14, 14):
+                m.at(x + tilt * 0.008, y, 0.24, 0, -tilt)
+                m.box((0, 0, 0), (0.07, 0.08, 0.52), "8a6038", "wood", 0.008)
+        m.at()
+    m.tube((0.4, -0.85, 0), (0.4, -0.85, 0.24), 0.13, "f1e9da", "metal", 12)
+    m.tube((0.4, -0.85, 0.235), (0.4, -0.85, 0.25), 0.115, "2f6fb3", "shell", 12)
+    return m
+
+
+def net_rack():
+    """Nets that dry, with their floats."""
+    m = Model("net_rack")
+    for x in (-1.3, 0, 1.3):
+        for tilt in (-16, 16):
+            m.at(x, tilt * 0.016, 0.8, 0, 0, tilt)
+            m.box((0, 0, 0), (0.09, 0.08, 1.72), "8a6038", "wood", 0.01)
+    m.at()
+    m.tube((-1.5, 0, 1.6), (1.5, 0, 1.6), 0.05, PALE_WOOD, "wood", 8)
+    for side in (-1, 1):
+        for step in range(15):
+            x = -1.35 + step * 0.193
+            low = 0.3 + 0.12 * math.sin(step * 1.3)
+            m.tube((x, side * 0.05, 1.63), (x + 0.05 * math.sin(step), side * (0.5 - low * 0.2), low), 0.014, "4f8f86", "cloth", 4)
+        for step in range(5):
+            z = 1.4 - step * 0.24
+            m.tube((-1.35, side * (0.05 + (1.63 - z) * 0.31), z), (1.35, side * (0.05 + (1.63 - z) * 0.31), z), 0.014, "4f8f86", "cloth", 4)
+        for step in range(6):
+            m.ball((-1.2 + step * 0.48, side * 0.5, 0.32 + 0.12 * math.sin(step * 3.3)), (0.17, 0.17, 0.17), "f0742b" if step % 2 else YELLOW, "shell", 8)
+    return m
+
+
+def barrel_table():
+    """Two stools, a barrel, a bottle ship."""
+    m = Model("barrel_table")
+    lathe(m, [(0.34, 0), (0.42, 0.22), (0.44, 0.45), (0.42, 0.68), (0.34, 0.9), (0, 0.9)], "8a6038", "wood", 16)
+    for z, radius in ((0.12, 0.392), (0.3, 0.438), (0.58, 0.438), (0.76, 0.395)):
+        lathe(m, [(radius, z), (radius, z + 0.05)], IRON, "metal", 16)
+    m.tube((0, 0, 0.9), (0, 0, 0.95), 0.6, PALE_WOOD, "wood", 20, bevel=0.015)
+    m.tube((-0.2, 0.12, 1.02), (0.12, 0.12, 1.02), 0.08, "9fd8d2", "glass", 12)
+    m.tube((0.12, 0.12, 1.02), (0.26, 0.12, 1.02), 0.03, "9fd8d2", "glass", 8)
+    m.box((-0.05, 0.12, 1.02), (0.14, 0.03, 0.07), "b8402f", "paint", 0)
+    for x, y in ((0.3, -0.2), (-0.25, -0.28)):
+        m.tube((x, y, 0.95), (x, y, 1.08), 0.05, BRASS, "metal", 9)
+    for x, y, color in ((-0.95, 0.1, "b8402f"), (0.85, 0.35, OLD_GREEN), (0.3, -0.95, "c98b3a")):
+        lathe(m, [(0.17, 0), (0.22, 0.2), (0.17, 0.44), (0, 0.44)], "8a6038", "wood", 12, (x, y, 0))
+        m.tube((x, y, 0.44), (x, y, 0.52), 0.21, color, "strap", 14, bevel=0.025)
+    return m
+
+
+def ship_stove():
+    """Warm feet for everybody who comes in from the rain."""
+    m = Model("ship_stove")
+    m.tube((0, 0, 0), (0, 0, 0.06), 0.72, "8a5140", "cloth", 20)
+    lathe(m, [(0.3, 0.06), (0.42, 0.2), (0.46, 0.5), (0.42, 0.85), (0.3, 1.0), (0.32, 1.04), (0.32, 1.1), (0.14, 1.12)], IRON, "metal", 18)
+    m.tube((0, 0, 1.1), (0, 0, 3.0), 0.12, IRON, "metal", 12)
+    for z in (1.5, 2.3):
+        m.tube((0, 0, z), (0, 0, z + 0.07), 0.145, BRASS, "metal", 12)
+    m.box((0, -0.44, 0.5), (0.42, 0.08, 0.36), BRASS, "metal", 0.02)
+    m.box((0, -0.485, 0.5), (0.32, 0.02, 0.26), "ff8a3a", "lamp", 0)
+    for step in range(4):
+        m.box((-0.12 + step * 0.08, -0.5, 0.5), (0.018, 0.02, 0.27), IRON, "metal", 0)
+    lathe(m, [(0.13, 1.12), (0.16, 1.2), (0.1, 1.3), (0, 1.32)], "2f6fb3", "shell", 12, (0.18, -0.16, 0))
+    for step in range(5):
+        m.tube((0.6 + (step % 3) * 0.13 - (step // 3) * -0.06, -0.3, 0.08 + (step // 3) * 0.13), (0.6 + (step % 3) * 0.13 - (step // 3) * -0.06, 0.3, 0.08 + (step // 3) * 0.13), 0.065, "a9834e", "wood", 8)
+    return m
+
+
+def ship_helm():
+    m = Model("ship_helm")
+    m.box((0, 0, 0.06), (0.9, 0.7, 0.12), "8a6038", "wood", 0.02)
+    m.box((0, 0.12, 0.6), (0.34, 0.3, 1.0), "8a6038", "wood", 0.03)
+    m.tube((0, -0.25, 1.05), (0, 0.2, 1.05), 0.09, BRASS, "metal", 12)
+    count = 16
+    for step in range(count):
+        a, b = math.tau * step / count, math.tau * (step + 1) / count
+        m.tube((math.cos(a) * 0.55, -0.2, 1.05 + math.sin(a) * 0.55), (math.cos(b) * 0.55, -0.2, 1.05 + math.sin(b) * 0.55), 0.045, "a9834e", "wood", 7)
+    for step in range(8):
+        a = math.tau * step / 8
+        m.tube((0, -0.2, 1.05), (math.cos(a) * 0.78, -0.2, 1.05 + math.sin(a) * 0.78), 0.03, PALE_WOOD, "wood", 6, 0.036)
+    lathe(m, [(0.2, 1.1), (0.24, 1.3), (0.16, 1.44), (0, 1.48)], BRASS, "metal", 14, (0, 0.16, 0))
+    return m
+
+
 def models():
     for kind in ("plain", "arch", "porthole", "anchor", "pipes", "boiler"):
         yield wall(kind)
-    for build in (pillar, lamp, rope, lobster_pots, buoys, crane, warehouse, ship, bollard, iron_front, leather_bench):
+    for build in (pillar, lamp, rope, lobster_pots, buoys, crane, warehouse, ship, bollard, iron_front, leather_bench, rug, dinghy, net_rack, barrel_table, ship_stove, ship_helm):
         yield build()
     yield lighthouse("lighthouse_red", "6d6a66", ("b8402f", LIME))
 

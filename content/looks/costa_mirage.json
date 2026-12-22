@@ -15,22 +15,68 @@
   "board": "f1e9da",
   "letters": "2b73b8",
   "floor": {
-    "pattern": 2, "low": "a3937c", "high": "c2b296", "bare_low": "a58f6c", "bare_high": "c5ae87",
-    "gloss": 0.6, "emblem": 14, "emblem_color": "f7d774"
+    "pattern": 2, "low": "a08a6c", "high": "bfa882", "bare_low": "a58f6c", "bare_high": "c5ae87",
+    "gloss": 0.6, "emblem": 14, "emblem_color": "f7d774",
+    "inlay": 2, "inlay_color": "5c7890", "inlay_second": "a87a5e", "inlay_ink": 0.85, "bay": 0.07,
+    "lane_color": "7c9696", "lane_ink": 0.62, "lane_length": 8.0, "lane_letters": "f7f3ea"
   },
   "land": {
     "slab_low": "b5ada0", "slab_high": "cdc5b6", "land_low": "d3b884", "land_high": "ecd9ab",
     "mown": 0.0, "water_from": -22.2, "water_color": "1e8fa8", "hall_low": "e3dccd", "hall_high": "cfe0e4",
     "depth": 34.0
   },
+  "surround": {"low": "c9b083", "high": "dcc79a", "shore": 9.0, "ripples": 0.12, "water_color": "2a7f8f"},
   "sky": {
     "high_day": "4f9fe0", "low_day": "d8ecf0", "low_dusk": "ff9a62", "table_day": "3d7688"
   },
   "light": {
-    "noon": "fff3dc", "low": "ffcb9a", "strength": 1.75, "shade": 0.66,
-    "lamp": "ffd08c", "pool": [3.8, 2.0], "fill": [0.8, 0.95]
+    "noon": "fff3dc", "low": "ffcb9a", "strength": 1.6, "shade": 0.62,
+    "lamp": "ffdcac", "pool": [2.1, 1.6], "fill": [1.05, 0.95]
   },
   "weather": "",
+  "islands": [
+    {"size": [6, 5], "things": [
+      {"model": "costa/rug", "at": [3, 2.8], "turn": 0, "size": 1.1, "flat": true},
+      {"model": "costa/wicker_sofa", "at": [3, 1.3], "turn": 0},
+      {"model": "costa/tile_table", "at": [3, 2.8], "turn": 0},
+      {"model": "costa/wicker_sofa", "at": [1.1, 3.0], "turn": 90, "size": 0.9},
+      {"model": "costa/deckchair", "at": [4.8, 3.3], "turn": 215},
+      {"model": "costa/orange_tree", "at": [5.4, 1.0], "turn": 0},
+      {"model": "costa/orange_tree", "at": [0.7, 1.0], "turn": 0}
+    ]},
+    {"size": [5, 4], "things": [
+      {"model": "yard/covered_machine", "at": [1.7, 1.0], "turn": 4},
+      {"model": "yard/covered_belt", "at": [2.1, 2.9], "turn": -3},
+      {"model": "yard/roller_rack", "at": [4.4, 1.2], "turn": 90}
+    ]},
+    {"size": [5, 5], "things": [
+      {"model": "costa/fountain", "at": [2.5, 2.5], "turn": 0, "size": 1.1},
+      {"model": "costa/orange_tree", "at": [0.5, 0.5], "turn": 0},
+      {"model": "costa/orange_tree", "at": [4.5, 0.5], "turn": 0},
+      {"model": "costa/orange_tree", "at": [0.5, 4.5], "turn": 0},
+      {"model": "costa/orange_tree", "at": [4.5, 4.5], "turn": 0}
+    ]},
+    {"size": [5, 4], "things": [
+      {"model": "yard/workbench", "at": [1.7, 0.7], "turn": 0},
+      {"model": "tool_cart", "at": [3.7, 0.9], "turn": 20},
+      {"model": "yard/crate_open", "at": [1.1, 2.7], "turn": 8},
+      {"model": "yard/ladder", "at": [3.6, 2.6], "turn": 60},
+      {"model": "yard/stool", "at": [2.2, 1.75], "turn": 0}
+    ]},
+    {"size": [6, 5], "things": [
+      {"model": "costa/beach_bar", "at": [2.2, 1.6], "turn": 0, "size": 1.1},
+      {"model": "costa/parasol", "at": [5.0, 1.3], "turn": 0},
+      {"model": "yard/crew_table", "at": [4.6, 3.5], "turn": 15},
+      {"model": "costa/amphora", "at": [0.5, 3.2], "turn": 0}
+    ]},
+    {"size": [5, 4], "things": [
+      {"model": "yard/plan_table", "at": [1.8, 1.5], "turn": 0},
+      {"model": "yard/notice_board", "at": [1.8, 0.3], "turn": -90},
+      {"model": "yard/stool", "at": [3.3, 1.5], "turn": 0},
+      {"model": "yard/stool", "at": [1.3, 2.7], "turn": 0},
+      {"model": "reel", "at": [3.9, 2.6], "turn": 25}
+    ]}
+  ],
   "scenery": [
     {"model": "costa/villa", "from": "west", "at": [-8.0, -13.5], "turn": -90},
     {"model": "costa/lighthouse_blue", "from": "east", "at": [-4.0, -23.6], "turn": 0},

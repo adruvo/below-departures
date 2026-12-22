@@ -5,12 +5,18 @@ extends Node3D
 
 const LEVEL: float = 5.0
 const MOON: Color = Color(0.5, 0.62, 1.0)
+## Light of the masts on the apron, unless the look says otherwise.
+const MAST: Color = Color(1.0, 0.93, 0.8)
 const SUNRISE: float = 5.6
 const SUNSET: float = 20.3
 ## Fog lies upstairs, the machine below stays clear. How much
 ## denser it gets per unit of height, and how fast it comes.
 const FOG_DENSITY: float = -0.14
 const FOG_SPEED: float = 0.5
+## How high the lamps in the terminal and in a yard beside the pit hang, and how far apart.
+const ROOM_LAMP: float = 3.6
+const ROOM_LAMP_GAP: float = 9.0
+const ROOM_LAMP_REACH: float = 13.0
 ## How far the shadows of the sun reach, in distances of the camera: to the far edge of the picture.
 const SHADOW_REACH: float = 2.0
 ## The reach changes in steps, or shadows would shimmer all the time while the camera zooms.
@@ -21,6 +27,11 @@ const SHADOW_SPLIT: float = 0.5
 ## From farther away reflections and the dark of corners are smaller than the eye can see.
 const FINE_REACH: float = 200.0
 
+## 1 at noon, 0 at night.
+var day: float = 1.0
+## 1 while the sun is low.
+var dusk: float = 0.0
+
 var _look: AirportLook
 var _sun: DirectionalLight3D
 var _environment: Environment
@@ -29,7 +40,12 @@ var _pit: LampView = LampView.new()
 ## The hour on show.
 var _hour: float = -1.0
 var _fog: float = 0.0
+## Fog that never leaves this airport.
+var _haze: float = 0.0
 var _apron_lamps: Array[SpotLight3D] = []
+## In the terminal and in the yard. Only airports that ask for them have these.
+var _room_lamps: Array[OmniLight3D] = []
+var _room_light: float = 0.0
 
 
 func _ready() -> void:
@@ -73,17 +89,38 @@ func _ready() -> void:
 func set_up(size: Vector2i, stands: Array[Vector2i], look: AirportLook) -> void:
 	_look = look
 	look.dress(_sky, "sky")
+	_haze = look.number("haze", "light", 0.0)
+	_room_light = look.number("hall", "light", 0.0)
+	_fog = _haze
+	_apply_fog()
 	add_child(_pit)
 	_pit.set_up(size, look)
 	for stand: Vector2i in stands:
 		var spot: SpotLight3D = SpotLight3D.new()
-		spot.light_color = Color(1.0, 0.93, 0.8)
+		spot.light_color = look.color_or("mast", "light", MAST)
 		spot.spot_range = 17.0
 		spot.spot_angle = 44.0
 		spot.position = Vector3(stand.x + 3.6, LEVEL + 7.5, -1.0)
 		add_child(spot)
 		spot.look_at(Vector3(stand.x + 0.5, LEVEL, -7.0))
 		_apron_lamps.append(spot)
+	var yard: float = look.number("yard", "land", 0.0)
+	if yard > 0.0:
+		_hang_room_lamps(Vector2(size.x + yard * 0.5, 0.0), size.y)
+	if _room_light > 0.0:
+		_hang_room_lamps(Vector2(TerminalView.FRONT * 0.5, LEVEL), size.y)
+
+
+## A row of lamps from north to south. `at` is its column and the height of the floor.
+func _hang_room_lamps(at: Vector2, length: float) -> void:
+	var count: int = maxi(roundi(length / ROOM_LAMP_GAP), 1)
+	for index: int in count:
+		var lamp: OmniLight3D = OmniLight3D.new()
+		lamp.light_color = _look.color("lamp", "light")
+		lamp.omni_range = ROOM_LAMP_REACH
+		lamp.position = Vector3(at.x, at.y + ROOM_LAMP, (index + 0.5) * length / count)
+		add_child(lamp)
+		_room_lamps.append(lamp)
 
 
 func light_land(is_own: Callable) -> void:
@@ -103,9 +140,14 @@ func follow(distance: float) -> void:
 
 ## `share` 1 is thick fog. It comes and goes slowly.
 func show_fog(share: float, delta: float) -> void:
-	if _fog == share:
+	var wanted: float = maxf(share, _haze)
+	if _fog == wanted:
 		return
-	_fog = move_toward(_fog, share, delta * FOG_SPEED)
+	_fog = move_toward(_fog, wanted, delta * FOG_SPEED)
+	_apply_fog()
+
+
+func _apply_fog() -> void:
 	_environment.fog_enabled = _fog > 0.0
 	_environment.fog_height_density = FOG_DENSITY * _fog
 	_hour = -1.0
@@ -118,7 +160,8 @@ func show_hour(hour: float) -> void:
 	_hour = hour
 	var course: float = inverse_lerp(SUNRISE, SUNSET, hour)
 	var height: float = sin(clampf(course, 0.0, 1.0) * PI)
-	var day: float = smoothstep(0.0, 0.25, height)
+	day = smoothstep(0.0, 0.25, height)
+	dusk = (1.0 - smoothstep(0.1, 0.5, height)) * day
 	# The sun goes round the open side of the pit, so that the walls never shade the machine.
 	var side: float = lerpf(100.0, -25.0, clampf(course, 0.0, 1.0))
 	_sun.rotation_degrees = Vector3(-lerpf(24.0, 58.0, height), side, 0.0)
@@ -127,17 +170,25 @@ func show_hour(hour: float) -> void:
 	)
 	_sun.light_color = MOON.lerp(sunlight, day)
 	_sun.light_energy = (
-		lerpf(0.2, _look.number("strength", "light", 1.5), day) * (1.0 - 0.45 * _fog)
+		lerpf(0.2, _look.number("strength", "light", 1.5), day)
+		* (1.0 - 0.45 * maxf(_fog - _haze, 0.0))
 	)
-	_environment.fog_light_color = Color(0.2, 0.24, 0.34).lerp(Color(0.8, 0.84, 0.88), day)
+	var mist: Color = Color(0.2, 0.24, 0.34).lerp(Color(0.8, 0.84, 0.88), day)
+	# Where fog is at home, the low sun shines through it.
+	_environment.fog_light_color = mist.lerp(
+		_look.color("low", "light"), dusk * minf(_haze * 3.0, 0.7)
+	)
 	_environment.ambient_light_energy = lerpf(0.4, _look.number("shade", "light", 0.6), day)
 	_sky.set_shader_parameter("day", day)
-	_sky.set_shader_parameter("dusk", (1.0 - smoothstep(0.1, 0.5, height)) * day)
+	_sky.set_shader_parameter("dusk", dusk)
 	RenderingServer.global_shader_parameter_set(&"night", 1.0 - day)
 	_pit.show_day(day)
 	for spot: SpotLight3D in _apron_lamps:
 		spot.light_energy = lerpf(9.0, 0.0, day)
 		spot.visible = day < 0.98
+	for lamp: OmniLight3D in _room_lamps:
+		lamp.light_energy = lerpf(_room_light, 0.0, day)
+		lamp.visible = day < 0.98
 
 
 func _on_setting_changed(key: StringName) -> void:

@@ -22,6 +22,8 @@
     "slab_low": "8e8f90", "slab_high": "a4a4a2", "land_low": "4e7335", "land_high": "739348",
     "mown": 0.16, "hall_low": "bcb8af", "hall_high": "cbc7bd"
   },
+  "surround": {"low": "4e7335", "high": "739348", "farms": 0.75},
+  "outskirts": {"models": ["tree_round", "tree_fir", "tree_round"], "fields": 62},
   "sky": {
     "high_day": "86b3dc", "low_day": "ccdee9", "low_dusk": "f9b57c", "table_day": "415769"
   },

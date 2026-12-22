@@ -10,6 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from kit import DARK, WHITE, YELLOW, Model, export, line  # noqa: E402
 from lighthouse import lighthouse  # noqa: E402
+from craft import cloth, cushion, lathe  # noqa: E402
 
 GLASS = "0d1a26"
 PALE_WOOD = "c9935a"
@@ -203,10 +204,131 @@ def villa():
     return m
 
 
+def rug():
+    """Woven in stripes, with tassels."""
+    m = Model("rug")
+    stripes = ("6d8597", "d9d0be", "d9d0be", "ab8069", "d9d0be", "c2ab7c", "d9d0be", "ab8069", "d9d0be", "d9d0be", "6d8597")
+    for step, color in enumerate(stripes):
+        m.box((0, -1.4 + step * 0.28, 0.018), (4.4, 0.28, 0.036), color, "cloth", 0)
+    for side in (-1, 1):
+        for step in range(16):
+            m.box((side * 2.29, -1.42 + step * 0.19, 0.012), (0.2, 0.05, 0.02), "f7f3ea", "cloth", 0)
+    return m
+
+
+def fountain():
+    """The middle of every square that has one."""
+    m = Model("fountain")
+    outside = [(math.cos(math.tau * s / 8 + math.pi / 8) * 1.45, math.sin(math.tau * s / 8 + math.pi / 8) * 1.45) for s in range(8)]
+    m.slab([(x * 1.08, y * 1.08) for x, y in outside], 0, 0.12, TERRACOTTA, "cloth", 0.03)
+    m.slab(outside, 0.12, 0.62, LIME, "cloth", 0.02)
+    for index in range(8):
+        a, b = outside[index], outside[(index + 1) % 8]
+        for step in range(3):
+            share = (step + 0.5) / 3
+            x, y = a[0] + (b[0] - a[0]) * share, a[1] + (b[1] - a[1]) * share
+            m.at(x * 1.004, y * 1.004, 0.37, 45 + index * 45)
+            m.box((0, 0, 0), (0.03, 0.31, 0.34), BLUE_TILE if step % 2 else "f7f3ea", "shell", 0)
+            m.box((0.018, 0, 0), (0.008, 0.13, 0.14), YELLOW, "shell", 0)
+            m.at()
+    m.slab([(x * 1.05, y * 1.05) for x, y in outside], 0.62, 0.72, TERRACOTTA, "cloth", 0.02)
+    m.slab([(x * 0.86, y * 0.86) for x, y in outside], 0.72, 0.735, "4fc3d6", "glass")
+    lathe(m, [(0.2, 0.7), (0.13, 0.9), (0.13, 1.2), (0.22, 1.3), (0.7, 1.46), (0.72, 1.52), (0.62, 1.53), (0.0, 1.5)], LIME, "cloth", 18)
+    m.tube((0, 0, 1.5), (0, 0, 1.53), 0.6, "7fe0ec", "glass", 18)
+    lathe(m, [(0.08, 1.5), (0.07, 1.8), (0.3, 1.92), (0.31, 1.96), (0, 1.97)], LIME, "cloth", 14)
+    m.ball((0, 0, 2.05), (0.2, 0.2, 0.22), YELLOW, "shell", 10)
+    for step in range(8):
+        a = math.tau * step / 8
+        for start, end in (((0.3, 1.94), (0.46, 1.78)), ((0.46, 1.78), (0.54, 1.53)), ((0.7, 1.5), (0.88, 1.26)), ((0.88, 1.26), (0.98, 0.73))):
+            m.tube((math.cos(a) * start[0], math.sin(a) * start[0], start[1]), (math.cos(a) * end[0], math.sin(a) * end[0], end[1]), 0.022, "d8f4f8", "shell", 4)
+    return m
+
+
+def beach_bar():
+    """Serves lemonade to people in vests."""
+    m = Model("beach_bar")
+    m.box((0, -0.45, 0.5), (2.7, 0.5, 1.0), "2f8fb8", "wood", 0.02)
+    for step in range(9):
+        m.box((-1.2 + step * 0.3, -0.72, 0.5), (0.26, 0.04, 0.94), "f7f3ea" if step % 2 else "3fa4cc", "wood", 0.01)
+    m.box((0, -0.5, 1.03), (2.9, 0.75, 0.08), PALE_WOOD, "wood", 0.02)
+    m.box((0, 0.62, 0.7), (2.5, 0.3, 1.4), PALE_WOOD, "wood", 0.02)
+    for row in range(2):
+        for step in range(8):
+            m.tube((-1.05 + step * 0.3, 0.5, 1.4 if row else 0.8), (-1.05 + step * 0.3, 0.5, 1.68 if row else 1.08), 0.06, ("e5484d", "3f8544", YELLOW, "40b8b0")[(step + row) % 4], "shell", 6, 0.04)
+    for x in (-1.3, 1.3):
+        for y in (-0.7, 0.7):
+            m.tube((x, y, 0), (x, y, 2.3), 0.055, PALE_WOOD, "wood", 8)
+    for ring, (z, reach, tip) in enumerate(((2.2, 1.0, 0.66), (2.42, 0.72, 0.38), (2.64, 0.44, 0.06))):
+        base = [(-1.85 * reach, -1.25 * reach), (1.85 * reach, -1.25 * reach), (1.85 * reach, 1.25 * reach), (-1.85 * reach, 1.25 * reach)]
+        top = [(-1.85 * tip, -1.25 * tip), (1.85 * tip, -1.25 * tip), (1.85 * tip, 1.25 * tip), (-1.85 * tip, 1.25 * tip)]
+        for side in range(4):
+            a, b, c, d = base[side], base[(side + 1) % 4], top[(side + 1) % 4], top[side]
+            sheet = lambda u, v, a=a, b=b, c=c, d=d, z=z: (  # noqa: E731
+                (a[0] + (b[0] - a[0]) * u) * (1 - v) + (d[0] + (c[0] - d[0]) * u) * v,
+                (a[1] + (b[1] - a[1]) * u) * (1 - v) + (d[1] + (c[1] - d[1]) * u) * v, z + v * 0.34 - 0.05 * (int(u * 12) % 2) * (1 - v))
+            cloth(m, sheet, 12, 1, "d9aa62", "cloth", 0.05, ("d9aa62", "c99a52", "e2b973"))
+    for index, x in enumerate((-0.8, 0.0, 0.8)):
+        m.tube((x, -1.15, 0.62), (x, -1.15, 0.7), 0.2, ("e5574d", YELLOW, "40b8b0")[index], "strap", 14, bevel=0.02)
+        m.tube((x, -1.15, 0), (x, -1.15, 0.62), 0.035, PALE_WOOD, "wood", 7)
+        m.tube((x, -1.15, 0), (x, -1.15, 0.04), 0.17, PALE_WOOD, "wood", 12)
+    for step in range(4):
+        m.ball((-1.0 + step * 0.16, -0.5, 1.15), (0.15, 0.15, 0.15), "f28a1c", "shell", 8)
+    m.tube((0.9, -0.5, 1.07), (0.9, -0.5, 1.32), 0.08, "ffe27a", "glass", 10)
+    return m
+
+
+def orange_tree():
+    m = Model("orange_tree")
+    lathe(m, [(0.3, 0), (0.42, 0.5), (0.48, 0.52), (0.48, 0.62), (0.4, 0.62), (0, 0.56)], TERRACOTTA, "cloth", 18)
+    lathe(m, [(0.375, 0.2), (0.4, 0.34)], BLUE_TILE, "shell", 18)
+    m.tube((0, 0, 0.5), (0, 0, 1.3), 0.06, "86653f", "wood", 8)
+    for x, y, z, size, color in ((0, 0, 1.75, 1.15, "3f8544"), (0.3, 0.2, 1.6, 0.7, "4b9b57"), (-0.3, -0.15, 1.62, 0.75, "4b9b57"), (0.05, -0.25, 2.05, 0.7, "4b9b57")):
+        m.ball((x, y, z), (size, size, size * 0.86), color, "cloth", 11)
+    for step in range(12):
+        a, b = step * 2.4, 0.5 * math.sin(step * 1.7)
+        m.ball((math.cos(a) * 0.6 * math.cos(b), math.sin(a) * 0.6 * math.cos(b), 1.75 + math.sin(b) * 0.55), (0.15, 0.15, 0.15), "f28a1c", "shell", 7)
+    return m
+
+
+def wicker_sofa():
+    m = Model("wicker_sofa")
+    for step in range(3):
+        m.box((0, 0.02, 0.1 + step * 0.1), (1.96, 0.86, 0.085), "c08f4a" if step % 2 else "d9aa62", "wood", 0.02)
+    for step in range(4):
+        m.box((0, 0.4, 0.42 + step * 0.1), (1.96, 0.12, 0.085), "c08f4a" if step % 2 else "d9aa62", "wood", 0.02)
+        for x in (-0.95, 0.95):
+            if step < 2:
+                m.box((x, 0, 0.42 + step * 0.1), (0.12, 0.84, 0.085), "c08f4a" if step % 2 else "d9aa62", "wood", 0.02)
+    for x in (-0.44, 0.44):
+        cushion(m, (x, -0.04, 0.44), (0.85, 0.74, 0.18), "f7f3ea")
+    for x, color in ((-0.62, BLUE_TILE), (-0.2, "f5a623"), (0.6, "e5574d")):
+        m.at(x, 0.24, 0.68, 0, 0, -22)
+        cushion(m, (0, 0, 0), (0.42, 0.16, 0.4), color)
+    m.at()
+    return m
+
+
+def tile_table():
+    m = Model("tile_table")
+    m.tube((0, 0, 0.4), (0, 0, 0.47), 0.5, BLUE_TILE, "shell", 20, bevel=0.015)
+    m.tube((0, 0, 0.47), (0, 0, 0.475), 0.42, "f7f3ea", "shell", 20)
+    for step in range(8):
+        m.at(0, 0, 0.478, step * 45)
+        m.box((0.24, 0, 0), (0.24, 0.09, 0.006), YELLOW if step % 2 else BLUE_TILE, "shell", 0)
+    m.at()
+    for step in range(3):
+        a = step * 2.09
+        m.tube((math.cos(a) * 0.36, math.sin(a) * 0.36, 0), (math.cos(a) * 0.12, math.sin(a) * 0.12, 0.4), 0.025, DARK, "metal", 6)
+    for x, y, color in ((0.2, 0.15, "ffe27a"), (-0.18, 0.12, "ff9d6b")):
+        m.tube((x, y, 0.48), (x, y, 0.66), 0.045, color, "glass", 9, 0.06)
+    m.ball((0.02, -0.2, 0.53), (0.24, 0.18, 0.1), LIME, "cloth", 10)
+    return m
+
+
 def models():
     for kind in ("plain", "arch", "sun", "shutter", "boards", "vents"):
         yield wall(kind)
-    for build in (pillar, lamp, deckchair, parasol, oranges, amphora, palm, arcade, villa):
+    for build in (pillar, lamp, deckchair, parasol, oranges, amphora, palm, arcade, villa, rug, fountain, beach_bar, orange_tree, wicker_sofa, tile_table):
         yield build()
     yield lighthouse("lighthouse_blue", LIME, (BLUE_TILE, LIME))
 

@@ -23,6 +23,38 @@ const KINDS: Dictionary[String, Dictionary] = {
 	},
 }
 
+## What the wind drives over the ground: sheets above each other, `heights` over the concrete.
+const DRIFTS: Dictionary[String, Dictionary] = {
+	"mist":
+	{
+		"heights": [0.25, 0.7, 1.25, 1.9],
+		"cover": 0.5,
+		"dense": 0.35,
+		"patches": Vector2(12.0, 6.5),
+		"wind": Vector2(0.55, 0.12),
+		"soft": 1.1,
+		"color_day": Color("eef1f0"),
+		"color_dusk": Color("ffd080"),
+		"color_night": Color("5a6a80"),
+	},
+	"sand":
+	{
+		"heights": [0.12, 0.45, 1.0],
+		"cover": 0.5,
+		"dense": 0.5,
+		"patches": Vector2(9.0, 2.4),
+		"wind": Vector2(4.6, 0.5),
+		"soft": 0.5,
+		"color_day": Color("dcb67a"),
+		"color_dusk": Color("e89a58"),
+		"color_night": Color("5d6482"),
+	},
+}
+## So far the sheets go on over the country around the airport.
+const RUNOUT: float = 26.0
+## Kinds of weather with air that trembles in the sun, this high over the concrete.
+const HOT: PackedStringArray = ["sand"]
+const HAZE_HEIGHT: float = 2.4
 const MIST_FIELDS: float = 7.0
 const MIST_SIZE: float = 9.0
 const MIST_SECONDS: float = 16.0
@@ -30,6 +62,8 @@ const MIST_COLOR: Color = Color(0.86, 0.89, 0.92, 0.34)
 
 var _flakes: Array[GPUParticles3D] = []
 var _mist: GPUParticles3D
+var _drifts: Array[ShaderMaterial] = []
+var _haze: MeshInstance3D
 
 
 ## `west` and `north` are how far the ground upstairs reaches from the corner of the pit.
@@ -38,6 +72,14 @@ func set_up(kind: String, size: Vector2, west: float, north: float) -> void:
 	_mist = _drifting(apron)
 	if KINDS.has(kind):
 		_flakes.append(_falling(KINDS[kind], apron))
+	if DRIFTS.has(kind):
+		_lay_drifts(DRIFTS[kind], apron.grow_individual(RUNOUT, RUNOUT, RUNOUT, 0.0))
+	if HOT.has(kind):
+		var air: ShaderMaterial = Materials.fresh("heat_haze")
+		air.set_shader_parameter("field_size", apron.size)
+		# It shows the picture behind it again, so whatever drifts has to come after it.
+		air.render_priority = -1
+		_haze = _sheet(apron, HAZE_HEIGHT, air)
 
 
 ## Clouds of fog creep over the apron.
@@ -45,11 +87,48 @@ func show_mist(is_foggy: bool) -> void:
 	_mist.emitting = is_foggy
 
 
+## `day` is 1 at noon and 0 at night, `dusk` is 1 while the sun is low.
+func show_day(day: float, dusk: float) -> void:
+	for drift: ShaderMaterial in _drifts:
+		drift.set_shader_parameter("dusk", dusk)
+	if _haze != null:
+		var heat: float = day * (1.0 - dusk)
+		_haze.visible = heat > 0.05
+		(_haze.material_override as ShaderMaterial).set_shader_parameter("heat", heat)
+
+
 ## The weather stands still with the airport.
 func move(pace: float) -> void:
 	for flakes: GPUParticles3D in _flakes:
 		flakes.speed_scale = minf(pace, 2.0)
 	_mist.speed_scale = clampf(pace, 0.0, 2.0)
+
+
+func _lay_drifts(kind: Dictionary, area: Rect2) -> void:
+	var heights: Array = kind["heights"]
+	for height: float in heights:
+		var drift: ShaderMaterial = Materials.fresh("ground_drift")
+		for key: String in kind:
+			if key != "heights":
+				drift.set_shader_parameter(key, kind[key])
+		drift.set_shader_parameter("field_size", area.size)
+		drift.set_shader_parameter("runout", RUNOUT)
+		_sheet(area, height, drift)
+		_drifts.append(drift)
+
+
+## A flat sheet over an area of the ground upstairs.
+func _sheet(area: Rect2, height: float, material: ShaderMaterial) -> MeshInstance3D:
+	var plane: PlaneMesh = PlaneMesh.new()
+	plane.size = area.size
+	var sheet: MeshInstance3D = MeshInstance3D.new()
+	sheet.mesh = plane
+	sheet.material_override = material
+	sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var middle: Vector2 = area.get_center()
+	sheet.position = Vector3(middle.x, DayLight.LEVEL + height, middle.y)
+	add_child(sheet)
+	return sheet
 
 
 func _drifting(area: Rect2) -> GPUParticles3D:

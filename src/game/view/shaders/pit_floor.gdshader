@@ -6,13 +6,14 @@ shader_type spatial;
 #include "overlay.gdshaderinc"
 #include "pit_light.gdshaderinc"
 #include "floor_pattern.gdshaderinc"
+#include "floor_inlay.gdshaderinc"
 
 // Per field: 0 solid, 1 for sale, 2 usable.
 uniform sampler2D ground : filter_nearest;
 // Per field: 1 where warm air comes up through iron bars.
 uniform sampler2D warm : filter_nearest;
 uniform float grid = 0.0;
-// 0 concrete plates, 1 flagstones, 2 square tiles, 3 cobbles.
+// 0 concrete plates, 1 flagstones, 2 square tiles, 3 cobbles, 4 terrazzo, 5 star tiles.
 uniform int pattern = 0;
 uniform vec3 low : source_color;
 uniform vec3 high : source_color;
@@ -28,6 +29,22 @@ uniform vec2 emblem_at;
 uniform float emblem_size = 7.0;
 // Fields before the gates, at most eight, x and z. Unused ones lie far away.
 uniform vec2 gates[8];
+// What is laid into the floor, see floor_inlay.gdshaderinc: the kind of ornament, 0 for none,
+// its two colors and how much of them is left.
+uniform int inlay = 0;
+uniform vec3 inlay_color : source_color;
+uniform vec3 inlay_second : source_color;
+uniform float inlay_ink = 0.6;
+// How much every other bay between the lamps is darker.
+uniform float bay = 0.0;
+// The colored way from every gate and every check-in belt into the hall.
+uniform vec3 lane_color : source_color;
+uniform float lane_ink = 0.0;
+uniform float lane_length = 8.0;
+// Check-in belts: x, z and the way they go, 1 to the east or -1. Unused ones lie far away.
+uniform vec3 doors[8];
+// Pieces of land: corner and size. Each has a frieze of its own.
+uniform vec4 rooms[8];
 varying vec3 at;
 
 void vertex() {
@@ -53,6 +70,77 @@ float warm_rim(vec2 spot) {
 	return min(rim, mix(1.0 - part.y, 1.0, warmth_of(spot + vec2(0.0, 1.0))));
 }
 
+// How much paint of a way there is. `local` is measured from its door, y into the hall.
+float lane_at(vec2 local) {
+	float soft = fwidth(local.x) + fwidth(local.y);
+	float tip = lane_length - abs(local.x) * 0.6;
+	float body = within(max(abs(local.x) - 1.5, max(-local.y, local.y - tip)), soft);
+	float rim = body * (1.0 - within(max(abs(local.x) - 1.34, local.y - tip + 0.2), soft));
+	float gap = body * (1.0 - within(max(abs(local.x) - 1.22, local.y - tip + 0.36), soft)) * (1.0 - rim);
+	return max(body * 0.75, rim) - 0.6 * gap;
+}
+
+// Distance to the border of the piece of land around a spot, and the way along that border.
+vec2 room_rim(vec2 spot) {
+	for (int index = 0; index < 8; index++) {
+		vec2 from = spot - rooms[index].xy;
+		vec2 to = rooms[index].zw - from;
+		vec2 rim = min(from, to);
+		if (rim.x >= 0.0 && rim.y >= 0.0 && rooms[index].z > 0.0) {
+			return rim.x < rim.y ? vec2(rim.x, spot.y) : vec2(rim.y, spot.x);
+		}
+	}
+	return vec2(1000.0, 0.0);
+}
+
+const float FRIEZE_FROM = 1.65;
+const float FRIEZE_WIDTH = 0.75;
+const float ORNAMENT = 1.5;
+
+vec3 lay_inlay(vec3 stone, vec2 spot) {
+	vec2 lamps = vec2(textureSize(pit_lamps, 0));
+	vec2 bays = spot / floor_size * lamps;
+	stone *= 1.0 - bay * mod(floor(bays.x) + floor(bays.y), 2.0);
+	if (inlay == 0) {
+		return stone;
+	}
+	float soft = max(fwidth(spot.x), fwidth(spot.y));
+	vec2 rim = room_rim(spot);
+	vec2 laid = vec2(0.0);
+	float across = (rim.x - FRIEZE_FROM) / FRIEZE_WIDTH;
+	if (across > 0.0 && across < 1.0) {
+		laid = frieze(inlay, rim.y, across, soft / FRIEZE_WIDTH);
+	} else {
+		vec2 middle = (floor(bays) + 0.5) / lamps * floor_size;
+		vec2 local = (spot - middle) / ORNAMENT;
+		bool is_free = room_rim(middle).x > FRIEZE_FROM + FRIEZE_WIDTH + ORNAMENT * 0.8;
+		bool is_beside = distance(middle, emblem_at) > emblem_size * 0.8 + ORNAMENT;
+		if (is_free && is_beside && max(abs(local.x), abs(local.y)) < 1.1) {
+			laid = ornament(inlay, local, soft / ORNAMENT);
+		}
+		// A wreath around the emblem.
+		float away = distance(spot, emblem_at) / emblem_size;
+		float wreath = ring_of(away, 0.655, 0.022, soft / emblem_size);
+		wreath = max(wreath, ring_of(away, 0.59, 0.008, soft / emblem_size));
+		vec2 round_it = turned(spot - emblem_at, floor(atan(spot.y - emblem_at.y, spot.x - emblem_at.x) / TAU * 16.0 + 0.5) * -TAU / 16.0);
+		float rays = within(star_edge((round_it - vec2(emblem_size * 0.76, 0.0)) / vec2(0.55, 0.3), 4.0, 1.0, 0.5), soft);
+		laid = max(laid, vec2(wreath, rays));
+	}
+	float worn = inlay_ink * (0.75 + 0.25 * smoothstep(0.25, 0.6, noise(spot * 3.3) * 0.6 + noise(spot * 11.0) * 0.4));
+	stone = mix(stone, inlay_color, laid.x * worn);
+	return mix(stone, inlay_second, laid.y * worn);
+}
+
+vec3 lay_lanes(vec3 stone, vec2 spot) {
+	float way = 0.0;
+	for (int index = 0; index < 8; index++) {
+		way = max(way, lane_at(spot - gates[index] + vec2(0.0, 0.5)));
+		vec2 from = spot - doors[index].xy;
+		way = max(way, lane_at(vec2(from.y, from.x * doors[index].z + 0.5)));
+	}
+	return mix(stone, lane_color, way * lane_ink * (0.75 + 0.25 * smoothstep(0.3, 0.6, noise(spot * 5.0))));
+}
+
 void fragment() {
 	vec2 spot = at.xz;
 	float cloud = noise(spot * 0.55) * 0.55 + noise(spot * 2.7) * 0.3 + noise(spot * 13.0) * 0.15;
@@ -60,6 +148,10 @@ void fragment() {
 	vec2 stone = floor_pattern(pattern, spot);
 	float joint = stone.x;
 	vec3 sealed = mix(low, high, clamp(cloud * 0.6 + stone.y * 0.4, 0.0, 1.0));
+	sealed = lay_inlay(sealed, spot);
+	if (lane_ink > 0.0) {
+		sealed = lay_lanes(sealed, spot);
+	}
 	sealed *= 1.0 - 0.45 * joint;
 	vec2 on_emblem = (spot - emblem_at) / emblem_size + 0.5;
 	if (on_emblem == clamp(on_emblem, 0.0, 1.0)) {

@@ -26,6 +26,23 @@ vec2 floor_pattern(int pattern, vec2 spot) {
 		stones.x += 0.5 * mod(floor(stones.y), 2.0);
 		return vec2(joint_of(fract(stones), vec2(0.38, 0.24), 0.018), hash(floor(stones)));
 	}
+	if (pattern == 4) {
+		// Terrazzo: chips of every size in big plates between thin strips.
+		vec2 plate = spot / 2.0;
+		float chips = step(0.62, noise(spot * 9.0)) * 0.5 + step(0.66, noise(spot * 21.0 + 5.0)) * 0.5;
+		return vec2(joint_of(fract(plate), vec2(2.0), 0.02) * 0.8, 0.35 * hash(floor(plate)) + 0.65 * chips);
+	}
+	if (pattern == 5) {
+		// Stars of two squares, and the crosses between them.
+		vec2 cell = floor(spot);
+		vec2 part = fract(spot) - 0.5;
+		vec2 tilted = vec2(part.x + part.y, part.x - part.y) * 0.7071;
+		float edge = min(max(abs(part.x), abs(part.y)), max(abs(tilted.x), abs(tilted.y)));
+		float soft = max(fwidth(spot.x), fwidth(spot.y));
+		float seam = 1.0 - smoothstep(0.012, 0.03 + min(soft, 0.2), abs(edge - 0.345));
+		float is_star = step(edge, 0.345);
+		return vec2(seam, is_star * (0.55 + 0.45 * hash(cell)) + (1.0 - is_star) * 0.25 * hash(floor(spot + 0.5)));
+	}
 	return vec2(joint_of(fract(spot / 4.0), vec2(4.0), 0.015), 0.5);
 }
 

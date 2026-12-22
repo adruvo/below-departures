@@ -1,7 +1,7 @@
 class_name LampView
 extends Node3D
-## The lamps over the pit: they hang on wires between the north wall and thin masts at the open
-## side, throw warm pools on the floor, and their light stands in the dusty air at night.
+## The lamps over the pit: they hang from the roof that the picture leaves out, throw warm pools on
+## the floor, and their light stands in the dusty air at night.
 
 const EVERY: float = 8.0
 const HEIGHT: float = 3.5
@@ -23,7 +23,6 @@ var _fill: Vector2
 var _grid: Vector2i
 var _places: Array[Vector3] = []
 var _cones: MultiMesh
-## Lamps, wires and masts.
 var _fittings: Node3D = Node3D.new()
 
 
@@ -37,20 +36,12 @@ func set_up(size: Vector2i, look: AirportLook) -> void:
 	_grid = Vector2i(across, down)
 	add_child(_fittings)
 	var lamps: Array[Transform3D] = []
-	var wires: Array[Transform3D] = []
-	var masts: Array[Transform3D] = []
-	var level: float = HEIGHT + 1.6
-	var flat: Basis = Basis(Vector3.RIGHT, PI * 0.5)
 	for x: int in across:
 		var column: float = (x + 0.5) * size.x / across
-		wires.append(Transform3D(flat, Vector3(column, level, size.y * 0.5)))
-		masts.append(Prop.turned(Vector3(column, level * 0.5, size.y - 0.12), 0.0))
 		for z: int in down:
 			_places.append(Vector3(column, HEIGHT, (z + 0.5) * size.y / down))
 			lamps.append(Prop.turned(_places[-1], 0.0))
 	Prop.many(_fittings, look.word("lamp"), lamps)
-	_many_rods(wires, size.y, 0.014)
-	_many_rods(masts, level, 0.045)
 	for node: GeometryInstance3D in _fittings.get_children():
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_build_cones()
@@ -84,28 +75,6 @@ func light_land(is_own: Callable) -> void:
 func _set_light(parameter: StringName, strength: float) -> void:
 	var light: Color = _color.srgb_to_linear() * strength
 	RenderingServer.global_shader_parameter_set(parameter, Vector3(light.r, light.g, light.b))
-
-
-func _many_rods(places: Array[Transform3D], length: float, radius: float) -> void:
-	var steel: StandardMaterial3D = StandardMaterial3D.new()
-	steel.albedo_color = Color(0.05, 0.055, 0.06)
-	steel.roughness = 0.5
-	var rod: CylinderMesh = CylinderMesh.new()
-	rod.top_radius = radius
-	rod.bottom_radius = radius
-	rod.height = length
-	rod.radial_segments = 8
-	rod.rings = 1
-	var rods: MultiMesh = MultiMesh.new()
-	rods.transform_format = MultiMesh.TRANSFORM_3D
-	rods.mesh = rod
-	rods.instance_count = places.size()
-	for index: int in places.size():
-		rods.set_instance_transform(index, places[index])
-	var node: MultiMeshInstance3D = MultiMeshInstance3D.new()
-	node.multimesh = rods
-	node.material_override = steel
-	_fittings.add_child(node)
 
 
 func _build_cones() -> void:
