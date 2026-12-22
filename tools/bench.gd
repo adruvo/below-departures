@@ -2,13 +2,13 @@ extends Node
 ## Frame times of the design budget: a machine of 20 000 parts with 60 000 bags on it, seen in
 ## two ways. Prints the numbers and saves a picture of each view in out/bench/.
 ##
-## Run: tools\bench.cmd            (155 blocks at 2560x1440, needs a window)
-##      tools\bench.cmd 40 1280x800
+## Run: tools\bench.cmd [blocks]    (155 blocks are 60 000 bags; needs a window)
 
 const OUT_DIR: String = "res://out/bench"
 const WARMUP_FRAMES: int = 120
 const MEASURED_FRAMES: int = 600
 const BUDGET_MS: float = 8.0
+const PIXELS: float = 2560.0 * 1440.0
 ## Distance of the camera for a working view and for the widest one.
 const VIEWS: Dictionary[String, float] = {"working": 55.0, "whole": 1000.0}
 
@@ -27,12 +27,16 @@ func _ready() -> void:
 
 func _run() -> void:
 	var airport: Airport = Airport.open(GameConfig.AIRPORTS[0], 1)
-	airport.sim.begin_stress(argument.to_int())
+	airport.size = airport.sim.begin_stress(argument.to_int())
+	airport.map["parcels"] = [{"area": [0, 0, airport.size.x, airport.size.y], "cost": 0}]
 	airport.refresh_look()
 	var scene: PackedScene = load("res://src/game/view/airport_view.tscn")
 	_view = scene.instantiate()
 	add_child(_view)
 	_view.set_up(airport)
+	# As many pixels as the budget asks for, whatever fits on this screen.
+	var pixels: Vector2 = get_window().size
+	get_viewport().scaling_3d_scale = sqrt(PIXELS / (pixels.x * pixels.y))
 	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
 	var size: Vector2i = get_window().size
 	print(

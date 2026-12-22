@@ -17,7 +17,7 @@ var _options: Dictionary[String, String] = {
 	"cell": "",
 	"distance": "45",
 	"yaw": "34",
-	"heat": "",
+	"overlay": "",
 	"stress": "",
 }
 
@@ -34,7 +34,8 @@ func _run() -> void:
 	if _options["stress"].is_empty():
 		_play_until_day(airport)
 	else:
-		airport.sim.begin_stress(_options["stress"].to_int())
+		airport.size = airport.sim.begin_stress(_options["stress"].to_int())
+		airport.map["parcels"] = [{"area": [0, 0, airport.size.x, airport.size.y], "cost": 0}]
 		airport.refresh_look()
 	var scene: PackedScene = load("res://src/game/view/airport_view.tscn")
 	var view: AirportView = scene.instantiate()
@@ -46,7 +47,8 @@ func _run() -> void:
 	for frame: int in SETTLE_FRAMES:
 		view.advance(1.0 / 60.0)
 		await get_tree().process_frame
-	view.ground.show_heat(not _options["heat"].is_empty())
+	if not _options["overlay"].is_empty():
+		view.overlay.show_mode(_options["overlay"].to_int() as FlowOverlay.Mode)
 	for frame: int in SETTLE_FRAMES:
 		view.advance(1.0 / 60.0)
 		await get_tree().process_frame

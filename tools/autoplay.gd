@@ -14,7 +14,7 @@ const MOST_DAYS: int = 16
 ## The quickest speed is not enough to sit through eleven days; the test lets the clock of the
 ## engine run faster too.
 const HASTE: float = 4.0
-## Real seconds after which a day counts as stuck.
+## Seconds after which a day counts as stuck.
 const LONGEST_DAY: float = 120.0
 const Driver: GDScript = preload("res://tools/driver.gd")
 const BuilderHand: GDScript = preload("res://tools/builder_hand.gd")
@@ -128,7 +128,6 @@ func _repair(game: Game) -> void:
 		_fail("space does not run the time")
 	await _driver.wait(8.0)
 	await _shot("repaired")
-	await _driver.key(KEY_ESCAPE)
 
 
 func _walk_tools(game: Game) -> void:
@@ -270,9 +269,10 @@ func _run_day(game: Game, day: int) -> void:
 	await _driver.press(game.hud().clock.speed_button(3))
 	Engine.time_scale = HASTE
 	var most: Array[int] = [0]
-	var end: int = Time.get_ticks_msec() + int(LONGEST_DAY * 1000.0)
+	var left: float = LONGEST_DAY
 	while game.airport.is_day():
-		if Time.get_ticks_msec() > end:
+		left -= _driver.passed() * 2.0
+		if left <= 0.0:
 			await _shot("stuck")
 			_fail("day %d does not end" % day)
 			break

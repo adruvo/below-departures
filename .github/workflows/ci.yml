@@ -179,7 +179,8 @@ jobs:
   pictures:
     name: Scripted player (screenshots)
     needs: library
-    runs-on: ubuntu-latest
+    # The newer Mesa of ubuntu-latest crashes in its shader compiler on Forward+.
+    runs-on: ubuntu-22.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -203,7 +204,7 @@ jobs:
         run: >
           xvfb-run -a -s "-screen 0 1280x800x24"
           godot --path . --rendering-driver vulkan --audio-driver Dummy
-          --resolution 1280x800 -- --autoplay=smoke quality=low
+          --resolution 1280x800 --fixed-fps 15 -- --autoplay=smoke quality=low
 
       - name: Upload screenshots
         if: always()

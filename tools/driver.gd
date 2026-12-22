@@ -18,12 +18,19 @@ func frames(count: int) -> void:
 
 ## Waits until `condition` holds, at most `seconds`. Returns whether it did.
 func until(condition: Callable, seconds: float) -> bool:
-	var end: int = Time.get_ticks_msec() + int(seconds * 1000.0)
+	var left: float = seconds
 	while not condition.call():
-		if Time.get_ticks_msec() > end:
+		if left <= 0.0:
 			return false
 		await get_tree().process_frame
+		left -= passed()
 	return true
+
+
+## Seconds of the last frame. With --fixed-fps they are shorter than on the clock on the wall,
+## so a slow machine sees the same game.
+func passed() -> float:
+	return get_process_delta_time() / Engine.time_scale
 
 
 func key(keycode: Key, ctrl: bool = false) -> void:

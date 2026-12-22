@@ -14,7 +14,7 @@
 
 - `native/sim/src/*`: unit tests next to the code.
 - `native/sim/tests/world`: whole worlds. `table.rs` draws small machines as text, `parts.rs` checks
-  each part, `invariants.rs` holds the properties (proptest): no bag is lost or doubled, the same
+  each part, `career.rs` the nights between the days, `invariants.rs` holds the properties (proptest): no bag is lost or doubled, the same
   commands give the same day, a save goes on exactly like the original, undo restores the layout.
 - `native/prover/tests/contracts.rs`: the solver bot plays each airport with money, stamps and
   unlocks as a player has them, reaches the target of every contract and prints how long it took.
@@ -60,4 +60,6 @@ them held. The pictures in `out/autoplay` are there to be looked at.
 2. **library**: the simulation for Windows and Linux
 3. **game**: lint, types, tests with the real library, coverage, both exports with the library
    inside, the Linux build started without and with the Steam extension
-4. **pictures**: autoplay on a software renderer, screenshots as an artifact
+4. **pictures**: autoplay on a software renderer, screenshots as an artifact. It runs with a fixed
+   number of frames per second, so that a slow machine plays the same game, and on Ubuntu 22.04:
+   the software renderer of 24.04 (Mesa 26, LLVM 22) crashes

@@ -5,8 +5,8 @@ extends SceneTree
 
 const TARGET: String = "res://content/showcase.json"
 const SEED: int = 11
-const DAY: int = 9
-const SECONDS: float = 118.0
+const DAY: int = 12
+const SECONDS: float = 150.0
 const STEPS: int = 200
 
 
