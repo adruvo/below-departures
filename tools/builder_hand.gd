@@ -185,7 +185,11 @@ func _set_rule(part: Dictionary) -> void:
 	var rule: Dictionary = RuleText.rule_of(part)
 	if rule.is_empty():
 		return
-	await _driver.click(screen(Fields.cell(part)))
+	var at: Vector2 = screen(Fields.cell(part))
+	var panel: PartPanel = _game.hud().part
+	if panel.visible and panel.get_global_rect().has_point(at):
+		await _driver.key(KEY_ESCAPE)
+	await _driver.click(at)
 	var way: String = rule["by"]
 	if way != "flight":
 		await _driver.press((await _editor()).button_of_way(way))

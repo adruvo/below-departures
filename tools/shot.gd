@@ -34,12 +34,14 @@ var _options: Dictionary[String, String] = {
 	"livery": "0",
 	"frames": "",
 	"pixels": "",
+	"language": "en",
 }
 
 
 func _ready() -> void:
 	for argument: String in OS.get_cmdline_user_args():
 		_options[argument.get_slice("=", 0)] = argument.get_slice("=", 1)
+	TranslationServer.set_locale(_options["language"])
 	get_tree().current_scene.queue_free()
 	_run()
 
