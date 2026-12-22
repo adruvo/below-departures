@@ -1,6 +1,7 @@
 class_name MachineView
 extends Node3D
-## Everything the player built, one MultiMesh per model, and the motion of its belts and arms.
+## Everything the player built, one MultiMesh per model and square of the floor, and the motion of
+## its belts and arms.
 
 const CUSTOM_OFFSET: int = 12
 const CUSTOM_EVENT: int = 2
@@ -18,6 +19,8 @@ const REACTIONS: PackedInt32Array = [
 	READ, PUSHED, SCAN_STARTED, SCAN_ALARM, OPENED, RELEASED, LOADED
 ]
 
+var _meshes: Array[Mesh] = []
+## One per model and square. They stay, a smaller machine leaves some of them empty.
 var _groups: Array[MultiMesh] = []
 ## Cell to (group, instance) for models that react.
 var _places: Dictionary[Vector2i, Vector2i] = {}
@@ -27,34 +30,26 @@ var _travel_texture: ImageTexture
 
 func _ready() -> void:
 	for model: String in SimWorld.model_names():
-		var multimesh: MultiMesh = MultiMesh.new()
-		multimesh.transform_format = MultiMesh.TRANSFORM_3D
-		multimesh.use_custom_data = true
-		multimesh.mesh = ModelLibrary.mesh(ModelLibrary.MACHINES, model)
-		_groups.append(multimesh)
-		var node: MultiMeshInstance3D = MultiMeshInstance3D.new()
-		node.multimesh = multimesh
-		node.material_override = Materials.machine()
-		add_child(node)
+		_meshes.append(ModelLibrary.mesh(ModelLibrary.MACHINES, model))
 
 
 ## Sets every part again. Called after each change of the machine.
 func rebuild(sim: SimWorld) -> void:
 	sim.build_models()
 	_places.clear()
-	for group: int in _groups.size():
-		var buffer: PackedFloat32Array = sim.model_buffer(group)
-		var cells: PackedInt32Array = sim.model_cells(group)
-		var count: int = int(cells.size() / 2.0)
-		for instance: int in count:
-			var cell: Vector2i = Vector2i(cells[instance * 2], cells[instance * 2 + 1])
-			if buffer[instance * STRIDE + CUSTOM_OFFSET + CUSTOM_EVENT] < -2.0:
-				_places[cell] = Vector2i(group, instance)
-				if _events.has(cell):
-					buffer[instance * STRIDE + CUSTOM_OFFSET + CUSTOM_EVENT] = _events[cell]
-		_groups[group].instance_count = count
-		if count > 0:
-			_groups[group].buffer = buffer
+	var group: int = 0
+	for model: int in _meshes.size():
+		var buffer: PackedFloat32Array = sim.model_buffer(model)
+		var cells: PackedInt32Array = sim.model_cells(model)
+		var first: int = 0
+		for count: int in sim.model_chunks(model):
+			var here: PackedFloat32Array = buffer.slice(first * STRIDE, (first + count) * STRIDE)
+			var place: PackedInt32Array = cells.slice(first * 2, (first + count) * 2)
+			_fill(group, _meshes[model], here, place)
+			first += count
+			group += 1
+	for index: int in range(group, _groups.size()):
+		_groups[index].instance_count = 0
 	move_belts(sim)
 
 
@@ -86,3 +81,31 @@ func react(motions: PackedInt32Array, view_time: float) -> void:
 		var data: Color = _groups[place.x].get_instance_custom_data(place.y)
 		data.b = view_time
 		_groups[place.x].set_instance_custom_data(place.y, data)
+
+
+func _fill(group: int, mesh: Mesh, buffer: PackedFloat32Array, cells: PackedInt32Array) -> void:
+	if group == _groups.size():
+		_groups.append(_new_group())
+	var count: int = int(cells.size() / 2.0)
+	# Models that never react have another value there, and all instances are of one model.
+	if buffer[CUSTOM_OFFSET + CUSTOM_EVENT] < -2.0:
+		for instance: int in count:
+			var cell: Vector2i = Vector2i(cells[instance * 2], cells[instance * 2 + 1])
+			_places[cell] = Vector2i(group, instance)
+			if _events.has(cell):
+				buffer[instance * STRIDE + CUSTOM_OFFSET + CUSTOM_EVENT] = _events[cell]
+	_groups[group].instance_count = 0
+	_groups[group].mesh = mesh
+	_groups[group].instance_count = count
+	_groups[group].buffer = buffer
+
+
+func _new_group() -> MultiMesh:
+	var multimesh: MultiMesh = MultiMesh.new()
+	multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.use_custom_data = true
+	var node: MultiMeshInstance3D = MultiMeshInstance3D.new()
+	node.multimesh = multimesh
+	node.material_override = Materials.machine()
+	add_child(node)
+	return multimesh

@@ -1,5 +1,9 @@
-"""The bags. Each kind has its own outline, so that it can be told from far above. The length is
-a little less than in content/bags.json, that is the gap between two bags.
+"""The bags, the heroes of the picture. Each kind has its own outline, material and height, so that it
+can be told from far above. They are a little shorter than their length in content/bags.json; that
+is the gap between two bags. They may be wider than the belt.
+
+The body of a bag has the coat its owner bought. What belongs to its flight is the strap around it
+and the big tag on top.
 
 `<kind>` is the close model, `<kind>_far` the one for views of the whole airport.
 """
@@ -8,183 +12,228 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from kit import DARK, STEEL, WHITE, YELLOW, Model, export, write_paints  # noqa: E402
+from kit import DARK, STEEL, WHITE, Model, export, write_paints  # noqa: E402
 
-TINT = "ffffff"
-"""White cloth and shells take the color of the flight."""
-PAINTS = [TINT]
+COAT = "ffffff"
+"""Takes one of the coats in bag.gdshader."""
+FLIGHT = "fffffe"
+"""Takes the color of the flight."""
+CARD, TAPE, FEATHER, BEAK = "b98a55", "e3d2a4", "fbfaf5", "f28a1c"
+PAINTS = [COAT, FLIGHT]
 
 
-def wheels(model, x, side, radius=0.03):
+def wheels(m, x, side, radius):
     for y in (-side, side):
-        model.tube((x, y - 0.018, radius), (x, y + 0.018, radius), radius, DARK, "rubber", 8)
+        m.tube((x, y - 0.025, radius), (x, y + 0.025, radius), radius, DARK, "rubber", 10)
+        m.tube((x, y - 0.028, radius), (x, y + 0.028, radius), radius * 0.5, STEEL, "metal", 8)
+
+
+def band(m, x, width, across, bottom, top, color=FLIGHT):
+    """A strap all the way round a bag of this size."""
+    m.box((x, 0, (bottom + top) / 2), (width, across + 0.02, top - bottom + 0.02), color, "strap", 0.008)
 
 
 def cabin():
     m = Model("cabin", PAINTS)
-    m.box((0, 0, 0.115), (0.46, 0.34, 0.17), TINT, "shell", 0.045, 3)
-    for y in (-0.1, -0.035, 0.035, 0.1):
-        m.box((0, y, 0.2), (0.36, 0.022, 0.014), TINT, "shell", 0.006)
-    m.box((0, 0, 0.113), (0.466, 0.346, 0.014), DARK, "rubber", 0.004)
-    m.tube((0.235, -0.075, 0.13), (0.27, -0.075, 0.13), 0.011, STEEL, "metal", 6)
-    m.tube((0.235, 0.075, 0.13), (0.27, 0.075, 0.13), 0.011, STEEL, "metal", 6)
-    m.box((0.272, 0, 0.13), (0.022, 0.19, 0.03), DARK, "rubber", 0.008)
-    wheels(m, -0.21, 0.12)
-    m.plate((-0.02, 0, 0.2125), (0.21, 0.21))
+    # Upright ribs, a grip that is still pulled out behind.
+    m.box((0.02, 0, 0.165), (0.44, 0.46, 0.25), COAT, "shell", 0.06, 3)
+    for y in (-0.17, -0.105, 0.105, 0.17):
+        m.box((0.02, y, 0.292), (0.34, 0.032, 0.02), COAT, "shell", 0.009)
+    for x in (-0.206, 0.246):
+        m.box((x, 0, 0.165), (0.014, 0.36, 0.16), DARK, "rubber", 0.004)
+    m.box((0.02, 0, 0.165), (0.446, 0.466, 0.016), DARK, "rubber", 0.004)
+    band(m, 0.02, 0.07, 0.46, 0.04, 0.29)
+    for y in (-0.1, 0.1):
+        m.tube((-0.2, y, 0.2), (-0.3, y, 0.2), 0.012, STEEL, "metal", 6)
+    m.box((-0.3, 0, 0.2), (0.03, 0.26, 0.045), DARK, "rubber", 0.012)
+    wheels(m, 0.21, 0.17, 0.05)
+    m.plate((0.02, 0, 0.312), (0.27, 0.27))
     return m
 
 
 def trolley():
     m = Model("trolley", PAINTS)
-    m.box((0, 0, 0.15), (0.6, 0.42, 0.24), TINT, "shell", 0.055, 3)
-    for x in (-0.2, -0.12, 0.12, 0.2):
-        m.box((x, 0, 0.27), (0.03, 0.36, 0.014), TINT, "shell", 0.006)
-        for y in (-0.21, 0.21):
-            m.box((x, y, 0.15), (0.03, 0.014, 0.17), TINT, "shell", 0.006)
-    m.box((0, 0, 0.15), (0.606, 0.426, 0.016), STEEL, "metal", 0.004)
-    m.box((0, -0.215, 0.17), (0.17, 0.03, 0.03), DARK, "rubber", 0.01)
-    m.box((0.305, 0, 0.16), (0.03, 0.17, 0.04), DARK, "rubber", 0.01)
-    wheels(m, -0.27, 0.15, 0.036)
-    wheels(m, 0.24, 0.15, 0.036)
-    m.plate((0, 0, 0.279), (0.2, 0.2))
+    # The big one: deep ribs across, corners in rubber, four wheels to the side.
+    m.box((0, 0, 0.23), (0.72, 0.56, 0.36), COAT, "shell", 0.085, 4)
+    for x in (-0.26, -0.18, 0.18, 0.26):
+        m.box((x, 0, 0.408), (0.045, 0.46, 0.022), COAT, "shell", 0.01)
+        for y in (-0.282, 0.282):
+            m.box((x, y, 0.23), (0.045, 0.022, 0.24), COAT, "shell", 0.01)
+    for x in (-0.31, 0.31):
+        for y in (-0.235, 0.235):
+            m.ball((x, y, 0.36), (0.14, 0.14, 0.12), DARK, "rubber", 10)
+            m.ball((x, y, 0.1), (0.14, 0.14, 0.12), DARK, "rubber", 10)
+    m.box((0, 0, 0.23), (0.732, 0.572, 0.02), STEEL, "metal", 0.005)
+    band(m, 0, 0.12, 0.56, 0.05, 0.41)
+    m.box((0, -0.3, 0.27), (0.24, 0.035, 0.045), DARK, "rubber", 0.012)
+    for x in (-0.27, 0.27):
+        m.tube((x, 0.2, 0.05), (x, 0.3, 0.05), 0.05, DARK, "rubber", 10)
+        m.tube((x, -0.3, 0.05), (x, -0.2, 0.05), 0.05, DARK, "rubber", 10)
+    m.plate((0, 0, 0.432), (0.31, 0.31))
     return m
 
 
 def duffel():
     m = Model("duffel", PAINTS)
-    m.tube((-0.36, 0, 0.17), (0.36, 0, 0.17), 0.165, TINT, "cloth", 14, bevel=0.05)
-    for x in (-0.19, 0.19):
-        m.tube((x - 0.022, 0, 0.17), (x + 0.022, 0, 0.17), 0.172, DARK, "strap", 14)
-    m.box((0, 0, 0.334), (0.6, 0.02, 0.012), STEEL, "metal", 0.003)
-    grip = [((x, y, z), 0) for x, y, z in ((-0.19, 0.03, 0.33), (-0.1, 0.05, 0.4), (0.1, 0.05, 0.4), (0.19, 0.03, 0.33))]
-    for start, end in zip(grip, grip[1:]):
-        m.tube(start[0], end[0], 0.015, DARK, "strap", 6)
-    m.box((0.36, 0, 0.17), (0.02, 0.12, 0.05), DARK, "strap", 0.008)
-    m.plate((0, 0, 0.352), (0.19, 0.19))
+    # Soft: thick in the middle, it sags at both ends.
+    m.ball((0, 0, 0.215), (0.84, 0.52, 0.42), COAT, "cloth", 20)
+    m.tube((-0.3, 0, 0.21), (0.3, 0, 0.21), 0.225, COAT, "cloth", 18, bevel=0.06)
+    for x in (-0.3, 0.3):
+        m.tube((x - 0.018, 0, 0.21), (x + 0.018, 0, 0.21), 0.226, DARK, "strap", 18)
+    m.tube((-0.05, 0, 0.21), (0.05, 0, 0.21), 0.236, FLIGHT, "strap", 18)
+    m.box((0, 0.1, 0.42), (0.6, 0.018, 0.014), STEEL, "metal", 0.003)
+    for side in (-1, 1):
+        loop = [(-0.17, 0.2 * side, 0.3), (-0.12, 0.17 * side, 0.45), (0.12, 0.17 * side, 0.45), (0.17, 0.2 * side, 0.3)]
+        for start, end in zip(loop, loop[1:]):
+            m.tube(start, end, 0.018, DARK, "strap", 6)
+    m.box((0.41, 0, 0.23), (0.03, 0.16, 0.05), DARK, "strap", 0.01)
+    m.plate((0, 0, 0.452), (0.25, 0.25))
     return m
 
 
 def box():
     m = Model("box", PAINTS)
-    m.box((0, 0, 0.18), (0.58, 0.46, 0.35), "b98a55", "cloth", 0.012)
-    m.box((0, 0, 0.3565), (0.585, 0.07, 0.004), "e3d2a4", "paint", 0)
-    for x in (-0.2915, 0.2915):
-        m.box((x, 0, 0.3), (0.004, 0.07, 0.11), "e3d2a4", "paint", 0)
-    m.box((0, 0, 0.18), (0.075, 0.468, 0.358), TINT, "strap", 0.006)
-    m.box((-0.18, -0.2315, 0.15), (0.12, 0.004, 0.12), DARK, "paint", 0)
-    m.plate((-0.15, 0, 0.3615), (0.2, 0.2))
-    m.box((0.17, 0.13, 0.358), (0.15, 0.1, 0.006), "e5484d", "paint", 0)
+    # A removal box that has travelled before: tape, a label, flaps that do not close.
+    m.box((0, 0, 0.24), (0.68, 0.58, 0.46), CARD, "cloth", 0.012)
+    m.box((0, 0, 0.471), (0.685, 0.09, 0.005), TAPE, "paint", 0)
+    for x in (-0.3415, 0.3415):
+        m.box((x, 0, 0.39), (0.004, 0.09, 0.16), TAPE, "paint", 0)
+    m.box((0.16, 0.16, 0.482), (0.34, 0.25, 0.012), CARD, "cloth", 0.003)
+    m.box((0.2, -0.2915, 0.2), (0.16, 0.004, 0.2), DARK, "paint", 0)
+    m.box((0.2, -0.293, 0.2), (0.13, 0.004, 0.17), WHITE, "paint", 0)
+    band(m, -0.08, 0.1, 0.58, 0.01, 0.47)
+    m.plate((-0.08, 0, 0.485), (0.31, 0.31))
+    m.box((0.22, -0.18, 0.474), (0.18, 0.13, 0.006), "e5484d", "paint", 0)
     return m
+
+
+def outline(points):
+    return points + [(x, -y) for x, y in reversed(points)]
+
+
+CELLO = [
+    (-0.58, 0.14), (-0.55, 0.25), (-0.45, 0.32), (-0.3, 0.32), (-0.19, 0.235), (-0.1, 0.205),
+    (0.0, 0.24), (0.09, 0.25), (0.18, 0.2), (0.24, 0.1), (0.44, 0.085), (0.55, 0.095), (0.59, 0.06),
+]
 
 
 def instrument():
     m = Model("instrument", PAINTS)
-    shape = [
-        (-0.52, 0.12), (-0.5, 0.2), (-0.4, 0.27), (-0.26, 0.27), (-0.16, 0.2), (-0.08, 0.175),
-        (0.0, 0.2), (0.08, 0.21), (0.16, 0.17), (0.22, 0.085), (0.4, 0.07), (0.5, 0.075), (0.53, 0.05),
-    ]
-    m.slab(shape + [(x, -y) for x, y in reversed(shape)], 0.03, 0.21, TINT, "shell", 0.03, 2)
-    rim = [(x * 1.012, y * 1.03) for x, y in shape]
-    m.slab(rim + [(x, -y) for x, y in reversed(rim)], 0.108, 0.13, STEEL, "metal")
-    m.box((-0.05, -0.2, 0.12), (0.2, 0.05, 0.035), DARK, "rubber", 0.012)
-    for x in (-0.4, 0.05, 0.42):
-        for y in (-1, 1):
-            m.box((x, y * (0.27 if x < 0 else 0.2 if x < 0.2 else 0.075), 0.12), (0.05, 0.02, 0.05), STEEL, "metal", 0.005)
-    m.box((0.32, 0, 0.212), (0.26, 0.02, 0.008), DARK, "strap", 0.002)
-    m.plate((-0.3, 0, 0.2115), (0.25, 0.25))
+    m.slab(outline(CELLO), 0.03, 0.27, COAT, "shell", 0.045, 3)
+    m.slab(outline([(x * 0.62 - 0.1, y * 0.62) for x, y in CELLO[:9]]), 0.26, 0.3, COAT, "shell", 0.015)
+    m.slab(outline([(x * 1.012, y * 1.03) for x, y in CELLO]), 0.14, 0.17, STEEL, "metal")
+    m.box((-0.05, -0.245, 0.16), (0.24, 0.05, 0.045), DARK, "rubber", 0.014)
+    for x, y in ((-0.45, 0.325), (0.05, 0.25), (0.48, 0.095)):
+        for side in (-1, 1):
+            m.box((x, y * side, 0.155), (0.06, 0.025, 0.07), STEEL, "metal", 0.006)
+    band(m, 0.33, 0.12, 0.19, 0.03, 0.27)
+    band(m, -0.14, 0.07, 0.46, 0.03, 0.27)
+    m.plate((-0.36, 0, 0.304), (0.33, 0.33))
     return m
 
 
 def pram():
     m = Model("pram", PAINTS)
-    # The hood is folded back over the seat, the wheels stand out on both sides.
-    m.box((-0.02, 0, 0.21), (0.52, 0.32, 0.1), TINT, "cloth", 0.04, 2)
-    for step, height in enumerate((0.3, 0.33, 0.32)):
-        x = -0.2 + step * 0.075
-        m.tube((x, -0.15, 0.22), (x, 0.15, 0.22), height - 0.18, TINT, "cloth", 12, bevel=0.012)
-    m.tube((-0.38, -0.2, 0.09), (0.36, -0.2, 0.16), 0.014, STEEL, "metal", 6)
-    m.tube((-0.38, 0.2, 0.09), (0.36, 0.2, 0.16), 0.014, STEEL, "metal", 6)
-    m.tube((0.36, -0.2, 0.16), (0.36, 0.2, 0.16), 0.02, DARK, "rubber", 8)
-    for x, radius in ((-0.3, 0.1), (0.2, 0.08)):
-        m.tube((x, -0.24, radius), (x, 0.24, radius), 0.012, STEEL, "metal", 6)
-        for y in (-0.235, 0.235):
-            m.tube((x, y - 0.02, radius), (x, y + 0.02, radius), radius, DARK, "rubber", 14)
-            m.tube((x, y - 0.024, radius), (x, y + 0.024, radius), radius * 0.6, WHITE, "paint", 12)
-    m.plate((0.13, 0, 0.2625), (0.2, 0.2))
+    # Big wheels, a tub and the folded hood.
+    m.box((0.02, 0, 0.27), (0.62, 0.4, 0.17), COAT, "cloth", 0.07, 3)
+    for step, (x, radius) in enumerate(((-0.3, 0.17), (-0.22, 0.215), (-0.12, 0.225))):
+        m.tube((x, -0.21 - step * 0.004, 0.3), (x, 0.21 + step * 0.004, 0.3), radius, COAT, "cloth", 14, bevel=0.02)
+    m.tube((-0.03, -0.226, 0.3), (-0.03, 0.226, 0.3), 0.21, FLIGHT, "strap", 14)
+    m.tube((0.0, -0.2, 0.31), (0.0, 0.2, 0.31), 0.19, DARK, "cloth", 14)
+    for y in (-0.23, 0.23):
+        m.tube((-0.4, y, 0.14), (0.3, y, 0.3), 0.017, STEEL, "metal", 6)
+        m.tube((0.3, y, 0.3), (0.47, y, 0.46), 0.017, STEEL, "metal", 6)
+    m.tube((0.47, -0.24, 0.46), (0.47, 0.24, 0.46), 0.028, DARK, "rubber", 8)
+    for x, radius in ((-0.32, 0.17), (0.24, 0.13)):
+        m.tube((x, -0.3, radius), (x, 0.3, radius), 0.014, STEEL, "metal", 6)
+        for y in (-0.285, 0.285):
+            m.tube((x, y - 0.024, radius), (x, y + 0.024, radius), radius, DARK, "rubber", 18)
+            m.tube((x, y - 0.028, radius), (x, y + 0.028, radius), radius * 0.72, WHITE, "paint", 14)
+            m.tube((x, y - 0.034, radius), (x, y + 0.034, radius), radius * 0.2, STEEL, "metal", 8)
+    m.plate((0.2, 0, 0.372), (0.27, 0.27))
     return m
 
 
 def skis():
     m = Model("skis", PAINTS)
-    body = [(-0.8, 0.075), (-0.76, 0.095), (0.62, 0.095), (0.74, 0.07), (0.8, 0.035)]
-    m.slab(body + [(x, -y) for x, y in reversed(body)], 0.02, 0.15, TINT, "cloth", 0.03, 2)
-    for x in (-0.5, -0.02, 0.46):
-        m.box((x, 0, 0.085), (0.05, 0.2, 0.142), DARK, "strap", 0.01)
-    m.tube((-0.36, -0.05, 0.165), (0.32, -0.05, 0.165), 0.014, DARK, "strap", 6)
-    # Tips that look out of the bag.
-    for y in (-0.03, 0.03):
-        m.box((0.83, y, 0.1), (0.16, 0.036, 0.014), YELLOW, "paint", 0.004)
-    m.plate((-0.26, 0, 0.1535), (0.17, 0.17))
-    m.plate((0.22, 0, 0.1535), (0.17, 0.17))
+    body = [(-0.92, 0.1), (-0.86, 0.13), (0.66, 0.13), (0.8, 0.1), (0.86, 0.05)]
+    m.slab(outline(body), 0.02, 0.21, COAT, "cloth", 0.045, 3)
+    for x in (-0.6, 0.62):
+        band(m, x, 0.06, 0.26, 0.02, 0.21, DARK)
+    for x in (-0.3, 0.3):
+        band(m, x, 0.1, 0.26, 0.02, 0.21)
+    m.tube((-0.22, -0.09, 0.235), (0.22, -0.09, 0.235), 0.018, DARK, "strap", 6)
+    # Tips that look out of the bag, and the baskets of the poles.
+    for y, color in ((-0.045, "ffc21f"), (0.045, "e5484d")):
+        m.box((0.88, y, 0.12), (0.12, 0.06, 0.018), color, "paint", 0.006)
+        m.box((0.95, y, 0.15), (0.05, 0.055, 0.016), color, "paint", 0.006)
+        m.tube((-0.93, y, 0.12), (-0.915, y, 0.12), 0.045, DARK, "rubber", 8)
+    m.plate((0, 0, 0.2155), (0.25, 0.25))
     return m
 
 
 def pet_crate():
     m = Model("pet_crate", PAINTS)
-    m.box((0, 0, 0.09), (0.72, 0.46, 0.14), TINT, "shell", 0.03, 2)
-    m.box((-0.05, 0, 0.36), (0.58, 0.44, 0.05), TINT, "shell", 0.02, 2)
-    for x in (-0.32, -0.2, -0.08, 0.04, 0.16, 0.26):
-        for y in (-0.2, 0.2):
-            m.box((x, y, 0.25), (0.022, 0.022, 0.2), WHITE, "paint", 0.004)
-    for y in (-0.13, -0.045, 0.045, 0.13):
-        m.box((-0.33, y, 0.25), (0.022, 0.022, 0.2), WHITE, "paint", 0.004)
-    m.box((-0.05, 0, 0.395), (0.26, 0.04, 0.03), DARK, "rubber", 0.01)
+    m.box((0, 0, 0.11), (0.82, 0.58, 0.18), COAT, "shell", 0.045, 2)
+    m.box((-0.09, 0, 0.47), (0.6, 0.56, 0.08), COAT, "shell", 0.035, 2)
+    for x in (-0.36, -0.24, -0.12, 0.0, 0.12, 0.2):
+        for y in (-0.26, 0.26):
+            m.box((x, y, 0.32), (0.026, 0.026, 0.26), WHITE, "paint", 0.005)
+    for y in (-0.17, -0.06, 0.06, 0.17):
+        m.box((-0.37, y, 0.32), (0.026, 0.026, 0.26), WHITE, "paint", 0.005)
+    band(m, -0.09, 0.1, 0.58, 0.02, 0.2)
+    m.box((-0.09, 0, 0.47), (0.1, 0.57, 0.09), FLIGHT, "strap", 0.008)
     # The goose: body inside, neck out in front, never impressed.
-    m.ball((0.02, 0, 0.24), (0.4, 0.26, 0.22), "fbfaf5", "cloth", 12)
-    m.tube((0.2, 0, 0.26), (0.31, 0, 0.5), 0.05, "fbfaf5", "cloth", 8, 0.036)
-    m.ball((0.335, 0, 0.53), (0.13, 0.095, 0.1), "fbfaf5", "cloth", 10)
-    m.tube((0.385, 0, 0.525), (0.48, 0, 0.505), 0.032, "f28a1c", "paint", 8, 0.012)
-    for y in (-0.043, 0.043):
-        m.ball((0.36, y, 0.55), (0.02, 0.014, 0.02), DARK, "glass", 6)
-    m.plate((-0.22, 0, 0.3865), (0.16, 0.16))
+    m.ball((0.06, 0, 0.3), (0.56, 0.36, 0.3), FEATHER, "cloth", 14)
+    m.tube((0.29, 0, 0.32), (0.36, 0, 0.68), 0.066, FEATHER, "cloth", 10, 0.05)
+    m.ball((0.38, 0, 0.72), (0.18, 0.13, 0.14), FEATHER, "cloth", 12)
+    m.tube((0.45, 0, 0.71), (0.56, 0, 0.68), 0.045, BEAK, "paint", 8, 0.016)
+    for y in (-0.06, 0.06):
+        m.ball((0.415, y, 0.75), (0.028, 0.02, 0.028), DARK, "glass", 6)
+    m.plate((-0.12, 0, 0.516), (0.27, 0.27))
     return m
 
 
 def far(name, size, extra=()):
-    """A few boxes with the same outline from above."""
+    """The same outline from above in a few faces. The tag covers the top."""
     m = Model(f"{name}_far", PAINTS)
-    m.box((0, 0, size[2] / 2 + 0.01), size, TINT, "shell", 0.03)
+    m.box((0, 0, size[2] / 2 + 0.01), size, COAT, "shell", 0.04)
+    lid(m, size)
     for center, part, color, mat in extra:
         m.box(center, part, color, mat, 0)
     return m
 
 
+def lid(m, size, share=0.74):
+    m.box((0, 0, size[2] + 0.012), (size[0] * share, size[1] * 0.8, 0.02), FLIGHT, "paint", 0)
+
+
 def far_models():
-    dark = "15171b"
+    pram_wheels = [((x, y, 0.15), (0.28, 0.05, 0.28), DARK, "rubber") for x in (-0.32, 0.24) for y in (-0.28, 0.28)]
+    goose = [((0.36, 0, 0.6), (0.14, 0.12, 0.34), FEATHER, "cloth"), ((0.49, 0, 0.7), (0.13, 0.07, 0.06), BEAK, "paint")]
     return [
-        far("cabin", (0.46, 0.34, 0.19), [((0.26, 0, 0.12), (0.05, 0.19, 0.04), dark, "rubber")]),
-        far("trolley", (0.6, 0.42, 0.26), [((0, 0, 0.15), (0.61, 0.43, 0.02), STEEL, "metal")]),
-        far("duffel", (0.72, 0.31, 0.32), [((x, 0, 0.17), (0.045, 0.32, 0.33), dark, "strap") for x in (-0.19, 0.19)]),
+        far("cabin", (0.46, 0.46, 0.28), [((-0.28, 0, 0.2), (0.07, 0.26, 0.05), DARK, "rubber")]),
+        far("trolley", (0.72, 0.56, 0.39)),
+        far("duffel", (0.82, 0.46, 0.41), [((x, 0, 0.215), (0.05, 0.47, 0.42), DARK, "strap") for x in (-0.3, 0.3)]),
         far_box(),
-        far_outline(),
-        far("pram", (0.5, 0.3, 0.3), [((x, y, 0.09), (0.18, 0.04, 0.18), dark, "rubber") for x in (-0.3, 0.2) for y in (-0.23, 0.23)]),
-        far("skis", (1.6, 0.19, 0.13), [((x, 0, 0.08), (0.05, 0.2, 0.142), dark, "strap") for x in (-0.5, 0.46)]),
-        far("pet_crate", (0.7, 0.45, 0.36), [((0.33, 0, 0.45), (0.12, 0.09, 0.2), "fbfaf5", "cloth"), ((0.42, 0, 0.51), (0.1, 0.05, 0.04), "f28a1c", "paint")]),
+        far_instrument(),
+        far("pram", (0.66, 0.42, 0.46), pram_wheels),
+        far("skis", (1.8, 0.26, 0.19)),
+        far("pet_crate", (0.78, 0.57, 0.48), goose),
     ]
 
 
 def far_box():
     m = Model("box_far", PAINTS)
-    m.box((0, 0, 0.18), (0.58, 0.46, 0.35), "b98a55", "cloth", 0.012)
-    m.box((0, 0, 0.18), (0.12, 0.47, 0.36), TINT, "strap", 0)
+    m.box((0, 0, 0.24), (0.68, 0.58, 0.46), CARD, "cloth", 0.012)
+    lid(m, (0.68, 0.58, 0.46), 0.5)
     return m
 
 
-def far_outline():
+def far_instrument():
     m = Model("instrument_far", PAINTS)
-    m.slab([(-0.52, 0.15), (-0.36, 0.27), (-0.08, 0.175), (0.08, 0.21), (0.22, 0.08), (0.53, 0.06),
-            (0.53, -0.06), (0.22, -0.08), (0.08, -0.21), (-0.08, -0.175), (-0.36, -0.27), (-0.52, -0.15)],
-           0.02, 0.21, TINT, "shell")
+    m.slab(outline(CELLO[::2]), 0.02, 0.27, COAT, "shell")
+    m.slab(outline([(x * 0.8, y * 0.72) for x, y in CELLO[::2]]), 0.27, 0.29, FLIGHT, "paint")
     return m
 
 

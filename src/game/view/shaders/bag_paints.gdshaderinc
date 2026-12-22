@@ -1,6 +1,7 @@
 // Written by art/blender/bags.py. The first paint is the color of the flight.
-const vec3 PAINTS[10] = {
+const vec3 PAINTS[11] = {
 	vec3(1.0000, 1.0000, 1.0000),
+	vec3(1.0000, 1.0000, 0.9911),
 	vec3(0.0075, 0.0086, 0.0110),
 	vec3(0.3968, 0.4287, 0.4793),
 	vec3(0.8550, 0.8228, 0.7454),

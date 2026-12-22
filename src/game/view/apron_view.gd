@@ -14,6 +14,7 @@ class Ride:
 	var from: Vector3
 	var to: Vector3
 	var share: float = 0.0
+	var bag: int
 	var color: Color
 
 
@@ -24,7 +25,8 @@ var _at_stand: Array[PlaneView] = []
 var _doors: Array[MeshInstance3D] = []
 var _open: PackedByteArray = PackedByteArray()
 var _rides: Array[Ride] = []
-var _bags: MultiMesh
+## One per kind of bag.
+var _bags: Array[MultiMesh] = []
 var _train: Array[MeshInstance3D] = []
 var _track: Curve3D = Curve3D.new()
 var _train_at: float = 0.0
@@ -174,18 +176,20 @@ func _build_train() -> void:
 
 
 func _build_bags() -> void:
-	_bags = MultiMesh.new()
-	_bags.transform_format = MultiMesh.TRANSFORM_3D
-	_bags.use_colors = true
-	_bags.use_custom_data = true
-	_bags.mesh = ModelLibrary.mesh(ModelLibrary.BAGS, "trolley")
-	_bags.instance_count = LOADER_POOL
-	_bags.visible_instance_count = 0
-	var node: MultiMeshInstance3D = MultiMeshInstance3D.new()
-	node.multimesh = _bags
-	node.material_override = Materials.bag()
-	node.custom_aabb = AABB(Vector3(-5.0, LEVEL - 1.0, -20.0), Vector3(200.0, 6.0, 24.0))
-	add_child(node)
+	for kind: String in SimWorld.bag_kinds():
+		var bags: MultiMesh = MultiMesh.new()
+		bags.transform_format = MultiMesh.TRANSFORM_3D
+		bags.use_colors = true
+		bags.use_custom_data = true
+		bags.mesh = ModelLibrary.mesh(ModelLibrary.BAGS, kind)
+		bags.instance_count = LOADER_POOL
+		bags.visible_instance_count = 0
+		var node: MultiMeshInstance3D = MultiMeshInstance3D.new()
+		node.multimesh = bags
+		node.material_override = Materials.bag()
+		node.custom_aabb = AABB(Vector3(-5.0, LEVEL - 1.0, -20.0), Vector3(200.0, 6.0, 24.0))
+		add_child(node)
+		_bags.append(bags)
 
 
 func _bring_plane(flight: int, stand: int, parked: bool) -> void:
@@ -213,7 +217,10 @@ func _load(event: Dictionary) -> void:
 			ride.from = Vector3(cell.x + 0.9, LEVEL + 0.62, -1.4)
 			ride.to = ride.plane.cargo_door()
 			ride.color = _airport.flight_color(flight).srgb_to_linear()
-			ride.color.a = 32.0 + _airport.flight_symbol(flight) - 1.0
+			ride.bag = SimWorld.bag_kinds().find(str(event["bag"]))
+			ride.color.a = BagView.flags(
+				_airport.flight_symbol(flight), Fields.whole(event, "serial")
+			)
 			_rides.append(ride)
 
 
@@ -223,14 +230,19 @@ func _move_rides(seconds: float) -> void:
 		ride.share += seconds * LOADER_SPEED / ride.from.distance_to(ride.to)
 		if ride.share >= 1.0:
 			_rides.remove_at(index)
-	_bags.visible_instance_count = _rides.size()
-	for index: int in _rides.size():
-		var ride: Ride = _rides[index]
+	var counts: PackedInt32Array = PackedInt32Array()
+	counts.resize(_bags.size())
+	for ride: Ride in _rides:
 		var way: Vector3 = ride.to - ride.from
 		var basis: Basis = Basis(Vector3.UP, atan2(-way.z, way.x))
-		_bags.set_instance_transform(index, Transform3D(basis, ride.from.lerp(ride.to, ride.share)))
-		_bags.set_instance_color(index, ride.color)
-		_bags.set_instance_custom_data(index, Color(0.0, 0.0, 0.0, 0.0))
+		var bags: MultiMesh = _bags[ride.bag]
+		var index: int = counts[ride.bag]
+		bags.set_instance_transform(index, Transform3D(basis, ride.from.lerp(ride.to, ride.share)))
+		bags.set_instance_color(index, ride.color)
+		bags.set_instance_custom_data(index, Color(0.0, 0.0, 0.0, 0.0))
+		counts[ride.bag] += 1
+	for kind: int in _bags.size():
+		_bags[kind].visible_instance_count = counts[kind]
 
 
 func _move_train(seconds: float) -> void:

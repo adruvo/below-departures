@@ -309,11 +309,118 @@ def wall(name, kind):
     return m
 
 
+def poster(m, y, z, color, mark):
+    """A framed picture for people who never come down here."""
+    m.box((0.06, y, z), (0.04, 0.78, 1.08), GRAPHITE, "paint", 0.012)
+    m.box((0.085, y, z), (0.01, 0.7, 1.0), color, "paint", 0)
+    m.box((0.092, y, z - 0.32), (0.006, 0.5, 0.06), WHITE, "paint", 0)
+    m.box((0.092, y, z - 0.42), (0.006, 0.34, 0.03), WHITE, "paint", 0)
+    m.tube((0.088, y, z + 0.12), (0.096, y, z + 0.12), 0.2, mark, "paint", 24)
+
+
+def wall_posters():
+    m = wall("wall_posters", "")
+    for y, color, mark in ((-1.25, "2f7de1", "ffc21f"), (-0.3, "e5484d", WHITE), (0.65, "1f6f5c", "f0742b")):
+        poster(m, y, 1.75, color, mark)
+    m.box((0.12, 1.55, 0.55), (0.24, 0.5, 1.1), "c2c4c6", "paint", 0.03)
+    m.box((0.245, 1.55, 0.8), (0.012, 0.36, 0.4), "9fd7e8", "screen", 0)
+    return m
+
+
+def wall_cables():
+    """Switch cabinets, and the cable tray that feeds the hall."""
+    m = wall("wall_cables", "")
+    m.box((0.22, 0, 3.6), (0.3, 4.0, 0.05), STEEL, "metal", 0.005)
+    for step, color in enumerate((DARK, "b3543c", DARK, "3f7d8c", YELLOW, DARK)):
+        m.tube((0.1 + step * 0.045, -2.0, 3.66), (0.1 + step * 0.045, 2.0, 3.66), 0.026, color, "rubber", 7)
+    for y in (-1.3, -0.45, 0.4):
+        m.box((0.17, y, 1.15), (0.3, 0.8, 1.9), "7f8a86", "paint", 0.02)
+        m.box((0.325, y, 1.15), (0.01, 0.7, 1.78), "93a09b", "paint", 0.006)
+        m.box((0.335, y + 0.26, 1.2), (0.02, 0.04, 0.2), DARK, "rubber", 0.005)
+        m.box((0.333, y, 1.86), (0.006, 0.34, 0.1), DARK, "paint", 0)
+        for lamp, color in ((-0.1, "57ffb0"), (0.0, "57ffb0"), (0.1, "ffb020")):
+            m.box((0.338, y + lamp, 1.86), (0.006, 0.05, 0.04), color, "lamp", 0)
+        m.tube((0.17, y, 2.1), (0.17, y, 3.6), 0.035, DARK, "rubber", 8)
+    m.box((0.333, -0.45, 0.6), (0.008, 0.26, 0.24), YELLOW, "hazard", 0)
+    return m
+
+
 def wall_lamp():
     m = Model("wall_lamp")
     m.box((0.12, 0, 0), (0.24, 0.12, 0.08), GRAPHITE, "paint", 0.015)
     m.box((0.3, 0, -0.03), (0.22, 1.5, 0.09), GRAPHITE, "paint", 0.02)
     m.box((0.3, 0, -0.08), (0.16, 1.4, 0.02), "ffd29a", "lamp", 0.004)
+    return m
+
+
+def hanging_lamp():
+    """Hangs from the slab above, origin at the lamp. Its light is a real one."""
+    m = Model("hanging_lamp")
+    m.tube((0, 0, 0.12), (0, 0, 1.6), 0.012, DARK, "rubber", 6)
+    m.tube((0, 0, 0.08), (0, 0, 0.26), 0.1, GRAPHITE, "paint", 16, 0.07)
+    m.tube((0, 0, -0.12), (0, 0, 0.1), 0.42, "2c6e63", "paint", 28, 0.12)
+    m.tube((0, 0, -0.13), (0, 0, -0.115), 0.35, "ffd9a0", "lamp", 24)
+    return m
+
+
+def tool_cart():
+    m = Model("tool_cart")
+    m.box((0, 0, 0.5), (0.72, 0.44, 0.6), "e5484d", "paint", 0.03, 2)
+    for step in range(4):
+        m.box((0.0, -0.225, 0.3 + step * 0.13), (0.62, 0.015, 0.1), "c23c40", "paint", 0.008)
+        m.box((0.0, -0.24, 0.32 + step * 0.13), (0.3, 0.02, 0.018), STEEL, "metal", 0.004)
+    m.box((0, 0, 0.815), (0.76, 0.48, 0.03), DARK, "rubber", 0.01)
+    m.tube((0.41, -0.18, 0.76), (0.41, 0.18, 0.76), 0.018, STEEL, "metal", 8)
+    m.box((-0.15, 0.05, 0.85), (0.3, 0.1, 0.05), YELLOW, "paint", 0.015)
+    m.tube((0.1, -0.1, 0.85), (0.28, 0.08, 0.85), 0.02, STEEL, "metal", 8)
+    for x in (-0.28, 0.28):
+        for y in (-0.16, 0.16):
+            m.tube((x, y - 0.03, 0.09), (x, y + 0.03, 0.09), 0.09, DARK, "rubber", 12)
+    return m
+
+
+def reel():
+    """A drum of spare cable."""
+    m = Model("reel")
+    for y in (-0.3, 0.3):
+        m.tube((0, y - 0.03, 0.55), (0, y + 0.03, 0.55), 0.55, "b98a55", "cloth", 28)
+        m.tube((0, y - 0.034, 0.55), (0, y + 0.034, 0.55), 0.12, DARK, "paint", 14)
+    for step in range(6):
+        y = -0.225 + step * 0.09
+        m.tube((0, y - 0.044, 0.55), (0, y + 0.044, 0.55), 0.4, "2f7de1", "rubber", 24, bevel=0.03)
+    return m
+
+
+def pallet():
+    m = Model("pallet")
+    for y in (-0.36, -0.12, 0.12, 0.36):
+        m.box((0, y, 0.13), (1.1, 0.16, 0.03), "b98a55", "cloth", 0.004)
+    for x in (-0.48, 0, 0.48):
+        m.box((x, 0, 0.06), (0.1, 0.9, 0.09), "9a7144", "cloth", 0.004)
+    stack = (((-0.26, -0.2, 0.32), (0.5, 0.42, 0.34), "c79a63"), ((0.27, -0.16, 0.29), (0.48, 0.5, 0.28), "b98a55"),
+             ((-0.24, 0.24, 0.28), (0.52, 0.38, 0.26), "b07f4b"), ((0.26, 0.28, 0.27), (0.5, 0.32, 0.24), "c79a63"),
+             ((-0.05, 0.0, 0.62), (0.6, 0.5, 0.26), "b98a55"))
+    for center, size, color in stack:
+        m.box(center, size, color, "cloth", 0.012)
+        m.box((center[0], center[1], center[2] + size[2] / 2 + 0.002), (size[0], 0.06, 0.004), "e3d2a4", "paint", 0)
+    return m
+
+
+def bin():
+    m = Model("bin")
+    for x, color in ((-0.36, "2fa36b"), (0.0, "2f7de1"), (0.36, YELLOW)):
+        m.box((x, 0, 0.36), (0.32, 0.36, 0.66), color, "paint", 0.03, 2)
+        m.box((x, 0.02, 0.72), (0.34, 0.4, 0.06), GRAPHITE, "paint", 0.02)
+    return m
+
+
+def worker(name, jacket, vest, skin, helmet):
+    """Everybody below wears a vest and a helmet."""
+    m = Model(name)
+    person(m, 0, 0, 0, jacket, "2c3340", skin, helmet, vest)
+    m.ball((0.0, 0, 0.77), (0.26, 0.25, 0.2), helmet, "shell", 14)
+    m.box((0.09, 0, 0.75), (0.14, 0.2, 0.02), helmet, "shell", 0.008)
+    m.box((0.13, 0.12, 0.42), (0.03, 0.14, 0.18), WHITE, "paint", 0.006)
     return m
 
 
@@ -519,9 +626,12 @@ def models():
     person(loadmaster, 0, 0, 0, "f0742b", vest="ffe14d", hair="ffe14d")
     yield loadmaster
     yield tree("tree_fir", ((0.5, 0.75, 1.0), (1.05, 0.6, 0.9), (1.6, 0.42, 0.9)), "3f7a52")
+    for index, (jacket, vest, helmet) in enumerate((("31456b", "ffe14d", YELLOW), ("3f4a57", "f0742b", WHITE), ("31456b", "ffe14d", "2f8fe0"))):
+        yield worker(f"worker_{index}", jacket, vest, skins[index], helmet)
     for name, kind in (("wall_plain", ""), ("wall_pipes", "pipes"), ("wall_vent", "vent"), ("wall_door", "door")):
         yield wall(name, kind)
-    for build in (jet, prop, propeller, jumbo, loader, tug, cart, stairs, wall_lamp, pillar, barrier, cone, crates, shelf,
+    for build in (jet, prop, propeller, jumbo, loader, tug, cart, stairs, wall_posters, wall_cables, wall_lamp,
+                  hanging_lamp, tool_cart, reel, pallet, bin, pillar, barrier, cone, crates, shelf,
                   desk, glass_wall, bench, plant, mast, tower, hangar, round_tree, windsock):
         yield build()
 

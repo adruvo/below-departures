@@ -1,17 +1,40 @@
 class_name SignView
 extends Node3D
 ## Signs that float over the machine: rules of diverters, and a warning over parts that cannot
-## work as they stand.
+## work as they stand. Neighbours with the same rule share one sign, and flights that have left
+## are not on it any more.
 
-const NEAR: float = 26.0
+const NEAR: float = 30.0
+const LARGEST: float = 2.1
+## Parts with the same rule that are this close share a sign.
+const TOGETHER: float = 2.3
 const WARNING_HEIGHT: float = 1.25
 const CHECK_SECONDS: float = 0.5
+
+
+class Cluster:
+	var rule: Dictionary
+	var cells: PackedVector2Array
+
+	func middle() -> Vector2:
+		var sum: Vector2 = Vector2.ZERO
+		for cell: Vector2 in cells:
+			sum += cell
+		return sum / cells.size()
+
+	func touches(cell: Vector2) -> bool:
+		for mine: Vector2 in cells:
+			if mine.distance_to(cell) <= TOGETHER:
+				return true
+		return false
+
 
 var _airport: Airport
 var _signs: Array[RuleSign] = []
 var _warnings: Dictionary[Vector2i, Sprite3D] = {}
 var _until_check: float = 0.0
 var _age: float = 0.0
+var _gone: Array[int] = []
 
 
 func set_up(airport: Airport) -> void:
@@ -22,8 +45,9 @@ func rebuild() -> void:
 	for sign: RuleSign in _signs:
 		sign.queue_free()
 	_signs.clear()
-	for spec: Dictionary in _airport.sim.signs():
-		var sign: RuleSign = RuleSign.create(_airport, spec)
+	_gone = _flights_gone()
+	for cluster: Cluster in _clusters():
+		var sign: RuleSign = RuleSign.create(_airport, cluster.rule, cluster.middle())
 		add_child(sign)
 		_signs.append(sign)
 	_check()
@@ -34,7 +58,7 @@ func follow(camera: Camera3D, distance: float, delta: float) -> void:
 	_until_check -= delta
 	if _until_check <= 0.0:
 		_check()
-	var size: float = clampf(distance / NEAR, 0.85, 3.2)
+	var size: float = clampf(distance / NEAR, 0.75, LARGEST)
 	for sign: RuleSign in _signs:
 		sign.face(camera, size)
 	var bounce: float = 0.0 if Juice.reduced_motion else absf(sin(_age * 3.0)) * 0.14
@@ -45,6 +69,9 @@ func follow(camera: Camera3D, distance: float, delta: float) -> void:
 
 func _check() -> void:
 	_until_check = CHECK_SECONDS
+	if _flights_gone() != _gone:
+		rebuild()
+		return
 	var advice: PackedInt32Array = _airport.sim.advice()
 	var found: Dictionary[Vector2i, bool] = {}
 	for index: int in range(0, advice.size(), 3):
@@ -56,6 +83,47 @@ func _check() -> void:
 	for cell: Vector2i in found:
 		if not _warnings.has(cell):
 			_warnings[cell] = _warning(cell)
+
+
+func _clusters() -> Array[Cluster]:
+	var clusters: Array[Cluster] = []
+	for spec: Dictionary in _airport.sim.signs():
+		var rule: Dictionary = _still_true(RuleText.rule_of(spec))
+		if rule.is_empty():
+			continue
+		var at: Vector2 = Vector2(Fields.cell(spec)) + Vector2(0.5, 0.5)
+		var home: Cluster = null
+		for cluster: Cluster in clusters:
+			if cluster.rule == rule and rule.get("by", "none") != "none" and cluster.touches(at):
+				home = cluster
+		if home == null:
+			home = Cluster.new()
+			home.rule = rule
+			clusters.append(home)
+		home.cells.append(at)
+	return clusters
+
+
+## The rule without flights that have left. Empty when nothing is left to say.
+func _still_true(rule: Dictionary) -> Dictionary:
+	if rule.get("by", "none") != "flight":
+		return rule
+	var coming: Array = Fields.list(rule, "flights").filter(
+		func(flight: int) -> bool: return not _gone.has(flight)
+	)
+	if coming.is_empty():
+		return {}
+	var short: Dictionary = rule.duplicate()
+	short["flights"] = coming
+	return short
+
+
+func _flights_gone() -> Array[int]:
+	var gone: Array[int] = []
+	for flight: Dictionary in _airport.sim.flights():
+		if flight["phase"] == "gone":
+			gone.append(Fields.whole(flight, "id"))
+	return gone
 
 
 func _warning(cell: Vector2i) -> Sprite3D:

@@ -3,6 +3,7 @@ shader_type spatial;
 // here. See sim::models for which is which.
 
 #include "surface.gdshaderinc"
+#include "overlay.gdshaderinc"
 
 // Two values per line: how far its belt ran at the last snapshot and now.
 global uniform sampler2D belt_travel : filter_nearest;
@@ -12,6 +13,7 @@ uniform sampler2D symbols : source_color, filter_linear_mipmap;
 
 varying vec3 model_at;
 varying vec3 model_facing;
+varying vec3 world_at;
 varying flat int kind;
 varying float flash;
 
@@ -41,6 +43,7 @@ void vertex() {
 	}
 	model_at = VERTEX;
 	model_facing = NORMAL;
+	world_at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
 void fragment() {
@@ -55,6 +58,10 @@ void fragment() {
 		// The question mark of lost and found, the last picture of the atlas.
 		float ink = texture(symbols, (vec2(7.0, 3.0) + UV) / vec2(8.0, 4.0)).a;
 		s.albedo = mix(COLOR.rgb, vec3(0.02), ink);
+	}
+	turn_grey(s.albedo, s.emission);
+	if (kind == BELT) {
+		show_heat(s.albedo, s.emission, world_at);
 	}
 	ALBEDO = s.albedo;
 	EMISSION = s.emission;

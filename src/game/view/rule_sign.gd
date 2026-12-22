@@ -7,15 +7,15 @@ const HEIGHT: float = 1.55
 const PLATE: float = 0.62
 const MOST_PLATES: int = 3
 const MARGIN: float = 0.06
+const WORD: float = 0.34
 
 static var _plate_mesh: QuadMesh
 
 
-static func create(airport: Airport, spec: Dictionary) -> RuleSign:
+## `at` is the middle of the parts it stands for.
+static func create(airport: Airport, rule: Dictionary, at: Vector2) -> RuleSign:
 	var sign: RuleSign = RuleSign.new()
-	var cell: Vector2i = Fields.cell(spec)
-	sign.position = Vector3(cell.x + 0.5, HEIGHT, cell.y + 0.5)
-	var rule: Dictionary = RuleText.rule_of(spec)
+	sign.position = Vector3(at.x, HEIGHT, at.y)
 	var except: bool = rule.get("except", false)
 	if rule.get("by", "none") == "flight":
 		var flights: Array = rule["flights"]
@@ -57,9 +57,12 @@ func _add_flights(airport: Airport, flights: Array, except: bool) -> void:
 
 func _add_word(text: String, color: Color, except: bool) -> void:
 	var words: Label3D = Prop.text(
-		self, text, Vector3(0.0, -0.03, 0.012), 0.34, Palette.ACCENT_TEXT
+		self, text, Vector3(0.0, -0.03, 0.012), WORD, Palette.ACCENT_TEXT
 	)
-	var width: float = maxf(words.get_aabb().size.x + 0.26, 0.6)
+	var letters: Vector2 = words.font.get_string_size(
+		text, HORIZONTAL_ALIGNMENT_LEFT, -1, words.font_size
+	)
+	var width: float = maxf(letters.x * words.pixel_size + 0.26, 0.6)
 	words.no_depth_test = true
 	words.render_priority = 2
 	_plate(0.0, Vector2(width, 0.5), color)

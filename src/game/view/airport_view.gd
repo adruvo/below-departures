@@ -9,6 +9,7 @@ signal stepped(motions: PackedInt32Array)
 var airport: Airport
 var pace: Pace = Pace.new()
 var view_time: float = 0.0
+var overlay: FlowOverlay = FlowOverlay.new()
 
 var _window: Rect2 = Rect2()
 
@@ -20,6 +21,7 @@ var _window: Rect2 = Rect2()
 @onready var _bags: BagView = $Bags
 @onready var _apron: ApronView = $Apron
 @onready var _crowd: CrowdView = $Crowd
+@onready var _crew: CrewView = $Crew
 @onready var _terminal: TerminalView = $Terminal
 @onready var _light: DayLight = $DayLight
 
@@ -31,12 +33,16 @@ func set_up(new_airport: Airport) -> void:
 	_apron.set_up(airport)
 	_terminal.set_up(airport)
 	_crowd.set_up(airport)
+	_crew.set_up(airport)
+	add_child(overlay)
+	overlay.set_up(airport)
 	var stands: Array[Vector2i] = []
 	for stand: int in airport.stand_count():
 		stands.append(airport.chute_cell(stand))
 	_light.set_up(airport.size, stands)
+	_light.light_land(_is_own)
 	rig.set_limits(airport.size)
-	rig.look_at_cell(Vector2(airport.size) * 0.5, 50.0, 34.0)
+	look_at_own_land()
 	rig.cut()
 	airport.machine_changed.connect(rebuild)
 	airport.happened.connect(_on_event)
@@ -66,12 +72,38 @@ func advance(delta: float) -> void:
 	_apron.move(seconds)
 	_lead_crowd()
 	_crowd.walk(seconds)
+	_crew.walk(seconds)
 	signs.follow(rig.camera, rig.current_distance(), delta)
 	_light.show_hour(airport.clock_minutes() / 60.0 if airport.is_day() else 22.5)
 
 
+## The start of every visit: the land of the player with the gates above it.
+func look_at_own_land() -> void:
+	var areas: Array[Rect2] = airport.own_land()
+	var land: Rect2 = areas[0]
+	for area: Rect2 in areas:
+		land = land.merge(area)
+	var middle: Vector2 = land.get_center() - Vector2(0.0, land.size.y * 0.16)
+	rig.look_at_cell(middle, maxf(land.size.x * 1.35, land.size.y * 2.4), 30.0)
+
+
+## The player bought land.
+func refresh_land() -> void:
+	ground.refresh_land()
+	_crew.refresh_ground()
+	_light.light_land(_is_own)
+
+
+func _is_own(field: Vector2) -> bool:
+	for area: Rect2 in airport.own_land():
+		if area.has_point(field):
+			return true
+	return false
+
+
 func rebuild() -> void:
 	machine.rebuild(airport.sim)
+	_crew.refresh_ground()
 	signs.rebuild()
 	airport.sim.take_snapshot()
 	_show_bags()
@@ -123,8 +155,6 @@ func _on_event(event: Dictionary) -> void:
 			rebuild()
 		"day_ended":
 			rebuild()
-			if ground.is_heat_shown():
-				ground.refresh_heat()
 
 
 func _on_setting_changed(key: StringName) -> void:

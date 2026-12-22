@@ -4,8 +4,6 @@ extends Node3D
 ## machine glows when the apron above goes dark.
 
 const LEVEL: float = 5.0
-const LAMP_EVERY: float = 9.0
-const LAMP_COLOR: Color = Color(1.0, 0.78, 0.52)
 const SUN_NOON: Color = Color(1.0, 0.965, 0.9)
 const SUN_LOW: Color = Color(1.0, 0.62, 0.34)
 const MOON: Color = Color(0.5, 0.62, 1.0)
@@ -15,7 +13,7 @@ const SUNSET: float = 20.3
 var _sun: DirectionalLight3D
 var _environment: Environment
 var _sky: ShaderMaterial
-var _pit_lamps: Array[OmniLight3D] = []
+var _pit: LampView = LampView.new()
 var _apron_lamps: Array[SpotLight3D] = []
 
 
@@ -54,17 +52,8 @@ func _ready() -> void:
 
 ## Hangs lamps over a pit of this size and masts over its stands.
 func set_up(size: Vector2i, stands: Array[Vector2i]) -> void:
-	var across: int = maxi(roundi(size.x / LAMP_EVERY), 1)
-	var down: int = maxi(roundi(size.y / LAMP_EVERY), 1)
-	for x: int in across:
-		for z: int in down:
-			var lamp: OmniLight3D = OmniLight3D.new()
-			lamp.light_color = LAMP_COLOR
-			lamp.omni_range = LAMP_EVERY * 1.25
-			lamp.omni_attenuation = 1.2
-			lamp.position = Vector3((x + 0.5) * size.x / across, 4.6, (z + 0.5) * size.y / down)
-			add_child(lamp)
-			_pit_lamps.append(lamp)
+	add_child(_pit)
+	_pit.set_up(size)
 	for stand: Vector2i in stands:
 		var spot: SpotLight3D = SpotLight3D.new()
 		spot.light_color = Color(1.0, 0.93, 0.8)
@@ -74,6 +63,10 @@ func set_up(size: Vector2i, stands: Array[Vector2i]) -> void:
 		add_child(spot)
 		spot.look_at(Vector3(stand.x + 0.5, LEVEL, -7.0))
 		_apron_lamps.append(spot)
+
+
+func light_land(is_own: Callable) -> void:
+	_pit.light_land(is_own)
 
 
 ## `hour` of the day, 0 to 24.
@@ -90,8 +83,7 @@ func show_hour(hour: float) -> void:
 	_sky.set_shader_parameter("day", day)
 	_sky.set_shader_parameter("dusk", (1.0 - smoothstep(0.1, 0.5, height)) * day)
 	RenderingServer.global_shader_parameter_set(&"night", 1.0 - day)
-	for lamp: OmniLight3D in _pit_lamps:
-		lamp.light_energy = lerpf(2.4, 1.5, day)
+	_pit.show_day(day)
 	for spot: SpotLight3D in _apron_lamps:
 		spot.light_energy = lerpf(9.0, 0.0, day)
 		spot.visible = day < 0.98

@@ -1,35 +1,27 @@
 class_name CrowdView
 extends Node3D
 ## Passengers in the terminal: they walk in, stand at a desk until the belt takes their bag and
-## walk on to the gates. How many there are follows the bags the simulation checks in.
+## walk on to the gates. How many there are follows the bags the simulation checks in. Others are
+## early and stroll between the benches and the windows.
 
 const LEVEL: float = DayLight.LEVEL
 const LOOKS: int = 6
 const PER_LOOK: int = 9
-const SPEED: float = 1.5
 const GAP: float = 0.62
 const DOOR_X: float = -12.5
 const DESK_X: float = -2.2
 const GATE_Z: float = -3.2
+const STROLLERS: int = 14
 const HIDDEN: Transform3D = Transform3D(
 	Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3(0.0, -50.0, 0.0)
 )
-
-
-class Walker:
-	var look: int
-	var instance: int
-	var at: Vector2
-	var facing: float = 0.0
-	var line: int
-	var leaving: bool = false
-	var stride: float = 0.0
-
 
 var _groups: Array[MultiMesh] = []
 var _free: Array[Vector2i] = []
 var _lines: Array[Array] = []
 var _leaving: Array[Walker] = []
+var _strollers: Array[Walker] = []
+var _spots: PackedVector2Array = PackedVector2Array()
 var _desks: PackedVector2Array = PackedVector2Array()
 var _wanted: PackedInt32Array = PackedInt32Array()
 
@@ -54,6 +46,14 @@ func set_up(airport: Airport) -> void:
 				self, "desk", Vector3(desk.x + 0.9, LEVEL, desk.y), 180.0
 			)
 			Prop.paint(node, Palette.ACCENT)
+		for step: int in 4:
+			_spots.append(Vector2(-4.0 - step * 2.3, middle + 2.7))
+	for step: int in int(airport.size.y / 2.6):
+		_spots.append(Vector2(DOOR_X + 0.6 + (step % 3) * 0.7, 1.4 + step * 2.4))
+		_spots.append(Vector2(-3.0 - (step % 4) * 2.2, GATE_Z + 1.2 + (step % 2) * 0.9))
+	for stroller: int in STROLLERS:
+		var place: Vector2i = _free.pop_front()
+		_strollers.append(Walker.create(place.x, place.y, _spots[stroller * 5 % _spots.size()]))
 
 
 ## One bag of this hall went down: the first passenger is done.
@@ -64,7 +64,6 @@ func serve(source: int) -> void:
 	if _lines[line].is_empty():
 		return
 	var walker: Walker = _lines[line].pop_front()
-	walker.leaving = true
 	_leaving.append(walker)
 
 
@@ -82,41 +81,33 @@ func walk(seconds: float) -> void:
 		for place: int in _lines[line].size():
 			var walker: Walker = _lines[line][place]
 			var goal: Vector2 = _desks[line] - Vector2(place * GAP + 0.15, 0.0)
-			_go(walker, goal, seconds)
+			if walker.go(goal, seconds):
+				walker.turn(0.0, seconds)
+			_show(walker)
 	for index: int in range(_leaving.size() - 1, -1, -1):
 		var walker: Walker = _leaving[index]
 		var aisle: Vector2 = Vector2(DESK_X - 0.5, GATE_Z)
-		_go(walker, aisle, seconds)
-		if walker.at.distance_to(aisle) < 0.1:
+		var is_gone: bool = walker.go(aisle, seconds)
+		_show(walker)
+		if is_gone:
 			_groups[walker.look].set_instance_transform(walker.instance, HIDDEN)
 			_free.append(Vector2i(walker.look, walker.instance))
 			_leaving.remove_at(index)
+	for walker: Walker in _strollers:
+		if walker.follow(seconds):
+			walker.rest -= seconds
+			if walker.rest <= 0.0:
+				walker.rest = randf_range(2.0, 14.0)
+				walker.way.append(_spots[randi() % _spots.size()])
+		_show(walker)
 
 
 func _enter(line: int) -> void:
-	var walker: Walker = Walker.new()
 	var place: Vector2i = _free.pop_front()
-	walker.look = place.x
-	walker.instance = place.y
-	walker.line = line
-	walker.at = Vector2(DOOR_X - _lines[line].size() * 0.4, _desks[line].y)
+	var start: Vector2 = Vector2(DOOR_X - _lines[line].size() * 0.4, _desks[line].y)
+	var walker: Walker = Walker.create(place.x, place.y, start)
 	_lines[line].append(walker)
 
 
-func _go(walker: Walker, goal: Vector2, seconds: float) -> void:
-	var way: Vector2 = goal - walker.at
-	var step: float = minf(way.length(), SPEED * seconds)
-	if step > 0.001:
-		walker.at += way.normalized() * step
-		walker.facing = lerp_angle(walker.facing, -way.angle(), minf(seconds * 10.0, 1.0))
-		walker.stride += step * 7.0
-	elif not walker.leaving:
-		walker.facing = lerp_angle(walker.facing, 0.0, minf(seconds * 6.0, 1.0))
-		walker.stride = 0.0
-	var hop: float = absf(sin(walker.stride)) * 0.05
-	var sway: Basis = (
-		Basis(Vector3.UP, walker.facing) * Basis(Vector3.RIGHT, sin(walker.stride) * 0.06)
-	)
-	_groups[walker.look].set_instance_transform(
-		walker.instance, Transform3D(sway, Vector3(walker.at.x, LEVEL + hop, walker.at.y))
-	)
+func _show(walker: Walker) -> void:
+	_groups[walker.look].set_instance_transform(walker.instance, walker.pose(LEVEL))

@@ -1,0 +1,90 @@
+class_name CrewView
+extends Node3D
+## The people who keep the machine running. They walk around the belts, stop at a machine, look
+## at it and go on. What the player builds is never in their way: they find a way around it.
+
+const LOOKS: int = 3
+const FIELDS_PER_WORKER: float = 48.0
+const MOST: int = 12
+const REST_SHORT: float = 3.0
+const REST_LONG: float = 9.0
+const TRIES: int = 6
+
+var _airport: Airport
+var _grid: AStarGrid2D = AStarGrid2D.new()
+var _open: Array[Vector2i] = []
+## Free fields next to a machine. Workers like to stand there.
+var _posts: Array[Vector2i] = []
+var _groups: Array[MultiMesh] = []
+var _workers: Array[Walker] = []
+
+
+func set_up(airport: Airport) -> void:
+	_airport = airport
+	_grid.region = Rect2i(Vector2i.ZERO, airport.size)
+	_grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
+	_grid.update()
+	refresh_ground()
+	var count: int = mini(ceili(_open.size() / FIELDS_PER_WORKER), MOST)
+	for look: int in LOOKS:
+		var places: Array[Transform3D] = []
+		for worker: int in range(look, count, LOOKS):
+			var start: Vector2i = _open[(worker * 71 + 13) % _open.size()]
+			_workers.append(Walker.create(look, places.size(), _middle(start)))
+			places.append(Transform3D.IDENTITY)
+		_groups.append(Prop.many(self, "worker_%d" % look, places))
+
+
+## The machine or the land changed: other fields are free now.
+func refresh_ground() -> void:
+	_open.clear()
+	_posts.clear()
+	var free: PackedByteArray = _airport.sim.free_ground()
+	var width: int = _airport.size.x
+	for index: int in free.size():
+		var cell: Vector2i = Vector2i(index % width, int(index / float(width)))
+		_grid.set_point_solid(cell, free[index] == 0)
+		if free[index] == 1:
+			_open.append(cell)
+	for cell: Vector2i in _open:
+		for side: Vector2i in [Vector2i.UP, Vector2i.LEFT]:
+			var next: Vector2i = cell + side
+			if _grid.is_in_boundsv(next) and _grid.is_point_solid(next):
+				_posts.append(cell)
+	for worker: Walker in _workers:
+		worker.way = PackedVector2Array()
+
+
+func walk(seconds: float) -> void:
+	for worker: Walker in _workers:
+		if worker.follow(seconds):
+			worker.rest -= seconds
+			if worker.rest <= 0.0:
+				_send(worker)
+		_groups[worker.look].set_instance_transform(worker.instance, worker.pose(0.0))
+
+
+func _send(worker: Walker) -> void:
+	worker.rest = randf_range(REST_SHORT, REST_LONG)
+	var from: Vector2i = Vector2i(worker.at.floor())
+	var places: Array[Vector2i] = _posts if randf() < 0.7 and not _posts.is_empty() else _open
+	for attempt: int in TRIES:
+		if places.is_empty():
+			return
+		var way: Array[Vector2i] = _grid.get_id_path(from, _any_of(places))
+		if way.size() < 2:
+			continue
+		for cell: Vector2i in way:
+			worker.way.append(_middle(cell))
+		return
+	# Something was built around this one. It steps out where there is room.
+	if _grid.is_point_solid(from) and not _open.is_empty():
+		worker.at = _middle(_any_of(_open))
+
+
+static func _middle(cell: Vector2i) -> Vector2:
+	return Vector2(cell) + Vector2(0.5, 0.5)
+
+
+static func _any_of(cells: Array[Vector2i]) -> Vector2i:
+	return cells[randi() % cells.size()]

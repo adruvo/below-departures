@@ -2,6 +2,7 @@ shader_type spatial;
 // The building, vehicles and people: models that stand alone or in a MultiMesh without data.
 
 #include "surface.gdshaderinc"
+#include "overlay.gdshaderinc"
 
 // Color of the airline for everything painted with the "shell" material.
 instance uniform vec3 livery : source_color = vec3(0.75);
@@ -28,6 +29,7 @@ void fragment() {
 	if (kind == LAMP) {
 		s.emission *= 0.35 + 1.2 * night;
 	}
+	turn_grey(s.albedo, s.emission);
 	ALBEDO = s.albedo;
 	EMISSION = s.emission;
 	ROUGHNESS = s.roughness;

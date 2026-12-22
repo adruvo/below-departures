@@ -3,6 +3,7 @@ shader_type spatial;
 // inside the terminal. Positions are in the world, the pit begins at z = 0 and x = 0.
 
 #include "surface.gdshaderinc"
+#include "overlay.gdshaderinc"
 
 uniform vec4 stands[8];
 uniform int stand_count = 0;
@@ -79,6 +80,8 @@ void fragment() {
 		float green = smoothstep(-0.04, 0.04, edge + (noise(spot * 5.0) - 0.5) * 0.12);
 		color = mix(concrete, grass, green);
 	}
+	vec3 glow = vec3(0.0);
+	turn_grey(color, glow);
 	ALBEDO = color;
 	ROUGHNESS = rough;
 	SPECULAR = 0.4;

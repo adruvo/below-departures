@@ -7,17 +7,22 @@ const DEPTH: float = 1.3
 const APRON: float = 26.0
 const TERMINAL: float = 14.0
 const WALL: float = 4.0
-const WALLS: PackedStringArray = ["wall_plain", "wall_pipes", "wall_vent", "wall_door"]
+const WALLS: PackedStringArray = [
+	"wall_plain", "wall_pipes", "wall_vent", "wall_door", "wall_posters", "wall_cables"
+]
 ## What stands around on land that nobody bought yet.
-const LEFTOVERS: PackedStringArray = ["crates", "shelf", "cone", "crates", "cart"]
-const WALL_ORDER: PackedInt32Array = [1, 0, 2, 3, 1, 2, 0, 1, 3, 2]
+const LEFTOVERS: PackedStringArray = [
+	"crates", "pallet", "shelf", "reel", "pallet", "cart", "crates", "tool_cart"
+]
+const FIELDS_PER_LEFTOVER: float = 9.0
+const WALL_ORDER: PackedInt32Array = [5, 1, 4, 2, 3, 1, 5, 2, 4, 1]
+## The shader draws boxes before this many gates.
+const MOST_GATES: int = 8
 
 var _airport: Airport
 var _floor: ShaderMaterial
 var _barriers: Node3D
 var _grid: float = 0.0
-var _heat: float = 0.0
-var _heat_wanted: float = 0.0
 var _grid_wanted: float = 0.0
 
 
@@ -60,42 +65,20 @@ func show_grid(on: bool) -> void:
 	_grid_wanted = 1.0 if on else 0.0
 
 
-func show_heat(on: bool) -> void:
-	_heat_wanted = 1.0 if on else 0.0
-	if on:
-		refresh_heat()
-
-
-func is_heat_shown() -> bool:
-	return _heat_wanted > 0.5
-
-
-func refresh_heat() -> void:
-	var samples: PackedInt32Array = _airport.sim.heat()
-	var most: int = 1
-	for value: int in samples:
-		most = maxi(most, value)
-	var bytes: PackedByteArray = PackedByteArray()
-	for value: int in samples:
-		bytes.append(int(255.0 * sqrt(float(value) / float(most))))
-	var picture: Image = Image.create_from_data(
-		_airport.size.x, _airport.size.y, false, Image.FORMAT_R8, bytes
-	)
-	_floor.set_shader_parameter("heat", ImageTexture.create_from_image(picture))
-
-
 func _process(delta: float) -> void:
 	if _grid != _grid_wanted:
 		_grid = move_toward(_grid, _grid_wanted, delta * 5.0)
 		_floor.set_shader_parameter("grid", _grid)
-	if _heat != _heat_wanted:
-		_heat = move_toward(_heat, _heat_wanted, delta * 4.0)
-		_floor.set_shader_parameter("heat_share", _heat)
 
 
 func _build_floor(size: Vector2) -> void:
 	_floor = Materials.fresh("pit_floor")
-	_floor.set_shader_parameter("size", size)
+	var gates: PackedVector2Array = PackedVector2Array()
+	for stand: int in _airport.stand_count():
+		gates.append(Vector2(_airport.chute_cell(stand)) + Vector2(0.5, 0.5))
+	while gates.size() < MOST_GATES:
+		gates.append(Vector2(-100.0, -100.0))
+	_floor.set_shader_parameter("gates", gates)
 	var plane: PlaneMesh = PlaneMesh.new()
 	plane.size = size
 	_mesh(plane, _floor, Vector3(size.x * 0.5, 0.0, size.y * 0.5))
@@ -198,7 +181,7 @@ func _fence(parcel: Dictionary) -> void:
 	price.modulate = Color(Palette.ACCENT, 0.85)
 	price.rotation_degrees.x = -90.0
 	var clutter: Array[Transform3D] = []
-	for step: int in int(area.get_area() / 26.0):
+	for step: int in int(area.get_area() / FIELDS_PER_LEFTOVER):
 		var at: Vector2 = (
 			area.position
 			+ Vector2(

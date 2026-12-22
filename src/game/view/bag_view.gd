@@ -7,6 +7,11 @@ const BELT_HEIGHT: float = 0.505
 ## Beyond this distance the plain models take over.
 const FAR_DISTANCE: float = 46.0
 
+## Flags of the simulation, see sim::snapshot.
+const READ: int = 32
+const COAT: int = 512
+const COATS: int = 8
+
 var _near: Array[Mesh] = []
 var _far: Array[Mesh] = []
 var _bags: Array[MultiMeshInstance3D] = []
@@ -31,6 +36,11 @@ func refresh(sim: SimWorld, window: Rect2, distance: float) -> void:
 			_bags[kind].multimesh.mesh = meshes[kind]
 		_fill(_bags[kind].multimesh, sim.bag_buffer(kind, window))
 	_fill(_trays.multimesh, sim.tray_buffer(window))
+
+
+## What a bag outside of the simulation needs in the alpha of its color.
+static func flags(symbol: int, serial: int) -> float:
+	return READ + symbol - 1 + (serial * 5 >> 1) % COATS * COAT
 
 
 func shown_count() -> int:
