@@ -7,12 +7,12 @@ the counterweight rides the other way.
 
 import math
 
-from belting import STOREY, WIDTH
+from belting import GLOW, STOREY, WIDTH
 from kit import BELT, DARK, STEEL, Model
 from shapes import arrow, bow, oval, riding
 
-IRON, GREEN, BRASS = "2a2e33", "2f6b5e", "dba63c"
-CABIN, LANTERN = "8f3226", "ffcf80"
+IRON, FRAME, BRASS = "2c2c2d", "5b5c5b", "ab9364"
+CABIN = "807a70"
 ENDS = (-0.44, 1.44)
 SIDES = (-0.46, 0.46)
 HEAD = 1.5
@@ -27,7 +27,7 @@ def goods_lift(name, way):
     for x in (*ENDS, 0.5):
         for y in SIDES:
             slim = 0.045 if x == 0.5 else 0.075
-            m.box((x, y, (low + top) / 2), (slim, slim, top - low), GREEN, "paint", 0.01)
+            m.box((x, y, (low + top) / 2), (slim, slim, top - low), FRAME, "paint", 0.01)
             if x == 0.5:
                 continue
             for height in (low + 0.06, high - 0.1, top - 0.04):
@@ -35,10 +35,10 @@ def goods_lift(name, way):
             m.ball((x, y, top + 0.07), (0.11, 0.11, 0.14), BRASS, "shell", 10)
     for height in (low + 0.06, low + 1.5, high - 0.1, top - 0.05):
         for y in SIDES:
-            m.box((0.5, y, height), (1.88, 0.05, 0.06), GREEN, "paint", 0.008)
+            m.box((0.5, y, height), (1.88, 0.05, 0.06), FRAME, "paint", 0.008)
     for x in ENDS:
         for height in (high - 0.1, top - 0.05):
-            m.box((x, 0, height), (0.05, 0.9, 0.06), GREEN, "paint", 0.008)
+            m.box((x, 0, height), (0.05, 0.9, 0.06), FRAME, "paint", 0.008)
         for ground in (low, high):
             # An arch over each opening.
             bow(m, oval((0, ground + 1.02), (0.42, 0.42), 2, 10, 0, 180), x, 0.05, 0.035, BRASS, "shell")
@@ -48,7 +48,7 @@ def goods_lift(name, way):
     # Doorsteps: in on this floor, out on the other.
     for x, height in ((-0.47, 0.0), (1.46, way * STOREY)):
         m.box((x, 0, height + BELT - 0.03), (0.08, WIDTH, 0.05), BRASS, "shell", 0.012)
-        m.box((x, 0, height + 0.25), (0.05, 0.62, 0.42), GREEN, "paint", 0.012)
+        m.box((x, 0, height + 0.25), (0.05, 0.62, 0.42), FRAME, "paint", 0.012)
         m.box((x + (-0.028 if x < 0 else 0.028), 0, height + 0.25), (0.012, 0.44, 0.26), BRASS, "shell", 0)
     _sign(m, way, 1.52)
     _cabin(m, way * STOREY)
@@ -68,12 +68,12 @@ def _grille(m, low, high):
 
 def _wheels(m, top):
     """The big wheel over the shaft, its engine, and the ropes."""
-    m.box((0.5, 0.24, top + 0.06), (1.7, 0.1, 0.14), GREEN, "paint", 0.02)
-    m.box((0.5, -0.24, top + 0.06), (1.7, 0.1, 0.14), GREEN, "paint", 0.02)
+    m.box((0.5, 0.24, top + 0.06), (1.7, 0.1, 0.14), FRAME, "paint", 0.02)
+    m.box((0.5, -0.24, top + 0.06), (1.7, 0.1, 0.14), FRAME, "paint", 0.02)
     centre = (0.5, 0.0, top + 0.42)
     for side in (-0.2, 0.2):
-        m.face([(0.16, side, top + 0.12), (0.84, side, top + 0.12), (0.58, side, top + 0.5), (0.42, side, top + 0.5)][:: 1 if side < 0 else -1], GREEN)
-        m.face([(0.16, side * 0.86, top + 0.12), (0.84, side * 0.86, top + 0.12), (0.58, side * 0.86, top + 0.5), (0.42, side * 0.86, top + 0.5)][:: -1 if side < 0 else 1], GREEN)
+        m.face([(0.16, side, top + 0.12), (0.84, side, top + 0.12), (0.58, side, top + 0.5), (0.42, side, top + 0.5)][:: 1 if side < 0 else -1], FRAME)
+        m.face([(0.16, side * 0.86, top + 0.12), (0.84, side * 0.86, top + 0.12), (0.58, side * 0.86, top + 0.5), (0.42, side * 0.86, top + 0.5)][:: -1 if side < 0 else 1], FRAME)
     m.at(centre[0], 0, 0, 90)
     rim = oval((0, centre[2]), (0.46, 0.46), 2, 28)
     bow(m, rim, 0, 0.13, 0.05, BRASS, "shell", closed=True, edge=0.012)
@@ -86,7 +86,7 @@ def _wheels(m, top):
     m.at()
     m.box((1.12, 0.0, top + 0.24), (0.42, 0.4, 0.24), CABIN, "paint", 0.04, 2)
     m.tube((1.12, -0.23, top + 0.24), (1.12, 0.23, top + 0.24), 0.09, BRASS, "shell", 14)
-    m.ball((-0.12, 0.0, top + 0.27), (0.2, 0.2, 0.24), LANTERN, "lamp", 12)
+    m.ball((-0.12, 0.0, top + 0.27), (0.2, 0.2, 0.24), GLOW, "lamp", 12)
     m.tube((-0.12, 0.0, top + 0.1), (-0.12, 0.0, top + 0.18), 0.12, BRASS, "shell", 12, 0.08)
     m.tube((-0.12, 0.0, top + 0.36), (-0.12, 0.0, top + 0.46), 0.11, BRASS, "shell", 12, 0.02)
 
@@ -96,16 +96,16 @@ def _sign(m, way, height):
     m.at(-0.5, 0, height + 0.12, 0, -50)
     m.box((0, 0, 0), (0.46, 0.62, 0.04), BRASS, "shell", 0.015)
     m.box((0, 0, 0.022), (0.38, 0.54, 0.008), CABIN, "paint", 0)
-    arrow(m, (0, 0, 0.027), 0.36, LANTERN, turn=0 if way > 0 else 180)
+    arrow(m, (0, 0, 0.027), 0.36, GLOW, turn=0 if way > 0 else 180)
     m.at()
     for y in (-0.36, 0.36):
-        m.ball((-0.5, y, height - 0.06), (0.1, 0.1, 0.13), LANTERN, "lamp", 10)
+        m.ball((-0.5, y, height - 0.06), (0.1, 0.1, 0.13), GLOW, "lamp", 10)
 
 
 def _cabin(m, far):
     with riding(m, far):
         m.box((0.5, 0, BELT - 0.05), (1.8, 0.74, 0.07), DARK, "paint", 0.012)
-        m.box((0.5, 0, BELT - 0.012), (1.7, 0.64, 0.012), "6b4a2c", "paint", 0)
+        m.box((0.5, 0, BELT - 0.012), (1.7, 0.64, 0.012), "8c8374", "paint", 0)
         for y in (-0.365, 0.365):
             m.box((0.5, y, BELT + 0.02), (1.8, 0.03, 0.08), CABIN, "paint", 0.008)
             m.box((0.5, y, BELT + 0.3), (1.8, 0.03, 0.035), BRASS, "paint", 0.008)

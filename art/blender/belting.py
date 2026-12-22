@@ -1,8 +1,20 @@
-"""What all machines share: the skirts, legs and rubber of a belt, and the height of a floor."""
+"""What all machines share: their paints, the skirts, legs and rubber of a belt, and the height of a
+floor.
+
+Machines are neutral, so that the bags are the only strong colour in the hall. No larger surface has
+more than a trace of a hue; colour is left to small lamps, and stripes to what can really hurt.
+"""
 
 import math
 
-from kit import BELT, DARK, GRAPHITE, STEEL
+from kit import BELT, DARK, STEEL, WHITE
+from shapes import chevron
+
+SHELL, STONE, GRAPHITE = "dedad0", "a7a298", "343436"
+"""Housings, their darker parts, frames."""
+ZINC, BRASS = "8f9294", "a08c62"
+GLOW, RAY = "fff0dc", "dcf4f4"
+"""Lamps: warm for places, cool for eyes that read."""
 
 WIDTH = 0.62
 RAIL = 0.37
@@ -10,7 +22,15 @@ STOREY = 2.6
 """Height of the upper floor above the lower one, as in sim::geometry."""
 
 SKIRT = [(-0.045, -0.3), (0.03, -0.3), (0.03, 0.05), (0.018, 0.075), (-0.03, 0.075), (-0.045, 0.06)]
-STRIPE = [(0.029, -0.09), (0.036, -0.09), (0.036, -0.02), (0.029, -0.02)]
+FLANGES = {
+    1: (),
+    2: ([(0.028, 0.0), (0.075, 0.0), (0.085, 0.012), (0.075, 0.024), (0.028, 0.024)],),
+    3: (
+        [(0.028, 0.018), (0.085, 0.018), (0.1, 0.034), (0.085, 0.05), (0.028, 0.05)],
+        [(0.028, -0.27), (0.07, -0.27), (0.08, -0.255), (0.07, -0.24), (0.028, -0.24)],
+    ),
+}
+"""Ledges along the edge of a belt: the faster it runs, the more of them."""
 
 
 def flip(profile):
@@ -29,13 +49,34 @@ def offset_path(path, across):
     return moved
 
 
-def rail(m, path, side, stripe):
-    """One side of a belt: skirt, colored stripe."""
+def rail(m, path, side, speed=0):
+    """One side of a belt. `speed` 1 to 3 gives it as many chevrons, and the ledges of its kind."""
     edge = shifted(offset_path(path, RAIL * side), BELT)
-    outer = SKIRT if side > 0 else flip(SKIRT)
-    m.sweep(outer, edge, GRAPHITE)
-    if stripe:
-        m.sweep(STRIPE if side > 0 else flip(STRIPE), edge, stripe)
+    m.sweep(SKIRT if side > 0 else flip(SKIRT), edge, GRAPHITE)
+    for ledge in FLANGES.get(speed, ()):
+        m.sweep(ledge if side > 0 else flip(ledge), edge, ZINC, "metal")
+    if speed:
+        _marks(m, path, side, speed)
+
+
+def _marks(m, path, side, count):
+    """Pale chevrons in the middle of a side, lying on it even where the belt bends."""
+    steps = [math.dist(a[0], b[0]) for a, b in zip(path, path[1:])]
+    face = RAIL + 0.031
+    for index in range(count):
+        # The outer side of a bend is longer than its middle.
+        way = sum(steps) / 2 + (index - (count - 1) / 2) * 0.13
+        for (a, heading), (b, after), step in zip(path, path[1:], steps):
+            if way <= step or b is path[-1][0]:
+                break
+            way -= step
+        share = way / step
+        turn = heading + (after - heading) * share
+        x, y, z = (p + (q - p) * share for p, q in zip(a, b))
+        rad = math.radians(turn)
+        m.at(x - math.sin(rad) * face * side, y + math.cos(rad) * face * side, z + BELT - 0.105, turn, 0, -90 * side)
+        chevron(m, (0, 0, 0), 0.17, WHITE, "paint", 0, 0.004)
+    m.at()
 
 
 def leg(m, x, y=0.0, along=True):

@@ -123,10 +123,11 @@ def digits(m, text, height, color, mat="lamp", bar=0.16):
                 m.box((x + side * (wide - thick) / 2, high * (height - thick) / 4, 0), (thick, (height - thick) / 2 + thick * 0.4, 0.012), color, mat, 0)
 
 
-def arrow(m, center, size, color, mat="lamp", turn=0.0, thick=0.014):
+def arrow(m, center, size, color, mat="lamp", turn=0.0, thick=0.014, slim=1.0):
     """A flat arrow on x and y that points to +x before it is turned."""
     s = size / 2
-    shape = ((-s, -0.17 * s), (0.1 * s, -0.17 * s), (0.1 * s, -0.62 * s), (s, 0), (0.1 * s, 0.62 * s), (0.1 * s, 0.17 * s), (-s, 0.17 * s))
+    shaft, head, neck = 0.17 * s * slim, 0.62 * s * slim, s - 0.9 * s * slim
+    shape = ((-s, -shaft), (neck, -shaft), (neck, -head), (s, 0), (neck, head), (neck, shaft), (-s, shaft))
     c, d = math.cos(math.radians(turn)), math.sin(math.radians(turn))
     m.slab([(center[0] + x * c - y * d, center[1] + x * d + y * c) for x, y in shape], center[2], center[2] + thick, color, mat)
 
