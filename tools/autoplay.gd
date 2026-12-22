@@ -14,6 +14,8 @@ const MOST_DAYS: int = 16
 ## The quickest speed is not enough to sit through eleven days; the test lets the clock of the
 ## engine run faster too.
 const HASTE: float = 4.0
+## Close enough to see the bags, far enough for all gates.
+const DAY_DISTANCE: float = 66.0
 ## Seconds after which a day counts as stuck.
 const LONGEST_DAY: float = 120.0
 const Driver: GDScript = preload("res://tools/driver.gd")
@@ -266,6 +268,8 @@ func _build_and_open(game: Game) -> void:
 
 
 func _run_day(game: Game, day: int) -> void:
+	var middle: Vector2 = Vector2(game.airport.size.x * 0.5, 5.0)
+	game.view.rig.look_at_cell(middle, DAY_DISTANCE, 16.0)
 	await _driver.press(game.hud().clock.speed_button(3))
 	Engine.time_scale = HASTE
 	var most: Array[int] = [0]

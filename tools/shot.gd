@@ -5,6 +5,8 @@ extends Node
 
 const SEED: int = 7
 const STEPS_A_FRAME: int = 40
+## Seconds in the airport that the picture sees before it is taken.
+const LEAD: float = 40.0
 const SETTLE_FRAMES: int = 40
 
 ## Where the picture goes, from --shot=FILE.
@@ -42,8 +44,14 @@ func _run() -> void:
 	add_child(view)
 	view.set_up(airport)
 	_aim(view)
-	while airport.is_day() and airport.now() < _options["seconds"].to_float():
+	var end: float = _options["seconds"].to_float()
+	while airport.is_day() and airport.now() < end - LEAD:
 		airport.run(STEPS_A_FRAME)
+	# The picture plays the last part, so that planes and people are where they belong.
+	view.pace.level = Pace.SPEEDS.size() - 1
+	while airport.is_day() and airport.now() < end:
+		view.advance(1.0 / Pace.BEATS)
+	view.pace.level = 0
 	for frame: int in SETTLE_FRAMES:
 		view.advance(1.0 / 60.0)
 		await get_tree().process_frame

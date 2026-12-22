@@ -130,6 +130,7 @@ REPORT_FEES,Bags delivered,Doručená batožina
 REPORT_REWARDS,Contracts on target,Splnené zmluvy
 REPORT_FINES,Fines,Pokuty
 REPORT_CONTRACTS,Contracts,Zmluvy
+REPORT_MORE_MET,and {count} more on target,a ďalšie na cieli: {count}
 REPORT_FLIGHTS,Flights,Lety
 REPORT_MEDALS,Medals,Medaily
 REPORT_NEXT,To the night shift,Na nočnú zmenu

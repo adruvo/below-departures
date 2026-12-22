@@ -3,19 +3,15 @@
 What is done and everything that is open until version 1.0. A point leaves this list only when it is
 in the build and tested.
 
-## In work: milestone 1, the core
-
-Still missing from it: overlay for late bags, larger and more varied bags, a livelier first hall, a
-compact departures board, the scripted career through the whole first airport, frame times within the
-budget.
-
-Done:
+## Done: milestone 1, the core
 
 - the simulation: belts in three speeds, merges, crossing, splitter, reader, diverter, sorter loop
   and exits, scanner, second look, early store, chutes, lost and found; undo, saves, replays
 - Puddleton Regional complete, the first day of Alpine Halt
-- building with mouse, keyboard and pad: drags, copies, blueprints, rules, overlays
-- a solver bot that wins every contract, a scripted player that builds its plan by hand
+- building with mouse, keyboard and pad: drags, copies, blueprints, rules, heat map and late bags
+- a solver bot that wins every contract; a scripted player that builds its plan by hand through the
+  whole first airport and the first day of the second
+- the frame budget with 60,000 bags on an RTX 3070 Ti, numbers in testing.md
 
 ## Milestone 2: the promised airports
 
@@ -46,7 +42,11 @@ Done:
 - Glyph pictures for pad buttons instead of letters.
 - A real Steam Deck: performance and controls. The Deck numbers of the budget are not measured.
 - Steam overlay, achievements and cloud with an own app id; `tools\steam_check.cmd` with this build.
-- Sound has been checked by levels and spectrum, not by many ears.
+- Sound has been checked by levels and spectrum only. Nobody has listened to a whole day yet.
+- The longest frames come once per step of the rules, when all bags go to the graphics card. With
+  60,000 bags they take about 3 ms more than the average; a second thread would hide that.
+- Bags on screen in thousands use plain models from a middle distance on. A middle level of detail
+  would keep more of their shapes.
 
 ## Needs the owner
 

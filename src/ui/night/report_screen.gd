@@ -13,6 +13,10 @@ const LOSS_KEYS: Dictionary[String, String] = {
 const MEDALS: PackedStringArray = ["MEDAL_ON_TIME", "MEDAL_COMPACT", "MEDAL_ENERGY"]
 const MEDAL_COLORS: PackedStringArray = ["3a3f49", "c98a55", "c9d2dc", "ffc72c"]
 const COLUMN: float = 560.0
+## Height of everything around the numbers.
+const FRAME: float = 330.0
+## Contracts that are listed one by one, unless more of them failed.
+const MOST_CONTRACTS: int = 7
 const COUNT_SECONDS: float = 0.9
 
 var _airport: Airport
@@ -31,16 +35,16 @@ func _build() -> void:
 	var day: int = Fields.whole(_report, "day")
 	var title: String = "REPORT_TITLE_GOOD" if _all_met() else "REPORT_TITLE_BAD"
 	_title(title, tr("REPORT_DAY").format({"day": day}))
-	var columns: HBoxContainer = Ui.row(_page, 48)
+	var columns: HBoxContainer = Ui.row(_scroll(), 48)
 	var left: VBoxContainer = Ui.column(columns, 14)
 	left.custom_minimum_size.x = COLUMN
 	var right: VBoxContainer = Ui.column(columns, 12)
 	right.custom_minimum_size.x = COLUMN
 	_add_result(left)
 	_add_losses(left)
-	_add_money(left)
+	_add_flights(left)
 	_add_contracts(right)
-	_add_flights(right)
+	_add_money(right)
 	if Fields.flag(_report, "goal_reached"):
 		_add_medals(right)
 	_way_on("REPORT_NEXT")
@@ -51,6 +55,22 @@ func _all_met() -> bool:
 		if not Fields.flag(contract, "met"):
 			return false
 	return true
+
+
+## The numbers of a very bad day with large letters may not fit. The button below always does.
+func _scroll() -> ScrollContainer:
+	var scroll: ScrollContainer = ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_page.add_child(scroll)
+	scroll.resized.connect(_fit.bind(scroll), CONNECT_DEFERRED)
+	_fit.call_deferred(scroll)
+	return scroll
+
+
+func _fit(scroll: ScrollContainer) -> void:
+	var content: Control = scroll.get_child(0)
+	var room: float = get_viewport_rect().size.y - FRAME
+	scroll.custom_minimum_size.y = minf(content.get_combined_minimum_size().y, room)
 
 
 func _add_result(parent: Control) -> void:
@@ -99,7 +119,11 @@ func _add_money(parent: Control) -> void:
 
 func _add_contracts(parent: Control) -> void:
 	Ui.label(parent, "REPORT_CONTRACTS", &"SectionLabel")
-	for contract: Dictionary in Fields.list(_report, "contracts"):
+	var contracts: Array = _by_interest(Fields.list(_report, "contracts"))
+	var failed: Callable = func(contract: Dictionary) -> bool:
+		return not Fields.flag(contract, "met")
+	var shown: int = maxi(MOST_CONTRACTS, contracts.filter(failed).size())
+	for contract: Dictionary in contracts.slice(0, shown):
 		var met: bool = Fields.flag(contract, "met")
 		var row: HBoxContainer = Ui.row(parent, 10)
 		Ui.picture(row, Ui.icon("check" if met else "cross"), 28.0).modulate = (
@@ -115,6 +139,24 @@ func _add_contracts(parent: Control) -> void:
 			"%d%% / %d%%" % [Fields.whole(contract, "percent"), Fields.whole(contract, "target")]
 		)
 		Ui.label(row, numbers, &"MonoLabel", false)
+	if contracts.size() > shown:
+		var more: String = tr("REPORT_MORE_MET").format({"count": contracts.size() - shown})
+		Ui.label(parent, more, &"DimLabel", false)
+
+
+## Failed ones first, then those that gave a stamp today, then the usual.
+static func _by_interest(contracts: Array) -> Array:
+	var failed: Array = []
+	var fresh: Array = []
+	var usual: Array = []
+	for contract: Dictionary in contracts:
+		if not Fields.flag(contract, "met"):
+			failed.append(contract)
+		elif Fields.whole(contract, "stamps") > 0:
+			fresh.append(contract)
+		else:
+			usual.append(contract)
+	return failed + fresh + usual
 
 
 func _add_flights(parent: Control) -> void:
