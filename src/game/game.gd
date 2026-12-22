@@ -5,7 +5,6 @@ extends Node3D
 
 const AUTOSAVE_SECONDS: float = 45.0
 const RULE_KINDS: PackedStringArray = ["diverter", "sorter_exit"]
-const HEAT_SECONDS: float = 1.0
 
 var airport: Airport
 var tool: BuildTool
@@ -15,7 +14,6 @@ var _input: BuildInput = BuildInput.new()
 var _onboarding: Onboarding = Onboarding.new()
 var _night: NightFlow = NightFlow.new()
 var _until_save: float = AUTOSAVE_SECONDS
-var _until_heat: float = 0.0
 var _is_closing: bool = false
 
 @onready var view: AirportView = $View
@@ -30,7 +28,7 @@ func _ready() -> void:
 	add_child(build_view)
 	build_view.set_up(tool, view)
 	_layer.add_child(_hud)
-	_hud.set_up(airport, tool)
+	_hud.set_up(airport, tool, view.overlay)
 	add_child(_input)
 	_input.set_up(tool, view.rig)
 	add_child(_night)
@@ -64,11 +62,6 @@ func _process(delta: float) -> void:
 	_until_save -= delta
 	if _until_save <= 0.0:
 		store()
-	if view.ground.is_heat_shown() and airport.is_day():
-		_until_heat -= delta
-		if _until_heat <= 0.0:
-			_until_heat = HEAT_SECONDS
-			view.ground.refresh_heat()
 
 
 func _notification(what: int) -> void:
@@ -91,7 +84,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"slower"):
 		view.pace.change(-1)
 	elif event.is_action_pressed(&"show_heat"):
-		_toggle_heat()
+		view.overlay.toggle(FlowOverlay.Mode.HEAT)
+	elif event.is_action_pressed(&"show_late"):
+		view.overlay.toggle(FlowOverlay.Mode.LATE)
 	elif event.is_action_pressed(&"show_board"):
 		_on_show_board()
 	elif event.is_action_pressed(&"build_menu"):
@@ -147,7 +142,8 @@ func _connect_hud() -> void:
 	_hud.clock.pause_pressed.connect(_on_time_pause)
 	_hud.clock.speed_pressed.connect(_on_speed_pressed)
 	_hud.purse.contracts_pressed.connect(_on_contracts)
-	_hud.bar.heat_pressed.connect(_toggle_heat)
+	_hud.bar.overlay_pressed.connect(view.overlay.toggle)
+	view.overlay.changed.connect(_hud.bar.show_overlay)
 	_hud.bar.blueprints_pressed.connect(_hud.blueprints.toggle)
 	_hud.blueprints.taken.connect(tool.take_stamp)
 	_hud.menu_button.pressed.connect(_open_pause)
@@ -179,7 +175,7 @@ func _on_day_ended() -> void:
 func _on_night_ready() -> void:
 	_hud.board.rebuild()
 	_hud.refresh()
-	view.ground.refresh_land()
+	view.refresh_land()
 	store()
 
 
@@ -222,7 +218,7 @@ func _on_land_pressed(parcel: int) -> void:
 func _buy_land(parcel: int) -> void:
 	var problem: String = airport.order({"do": "buy_parcel", "parcel": parcel})
 	if problem.is_empty():
-		view.ground.refresh_land()
+		view.refresh_land()
 		Audio.play_sfx(&"stamp")
 	else:
 		Audio.play_ui(&"ui_error")
@@ -250,15 +246,10 @@ func _on_speed_pressed(level: int) -> void:
 
 
 func _on_show_board() -> void:
-	if InputHints.device == InputGlyphs.Device.GAMEPAD and _hud.board.visible:
+	if InputHints.device == InputGlyphs.Device.GAMEPAD and not _hud.board.is_folded():
 		if _hud.board.focus_first():
 			return
-	_hud.board.visible = not _hud.board.visible
-
-
-func _toggle_heat() -> void:
-	view.ground.show_heat(not view.ground.is_heat_shown())
-	_hud.bar.show_heat(view.ground.is_heat_shown())
+	_hud.board.set_folded(not _hud.board.is_folded())
 
 
 func _on_flapped() -> void:

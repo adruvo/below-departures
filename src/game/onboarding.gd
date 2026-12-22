@@ -85,8 +85,10 @@ func _lead() -> void:
 				_done_at = _airport.now() + DONE_SECONDS
 				_go(Step.DONE)
 		Step.DONE:
-			if _airport.now() >= _done_at and _hud.hint.current().is_empty():
+			if _hud.hint.current().is_empty() and _airport.now() >= _done_at:
 				_hud.hint.show_hint("HINT_DONE", null, false)
+			elif not _hud.hint.current().is_empty() and _hud.has_open_panel():
+				_finish()
 
 
 func _lead_to_rule() -> void:
@@ -149,7 +151,12 @@ func _on_dismissed() -> void:
 
 
 func _look_for_tip() -> void:
-	if not _tip.is_empty() or _hud.has_open_panel() or not _hud.is_visible_in_tree():
+	if not _tip.is_empty():
+		if _hud.has_open_panel() or not _is_useful(_tip):
+			# Its moment is over: it was read, or the player is busy with something else.
+			_on_dismissed()
+		return
+	if _hud.has_open_panel() or not _hud.is_visible_in_tree():
 		return
 	for tip: String in ["night", "drag", "security", "speed", "jam", "leftovers"]:
 		if not SaveProfile.has_seen_hint(Save.data, tip) and _is_useful(tip):

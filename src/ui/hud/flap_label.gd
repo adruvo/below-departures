@@ -5,9 +5,10 @@ extends Control
 
 signal flapped
 
-const LETTERS: String = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789:-./%"
+const LETTERS: String = " AÁÄBCČDĎEÉFGHIÍJKLĹĽMNŇOÓÔPQRŔSŠTŤUÚVWXYÝZŽ0123456789:-./%"
 const FLAPS_PER_SECOND: float = 42.0
-const GAP: float = 2.0
+const GAP: float = 1.0
+const SHAPE: float = 0.6
 const RUN: int = 9
 
 var color: Color = Palette.TEXT:
@@ -27,13 +28,17 @@ var _font_size: int
 static func create(cells: int, height: float) -> FlapLabel:
 	var flaps: FlapLabel = FlapLabel.new()
 	flaps._cells = cells
-	flaps._size = Vector2(roundf(height * 0.6), height)
-	flaps._font_size = int(height * 0.7)
+	flaps._size = Vector2(roundf(height * SHAPE), height)
+	flaps._font_size = int(height * 0.8)
 	flaps._shown.resize(cells)
-	flaps.custom_minimum_size = Vector2(cells * (flaps._size.x + GAP), height)
+	flaps.custom_minimum_size = Vector2(width_of(cells, height), height)
 	flaps.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	flaps.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return flaps
+
+
+static func width_of(cells: int, height: float) -> float:
+	return cells * (roundf(height * SHAPE) + GAP)
 
 
 func _ready() -> void:
@@ -42,7 +47,7 @@ func _ready() -> void:
 
 
 func show_text(text: String) -> void:
-	var plain: String = _plain(text.to_upper())
+	var plain: String = text.to_upper()
 	if plain == _target:
 		return
 	_target = plain
@@ -96,22 +101,10 @@ func _draw() -> void:
 		draw_line(
 			Vector2(box.position.x, middle),
 			Vector2(box.end.x, middle),
-			Palette.BACKGROUND_DEEP,
-			1.5
+			Color(Palette.BACKGROUND_DEEP, 0.55),
+			1.0
 		)
 
 
 func _goal(index: int) -> int:
-	return LETTERS.find(_target[index]) if index < _target.length() else 0
-
-
-## The board has no accents, like the real ones.
-static func _plain(text: String) -> String:
-	const FROM: String = "ÁÄČĎÉÍĹĽŇÓÔŔŠŤÚÝŽ"
-	const TO: String = "AACDEILLNOORSTUYZ"
-	var result: String = ""
-	for letter: String in text:
-		var index: int = FROM.find(letter)
-		var plain: String = TO[index] if index >= 0 else letter
-		result += plain if LETTERS.contains(plain) else " "
-	return result
+	return maxi(LETTERS.find(_target[index]), 0) if index < _target.length() else 0

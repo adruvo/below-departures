@@ -41,7 +41,8 @@ func show_time(airport: Airport, pace: Pace, day: int) -> void:
 	var is_day: bool = airport.is_day()
 	var word: String = "CLOCK_DAY" if is_day else "CLOCK_NIGHT"
 	_day.text = tr(word).format({"day": day})
-	_clock.text = airport.clock_text(airport.now()) if is_day else "--:--"
+	_clock.visible = is_day
+	_clock.text = airport.clock_text(airport.now())
 	_speeds.visible = is_day
 	_open_box.visible = not is_day
 	_pause.set_pressed_no_signal(pace.paused)

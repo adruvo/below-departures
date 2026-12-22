@@ -4,6 +4,7 @@ extends Control
 ## buttons mean is decided by the game.
 
 const EDGE: float = 20.0
+const MENU_WIDTH: float = 60.0
 
 var purse: PursePanel = PursePanel.new()
 var clock: ClockPanel = ClockPanel.new()
@@ -13,13 +14,16 @@ var part: PartPanel = PartPanel.new()
 var blueprints: BlueprintPanel = BlueprintPanel.new()
 var radial: RadialMenu = RadialMenu.new()
 var hint: HintCard = HintCard.new()
+var legend: OverlayLegend = OverlayLegend.new()
 var menu_button: Button
 
 var _airport: Airport
 var _right: VBoxContainer
+var _top: HBoxContainer
+var _beside_menu: Control = Control.new()
 
 
-func set_up(airport: Airport, tool: BuildTool) -> void:
+func set_up(airport: Airport, tool: BuildTool, overlay: FlowOverlay) -> void:
 	name = "Hud"
 	_airport = airport
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -31,19 +35,24 @@ func set_up(airport: Airport, tool: BuildTool) -> void:
 	left.add_child(board)
 	board.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	board.set_up(airport)
-	var top: HBoxContainer = Ui.row(self)
-	top.alignment = BoxContainer.ALIGNMENT_CENTER
-	_dock(top, Control.PRESET_TOP_WIDE)
-	top.add_child(clock)
+	_top = Ui.row(self)
+	_dock(_top, Control.PRESET_TOP_WIDE)
+	_top.add_child(clock)
+	_top.add_child(_beside_menu)
+	_beside_menu.custom_minimum_size.x = MENU_WIDTH
+	_beside_menu.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_right = Ui.column(self, 12)
 	_dock(_right, Control.PRESET_TOP_RIGHT)
 	_right.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	menu_button = Ui.button(_right, "", &"ToolButton")
 	menu_button.icon = Ui.icon("menu")
 	menu_button.expand_icon = true
-	menu_button.custom_minimum_size = Vector2(60.0, 60.0)
+	menu_button.custom_minimum_size = Vector2(MENU_WIDTH, MENU_WIDTH)
 	menu_button.size_flags_horizontal = Control.SIZE_SHRINK_END
 	menu_button.focus_mode = Control.FOCUS_NONE
+	_right.add_child(legend)
+	legend.size_flags_horizontal = Control.SIZE_SHRINK_END
+	legend.set_up(overlay)
 	_right.add_child(part)
 	part.size_flags_horizontal = Control.SIZE_SHRINK_END
 	part.set_up(airport, tool)
@@ -66,6 +75,11 @@ func set_up(airport: Airport, tool: BuildTool) -> void:
 func refresh() -> void:
 	purse.show_books(_airport.sim.books(), Fields.whole(_airport.map, "goal"))
 	bar.refresh()
+	# At night the board needs more room, and the clock moves out of its way.
+	_beside_menu.visible = not _airport.is_day()
+	_top.alignment = (
+		BoxContainer.ALIGNMENT_CENTER if _airport.is_day() else BoxContainer.ALIGNMENT_END
+	)
 
 
 ## Whether a panel that takes the focus of a pad is open.

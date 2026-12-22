@@ -3,7 +3,7 @@ extends PanelContainer
 ## All tools in a row at the bottom. Parts that are still locked are not there.
 
 signal blueprints_pressed
-signal heat_pressed
+signal overlay_pressed(mode: FlowOverlay.Mode)
 
 const KEYS: String = "123456789"
 
@@ -13,7 +13,7 @@ var _parts: HBoxContainer
 var _buttons: Dictionary[String, ToolButton] = {}
 var _tools: Dictionary[String, ToolButton] = {}
 var _modes: Dictionary[int, ToolButton] = {}
-var _heat: ToolButton
+var _overlays: Dictionary[FlowOverlay.Mode, ToolButton] = {}
 var _undo: ToolButton
 var _redo: ToolButton
 var _known: Array = []
@@ -33,7 +33,8 @@ func set_up(airport: Airport, tool: BuildTool) -> void:
 	_redo = _add(tools, "redo", "TOOL_REDO", &"redo", tool.redo)
 	_undo.toggle_mode = false
 	_redo.toggle_mode = false
-	_heat = _add(tools, "heat", "TOOL_HEAT", &"show_heat", heat_pressed.emit)
+	_add_overlay(tools, FlowOverlay.Mode.HEAT, "heat", &"show_heat")
+	_add_overlay(tools, FlowOverlay.Mode.LATE, "late", &"show_late")
 	tool.changed.connect(_refresh_tool)
 	refresh()
 
@@ -52,8 +53,9 @@ func refresh() -> void:
 	_refresh_tool()
 
 
-func show_heat(on: bool) -> void:
-	_heat.set_pressed_no_signal(on)
+func show_overlay(mode: FlowOverlay.Mode) -> void:
+	for other: FlowOverlay.Mode in _overlays:
+		_overlays[other].set_pressed_no_signal(other == mode)
 
 
 ## The button of a part, null while it is locked. Hints point at it.
@@ -104,6 +106,14 @@ func _add(
 	parent.add_child(button)
 	_tools[icon_name] = button
 	return button
+
+
+func _add_overlay(
+	parent: Control, mode: FlowOverlay.Mode, icon_name: String, action: StringName
+) -> void:
+	_overlays[mode] = _add(
+		parent, icon_name, "TOOL_" + icon_name.to_upper(), action, overlay_pressed.emit.bind(mode)
+	)
 
 
 func _take(kind: String) -> void:

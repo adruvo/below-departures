@@ -1,16 +1,19 @@
 class_name DeparturesBoard
 extends PanelContainer
 ## The flights of the day like on the wall of a terminal. At night it shows tomorrow, and the
-## gate of a flight can be changed.
+## gate of a flight can be changed. Its head folds it away.
 
 signal flapped
 
 const REFRESH_SECONDS: float = 0.2
-const MOST_ROWS: int = 12
+const MOST_ROWS: int = 9
 
 var _airport: Airport
 var _rows: VBoxContainer
+var _body: VBoxContainer
+var _to_head: Label
 var _title: Label
+var _fold: Button
 var _until_refresh: float = 0.0
 
 
@@ -20,23 +23,52 @@ func set_up(airport: Airport) -> void:
 	var column: VBoxContainer = Ui.column(self, 6)
 	var head: HBoxContainer = Ui.row(column)
 	_title = Ui.label(head, "BOARD_TODAY", &"SectionLabel")
-	_rows = Ui.column(column, 5)
+	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_fold = Ui.button(head, "", &"ToolButton", func() -> void: set_folded(not is_folded()))
+	_fold.focus_mode = Control.FOCUS_NONE
+	_fold.expand_icon = true
+	_fold.custom_minimum_size = Vector2(40.0, 40.0)
+	_body = Ui.column(column, 6)
+	_build_columns()
+	_rows = Ui.column(_body, 5)
+	set_folded(false)
 	rebuild()
+
+
+func set_folded(folded: bool) -> void:
+	_body.visible = not folded
+	_fold.icon = Ui.icon("unfold" if folded else "fold")
+
+
+func is_folded() -> bool:
+	return not _body.visible
+
+
+## The button with the gate of a flight.
+func stand_button(flight: int) -> Button:
+	for row: FlightRow in _rows.get_children():
+		if row.flight == flight:
+			return row.stand_button()
+	return null
+
+
+func fold_button() -> Button:
+	return _fold
 
 
 ## Lists the flights again: a new day, a new contract.
 func rebuild() -> void:
 	Ui.clear(_rows)
+	_to_head.visible = not _airport.is_day()
 	_title.text = "BOARD_TODAY" if _airport.is_day() else "BOARD_TOMORROW"
 	for state: Dictionary in _airport.sim.flights():
 		var row: FlightRow = FlightRow.create(_airport, state)
 		row.stand_pressed.connect(_on_stand_pressed)
 		_rows.add_child(row)
 		row.set_short(_airport.is_day())
-		for child: Node in row.get_children():
-			if child is FlapLabel:
-				var flaps: FlapLabel = child
-				flaps.flapped.connect(flapped.emit)
+		for child: Node in row.find_children("*", "FlapLabel", true, false):
+			var flaps: FlapLabel = child
+			flaps.flapped.connect(flapped.emit)
 	_limit()
 
 
@@ -59,9 +91,25 @@ func focus_first() -> bool:
 
 func _process(delta: float) -> void:
 	_until_refresh -= delta
-	if _until_refresh <= 0.0 and is_visible_in_tree():
+	if _until_refresh <= 0.0 and _rows.is_visible_in_tree():
 		_until_refresh = REFRESH_SECONDS
 		refresh()
+
+
+func _build_columns() -> void:
+	var names: HBoxContainer = Ui.row(_body, FlightRow.GAP)
+	_column(names, "BOARD_TIME", FlightRow.TIME_WIDTH)
+	_column(names, "BOARD_FLIGHT", FlightRow.PLATE_WIDTH)
+	_to_head = _column(names, "BOARD_TO", FlightRow.TO_WIDTH)
+	_column(names, "BOARD_GATE", FlightRow.STAND_WIDTH)
+	_column(names, "BOARD_STATUS", 0.0)
+
+
+func _column(parent: Control, text: String, width: float) -> Label:
+	var label: Label = Ui.label(parent, text, &"TinyLabel")
+	label.custom_minimum_size.x = width
+	label.clip_text = width > 0.0
+	return label
 
 
 ## Long days hide the flights that are gone.

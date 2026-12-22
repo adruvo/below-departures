@@ -85,7 +85,7 @@ func _is_useful(by: String) -> bool:
 
 func _choose_way(by: String) -> void:
 	_by = by
-	_refresh()
+	_refresh.call_deferred()
 
 
 func _refresh() -> void:
@@ -174,7 +174,8 @@ func _set_rule(rule: Dictionary) -> void:
 func _apply(rule: Dictionary) -> void:
 	_rule = rule
 	changed.emit(rule)
-	_keep_focus()
+	# A button that goes away during its own click would let the click fall through to the floor.
+	_keep_focus.call_deferred()
 
 
 ## The answers are made again, so the focus goes back to the one that was pressed.

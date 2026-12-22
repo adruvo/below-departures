@@ -52,6 +52,13 @@ TOOL_BLUEPRINTS,Blueprints,Plány
 TOOL_UNDO,Undo,Späť
 TOOL_REDO,Redo,Znova
 TOOL_HEAT,Heat map: where bags stand,Teplotná mapa: kde batožina stojí
+TOOL_LATE,Late bags: which ones miss their plane,"Meškajúca batožina: čo nestihne lietadlo"
+OVERLAY_HEAT,Where bags stand,Kde batožina stojí
+OVERLAY_HEAT_LOW,Flows,Ide plynule
+OVERLAY_HEAT_HIGH,Stands most of the day,Stojí väčšinu dňa
+OVERLAY_LATE,"Missed their plane: {count}","Nestihli lietadlo: {count}"
+OVERLAY_LATE_MISSED,The door is closed,Dvere sú zatvorené
+OVERLAY_LATE_HURRY,The door closes within 15 seconds,Dvere sa zatvoria do 15 sekúnd
 TOOL_CONTRACTS,Contracts,Zmluvy
 BLUEPRINTS_TITLE,Blueprints,Plány
 BLUEPRINTS_EMPTY,Copy part of your machine and it can be kept here.,Skopíruj kus stroja a môžeš si ho tu odložiť.
@@ -97,13 +104,18 @@ CLOCK_NIGHT,Night before day {day},Noc pred dňom {day}
 NIGHT_OPEN,Open the airport,Otvoriť letisko
 BOARD_TODAY,Departures,Odlety
 BOARD_TOMORROW,Tomorrow,Zajtra
+BOARD_TIME,Leaves,Odlet
+BOARD_FLIGHT,Flight,Let
+BOARD_TO,To,Kam
+BOARD_GATE,Gate,Východ
+BOARD_STATUS,Status,Stav
+BOARD_ROW_TIP,"{to}: {loaded} of {planned} bags on board","{to}: na palube {loaded} z {planned} ks"
 BOARD_STAND_TIP,Click to send this flight to another gate,Klikni a let pôjde k inému východu
-FLIGHT_EXPECTED,Planned,V pláne
-FLIGHT_CHECKIN,Check-in,Check-in
-FLIGHT_ARRIVED,Landed,Pristál
+FLIGHT_FROM,From {time},Od {time}
+FLIGHT_CHECKIN,Check-in,Odbavenie
 FLIGHT_OPEN,Boarding,Nakladá
-FLIGHT_CLOSING,Last,Už len
-FLIGHT_CLOSED,Closed,Zavretý
+FLIGHT_CLOSING,Closing,Zatvára
+FLIGHT_CLOSED,Closed,Zatvorený
 FLIGHT_GONE,Departed,Odletel
 REPORT_DAY,Day {day},Deň {day}
 REPORT_TITLE_GOOD,All contracts on target,Všetky zmluvy splnené
@@ -234,6 +246,7 @@ ACTION_SLOWER,Slower,Pomalšie
 ACTION_FASTER,Faster,Rýchlejšie
 ACTION_SHOW_BOARD,Departures board,Tabuľa odletov
 ACTION_SHOW_HEAT,Heat map,Teplotná mapa
+ACTION_SHOW_LATE,Late bags,Meškajúca batožina
 ACTION_BUILD,Build,Stavať
 ACTION_CANCEL_TOOL,Put the tool away,Odložiť nástroj
 TOAST_AIRPORT_RESET,This airport was saved by another version and starts again.,"Toto letisko uložila iná verzia, začína odznova."

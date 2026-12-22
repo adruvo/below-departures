@@ -64,7 +64,7 @@ theme/custom="res://src/ui/theme/main_theme.tres"
 
 ui_accept={
 "deadzone": 0.5,
-"events": [Object(InputEventKey,"keycode":4194309), Object(InputEventKey,"keycode":4194310), Object(InputEventKey,"keycode":32), Object(InputEventJoypadButton,"button_index":0)]
+"events": [Object(InputEventKey,"keycode":4194309), Object(InputEventKey,"keycode":4194310), Object(InputEventJoypadButton,"button_index":0)]
 }
 ui_cancel={
 "deadzone": 0.5,
@@ -154,6 +154,10 @@ show_board={
 "deadzone": 0.4,
 "events": [Object(InputEventKey,"physical_keycode":66), Object(InputEventJoypadButton,"button_index":11)]
 }
+show_late={
+"deadzone": 0.4,
+"events": [Object(InputEventKey,"physical_keycode":76), Object(InputEventJoypadButton,"button_index":8)]
+}
 show_heat={
 "deadzone": 0.4,
 "events": [Object(InputEventKey,"physical_keycode":72), Object(InputEventJoypadButton,"button_index":12)]
@@ -194,4 +198,20 @@ step_share={
 belt_travel={
 "type": "sampler2D",
 "value": ""
+}
+overlay_share={
+"type": "float",
+"value": 0.0
+}
+heat_share={
+"type": "float",
+"value": 0.0
+}
+heat_map={
+"type": "sampler2D",
+"value": ""
+}
+floor_size={
+"type": "vec2",
+"value": Vector2(44, 24)
 }

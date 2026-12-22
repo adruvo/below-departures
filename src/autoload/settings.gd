@@ -29,6 +29,7 @@ const REMAPPABLE_ACTIONS: Array[StringName] = [
 	&"faster",
 	&"show_board",
 	&"show_heat",
+	&"show_late",
 	&"pause",
 ]
 

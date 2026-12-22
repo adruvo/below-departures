@@ -6,12 +6,15 @@ extends PanelContainer
 signal dismissed
 
 const WIDTH: float = 620.0
+## A hint that waits for nothing leaves on its own after this.
+const LIFETIME: float = 14.0
 
 var _text: Label
 var _keys: HintBar
 var _done: Button
 var _pointing_at: Control
 var _age: float = 0.0
+var _waits: bool = false
 
 
 func _init() -> void:
@@ -29,6 +32,7 @@ func _init() -> void:
 ## `text` is a translation key. A hint that waits for something to happen has no button.
 func show_hint(text: String, target: Control = null, waits: bool = true) -> void:
 	_text.text = text
+	_waits = waits
 	_done.visible = not waits
 	_pointing_at = target
 	_age = 0.0
@@ -53,9 +57,14 @@ func current() -> String:
 
 
 func _process(delta: float) -> void:
-	if not visible or not is_instance_valid(_pointing_at):
+	if not visible:
 		return
 	_age += delta
+	if not _waits and _age > LIFETIME:
+		dismissed.emit()
+		return
+	if not is_instance_valid(_pointing_at):
+		return
 	var beat: float = 0.5 + 0.5 * sin(_age * 6.0)
 	if Juice.reduced_motion:
 		beat = 1.0
