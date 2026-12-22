@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from craft import cushion, lathe  # noqa: E402
 from forms import hoop, rod, triangles, turned  # noqa: E402
 from kit import DARK, STEEL, Model, export  # noqa: E402
-from meridian import BRASS, CREAM, GOLD, LEAF, LEAF_DARK, LIGHT, MARBLE, NAVY, ULTRA, VELVET  # noqa: E402
+from meridian import CREAM, GOLD, LEAF, LEAF_DARK, LIGHT, MARBLE, NAVY, ULTRA, VELVET  # noqa: E402
 
 INK, WALNUT, PANE = "14161d", "6b4128", "a9cde6"
 
