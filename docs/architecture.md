@@ -66,6 +66,9 @@ cross the border through `convert.rs`. A rule in there is in the wrong crate.
 
 - `AirportView.advance(delta)` asks `Pace` how many ticks are due, runs them, takes one snapshot per
   beat (20 a second at every speed) and hands the buffers to the views.
+- The ticks of a beat run half a beat early, with their snapshot; the buffers go out when the beat comes
+  (`Pace.is_beat`). In a big airport both take milliseconds, and this way they fall into two frames. When
+  frames are longer than half a beat, both happen in one.
 - Bags, trays and parts are MultiMesh instances. A bag's custom data is the way back to where it was
   at the last snapshot; `glide.gdshaderinc` moves along it with the global `step_share`, so the
   picture is smooth at any frame rate. Belts move by the distances in the texture `belt_travel`.

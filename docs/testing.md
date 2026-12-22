@@ -69,16 +69,20 @@ percentile of the GPU time: other programs on the graphics card make frames long
 Look at the pictures in `out/bench` too; a camera that misses the airport is very fast.
 
 It fails when the 99th percentile of a view is above 8 ms. RTX 3070 Ti, high quality, 63,705 bags,
-almost 23,000 parts, three rounds; the card was idle before each of them and after the first and third:
+almost 23,000 parts. The 99th percentile of six rounds, each begun when the card was idle, while the
+work of a beat was still done in one frame:
 
-| View | Frame, average | 99th percentile | GPU, median |
+| Round | Working view, 4,600 bags | Whole floor | What else happened |
 | --- | --- | --- | --- |
-| working, 4,600 bags on screen | 6.2, 6.7, 6.3 ms | 7.3, 8.3, 7.6 ms | 5.6, 6.0, 5.6 ms |
-| whole floor | 4.9, 5.9, 5.2 ms | 7.8, 8.2, 7.6 ms | 4.2, 5.2, 4.2 ms |
+| 1 | 7.3 ms | 7.8 ms | |
+| 2 | 8.3 ms | 8.2 ms | another program drew at the end |
+| 3 | 7.6 ms | 7.6 ms | |
+| 4 | 9.3 ms | 8.4 ms | another program drew at the end |
+| 5 | 14.3 ms | 9.8 ms | a scripted player ran beside it |
+| 6 | 7.5 ms | 8.3 ms | |
 
-In the second round another program began to draw (19% load right after it). There is little room left
-below the 8 ms: whoever adds to the picture measures again. A frame in which all 63,705 bags move on
-costs 4.8 ms of script, most of it the snapshot.
+Average frame of the undisturbed rounds: 6.2 to 6.6 ms and 4.9 to 5.3 ms. The whole floor was on the edge
+because of the script: rules, snapshot and upload in one frame. Since then they are in two, see `Pace`.
 
 One step of the rules with the same machine: 0.24 ms (`cargo bench -p prover`, 4 ms allowed).
 

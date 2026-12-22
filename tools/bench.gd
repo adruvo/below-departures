@@ -60,29 +60,19 @@ func _measure(view: String) -> bool:
 		await get_tree().process_frame
 	var viewport: RID = get_viewport().get_viewport_rid()
 	var frames: PackedFloat32Array = PackedFloat32Array()
-	var scripts: float = 0.0
-	# The frames in which the rules went on and all bags moved on.
-	var stepping: PackedFloat32Array = PackedFloat32Array()
-	var counted: Array[int] = [0]
-	var on_step: Callable = func(_motions: PackedInt32Array) -> void: counted[0] += 1
-	_view.stepped.connect(on_step)
+	var scripts: PackedFloat32Array = PackedFloat32Array()
 	var gpu: PackedFloat32Array = PackedFloat32Array()
 	var drawing: float = 0.0
 	var before: int = Time.get_ticks_usec()
 	for frame: int in MEASURED_FRAMES:
 		var start: int = Time.get_ticks_usec()
-		var steps: int = counted[0]
 		_view.advance(float(start - before) / 1e6)
-		var script: float = float(Time.get_ticks_usec() - start) / 1000.0
-		scripts += script
-		if counted[0] > steps:
-			stepping.append(script)
+		scripts.append(float(Time.get_ticks_usec() - start) / 1000.0)
 		await get_tree().process_frame
 		frames.append(float(Time.get_ticks_usec() - start) / 1000.0)
 		gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(viewport))
 		drawing += RenderingServer.viewport_get_measured_render_time_cpu(viewport)
 		before = start
-	_view.stepped.disconnect(on_step)
 	var total: float = 0.0
 	for time: float in frames:
 		total += time
@@ -90,19 +80,10 @@ func _measure(view: String) -> bool:
 	var average: float = _per_frame(total)
 	print("%-8s %6d bags on screen" % [view, _view.shown_bags()])
 	var slow: float = frames[_at(0.99)]
-	stepping.sort()
+	scripts.sort()
 	print("  frame %.2f ms average, %.2f median, %.2f p99" % [average, frames[_at(0.5)], slow])
-	print("  script %.2f, drawing %.2f" % [_per_frame(scripts), _per_frame(drawing)])
-	print(
-		(
-			"  script in the %d frames with a step: %.2f median, %.2f p99"
-			% [
-				stepping.size(),
-				stepping[stepping.size() / 2],
-				stepping[int(stepping.size() * 0.99)]
-			]
-		)
-	)
+	print("  script %.2f median, %.2f p99" % [scripts[_at(0.5)], scripts[_at(0.99)]])
+	print("  drawing %.2f" % _per_frame(drawing))
 	# Other programs on the graphics card make frames longer, never shorter.
 	gpu.sort()
 	print(

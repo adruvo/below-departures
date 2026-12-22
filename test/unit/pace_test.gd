@@ -8,15 +8,43 @@ func test_one_second_is_twenty_beats_at_every_speed() -> void:
 		var steps: int = 0
 		for frame: int in 60:
 			steps += pace.advance(1.0 / 60.0)
-		assert_int(steps).is_between(19 * pace.speed(), 20 * pace.speed())
+		assert_int(steps).is_between(19 * pace.speed(), 21 * pace.speed())
 
 
 func test_share_runs_from_one_beat_to_the_next() -> void:
 	var pace: Pace = Pace.new()
-	assert_int(pace.advance(0.025)).is_equal(0)
-	assert_float(pace.share).is_equal_approx(0.5, 0.001)
-	assert_int(pace.advance(0.03)).is_equal(1)
+	pace.advance(0.02)
+	assert_float(pace.share).is_equal_approx(0.4, 0.001)
+	pace.advance(0.035)
+	assert_bool(pace.is_beat).is_true()
 	assert_float(pace.share).is_equal_approx(0.1, 0.001)
+
+
+func test_steps_are_due_half_a_beat_before_their_picture() -> void:
+	var pace: Pace = Pace.new()
+	assert_int(pace.advance(0.02)).is_equal(0)
+	assert_int(pace.advance(0.01)).is_equal(1)
+	assert_bool(pace.is_beat).is_false()
+	assert_bool(pace.is_ahead).is_true()
+	assert_int(pace.advance(0.01)).is_equal(0)
+	assert_int(pace.advance(0.015)).is_equal(0)
+	assert_bool(pace.is_beat).is_true()
+	assert_bool(pace.is_ahead).is_false()
+
+
+func test_slow_frames_run_and_show_in_one() -> void:
+	var pace: Pace = Pace.new()
+	for frame: int in 10:
+		assert_int(pace.advance(0.05)).is_equal(1)
+		assert_bool(pace.is_beat).is_true()
+
+
+func test_the_end_of_the_day_leaves_nothing_waiting() -> void:
+	var pace: Pace = Pace.new()
+	pace.advance(0.03)
+	pace.finish()
+	assert_bool(pace.is_beat).is_true()
+	assert_bool(pace.is_ahead).is_false()
 
 
 func test_pause_stops_everything() -> void:

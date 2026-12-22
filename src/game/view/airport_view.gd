@@ -97,19 +97,11 @@ func set_up(new_airport: Airport) -> void:
 
 ## Runs the airport for one frame of `delta` real seconds.
 func advance(delta: float) -> void:
-	var steps: int = pace.advance(delta) if airport.is_day() else 0
 	var seconds: float = pace.airport_seconds(delta)
 	view_time += seconds
-	if steps > 0:
-		airport.run(steps)
-		_take_snapshot()
-		machine.move_belts(airport.sim)
-		var motions: PackedInt32Array = airport.sim.motions()
-		_react(motions)
-		stepped.emit(motions)
-		_show_bags()
-		_lead_crowd()
-	elif not _window.encloses(rig.window().grow(-3.0)):
+	if airport.is_day():
+		_run_day(delta)
+	if not pace.is_ahead and not _window.encloses(rig.window().grow(-3.0)):
 		_take_snapshot()
 		_show_bags()
 	RenderingServer.global_shader_parameter_set(&"step_share", pace.share)
@@ -129,6 +121,22 @@ func advance(delta: float) -> void:
 	_set_detail(rig.current_distance())
 	_fade_floors(delta)
 	_light.show_hour(airport.clock_minutes() / 60.0 if airport.is_day() else 22.5)
+
+
+func _run_day(delta: float) -> void:
+	var steps: int = pace.advance(delta)
+	if steps > 0:
+		airport.run(steps)
+		_take_snapshot()
+	if not airport.is_day():
+		pace.finish()
+	if pace.is_beat:
+		machine.move_belts(airport.sim)
+		var motions: PackedInt32Array = airport.sim.motions()
+		_react(motions)
+		stepped.emit(motions)
+		_show_bags()
+		_lead_crowd()
 
 
 ## Shows the upper floor or the lower one, where there are two.
