@@ -49,7 +49,7 @@
       {"model": "yard/stool", "at": [2.2, 1.75], "turn": 0}
     ]},
     {"size": [5, 4], "things": [
-      {"model": "fogmoor/flap_tower", "at": [2.4, 0.8], "turn": 0},
+      {"model": "fogmoor/tea_trolley", "at": [2.4, 0.8], "turn": 0},
       {"model": "fogmoor/bench", "at": [1.4, 2.5], "turn": 90},
       {"model": "fogmoor/bench", "at": [3.5, 2.5], "turn": 90},
       {"model": "fogmoor/old_cases", "at": [0.6, 3.5], "turn": 20},
@@ -107,8 +107,7 @@
   ],
   "growth": {"models": ["fogmoor/heather", "fogmoor/heather", "fogmoor/gorse", "fogmoor/heather", "fogmoor/boulders", "fogmoor/heather", "fogmoor/gorse"], "fields": 3.4},
   "scenery": [
-    {"model": "fogmoor/radar", "from": "west", "at": [-7.6, -10.0], "turn": -60},
-    {"model": "fogmoor/radar_dish", "from": "west", "at": [-7.6, -10.0], "turn": 0, "up": 10.3, "spin": 38},
+    {"model": "fogmoor/radar_mast", "from": "west", "at": [-13.0, -10.4], "turn": 0},
     {"model": "fogmoor/standing_stones", "from": "west", "at": [13.0, -35.5], "turn": 12},
     {"model": "fogmoor/cottage", "from": "east", "at": [-11.0, -36.5], "turn": -68},
     {"model": "fogmoor/call_box", "from": "west", "at": [-11.6, -2.6], "turn": 8},
@@ -153,5 +152,22 @@
     {"model": "fogmoor/reeds", "from": "west", "at": [-6.6, -36.6], "turn": 20, "size": 1.3},
     {"model": "fogmoor/reeds", "from": "west", "at": [46.6, -24.0], "turn": 20, "size": 1.2}
   ],
+  "works": {
+    "radar": [
+      {"model": "fogmoor/radar", "from": "west", "at": [-7.6, -10.0], "turn": -60},
+      {"model": "fogmoor/radar_dish", "from": "west", "at": [-7.6, -10.0], "turn": 0, "up": 10.3, "spin": 38}
+    ],
+    "flap_board": [
+      {"model": "fogmoor/rug", "from": "west", "at": [-7.0, 21.6], "turn": 0, "size": 1.45},
+      {"model": "fogmoor/flap_tower", "from": "west", "at": [-7.0, 20.1], "turn": 0, "size": 1.5, "glow": 3.5},
+      {"model": "fogmoor/globe_lamp", "from": "west", "at": [-9.6, 20.0], "turn": 0, "size": 1.2},
+      {"model": "fogmoor/globe_lamp", "from": "west", "at": [-4.4, 20.0], "turn": 0, "size": 1.2},
+      {"model": "fogmoor/bench", "from": "west", "at": [-8.2, 23.0], "turn": 90},
+      {"model": "fogmoor/bench", "from": "west", "at": [-5.8, 23.0], "turn": 90},
+      {"model": "fogmoor/old_cases", "from": "west", "at": [-9.7, 22.4], "turn": 20},
+      {"model": "fogmoor/planter", "from": "west", "at": [-10.0, 23.5], "turn": 0},
+      {"model": "fogmoor/planter", "from": "west", "at": [-4.1, 23.5], "turn": 60}
+    ]
+  },
   "trees": []
 }

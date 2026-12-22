@@ -73,8 +73,41 @@
     {"model": "meridian/bridge", "from": "east", "at": [-9.0, -33.2], "turn": 0},
     {"model": "meridian/fountain", "from": "west", "at": [46.0, -33.0], "turn": 0},
     {"model": "meridian/fountain", "from": "west", "at": [82.0, -33.0], "turn": 0},
+    {"model": "meridian/forecourt", "from": "yard", "at": [-112, 44.0], "turn": 0},
+    {"model": "meridian/forecourt", "from": "yard", "at": [-80, 44.0], "turn": 0},
+    {"model": "meridian/forecourt", "from": "yard", "at": [-48, 44.0], "turn": 0},
+    {"model": "meridian/forecourt", "from": "yard", "at": [-16, 44.0], "turn": 0},
     {"model": "meridian/globe", "from": "west", "at": [-4.0, -6.0], "turn": 0},
     {"model": "stairs", "from": "west", "at": [-3.6, -4.6], "turn": 14}
   ],
+  "works": {
+    "dome_1": [{"model": "meridian/dome_1", "from": "west", "at": [64.0, -33.2], "turn": 0}],
+    "dome_2": [
+      {"model": "meridian/dome_2", "from": "west", "at": [64.0, -33.2], "turn": 0, "instead_of": "dome_1"}
+    ],
+    "dome_3": [
+      {"model": "meridian/dome_3", "from": "west", "at": [64.0, -33.2], "turn": 0, "instead_of": "dome_2"}
+    ],
+    "wing_a": [
+      {"model": "meridian/wing_a", "from": "yard", "at": [-106.5, 44.0], "turn": 0, "glow": 3.0},
+      {"model": "desk", "from": "yard", "at": [-107.6, 45.3], "turn": -90, "paint": "2142b5"},
+      {"model": "desk", "from": "yard", "at": [-105.4, 45.3], "turn": -90, "paint": "2142b5"}
+    ],
+    "wing_b": [
+      {"model": "meridian/wing_b", "from": "yard", "at": [-74.5, 44.0], "turn": 0, "glow": 3.0},
+      {"model": "desk", "from": "yard", "at": [-75.6, 45.3], "turn": -90, "paint": "2142b5"},
+      {"model": "desk", "from": "yard", "at": [-73.4, 45.3], "turn": -90, "paint": "2142b5"}
+    ],
+    "wing_c": [
+      {"model": "meridian/wing_c", "from": "yard", "at": [-42.5, 44.0], "turn": 0, "glow": 3.0},
+      {"model": "desk", "from": "yard", "at": [-43.6, 45.3], "turn": -90, "paint": "2142b5"},
+      {"model": "desk", "from": "yard", "at": [-41.4, 45.3], "turn": -90, "paint": "2142b5"}
+    ],
+    "wing_d": [
+      {"model": "meridian/wing_d", "from": "yard", "at": [-10.5, 44.0], "turn": 0, "glow": 3.0},
+      {"model": "desk", "from": "yard", "at": [-11.6, 45.3], "turn": -90, "paint": "2142b5"},
+      {"model": "desk", "from": "yard", "at": [-9.4, 45.3], "turn": -90, "paint": "2142b5"}
+    ]
+  },
   "trees": ["meridian/tree_cypress", "meridian/tree_topiary", "meridian/tree_cypress"]
 }

@@ -39,5 +39,8 @@
     {"model": "stairs", "from": "west", "at": [-3.0, -6.0], "turn": 20},
     {"model": "stairs", "from": "west", "at": [-4.6, -6.6], "turn": 14}
   ],
+  "works": {
+    "duck_pond": [{"model": "works/duck_pond", "from": "west", "at": [-6.4, 9.0], "turn": 0, "glow": 3.0}]
+  },
   "trees": ["tree_round", "tree_fir", "tree_fir"]
 }

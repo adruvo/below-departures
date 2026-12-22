@@ -85,5 +85,11 @@
     {"model": "harbour/buoys", "from": "west", "at": [17.0, -20.6], "turn": 0},
     {"model": "stairs", "from": "west", "at": [-3.6, -5.0], "turn": 14}
   ],
+  "works": {
+    "carousel": [
+      {"model": "works/carousel_base", "from": "west", "at": [-7.4, 7.4], "turn": 0, "glow": 4.0},
+      {"model": "works/carousel_ride", "from": "west", "at": [-7.4, 7.4], "turn": 0, "spin": 14, "glow": 4.0}
+    ]
+  },
   "trees": []
 }

@@ -779,6 +779,33 @@ def radar_dish():
     return m
 
 
+def radar_mast():
+    """What the airport had before it could afford the big radar: a mast and a small bar that knows little."""
+    m = Model("radar_mast")
+    m.box((0, 0, 0.12), (1.7, 1.7, 0.24), CONCRETE[1], "cloth", 0.03)
+    feet = [(math.cos(math.radians(a)) * 0.62, math.sin(math.radians(a)) * 0.62) for a in (45, 135, 225, 315)]
+    levels = 6
+    for level in range(levels):
+        low, high = level / levels, (level + 1) / levels
+        for (x0, y0), (x1, y1) in zip(feet, feet[1:] + feet[:1]):
+            a, b = 1 - low * 0.72, 1 - high * 0.72
+            z0, z1 = 0.24 + low * 4.6, 0.24 + high * 4.6
+            m.tube((x0 * a, y0 * a, z0), (x0 * b, y0 * b, z1), 0.05, IRON, "metal", 5)
+            m.tube((x0 * a, y0 * a, z0), (x1 * b, y1 * b, z1), 0.026, IRON, "metal", 4)
+            m.tube((x0 * b, y0 * b, z1), (x1 * b, y1 * b, z1), 0.03, IRON, "metal", 4)
+    m.box((0, 0, 4.92), (0.86, 0.86, 0.1), WHITE, "paint", 0.02)
+    m.tube((0, 0, 4.96), (0, 0, 5.3), 0.13, STEEL, "metal", 10, 0.09)
+    m.at(0, 0, 5.42, 25)
+    m.box((0, 0, 0), (0.2, 1.7, 0.24), "e8622a", "paint", 0.05, 2)
+    m.box((0.11, 0, 0), (0.02, 1.6, 0.14), WHITE, "paint", 0)
+    m.at()
+    m.ball((0, 0, 5.62), (0.15, 0.15, 0.15), "ff3b2f", "lamp", 8)
+    m.box((0.95, -0.35, 0.5), (0.62, 0.8, 0.95), BOTTLE, "paint", 0.03)
+    m.box((0.95, -0.35, 1.0), (0.74, 0.92, 0.08), BRASS, "metal", 0.02)
+    m.box((0.95, -0.77, 0.56), (0.4, 0.03, 0.6), CREAM, "paint", 0.01)
+    return m
+
+
 def moor_bus():
     """Takes those who gave up waiting back to town."""
     m = Model("moor_bus")
@@ -806,7 +833,7 @@ def models():
     for kind in ("plain", "vault", "window", "mural", "clocks", "globes", "flaps", "banquette", "phones", "scopes"):
         yield wall(kind)
     for build in (pillar, lamp, fin_front, bench, planter, globe_lamp, rug, sofa, armchair, kidney_table, tea_bar, world_globe, flap_tower, pouf, old_cases, tea_trolley,
-                  boulders, peat_stack, formwork, heather, gorse, reeds, standing_stones, dry_wall, call_box, cottage, bent_tree, radar, radar_dish, moor_bus):
+                  boulders, peat_stack, formwork, heather, gorse, reeds, standing_stones, dry_wall, call_box, cottage, bent_tree, radar, radar_dish, radar_mast, moor_bus):
         yield build()
     yield sheep("sheep", True, "ece6d6")
     yield sheep("sheep_looking", False, "e2dac6")

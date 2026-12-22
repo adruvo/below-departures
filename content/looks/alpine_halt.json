@@ -78,5 +78,8 @@
     {"model": "alpine/snow_heap", "from": "east", "at": [-1.4, -14.5], "turn": 40},
     {"model": "stairs", "from": "west", "at": [-3.6, -4.6], "turn": 14}
   ],
+  "works": {
+    "ice_rink": [{"model": "works/ice_rink", "from": "west", "at": [-6.9, 17.0], "turn": 0, "glow": 4.0}]
+  },
   "trees": ["alpine/tree_snow"]
 }

@@ -3,6 +3,10 @@ extends RefCounted
 ## Places models of the building, single or many at once.
 
 const LIVERY: StringName = &"livery"
+## Where an instance of a MultiMesh is while nobody shall see it.
+const HIDDEN: Transform3D = Transform3D(
+	Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3(0.0, -50.0, 0.0)
+)
 
 
 static func single(parent: Node3D, model: String, at: Vector3, turn: float = 0.0) -> MeshInstance3D:
