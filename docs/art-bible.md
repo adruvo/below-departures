@@ -253,7 +253,7 @@ enough and fade later. Floors (`floor_pattern.gdshaderinc`, pattern 0 to 3 per a
 - Celebrations (`celebration_view.gd`): paper in the colour of the flight bursts over a gate whose plane
   left with every bag. When an airport reaches its goal, nine seconds of fireworks in the colours of
   its flights light the picture where the player looks, all gates throw paper, and the name of the
-  airport stands in a band at the bottom (`goal_moment.gd`); any key goes on, the camera never moves.
+  airport stands in a band at the bottom (`goal_moment.gd`); the panels are gone meanwhile, any key goes on, the camera never moves.
   With reduced motion a quarter of it is left. Medals become cups in the terminal (`cup_view.gd`).
 - Build feedback: ghost model in cyan or red, drag path, price label, erase and copy rectangles.
 

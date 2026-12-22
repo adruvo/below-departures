@@ -73,7 +73,9 @@ func _opens_the_goal() -> bool:
 	_flow.begin()
 	if _layer.get_child(-1) is GoalMoment:
 		var moment: GoalMoment = _layer.get_child(-1)
+		assert_bool(_content.visible).is_false()
 		moment._process(GoalMoment.SECONDS)
+	assert_bool(_content.visible).is_true()
 	var report: NightScreen = _layer.get_child(-1)
 	report.finish()
 	return _layer.get_child(-1) is GoalScreen

@@ -32,8 +32,15 @@ func begin() -> void:
 	var moment: GoalMoment = GoalMoment.create(
 		_airport, "ENDING_SMALL" if is_ending else "GOAL_SMALL"
 	)
-	moment.done.connect(_open_report)
+	moment.done.connect(_after_moment)
 	UiOverlay.open(_content, moment, _layer)
+	# The whole screen belongs to the world now. Nobody builds during a feast.
+	_content.hide()
+
+
+func _after_moment() -> void:
+	_content.show()
+	_open_report()
 
 
 func _open_report() -> void:
