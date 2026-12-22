@@ -64,6 +64,12 @@ func scenery() -> Array:
 	return Fields.list(_data, "scenery")
 
 
+## Furnished pieces of floor, each with its `size` in fields and `things`: `model`, `at` from its
+## corner, `turn`, sometimes `size` and `flat` for what one may walk over. See DecorView.
+func islands() -> Array:
+	return Fields.list(_data, "islands") if _data.has("islands") else []
+
+
 func _group(key: String) -> Dictionary:
 	return _data if key.is_empty() else Fields.group(_data, key)
 

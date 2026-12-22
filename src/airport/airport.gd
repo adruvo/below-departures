@@ -147,6 +147,12 @@ func source_cell(source: int) -> Vector2i:
 	return Fields.cell(place)
 
 
+## True for a check-in belt that comes in on the east side of the hall.
+func is_east(source: int) -> bool:
+	var place: Dictionary = Fields.list(map, "sources")[source]
+	return str(place["dir"]) == "west"
+
+
 func stand_count() -> int:
 	return Fields.list(map, "stands").size()
 

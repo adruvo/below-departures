@@ -63,7 +63,7 @@ func set_up(new_airport: Airport) -> void:
 	ground.set_up(airport, look)
 	add_child(decor)
 	decor.set_up(airport, look)
-	decor.refresh()
+	decor.furnish()
 	signs.set_up(airport)
 	_apron.set_up(airport, look)
 	_terminal.set_up(airport, look)
@@ -174,7 +174,7 @@ func look_at_machine() -> void:
 ## The player bought land.
 func refresh_land() -> void:
 	ground.refresh_land()
-	decor.refresh()
+	decor.furnish()
 	_crew.refresh_ground()
 	_light.light_land(_is_own)
 
@@ -271,6 +271,7 @@ func _on_event(event: Dictionary) -> void:
 			rebuild()
 		"day_ended":
 			_show_medals()
+			decor.furnish()
 			rebuild()
 		"trouble":
 			trouble.refresh()

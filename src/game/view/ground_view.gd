@@ -9,11 +9,18 @@ const APRON: float = 26.0
 ## How far the ground upstairs goes west of the pit: the terminal and a strip of land.
 const WEST: float = 18.0
 const WALL: float = 4.0
-const FIELDS_PER_LEFTOVER: float = 9.0
+## Heaps of leftovers on land for sale: one for so many fields, so many things in one.
+const FIELDS_PER_HEAP: float = 27.0
+const HEAP: int = 3
+const HEAP_REACH: float = 0.85
 ## Size of the sign painted on the floor, in fields.
 const EMBLEM: float = 7.0
 ## The shader draws boxes before this many gates.
 const MOST_GATES: int = 8
+## The number of a gate on the floor: its height, how far from the wall it lies, above the stone.
+const NUMBER_HEIGHT: float = 2.6
+const NUMBER_AWAY: float = 5.6
+const PAINT_ABOVE: float = 0.008
 
 var _airport: Airport
 var _look: AirportLook
@@ -120,12 +127,56 @@ func _build_floor(size: Vector2) -> void:
 	while gates.size() < MOST_GATES:
 		gates.append(Vector2(-100.0, -100.0))
 	_floor.set_shader_parameter("gates", gates)
+	_floor.set_shader_parameter("doors", _doors())
+	_floor.set_shader_parameter("rooms", _rooms())
+	if _look.number("lane_ink", "floor", 0.0) > 0.0:
+		_paint_gate_numbers()
 	var plane: PlaneMesh = PlaneMesh.new()
 	plane.size = size
 	_mesh(plane, _floor, Vector3(size.x * 0.5, 0.0, size.y * 0.5))
 	# The rim of the slab on the open sides.
 	var earth: ShaderMaterial = _apron_material(size)
 	_block(Vector3(0.0, -DEPTH, 0.0), Vector3(size.x, -0.01, size.y), earth)
+
+
+## Check-in belts for the shader: where they are and which way they go.
+func _doors() -> PackedVector3Array:
+	var doors: PackedVector3Array = PackedVector3Array()
+	for source: int in _airport.source_count():
+		var at: Vector2 = Vector2(Floors.flat(_airport.source_cell(source))) + Vector2(0.5, 0.5)
+		if Floors.of(_airport.source_cell(source)) == 0:
+			doors.append(Vector3(at.x, at.y, -1.0 if _airport.is_east(source) else 1.0))
+	while doors.size() < MOST_GATES:
+		doors.append(Vector3(-100.0, -100.0, 1.0))
+	return doors
+
+
+## The pieces of land downstairs, each with a frieze of its own.
+func _rooms() -> PackedVector4Array:
+	var rooms: PackedVector4Array = PackedVector4Array()
+	var parcels: Array = _airport.map["parcels"]
+	for parcel: Dictionary in parcels:
+		var area: Rect2 = Fields.area(Fields.list(parcel, "area"))
+		if Floors.of(Vector2i(area.position)) == 0:
+			rooms.append(Vector4(area.position.x, area.position.y, area.size.x, area.size.y))
+	rooms.resize(MOST_GATES)
+	return rooms
+
+
+## The number of every gate, large on the floor where its lane ends.
+func _paint_gate_numbers() -> void:
+	var paint: ShaderMaterial = Materials.fresh("floor_paint")
+	paint.set_shader_parameter("paint", _look.color("lane_letters", "floor"))
+	for stand: int in _airport.stand_count():
+		var number: TextMesh = TextMesh.new()
+		number.text = str(stand + 1)
+		number.font = Prop.get_font()
+		number.font_size = 128
+		number.pixel_size = NUMBER_HEIGHT / 128.0
+		number.depth = 0.0
+		var cell: Vector2 = Vector2(_airport.chute_cell(stand))
+		var at: Vector3 = Vector3(cell.x + 0.5, PAINT_ABOVE, cell.y + NUMBER_AWAY)
+		_mesh(number, paint, at).rotation_degrees.x = -90.0
 
 
 ## The emblem lies in the middle of the land the airport starts with.
@@ -254,22 +305,34 @@ func _fence(parcel: Dictionary) -> void:
 	price.modulate = Color(Palette.ACCENT, 0.85)
 	price.rotation_degrees.x = -90.0
 	var price_tag: Rect2 = Rect2(middle, Vector2.ZERO).grow_individual(4.5, 2.2, 4.5, 2.2)
-	var clutter: Array[Transform3D] = []
-	for step: int in int(area.get_area() / FIELDS_PER_LEFTOVER):
-		var at: Vector2 = (
-			area.position
-			+ Vector2(
-				fposmod(3.7 + step * 7.3, area.size.x - 2.0) + 1.0,
-				fposmod(2.9 + step * 3.1, area.size.y - 2.0) + 1.0
-			)
+	_scatter_leftovers(home, area, price_tag)
+
+
+## What the last owner left behind lies in heaps, with bare ground between them.
+func _scatter_leftovers(home: Node3D, area: Rect2, price_tag: Rect2) -> void:
+	var places: Array[Array] = []
+	for model: String in _look.leftovers:
+		var none: Array[Transform3D] = []
+		places.append(none)
+	for heap: int in int(area.get_area() / FIELDS_PER_HEAP):
+		# Steps that never fall into rows.
+		var share: Vector2 = Vector2(
+			fposmod(0.5 + heap * 0.7549, 1.0), fposmod(0.5 + heap * 0.5698, 1.0)
 		)
-		if not price_tag.has_point(at):
-			clutter.append(Prop.turned(Vector3(at.x, 0.0, at.y), step * 47.0))
-	for index: int in _look.leftovers.size():
-		var mine: Array[Transform3D] = []
-		for place: int in range(index, clutter.size(), _look.leftovers.size()):
-			mine.append(clutter[place])
-		Prop.many(home, _look.leftovers[index], mine)
+		var middle: Vector2 = (
+			area.position + Vector2.ONE * 2.0 + share * (area.size - Vector2.ONE * 4.0)
+		)
+		if price_tag.grow(1.0).has_point(middle):
+			continue
+		for part: int in HEAP:
+			var turn: float = heap * 71.0 + part * 360.0 / HEAP
+			var at: Vector2 = middle + Vector2.from_angle(deg_to_rad(turn)) * HEAP_REACH
+			var kind: int = (heap * 3 + part) % places.size()
+			places[kind].append(Prop.turned(Vector3(at.x, 0.0, at.y), turn + part * 31.0))
+	for kind: int in places.size():
+		var mine: Array[Transform3D] = places[kind]
+		if not mine.is_empty():
+			Prop.many(home, _look.leftovers[kind], mine)
 
 
 func _block(from: Vector3, to: Vector3, material: Material) -> void:
@@ -278,9 +341,10 @@ func _block(from: Vector3, to: Vector3, material: Material) -> void:
 	_mesh(box, material, (from + to) * 0.5)
 
 
-func _mesh(mesh: Mesh, material: Material, at: Vector3) -> void:
+func _mesh(mesh: Mesh, material: Material, at: Vector3) -> MeshInstance3D:
 	var node: MeshInstance3D = MeshInstance3D.new()
 	node.mesh = mesh
 	node.material_override = material
 	node.position = at
 	add_child(node)
+	return node
