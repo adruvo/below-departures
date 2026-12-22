@@ -4,8 +4,10 @@ shader_type spatial;
 
 #include "surface.gdshaderinc"
 #include "overlay.gdshaderinc"
+#include "aurora.gdshaderinc"
 
-uniform vec4 stands[8];
+// Unused ones are zero.
+uniform vec4 stands[24];
 uniform int stand_count = 0;
 uniform float taxiway = -17.0;
 // West edge of the concrete and south wall of the terminal.
@@ -24,6 +26,15 @@ uniform float wet = 0.0;
 // North of this line there is water.
 uniform float water_from = -1000.0;
 uniform vec3 water_color : source_color = vec3(0.1, 0.3, 0.4);
+// How much of the water is a sheet of ice, and how much snow the wind drives over the ground.
+uniform float frozen = 0.0;
+uniform float blowing = 0.0;
+// How much of a city on the far side glitters on the water at night.
+uniform float city = 0.0;
+// Northern lights over the land, see AuroraView.
+uniform float aurora = 0.0;
+uniform vec3 aurora_low : source_color = vec3(0.2, 1.0, 0.6);
+uniform vec3 aurora_high : source_color = vec3(0.6, 0.3, 1.0);
 // Floor of the terminal, in tiles or in planks.
 uniform vec3 hall_low : source_color;
 uniform vec3 hall_high : source_color;
@@ -42,11 +53,32 @@ float line(float distance_to, float half_width) {
 	return 1.0 - smoothstep(half_width - soft, half_width + soft, abs(distance_to));
 }
 
+// Plates of ice: x is a number for each plate, y the distance to the crack around it.
+vec2 plates(vec2 spot) {
+	vec2 cell = floor(spot);
+	float nearest = 8.0;
+	float second = 8.0;
+	float plate = 0.0;
+	for (int step = 0; step < 9; step++) {
+		vec2 other = cell + vec2(float(step % 3 - 1), float(step / 3 - 1));
+		float far = length(other + 0.15 + 0.7 * vec2(even_hash(other), even_hash(other + 17.0)) - spot);
+		if (far < nearest) {
+			second = nearest;
+			nearest = far;
+			plate = even_hash(other + 5.0);
+		} else {
+			second = min(second, far);
+		}
+	}
+	return vec2(plate, second - nearest);
+}
+
 void fragment() {
 	vec2 spot = at.xz;
 	float cloud = noise(spot * 0.4) * 0.5 + noise(spot * 2.1) * 0.3 + noise(spot * 17.0) * 0.2;
 	vec3 color;
 	float rough = 0.88;
+	vec3 glow = vec3(0.0);
 	bool indoors = spot.x < 0.0 && spot.y > terminal.y && spot.x > terminal.x;
 	if (facing.y < 0.5) {
 		// The cut through the ground: slab, gravel, clay, stones.
@@ -77,6 +109,9 @@ void fragment() {
 		vec3 paint_color = vec3(0.85, 0.5, 0.02);
 		for (int index = 0; index < stand_count; index++) {
 			vec2 local = spot - stands[index].xy;
+			if (abs(local.x) > 5.0 || stands[index].x == 0.0) {
+				continue;
+			}
 			float inside = step(taxiway, spot.y) * step(spot.y, -2.4);
 			paint = max(paint, line(local.x, 0.07) * inside);
 			paint = max(paint, line(length(local - vec2(0.0, -4.2)) - 0.32, 0.05));
@@ -93,6 +128,9 @@ void fragment() {
 		concrete = mix(concrete, vec3(0.75), road * step(0.0, spot.x));
 		// The wind leaves snow in long drifts, and wheels keep the way to the stands free.
 		float drift = noise(spot * vec2(0.22, 0.75)) * 0.65 + noise(spot * vec2(0.9, 2.6)) * 0.35;
+		if (blowing > 0.0) {
+			drift = even_noise(spot * vec2(0.22, 0.75)) * 0.65 + even_noise(spot * vec2(0.9, 2.6)) * 0.35;
+		}
 		concrete = mix(concrete, cover_color, smoothstep(1.02 - cover, 1.16 - cover, drift + 0.25 * joint));
 		float puddle = smoothstep(1.0 - 0.5 * wet, 1.2 - 0.5 * wet, noise(spot * 0.6 + 3.0)) * step(0.01, wet);
 		concrete *= 1.0 - 0.45 * puddle - 0.15 * wet;
@@ -109,15 +147,51 @@ void fragment() {
 		float water = smoothstep(0.0, 0.08, shore);
 		float swell = noise(spot * vec2(0.9, 2.4) + vec2(view_time * 0.25, view_time * 0.4));
 		float ripple = noise(spot * vec2(3.0, 7.0) - vec2(view_time * 0.5, view_time * 0.2));
+		if (city > 0.0) {
+			swell = even_noise(spot * vec2(0.9, 2.4) + vec2(view_time * 0.25, view_time * 0.4));
+			ripple = even_noise(spot * vec2(3.0, 7.0) - vec2(view_time * 0.5, view_time * 0.2));
+		}
 		vec3 sea = mix(water_color * 1.35, water_color * 0.8, smoothstep(0.0, 4.0, shore)) * (0.75 + 0.5 * swell);
 		sea += (0.2 + water_color) * smoothstep(0.78, 0.95, ripple * 0.6 + swell * 0.5);
 		sea = mix(sea, vec3(0.9), smoothstep(0.32, 0.12, shore) * (0.45 + 0.55 * ripple));
+		float sea_rough = 0.12 + 0.2 * ripple;
+		if (frozen > 0.0 && water > 0.0) {
+			vec2 bent = spot * vec2(0.2, 0.3) + 0.35 * even_noise(spot * 0.7);
+			vec2 plate = plates(bent);
+			float crack = smoothstep(0.05, 0.015, plate.y);
+			float ridge = smoothstep(0.17, 0.05, plate.y) * (1.0 - crack);
+			float dusting = smoothstep(0.3, 0.75, even_noise(spot * vec2(0.3, 0.9) + 9.0) * 0.6 + plate.x * 0.55);
+			vec3 ice = mix(water_color * (0.75 + 0.6 * plate.x), cover_color, max(dusting * 0.85, ridge * 0.8));
+			ice = mix(ice, water_color * 0.16, crack);
+			sea = mix(sea, ice, frozen);
+			sea_rough = mix(sea_rough, mix(0.12, 0.8, dusting), frozen);
+		}
+		if (city > 0.0 && water > 0.0) {
+			// Each lamp over there draws a long line towards the eye, broken up by the waves.
+			float bent = spot.x * 1.25 + 0.22 * sin(spot.y * 2.3 + view_time * 0.9) + 0.12 * sin(spot.y * 5.1 - view_time * 1.3);
+			float lane = floor(bent);
+			float across = (fract(bent) - 0.5) * 2.0;
+			float lit = pow(even_hash(vec2(lane, 2.0)), 3.0);
+			float broken = smoothstep(0.42, 0.7, even_noise(vec2(bent * 1.3 + lane * 7.0, spot.y * 4.5 - view_time * 0.7)));
+			float reach = mix(5.0, 16.0, even_hash(vec2(lane, 6.0)));
+			vec3 tint = mix(vec3(1.0, 0.6, 0.2), vec3(0.4, 0.6, 1.0), step(0.78, even_hash(vec2(lane, 9.0))));
+			glow += tint * lit * exp(-across * across * 7.0) * (0.12 + 0.88 * broken) * smoothstep(17.0 - reach, 19.0, shore) * 2.2 * city * night * water;
+		}
 		color = mix(color, sea, water);
-		rough = mix(rough, 0.12 + 0.2 * ripple, water);
+		rough = mix(rough, sea_rough, water);
+		if (blowing > 0.0) {
+			// Long veils of snow run over the ground, close to it.
+			vec2 wind = vec2(spot.x * 0.28 - view_time * 0.85, spot.y * 1.5 + 0.8 * sin(spot.x * 0.21 + view_time * 0.13));
+			float veil = smoothstep(0.52, 0.86, even_noise(wind) * 0.65 + even_noise(wind * vec2(2.3, 2.1) + 5.0) * 0.35);
+			color = mix(color, cover_color, veil * blowing);
+		}
+		if (aurora > 0.0 && night > 0.0) {
+			glow += color * aurora_shine(spot, aurora_low, aurora_high) * aurora * night;
+		}
 	}
-	vec3 glow = vec3(0.0);
 	turn_grey(color, glow);
 	ALBEDO = color;
+	EMISSION = glow;
 	ROUGHNESS = rough;
 	SPECULAR = 0.4;
 }

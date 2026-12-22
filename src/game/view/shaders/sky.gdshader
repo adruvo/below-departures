@@ -7,6 +7,10 @@ uniform vec3 high_day : source_color;
 uniform vec3 low_day : source_color;
 uniform vec3 low_dusk : source_color;
 uniform vec3 table_day : source_color;
+// Northern lights: a green shine in everything that mirrors the sky, and on the table.
+uniform float aurora = 0.0;
+uniform vec3 aurora_low : source_color = vec3(0.2, 1.0, 0.6);
+uniform vec3 aurora_high : source_color = vec3(0.6, 0.3, 1.0);
 
 void sky() {
 	float up = EYEDIR.y;
@@ -25,5 +29,11 @@ void sky() {
 	ground *= 1.0 + 0.35 * line * smoothstep(0.1, 0.5, -up);
 	vec3 color = mix(low, high, smoothstep(0.0, 0.6, up));
 	color = mix(color, ground, smoothstep(0.02, -0.5, up));
+	if (aurora > 0.0) {
+		float band = up - 0.34 - 0.1 * sin(atan(EYEDIR.x, EYEDIR.z) * 3.0);
+		vec3 veil = aurora_low * exp(-band * band * 60.0) + aurora_high * 0.5 * exp(-(band - 0.2) * (band - 0.2) * 40.0);
+		float mirrored = exp(-pow(up + 0.55 + 0.12 * sin(EYEDIR.x * 7.0), 2.0) * 14.0);
+		color += (veil + aurora_low * 0.025 * mirrored) * aurora * (1.0 - day);
+	}
 	COLOR = color;
 }

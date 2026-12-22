@@ -7,6 +7,8 @@ const LEVEL: float = 5.0
 const MOON: Color = Color(0.5, 0.62, 1.0)
 const SUNRISE: float = 5.6
 const SUNSET: float = 20.3
+## How high the sun stands at noon, unless the look of the airport says more.
+const HIGHEST: float = 58.0
 ## Fog lies upstairs, the machine below stays clear. How much
 ## denser it gets per unit of height, and how fast it comes.
 const FOG_DENSITY: float = -0.14
@@ -30,6 +32,8 @@ var _pit: LampView = LampView.new()
 var _hour: float = -1.0
 var _fog: float = 0.0
 var _apron_lamps: Array[SpotLight3D] = []
+## Only where there are northern lights.
+var _aurora: AuroraView
 
 
 func _ready() -> void:
@@ -75,6 +79,10 @@ func set_up(size: Vector2i, stands: Array[Vector2i], look: AirportLook) -> void:
 	look.dress(_sky, "sky")
 	add_child(_pit)
 	_pit.set_up(size, look)
+	if look.number("aurora", "land", 0.0) > 0.0:
+		_aurora = AuroraView.new()
+		add_child(_aurora)
+		_aurora.set_up(size.x, look)
 	for stand: Vector2i in stands:
 		var spot: SpotLight3D = SpotLight3D.new()
 		spot.light_color = Color(1.0, 0.93, 0.8)
@@ -116,12 +124,15 @@ func show_hour(hour: float) -> void:
 	if hour == _hour:
 		return
 	_hour = hour
-	var course: float = inverse_lerp(SUNRISE, SUNSET, hour)
+	var course: float = inverse_lerp(
+		_look.number("sunrise", "light", SUNRISE), _look.number("sunset", "light", SUNSET), hour
+	)
 	var height: float = sin(clampf(course, 0.0, 1.0) * PI)
 	var day: float = smoothstep(0.0, 0.25, height)
 	# The sun goes round the open side of the pit, so that the walls never shade the machine.
 	var side: float = lerpf(100.0, -25.0, clampf(course, 0.0, 1.0))
-	_sun.rotation_degrees = Vector3(-lerpf(24.0, 58.0, height), side, 0.0)
+	var highest: float = _look.number("highest", "light", HIGHEST)
+	_sun.rotation_degrees = Vector3(-lerpf(minf(24.0, highest), highest, height), side, 0.0)
 	var sunlight: Color = _look.color("low", "light").lerp(
 		_look.color("noon", "light"), smoothstep(0.1, 0.6, height)
 	)
@@ -135,6 +146,8 @@ func show_hour(hour: float) -> void:
 	_sky.set_shader_parameter("dusk", (1.0 - smoothstep(0.1, 0.5, height)) * day)
 	RenderingServer.global_shader_parameter_set(&"night", 1.0 - day)
 	_pit.show_day(day)
+	if _aurora != null:
+		_aurora.show_day(day)
 	for spot: SpotLight3D in _apron_lamps:
 		spot.light_energy = lerpf(9.0, 0.0, day)
 		spot.visible = day < 0.98

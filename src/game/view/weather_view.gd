@@ -23,6 +23,22 @@ const KINDS: Dictionary[String, Dictionary] = {
 	},
 }
 
+## Fine snow in a steady wind: it crosses the picture instead of falling, and never settles.
+const DRIFTS: Dictionary[String, Dictionary] = {
+	"drift":
+	{
+		"size": Vector2(0.052, 0.052),
+		"per_field": 5.0,
+		"speed": 2.6,
+		"seconds": 4.0,
+		"color": Color(1.0, 1.0, 1.0, 0.95)
+	},
+}
+const STEAM_COLOR: Color = Color(0.94, 0.97, 1.0, 0.5)
+const STEAM_SIZE: float = 1.5
+const STEAM_SECONDS: float = 5.0
+const STEAM_PUFFS: int = 22
+
 const MIST_FIELDS: float = 7.0
 const MIST_SIZE: float = 9.0
 const MIST_SECONDS: float = 16.0
@@ -30,6 +46,7 @@ const MIST_COLOR: Color = Color(0.86, 0.89, 0.92, 0.34)
 
 var _flakes: Array[GPUParticles3D] = []
 var _mist: GPUParticles3D
+var _steam: Array[GPUParticles3D] = []
 
 
 ## `west` and `north` are how far the ground upstairs reaches from the corner of the pit.
@@ -38,6 +55,29 @@ func set_up(kind: String, size: Vector2, west: float, north: float) -> void:
 	_mist = _drifting(apron)
 	if KINDS.has(kind):
 		_flakes.append(_falling(KINDS[kind], apron))
+	elif DRIFTS.has(kind):
+		_flakes.append(_blowing(DRIFTS[kind], apron))
+
+
+## Steam over everything in the scenery that has a hot pipe: `steam` is the place of its mouth in
+## the space of the model. `width` is the size of the pit.
+func add_steam(scenery: Array, width: float) -> void:
+	for thing: Dictionary in scenery:
+		if not thing.has("steam"):
+			continue
+		var at: Array = Fields.list(thing, "at")
+		var x: float = at[0]
+		var z: float = at[1]
+		if str(thing["from"]) == "east":
+			x += width
+		var mouth: Array = Fields.list(thing, "steam")
+		var along: float = mouth[0]
+		var height: float = mouth[1]
+		var aside: float = mouth[2]
+		var stand: Transform3D = Prop.turned(
+			Vector3(x, DayLight.LEVEL, z), Fields.number(thing, "turn")
+		)
+		_steam.append(_rising(stand * Vector3(along, height, aside)))
 
 
 ## Clouds of fog creep over the apron.
@@ -49,6 +89,8 @@ func show_mist(is_foggy: bool) -> void:
 func move(pace: float) -> void:
 	for flakes: GPUParticles3D in _flakes:
 		flakes.speed_scale = minf(pace, 2.0)
+	for steam: GPUParticles3D in _steam:
+		steam.speed_scale = minf(pace, 2.0)
 	_mist.speed_scale = clampf(pace, 0.0, 2.0)
 
 
@@ -82,6 +124,80 @@ func _drifting(area: Rect2) -> GPUParticles3D:
 	return mist
 
 
+func _rising(from: Vector3) -> GPUParticles3D:
+	var course: ParticleProcessMaterial = ParticleProcessMaterial.new()
+	course.direction = Vector3(0.35, 1.0, 0.0)
+	course.spread = 9.0
+	course.gravity = Vector3(0.22, 0.0, 0.0)
+	course.initial_velocity_min = 0.8
+	course.initial_velocity_max = 1.3
+	course.scale_min = 0.7
+	course.scale_max = 1.3
+	course.scale_curve = SoftPuff.fading(PackedVector2Array([Vector2(0.0, 0.3), Vector2(1.0, 1.9)]))
+	course.alpha_curve = SoftPuff.come_and_go()
+	var steam: GPUParticles3D = GPUParticles3D.new()
+	steam.amount = STEAM_PUFFS
+	steam.lifetime = STEAM_SECONDS
+	steam.preprocess = STEAM_SECONDS
+	steam.process_material = course
+	steam.draw_pass_1 = SoftPuff.mesh(STEAM_SIZE, STEAM_COLOR)
+	steam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	steam.position = from
+	steam.visibility_aabb = AABB(Vector3(-3.0, -1.0, -3.0), Vector3(9.0, 10.0, 6.0))
+	add_child(steam)
+	return steam
+
+
+func _blowing(kind: Dictionary, area: Rect2) -> GPUParticles3D:
+	var speed: float = Fields.number(kind, "speed")
+	var seconds: float = Fields.number(kind, "seconds")
+	var way: float = speed * seconds
+	var course: ParticleProcessMaterial = ParticleProcessMaterial.new()
+	course.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	course.emission_box_extents = Vector3((area.size.x - way) * 0.5, 3.6, area.size.y * 0.5)
+	course.direction = Vector3(1.0, -0.12, 0.05)
+	course.spread = 7.0
+	course.gravity = Vector3.ZERO
+	course.initial_velocity_min = speed * 0.55
+	course.initial_velocity_max = speed
+	course.scale_min = 0.6
+	course.scale_max = 1.5
+	course.turbulence_enabled = true
+	course.turbulence_noise_strength = 0.6
+	course.turbulence_noise_scale = 6.0
+	course.turbulence_influence_min = 0.02
+	course.turbulence_influence_max = 0.08
+	course.alpha_curve = SoftPuff.come_and_go()
+	var flakes: GPUParticles3D = GPUParticles3D.new()
+	flakes.amount = int(area.get_area() * Fields.number(kind, "per_field"))
+	flakes.lifetime = seconds
+	flakes.preprocess = seconds
+	flakes.process_material = course
+	flakes.draw_pass_1 = _flake(kind)
+	flakes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var middle: Vector2 = area.get_center()
+	flakes.position = Vector3(middle.x - way * 0.4, DayLight.LEVEL + 3.8, middle.y)
+	flakes.visibility_aabb = AABB(
+		Vector3(-area.size.x * 0.5, -5.0, -area.size.y * 0.5),
+		Vector3(area.size.x + way, 11.0, area.size.y)
+	)
+	add_child(flakes)
+	return flakes
+
+
+func _flake(kind: Dictionary) -> QuadMesh:
+	var flake: QuadMesh = QuadMesh.new()
+	flake.size = kind["size"]
+	var paint: StandardMaterial3D = StandardMaterial3D.new()
+	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	paint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	paint.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
+	paint.vertex_color_use_as_albedo = DRIFTS.values().has(kind)
+	paint.albedo_color = kind["color"]
+	flake.material = paint
+	return flake
+
+
 func _falling(kind: Dictionary, area: Rect2) -> GPUParticles3D:
 	var speed: float = Fields.number(kind, "speed")
 	var drift: float = Fields.number(kind, "drift")
@@ -93,20 +209,12 @@ func _falling(kind: Dictionary, area: Rect2) -> GPUParticles3D:
 	course.gravity = Vector3.ZERO
 	course.initial_velocity_min = speed * 0.8
 	course.initial_velocity_max = speed * 1.2
-	var flake: QuadMesh = QuadMesh.new()
-	flake.size = kind["size"]
-	var paint: StandardMaterial3D = StandardMaterial3D.new()
-	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	paint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	paint.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
-	paint.albedo_color = kind["color"]
-	flake.material = paint
 	var flakes: GPUParticles3D = GPUParticles3D.new()
 	flakes.amount = int(area.get_area() * Fields.number(kind, "per_field"))
 	flakes.lifetime = ABOVE / speed
 	flakes.preprocess = flakes.lifetime
 	flakes.process_material = course
-	flakes.draw_pass_1 = flake
+	flakes.draw_pass_1 = _flake(kind)
 	flakes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var middle: Vector2 = area.get_center()
 	flakes.position = Vector3(middle.x, DayLight.LEVEL + ABOVE, middle.y)

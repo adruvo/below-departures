@@ -71,6 +71,7 @@ func set_up(new_airport: Airport) -> void:
 	_crew.set_up(airport, decor)
 	add_child(_weather)
 	_weather.set_up(look.word("weather"), Vector2(airport.size), GroundView.WEST, ground.depth())
+	_weather.add_steam(look.scenery(), airport.size.x)
 	add_child(mishaps)
 	add_child(trouble)
 	trouble.set_up(airport)

@@ -88,6 +88,15 @@ cross the border through `convert.rs`. A rule in there is in the wrong crate.
   landscape, colours and values for the shaders of floor, ground and sky, light and weather. No view
   names a wall or a lamp itself. A model `alpine/lamp` is `lamp` in `alpine.glb`, so that an airport
   loads only its own file. A new airport needs a look, not code; `airport_look_test.gd` checks it.
+- Bags are the only strong color in the hall. `calm()` in `art/blender/forms.py` takes saturation out of
+  everything near the floor and gives it back towards the top of the walls; signs are added after it. The
+  floor and the light of the lamps of an airport stay pale for the same reason. The four piers of Meridian
+  differ by letter, by the form of the marks on the wall and by their light, not only by color.
+- A look can ask for more than its models: `aurora` (northern lights, `AuroraView` and `aurora.gdshaderinc`,
+  in land and sky), `frozen` and `blowing` (ice on the water, snow that drifts over the ground), `city`
+  (lights of a city on the water), `inlay` (lines in floor pattern 11), `sunrise`, `sunset` and `highest`
+  (the way of the sun), weather `drift`, and `steam` (place of the outlet: along, up, aside) of a thing in the
+  scenery. Without them everything looks as before.
 - `DecorView` puts things on free fields of the player's own hall, so that it never looks bare. They
   mean nothing to the rules and make way for every part.
 - `Materials`, `ModelLibrary` and `Prop` are the only places that load models and shaders.
