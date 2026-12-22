@@ -129,8 +129,12 @@ impl World {
         for id in left {
             let bag = self.bags.remove(id);
             self.flights.get_mut(bag.flight).lost += 1;
-            let event =
-                Event::Lost { flight: bag.flight, reason: Loss::LeftBehind, cell: Cell::default() };
+            let event = Event::Lost {
+                flight: bag.flight,
+                reason: Loss::LeftBehind,
+                cell: Cell::default(),
+                kept: bag.kept,
+            };
             self.books.digest(&self.content, &event);
             self.events.push(event);
         }

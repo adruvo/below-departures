@@ -15,6 +15,12 @@ func test_every_reason_has_its_advice() -> void:
 		assert_bool(TipText.has_place(tip)).is_false()
 
 
+func test_bags_that_waited_too_long_point_at_their_tower() -> void:
+	var tip: Dictionary = {"about": "kept", "bags": 190, "cell": [11, 17]}
+	assert_str(TipText.sentence(tip)).contains("190").contains(tr("LEAD_TITLE"))
+	assert_vector(TipText.place(tip)).is_equal(Vector2i(11, 17))
+
+
 func test_a_medal_names_the_next_level_and_a_quiet_belt() -> void:
 	var tip: Dictionary = {
 		"about": "medal",

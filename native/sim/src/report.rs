@@ -25,6 +25,9 @@ pub struct Tally {
     pub special: BTreeSet<BagKind>,
     #[serde(default)]
     pub places: Vec<LossPlace>,
+    /// Bags that came too late or not at all, by the rack or tower that had kept them until the gate was open.
+    #[serde(default)]
+    pub kept: Vec<(Cell, u32)>,
 }
 
 /// Bags that were lost for one reason in one place.
@@ -41,6 +44,13 @@ impl Tally {
         match self.places.iter_mut().find(known) {
             Some(place) => place.bags += 1,
             None => self.places.push(LossPlace { reason, cell, bags: 1 }),
+        }
+    }
+
+    pub fn kept_by(&mut self, store: Cell) {
+        match self.kept.iter_mut().find(|(cell, _)| *cell == store) {
+            Some((_, bags)) => *bags += 1,
+            None => self.kept.push((store, 1)),
         }
     }
 }
@@ -90,6 +100,9 @@ pub struct Report {
     pub goal_is_new: bool,
     #[serde(default)]
     pub places: Vec<LossPlace>,
+    /// See [`Tally::kept`].
+    #[serde(default)]
+    pub kept: Vec<(Cell, u32)>,
     /// The one thing worth improving, see [`Tip`].
     #[serde(default)]
     pub tip: Option<Tip>,

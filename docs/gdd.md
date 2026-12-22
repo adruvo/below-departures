@@ -65,7 +65,7 @@ stream would otherwise need a detour round the whole hall. **Several flights in 
 from the second airport on. Dragging a belt out of the side of another one puts a diverter there by
 itself, because that is what the player means.
 
-Racks and towers have one setting, the **lead**: let go so many seconds before the gate opens. A rule can
+Racks and towers have one setting, the **lead**: let go 4, 8, 12, 20 or 30 seconds before the gate opens. A rule can
 also name a **gate** instead of flights, then it follows the board. Where the tower calls gates late the
 board shows "?" until it does. Why these rules exist and which machines win where is in
 [depth.md](depth.md).
@@ -134,8 +134,9 @@ Efficiency medals per airport (on time share, bags per hundred fields, energy pe
 only "+10% speed".
 
 The night report ends with **one thing for tomorrow**: the reason that cost the most money, or on a
-clean day the nearest medal with the numbers from here to there. Then the camera goes to that place and
-marks it. The medals show today's value and the next step every night, also before they count. They
+clean day the nearest medal with the numbers from here to there. Bags that came too late after a rack or
+tower had kept them until the gate was open point at that machine and its lead, not at a jam. Then the
+camera goes to that place and marks it. The medals show today's value and the next step every night, also before they count. They
 stand as cups in the departures hall, an empty pedestal is an open offer. A finished airport can be
 opened again at any time to earn the rest.
 
@@ -198,7 +199,7 @@ for all of those. Seed 1:
 | Costa Mirage, 16 days | 2,909 / 9,435 / 15,110 / 20,024 | land 1, land 2, `new_gate`, `express_cart`, `water_slide` | 4 for 27,000 | 30% |
 | Old Harbour City, 13 days | 2,186 / 3,535 / 4,997 / 13,644 | land 2, land 3, `carousel` | 3 for 11,000 | 56% |
 | Fogmoor International, 16 days | 2,496 / 4,614 / 16,623 / 15,955 | land 1, land 2, `radar`, `new_gate`, `flap_board` | 6 for 42,000 | 39% |
-| Dune Gate Hub, 17 days | 8,492 / 22,608 / 32,106 / 33,428 | land 1, `new_gate`, `tug_crew`, `courtyard` | 4 for 44,000 | 27% |
+| Dune Gate Hub, 17 days | 9,094 / 23,210 / 18,708 / 34,030 | land 1, `new_gate`, `tug_crew`, `courtyard` | 4 for 44,000 | 28% |
 | Aurora North, 15 days | 10,004 / 16,696 / 23,582 / 21,633 | land 1, `well`, `greenhouse`, `new_gate` | 4 for 40,000 | 30% |
 | Meridian Intercontinental, 24 days | 19,489 / 19,317 / 60,001 / 108,444 | land 1, land 2, land 3, `dome_1`, `dome_2`, `dome_3` | 6 for 116,000 | 41% |
 

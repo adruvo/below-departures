@@ -8,6 +8,8 @@ use sim::grid::{Area, Cell, Dir};
 use sim::part::{Config, PartKind, PartSpec};
 use sim::planner;
 use sim::rule::Rule;
+use sim::tip::Tip;
+use sim::units::TICKS_PER_SECOND;
 use sim::world::World;
 use sim::{Command, CommandError};
 use std::sync::Arc;
@@ -65,6 +67,26 @@ fn a_tower_with_a_head_start_has_bags_at_the_gate_when_it_opens() {
         table.world.flights.now
     };
     assert!(first(Some(10)) + 60 < first(None));
+}
+
+/// The gate is open for too short a time to empty the tower through it.
+#[test]
+fn bags_that_a_tower_kept_too_long_point_at_the_tower() {
+    let tip = |lead| {
+        let mut content = bare();
+        for contract in &mut content.airport.contracts {
+            contract.flights.retain(|code| code == "PH");
+        }
+        let mut table = tower_table(content, lead);
+        table.world.flights.get_mut(0).close = 66 * TICKS_PER_SECOND;
+        table.run_day();
+        table.world.report().and_then(|report| report.tip.clone())
+    };
+    let Some(Tip::Kept { bags, cell }) = tip(None) else { panic!("{:?}", tip(None)) };
+    assert_eq!(cell, Cell::new(3, 8));
+    assert!(bags > 10, "{bags}");
+    // Nobody can be told to do what was done already.
+    assert!(!matches!(tip(Some(30)), Some(Tip::Kept { .. })));
 }
 
 #[test]

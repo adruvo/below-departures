@@ -810,3 +810,4 @@ WORK_HUSKY_YARD,Husky yard,Dvor pre psy
 WORK_HUSKY_YARD_TEXT,Fourteen dogs with an opinion about every departure.,"Štrnásť psov, čo majú názor na každý odlet."
 WORK_STAR_STATION,Star station,Hviezdna stanica
 WORK_STAR_STATION_TEXT,In winter it is night for ten weeks. Somebody should look up.,V zime je desať týždňov noc. Niekto by sa mal pozrieť hore.
+TIP_KEPT,"{bags} bags waited in a store until their gate was open, and then the way was too long. Click that store and pick more seconds under ""Let bags go early"".","V sklade čakalo na otvorenie východu a potom nestihlo: {bags} ks. Klikni na ten sklad a pod ""Púšťať skôr"" vyber viac sekúnd."

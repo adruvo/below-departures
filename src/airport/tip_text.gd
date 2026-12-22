@@ -7,6 +7,8 @@ static func sentence(tip: Dictionary) -> String:
 	if tip["about"] == "loss":
 		var key: String = "TIP_LOSS_" + str(tip["reason"]).to_upper()
 		return _tr(key).format({"bags": Fields.whole(tip, "bags")})
+	if tip["about"] == "kept":
+		return _tr("TIP_KEPT").format({"bags": Fields.whole(tip, "bags")})
 	var medal: String = str(tip["medal"]).to_upper()
 	var words: Dictionary = {
 		"medal": _tr("MEDAL_LEVEL_%d" % Fields.whole(tip, "level")),

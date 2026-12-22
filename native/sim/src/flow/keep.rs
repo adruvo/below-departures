@@ -10,7 +10,7 @@ use crate::node::{
     CART_BAGS, CART_GAP_TICKS, CART_WAIT_TICKS, Cart, GOODS_BAGS, GOODS_TICKS, GOODS_WAIT_TICKS,
     Stowed, TOWER_BAGS, TOWER_TICKS,
 };
-use crate::part::{OUT_FRONT, PartId, PartKind};
+use crate::part::{LONG_LEAD, OUT_FRONT, PartId, PartKind};
 use crate::units::{LONGEST_BAG, SPEED_CART, TILE};
 
 /// Carts keep this distance.
@@ -83,18 +83,19 @@ impl Flow<'_> {
             })
             .map(|(index, _)| index);
         if let Some(index) = due
-            && self.put_out(id, index)
+            && let Some(bag) = self.put_out(id, index)
         {
+            self.note_kept(id, bag);
             self.layout.part_mut(id).node.away = TOWER_TICKS;
             self.note(id, MotionKind::Released);
         }
     }
 
     /// Puts a bag from inside a machine onto the belt behind it, when that has room.
-    fn put_out(&mut self, id: PartId, index: usize) -> bool {
-        let Some(line) = self.lane(id, OUT_FRONT) else { return false };
+    fn put_out(&mut self, id: PartId, index: usize) -> Option<BagId> {
+        let line = self.lane(id, OUT_FRONT)?;
         if self.room(line, LONGEST_BAG) < 0 || self.overhang(LineEnd::Node(id), LONGEST_BAG) > 0 {
-            return false;
+            return None;
         }
         let Stowed { bag, .. } = self.layout.part_mut(id).node.stock.remove(index);
         let (length, nature) = (self.bags.get(bag).length, self.nature(bag));
@@ -102,7 +103,7 @@ impl Flow<'_> {
         line.push(bag, length, 0, nature);
         line.from = NO_LINE;
         self.heat.count(self.layout, self.network.line(self.layout.part(id).lines[OUT_FRONT]));
-        true
+        Some(bag)
     }
 
     fn unload(&mut self, id: PartId) {
@@ -188,5 +189,17 @@ impl Flow<'_> {
     pub(super) fn must_wait(&self, bag: BagId, lead: u32) -> bool {
         let bag = self.bags.get(bag);
         bag.read && self.flights.is_waiting(bag.flight, lead)
+    }
+
+    /// Remembers on a bag that came before its gate and leaves a store after it: when that bag is
+    /// late, this is where its time went.
+    pub(super) fn note_kept(&mut self, store: PartId, bag: BagId) {
+        let spec = &self.layout.part(store).spec;
+        let details = self.bags.get(bag);
+        let flight = self.flights.get(details.flight);
+        if details.born < flight.open && self.flights.now >= flight.open && spec.lead() < LONG_LEAD
+        {
+            self.bags.get_mut(bag).kept = Some(spec.cell);
+        }
     }
 }

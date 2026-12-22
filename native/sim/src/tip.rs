@@ -34,6 +34,9 @@ pub enum Tip {
     /// Most of the damage has this reason. `cell` is where to look: the place where it happened,
     /// or the worst jam when bags came too late.
     Loss { reason: Loss, bags: u32, cell: Option<Cell> },
+    /// Most of the bags that ran out of time had waited in a rack or tower until their gate was open.
+    /// `cell` is the one that kept the most.
+    Kept { bags: u32, cell: Cell },
     /// The nearest medal. `value` has to become `goal` for the next `level`.
     Medal {
         medal: Medal,
@@ -81,11 +84,26 @@ fn loss(world: &World, report: &Report) -> Option<Tip> {
     let weight = |reason: Loss, bags: u32| bags * reason.weight();
     let (reason, bags) =
         report.losses.iter().max_by_key(|(reason, bags)| weight(**reason, **bags))?;
+    if matches!(reason, Loss::Late | Loss::LeftBehind)
+        && let Some(tip) = kept(report)
+    {
+        return Some(tip);
+    }
     let cell = match reason {
         Loss::Late | Loss::LeftBehind => report.slowest.map(|(cell, _)| cell),
         _ => world.books.worst_place(*reason),
     };
     Some(Tip::Loss { reason: *reason, bags: *bags, cell })
+}
+
+/// More than half of the bags that ran out of time have to come from there, otherwise a jam is to
+/// blame.
+fn kept(report: &Report) -> Option<Tip> {
+    let lost = |reason: Loss| report.losses.get(&reason).copied().unwrap_or(0);
+    let late = lost(Loss::Late) + lost(Loss::LeftBehind);
+    let bags: u32 = report.kept.iter().map(|(_, bags)| bags).sum();
+    let most = report.kept.iter().max_by_key(|(cell, bags)| (*bags, std::cmp::Reverse(*cell)))?;
+    (bags * 2 > late).then_some(Tip::Kept { bags, cell: most.0 })
 }
 
 /// Medals below gold with the next level, the value of the day and the one to reach. The nearest

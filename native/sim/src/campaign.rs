@@ -127,10 +127,13 @@ impl Books {
                 self.today.income += content.airport.fee;
                 self.money += content.airport.fee;
             }
-            Event::Lost { reason, cell, .. } => {
+            Event::Lost { reason, cell, kept, .. } => {
                 let fine = content.airport.fee * reason.weight();
                 *self.today.losses.entry(*reason).or_insert(0) += 1;
                 self.today.lost_at(*reason, *cell);
+                if let (Loss::Late | Loss::LeftBehind, Some(store)) = (reason, kept) {
+                    self.today.kept_by(*store);
+                }
                 let paid = fine.min(self.money);
                 self.today.fines += paid;
                 self.money -= paid;
@@ -208,6 +211,7 @@ impl Books {
             goal_reached,
             goal_is_new,
             places: today.places,
+            kept: today.kept,
             tip: None,
         };
         self.report = Some(report.clone());

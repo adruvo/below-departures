@@ -75,6 +75,8 @@ pub enum Event {
         flight: u8,
         reason: Loss,
         cell: Cell,
+        /// See [`crate::bag::Bag::kept`].
+        kept: Option<Cell>,
     },
     /// Something spoiled a bag that travels on.
     Harmed {

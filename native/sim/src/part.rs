@@ -105,6 +105,8 @@ pub struct PartSpec {
 
 /// The longest time a store may let bags go before their gate opens.
 pub const LONGEST_LEAD: u32 = 60;
+/// From here on a longer lead is not what a machine needs.
+pub const LONG_LEAD: u32 = 30;
 
 impl PartKind {
     pub const ALL: [PartKind; 23] = [

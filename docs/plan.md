@@ -43,8 +43,10 @@ Done so far:
 Open:
 
 - the depth rules of [depth.md](depth.md) are in, with bots that prove them; nobody but bots has tried them
-- Dune Gate Hub uses a quarter of its floor even on the last day: the band between the loop and the yard is
-  the emptiest place of the late game
+- Dune Gate Hub uses 28% of its own floor even on the last day, most of the rest is the south-west
+- the lead of a tower decides Costa Mirage: with towers that wait for the gate the same machine loses 5% of
+  the bags every day and never reaches the goal. The night report names the tower since then; whether people
+  understand it is not known
 - the bot has money left over at the end of every airport. From Costa Mirage on more is for sale than it can
   pay, but whether people want those things is not known (gdd.md, "What is left to want")
 - the solver bot draws no way from a hall to a gate straight above it when nothing else goes there

@@ -3,6 +3,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::event::Loss;
+use crate::grid::Cell;
 
 pub type BagId = u32;
 
@@ -99,6 +100,10 @@ pub struct Bag {
     /// What spoiled it on the way. It travels on, but its owner will not be pleased.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub harm: Option<Loss>,
+    /// The rack or tower that kept it until its gate was open, although it can be told to let bags
+    /// go earlier.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub kept: Option<Cell>,
 }
 
 impl Bag {
@@ -119,6 +124,7 @@ impl Bag {
             pushes: 0,
             cold: 0,
             harm: None,
+            kept: None,
         }
     }
 }

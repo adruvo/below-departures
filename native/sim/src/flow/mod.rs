@@ -214,7 +214,7 @@ impl Flow<'_> {
             }
             Err(reason) => {
                 flight.lost += 1;
-                self.events.push(Event::Lost { flight: bag.flight, reason, cell });
+                self.events.push(Event::Lost { flight: bag.flight, reason, cell, kept: bag.kept });
                 if reason == Loss::Burst {
                     self.motions.push(Motion { cell, what: MotionKind::Harmed });
                 }

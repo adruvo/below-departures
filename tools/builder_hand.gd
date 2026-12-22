@@ -48,7 +48,9 @@ func build(whole_plan: Dictionary) -> int:
 				func(part: Dictionary) -> bool: return Floors.of(Fields.cell(part)) == floor
 			)
 		)
-	await _driver.key(KEY_ESCAPE)
+	# With nothing left to close this key would open the pause menu.
+	if _game.hud().part.visible:
+		await _driver.key(KEY_ESCAPE)
 	return _missing(Fields.list(plan, "place"))
 
 
@@ -95,6 +97,7 @@ func _build_floor(parts: Array) -> void:
 			await _place(part)
 	_game.tool.put_away()
 	for part: Dictionary in parts:
+		await _set_lead(part)
 		await _set_rule(part)
 		if not _has_rule(part):
 			var shown: Dictionary = _game.hud().part.part()
@@ -270,6 +273,22 @@ func _draw_ring(tracks: Array) -> Array:
 	)
 
 
+static func _lead_of(part: Dictionary) -> int:
+	var config: Variant = part.get("config")
+	return Fields.group(part, "config").get("lead", 0) if config is Dictionary else 0
+
+
+## How many seconds before the gate a store lets its bags go.
+func _set_lead(part: Dictionary) -> void:
+	var lead: int = _lead_of(part)
+	if lead == _lead_of(_game.airport.sim.part_at(Fields.cell(part))):
+		return
+	await _driver.click(await _reach(Fields.cell(part)))
+	await _driver.frames(3)
+	await _driver.press(_game.hud().part.lead_button(lead))
+	await _driver.frames(2)
+
+
 func _has_rule(part: Dictionary) -> bool:
 	var there: Dictionary = _game.airport.sim.part_at(Fields.cell(part))
 	return str(RuleText.rule_of(there)) == str(RuleText.rule_of(part))
@@ -318,4 +337,9 @@ func _missing(parts: Array) -> int:
 		elif str(RuleText.rule_of(there)) != str(RuleText.rule_of(part)):
 			missing += 1
 			printerr("rule at %s: %s" % [Fields.cell(part), RuleText.rule_of(there)])
+		elif _lead_of(there) != _lead_of(part):
+			missing += 1
+			printerr(
+				"%s lets go %d s early, not %d" % [part["cell"], _lead_of(there), _lead_of(part)]
+			)
 	return missing

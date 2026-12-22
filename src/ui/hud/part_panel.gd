@@ -16,7 +16,7 @@ const WITH_RULE: PackedStringArray = ["diverter", "sorter_exit"]
 const WITH_MIRROR: PackedStringArray = ["crossing", "diverter", "scanner", "sorter_exit"]
 const WITH_LEAD: PackedStringArray = ["store", "tower"]
 ## Seconds before its gate opens that a store may let a bag go.
-const LEADS: PackedInt32Array = [0, 5, 10, 15, 20, 30]
+const LEADS: PackedInt32Array = [0, 4, 8, 12, 20, 30]
 const WITH_SIDES: PackedStringArray = ["belt", "fast_belt", "express_belt"]
 
 var _airport: Airport
@@ -126,6 +126,14 @@ func _add_leads() -> void:
 		var button: Button = Ui.button(row, "%d s" % seconds, &"ChipButton", _on_lead.bind(seconds))
 		button.toggle_mode = true
 		button.set_pressed_no_signal(seconds == now)
+
+
+## The button that lets bags go so many seconds early, null when the part has none.
+func lead_button(seconds: int) -> Button:
+	for button: Button in _content.find_children("*", "Button", true, false):
+		if button.text == "%d s" % seconds:
+			return button
+	return null
 
 
 func _add_actions(kind: String) -> void:
