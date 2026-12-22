@@ -1,0 +1,129 @@
+//! The big machine of the performance budget: blocks of a belt loop with junctions, and
+//! stores full of early bags beside it. Everything on the loops keeps moving.
+
+use std::sync::Arc;
+
+use sim::bag::{Bag, BagKind, Bags, Screening};
+use sim::content::{Content, Parcel};
+use sim::grid::{Area, Cell, Dir};
+use sim::part::{PartKind, PartSpec};
+use sim::rule::Rule;
+use sim::world::World;
+use sim::{Command, CommandError};
+
+use crate::comb::{leg, put};
+
+/// One block: tiles across and down.
+const WIDTH: i16 = 32;
+const HEIGHT: i16 = 14;
+const STORES: i16 = 13;
+const COLUMNS: i16 = 14;
+
+/// A world with `blocks` blocks (about 130 parts and 400 bags each) in the middle of a busy day.
+pub fn world(content: &Content, blocks: i16) -> Result<World, CommandError> {
+    let mut content = content.clone();
+    let airport = &mut content.airport;
+    let rows = (blocks + COLUMNS - 1) / COLUMNS;
+    airport.size = (COLUMNS * WIDTH + 2, rows * HEIGHT + 4);
+    let area = Area { x: 0, y: 0, w: airport.size.0, h: airport.size.1 };
+    airport.parcels = vec![Parcel { area, cost: 0 }];
+    airport.solid.clear();
+    airport.built.clear();
+    airport.money = u32::MAX / 2;
+    airport.parts = PartKind::ALL.into_iter().filter(|kind| !kind.is_fixed()).collect();
+    // One flight that opens late: its bags stay in the stores and go round on the loops.
+    airport.day_seconds = 100_000;
+    let flight = &mut airport.flights[0];
+    flight.open = 90_000;
+    flight.checkin = (80_000, 85_000);
+    flight.close = 95_000;
+    airport.contracts[0].flights = vec![airport.flights[0].code.clone()];
+    airport.signed = vec![airport.contracts[0].id.clone()];
+    let mut world = World::new(Arc::new(content), 1);
+    let place = (0..blocks)
+        .flat_map(|block| draw_block(1 + block % COLUMNS * WIDTH, 3 + block / COLUMNS * HEIGHT))
+        .collect();
+    world.apply(Command::Edit { remove: Vec::new(), place })?;
+    world.apply(Command::OpenDay)?;
+    fill(&mut world);
+    Ok(world)
+}
+
+fn draw_block(x: i16, y: i16) -> Vec<PartSpec> {
+    let (right, bottom) = (x + WIDTH - 2, y + HEIGHT - 2);
+    let corners = [(x, y), (right, y), (right, bottom), (x, bottom), (x, y)];
+    let mut place = leg(PartKind::FastBelt, &corners);
+    // A second lane beside the lower side: a splitter feeds it, a merge brings it back.
+    put(&mut place, PartSpec::new(PartKind::Splitter, Cell::new(right - 4, bottom), Dir::West));
+    place.extend(leg(PartKind::FastBelt, &[(right - 4, bottom - 1), (x + 4, bottom - 1)]));
+    place.push(PartSpec::new(PartKind::FastBelt, Cell::new(x + 4, bottom - 1), Dir::South));
+    put(&mut place, PartSpec::new(PartKind::Reader, Cell::new(x + 4, y), Dir::East));
+    let never = PartSpec::new(PartKind::Diverter, Cell::new(x + 8, y), Dir::East);
+    put(&mut place, never.with_rule(Rule::flights(vec![1])));
+    for index in 0..STORES {
+        let column = x + 3 + index * 2;
+        place.push(PartSpec::new(PartKind::Store, Cell::new(column, y + 8), Dir::North));
+        place.push(PartSpec::new(PartKind::FastBelt, Cell::new(column, y + 3), Dir::North));
+    }
+    place
+}
+
+/// Puts bags on every line: tightly into stores, with gaps on the loops.
+fn fill(world: &mut World) {
+    let content = Arc::clone(&world.content);
+    let mut bags = std::mem::take(&mut world.bags);
+    let lines: Vec<u32> = world.network.order.clone();
+    for id in lines {
+        let line = world.network.line_mut(id);
+        let kind = world.layout.part(line.lanes[0].part).spec.kind;
+        if kind.is_fixed() {
+            continue;
+        }
+        let gap = if kind == PartKind::Store { 0 } else { 260 };
+        let mut front = line.length;
+        for index in 0.. {
+            let kind = [BagKind::Cabin, BagKind::Trolley, BagKind::Cabin, BagKind::Box][index % 4];
+            let length = content.bag(kind).length;
+            if front < length {
+                break;
+            }
+            line.push(check_in(&mut bags, kind, length), length, front, false);
+            front -= length + gap;
+        }
+    }
+    world.bags = bags;
+}
+
+fn check_in(bags: &mut Bags, kind: BagKind, length: i32) -> u32 {
+    bags.check_in(Bag {
+        serial: 0,
+        kind,
+        flight: 0,
+        source: 0,
+        read: true,
+        priority: false,
+        screening: Screening::Unscreened,
+        flagged: false,
+        born: 0,
+        length,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_stress_machine_keeps_moving() {
+        let content = crate::tests::content("puddleton");
+        let mut world = world(&content, 3).unwrap();
+        let bags = world.bags.len();
+        assert!(bags > 600, "{bags}");
+        for _ in 0..2000 {
+            world.step();
+        }
+        assert_eq!(world.bags.len(), bags);
+        let moving = world.network.iter().filter(|(_, line)| line.travel > 2000 * 100).count();
+        assert!(moving >= 3 * 5, "{moving} lines ran all the time");
+    }
+}

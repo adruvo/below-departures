@@ -1,0 +1,20 @@
+[package]
+name = "prover"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+publish.workspace = true
+description = "Builds airports without a player: proves contracts can be won, fills the menu, makes stress tests."
+
+[lints]
+workspace = true
+
+[dependencies]
+sim = { path = "../sim" }
+
+[dev-dependencies]
+criterion = { version = "0.5", default-features = false }
+
+[[bench]]
+name = "budget"
+harness = false
