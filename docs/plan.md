@@ -70,7 +70,8 @@ Added since:
 - **Playtests with people.** Nobody but bots and the developer has played it. Difficulty, length and
   the introduction are guesses until then.
 - Night planning time has not been measured, only the length of the open hours.
-- A real Steam Deck: performance and controls. The Deck numbers of the budget are not measured.
+- A real Steam Deck: performance and controls. The Deck numbers of the budget are not measured;
+  Low at 1280x800 is, on a desktop card (testing.md).
 - Steam overlay, achievements and cloud with an own app id; `tools\steam_check.cmd` with this build.
 - Sound has been checked by levels and spectrum only. Nobody has listened to a whole day yet.
 - The frame budget holds on an idle machine (6.9 and 5.9 ms, testing.md), but only one of the last five

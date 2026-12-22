@@ -100,6 +100,18 @@ Only the second round is known to be undisturbed: there the GPU never took more 
 percentile. The working view has about 1 ms to spare, and that is the picture: whoever adds to it
 measures again.
 
+The busiest real moment is Meridian on day 19 at second 570 with 2,826 bags below, 1,629 of them on the
+screen, and all landmarks (`--shot=... airport=meridian day=19 seconds=570 frames=900 works=all`):
+
+| Pixels and quality | GPU undisturbed, median | Frame undisturbed, median, 99 of 100 | Script, 99 of 100 |
+| --- | --- | --- | --- |
+| 2560x1440, high (`pixels=3686400`) | 5.0 ms, 6.6 ms | 5.6 ms, 7.6 ms, 10.9 ms | 2.1 ms |
+| 1280x800, low (`quality=0`) | 0.9 ms, 0.9 ms | 2.1 ms, 2.9 ms, 5.3 ms | 1.9 ms |
+
+Two or three windows of other games ran on the card meanwhile, so the 99th percentile at 1440p is not
+settled. The second row stands in for the Steam Deck in size and quality only: its chip is far slower than
+this card, so the row says that the picture is light, not how fast it is there.
+
 One step of the rules with the same machine: 0.24 ms (`cargo bench -p prover`, 4 ms allowed).
 
 ## CI
