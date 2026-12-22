@@ -20,7 +20,8 @@ COAT = "ffffff"
 """Takes one of the coats in bag.gdshader."""
 FLIGHT = "fffffe"
 """Takes the color of the flight."""
-CARD, TAPE, FEATHER, BEAK = "b98a55", "e3d2a4", "fbfaf5", "f28a1c"
+CARD, TAPE, FEATHER, BEAK = "a08f74", "c4b89c", "d2cbbb", "a8875a"
+"""No paint here may look like a flight, not even in the corner of an eye."""
 PAINTS = [COAT, FLIGHT]
 
 
@@ -105,7 +106,7 @@ def box():
     m.box((0.2, -0.293, 0.2), (0.13, 0.004, 0.17), WHITE, "paint", 0)
     band(m, -0.08, 0.1, 0.58, 0.01, 0.47)
     m.plate((-0.08, 0, 0.485), (0.31, 0.31))
-    m.box((0.22, -0.18, 0.474), (0.18, 0.13, 0.006), "e5484d", "paint", 0)
+    m.box((0.22, -0.18, 0.474), (0.18, 0.13, 0.006), "5c4a40", "paint", 0)
     return m
 
 
@@ -166,7 +167,7 @@ def skis():
         band(m, x, 0.1, 0.26, 0.02, 0.21)
     m.tube((-0.22, -0.09, 0.235), (0.22, -0.09, 0.235), 0.018, DARK, "strap", 6)
     # Tips that look out of the bag, and the baskets of the poles.
-    for y, color in ((-0.045, "ffc21f"), (0.045, "e5484d")):
+    for y, color in ((-0.045, "8f8674"), (0.045, "5c4a40")):
         m.box((0.88, y, 0.12), (0.12, 0.06, 0.018), color, "paint", 0.006)
         m.box((0.95, y, 0.15), (0.05, 0.055, 0.016), color, "paint", 0.006)
         m.tube((-0.93, y, 0.12), (-0.915, y, 0.12), 0.045, DARK, "rubber", 8)
@@ -196,7 +197,7 @@ def pet_crate():
     return m
 
 
-POUCH, SEAL, SOAKED = "7a1626", "e8b33c", "8a6238"
+POUCH, SEAL, SOAKED = "3d3830", "b09a6c", "71654f"
 
 
 def pouch_shape():
@@ -281,7 +282,7 @@ def mid_box():
     m.box((0, 0, 0.472), (0.685, 0.1, 0.006), TAPE, "paint", 0)
     m.box((0.16, 0.16, 0.482), (0.34, 0.25, 0.012), CARD, "cloth", 0)
     m.box((0.2, -0.293, 0.2), (0.14, 0.004, 0.18), WHITE, "paint", 0)
-    m.box((0.22, -0.18, 0.476), (0.18, 0.13, 0.006), "e5484d", "paint", 0)
+    m.box((0.22, -0.18, 0.476), (0.18, 0.13, 0.006), "5c4a40", "paint", 0)
     band(m, -0.08, 0.1, 0.58, 0.01, 0.47)
     m.plate((-0.08, 0, 0.485), (0.31, 0.31))
     return m
@@ -321,7 +322,7 @@ def mid_skis():
         band(m, x, 0.06, 0.26, 0.02, 0.21, DARK)
     for x in (-0.3, 0.3):
         band(m, x, 0.1, 0.26, 0.02, 0.21)
-    for y, color in ((-0.045, "ffc21f"), (0.045, "e5484d")):
+    for y, color in ((-0.045, "8f8674"), (0.045, "5c4a40")):
         m.box((0.9, y, 0.135), (0.15, 0.065, 0.03), color, "paint", 0)
     m.plate((0, 0, 0.2155), (0.25, 0.25))
     return m

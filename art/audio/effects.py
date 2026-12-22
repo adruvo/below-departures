@@ -78,6 +78,73 @@ def jet(length=5.0):
     return room((roar + whine) * swell, 1.0, 0.3)
 
 
+def whoosh(low, high, length, peak=0.4):
+    """Air that something fast pushes aside: noise whose colour climbs and falls. `peak` is when it passes."""
+    t = seconds(length) / length
+    swell = np.where(t < peak, (t / peak) ** 2.2, ((1 - t) / (1 - peak)) ** 1.6)
+    air = noise(length)
+    dull, bright = band(air, low * 0.5, low * 1.6), band(air, high * 0.5, high * 1.5)
+    return (dull * (1 - swell) + bright * swell * 1.2) * swell
+
+
+def rail_hum(start, end, length):
+    """Small wheels that sing on a steel rail."""
+    freq = glide(start, end, length)
+    tone = sine(freq, length) + 0.5 * sine(freq * 2.01, length) + 0.22 * sine(freq * 3.98, length)
+    return tone * (1 + 0.25 * sine(31, length)) * 0.16
+
+
+def cart_go():
+    """The latch lets go, the hum climbs, and it is gone."""
+    length = 1.1
+    away = np.linspace(0, 1, int(length * RATE))
+    hum = rail_hum(140, 430, length) * np.minimum(away / 0.12, 1.0) * (1 - away) ** 1.3
+    return room(mix((0, thud(120, 0.14, 1500) * 0.5), (0.04, whoosh(420, 2100, length, 0.32) * 1.5), (0.04, hum * 1.4)), 0.5, 0.22)
+
+
+def cart_stop():
+    """Comes in from far away, brakes, and rests against rubber."""
+    length = 0.75
+    near = np.linspace(0, 1, int(length * RATE))
+    hum = rail_hum(390, 120, length) * near**0.7 * np.minimum((1 - near) / 0.1, 1.0)
+    return room(mix((0, whoosh(380, 1500, length, 0.55)), (0, hum * 1.3), (0.7, thud(95, 0.24, 700) * 0.8), (0.82, click(1700) * 0.3)), 0.5, 0.2)
+
+
+def gate_called():
+    """Two warm bars, a fourth apart, with a little breath: the gate is known now."""
+    warm = ((1, 1.0), (2, 0.32), (3.01, 0.07), (0.5, 0.3))
+    return room(mix((0, bell(587, 1.7, 0.42, warm)), (0.24, bell(784, 2.2, 0.62, warm))), 1.5, 0.45) * 0.6
+
+
+def goods_lift():
+    """An old engine takes the load, the chain ticks over the wheel, a brass bell at the top."""
+    length = 1.2
+    t = seconds(length)
+    swell = np.minimum(t / 0.12, 1.0) * np.minimum((length - t) / 0.16, 1.0)
+    engine = band(sine(glide(62, 88, length), length) + 0.6 * sine(glide(125, 178, length), length) + noise(length) * 0.5, 50, 520) * swell * 0.7
+    links = [(0.1 + step * 0.105, click(1250 + 160 * (step % 2), 0.04) * 0.24) for step in range(10)]
+    return room(mix((0, thud(85, 0.2, 480) * 0.7), (0.02, engine), *links, (1.2, thud(105, 0.2, 620) * 0.6), (1.27, bell(1245, 0.9, 0.16) * 0.22)), 0.5, 0.2) * 0.4
+
+
+def cash_big():
+    """The till, the drawer, and more coins than usual."""
+    coins = [(0.24 + step * 0.05, bell(1568 * 2 ** (note / 12), 0.6, 0.09) * 0.24) for step, note in enumerate((0, 4, 7, 12, 7, 12, 16, 19))]
+    return room(mix((0, thud(88, 0.26, 1300) * 0.8), (0.05, servo(260, 620, 0.12)), (0.14, bell(1047, 1.3, 0.3) * 0.5), (0.14, bell(1319, 1.3, 0.3) * 0.4), *coins, (0.68, bell(2093, 1.4, 0.34) * 0.28)), 0.9, 0.28)
+
+
+def skip():
+    """Time rushes on: a clock that ticks faster and faster, and the air behind it."""
+    length = 1.3
+    at, gap, ticks = 0.0, 0.17, []
+    while at < length - 0.1:
+        ticks.append((at, click(2100 + 900 * at, 0.03) * (0.22 + 0.2 * at)))
+        at += gap
+        gap = max(gap * 0.86, 0.028)
+    climb = sine(glide(220, 880, length), length) + 0.4 * sine(glide(331, 1320, length), length)
+    climb *= np.linspace(0, 1, len(climb)) ** 2 * np.minimum((length - seconds(length)) / 0.05, 1.0) * 0.12
+    return room(mix((0, whoosh(500, 2600, length, 0.82)), (0, climb), *ticks, (length - 0.03, bell(1175, 0.9, 0.16) * 0.35)), 0.7, 0.25)
+
+
 # Brought to full level; the game sets how loud they are.
 STEADY = ("rollers", "hall", "night", "jet", "lounge")
 
@@ -119,6 +186,15 @@ EFFECTS = {
     "rollers": rollers,
     "hall": hall,
     "night": night,
+    # The big machines, and what came with them. Last, so that the noise in all others stays as it was.
+    "cart_go": cart_go,
+    "cart_stop": cart_stop,
+    "tower_in": lambda: mix((0, servo(240, 430, 0.26) * 0.8), (0.24, thud(135, 0.12, 1000) * 0.45), (0.27, click(1500) * 0.3)),
+    "tower_out": lambda: mix((0, click(1700) * 0.3), (0.03, servo(430, 230, 0.26) * 0.8), (0.27, thud(115, 0.14, 850) * 0.5)),
+    "goods_lift": goods_lift,
+    "gate_called": gate_called,
+    "cash_big": cash_big,
+    "skip": skip,
 }
 
 
