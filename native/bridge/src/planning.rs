@@ -1,0 +1,120 @@
+//! Gestures to parts, and plans that draw themselves.
+
+use godot::prelude::*;
+use prover::{bot, stress};
+use sim::Command;
+use sim::grid::{Cell, Dir};
+use sim::part::{PartKind, PartSpec};
+use sim::planner;
+
+use crate::SimWorld;
+use crate::convert::{from_variant, to_dictionary, to_variant};
+
+pub fn cell(cell: Vector2i) -> Cell {
+    Cell::new(cell.x as i16, cell.y as i16)
+}
+
+fn kind_of(index: i64) -> PartKind {
+    PartKind::ALL[index as usize]
+}
+
+fn hand_over(specs: Vec<PartSpec>) -> Array<Variant> {
+    specs.iter().map(to_variant).collect()
+}
+
+#[godot_api(secondary)]
+impl SimWorld {
+    /// Belts of a drag, see `sim::planner::belts`.
+    #[func]
+    fn plan_belts(
+        &self,
+        kind: i64,
+        from: Vector2i,
+        to: Vector2i,
+        across_first: bool,
+        dir: i64,
+    ) -> Array<Variant> {
+        let path = planner::route(cell(from), cell(to), across_first);
+        let dir = Dir::from_index(dir as usize);
+        hand_over(planner::belts(&self.world().layout, kind_of(kind), &path, dir))
+    }
+
+    #[func]
+    fn plan_ring(&self, from: Vector2i, to: Vector2i, clockwise: bool) -> Array<Variant> {
+        hand_over(planner::ring(cell(from), cell(to), clockwise))
+    }
+
+    #[func]
+    fn plan_machine(&self, kind: i64, at: Vector2i, dir: i64, mirror: bool) -> Array<Variant> {
+        let dir = Dir::from_index(dir as usize);
+        let spec = planner::machine(&self.world().layout, kind_of(kind), cell(at), dir, mirror);
+        hand_over(vec![spec])
+    }
+
+    /// Copies of `parts` with `anchor` on `target`, turned right `turns` times.
+    #[func]
+    fn plan_copy(
+        &self,
+        parts: Array<Variant>,
+        anchor: Vector2i,
+        target: Vector2i,
+        turns: i64,
+    ) -> Array<Variant> {
+        match from_variant::<Vec<PartSpec>>(&parts.to_variant()) {
+            Ok(specs) => {
+                hand_over(planner::moved(&specs, cell(anchor), cell(target), turns as usize))
+            }
+            Err(problem) => {
+                godot_error!("not a list of parts: {problem}");
+                Array::new()
+            }
+        }
+    }
+
+    /// Everything of the player that touches a rectangle of cells.
+    #[func]
+    fn parts_in(&self, area: Rect2i) -> Array<Variant> {
+        let layout = &self.world().layout;
+        let inside = |spec: &PartSpec| {
+            let mut cells = spec.cells();
+            cells.any(|cell| area.contains_point(Vector2i::new(cell.x.into(), cell.y.into())))
+        };
+        let specs = layout.iter().map(|(_, part)| &part.spec);
+        hand_over(specs.filter(|spec| !spec.kind.is_fixed() && inside(spec)).cloned().collect())
+    }
+
+    /// Money an edit costs, negative when some comes back. 0 when it is not possible.
+    #[func]
+    fn cost_of(&self, command: VarDictionary) -> i64 {
+        match from_variant::<Command>(&command.to_variant()) {
+            Ok(Command::Edit { remove, place }) => self.world().price(&remove, &place),
+            _ => 0,
+        }
+    }
+
+    /// Lets the bot sign, unlock and build for the coming day.
+    #[func]
+    fn let_bot_prepare(&mut self) {
+        let world = self.world_mut();
+        bot::spend_night(world, None);
+        bot::build_best(world);
+    }
+
+    /// The bot's plan for the coming day as an edit command.
+    #[func]
+    fn bot_plan(&self) -> VarDictionary {
+        let mut trial = self.world().clone();
+        bot::build_best(&mut trial);
+        let specs = trial.layout.iter().map(|(_, part)| part.spec.clone());
+        let place = specs.filter(|spec| !spec.kind.is_fixed()).collect();
+        to_dictionary(&bot::rebuild(self.world(), place))
+    }
+
+    /// The machine of the performance budget instead of an airport. For the bench tool.
+    #[func]
+    fn begin_stress(&mut self, blocks: i64) -> bool {
+        let Some(content) = self.content.clone() else { return false };
+        self.world = stress::world(&content, blocks as i16).ok();
+        self.world.is_some()
+    }
+}
