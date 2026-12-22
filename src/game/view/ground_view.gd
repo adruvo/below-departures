@@ -4,32 +4,28 @@ extends Node3D
 
 const LEVEL: float = DayLight.LEVEL
 const DEPTH: float = 1.3
+## How far the ground upstairs goes north, unless the look of the airport says more.
 const APRON: float = 26.0
-const TERMINAL: float = 14.0
+## How far the ground upstairs goes west of the pit: the terminal and a strip of land.
+const WEST: float = 18.0
 const WALL: float = 4.0
-const WALLS: PackedStringArray = [
-	"wall_plain", "wall_pipes", "wall_vent", "wall_door", "wall_posters", "wall_cables"
-]
-## These have cabinets or a door at the height of a gate.
-const WALLS_WITH_FURNITURE: PackedStringArray = ["wall_cables", "wall_door", "wall_posters"]
-## What stands around on land that nobody bought yet.
-const LEFTOVERS: PackedStringArray = [
-	"crates", "pallet", "shelf", "reel", "pallet", "cart", "crates", "tool_cart", "bin"
-]
 const FIELDS_PER_LEFTOVER: float = 9.0
-const WALL_ORDER: PackedInt32Array = [5, 1, 4, 2, 3, 1, 5, 2, 4, 1]
+## Size of the sign painted on the floor, in fields.
+const EMBLEM: float = 7.0
 ## The shader draws boxes before this many gates.
 const MOST_GATES: int = 8
 
 var _airport: Airport
+var _look: AirportLook
 var _floor: ShaderMaterial
 var _barriers: Node3D
 var _grid: float = 0.0
 var _grid_wanted: float = 0.0
 
 
-func set_up(airport: Airport) -> void:
+func set_up(airport: Airport, look: AirportLook) -> void:
 	_airport = airport
+	_look = look
 	var size: Vector2 = Vector2(airport.size)
 	_build_floor(size)
 	_build_plateau(size)
@@ -67,6 +63,11 @@ func show_grid(on: bool) -> void:
 	_grid_wanted = 1.0 if on else 0.0
 
 
+## How far the ground upstairs goes north.
+func depth() -> float:
+	return _look.number("depth", "land", APRON)
+
+
 func _process(delta: float) -> void:
 	if _grid != _grid_wanted:
 		_grid = move_toward(_grid, _grid_wanted, delta * 5.0)
@@ -75,6 +76,10 @@ func _process(delta: float) -> void:
 
 func _build_floor(size: Vector2) -> void:
 	_floor = Materials.fresh("pit_floor")
+	_floor.set_shader_parameter("symbols", Materials.SYMBOLS)
+	_floor.set_shader_parameter("emblem_size", EMBLEM)
+	_floor.set_shader_parameter("emblem_at", _emblem_place(size))
+	_look.dress(_floor, "floor")
 	var gates: PackedVector2Array = PackedVector2Array()
 	for stand: int in _airport.stand_count():
 		gates.append(Vector2(_airport.chute_cell(stand)) + Vector2(0.5, 0.5))
@@ -89,10 +94,17 @@ func _build_floor(size: Vector2) -> void:
 	_block(Vector3(0.0, -DEPTH, 0.0), Vector3(size.x, -0.01, size.y), earth)
 
 
+## The emblem lies in the middle of the land the airport starts with.
+func _emblem_place(size: Vector2) -> Vector2:
+	var land: Array[Rect2] = _airport.own_land()
+	return size * 0.5 if land.is_empty() else land[0].get_center()
+
+
 func _build_plateau(size: Vector2) -> void:
 	var material: ShaderMaterial = _apron_material(size)
-	_block(Vector3(-TERMINAL - 4.0, -DEPTH, -APRON), Vector3(-0.2, LEVEL, size.y), material)
-	_block(Vector3(-0.2, -DEPTH, -APRON), Vector3(size.x, LEVEL, -0.2), material)
+	var north: float = -depth()
+	_block(Vector3(-WEST, -DEPTH, north), Vector3(-0.2, LEVEL, size.y), material)
+	_block(Vector3(-0.2, -DEPTH, north), Vector3(size.x, LEVEL, -0.2), material)
 
 
 func _apron_material(size: Vector2) -> ShaderMaterial:
@@ -104,13 +116,14 @@ func _apron_material(size: Vector2) -> ShaderMaterial:
 	stands.resize(8)
 	material.set_shader_parameter("stands", stands)
 	material.set_shader_parameter("east", size.x)
+	_look.dress(material, "land")
 	return material
 
 
 func _build_walls(airport: Airport) -> void:
 	var size: Vector2 = Vector2(airport.size)
 	var places: Dictionary[String, Array] = {}
-	for model: String in WALLS:
+	for model: String in _look.walls + PackedStringArray([_look.word("wall_plain")]):
 		var empty: Array[Transform3D] = []
 		places[model] = empty
 	var gates: Array[float] = []
@@ -139,10 +152,11 @@ func _build_walls(airport: Airport) -> void:
 		lamps.append(Prop.turned(Vector3(4.5 + index * 8.0, 3.3, 0.05), -90.0))
 	for index: int in int(size.y / 8.0):
 		lamps.append(Prop.turned(Vector3(0.05, 3.3, 2.6 + index * 8.0), 0.0))
-	Prop.many(self, "wall_lamp", lamps)
+	if not _look.word("wall_lamp").is_empty():
+		Prop.many(self, _look.word("wall_lamp"), lamps)
 	# A kerb and a railing keep people from falling into the picture.
 	var kerb: StandardMaterial3D = StandardMaterial3D.new()
-	kerb.albedo_color = Color("d8a01a")
+	kerb.albedo_color = _look.color("kerb")
 	kerb.roughness = 0.6
 	_block(Vector3(-0.22, LEVEL, -0.22), Vector3(size.x, LEVEL + 0.12, 0.0), kerb)
 	_block(Vector3(-0.22, LEVEL, 0.0), Vector3(0.0, LEVEL + 0.12, size.y), kerb)
@@ -151,10 +165,10 @@ func _build_walls(airport: Airport) -> void:
 ## Walls take turns. Only one with nothing in the way may stand behind a gate, `openings` says
 ## where those are along the wall.
 func _wall(index: int, middle: float, openings: Array[float]) -> String:
-	var wanted: String = WALLS[WALL_ORDER[index % WALL_ORDER.size()]]
+	var wanted: String = _look.walls[index % _look.walls.size()]
 	for opening: float in openings:
-		if WALLS_WITH_FURNITURE.has(wanted) and absf(opening - middle) < WALL * 0.5 + 0.4:
-			return WALLS[0]
+		if _look.walls_with_furniture.has(wanted) and absf(opening - middle) < WALL * 0.5 + 0.4:
+			return _look.word("wall_plain")
 	return wanted
 
 
@@ -172,7 +186,7 @@ func _build_solids() -> void:
 				Vector3(area.end.x, LEVEL, area.end.y),
 				_apron_material(Vector2(_airport.size))
 			)
-	Prop.many(self, "pillar", pillars)
+	Prop.many(self, _look.word("pillar"), pillars)
 
 
 ## Barriers along the open sides of land that is for sale, and a sign with its price.
@@ -210,11 +224,11 @@ func _fence(parcel: Dictionary) -> void:
 		)
 		if not price_tag.has_point(at):
 			clutter.append(Prop.turned(Vector3(at.x, 0.0, at.y), step * 47.0))
-	for index: int in LEFTOVERS.size():
+	for index: int in _look.leftovers.size():
 		var mine: Array[Transform3D] = []
-		for place: int in range(index, clutter.size(), LEFTOVERS.size()):
+		for place: int in range(index, clutter.size(), _look.leftovers.size()):
 			mine.append(clutter[place])
-		Prop.many(_barriers, LEFTOVERS[index], mine)
+		Prop.many(_barriers, _look.leftovers[index], mine)
 
 
 func _block(from: Vector3, to: Vector3, material: Material) -> void:

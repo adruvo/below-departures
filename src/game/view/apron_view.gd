@@ -12,6 +12,9 @@ const LOADER_TURN: float = 72.0
 const LOADER_FOOT: Vector3 = Vector3(-1.25, 0.57, 0.0)
 const LOADER_TOP: Vector3 = Vector3(1.1, 0.99, 0.0)
 const TUG_SPEED: float = 2.4
+## The row of trees at the back starts here and keeps this far from what stands in it.
+const TREES: float = -20.0
+const TREE_GAP: float = 5.0
 
 
 class Ride:
@@ -37,13 +40,13 @@ var _track: Curve3D = Curve3D.new()
 var _train_at: float = 0.0
 
 
-func set_up(airport: Airport) -> void:
+func set_up(airport: Airport, look: AirportLook) -> void:
 	_airport = airport
 	for stand: int in airport.stand_count():
 		_build_stand(stand)
 		_at_stand.append(null)
 		_open.append(0)
-	_build_scenery()
+	_build_scenery(look)
 	_build_train()
 	_build_bags()
 
@@ -125,38 +128,53 @@ func _build_stand(stand: int) -> void:
 	ground.rotation_degrees.x = -90.0
 	Prop.single(self, "loader", LOADER_AT + Vector3(x, 0.0, 0.0), LOADER_TURN)
 	Prop.single(self, "loadmaster", Vector3(x - 2.3, LEVEL, -2.7), 20.0)
-	Prop.single(self, "mast", Vector3(x + 4.0, LEVEL, -0.8), 90.0)
+	Prop.single(self, "mast", Vector3(minf(x + 4.0, _airport.size.x - 0.7), LEVEL, -0.8), 90.0)
 
 
-func _build_scenery() -> void:
+func _build_scenery(look: AirportLook) -> void:
 	var w: float = _airport.size.x
-	Prop.single(self, "tower", Vector3(-8.5, LEVEL, -13.0), 0.0)
-	var hangar: MeshInstance3D = Prop.single(self, "hangar", Vector3(w - 6.0, LEVEL, -22.6), -90.0)
-	Prop.paint(hangar, Palette.ACCENT)
-	Prop.single(self, "windsock", Vector3(w - 13.0, LEVEL, -21.5), 25.0)
-	Prop.single(self, "stairs", Vector3(-3.0, LEVEL, -6.0), 20.0)
-	Prop.single(self, "stairs", Vector3(-4.6, LEVEL, -6.6), 14.0)
-	var firs: Array[Transform3D] = []
-	var rounds: Array[Transform3D] = []
-	for index: int in int(w / 1.9):
-		var at: Vector3 = Vector3(-15.0 + index * 2.1, LEVEL, -23.4 - fposmod(index * 1.7, 2.2))
-		if absf(at.x - (w - 6.0)) < 5.2:
-			continue
-		var tree: Transform3D = Prop.turned(at, index * 71.0, 0.85 + fposmod(index * 0.37, 0.6))
-		if index % 3 == 0:
-			rounds.append(tree)
-		else:
-			firs.append(tree)
-	for index: int in 7:
-		firs.append(Prop.turned(Vector3(-16.6, LEVEL, -20.0 + index * 3.1), index * 50.0, 1.1))
-	Prop.many(self, "tree_fir", firs)
-	Prop.many(self, "tree_round", rounds)
+	var standing: Array[float] = []
+	for thing: Dictionary in look.scenery():
+		var pair: Array = Fields.list(thing, "at")
+		var x: float = pair[0]
+		var z: float = pair[1]
+		if str(thing["from"]) == "east":
+			x += w
+		var node: MeshInstance3D = Prop.single(
+			self, str(thing["model"]), Vector3(x, LEVEL, z), Fields.number(thing, "turn")
+		)
+		if thing.has("paint"):
+			Prop.paint(node, Color(str(thing["paint"])))
+		if z < TREES:
+			standing.append(x)
+	_plant_trees(look, standing)
 	var cones: Array[Transform3D] = []
 	for stand: int in _airport.stand_count():
 		for side: float in [-3.55, 3.55]:
 			var x: float = _airport.chute_cell(stand).x + 0.5
 			cones.append(Prop.turned(Vector3(x + side, LEVEL, -5.6), 0.0))
 	Prop.many(self, "cone", cones)
+
+
+## A row along the back, with gaps for what stands there, and one down the west side.
+func _plant_trees(look: AirportLook, standing: Array[float]) -> void:
+	if look.trees.is_empty():
+		return
+	var kinds: Array[Array] = []
+	for model: String in look.trees:
+		var none: Array[Transform3D] = []
+		kinds.append(none)
+	for index: int in int(_airport.size.x / 1.9):
+		var at: Vector3 = Vector3(-15.0 + index * 2.1, LEVEL, -23.4 + fposmod(index * 1.7, 2.2))
+		if standing.any(func(x: float) -> bool: return absf(at.x - x) < TREE_GAP):
+			continue
+		var tree: Transform3D = Prop.turned(at, index * 71.0, 0.85 + fposmod(index * 0.37, 0.6))
+		kinds[index % kinds.size()].append(tree)
+	for index: int in 7:
+		kinds[-1].append(Prop.turned(Vector3(-16.6, LEVEL, -20.0 + index * 3.1), index * 50.0, 1.1))
+	for kind: int in kinds.size():
+		var places: Array[Transform3D] = kinds[kind]
+		Prop.many(self, look.trees[kind], places)
 
 
 func _build_train() -> void:

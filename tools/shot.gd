@@ -22,6 +22,7 @@ var _options: Dictionary[String, String] = {
 	"yaw": "34",
 	"overlay": "",
 	"stress": "",
+	"look": "",
 }
 
 
@@ -40,6 +41,8 @@ func _run() -> void:
 		airport.size = airport.sim.begin_stress(_options["stress"].to_int())
 		airport.map["parcels"] = [{"area": [0, 0, airport.size.x, airport.size.y], "cost": 0}]
 		airport.refresh_look()
+	if not _options["look"].is_empty():
+		airport.id = _options["look"]
 	var scene: PackedScene = load("res://src/game/view/airport_view.tscn")
 	var view: AirportView = scene.instantiate()
 	add_child(view)

@@ -18,6 +18,8 @@ const int SCREEN = 10;
 const int HAZARD = 11;
 const int STRAP = 12;
 const int WINDOW = 13;
+const int BRICK = 14;
+const int WOOD = 15;
 
 struct Surface {
 	vec3 albedo;
@@ -92,6 +94,22 @@ Surface surface_of(int kind, vec3 color, vec3 at, vec3 facing, float flash) {
 		s.roughness = 0.08;
 		s.metallic = 0.4;
 		s.emission = vec3(1.0, 0.66, 0.32) * 1.5 * night;
+	} else if (kind == BRICK) {
+		vec2 at_brick = spot * vec2(2.6, 6.4);
+		at_brick.x += 0.5 * mod(floor(at_brick.y), 2.0);
+		vec2 rim = abs(fract(at_brick) - 0.5);
+		float mortar = is_near ? smoothstep(0.42, 0.47, rim.y) + smoothstep(0.455, 0.48, rim.x) : 0.12;
+		s.albedo *= 0.72 + 0.5 * (is_near ? hash(floor(at_brick)) : 0.5);
+		s.albedo = mix(s.albedo, vec3(0.34, 0.29, 0.23), min(mortar, 1.0) * 0.75);
+		s.roughness = 0.88;
+		s.specular = 0.25;
+	} else if (kind == WOOD) {
+		// The grain runs along whatever is longer in the model, which for planks is up or across.
+		float grain_line = is_near ? noise(vec2(spot.x * 24.0, spot.y * 2.2)) : 0.5;
+		float ring = is_near ? smoothstep(0.62, 0.9, noise(vec2(spot.x * 9.0 + 4.0, spot.y * 0.9))) : 0.2;
+		s.albedo *= (0.78 + 0.36 * grain_line) * (1.0 - 0.25 * ring);
+		s.roughness = 0.62 + 0.15 * grain_line;
+		s.specular = 0.32;
 	} else if (kind == GLASS) {
 		s.roughness = 0.05;
 	}

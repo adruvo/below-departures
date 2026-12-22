@@ -18,8 +18,10 @@ var airport: Airport
 var pace: Pace = Pace.new()
 var view_time: float = 0.0
 var overlay: FlowOverlay = FlowOverlay.new()
+var decor: DecorView = DecorView.new()
 
 var _window: Rect2 = Rect2()
+var _weather: WeatherView = WeatherView.new()
 
 @onready var rig: CameraRig = $CameraRig
 @onready var ground: GroundView = $Ground
@@ -36,18 +38,24 @@ var _window: Rect2 = Rect2()
 
 func set_up(new_airport: Airport) -> void:
 	airport = new_airport
-	ground.set_up(airport)
+	var look: AirportLook = AirportLook.of(airport.id)
+	ground.set_up(airport, look)
+	add_child(decor)
+	decor.set_up(airport, look)
+	decor.refresh()
 	signs.set_up(airport)
-	_apron.set_up(airport)
-	_terminal.set_up(airport)
-	_crowd.set_up(airport)
-	_crew.set_up(airport)
+	_apron.set_up(airport, look)
+	_terminal.set_up(airport, look)
+	_crowd.set_up(airport, look)
+	_crew.set_up(airport, decor)
+	add_child(_weather)
+	_weather.set_up(look.word("weather"), Vector2(airport.size), GroundView.WEST, ground.depth())
 	add_child(overlay)
 	overlay.set_up(airport)
 	var stands: Array[Vector2i] = []
 	for stand: int in airport.stand_count():
 		stands.append(airport.chute_cell(stand))
-	_light.set_up(airport.size, stands)
+	_light.set_up(airport.size, stands, look)
 	_light.light_land(_is_own)
 	rig.set_limits(airport.size)
 	look_at_machine()
@@ -82,6 +90,7 @@ func advance(delta: float) -> void:
 	_lead_crowd()
 	_crowd.walk(seconds)
 	_crew.walk(seconds)
+	_weather.move(1.0 if delta <= 0.0 else seconds / delta)
 	signs.follow(rig.camera, rig.current_distance(), delta)
 	_light.follow(rig.current_distance())
 	_set_detail(rig.current_distance())
@@ -106,6 +115,7 @@ func look_at_machine() -> void:
 ## The player bought land.
 func refresh_land() -> void:
 	ground.refresh_land()
+	decor.refresh()
 	_crew.refresh_ground()
 	_light.light_land(_is_own)
 
@@ -119,6 +129,7 @@ func _is_own(field: Vector2) -> bool:
 
 func rebuild() -> void:
 	machine.rebuild(airport.sim)
+	decor.refresh()
 	_crew.refresh_ground()
 	signs.rebuild()
 	_take_snapshot()

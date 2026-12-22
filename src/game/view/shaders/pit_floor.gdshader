@@ -5,10 +5,27 @@ shader_type spatial;
 #include "surface.gdshaderinc"
 #include "overlay.gdshaderinc"
 #include "pit_light.gdshaderinc"
+#include "floor_pattern.gdshaderinc"
 
 // Per field: 0 solid, 1 for sale, 2 usable.
 uniform sampler2D ground : filter_nearest;
 uniform float grid = 0.0;
+// 0 concrete plates, 1 flagstones, 2 square tiles, 3 cobbles.
+uniform int pattern = 0;
+uniform vec3 low : source_color;
+uniform vec3 high : source_color;
+uniform vec3 bare_low : source_color;
+uniform vec3 bare_high : source_color;
+// How much of the light the sealed floor throws back.
+uniform float gloss = 0.7;
+// Warm air comes up through iron bars, where the winter is.
+uniform float grates = 0.0;
+// The sign of the airport, painted on the floor long ago.
+uniform sampler2D symbols : source_color, filter_linear_mipmap;
+uniform int emblem = 0;
+uniform vec3 emblem_color : source_color;
+uniform vec2 emblem_at;
+uniform float emblem_size = 7.0;
 // Fields before the gates, at most eight, x and z. Unused ones lie far away.
 uniform vec2 gates[8];
 varying vec3 at;
@@ -25,17 +42,23 @@ void fragment() {
 	vec2 spot = at.xz;
 	float cloud = noise(spot * 0.55) * 0.55 + noise(spot * 2.7) * 0.3 + noise(spot * 13.0) * 0.15;
 	float usable = step(1.5, use_of(spot));
-	// Sealed concrete in big plates.
-	vec3 sealed = mix(vec3(0.095, 0.098, 0.105), vec3(0.175, 0.172, 0.168), cloud);
-	vec2 plate = abs(fract(spot / 4.0) - 0.5) * 4.0;
-	float joint = smoothstep(1.965, 1.99, max(plate.x, plate.y));
+	vec2 stone = floor_pattern(pattern, spot);
+	float joint = stone.x;
+	vec3 sealed = mix(low, high, clamp(cloud * 0.6 + stone.y * 0.4, 0.0, 1.0));
 	sealed *= 1.0 - 0.45 * joint;
+	vec2 on_emblem = (spot - emblem_at) / emblem_size + 0.5;
+	if (on_emblem == clamp(on_emblem, 0.0, 1.0)) {
+		vec2 place = vec2(float(emblem % 8), float(emblem / 8));
+		float ink = textureLod(symbols, (place + on_emblem) / vec2(8.0, 4.0), 0.0).a;
+		float rubbed = 0.35 + 0.65 * smoothstep(0.3, 0.6, noise(spot * 3.0) * 0.6 + noise(spot * 14.0) * 0.4);
+		sealed = mix(sealed, emblem_color, ink * rubbed * 0.42 * (1.0 - joint));
+	}
 	// Tyre marks and scuffs.
 	sealed *= 1.0 - 0.12 * smoothstep(0.55, 0.9, noise(spot * vec2(0.4, 5.0) + 7.0));
-	vec3 bare = mix(vec3(0.085, 0.075, 0.066), vec3(0.17, 0.15, 0.13), cloud);
+	vec3 bare = mix(bare_low, bare_high, cloud);
 	bare *= 0.7 + 0.5 * noise(spot * 21.0);
 	vec3 color = mix(bare, sealed, usable);
-	float rough = mix(0.96, 0.26 + 0.3 * cloud + 0.3 * joint, usable);
+	float rough = mix(0.96, 1.0 - gloss + 0.3 * cloud * gloss + 0.3 * joint, usable);
 	// A painted line runs along the border of the player's land.
 	float border = 0.0;
 	for (int side = 0; side < 4; side++) {
@@ -62,9 +85,15 @@ void fragment() {
 	float lines = smoothstep(0.5 - 0.02 - width, 0.5 - 0.005, max(edge.x, edge.y));
 	color = mix(color, vec3(0.75, 0.8, 0.85), lines * grid * usable * 0.5);
 	vec3 glow = vec3(0.0);
+	if (grates > 0.0 && usable > 0.5) {
+		vec2 iron = floor_grate(spot);
+		color = mix(color, vec3(0.03, 0.032, 0.036), iron.x);
+		rough = mix(rough, 0.45, iron.x);
+		glow = vec3(1.0, 0.2, 0.02) * iron.y * grates * (0.95 + 0.15 * sin(view_time * 0.8 + floor(spot.x / 8.0)));
+	}
 	turn_grey(color, glow);
 	Surface plain = Surface(color, vec3(0.0), rough, 0.0, 0.45);
-	EMISSION = pit_shine(plain, at, vec3(0.0, 1.0, 0.0), mat3(INV_VIEW_MATRIX) * VIEW);
+	EMISSION = glow + pit_shine(plain, at, vec3(0.0, 1.0, 0.0), mat3(INV_VIEW_MATRIX) * VIEW);
 	ALBEDO = color;
 	ROUGHNESS = rough;
 	SPECULAR = 0.45;

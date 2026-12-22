@@ -26,13 +26,13 @@ var _desks: PackedVector2Array = PackedVector2Array()
 var _wanted: PackedInt32Array = PackedInt32Array()
 
 
-func set_up(airport: Airport) -> void:
-	for look: int in LOOKS:
+func set_up(airport: Airport, look: AirportLook) -> void:
+	for person: int in LOOKS:
 		var places: Array[Transform3D] = []
 		for instance: int in PER_LOOK:
 			places.append(HIDDEN)
-			_free.append(Vector2i(look, instance))
-		_groups.append(Prop.many(self, "passenger_%d" % look, places))
+			_free.append(Vector2i(person, instance))
+		_groups.append(Prop.many(self, "passenger_%d" % person, places))
 	_free.shuffle()
 	for source: int in airport.source_count():
 		var middle: float = airport.source_cell(source).y + 0.5
@@ -45,7 +45,7 @@ func set_up(airport: Airport) -> void:
 			var node: MeshInstance3D = Prop.single(
 				self, "desk", Vector3(desk.x + 0.9, LEVEL, desk.y), 180.0
 			)
-			Prop.paint(node, Palette.ACCENT)
+			Prop.paint(node, look.color("desk"))
 		for step: int in 4:
 			_spots.append(Vector2(-4.0 - step * 2.3, middle + 2.7))
 	for step: int in int(airport.size.y / 2.6):

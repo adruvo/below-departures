@@ -4,7 +4,9 @@ extends RefCounted
 
 const BAGS: String = "res://assets/models/bags.glb"
 const MACHINES: String = "res://assets/models/machines.glb"
-const AIRPORT: String = "res://assets/models/airport.glb"
+const BUILDINGS: String = "res://assets/models/%s.glb"
+## What stands in every airport.
+const EVERYWHERE: String = "airport"
 
 static var _files: Dictionary[String, Dictionary] = {}
 
@@ -15,6 +17,13 @@ static func mesh(file: String, model: String) -> Mesh:
 	var found: Mesh = _files[file].get(model)
 	assert(found != null, "%s has no model %s" % [file, model])
 	return found
+
+
+## Something of the building or around it. "alpine/lamp" is the lamp in alpine.glb.
+static func building(model: String) -> Mesh:
+	var path: PackedStringArray = model.split("/")
+	var file: String = EVERYWHERE if path.size() == 1 else path[0]
+	return mesh(BUILDINGS % file, path[-1])
 
 
 static func _read(file: String) -> Dictionary:

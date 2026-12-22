@@ -5,11 +5,6 @@ extends Node3D
 
 const EVERY: float = 8.0
 const HEIGHT: float = 3.5
-const COLOR: Color = Color(1.0, 0.76, 0.48)
-## Strength at night and at noon of the light under a lamp and of what all lamps together leave
-## in the air, see pit_light.gdshaderinc.
-const POOL: Vector2 = Vector2(4.0, 2.4)
-const FILL: Vector2 = Vector2(0.75, 0.75)
 ## What is left of a lamp over land for sale.
 const UNLIT: float = 0.12
 const CONE_WIDTH: float = 3.1
@@ -20,6 +15,11 @@ const FAR_AWAY: float = 200.0
 const DUST_PER_LAMP: int = 14
 
 var _size: Vector2
+var _color: Color
+## Strength at night and at noon of the light under a lamp and of what all lamps together leave
+## in the air, see pit_light.gdshaderinc.
+var _pool: Vector2
+var _fill: Vector2
 var _grid: Vector2i
 var _places: Array[Vector3] = []
 var _cones: MultiMesh
@@ -27,7 +27,10 @@ var _cones: MultiMesh
 var _fittings: Node3D = Node3D.new()
 
 
-func set_up(size: Vector2i) -> void:
+func set_up(size: Vector2i, look: AirportLook) -> void:
+	_color = look.color("lamp", "light")
+	_pool = look.night_and_noon("pool", "light")
+	_fill = look.night_and_noon("fill", "light")
 	var across: int = maxi(roundi(size.x / EVERY), 1)
 	var down: int = maxi(roundi(size.y / EVERY), 1)
 	_size = size
@@ -45,7 +48,7 @@ func set_up(size: Vector2i) -> void:
 		for z: int in down:
 			_places.append(Vector3(column, HEIGHT, (z + 0.5) * size.y / down))
 			lamps.append(Prop.turned(_places[-1], 0.0))
-	Prop.many(_fittings, "hanging_lamp", lamps)
+	Prop.many(_fittings, look.word("lamp"), lamps)
 	_many_rods(wires, size.y, 0.014)
 	_many_rods(masts, level, 0.045)
 	for node: GeometryInstance3D in _fittings.get_children():
@@ -60,8 +63,8 @@ func follow(distance: float) -> void:
 
 ## `day` is 1 at noon and 0 at night.
 func show_day(day: float) -> void:
-	_set_light(&"lamp_light", lerpf(POOL.x, POOL.y, day))
-	_set_light(&"pit_light", lerpf(FILL.x, FILL.y, day))
+	_set_light(&"lamp_light", lerpf(_pool.x, _pool.y, day))
+	_set_light(&"pit_light", lerpf(_fill.x, _fill.y, day))
 
 
 ## Only the land of the player has power. `is_own` answers that for a field.
@@ -79,7 +82,7 @@ func light_land(is_own: Callable) -> void:
 
 
 func _set_light(parameter: StringName, strength: float) -> void:
-	var light: Color = COLOR.srgb_to_linear() * strength
+	var light: Color = _color.srgb_to_linear() * strength
 	RenderingServer.global_shader_parameter_set(parameter, Vector3(light.r, light.g, light.b))
 
 
@@ -114,7 +117,9 @@ func _build_cones() -> void:
 	cone.cap_bottom = false
 	cone.radial_segments = 40
 	cone.rings = 1
-	cone.material = Materials.fresh("light_cone")
+	var air: ShaderMaterial = Materials.fresh("light_cone")
+	air.set_shader_parameter("lamp", _color)
+	cone.material = air
 	_cones = MultiMesh.new()
 	_cones.transform_format = MultiMesh.TRANSFORM_3D
 	_cones.mesh = cone

@@ -7,7 +7,7 @@ const FRONT: float = -13.0
 const MODULE: float = 2.0
 
 
-func set_up(airport: Airport) -> void:
+func set_up(airport: Airport, look: AirportLook) -> void:
 	var length: float = airport.size.y
 	var glass: Array[Transform3D] = []
 	for index: int in int(length / MODULE):
@@ -15,7 +15,7 @@ func set_up(airport: Airport) -> void:
 		glass.append(Prop.turned(at, 0.0))
 	for index: int in int(-FRONT / MODULE):
 		glass.append(Prop.turned(Vector3(-1.2 - index * MODULE, LEVEL, 0.1), 90.0))
-	Prop.many(self, "glass_wall", glass)
+	Prop.many(self, look.word("front"), glass)
 	var benches: Array[Transform3D] = []
 	var plants: Array[Transform3D] = []
 	for source: int in airport.source_count():
@@ -24,22 +24,30 @@ func set_up(airport: Airport) -> void:
 			benches.append(Prop.turned(Vector3(-3.4 - column * 2.6, LEVEL, z), 90.0))
 		plants.append(Prop.turned(Vector3(-1.2, LEVEL, z), 40.0, 1.2))
 		plants.append(Prop.turned(Vector3(-11.6, LEVEL, z - 0.4), 10.0, 1.4))
-	Prop.many(self, "bench", benches)
-	Prop.many(self, "plant", plants)
+	Prop.many(self, look.word("bench"), benches)
+	Prop.many(self, look.word("plant"), plants)
 	var title: String = "AIRPORT_" + airport.id.to_upper()
 	var name_sign: Label3D = Prop.text(
-		self, tr(title), Vector3(FRONT + 0.12, LEVEL + 3.35, length * 0.5), 1.5, Palette.ACCENT
+		self,
+		tr(title),
+		Vector3(FRONT + 0.12, LEVEL + 3.35, length * 0.5),
+		1.5,
+		look.color("letters")
 	)
 	name_sign.rotation_degrees.y = 90.0
-	_beam(Vector3(FRONT, LEVEL + 3.3, length * 0.5), Vector3(0.16, 1.5, length * 0.86))
+	_beam(
+		Vector3(FRONT, LEVEL + 3.3, length * 0.5),
+		Vector3(0.16, 1.5, length * 0.86),
+		look.color("board")
+	)
 
 
-## The dark board behind the letters.
-func _beam(at: Vector3, size: Vector3) -> void:
+## The board behind the letters.
+func _beam(at: Vector3, size: Vector3, color: Color) -> void:
 	var box: BoxMesh = BoxMesh.new()
 	box.size = size
 	var paint: StandardMaterial3D = StandardMaterial3D.new()
-	paint.albedo_color = Palette.SURFACE
+	paint.albedo_color = color
 	paint.roughness = 0.5
 	box.material = paint
 	var node: MeshInstance3D = MeshInstance3D.new()

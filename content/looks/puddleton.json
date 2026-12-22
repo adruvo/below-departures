@@ -1,0 +1,41 @@
+{
+  "walls": ["wall_cables", "wall_pipes", "wall_posters", "wall_vent", "wall_door", "wall_pipes", "wall_cables", "wall_vent", "wall_posters", "wall_pipes"],
+  "walls_with_furniture": ["wall_cables", "wall_door", "wall_posters"],
+  "wall_plain": "wall_plain",
+  "wall_lamp": "wall_lamp",
+  "pillar": "pillar",
+  "lamp": "hanging_lamp",
+  "kerb": "d9553f",
+  "leftovers": ["crates", "pallet", "shelf", "reel", "pallet", "cart", "crates", "tool_cart", "bin"],
+  "decor": ["plant", "bin", "tool_cart", "pallet", "crates", "reel"],
+  "front": "glass_wall",
+  "bench": "bench",
+  "plant": "plant",
+  "desk": "ffc21f",
+  "board": "1b1f27",
+  "letters": "ffc21f",
+  "floor": {
+    "pattern": 0, "low": "68696a", "high": "8b8983", "bare_low": "534e4a", "bare_high": "746d66",
+    "gloss": 0.7, "emblem": 22, "emblem_color": "ffd45c"
+  },
+  "land": {
+    "slab_low": "8e8f90", "slab_high": "a4a4a2", "land_low": "4e7335", "land_high": "739348",
+    "mown": 0.16, "hall_low": "bcb8af", "hall_high": "cbc7bd"
+  },
+  "sky": {
+    "high_day": "86b3dc", "low_day": "ccdee9", "low_dusk": "f9b57c", "table_day": "415769"
+  },
+  "light": {
+    "noon": "fffbf3", "low": "ffcf9e", "strength": 1.5, "shade": 0.6,
+    "lamp": "ffc27a", "pool": [4.0, 2.4], "fill": [0.75, 0.75]
+  },
+  "weather": "",
+  "scenery": [
+    {"model": "tower", "from": "west", "at": [-8.5, -13.0], "turn": 0},
+    {"model": "hangar", "from": "east", "at": [-6.0, -22.6], "turn": -90, "paint": "ffc21f"},
+    {"model": "windsock", "from": "east", "at": [-13.0, -21.5], "turn": 25},
+    {"model": "stairs", "from": "west", "at": [-3.0, -6.0], "turn": 20},
+    {"model": "stairs", "from": "west", "at": [-4.6, -6.6], "turn": 14}
+  ],
+  "trees": ["tree_round", "tree_fir", "tree_fir"]
+}

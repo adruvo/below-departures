@@ -1,0 +1,45 @@
+{
+  "walls": ["costa/wall_arch", "costa/wall_shutter", "costa/wall_sun", "costa/wall_boards", "costa/wall_vents", "costa/wall_arch", "costa/wall_shutter", "costa/wall_plain", "costa/wall_boards", "costa/wall_sun"],
+  "walls_with_furniture": ["costa/wall_boards", "costa/wall_arch", "costa/wall_vents"],
+  "wall_plain": "costa/wall_plain",
+  "wall_lamp": "",
+  "pillar": "costa/pillar",
+  "lamp": "costa/lamp",
+  "kerb": "c8683f",
+  "leftovers": ["costa/deckchair", "costa/oranges", "costa/amphora", "costa/parasol", "costa/deckchair", "costa/oranges", "costa/amphora"],
+  "decor": ["costa/amphora", "costa/oranges", "costa/deckchair", "plant", "costa/amphora", "costa/parasol"],
+  "front": "costa/arcade",
+  "bench": "costa/deckchair",
+  "plant": "plant",
+  "desk": "2f8fb8",
+  "board": "f1e9da",
+  "letters": "2b73b8",
+  "floor": {
+    "pattern": 2, "low": "9c6046", "high": "b87a5b", "bare_low": "a58f6c", "bare_high": "c5ae87",
+    "gloss": 0.6, "emblem": 14, "emblem_color": "f7d774"
+  },
+  "land": {
+    "slab_low": "b5ada0", "slab_high": "cdc5b6", "land_low": "d3b884", "land_high": "ecd9ab",
+    "mown": 0.0, "water_from": -22.2, "water_color": "1e8fa8", "hall_low": "e3dccd", "hall_high": "cfe0e4",
+    "depth": 34.0
+  },
+  "sky": {
+    "high_day": "4f9fe0", "low_day": "d8ecf0", "low_dusk": "ff9a62", "table_day": "3d7688"
+  },
+  "light": {
+    "noon": "fff3dc", "low": "ffb877", "strength": 1.75, "shade": 0.66,
+    "lamp": "ffd08c", "pool": [3.8, 2.0], "fill": [0.8, 0.95]
+  },
+  "weather": "",
+  "scenery": [
+    {"model": "costa/villa", "from": "west", "at": [-8.0, -13.5], "turn": -90},
+    {"model": "costa/lighthouse_blue", "from": "east", "at": [-4.0, -23.6], "turn": 0},
+    {"model": "costa/parasol", "from": "west", "at": [3.0, -20.8], "turn": 0},
+    {"model": "costa/deckchair", "from": "west", "at": [4.4, -20.9], "turn": -100},
+    {"model": "costa/deckchair", "from": "west", "at": [1.8, -20.7], "turn": -80},
+    {"model": "costa/parasol", "from": "west", "at": [15.0, -20.9], "turn": 0},
+    {"model": "costa/deckchair", "from": "west", "at": [16.2, -20.8], "turn": -95},
+    {"model": "stairs", "from": "west", "at": [-3.6, -5.0], "turn": 14}
+  ],
+  "trees": ["costa/tree_palm"]
+}

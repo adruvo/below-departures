@@ -297,14 +297,19 @@ def stairs():
 
 
 def wall(name, kind):
-    """Four tiles of basement wall, five high. The room is at +x."""
+    """Four tiles of basement wall, five high: glazed tiles in the green of the sixties below,
+    cream plaster above. The room is at +x."""
     m = Model(name)
-    m.box((-0.1, 0, 2.5), (0.2, 4.0, 5.0), "8d8a84", "cloth", 0)
+    m.box((-0.1, 0, 2.5), (0.2, 4.0, 5.0), "e8ddc2", "cloth", 0)
     for y in (-1, 1):
-        for z, high in ((1.25, 2.4), (3.75, 2.4)):
-            m.box((0.0, y, z), (0.07, 1.94, high), "a19d95", "cloth", 0.02)
-    m.box((0.05, 0, 0.12), (0.06, 4.0, 0.24), GRAPHITE, "paint", 0.01)
-    m.box((0.045, 0, 0.95), (0.012, 4.0, 0.1), YELLOW, "paint", 0)
+        m.box((0.0, y, 3.4), (0.05, 1.96, 2.9), "efe5cc", "cloth", 0.02)
+    m.box((0.0, 0, 0.98), (0.03, 4.0, 1.56), "c9d8cb", "cloth", 0)
+    for row in range(4):
+        for step in range(10):
+            shade = "5fa08c" if (row * 7 + step * 3) % 11 else "74b19c"
+            m.box((0.02, -1.8 + step * 0.4, 0.39 + row * 0.37), (0.03, 0.385, 0.355), shade, "shell", 0.01)
+    m.box((0.05, 0, 1.84), (0.07, 4.0, 0.12), "d9553f", "paint", 0.015)
+    m.box((0.05, 0, 0.1), (0.06, 4.0, 0.2), GRAPHITE, "paint", 0.01)
     if kind == "pipes":
         for z, radius, color in ((3.9, 0.12, "b3543c"), (4.22, 0.09, STEEL), (3.62, 0.07, "3f7d8c")):
             m.tube((0.2, -2.0, z), (0.2, 2.0, z), radius, color, "paint", 14)

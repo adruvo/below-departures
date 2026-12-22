@@ -21,6 +21,11 @@ Done so far:
 - Puddleton is dense: three check-in halls, up to 500 bags below at once, fans of racks at the gates;
   the camera starts on the machine, rule signs never cover each other, bags have a middle model
 
+- every airport has its own architecture, floor, light, landscape and weather, as data in
+  `content/looks`; the looks of Costa Mirage and Old Harbour City are made and wait for their content
+
+Open:
+
 - Alpine Halt after its first day: a week of contracts, unlocks, its goal and medals
 - Costa Mirage, Old Harbour City, Fogmoor International, Dune Gate Hub, Aurora North,
   Meridian Intercontinental, each with its new idea (see gdd.md)

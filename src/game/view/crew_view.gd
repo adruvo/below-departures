@@ -11,6 +11,7 @@ const REST_LONG: float = 9.0
 const TRIES: int = 6
 
 var _airport: Airport
+var _decor: DecorView
 var _grid: AStarGrid2D = AStarGrid2D.new()
 var _open: Array[Vector2i] = []
 ## Free fields next to a machine. Workers like to stand there.
@@ -19,8 +20,9 @@ var _groups: Array[MultiMesh] = []
 var _workers: Array[Walker] = []
 
 
-func set_up(airport: Airport) -> void:
+func set_up(airport: Airport, decor: DecorView) -> void:
 	_airport = airport
+	_decor = decor
 	_grid.region = Rect2i(Vector2i.ZERO, airport.size)
 	_grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
 	_grid.update()
@@ -43,8 +45,9 @@ func refresh_ground() -> void:
 	var width: int = _airport.size.x
 	for index: int in free.size():
 		var cell: Vector2i = Vector2i(index % width, int(index / float(width)))
-		_grid.set_point_solid(cell, free[index] == 0)
-		if free[index] == 1:
+		var is_open: bool = free[index] == 1 and not _decor.stands_on(cell)
+		_grid.set_point_solid(cell, not is_open)
+		if is_open:
 			_open.append(cell)
 	for cell: Vector2i in _open:
 		for side: Vector2i in [Vector2i.UP, Vector2i.LEFT]:

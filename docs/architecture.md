@@ -69,6 +69,12 @@ cross the border through `convert.rs`. A rule in there is in the wrong crate.
   picture is smooth at any frame rate. Belts move by the distances in the texture `belt_travel`.
 - Models carry their material number in UV2, so all machines share one material and all bags another
   (`surface.gdshaderinc`, list in `art/blender/kit.py`).
+- `AirportLook` reads `content/looks/<airport>.json`: walls, pillars, lamps, what stands around, the
+  landscape, colours and values for the shaders of floor, ground and sky, light and weather. No view
+  names a wall or a lamp itself. A model `alpine/lamp` is `lamp` in `alpine.glb`, so that an airport
+  loads only its own file. A new airport needs a look, not code; `airport_look_test.gd` checks it.
+- `DecorView` puts things on free fields of the player's own hall, so that it never looks bare. They
+  mean nothing to the rules and make way for every part.
 - `Materials`, `ModelLibrary` and `Prop` are the only places that load models and shaders.
 - `DayLight` owns sun, sky and the quality levels. `LampView` hangs lamps with light cones
   over the pit. Their light is no light of the engine: the lamps hang on a grid, so

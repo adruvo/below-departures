@@ -3,15 +3,19 @@ shader_type sky;
 
 uniform float day = 1.0;
 uniform float dusk = 0.0;
+uniform vec3 high_day : source_color;
+uniform vec3 low_day : source_color;
+uniform vec3 low_dusk : source_color;
+uniform vec3 table_day : source_color;
 
 void sky() {
 	float up = EYEDIR.y;
-	vec3 high = mix(vec3(0.012, 0.02, 0.05), vec3(0.24, 0.45, 0.72), day);
-	vec3 low = mix(vec3(0.03, 0.04, 0.075), vec3(0.62, 0.74, 0.82), day);
-	low = mix(low, vec3(0.95, 0.46, 0.2), dusk * 0.8);
+	vec3 high = mix(vec3(0.012, 0.02, 0.05), high_day, day);
+	vec3 low = mix(vec3(0.03, 0.04, 0.075), low_day, day);
+	low = mix(low, low_dusk, dusk * 0.8);
 	high = mix(high, vec3(0.2, 0.2, 0.42), dusk * 0.7);
 	// Below the horizon: the table the model stands on.
-	vec3 ground = mix(vec3(0.012, 0.016, 0.03), vec3(0.055, 0.095, 0.13), day);
+	vec3 ground = mix(vec3(0.012, 0.016, 0.03), table_day, day);
 	ground = mix(ground, vec3(0.13, 0.06, 0.06), dusk * 0.7);
 	// A drawing board: fine lines like on the plan of the building.
 	vec2 board = EYEDIR.xz / max(-up, 0.05) * 9.0;

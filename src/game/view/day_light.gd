@@ -4,12 +4,11 @@ extends Node3D
 ## machine glows when the apron above goes dark.
 
 const LEVEL: float = 5.0
-const SUN_NOON: Color = Color(1.0, 0.965, 0.9)
-const SUN_LOW: Color = Color(1.0, 0.62, 0.34)
 const MOON: Color = Color(0.5, 0.62, 1.0)
 const SUNRISE: float = 5.6
 const SUNSET: float = 20.3
 
+var _look: AirportLook
 var _sun: DirectionalLight3D
 var _environment: Environment
 var _sky: ShaderMaterial
@@ -53,9 +52,11 @@ func _ready() -> void:
 
 
 ## Hangs lamps over a pit of this size and masts over its stands.
-func set_up(size: Vector2i, stands: Array[Vector2i]) -> void:
+func set_up(size: Vector2i, stands: Array[Vector2i], look: AirportLook) -> void:
+	_look = look
+	look.dress(_sky, "sky")
 	add_child(_pit)
-	_pit.set_up(size)
+	_pit.set_up(size, look)
 	for stand: Vector2i in stands:
 		var spot: SpotLight3D = SpotLight3D.new()
 		spot.light_color = Color(1.0, 0.93, 0.8)
@@ -87,9 +88,12 @@ func show_hour(hour: float) -> void:
 	# The sun goes round the open side of the pit, so that the walls never shade the machine.
 	var side: float = lerpf(100.0, -25.0, clampf(course, 0.0, 1.0))
 	_sun.rotation_degrees = Vector3(-lerpf(24.0, 58.0, height), side, 0.0)
-	_sun.light_color = MOON.lerp(SUN_LOW.lerp(SUN_NOON, smoothstep(0.1, 0.6, height)), day)
-	_sun.light_energy = lerpf(0.2, 1.5, day)
-	_environment.ambient_light_energy = lerpf(0.4, 0.6, day)
+	var sunlight: Color = _look.color("low", "light").lerp(
+		_look.color("noon", "light"), smoothstep(0.1, 0.6, height)
+	)
+	_sun.light_color = MOON.lerp(sunlight, day)
+	_sun.light_energy = lerpf(0.2, _look.number("strength", "light", 1.5), day)
+	_environment.ambient_light_energy = lerpf(0.4, _look.number("shade", "light", 0.6), day)
 	_sky.set_shader_parameter("day", day)
 	_sky.set_shader_parameter("dusk", (1.0 - smoothstep(0.1, 0.5, height)) * day)
 	RenderingServer.global_shader_parameter_set(&"night", 1.0 - day)

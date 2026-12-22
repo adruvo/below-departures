@@ -7,7 +7,7 @@ const LIVERY: StringName = &"livery"
 
 static func single(parent: Node3D, model: String, at: Vector3, turn: float = 0.0) -> MeshInstance3D:
 	var node: MeshInstance3D = MeshInstance3D.new()
-	node.mesh = ModelLibrary.mesh(ModelLibrary.AIRPORT, model)
+	node.mesh = ModelLibrary.building(model)
 	node.material_override = Materials.prop()
 	node.position = at
 	node.rotation_degrees.y = turn
@@ -23,7 +23,7 @@ static func paint(node: MeshInstance3D, color: Color) -> void:
 static func many(parent: Node3D, model: String, places: Array[Transform3D]) -> MultiMesh:
 	var multimesh: MultiMesh = MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
-	multimesh.mesh = ModelLibrary.mesh(ModelLibrary.AIRPORT, model)
+	multimesh.mesh = ModelLibrary.building(model)
 	multimesh.instance_count = places.size()
 	for index: int in places.size():
 		multimesh.set_instance_transform(index, places[index])

@@ -11,8 +11,8 @@ Godot 4.7.2 (standard build, not .NET) with GDScript. Read `docs/architecture.md
   decides what a bag does, what a part costs or whether something may be built: it asks `SimWorld`.
 - The view changes the airport only through `Airport.order(command)` and learns what happened from
   its signals.
-- Content is data in `content/`. A new contract needs a proof by the solver bot
-  (`cargo test -p prover`).
+- Content is data in `content/`, the look of an airport too (`content/looks`). A new
+  contract needs a proof by the solver bot (`cargo test -p prover`).
 - Static typing everywhere. `untyped_declaration`, `unsafe_property_access`,
   `unsafe_method_access`, `unsafe_cast` and `unsafe_call_argument` are errors in `project.godot`.
   Do not lower them. Values from JSON and from the simulation are read with `Fields`.
@@ -47,7 +47,7 @@ tools\build_thumbnails.cmd          pictures of the parts and the app icon
 tools\build_showcase.cmd            the airport behind the menu, after content or save changes
 tools\export.cmd                    release builds in build\
 tools\steam_check.cmd               the Steam adapter against the running Steam client
-blender -b --factory-startup --python art\blender\<bags|machines|airport>.py
+blender -b --factory-startup --python art\blender\<bags|machines|airport|alpine|costa|harbour>.py
 python art\audio\<effects|music>.py
 ```
 

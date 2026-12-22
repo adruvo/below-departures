@@ -36,6 +36,8 @@ MAT = {
     "hazard": 11,
     "strap": 12,
     "window": 13,
+    "brick": 14,
+    "wood": 15,
 }
 
 BELT = 0.5
@@ -209,6 +211,12 @@ class Model:
         for loop, (a, b) in zip(face.loops, corners):
             loop[layer].uv = ((a + 1) / 2, (1 - b) / 2)
         self._add(part, color, mat, "sweep")
+
+    def face(self, points, color, mat="paint"):
+        """One flat side, seen from where its points run against the clock."""
+        part = bmesh.new()
+        part.faces.new([part.verts.new(point) for point in points])
+        self._add(part, color, mat)
 
     # Output
 

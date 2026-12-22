@@ -1,0 +1,45 @@
+{
+  "walls": ["alpine/wall_brace", "alpine/wall_window", "alpine/wall_skis", "alpine/wall_heater", "alpine/wall_clock", "alpine/wall_window", "alpine/wall_brace", "alpine/wall_heater", "alpine/wall_skis", "alpine/wall_window"],
+  "walls_with_furniture": ["alpine/wall_skis", "alpine/wall_heater"],
+  "wall_plain": "alpine/wall_plain",
+  "wall_lamp": "",
+  "pillar": "alpine/pillar",
+  "lamp": "alpine/lamp",
+  "kerb": "eef4f8",
+  "leftovers": ["alpine/ski_rack", "alpine/logs", "alpine/barrel", "alpine/sled", "crates", "alpine/logs", "alpine/ski_rack", "pallet", "alpine/barrel"],
+  "decor": ["alpine/ski_rack", "alpine/logs", "alpine/barrel", "alpine/sled", "alpine/wood_bench", "alpine/barrel"],
+  "front": "alpine/timber_front",
+  "bench": "alpine/wood_bench",
+  "plant": "alpine/ski_rack",
+  "desk": "b5433f",
+  "board": "4a2f1d",
+  "letters": "fff3dc",
+  "floor": {
+    "pattern": 1, "low": "565c64", "high": "7a7f84", "bare_low": "6b5240", "bare_high": "8e6f55",
+    "gloss": 0.35, "grates": 1.0, "emblem": 23, "emblem_color": "d9eef7"
+  },
+  "land": {
+    "slab_low": "8b939b", "slab_high": "a5adb4", "land_low": "dbe6f0", "land_high": "f7fafd",
+    "mown": 0.0, "cover": 0.42, "cover_color": "eef4f9", "hall_low": "a87f55", "hall_high": "bd9366",
+    "hall_planks": 1.0, "depth": 33.0
+  },
+  "sky": {
+    "high_day": "7fa9d6", "low_day": "dfe9f1", "low_dusk": "f0b9b4", "table_day": "5b7185"
+  },
+  "light": {
+    "noon": "eaf3ff", "low": "ffc7a6", "strength": 1.3, "shade": 0.72,
+    "lamp": "ffb765", "pool": [4.6, 3.1], "fill": [0.8, 0.72]
+  },
+  "weather": "snow",
+  "scenery": [
+    {"model": "alpine/chalet", "from": "west", "at": [-8.0, -13.0], "turn": -90},
+    {"model": "alpine/cable_car", "from": "east", "at": [-9.0, -22.4], "turn": 0},
+    {"model": "alpine/mountains", "from": "west", "at": [14.0, -29.5], "turn": 0},
+    {"model": "alpine/snow_plough", "from": "west", "at": [-3.0, -8.0], "turn": 30},
+    {"model": "alpine/snow_heap", "from": "west", "at": [-1.4, -20.8], "turn": 0},
+    {"model": "alpine/snow_heap", "from": "west", "at": [15.5, -21.0], "turn": 80},
+    {"model": "alpine/snow_heap", "from": "east", "at": [-1.4, -14.5], "turn": 40},
+    {"model": "stairs", "from": "west", "at": [-3.6, -4.6], "turn": 14}
+  ],
+  "trees": ["alpine/tree_snow"]
+}
