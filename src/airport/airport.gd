@@ -35,6 +35,46 @@ var _colors: PackedColorArray = PackedColorArray()
 ## Opens an airport from a save, or fresh when `saved` is empty. Null when the save does not
 ## fit this version; the caller decides what to tell the player.
 static func open(airport_id: String, sim_seed: int, saved: String = "") -> Airport:
+	var airport: Airport = _bare(airport_id)
+	if saved.is_empty():
+		airport.sim.begin(sim_seed)
+	elif not airport.sim.resume(saved).is_empty():
+		return null
+	airport.refresh_look()
+	return airport
+
+
+## Where the schedule of a day is played.
+static func daily_id(date: int) -> String:
+	return SimWorld.daily_airport(date, GameConfig.AIRPORTS)
+
+
+## The schedule of a day, as it was left or from the start.
+static func open_daily(date: int, saved: String = "") -> Airport:
+	var airport: Airport = _bare(daily_id(date))
+	airport.sim.plan_daily(date)
+	if saved.is_empty() or not airport.sim.resume(saved).is_empty():
+		airport.sim.begin(date)
+	airport.map["goal"] = airport.sim.goal()
+	# What stands for years is not built for one day.
+	airport.map["works"] = []
+	airport.refresh_look()
+	return airport
+
+
+## Somebody's airport from its code, or null when it cannot be opened.
+static func visit(code: String) -> Airport:
+	var content: Dictionary = ShareCode.read(code, "airport")
+	if content.has("problem"):
+		return null
+	var airport: Airport = _bare(str(content["airport"]))
+	if not airport.sim.visit(code, randi()).is_empty():
+		return null
+	airport.refresh_look()
+	return airport
+
+
+static func _bare(airport_id: String) -> Airport:
 	var airport: Airport = Airport.new()
 	airport.id = airport_id
 	var problem: String = airport.sim.read_content(
@@ -45,11 +85,6 @@ static func open(airport_id: String, sim_seed: int, saved: String = "") -> Airpo
 	)
 	assert(problem.is_empty(), problem)
 	airport._read_map()
-	if saved.is_empty():
-		airport.sim.begin(sim_seed)
-	elif not airport.sim.resume(saved).is_empty():
-		return null
-	airport.refresh_look()
 	return airport
 
 

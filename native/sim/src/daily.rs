@@ -13,6 +13,9 @@ const MORE: u32 = 4;
 /// Money to start with: this much, and more for each bag.
 const PURSE: u32 = 14_000;
 const PER_BAG: u32 = 9;
+/// Airlines pay so many times as much on this day, and fine so many times as much. A machine costs more
+/// than one usual day brings: without this an empty hall would have the most in the till.
+const GENEROUS: u32 = 10;
 /// Days on which something goes wrong, in percent.
 const TROUBLED: u32 = 40;
 
@@ -42,7 +45,15 @@ pub fn schedule(content: &Content, date: u32) -> Content {
     airport.money = (PURSE + PER_BAG * planned).next_multiple_of(500);
     airport.signed = open.iter().map(|contract| contract.id.clone()).collect();
     airport.goal = open.len() as u32;
+    for contract in &mut open {
+        contract.reward *= GENEROUS;
+    }
+    airport.fee *= GENEROUS;
     airport.contracts = open;
+    // One day is too short to buy land.
+    for parcel in &mut airport.parcels {
+        parcel.cost = 0;
+    }
     airport.parts.extend(std::mem::take(&mut airport.unlocks).into_iter().flatten());
     airport.parts.sort_unstable();
     airport.parts.dedup();

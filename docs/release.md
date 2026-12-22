@@ -5,7 +5,7 @@ purchases inside, no paid random rewards.
 
 ## Builds
 
-`tools\export.cmd` writes `build\windows` and `build\linux`. It needs the simulation for both
+`tools\export.cmd` writes `build\windows`, `build\linux` and the demos `build\demo_windows` and `build\demo_linux`. It needs the simulation for both
 systems in `addons/simulation/bin`: `tools\build_native.cmd` builds the Windows library on Windows,
 `tools/build_native.sh` the Linux one on Linux. CI builds both and uploads the finished exports, so a
 release is taken from CI.

@@ -1,6 +1,7 @@
 //! The bot plays the campaign.
 
 mod contracts;
+mod daily;
 mod ideas;
 
 use std::path::Path;

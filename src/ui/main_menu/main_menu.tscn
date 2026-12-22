@@ -80,6 +80,20 @@ layout_mode = 2
 size_flags_horizontal = 0
 text = "MENU_AIRPORTS"
 
+[node name="Daily" type="Button" parent="Layer/Content/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(460, 72)
+layout_mode = 2
+size_flags_horizontal = 0
+text = "MENU_DAILY"
+
+[node name="Visit" type="Button" parent="Layer/Content/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(460, 72)
+layout_mode = 2
+size_flags_horizontal = 0
+text = "MENU_VISIT"
+
 [node name="NewGame" type="Button" parent="Layer/Content/Column"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(460, 72)

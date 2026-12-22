@@ -17,6 +17,8 @@ var _drift: float = 0.0
 @onready var _content: MarginContainer = %Content
 @onready var _continue: Button = %Continue
 @onready var _airports: Button = %Airports
+@onready var _daily: Button = %Daily
+@onready var _visit: Button = %Visit
 @onready var _new_game: Button = %NewGame
 @onready var _settings: Button = %Settings
 @onready var _credits: Button = %Credits
@@ -32,6 +34,8 @@ func _ready() -> void:
 	_view.ground.show_prices(false)
 	_continue.pressed.connect(_on_continue)
 	_airports.pressed.connect(_on_airports)
+	_daily.pressed.connect(_on_daily)
+	_visit.pressed.connect(_on_visit)
 	_new_game.pressed.connect(_on_new_game)
 	_settings.pressed.connect(_on_settings)
 	_credits.pressed.connect(_on_credits)
@@ -82,9 +86,12 @@ func _showcase() -> Airport:
 
 func _refresh_career() -> void:
 	var id: String = SaveProfile.current(Save.data)
-	var has_career: bool = GameConfig.AIRPORTS.has(id)
+	var has_career: bool = Edition.airports().has(id)
 	_continue.text = "MENU_CONTINUE" if has_career else "MENU_PLAY"
 	_airports.visible = has_career
+	# Both lead to airports that the demo does not have.
+	_daily.visible = has_career and not Edition.is_demo()
+	_visit.visible = _daily.visible
 	_new_game.visible = has_career
 	_where.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_where.text = ""
@@ -98,12 +105,35 @@ func _refresh_career() -> void:
 
 
 func _on_continue() -> void:
+	Session.play_career()
 	Audio.play_ui(&"ui_confirm")
 	SceneRouter.go_to_game()
 
 
 func _on_airports() -> void:
 	UiOverlay.open(_content, AirportSelect.new(), $Layer)
+
+
+func _on_daily() -> void:
+	var page: DailyScreen = DailyScreen.create(Session.today())
+	page.play_pressed.connect(_on_play_daily)
+	UiOverlay.open(_content, page, $Layer)
+
+
+func _on_play_daily() -> void:
+	Session.play_daily(Session.today())
+	SceneRouter.go_to_game()
+
+
+func _on_visit() -> void:
+	var dialog: CodeDialog = CodeDialog.create("airport")
+	UiOverlay.open(_content, dialog, $Layer)
+	dialog.accepted.connect(_on_code)
+
+
+func _on_code(code: String, _holds: Dictionary) -> void:
+	Session.visit(code)
+	SceneRouter.go_to_game()
 
 
 func _on_new_game() -> void:
@@ -117,6 +147,7 @@ func _on_new_game() -> void:
 func _on_new_game_answer(confirmed: bool) -> void:
 	if confirmed:
 		SaveProfile.start_over(Save.data)
+		Session.play_career()
 		Save.save_game()
 		SceneRouter.go_to_game()
 

@@ -74,6 +74,10 @@ from. The trimmed check of this repository has not been run yet, see `docs/plan.
 Not checkable on app 480: the overlay (`activateGameOverlayToStore`) exists only in a game that Steam
 started. Without it the store page opens in the browser.
 
+The leaderboards (`findOrCreateLeaderboard`, `uploadLeaderboardScore`, `downloadLeaderboardEntries` and
+their three signals) were compared with the method list of the installed extension 4.24. They have never
+run against a Steam client. There is one board a day, `daily_<days since 1970>`, highest score first.
+
 ## GodotSteam calls the adapter makes
 
 `steamInitEx(app_id, embed_callbacks) -> {status, verbal}`, `steamShutdown`, `run_callbacks`,

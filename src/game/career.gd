@@ -6,7 +6,7 @@ extends RefCounted
 ## The airport "Continue" leads to. One that this version cannot read starts again.
 static func open_current() -> Airport:
 	var id: String = SaveProfile.current(Save.data)
-	if not GameConfig.AIRPORTS.has(id):
+	if not Edition.airports().has(id):
 		id = GameConfig.AIRPORTS[0]
 	var opened: Airport = Airport.open(id, randi(), SaveProfile.world(Save.data, id))
 	if opened == null:

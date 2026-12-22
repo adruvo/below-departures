@@ -55,7 +55,8 @@ func _add_card(parent: Control, id: String) -> void:
 	title.add_theme_font_size_override("font_size", TITLE_SIZE)
 	Ui.paragraph(card.body, "AIRPORT_%s_TEXT" % id.to_upper(), &"DimLabel", CARD.x - 60.0)
 	if not is_open:
-		Ui.label(card.body, "SELECT_LOCKED", &"DimLabel")
+		var is_here: bool = Edition.airports().has(id)
+		Ui.label(card.body, "SELECT_LOCKED" if is_here else "SELECT_FULL_GAME", &"DimLabel")
 		return
 	var day: Dictionary = {"day": SaveProfile.day(Save.data, id)}
 	var foot: HBoxContainer = Ui.row(card.body)
@@ -76,6 +77,7 @@ func _add_picture(parent: Control, id: String) -> TextureRect:
 
 
 func _play(id: String) -> void:
+	Session.play_career()
 	SaveProfile.open_airport(Save.data, id)
 	SceneRouter.go_to_game()
 

@@ -109,6 +109,12 @@ func _add_losses(parent: Control) -> void:
 
 func _add_money(parent: Control) -> void:
 	Ui.label(parent, "REPORT_MONEY", &"SectionLabel")
+	var books: Dictionary = _airport.sim.books()
+	if Fields.flag(books, "endless"):
+		var record: String = str(Fields.whole(books, "record"))
+		_line(parent, tr("REPORT_RECORD"), record, Palette.TEXT)
+		var growth: String = "+%d%%" % Fields.whole(books, "growth")
+		_line(parent, tr("REPORT_GROWTH"), growth, Palette.TEXT)
 	_line(parent, tr("REPORT_FEES"), "+" + Ui.money(Fields.whole(_report, "income")), Palette.TEXT)
 	_line(
 		parent, tr("REPORT_REWARDS"), "+" + Ui.money(Fields.whole(_report, "rewards")), Palette.TEXT

@@ -130,6 +130,11 @@ cross the border through `convert.rs`. A rule in there is in the wrong crate.
 - The colours of the house are the global shader value `house`. `painted()` in `surface.gdshaderinc` gives
   them to three colours of the models: the skirts of belts, the cream of rails and machines, the yellow of
   gear. So no model needs a second version. `tools/shot.gd livery=1` shows them without buying.
+- `Session` says what is played: the career, the schedule of a date or a visit with a code. The menu sets
+  it, `Game` opens and keeps through it. Only the career is written to the career part of the save.
+- `ShareCode` is the door for texts of players. Format and every check are in `native/sim/src/share.rs`.
+- A save file is JSON, so Godot reads every number back as a float. `convert.rs` makes whole ones whole
+  again on the way to the rules; without that a saved blueprint could not be used after a restart.
 - `Lookout` says when a clock that runs ahead has to stop. `AirportView.run_ahead` then gives the rules one
   tick at a time and at most 9 ms a frame, so it ends in the very tick in which somebody is needed.
 - `WeatherView` knows `snow`, `rain`, `mist` (sheets of fog on the ground) and `sand` (drifting sand and

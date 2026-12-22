@@ -77,3 +77,28 @@ func _opens_the_goal() -> bool:
 	var report: NightScreen = _layer.get_child(-1)
 	report.finish()
 	return _layer.get_child(-1) is GoalScreen
+
+
+func test_after_the_report_of_a_schedule_comes_its_board() -> void:
+	Session.play_daily(20800)
+	_airport = Airport.open_daily(20800)
+	_flow.set_up(_airport, _content, _layer)
+	_play_a_day()
+	_flow._after_report()
+	assert_object(_layer.get_node_or_null("DailyScreen")).is_not_null()
+	Session.play_career()
+
+
+func test_the_demo_ends_with_its_last_page() -> void:
+	Edition.is_demo_forced = true
+	_airport = Airport.open("alpine_halt", 5)
+	_flow.set_up(_airport, _content, _layer)
+	_play_a_day()
+	var left: Array[bool] = []
+	_flow.menu_pressed.connect(left.append.bind(true))
+	_flow._after_report()
+	Edition.is_demo_forced = false
+	var page: DemoEndScreen = _layer.get_node("DemoEndScreen")
+	assert_array(left).is_empty()
+	page.finish()
+	assert_int(left.size()).is_equal(1)

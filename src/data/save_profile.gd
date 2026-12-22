@@ -67,7 +67,7 @@ static func has_star(data: Dictionary, airport: String) -> bool:
 
 ## The first airport is always open, each other one when the airport before it is finished.
 static func is_open(data: Dictionary, airport: String) -> bool:
-	var index: int = GameConfig.AIRPORTS.find(airport)
+	var index: int = Edition.airports().find(airport)
 	return index == 0 or (index > 0 and is_finished(data, GameConfig.AIRPORTS[index - 1]))
 
 
@@ -86,6 +86,17 @@ static func blueprints(data: Dictionary) -> Array[Dictionary]:
 
 static func store_blueprints(data: Dictionary, blueprints_now: Array[Dictionary]) -> void:
 	data["blueprints"] = blueprints_now
+
+
+## The schedule of `date` as it was left, "" when it was not begun or is over.
+static func daily_world(data: Dictionary, date: int) -> String:
+	var daily: Dictionary = _part(data, "daily")
+	return str(daily.get("world", "")) if _int_of(daily.get("date")) == date else ""
+
+
+## Only one schedule is kept, that of the day it belongs to.
+static func store_daily(data: Dictionary, date: int, text: String) -> void:
+	data["daily"] = {"date": date, "world": text}
 
 
 static func has_seen_hint(data: Dictionary, hint: String) -> bool:

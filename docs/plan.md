@@ -53,14 +53,14 @@ Added since:
 
 - works: extensions, one-off machines, landmarks, colours of the house, packing for the next airport
 - the first days of all eight airports are furnished
+- endless mode, the schedule of the day, codes for blueprints and airports, the demo
 - the clock runs ahead to the next thing that needs the player
 
 ## Milestone 3: a game that lasts
 
-- endless mode, daily schedule and share codes are in the rules and tested there; pages, board and buttons
-  are missing
-- stats, leaderboards and DLC in the platform layer, removed from the template until needed
-- demo build as its own Steam app: export preset, content limit, button to the store page
+- the leaderboard of the day runs through the platform layer: tested with a stand-in for Steam, never
+  against the real client. Without Steam it lists the own tries. Nothing checks a score that was made up
+- the demo needs its own Steam app; nobody has played the exported demo to its last page by hand
 - Slovak and English are complete; more languages
 
 ## Open around the core

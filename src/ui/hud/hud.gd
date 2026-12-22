@@ -60,6 +60,7 @@ func set_up(airport: Airport, tool: BuildTool, overlay: FlowOverlay) -> void:
 	part.size_flags_horizontal = Control.SIZE_SHRINK_END
 	part.set_up(airport, tool)
 	_right.add_child(blueprints)
+	blueprints.set_up(airport)
 	blueprints.size_flags_horizontal = Control.SIZE_SHRINK_END
 	var bottom: VBoxContainer = Ui.column(self, 14)
 	_dock(bottom, Control.PRESET_BOTTOM_WIDE)

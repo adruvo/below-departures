@@ -7,6 +7,9 @@ signal finished
 ## The airport has just reached its goal, before any page opens.
 signal goal_celebrated
 signal next_airport_pressed
+## The schedule of the day once more, from the empty hall.
+signal day_again_pressed
+signal menu_pressed
 
 var _airport: Airport
 var _content: Control
@@ -51,7 +54,11 @@ func can_unlock() -> bool:
 
 
 func _after_report() -> void:
-	if _is_goal_new():
+	if Session.kind == Session.Kind.DAILY:
+		_open_daily()
+	elif Edition.is_over(_airport):
+		open_demo_end()
+	elif _is_goal_new():
 		var goal: GoalScreen = GoalScreen.create(_airport)
 		goal.next_pressed.connect(next_airport_pressed.emit)
 		_open(goal, open_contracts)
@@ -59,9 +66,25 @@ func _after_report() -> void:
 		open_contracts()
 
 
+## The demo has nothing more to play. The airport waits in the save for the full game.
+func open_demo_end() -> void:
+	_open(DemoEndScreen.create(), menu_pressed.emit)
+
+
+## The day is all there is: what is in the till now is the score.
+func _open_daily() -> void:
+	var till: int = Fields.whole(_airport.sim.books(), "money")
+	var page: DailyScreen = DailyScreen.create(Session.date, till)
+	page.play_pressed.connect(day_again_pressed.emit)
+	_open(page, menu_pressed.emit)
+
+
 ## The profile does not know: it may have been saved while the report was open.
 func _is_goal_new() -> bool:
-	return Fields.flag(Fields.group(_airport.sim.books(), "report"), "goal_is_new")
+	return (
+		Session.is_career()
+		and Fields.flag(Fields.group(_airport.sim.books(), "report"), "goal_is_new")
+	)
 
 
 func _after_contract() -> void:

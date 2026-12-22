@@ -48,6 +48,13 @@ fn from_json(value: &Value) -> Variant {
     }
 }
 
+/// JSON knows one kind of number, so everything that was in a save file comes back from Godot as a
+/// float. The rules want their whole numbers whole.
+fn whole(number: f64) -> Option<Number> {
+    let is_whole = number.fract() == 0.0 && number.abs() < f64::from(i32::MAX);
+    is_whole.then(|| (number as i64).into())
+}
+
 fn to_json(value: &Variant) -> Result<Value, String> {
     let wrong = |_| format!("{value} does not fit");
     Ok(match value.get_type() {
@@ -56,7 +63,7 @@ fn to_json(value: &Variant) -> Result<Value, String> {
         VariantType::INT => Value::Number(value.try_to::<i64>().map_err(wrong)?.into()),
         VariantType::FLOAT => {
             let number: f64 = value.try_to().map_err(wrong)?;
-            Value::Number(Number::from_f64(number).ok_or("not a number")?)
+            whole(number).or_else(|| Number::from_f64(number)).ok_or("not a number")?.into()
         }
         VariantType::STRING | VariantType::STRING_NAME => {
             Value::String(value.stringify().to_string())

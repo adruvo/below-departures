@@ -134,9 +134,12 @@ jobs:
 
       - name: Export Windows and Linux
         run: |
-          mkdir -p build/windows build/linux
+          mkdir -p build/windows build/linux build/demo_windows build/demo_linux
           godot --headless --path . --export-release "Windows Desktop" build/windows/BelowDepartures.exe
           godot --headless --path . --export-release "Linux" build/linux/BelowDepartures.x86_64
+          godot --headless --path . --export-release "Windows Demo" build/demo_windows/BelowDeparturesDemo.exe
+          godot --headless --path . --export-release "Linux Demo" build/demo_linux/BelowDeparturesDemo.x86_64
+          test -s build/demo_windows/BelowDeparturesDemo.exe
           test -s build/windows/BelowDepartures.exe
           test -s build/windows/BelowDepartures.pck
           test -s build/windows/below_departures.dll
@@ -160,6 +163,15 @@ jobs:
           build/linux/BelowDepartures.x86_64 --headless --quit-after 240 2>&1 | tee linux_run.log
           grep -q "Platform: null" linux_run.log
           ! grep -q "SCRIPT ERROR" linux_run.log
+
+      - name: Run the demo, which holds two airports and no file of the others
+        run: |
+          chmod +x build/demo_linux/BelowDeparturesDemo.x86_64
+          build/demo_linux/BelowDeparturesDemo.x86_64 --headless --quit-after 240 2>&1 | tee demo_run.log
+          grep -q "Platform: null" demo_run.log
+          ! grep -q "SCRIPT ERROR" demo_run.log
+          grep -aq "content/airports/alpine_halt" build/demo_linux/BelowDeparturesDemo.pck
+          ! grep -aq "content/airports/costa_mirage" build/demo_linux/BelowDeparturesDemo.pck
 
       - name: Run it with the Steam extension loaded and no Steam client (must fall back)
         env:

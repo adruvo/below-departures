@@ -79,3 +79,45 @@ func test_rich_presence() -> void:
 	assert_str(_steam.rich_presence["steam_display"]).is_equal("#Playing_puddleton")
 	backend.clear_rich_presence()
 	assert_dict(_steam.rich_presence).is_empty()
+
+
+func _watch(backend: PlatformBackend) -> Array:
+	var seen: Array = []
+	backend.board_arrived.connect(
+		func(board: String, rows: Array[Dictionary]) -> void: seen.append([board, rows])
+	)
+	return seen
+
+
+func test_a_score_is_on_the_board_that_is_shown_after_it() -> void:
+	var backend: SteamBackend = _ready_backend()
+	var seen: Array = _watch(backend)
+	_steam.points = {3: 900, 4: 100}
+	assert_bool(backend.submit_score("daily_5", 500)).is_true()
+	assert_bool(backend.ask_for_board("daily_5")).is_true()
+	assert_int(seen.size()).is_equal(1)
+	assert_str(seen[0][0]).is_equal("daily_5")
+	var rows: Array = seen[0][1]
+	assert_int(rows.size()).is_equal(3)
+	assert_dict(rows[1]).is_equal({"rank": 2, "name": "player 7", "score": 500, "is_me": true})
+	assert_bool(rows[0]["is_me"]).is_false()
+	assert_bool(_steam.calls.has("find:daily_5:2:1")).is_true()
+
+
+func test_who_is_far_behind_sees_their_own_line_below_the_best() -> void:
+	var backend: SteamBackend = _ready_backend()
+	var seen: Array = _watch(backend)
+	for id: int in range(100, 120):
+		_steam.points[id] = 1000 + id
+	backend.submit_score("daily_5", 10)
+	backend.ask_for_board("daily_5")
+	var rows: Array = seen[0][1]
+	assert_int(rows.size()).is_equal(SteamBackend.ROWS + 1)
+	assert_int(rows[-1]["rank"]).is_equal(21)
+	assert_bool(rows[-1]["is_me"]).is_true()
+
+
+func test_there_is_no_board_without_steam() -> void:
+	var backend: SteamBackend = SteamBackend.new(_steam, 480)
+	assert_bool(backend.submit_score("daily_5", 1)).is_false()
+	assert_bool(backend.ask_for_board("daily_5")).is_false()

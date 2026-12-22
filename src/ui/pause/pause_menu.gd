@@ -7,10 +7,17 @@ signal menu_requested
 
 const SETTINGS_SCENE: PackedScene = preload("res://src/ui/settings/settings_screen.tscn")
 
+var _airport: Airport
 var _content: CenterContainer
 var _panel: PanelContainer
 var _resume: Button
 var _accepts_input: bool = false
+
+
+static func create(airport: Airport) -> PauseMenu:
+	var menu: PauseMenu = PauseMenu.new()
+	menu._airport = airport
+	return menu
 
 
 func _ready() -> void:
@@ -41,6 +48,7 @@ func _ready() -> void:
 	column.add_child(gap)
 	_resume = _button(column, "PAUSE_RESUME", true)
 	_resume.pressed.connect(resume)
+	_button(column, "PAUSE_SHARE", false).pressed.connect(_on_share)
 	_button(column, "MENU_SETTINGS", false).pressed.connect(_on_settings)
 	_button(column, "PAUSE_TO_MENU", false).pressed.connect(_on_menu)
 	var gap2: Control = Control.new()
@@ -85,6 +93,12 @@ func _button(parent: Control, text: String, primary: bool) -> Button:
 		button.theme_type_variation = &"PrimaryButton"
 	parent.add_child(button)
 	return button
+
+
+## The whole airport as a code, ready to be pasted into a chat.
+func _on_share() -> void:
+	DisplayServer.clipboard_set(ShareCode.of_airport(_airport))
+	Events.toast_requested.emit("CODE_COPIED")
 
 
 func _on_settings() -> void:

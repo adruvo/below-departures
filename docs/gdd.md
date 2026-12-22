@@ -239,6 +239,19 @@ needed: a single soft swing of about 5 px, under half a second, for a truly rare
 goal of an airport. The night report still brings the camera to the place of the one thing for
 tomorrow.
 
+## After the goal
+
+- **Stay open for good.** A finished airport can stay. After a day with 95% on time the world brings 5%
+  more bags, after one below 90% it brings 5% less, up to three times the timetable. The best good day is
+  the record. Medals no longer change then.
+- **Schedule of the day.** From the date everybody gets the same airport, six to nine contracts, all
+  parts, all land and the same purse. Airlines pay and fine ten times as much; the money in the till in
+  the evening is the score. The first draft had usual pay: a machine costs more than a day brings, so
+  an empty hall won every date. The bot plays 24 dates as a test: at least 70% of the bags arrive, and it
+  ends far ahead of an empty hall.
+- **Codes.** A blueprint or a whole airport as text (`BELOW1-...`) for a chat. A visitor may build with
+  50,000 and all parts; nothing of a visit or a schedule reaches the career or unlocks an achievement.
+
 ## Accessibility
 
 Flights have colour, symbol and two-letter code. UI scale, reduced motion, rebinding, pause and
@@ -251,7 +264,9 @@ Ryzen 5800X, frame under 8 ms on an RTX 3070 Ti at 1440p; 60 fps with 10,000 bag
 
 ## Demo
 
-Puddleton complete and the first day of Alpine Halt. The save carries over. The open hours of
+Puddleton complete and the first day of Alpine Halt, then a page that thanks and shows the way to the
+shop. The save carries over: demo and game write the same file. The demo is an export of its own
+(`Windows Demo`, `Linux Demo`) without the files of the other airports, see `Edition`. The open hours of
 Puddleton take about 35 minutes at 1x when the solver bot plays; the time a person spends building at
 night comes on top and has not been measured with people yet, so the 90 minutes planned here are a
 guess.

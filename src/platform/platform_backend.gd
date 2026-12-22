@@ -5,6 +5,10 @@ extends RefCounted
 ## Game code talks to Platform.backend and never to a platform SDK. Subclasses override
 ## everything.
 
+## The best of a board came: rows of {rank, name, score, is_me}, the first one ahead. An empty name
+## is the player on this computer.
+signal board_arrived(board: String, rows: Array[Dictionary])
+
 
 func backend_name() -> String:
 	return "base"
@@ -30,6 +34,16 @@ func unlock_achievement(_id: String) -> bool:
 
 
 func is_achievement_unlocked(_id: String) -> bool:
+	return false
+
+
+## Hands in a score. A board keeps the best one of each player. False when there are no boards.
+func submit_score(_board: String, _score: int) -> bool:
+	return false
+
+
+## Asks for the best of a board, `board_arrived` answers. False when there are no boards.
+func ask_for_board(_board: String) -> bool:
 	return false
 
 

@@ -22,7 +22,7 @@ var _is_closing: bool = false
 
 
 func _ready() -> void:
-	airport = Career.open_current()
+	airport = Session.open()
 	view.set_up(airport)
 	tool = BuildTool.new(airport)
 	var build_view: BuildView = BuildView.new()
@@ -37,6 +37,8 @@ func _ready() -> void:
 	_night.finished.connect(_on_night_ready)
 	_night.goal_celebrated.connect(view.joy.show_goal)
 	_night.next_airport_pressed.connect(_on_next_airport)
+	_night.day_again_pressed.connect(SceneRouter.go_to_game)
+	_night.menu_pressed.connect(SceneRouter.go_to_menu)
 	add_child(_onboarding)
 	_onboarding.set_up(view, _hud, tool)
 	add_child(_improvement)
@@ -56,7 +58,10 @@ func _ready() -> void:
 	Platform.backend.set_rich_presence("steam_display", "#Playing_" + airport.id)
 	if _onboarding.is_leading():
 		open_day()
-	_unpack.call_deferred()
+	if Edition.is_over(airport):
+		_night.open_demo_end.call_deferred()
+	else:
+		_unpack.call_deferred()
 
 
 func _process(delta: float) -> void:
@@ -123,7 +128,7 @@ func store() -> void:
 	_until_save = AUTOSAVE_SECONDS
 	if _is_closing:
 		return
-	Career.keep(airport)
+	Session.keep(airport)
 	Save.save_game()
 
 
@@ -141,6 +146,9 @@ func _connect_hud() -> void:
 	view.floor_changed.connect(_hud.bar.show_floor)
 	_hud.bar.blueprints_pressed.connect(_hud.blueprints.toggle)
 	_hud.blueprints.taken.connect(tool.take_stamp)
+	_hud.blueprints.code_wanted.connect(
+		func(dialog: CodeDialog) -> void: UiOverlay.open(_hud, dialog, _layer)
+	)
 	_hud.menu_button.pressed.connect(_open_pause)
 	_hud.radial.chosen.connect(_on_radial)
 	_hud.board.flapped.connect(_on_flapped)
@@ -151,7 +159,7 @@ func _on_event(event: Dictionary) -> void:
 		"day_ended":
 			_on_day_ended()
 		"goal_reached":
-			Platform.backend.unlock_achievement(GameConfig.ACHIEVEMENT_AIRPORTS[airport.id])
+			_unlock(GameConfig.ACHIEVEMENT_AIRPORTS[airport.id])
 
 
 func _on_day_ended() -> void:
@@ -159,10 +167,16 @@ func _on_day_ended() -> void:
 	tool.put_away()
 	_hud.refresh()
 	var report: Dictionary = Fields.group(airport.sim.books(), "report")
-	Platform.backend.unlock_achievement(GameConfig.ACHIEVEMENT_FIRST_DAY)
+	_unlock(GameConfig.ACHIEVEMENT_FIRST_DAY)
 	if Fields.group(report, "losses").is_empty():
-		Platform.backend.unlock_achievement(GameConfig.ACHIEVEMENT_CLEAN_DAY)
+		_unlock(GameConfig.ACHIEVEMENT_CLEAN_DAY)
 	_night.begin.call_deferred()
+
+
+## Only the career counts: a day or a visit starts with things nobody has earned.
+func _unlock(achievement: String) -> void:
+	if Session.is_career():
+		Platform.backend.unlock_achievement(achievement)
 
 
 func _on_night_ready() -> void:
@@ -243,6 +257,8 @@ func _on_work_built() -> void:
 
 ## A new airport starts with what the engineer brings along from the last one.
 func _unpack() -> void:
+	if not Session.is_career():
+		return
 	var last: Airport = Career.before(airport)
 	if last == null or not PackingScreen.has_choice(airport, last):
 		return
@@ -331,7 +347,7 @@ func _open_pause() -> void:
 		return
 	store()
 	get_tree().paused = true
-	var menu: PauseMenu = PauseMenu.new()
+	var menu: PauseMenu = PauseMenu.create(airport)
 	menu.resumed.connect(func() -> void: get_tree().paused = false)
 	menu.menu_requested.connect(SceneRouter.go_to_menu)
 	UiOverlay.open(_hud, menu, _layer)
