@@ -112,7 +112,7 @@ func _build_and_open(game: Game) -> void:
 	if missing > 0:
 		await _shot("not_as_planned")
 		_fail("%d parts are not as planned" % missing)
-	await _driver.key(KEY_SPACE)
+	await _open_airport(game)
 	if not game.airport.is_day():
 		await _shot("closed")
 		_fail("the airport did not open: %s" % game.airport.sim.check({"do": "open_day"}))

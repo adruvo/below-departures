@@ -58,6 +58,19 @@ func _repair(game: Game) -> void:
 	await _shot("repaired")
 
 
+## The key that opens the airport. The game asks when something is not connected yet.
+func _open_airport(game: Game) -> void:
+	await _driver.key(KEY_SPACE)
+	await _driver.wait(0.3)
+	var question: Node = _find_node("ConfirmDialog")
+	if question == null:
+		return
+	var dialog: ConfirmDialog = question
+	print("opened with: %s" % [game.airport.faults()])
+	await _driver.press(dialog.confirm_button())
+	await _driver.wait(0.3)
+
+
 func _is_open(screen_name: String) -> bool:
 	return _find_node(screen_name) != null
 

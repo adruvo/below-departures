@@ -42,6 +42,17 @@ func _key(key: Key) -> void:
 	await _runner.simulate_frames(2)
 
 
+## Opens the airport, whatever the game has to say about it.
+func _open_day(game: Game) -> void:
+	game.open_day()
+	await _runner.simulate_frames(2)
+	var question: Node = game.find_child("ConfirmDialog", true, false)
+	if question != null:
+		(question as ConfirmDialog).confirm_button().pressed.emit()
+	await _runner.simulate_frames(2)
+	assert_bool(game.airport.is_day()).is_true()
+
+
 func _end_day(game: Game) -> void:
 	while game.airport.is_day():
 		game.airport.run(200)
@@ -80,6 +91,7 @@ func test_hints_end_with_the_day() -> void:
 func test_keys_run_the_clock() -> void:
 	var game: Game = await _open_veteran()
 	assert_bool(game.airport.is_day()).is_false()
+	game.airport.let_bot_prepare()
 	await _key(KEY_SPACE)
 	assert_bool(game.airport.is_day()).is_true()
 	await _key(KEY_SPACE)
@@ -95,8 +107,8 @@ func test_keys_run_the_clock() -> void:
 
 func test_the_night_leads_from_report_to_tomorrow() -> void:
 	var game: Game = await _open_veteran()
-	game.airport.sim.let_bot_prepare()
-	game.open_day()
+	game.airport.let_bot_prepare()
+	await _open_day(game)
 	await _end_day(game)
 	assert_object(game.find_child("ReportScreen", true, false)).is_not_null()
 	await _key(KEY_ENTER)
@@ -110,7 +122,7 @@ func test_the_night_leads_from_report_to_tomorrow() -> void:
 
 func test_the_game_goes_on_from_its_save() -> void:
 	var game: Game = await _open_veteran()
-	game.open_day()
+	await _open_day(game)
 	game.airport.run(400)
 	game.store()
 	var before: float = game.airport.now()
@@ -127,8 +139,8 @@ func test_the_ring_of_tools_opens_for_a_pad() -> void:
 
 func test_the_day_pays_out_behind_the_report() -> void:
 	var game: Game = await _open_veteran()
-	game.airport.sim.let_bot_prepare()
-	game.open_day()
+	game.airport.let_bot_prepare()
+	await _open_day(game)
 	await _end_day(game)
 	await _runner.simulate_frames(80, 20)
 	var books: Dictionary = game.airport.sim.books()
@@ -139,3 +151,21 @@ func test_the_day_pays_out_behind_the_report() -> void:
 	for node: Node in game.hud().purse.find_children("*", "Button", true, false):
 		words.append((node as Button).text)
 	assert_array(words).contains([Ui.money(Fields.whole(books, "money")), "1 / %d" % goal])
+
+
+func test_the_game_asks_before_it_opens_a_hall_without_a_way() -> void:
+	var game: Game = await _open_veteran()
+	assert_array(game.airport.faults()).is_not_empty()
+	await _key(KEY_SPACE)
+	assert_bool(game.airport.is_day()).is_false()
+	assert_object(game.find_child("ConfirmDialog", true, false)).is_not_null()
+	await _key(KEY_ESCAPE)
+	assert_bool(game.airport.is_day()).is_false()
+	# Whoever says yes once is not asked the same again.
+	await _open_day(game)
+	await _end_day(game)
+	var check: OpeningCheck = OpeningCheck.new()
+	var worries: Array[Dictionary] = check.worries(game.airport)
+	assert_array(worries).is_not_empty()
+	check.wave_through(worries)
+	assert_array(check.worries(game.airport)).is_empty()

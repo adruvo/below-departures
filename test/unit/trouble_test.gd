@@ -19,7 +19,7 @@ func before() -> void:
 func _airport_with_trouble() -> Airport:
 	var airport: Airport = Airport.open("puddleton", 5)
 	for day: int in 20:
-		airport.sim.let_bot_prepare()
+		airport.let_bot_prepare()
 		if not airport.sim.trouble().is_empty():
 			return airport
 		airport.order({"do": "open_day"})

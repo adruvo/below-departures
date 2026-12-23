@@ -4,7 +4,6 @@ extends Node3D
 ## the rules are in the simulation.
 
 const AUTOSAVE_SECONDS: float = 45.0
-const RULE_KINDS: PackedStringArray = ["diverter", "sorter_exit"]
 
 var airport: Airport
 var tool: BuildTool
@@ -14,6 +13,7 @@ var _input: BuildInput = BuildInput.new()
 var _onboarding: Onboarding = Onboarding.new()
 var _night: NightFlow = NightFlow.new()
 var _improvement: Improvement = Improvement.new()
+var _opening: OpeningCheck = OpeningCheck.new()
 var _until_save: float = AUTOSAVE_SECONDS
 var _is_closing: bool = false
 
@@ -52,6 +52,11 @@ func _ready() -> void:
 	tool.built.connect(_on_built)
 	tool.removed.connect(func(_count: int, _money: int) -> void: Audio.play_sfx(&"erase", 0.05))
 	tool.refused.connect(_on_refused)
+	tool.flip_refused.connect(
+		func() -> void:
+			Audio.play_ui(&"ui_error")
+			Events.toast_requested.emit("TOAST_NO_SIDE")
+	)
 	tool.copied.connect(_hud.blueprints.offer)
 	tool.land_pressed.connect(_on_land_pressed)
 	_hud.refresh()
@@ -115,8 +120,36 @@ func hud() -> Hud:
 	return _hud
 
 
+## Opens the airport, after a question when bags of tomorrow cannot get to their gates.
 func open_day() -> void:
-	if airport.is_day() or not airport.order({"do": "open_day"}).is_empty():
+	if airport.is_day():
+		return
+	var worries: Array[Dictionary] = _opening.worries(airport)
+	if worries.is_empty() or _onboarding.is_leading():
+		_begin_day()
+		return
+	var dialog: ConfirmDialog = OpeningCheck.dialog(airport, worries)
+	UiOverlay.open(_hud, dialog, _layer)
+	dialog.finished.connect(
+		func(is_sure: bool) -> void:
+			if is_sure:
+				_opening.wave_through(worries)
+				_begin_day()
+			else:
+				_show_worry(worries[0])
+	)
+
+
+func _show_worry(fault: Dictionary) -> void:
+	var cell: Vector2i = Fields.cell(fault)
+	view.show_floor(Floors.of(cell))
+	view.rig.look_at_cell(Vector2(Floors.flat(cell)), Improvement.DISTANCE, AirportView.START_YAW)
+	tool.put_away()
+	tool.look_at_part(cell)
+
+
+func _begin_day() -> void:
+	if not airport.order({"do": "open_day"}).is_empty():
 		return
 	view.pace.paused = false
 	_improvement.put_away()
@@ -187,6 +220,25 @@ func _on_night_ready() -> void:
 	view.refresh_land()
 	_improvement.show_place()
 	store()
+	_offer_help()
+
+
+## Nobody has to give up an airport because the till is empty.
+func _offer_help() -> void:
+	var help: int = airport.sim.help_offered()
+	var report: Dictionary = Fields.group(airport.sim.books(), "report")
+	var is_working: bool = Fields.whole(report, "delivered") * 2 >= Fields.whole(report, "planned")
+	if help == 0 or is_working:
+		return
+	var text: String = tr("HELP_TEXT").format({"money": Ui.money(help)})
+	var dialog: ConfirmDialog = ConfirmDialog.create("HELP_TITLE", text, "HELP_TAKE", "HELP_LATER")
+	UiOverlay.open(_hud, dialog, _layer)
+	dialog.finished.connect(
+		func(is_taken: bool) -> void:
+			if is_taken and airport.order({"do": "ask_for_help"}).is_empty():
+				Audio.play_sfx(&"stamp")
+				store()
+	)
 
 
 func _on_next_airport() -> void:
@@ -202,7 +254,7 @@ func _on_built(parts: Array, _money: int) -> void:
 	var is_machine: bool = false
 	for part: Dictionary in parts:
 		is_machine = is_machine or not PartPanel.WITH_SIDES.has(str(part["kind"]))
-		if RULE_KINDS.has(str(part["kind"])) and tool.mode == BuildTool.Mode.PART:
+		if PartCatalog.WITH_RULE.has(str(part["kind"])) and tool.mode == BuildTool.Mode.PART:
 			# A diverter without a rule does nothing, so it asks for one at once.
 			tool.put_away()
 			tool.selected.emit(airport.sim.part_at(Fields.cell(part)))

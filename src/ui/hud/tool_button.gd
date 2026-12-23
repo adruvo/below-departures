@@ -12,19 +12,25 @@ const SIDE_MARGIN: float = 5.0
 
 const KEY_HEIGHT: float = 34.0
 
+## Name of the part, "" for a tool.
+var kind: String = ""
+## Translation keys of its name and of what it does.
+var title: String = ""
+var text_below: String = ""
+
 var _price: Label
 var _key: Control
 var _strip: PanelContainer
 var _cost: int = 0
 
 
-static func create(picture: Texture2D, tip: String, cost: int, width: float = WIDTH) -> ToolButton:
+static func create(picture: Texture2D, name: String, cost: int, width: float = WIDTH) -> ToolButton:
 	var button: ToolButton = ToolButton.new()
 	button.theme_type_variation = &"ToolButton"
 	button.toggle_mode = true
 	button.focus_mode = Control.FOCUS_NONE
 	button.custom_minimum_size = Vector2(width, HEIGHT)
-	button.tooltip_text = tip
+	button.title = name
 	button._cost = cost
 	var image: TextureRect = Ui.picture(button, picture, 0.0)
 	image.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -50,6 +56,8 @@ func show_key(key: String) -> void:
 	label.theme_type_variation = &"TinyLabel"
 	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	label.text = key
+	label.add_theme_font_override("font", get_theme_font("font", "MonoLabel"))
+	label.add_theme_font_size_override("font_size", 22)
 	label.add_theme_constant_override("outline_size", 6)
 	label.add_theme_color_override("font_outline_color", Palette.BACKGROUND_DEEP)
 	_put_key(label)

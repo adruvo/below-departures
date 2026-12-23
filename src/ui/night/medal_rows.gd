@@ -8,15 +8,6 @@ const COLORS: PackedStringArray = ["3a3f49", "c98a55", "c9d2dc", "ffc72c"]
 const GOLD: int = 3
 
 
-## The level of a value: 0 without a medal, 3 is gold. Less energy is better.
-static func level_of(key: String, value: float, steps: Array) -> int:
-	var level: int = 0
-	for step: float in steps:
-		var is_reached: bool = value <= step if key == "energy" else value >= step
-		level += 1 if is_reached else 0
-	return level
-
-
 ## One line per medal with the value of the day and what the next level asks for.
 static func add_progress(parent: Control, airport: Airport, report: Dictionary) -> void:
 	var limits: Dictionary = Fields.group(airport.map, "medals")
@@ -24,7 +15,7 @@ static func add_progress(parent: Control, airport: Airport, report: Dictionary) 
 		var key: String = KEYS[index]
 		var value: float = Fields.number(report, key)
 		var steps: Array = Fields.list(limits, key)
-		var level: int = level_of(key, value, steps)
+		var level: int = Fields.list(report, "levels")[index]
 		var row: HBoxContainer = Ui.row(parent, 10)
 		_medal(row, level, 34.0)
 		var title: Label = Ui.label(row, TITLES[index], &"BodyLabel")
@@ -33,10 +24,19 @@ static func add_progress(parent: Control, airport: Airport, report: Dictionary) 
 		title.mouse_filter = Control.MOUSE_FILTER_PASS
 		Ui.label(row, _number(key, value), &"MonoLabel", false)
 		if level < GOLD:
-			var goal: float = steps[level]
-			var next: Label = Ui.label(row, "> " + _number(key, goal), &"MonoLabel", false)
-			next.add_theme_color_override("font_color", Color(COLORS[level + 1]))
-			_medal(row, level + 1, 24.0)
+			_add_next(parent, key, level + 1, steps)
+
+
+## What the next medal asks for, in a line of its own.
+static func _add_next(parent: Control, key: String, level: int, steps: Array) -> void:
+	var words: Dictionary = {
+		"medal": TranslationServer.translate("MEDAL_LEVEL_%d" % level),
+		"goal": _number(key, Fields.number({"goal": steps[level - 1]}, "goal")),
+	}
+	var text: String = "MEDAL_NEXT_LESS" if key == "energy" else "MEDAL_NEXT"
+	var line: String = TranslationServer.translate(text).format(words)
+	var next: Label = Ui.label(parent, line, &"TinyLabel", false)
+	next.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
 
 ## The best medals so far, side by side.

@@ -6,6 +6,8 @@ extends NightScreen
 const COLUMN: float = 560.0
 ## Free above and below the page.
 const MARGIN: float = 24.0
+## With less room for the numbers than this the whole page is drawn smaller.
+const LEAST_NUMBERS: float = 460.0
 ## Between the numbers and the scroll bar.
 const BAR_GAP: int = 16
 ## Contracts that are listed one by one, unless more of them failed.
@@ -70,7 +72,7 @@ func _scroll() -> ScrollContainer:
 func _fit(scroll: ScrollContainer) -> void:
 	var content: Control = scroll.get_child(0)
 	var around: float = _panel.get_combined_minimum_size().y - scroll.custom_minimum_size.y
-	var room: float = get_viewport_rect().size.y - around - 2.0 * MARGIN
+	var room: float = maxf(get_viewport_rect().size.y - around - 2.0 * MARGIN, LEAST_NUMBERS)
 	scroll.custom_minimum_size.y = minf(content.get_combined_minimum_size().y, room)
 
 

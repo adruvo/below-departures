@@ -13,7 +13,7 @@ var _view: MachineView
 
 func before_test() -> void:
 	_airport = Airport.open("puddleton", 1)
-	_airport.sim.let_bot_prepare()
+	_airport.let_bot_prepare()
 	_view = MachineView.new()
 	add_child(_view)
 	auto_free(_view)

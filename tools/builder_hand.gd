@@ -41,7 +41,7 @@ func build(whole_plan: Dictionary) -> int:
 		var at: Vector2i = Fields.cell({"cell": cell})
 		await _look_at_floor(at)
 		await _driver.move(await _reach(at))
-		await _driver.key(KEY_X)
+		await _driver.key(KEY_DELETE)
 	for floor: int in range(_game.airport.floors - 1, -1, -1):
 		await _build_floor(
 			Fields.list(plan, "place").filter(

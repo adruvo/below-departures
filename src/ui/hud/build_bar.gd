@@ -5,8 +5,13 @@ extends PanelContainer
 signal blueprints_pressed
 signal overlay_pressed(mode: FlowOverlay.Mode)
 signal floor_pressed
+## The pointer rests on a button, or on none: null.
+signal pointed(button: ToolButton)
 
-const KEYS: String = "123456789"
+## A part keeps its key for the whole career: the first ten of the catalog have a number, the
+## others the same numbers together with Shift.
+const KEYS: String = "1234567890"
+const SHIFT: String = "\u21e7"
 ## More parts than this only fit side by side when they are narrow.
 const MANY: int = 12
 
@@ -31,7 +36,7 @@ func set_up(airport: Airport, tool: BuildTool) -> void:
 	var row: HBoxContainer = Ui.row(self, 20)
 	_parts = Ui.row(row, 6)
 	var tools: HBoxContainer = Ui.row(row, 6)
-	_modes[BuildTool.Mode.ERASE] = _add(tools, "erase", "TOOL_ERASE", &"remove", _on_erase)
+	_modes[BuildTool.Mode.ERASE] = _add(tools, "erase", "TOOL_ERASE", &"remove", tool.toggle_eraser)
 	_modes[BuildTool.Mode.COPY] = _add(tools, "copy", "TOOL_COPY", &"copy_area", _on_copy)
 	_add(tools, "blueprint", "TOOL_BLUEPRINTS", &"", blueprints_pressed.emit).toggle_mode = false
 	_undo = _add(tools, "undo", "TOOL_UNDO", &"undo", tool.undo)
@@ -88,11 +93,21 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	var key: InputEventKey = event
 	if not key.pressed or key.echo or key.is_command_or_control_pressed():
 		return
-	var number: int = key.physical_keycode - KEY_1
-	if number >= 0 and number < _buttons.size() and number < KEYS.length():
-		var kind: String = _buttons.keys()[number]
-		_take(kind)
+	if key.physical_keycode < KEY_0 or key.physical_keycode > KEY_9:
+		return
+	var number: int = KEYS.find(String.chr(key.physical_keycode))
+	number += KEYS.length() if key.shift_pressed else 0
+	var kinds: PackedStringArray = PartCatalog.kinds()
+	if number < kinds.size() and _buttons.has(kinds[number]):
+		_take(kinds[number])
 		get_viewport().set_input_as_handled()
+
+
+## "3", or an arrow and "3" for a part of the second ten.
+static func key_of(kind: String) -> String:
+	var number: int = PartCatalog.kinds().find(kind)
+	var key: String = KEYS[number % KEYS.length()]
+	return key if number < KEYS.length() else SHIFT + key
 
 
 ## Shows these parts, in the order of the catalog.
@@ -103,12 +118,12 @@ func list_parts(open: Array) -> void:
 	for kind: String in PartCatalog.kinds():
 		if not open.has(kind):
 			continue
-		var tip: String = (
-			"%s\n%s" % [tr(PartCatalog.title(kind)), tr(PartCatalog.explanation(kind))]
-		)
 		var button: ToolButton = ToolButton.create(
-			PartCatalog.sign(kind), tip, PartCatalog.cost(kind), width
+			PartCatalog.sign(kind), PartCatalog.title(kind), PartCatalog.cost(kind), width
 		)
+		button.kind = kind
+		button.text_below = PartCatalog.explanation(kind)
+		_point_from(button)
 		button.pressed.connect(_take.bind(kind))
 		_parts.add_child(button)
 		_buttons[kind] = button
@@ -117,10 +132,8 @@ func list_parts(open: Array) -> void:
 ## Keys or buttons. A pad takes parts from its ring, so there they have none.
 func _show_keys() -> void:
 	var is_keyboard: bool = InputHints.device == InputGlyphs.Device.KEYBOARD
-	var index: int = 0
 	for kind: String in _buttons:
-		_buttons[kind].show_key(KEYS[index] if is_keyboard and index < KEYS.length() else "")
-		index += 1
+		_buttons[kind].show_key(key_of(kind) if is_keyboard else "")
 	for button: ToolButton in _actions:
 		button.show_action(_actions[button])
 
@@ -135,9 +148,15 @@ func _add(
 	var button: ToolButton = ToolButton.create(Ui.icon(icon_name), tip, 0, ToolButton.NARROW)
 	_actions[button] = action
 	button.pressed.connect(on_press)
+	_point_from(button)
 	parent.add_child(button)
 	_tools[icon_name] = button
 	return button
+
+
+func _point_from(button: ToolButton) -> void:
+	button.mouse_entered.connect(pointed.emit.bind(button))
+	button.mouse_exited.connect(pointed.emit.bind(null))
 
 
 func _add_overlay(
@@ -153,13 +172,6 @@ func _take(kind: String) -> void:
 		_tool.put_away()
 	else:
 		_tool.take_part(kind)
-
-
-func _on_erase() -> void:
-	if _tool.mode == BuildTool.Mode.ERASE:
-		_tool.put_away()
-	else:
-		_tool.take_eraser()
 
 
 func _on_copy() -> void:

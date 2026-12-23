@@ -40,7 +40,8 @@ func set_up(view: AirportView, hud: Hud, tool: BuildTool) -> void:
 	view.add_child(_marker)
 	hud.hint.dismissed.connect(_on_dismissed)
 	_airport.happened.connect(_on_event)
-	var is_new: bool = Fields.whole(_airport.sim.books(), "day") == 1 and _airport.now() < 1.0
+	# Whoever leaves in the middle of the lesson finds it again: it goes on where the machine is.
+	var is_new: bool = Fields.whole(_airport.sim.books(), "day") == 1
 	is_new = is_new and Session.is_career() and _airport.id == FIRST_AIRPORT
 	if is_new and not SaveProfile.has_seen_hint(Save.data, REPAIR):
 		view.rig.look_at_cell(Vector2(9.0, 4.5), 27.0, 30.0)

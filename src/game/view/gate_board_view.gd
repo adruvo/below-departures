@@ -1,7 +1,8 @@
 class_name GateBoardView
 extends Node3D
 ## A lit board over every gate: which flight loads here now or next, by color, symbol and code, and
-## how much of it is on board. Pale until the gate opens.
+## how much of it is on board. Pale until the gate opens. At night a second plate says how many bags
+## a minute have to get there tomorrow. A gate on land that is not bought says that it is closed.
 
 const AT: Vector3 = Vector3(0.5, 4.2, 0.72)
 const SIZE: Vector2 = Vector2(2.3, 1.0)
@@ -10,6 +11,9 @@ const SYMBOL: float = 0.84
 const CODE: float = 0.62
 const BAR: float = 0.12
 const LOOK_SECONDS: float = 0.4
+const LINE: float = 0.5
+const LOAD: float = 0.4
+const CLOSED: float = 0.44
 ## How much of its color a board keeps before the gate opens.
 const PALE: float = 0.6
 const COMING: PackedStringArray = ["expected", "arrived", "open"]
@@ -22,6 +26,9 @@ class Board:
 	var symbol: Sprite3D
 	var code: Label3D
 	var bar: MeshInstance3D
+	var below: MeshInstance3D
+	var words: Label3D
+	var closed: Label3D
 
 
 var _airport: Airport
@@ -53,9 +60,15 @@ func refresh() -> void:
 		var other: Dictionary = next.get(stand, {})
 		if other.is_empty() or Fields.whole(state, "open") < Fields.whole(other, "open"):
 			next[stand] = state
+	var is_night: bool = not _airport.is_day()
+	var loads: Array = Fields.list(_airport.sim.forecast(), "gates") if is_night else []
 	for stand: int in _boards.size():
 		var state: Dictionary = next.get(stand, {})
 		_show(_boards[stand], state)
+		var load: Dictionary = loads[stand] if is_night else {}
+		_show_load(_boards[stand], load)
+		if _is_closed(stand):
+			_show_closed(_boards[stand])
 
 
 func flight_at(stand: int) -> int:
@@ -68,6 +81,9 @@ func _show(board: Board, state: Dictionary) -> void:
 		board.flight = -1
 		return
 	board.flight = Fields.whole(state, "id")
+	board.closed.visible = false
+	board.symbol.visible = true
+	board.code.visible = true
 	var color: Color = _airport.flight_color(board.flight)
 	var ink: Color = FlightColors.ink_on(color)
 	if state["phase"] != "open":
@@ -81,6 +97,28 @@ func _show(board: Board, state: Dictionary) -> void:
 	var share: float = Fields.number(state, "loaded") / maxf(Fields.number(state, "planned"), 1.0)
 	board.bar.scale.x = maxf(SIZE.x * share, 0.001)
 	board.bar.position.x = (board.bar.scale.x - SIZE.x) * 0.5
+
+
+func _show_load(board: Board, load: Dictionary) -> void:
+	var text: String = RateText.of_load(load) if not load.is_empty() else ""
+	board.below.visible = not text.is_empty()
+	board.words.visible = board.below.visible
+	board.words.text = text
+
+
+## Whether the land below a gate is still for sale.
+func _is_closed(stand: int) -> bool:
+	return _airport.parcel_for_sale(_airport.chute_cell(stand) + Vector2i.DOWN) >= 0
+
+
+func _show_closed(board: Board) -> void:
+	board.visible = true
+	if board.flight < 0:
+		board.plate.albedo_color = Palette.BACKGROUND
+		board.bar.scale.x = 0.001
+	for part: Node3D in [board.symbol, board.code]:
+		part.visible = board.flight >= 0
+	board.closed.visible = board.flight < 0
 
 
 func _new_board(gate: Vector2i) -> Board:
@@ -97,6 +135,11 @@ func _new_board(gate: Vector2i) -> Board:
 	board.code = Prop.text(board, "", Vector3(0.5, 0.0, 0.04), CODE)
 	var foot: Vector3 = Vector3(0.0, -SIZE.y * 0.5 + BAR * 0.5, 0.05)
 	board.bar = _quad(board, Vector2(SIZE.x, BAR), foot, Palette.TEXT)
+	var down: float = -(SIZE.y + LINE) * 0.5 - FRAME
+	board.below = _quad(board, Vector2(SIZE.x, LINE), Vector3(0.0, down, 0.02), Palette.SURFACE)
+	board.words = Prop.text(board, "", Vector3(0.0, down, 0.04), LOAD)
+	board.closed = Prop.text(board, tr("GATE_CLOSED"), Vector3(0.0, 0.0, 0.04), CLOSED)
+	board.closed.modulate = Palette.TEXT_DIM
 	return board
 
 

@@ -26,13 +26,11 @@ static func create(wanted: String) -> CodeDialog:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"ui_cancel"):
-		get_viewport().set_input_as_handled()
-		Audio.play_ui(&"ui_back")
-		finish()
-	elif event.is_action_pressed(&"ui_paste"):
+	if event.is_action_pressed(&"ui_paste"):
 		get_viewport().set_input_as_handled()
 		paste()
+	else:
+		super(event)
 
 
 func _build() -> void:

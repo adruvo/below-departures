@@ -21,7 +21,7 @@ func _airport(id: String = "puddleton") -> Airport:
 func test_a_day_runs_from_opening_to_report() -> void:
 	var airport: Airport = _airport()
 	assert_bool(airport.is_day()).is_false()
-	airport.sim.let_bot_prepare()
+	airport.let_bot_prepare()
 	assert_str(airport.order({"do": "open_day"})).is_equal("")
 	assert_str(airport.clock_text(airport.now())).is_equal("05:30")
 	while airport.is_day():

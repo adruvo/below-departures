@@ -16,7 +16,8 @@ static func create(airport: Airport) -> UnlockScreen:
 
 func _build() -> void:
 	_title("UNLOCK_TITLE", "UNLOCK_SMALL")
-	Ui.label(_page, "UNLOCK_TEXT", &"DimLabel")
+	if _airport.sim.unlock_choices().size() > 1:
+		Ui.label(_page, "UNLOCK_TEXT", &"DimLabel")
 	var row: HBoxContainer = Ui.row(_page, 24)
 	var groups: Array = Fields.list(_airport.map, "unlocks")
 	var first: ChoiceCard = null

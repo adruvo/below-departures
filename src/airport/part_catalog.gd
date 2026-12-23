@@ -25,6 +25,7 @@ const LAY: Dictionary[String, Lay] = {
 	"spiral": Lay.CLICK,
 	"goods_lift": Lay.CLICK,
 }
+const WITH_RULE: PackedStringArray = ["diverter", "sorter_exit"]
 const JOINS_FLOORS: PackedStringArray = ["lift", "spiral", "goods_lift"]
 ## A cart is one thing to buy and two stations on the floor.
 const STATIONS: PackedStringArray = ["cart_start", "cart_end"]

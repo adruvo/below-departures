@@ -4,8 +4,10 @@ extends GdUnitTestSuite
 ## cut, and a click right beside a panel reaches the world below. In all eight airports, in both
 ## languages, on a full screen and on a small one.
 
-## 1920x1080, and what a window of 1280x800 has after scaling.
-const CANVASES: Array[Vector2i] = [Vector2i(1920, 1080), Vector2i(1920, 1200)]
+## 1920x1080, what a window of 1280x800 has after scaling, and both with the largest interface.
+const CANVASES: Array[Vector2i] = [
+	Vector2i(1920, 1080), Vector2i(1920, 1200), Vector2i(1280, 720), Vector2i(1280, 800)
+]
 ## So far from a panel a click is meant for the world.
 const BESIDE: float = 4.0
 ## More money, stamps and hours than anybody will have.

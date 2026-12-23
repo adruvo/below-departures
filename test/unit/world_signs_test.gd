@@ -8,7 +8,7 @@ var _airport: Airport
 
 func before_test() -> void:
 	_airport = Airport.open("puddleton", 5)
-	_airport.sim.let_bot_prepare()
+	_airport.let_bot_prepare()
 
 
 func after() -> void:

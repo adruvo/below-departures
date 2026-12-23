@@ -8,6 +8,8 @@ signal changed
 signal built(parts: Array, money: int)
 signal removed(count: int, money: int)
 signal refused(problem: String)
+## The part in the hand has no other side.
+signal flip_refused
 ## The player pointed at something to look at it. An empty part closes the panel.
 signal selected(part: Dictionary)
 ## An area was copied and is in the hand now.
@@ -17,6 +19,11 @@ signal copied(parts: Array)
 signal land_pressed(parcel: int)
 
 enum Mode { SELECT, PART, ERASE, COPY, PASTE }
+
+## Parts with a side that can be changed.
+const WITH_SIDE: PackedStringArray = [
+	"crossing", "diverter", "scanner", "big_scanner", "sorter_track", "sorter_exit"
+]
 
 const NOWHERE: Vector2i = Vector2i(-1000, -1000)
 
@@ -62,6 +69,13 @@ func take_eraser() -> void:
 	_plan()
 
 
+func toggle_eraser() -> void:
+	if mode == Mode.ERASE:
+		put_away()
+	else:
+		take_eraser()
+
+
 func take_copier() -> void:
 	_take(Mode.COPY)
 	_plan()
@@ -103,6 +117,9 @@ func rotate(by: int = 1) -> void:
 
 
 func flip() -> void:
+	if mode == Mode.PART and not WITH_SIDE.has(kind):
+		flip_refused.emit()
+		return
 	mirror = not mirror
 	_plan()
 
@@ -122,7 +139,8 @@ func press() -> void:
 	match mode:
 		Mode.SELECT:
 			var parcel: int = _airport.parcel_for_sale(cell)
-			selected.emit(_airport.sim.part_at(cell))
+			var part: Dictionary = _airport.sim.part_at(cell)
+			selected.emit(_beside(cell) if part.is_empty() else part)
 			if parcel >= 0:
 				land_pressed.emit(parcel)
 		Mode.PASTE:
@@ -134,6 +152,20 @@ func press() -> void:
 			_bend_is_set = false
 			is_dragging = true
 			_plan()
+
+
+## Looks at the part a sign speaks about.
+func look_at_part(at: Vector2i) -> void:
+	selected.emit(_airport.sim.part_at(at))
+
+
+## The box of a diverter or exit stands on the field next to it: a click there means the machine.
+func _beside(at: Vector2i) -> Dictionary:
+	for way: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+		var part: Dictionary = _airport.sim.part_at(at + way)
+		if PartCatalog.WITH_RULE.has(str(part.get("kind", ""))):
+			return part
+	return {}
 
 
 func release() -> void:

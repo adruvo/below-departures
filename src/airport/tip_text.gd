@@ -7,13 +7,14 @@ static func sentence(airport: Airport, tip: Dictionary) -> String:
 	if tip["about"] == "loss":
 		return CauseText.advice(airport, Fields.group(tip, "damage"))
 	var medal: String = str(tip["medal"]).to_upper()
+	var fields: int = Fields.whole(tip, "fields")
 	var words: Dictionary = {
 		"medal": _tr("MEDAL_LEVEL_%d" % Fields.whole(tip, "level")),
 		"value": Fields.whole(tip, "value"),
 		"goal": Fields.whole(tip, "goal"),
-		"fields": Fields.whole(tip, "fields"),
+		"fields": fields,
 	}
-	var text: String = _tr("TIP_MEDAL_" + medal).format(words)
+	var text: String = Counted.text("TIP_MEDAL_" + medal, fields).format(words)
 	if tip.get("quiet") == null:
 		return text
 	var bags: int = Fields.whole(Fields.group(tip, "quiet"), "bags")

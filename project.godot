@@ -112,7 +112,11 @@ cancel_tool={
 }
 remove={
 "deadzone": 0.4,
-"events": [Object(InputEventKey,"physical_keycode":88), Object(InputEventJoypadButton,"button_index":2)]
+"events": [Object(InputEventKey,"physical_keycode":88), Object(InputEventJoypadButton,"button_index":18)]
+}
+remove_here={
+"deadzone": 0.4,
+"events": [Object(InputEventKey,"physical_keycode":4194312), Object(InputEventJoypadButton,"button_index":2)]
 }
 build_menu={
 "deadzone": 0.4,

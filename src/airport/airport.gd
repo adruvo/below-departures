@@ -213,6 +213,14 @@ func _hall_number(source: int) -> int:
 	return number
 
 
+## A solver spends the night here, for tools and tests.
+func let_bot_prepare() -> void:
+	sim.let_bot_prepare()
+	_changes += 1
+	machine_changed.emit()
+	books_changed.emit()
+
+
 ## Mistakes in the machine as it stands, see sim::cause::Fault.
 func faults() -> Array[Dictionary]:
 	var now: Vector2i = Vector2i(_changes, sim.now() / FAULT_TICKS)

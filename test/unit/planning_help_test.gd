@@ -1,0 +1,101 @@
+extends GdUnitTestSuite
+
+## What helps to plan before anything is lost: numbers on parts and plates, what the bags of a
+## contract cannot stand, the question before the airport opens, and pages that always fit.
+
+var _airport: Airport
+
+
+func before() -> void:
+	Settings.use_path(create_temp_dir("planning").path_join("settings.cfg"))
+
+
+func before_test() -> void:
+	Settings.set_language("en")
+	_airport = Airport.open("puddleton", 5)
+
+
+func after_test() -> void:
+	Settings.set_language("en")
+
+
+func test_parts_say_how_many_bags_a_minute_they_take() -> void:
+	assert_str(RateText.of_kind(_airport, "belt")).is_equal("180 bags a minute")
+	assert_str(RateText.of_kind(_airport, "")).is_empty()
+	var belt: Dictionary = {"kind": "belt", "rate": 120, "today": 1}
+	assert_array(Array(RateText.of_part(belt))).is_equal(
+		["120 bags a minute", "One bag came by today"]
+	)
+	var loop: Dictionary = {"kind": "sorter_track", "held": 7, "room": 40}
+	assert_str(RateText.of_part(loop)[0]).contains("7").contains("40")
+	assert_str(RateText.of_load({"bags": 0, "peak": 9})).is_empty()
+	assert_str(RateText.of_load({"bags": 20, "peak": 9})).contains("9")
+
+
+func test_words_follow_their_number() -> void:
+	Settings.set_language("sk")
+	assert_str(Counted.text("RATE_TODAY", 1)).contains("jeden kufor")
+	assert_str(Counted.text("RATE_TODAY", 3)).contains("kufre")
+	assert_str(Counted.text("RATE_TODAY", 5)).contains("kufrov")
+	Settings.set_language("en")
+	assert_str(Counted.text("CAUSE_ADVICE", 3)).is_equal(tr("CAUSE_ADVICE"))
+
+
+func test_halls_say_their_name_and_what_they_send_tomorrow() -> void:
+	var plates: HallPlateView = auto_free(HallPlateView.new())
+	add_child(plates)
+	plates.set_up(_airport)
+	assert_int(plates.get_child_count()).is_equal(_airport.source_count())
+	assert_str(plates.words_of(0)).is_not_empty()
+	assert_str(_airport.order({"do": "open_day"})).is_empty()
+	plates.refresh()
+	assert_str(plates.words_of(0)).is_empty()
+
+
+func test_a_contract_says_what_its_bags_cannot_stand() -> void:
+	var said: Dictionary[String, bool] = {}
+	for id: String in GameConfig.AIRPORTS:
+		var airport: Airport = Airport.open(id, 1)
+		for contract: Dictionary in Fields.list(airport.map, "contracts"):
+			for line: String in ContractText.needs(airport, contract):
+				assert_str(line).not_contains("NEED_").not_contains("{")
+				said[line] = true
+	assert_int(said.size()).is_greater(4)
+
+
+func test_a_hall_without_a_way_is_asked_about_until_it_is_waved_through() -> void:
+	var check: OpeningCheck = OpeningCheck.new()
+	var worries: Array[Dictionary] = check.worries(_airport)
+	assert_array(worries).is_not_empty()
+	var dialog: ConfirmDialog = auto_free(OpeningCheck.dialog(_airport, worries))
+	assert_object(dialog).is_not_null()
+	check.wave_through(worries)
+	assert_array(check.worries(_airport)).is_empty()
+	_airport.let_bot_prepare()
+	assert_array(check.worries(_airport)).is_empty()
+
+
+func test_a_part_keeps_its_key() -> void:
+	var kinds: PackedStringArray = PartCatalog.kinds()
+	assert_str(BuildBar.key_of(kinds[0])).is_equal("1")
+	assert_str(BuildBar.key_of(kinds[9])).is_equal("0")
+	assert_str(BuildBar.key_of(kinds[10])).is_equal(BuildBar.SHIFT + "1")
+
+
+func test_what_is_too_large_is_drawn_smaller_and_what_fits_is_left_alone() -> void:
+	var room: Control = auto_free(Control.new())
+	room.size = Vector2(440.0, 240.0)
+	add_child(room)
+	var box: FitBox = FitBox.page(room)
+	var content: Control = Control.new()
+	content.custom_minimum_size = Vector2(800.0, 100.0)
+	box.add_child(content)
+	await await_idle_frame()
+	await await_idle_frame()
+	assert_float(content.scale.x).is_equal_approx(0.5, 0.001)
+	assert_vector(content.position).is_equal_approx(Vector2(0.0, 75.0), Vector2.ONE * 0.1)
+	content.custom_minimum_size = Vector2(200.0, 100.0)
+	await await_idle_frame()
+	await await_idle_frame()
+	assert_float(content.scale.x).is_equal(1.0)
+	assert_vector(content.position).is_equal_approx(Vector2(100.0, 50.0), Vector2.ONE * 0.1)

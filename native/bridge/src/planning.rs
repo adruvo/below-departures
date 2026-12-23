@@ -71,6 +71,28 @@ impl SimWorld {
         hand_over(planner::cart(cell(from), cell(to), turns as usize))
     }
 
+    /// Where bags get into the machines of a plan and where they leave them: four numbers for each
+    /// way, the field in front of it, the direction the bags go there, and 1 for a way in.
+    #[func]
+    fn ways_of(&self, parts: Array<Variant>) -> PackedInt32Array {
+        let Ok(specs) = from_variant::<Vec<PartSpec>>(&parts.to_variant()) else {
+            return PackedInt32Array::new();
+        };
+        let machines = specs
+            .iter()
+            .filter(|spec| !spec.kind.is_belt() && (!spec.kind.is_track() || spec.kind.has_rule()));
+        let ways = machines.flat_map(|spec| {
+            let entries = if spec.kind.is_track() { Vec::new() } else { spec.entries() };
+            let ins = entries.into_iter().map(|port| (port, port.side.back(), 1));
+            ins.chain(spec.exits().into_iter().map(|port| (port, port.side, 0)))
+        });
+        ways.flat_map(|(port, dir, is_in)| {
+            let field = port.cell.step(port.side);
+            [i32::from(field.x), i32::from(field.y), dir as i32, is_in]
+        })
+        .collect()
+    }
+
     #[func]
     fn plan_machine(&self, kind: i64, at: Vector2i, dir: i64, mirror: bool) -> Array<Variant> {
         let dir = Dir::from_index(dir as usize);

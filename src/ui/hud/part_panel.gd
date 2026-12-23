@@ -12,13 +12,10 @@ const MERGE_SIDES: Dictionary[String, String] = {
 const SPLIT_SIDES: Dictionary[String, String] = {
 	"": "SIDE_TURNS", "front": "SIDE_FRONT", "left": "SIDE_LEFT", "right": "SIDE_RIGHT"
 }
-const WITH_RULE: PackedStringArray = ["diverter", "sorter_exit"]
-const WITH_MIRROR: PackedStringArray = [
-	"crossing", "diverter", "scanner", "big_scanner", "sorter_exit"
-]
 const WITH_LEAD: PackedStringArray = ["store", "tower"]
 ## Seconds before its gate opens that a store may let a bag go.
 const LEADS: PackedInt32Array = [0, 4, 8, 12, 20, 30]
+const LOOK_SECONDS: float = 0.5
 const WITH_SIDES: PackedStringArray = ["belt", "fast_belt", "express_belt"]
 
 var _airport: Airport
@@ -29,6 +26,9 @@ var _editor: RuleEditor
 ## What is wrong with the part as it stands, empty when nothing is.
 var _fault_lines: VBoxContainer
 var _mirror: Button
+## What it takes and what it did today.
+var _numbers: Label
+var _until_look: float = 0.0
 
 
 func set_up(airport: Airport, tool: BuildTool) -> void:
@@ -86,8 +86,11 @@ func _build(kind: String) -> void:
 	close.custom_minimum_size = Vector2(44.0, 44.0)
 	close.expand_icon = true
 	close.focus_mode = Control.FOCUS_NONE
+	_numbers = Ui.paragraph(_content, "", &"TinyLabel", RuleEditor.WIDTH)
+	_numbers.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_show_numbers(_part)
 	_fault_lines = Ui.column(_content, 0)
-	if WITH_RULE.has(kind):
+	if PartCatalog.WITH_RULE.has(kind):
 		_editor = RuleEditor.new()
 		_content.add_child(_editor)
 		_editor.set_up(_airport, RuleText.rule_of(_part))
@@ -103,6 +106,21 @@ func _build(kind: String) -> void:
 	if not sold_as.is_empty():
 		_add_actions(kind)
 	_show_fault()
+
+
+func _process(delta: float) -> void:
+	_until_look -= delta
+	if visible and _until_look <= 0.0:
+		_until_look = LOOK_SECONDS
+		_show_numbers(_airport.sim.part_at(Fields.cell(_part)))
+
+
+func _show_numbers(part: Dictionary) -> void:
+	var lines: PackedStringArray = PackedStringArray()
+	if not part.is_empty():
+		lines = RateText.of_part(part)
+	_numbers.text = "\n".join(lines)
+	_numbers.visible = not lines.is_empty()
 
 
 ## What is wrong with this part comes first, and what to do about it.
@@ -164,7 +182,7 @@ func lead_button(seconds: int) -> Button:
 
 func _add_actions(kind: String) -> void:
 	var row: HBoxContainer = Ui.row(_content, 10)
-	if WITH_MIRROR.has(kind):
+	if BuildTool.WITH_SIDE.has(kind) and kind != "sorter_track":
 		_mirror = Ui.button(row, "PANEL_MIRROR", &"ChipButton", _on_mirror)
 	Ui.button(row, "PANEL_REMOVE", &"ChipButton", _on_remove)
 

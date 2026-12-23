@@ -47,11 +47,15 @@ func test_a_medal_names_the_next_level_and_a_quiet_belt() -> void:
 	assert_bool(TipText.has_place(tip)).is_false()
 
 
-func test_levels_of_medals() -> void:
-	assert_int(MedalRows.level_of("on_time", 919.0, [920, 960, 990])).is_equal(0)
-	assert_int(MedalRows.level_of("compact", 380.0, [300, 380, 450])).is_equal(2)
-	assert_int(MedalRows.level_of("energy", 58.0, [85, 70, 58])).is_equal(3)
-	assert_int(MedalRows.level_of("energy", 86.0, [85, 70, 58])).is_equal(0)
+func test_a_day_without_a_belt_is_worth_no_medal() -> void:
+	var airport: Airport = Airport.open("puddleton", 1)
+	airport.order({"do": "open_day"})
+	while airport.is_day():
+		airport.run(200)
+	var report: Dictionary = Fields.group(airport.sim.books(), "report")
+	assert_array(Fields.list(report, "levels")).is_equal([0, 0, 0])
+	assert_str(Counted.text("TIP_MEDAL_COMPACT", 1)).contains("One")
+	assert_str(Counted.text("TIP_MEDAL_COMPACT", 3)).contains("have to go")
 
 
 func test_after_the_night_the_view_shows_the_place() -> void:

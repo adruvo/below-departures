@@ -95,7 +95,7 @@ func _walk_menu() -> void:
 
 
 func _walk_tools(game: Game) -> void:
-	await _driver.key(KEY_SPACE)
+	await _open_airport(game)
 	await _driver.key(KEY_1)
 	await (
 		_driver

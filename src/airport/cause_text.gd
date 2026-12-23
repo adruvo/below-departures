@@ -27,12 +27,13 @@ static func details(airport: Airport, damage: Dictionary) -> String:
 
 ## The number of bags, the cause and the repair, for the one thing to do tomorrow.
 static func advice(airport: Airport, damage: Dictionary) -> String:
+	var bags: int = Fields.whole(damage, "bags")
 	var words: Dictionary = {
-		"bags": Fields.whole(damage, "bags"),
+		"bags": bags,
 		"cause": title(airport, damage),
 		"repair": repair(airport, damage),
 	}
-	return _tr("CAUSE_ADVICE").format(words)
+	return Counted.text("CAUSE_ADVICE", bags).format(words)
 
 
 ## Where the mistake is: a fault has a cell, a damage has a place.

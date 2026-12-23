@@ -8,6 +8,12 @@ const KINDS: PackedStringArray = ["duct_a", "duct_b", "duct_c"]
 const EDGE: String = "duct_edge"
 ## A bar hangs over every so many pieces of the rim.
 const BAR_EVERY: int = 4
+## How much of the ducts is gone while somebody builds below them.
+const THIN: float = 0.88
+const FADE_SECONDS: float = 0.25
+
+var _bundles: Array[MultiMeshInstance3D] = []
+var _is_aside: bool = false
 
 
 ## `areas` are the rectangles of the airport file.
@@ -22,6 +28,17 @@ func set_up(areas: Array) -> void:
 		var list: Array[Transform3D] = places[model]
 		if not list.is_empty():
 			_add(model, list)
+
+
+## Lets the belts below be seen while a part is in the hand. The bars at the rim stay.
+func step_aside(is_aside: bool) -> void:
+	if is_aside == _is_aside or _bundles.is_empty():
+		return
+	_is_aside = is_aside
+	var goal: float = THIN if is_aside else 0.0
+	var fade: Tween = create_tween().set_parallel().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	for bundle: MultiMeshInstance3D in _bundles:
+		fade.tween_property(bundle, "transparency", goal, FADE_SECONDS)
 
 
 func _hang(area: Rect2, places: Dictionary[String, Array]) -> void:
@@ -48,6 +65,8 @@ func _add(model: String, places: Array[Transform3D]) -> void:
 	node.multimesh = multimesh
 	node.material_override = Materials.machine()
 	add_child(node)
+	if model != EDGE:
+		_bundles.append(node)
 
 
 static func _place(at: Vector2, stretch: float) -> Transform3D:

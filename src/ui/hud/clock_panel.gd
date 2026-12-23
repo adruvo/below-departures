@@ -31,7 +31,7 @@ func _init() -> void:
 		_buttons.append(_speed_button(text, func() -> void: speed_pressed.emit(level)))
 	_ahead = _speed_button("", func() -> void: ahead_pressed.emit())
 	_ahead.icon = Ui.icon("ahead")
-	_ahead.tooltip_text = tr("CLOCK_AHEAD")
+	_ahead.tooltip_text = "CLOCK_AHEAD"
 	_open_box = Ui.row(row, 12)
 	_open = Ui.button(
 		_open_box, "NIGHT_OPEN", &"PrimaryButton", func() -> void: open_pressed.emit()

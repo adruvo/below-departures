@@ -22,13 +22,6 @@ static func create(date: int, score: int = -1) -> DailyScreen:
 	return screen
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"ui_cancel"):
-		get_viewport().set_input_as_handled()
-		Audio.play_ui(&"ui_back")
-		finish()
-
-
 func _build() -> void:
 	var airport: String = Airport.daily_id(_date)
 	var day: Dictionary = Time.get_datetime_dict_from_unix_time(_date * Session.SECONDS_A_DAY)

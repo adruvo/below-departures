@@ -67,6 +67,8 @@ func _shortcut(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"mirror_part"):
 		_tool.flip()
 	elif event.is_action_pressed(&"remove"):
+		_tool.toggle_eraser()
+	elif event.is_action_pressed(&"remove_here"):
 		_tool.erase_here()
 	elif event.is_action_pressed(&"copy_area"):
 		_tool.take_copier()
@@ -102,7 +104,7 @@ func _left(button: InputEventMouseButton) -> void:
 		# A click looks at a part, a drag moves the floor.
 		_pan_from = _rig.floor_point(button.position) if button.pressed else Vector3.INF
 		if not button.pressed and not _moved:
-			_tool.press()
+			_look(button.position)
 	elif Settings.data.click_to_drag:
 		if button.pressed and _tool.is_dragging:
 			_tool.release()
@@ -112,6 +114,15 @@ func _left(button: InputEventMouseButton) -> void:
 		_tool.press()
 	else:
 		_tool.release()
+
+
+## A sign stands for the machine below it.
+func _look(at: Vector2) -> void:
+	var cell: Vector2i = _view.cell_of_sign(at)
+	if cell == FloatingSign.NOTHING:
+		_tool.press()
+	else:
+		_tool.look_at_part(cell)
 
 
 ## A short click cancels, holding and moving turns the camera.

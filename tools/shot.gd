@@ -175,7 +175,7 @@ func _celebrate(view: AirportView) -> void:
 
 func _play_until_day(airport: Airport) -> void:
 	for day: int in range(Fields.whole(airport.sim.books(), "day") - 1, _options["day"].to_int()):
-		airport.sim.let_bot_prepare()
+		airport.let_bot_prepare()
 		if not _options["keep"].is_empty() and day == _options["day"].to_int() - 1:
 			var file: FileAccess = FileAccess.open(_options["keep"], FileAccess.WRITE)
 			file.store_string(airport.sim.save_text())

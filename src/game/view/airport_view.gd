@@ -43,6 +43,8 @@ var floor: int = 0
 var overlay: FlowOverlay = FlowOverlay.new()
 var marks: FloorMarksView = FloorMarksView.new()
 var decor: DecorView = DecorView.new()
+var ducts: DuctView = DuctView.new()
+var halls: HallPlateView = HallPlateView.new()
 var works: WorksView = WorksView.new()
 var mishaps: MishapView = MishapView.new()
 var trouble: TroubleView = TroubleView.new()
@@ -110,13 +112,14 @@ func set_up(new_airport: Airport) -> void:
 	trouble.set_up(airport)
 	add_child(gates)
 	gates.set_up(airport)
+	add_child(halls)
+	halls.set_up(airport)
 	add_child(jams)
 	jams.set_up(airport)
 	add_child(faults)
 	faults.set_up(airport)
 	add_child(flight_marks)
 	flight_marks.set_up(airport)
-	var ducts: DuctView = DuctView.new()
 	add_child(ducts)
 	ducts.set_up(airport.low_ground())
 	add_child(keepers)
@@ -171,20 +174,27 @@ func advance(delta: float) -> void:
 	signs.follow(rig.current_distance(), delta)
 	mishaps.age(delta)
 	gates.move(delta)
+	halls.follow(rig.camera, delta)
 	board.move(delta)
 	joy.move(delta, rig.window())
 	jams.follow(delta)
 	faults.follow(delta)
-	var groups: Array[Array] = [
-		jams.shown(floor), mishaps.shown(), faults.shown(floor), signs.shown()
-	]
-	floating.follow(rig.camera, rig.current_distance(), groups, delta)
+	floating.follow(rig.camera, rig.current_distance(), _floating_groups(), delta)
 	_light.follow(rig.current_distance())
 	_set_detail(rig.current_distance())
 	_fade_floors(delta)
 	_light.show_hour(airport.clock_minutes() / 60.0 if airport.is_day() else 22.5)
 	_weather.show_day(_light.day, _light.dusk)
 	works.show_day(_light.day)
+
+
+## The machine that a sign on the screen speaks about, `BuildTool.NOWHERE` where there is none.
+func cell_of_sign(at: Vector2) -> Vector2i:
+	return floating.cell_at(at, rig.camera, rig.current_distance(), _floating_groups())
+
+
+func _floating_groups() -> Array[Array]:
+	return [jams.shown(floor), mishaps.shown(), faults.shown(floor), signs.shown()]
 
 
 func _run_day(delta: float) -> void:
@@ -248,6 +258,7 @@ func show_floor(wanted: int) -> void:
 	rig.set_level(Floors.HEIGHT * floor)
 	ground.show_floor(floor)
 	signs.floor = floor
+	halls.show_floor(floor)
 	floor_changed.emit(floor)
 
 

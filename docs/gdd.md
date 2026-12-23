@@ -160,6 +160,22 @@ are built at night, once, and nobody gives the money back. There is no "+10% spe
 **Packing.** Money left at a finished airport pays for up to two things that go along to the next one: a
 stamp, a piece of land, or a machine that already stands there on the first morning. The rest stays.
 
+### Building forgives
+
+- **Numbers to plan with.** Every part says how many bags a minute it takes, in the build bar and in its
+  panel; a loop says how many of its trays are taken. At night a plate over each hall and each gate says
+  how many bags the busiest minute of tomorrow will bring there, red when the belt behind a hall takes
+  less. A contract says before it is signed what its bags cannot stand, and which land its hall is on.
+- **The question before the doors open.** When a mistake would cost bags of tomorrow the game names it and
+  asks once: show me, or open anyway. It does not ask the same again.
+- **A till that is empty is not the end.** The town lends enough for a plain machine and keeps the next stamp.
+- **Keys stay.** A part has the same key for the whole career. X is the eraser, Delete takes away the one
+  part under the pointer. A click on a sign counts for the part it talks about.
+- **Three careers** stand side by side in the main menu. Blueprints belong to all of them.
+- Whoever leaves in the middle of the first lesson finds it again where the machine stands.
+- No panel ever leaves the picture: what does not fit is drawn smaller as a whole (`FitBox`), tested in
+  all airports, both languages and at the largest interface on 1280x800.
+
 ### Time runs ahead
 
 The clock has 1x, 2x, 4x, 8x and "to the next thing that needs you". That one runs until a queue forms, a

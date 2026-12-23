@@ -74,12 +74,14 @@ func button_of_way(by: String) -> Control:
 	return _find(_ways, &"by", by)
 
 
-## Class only matters where there are such bags, and gates where they are not certain.
+## Class only matters where there are such bags. On the first airport one kind of rule is enough;
+## from the second one on a gate in a rule saves the clicks for every new flight.
 func _is_useful(by: String) -> bool:
-	if not by in ["class", "gate"]:
+	if by == "gate":
+		return _airport.id != Onboarding.FIRST_AIRPORT
+	if by != "class":
 		return true
-	var field: String = "priority" if by == "class" else "announce"
-	return _airport.flight_defs.any(func(flight: Dictionary) -> bool: return flight.has(field))
+	return _airport.flight_defs.any(func(flight: Dictionary) -> bool: return flight.has("priority"))
 
 
 func _choose_way(by: String) -> void:

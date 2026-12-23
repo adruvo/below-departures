@@ -8,7 +8,7 @@ signal menu_requested
 const SETTINGS_SCENE: PackedScene = preload("res://src/ui/settings/settings_screen.tscn")
 
 var _airport: Airport
-var _content: CenterContainer
+var _content: FitBox
 var _panel: PanelContainer
 var _resume: Button
 var _accepts_input: bool = false
@@ -28,12 +28,12 @@ func _ready() -> void:
 	dim.color = Color(Palette.BACKGROUND_DEEP, 0.78)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
-	_content = CenterContainer.new()
-	_content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(_content)
+	_content = FitBox.page(self)
+	var holder: MarginContainer = MarginContainer.new()
+	_content.add_child(holder)
 	_panel = PanelContainer.new()
 	_panel.custom_minimum_size = Vector2(620.0, 0.0)
-	_content.add_child(_panel)
+	holder.add_child(_panel)
 	var column: VBoxContainer = VBoxContainer.new()
 	column.add_theme_constant_override("separation", 16)
 	_panel.add_child(column)

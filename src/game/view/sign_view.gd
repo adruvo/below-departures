@@ -13,6 +13,8 @@ const CHECK_SECONDS: float = 0.5
 class Cluster:
 	var rule: Dictionary
 	var places: PackedVector3Array
+	## The first part with this rule.
+	var cell: Vector2i
 
 	func middle() -> Vector3:
 		var sum: Vector3 = Vector3.ZERO
@@ -52,6 +54,7 @@ func rebuild() -> void:
 	_gone = _flights_gone()
 	for cluster: Cluster in _clusters():
 		var sign: RuleSign = RuleSign.create(_airport, cluster.rule, cluster.middle())
+		sign.stands_for = cluster.cell
 		add_child(sign)
 		_signs.append(sign)
 
@@ -89,6 +92,7 @@ func _clusters() -> Array[Cluster]:
 		if home == null:
 			home = Cluster.new()
 			home.rule = rule
+			home.cell = Fields.cell(spec)
 			clusters.append(home)
 		home.places.append(at)
 	return clusters

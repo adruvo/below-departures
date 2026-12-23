@@ -6,7 +6,10 @@ extends Node3D
 const SLIDE_SPEED: float = 14.0
 ## A sign this close to its place, in its own heights, is there.
 const THERE: float = 0.002
+const NOTHING: Vector2i = Vector2i(-1000, -1000)
 
+## The part it speaks about, for a click on the sign.
+var stands_for: Vector2i = NOTHING
 ## Room it needs in front of the camera, before it grows with the distance.
 var extent: Vector2 = Vector2.ZERO
 ## The distance at which it has its natural size, and how much it may shrink and grow.
@@ -37,6 +40,13 @@ func size_at(distance: float) -> float:
 ## The place on the screen it would like to have.
 func box(camera: Camera3D, distance: float) -> Rect2:
 	var middle: Vector2 = camera.unproject_position(_home)
+	var half: Vector2 = extent * _pixels(camera, distance) * 0.5
+	return Rect2(middle - half, half * 2.0)
+
+
+## The place on the screen where it is now.
+func shown_box(camera: Camera3D, distance: float) -> Rect2:
+	var middle: Vector2 = camera.unproject_position(global_position)
 	var half: Vector2 = extent * _pixels(camera, distance) * 0.5
 	return Rect2(middle - half, half * 2.0)
 

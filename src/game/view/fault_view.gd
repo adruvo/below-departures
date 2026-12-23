@@ -12,11 +12,10 @@ const LOOK_SECONDS: float = 0.5
 
 class Mark:
 	extends FloatingSign
-	var cell: Vector2i
 
 	func _init(at: Vector2i) -> void:
 		super()
-		cell = at
+		stands_for = at
 		extent = PLATE
 		reading_distance = READING_DISTANCE
 		_home = Floors.spot(at, HEIGHT)
@@ -39,7 +38,7 @@ func set_up(airport: Airport) -> void:
 func shown(floor: int) -> Array[FloatingSign]:
 	var marks: Array[FloatingSign] = []
 	for mark: Mark in _marks.values():
-		if is_wanted and Floors.of(mark.cell) == floor:
+		if is_wanted and Floors.of(mark.stands_for) == floor:
 			marks.append(mark)
 		else:
 			mark.visible = false

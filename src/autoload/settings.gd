@@ -18,6 +18,7 @@ const REMAPPABLE_ACTIONS: Array[StringName] = [
 	&"zoom_in",
 	&"zoom_out",
 	&"remove",
+	&"remove_here",
 	&"build_menu",
 	&"rotate_part",
 	&"mirror_part",

@@ -25,13 +25,6 @@ static func create(airport: Airport) -> WorksScreen:
 	return screen
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"ui_cancel"):
-		get_viewport().set_input_as_handled()
-		Audio.play_ui(&"ui_back")
-		finish()
-
-
 func _build() -> void:
 	var money: Dictionary = {"money": Ui.money(_money())}
 	_title("WORKS_TITLE", tr("WORKS_SMALL").format(money))
@@ -54,9 +47,7 @@ func _build() -> void:
 
 func _add_card(parent: Control, work: Dictionary) -> ChoiceCard:
 	var id: String = work["id"]
-	var card: ChoiceCard = ChoiceCard.create(parent)
-	card.custom_minimum_size = CARD
-	card.pivot_offset = CARD * 0.5
+	var card: ChoiceCard = ChoiceCard.create(parent, CARD)
 	card.set_meta(&"work", id)
 	card.pressed.connect(_ask.bind(work))
 	var picture: TextureRect = Ui.picture(card.body, WorkCatalog.picture(work), PICTURE_HEIGHT)

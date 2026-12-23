@@ -13,6 +13,7 @@ extends "res://tools/playtest.gd"
 ##   key:NAME     presses a key                press:TEXT   presses the button with this text or key
 ##   wait:s       waits                        shot:name    takes a picture
 ##   prepare      lets the bot build again     list         prints all parts and mistakes
+##   menu         leaves to the main menu
 
 const SAVE_PATH: String = "user://look_save.json"
 const SEED: int = 7
@@ -58,11 +59,11 @@ func _play_until(id: String, day: String) -> void:
 	var airport: Airport = Airport.open(id, SEED)
 	if day != "sandbox":
 		for past: int in day.to_int() - 1:
-			airport.sim.let_bot_prepare()
+			airport.let_bot_prepare()
 			airport.order({"do": "open_day"})
 			while airport.is_day():
 				airport.run(TICKS_A_FRAME)
-		airport.sim.let_bot_prepare()
+		airport.let_bot_prepare()
 	Career.keep(airport)
 
 
@@ -89,6 +90,10 @@ func _do(verb: String, object: String) -> void:
 					game.hud().gates.toggle(flight)
 		"open":
 			game.open_day()
+		"menu":
+			game.store()
+			SceneRouter.go_to_menu()
+			await _driver.wait(2.5)
 		"run":
 			_run_day(object.to_float())
 		"end":
@@ -99,8 +104,7 @@ func _do(verb: String, object: String) -> void:
 		"heat":
 			game.view.overlay.show_mode(FlowOverlay.Mode.HEAT)
 		"prepare":
-			game.airport.sim.let_bot_prepare()
-			game.airport.machine_changed.emit()
+			game.airport.let_bot_prepare()
 			game.hud().refresh()
 		"list":
 			_list(game.airport)

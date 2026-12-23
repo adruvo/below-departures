@@ -67,6 +67,9 @@ pub struct Report {
     pub energy: u32,
     /// Bronze 1, silver 2, gold 3 for on time, compact and energy.
     pub medals: [u8; 3],
+    /// The same for the values of the day, whether the goal was reached or not.
+    #[serde(default)]
+    pub levels: [u8; 3],
     pub goal_reached: bool,
     /// The goal was reached for the first time on this day.
     #[serde(default)]
@@ -104,12 +107,19 @@ pub fn contract_percent(content: &Content, flights: &[FlightReport], id: &str) -
     (loaded * 100).checked_div(planned).unwrap_or(0)
 }
 
-pub fn medals(limits: &Medals, on_time: u32, compact: u32, energy: u32) -> [u8; 3] {
+/// `is_working` is false on a day when most bags stayed below: saving power is no merit then.
+pub fn medals(
+    limits: &Medals,
+    on_time: u32,
+    compact: u32,
+    energy: u32,
+    is_working: bool,
+) -> [u8; 3] {
     let rising = |value: u32, steps: [u32; 3]| steps.iter().filter(|step| value >= **step).count();
     let falling = |value: u32, steps: [u32; 3]| steps.iter().filter(|step| value <= **step).count();
     [
         rising(on_time, limits.on_time) as u8,
         rising(compact, limits.compact) as u8,
-        falling(energy, limits.energy) as u8,
+        if is_working { falling(energy, limits.energy) as u8 } else { 0 },
     ]
 }

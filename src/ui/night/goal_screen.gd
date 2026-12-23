@@ -28,6 +28,10 @@ func _build() -> void:
 	UiOverlay.focus(go if go != null else stay)
 
 
+func _leave() -> void:
+	_stay()
+
+
 ## Whoever stays gets a little more to do every day, see native/sim/src/endless.rs.
 func _stay() -> void:
 	_airport.order({"do": "stay_open"})

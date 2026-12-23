@@ -167,6 +167,16 @@ static func _hud(theme: Theme, medium: Font, bold: Font) -> void:
 	board.shadow_size = 14
 	theme.set_type_variation("BoardPanel", "PanelContainer")
 	theme.set_stylebox("panel", "BoardPanel", board)
+	# Nothing shines through a text that explains something.
+	var tip: StyleBoxFlat = board.duplicate()
+	tip.bg_color = Palette.BACKGROUND_DEEP
+	tip.border_color = Palette.OUTLINE
+	theme.set_type_variation("TipPanel", "PanelContainer")
+	theme.set_stylebox("panel", "TipPanel", tip)
+	theme.set_stylebox("panel", "TooltipPanel", tip)
+	theme.set_font("font", "TooltipLabel", medium)
+	theme.set_font_size("font_size", "TooltipLabel", 24)
+	theme.set_color("font_color", "TooltipLabel", Palette.TEXT)
 	var hint: StyleBoxFlat = board.duplicate()
 	hint.bg_color = Palette.ACCENT
 	hint.border_color = Palette.ACCENT_BRIGHT

@@ -1,0 +1,108 @@
+class_name HallPlateView
+extends Node3D
+## A plate over every opening that bags come out of: which hall it is, and at night how many bags a
+## minute it will send tomorrow. Red when the belt behind it takes less than that. The board and
+## the contracts name the same halls.
+
+const HEIGHT: float = 2.75
+const SIZE: Vector2 = Vector2(2.3, 0.72)
+const LINE: float = 0.5
+const NAME: float = 0.5
+const LOAD: float = 0.4
+const LOOK_SECONDS: float = 0.5
+## A little more than the belt takes is no trouble, the queue is gone in a minute.
+const TOLERANCE: float = 1.1
+
+
+class Plate:
+	extends Node3D
+	var cell: Vector2i
+	var below: MeshInstance3D
+	var words: Label3D
+
+
+## Off in the menu, where nobody plans anything.
+var is_wanted: bool = true
+
+var _airport: Airport
+var _plates: Array[Plate] = []
+var _until_look: float = 0.0
+var _floor: int = 0
+
+
+func set_up(airport: Airport) -> void:
+	_airport = airport
+	for hall: int in airport.source_count():
+		_plates.append(_new_plate(hall))
+	refresh()
+
+
+func show_floor(floor: int) -> void:
+	_floor = floor
+	refresh()
+
+
+func follow(camera: Camera3D, delta: float) -> void:
+	visible = is_wanted
+	_until_look -= delta
+	if _until_look <= 0.0:
+		_until_look = LOOK_SECONDS
+		refresh()
+	var yaw: float = camera.global_rotation.y
+	for plate: Plate in _plates:
+		plate.rotation.y = yaw
+
+
+func refresh() -> void:
+	var is_night: bool = not _airport.is_day()
+	var loads: Array = Fields.list(_airport.sim.forecast(), "halls") if is_night else []
+	for hall: int in _plates.size():
+		var plate: Plate = _plates[hall]
+		plate.visible = Floors.of(plate.cell) == _floor
+		var load: Dictionary = loads[hall] if is_night else {}
+		_show_load(plate, hall, load)
+
+
+func words_of(hall: int) -> String:
+	return _plates[hall].words.text if _plates[hall].below.visible else ""
+
+
+func _show_load(plate: Plate, hall: int, load: Dictionary) -> void:
+	var text: String = RateText.of_load(load) if not load.is_empty() else ""
+	plate.below.visible = not text.is_empty()
+	plate.words.visible = plate.below.visible
+	plate.words.text = text
+	if text.is_empty():
+		return
+	var takes: float = _rate_behind(hall)
+	var is_short: bool = takes > 0.0 and Fields.number(load, "peak") > takes * TOLERANCE
+	plate.words.modulate = Palette.negative() if is_short else Palette.TEXT
+
+
+## Bags a minute that the first belt behind an opening takes, 0 when there is none.
+func _rate_behind(hall: int) -> float:
+	var way: Vector2i = Vector2i(-_airport.outwards(hall))
+	var part: Dictionary = _airport.sim.part_at(_airport.source_cell(hall) + way)
+	return Fields.number(part, "rate") if part.get("rate") != null else 0.0
+
+
+func _new_plate(hall: int) -> Plate:
+	var plate: Plate = Plate.new()
+	plate.cell = _airport.source_cell(hall)
+	plate.position = Floors.spot(plate.cell, HEIGHT)
+	add_child(plate)
+	_solid(SignParts.plate(plate, 0.0, SIZE, Palette.BACKGROUND_DEEP))
+	Prop.text(plate, _airport.hall_name(hall).to_upper(), Vector3(0.0, 0.0, 0.03), NAME)
+	plate.below = _solid(SignParts.plate(plate, 0.0, Vector2(SIZE.x, LINE), Palette.SURFACE))
+	var down: float = -(SIZE.y + LINE) * 0.5
+	plate.below.position.y = down
+	plate.words = Prop.text(plate, "", Vector3(0.0, down, 0.03), LOAD)
+	return plate
+
+
+## Things of the hall may stand in front of it, unlike the signs that float over the machine.
+static func _solid(plate: MeshInstance3D) -> MeshInstance3D:
+	var paint: StandardMaterial3D = plate.material_override
+	paint.no_depth_test = false
+	paint.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
+	return plate

@@ -16,10 +16,12 @@ static func create(airport: Airport) -> ContractScreen:
 
 func _build() -> void:
 	_title("CONTRACTS_TITLE", "CONTRACTS_SMALL")
-	Ui.label(_page, "CONTRACTS_TEXT", &"DimLabel")
+	var offers: Array = Fields.list(_airport.sim.books(), "offers")
+	if offers.size() > 1:
+		Ui.label(_page, "CONTRACTS_TEXT", &"DimLabel")
 	var row: HBoxContainer = Ui.row(_page, 24)
 	var first: ChoiceCard = null
-	for id: String in Fields.list(_airport.sim.books(), "offers"):
+	for id: String in offers:
 		var card: ChoiceCard = _add_card(row, id)
 		if first == null:
 			first = card
@@ -44,6 +46,10 @@ func _add_card(parent: Control, id: String) -> ChoiceCard:
 	)
 	for code: String in Fields.list(contract, "flights"):
 		_add_flight(card.body, _airport.flight_index(code))
+	for need: String in ContractText.needs(_airport, contract):
+		var line: HBoxContainer = Ui.row(card.body, 8)
+		Ui.picture(line, Ui.icon("warning"), 26.0)
+		Ui.paragraph(line, need, &"TinyLabel", 320.0)
 	card.body.add_child(HSeparator.new())
 	var terms: HBoxContainer = Ui.row(card.body, 10)
 	var target: String = tr("CONTRACTS_TARGET").format(
