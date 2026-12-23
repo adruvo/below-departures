@@ -25,6 +25,8 @@ const DIGITS: float = 0.42
 const DIRS: PackedStringArray = ["east", "south", "west", "north"]
 ## A bow holds the rail every so many fields.
 const BOW_EVERY: float = 6.0
+## Bows closer to each other than this hide what runs below them. The second one is left out.
+const BOW_GAP: float = 2.4
 
 
 class Crane:
@@ -148,11 +150,30 @@ func _build_rails(sim: SimWorld) -> void:
 		for index: int in count:
 			var place: Transform3D = Transform3D(along, from.lerp(to, index / float(count)))
 			tiles.append(place.scaled_local(Vector3(length / count, 1.0, 1.0)))
-		var spans: int = maxi(roundi(length / BOW_EVERY), 1)
-		for index: int in spans + 1:
-			bows.append(Transform3D(along, from.lerp(to, index / float(spans))))
+		for spot: Vector3 in bow_spots(from, to):
+			var is_free: bool = bows.all(
+				func(bow: Transform3D) -> bool: return bow.origin.distance_to(spot) > BOW_GAP
+			)
+			if is_free:
+				bows.append(Transform3D(along, spot))
 	_many("cart_rail", tiles)
 	_many("cart_post", bows)
+
+
+## Where a rail wants to be held: at both ends, and wherever it crosses one of the lines that all
+## rails share, so that bows of rails side by side stand in a row.
+static func bow_spots(from: Vector3, to: Vector3) -> Array[Vector3]:
+	var spots: Array[Vector3] = [from, to]
+	var axis: int = (to - from).abs().max_axis_index()
+	var low: float = minf(from[axis], to[axis])
+	var high: float = maxf(from[axis], to[axis])
+	var line: float = ceilf(low / BOW_EVERY) * BOW_EVERY
+	while line < high:
+		var part: float = (line - from[axis]) / (to[axis] - from[axis])
+		if minf(line - low, high - line) > BOW_EVERY / 3.0:
+			spots.append(from.lerp(to, part))
+		line += BOW_EVERY
+	return spots
 
 
 func _many(model: String, places: Array[Transform3D]) -> void:

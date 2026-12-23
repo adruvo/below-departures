@@ -30,6 +30,16 @@ func _put(kind: String, from: Vector2i, to: Vector2i) -> void:
 	assert_str(_tool.problem).is_empty()
 
 
+## How many of a model stand there since the last change.
+func _count(model: String) -> int:
+	var mesh: Mesh = ModelLibrary.mesh(ModelLibrary.MACHINES, model)
+	var count: int = 0
+	for node: MultiMeshInstance3D in _view.find_children("*", "MultiMeshInstance3D", true, false):
+		if node.multimesh.mesh == mesh and not node.is_queued_for_deletion():
+			count += node.multimesh.instance_count
+	return count
+
+
 func test_one_drag_builds_both_stations_of_a_cart_and_its_rail() -> void:
 	var from: Vector2i = _spot() - Vector2i(6, 0)
 	_put("cart_start", from, from + Vector2i(9, 0))
@@ -39,6 +49,18 @@ func test_one_drag_builds_both_stations_of_a_cart_and_its_rail() -> void:
 	assert_int(_view.find_children("*", "MultiMeshInstance3D", true, false).size()).is_equal(3)
 	assert_int(PartCatalog.cost("cart_start")).is_greater(0)
 	assert_str(PartCatalog.sold_as("cart_end")).is_equal("cart_start")
+
+
+func test_rails_side_by_side_share_their_bows() -> void:
+	var from: Vector2i = _spot() - Vector2i(6, 0)
+	var bows: Array[int] = []
+	for row: int in 2:
+		var start: Vector2i = from + Vector2i(0, row)
+		_put("cart_start", start, start + Vector2i(9, 0))
+		_view.rebuild(_airport.sim)
+		bows.append(_count("cart_post"))
+	assert_int(bows[0]).is_greater_equal(2)
+	assert_int(bows[1]).is_equal(bows[0])
 
 
 func test_a_cart_wants_a_way() -> void:

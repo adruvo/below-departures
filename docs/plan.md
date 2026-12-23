@@ -80,6 +80,8 @@ Added since:
 - decoration stands at the edges and sinks while somebody builds; pictograms in the build bar; signs in
   the world keep clear of each other, of panels and of the edge of the picture, tested in all airports
 
+- rails of carts side by side share their bows, so that the belts below them can be seen
+
 ## Milestone 3: a game that lasts
 
 - the leaderboard of the day runs through the platform layer, and a score without a plan that earns it is not
