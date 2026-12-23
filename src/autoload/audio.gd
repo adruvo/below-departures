@@ -5,6 +5,7 @@ extends Node
 const SFX_PLAYERS: int = 16
 const UI_PLAYERS: int = 4
 const FOLDER: String = "res://assets/audio"
+const HUSH_SECONDS: float = 0.12
 ## Files in FOLDER, all written by art/audio/effects.py.
 const SOUNDS: Array[StringName] = [
 	&"ui_hover",
@@ -95,6 +96,16 @@ func play_ui(sound: StringName) -> void:
 	if Time.get_ticks_msec() < _ui_quiet_until_msec:
 		return
 	_next_ui = _play(_ui_players, _next_ui, sound, 0.0, 0.0)
+
+
+## Ends every sound, and waits until the mixer has let go of it. What still plays when the engine goes
+## down is never freed.
+func hush() -> void:
+	music.stop()
+	for player: Node in get_tree().root.find_children("*", "", true, false):
+		if player is AudioStreamPlayer or player is AudioStreamPlayer3D:
+			player.call(&"stop")
+	await get_tree().create_timer(HUSH_SECONDS, true, false, true).timeout
 
 
 ## Silences UI sounds briefly, used when a screen moves focus by itself.

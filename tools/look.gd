@@ -10,6 +10,7 @@ extends "res://tools/playtest.gd"
 ##   hover:x,y    points at a tile             late, heat   shows the overlay
 ##   floor:n      shows a floor                gates:n      opens the gates of flight n
 ##   take:kind    takes a part in hand         near:x,y,d   looks at a tile from a distance
+##   drag:x,y,a,b draws with it from x,y to a,b
 ##   key:NAME     presses a key                press:TEXT   presses the button with this text or key
 ##   wait:s       waits                        shot:name    takes a picture
 ##   prepare      lets the bot build again     list         prints all parts and mistakes
@@ -84,6 +85,11 @@ func _do(verb: String, object: String) -> void:
 			game.view.show_floor(object.to_int())
 		"take":
 			game.tool.take_part(object)
+		"drag":
+			game.tool.point_at(_cell(object))
+			game.tool.press()
+			game.tool.point_at(_cell(",".join(object.split(",").slice(2))))
+			game.tool.release()
 		"gates":
 			for flight: Dictionary in game.airport.sim.flights():
 				if Fields.whole(flight, "id") == object.to_int():

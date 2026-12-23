@@ -60,6 +60,12 @@ window/stretch/aspect="expand"
 
 theme/custom="res://src/ui/theme/main_theme.tres"
 
+[gdunit4]
+
+hooks/session_hooks=Dictionary[String, bool]({
+"res://test/fixtures/quiet_end.gd": true
+})
+
 [input]
 
 ui_accept={

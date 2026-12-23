@@ -57,6 +57,13 @@ func play(mood: Mood) -> void:
 	_play_next()
 
 
+## Until the next `play`.
+func stop() -> void:
+	_mood = -1
+	for player: AudioStreamPlayer in _players:
+		player.stop()
+
+
 ## `share` of the second layer, 0 to 1.
 func set_drive(share: float) -> void:
 	_wanted_drive = clampf(share, 0.0, 1.0)
