@@ -265,12 +265,15 @@ impl<'a> Map<'a> {
     /// How bags leave their opening.
     pub(super) fn start(&self, who: Who) -> State {
         let is_hatch = self.world.content.airport.sources[usize::from(who.source)].hatch;
-        let is_called = self.world.flights.get(who.flight).announced > 0;
+        let flight = self.world.flights.get(who.flight);
+        // Bags that come after the call know their gate from the start.
+        let mut arrivals = flight.arrivals.iter().filter(|bag| bag.source == who.source);
+        let is_uncalled = arrivals.any(|bag| bag.tick < flight.announced);
         State {
             spot: self.world.source_line(usize::from(who.source)) as usize,
             read: false,
             screen: if is_hatch { Screen::Cleared } else { Screen::None },
-            phase: if is_called { Phase::Unknown } else { Phase::Early },
+            phase: if is_uncalled { Phase::Unknown } else { Phase::Early },
         }
     }
 

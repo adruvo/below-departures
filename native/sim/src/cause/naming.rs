@@ -82,6 +82,12 @@ impl Map<'_> {
             let cause = self.sign_fault(part, who, walk.states[last].0);
             return fault(cause, self.spec(part).cell, partial);
         }
+        // The exit of their gate was right, only nobody had named the gate yet.
+        if let Some((part, last)) = sign
+            && self.sign_fault(part, who, walk.states[last].0) == Cause::TooEarly
+        {
+            return fault(Cause::TooEarly, self.spec(part).cell, partial);
+        }
         let (cause, cell) = self.name(who, &lost, gate);
         fault(cause, cell, partial)
     }

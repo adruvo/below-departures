@@ -58,6 +58,7 @@ func build(whole_plan: Dictionary) -> int:
 				func(part: Dictionary) -> bool: return Floors.of(Fields.cell(part)) == floor
 			)
 		)
+	await _fill_gaps(Fields.list(plan, "place"))
 	# With nothing left to close this key would open the pause menu.
 	if _game.hud().part.visible:
 		await _driver.key(KEY_ESCAPE)
@@ -65,6 +66,21 @@ func build(whole_plan: Dictionary) -> int:
 		PlanCheck.missing(_game.airport.sim, Fields.list(plan, "place"))
 		+ PlanCheck.astray(_game.airport.sim, stands)
 	)
+
+
+## A second look at the plan, as anybody takes one: what is not there yet is put there. Says so,
+## because a click that got lost may be the fault of the game.
+func _fill_gaps(parts: Array) -> void:
+	for part: Dictionary in parts:
+		var cell: Vector2i = Fields.cell(part)
+		if part["kind"] in [RING, CART, CART_END] or not _game.airport.sim.part_at(cell).is_empty():
+			continue
+		print("drawn again: %s at %s" % [part["kind"], cell])
+		await _look_at_floor(cell)
+		await _place(part)
+		_game.tool.put_away()
+		await _set_lead(part)
+		await _set_rule(part)
 
 
 ## Stops the clock and draws a new belt over the one that smokes. Returns whether it helped.

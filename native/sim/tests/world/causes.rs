@@ -4,12 +4,12 @@
 use std::collections::BTreeMap;
 
 use sim::bag::BagKind;
-use sim::cause::{Cause, Damage};
+use sim::cause::{Cause, Damage, Fault};
 use sim::content::Content;
 use sim::grid::{Area, Cell, Dir};
 use sim::part::{Config, PartKind, PartSpec};
 use sim::planner;
-use sim::rule::{Rule, Status};
+use sim::rule::{Condition, Rule, Status};
 use sim::{Command, Event};
 
 use crate::care::only;
@@ -286,6 +286,29 @@ fn bags_that_come_before_their_gate_opens_block_the_others() {
         table
     });
     assert_eq!((damage.why.cause, damage.why.place), (Cause::TooEarly, Cell::new(8, 0)));
+}
+
+/// The same machine is right for a gate that is known before the first bag comes, and only too early
+/// for one that is called later. "No belt leads there" would be wrong both times.
+#[test]
+fn a_gate_that_is_called_late() {
+    let faults_when_called = |tick: u32| {
+        let mut table = trunk();
+        let condition = Condition::Gate { gates: vec![0] };
+        table.place(vec![arm(Rule { condition, except: false }, true)]);
+        let ph = table.world.content.flight_id("PH").unwrap();
+        table.world.flights.get_mut(ph).announced = tick;
+        // A late call may name any gate, and the others have no belt here.
+        let mut faults = table.world.faults();
+        faults.retain(|fault| fault.gate == Some(0));
+        faults
+    };
+    assert_eq!(faults_when_called(1), []);
+    let faults = faults_when_called(2_000);
+    let too_early = |fault: &Fault| {
+        (fault.cause, fault.cell, fault.partial) == (Cause::TooEarly, Cell::new(8, 5), true)
+    };
+    assert!(faults.len() == 1 && too_early(&faults[0]), "{faults:?}");
 }
 
 fn trunk_of(content: Content) -> Table {
