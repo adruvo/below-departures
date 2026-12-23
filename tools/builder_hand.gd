@@ -33,13 +33,17 @@ func _init(driver: Driver, game: Game) -> void:
 
 ## Carries out an edit command of the bot by hand. Returns what could not be built.
 func build(whole_plan: Dictionary) -> int:
-	for pair: Array in Fields.list(whole_plan, "stands"):
-		var flight: int = pair[0]
-		var stand: int = pair[1]
-		await _send_to_stand(flight, stand)
 	await _see_everything()
 	for parcel: int in Fields.list(whole_plan, "parcels"):
 		await _buy(parcel)
+	# A gate on new land can be picked only once the land is bought.
+	var stands: Array = Fields.list(whole_plan, "stands")
+	for pair: Array in stands:
+		var flight: int = pair[0]
+		var stand: int = pair[1]
+		await _send_to_stand(flight, stand)
+	if not stands.is_empty():
+		await _see_everything()
 	var plan: Dictionary = Fields.group(whole_plan, "machine")
 	for cell: Array in Fields.list(plan, "remove"):
 		var at: Vector2i = Fields.cell({"cell": cell})
@@ -55,7 +59,7 @@ func build(whole_plan: Dictionary) -> int:
 	# With nothing left to close this key would open the pause menu.
 	if _game.hud().part.visible:
 		await _driver.key(KEY_ESCAPE)
-	return _missing(Fields.list(plan, "place"))
+	return _missing(Fields.list(plan, "place")) + _astray(stands)
 
 
 ## Stops the clock and draws a new belt over the one that smokes. Returns whether it helped.
@@ -365,6 +369,21 @@ func _set_rule(part: Dictionary) -> void:
 func _editor() -> RuleEditor:
 	await _driver.frames(3)
 	return _game.hud().part.rule_editor()
+
+
+## How many flights did not get the gate of the plan.
+func _astray(stands: Array) -> int:
+	var gates: Dictionary[int, int] = {}
+	for state: Dictionary in _game.airport.sim.flights():
+		gates[Fields.whole(state, "id")] = Fields.whole(state, "stand")
+	var astray: int = 0
+	for pair: Array in stands:
+		var flight: int = pair[0]
+		var stand: int = pair[1]
+		if gates.get(flight) != stand:
+			astray += 1
+			printerr("flight %d is not at gate %d" % [flight, stand + 1])
+	return astray
 
 
 ## Compares the floor with the plan.
