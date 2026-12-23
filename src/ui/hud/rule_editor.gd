@@ -69,6 +69,11 @@ func button_of_answer(answer: Variant) -> Control:
 	return _find(_answers, &"answer", answer)
 
 
+## The switch that turns a rule around.
+func except_switch() -> Control:
+	return _except
+
+
 ## The button of a kind of rule, "status" for example.
 func button_of_way(by: String) -> Control:
 	return _find(_ways, &"by", by)

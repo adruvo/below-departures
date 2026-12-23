@@ -101,9 +101,11 @@ func _left(button: InputEventMouseButton) -> void:
 		_pressed_at = button.position
 		_moved = false
 	if _tool.mode == BuildTool.Mode.SELECT:
-		# A click looks at a part, a drag moves the floor.
+		# A click looks at a part, a drag moves the floor. When a panel is built anew under the mouse
+		# its click ends here without having begun here: that one is not meant for the floor.
+		var began_here: bool = _pan_from != Vector3.INF
 		_pan_from = _rig.floor_point(button.position) if button.pressed else Vector3.INF
-		if not button.pressed and not _moved:
+		if not button.pressed and began_here and not _moved:
 			_look(button.position)
 	elif Settings.data.click_to_drag:
 		if button.pressed and _tool.is_dragging:

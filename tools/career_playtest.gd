@@ -19,18 +19,10 @@ const LONGEST_DAY: float = 120.0
 ## With save=FILE that one starts in a night that an earlier run kept.
 func _career() -> void:
 	var airports: PackedStringArray = GameConfig.AIRPORTS
-	var kept: String = ""
-	for argument_word: String in OS.get_cmdline_user_args():
-		if argument_word.begins_with("airport="):
-			airports = PackedStringArray([argument_word.trim_prefix("airport=")])
-		elif argument_word.begins_with("save="):
-			kept = FileAccess.get_file_as_string(argument_word.trim_prefix("save="))
-	if airports[0] != GameConfig.AIRPORTS[0]:
-		SaveProfile.open_airport(Save.data, airports[0])
-		if not kept.is_empty():
-			Career.keep(Airport.open(airports[0], 1, kept))
-		Save.save_game()
-	await _start_game()
+	var only: String = _option("airport")
+	if not only.is_empty():
+		airports = PackedStringArray([only])
+	await _start_at(airports[0])
 	for index: int in airports.size():
 		var game: Game = _game()
 		if game.airport.id != airports[index]:
@@ -43,6 +35,32 @@ func _career() -> void:
 		if _failed or index == airports.size() - 1:
 			return
 		await _travel_on(game)
+
+
+## Builds the one night of save=FILE and opens the airport, without the day.
+func _night() -> void:
+	await _start_at(_option("airport"))
+	await _build_and_open(_game())
+	await _shot("night_built")
+
+
+## The game at an airport, in the night of save=FILE when there is one.
+func _start_at(id: String) -> void:
+	var file: String = _option("save")
+	if id != GameConfig.AIRPORTS[0]:
+		SaveProfile.open_airport(Save.data, id)
+	if not file.is_empty():
+		Career.keep(Airport.open(id, 1, FileAccess.get_file_as_string(file)))
+	Save.save_game()
+	await _start_game()
+
+
+## What follows NAME= on the command line, "" without it.
+static func _option(name: String) -> String:
+	for word: String in OS.get_cmdline_user_args():
+		if word.begins_with(name + "="):
+			return word.trim_prefix(name + "=")
+	return ""
 
 
 ## The first airport to its goal, one day at the second, and the page that thanks.

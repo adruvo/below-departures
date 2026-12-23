@@ -355,6 +355,10 @@ func _set_rule(part: Dictionary) -> void:
 	else:
 		await _driver.press((await _editor()).button_of_answer(str(rule[way])))
 	await _driver.frames(2)
+	var stands: Dictionary = RuleText.rule_of(_game.airport.sim.part_at(Fields.cell(part)))
+	if Fields.flag(stands, "except") != Fields.flag(rule, "except"):
+		await _driver.press((await _editor()).except_switch())
+		await _driver.frames(2)
 
 
 ## The panel with the rule, after its buttons found their places.

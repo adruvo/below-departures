@@ -12,7 +12,7 @@ extends "res://tools/career_playtest.gd"
 const SETTINGS_PATH: String = "user://autoplay_settings.cfg"
 const SAVE_PATH: String = "user://autoplay_save.json"
 
-## Scenario name from --autoplay=NAME: "smoke", "career" or "demo".
+## Scenario name from --autoplay=NAME: "smoke", "career", "night" or "demo".
 var argument: String = "smoke"
 
 
@@ -37,6 +37,8 @@ func _ready() -> void:
 	match argument:
 		"career":
 			await _career()
+		"night":
+			await _night()
 		"demo":
 			await _demo()
 		_:
