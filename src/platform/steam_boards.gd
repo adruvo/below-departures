@@ -1,7 +1,7 @@
 class_name SteamBoards
 extends RefCounted
-## Leaderboards of Steam, each line with the plan that earned its score. The plan is a small file that
-## the player shares and hangs on the own line. Part of SteamBackend.
+## Leaderboards of Steam, each line with the plan that earned its score. The plan is a small file
+## that the player shares and hangs on the own line. Part of SteamBackend.
 
 signal arrived(board: String, rows: Array[Dictionary])
 

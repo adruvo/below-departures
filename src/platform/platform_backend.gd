@@ -38,8 +38,8 @@ func is_achievement_unlocked(_id: String) -> bool:
 	return false
 
 
-## Hands in a score and the plan that earned it. A board keeps the best one of each player. False when
-## there are no boards.
+## Hands in a score and the plan that earned it. A board keeps the best one of each player. False
+## when there are no boards.
 func submit_score(_board: String, _score: int, _plan: PackedByteArray) -> bool:
 	return false
 

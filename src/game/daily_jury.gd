@@ -1,7 +1,7 @@
 class_name DailyJury
 extends Node
-## Looks at the best of a schedule before anybody sees them: the plan that came with a score is played
-## again, and a score it does not earn is left out. One after the other, beside the game.
+## Looks at the best of a schedule before anybody sees them: the plan that came with a score is
+## played again, and a score it does not earn is left out. One after the other, beside the game.
 
 ## The rows that hold so far, with their own ranks. `is_over` when nothing is left to look at.
 signal judged(rows: Array[Dictionary], refused: int, is_over: bool)
