@@ -5,8 +5,9 @@ use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
 
-use crate::bag::{Bag, BagId, Bags, Nature, Screening};
+use crate::bag::{Bag, BagId, Bags, Harm, Nature, Screening};
 use crate::campaign::Books;
+use crate::cause::{Gone, Knowledge};
 use crate::command::{Command, CommandError};
 use crate::content::Content;
 use crate::event::{Event, Loss, Motion, MotionKind};
@@ -54,6 +55,11 @@ pub struct World {
     pub(crate) log: Vec<Logged>,
     sources: Vec<PartId>,
     pub(crate) events: Vec<Event>,
+    /// What is wrong with the plan, until it changes.
+    pub(crate) knowledge: Option<Knowledge>,
+    /// See [`Flow::gone`] and [`Flow::refused`].
+    pub(crate) gone: Vec<Gone>,
+    pub(crate) refused: Vec<(BagId, LineId, u32)>,
     motions: Vec<Motion>,
 }
 
@@ -96,6 +102,9 @@ impl World {
             log: Vec::new(),
             sources,
             events: Vec::new(),
+            knowledge: None,
+            gone: Vec::new(),
+            refused: Vec::new(),
             motions: Vec::new(),
             layout,
             content,
@@ -158,6 +167,10 @@ impl World {
             Command::Paint { livery } => self.check_paint(*livery),
             Command::Pack { gift } => self.check_pack(*gift),
             Command::Take { gift } => self.check_gift(*gift),
+            Command::AskForHelp => {
+                night_only(night)?;
+                self.books.check_help(&self.content)
+            }
             Command::StayOpen => self.check_stay(),
             Command::OpenDay => night_only(night),
             Command::Undo | Command::Redo => {
@@ -169,6 +182,7 @@ impl World {
     }
 
     fn perform(&mut self, command: &Command) {
+        self.knowledge = None;
         match command {
             Command::Edit { .. } | Command::Configure { .. } | Command::MoveFlight { .. } => {
                 self.change_plan(command, Direction::Forward);
@@ -198,6 +212,7 @@ impl World {
             Command::Paint { livery } => self.books.livery = *livery,
             Command::Pack { gift } => self.pack(*gift),
             Command::Take { gift } => self.take_gift(*gift),
+            Command::AskForHelp => self.books.take_help(&self.content),
             Command::StayOpen => self.books.endless = true,
             Command::OpenDay => {
                 self.time = Time::Day;
@@ -225,6 +240,9 @@ impl World {
         if !self.is_stand_built(stand) {
             return Err(CommandError::NothingThere);
         }
+        if !self.is_reachable(stand) {
+            return Err(CommandError::NoGround);
+        }
         if self.flights.fits(flight, stand) { Ok(()) } else { Err(CommandError::StandTaken) }
     }
 
@@ -235,6 +253,7 @@ impl World {
         }
         let first_new = self.events.len();
         self.announce();
+        self.keep_mistakes();
         self.watch_trouble();
         self.check_in();
         let stopped = self.stopped_line();
@@ -245,6 +264,8 @@ impl World {
             flights: &mut self.flights,
             content: &self.content,
             events: &mut self.events,
+            gone: &mut self.gone,
+            refused: &mut self.refused,
             motions: &mut self.motions,
             clock: self.clock,
             energy: &mut self.books.today.energy,
@@ -253,6 +274,8 @@ impl World {
         }
         .step();
         self.heat.sample(&self.layout, &self.network, self.clock);
+        self.watch_waits();
+        self.report_gone();
         if self.content.airport.cold {
             self.watch_animals();
         }
@@ -266,8 +289,22 @@ impl World {
         }
     }
 
+    /// Bags that left without their plane, each with its reason.
+    pub(crate) fn report_gone(&mut self) {
+        for gone in std::mem::take(&mut self.gone) {
+            let why = self.judge_loss(&gone);
+            let Gone { bag, reason, cell } = gone;
+            self.events.push(Event::Lost { flight: bag.flight, reason, cell, why });
+        }
+    }
+
     fn announce(&mut self) {
         let now = self.flights.now;
+        // From now on it is the only gate of that flight that counts.
+        if self.flights.active().any(|(_, flight)| flight.announced > 0 && now == flight.announced)
+        {
+            self.knowledge = None;
+        }
         for (id, flight) in self.flights.active() {
             let stand = flight.stand;
             if flight.announced > 0 && now == flight.announced {
@@ -355,7 +392,8 @@ impl World {
                 let bag = self.bags.get_mut(item.bag);
                 bag.cold += SAMPLE_TICKS as u32;
                 if bag.cold >= PATIENCE_TICKS && bag.harm.is_none() {
-                    bag.harm = Some(Loss::Upset);
+                    let at = self.flights.now;
+                    bag.harm = Some(Harm { reason: Loss::Upset, cell, at });
                     let (flight, reason) = (bag.flight, Loss::Upset);
                     self.events.push(Event::Harmed { flight, reason, cell });
                     self.motions.push(Motion { cell, what: MotionKind::Harmed });

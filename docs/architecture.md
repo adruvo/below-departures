@@ -34,10 +34,12 @@ and commands give the same day, on every machine.
 | `command`, `edit`, `history` | what the player may do, checks with reasons, undo as inverse edits |
 | `layout`, `part`, `grid`, `geometry`, `shape` | which part stands where, its lanes and curves |
 | `network`, `line`, `node`, `ring`, `flow/` | belts joined into lines, machines between them, sorter loops |
-| `rule`, `advice` | rules of diverters, and which of them can never match |
+| `rule` | rules of diverters and exits |
+| `cause/` | why a bag does not get to its plane: one answer out of a closed list |
 | `flight`, `bag`, `campaign`, `report` | the day, contracts, stamps, money, the night report |
 | `day`, `trouble` | the timetable of tomorrow, and what goes wrong in it |
 | `tip` | the one thing worth improving, for the night report |
+| `rates` | bags a minute of every part, what tomorrow asks of every hall and gate |
 | `works` | extensions, one-off machines, liveries: what money buys beside parts |
 | `heat`, `audit` | where bags stand; proof that none is lost or doubled |
 | `snapshot`, `batch`, `models` | buffers for MultiMesh: bags, trays, belts, parts |
@@ -50,6 +52,13 @@ do. Lines are cut and joined again only around the cells that were edited.
 **Commands.** `apply` checks and carries out, `check` and `cost_of` only answer. The answer is empty
 or a reason (`no_ground`, `too_expensive`, ...), whose text is `ERROR_<REASON>`. An edit is a list of
 removals and placements that happens as a whole, so one drag is one step of undo.
+
+**Causes.** `Cause` is a closed list. `cause/route` follows the bags of every flight through the machine
+without moving anything and finds mistakes in the plan (`Fault`: hall not connected, exit missing, side belt
+on the wrong side, ...) before a bag is lost. `cause/blame` looks at belts that stand still and names what
+holds them up, `cause/verdict` puts both together for a bag that is lost and says since when. The "!" over a
+part (`FaultView`), its panel, the late view and the report all show this one answer; `CauseText` has the
+words and the repair that fits.
 
 **Events and motions.** Events matter to the books (delivered, lost, plane left, day ended). Motions
 matter only to eyes and ears (a bag was read, an arm pushed) and carry a cell and a kind.

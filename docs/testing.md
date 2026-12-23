@@ -14,11 +14,12 @@
 
 - `native/sim/src/*`: unit tests next to the code.
 - `native/sim/tests/world`: whole worlds. `table.rs` draws small machines as text, `parts.rs` checks each
-  part, `care.rs` the bags that need care, `career.rs` the nights between the days, `invariants.rs` holds
+  part, `causes.rs` builds a small broken machine for every cause, `planning.rs` the gestures, `care.rs` the bags that need care, `career.rs` the nights between the days, `invariants.rs` holds
   the properties (proptest): no bag is lost or doubled, the same commands give the same day, a save goes
   on exactly like the original, undo restores the layout.
 - `native/prover/tests/snapshot.rs`: threads that share a big picture leave no bag out.
-- `native/prover/tests/campaign`: `contracts.rs` proves every contract, the rest holds the hard
+- `native/prover/tests/campaign`: `confused.rs` is a player who breaks a winning machine in twenty usual
+  ways, and the report has to name the real break every time; `contracts.rs` proves every contract, the rest holds the hard
   conditions of [depth.md](depth.md): where a plain comb must fail and which machines must win. About six
   minutes in release. The solver bot plays each airport with money, stamps and
   unlocks as a player has them, reaches the target of every contract and prints how long it took.

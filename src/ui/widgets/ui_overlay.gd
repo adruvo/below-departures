@@ -18,12 +18,17 @@ static func open(blocked: Control, overlay: Control, parent: Node) -> void:
 
 
 static func close(overlay: Control) -> void:
-	var blocked: Control = overlay.get_meta(META_BLOCKED, null)
+	if overlay.has_meta(META_BLOCKED):
+		_give_back(overlay)
+	overlay.queue_free()
+
+
+static func _give_back(overlay: Control) -> void:
+	var blocked: Control = overlay.get_meta(META_BLOCKED)
 	if is_instance_valid(blocked):
 		blocked.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
 	# What had the focus may be gone by now, so this is not a Control yet.
-	var focused: Variant = overlay.get_meta(META_FOCUS, null)
-	overlay.queue_free()
+	var focused: Variant = overlay.get_meta(META_FOCUS) if overlay.has_meta(META_FOCUS) else null
 	if is_instance_valid(focused):
 		var control: Control = focused
 		if control.is_visible_in_tree():

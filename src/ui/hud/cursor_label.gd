@@ -1,16 +1,18 @@
 class_name CursorLabel
 extends PanelContainer
-## Follows the pointer while something is planned: price, or why it cannot be built. Over a panel
-## nothing can be built, so there it says nothing.
+## Follows the pointer while something is planned: price, or why it cannot be built. With empty
+## hands it says what is wrong with the part below. Over a panel it says nothing.
 
 const OFFSET: Vector2 = Vector2(28.0, 24.0)
 
+var _airport: Airport
 var _tool: BuildTool
 var _hud: Hud
 var _label: Label
 
 
-func set_up(tool: BuildTool, hud: Hud) -> void:
+func set_up(airport: Airport, tool: BuildTool, hud: Hud) -> void:
+	_airport = airport
 	_tool = tool
 	_hud = hud
 	theme_type_variation = &"BoardPanel"
@@ -21,6 +23,9 @@ func set_up(tool: BuildTool, hud: Hud) -> void:
 
 
 func _refresh() -> void:
+	if _tool.mode == BuildTool.Mode.SELECT:
+		_show_fault()
+		return
 	visible = not _tool.plan.is_empty() and (_tool.cost != 0 or not _tool.problem.is_empty())
 	if _tool.problem.is_empty():
 		_label.text = Ui.money(-_tool.cost) if _tool.cost > 0 else "+" + Ui.money(-_tool.cost)
@@ -29,6 +34,15 @@ func _refresh() -> void:
 	_label.add_theme_color_override(
 		"font_color", Palette.TEXT if _tool.problem.is_empty() else Palette.negative()
 	)
+	reset_size()
+
+
+func _show_fault() -> void:
+	var fault: Dictionary = _airport.fault_at(_tool.cell)
+	visible = not fault.is_empty()
+	if visible:
+		_label.text = CauseText.title(_airport, fault)
+		_label.add_theme_color_override("font_color", Palette.ACCENT)
 	reset_size()
 
 

@@ -2,6 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::cause::{Fault, Waits};
 use crate::event::Loss;
 use crate::grid::Cell;
 
@@ -99,11 +100,27 @@ pub struct Bag {
     pub cold: u32,
     /// What spoiled it on the way. It travels on, but its owner will not be pleased.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub harm: Option<Loss>,
+    pub harm: Option<Harm>,
     /// The rack or tower that kept it until its gate was open, although it can be told to let bags
     /// go earlier.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub kept: Option<Cell>,
+    /// What held it up on its way.
+    #[serde(default, skip_serializing_if = "Waits::is_none")]
+    pub waits: Waits,
+    /// The mistake in the plan that kept it from its plane, as it was when the plane closed.
+    /// Whatever is mended later comes too late for this one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mistake: Option<Box<Fault>>,
+}
+
+/// Something spoiled a bag.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Harm {
+    pub reason: Loss,
+    pub cell: Cell,
+    /// Tick of the day.
+    pub at: u32,
 }
 
 impl Bag {
@@ -125,6 +142,8 @@ impl Bag {
             cold: 0,
             harm: None,
             kept: None,
+            waits: Waits::default(),
+            mistake: None,
         }
     }
 }

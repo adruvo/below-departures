@@ -67,6 +67,7 @@ func _add_flight(parent: Control, flight: int) -> void:
 		. format(
 			{
 				"bags": Fields.whole(definition, "bags"),
+				"hall": _airport.hall_name(Fields.whole(definition, "source")),
 				"open": _airport.clock_text(Fields.number(definition, "open")),
 				"close": _airport.clock_text(Fields.number(definition, "close")),
 			}

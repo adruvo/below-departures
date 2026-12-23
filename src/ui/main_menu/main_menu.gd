@@ -31,6 +31,7 @@ var _drift: float = 0.0
 func _ready() -> void:
 	_view.set_up(_showcase())
 	_view.signs.is_wanted = false
+	_view.faults.is_wanted = false
 	_view.ground.show_prices(false)
 	_continue.pressed.connect(_on_continue)
 	_airports.pressed.connect(_on_airports)

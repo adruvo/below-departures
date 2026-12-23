@@ -1,5 +1,6 @@
 //! The bot plays the campaign.
 
+mod confused;
 mod contracts;
 mod daily;
 mod ideas;

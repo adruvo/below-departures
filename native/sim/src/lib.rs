@@ -6,11 +6,11 @@
 //!
 //! The flow of a tick is in [`world::World::step`], the movement of bags in [`flow`].
 
-pub mod advice;
 pub mod audit;
 pub mod bag;
 pub mod batch;
 pub mod campaign;
+pub mod cause;
 pub mod command;
 pub mod content;
 pub mod daily;
@@ -33,6 +33,7 @@ pub mod node;
 mod old_save;
 pub mod part;
 pub mod planner;
+pub mod rates;
 pub mod replay;
 pub mod report;
 pub mod ring;

@@ -199,7 +199,10 @@ impl Flow<'_> {
         let flight = self.flights.get(details.flight);
         if details.born < flight.open && self.flights.now >= flight.open && spec.lead() < LONG_LEAD
         {
-            self.bags.get_mut(bag).kept = Some(spec.cell);
+            let cell = spec.cell;
+            let bag = self.bags.get_mut(bag);
+            bag.kept = Some(cell);
+            bag.waits.forget();
         }
     }
 }

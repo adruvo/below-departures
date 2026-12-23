@@ -153,6 +153,7 @@ func _connect_hud() -> void:
 	_hud.menu_button.pressed.connect(_open_pause)
 	_hud.radial.chosen.connect(_on_radial)
 	_hud.board.flapped.connect(_on_flapped)
+	_hud.board.flight_pointed.connect(view.flight_marks.point_out)
 
 
 func _on_event(event: Dictionary) -> void:

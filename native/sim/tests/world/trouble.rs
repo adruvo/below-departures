@@ -2,9 +2,10 @@
 
 use std::sync::Arc;
 
+use sim::cause::Cause;
 use sim::command::{Command, CommandError};
 use sim::content::Content;
-use sim::event::{Event, Loss, Stage};
+use sim::event::{Event, Stage};
 use sim::grid::Dir;
 use sim::part::PartKind::{Belt, FastBelt, Reader};
 use sim::tip::{Medal, Tip};
@@ -232,9 +233,10 @@ fn the_tip_points_at_the_place_of_the_biggest_loss() {
     table.open();
     table.run_day();
     let tip = table.world.report().and_then(|report| report.tip.clone());
-    let Some(Tip::Loss { reason, bags, cell }) = tip else { panic!("{tip:?}") };
-    assert!(matches!(reason, Loss::WrongPlane | Loss::WrongChute | Loss::Late), "{reason:?}");
-    assert!(bags > 10 && cell.is_some());
+    let Some(Tip::Loss { damage }) = tip else { panic!("{tip:?}") };
+    let gg = table.world.content.flight_id("GG").unwrap();
+    assert_eq!((damage.why.cause, damage.why.flights), (Cause::GateCut, vec![gg]));
+    assert!(damage.bags > 10);
 }
 
 #[test]

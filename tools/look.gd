@@ -1,0 +1,152 @@
+extends "res://tools/playtest.gd"
+## Shows the whole game with its panels in any state, for judging the interface.
+## Run: godot --path . --resolution 1280x800 -- --look=C:/shots/a airport=puddleton day=3 \
+##   scale=1.5 steps="cut:12,5;part:11,5;shot:panel;open;run:80;late;shot:late;end;shot:report"
+## The solver bot plays up to the night before `day` and builds for it. "sandbox" as a day starts on
+## the first morning with an empty hall. Every shot goes to the path of --look and its own name.
+##
+##   cut:x,y      takes the part away          open         opens the airport
+##   part:x,y     selects the part             run:seconds  lets the day run, end to its last second
+##   hover:x,y    points at a tile             late, heat   shows the overlay
+##   floor:n      shows a floor                gates:n      opens the gates of flight n
+##   take:kind    takes a part in hand         near:x,y,d   looks at a tile from a distance
+##   key:NAME     presses a key                press:TEXT   presses the button with this text or key
+##   wait:s       waits                        shot:name    takes a picture
+##   prepare      lets the bot build again     list         prints all parts and mistakes
+
+const SAVE_PATH: String = "user://look_save.json"
+const SEED: int = 7
+const TICKS_A_FRAME: int = 40
+
+## Path and first part of the name of all pictures, from --look=PATH.
+var argument: String = ""
+
+var _options: Dictionary[String, String] = {
+	"airport": "puddleton",
+	"day": "1",
+	"steps": "shot:look",
+	"language": "en",
+	"scale": "1.0",
+}
+
+
+func _ready() -> void:
+	add_child(_driver)
+	for word: String in OS.get_cmdline_user_args():
+		_options[word.get_slice("=", 0)] = word.trim_prefix(word.get_slice("=", 0) + "=")
+	_run()
+
+
+func _run() -> void:
+	Settings.use_path("user://look_settings.cfg")
+	Settings.reset_to_defaults()
+	Settings.set_language(_options["language"])
+	Settings.set_ui_scale(_options["scale"].to_float())
+	Save.use_path(SAVE_PATH)
+	Save.data = SaveMigrations.defaults()
+	_play_until(_options["airport"], _options["day"])
+	SceneRouter.go_to_game()
+	await _driver.until(func() -> bool: return _game() != null, LOADING_SECONDS)
+	await _driver.wait(1.5)
+	for step: String in _options["steps"].split(";", false):
+		await _do(step.get_slice(":", 0), step.get_slice(":", 1))
+	Save.store.delete_all()
+	get_tree().quit(1 if _failed else 0)
+
+
+func _play_until(id: String, day: String) -> void:
+	var airport: Airport = Airport.open(id, SEED)
+	if day != "sandbox":
+		for past: int in day.to_int() - 1:
+			airport.sim.let_bot_prepare()
+			airport.order({"do": "open_day"})
+			while airport.is_day():
+				airport.run(TICKS_A_FRAME)
+		airport.sim.let_bot_prepare()
+	Career.keep(airport)
+
+
+func _do(verb: String, object: String) -> void:
+	var game: Game = _game()
+	match verb:
+		"cut":
+			game.airport.order({"do": "edit", "remove": [_numbers(object)], "place": []})
+		"part":
+			game.tool.selected.emit(game.airport.sim.part_at(_cell(object)))
+		"hover":
+			await _driver.move(_screen(game, _cell(object)))
+		"near":
+			var place: Array = _numbers(object)
+			game.view.rig.look_at_cell(Vector2(_cell(object)), float(str(place[2])), 34.0)
+			game.view.rig.cut()
+		"floor":
+			game.view.show_floor(object.to_int())
+		"take":
+			game.tool.take_part(object)
+		"gates":
+			for flight: Dictionary in game.airport.sim.flights():
+				if Fields.whole(flight, "id") == object.to_int():
+					game.hud().gates.toggle(flight)
+		"open":
+			game.open_day()
+		"run":
+			_run_day(object.to_float())
+		"end":
+			_run_day(INF)
+			await _driver.wait(3.0)
+		"late":
+			game.view.overlay.show_mode(FlowOverlay.Mode.LATE)
+		"heat":
+			game.view.overlay.show_mode(FlowOverlay.Mode.HEAT)
+		"prepare":
+			game.airport.sim.let_bot_prepare()
+			game.airport.machine_changed.emit()
+			game.hud().refresh()
+		"list":
+			_list(game.airport)
+		"key":
+			await _driver.key(OS.find_keycode_from_string(object))
+		"press":
+			await _press(object)
+		"wait":
+			await _driver.wait(object.to_float())
+		"shot":
+			await _driver.wait(0.8)
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png("%s_%s.png" % [argument, object])
+		_:
+			_fail("no such step: %s" % verb)
+
+
+func _list(airport: Airport) -> void:
+	for y: int in airport.size.y:
+		for x: int in airport.size.x:
+			var part: Dictionary = airport.sim.part_at(Vector2i(x, y))
+			if not part.is_empty() and Fields.cell(part) == Vector2i(x, y):
+				print("%s %s %s %s" % [part["kind"], part["cell"], part["dir"], part["config"]])
+	print(airport.faults())
+
+
+func _run_day(seconds: float) -> void:
+	var airport: Airport = _game().airport
+	var end: float = airport.now() + seconds
+	while airport.is_day() and airport.now() < end:
+		airport.run(TICKS_A_FRAME)
+
+
+func _press(text: String) -> void:
+	for node: Node in get_tree().root.find_children("*", "Button", true, false):
+		var button: Button = node
+		if button.is_visible_in_tree() and (button.text == text or tr(button.text) == text):
+			await _driver.press(button)
+			return
+	_fail("no button says %s" % text)
+
+
+func _cell(text: String) -> Vector2i:
+	var numbers: Array = _numbers(text)
+	return Vector2i(int(str(numbers[0])), int(str(numbers[1])))
+
+
+func _numbers(text: String) -> Array:
+	return Array(text.split(",")).map(func(number: String) -> int: return number.to_int())

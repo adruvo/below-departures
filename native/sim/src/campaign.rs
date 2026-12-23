@@ -5,9 +5,10 @@ use std::collections::BTreeSet;
 use serde::{Deserialize, Serialize};
 
 use crate::bag::Nature;
+use crate::cause::Damage;
 use crate::command::CommandError;
 use crate::content::{Content, ContractDef};
-use crate::event::{Event, Loss};
+use crate::event::Event;
 use crate::flight::Flights;
 use crate::grid::Cell;
 use crate::part::PartKind;
@@ -20,6 +21,8 @@ pub const OFFERS: usize = 3;
 /// An airline that was let down this many days in a row takes its flights away. It may ask
 /// again later. Without this an airport that took on too much could never get up again.
 pub const PATIENCE: u8 = 3;
+/// The least the town pays when an airport is broke.
+const LEAST_HELP: u32 = 600;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Signed {
@@ -89,6 +92,9 @@ pub struct Books {
     /// All bags that ever left from here in the right plane.
     #[serde(default)]
     pub carried: u32,
+    /// Stamps the town gets for its help before the player gets any.
+    #[serde(default)]
+    pub owed: u32,
 }
 
 impl Books {
@@ -116,7 +122,39 @@ impl Books {
             growth: 0,
             record: 0,
             carried: 0,
+            owed: 0,
         }
+    }
+
+    /// Whoever has less than this in the till may ask the town for help.
+    pub fn poverty_line(content: &Content) -> u32 {
+        (content.airport.money / 6).max(LEAST_HELP / 4)
+    }
+
+    /// What the town pays: enough for a plain machine.
+    pub fn help(content: &Content) -> u32 {
+        (content.airport.money / 2).max(LEAST_HELP)
+    }
+
+    pub(crate) fn check_help(&self, content: &Content) -> Result<(), CommandError> {
+        let is_poor = self.money < Self::poverty_line(content);
+        if self.mode == Mode::Career && is_poor { Ok(()) } else { Err(CommandError::NotOffered) }
+    }
+
+    pub(crate) fn take_help(&mut self, content: &Content) {
+        self.money += Self::help(content);
+        if self.stamps > 0 {
+            self.stamps -= 1;
+        } else {
+            self.owed += 1;
+        }
+    }
+
+    /// Stamps go to the town first.
+    fn earn_stamps(&mut self, count: u32) {
+        let back = count.min(self.owed);
+        self.owed -= back;
+        self.stamps += count - back;
     }
 
     /// Books one bag that left.
@@ -127,13 +165,10 @@ impl Books {
                 self.today.income += content.airport.fee;
                 self.money += content.airport.fee;
             }
-            Event::Lost { reason, cell, kept, .. } => {
+            Event::Lost { reason, why, .. } => {
                 let fine = content.airport.fee * reason.weight();
                 *self.today.losses.entry(*reason).or_insert(0) += 1;
-                self.today.lost_at(*reason, *cell);
-                if let (Loss::Late | Loss::LeftBehind, Some(store)) = (reason, kept) {
-                    self.today.kept_by(*store);
-                }
+                Damage::count(&mut self.today.damages, why, *reason);
                 let paid = fine.min(self.money);
                 self.today.fines += paid;
                 self.money -= paid;
@@ -150,10 +185,12 @@ impl Books {
         tiles: u32,
         slowest: Option<(Cell, u32)>,
     ) -> Report {
-        let today = std::mem::take(&mut self.today);
+        let mut today = std::mem::take(&mut self.today);
+        crate::cause::sort(&mut today.damages);
         let flights = flight_reports(flights);
         let planned: u32 = flights.iter().map(|flight| flight.planned).sum();
         let mut contracts = Vec::new();
+        let mut earned_stamps = 0;
         for signed in &mut self.signed {
             let Some(contract) = content.contract(&signed.contract) else { continue };
             let percent = contract_percent(content, &flights, &contract.id);
@@ -161,7 +198,7 @@ impl Books {
             signed.missed = if signed.met { 0 } else { signed.missed + 1 };
             let stamps = if signed.met && !signed.stamped { contract.stamps } else { 0 };
             signed.stamped |= signed.met;
-            self.stamps += stamps;
+            earned_stamps += stamps;
             let reward = if signed.met { contract.reward } else { 0 };
             self.money += reward;
             contracts.push(ContractReport {
@@ -174,6 +211,7 @@ impl Books {
                 days_left: PATIENCE.saturating_sub(signed.missed),
             });
         }
+        self.earn_stamps(earned_stamps);
         self.let_down_airlines_leave();
         let on_time = today.delivered * 1000 / planned.max(1);
         let compact = today.delivered * 100 / tiles.max(1);
@@ -210,19 +248,12 @@ impl Books {
             medals: earned,
             goal_reached,
             goal_is_new,
-            places: today.places,
-            kept: today.kept,
+            damages: today.damages,
             tip: None,
         };
         self.report = Some(report.clone());
         self.day += 1;
         report
-    }
-
-    /// Where most bags of the last day were lost for this reason.
-    pub(crate) fn worst_place(&self, reason: Loss) -> Option<Cell> {
-        let mine = self.report.as_ref()?.places.iter().filter(|place| place.reason == reason);
-        mine.max_by_key(|place| (place.bags, std::cmp::Reverse(place.cell))).map(|place| place.cell)
     }
 
     /// The last contract stays: an airport needs a flight to earn its way back.

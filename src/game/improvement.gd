@@ -35,7 +35,7 @@ func show_place() -> void:
 	_view.show_floor(Floors.of(cell))
 	_view.rig.look_at_cell(Vector2(Floors.flat(cell)), DISTANCE, AirportView.START_YAW)
 	_marker.show_over(Rect2i(cell, Vector2i.ONE), MARK)
-	_hint.show_hint(TipText.sentence(words), null, false)
+	_hint.show_hint(TipText.sentence(_view.airport, words), null, false)
 
 
 func put_away() -> void:

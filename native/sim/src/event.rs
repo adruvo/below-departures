@@ -3,6 +3,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::bag::BagKind;
+use crate::cause::Verdict;
 use crate::grid::Cell;
 use crate::trouble::TroubleKind;
 
@@ -74,9 +75,9 @@ pub enum Event {
     Lost {
         flight: u8,
         reason: Loss,
+        /// Where the bag ended. The mistake may be somewhere else.
         cell: Cell,
-        /// See [`crate::bag::Bag::kept`].
-        kept: Option<Cell>,
+        why: Verdict,
     },
     /// Something spoiled a bag that travels on.
     Harmed {

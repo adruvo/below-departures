@@ -30,6 +30,8 @@ var is_dragging: bool = false
 
 ## The parts that would be built now.
 var plan: Array = []
+## Cells of old parts that make room for them.
+var gone: Array = []
 ## Fields that would be cleared or copied now.
 var area: Rect2i = Rect2i()
 var problem: String = ""
@@ -201,8 +203,12 @@ func _place() -> void:
 		return
 	var parts: Array = plan
 	var money: int = cost
-	if _order({"do": "edit", "place": parts}):
+	if _order(_command()):
 		built.emit(parts, money)
+
+
+func _command() -> Dictionary:
+	return {"do": "edit", "remove": gone, "place": plan}
 
 
 func _erase(where: Rect2i) -> void:
@@ -225,6 +231,7 @@ func _order(command: Dictionary) -> bool:
 ## Works out what a click or the end of the drag would do.
 func _plan() -> void:
 	plan = []
+	gone = []
 	area = Rect2i()
 	problem = ""
 	cost = 0
@@ -239,7 +246,7 @@ func _plan() -> void:
 				area = Rect2i(from, Vector2i.ZERO).expand(cell)
 				area.size += Vector2i.ONE
 	if not plan.is_empty():
-		var command: Dictionary = {"do": "edit", "place": plan}
+		var command: Dictionary = _command()
 		problem = _airport.sim.check(command)
 		if kind == "cart_start" and not is_dragging and problem == "no_partner":
 			# The way of a cart begins with the first press.
@@ -255,7 +262,9 @@ func _part_plan() -> Array:
 		PartCatalog.Lay.DRAG:
 			return _airport.sim.plan_belts(index, from, cell, _across_first, dir)
 		PartCatalog.Lay.RING:
-			return _airport.sim.plan_ring(from, cell, not mirror)
+			var ring: Dictionary = _airport.sim.plan_ring(from, cell, not mirror)
+			gone = Fields.list(ring, "remove")
+			return Fields.list(ring, "place")
 		PartCatalog.Lay.CART:
 			return _airport.sim.plan_cart(from, cell, _turns)
 	return _airport.sim.plan_machine(index, cell, dir, mirror)

@@ -10,14 +10,16 @@ mod sharing;
 use std::sync::Arc;
 
 use godot::prelude::*;
+use sim::Command;
 use sim::bag::BagKind;
+use sim::campaign::Books;
 use sim::content::Content;
 use sim::flight::Phase;
 use sim::models::Group;
 use sim::part::{PartId, PartKind, PartSpec};
+use sim::rates::{self, PartUse};
 use sim::snapshot::{Look, Snapshot};
 use sim::world::{Time, World};
-use sim::{Command, advice};
 
 use convert::{from_variant, to_dictionary, to_variant};
 
@@ -41,6 +43,8 @@ struct SimWorld {
 struct FlightView {
     id: u8,
     stand: u8,
+    /// Opening its bags come from.
+    hall: u8,
     /// Whether the gate is on the board. Else `stand` is only what the player planned.
     is_known: bool,
     /// Its bags come from planes that have just landed.
@@ -62,6 +66,8 @@ struct PartView {
     cost: u32,
     /// Sides from which bags come in.
     entries: usize,
+    #[serde(flatten)]
+    work: PartUse,
 }
 
 impl SimWorld {
@@ -257,6 +263,7 @@ impl SimWorld {
             .map(|(id, flight)| FlightView {
                 id,
                 stand: flight.stand,
+                hall: flight.source,
                 is_known: flights.known_gate(id).is_some(),
                 is_transfer: self.is_transfer(flight.source),
                 phase: flights.phase(id),
@@ -306,15 +313,30 @@ impl SimWorld {
         let cost = world.content.part(spec.kind).cost;
         let ports = spec.entries().into_iter();
         let entries = ports.filter(|port| world.layout.feeder(*port).is_some()).count();
-        to_dictionary(&PartView { id, spec, cost, entries })
+        let work = world.use_of(spec.cell);
+        to_dictionary(&PartView { id, spec, cost, entries, work })
     }
 
-    /// Bags below that cannot reach their plane any more.
+    /// Bags a minute that a part takes, -1 when it never holds anybody up.
     #[func]
-    fn late_count(&self) -> i64 {
+    fn rate_of(&self, kind: i64) -> i64 {
+        let kind = PartKind::ALL[kind as usize];
+        rates::of(&self.world().content, kind).map_or(-1, i64::from)
+    }
+
+    /// Bags and the busiest minute of the coming day, per opening and per gate: see
+    /// `sim::rates::Forecast`.
+    #[func]
+    fn forecast(&self) -> VarDictionary {
+        to_dictionary(&self.world().forecast())
+    }
+
+    /// What the town pays when the till is empty, 0 while nobody needs to ask.
+    #[func]
+    fn help_offered(&self) -> i64 {
         let world = self.world();
-        world.bags.ids().filter(|id| world.flights.is_late(world.bags.get(*id).flight)).count()
-            as i64
+        let is_offered = world.check(&Command::AskForHelp).is_ok();
+        if is_offered { i64::from(Books::help(&world.content)) } else { 0 }
     }
 
     #[func]
@@ -322,13 +344,23 @@ impl SimWorld {
         self.world().heat.cells.iter().map(|samples| *samples as i32).collect()
     }
 
-    /// Parts that cannot work: x, y and the reason (`sim::advice::Advice`) for each.
+    /// Mistakes in the plan, one per cell: see `sim::cause::Fault`.
     #[func]
-    fn advice(&self) -> PackedInt32Array {
-        advice::advice(self.world())
-            .into_iter()
-            .flat_map(|(cell, advice)| [i32::from(cell.x), i32::from(cell.y), advice as i32])
-            .collect()
+    fn faults(&mut self) -> Array<Variant> {
+        self.world_mut().faults().iter().map(to_variant).collect()
+    }
+
+    /// Bags on loops that ride on although their plane has left.
+    #[func]
+    fn missed_riders(&self) -> i64 {
+        self.world().missed_riders() as i64
+    }
+
+    /// Why bags missed their plane today, those still below too, the dearest cause first: see
+    /// `sim::cause::Damage`.
+    #[func]
+    fn damages(&mut self) -> Array<Variant> {
+        self.world_mut().damages_so_far().iter().map(to_variant).collect()
     }
 }
 

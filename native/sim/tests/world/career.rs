@@ -1,6 +1,5 @@
 //! The nights between the days: contracts, stamps, land, reports.
 
-use sim::advice::{Advice, advice};
 use sim::batch::Batch;
 use sim::geometry::Window;
 use sim::grid::{Cell, Dir};
@@ -129,22 +128,6 @@ fn a_removed_part_gives_all_of_its_money_back() {
     assert!(table.world.books.money < money);
     table.world.apply(Command::Edit { remove: vec![Cell::new(30, 8)], place: Vec::new() }).unwrap();
     assert_eq!(table.world.books.money, money);
-}
-
-#[test]
-fn advice_names_what_cannot_work() {
-    let mut table = Table::new(bare());
-    table.belts(PartKind::Belt, &[(20, 10), (26, 10)]);
-    table.place(vec![
-        at(PartKind::Diverter, 22, 10, Dir::East),
-        at(PartKind::SorterTrack, 30, 10, Dir::East),
-    ]);
-    let found = advice(&table.world);
-    assert!(found.contains(&(Cell::new(22, 10), Advice::NoSideBelt)));
-    assert!(found.contains(&(Cell::new(30, 10), Advice::OpenLoop)));
-    table.belts(PartKind::Belt, &[(22, 11), (22, 12)]);
-    let found = advice(&table.world);
-    assert!(found.contains(&(Cell::new(22, 10), Advice::NoRule)), "{found:?}");
 }
 
 #[test]

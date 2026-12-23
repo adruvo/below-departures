@@ -11,6 +11,8 @@ signal books_changed
 signal happened(event: Dictionary)
 
 const TICKS_PER_SECOND: int = 20
+## Mistakes in the machine are looked for this often while the airport is open.
+const FAULT_TICKS: int = 10
 ## Commands that change the machine; undo and redo may do either.
 const MACHINE_ORDERS: PackedStringArray = ["edit", "configure", "undo", "redo"]
 
@@ -30,6 +32,10 @@ var flight_defs: Array[Dictionary] = []
 var airlines: Dictionary
 
 var _colors: PackedColorArray = PackedColorArray()
+var _faults: Array[Dictionary] = []
+## Machine and time for which `_faults` was asked.
+var _faults_of: Vector2i = Vector2i(-1, -1)
+var _changes: int = 0
 
 
 ## Opens an airport from a save, or fresh when `saved` is empty. Null when the save does not
@@ -93,6 +99,7 @@ func order(command: Dictionary) -> String:
 	var problem: String = sim.apply(command)
 	if not problem.is_empty():
 		return problem
+	_changes += 1
 	if MACHINE_ORDERS.has(str(command["do"])):
 		machine_changed.emit()
 	books_changed.emit()
@@ -185,6 +192,44 @@ func chute_cell(stand: int) -> Vector2i:
 func source_cell(source: int) -> Vector2i:
 	var place: Dictionary = Fields.list(map, "sources")[source]
 	return Fields.cell(place)
+
+
+## What the people upstairs call an opening: "Hall 2", or "Hatch 1" out on the apron.
+func hall_name(source: int) -> String:
+	var key: String = "HATCH_NUMBER" if is_hatch(source) else "HALL_NUMBER"
+	return TranslationServer.translate(key).format({"number": _hall_number(source)})
+
+
+## The same where there is no room: "2", or "H1" for a hatch.
+func hall_short(source: int) -> String:
+	return ("H%d" if is_hatch(source) else "%d") % _hall_number(source)
+
+
+func _hall_number(source: int) -> int:
+	var number: int = 1
+	for other: int in source:
+		if is_hatch(other) == is_hatch(source):
+			number += 1
+	return number
+
+
+## Mistakes in the machine as it stands, see sim::cause::Fault.
+func faults() -> Array[Dictionary]:
+	var now: Vector2i = Vector2i(_changes, sim.now() / FAULT_TICKS)
+	if now != _faults_of:
+		_faults_of = now
+		_faults.assign(sim.faults())
+	return _faults
+
+
+## The mistake at a field, also anywhere on the machine that makes it. {} when all is well.
+func fault_at(cell: Vector2i) -> Dictionary:
+	var part: Dictionary = sim.part_at(cell)
+	var home: Vector2i = cell if part.is_empty() else Fields.cell(part)
+	for fault: Dictionary in faults():
+		if Fields.cell(fault) == cell or Fields.cell(fault) == home:
+			return fault
+	return {}
 
 
 ## From an opening away from the machine: to the west for most check-in belts.

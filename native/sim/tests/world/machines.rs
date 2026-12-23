@@ -2,6 +2,7 @@
 //! the gate of yet.
 
 use crate::table::{Table, at, bare, belts, flight, to_flight};
+use sim::cause::Cause;
 use sim::content::{Content, Opening, Transfer};
 use sim::event::Event;
 use sim::grid::{Area, Cell, Dir};
@@ -82,11 +83,13 @@ fn bags_that_a_tower_kept_too_long_point_at_the_tower() {
         table.run_day();
         table.world.report().and_then(|report| report.tip.clone())
     };
-    let Some(Tip::Kept { bags, cell }) = tip(None) else { panic!("{:?}", tip(None)) };
-    assert_eq!(cell, Cell::new(3, 8));
-    assert!(bags > 10, "{bags}");
+    let Some(Tip::Loss { damage }) = tip(None) else { panic!("{:?}", tip(None)) };
+    assert_eq!((damage.why.cause, damage.why.place), (Cause::HeldTooLong, Cell::new(3, 8)));
+    assert!(damage.bags > 10, "{damage:?}");
     // Nobody can be told to do what was done already.
-    assert!(!matches!(tip(Some(30)), Some(Tip::Kept { .. })));
+    let later = tip(Some(30));
+    let Some(Tip::Loss { damage }) = &later else { return };
+    assert_ne!(damage.why.cause, Cause::HeldTooLong);
 }
 
 #[test]

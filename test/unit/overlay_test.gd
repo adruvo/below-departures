@@ -32,7 +32,7 @@ func test_the_legend_is_there_with_its_overlay() -> void:
 	var legend: OverlayLegend = OverlayLegend.new()
 	add_child(legend)
 	auto_free(legend)
-	legend.set_up(overlay)
+	legend.set_up(_airport, overlay)
 	assert_bool(legend.visible).is_false()
 	overlay.toggle(FlowOverlay.Mode.HEAT)
 	assert_bool(legend.visible).is_true()
@@ -41,12 +41,14 @@ func test_the_legend_is_there_with_its_overlay() -> void:
 
 
 func test_bags_are_late_once_their_door_is_shut() -> void:
-	var overlay: FlowOverlay = _overlay()
-	assert_int(overlay.late_count()).is_equal(0)
+	assert_array(_airport.sim.damages()).is_empty()
 	_airport.order({"do": "edit", "remove": [[12, 5]], "place": []})
 	_airport.order({"do": "open_day"})
 	_airport.run(86 * 20)
-	assert_int(overlay.late_count()).is_greater(0)
+	var damage: Dictionary = _airport.sim.damages()[0]
+	assert_int(Fields.whole(damage, "bags")).is_greater(0)
+	assert_str(str(damage["cause"])).is_equal("dead_end")
+	assert_vector(CauseText.place(damage)).is_equal(Vector2i(11, 5))
 
 
 func test_neighbours_with_the_same_rule_share_a_sign() -> void:

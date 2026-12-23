@@ -14,6 +14,8 @@ const REPAIR_FLIGHT: int = 0
 const WATCH_SECONDS: float = 15.0
 const DONE_SECONDS: float = 6.0
 const JAM: int = 6
+## Bags without a plane that ride round a loop, before somebody says how to get rid of them.
+const MISSED: int = 4
 const MARK: Color = Color(1.0, 0.78, 0.17, 1.0)
 
 var step: Step = Step.OFF
@@ -184,7 +186,7 @@ func _look_for_tip() -> void:
 		return
 	var trouble: String = "trouble_" + str(_airport.sim.trouble().get("what", ""))
 	for tip: String in [
-		"night", trouble, "floors", "drag", "security", "speed", "jam", "leftovers"
+		"night", trouble, "floors", "drag", "security", "speed", "missed", "jam", "leftovers"
 	]:
 		if not SaveProfile.has_seen_hint(Save.data, tip) and _is_useful(tip):
 			_tip = tip
@@ -201,6 +203,8 @@ func _is_useful(tip: String) -> bool:
 	match tip:
 		"speed":
 			return day == 2 and _airport.now() > 20.0
+		"missed":
+			return _airport.sim.missed_riders() >= MISSED
 		"jam":
 			var waiting: PackedInt32Array = _airport.sim.queues()
 			return day > 1 and Array(waiting).max() >= JAM

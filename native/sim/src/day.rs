@@ -1,11 +1,14 @@
 //! The turn of the day: tomorrow's flights go on the board, the airport closes, the report.
 
+use std::collections::VecDeque;
 use std::sync::Arc;
 
+use crate::bag::BagId;
+use crate::cause::Gone;
 use crate::event::{Event, Loss};
 use crate::flight::{Flights, GROUND_TICKS};
 use crate::grid::Cell;
-use crate::part::PartId;
+use crate::node::NodeState;
 use crate::rng::Rng;
 use crate::tip::Tip;
 use crate::trouble::Trouble;
@@ -18,6 +21,7 @@ const SWEEP_TICKS: u32 = seconds(12);
 impl World {
     /// Puts tomorrow's flights on the board and draws new contracts.
     pub(crate) fn prepare_day(&mut self) {
+        self.knowledge = None;
         self.flights.now = 0;
         self.flights.list.iter_mut().for_each(|flight| flight.active = false);
         if let Some(Trouble::GateChange { flight, from, .. }) = self.trouble.take() {
@@ -64,6 +68,32 @@ impl World {
             self.flights.get_mut(id).stand = home(id);
             if self.is_gate_fixed(id) {
                 self.trouble = None;
+            }
+        }
+        self.leave_closed_gates();
+    }
+
+    /// A flight whose gate cannot be reached yet begins at the nearest one that can.
+    fn leave_closed_gates(&mut self) {
+        let cut_off = |world: &World, id: u8| {
+            let flight = world.flights.get(id);
+            flight.announced == 0 && !world.is_gate_fixed(id) && !world.is_reachable(flight.stand)
+        };
+        let ids: Vec<u8> = self.flights.active().map(|(id, _)| id).collect();
+        for id in ids {
+            if !cut_off(self, id) {
+                continue;
+            }
+            let cell = |stand: u8| self.content.airport.stands[usize::from(stand)].cell;
+            let from = cell(self.flights.get(id).stand);
+            let nearest = (0..self.content.airport.stands.len() as u8)
+                .filter(|stand| self.is_reachable(*stand) && self.flights.fits(id, *stand))
+                .min_by_key(|stand| {
+                    let to = cell(*stand);
+                    (from.x.abs_diff(to.x) + from.y.abs_diff(to.y), *stand)
+                });
+            if let Some(stand) = nearest {
+                self.flights.get_mut(id).stand = stand;
             }
         }
     }
@@ -117,27 +147,49 @@ impl World {
         self.content.day_ticks() + fog
     }
 
-    pub(crate) fn close_day(&mut self) {
-        let mut left = self.network.clear();
-        left.extend(self.queues.iter_mut().flat_map(|queue| queue.drain(..)));
-        let parts: Vec<PartId> = self.layout.iter().map(|(id, _)| id).collect();
-        for id in parts {
-            let node = std::mem::take(&mut self.layout.part_mut(id).node);
-            left.extend(node.inside());
+    /// Everything that is still below when the airport closes.
+    fn collect_left(&mut self) {
+        let mut left = self.places();
+        self.network.clear();
+        self.queues.iter_mut().for_each(VecDeque::clear);
+        for id in self.layout.sorted_ids() {
+            self.layout.part_mut(id).node = NodeState::default();
         }
-        left.sort_unstable_by_key(|id| self.bags.get(*id).serial);
-        for id in left {
+        left.sort_unstable_by_key(|(id, _)| self.bags.get(*id).serial);
+        for (id, cell) in left {
             let bag = self.bags.remove(id);
             self.flights.get_mut(bag.flight).lost += 1;
-            let event = Event::Lost {
-                flight: bag.flight,
-                reason: Loss::LeftBehind,
-                cell: Cell::default(),
-                kept: bag.kept,
-            };
-            self.books.digest(&self.content, &event);
-            self.events.push(event);
+            self.gone.push(Gone { bag, reason: Loss::LeftBehind, cell });
         }
+        let first_new = self.events.len();
+        self.report_gone();
+        for event in &self.events[first_new..] {
+            self.books.digest(&self.content, event);
+        }
+    }
+
+    /// Where every bag is right now.
+    pub(crate) fn places(&self) -> Vec<(BagId, Cell)> {
+        let on_lines = self.network.iter().flat_map(|(_, line)| {
+            line.fronts().map(|(item, front)| (item.bag, line.lane_at(front - 1).cell))
+        });
+        let on_trays = self.network.rings.iter().flat_map(|ring| {
+            let trays = ring.tiles.iter().zip(&ring.trays);
+            trays.filter_map(|(tile, tray)| tray.map(|bag| (bag, tile.cell)))
+        });
+        let inside = self
+            .layout
+            .iter()
+            .flat_map(|(_, part)| part.node.inside().map(|bag| (bag, part.spec.cell)));
+        let openings = self.content.airport.sources.iter();
+        let upstairs = openings.zip(&self.queues);
+        let upstairs =
+            upstairs.flat_map(|(opening, queue)| queue.iter().map(|bag| (*bag, opening.cell)));
+        on_lines.chain(on_trays).chain(inside).chain(upstairs).collect()
+    }
+
+    pub(crate) fn close_day(&mut self) {
+        self.collect_left();
         let day = self.books.day;
         let slowest = self.heat.hottest(&self.layout);
         let tiles = self.tiles();

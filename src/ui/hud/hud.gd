@@ -10,6 +10,7 @@ var purse: PursePanel = PursePanel.new()
 var power: PowerGauge = PowerGauge.new()
 var clock: ClockPanel = ClockPanel.new()
 var board: DeparturesBoard = DeparturesBoard.new()
+var gates: GateList = GateList.new()
 var bar: BuildBar = BuildBar.new()
 var part: PartPanel = PartPanel.new()
 var blueprints: BlueprintPanel = BlueprintPanel.new()
@@ -37,9 +38,14 @@ func set_up(airport: Airport, tool: BuildTool, overlay: FlowOverlay) -> void:
 	purses.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	purses.add_child(purse)
 	purses.add_child(power)
-	left.add_child(board)
-	board.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	var lists: HBoxContainer = Ui.row(left)
+	lists.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	lists.add_child(board)
+	board.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	board.set_up(airport)
+	lists.add_child(gates)
+	gates.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	gates.set_up(airport)
 	_top = Ui.row(self)
 	_dock(_top, Control.PRESET_TOP_WIDE)
 	_top.add_child(clock)
@@ -60,7 +66,7 @@ func set_up(airport: Airport, tool: BuildTool, overlay: FlowOverlay) -> void:
 	menu_button.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_right.add_child(legend)
 	legend.size_flags_horizontal = Control.SIZE_SHRINK_END
-	legend.set_up(overlay)
+	legend.set_up(airport, overlay)
 	_right.add_child(part)
 	part.size_flags_horizontal = Control.SIZE_SHRINK_END
 	part.set_up(airport, tool)
@@ -77,9 +83,12 @@ func set_up(airport: Airport, tool: BuildTool, overlay: FlowOverlay) -> void:
 	bar.set_up(airport, tool)
 	var cursor: CursorLabel = CursorLabel.new()
 	add_child(cursor)
-	cursor.set_up(tool, self)
+	cursor.set_up(airport, tool, self)
 	add_child(radial)
 	board.folded.connect(_place_clock)
+	board.folded.connect(gates.close)
+	board.gate_wanted.connect(gates.toggle)
+	gates.chosen.connect(_on_gate_chosen)
 	clock.resized.connect(_place_clock)
 
 
@@ -87,7 +96,18 @@ func refresh() -> void:
 	purse.show_books(_airport.sim.books(), Fields.whole(_airport.map, "goal"))
 	power.show_power(_airport.sim.power())
 	bar.refresh()
+	if _airport.is_day():
+		gates.close()
 	_place_clock()
+
+
+func _on_gate_chosen(flight: int, stand: int) -> void:
+	var command: Dictionary = {"do": "move_flight", "flight": flight, "stand": stand}
+	if _airport.order(command).is_empty():
+		board.refresh()
+		Audio.play_sfx(&"place")
+	else:
+		Audio.play_ui(&"ui_error")
 
 
 ## The middle of the picture is for the clock. When the board or the power gauge need it, the clock
@@ -101,7 +121,7 @@ func _place_clock() -> void:
 
 ## Whether a panel that takes the focus of a pad is open.
 func has_open_panel() -> bool:
-	return part.visible or blueprints.visible or radial.visible
+	return part.visible or blueprints.visible or radial.visible or gates.visible
 
 
 ## Where panels lie over the airport.
@@ -115,7 +135,7 @@ func covered() -> Array[Rect2]:
 
 ## Everything that may lie over the airport, open or not.
 func panels() -> Array[Control]:
-	return [purse, power, clock, board, menu_button, legend, part, blueprints, hint, bar]
+	return [purse, power, clock, board, gates, menu_button, legend, part, blueprints, hint, bar]
 
 
 static func _dock(control: Control, preset: Control.LayoutPreset) -> void:

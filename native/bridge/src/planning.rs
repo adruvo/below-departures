@@ -56,9 +56,13 @@ impl SimWorld {
         hand_over(planner::belts(&self.world().layout, kind_of(kind), &path, dir))
     }
 
+    /// A sorter loop between two corners as an edit command. One that is drawn over an old loop
+    /// takes its place and keeps its exits.
     #[func]
-    fn plan_ring(&self, from: Vector2i, to: Vector2i, clockwise: bool) -> Array<Variant> {
-        hand_over(planner::ring(cell(from), cell(to), clockwise))
+    fn plan_ring(&self, from: Vector2i, to: Vector2i, clockwise: bool) -> VarDictionary {
+        let layout = &self.world().layout;
+        let plan = planner::ring_over(layout, cell(from), cell(to), clockwise);
+        to_dictionary(&Command::Edit { remove: plan.remove, place: plan.place })
     }
 
     /// Both stations of an express cart.

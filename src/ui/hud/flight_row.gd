@@ -2,7 +2,7 @@ class_name FlightRow
 extends HBoxContainer
 ## One line of the departures board: when the plane leaves, which flight, where, what happens.
 
-signal stand_pressed(flight: int, stand: int)
+signal stand_pressed(state: Dictionary)
 
 const TICKS: float = 20.0
 const STATUS_CELLS: int = 10
@@ -12,6 +12,7 @@ const GAP: int = 8
 const TIME_WIDTH: float = 80.0
 const TO_WIDTH: float = 208.0
 const PLATE_WIDTH: float = 92.0
+const HALL_WIDTH: float = 48.0
 const STAND_WIDTH: float = 76.0
 const LOST_WIDTH: float = 40.0
 
@@ -59,7 +60,12 @@ func refresh(state: Dictionary) -> void:
 	var lost: int = Fields.whole(state, "lost")
 	_lost.text = "-%d" % lost if lost > 0 else ""
 	tooltip_text = tr("BOARD_ROW_TIP").format(
-		{"to": str(_airport.flight_defs[flight]["to"]), "loaded": loaded, "planned": planned}
+		{
+			"to": str(_airport.flight_defs[flight]["to"]),
+			"hall": _airport.hall_name(_hall()),
+			"loaded": loaded,
+			"planned": planned
+		}
 	)
 	modulate.a = 0.5 if phase == "gone" else 1.0
 
@@ -98,6 +104,9 @@ func _build() -> void:
 	_destination.custom_minimum_size.x = TO_WIDTH
 	_destination.clip_text = true
 	_destination.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	var hall: Label = Ui.label(self, _airport.hall_short(_hall()), &"MonoLabel", false)
+	hall.custom_minimum_size.x = HALL_WIDTH
+	hall.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_stand = Ui.button(self, "", &"ToolButton", _on_stand)
 	_stand.custom_minimum_size = Vector2(STAND_WIDTH, HEIGHT + 4.0)
 	_stand.tooltip_text = "BOARD_STAND_TIP"
@@ -119,7 +128,11 @@ func _build() -> void:
 
 
 func _on_stand() -> void:
-	stand_pressed.emit(flight, Fields.whole(_last, "stand"))
+	stand_pressed.emit(_last)
+
+
+func _hall() -> int:
+	return Fields.whole(_airport.flight_defs[flight], "source")
 
 
 static func _flat(color: Color) -> StyleBoxFlat:

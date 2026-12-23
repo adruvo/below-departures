@@ -1,0 +1,131 @@
+//! Follows the bags of a flight through the plan: from their opening, past every rule, to the gate.
+//!
+//! Lines are the places a bag can be, and loops. What a part does with a bag depends on whether it
+//! was read, on what a scanner said and on the time of day, so a place is looked at once for each of
+//! these. A bag is safe where the gate can still be reached. The first step from a safe place to one
+//! that is not is the mistake.
+
+use std::collections::{BTreeSet, HashMap};
+
+use super::Fault;
+use super::map::Map;
+use super::state::{Key, Who};
+use crate::bag::{Bag, BagKind};
+use crate::world::{Time, World};
+
+/// Everything the plan does wrong today.
+#[derive(Clone, Debug, Default)]
+pub(crate) struct Knowledge {
+    pub faults: Vec<Fault>,
+    /// For flights of which only some bags go astray: the way of each kind of bag.
+    singles: HashMap<Key, Option<Fault>>,
+    /// Signs that name a flight and lead nowhere, although it gets to its gate another way.
+    spares: Vec<Fault>,
+}
+
+impl Knowledge {
+    pub(crate) fn of(&self, flight: u8, source: u8) -> Option<&Fault> {
+        let mine =
+            |fault: &&Fault| fault.flights.contains(&flight) && fault.halls.contains(&source);
+        self.faults.iter().filter(mine).min_by_key(|fault| fault.partial)
+    }
+
+    /// A mistake that bags of the same flight run into, or a second way of theirs that is broken.
+    pub(crate) fn beside(&self, bag: &Bag) -> Option<&Fault> {
+        let mine = |fault: &&Fault| {
+            fault.flights.contains(&bag.flight) && fault.halls.contains(&bag.source)
+        };
+        self.of(bag.flight, bag.source).or_else(|| self.spares.iter().find(mine))
+    }
+
+    /// The same, or a mistake that other bags of its hall run into.
+    pub(crate) fn near(&self, bag: &Bag) -> Option<&Fault> {
+        let hall = || self.faults.iter().find(|fault| fault.halls.contains(&bag.source));
+        self.beside(bag).or_else(hall)
+    }
+
+    /// The mistake this very bag runs into.
+    pub(crate) fn of_bag(&self, bag: &Bag) -> Option<&Fault> {
+        let fault = self.of(bag.flight, bag.source)?;
+        if !fault.partial {
+            return Some(fault);
+        }
+        let key = (bag.flight, bag.source, bag.kind, bag.priority, bag.flagged);
+        self.singles.get(&key)?.as_ref()
+    }
+}
+
+impl World {
+    /// Follows every flight of the day. Most of the work is done once per call, so ask for all of
+    /// them at a time.
+    pub(crate) fn follow_all(&self) -> Knowledge {
+        let map = Map::new(self);
+        let mut faults: Vec<Fault> = Vec::new();
+        let mut singles = HashMap::new();
+        let mut spares = Vec::new();
+        for (id, flight) in self.flights.active() {
+            let sources: BTreeSet<u8> = flight.arrivals.iter().map(|bag| bag.source).collect();
+            for (source, stand) in
+                sources.iter().flat_map(|s| self.gates_of(id).into_iter().map(|g| (*s, g)))
+            {
+                let who =
+                    Who { flight: id, source, stand, kind: None, priority: None, flagged: None };
+                let Some(fault) = map.follow(who) else {
+                    map.spares(who).into_iter().for_each(|fault| merge(&mut spares, fault));
+                    continue;
+                };
+                if fault.partial {
+                    singles.extend(self.kinds_of(who).map(|who| (who.key(), map.follow(who))));
+                }
+                merge(&mut faults, fault);
+            }
+        }
+        faults.sort_by_key(|fault| (fault.partial, fault.cause, fault.cell));
+        Knowledge { faults, singles, spares }
+    }
+
+    /// Every kind of bag that comes from there, one after the other.
+    fn kinds_of(&self, who: Who) -> impl Iterator<Item = Who> + use<> {
+        let arrivals = self.flights.get(who.flight).arrivals.iter();
+        let here = arrivals.filter(move |bag| bag.source == who.source);
+        let kinds: BTreeSet<(BagKind, bool, bool)> =
+            here.map(|bag| (bag.kind, bag.priority, bag.flagged)).collect();
+        kinds.into_iter().map(move |(kind, priority, flagged)| Who {
+            kind: Some(kind),
+            priority: Some(priority),
+            flagged: Some(flagged),
+            ..who
+        })
+    }
+
+    /// Where a flight may leave from. Before a late call every gate of the pier has to be ready.
+    fn gates_of(&self, id: u8) -> Vec<u8> {
+        let flight = self.flights.get(id);
+        let is_open = self.time == Time::Night || self.flights.known_gate(id).is_none();
+        if flight.announced == 0 || !is_open {
+            return vec![flight.stand];
+        }
+        let is_fit = |stand: &u8| self.is_reachable(*stand) && self.flights.fits(id, *stand);
+        let gates: Vec<u8> =
+            self.content.pier_of(flight.stand).into_iter().filter(is_fit).collect();
+        if gates.is_empty() { vec![flight.stand] } else { gates }
+    }
+}
+
+fn merge(faults: &mut Vec<Fault>, fault: Fault) {
+    let same = |other: &&mut Fault| {
+        (other.cause, other.cell, other.partial) == (fault.cause, fault.cell, fault.partial)
+    };
+    let Some(known) = faults.iter_mut().find(same) else {
+        faults.push(fault);
+        return;
+    };
+    let join = |all: &mut Vec<u8>, more: Vec<u8>| {
+        all.extend(more);
+        all.sort_unstable();
+        all.dedup();
+    };
+    join(&mut known.flights, fault.flights);
+    join(&mut known.halls, fault.halls);
+    known.gate = known.gate.filter(|gate| Some(*gate) == fault.gate);
+}

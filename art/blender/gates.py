@@ -116,5 +116,7 @@ def hatch():
 
 
 def models():
-    yield big_scanner()
+    eye = big_scanner()
+    yield eye.mirrored(f"{eye.name}_mirrored")
+    yield eye
     yield hatch()

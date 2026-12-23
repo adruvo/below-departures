@@ -80,8 +80,12 @@ impl World {
                 continue;
             }
             for id in spec.cells().filter_map(|cell| self.layout.at(cell)) {
-                if self.layout.part(id).spec.kind.is_fixed() {
+                let old = self.layout.part(id).spec.kind;
+                if old.is_fixed() {
                     return Err(CommandError::InTheWay);
+                }
+                if old.is_track() && !spec.kind.is_track() && !gone.contains(&id) {
+                    return Err(CommandError::CutsLoop);
                 }
                 gone.insert(id);
                 gone.extend(self.partner_of(id));
@@ -201,14 +205,7 @@ impl World {
             let part = self.layout.remove(id);
             inside.extend(part.node.inside());
         }
-        // What was replaced comes back with undo; only new parts on free ground are removed.
-        let covered: BTreeSet<Cell> = old.iter().flat_map(|spec| spec.cells()).collect();
-        let remove = plan
-            .new
-            .iter()
-            .filter(|spec| !spec.cells().any(|cell| covered.contains(&cell)))
-            .map(|spec| spec.cell)
-            .collect();
+        let remove = plan.new.iter().map(|spec| spec.cell).collect();
         for spec in plan.new {
             self.layout.place(spec);
         }

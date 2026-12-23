@@ -1,6 +1,8 @@
 //! Turns gestures into parts: a drag becomes belts with the right directions, crossings and
 //! diverters. Nothing here changes the airport; the result goes into an edit command.
 
+use std::collections::BTreeSet;
+
 use crate::grid::{Cell, Dir};
 use crate::layout::Layout;
 use crate::part::{Config, PartKind, PartSpec};
@@ -101,6 +103,56 @@ fn start_on(layout: &Layout, kind: PartKind, spec: &PartSpec, dir: Dir) -> Optio
     (!leads_on && sideways).then(|| PartSpec::new(kind, spec.cell, dir))
 }
 
+/// A loop that is drawn over an old one takes its place.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct RingPlan {
+    /// What is left of the old loop.
+    pub remove: Vec<Cell>,
+    pub place: Vec<PartSpec>,
+}
+
+/// The loop of [`ring`]. Exits of an old loop that still lie on it stay, with their rules.
+pub fn ring_over(layout: &Layout, a: Cell, b: Cell, clockwise: bool) -> RingPlan {
+    let mut place = ring(a, b, clockwise);
+    let mut old: BTreeSet<Cell> = BTreeSet::new();
+    for spec in &mut place {
+        let Some(part) = layout.part_at(spec.cell).filter(|part| part.spec.kind.is_track()) else {
+            continue;
+        };
+        old.extend(connected_track(layout, spec.cell));
+        if part.spec.kind == PartKind::SorterExit {
+            let side = part.spec.exit_side().1;
+            let is_beside = side != spec.dir && side != spec.dir.back();
+            if is_beside {
+                let exit = PartSpec { dir: spec.dir, ..part.spec.clone() };
+                *spec = exit.mirrored(side == spec.dir.left());
+            }
+        }
+    }
+    let new: BTreeSet<Cell> = place.iter().map(|spec| spec.cell).collect();
+    RingPlan { remove: old.difference(&new).copied().collect(), place }
+}
+
+/// All track that one can get to from `start`, forwards or backwards.
+fn connected_track(layout: &Layout, start: Cell) -> BTreeSet<Cell> {
+    let dir_of = |cell: Cell| {
+        layout.part_at(cell).filter(|part| part.spec.kind.is_track()).map(|part| part.spec.dir)
+    };
+    let mut found = BTreeSet::from([start]);
+    let mut open = vec![start];
+    while let Some(cell) = open.pop() {
+        for side in Dir::ALL {
+            let next = cell.step(side);
+            let leads_there = dir_of(cell) == Some(side) && dir_of(next).is_some();
+            let comes_from = dir_of(next) == Some(side.back());
+            if (leads_there || comes_from) && found.insert(next) {
+                open.push(next);
+            }
+        }
+    }
+    found
+}
+
 /// A closed sorter loop along the edge of the rectangle between two corners. Empty when the
 /// rectangle is thinner than two tiles.
 pub fn ring(a: Cell, b: Cell, clockwise: bool) -> Vec<PartSpec> {
@@ -128,7 +180,8 @@ pub fn ring(a: Cell, b: Cell, clockwise: bool) -> Vec<PartSpec> {
 }
 
 /// A machine at `cell`. On a belt it takes over the direction of the belt, and its side exit
-/// points at whatever already waits for bags there.
+/// points at whatever already waits for bags there. On a bend it takes the way the bags come: what
+/// was the bend becomes its side. A lost and found turns to the exit that leads to it.
 pub fn machine(layout: &Layout, kind: PartKind, cell: Cell, dir: Dir, mirror: bool) -> PartSpec {
     let under = layout.part_at(cell).map(|part| &part.spec);
     let inline = under.filter(|spec| {
@@ -140,9 +193,15 @@ pub fn machine(layout: &Layout, kind: PartKind, cell: Cell, dir: Dir, mirror: bo
         };
         one_tile && fits
     });
-    let dir = inline.map_or(dir, |spec| spec.dir);
+    let dir = inline.map_or(dir, |spec| arrival(layout, spec, kind).unwrap_or(spec.dir));
     let spec = on_its_floor(PartSpec::new(kind, cell, dir));
-    let has_side = matches!(kind, PartKind::Diverter | PartKind::Scanner | PartKind::SorterExit);
+    if kind == PartKind::LostFound {
+        return towards_its_feeder(layout, spec);
+    }
+    let has_side = matches!(
+        kind,
+        PartKind::Diverter | PartKind::Scanner | PartKind::BigScanner | PartKind::SorterExit
+    );
     if !has_side {
         return spec.mirrored(mirror && kind == PartKind::Crossing);
     }
@@ -153,6 +212,23 @@ pub fn machine(layout: &Layout, kind: PartKind, cell: Cell, dir: Dir, mirror: bo
     };
     let other = !waits(mirror) && waits(!mirror);
     spec.mirrored(mirror != other)
+}
+
+/// The way bags come round a bend, for a machine that takes them from behind and has a side exit.
+fn arrival(layout: &Layout, belt: &PartSpec, kind: PartKind) -> Option<Dir> {
+    let turns = matches!(kind, PartKind::Diverter | PartKind::Splitter) && belt.kind.is_belt();
+    match belt_shape(layout, belt) {
+        BeltShape::CurveLeft if turns => Some(belt.dir.right()),
+        BeltShape::CurveRight if turns => Some(belt.dir.left()),
+        _ => None,
+    }
+}
+
+fn towards_its_feeder(layout: &Layout, spec: PartSpec) -> PartSpec {
+    let turned =
+        |turns: usize| PartSpec { dir: Dir::from_index(spec.dir.index() + turns), ..spec.clone() };
+    let is_fed = |spec: &PartSpec| spec.entries().iter().any(|port| layout.feeder(*port).is_some());
+    (0..4).map(turned).find(is_fed).unwrap_or(spec)
 }
 
 /// A slide starts upstairs, whichever floor the player looks at.

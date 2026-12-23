@@ -46,11 +46,6 @@ func show_mode(wanted: Mode) -> void:
 	changed.emit(mode)
 
 
-## Late bags on the belts right now.
-func late_count() -> int:
-	return _airport.sim.late_count()
-
-
 func _process(delta: float) -> void:
 	var share: float = 0.0 if mode == Mode.NONE else 1.0
 	var heat: float = 1.0 if mode == Mode.HEAT else 0.0

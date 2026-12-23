@@ -5,6 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde::{Deserialize, Serialize};
 
 use crate::bag::BagKind;
+use crate::cause::Damage;
 use crate::content::{Content, Medals};
 use crate::event::Loss;
 use crate::flight::Flights;
@@ -24,35 +25,7 @@ pub struct Tally {
     #[serde(default)]
     pub special: BTreeSet<BagKind>,
     #[serde(default)]
-    pub places: Vec<LossPlace>,
-    /// Bags that came too late or not at all, by the rack or tower that had kept them until the gate was open.
-    #[serde(default)]
-    pub kept: Vec<(Cell, u32)>,
-}
-
-/// Bags that were lost for one reason in one place.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub struct LossPlace {
-    pub reason: Loss,
-    pub cell: Cell,
-    pub bags: u32,
-}
-
-impl Tally {
-    pub fn lost_at(&mut self, reason: Loss, cell: Cell) {
-        let known = |place: &&mut LossPlace| (place.reason, place.cell) == (reason, cell);
-        match self.places.iter_mut().find(known) {
-            Some(place) => place.bags += 1,
-            None => self.places.push(LossPlace { reason, cell, bags: 1 }),
-        }
-    }
-
-    pub fn kept_by(&mut self, store: Cell) {
-        match self.kept.iter_mut().find(|(cell, _)| *cell == store) {
-            Some((_, bags)) => *bags += 1,
-            None => self.kept.push((store, 1)),
-        }
-    }
+    pub damages: Vec<Damage>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -98,11 +71,9 @@ pub struct Report {
     /// The goal was reached for the first time on this day.
     #[serde(default)]
     pub goal_is_new: bool,
+    /// Every cause of a lost bag with its place, the dearest first.
     #[serde(default)]
-    pub places: Vec<LossPlace>,
-    /// See [`Tally::kept`].
-    #[serde(default)]
-    pub kept: Vec<(Cell, u32)>,
+    pub damages: Vec<Damage>,
     /// The one thing worth improving, see [`Tip`].
     #[serde(default)]
     pub tip: Option<Tip>,

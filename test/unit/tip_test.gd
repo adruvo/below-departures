@@ -2,23 +2,29 @@ extends GdUnitTestSuite
 
 ## The one thing to improve, and the medals with their next step.
 
+var _airport: Airport = Airport.open("puddleton", 5)
+
 
 func before() -> void:
 	TranslationServer.set_locale("en")
 
 
-func test_every_reason_has_its_advice() -> void:
-	for reason: String in RuleText.LOSS_KEYS:
-		var tip: Dictionary = {"about": "loss", "reason": reason, "bags": 12, "cell": null}
-		var words: String = TipText.sentence(tip)
-		assert_str(words).contains("12").not_contains("TIP_")
-		assert_bool(TipText.has_place(tip)).is_false()
-
-
-func test_bags_that_waited_too_long_point_at_their_tower() -> void:
-	var tip: Dictionary = {"about": "kept", "bags": 190, "cell": [11, 17]}
-	assert_str(TipText.sentence(tip)).contains("190").contains(tr("LEAD_TITLE"))
-	assert_vector(TipText.place(tip)).is_equal(Vector2i(11, 17))
+func test_what_cost_the_most_is_said_with_its_repair() -> void:
+	var damage: Dictionary = {
+		"cause": "hall_cut",
+		"place": [0, 7],
+		"since": 2400,
+		"flights": [0, 1],
+		"halls": [1],
+		"gate": null,
+		"bags": 190,
+		"cost": 380
+	}
+	var tip: Dictionary = {"about": "loss", "damage": damage}
+	var words: String = TipText.sentence(_airport, tip)
+	assert_str(words).contains("190").contains("Hall 2").contains("opening")
+	assert_vector(TipText.place(tip)).is_equal(Vector2i(0, 7))
+	assert_str(CauseText.details(_airport, damage)).contains(_airport.clock_text(120.0))
 
 
 func test_a_medal_names_the_next_level_and_a_quiet_belt() -> void:
@@ -31,12 +37,12 @@ func test_a_medal_names_the_next_level_and_a_quiet_belt() -> void:
 		"fields": 41,
 		"quiet": {"cell": [4, 9], "bags": 7}
 	}
-	var words: String = TipText.sentence(tip)
+	var words: String = TipText.sentence(_airport, tip)
 	assert_str(words).contains("silver").contains("380").contains("41").contains("7 bags")
 	assert_bool(TipText.has_place(tip)).is_true()
 	assert_vector(TipText.place(tip)).is_equal(Vector2i(4, 9))
 	tip["quiet"]["bags"] = 0
-	assert_str(TipText.sentence(tip)).contains("nothing all day").not_contains("0 bags")
+	assert_str(TipText.sentence(_airport, tip)).contains("nothing all day").not_contains("0 bags")
 	tip["quiet"] = null
 	assert_bool(TipText.has_place(tip)).is_false()
 
@@ -67,6 +73,6 @@ func test_after_the_night_the_view_shows_the_place() -> void:
 	improvement.set_up(view, hint)
 	improvement.show_place()
 	assert_bool(improvement.is_shown()).is_equal(TipText.has_place(tip))
-	assert_str(hint.current()).is_equal(TipText.sentence(tip))
+	assert_str(hint.current()).is_equal(TipText.sentence(airport, tip))
 	improvement.put_away()
 	assert_bool(improvement.is_shown()).is_false()

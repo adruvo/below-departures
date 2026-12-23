@@ -1,0 +1,139 @@
+//! How many bags a minute a part takes, and how many tomorrow brings: numbers to plan with.
+
+use serde::Serialize;
+
+use crate::content::Content;
+use crate::grid::Cell;
+use crate::line::NO_LINE;
+use crate::node::{
+    CART_BAGS, CART_WAIT_TICKS, GOODS_BAGS, GOODS_TICKS, GOODS_WAIT_TICKS, LIFT_TICKS, SCAN_TICKS,
+    SECOND_LOOK_TICKS, TOWER_BAGS, TOWER_TICKS,
+};
+use crate::part::PartKind;
+use crate::ring::TRAY_TICKS;
+use crate::units::{SPEED_BELT, SPEED_EXPRESS, SPEED_FAST, TICKS_PER_SECOND};
+use crate::world::World;
+
+const MINUTE: u32 = 60 * TICKS_PER_SECOND;
+/// Bags are told in steps of this many: nobody counts them one by one.
+const STEP: u32 = 5;
+/// A machine that lets one bag through at a time also needs the time until the next one is there.
+const NEXT_BAG_TICKS: u32 = 6;
+
+/// Bags a minute with an ordinary mix, `None` for parts that never hold anybody up.
+pub fn of(content: &Content, kind: PartKind) -> Option<u32> {
+    let belt = |speed: i32| MINUTE * speed as u32 / content.ordinary_length();
+    let one_by_one = |ticks: u32| MINUTE / (ticks + NEXT_BAG_TICKS);
+    let bags = match kind {
+        PartKind::Belt => belt(SPEED_BELT),
+        PartKind::FastBelt => belt(SPEED_FAST),
+        PartKind::ExpressBelt => belt(SPEED_EXPRESS),
+        PartKind::SorterTrack => MINUTE / TRAY_TICKS,
+        PartKind::Scanner => one_by_one(SCAN_TICKS),
+        PartKind::SecondLook => one_by_one(SECOND_LOOK_TICKS),
+        PartKind::Lift => one_by_one(LIFT_TICKS),
+        PartKind::Tower => MINUTE / TOWER_TICKS,
+        PartKind::CartStart => MINUTE * CART_BAGS as u32 / CART_WAIT_TICKS,
+        PartKind::GoodsLift => MINUTE * GOODS_BAGS as u32 / (GOODS_TICKS * 2).max(GOODS_WAIT_TICKS),
+        _ => return None,
+    };
+    Some(bags / STEP * STEP)
+}
+
+/// What comes through one opening, or leaves through one gate, on the coming day.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
+pub struct Load {
+    pub bags: u32,
+    /// Most bags within one minute.
+    pub peak: u32,
+}
+
+/// Tomorrow by opening and by gate. A gate gets its bags in the time its flight boards; those of
+/// flights whose gate nobody knows yet are not in it.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
+pub struct Forecast {
+    pub halls: Vec<Load>,
+    pub gates: Vec<Load>,
+}
+
+/// What the part on a cell can do and what it does.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
+pub struct PartUse {
+    /// Bags a minute it takes, see [`of`].
+    pub rate: Option<u32>,
+    /// Bags that came by today, for belts.
+    pub today: Option<u32>,
+    /// Bags in it, or on the whole loop.
+    pub held: Option<u32>,
+    pub room: Option<u32>,
+}
+
+impl World {
+    pub fn use_of(&self, cell: Cell) -> PartUse {
+        let Some(id) = self.layout.at(cell) else { return PartUse::default() };
+        let part = self.layout.part(id);
+        let kind = part.spec.kind;
+        let mut found = PartUse { rate: of(&self.content, kind), ..PartUse::default() };
+        if kind.is_belt() {
+            let lines = part.lines.iter().filter(|line| **line != NO_LINE);
+            let passes =
+                lines.map(|line| self.heat.passes_of(&self.layout, self.network.line(*line)));
+            found.today = passes.max();
+        }
+        let ring = kind.is_track().then(|| {
+            self.network.rings.iter().find(|ring| ring.tiles.iter().any(|tile| tile.part == id))
+        });
+        (found.held, found.room) = match (kind, ring.flatten()) {
+            (_, Some(ring)) => (Some(ring.load() as u32), Some(ring.trays.len() as u32)),
+            (PartKind::Tower, _) => (Some(part.node.stock.len() as u32), Some(TOWER_BAGS as u32)),
+            _ => (None, None),
+        };
+        found
+    }
+
+    pub fn forecast(&self) -> Forecast {
+        let airport = &self.content.airport;
+        let mut halls: Vec<Vec<u32>> = vec![Vec::new(); airport.sources.len()];
+        let mut gates = vec![Load::default(); airport.stands.len()];
+        for (id, flight) in self.flights.active() {
+            for arrival in &flight.arrivals {
+                halls[usize::from(arrival.source)].push(arrival.tick);
+            }
+            if self.flights.known_gate(id).is_none() {
+                continue;
+            }
+            let gate = &mut gates[usize::from(flight.stand)];
+            let bags = flight.arrivals.len() as u32;
+            let boarding = flight.close.saturating_sub(flight.open).max(1);
+            gate.bags += bags;
+            gate.peak = gate.peak.max(bags * MINUTE / boarding.max(MINUTE));
+        }
+        Forecast { halls: halls.into_iter().map(load_of).collect(), gates }
+    }
+}
+
+fn load_of(mut ticks: Vec<u32>) -> Load {
+    ticks.sort_unstable();
+    let mut first = 0;
+    let mut peak = 0;
+    for (index, tick) in ticks.iter().enumerate() {
+        while ticks[first] + MINUTE <= *tick {
+            first += 1;
+        }
+        peak = peak.max(index - first + 1);
+    }
+    Load { bags: ticks.len() as u32, peak: peak as u32 }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_busiest_minute_is_found_wherever_it_lies() {
+        let mut ticks: Vec<u32> = (0..10).map(|bag| bag * 600).collect();
+        ticks.extend((0..30).map(|bag| 5_500 + bag * 10));
+        assert_eq!(load_of(ticks), Load { bags: 40, peak: 32 });
+        assert_eq!(load_of(Vec::new()), Load::default());
+    }
+}

@@ -5,6 +5,9 @@ extends PanelContainer
 
 signal flapped
 signal folded
+## The player wants another gate for a flight, or points at one. -1 when nobody is pointed at.
+signal gate_wanted(state: Dictionary)
+signal flight_pointed(flight: int)
 
 const REFRESH_SECONDS: float = 0.2
 const MOST_ROWS: int = 9
@@ -72,7 +75,9 @@ func rebuild() -> void:
 	_title.text = "BOARD_TODAY" if _airport.is_day() else "BOARD_TOMORROW"
 	for state: Dictionary in _airport.sim.flights():
 		var row: FlightRow = FlightRow.create(_airport, state)
-		row.stand_pressed.connect(_on_stand_pressed)
+		row.stand_pressed.connect(gate_wanted.emit)
+		row.mouse_entered.connect(flight_pointed.emit.bind(row.flight))
+		row.mouse_exited.connect(flight_pointed.emit.bind(-1))
 		row.mark_moved(_airport.sim.trouble())
 		_rows.add_child(row)
 		row.set_short(_airport.is_day())
@@ -113,6 +118,7 @@ func _build_columns() -> void:
 	_column(names, "BOARD_TIME", FlightRow.TIME_WIDTH)
 	_column(names, "BOARD_FLIGHT", FlightRow.PLATE_WIDTH)
 	_to_head = _column(names, "BOARD_TO", FlightRow.TO_WIDTH)
+	_column(names, "BOARD_HALL", FlightRow.HALL_WIDTH)
 	_column(names, "BOARD_GATE", FlightRow.STAND_WIDTH)
 	_column(names, "BOARD_STATUS", 0.0)
 
@@ -131,17 +137,3 @@ func _limit() -> void:
 		row.visible = over <= 0 or row.modulate.a > 0.9
 		if not row.visible:
 			over -= 1
-
-
-## Tries the next gates until one is free at that time.
-func _on_stand_pressed(flight: int, stand: int) -> void:
-	for step: int in range(1, _airport.stand_count()):
-		var next: int = (stand + step) % _airport.stand_count()
-		var command: Dictionary = {"do": "move_flight", "flight": flight, "stand": next}
-		if _airport.sim.check(command).is_empty():
-			_airport.order(command)
-			refresh()
-			Audio.play_sfx(&"place")
-			return
-	Audio.play_ui(&"ui_error")
-	Events.toast_requested.emit("ERROR_STAND_TAKEN")

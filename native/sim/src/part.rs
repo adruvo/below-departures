@@ -235,9 +235,10 @@ impl PartSpec {
         let (long, wide) = self.kind.size();
         let dir = self.dir;
         let floors = if self.kind.joins_floors() { 2 } else { 1 };
+        let beside = if self.has_body_left() { dir.left() } else { dir.right() };
         [self.cell, self.cell.other_floor()].into_iter().take(floors).flat_map(move |cell| {
             (0..wide).flat_map(move |across| {
-                (0..long).map(move |along| cell.offset(dir, along).offset(dir.right(), across))
+                (0..long).map(move |along| cell.offset(dir, along).offset(beside, across))
             })
         })
     }
@@ -263,9 +264,14 @@ impl PartSpec {
         }
     }
 
-    /// The side that side exits use. The body of a big scanner is on the right.
+    /// The body of a big scanner stands on the side away from its side exit.
+    fn has_body_left(&self) -> bool {
+        self.mirror && self.kind == PartKind::BigScanner
+    }
+
+    /// The side that side exits use.
     pub fn exit_side(&self) -> (Slot, Dir) {
-        if self.mirror || self.kind == PartKind::BigScanner {
+        if self.mirror != (self.kind == PartKind::BigScanner) {
             (OUT_LEFT, self.dir.left())
         } else {
             (OUT_RIGHT, self.dir.right())

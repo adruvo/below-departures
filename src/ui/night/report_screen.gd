@@ -12,6 +12,8 @@ const BAR_GAP: int = 16
 const MOST_CONTRACTS: int = 5
 ## Flights that are listed one by one, unless more of them left without a bag.
 const MOST_FLIGHTS: int = 6
+## Causes of lost bags that are named, the dearest first.
+const MOST_CAUSES: int = 4
 const COUNT_SECONDS: float = 0.9
 
 var _airport: Airport
@@ -40,10 +42,10 @@ func _build() -> void:
 	right.custom_minimum_size.x = COLUMN
 	_add_result(left)
 	_add_losses(left)
-	_add_medals(left)
 	_add_flights(left)
 	_add_contracts(right)
 	_add_money(right)
+	_add_medals(right)
 	_add_tip()
 	_way_on("REPORT_NEXT")
 
@@ -98,13 +100,17 @@ func _add_losses(parent: Control) -> void:
 		Ui.label(parent, "REPORT_NOTHING_LOST", &"BodyLabel")
 		return
 	Ui.label(parent, "REPORT_LOST", &"SectionLabel")
-	for reason: String in losses:
-		_line(
-			parent,
-			tr(RuleText.LOSS_KEYS[reason]),
-			str(Fields.whole(losses, reason)),
-			Palette.negative()
-		)
+	var damages: Array = Fields.list(_report, "damages")
+	for damage: Dictionary in damages.slice(0, MOST_CAUSES):
+		var bags: String = str(Fields.whole(damage, "bags"))
+		_line(parent, CauseText.title(_airport, damage), bags, Palette.negative())
+		Ui.paragraph(parent, CauseText.details(_airport, damage), &"TinyLabel", COLUMN)
+	var others: int = 0
+	for damage: Dictionary in damages.slice(MOST_CAUSES):
+		others += Fields.whole(damage, "bags")
+	if others > 0:
+		var more: String = tr("REPORT_MORE_CAUSES").format({"count": others})
+		Ui.label(parent, more, &"DimLabel", false)
 
 
 func _add_money(parent: Control) -> void:
@@ -228,7 +234,7 @@ func _add_tip() -> void:
 	var text: String = tr("TIP_NOTHING_LEFT")
 	if tip is Dictionary:
 		var found: Dictionary = tip
-		text = TipText.sentence(found)
+		text = TipText.sentence(_airport, found)
 	var line: Label = Ui.paragraph(words, text, &"SignLabel", COLUMN * 2.0)
 	line.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 

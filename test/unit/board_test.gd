@@ -53,10 +53,22 @@ func test_the_head_folds_the_board() -> void:
 
 
 func test_a_gate_can_be_changed_at_night_only() -> void:
+	var gates: GateList = GateList.new()
+	add_child(gates)
+	auto_free(gates)
+	gates.set_up(_airport)
+	_board.gate_wanted.connect(gates.toggle)
 	var button: Button = _board.stand_button(0)
 	assert_str(button.text).is_equal("1")
 	button.pressed.emit()
-	assert_str(button.text).is_not_equal("1")
+	assert_int(gates.flight).is_equal(0)
+	assert_bool(gates.gate_button(0).button_pressed).is_true()
+	assert_bool(gates.gate_button(2).disabled).is_false()
+	var picked: Array[int] = []
+	gates.chosen.connect(func(flight: int, stand: int) -> void: picked.assign([flight, stand]))
+	gates.gate_button(2).pressed.emit()
+	assert_array(picked).is_equal([0, 2])
+	assert_bool(gates.visible).is_false()
 	_airport.order({"do": "open_day"})
 	_board.rebuild()
 	assert_bool(_board.stand_button(0).disabled).is_true()

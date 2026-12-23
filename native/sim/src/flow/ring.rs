@@ -5,6 +5,7 @@ use crate::bag::{BagId, Nature};
 use crate::event::{Loss, MotionKind};
 use crate::line::NO_LINE;
 use crate::part::PartId;
+use crate::ring::TRAY_TICKS;
 use crate::units::{HALF, LONGEST_BAG};
 
 impl Flow<'_> {
@@ -15,8 +16,9 @@ impl Flow<'_> {
             if !place.station {
                 continue;
             }
+            let round = self.network.rings[index].tiles.len() as u32 * TRAY_TICKS;
             if let Some(bag) = self.network.rings[index].trays[tile]
-                && self.tip_off(place.part, bag)
+                && self.tip_off(place.part, bag, round)
             {
                 self.network.rings[index].trays[tile] = None;
             }
@@ -27,7 +29,7 @@ impl Flow<'_> {
     }
 
     /// Tips a bag off its tray when the exit here wants it and has room.
-    fn tip_off(&mut self, part: PartId, id: BagId) -> bool {
+    fn tip_off(&mut self, part: PartId, id: BagId, round: u32) -> bool {
         let spec = &self.layout.part(part).spec;
         let bag = self.bags.get(id);
         let wanted = spec.rule().is_some_and(|rule| rule.matches(bag, self.flights));
@@ -36,6 +38,7 @@ impl Flow<'_> {
         };
         let room = self.room(line, LONGEST_BAG);
         if room < bag.length / 2 {
+            self.refused.push((id, line, round));
             return false;
         }
         let (length, front, nature) = (bag.length, bag.length / 2, self.nature(id));

@@ -118,17 +118,18 @@ func _look_at_floor(cell: Vector2i) -> void:
 		await _driver.wait(0.9)
 
 
-## Presses the gate on the board until the flight is where it should be.
+## Opens the list of gates from the board and picks the one the flight should leave from.
 func _send_to_stand(flight: int, stand: int) -> void:
 	var board: DeparturesBoard = _game.hud().board
 	if board.is_folded():
 		await _driver.press(board.fold_button())
 		await _driver.frames(3)
 	var button: Button = board.stand_button(flight)
-	for step: int in _game.airport.stand_count():
-		if button.text == str(stand + 1):
-			return
-		await _driver.press(button)
+	if button.text == str(stand + 1):
+		return
+	await _driver.press(button)
+	await _driver.frames(3)
+	await _driver.press(_game.hud().gates.gate_button(stand))
 
 
 func _buy(parcel: int) -> void:

@@ -248,32 +248,27 @@ fn reach_halls(world: &mut World) {
     }
 }
 
-/// Buys the land below every stand that is used tomorrow, or moves the flight to a stand
-/// that can be reached.
+/// Buys the land below the stands of the timetable and sends their flights home. Whoever has no land
+/// there yet leaves from where the airport put them.
 fn reach_stands(world: &mut World) {
     let content = Arc::clone(&world.content);
-    let stands = &content.airport.stands;
-    let reachable = |world: &World, stand: usize| {
-        world.layout.is_usable(stands[stand].cell.step(stands[stand].dir.back()))
-    };
-    let flights: Vec<(u8, u8)> =
-        world.flights.active().map(|(id, flight)| (id, flight.stand)).collect();
-    for (flight, stand) in flights {
-        let below = stands[stand as usize].cell.step(stands[stand as usize].dir.back());
-        if reachable(world, stand as usize) {
+    let flights: Vec<u8> = world.flights.active().map(|(id, _)| id).collect();
+    for flight in flights {
+        let home = content.airport.flights[usize::from(flight)].stand;
+        if world.flights.get(flight).stand == home {
             continue;
         }
+        let opening = &content.airport.stands[usize::from(home)];
+        let below = opening.cell.step(opening.dir.back());
         let parcel = content.airport.parcels.iter().position(|parcel| parcel.area.contains(below));
-        let bought =
-            parcel.is_some_and(|parcel| world.apply(Command::BuyParcel { parcel }).is_ok());
-        if !bought {
-            let command = |stand: usize| Command::MoveFlight { flight, stand: stand as u8 };
-            let free = (0..stands.len())
-                .find(|stand| reachable(world, *stand) && world.check(&command(*stand)).is_ok());
-            if let Some(stand) = free {
-                let moved = world.apply(command(stand));
-                debug_assert_eq!(moved, Ok(()));
-            }
+        if let Some(parcel) = parcel.filter(|_| !world.layout.is_usable(below)) {
+            // Too dear today: the flight stays where it is.
+            let _ = world.apply(Command::BuyParcel { parcel });
+        }
+        let command = Command::MoveFlight { flight, stand: home };
+        if world.check(&command).is_ok() {
+            let moved = world.apply(command);
+            debug_assert_eq!(moved, Ok(()));
         }
     }
 }

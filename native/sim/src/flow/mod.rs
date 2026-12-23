@@ -2,7 +2,8 @@
 //! made room. At the end of its line a bag meets a [`LineEnd`]: another line, or a part that
 //! decides (merge, diverter, scanner, chute...).
 
-use crate::bag::{BagId, Bags, Nature};
+use crate::bag::{BagId, Bags, Harm, Nature};
+use crate::cause::Gone;
 use crate::content::Content;
 use crate::event::{Event, Loss, Motion, MotionKind};
 use crate::flight::Flights;
@@ -28,6 +29,10 @@ pub struct Flow<'a> {
     pub flights: &'a mut Flights,
     pub content: &'a Content,
     pub events: &'a mut Vec<Event>,
+    /// Bags that left without their plane.
+    pub gone: &'a mut Vec<Gone>,
+    /// Bags on trays that found their exit full, the exit, and the ticks of one more round.
+    pub refused: &'a mut Vec<(BagId, LineId, u32)>,
     pub motions: &'a mut Vec<Motion>,
     /// Ticks since the run started, never reset.
     pub clock: u32,
@@ -174,8 +179,8 @@ impl Flow<'_> {
     fn harm(&mut self, id: BagId, part: PartId, reason: Loss) {
         let bag = self.bags.get_mut(id);
         if bag.harm.is_none() {
-            bag.harm = Some(reason);
             let cell = self.layout.part(part).spec.cell;
+            bag.harm = Some(Harm { reason, cell, at: self.flights.now });
             self.events.push(Event::Harmed { flight: bag.flight, reason, cell });
             self.motions.push(Motion { cell, what: MotionKind::Harmed });
         }
@@ -203,7 +208,7 @@ impl Flow<'_> {
         let bag = self.bags.remove(id);
         let now = self.flights.now;
         let flight = self.flights.get_mut(bag.flight);
-        match result.and(bag.harm.map_or(Ok(()), Err)) {
+        match result.and(bag.harm.map_or(Ok(()), |harm| Err(harm.reason))) {
             Ok(()) => {
                 let ticks = now - bag.born;
                 flight.loaded += 1;
@@ -214,10 +219,10 @@ impl Flow<'_> {
             }
             Err(reason) => {
                 flight.lost += 1;
-                self.events.push(Event::Lost { flight: bag.flight, reason, cell, kept: bag.kept });
                 if reason == Loss::Burst {
                     self.motions.push(Motion { cell, what: MotionKind::Harmed });
                 }
+                self.gone.push(Gone { bag, reason, cell });
             }
         }
     }

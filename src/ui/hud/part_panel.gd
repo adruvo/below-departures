@@ -13,7 +13,9 @@ const SPLIT_SIDES: Dictionary[String, String] = {
 	"": "SIDE_TURNS", "front": "SIDE_FRONT", "left": "SIDE_LEFT", "right": "SIDE_RIGHT"
 }
 const WITH_RULE: PackedStringArray = ["diverter", "sorter_exit"]
-const WITH_MIRROR: PackedStringArray = ["crossing", "diverter", "scanner", "sorter_exit"]
+const WITH_MIRROR: PackedStringArray = [
+	"crossing", "diverter", "scanner", "big_scanner", "sorter_exit"
+]
 const WITH_LEAD: PackedStringArray = ["store", "tower"]
 ## Seconds before its gate opens that a store may let a bag go.
 const LEADS: PackedInt32Array = [0, 4, 8, 12, 20, 30]
@@ -24,6 +26,9 @@ var _tool: BuildTool
 var _part: Dictionary = {}
 var _content: VBoxContainer
 var _editor: RuleEditor
+## What is wrong with the part as it stands, empty when nothing is.
+var _fault_lines: VBoxContainer
+var _mirror: Button
 
 
 func set_up(airport: Airport, tool: BuildTool) -> void:
@@ -41,6 +46,7 @@ func show_part(part: Dictionary) -> void:
 	var was_open: bool = visible
 	_part = part
 	_editor = null
+	_mirror = null
 	Ui.clear(_content)
 	visible = not part.is_empty()
 	if not visible:
@@ -80,6 +86,7 @@ func _build(kind: String) -> void:
 	close.custom_minimum_size = Vector2(44.0, 44.0)
 	close.expand_icon = true
 	close.focus_mode = Control.FOCUS_NONE
+	_fault_lines = Ui.column(_content, 0)
 	if WITH_RULE.has(kind):
 		_editor = RuleEditor.new()
 		_content.add_child(_editor)
@@ -95,6 +102,25 @@ func _build(kind: String) -> void:
 		_add_leads()
 	if not sold_as.is_empty():
 		_add_actions(kind)
+	_show_fault()
+
+
+## What is wrong with this part comes first, and what to do about it.
+func _show_fault() -> void:
+	Ui.clear(_fault_lines)
+	var fault: Dictionary = _airport.fault_at(Fields.cell(_part))
+	_fault_lines.visible = not fault.is_empty()
+	if _mirror != null:
+		var helps: bool = fault.get("cause") == "wrong_way"
+		_mirror.theme_type_variation = &"PrimaryButton" if helps else &"ChipButton"
+	if fault.is_empty():
+		return
+	var sign_panel: PanelContainer = Ui.panel(_fault_lines, &"SignPanel")
+	var words: VBoxContainer = Ui.column(sign_panel, 2)
+	for text: String in [CauseText.title(_airport, fault), CauseText.repair(_airport, fault)]:
+		var line: Label = Ui.paragraph(words, text, &"SignLabel", RuleEditor.WIDTH - 40.0)
+		line.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		line.add_theme_font_size_override("font_size", 24 if words.get_child_count() == 1 else 20)
 
 
 func _add_sides(title: String, sides: Dictionary[String, String]) -> void:
@@ -139,7 +165,7 @@ func lead_button(seconds: int) -> Button:
 func _add_actions(kind: String) -> void:
 	var row: HBoxContainer = Ui.row(_content, 10)
 	if WITH_MIRROR.has(kind):
-		Ui.button(row, "PANEL_MIRROR", &"ChipButton", _on_mirror)
+		_mirror = Ui.button(row, "PANEL_MIRROR", &"ChipButton", _on_mirror)
 	Ui.button(row, "PANEL_REMOVE", &"ChipButton", _on_remove)
 
 
@@ -195,10 +221,14 @@ func _reload() -> void:
 	show_part(_airport.sim.part_at(Fields.cell(_part)))
 
 
-## Undo may have taken the part away.
+## Undo may have taken the part away, and what was wrong may be mended.
 func _on_machine_changed() -> void:
-	if visible and _airport.sim.part_at(Fields.cell(_part)).is_empty():
+	if not visible:
+		return
+	if _airport.sim.part_at(Fields.cell(_part)).is_empty():
 		_close()
+	else:
+		_show_fault()
 
 
 func _close() -> void:

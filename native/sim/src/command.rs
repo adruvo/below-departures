@@ -52,6 +52,8 @@ pub enum Command {
     Take {
         gift: Gift,
     },
+    /// The till is empty: the town pays, and takes a stamp for it.
+    AskForHelp,
     /// After the goal: the airport stays open and the world grows with it.
     StayOpen,
     OpenDay,
@@ -74,6 +76,8 @@ pub enum CommandError {
     NoPartner,
     /// A chute or a check-in opening is in the way.
     InTheWay,
+    /// It would lie across a sorter loop, and the loop would stand still.
+    CutsLoop,
     /// Two new parts want the same cell.
     Overlap,
     Locked,
@@ -98,6 +102,7 @@ impl CommandError {
             CommandError::OnlyOne => "only_one",
             CommandError::NoPartner => "no_partner",
             CommandError::InTheWay => "in_the_way",
+            CommandError::CutsLoop => "cuts_loop",
             CommandError::Overlap => "overlap",
             CommandError::Locked => "locked",
             CommandError::TooExpensive => "too_expensive",
