@@ -89,19 +89,3 @@ func test_a_plan_from_a_code_waits_among_the_blueprints() -> void:
 	panel.taken.connect(func(parts: Array) -> void: taken.assign(parts))
 	panel._take(saved[0])
 	assert_int(taken.size()).is_equal(_saved_parts().size())
-
-
-func test_the_board_of_the_day_shows_the_own_tries() -> void:
-	var before: PlatformBackend = Platform.backend
-	var backend: NullBackend = NullBackend.new()
-	Platform.backend = backend
-	backend.submit_score(Session.board_of(20800), 4000)
-	var page: DailyScreen = auto_free(DailyScreen.create(20800, 9000))
-	add_child(page)
-	Platform.backend = before
-	var texts: PackedStringArray = PackedStringArray()
-	for label: Label in page._rows.find_children("*", "Label", true, false):
-		texts.append(label.text)
-	assert_array(Array(texts)).is_equal(
-		["1.", tr("DAILY_YOU"), Ui.money(9000), "2.", tr("DAILY_YOU"), Ui.money(4000)]
-	)

@@ -263,7 +263,6 @@ impl World {
         self.check_in();
         let stopped = self.stopped_line();
         let before = self.books.today.energy;
-        let padded = self.is_padded();
         let mut flow = Flow {
             network: &mut self.network,
             layout: &mut self.layout,
@@ -275,7 +274,6 @@ impl World {
             refused: &mut self.refused,
             motions: &mut self.motions,
             clock: self.clock,
-            padded,
             energy: &mut self.books.today.energy,
             heat: &mut self.heat,
             stopped,

@@ -6,12 +6,12 @@ extends PlatformBackend
 ## Scores that are kept of a board.
 const MOST_ROWS: int = 10
 ## Boards that are kept, the newest ones.
-const MOST_BOARDS: int = 60
+const MOST_BOARDS: int = 14
 
 var _path: String
 var _achievements: Dictionary[String, bool] = {}
-## Own scores of each board, the best first.
-var _boards: Dictionary[String, PackedInt32Array] = {}
+## Own tries of each board as {score, plan}, the best first. The plan is in base64.
+var _boards: Dictionary[String, Array] = {}
 var _rich_presence: Dictionary[String, String] = {}
 
 
@@ -42,14 +42,14 @@ func is_achievement_unlocked(id: String) -> bool:
 	return _achievements.get(id, false)
 
 
-func submit_score(board: String, score: int) -> bool:
-	var scores: PackedInt32Array = _scores(board)
-	scores.append(score)
-	scores.sort()
-	scores.reverse()
+func submit_score(board: String, score: int, plan: PackedByteArray) -> bool:
+	var tries: Array = _tries(board)
+	var text: String = "" if plan.is_empty() else Marshalls.raw_to_base64(plan)
+	tries.append({"score": score, "plan": text})
+	tries.sort_custom(_is_better)
 	# To the end of the list: the board that is played now is the last one to be forgotten.
 	_boards.erase(board)
-	_boards[board] = scores.slice(0, MOST_ROWS)
+	_boards[board] = tries.slice(0, MOST_ROWS)
 	while _boards.size() > MOST_BOARDS:
 		_boards.erase(_boards.keys()[0])
 	return _save()
@@ -57,14 +57,22 @@ func submit_score(board: String, score: int) -> bool:
 
 func ask_for_board(board: String) -> bool:
 	var rows: Array[Dictionary] = []
-	for score: int in _scores(board):
-		rows.append({"rank": rows.size() + 1, "name": "", "score": score, "is_me": true})
+	for attempt: Dictionary in _tries(board):
+		var row: Dictionary = {"rank": rows.size() + 1, "name": "", "is_me": true}
+		row["score"] = attempt["score"]
+		var text: String = attempt["plan"]
+		row["plan"] = PackedByteArray() if text.is_empty() else Marshalls.base64_to_raw(text)
+		rows.append(row)
 	board_arrived.emit(board, rows)
 	return true
 
 
-func _scores(board: String) -> PackedInt32Array:
-	return _boards[board] if _boards.has(board) else PackedInt32Array()
+func _tries(board: String) -> Array:
+	return _boards[board] if _boards.has(board) else []
+
+
+static func _is_better(one: Dictionary, other: Dictionary) -> bool:
+	return one["score"] > other["score"]
 
 
 func set_rich_presence(key: String, value: String) -> bool:
@@ -109,16 +117,18 @@ func _load() -> void:
 	if boards is Dictionary:
 		var known: Dictionary = boards
 		for board: Variant in known:
-			_boards[str(board)] = _scores_of(known[board])
+			_boards[str(board)] = _tries_of(known[board])
 
 
-## The numbers in a list of a file that anybody may have changed.
-static func _scores_of(stored: Variant) -> PackedInt32Array:
-	var scores: PackedInt32Array = PackedInt32Array()
+## The tries in a list of a file that anybody may have changed.
+static func _tries_of(stored: Variant) -> Array:
+	var tries: Array = []
 	if stored is Array:
 		var items: Array = stored
 		for item: Variant in items:
-			if item is float or item is int:
-				var score: float = item
-				scores.append(int(score))
-	return scores
+			if item is Dictionary:
+				var row: Dictionary = item
+				tries.append(
+					{"score": Fields.whole(row, "score"), "plan": str(row.get("plan", ""))}
+				)
+	return tries

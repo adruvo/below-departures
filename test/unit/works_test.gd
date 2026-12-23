@@ -75,6 +75,19 @@ func test_one_of_two_works_leaves_the_other_out_for_good() -> void:
 	assert_object(_card(screen, &"work", "water_slide")).is_not_null()
 
 
+func test_the_boiler_house_takes_the_pipes_away() -> void:
+	var airport: Airport = _rich("meridian")
+	var ducts: DuctView = auto_free(DuctView.new())
+	add_child(ducts)
+	ducts.set_up(airport)
+	var before: int = airport.low_ground().size()
+	assert_str(airport.order({"do": "build", "work": "boiler_house"})).is_empty()
+	assert_int(airport.low_ground().size()).is_equal(before - 1)
+	ducts.refresh()
+	assert_int(ducts._count).is_equal(before - 1)
+	assert_str(airport.order({"do": "build", "work": "underpass"})).is_equal("chosen")
+
+
 func test_colours_that_are_paid_can_be_changed() -> void:
 	var airport: Airport = _rich("puddleton")
 	airport.order({"do": "build", "work": "livery_meadow"})

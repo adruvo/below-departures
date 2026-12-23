@@ -55,7 +55,7 @@ impl Flow<'_> {
             PartKind::Lift => self.judge_lift(part, gap),
             PartKind::Spiral => {
                 let verdict = self.pass_front(part);
-                let is_fragile = self.nature(bag) == Nature::Fragile && !self.padded;
+                let is_fragile = self.nature(bag) == Nature::Fragile;
                 if matches!(verdict, Verdict::Pass(_)) && is_fragile {
                     self.harm(bag, part, Loss::Broken);
                 }

@@ -32,6 +32,12 @@ impl SimWorld {
         self.content = Some(Arc::new(daily::schedule(&content, date as u32)));
     }
 
+    /// How this day was played, for the `Jury` of others.
+    #[func]
+    fn plan_of_day(&self) -> PackedByteArray {
+        PackedByteArray::from(self.world().plan_of_day())
+    }
+
     /// Contracts that have to be on target on one day.
     #[func]
     fn goal(&self) -> i64 {

@@ -160,6 +160,39 @@ fn meridian_is_a_city() {
     keeps_its_promise("meridian");
 }
 
+/// The dearest works change the building. Even as a present on the first night none of them turns a
+/// late airport back into one that a single old machine wins.
+#[test]
+fn no_building_work_brings_an_old_machine_back() {
+    let old = [Idea::Comb, Idea::Trunk, Idea::Loop];
+    let wins: Vec<String> = thread::scope(|scope| {
+        let careers: Vec<_> = PUZZLES[1..]
+            .iter()
+            .flat_map(|puzzle| {
+                let works = content(puzzle.airport).airport.works.clone();
+                let works = works.into_iter().filter(|work| work.choice.is_some());
+                works.map(move |work| (puzzle, work.id))
+            })
+            .flat_map(|(puzzle, work)| {
+                let ideas = old.into_iter().filter(|idea| puzzle.lose.contains(idea));
+                ideas.map(move |idea| (puzzle, work.clone(), idea))
+            })
+            .map(|(puzzle, work, idea)| {
+                scope.spawn(move || {
+                    let mut world = World::new(content(puzzle.airport), 1);
+                    world.books.works.push(work.clone());
+                    let career = bot::play_from(world, None, Mind::Only(idea), puzzle.days);
+                    let line = format!("{work}: {}", tell(puzzle.airport, 1, idea, &career));
+                    println!("{line}");
+                    career.world.books.finished.then_some(line)
+                })
+            })
+            .collect();
+        careers.into_iter().filter_map(|career| career.join().expect("the bot plays on")).collect()
+    });
+    assert!(wins.is_empty(), "{wins:#?}");
+}
+
 /// What the table above has to say as a whole.
 #[test]
 fn no_idea_rules_the_second_half() {

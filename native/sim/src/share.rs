@@ -8,6 +8,7 @@ use std::sync::Arc;
 
 use miniz_oxide::deflate::compress_to_vec;
 use miniz_oxide::inflate::decompress_to_vec_with_limit;
+use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 
 use crate::campaign::{Mode, Signed};
@@ -75,8 +76,7 @@ impl ShareError {
 
 impl Shared {
     pub fn encode(&self) -> String {
-        let text = serde_json::to_vec(self).expect("codes hold plain data");
-        let packed = compress_to_vec(&text, EFFORT);
+        let packed = pack(self);
         let bytes: Vec<u8> = checksum(&packed).to_le_bytes().into_iter().chain(packed).collect();
         format!("{MARK}{VERSION}-{}", to_letters(&bytes))
     }
@@ -100,10 +100,7 @@ impl Shared {
         if u32::from_le_bytes(*sum) != checksum(packed) {
             return Err(ShareError::Damaged);
         }
-        let text = decompress_to_vec_with_limit(packed, LONGEST_TEXT)
-            .map_err(|_| ShareError::Impossible)?;
-        let shared: Self = serde_json::from_slice(&text).map_err(|_| ShareError::Impossible)?;
-        if shared.is_sane() { Ok(shared) } else { Err(ShareError::Impossible) }
+        unpack(packed).filter(Self::is_sane).ok_or(ShareError::Impossible)
     }
 
     pub fn airport(&self) -> &str {
@@ -120,21 +117,37 @@ impl Shared {
 
     /// Before anything is reckoned with its numbers.
     fn is_sane(&self) -> bool {
-        let is_near = |cell: Cell| {
-            let row = if cell.is_upstairs() { cell.y - UPSTAIRS } else { cell.y };
-            (0..FARTHEST).contains(&cell.x) && (0..FARTHEST).contains(&row)
-        };
         let parts = self.parts();
         parts.len() <= MOST_PARTS
             && (matches!(self, Shared::Airport { .. }) || !parts.is_empty())
-            && parts.iter().all(|part| {
-                is_near(part.cell)
-                    && part.partner().is_none_or(is_near)
-                    && !part.kind.is_fixed()
-                    && part.is_on_its_floor()
-                    && part.accepts(&part.config)
-            })
+            && parts.iter().all(is_sane_part)
     }
+}
+
+/// Any data as few bytes.
+pub(crate) fn pack<T: Serialize>(data: &T) -> Vec<u8> {
+    let text = serde_json::to_vec(data).expect("codes hold plain data");
+    compress_to_vec(&text, EFFORT)
+}
+
+/// Reads what somebody else packed. `None` for anything that is not whole.
+pub(crate) fn unpack<T: DeserializeOwned>(packed: &[u8]) -> Option<T> {
+    let text = decompress_to_vec_with_limit(packed, LONGEST_TEXT).ok()?;
+    serde_json::from_slice(&text).ok()
+}
+
+pub(crate) fn is_near(cell: Cell) -> bool {
+    let row = if cell.is_upstairs() { cell.y - UPSTAIRS } else { cell.y };
+    (0..FARTHEST).contains(&cell.x) && (0..FARTHEST).contains(&row)
+}
+
+/// A part that could stand somewhere. Whether it can stand here is for the rules to say.
+pub(crate) fn is_sane_part(part: &PartSpec) -> bool {
+    is_near(part.cell)
+        && part.partner().is_none_or(is_near)
+        && !part.kind.is_fixed()
+        && part.is_on_its_floor()
+        && part.accepts(&part.config)
 }
 
 impl World {

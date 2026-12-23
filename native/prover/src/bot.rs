@@ -7,7 +7,7 @@ use sim::Command;
 use sim::content::Content;
 use sim::part::{PartKind, PartSpec};
 use sim::report::Report;
-use sim::works::Gives;
+use sim::works::{Gives, WorkDef};
 use sim::world::{Time, World};
 
 use crate::comb::{self, Style};
@@ -60,7 +60,11 @@ pub struct Career {
 /// Plays `days` days, or until the goal is reached. With a `wish` it goes on until that
 /// contract was signed and judged once.
 pub fn play(content: Arc<Content>, seed: u64, wish: Option<Wish>, mind: Mind, days: u32) -> Career {
-    let mut world = World::new(content, seed);
+    play_from(World::new(content, seed), wish, mind, days)
+}
+
+/// The same from a world that somebody prepared.
+pub fn play_from(mut world: World, wish: Option<Wish>, mind: Mind, days: u32) -> Career {
     let mut reports = Vec::new();
     for _ in 0..days {
         prepare(&mut world, wish, mind);
@@ -190,8 +194,13 @@ fn spend_rest(world: &mut World, mind: Mind, most: usize) {
             *world = trial;
         }
     }
-    let missing = useful.iter().filter(|work| !world.has_work(&work.id));
-    let saved: u32 = missing.map(|work| work.cost).sum();
+    // Of works that exclude each other only one is ever paid for.
+    let is_open = |id: &str| !world.has_work(id) && world.chosen_instead(id).is_none();
+    let missing = useful.iter().enumerate().filter(|(index, work)| {
+        let is_rival = |other: &&&WorkDef| other.choice.is_some() && other.choice == work.choice;
+        is_open(&work.id) && useful[..*index].iter().find(is_rival).is_none()
+    });
+    let saved: u32 = missing.map(|(_, work)| work.cost).sum();
     for work in landmarks {
         let command = Command::Build { work: work.id.clone() };
         if work.cost + work.cost.max(saved) <= world.books.money && world.check(&command).is_ok() {

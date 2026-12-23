@@ -214,6 +214,22 @@ fn a_road_that_goes_below_the_floor_lets_belts_across() {
 }
 
 #[test]
+fn where_the_pipes_are_gone_a_tower_fits_in() {
+    let mut content = with(vec![("house", Gives::Headroom { low: 0 })]);
+    content.airport.low = vec![Area { x: 8, y: 4, w: 10, h: 10 }];
+    content.airport.parts.push(PartKind::Tower);
+    let mut table = Table::new(content);
+    let tower = PartSpec::new(PartKind::Tower, Cell::new(10, 8), Dir::East);
+    let tower = Command::Edit { remove: Vec::new(), place: vec![tower] };
+    assert_eq!(table.world.check(&tower), Err(CommandError::TooLow));
+    build(&mut table, "house").unwrap();
+    assert_eq!(table.world.check(&tower), Ok(()));
+    let again = Arc::clone(&table.world.content);
+    let again = World::from_json(again, &table.world.to_json()).unwrap();
+    assert_eq!(again.check(&tower), Ok(()));
+}
+
+#[test]
 fn batteries_give_the_fuse_more_time() {
     let mut content = with(vec![("batteries", Gives::Batteries { seconds: 9 })]);
     content.airport.power = Some(100);

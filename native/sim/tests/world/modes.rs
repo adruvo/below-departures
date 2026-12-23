@@ -3,6 +3,7 @@
 use std::sync::Arc;
 
 use sim::campaign::Mode;
+use sim::content::Content;
 use sim::daily;
 use sim::endless::GOOD;
 use sim::grid::{Cell, Dir};
@@ -100,6 +101,42 @@ fn every_place_comes_once_in_a_round() {
         assert_eq!(seen.len(), 8);
     }
     assert_eq!(daily::airport_of(3, &[]), None);
+}
+
+/// A day somebody played: a belt, a look at the clock, and a belt less at noon.
+fn played_day(content: &Content, date: u32) -> World {
+    let mut world = World::daily(content, date);
+    let belt = |x| PartSpec::new(PartKind::Belt, Cell::new(x, 6), Dir::East);
+    let place = vec![belt(6), belt(7)];
+    world.apply(Command::Edit { remove: Vec::new(), place }).unwrap();
+    world.apply(Command::OpenDay).unwrap();
+    world.run_until(world.clock + 500);
+    world.apply(Command::Edit { remove: vec![Cell::new(7, 6)], place: Vec::new() }).unwrap();
+    world.run_until(u32::MAX);
+    world
+}
+
+#[test]
+fn a_score_counts_when_its_plan_earns_it() {
+    let content = content("puddleton");
+    let world = played_day(&content, 20_000);
+    let plan = world.plan_of_day();
+    assert_eq!(daily::judge(&content, 20_000, &plan), Some(world.books.money));
+    assert_eq!(daily::judge(&content, 20_001, &plan), None, "the plan of another day");
+    let elsewhere = crate::table::content("alpine_halt");
+    assert_eq!(daily::judge(&elsewhere, 20_000, &plan), None, "the plan of another airport");
+    assert_eq!(daily::judge(&content, 20_000, &plan[..plan.len() / 2]), None, "half a plan");
+    assert_eq!(daily::judge(&content, 20_000, &[]), None, "no plan");
+    let asleep = World::daily(&content, 20_000);
+    assert_eq!(daily::judge(&content, 20_000, &asleep.plan_of_day()), None, "nobody opened");
+}
+
+#[test]
+fn nothing_ordered_after_the_evening_adds_to_a_score() {
+    let content = content("puddleton");
+    let mut world = played_day(&content, 20_000);
+    world.apply(Command::Edit { remove: vec![Cell::new(6, 6)], place: Vec::new() }).unwrap();
+    assert_eq!(daily::judge(&content, 20_000, &world.plan_of_day()), None);
 }
 
 #[test]

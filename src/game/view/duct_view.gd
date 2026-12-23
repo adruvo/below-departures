@@ -14,12 +14,27 @@ const BUNDLE_EVERY: float = 9.0
 const THIN: float = 0.88
 const FADE_SECONDS: float = 0.25
 
+var _airport: Airport
 var _bundles: Array[MultiMeshInstance3D] = []
 var _is_aside: bool = false
+## How many ceilings are low: one whose pipes have moved out is not.
+var _count: int = 0
 
 
-## `areas` are the rectangles of the airport file.
-func set_up(areas: Array) -> void:
+func set_up(airport: Airport) -> void:
+	_airport = airport
+	refresh()
+
+
+## Hangs everything anew when the pipes over a piece of the hall are gone.
+func refresh() -> void:
+	var areas: Array = _airport.low_ground()
+	if areas.size() == _count:
+		return
+	_count = areas.size()
+	_bundles.clear()
+	for bundle: Node in get_children():
+		bundle.queue_free()
 	var places: Dictionary[String, Array] = {}
 	for model: String in KINDS + PackedStringArray([EDGE]):
 		var none: Array[Transform3D] = []

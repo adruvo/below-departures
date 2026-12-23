@@ -4,6 +4,7 @@
 mod building;
 mod convert;
 mod drawing;
+mod jury;
 mod planning;
 mod sharing;
 

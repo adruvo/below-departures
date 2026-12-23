@@ -70,8 +70,8 @@ Added since:
 
 ## Milestone 3: a game that lasts
 
-- the leaderboard of the day runs through the platform layer: tested with a stand-in for Steam, never
-  against the real client. Without Steam it lists the own tries. Nothing checks a score that was made up
+- the leaderboard of the day runs through the platform layer, and a score without a plan that earns it is not
+  shown: tested with a stand-in for Steam, never against the real client. Without Steam it lists the own tries
 - the demo needs its own Steam app; nobody has played the exported demo to its last page by hand
 - Slovak and English are complete; more languages
 

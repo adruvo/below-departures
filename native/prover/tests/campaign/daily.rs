@@ -43,6 +43,8 @@ fn play(date: u32) -> Played {
     let purse = world.books.money;
     bot::prepare(&mut world, None, Mind::Open);
     bot::run_day(&mut world);
+    // Others take this score only when they can play it again.
+    assert_eq!(daily::judge(&content, date, &world.plan_of_day()), Some(world.books.money));
     let report = world.report().expect("the day is over").clone();
     let (till, idle) = (world.books.money, idle.books.money);
     Played { airport: airport.clone(), purse, till, idle, report }

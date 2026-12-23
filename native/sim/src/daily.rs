@@ -3,9 +3,12 @@
 
 use std::sync::Arc;
 
+use crate::command::Command;
 use crate::content::{Content, ContractDef};
+use crate::replay::Replay;
 use crate::rng::Rng;
-use crate::world::World;
+use crate::share::{MOST_PARTS, is_near, is_sane_part, pack, unpack};
+use crate::world::{Time, World};
 
 /// Contracts on the board of one day.
 const FEWEST: usize = 6;
@@ -66,7 +69,51 @@ pub fn schedule(content: &Content, date: u32) -> Content {
     content
 }
 
+/// No plan of a player comes near this many orders.
+const MOST_ORDERS: usize = 20_000;
+
+/// What was in the till in the evening of this day, for somebody who played it like this. `None`
+/// when nobody can have played it like this. The plan comes from a stranger.
+pub fn judge(content: &Content, date: u32, plan: &[u8]) -> Option<u32> {
+    let replay: Replay = unpack(plan)?;
+    let orders = &replay.commands;
+    let is_ours = replay.seed == u64::from(date) && replay.airport == content.airport.id;
+    if !is_ours || orders.len() > MOST_ORDERS || !orders.iter().all(|one| is_sane(&one.command)) {
+        return None;
+    }
+    let is_open = |world: &World| world.books.day == 1;
+    let mut world = World::daily(content, date);
+    for logged in orders {
+        world.run_until(logged.clock);
+        // Nothing can be ordered after the evening.
+        if !is_open(&world) || world.clock != logged.clock {
+            return None;
+        }
+        world.apply(logged.command.clone()).ok()?;
+    }
+    world.run_until(u32::MAX);
+    (world.time == Time::Night && !is_open(&world)).then_some(world.books.money)
+}
+
+/// Before anything is reckoned with its numbers.
+fn is_sane(command: &Command) -> bool {
+    match command {
+        Command::Edit { remove, place } => {
+            remove.len() + place.len() <= 2 * MOST_PARTS
+                && remove.iter().copied().all(is_near)
+                && place.iter().all(is_sane_part)
+        }
+        Command::Configure { cell, .. } => is_near(*cell),
+        _ => true,
+    }
+}
+
 impl World {
+    /// How the day was played, for others to look at. See [`judge`].
+    pub fn plan_of_day(&self) -> Vec<u8> {
+        pack(&self.replay())
+    }
+
     pub fn daily(content: &Content, date: u32) -> Self {
         Self::new(Arc::new(schedule(content, date)), u64::from(date))
     }

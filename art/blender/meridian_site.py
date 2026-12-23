@@ -3,16 +3,14 @@ them is ever built. x runs from west to east, y to the north, the front looks to
 """
 
 import math
-import random
 
-from fogmoor import sheep
 from forms import hoop, insert, pane, rod, turned
 from kit import DARK, GRAPHITE, Model
 from meridian import BRASS, CREAM, GOLD, LIGHT, MARBLE_SHADE, NAVY, ULTRA
 from works import figure
 
 BRICK, BRICK_DARK = "b5573c", "7d3626"
-WOOL = "f1ead9"
+COPPER, STEEL, RED = "c47a4a", "8f9aa6", "d8343c"
 
 
 def great_radar():
@@ -55,18 +53,21 @@ def great_radar():
     return m
 
 
-def bale(m, x, y, z, turn, size=1.0):
-    one = Model("bale")
-    one.box((0, 0, 0.34), (1.0, 0.66, 0.66), WOOL, "cloth", 0.16, 2)
-    for side in (-0.26, 0.26):
-        one.box((side, 0, 0.34), (0.07, 0.7, 0.7), ULTRA, "cloth", 0.05)
-    insert(m, one, x, y, z, turn, size=size)
+def pipes(m, x, y, turn):
+    """A stack of what hung in the hall: three pipes below, two above."""
+    stack = Model("stack")
+    for index, color in enumerate((COPPER, STEEL, COPPER, STEEL, COPPER)):
+        row, place = divmod(index, 3)
+        across, z = (place - 1 + row * 0.5) * 0.36, 0.2 + row * 0.31
+        stack.tube((-1.1, across, z), (1.1, across, z), 0.17, color, "metal", 12)
+        for end in (-1.1, 1.1):
+            stack.tube((end - 0.05, across, z), (end + 0.05, across, z), 0.2, DARK, "metal", 12)
+    insert(m, stack, x, y, 0, turn)
 
 
-def wool_mill():
-    """Everything here falls softly: the wool goes under every slide and into every tray."""
-    m = Model("wool_mill")
-    rng = random.Random("wool")
+def boiler_house():
+    """All the pipes that hung over the first pier have moved in here."""
+    m = Model("boiler_house")
     wide, deep, high = 6.4, 3.4, 3.0
     m.box((0, 0, 0.12), (wide + 0.5, deep + 0.5, 0.24), MARBLE_SHADE, "cloth", 0.04)
     m.box((0, 0, 0.24 + high / 2), (wide, deep, high), BRICK, "cloth", 0.03)
@@ -97,21 +98,26 @@ def wool_mill():
     for z in (5.7, 6.1):
         m.tube((2.6, 0.9, z), (2.6, 0.9, z + 0.14), 0.46, CREAM, "cloth", 14)
     m.tube((2.6, 0.9, 6.5), (2.6, 0.9, 6.75), 0.44, GOLD, "shell", 14)
-    # A cello of gold over the door says who it is for.
-    sign = Model("sign")
-    sign.tube((0, 0, 0.32), (0.08, 0, 0.32), 0.34, GOLD, "shell", 18)
-    sign.tube((0, 0, 0.78), (0.08, 0, 0.78), 0.25, GOLD, "shell", 18)
-    sign.box((0.06, 0, 1.18), (0.07, 0.1, 0.8), BRASS, "shell", 0.01)
-    sign.ball((0.06, 0, 1.6), (0.12, 0.16, 0.16), GOLD, "shell", 7)
-    insert(m, sign, 0, -deep / 2 - 0.12, 2.0, -90, size=0.75)
-    for x, y, z, turn in ((-2.6, -2.6, 0, 8), (-1.5, -2.7, 0, -6), (-2.1, -2.6, 0.66, 3), (2.4, -2.7, 0, 90), (1.6, -3.4, 0, 20)):
-        bale(m, x, y, z, turn)
-    for index, (x, y, turn) in enumerate(((-3.6, -3.6, 40), (-0.9, -4.1, 190), (3.7, -3.3, 120), (0.6, -4.6, 10))):
-        insert(m, sheep(f"flock_{index}", index % 2 == 0, WOOL), x, y, 0, turn, size=0.9 + rng.random() * 0.15)
+    # Two boilers in the yard, and the pipes that lead into the house.
+    for y in (-0.55, 1.05):
+        m.tube((-5.6, y, 0.95), (-3.7, y, 0.95), 0.66, COPPER, "metal", 20)
+        for x in (-5.6, -4.65, -3.72):
+            m.tube((x - 0.06, y, 0.95), (x + 0.06, y, 0.95), 0.71, BRASS, "shell", 20)
+        m.box((-5.2, y, 0.2), (0.3, 1.1, 0.4), BRICK_DARK, "cloth", 0.02)
+        m.box((-4.1, y, 0.2), (0.3, 1.1, 0.4), BRICK_DARK, "cloth", 0.02)
+        rod(m, [(-4.65, y, 1.6), (-4.65, y, 2.35), (-3.2, y, 2.35)], 0.14, STEEL, "metal", 10)
+        m.tube((-5.72, y, 0.95), (-5.66, y, 0.95), 0.3, GOLD, "shell", 16)
+        hoop(m, (-5.8, y, 0.95), 0.2, 0.03, RED, "paint", "x", 16, 5)
+    # A dial of gold over the door.
+    m.tube((0, -deep / 2 - 0.12, 2.55), (0, -deep / 2 - 0.2, 2.55), 0.46, GOLD, "shell", 24)
+    m.tube((0, -deep / 2 - 0.19, 2.55), (0, -deep / 2 - 0.23, 2.55), 0.38, CREAM, "paint", 24)
+    m.box((0.1, -deep / 2 - 0.25, 2.64), (0.3, 0.03, 0.05), RED, "paint", 0)
+    pipes(m, -1.9, -3.0, 6)
+    pipes(m, 2.7, -3.2, -14)
     figure(m, 1.0, -2.9, 0, 200, "3f8a78", "2c3340", 1, "2b1c14")
     return m
 
 
 def models():
     yield great_radar()
-    yield wool_mill()
+    yield boiler_house()

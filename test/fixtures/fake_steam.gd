@@ -6,7 +6,10 @@ extends RefCounted
 ## the same calls against a real Steam client.
 
 signal leaderboard_find_result(leaderboard_handle: int, found: int)
-signal leaderboard_score_uploaded(success: bool, this_handle: int, this_score: Dictionary)
+signal leaderboard_score_uploaded(success: int, this_handle: int, this_score: Dictionary)
+signal leaderboard_ugc_set(leaderboard_handle: int, result: int)
+signal file_share_result(result: int, handle: int, name: String)
+signal download_ugc_result(result: int, download_data: Dictionary)
 signal leaderboard_scores_downloaded(
 	message: String, leaderboard_handle: int, leaderboard_entries: Array
 )
@@ -24,6 +27,13 @@ var rich_presence: Dictionary[String, String] = {}
 var boards: PackedStringArray = PackedStringArray()
 ## Scores on all of them: steam id and points.
 var points: Dictionary[int, int] = {}
+## Files of the player by name, files everybody can load by handle, and the ones on the lines of the
+## boards by steam id.
+var files: Dictionary[String, PackedByteArray] = {}
+var shared: Dictionary[int, PackedByteArray] = {}
+var attached: Dictionary[int, int] = {}
+## False when the cloud of the player is full or switched off.
+var has_cloud: bool = true
 
 
 func steamInitEx(app_id: int = 0, _embed_callbacks: bool = false) -> Dictionary:
@@ -100,7 +110,35 @@ func uploadLeaderboardScore(
 ) -> void:
 	var before: int = points.get(ME, 0)
 	points[ME] = maxi(score, before) if keep_best else score
-	leaderboard_score_uploaded.emit(true, this_leaderboard, {})
+	var is_new: bool = points[ME] != before
+	leaderboard_score_uploaded.emit(1, this_leaderboard, {"score_changed": int(is_new)})
+
+
+func fileWrite(file: String, data: PackedByteArray, size: int = 0) -> bool:
+	if has_cloud:
+		files[file] = data.slice(0, size)
+	return has_cloud
+
+
+func fileShare(file: String) -> void:
+	var handle: int = 900 + shared.size()
+	shared[handle] = files[file]
+	file_share_result.emit(1, handle, file)
+
+
+func attachLeaderboardUGC(ugc_handle: int, this_leaderboard: int = 0) -> void:
+	attached[ME] = ugc_handle
+	leaderboard_ugc_set.emit(this_leaderboard, 1)
+
+
+func ugcDownload(content: int, _priority: int) -> void:
+	var result: int = 1 if shared.has(content) else 2
+	var size: int = shared[content].size() if result == 1 else 0
+	download_ugc_result.emit(result, {"handle": content, "size": size})
+
+
+func ugcRead(content: int, data_size: int, offset: int, _action: int) -> PackedByteArray:
+	return shared[content].slice(offset, offset + data_size)
 
 
 func downloadLeaderboardEntries(
@@ -114,5 +152,8 @@ func downloadLeaderboardEntries(
 		var id: int = ids[index]
 		var is_wanted: bool = id == ME if type == 1 else index + 1 >= start and index < end
 		if is_wanted:
-			entries.append({"score": points[id], "steam_id": id, "global_rank": index + 1})
+			var file: int = attached.get(id, -1)
+			var entry: Dictionary = {"score": points[id], "steam_id": id, "ugc_handle": file}
+			entry["global_rank"] = index + 1
+			entries.append(entry)
 	leaderboard_scores_downloaded.emit("", this_leaderboard, entries)

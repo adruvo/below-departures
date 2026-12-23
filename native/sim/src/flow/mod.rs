@@ -38,7 +38,6 @@ pub struct Flow<'a> {
     /// Ticks since the run started, never reset.
     pub clock: u32,
     /// What drops falls softly here.
-    pub padded: bool,
     /// Energy used, in units of one tick.
     pub energy: &'a mut u64,
     pub heat: &'a mut Heat,

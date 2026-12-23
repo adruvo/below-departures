@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://blhpduv7mkqx"
-path="res://.godot/imported/wool_mill.png-edb5edcb0d1f2c562f90976c7260eb62.ctex"
+uid="uid://bw8j34v8rsgvn"
+path="res://.godot/imported/boiler_house.png-51fcd7f0a50b76b8a28ae53b3ca87224.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/textures/works/wool_mill.png"
-dest_files=["res://.godot/imported/wool_mill.png-edb5edcb0d1f2c562f90976c7260eb62.ctex"]
+source_file="res://assets/textures/works/boiler_house.png"
+dest_files=["res://.godot/imported/boiler_house.png-51fcd7f0a50b76b8a28ae53b3ca87224.ctex"]
 
 [params]
 

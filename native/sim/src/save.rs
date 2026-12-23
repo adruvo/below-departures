@@ -202,7 +202,7 @@ impl World {
                 world.layout.own_parcel(id);
             }
         }
-        world.cover_tunnels();
+        world.alter_building();
         world.load_parts(save.parts)?;
         world.assemble_all();
         world.load_flights(save.now, &save.flights);

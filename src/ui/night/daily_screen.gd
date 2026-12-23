@@ -10,15 +10,21 @@ const PICTURE: Vector2 = Vector2(760.0, 214.0)
 
 ## What the till held in the evening, -1 before the day was played.
 var _score: int = -1
+## How it came there, for everybody who wants to look.
+var _plan: PackedByteArray
 var _date: int
 var _rows: VBoxContainer
+var _jury: DailyJury
 
 
-static func create(date: int, score: int = -1) -> DailyScreen:
+static func create(
+	date: int, score: int = -1, plan: PackedByteArray = PackedByteArray()
+) -> DailyScreen:
 	var screen: DailyScreen = DailyScreen.new()
 	screen.name = "DailyScreen"
 	screen._date = date
 	screen._score = score
+	screen._plan = plan
 	return screen
 
 
@@ -44,6 +50,9 @@ func _build() -> void:
 	var text: String = "DAILY_AGAIN" if _score >= 0 else "DAILY_PLAY"
 	var play: Button = Ui.button(foot, text, &"PrimaryButton", func() -> void: play_pressed.emit())
 	UiOverlay.focus(play)
+	_jury = DailyJury.create(_date)
+	_jury.judged.connect(_show_rows)
+	add_child(_jury)
 	Platform.backend.board_arrived.connect(_on_board)
 	_ask()
 
@@ -51,7 +60,7 @@ func _build() -> void:
 func _ask() -> void:
 	var board: String = Session.board_of(_date)
 	if _score >= 0:
-		Platform.backend.submit_score(board, _score)
+		Platform.backend.submit_score(board, _score, _plan)
 	if not Platform.backend.ask_for_board(board):
 		_say("DAILY_NO_BOARD")
 
@@ -71,12 +80,14 @@ func _say(text: String) -> void:
 
 
 func _on_board(board: String, rows: Array[Dictionary]) -> void:
-	if board != Session.board_of(_date):
-		return
-	if rows.is_empty():
-		_say("DAILY_EMPTY")
-		return
+	if board == Session.board_of(_date):
+		_jury.look_at(rows)
+
+
+func _show_rows(rows: Array[Dictionary], refused: int, is_over: bool) -> void:
 	Ui.clear(_rows)
+	if rows.is_empty() and is_over:
+		Ui.label(_rows, "DAILY_EMPTY", &"DimLabel")
 	for entry: Dictionary in rows:
 		var row: HBoxContainer = Ui.row(_rows, 16)
 		var is_me: bool = Fields.flag(entry, "is_me")
@@ -90,3 +101,8 @@ func _on_board(board: String, rows: Array[Dictionary]) -> void:
 		player.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		player.clip_text = true
 		Ui.label(row, Ui.money(Fields.whole(entry, "score")), &"MonoLabel", false)
+	if not is_over:
+		Ui.label(_rows, "DAILY_CHECKING", &"DimLabel")
+	elif refused > 0:
+		var left_out: String = tr("DAILY_REFUSED").format({"count": refused})
+		Ui.label(_rows, left_out, &"DimLabel", false)

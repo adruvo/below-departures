@@ -4,7 +4,6 @@
 use std::collections::BTreeMap;
 
 use crate::table::{Table, at, bare, flight, to_flight};
-use sim::Command;
 use sim::bag::BagKind;
 use sim::content::Content;
 use sim::event::{Event, Loss};
@@ -12,7 +11,6 @@ use sim::grid::{Area, Cell, Dir};
 use sim::node::PATIENCE_TICKS;
 use sim::part::PartKind;
 use sim::rule::Rule;
-use sim::works::{Gives, WorkDef};
 
 const BELT: PartKind = PartKind::Belt;
 
@@ -100,19 +98,6 @@ fn loop_table(content: Content) -> Table {
         at(PartKind::SorterExit, 8, 4, Dir::East).mirrored(true).with_rule(rule),
     ]);
     table
-}
-
-#[test]
-fn padding_lets_an_instrument_drop_softly() {
-    let mut content = only(BagKind::Instrument, 6);
-    let wool =
-        WorkDef { id: "wool".into(), cost: 0, after: None, choice: None, gives: Gives::Padding };
-    content.airport.works = vec![wool];
-    let mut table = loop_table(content);
-    table.world.apply(Command::Build { work: "wool".into() }).unwrap();
-    table.open();
-    table.run_day();
-    assert_eq!((table.delivered("PH"), table.lost()), (6, vec![]));
 }
 
 #[test]

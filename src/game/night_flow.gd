@@ -94,7 +94,7 @@ func open_demo_end() -> void:
 ## The day is all there is: what is in the till now is the score.
 func _open_daily() -> void:
 	var till: int = Fields.whole(_airport.sim.books(), "money")
-	var page: DailyScreen = DailyScreen.create(Session.date, till)
+	var page: DailyScreen = DailyScreen.create(Session.date, till, _airport.sim.plan_of_day())
 	page.play_pressed.connect(day_again_pressed.emit)
 	_open(page, menu_pressed.emit)
 

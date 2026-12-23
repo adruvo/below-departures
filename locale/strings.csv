@@ -681,7 +681,7 @@ WORK_CAROUSEL_TEXT,"Horses, boats and an organ that knows one song.","Kone, loď
 WORK_LIVERY_TRAM,Tram green,Električková zelená
 WORK_LIVERY_BRICK,Old brick,Stará tehla
 WORK_RADAR,New radar,Nový radar
-WORK_RADAR_TEXT,Sees through soup. The tower knows its gates twelve seconds sooner.,Vidí aj cez polievku. Veža pozná východy o dvanásť sekúnd skôr.
+WORK_RADAR_TEXT,Sees through soup. The tower knows its gates six seconds sooner.,Vidí aj cez polievku. Veža pozná východy o šesť sekúnd skôr.
 WORK_FLAP_BOARD,The big board,Veľká tabuľa
 WORK_FLAP_BOARD_TEXT,A tower of clattering letters. People miss flights to watch it.,Veža klapotajúcich písmen. Ľudia kvôli nej zmeškajú let.
 WORK_LIVERY_MOSS,Moss,Mach
@@ -936,8 +936,10 @@ WORK_UNDERPASS_TEXT,"One road goes below the floor. Where it ran, belts may cros
 WORK_BATTERIES,Batteries,Batérie
 WORK_BATTERIES_TEXT,They swallow a rush. The fuse holds three times as long before it gives up.,"Prehltnú každú špičku. Poistka vydrží trikrát dlhšie, kým to vzdá."
 WORK_GREAT_RADAR,The great radar,Veľký radar
-WORK_GREAT_RADAR_TEXT,Sees planes before they have taken off. Every late gate is called fifteen seconds sooner.,"Vidí lietadlá skôr, než vzlietnu. Každý neskorý východ sa dozvieš o pätnásť sekúnd skôr."
-WORK_WOOL_MILL,The wool mill,Vlnárska fabrika
-WORK_WOOL_MILL_TEXT,Wool under every slide and in every tray. Let the cellos fall.,Vlna pod každou špirálou a v každej vaničke. Violončelá môžu padať.
+WORK_GREAT_RADAR_TEXT,Sees planes before they have taken off. Every late gate is called eight seconds sooner.,"Vidí lietadlá skôr, než vzlietnu. Každý neskorý východ sa dozvieš o osem sekúnd skôr."
+WORK_BOILER_HOUSE,The boiler house,Kotolňa
+WORK_BOILER_HOUSE_TEXT,"The pipes over the first pier get a house of their own. Below, there is room for towers and carts.","Rúry nad prvým mólom dostanú vlastný dom. Pod nimi sa uvoľní miesto pre veže a vozíky."
 CAUSE_CIRCLE,The belts wait for each other,Pásy čakajú jeden na druhý
 REPAIR_CIRCLE,"They run in a circle and every one is full. Make them faster, or lead one stream out of it.","Idú dokola a všetky sú plné. Zrýchli ich, alebo jeden prúd z kruhu vyveď."
+DAILY_CHECKING,Every day is played again before it counts...,Každý deň si pred zápisom prehráme ešte raz...
+DAILY_REFUSED,"Left out, because no day ends like that: {count}","Vynechané, lebo tak sa deň skončiť nedá: {count}"

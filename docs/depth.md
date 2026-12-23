@@ -97,18 +97,18 @@ gate can meet a gate is tried, signs point to the new gates, and each hall is jo
 reader and belts as a player would do it. The best of all of them on the first days fulfils this
 much, every machine that wins in turn:
 
-| From | To | Contracts it fulfils | What stops it |
+| From, machine | To | Contracts it fulfils | What stops it |
 | --- | --- | --- | --- |
-| Costa Mirage | Old Harbour City | 0 of 13 | DeadEnd |
-| Costa Mirage | Old Harbour City | 0 of 13 | DeadEnd |
-| Old Harbour City | Fogmoor International | 0 of 15 | DeadEnd |
-| Old Harbour City | Fogmoor International | 1 of 15 | GateCut |
-| Fogmoor International | Dune Gate Hub | 0 of 17 | HallCut |
-| Fogmoor International | Dune Gate Hub | 0 of 17 | HallCut |
-| Dune Gate Hub | Aurora North | 1 of 15 | DeadEnd |
-| Dune Gate Hub | Aurora North | 0 of 15 | DeadEnd |
-| Aurora North | Meridian Intercontinental | 0 of 16 | HallCut |
-| Aurora North | Meridian Intercontinental | 0 of 16 | HallCut |
+| Costa Mirage, Trunk | Old Harbour City | 0 of 13 | a belt that ends in front of nothing |
+| Costa Mirage, Loop | Old Harbour City | 0 of 13 | a belt that ends in front of nothing |
+| Old Harbour City, Comb | Fogmoor International | 0 of 15 | a belt that ends in front of nothing |
+| Old Harbour City, Trunk | Fogmoor International | 1 of 15 | a gate no belt reaches |
+| Fogmoor International, Loop | Dune Gate Hub | 0 of 17 | a hall no belt leaves |
+| Fogmoor International, Hold | Dune Gate Hub | 0 of 17 | a hall no belt leaves |
+| Dune Gate Hub, Carts | Aurora North | 1 of 15 | a belt that ends in front of nothing |
+| Dune Gate Hub, Isles | Aurora North | 0 of 15 | a belt that ends in front of nothing |
+| Aurora North, Trunk | Meridian Intercontinental | 0 of 16 | a hall no belt leaves |
+| Aurora North, Carts | Meridian Intercontinental | 0 of 16 | a hall no belt leaves |
 
 As a control the same machine is copied into its own airport: there it must win everything, so the test does
 not succeed because copying is broken.
@@ -121,6 +121,10 @@ In `native/prover/tests/campaign/ideas.rs`:
 - The loop, the trunk and the comb alone each miss the goal at three or more of the airports 4 to 8.
 - No machine wins more than half of the airports 3 to 8, and each airport has at least two that win.
 - A layout copied from the airport before never reaches the goal.
+- No building work brings an old machine back: given away on the first night, none of the works that exclude
+  each other lets the comb, the trunk or the loop win where it lost. The first run of this test found three that
+  did (a radar of 12 seconds at Fogmoor, one of 15 and padded trays at Meridian).
+- Every medal is in reach of a machine that wins, and none of them takes all three in gold.
 
 In `contracts.rs`: every contract can be won, with whatever machine and whichever of the works that exclude
 each other. In `confused.rs`: when a winning machine is broken in one of 26 usual ways, the report names the

@@ -101,6 +101,15 @@ impl Layout {
         }
     }
 
+    /// The pipes at `index` are gone.
+    pub(crate) fn raise_ceiling(&mut self, airport: &Airport, index: usize) {
+        for cell in airport.low[index].cells() {
+            if let Some(index) = self.index(cell) {
+                self.low[index] = false;
+            }
+        }
+    }
+
     pub fn size(&self) -> (i16, i16) {
         (self.width, self.height)
     }

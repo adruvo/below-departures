@@ -165,8 +165,8 @@ are built at night, once, and nobody gives the money back. There is no "+10% spe
 | --- | --- | --- |
 | extension | one more gate, or a wing of the terminal with a second belt for a hall; an airline that waits for it asks for a contract | One more gate at Costa Mirage, the four wings of Meridian |
 | one-off machine | there is one of it, and it allows a machine that was not possible before | the used tower, the express cart |
-| service | crew, radar, power, batteries, padding: they change what the night plan has to allow for | the well of Aurora North |
-| way | belts may cross where a road was | the underpass of Dune Gate and Meridian |
+| service | crew, radar, power, batteries: they change what the night plan has to allow for | the well of Aurora North |
+| way | belts may cross where a road was, or tall machines stand where pipes hung | the underpass of Dune Gate and Meridian, the boiler house |
 | landmark | stands in the hall or outside for everybody to see, changes no number | the pool with a slide, the stages of the dome |
 | colours of the house | paint belts, rails, machines, vehicles and the edge of the roof; two for each airport | Lagoon and Coral at Costa Mirage |
 
@@ -178,10 +178,10 @@ are gone for this career. All of them stand in the world afterwards.
 | --- | --- | --- |
 | Costa Mirage | summer for the builders | one more gate, or an express cart |
 | Old Harbour City | heavy thing that fits down the harbour stairs | a goods lift, or a big scanner |
-| Fogmoor International | dry hill on the moor | a radar that hears the gates 12 seconds sooner, or one more gate |
+| Fogmoor International | dry hill on the moor | a radar that hears the gates 6 seconds sooner, or one more gate |
 | Dune Gate Hub | caravan with builders | a quicker loading crew, one more gate, or a way below one road |
 | Aurora North | ship before the ice closes | a warm well with 450 more power, or batteries that carry the fuse for 12 seconds |
-| Meridian Intercontinental | piece of land beside the runway | a way below the road, a radar for the whole country, or a wool mill that pads every drop |
+| Meridian Intercontinental | piece of land beside the runway | a way below the road, a radar for the whole country, or a boiler house: the pipes over the first pier are gone |
 
 At Meridian each of the three costs 90,000 and turns the finished machine into another one. Nobody can have
 all of them, so the last thing one saves up for is a decision and not a list.
@@ -329,7 +329,9 @@ once. After it Meridian stays open. The bot needs 24 to 28 days for it.
   the record. Medals no longer change then.
 - **Schedule of the day.** From the date everybody gets the same airport, six to nine contracts, all
   parts, all land and the same purse. Airlines pay and fine ten times as much; the money in the till in
-  the evening is the score. The first draft had usual pay: a machine costs more than a day brings, so
+  the evening is the score. A score stands on the board when its plan earns it: the orders of the whole day
+  are handed in with it, and every game that shows the board plays that day again before it shows the line.
+  The first draft had usual pay: a machine costs more than a day brings, so
   an empty hall won every date. The bot plays 24 dates as a test: at least 70% of the bags arrive, and it
   ends far ahead of an empty hall.
 - **Codes.** A blueprint or a whole airport as text (`BELOW1-...`) for a chat. A visitor may build with

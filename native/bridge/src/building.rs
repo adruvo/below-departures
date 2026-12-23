@@ -51,6 +51,14 @@ impl SimWorld {
         tunnels.map(|tunnel| u8::from(world.is_tunnel_covered(tunnel))).collect()
     }
 
+    /// Per low ceiling: 1 when its pipes are gone.
+    #[func]
+    fn raised_ceilings(&self) -> PackedByteArray {
+        let world = self.world();
+        let low = 0..world.content.airport.low.len() as u8;
+        low.map(|low| u8::from(world.is_ceiling_raised(low))).collect()
+    }
+
     /// Whether the great contract of this airport was on target once.
     #[func]
     fn has_star(&self) -> bool {

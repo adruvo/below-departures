@@ -40,8 +40,8 @@ pub enum Gives {
     Batteries { seconds: u32 },
     /// The road through the hall goes below the floor: belts may cross it.
     Bridge { tunnel: u8 },
-    /// Slides and trays are padded: nothing breaks any more when it drops.
-    Padding,
+    /// The pipes over a piece of the hall get a house of their own: tall machines fit in below.
+    Headroom { low: u8 },
     /// The tower knows the gates this many seconds sooner.
     Radar { seconds: u32 },
     /// Bags of connecting passengers are on the hatch this many seconds sooner.
@@ -103,6 +103,7 @@ impl Content {
                 }
                 Gives::Machine { part } => airport.most.contains_key(&part),
                 Gives::Bridge { tunnel } => usize::from(tunnel) < airport.tunnels.len(),
+                Gives::Headroom { low } => usize::from(low) < airport.low.len(),
                 Gives::Batteries { .. } => airport.power.is_some(),
                 _ => true,
             };
@@ -188,11 +189,10 @@ impl World {
             Gives::Bridge { tunnel } => {
                 self.layout.cover_tunnel(&self.content.airport, usize::from(tunnel));
             }
-            Gives::Stand { .. }
-            | Gives::Power { .. }
-            | Gives::Batteries { .. }
-            | Gives::Padding
-            | Gives::Look => {}
+            Gives::Headroom { low } => {
+                self.layout.raise_ceiling(&self.content.airport, usize::from(low));
+            }
+            Gives::Stand { .. } | Gives::Power { .. } | Gives::Batteries { .. } | Gives::Look => {}
         }
     }
 
@@ -279,21 +279,27 @@ impl World {
         PATIENCE + self.built().map(longer).sum::<u32>()
     }
 
-    /// Whether what drops falls softly.
-    pub(crate) fn is_padded(&self) -> bool {
-        self.built().any(|gives| gives == Gives::Padding)
-    }
-
     /// Whether the road through the hall runs below the floor.
     pub fn is_tunnel_covered(&self, tunnel: u8) -> bool {
         self.built().any(|gives| gives == Gives::Bridge { tunnel })
     }
 
-    /// The roads that go below the floor, for a layout that was just made.
-    pub(crate) fn cover_tunnels(&mut self) {
+    /// Whether the pipes over this piece of the hall are gone.
+    pub fn is_ceiling_raised(&self, low: u8) -> bool {
+        self.built().any(|gives| gives == Gives::Headroom { low })
+    }
+
+    /// Roads that go below the floor and pipes that are gone, for a layout that was just made.
+    pub(crate) fn alter_building(&mut self) {
         for gives in self.built().collect::<Vec<_>>() {
-            if let Gives::Bridge { tunnel } = gives {
-                self.layout.cover_tunnel(&self.content.airport, usize::from(tunnel));
+            match gives {
+                Gives::Bridge { tunnel } => {
+                    self.layout.cover_tunnel(&self.content.airport, usize::from(tunnel));
+                }
+                Gives::Headroom { low } => {
+                    self.layout.raise_ceiling(&self.content.airport, usize::from(low));
+                }
+                _ => {}
             }
         }
     }

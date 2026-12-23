@@ -122,7 +122,7 @@ func set_up(new_airport: Airport) -> void:
 	add_child(flight_marks)
 	flight_marks.set_up(airport)
 	add_child(ducts)
-	ducts.set_up(airport.low_ground())
+	ducts.set_up(airport)
 	add_child(tunnels)
 	tunnels.set_up(airport)
 	add_child(keepers)
@@ -147,6 +147,7 @@ func set_up(new_airport: Airport) -> void:
 	airport.happened.connect(_on_event)
 	airport.books_changed.connect(works.refresh)
 	airport.books_changed.connect(tunnels.refresh)
+	airport.books_changed.connect(ducts.refresh)
 	Events.setting_changed.connect(_on_setting_changed)
 	if airport.is_day():
 		_apron.restore(airport.sim.flights())

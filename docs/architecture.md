@@ -65,12 +65,20 @@ matter only to eyes and ears (a bag was read, an arm pushed) and carry a cell an
 
 **Saves.** `save_text` holds the whole world with a version and a fingerprint of the content.
 Saves from before the floors of milestone 2 keep the career: `old_save` pays the old machine back and
-starts at the night before the saved day. A replay is the seed and the list of commands; tests and bug reports use it.
+starts at the night before the saved day. A replay is the seed and the list of commands; tests and bug reports
+use it, and the board of the schedule: `daily::judge` plays the day of a stranger again and says what was in
+the till.
+
+**The building.** The airport file has `tunnels` (roads only a cart crosses), `low` (ceilings nothing tall fits
+under) and `power` (what the fuse holds, `fuse`). A work can take one of them away: `Layout` is altered when it is
+built and again after loading (`alter_building`). Works with the same `choice` exclude each other
+(`chosen_instead`).
 
 ## The bridge
 
 `SimWorld` in `native/bridge` takes and returns dictionaries and packed arrays. Plain serde types
-cross the border through `convert.rs`. A rule in there is in the wrong crate.
+cross the border through `convert.rs`. A rule in there is in the wrong crate. `Jury` plays plans of strangers
+in a thread of its own.
 
 ## The picture
 
@@ -244,7 +252,7 @@ careers: the one that is played lies open, the others wait on the "shelf" in the
 
 `Platform.backend` is a `PlatformBackend`: achievements, rich presence, store page. `PlatformFactory`
 picks `SteamBackend` when the GodotSteam extension is loaded and Steam answers, else `NullBackend`,
-which keeps achievements in a local file. See [steam-integration.md](steam-integration.md).
+which keeps achievements and the own scores in a local file. `SteamBoards` does the leaderboards. See [steam-integration.md](steam-integration.md).
 
 ## Tools in the game
 

@@ -425,7 +425,7 @@ readable, up to a largest size, and never cover each other, a panel or the edge 
 - The picture stands still in ordinary play: no camera shake, sway or freeze for anything (rule and
   its one exception in gdd.md). Celebrations and warnings move things in the world, never the camera.
 - Motion (`src/core/juice.gd`): pop 0.22 s with back ease from 0.8, punch 0.18 s, fades 0.2 s, slide
-  in 0.28 s cubic out; main menu slides in 0.4 s from 60 px left over a slowly swaying camera;
+  in 0.28 s cubic out; main menu slides in 0.4 s from 60 px left over an airport at work, seen by a camera that stands still;
   scene fades 0.22 s (half with reduced motion); report percentage counts up. Reduced motion makes
   pops and slides jump, keeps fades, stops the menu drift, the sign bounce and the flaps.
 - Controller: radial build menu (`radial_menu.gd`) with ACCENT wedge for the selection and name and

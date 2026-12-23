@@ -6,12 +6,10 @@ extends Node3D
 const SETTINGS_SCENE: PackedScene = preload("res://src/ui/settings/settings_screen.tscn")
 const SHOWCASE: String = "showcase.json"
 const SHOWCASE_AIRPORT: String = "puddleton"
-const TURN_SPEED: float = 0.55
 const VIEW_FROM: Vector2 = Vector2(9.0, 7.0)
 const DISTANCE: float = 46.0
+const YAW: float = 38.0
 const MENU_DRIVE: float = 0.4
-
-var _drift: float = 0.0
 
 @onready var _view: AirportView = $View
 @onready var _content: MarginContainer = %Content
@@ -31,6 +29,7 @@ var _drift: float = 0.0
 func _ready() -> void:
 	_view.set_up(_showcase())
 	_view.signs.is_wanted = false
+	_view.rig.look_at_cell(VIEW_FROM, DISTANCE, YAW)
 	_view.faults.is_wanted = false
 	_view.halls.is_wanted = false
 	_view.ground.show_prices(false)
@@ -53,10 +52,6 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_view.advance(delta)
-	if not Juice.reduced_motion:
-		_drift += delta * TURN_SPEED
-	var sway: float = sin(deg_to_rad(_drift * 6.0))
-	_view.rig.look_at_cell(VIEW_FROM + Vector2(sway * 1.5, 0.0), DISTANCE, 38.0 + sway * 9.0)
 	if not _view.airport.is_day():
 		_view.airport.sim.resume(ContentFiles.text(SHOWCASE))
 		_view.airport.refresh_look()

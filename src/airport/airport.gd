@@ -50,6 +50,11 @@ static func open(airport_id: String, sim_seed: int, saved: String = "") -> Airpo
 	return airport
 
 
+## An airport nobody plays, only its content.
+static func content_of(airport_id: String) -> SimWorld:
+	return _bare(airport_id).sim
+
+
 ## Where the schedule of a day is played.
 static func daily_id(date: int) -> String:
 	return SimWorld.daily_airport(date, GameConfig.AIRPORTS)
@@ -270,19 +275,22 @@ func court() -> Rect2:
 
 ## Rectangles of the lower floor where nothing tall can stand.
 func low_ground() -> Array:
-	return Fields.list(map, "low") if map.has("low") else []
+	return _without("low", sim.raised_ceilings())
 
 
 ## Rectangles of the lower floor where tractors drive and only carts get across.
 func tunnels() -> Array:
-	var open: Array = []
-	if map.has("tunnels"):
-		var covered: PackedByteArray = sim.covered_tunnels()
-		var all: Array = Fields.list(map, "tunnels")
-		for index: int in all.size():
-			if covered[index] == 0:
-				open.append(all[index])
-	return open
+	return _without("tunnels", sim.covered_tunnels())
+
+
+## The rectangles of a list in the airport file that no building work has done away with.
+func _without(list: String, gone: PackedByteArray) -> Array:
+	var all: Array = Fields.list(map, list) if map.has(list) else []
+	var left: Array = []
+	for index: int in all.size():
+		if gone[index] == 0:
+			left.append(all[index])
+	return left
 
 
 func stand_count() -> int:

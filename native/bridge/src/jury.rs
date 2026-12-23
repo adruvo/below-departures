@@ -1,0 +1,52 @@
+//! Plays the days of strangers again, next to the game: a day takes longer than a picture may.
+
+use std::sync::mpsc::{Receiver, TryRecvError, channel};
+use std::thread;
+
+use godot::prelude::*;
+use sim::daily;
+
+use crate::SimWorld;
+
+/// The day is still being played.
+const THINKING: i64 = -2;
+/// Nobody can have played it like this.
+const REFUSED: i64 = -1;
+
+/// Looks at one day after another. `hear` a plan, then ask for the `verdict` until there is one.
+#[derive(GodotClass)]
+#[class(init, base = RefCounted)]
+struct Jury {
+    answer: Option<Receiver<Option<u32>>>,
+}
+
+#[godot_api]
+impl Jury {
+    #[constant]
+    const THINKING: i64 = THINKING;
+    #[constant]
+    const REFUSED: i64 = REFUSED;
+
+    /// Starts to play a plan. `sim` has read the content of the airport of that date.
+    #[func]
+    fn hear(&mut self, sim: Gd<SimWorld>, date: i64, plan: PackedByteArray) {
+        let content = sim.bind().content.clone().expect("call read_content first");
+        let (tell, answer) = channel();
+        self.answer = Some(answer);
+        let plan = plan.to_vec();
+        thread::spawn(move || {
+            // Nobody listens any more when the page was closed.
+            let _ = tell.send(daily::judge(&content, date as u32, &plan));
+        });
+    }
+
+    /// What was in the till in the evening, REFUSED or THINKING.
+    #[func]
+    fn verdict(&mut self) -> i64 {
+        match self.answer.as_ref().map(Receiver::try_recv) {
+            Some(Ok(till)) => till.map_or(REFUSED, i64::from),
+            Some(Err(TryRecvError::Empty)) => THINKING,
+            Some(Err(TryRecvError::Disconnected)) | None => REFUSED,
+        }
+    }
+}

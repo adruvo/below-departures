@@ -39,7 +39,7 @@ impl Replay {
         }
         let mut world = World::new(content, self.seed);
         for (index, logged) in self.commands.iter().enumerate() {
-            advance(&mut world, logged.clock);
+            world.run_until(logged.clock);
             if world.clock != logged.clock {
                 return Err(ReplayError::OutOfTime(index));
             }
@@ -47,20 +47,21 @@ impl Replay {
                 .apply(logged.command.clone())
                 .map_err(|error| ReplayError::Refused(index, error))?;
         }
-        advance(&mut world, self.end);
+        world.run_until(self.end);
         Ok(world)
     }
 }
 
-fn advance(world: &mut World, clock: u32) {
-    while world.clock < clock && world.time == Time::Day {
-        world.step();
-        world.drain_events();
-        world.drain_motions();
-    }
-}
-
 impl World {
+    /// Lets the day run without anybody watching, to a tick or to its evening.
+    pub fn run_until(&mut self, clock: u32) {
+        while self.clock < clock && self.time == Time::Day {
+            self.step();
+            self.drain_events();
+            self.drain_motions();
+        }
+    }
+
     pub fn replay(&self) -> Replay {
         Replay {
             airport: self.content.airport.id.clone(),

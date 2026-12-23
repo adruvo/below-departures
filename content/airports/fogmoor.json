@@ -20,7 +20,7 @@
   ],
   "most": {"big_scanner": 0},
   "works": [
-    {"id": "radar", "cost": 9000, "choice": "hill", "gives": {"what": "radar", "seconds": 12}},
+    {"id": "radar", "cost": 9000, "choice": "hill", "gives": {"what": "radar", "seconds": 6}},
     {"id": "new_gate", "cost": 7000, "choice": "hill", "gives": {"what": "stand", "stand": 6}},
     {"id": "big_eye", "cost": 8000, "gives": {"what": "machine", "part": "big_scanner"}},
     {"id": "flap_board", "cost": 5000, "gives": {"what": "look"}},
@@ -31,7 +31,7 @@
     {"id": "livery_brass", "cost": 2500, "gives": {"what": "livery", "livery": 1}}
   ],
   "farewell": {"stamp": 8000, "land": 10000, "work": 15000},
-  "head_start": "radar",
+  "head_start": "big_eye",
   "sources": [
     {"cell": [0, 6], "dir": "east"},
     {"cell": [0, 16], "dir": "east"},

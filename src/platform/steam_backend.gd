@@ -13,13 +13,6 @@ const INIT_OK: int = 0
 const STORE_URL: String = "https://store.steampowered.com/app/%d"
 ## Steam sets this for a game it starts. Then the app id comes from Steam (full game, demo).
 const APP_ID_ENVIRONMENT: String = "SteamAppId"
-## Steam.LEADERBOARD_SORT_METHOD_DESCENDING and Steam.LEADERBOARD_DISPLAY_TYPE_NUMERIC
-const MOST_FIRST: int = 2
-const AS_NUMBER: int = 1
-## Steam.LEADERBOARD_DATA_REQUEST_GLOBAL and Steam.LEADERBOARD_DATA_REQUEST_GLOBAL_AROUND_USER
-const BEST: int = 0
-const AROUND_ME: int = 1
-const ROWS: int = 10
 
 ## Opens a web address when the overlay is not there. Tests replace it.
 var open_url: Callable = OS.shell_open
@@ -27,14 +20,7 @@ var open_url: Callable = OS.shell_open
 var _steam: Object
 var _app_id: int
 var _ready: bool = false
-## Leaderboards that Steam has opened, by name.
-var _handles: Dictionary[String, int] = {}
-## Scores that wait for their board to be opened.
-var _scores: Dictionary[String, int] = {}
-## Boards somebody wants to see.
-var _asked: Dictionary[String, bool] = {}
-## The best of a board, while the line of the player is still on its way.
-var _best: Dictionary[int, Array] = {}
+var _boards: SteamBoards
 
 
 func _init(steam_singleton: Object, app_id: int) -> void:
@@ -61,9 +47,8 @@ func initialize() -> bool:
 		print("Steam not used: %s" % str(result.get("verbal", "unknown")))
 		return false
 	_ready = true
-	_steam.connect("leaderboard_find_result", _on_board_found)
-	_steam.connect("leaderboard_score_uploaded", _on_score_uploaded)
-	_steam.connect("leaderboard_scores_downloaded", _on_scores_downloaded)
+	_boards = SteamBoards.new(_steam)
+	_boards.arrived.connect(board_arrived.emit)
 	return true
 
 
@@ -108,20 +93,16 @@ func is_achievement_unlocked(id: String) -> bool:
 	return false
 
 
-func submit_score(board: String, score: int) -> bool:
-	if not _ready:
-		return false
-	_scores[board] = score
-	_open_board(board)
-	return true
+func submit_score(board: String, score: int, plan: PackedByteArray) -> bool:
+	if _ready:
+		_boards.submit(board, score, plan)
+	return _ready
 
 
 func ask_for_board(board: String) -> bool:
-	if not _ready:
-		return false
-	_asked[board] = true
-	_open_board(board)
-	return true
+	if _ready:
+		_boards.ask(board)
+	return _ready
 
 
 func open_store_page() -> bool:
@@ -147,73 +128,3 @@ func set_rich_presence(key: String, value: String) -> bool:
 func clear_rich_presence() -> void:
 	if _ready:
 		_steam.call("clearRichPresence")
-
-
-func _open_board(board: String) -> void:
-	if _handles.has(board):
-		_serve(board)
-	else:
-		_steam.call("findOrCreateLeaderboard", board, MOST_FIRST, AS_NUMBER)
-
-
-func _on_board_found(handle: int, found: int) -> void:
-	if found == 0:
-		return
-	var board: String = _steam.call("getLeaderboardName", handle)
-	_handles[board] = handle
-	_serve(board)
-
-
-## First the score, then the list, so that the list holds the score.
-func _serve(board: String) -> void:
-	var handle: int = _handles[board]
-	if _scores.has(board):
-		var score: int = _scores[board]
-		_scores.erase(board)
-		_steam.call("uploadLeaderboardScore", score, true, PackedInt32Array(), handle)
-	elif _asked.has(board):
-		_asked.erase(board)
-		_steam.call("downloadLeaderboardEntries", 1, ROWS, BEST, handle)
-
-
-func _on_score_uploaded(_success: bool, handle: int, _score: Dictionary) -> void:
-	var board: Variant = _handles.find_key(handle)
-	if board != null:
-		_serve(str(board))
-
-
-## The best come first. When the player is not among them, their own line is asked for as well.
-func _on_scores_downloaded(_message: String, handle: int, entries: Array) -> void:
-	var board: Variant = _handles.find_key(handle)
-	if board == null:
-		return
-	var rows: Array[Dictionary] = _rows_of(entries)
-	if _best.has(handle):
-		var best: Array[Dictionary] = []
-		best.assign(_best[handle])
-		_best.erase(handle)
-		board_arrived.emit(str(board), best + rows)
-	elif rows.size() < ROWS or rows.any(func(row: Dictionary) -> bool: return row["is_me"]):
-		board_arrived.emit(str(board), rows)
-	else:
-		_best[handle] = rows
-		_steam.call("downloadLeaderboardEntries", 0, 0, AROUND_ME, handle)
-
-
-func _rows_of(entries: Array) -> Array[Dictionary]:
-	var me: int = _steam.call("getSteamID")
-	var rows: Array[Dictionary] = []
-	for entry: Dictionary in entries:
-		var who: int = entry["steam_id"]
-		(
-			rows
-			. append(
-				{
-					"rank": entry["global_rank"],
-					"name": _steam.call("getFriendPersonaName", who),
-					"score": entry["score"],
-					"is_me": who == me,
-				}
-			)
-		)
-	return rows
