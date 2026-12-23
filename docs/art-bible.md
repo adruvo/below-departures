@@ -314,6 +314,8 @@ What the floor asks must be read on the first evening, before anything is built.
 - **Road** (`TunnelView`): dark asphalt (454750) with a dashed line, kerbs in yellow and black, amber lamps in
   the kerb, a mouth of concrete at both ends. Tugs with two carts drive on it all day, one lane each way. The
   only dark strip across a pale floor: nobody takes it for floor. A belt over it is refused in red.
+- Express carts: a white rail on bows. All rails set their bows on the same lines, 6 fields apart, and one bow
+  stands for every rail within 2.4 fields of it. A bow for each rail made a fence that hid the belts below.
 - **Pipes** (`DuctView`): a bundle every nine fields and striped bars along the rim. They fade to a tenth while a
   part is in the hand.
 - **Fuse**: the gauge at the top has a groove that fills while the wires heat. When it goes, the lamps are out,

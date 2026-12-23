@@ -81,6 +81,7 @@ Added since:
   the world keep clear of each other, of panels and of the edge of the picture, tested in all airports
 
 - rails of carts side by side share their bows, so that the belts below them can be seen
+- no plan is called wrong before a day on which it loses nothing (`quiet.rs`)
 
 ## Milestone 3: a game that lasts
 
