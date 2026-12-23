@@ -29,7 +29,8 @@ class Board:
 	var below: MeshInstance3D
 	var words: Label3D
 	var closed: Label3D
-	## What it says: flight, phase, bags on board, colour, night, closed. Writing the same again would cost time.
+	## What it says: flight, phase, bags on board, colour, night, closed. The same is not
+	## written again, that would cost time.
 	var said: Array = []
 
 
