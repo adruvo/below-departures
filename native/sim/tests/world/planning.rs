@@ -4,6 +4,7 @@ use crate::table::{Table, at, bare, content, flight, to_flight};
 use sim::campaign::Books;
 use sim::cause::Cause;
 use sim::grid::{Cell, Dir};
+use sim::layout::Layout;
 use sim::part::{PartKind, PartSpec};
 use sim::planner;
 use sim::rates;
@@ -75,6 +76,51 @@ fn a_larger_loop_takes_the_place_of_the_old_one_and_keeps_its_exits() {
     assert_eq!((exit.dir, exit.exit_side().1), (Dir::West, Dir::North));
     assert_eq!(exit.rule(), Some(&rule));
     assert!(table.world.layout.part_at(Cell::new(12, 8)).is_none());
+}
+
+#[test]
+fn a_cart_turns_to_the_belts_at_both_ends() {
+    let mut table = Table::new(bare());
+    table.place(vec![at(BELT, 5, 9, Dir::North), at(BELT, 25, 2, Dir::North)]);
+    let (from, to) = (Cell::new(5, 8), Cell::new(25, 4));
+    let dirs = |layout: &Layout, turns: usize| -> Vec<Dir> {
+        planner::cart_between(layout, from, to, turns).iter().map(|spec| spec.dir).collect()
+    };
+    assert_eq!(dirs(&table.world.layout, 0), [Dir::North, Dir::North]);
+    assert_eq!(dirs(&table.world.layout, 1), [Dir::North, Dir::East], "the key turns the end");
+    let empty = Table::new(bare());
+    assert_eq!(dirs(&empty.world.layout, 0), [Dir::East, Dir::East]);
+}
+
+/// A snake is a flat loop with teeth: one drag for each tooth, from the edge as deep as it shall go.
+#[test]
+fn a_rectangle_over_the_edge_of_a_loop_leads_the_loop_around() {
+    for clockwise in [true, false] {
+        let mut table = Table::new(bare());
+        table.place(planner::ring(Cell::new(6, 3), Cell::new(13, 4), clockwise));
+        let exit = at(PartKind::SorterExit, 9, 3, if clockwise { Dir::East } else { Dir::West });
+        table.place(vec![exit.clone()]);
+        for x in [6, 8, 10, 12] {
+            let (from, to) = (Cell::new(x, 4), Cell::new(x + 1, 10));
+            let plan = planner::ring_over(&table.world.layout, from, to, clockwise);
+            assert_eq!(plan.remove, [], "both fields of the edge stay corners");
+            table.world.apply(Command::Edit { remove: plan.remove, place: plan.place }).unwrap();
+            assert_eq!(table.world.network.rings.len(), 1, "it is still one closed loop");
+        }
+        assert_eq!(table.world.network.rings[0].tiles.len(), 16 + 4 * 12);
+        assert_eq!(table.world.layout.part_at(Cell::new(9, 3)).unwrap().spec, exit);
+        // Inwards as well: the wide middle of a tooth is taken out.
+        let plan =
+            planner::ring_over(&table.world.layout, Cell::new(20, 3), Cell::new(26, 9), clockwise);
+        table.world.apply(Command::Edit { remove: plan.remove, place: plan.place }).unwrap();
+        let plan =
+            planner::ring_over(&table.world.layout, Cell::new(22, 9), Cell::new(24, 6), clockwise);
+        assert_eq!(plan.remove, [Cell::new(23, 9)]);
+        table.world.apply(Command::Edit { remove: plan.remove, place: plan.place }).unwrap();
+        let sizes: Vec<usize> =
+            table.world.network.rings.iter().map(|ring| ring.tiles.len()).collect();
+        assert!(sizes.contains(&(24 + 6)), "{sizes:?}");
+    }
 }
 
 #[test]

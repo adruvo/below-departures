@@ -123,6 +123,16 @@ func test_pointing_without_a_tool_selects_or_offers_land() -> void:
 	assert_array(offered).is_equal([1])
 
 
+func test_a_second_click_on_a_sign_means_the_field_below_it() -> void:
+	_tool.point_at(Vector2i(5, 5))
+	_tool.look_at_part(Vector2i(4, 5))
+	assert_that(Fields.cell(_selected)).is_equal(Vector2i(4, 5))
+	_tool.look_at_part(Vector2i(4, 5))
+	assert_str(str(_selected["kind"])).is_equal("reader")
+	_tool.look_at_part(Vector2i(4, 5))
+	assert_that(Fields.cell(_selected)).is_equal(Vector2i(4, 5))
+
+
 func test_configure_changes_a_rule() -> void:
 	_tool.take_part("diverter")
 	_tool.point_at(Vector2i(4, 9))

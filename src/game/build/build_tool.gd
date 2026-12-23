@@ -49,6 +49,8 @@ var _start: Vector2i = NOWHERE
 var _across_first: bool = true
 var _bend_is_set: bool = false
 var _stamp: Array = []
+## The part of the sign that was clicked last.
+var _sign_cell: Vector2i = NOWHERE
 var _stamp_anchor: Vector2i
 var _turns: int = 0
 
@@ -103,6 +105,7 @@ func cancel() -> void:
 		is_dragging = false
 		_plan()
 	elif mode == Mode.SELECT:
+		_sign_cell = NOWHERE
 		selected.emit({})
 	else:
 		put_away()
@@ -138,6 +141,7 @@ func point_at(new_cell: Vector2i) -> void:
 func press() -> void:
 	match mode:
 		Mode.SELECT:
+			_sign_cell = NOWHERE
 			var parcel: int = _airport.parcel_for_sale(cell)
 			var part: Dictionary = _airport.sim.part_at(cell)
 			selected.emit(_beside(cell) if part.is_empty() else part)
@@ -154,9 +158,14 @@ func press() -> void:
 			_plan()
 
 
-## Looks at the part a sign speaks about.
+## Looks at the part a sign speaks about. A second click on the same sign means the field below it.
 func look_at_part(at: Vector2i) -> void:
-	selected.emit(_airport.sim.part_at(at))
+	var is_again: bool = at == _sign_cell
+	_sign_cell = NOWHERE if is_again else at
+	if is_again:
+		press()
+	else:
+		selected.emit(_airport.sim.part_at(at))
 
 
 ## The box of a diverter or exit stands on the field next to it: a click there means the machine.

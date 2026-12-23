@@ -5,14 +5,18 @@ extends RefCounted
 const DIRS: PackedStringArray = ["east", "south", "west", "north"]
 ## Parts that turn to the belt beside them. They come last, when all belts are there.
 const SIDED: PackedStringArray = ["diverter", "scanner", "sorter_exit"]
+const STEPS: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]
 const RING: String = "sorter_track"
 const EXIT: String = "sorter_exit"
+const CART: String = "cart_start"
+const CART_END: String = "cart_end"
 const MENDING_DISTANCE: float = 30.0
 const PLANNING_DISTANCE: float = 88.0
 const FARTHEST: float = 150.0
 ## Nobody clicks closer to the edge of the screen.
 const SCREEN_EDGE: float = 8.0
 const Driver: GDScript = preload("res://tools/driver.gd")
+const RingDrags := preload("res://tools/ring_drags.gd")
 
 var _driver: Driver
 var _game: Game
@@ -87,6 +91,10 @@ func _build_floor(parts: Array) -> void:
 					parts.append(exit)
 		kinds[EXIT] = exits
 		kinds.erase(RING)
+	var carts: Array = kinds.get(CART, [])
+	var ends: Array = kinds.get(CART_END, [])
+	kinds.erase(CART)
+	kinds.erase(CART_END)
 	var order: Array[String] = kinds.keys()
 	order.sort_custom(
 		func(one: String, other: String) -> bool: return one not in SIDED and other in SIDED
@@ -95,6 +103,11 @@ func _build_floor(parts: Array) -> void:
 		kinds[kind].sort_custom(_turns_before)
 		for part: Dictionary in kinds[kind]:
 			await _place(part)
+	# Stations turn to the belts beside them, so carts are the last.
+	for start: Dictionary in carts:
+		var goal: Vector2i = Fields.cell({"cell": Fields.group(start, "config")["partner"]})
+		var end: Dictionary = ends.filter(_stands_at.bind(goal))[0]
+		await _draw_cart(start, end)
 	_game.tool.put_away()
 	for part: Dictionary in parts:
 		await _set_lead(part)
@@ -171,13 +184,21 @@ func _is_under_the_bar() -> bool:
 	return maxf(screen(Vector2i(0, size.y)).y, screen(size).y) > bar
 
 
-## Where a field is on the screen, after a look at it if a panel lies over it.
+## Where a field is on the screen, after a look at it if a panel or the sign of another part lies
+## over it.
 func _reach(cell: Vector2i) -> Vector2:
 	if _is_covered(screen(cell)):
-		_game.view.rig.look_at_cell(Vector2(Floors.flat(cell)), PLANNING_DISTANCE, 20.0)
-		_game.view.rig.cut()
-		await _driver.frames(2)
+		await _look_at(cell, PLANNING_DISTANCE)
+	var sign: Vector2i = _game.view.cell_of_sign(screen(cell))
+	if _game.tool.mode == BuildTool.Mode.SELECT and sign not in [FloatingSign.NOTHING, cell]:
+		await _look_at(cell, MENDING_DISTANCE)
 	return screen(cell)
+
+
+func _look_at(cell: Vector2i, distance: float) -> void:
+	_game.view.rig.look_at_cell(Vector2(Floors.flat(cell)), distance, 20.0)
+	_game.view.rig.cut()
+	await _driver.frames(2)
 
 
 func _is_covered(at: Vector2) -> bool:
@@ -234,6 +255,10 @@ static func _stands_with(one: Dictionary, other: Dictionary) -> bool:
 	return Fields.cell(one) == Fields.cell(other)
 
 
+static func _stands_at(part: Dictionary, cell: Vector2i) -> bool:
+	return Fields.cell(part) == cell
+
+
 func _standing_rings() -> Dictionary[Vector2i, Dictionary]:
 	var there: Dictionary[Vector2i, Dictionary] = {}
 	var floor: Rect2i = Rect2i(Vector2i.ZERO, _game.airport.size)
@@ -243,20 +268,34 @@ func _standing_rings() -> Dictionary[Vector2i, Dictionary]:
 	return there
 
 
-## The sorter is one drag from corner to corner. Its exits come later, on top of it. Returns those
-## that the drag took away.
+## A loop is drawn anew: what stands of it goes first, then come a rectangle and a drag for every
+## bend. Its exits come later, on top of it. Returns those that stood there before.
 func _draw_ring(tracks: Array) -> Array:
 	var before: Dictionary[Vector2i, Dictionary] = _standing_rings()
-	var area: Rect2i = BuildTool.bounds_of(tracks)
-	var clockwise: bool = true
+	var steps: Dictionary[Vector2i, Vector2i] = {}
+	var exits: Array = []
 	for part: Dictionary in tracks:
-		if Fields.cell(part).y == area.position.y and part["dir"] in ["east", "west"]:
-			clockwise = part["dir"] == "east"
-	if _game.tool.kind != RING:
-		await _driver.press(_game.hud().bar.button_of(RING))
-	if _game.tool.mirror == clockwise:
+		var cell: Vector2i = Fields.cell(part)
+		steps[cell] = cell + STEPS[DIRS.find(str(part["dir"]))]
+		if not before.has(cell):
+			continue
+		if part["kind"] == EXIT:
+			exits.append(part)
+		await _driver.move(await _reach(cell))
+		await _driver.key(KEY_DELETE)
+	await _driver.press(_game.hud().bar.button_of(RING))
+	if _game.tool.mirror == RingDrags.is_clockwise(steps):
 		await _driver.key(KEY_F)
-	# The whole ring has to be in the picture, clear of the panels.
+	for area: Rect2i in RingDrags.of(steps):
+		var last: Vector2i = area.end - Vector2i.ONE
+		await _see(area)
+		var from: Vector2 = screen(area.position)
+		await _driver.drag(PackedVector2Array([from, from.lerp(screen(last), 0.5), screen(last)]))
+	return exits
+
+
+## Moves the camera so that a whole area is in the picture, clear of the panels.
+func _see(area: Rect2i) -> void:
 	var last: Vector2i = area.end - Vector2i.ONE
 	var distance: float = PLANNING_DISTANCE
 	_look_down(_game.view.rig, Vector2(area.get_center()), distance)
@@ -264,14 +303,23 @@ func _draw_ring(tracks: Array) -> Array:
 		distance += 4.0
 		_look_down(_game.view.rig, Vector2(area.get_center()), distance)
 	await _driver.frames(2)
-	var from: Vector2 = screen(area.position)
-	var to: Vector2 = screen(last)
-	await _driver.drag(PackedVector2Array([from, from.lerp(to, 0.5), to]))
-	return before.values().filter(
-		func(part: Dictionary) -> bool:
-			var now: Dictionary = _game.airport.sim.part_at(Fields.cell(part))
-			return part["kind"] == EXIT and now.get("kind") == RING
-	)
+
+
+## One drag from where bags get on to where they get off. The key turns the second station.
+func _draw_cart(start: Dictionary, end: Dictionary) -> void:
+	var from: Vector2i = Fields.cell(start)
+	var to: Vector2i = Fields.cell(end)
+	if _game.tool.kind != CART:
+		await _driver.press(_game.hud().bar.button_of(CART))
+	await _see(Rect2i(from, Vector2i.ZERO).expand(to).grow_individual(0, 0, 1, 1))
+	await _driver.move(screen(from))
+	await _driver.button(true)
+	await _driver.move(screen(to))
+	for turn: int in DIRS.size():
+		if _game.tool.plan.size() < 2 or _game.tool.plan[1]["dir"] == end["dir"]:
+			break
+		await _driver.key(KEY_R)
+	await _driver.button(false)
 
 
 static func _lead_of(part: Dictionary) -> int:

@@ -68,7 +68,8 @@ impl SimWorld {
     /// Both stations of an express cart.
     #[func]
     fn plan_cart(&self, from: Vector2i, to: Vector2i, turns: i64) -> Array<Variant> {
-        hand_over(planner::cart(cell(from), cell(to), turns as usize))
+        let layout = &self.world().layout;
+        hand_over(planner::cart_between(layout, cell(from), cell(to), turns as usize))
     }
 
     /// Where bags get into the machines of a plan and where they leave them: four numbers for each

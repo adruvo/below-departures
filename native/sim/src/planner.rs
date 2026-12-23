@@ -103,7 +103,7 @@ fn start_on(layout: &Layout, kind: PartKind, spec: &PartSpec, dir: Dir) -> Optio
     (!leads_on && sideways).then(|| PartSpec::new(kind, spec.cell, dir))
 }
 
-/// A loop that is drawn over an old one takes its place.
+/// A loop that is drawn over an old one takes its place, or leads a stretch of it around.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct RingPlan {
     /// What is left of the old loop.
@@ -114,23 +114,73 @@ pub struct RingPlan {
 /// The loop of [`ring`]. Exits of an old loop that still lie on it stay, with their rules.
 pub fn ring_over(layout: &Layout, a: Cell, b: Cell, clockwise: bool) -> RingPlan {
     let mut place = ring(a, b, clockwise);
+    if let Some(bend) = bend(layout, a, b) {
+        return bend;
+    }
     let mut old: BTreeSet<Cell> = BTreeSet::new();
     for spec in &mut place {
-        let Some(part) = layout.part_at(spec.cell).filter(|part| part.spec.kind.is_track()) else {
+        if track_at(layout, spec.cell).is_none() {
             continue;
-        };
-        old.extend(connected_track(layout, spec.cell));
-        if part.spec.kind == PartKind::SorterExit {
-            let side = part.spec.exit_side().1;
-            let is_beside = side != spec.dir && side != spec.dir.back();
-            if is_beside {
-                let exit = PartSpec { dir: spec.dir, ..part.spec.clone() };
-                *spec = exit.mirrored(side == spec.dir.left());
-            }
         }
+        old.extend(connected_track(layout, spec.cell));
+        keep_exit(layout, spec);
     }
     let new: BTreeSet<Cell> = place.iter().map(|spec| spec.cell).collect();
     RingPlan { remove: old.difference(&new).copied().collect(), place }
+}
+
+/// A rectangle over a straight stretch of a loop leads the loop along its other three sides. That is
+/// how one loop gets long: tooth by tooth.
+fn bend(layout: &Layout, a: Cell, b: Cell) -> Option<RingPlan> {
+    let sides = ring(a, b, true).into_iter().map(|spec| spec.cell);
+    let shared: BTreeSet<Cell> = sides.filter(|cell| track_at(layout, *cell).is_some()).collect();
+    let dir_of = |cell: Cell| track_at(layout, cell).map(|spec| spec.dir);
+    let mut starts = shared.iter().filter(|cell| {
+        let follows = |other: &Cell| dir_of(*other).is_some_and(|dir| other.step(dir) == **cell);
+        !shared.iter().any(follows)
+    });
+    let (first, None) = (*starts.next()?, starts.next()) else { return None };
+    let dir = dir_of(first)?;
+    let last = first.offset(dir, shared.len() as i16 - 1);
+    let is_straight = (0..shared.len() as i16 - 1)
+        .map(|step| first.offset(dir, step))
+        .all(|cell| shared.contains(&cell) && dir_of(cell) == Some(dir));
+    if shared.len() < 2 || !is_straight || !shared.contains(&last) {
+        return None;
+    }
+    // Of both ways round, the one that does not begin along the old track.
+    let around = [true, false].into_iter().find_map(|clockwise| {
+        let mut sides = ring(a, b, clockwise);
+        let at = sides.iter().position(|spec| spec.cell == first)?;
+        sides.rotate_left(at);
+        (sides[0].dir != dir).then_some(sides)
+    })?;
+    let mut place: Vec<PartSpec> =
+        around.into_iter().take_while(|spec| spec.cell != last).collect();
+    keep_exit(layout, &mut place[0]);
+    // The old track goes on here, but an exit back into the new bend would be none.
+    let end = track_at(layout, last)?;
+    let comes_from = place[place.len() - 1].dir.back();
+    if end.kind == PartKind::SorterExit && end.exit_side().1 == comes_from {
+        place.push(PartSpec::new(PartKind::SorterTrack, last, end.dir));
+    }
+    let remove = shared.into_iter().filter(|cell| *cell != first && *cell != last).collect();
+    Some(RingPlan { remove, place })
+}
+
+fn track_at(layout: &Layout, cell: Cell) -> Option<&PartSpec> {
+    layout.part_at(cell).map(|part| &part.spec).filter(|spec| spec.kind.is_track())
+}
+
+/// An exit that stands where new track comes stays on it, if the new track passes its side.
+fn keep_exit(layout: &Layout, spec: &mut PartSpec) {
+    let exit = track_at(layout, spec.cell).filter(|old| old.kind == PartKind::SorterExit);
+    let Some(exit) = exit else { return };
+    let side = exit.exit_side().1;
+    if side != spec.dir && side != spec.dir.back() {
+        let exit = PartSpec { dir: spec.dir, ..exit.clone() };
+        *spec = exit.mirrored(side == spec.dir.left());
+    }
 }
 
 /// All track that one can get to from `start`, forwards or backwards.
@@ -225,10 +275,17 @@ fn arrival(layout: &Layout, belt: &PartSpec, kind: PartKind) -> Option<Dir> {
 }
 
 fn towards_its_feeder(layout: &Layout, spec: PartSpec) -> PartSpec {
-    let turned =
-        |turns: usize| PartSpec { dir: Dir::from_index(spec.dir.index() + turns), ..spec.clone() };
     let is_fed = |spec: &PartSpec| spec.entries().iter().any(|port| layout.feeder(*port).is_some());
-    (0..4).map(turned).find(is_fed).unwrap_or(spec)
+    turned_until(spec, is_fed)
+}
+
+/// Turned to the right as often as it takes, or not at all when no way is right.
+fn turned_until(spec: PartSpec, is_right: impl Fn(&PartSpec) -> bool) -> PartSpec {
+    (0..4).map(|turns| turned(&spec, turns)).find(is_right).unwrap_or(spec)
+}
+
+fn turned(spec: &PartSpec, turns: usize) -> PartSpec {
+    PartSpec { dir: Dir::from_index(spec.dir.index() + turns), ..spec.clone() }
 }
 
 /// A slide starts upstairs, whichever floor the player looks at.
@@ -252,6 +309,17 @@ pub fn cart(from: Cell, to: Cell, turns: usize) -> Vec<PartSpec> {
         ..PartSpec::new(kind, cell, dir)
     };
     vec![station(PartKind::CartStart, from, dir, to), station(PartKind::CartEnd, to, turned, from)]
+}
+
+/// The stations of [`cart`] for belts that are there already: the first one takes bags from the belt
+/// that leads to it, the second one hands them to a belt or gate beside it. `turns` turns that one.
+pub fn cart_between(layout: &Layout, from: Cell, to: Cell, turns: usize) -> Vec<PartSpec> {
+    let mut stations = cart(from, to, 0).into_iter();
+    let (Some(start), Some(end)) = (stations.next(), stations.next()) else { return Vec::new() };
+    let is_awaited =
+        |spec: &PartSpec| spec.exits().iter().any(|port| layout.taker(*port).is_some());
+    let end = turned(&turned_until(end, is_awaited), turns);
+    vec![towards_its_feeder(layout, start), end]
 }
 
 /// Copies parts so that `anchor` lands on `target`, turned right `turns` times around it. A part

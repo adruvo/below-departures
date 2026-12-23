@@ -202,6 +202,13 @@ stamp, a piece of land, or a machine that already stands there on the first morn
 - **A till that is empty is not the end.** The town lends enough for a plain machine and keeps the next stamp.
 - **Keys stay.** A part has the same key for the whole career. X is the eraser, Delete takes away the one
   part under the pointer. A click on a sign counts for the part it talks about.
+- **Long loops are drawn tooth by tooth.** A rectangle is a loop, and a second rectangle over a straight
+  piece of its edge leads the loop around, outwards or inwards. So everything the solver bot builds can be
+  drawn by hand (`ring_drags_test.gd`). A larger rectangle still takes the place of the old loop.
+- **Carts look for their belts.** One drag builds both stations: the first one turns to the belt that leads
+  to it, the second one to the belt or gate that waits for it, and R turns that one.
+- **A sign does not hide a machine.** A click on a sign shows the machine it speaks about, a second click the
+  one that lies below the sign.
 - **Three careers** stand side by side in the main menu. Blueprints belong to all of them.
 - Whoever leaves in the middle of the first lesson finds it again where the machine stands.
 - No panel ever leaves the picture: what does not fit is drawn smaller as a whole (`FitBox`), tested in

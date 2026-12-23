@@ -116,7 +116,7 @@ func _left(button: InputEventMouseButton) -> void:
 		_tool.release()
 
 
-## A sign stands for the machine below it.
+## A sign stands for the machine it speaks about.
 func _look(at: Vector2) -> void:
 	var cell: Vector2i = _view.cell_of_sign(at)
 	if cell == FloatingSign.NOTHING:
