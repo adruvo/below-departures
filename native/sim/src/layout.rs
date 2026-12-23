@@ -37,6 +37,7 @@ pub struct Layout {
     owned: Vec<bool>,
     warm: Vec<bool>,
     low: Vec<bool>,
+    tunnel: Vec<bool>,
     cells: Vec<Option<PartId>>,
     parts: Vec<Option<Part>>,
     free: Vec<PartId>,
@@ -54,6 +55,7 @@ impl Layout {
             owned: airport.parcels.iter().map(|parcel| parcel.cost == 0).collect(),
             warm: vec![false; size],
             low: vec![false; size],
+            tunnel: vec![false; size],
             cells: vec![None; size],
             parts: Vec::new(),
             free: Vec::new(),
@@ -65,7 +67,7 @@ impl Layout {
                 }
             }
         }
-        for cell in airport.solid.iter().flat_map(|area| area.cells()) {
+        for cell in airport.solid.iter().chain(&airport.tunnels).flat_map(|area| area.cells()) {
             if let Some(index) = layout.index(cell) {
                 layout.ground[index] = Ground::Solid;
             }
@@ -75,12 +77,28 @@ impl Layout {
                 layout.low[index] = true;
             }
         }
+        for cell in airport.tunnels.iter().flat_map(|area| area.cells()) {
+            if let Some(index) = layout.index(cell) {
+                layout.tunnel[index] = true;
+            }
+        }
         for cell in airport.warm.iter().flat_map(|area| area.cells()) {
             if let Some(index) = layout.index(cell) {
                 layout.warm[index] = true;
             }
         }
         layout
+    }
+
+    /// The road at `index` goes below the floor: its fields belong to the land around them.
+    pub(crate) fn cover_tunnel(&mut self, airport: &Airport, index: usize) {
+        for cell in airport.tunnels[index].cells() {
+            let parcel = airport.parcels.iter().rposition(|parcel| parcel.area.contains(cell));
+            let Some((index, parcel)) = self.index(cell).zip(parcel) else { continue };
+            self.tunnel[index] = false;
+            let is_rock = airport.solid.iter().any(|area| area.contains(cell));
+            self.ground[index] = if is_rock { Ground::Solid } else { Ground::Parcel(parcel as u8) };
+        }
     }
 
     pub fn size(&self) -> (i16, i16) {
@@ -118,6 +136,11 @@ impl Layout {
             Ground::Solid => false,
             Ground::Parcel(id) => self.owned[id as usize],
         })
+    }
+
+    /// Tractors drive here.
+    pub fn is_tunnel(&self, cell: Cell) -> bool {
+        self.index(cell).is_some_and(|index| self.tunnel[index])
     }
 
     /// A heated grate is in the floor here.

@@ -62,6 +62,8 @@ pub enum Cause {
     Opened,
     /// Bags that missed their plane have no way out and take the room of the others.
     MissedBags,
+    /// Belts in a circle, each of them full and waiting for the next one.
+    Circle,
     /// Every tray of a loop is taken.
     RingFull,
     /// An exit has no room when its bags come by, so they go round once more.
@@ -76,12 +78,14 @@ pub enum Cause {
     TooEarly,
     /// The motor of a belt is broken.
     Motor,
+    /// More ran at once than the building has power for, and everything stood in the dark.
+    FuseBlown,
     /// Nothing held the bag up. It came down too late for a way this long.
     LongWay,
 }
 
 impl Cause {
-    pub const ALL: [Cause; 28] = [
+    pub const ALL: [Cause; 30] = [
         Cause::HallCut,
         Cause::GateClosed,
         Cause::GateCut,
@@ -102,6 +106,7 @@ impl Cause {
         Cause::Upset,
         Cause::Opened,
         Cause::MissedBags,
+        Cause::Circle,
         Cause::RingFull,
         Cause::ExitFull,
         Cause::TooSlow,
@@ -109,6 +114,7 @@ impl Cause {
         Cause::RackFull,
         Cause::TooEarly,
         Cause::Motor,
+        Cause::FuseBlown,
         Cause::LongWay,
     ];
 
@@ -206,7 +212,12 @@ impl Waits {
 
     /// The wait that made the bag late, if one of them took so long.
     pub fn worst(&self, least: u32) -> Option<Wait> {
-        self.broke(least).or(self.busy.filter(|wait| wait.ticks >= least))
+        self.broke(least).or(self.was_busy(least))
+    }
+
+    /// The longest wait because there was too much to do.
+    pub(crate) fn was_busy(&self, least: u32) -> Option<Wait> {
+        self.busy.filter(|wait| wait.ticks >= least)
     }
 
     pub(crate) fn broke(&self, least: u32) -> Option<Wait> {

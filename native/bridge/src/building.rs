@@ -2,17 +2,25 @@
 
 use godot::prelude::*;
 use sim::part::PartKind;
+use sim::units::TICKS_PER_SECOND;
 
 use crate::SimWorld;
 
 #[godot_api(secondary)]
 impl SimWorld {
-    /// Power the machine takes and the most the building gives. The second is 0 where that does
-    /// not matter.
+    /// The fuse of the building: `limit`, 0 where power does not matter, `draw` and `peak` of the day,
+    /// `heat` in thousandths of what it takes, `dark` seconds until the light is back.
     #[func]
-    fn power(&self) -> Vector2i {
+    fn fuse(&self) -> VarDictionary {
         let world = self.world();
-        Vector2i::new(world.power() as i32, world.power_limit().unwrap_or(0) as i32)
+        let limit = world.power_limit().unwrap_or(0);
+        vdict! {
+            "limit" => i64::from(limit),
+            "draw" => i64::from(world.fuse.draw),
+            "peak" => i64::from(world.fuse.peak),
+            "heat" => i64::from(world.fuse.heat_permille(limit, world.fuse_patience())),
+            "dark" => f64::from(world.fuse.dark) / f64::from(TICKS_PER_SECOND),
+        }
     }
 
     /// How many more of a kind may be built, -1 for as many as fit.
@@ -27,6 +35,20 @@ impl SimWorld {
     #[func]
     fn has_work(&self, id: GString) -> bool {
         self.world().has_work(&id.to_string())
+    }
+
+    /// The work that was built where `id` could have stood, "" while its site is free.
+    #[func]
+    fn chosen_instead(&self, id: GString) -> GString {
+        self.world().chosen_instead(&id.to_string()).map_or_else(GString::new, |w| (&w.id).into())
+    }
+
+    /// Per road through the hall: 1 when it goes below the floor.
+    #[func]
+    fn covered_tunnels(&self) -> PackedByteArray {
+        let world = self.world();
+        let tunnels = 0..world.content.airport.tunnels.len() as u8;
+        tunnels.map(|tunnel| u8::from(world.is_tunnel_covered(tunnel))).collect()
     }
 
     /// Whether the great contract of this airport was on target once.

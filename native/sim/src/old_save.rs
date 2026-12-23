@@ -1,8 +1,8 @@
 //! Saves from before the floors were redrawn. What was built then does not fit into the building
 //! any more, so the career goes on from the night before the saved day with an empty floor and
-//! the full price of the old machine in the till.
+//! the full price of the old machine in the till. The shop may sell other parts now, so all stamps
+//! come back as well.
 
-use std::collections::BTreeSet;
 use std::sync::Arc;
 
 use serde::Deserialize;
@@ -13,7 +13,7 @@ use crate::part::PartKind;
 use crate::save::LoadError;
 use crate::world::World;
 
-/// The parts of version 1 that still mean something.
+/// What of an older version still means something.
 #[derive(Deserialize)]
 pub(crate) struct OldSave {
     airport: String,
@@ -29,7 +29,6 @@ struct OldBooks {
     day: u32,
     money: u32,
     stamps: u32,
-    parts: BTreeSet<PartKind>,
     groups: Vec<usize>,
     signed: Vec<OldSigned>,
     finished: bool,
@@ -63,9 +62,7 @@ pub(crate) fn load(content: Arc<Content>, save: OldSave) -> Result<World, LoadEr
     let books = &mut world.books;
     books.day = save.books.day;
     books.money = save.books.money + refund;
-    books.stamps = save.books.stamps;
-    books.parts = save.books.parts;
-    books.groups = save.books.groups;
+    books.stamps = save.books.stamps + save.books.groups.len() as u32;
     books.finished = save.books.finished;
     books.medals = save.books.medals;
     books.signed = save

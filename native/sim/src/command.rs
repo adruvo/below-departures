@@ -66,10 +66,10 @@ pub enum Command {
 pub enum CommandError {
     /// Not the player's ground, solid rock or outside.
     NoGround,
+    /// Tractors drive here, only a cart gets across.
+    Tunnel,
     /// The ceiling is too low for this part here.
     TooLow,
-    /// The building has no more power for it.
-    NoPower,
     /// There is no second one of these.
     OnlyOne,
     /// A cart needs two stations on one floor, neither too near nor too far.
@@ -83,6 +83,8 @@ pub enum CommandError {
     Locked,
     TooExpensive,
     NothingThere,
+    /// The site was given to another building work.
+    Chosen,
     WrongConfig,
     /// Only at night, or only during the day.
     NotNow,
@@ -97,8 +99,8 @@ impl CommandError {
     pub const fn code(self) -> &'static str {
         match self {
             CommandError::NoGround => "no_ground",
+            CommandError::Tunnel => "tunnel",
             CommandError::TooLow => "too_low",
-            CommandError::NoPower => "no_power",
             CommandError::OnlyOne => "only_one",
             CommandError::NoPartner => "no_partner",
             CommandError::InTheWay => "in_the_way",
@@ -106,6 +108,7 @@ impl CommandError {
             CommandError::Overlap => "overlap",
             CommandError::Locked => "locked",
             CommandError::TooExpensive => "too_expensive",
+            CommandError::Chosen => "chosen",
             CommandError::NothingThere => "nothing_there",
             CommandError::WrongConfig => "wrong_config",
             CommandError::NotNow => "not_now",

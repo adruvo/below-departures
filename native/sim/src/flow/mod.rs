@@ -12,7 +12,8 @@ use crate::heat::Heat;
 use crate::layout::Layout;
 use crate::line::{Item, LineEnd, LineId};
 use crate::network::{Network, targets};
-use crate::part::{IN_BACK, IN_LEFT, IN_RIGHT, PartId, Slot};
+
+use crate::part::{IN_BACK, IN_LEFT, IN_RIGHT, PartId, PartKind, Slot};
 use crate::ring::TRAY_TICKS;
 use crate::units::{HALF, LONGEST_BAG};
 
@@ -36,6 +37,8 @@ pub struct Flow<'a> {
     pub motions: &'a mut Vec<Motion>,
     /// Ticks since the run started, never reset.
     pub clock: u32,
+    /// What drops falls softly here.
+    pub padded: bool,
     /// Energy used, in units of one tick.
     pub energy: &'a mut u64,
     pub heat: &'a mut Heat,
@@ -65,6 +68,9 @@ impl Flow<'_> {
                 self.step_ring(index);
             }
         }
+        let tile = self.content.part(PartKind::SorterTrack).energy;
+        let rings: u32 = self.network.rings.iter().map(|ring| ring.draw(tile)).sum();
+        *self.energy += u64::from(rings);
         self.step_keepers();
     }
 
@@ -97,9 +103,7 @@ impl Flow<'_> {
         let line = self.network.line_mut(id);
         line.advance(pace, limit);
         line.watch();
-        if line.moving {
-            *self.energy += u64::from(line.power);
-        }
+        *self.energy += u64::from(line.draw());
         self.refuse_wide(id);
     }
 

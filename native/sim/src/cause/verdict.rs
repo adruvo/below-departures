@@ -162,7 +162,11 @@ impl World {
             let beside = self.known().and_then(|known| known.beside(bag));
             wait.spot.cause == Cause::TooEarly && beside.is_some()
         };
-        if let Some(wait) = bag.waits.broke(LONG_WAIT).filter(|wait| !is_crowd(wait)) {
+        // Who stood there before the gate opened had the whole boarding time after it.
+        let open = self.flights.get(bag.flight).open;
+        let is_over = |wait: &super::Wait| wait.spot.cause == Cause::TooEarly && wait.until <= open;
+        let is_reason = |wait: &super::Wait| !is_crowd(wait) && !is_over(wait);
+        if let Some(wait) = bag.waits.broke(LONG_WAIT).filter(is_reason) {
             return self.by_wait(bag, wait);
         }
         // With half of the ways closed the other half is always too slow.
@@ -170,10 +174,13 @@ impl World {
         if let Some(fault) = nearby {
             return self.name_fault(fault, bag.born);
         }
-        let of_wait = |least: u32| bag.waits.worst(least).map(|wait| self.by_wait(bag, wait));
+        let of_wait = |least: u32| {
+            let broke = bag.waits.broke(least).filter(|wait| !is_over(wait));
+            broke.or_else(|| bag.waits.was_busy(least)).map(|wait| self.by_wait(bag, wait))
+        };
         let kept = || {
             let spot = Spot { cause: Cause::HeldTooLong, cell: bag.kept? };
-            Some(self.verdict(bag, spot, self.flights.get(bag.flight).open))
+            Some(self.verdict(bag, spot, open))
         };
         let opening = self.content.airport.sources[usize::from(bag.source)].cell;
         of_wait(LONG_WAIT).or_else(kept).or_else(|| of_wait(SHORT_WAIT)).unwrap_or_else(|| {

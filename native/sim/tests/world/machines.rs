@@ -118,7 +118,11 @@ fn machines_with_bags_inside_survive_a_save() {
 }
 
 fn cart_table() -> Table {
-    let mut table = Table::new(bare());
+    cart_table_in(bare())
+}
+
+fn cart_table_in(content: Content) -> Table {
+    let mut table = Table::new(content);
     table.belts(BELT, &[(1, 5), (2, 5)]);
     table.place(planner::cart(Cell::new(3, 5), Cell::new(24, 9), 0));
     // The cart ends far from its gates; one belt leads back below both.
@@ -135,6 +139,20 @@ fn cart_table() -> Table {
 #[test]
 fn a_cart_carries_bags_over_everything() {
     let mut table = cart_table();
+    table.open();
+    table.run_day();
+    assert_eq!((table.delivered("PH"), table.delivered("GG"), table.lost()), (26, 24, vec![]));
+}
+
+#[test]
+fn a_tunnel_lets_nothing_across_but_a_cart() {
+    let mut content = bare();
+    content.airport.tunnels = vec![Area { x: 10, y: 4, w: 2, h: 10 }];
+    let mut table = cart_table_in(content);
+    let belt = edit(vec![at(BELT, 10, 8, Dir::East)]);
+    assert_eq!(table.world.check(&belt), Err(CommandError::Tunnel));
+    let half = edit(planner::cart(Cell::new(5, 8), Cell::new(11, 8), 0));
+    assert_eq!(table.world.check(&half), Err(CommandError::Tunnel));
     table.open();
     table.run_day();
     assert_eq!((table.delivered("PH"), table.delivered("GG"), table.lost()), (26, 24, vec![]));
@@ -219,21 +237,57 @@ fn high_machines_do_not_fit_under_low_pipes() {
 }
 
 #[test]
-fn power_and_single_machines_run_out() {
+fn there_is_only_one_of_some_machines() {
     let mut content = bare();
-    content.airport.power = Some(20);
     content.airport.most.insert(PartKind::Reader, 1);
     let mut table = Table::new(content);
     let reader = |x| edit(vec![at(PartKind::Reader, x, 9, Dir::East)]);
     table.world.apply(reader(4)).unwrap();
     assert_eq!(table.world.check(&reader(6)), Err(CommandError::OnlyOne));
-    assert_eq!(
-        table.world.check(&edit(belts(BELT, &[(1, 5), (20, 5)]))),
-        Err(CommandError::NoPower)
-    );
     // Changing what is there does not need more.
     assert_eq!(table.world.check(&edit(vec![at(PartKind::Reader, 4, 9, Dir::North)])), Ok(()));
-    assert!(table.world.power() <= 20);
+}
+
+/// A belt to PH with a loop that carries nothing, and `limit` for everything.
+fn with_fuse(limit: u32) -> Table {
+    let mut content = bare();
+    content.airport.power = Some(limit);
+    let mut table = Table::new(content);
+    table.belts(BELT, &[(1, 5), (8, 5), (8, 1)]);
+    table.place(planner::ring(Cell::new(12, 8), Cell::new(18, 12), true));
+    table.open();
+    table
+}
+
+#[test]
+fn only_what_works_draws_power() {
+    let mut table = with_fuse(1000);
+    table.run_day();
+    let fuse = table.world.fuse;
+    // Twelve belts at two each. The empty loop stands still.
+    assert!(fuse.peak > 0 && fuse.peak <= 26, "{fuse:?}");
+    assert_eq!(fuse.blown, 0);
+}
+
+#[test]
+fn too_much_at_once_blows_the_fuse_and_says_so() {
+    let mut table = with_fuse(8);
+    table.run_day();
+    assert!(table.world.fuse.blown > 0);
+    let report = table.world.report().unwrap();
+    let dark = report.damages.iter().find(|damage| damage.why.cause == Cause::FuseBlown);
+    assert!(dark.is_some(), "{:?}", report.damages);
+}
+
+#[test]
+fn the_power_comes_back_after_a_while_and_the_bags_go_on() {
+    let mut table = with_fuse(8);
+    table.run_day();
+    let is_out = |event: &&Event| matches!(event, Event::FuseBlown { .. });
+    let outs = table.events.iter().filter(is_out).count();
+    let backs = table.events.iter().filter(|event| **event == Event::PowerBack).count();
+    assert!(outs > 0 && outs - backs <= 1, "{outs} times out, {backs} times back");
+    assert!(table.delivered("PH") > 0);
 }
 
 /// PH is called 20 seconds before it opens.

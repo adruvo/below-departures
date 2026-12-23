@@ -1,6 +1,7 @@
 //! Finds the first step from which a gate cannot be reached any more, and gives it a name.
 
-use std::collections::VecDeque;
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
 
 use super::map::Map;
 use super::parts::side_fault;
@@ -65,11 +66,18 @@ impl Map<'_> {
         let walk = Walk::new(self, who, self.start(who));
         let Mistake { from, sign, partial } = walk.mistake()?;
         let lost = walk.behind(from);
-        // A sign that sends some of the bags to another gate, while others find their own.
-        let is_astray = strays(who, &lost);
+        // A sign that sends some of the bags to another gate, while others find their own, or to a
+        // place from which another sign would have to send them back.
+        let is_farther = || {
+            let near = self.leading_to(who, gate)[walk.states[from].0.spot];
+            near.is_close(false) && !near.is_close(true)
+        };
+        let is_astray =
+            strays(who, &lost) || sign.is_some_and(|(part, _)| !self.names(part) && is_farther());
         if let Some((part, last)) = sign
             && is_astray
             && self.spec(part).kind.has_rule()
+            && !(self.names(part) && ends_at_counter(&lost))
         {
             let cause = self.sign_fault(part, who, walk.states[last].0);
             return fault(cause, self.spec(part).cell, partial);
@@ -85,7 +93,7 @@ impl Map<'_> {
         lost: &[(State, Option<End>)],
         gate: Cell,
     ) -> (Cause, Cell) {
-        let near = self.leading_to(gate);
+        let near = self.leading_to(who, gate);
         let states = || lost.iter().map(|(state, _)| *state);
         // Somebody who names the flight on a sign means it.
         for state in states() {
@@ -110,67 +118,78 @@ impl Map<'_> {
         let stops_short = lost
             .iter()
             .any(|(_, end)| matches!(end, Some(End::Dead(cell)) if distance(*cell, gate) <= CLOSE));
-        for state in states().filter(|_| !is_broken_off && !stops_short) {
-            let Some(part) = self.turn_off(who, state, &near) else { continue };
-            let cause = self.sign_fault(part, who, state);
-            // One that turns the flight off means well when the belt behind it is broken.
-            let means_well = cause == Cause::SentAway
-                && self.spec(part).rule().is_some_and(is_personal)
-                && ends_dead
-                && !strays(who, lost);
-            if means_well {
-                continue;
-            }
+        let turned_off = |is_enough: bool| {
+            let passed = states().filter(|_| !is_broken_off && !stops_short);
+            let mut signs = passed.filter_map(|state| {
+                let part = self.turn_off(who, state, &near, is_enough)?;
+                let cause = self.sign_fault(part, who, state);
+                // One that turns the flight off means well when the way behind it is broken.
+                let means_well = cause == Cause::SentAway
+                    && self.names(part)
+                    && ((ends_dead && !strays(who, lost)) || ends_at_counter(lost));
+                (!means_well).then_some((cause, part))
+            });
+            let (cause, part) = signs.next()?;
             // A sign before it does name the flight, but cannot read the bags.
             let unread = states().filter(|_| cause == Cause::NoExit).find_map(|state| {
                 let signs = self.deciders(state.spot).into_iter();
                 signs.filter(|part| self.sign_fault(*part, who, state) == Cause::NotRead).min()
             });
-            return match unread {
+            Some(match unread {
                 Some(part) => (Cause::NotRead, self.spec(part).cell),
                 None => (cause, self.spec(part).cell),
-            };
+            })
+        };
+        // Behind the hole a belt goes on to the gate, and all signs on it are right.
+        let is_hole = ends_dead && !strays(who, lost) && !self.loose_starts(&near, true).is_empty();
+        if let Some(cell) = self.dead_end(who, lost, &near, gate).filter(|_| is_hole) {
+            return (Cause::DeadEnd, cell);
+        }
+        if let Some(sign) = turned_off(true) {
+            return sign;
         }
         if let Some((state, _)) = lost.iter().find(|(_, end)| *end == Some(End::Gate(who.stand))) {
             return self.unscreened(state.screen, lost, gate);
         }
         // They ride past the gate for ever: the exit that leads there does not take them.
-        let signs = states().flat_map(|state| {
-            let ways = self.ways(state.spot).into_iter();
-            let to_side = |next: usize, part: PartId| {
-                let sign = self.spec(part);
-                sign.kind.has_rule() && self.lane(part, sign.exit_side().0) == Some(next)
-            };
-            ways.filter_map(|(next, part)| part.map(|part| (part, next)))
-                .filter(|(part, next)| to_side(*next, *part))
-                .map(|(part, next)| (state, part, next))
-                .collect::<Vec<_>>()
-        });
-        let shut = signs
-            .filter(|_| !is_broken_off)
-            .filter(|(state, part, next)| near[*next] < FAR && !self.answer(*part, who, *state).yes)
-            .min_by_key(|(state, part, next)| {
-                let cause = self.sign_fault(*part, who, *state);
-                let is_about_bags = self.is_about_bags(*part);
-                let cell = self.spec(*part).cell;
-                (is_about_bags, cause != Cause::NotRead, near[*next], self.is_taken(*part), cell)
-            });
-        if let Some((state, part, _)) = shut {
-            return (self.sign_fault(part, who, state), self.spec(part).cell);
-        }
+        let passed_by = |is_enough: bool| {
+            let passed = states().filter(|_| !is_broken_off);
+            passed
+                .flat_map(|state| self.sides(state.spot).into_iter().map(move |way| (state, way)))
+                .filter(|(_, (_, next))| near[*next].is_close(is_enough))
+                .filter(|(state, (part, _))| !self.answer(*part, who, *state).yes)
+                .min_by_key(|(state, (part, next))| {
+                    let cause = self.sign_fault(*part, who, *state);
+                    let is_about_bags = self.is_about_bags(*part);
+                    let (is_taken, cell) = (self.is_taken(*part), self.spec(*part).cell);
+                    (is_about_bags, cause != Cause::NotRead, near[*next], is_taken, cell)
+                })
+                .map(|(state, (part, _))| (self.sign_fault(part, who, state), self.spec(part).cell))
+        };
         let open_ring = lost.iter().find_map(|(_, end)| match end {
-            Some(End::OpenRing(cell)) => Some(*cell),
+            Some(End::OpenRing(cell)) => Some((Cause::OpenRing, *cell)),
             _ => None,
         });
-        if let Some(cell) = open_ring {
-            return (Cause::OpenRing, cell);
-        }
-        self.dead_end(who, lost, &near, gate)
-            .map_or((Cause::GateCut, gate), |cell| (Cause::DeadEnd, cell))
+        let dead_end = || self.dead_end(who, lost, &near, gate).map(|cell| (Cause::DeadEnd, cell));
+        passed_by(true)
+            .or(open_ring)
+            .or_else(dead_end)
+            .or_else(|| turned_off(false))
+            .or_else(|| passed_by(false))
+            .unwrap_or((Cause::GateCut, gate))
     }
 
-    /// The sign in front of a bag that takes it off the last belt to its gate.
-    pub(super) fn turn_off(&self, who: Who, state: State, near: &[u32]) -> Option<PartId> {
+    /// The sign in front of a bag that takes it off the best way to its gate. `is_enough` leaves out
+    /// those behind which another sign is wrong too.
+    fn turn_off(&self, who: Who, state: State, near: &[Near], is_enough: bool) -> Option<PartId> {
+        let best = self.ways(state.spot).iter().map(|(next, _)| near[*next]).min()?;
+        if state.spot >= self.lines {
+            // An exit takes them off the loop to where the gate is farther than from here.
+            let takes = |way: &(PartId, usize)| self.answer(way.0, who, state).yes;
+            let mut taken = self.sides(state.spot).into_iter().filter(takes);
+            let sign = taken.find(|(_, next)| near[*next] > near[state.spot])?.0;
+            return best.is_close(is_enough).then_some(sign);
+        }
         let Some(LineEnd::Node(part)) =
             self.world.network.get(state.spot as LineId).map(|line| line.end)
         else {
@@ -179,9 +198,8 @@ impl Map<'_> {
         let (ways, _) = self.step(who, state);
         let mut chosen = ways.iter().filter(|(_, part)| part.is_some()).peekable();
         chosen.peek()?;
-        let is_off = chosen.all(|(next, _)| near[next.spot] == FAR);
-        let had_choice = self.ways(state.spot).iter().any(|(next, _)| near[*next] < FAR);
-        (is_off && had_choice && self.spec(part).kind.has_rule()).then_some(part)
+        let is_off = chosen.all(|(next, _)| near[next.spot].signs > best.signs);
+        (is_off && best.is_close(is_enough) && self.spec(part).kind.has_rule()).then_some(part)
     }
 
     /// Of several belts that end, the one that ends next to where the way to the gate begins.
@@ -189,10 +207,10 @@ impl Map<'_> {
         &self,
         who: Who,
         lost: &[(State, Option<End>)],
-        near: &[u32],
+        near: &[Near],
         gate: Cell,
     ) -> Option<Cell> {
-        let mut goals = self.loose_starts(near);
+        let mut goals = self.loose_starts(near, false);
         let is_begun = !goals.is_empty();
         goals.push(gate);
         let gap = |cell: Cell| goals.iter().map(|goal| distance(cell, *goal)).min().unwrap_or(FAR);
@@ -218,6 +236,11 @@ impl Map<'_> {
     /// Whether a sign asks what a bag is or how late, not where it flies.
     pub(super) fn is_about_bags(&self, part: PartId) -> bool {
         self.spec(part).rule().is_some_and(|rule| !is_blank(rule) && !is_personal(rule))
+    }
+
+    /// Whether a sign is for certain flights or gates.
+    fn names(&self, part: PartId) -> bool {
+        self.spec(part).rule().is_some_and(is_personal)
     }
 
     /// Whether a sign already names somebody who flies today. Of two that lead to the same gate the
@@ -284,33 +307,76 @@ impl Map<'_> {
         }
     }
 
-    /// Per place, how many belts lead from there to the gate, whatever the signs say.
-    pub(super) fn leading_to(&self, gate: Cell) -> Vec<u32> {
-        let mut near = vec![FAR; self.before.len()];
+    /// Per place, how far it is from there to the gate of somebody.
+    fn leading_to(&self, who: Who, gate: Cell) -> Vec<Near> {
+        let mut near = vec![Near::NEVER; self.before.len()];
         let chute = self.world.layout.at(gate).map(LineEnd::Node);
         let lines = self.world.network.iter().filter(|(_, line)| Some(line.end) == chute);
-        let mut open: VecDeque<usize> = lines.map(|(id, _)| id as usize).collect();
-        open.iter().for_each(|spot| near[*spot] = 0);
-        while let Some(spot) = open.pop_front() {
+        let mut open: BinaryHeap<Reverse<(Near, usize)>> =
+            lines.map(|(id, _)| Reverse((Near::default(), id as usize))).collect();
+        open.iter().for_each(|Reverse((_, spot))| near[*spot] = Near::default());
+        while let Some(Reverse((here, spot))) = open.pop() {
+            if near[spot] < here {
+                continue;
+            }
             for before in &self.before[spot] {
-                if near[*before] == FAR {
-                    near[*before] = near[spot] + 1;
-                    open.push_back(*before);
+                let mut ways = self.ways(*before).into_iter().filter(|(next, _)| *next == spot);
+                let is_led = ways.any(|(next, part)| self.leads(part, who, *before, next));
+                let there = Near { signs: here.signs + u32::from(!is_led), belts: here.belts + 1 };
+                if there < near[*before] {
+                    near[*before] = there;
+                    open.push(Reverse((there, *before)));
                 }
             }
         }
         near
     }
 
+    /// Whether bags that were read and may board go from `spot` to `next` as the signs are now.
+    fn leads(&self, part: Option<PartId>, who: Who, spot: usize, next: usize) -> bool {
+        let Some(part) = part.filter(|part| self.spec(*part).kind.has_rule()) else { return true };
+        let state = State { spot, read: true, phase: Phase::Open, screen: Screen::Cleared };
+        let is_side = self.lane(part, self.spec(part).exit_side().0) == Some(next);
+        self.answer(part, who, state).yes == is_side
+    }
+
+    /// The sides of signs that bags pass at a place, with where they lead.
+    fn sides(&self, spot: usize) -> Vec<(PartId, usize)> {
+        let is_side = |part: PartId, next: usize| {
+            let sign = self.spec(part);
+            sign.kind.has_rule() && self.lane(part, sign.exit_side().0) == Some(next)
+        };
+        let ways = self.ways(spot).into_iter();
+        ways.filter_map(|(next, part)| part.filter(|part| is_side(*part, next)).map(|p| (p, next)))
+            .collect()
+    }
+
     /// Where belts to the gate begin although nothing feeds them.
-    pub(super) fn loose_starts(&self, near: &[u32]) -> Vec<Cell> {
-        let is_loose = |spot: &usize| near[*spot] < FAR && self.before[*spot].is_empty();
+    fn loose_starts(&self, near: &[Near], is_enough: bool) -> Vec<Cell> {
+        let is_loose =
+            |spot: &usize| near[*spot].is_close(is_enough) && self.before[*spot].is_empty();
         let starts = (0..self.lines).filter(is_loose).filter_map(|spot| {
             let line = self.world.network.get(spot as LineId)?;
             let first = self.spec(line.lanes[0].part);
             (!first.kind.is_fixed()).then_some(first.cell)
         });
         starts.collect()
+    }
+}
+
+/// How far a gate is: signs that would have to say something else, then belts.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Default)]
+pub(super) struct Near {
+    signs: u32,
+    belts: u32,
+}
+
+impl Near {
+    const NEVER: Near = Near { signs: FAR, belts: FAR };
+
+    /// Whether there is a way at all, or one on which every sign is right.
+    fn is_close(self, is_enough: bool) -> bool {
+        if is_enough { self.signs == 0 } else { self != Near::NEVER }
     }
 }
 
@@ -340,6 +406,13 @@ pub(super) fn strays(who: Who, lost: &[(State, Option<End>)]) -> bool {
         Some(End::Found) => true,
         _ => false,
     })
+}
+
+/// Whether the way leads to the lost and found and to no gate at all: somebody put it where the way
+/// went on.
+fn ends_at_counter(lost: &[(State, Option<End>)]) -> bool {
+    let ends = || lost.iter().filter_map(|(_, end)| end.as_ref());
+    ends().any(|end| *end == End::Found) && !ends().any(|end| matches!(end, End::Gate(_)))
 }
 
 pub(super) fn distance(a: Cell, b: Cell) -> u32 {

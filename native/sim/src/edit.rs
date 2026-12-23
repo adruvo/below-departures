@@ -8,7 +8,7 @@ use crate::command::{Command, CommandError};
 use crate::grid::Cell;
 use crate::history::Direction;
 use crate::network::Loose;
-use crate::part::{Config, PartId, PartKind, PartSpec};
+use crate::part::{Config, PartId, PartSpec};
 use crate::rule::Condition;
 use crate::world::{Time, World};
 
@@ -57,6 +57,9 @@ impl World {
                 return Err(CommandError::NoGround);
             }
             for cell in spec.cells() {
+                if self.layout.is_tunnel(cell) {
+                    return Err(CommandError::Tunnel);
+                }
                 if !self.layout.is_usable(cell) {
                     return Err(CommandError::NoGround);
                 }
@@ -108,7 +111,7 @@ impl World {
         self.layout.part(id).spec.partner().and_then(|cell| self.layout.at(cell))
     }
 
-    /// Power and the parts of which there are only a few.
+    /// Parts of which there are only a few.
     fn check_supply(&self, gone: &BTreeSet<PartId>, new: &[PartSpec]) -> Result<(), CommandError> {
         let old = || gone.iter().map(|id| self.layout.part(*id).spec.kind);
         for kind in self.content.airport.most.keys() {
@@ -119,20 +122,7 @@ impl World {
                 return Err(CommandError::OnlyOne);
             }
         }
-        let Some(limit) = self.power_limit() else { return Ok(()) };
-        let energy = |kind: PartKind| self.content.part(kind).energy;
-        let more: u32 = new.iter().map(|spec| energy(spec.kind)).sum();
-        let less: u32 = old().map(energy).sum();
-        // Whoever has too much already may still make it less.
-        if more > less && self.power() + more - less > limit {
-            return Err(CommandError::NoPower);
-        }
         Ok(())
-    }
-
-    /// What all parts of the player take together when everything runs.
-    pub fn power(&self) -> u32 {
-        self.layout.iter().map(|(_, part)| self.content.part(part.spec.kind).energy).sum()
     }
 
     /// What an edit would cost, even if there is not enough money. 0 when it cannot be done.
@@ -222,7 +212,7 @@ impl World {
 }
 
 /// Stations nearer than this are quicker reached on a belt, and no rail is longer.
-const CART_REACH: std::ops::RangeInclusive<u32> = 4..=70;
+const CART_REACH: std::ops::RangeInclusive<u32> = 4..=100;
 
 /// Whether the other station of a cart is built in the same edit, within reach, on this floor.
 fn has_partner(spec: &PartSpec, place: &[PartSpec]) -> bool {

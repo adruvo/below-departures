@@ -34,6 +34,13 @@ impl Ring {
         self.trays.rotate_right(1);
     }
 
+    /// What it draws right now when every tile takes `tile`. All of its trays run as soon as one of
+    /// them carries a bag.
+    pub fn draw(&self, tile: u32) -> u32 {
+        let runs = self.trays.iter().any(Option::is_some);
+        if runs { tile * self.tiles.len() as u32 } else { 0 }
+    }
+
     pub fn load(&self) -> usize {
         self.trays.iter().flatten().count()
     }

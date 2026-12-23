@@ -3,15 +3,17 @@
 use crate::table::{Table, at, bare, flight};
 use sim::content::{Content, Opening, Transfer};
 use sim::grid::{Area, Cell, Dir};
-use sim::part::PartKind;
+use sim::part::{PartKind, PartSpec};
 use sim::works::{Gift, Gives, WorkDef};
+use sim::world::World;
 use sim::{Command, CommandError};
+use std::sync::Arc;
 
 fn with(works: Vec<(&str, Gives)>) -> Content {
     let mut content = bare();
     content.airport.works = works
         .into_iter()
-        .map(|(id, gives)| WorkDef { id: id.into(), cost: 1000, after: None, gives })
+        .map(|(id, gives)| WorkDef { id: id.into(), cost: 1000, after: None, choice: None, gives })
         .collect();
     content
 }
@@ -177,4 +179,46 @@ fn no_piece_of_land_reaches_into_the_yard() {
     content.airport.court = Some((0, 0, 2, 2).into());
     let problems = content.check();
     assert!(problems.contains(&"a piece of land reaches into the yard".into()), "{problems:?}");
+}
+
+#[test]
+fn a_site_is_given_away_once() {
+    let mut content =
+        with(vec![("bridge", Gives::Look), ("park", Gives::Look), ("pond", Gives::Look)]);
+    for work in &mut content.airport.works[..2] {
+        work.choice = Some("site".into());
+    }
+    let mut table = Table::new(content);
+    build(&mut table, "park").unwrap();
+    assert_eq!(build(&mut table, "bridge"), Err(CommandError::Chosen));
+    assert_eq!(table.world.chosen_instead("bridge").map(|work| work.id.as_str()), Some("park"));
+    assert_eq!(table.world.chosen_instead("park").map(|work| work.id.as_str()), None);
+    assert_eq!(build(&mut table, "pond"), Ok(()));
+}
+
+#[test]
+fn a_road_that_goes_below_the_floor_lets_belts_across() {
+    let mut content = with(vec![("bridge", Gives::Bridge { tunnel: 0 })]);
+    content.airport.tunnels = vec![Area { x: 10, y: 4, w: 2, h: 10 }];
+    let mut table = Table::new(content);
+    let across = PartSpec::new(PartKind::Belt, Cell::new(10, 8), Dir::East);
+    let across = Command::Edit { remove: Vec::new(), place: vec![across] };
+    assert_eq!(table.world.check(&across), Err(CommandError::Tunnel));
+    build(&mut table, "bridge").unwrap();
+    assert_eq!(table.world.apply(across.clone()), Ok(()));
+    // Also after the game was closed.
+    let content = Arc::clone(&table.world.content);
+    let again = World::from_json(content, &table.world.to_json()).unwrap();
+    assert_eq!(again.to_json(), table.world.to_json());
+    assert!(!again.layout.is_tunnel(Cell::new(10, 8)));
+}
+
+#[test]
+fn batteries_give_the_fuse_more_time() {
+    let mut content = with(vec![("batteries", Gives::Batteries { seconds: 9 })]);
+    content.airport.power = Some(100);
+    let mut table = Table::new(content);
+    let before = table.world.fuse_patience();
+    build(&mut table, "batteries").unwrap();
+    assert_eq!(table.world.fuse_patience(), before + 9);
 }

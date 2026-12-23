@@ -11,6 +11,7 @@ use crate::bag::{Bag, BagId, Bags};
 use crate::campaign::Books;
 use crate::content::Content;
 use crate::flight::FlightState;
+use crate::fuse::Fuse;
 use crate::grid::Cell;
 use crate::node::NodeState;
 use crate::old_save;
@@ -21,7 +22,10 @@ use crate::world::{Time, World};
 
 /// Bump when the shape of [`Save`] or the floor of an airport changes, and teach
 /// [`crate::old_save`] what came before.
-pub const VERSION: u32 = 3;
+pub const VERSION: u32 = 4;
+
+/// Airports with another floor since version 4.
+const REDRAWN: [&str; 3] = ["fogmoor", "dune_gate", "meridian"];
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Save {
@@ -51,6 +55,8 @@ pub struct Save {
     pub trouble: Option<Trouble>,
     #[serde(default)]
     pub failing: Option<Failing>,
+    #[serde(default)]
+    pub fuse: Fuse,
     pub log: Vec<Logged>,
 }
 
@@ -148,6 +154,7 @@ impl World {
             passes: counted(&self.heat.passes),
             trouble: self.trouble,
             failing: self.failing,
+            fuse: self.fuse,
             log: self.log.clone(),
         }
     }
@@ -160,14 +167,16 @@ impl World {
         #[derive(Deserialize)]
         struct Header {
             version: u32,
+            airport: String,
         }
         let unreadable = |error: serde_json::Error| LoadError::Unreadable(error.to_string());
         let header: Header = serde_json::from_str(text).map_err(unreadable)?;
         if header.version > VERSION {
             return Err(LoadError::TooNew(header.version));
         }
-        // Version 2 only lacks parts that did not exist yet.
-        if header.version < 2 {
+        // Versions 2 and 3 only lack what did not exist yet, unless the floor is another one now.
+        let is_redrawn = header.version < 4 && REDRAWN.contains(&header.airport.as_str());
+        if header.version < 2 || is_redrawn {
             return old_save::load(content, serde_json::from_str(text).map_err(unreadable)?);
         }
         Self::load(content, serde_json::from_str(text).map_err(unreadable)?)
@@ -184,6 +193,7 @@ impl World {
         world.log = save.log;
         world.trouble = save.trouble;
         world.failing = save.failing;
+        world.fuse = save.fuse;
         if save.parcels.len() != world.layout.owned_parcels().len() {
             return Err(LoadError::Damaged("parcels"));
         }
@@ -192,6 +202,7 @@ impl World {
                 world.layout.own_parcel(id);
             }
         }
+        world.cover_tunnels();
         world.load_parts(save.parts)?;
         world.assemble_all();
         world.load_flights(save.now, &save.flights);

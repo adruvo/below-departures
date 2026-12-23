@@ -64,6 +64,11 @@ pub enum Stage {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum Event {
+    /// Too much ran at once. `cell` is where most of the power went.
+    FuseBlown {
+        cell: Cell,
+    },
+    PowerBack,
     /// `bag` is the kind, `serial` tells the bags of a kind apart.
     Delivered {
         flight: u8,

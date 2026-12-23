@@ -13,6 +13,7 @@ use crate::content::Content;
 use crate::event::{Event, Loss, Motion, MotionKind};
 use crate::flight::{Flights, GROUND_TICKS, Phase};
 use crate::flow::Flow;
+use crate::fuse::Fuse;
 use crate::heat::{Heat, SAMPLE_TICKS};
 use crate::history::{Direction, History};
 use crate::layout::Layout;
@@ -49,6 +50,8 @@ pub struct World {
     pub heat: Heat,
     /// Of the day on the board, known since the night before.
     pub trouble: Option<Trouble>,
+    /// Only matters where the building has little power.
+    pub fuse: Fuse,
     /// The belt whose motor smokes or stands still.
     pub failing: Option<Failing>,
     pub(crate) history: History,
@@ -97,6 +100,7 @@ impl World {
             books: Books::new(&content),
             heat: Heat::new(&layout),
             trouble: None,
+            fuse: Fuse::default(),
             failing: None,
             history: History::default(),
             log: Vec::new(),
@@ -217,6 +221,7 @@ impl World {
             Command::OpenDay => {
                 self.time = Time::Day;
                 self.heat.reset();
+                self.fuse = Fuse::default();
                 self.books.offers.clear();
                 self.events.push(Event::DayStarted { day: self.books.day });
                 self.pick_failing_belt();
@@ -257,7 +262,9 @@ impl World {
         self.watch_trouble();
         self.check_in();
         let stopped = self.stopped_line();
-        Flow {
+        let before = self.books.today.energy;
+        let padded = self.is_padded();
+        let mut flow = Flow {
             network: &mut self.network,
             layout: &mut self.layout,
             bags: &mut self.bags,
@@ -268,11 +275,15 @@ impl World {
             refused: &mut self.refused,
             motions: &mut self.motions,
             clock: self.clock,
+            padded,
             energy: &mut self.books.today.energy,
             heat: &mut self.heat,
             stopped,
+        };
+        if !self.fuse.is_dark() {
+            flow.step();
         }
-        .step();
+        self.watch_fuse((self.books.today.energy - before) as u32);
         self.heat.sample(&self.layout, &self.network, self.clock);
         self.watch_waits();
         self.report_gone();

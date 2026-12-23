@@ -16,12 +16,19 @@
     [33, 10, 1, 1],
     [51, 10, 1, 1]
   ],
+  "tunnels": [
+    [21, 0, 2, 12],
+    [39, 0, 2, 12],
+    [57, 0, 2, 12],
+    [75, 0, 2, 12]
+  ],
   "low": [
     [33, 1, 24, 4]
   ],
   "works": [
-    {"id": "tug_crew", "cost": 14000, "gives": {"what": "crew", "seconds": 6}},
-    {"id": "new_gate", "cost": 12000, "gives": {"what": "stand", "stand": 8}},
+    {"id": "tug_crew", "cost": 14000, "choice": "caravan", "gives": {"what": "crew", "seconds": 6}},
+    {"id": "new_gate", "cost": 12000, "choice": "caravan", "gives": {"what": "stand", "stand": 8}},
+    {"id": "underpass", "cost": 14000, "choice": "caravan", "gives": {"what": "bridge", "tunnel": 0}},
     {"id": "courtyard", "cost": 12000, "gives": {"what": "look"}},
     {"id": "caravan", "cost": 16000, "after": "courtyard", "gives": {"what": "look"}},
     {"id": "water_garden", "cost": 22000, "after": "caravan", "gives": {"what": "look"}},
@@ -33,11 +40,11 @@
   "sources": [
     {"cell": [0, 8], "dir": "east"},
     {"cell": [0, 20], "dir": "east"},
-    {"cell": [87, 10], "dir": "west"},
-    {"cell": [28, 0], "dir": "south", "hatch": true},
-    {"cell": [40, 0], "dir": "south", "hatch": true},
-    {"cell": [52, 0], "dir": "south", "hatch": true},
-    {"cell": [64, 0], "dir": "south", "hatch": true}
+    {"cell": [87, 6], "dir": "west"},
+    {"cell": [27, 0], "dir": "south", "hatch": true},
+    {"cell": [45, 0], "dir": "south", "hatch": true},
+    {"cell": [51, 0], "dir": "south", "hatch": true},
+    {"cell": [63, 0], "dir": "south", "hatch": true}
   ],
   "stands": [
     {"cell": [24, 0], "dir": "north"},
@@ -48,8 +55,9 @@
     {"cell": [54, 0], "dir": "north"},
     {"cell": [60, 0], "dir": "north"},
     {"cell": [66, 0], "dir": "north"},
-    {"cell": [18, 0], "dir": "north"}
+    {"cell": [72, 0], "dir": "north"}
   ],
+  "piers": [[0, 1, 2], [3, 4, 5], [6, 7, 8]],
   "parts": ["belt", "fast_belt", "crossing", "reader", "diverter", "splitter", "store", "tower", "cart_start", "cart_end", "lost_found"],
   "unlocks": [
     ["express_belt"],

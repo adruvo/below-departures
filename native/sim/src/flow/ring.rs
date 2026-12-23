@@ -47,7 +47,7 @@ impl Flow<'_> {
             self.leave(id, self.layout.part(part).spec.cell, Err(Loss::Burst));
             return true;
         }
-        if nature == Nature::Fragile {
+        if nature == Nature::Fragile && !self.padded {
             self.harm(id, part, Loss::Broken);
         }
         self.network.line_mut(line).push(id, length, front, nature);

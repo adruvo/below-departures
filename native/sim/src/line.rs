@@ -79,6 +79,8 @@ pub struct Line {
     pub standing: usize,
     /// Energy per second while it carries bags.
     pub power: u32,
+    /// The part of it that heats racks in a cold hall, also while the bags in them stand.
+    pub warmth: u32,
     /// How far the belt ran in total, for drawing.
     pub travel: i64,
     /// Line the last bag came from, for drawing its overhanging rear.
@@ -115,6 +117,7 @@ impl Line {
             moving: true,
             standing: 0,
             power: 0,
+            warmth: 0,
             travel: 0,
             from: NO_LINE,
             stepped: u32::MAX,
@@ -125,6 +128,15 @@ impl Line {
     /// Identity of the line: where it starts. The same in every build of the same plan.
     pub fn key(&self) -> (Cell, Slot) {
         (self.lanes[0].cell, self.lanes[0].slot)
+    }
+
+    /// What it draws right now.
+    pub fn draw(&self) -> u32 {
+        match (self.items.is_empty(), self.moving) {
+            (true, _) => 0,
+            (false, true) => self.power,
+            (false, false) => self.warmth,
+        }
     }
 
     pub fn items(&self) -> &VecDeque<Item> {

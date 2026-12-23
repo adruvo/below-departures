@@ -186,7 +186,9 @@ impl World {
         }
         for id in works {
             let gives = world.content.work(&id).map(|work| work.gives);
-            let gives = gives.filter(|_| !world.has_work(&id)).ok_or(ShareError::Impossible)?;
+            let gives = gives
+                .filter(|_| !world.has_work(&id) && world.chosen_instead(&id).is_none())
+                .ok_or(ShareError::Impossible)?;
             world.finish_work(&id, gives);
         }
         world.check_paint(livery).map_err(|_| ShareError::Impossible)?;

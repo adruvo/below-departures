@@ -7,8 +7,8 @@
   "clock": [480, 1400],
   "money": 20000,
   "fee": 1,
-  "power": 2200,
-  "energy": {"store": 24},
+  "power": 1200,
+  "energy": {"store": 24, "sorter_track": 30, "sorter_exit": 32},
   "parcels": [
     { "area": [0, 0, 62, 13], "cost": 0 },
     { "area": [0, 20, 21, 12], "cost": 4000 },
@@ -25,7 +25,8 @@
     [34, 8, 6, 4]
   ],
   "works": [
-    {"id": "well", "cost": 9000, "gives": {"what": "power", "power": 450}},
+    {"id": "well", "cost": 9000, "choice": "ship", "gives": {"what": "power", "power": 450}},
+    {"id": "batteries", "cost": 9000, "choice": "ship", "gives": {"what": "batteries", "seconds": 12}},
     {"id": "new_gate", "cost": 12000, "gives": {"what": "stand", "stand": 6}},
     {"id": "greenhouse", "cost": 10000, "gives": {"what": "look"}},
     {"id": "husky_yard", "cost": 14000, "after": "greenhouse", "gives": {"what": "look"}},

@@ -202,7 +202,7 @@ impl Network {
         let mut lanes = Vec::with_capacity(chain.len());
         let mut forms = Vec::with_capacity(chain.len());
         let mut start = 0;
-        let mut power = 0;
+        let (mut power, mut warmth) = (0, 0);
         for index in chain {
             let OpenLane { part, lane, .. } = &pieces[*index];
             let spec = &layout.part(*part).spec;
@@ -210,6 +210,9 @@ impl Network {
             // Machines that keep bags work even when their belt stands.
             if lane.entry.is_some() && !spec.kind.keeps_bags() {
                 power += content.part(spec.kind).energy;
+                if content.airport.cold && spec.kind == PartKind::Store {
+                    warmth += content.part(spec.kind).energy;
+                }
             }
             lanes.push(LaneRef {
                 part: *part,
@@ -228,7 +231,7 @@ impl Network {
         }
         let curved = forms.iter().any(|(_, piece)| shape::is_curve(piece));
         let mut line = Line::new(lanes, forms, start, pieces[chain[0]].speed, curved);
-        line.power = power;
+        (line.power, line.warmth) = (power, warmth);
         let into_store =
             |lane: &&LaneRef| lane.enters && layout.part(lane.part).spec.kind == PartKind::Store;
         line.rack = line.lanes.iter().find(into_store).map(|lane| lane.start);

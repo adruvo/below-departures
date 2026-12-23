@@ -11,10 +11,10 @@ use crate::ring::Ring;
 use crate::units::TILE;
 use crate::world::World;
 
-/// Belts can run in a circle.
-const LONGEST_CHAIN: usize = 64;
 /// One in so many trays with a bag that does not belong there is enough to blame it.
 const MANY: usize = 4;
+/// Between two parts so close together a queue at the second one reaches back to the first.
+const SHORT: i32 = 4 * TILE;
 
 /// Where to look next.
 enum Look {
@@ -125,15 +125,31 @@ impl World {
 
     /// What holds up the first bag of a line.
     pub(crate) fn blame(&self, id: LineId) -> Spot {
-        let mut at = id;
-        for _ in 0..LONGEST_CHAIN {
-            match self.look_ahead(at) {
-                Look::Along(next) if next != at => at = next,
-                Look::Along(_) => break,
+        let mut chain = vec![id];
+        loop {
+            let last = chain[chain.len() - 1];
+            match self.look_ahead(last) {
                 Look::Found(spot) => return spot,
+                Look::Along(next) => match chain.iter().position(|line| *line == next) {
+                    Some(first) => return self.name_circle(&chain[first..]),
+                    None => chain.push(next),
+                },
             }
         }
-        Spot { cause: Cause::TooSlow, cell: end_of(self.network.line(at)) }
+    }
+
+    /// Everybody waits for the next one. The sign belongs where bags of two belts meet, and always
+    /// at the same place.
+    fn name_circle(&self, lines: &[LineId]) -> Spot {
+        let end = |id: &LineId| end_of(self.network.line(*id));
+        let at = |id: &LineId| match self.network.line(*id).end {
+            LineEnd::Node(part) => self.layout.part(part).spec.cell,
+            _ => end(id),
+        };
+        let is_crossing = |cell: &Cell| self.layout.kind_at(*cell) == Some(PartKind::Crossing);
+        let cells = lines.iter().map(at);
+        let cell = cells.min_by_key(|cell| (!is_crossing(cell), *cell));
+        Spot { cause: Cause::Circle, cell: cell.expect("a circle has belts") }
     }
 
     fn look_ahead(&self, id: LineId) -> Look {
@@ -165,9 +181,21 @@ impl World {
         line.standing > 0 && line.tail() < TILE
     }
 
+    /// The last bag of a line stands still and is not quite on it yet.
+    fn reaches_back(&self, id: LineId) -> bool {
+        let line = self.network.line(id);
+        line.standing > 0 && line.tail() < 0
+    }
+
     /// Follows a line that is full, else blames the place in front of it.
     fn look_behind(&self, next: LineId, cell: Cell) -> Look {
-        if self.is_full(next) {
+        let line = self.network.line(next);
+        // Nothing ever moves on again on a belt that leads nowhere.
+        let is_stuck = line.end == LineEnd::Dead && line.standing > 0;
+        // In a queue that creeps there is room for a bag now and then.
+        let is_short = line.length <= SHORT;
+        let creeps = line.standing > 0 && (is_short || line.tail() < TILE * 2);
+        if is_stuck || creeps {
             Look::Along(next)
         } else {
             Look::Found(Spot { cause: Cause::TooSlow, cell })
@@ -182,6 +210,11 @@ impl World {
         let behind = |slot: usize| match out(slot) {
             Some(line) => self.look_behind(line, cell),
             None => Look::Found(self.fault_of(bag).unwrap_or(Spot { cause: Cause::DeadEnd, cell })),
+        };
+        // A bag that is stuck half way out on the other side holds up this one as well.
+        let either = |mine: usize, other: usize| match (behind(mine), out(other)) {
+            (Look::Found(_), Some(line)) if self.reaches_back(line) => Look::Along(line),
+            (look, _) => look,
         };
         match part.spec.kind {
             PartKind::Chute => self.look_at_gate(bag, cell),
@@ -201,17 +234,14 @@ impl World {
                 let side = part.spec.exit_side().0;
                 let is_wanted = out(side).is_some()
                     && part.spec.rule().is_some_and(|rule| rule.matches(details, &self.flights));
-                behind(if is_wanted { side } else { OUT_FRONT })
+                let (mine, other) = if is_wanted { (side, OUT_FRONT) } else { (OUT_FRONT, side) };
+                either(mine, other)
             }
             PartKind::Crossing => {
                 let side = part.spec.exit_side().0;
                 let (mine, other) =
                     if part.lines[IN_BACK] == from { (OUT_FRONT, side) } else { (side, OUT_FRONT) };
-                // A bag that is stuck half way across holds up both belts.
-                match (behind(mine), out(other)) {
-                    (Look::Found(_), Some(line)) if self.is_full(line) => Look::Along(line),
-                    (look, _) => look,
-                }
+                either(mine, other)
             }
             PartKind::Splitter => {
                 let full = [OUT_FRONT, OUT_LEFT, OUT_RIGHT].into_iter().filter_map(out);

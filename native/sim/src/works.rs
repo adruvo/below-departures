@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::command::CommandError;
 use crate::content::Content;
+use crate::fuse::PATIENCE;
 use crate::part::PartKind;
 use crate::units::seconds;
 use crate::world::{Time, World};
@@ -18,6 +19,9 @@ pub struct WorkDef {
     /// Another one that has to stand first.
     #[serde(default)]
     pub after: Option<String>,
+    /// Of all works with the same word here only one is ever built.
+    #[serde(default)]
+    pub choice: Option<String>,
     pub gives: Gives,
 }
 
@@ -32,6 +36,12 @@ pub enum Gives {
     Machine { part: PartKind },
     /// More power for the whole building.
     Power { power: u32 },
+    /// The fuse holds too much for this many seconds longer.
+    Batteries { seconds: u32 },
+    /// The road through the hall goes below the floor: belts may cross it.
+    Bridge { tunnel: u8 },
+    /// Slides and trays are padded: nothing breaks any more when it drops.
+    Padding,
     /// The tower knows the gates this many seconds sooner.
     Radar { seconds: u32 },
     /// Bags of connecting passengers are on the hatch this many seconds sooner.
@@ -65,6 +75,10 @@ impl Content {
         let airport = &self.airport;
         for (index, work) in airport.works.iter().enumerate() {
             let id = &work.id;
+            let is_rival = |other: &WorkDef| other.id != *id && other.choice == work.choice;
+            if work.choice.is_some() && !airport.works.iter().any(is_rival) {
+                problems.push(format!("work {id} is a choice without another one"));
+            }
             if airport.works[..index].iter().any(|other| other.id == *id) {
                 problems.push(format!("work {id} is there twice"));
             }
@@ -88,6 +102,8 @@ impl Content {
                     usize::from(stand) < airport.stands.len() && !used
                 }
                 Gives::Machine { part } => airport.most.contains_key(&part),
+                Gives::Bridge { tunnel } => usize::from(tunnel) < airport.tunnels.len(),
+                Gives::Batteries { .. } => airport.power.is_some(),
                 _ => true,
             };
             if !fits {
@@ -108,6 +124,15 @@ impl World {
         self.books.works.iter().any(|built| built == id)
     }
 
+    /// What was built instead of `id`, where only one of several can be had.
+    pub fn chosen_instead(&self, id: &str) -> Option<&WorkDef> {
+        let choice = self.content.work(id)?.choice.as_ref()?;
+        let mut works = self.content.airport.works.iter();
+        works.find(|work| {
+            work.id != id && work.choice.as_ref() == Some(choice) && self.has_work(&work.id)
+        })
+    }
+
     fn built(&self) -> impl Iterator<Item = Gives> {
         let works = self.content.airport.works.iter();
         works.filter(|work| self.has_work(&work.id)).map(|work| work.gives)
@@ -123,6 +148,9 @@ impl World {
         }
         if work.after.as_ref().is_some_and(|after| !self.has_work(after)) {
             return Err(CommandError::NotOffered);
+        }
+        if self.chosen_instead(id).is_some() {
+            return Err(CommandError::Chosen);
         }
         if work.cost > self.books.money { Err(CommandError::TooExpensive) } else { Ok(()) }
     }
@@ -157,7 +185,14 @@ impl World {
             Gives::Livery { livery } => self.books.livery = livery + 1,
             // Tomorrow's bags come from two openings, or sooner.
             Gives::Wing { .. } | Gives::Crew { .. } | Gives::Radar { .. } => self.schedule_all(),
-            Gives::Stand { .. } | Gives::Power { .. } | Gives::Look => {}
+            Gives::Bridge { tunnel } => {
+                self.layout.cover_tunnel(&self.content.airport, usize::from(tunnel));
+            }
+            Gives::Stand { .. }
+            | Gives::Power { .. }
+            | Gives::Batteries { .. }
+            | Gives::Padding
+            | Gives::Look => {}
         }
     }
 
@@ -197,7 +232,8 @@ impl World {
 
     fn head_start(&self) -> Option<&WorkDef> {
         let id = self.content.airport.head_start.as_ref()?;
-        self.content.work(id).filter(|work| !self.has_work(&work.id))
+        let is_open = |id: &str| !self.has_work(id) && self.chosen_instead(id).is_none();
+        self.content.work(id).filter(|work| is_open(&work.id))
     }
 
     pub(crate) fn take_gift(&mut self, gift: Gift) {
@@ -235,6 +271,31 @@ impl World {
     pub fn power_limit(&self) -> Option<u32> {
         let extra = |gives| if let Gives::Power { power } = gives { power } else { 0 };
         Some(self.content.airport.power? + self.built().map(extra).sum::<u32>())
+    }
+
+    /// Seconds for which the fuse holds twice of what it is made for.
+    pub fn fuse_patience(&self) -> u32 {
+        let longer = |gives| if let Gives::Batteries { seconds } = gives { seconds } else { 0 };
+        PATIENCE + self.built().map(longer).sum::<u32>()
+    }
+
+    /// Whether what drops falls softly.
+    pub(crate) fn is_padded(&self) -> bool {
+        self.built().any(|gives| gives == Gives::Padding)
+    }
+
+    /// Whether the road through the hall runs below the floor.
+    pub fn is_tunnel_covered(&self, tunnel: u8) -> bool {
+        self.built().any(|gives| gives == Gives::Bridge { tunnel })
+    }
+
+    /// The roads that go below the floor, for a layout that was just made.
+    pub(crate) fn cover_tunnels(&mut self) {
+        for gives in self.built().collect::<Vec<_>>() {
+            if let Gives::Bridge { tunnel } = gives {
+                self.layout.cover_tunnel(&self.content.airport, usize::from(tunnel));
+            }
+        }
     }
 
     /// Whether a stand has its bridge already.

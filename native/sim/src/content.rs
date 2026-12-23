@@ -163,6 +163,9 @@ pub struct Airport {
     pub parcels: Vec<Parcel>,
     #[serde(default)]
     pub solid: Vec<Area>,
+    /// Tractors drive below the airport here. No part stands in their way, only carts pass above.
+    #[serde(default)]
+    pub tunnels: Vec<Area>,
     /// A yard in the open that the building goes around. Nobody builds machines there.
     #[serde(default)]
     pub court: Option<Area>,

@@ -12,7 +12,7 @@ const FEWEST: usize = 6;
 const MORE: u32 = 4;
 /// Money to start with: this much, and more for each bag.
 const PURSE: u32 = 14_000;
-const PER_BAG: u32 = 9;
+const PER_BAG: u32 = 14;
 /// Airlines pay so many times as much on this day, and fine so many times as much. A machine costs more
 /// than one usual day brings: without this an empty hall would have the most in the till.
 const GENEROUS: u32 = 10;

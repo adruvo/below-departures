@@ -4,6 +4,7 @@
 use std::collections::BTreeMap;
 
 use crate::table::{Table, at, bare, flight, to_flight};
+use sim::Command;
 use sim::bag::BagKind;
 use sim::content::Content;
 use sim::event::{Event, Loss};
@@ -11,6 +12,7 @@ use sim::grid::{Area, Cell, Dir};
 use sim::node::PATIENCE_TICKS;
 use sim::part::PartKind;
 use sim::rule::Rule;
+use sim::works::{Gives, WorkDef};
 
 const BELT: PartKind = PartKind::Belt;
 
@@ -87,8 +89,8 @@ fn racks_one_behind_the_other_are_one_long_rack() {
 }
 
 /// A loop with one exit to the gate of PH.
-fn loop_table(kind: BagKind) -> Table {
-    let mut table = Table::new(only(kind, 6));
+fn loop_table(content: Content) -> Table {
+    let mut table = Table::new(content);
     let rule = to_flight(&table.world.content, "PH");
     table.place(sim::planner::ring(Cell::new(6, 4), Cell::new(18, 8), true));
     table.belts(BELT, &[(1, 5), (5, 5)]);
@@ -97,13 +99,26 @@ fn loop_table(kind: BagKind) -> Table {
         at(PartKind::Reader, 3, 5, Dir::East),
         at(PartKind::SorterExit, 8, 4, Dir::East).mirrored(true).with_rule(rule),
     ]);
-    table.open();
     table
 }
 
 #[test]
+fn padding_lets_an_instrument_drop_softly() {
+    let mut content = only(BagKind::Instrument, 6);
+    let wool =
+        WorkDef { id: "wool".into(), cost: 0, after: None, choice: None, gives: Gives::Padding };
+    content.airport.works = vec![wool];
+    let mut table = loop_table(content);
+    table.world.apply(Command::Build { work: "wool".into() }).unwrap();
+    table.open();
+    table.run_day();
+    assert_eq!((table.delivered("PH"), table.lost()), (6, vec![]));
+}
+
+#[test]
 fn an_instrument_breaks_when_it_is_tipped_off_a_tray() {
-    let mut table = loop_table(BagKind::Instrument);
+    let mut table = loop_table(only(BagKind::Instrument, 6));
+    table.open();
     table.run_day();
     assert_eq!(table.lost(), [Loss::Broken; 6], "it reaches the plane in pieces");
     assert_eq!(harmed(&table), [(Loss::Broken, Cell::new(8, 4)); 6]);
@@ -111,7 +126,8 @@ fn an_instrument_breaks_when_it_is_tipped_off_a_tray() {
 
 #[test]
 fn a_trolley_does_not_mind_the_drop() {
-    let mut table = loop_table(BagKind::Trolley);
+    let mut table = loop_table(only(BagKind::Trolley, 6));
+    table.open();
     table.run_day();
     assert_eq!(table.lost(), []);
     assert_eq!(harmed(&table), []);

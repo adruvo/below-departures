@@ -23,8 +23,8 @@
   ],
   "most": {"cart_start": 0},
   "works": [
-    {"id": "new_gate", "cost": 7000, "gives": {"what": "stand", "stand": 6}},
-    {"id": "express_cart", "cost": 8000, "gives": {"what": "machine", "part": "cart_start"}},
+    {"id": "new_gate", "cost": 7000, "choice": "pier", "gives": {"what": "stand", "stand": 6}},
+    {"id": "express_cart", "cost": 8000, "choice": "pier", "gives": {"what": "machine", "part": "cart_start"}},
     {"id": "water_slide", "cost": 5000, "gives": {"what": "look"}},
     {"id": "beach_bar", "cost": 8000, "after": "water_slide", "gives": {"what": "look"}},
     {"id": "orange_court", "cost": 15000, "after": "beach_bar", "gives": {"what": "look"}},

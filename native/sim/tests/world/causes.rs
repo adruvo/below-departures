@@ -375,3 +375,30 @@ fn a_way_out_for_missed_bags_is_no_fault() {
     table.place(vec![out, at(PartKind::LostFound, 12, 11, Dir::South)]);
     assert_eq!(table.world.faults(), []);
 }
+
+#[test]
+fn belts_that_wait_for_each_other_in_a_circle() {
+    // The belt from the hall crosses the main belt at (6, 5) and joins it further back. When both
+    // are full nobody can clear the crossing.
+    let mut content = bare();
+    flight(&mut content, "PH").bags = 90;
+    flight(&mut content, "GG").bags = 90;
+    let mut table = Table::new(content);
+    let ph = to_flight(&table.world.content, "PH");
+    table.belts(BELT, &[(1, 5), (5, 5)]);
+    table.belts(BELT, &[(7, 5), (7, 7)]);
+    table.belts(BELT, &[(7, 8), (6, 8), (6, 6)]);
+    table.belts(BELT, &[(6, 4), (6, 3), (16, 3), (16, 1)]);
+    table.belts(BELT, &[(8, 2), (8, 1)]);
+    table.place(vec![
+        at(PartKind::Reader, 3, 5, Dir::East),
+        at(PartKind::Crossing, 6, 5, Dir::East).mirrored(true),
+        at(PartKind::Diverter, 8, 3, Dir::East).mirrored(true).with_rule(ph),
+    ]);
+    table.open();
+    table.run_day();
+    let report = table.world.report().expect("the day is over");
+    let place = Cell::new(6, 5);
+    let mut named = report.damages.iter().map(|damage| (damage.why.cause, damage.why.place));
+    assert!(named.any(|told| told == (Cause::Circle, place)), "{:?}", report.damages);
+}

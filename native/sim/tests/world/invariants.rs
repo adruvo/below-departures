@@ -364,11 +364,30 @@ fn a_save_from_before_the_new_floors_keeps_the_career() {
     let mut world = World::from_json(Arc::clone(&content), old).unwrap();
     assert_eq!((world.books.day, world.time), (12, Time::Night));
     assert!(world.books.money > 5126 + 5000, "the old machine is paid back");
-    assert_eq!(world.books.stamps, 6);
-    assert!(world.books.parts.contains(&PartKind::SorterTrack));
+    assert_eq!(world.books.stamps, 11, "all stamps are there to spend again");
     assert!(world.books.signed.len() > 5 && world.flights.active().count() > 5);
     assert!(world.layout.iter().all(|(_, part)| part.spec.kind.is_fixed()));
     assert_eq!(world.apply(Command::OpenDay), Ok(()));
     let again = World::from_json(content, &world.to_json()).unwrap();
     assert_eq!(same(&again, &world), Ok(()));
+}
+
+#[test]
+fn a_save_of_a_floor_with_new_tunnels_keeps_the_career_and_pays_for_the_machine() {
+    let content = Arc::new(content("dune_gate"));
+    let mut world = World::new(Arc::clone(&content), 3);
+    let tower = at(PartKind::Tower, 4, 8, Dir::East);
+    world.apply(Command::Edit { remove: vec![], place: vec![tower.clone()] }).unwrap();
+    let version = format!("\"version\":{}", sim::save::VERSION);
+    let before = |json: String| json.replacen(&version, "\"version\":3", 1);
+    let old = World::from_json(Arc::clone(&content), &before(world.to_json())).unwrap();
+    assert_eq!(old.books.money, content.airport.money);
+    assert!(old.layout.part_at(tower.cell).is_none());
+
+    // Where the floor is the same the machine still stands.
+    let content = Arc::new(crate::table::content("aurora_north"));
+    let mut world = World::new(Arc::clone(&content), 3);
+    world.apply(Command::Edit { remove: vec![], place: vec![tower.clone()] }).unwrap();
+    let old = World::from_json(content, &before(world.to_json())).unwrap();
+    assert!(old.layout.part_at(tower.cell).is_some());
 }
