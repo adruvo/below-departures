@@ -1,92 +1,129 @@
-# Depth: more than one machine that wins
+# Depth: every airport is another machine
 
-Why every winning layout used to be the same comb, which rules make other machines better, and what
-each airport asks. Numbers come from the solver bots (`native/prover`), seed 1, unless noted. The hard
-conditions at the end are tests.
+The first review said it plainly: towers behind the halls and one shared loop won every airport from the
+third on, so the player stops learning after five hours. This page says what each airport asks now, which
+rules make it ask that, and which tests keep it so. Numbers come from the solver bots (`native/prover`),
+seed 1, unless noted.
 
-## Why the comb won everywhere
+## Principles
 
-The comb is a fan of racks in front of every gate and one main belt with diverters past all of them.
-A bot that knows nothing else and a bot that may try everything played the same careers:
+1. **The floor asks, not a penalty.** Something real is in the way and everybody sees it on the first
+   evening: a road, a low ceiling, a harbour wall, one fuse. No machine is made worse in secret.
+2. **An old layout breaks where one can see it break.** Bags pile up in front of the tunnel, the hall goes
+   dark, the ring is full. The report names that very place.
+3. **A won day is generous.** The right machine wins with room to spare. Where a machine must not win, it is
+   the floor that stops it, not a target that is one bag too high.
 
-| Airport | goal on day | open minutes | bags that day | racks | money left |
-|---|---|---|---|---|---|
-| Puddleton | 10 to 13 | 33 to 46 | | | |
-| Alpine Halt | 10 to 11 | 52 to 64 | 1,774 to 1,884 | 69 to 78 | 11,000 to 15,000 |
-| Costa Mirage | 14 | 68 to 71 | 3,900 to 4,270 | 120 to 132 | 28,900 to 29,700 |
-| Old Harbour | 14 to 15 | 82 to 86 | 2,270 to 2,280 | 84 to 87 | 19,000 to 22,000 |
+## What the machine is
 
-Five reasons:
+Six sentences, all different. "Home" is the idea a player finds there first.
 
-1. **A rack was the cheapest answer to everything.** 18 bags for 140 money and 6 energy. It stores,
-   it sorts nothing wrong, and it can stand anywhere.
-2. **The gate was known when the bag came down.** So the best place to wait was always at the gate.
-3. **Gates had free floor in front of them**, at every airport.
-4. **The evening was one short wave.** Costa Mirage wanted 2,220 bags through six gates in 70 seconds.
-   No line carries that, only racks that stand at the gate already.
-5. **A late bag blocked its gate.** The gate clears one in 8 seconds, and everything on the same belt
-   waited behind it. Machines with long lines paid for that, the comb did not.
+| Airport | Here the machine is ... | What asks for it |
+| --- | --- | --- |
+| Costa Mirage | ... a stomach: it takes the whole evening in within minutes and digests it for hours | 2,000 bags in one wave; ducts keep racks away from half of the gates |
+| Old Harbour City | ... a pair of careful hands: it carries down gently and never pushes twice | halls upstairs, gates downstairs, glass, wet cardboard, sealed pouches; the harbour wall |
+| Fogmoor International | ... a carousel: nothing waits, everything goes round until its gate has a name | gates are called late; no rack and no tower for sale here |
+| Dune Gate Hub | ... a ferry: small islands, and carts between them | four roads for tractors cut the hall, no belt crosses them; bags from the wall in between |
+| Aurora North | ... one fuse: what runs when is the puzzle | 1,200 units of power for everything; what runs draws, what stands does not |
+| Meridian Intercontinental | ... a city: every pier is a quarter with a machine of its own | four piers with four demands, a road through the middle |
+
+Puddleton and Alpine Halt come before that. They teach belts, signs, racks and special bags, and a comb of
+racks in front of the gates wins both.
 
 ## Rules that change the answer
 
-Each one is something a player sees on the floor or on the board. None is a hidden penalty.
-
 | Rule | What a player sees | What it does |
-|---|---|---|
-| Low ceiling | ducts over a marked piece of floor | racks and towers do not fit, belts do |
-| Tower | a glazed high rack with a crane: 100 bags on 4 x 4 fields, 5 a second, keeps bags warm | waiting moves away from the gate |
+| --- | --- | --- |
+| Road for tractors | asphalt with kerbs and tractors on it, sunk into the floor | nothing stands on it and no belt or loop crosses it; a cart flies over |
+| Fuse | a gauge with a groove, then a dark hall with red lamps | everything that runs draws; above the limit the wires heat, after 6 seconds the lights are out for 8 |
+| Low ceiling | ducts over a marked piece of floor | racks, towers and carts do not fit, belts do |
+| Not for sale here | the part is missing in the build bar, and the night card of the airport says so | Fogmoor has no racks, Costa Mirage no carts, Dune Gate and Aurora North have their own sets |
+| Tower | a glazed high rack with a crane: 100 bags on 4 x 4 fields | waiting moves away from the gate |
 | Lead | a setting of racks and towers: let go so many seconds before the gate opens | long ways become possible |
 | Late gates | "?" on the board until the tower calls the gate | racks at the gate are a guess |
 | Rule by gate | a diverter that follows the board | one machine for any plan of the day |
 | Hatches | connecting bags come out between the gates | the main belt has no single start |
-| Express cart | a cart on a rail over everything, 10 bags, 15 fields a second | far corners get close, but in bursts |
+| Trays | "31 of 64 trays taken" in the panel of a loop | a ring is a store too, and it can be full |
+| Express cart | a cart on a rail over everything, 10 bags, 15 fields a second, from 4 to 100 fields far | far corners get close, but in bursts |
 | Cold | animals suffer where they stand | racks do not do for animals, towers do |
-| Power limit | a gauge: all parts together | heated racks and express belts compete |
 | Late bags | a bag that missed its plane runs on to lost and found | one mistake stays one mistake |
 
-The sorter loop runs at 10 fields a second now, twice an express belt. It pushes bags off, so it breaks
-instruments. That is its price, and it is on the part card.
+## The reference machines
 
-## What every airport asks
+| Name | What it is |
+| --- | --- |
+| Comb | a fan of racks in front of every gate, one main belt a hall with diverters past all of them |
+| Trunk | towers behind check-in, one belt a hall past all gates |
+| Loop | towers behind check-in, one sorter loop below all gates |
+| Hold | no store at all: the loop folds up below the gates and early bags ride on it |
+| Carts | towers behind check-in, sorted there, a cart to every part of the hall, short belts to the gates |
+| Isles | the same with a small loop in every part |
+| Mix | a machine for each pier of Meridian, in two versions |
 
-"Comb", "trunk" and "loop" are the reference machines of the bots. Trunk: towers behind check-in and
-one belt a hall past all gates. Loop: towers and one sorter loop below all gates.
+A bot that may only build one of them plays a whole career with the money, stamps and offers of a player.
 
-| Airport | Ideas that win | What each trades |
-|---|---|---|
-| Puddleton | comb, single belts | nothing yet: it teaches |
-| Alpine Halt | comb with warm waiting | compactness against room to grow |
-| Costa Mirage | comb around the low ceiling; loop with towers; trunk with towers | comb: every bag on time, but it needs the corner where the yard is and stops one contract short of the goal. Loop: least energy, dearer. Trunk: simple, slowest |
-| Old Harbour | comb; towers upstairs with a trunk; towers upstairs with a loop | comb: gold for punctuality, bronze for floor. Towers: gold for floor, the lift is their bottleneck |
-| Fogmoor | loop by gate; trunk by gate | loop: indifferent to gate changes, needs room. Trunk: cheaper, more energy |
-| Dune Gate | trunk with carts; loop | trunk: carts cross the hall. Loop: takes hatches directly, less energy |
-| Aurora North | trunk with towers; loop with an own way for instruments | trunk: safe for everything, more power. Loop: least power, breaks instruments |
-| Meridian | trunk a pier; loop a pier; a mix | trunk: one hall a line, 30 percent more floor. Loop: one ring a pier, two days sooner, dear to start |
+## Who wins where
 
-**The shape of the floor.** Costa Mirage, Fogmoor, Dune Gate and Aurora North go around a yard that is never
-for sale. A machine that spreads everywhere has to fold, one that stores by the hatches does not. At Costa
-Mirage this is the first airport where a plain comb gets stuck, at 14 of 15 contracts: near enough that one
-new idea, a store by the hatch or a loop, finishes it.
+| Airport | reaches the goal | does not |
+| --- | --- | --- |
+| Costa Mirage | Trunk, Loop | Comb |
+| Old Harbour City | Comb, Trunk | Loop |
+| Fogmoor International | Loop, Hold | Comb, Trunk |
+| Dune Gate Hub | Carts, Isles | Comb, Trunk, Loop, Hold |
+| Aurora North | Trunk, Carts | Comb, Loop, Hold, Isles |
+| Meridian Intercontinental | Mix, both versions | every single idea |
 
-## Measured with the new rules
+Seed 1. The day of the goal, or how many contracts it got to before the days in brackets were over.
 
-Careers, seed 1. "Never" means not within the days in brackets.
+| Airport | Comb | Trunk | Loop | Hold | Carts | Isles | Mix |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Costa Mirage (18) | 12 of 15 | **day 18** | **day 15** |  |  |  |  |
+| Old Harbour City (20) | **day 14** | **day 18** | 10 of 13 |  |  |  |  |
+| Fogmoor International (18) | 6 of 15 | 7 of 15 | **day 15** | **day 15** |  |  |  |
+| Dune Gate Hub (22) | 1 of 17 | 1 of 17 | 1 of 17 | 1 of 17 | **day 17** | **day 17** |  |
+| Aurora North (18) | 11 of 15 | **day 15** | 7 of 15 | 1 of 15 | **day 15** | 7 of 15 |  |
+| Meridian Intercontinental (22) | 4 of 16 | 9 of 16 | 11 of 16 | 12 of 16 | 1 of 16 | 1 of 16 | **day 16** / **day 17** |
 
-| Airport | comb | trunk | loop |
-|---|---|---|---|
-| Costa Mirage | never (21), 14 of 15 | day 18, medals 2 3 0 | day 15, 3 3 2 |
-| Old Harbour | day 18, 3 3 2 | day 16, 3 3 0 | day 15, 2 3 0 |
-| Fogmoor | never (18), 3 of 15 | day 15, 3 3 2 | day 15, 3 3 3 |
-| Dune Gate | never (20), 1 of 17 | day 17, 3 3 2 | day 17, 3 3 3 |
-| Aurora North | never (20), 12 of 15 | day 15, 3 3 0 | day 15, 3 3 1 |
-| Meridian | never (24), 3 of 17 | day 19, 2 2 2 | day 19, 2 3 3 |
+**Why each one loses.** The comb: at Costa Mirage the ducts, at Fogmoor there is no rack, at Dune Gate the
+road, at Aurora North forty heated racks are the whole fuse. The trunk: at Fogmoor no store that waits for a
+name, at Dune Gate the road. The loop: at Old Harbour City trays tip instruments and wet boxes, and there is
+no room for a ring around the harbour wall; at Dune Gate the road; at Aurora North a ring draws power for every
+tray that moves. At Meridian each pier has another reason, and one idea falls over at one of them.
 
-Medals are on time, compact, energy; 3 is gold.
+## A layout copied from the airport before
+
+`native/prover/src/copy.rs` lays the machine that won one airport into the next one: every way in which a
+gate can meet a gate is tried, signs point to the new gates, and each hall is joined to the machine with a
+reader and belts as a player would do it. The best of all of them on the first days fulfils this
+much, every machine that wins in turn:
+
+| From | To | Contracts it fulfils | What stops it |
+| --- | --- | --- | --- |
+| Costa Mirage | Old Harbour City | 0 of 13 | DeadEnd |
+| Costa Mirage | Old Harbour City | 0 of 13 | DeadEnd |
+| Old Harbour City | Fogmoor International | 0 of 15 | DeadEnd |
+| Old Harbour City | Fogmoor International | 1 of 15 | GateCut |
+| Fogmoor International | Dune Gate Hub | 0 of 17 | HallCut |
+| Fogmoor International | Dune Gate Hub | 0 of 17 | HallCut |
+| Dune Gate Hub | Aurora North | 1 of 15 | DeadEnd |
+| Dune Gate Hub | Aurora North | 0 of 15 | DeadEnd |
+| Aurora North | Meridian Intercontinental | 0 of 16 | HallCut |
+| Aurora North | Meridian Intercontinental | 0 of 16 | HallCut |
+
+As a control the same machine is copied into its own airport: there it must win everything, so the test does
+not succeed because copying is broken.
 
 ## Hard conditions, kept as tests
 
-- The comb alone does not reach the goal at airports 5 to 8.
-- The comb alone does not get gold in all three medals at airports 2 to 4, also not with five days more.
-- From airport 3 on, at least two reference machines reach the goal.
+In `native/prover/tests/campaign/ideas.rs`:
+
+- The table above, for every airport and two seeds (Meridian one).
+- The loop, the trunk and the comb alone each miss the goal at three or more of the airports 4 to 8.
+- No machine wins more than half of the airports 3 to 8, and each airport has at least two that win.
+- A layout copied from the airport before never reaches the goal.
+
+In `contracts.rs`: every contract can be won, with whatever machine and whichever of the works that exclude
+each other. In `confused.rs`: when a winning machine is broken in one of 26 usual ways, the report names the
+real break.
 
 Bots prove that a way exists and that another one does not. They do not prove that finding it is fun.

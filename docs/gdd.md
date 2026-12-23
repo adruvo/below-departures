@@ -117,11 +117,23 @@ wins every contract with trouble switched on and only ever replaces the smoking 
 | 1 | Puddleton Regional | belts, reader, diverter, chutes |
 | 2 | Alpine Halt | long bags, security |
 | 3 | Costa Mirage | holiday peaks, early store |
-| 4 | Old Harbour City | tight odd-shaped basement, two floors |
-| 5 | Fogmoor International | gates are called late: rules by gate, sorter loops |
-| 6 | Dune Gate Hub | transfers come out of the wall between the gates, express carts |
-| 7 | Aurora North | pets, fragile, cold; all parts share one power limit |
-| 8 | Meridian Intercontinental | everything: four piers, twenty gates, 26,000 bags on a full day |
+| 4 | Old Harbour City | tight odd-shaped basement, two floors, bags that must not be pushed or dropped |
+| 5 | Fogmoor International | gates are called late: rules by gate, sorter loops, nothing to store in |
+| 6 | Dune Gate Hub | roads for tractors that no belt crosses, transfers out of the wall, express carts |
+| 7 | Aurora North | cold, and one fuse for everything that runs |
+| 8 | Meridian Intercontinental | everything: four piers with four demands, twenty gates, 26,000 bags on a full day |
+
+### Here the machine is ...
+
+One sentence for each airport from the third on. When two of them become alike, one of the airports is
+superfluous. Which rules ask for it and which tests keep it: [depth.md](depth.md).
+
+- **Costa Mirage: a stomach.** It takes the whole evening in within minutes and digests it for hours.
+- **Old Harbour City: a pair of careful hands.** It carries down gently and never pushes twice.
+- **Fogmoor International: a carousel.** Nothing waits. Everything goes round until its gate has a name.
+- **Dune Gate Hub: a ferry.** Small islands, and carts between them.
+- **Aurora North: one fuse.** What runs when is the puzzle.
+- **Meridian Intercontinental: a city.** Every pier is a quarter with a machine of its own.
 
 ## Progress and rewards
 
@@ -153,9 +165,26 @@ are built at night, once, and nobody gives the money back. There is no "+10% spe
 | --- | --- | --- |
 | extension | one more gate, or a wing of the terminal with a second belt for a hall; an airline that waits for it asks for a contract | One more gate at Costa Mirage, the four wings of Meridian |
 | one-off machine | there is one of it, and it allows a machine that was not possible before | the used tower, the express cart |
-| service | crew, radar, power: they change what the night plan has to allow for | the well of Aurora North |
+| service | crew, radar, power, batteries, padding: they change what the night plan has to allow for | the well of Aurora North |
+| way | belts may cross where a road was | the underpass of Dune Gate and Meridian |
 | landmark | stands in the hall or outside for everybody to see, changes no number | the pool with a slide, the stages of the dome |
 | colours of the house | paint belts, rails, machines, vehicles and the edge of the roof; two for each airport | Lagoon and Coral at Costa Mirage |
+
+**One of these.** From Costa Mirage on some works exclude each other, and only one of them is ever built. The night screen
+shows them side by side with what each allows, names what is given away before it is paid, and the losers
+are gone for this career. All of them stand in the world afterwards.
+
+| Airport | There is only one ... | One of |
+| --- | --- | --- |
+| Costa Mirage | summer for the builders | one more gate, or an express cart |
+| Old Harbour City | heavy thing that fits down the harbour stairs | a goods lift, or a big scanner |
+| Fogmoor International | dry hill on the moor | a radar that hears the gates 12 seconds sooner, or one more gate |
+| Dune Gate Hub | caravan with builders | a quicker loading crew, one more gate, or a way below one road |
+| Aurora North | ship before the ice closes | a warm well with 450 more power, or batteries that carry the fuse for 12 seconds |
+| Meridian Intercontinental | piece of land beside the runway | a way below the road, a radar for the whole country, or a wool mill that pads every drop |
+
+At Meridian each of the three costs 90,000 and turns the finished machine into another one. Nobody can have
+all of them, so the last thing one saves up for is a decision and not a list.
 
 **Packing.** Money left at a finished airport pays for up to two things that go along to the next one: a
 stamp, a piece of land, or a machine that already stands there on the first morning. The rest stays.
