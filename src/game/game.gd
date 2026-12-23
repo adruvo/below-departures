@@ -75,6 +75,7 @@ func _process(delta: float) -> void:
 	_input.enabled = _hud.focus_behavior_recursive != Control.FOCUS_BEHAVIOR_DISABLED
 	_input.enabled = _input.enabled and not _hud.radial.visible
 	_hud.clock.show_time(airport, view.pace, Fields.whole(airport.sim.books(), "day"))
+	_hud.show_now()
 	_until_save -= delta
 	if _until_save <= 0.0:
 		store()

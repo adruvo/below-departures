@@ -278,6 +278,33 @@ def cart():
     return m
 
 
+def underpass():
+    """Where the tractors dive below the floor: a ramp between two walls, under a striped beam."""
+    m = Model("underpass")
+    long, half = 6.4, 1.25
+    m.box((0, 0, 0.03), (long, half * 2, 0.06), DARK, "rubber", 0)
+    for step in range(6):
+        m.box((-2.7 + step * 0.9, 0, 0.065), (0.5, 0.08, 0.012), WHITE, "paint", 0)
+    for side in (-1, 1):
+        y = side * (half + 0.12)
+        m.box((0.4, y, 0.42), (long - 0.8, 0.24, 0.84), "a7aaa5", "cloth", 0.03)
+        for step in range(8):
+            m.box((-2.4 + step * 0.76, y, 0.88), (0.38, 0.26, 0.09), YELLOW if step % 2 else DARK, "paint", 0.01)
+        for step in range(3):
+            m.box((-1.6 + step * 1.6, side * half - side * 0.01, 0.62), (0.3, 0.05, 0.1), "ffe2a0", "lamp", 0.01)
+        m.box((2.6, y, 1.15), (0.5, 0.34, 2.3), "bdbfb9", "cloth", 0.03)
+    # The dark behind the beam is the way down.
+    m.box((3.0, 0, 1.0), (0.3, half * 2, 2.0), "0a0b0e", "rubber", 0)
+    m.box((2.6, 0, 2.4), (0.6, half * 2 + 0.7, 0.5), "bdbfb9", "cloth", 0.03)
+    for step in range(9):
+        m.box((2.28, -1.36 + step * 0.34, 2.4), (0.04, 0.17, 0.34), YELLOW if step % 2 else DARK, "paint", 0)
+    m.box((3.5, 0, 0.5), (1.3, half * 2 + 0.5, 1.0), "a7aaa5", "cloth", 0.04)
+    for side in (-0.8, 0.8):
+        m.tube((3.5, side, 1.0), (3.5, side, 1.7), 0.24, STEEL, "metal", 12)
+        m.tube((3.5, side, 1.7), (3.5, side, 1.8), 0.36, GRAPHITE, "paint", 12)
+    return m
+
+
 def stairs():
     m = Model("stairs")
     m.box((-0.5, 0, 0.25), (1.5, 0.56, 0.16), WHITE, "paint", 0.03)
@@ -735,7 +762,7 @@ def models():
         yield picket(f"picket_{index}", jacket, board, mark)
     for name, kind in (("wall_plain", ""), ("wall_pipes", "pipes"), ("wall_vent", "vent"), ("wall_door", "door")):
         yield wall(name, kind)
-    for build in (jet, prop, propeller, jumbo, loader, tug, cart, stairs, wall_posters, wall_cables, wall_lamp,
+    for build in (jet, prop, propeller, jumbo, loader, tug, cart, underpass, stairs, wall_posters, wall_cables, wall_lamp,
                   hanging_lamp, tool_cart, reel, pallet, bin, pillar, barrier, deck_beam, deck_rail, cone, crates, shelf,
                   desk, player, gate_notice, pedestal, cup, glass_wall, bench, plant, mast, tower, hangar, round_tree, windsock):
         yield build()

@@ -16,9 +16,9 @@ func before_test() -> void:
 	_view.set_up(1)
 
 
-## Middle of the first piece of land.
+## Middle of the piece of land in the west, where no road runs.
 func _spot() -> Vector2i:
-	return Vector2i(_airport.own_land()[0].get_center())
+	return Vector2i(_airport.own_land()[-1].get_center()) + Vector2i.UP
 
 
 func _put(kind: String, from: Vector2i, to: Vector2i) -> void:

@@ -4,6 +4,8 @@ extends Node3D
 ## close by is not said again, it is counted.
 
 const REASONS: PackedStringArray = ["too_wide", "broken", "upset", "incident", "burst"]
+## The same for the whole building, where most of the power went.
+const FUSE: String = "FUSE_BLOWN"
 const SECONDS: float = 3.0
 const HEIGHT: float = 1.6
 const PLATE: float = 0.6
@@ -36,7 +38,7 @@ class Words:
 		age = minf(age, TURN_SECONDS)
 		for child: Node in get_children():
 			child.free()
-		var text: String = tr(RuleText.LOSS_KEYS[reason])
+		var text: String = tr(FUSE if reason == FUSE else str(RuleText.LOSS_KEYS[reason]))
 		if count > 1:
 			text += " x%d" % count
 		add_word(text, PLATE, LETTERS, Palette.TEXT, Palette.BACKGROUND_DEEP)
@@ -46,6 +48,8 @@ var _shown: Array[FloatingSign] = []
 
 
 func handle(event: Dictionary) -> void:
+	if event["type"] == "fuse_blown":
+		_say(FUSE, Fields.cell(event))
 	if str(event["type"]) not in ["harmed", "lost"]:
 		return
 	var reason: String = str(event["reason"])

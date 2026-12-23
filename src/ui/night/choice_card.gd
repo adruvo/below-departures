@@ -3,14 +3,15 @@ extends Button
 ## One of several things to choose from: a big button with its own content, which it grows with.
 
 const BOX: Vector2 = Vector2(420.0, 470.0)
+const PADDING: int = 26
 
 var body: VBoxContainer
 var _box: Vector2 = BOX
 var _margin: MarginContainer
 
 
-## `box` is the least size of the card.
-static func create(parent: Control, box: Vector2 = BOX) -> ChoiceCard:
+## `box` is the least size of the card, `padding` the room around its content.
+static func create(parent: Control, box: Vector2 = BOX, padding: int = PADDING) -> ChoiceCard:
 	var card: ChoiceCard = ChoiceCard.new()
 	card._box = box
 	card.custom_minimum_size = box
@@ -18,7 +19,7 @@ static func create(parent: Control, box: Vector2 = BOX) -> ChoiceCard:
 	var margin: MarginContainer = MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for side: String in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 26)
+		margin.add_theme_constant_override("margin_" + side, padding)
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(margin)
 	card.body = Ui.column(margin, 12)

@@ -13,6 +13,10 @@ const CLOSE_UP: float = 40.0
 ## From here a lamp is smaller than a pixel. Its light stays.
 const FAR_AWAY: float = 200.0
 const DUST_PER_LAMP: int = 14
+## What is left while the fuse is out: the lamps themselves, the light in the air, and its color.
+const DARK_POOL: float = 0.12
+const DARK_FILL: float = 0.3
+const EMERGENCY: Color = Color(1.0, 0.32, 0.26)
 
 var _size: Vector2
 var _color: Color
@@ -23,6 +27,7 @@ var _fill: Vector2
 var _grid: Vector2i
 var _places: Array[Vector3] = []
 var _cones: MultiMesh
+var _beams: MultiMeshInstance3D = MultiMeshInstance3D.new()
 var _fittings: Node3D = Node3D.new()
 
 
@@ -54,10 +59,11 @@ func follow(distance: float) -> void:
 	_fittings.visible = distance > CLOSE_UP and distance < FAR_AWAY
 
 
-## `day` is 1 at noon and 0 at night.
-func show_day(day: float) -> void:
-	_set_light(&"lamp_light", lerpf(_pool.x, _pool.y, day))
-	_set_light(&"pit_light", lerpf(_fill.x, _fill.y, day))
+## `day` is 1 at noon and 0 at night. Without `power` only the emergency lamps are on.
+func show_day(day: float, power: float = 1.0) -> void:
+	_set_light(&"lamp_light", lerpf(_pool.x, _pool.y, day) * lerpf(DARK_POOL, 1.0, power), power)
+	_set_light(&"pit_light", lerpf(_fill.x, _fill.y, day) * lerpf(DARK_FILL, 1.0, power), power)
+	_beams.visible = power > 0.5
 
 
 ## Only the land of the player has power. `is_own` answers that for a field.
@@ -74,8 +80,8 @@ func light_land(is_own: Callable) -> void:
 	RenderingServer.global_shader_parameter_set(&"pit_lamps", ImageTexture.create_from_image(lamps))
 
 
-func _set_light(parameter: StringName, strength: float) -> void:
-	var light: Color = _color.srgb_to_linear() * strength
+func _set_light(parameter: StringName, strength: float, power: float) -> void:
+	var light: Color = EMERGENCY.lerp(_color, power).srgb_to_linear() * strength
 	RenderingServer.global_shader_parameter_set(parameter, Vector3(light.r, light.g, light.b))
 
 
@@ -95,10 +101,9 @@ func _build_cones() -> void:
 	_cones.transform_format = MultiMesh.TRANSFORM_3D
 	_cones.mesh = cone
 	_cones.instance_count = _places.size()
-	var node: MultiMeshInstance3D = MultiMeshInstance3D.new()
-	node.multimesh = _cones
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(node)
+	_beams.multimesh = _cones
+	_beams.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_beams)
 
 
 func _build_dust(size: Vector2i, lamps: int) -> void:

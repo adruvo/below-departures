@@ -3,12 +3,16 @@ extends GdUnitTestSuite
 ## The gauge is there where power is short, and only there.
 
 
+func before_test() -> void:
+	TranslationServer.set_locale("en")
+
+
 func _gauge_of(id: String) -> PowerGauge:
 	var airport: Airport = Airport.open(id, 1)
 	var gauge: PowerGauge = PowerGauge.new()
 	add_child(gauge)
 	auto_free(gauge)
-	gauge.show_power(airport.sim.power())
+	gauge.show_fuse(airport.sim.fuse(), airport.is_day())
 	return gauge
 
 
@@ -19,9 +23,15 @@ func test_only_the_cold_airport_counts_power() -> void:
 
 func test_it_says_what_is_used_and_what_there_is() -> void:
 	var gauge: PowerGauge = _gauge_of("aurora_north")
-	gauge.show_power(Vector2i(300, 2200))
 	var label: Label = gauge.find_children("*", "Label", true, false)[0]
-	assert_str(label.text).is_equal("300 / 2200 kW")
+	var fuse: Dictionary = {"limit": 1200, "draw": 300, "peak": 1400, "heat": 0, "dark": 0.0}
+	gauge.show_fuse(fuse, true)
+	assert_str(label.text).is_equal("300 / 1200 kW")
+	gauge.show_fuse(fuse, false)
+	assert_str(label.text).is_equal("Yesterday up to 1400 / 1200 kW")
+	fuse["dark"] = 7.2
+	gauge.show_fuse(fuse, true)
+	assert_str(label.text).is_equal("Dark for 8 s")
 
 
 func test_the_clock_never_covers_it() -> void:

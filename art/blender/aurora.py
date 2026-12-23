@@ -580,6 +580,37 @@ def well():
     return m
 
 
+def batteries():
+    """What the wind of the night gave, kept for the noon rush: cells in rows, and a mill that turns for them."""
+    m = Model("batteries")
+    m.box((0, 0, 0.1), (5.2, 3.6, 0.2), "8b959c", "cloth", 0.04)
+    for row, y in enumerate((0.95, -0.55)):
+        for step in range(4):
+            x = -1.95 + step * 1.0
+            m.box((x, y, 0.95), (0.84, 0.9, 1.5), WHITE if (row + step) % 2 else ORANGE, "paint", 0.06, 2)
+            m.box((x, y, 1.76), (0.86, 0.92, 0.14), SNOW, "cloth", 0.06)
+            for level in range(4):
+                lit = level < 3 or step % 2 == 0
+                m.box((x, y - 0.46, 0.5 + level * 0.26), (0.5, 0.03, 0.12), "7dffb0" if lit else GRAPHITE, "lamp" if lit else "paint", 0.01)
+            m.tube((x, y + 0.2, 1.7), (x, y + 0.2, 2.05), 0.07, "c9793a", "metal", 7)
+        rod(m, [(-1.95, y + 0.2, 2.05), (1.6, y + 0.2, 2.05), (2.05, y + 0.2, 1.6), (2.05, y + 0.2, 0.2)], 0.06, "c9793a", "metal", 6)
+    # The mill.
+    m.tube((2.1, 1.2, 0.2), (2.1, 1.2, 6.4), 0.17, WHITE, "paint", 10, 0.1)
+    m.box((2.1, 1.05, 6.45), (0.34, 0.8, 0.34), ORANGE, "paint", 0.08, 2)
+    m.ball((2.1, 0.6, 6.45), (0.3, 0.3, 0.3), WHITE, "paint", 9)
+    for turn in (20, 140, 260):
+        a = math.radians(turn)
+        tip = (2.1 + math.cos(a) * 2.3, 0.56, 6.45 + math.sin(a) * 2.3)
+        m.tube((2.1, 0.56, 6.45), tip, 0.13, WHITE, "paint", 6, 0.03)
+        near = (2.1 + math.cos(a) * 1.7, 0.56, 6.45 + math.sin(a) * 1.7)
+        m.tube(near, (2.1 + math.cos(a) * 2.0, 0.56, 6.45 + math.sin(a) * 2.0), 0.075, "d8343c", "paint", 6)
+    gauge(m, 1.3, -1.5, 1.0, 0.24, "ffd98a", 30)
+    m.tube((1.3, -1.5, 0.2), (1.3, -1.5, 0.8), 0.05, GRAPHITE, "paint", 6)
+    for x, y in ((-2.4, -1.6), (2.5, -1.3), (-2.5, 1.7)):
+        m.ball((x, y, 0.2), (1.0, 0.7, 0.4), SNOW, "cloth", 8)
+    return m
+
+
 def generator():
     """Power for the outpost: a diesel in a box, lamps say whether it runs."""
     m = Model("generator")
@@ -950,7 +981,7 @@ def models():
     for build in (pillar, lamp, huskies, dog_sled, snowmobile, cases, drums, ice_cores, stove, planter):
         yield calm(build(), 0.26)
     for build in (
-        husky_team, tent, hide_bench, module_front, well, generator, station, greenhouse, radio_mast, icebreaker, fells, dish,
+        husky_team, tent, hide_bench, module_front, well, batteries, generator, station, greenhouse, radio_mast, icebreaker, fells, dish,
         snowcat, pole, drift, route_marker,
     ):
         yield build()

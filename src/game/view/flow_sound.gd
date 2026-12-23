@@ -87,6 +87,11 @@ func _on_event(event: Dictionary) -> void:
 			Audio.play_sfx(&"gate_close", 0.0, -10.0)
 		"lost":
 			Audio.play_sfx(&"lost", 0.05, -12.0)
+		"fuse_blown":
+			Audio.play_sfx(&"spark", 0.0, -5.0)
+			Audio.play_sfx(&"day_end", 0.0, -12.0)
+		"power_back":
+			Audio.play_sfx(&"gate_open", 0.0, -5.0)
 		"trouble":
 			if event["stage"] == "begins":
 				Audio.play_sfx(&"announce", 0.0, -7.0)

@@ -15,6 +15,8 @@ const HIGHEST: float = 58.0
 ## denser it gets per unit of height, and how fast it comes.
 const FOG_DENSITY: float = -0.14
 const FOG_SPEED: float = 0.5
+## How fast the lamps go out and on again.
+const POWER_SPEED: float = 1.6
 ## How high the lamps in the terminal and in a yard beside the pit hang, and how far apart.
 const ROOM_LAMP: float = 3.6
 const ROOM_LAMP_GAP: float = 9.0
@@ -50,6 +52,8 @@ var _pit: LampView = LampView.new()
 ## The hour on show.
 var _hour: float = -1.0
 var _fog: float = 0.0
+## 1 with light in the hall, 0 while the fuse is out.
+var _power: float = 1.0
 ## Fog that never leaves this airport.
 var _haze: float = 0.0
 var _apron_lamps: Array[SpotLight3D] = []
@@ -185,6 +189,16 @@ func show_fog(share: float, delta: float) -> void:
 	_apply_fog()
 
 
+## The lamps over the machine go down when the fuse has blown, and what is left is red. The apron
+## has a power line of its own.
+func show_power(is_on: bool, delta: float) -> void:
+	var wanted: float = 1.0 if is_on else 0.0
+	if _power == wanted:
+		return
+	_power = move_toward(_power, wanted, delta * POWER_SPEED)
+	_hour = -1.0
+
+
 func _apply_fog() -> void:
 	_environment.fog_enabled = _fog > 0.0
 	_environment.fog_height_density = FOG_DENSITY * _fog
@@ -223,7 +237,7 @@ func show_hour(hour: float) -> void:
 	_sky.set_shader_parameter("day", day)
 	_sky.set_shader_parameter("dusk", dusk)
 	RenderingServer.global_shader_parameter_set(&"night", 1.0 - day)
-	_pit.show_day(day)
+	_pit.show_day(day, _power)
 	if _aurora != null:
 		_aurora.show_day(day)
 	for spot: SpotLight3D in _apron_lamps:

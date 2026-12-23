@@ -60,10 +60,15 @@ func set_up(airport: Airport, tool: BuildTool, overlay: FlowOverlay) -> void:
 
 func refresh() -> void:
 	purse.show_books(_airport.sim.books(), Fields.whole(_airport.map, "goal"))
-	power.show_power(_airport.sim.power())
+	show_now()
 	bar.refresh()
 	if _airport.is_day():
 		gates.close()
+
+
+## What changes with every moment of the day.
+func show_now() -> void:
+	power.show_fuse(_airport.sim.fuse(), _airport.is_day())
 
 
 ## Money on the left, clock and menu always in the right corner.

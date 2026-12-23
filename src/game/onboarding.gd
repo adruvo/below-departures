@@ -187,7 +187,16 @@ func _look_for_tip() -> void:
 		return
 	var trouble: String = "trouble_" + str(_airport.sim.trouble().get("what", ""))
 	for tip: String in [
-		"night", trouble, "floors", "drag", "security", "speed", "missed", "jam", "leftovers"
+		"night",
+		trouble,
+		"floors",
+		"first_" + _airport.id,
+		"drag",
+		"security",
+		"speed",
+		"missed",
+		"jam",
+		"leftovers"
 	]:
 		if not SaveProfile.has_seen_hint(Save.data, tip) and _is_useful(tip):
 			_tip = tip
@@ -217,6 +226,8 @@ func _is_useful(tip: String) -> bool:
 func _is_useful_at_night(tip: String, day: int) -> bool:
 	if tip.begins_with("trouble_"):
 		return not _airport.sim.trouble().is_empty() and _hud.board.is_visible_in_tree()
+	if tip.begins_with("first_"):
+		return day == 1 and _airport.id != FIRST_AIRPORT
 	match tip:
 		"night":
 			return day == 2 and _hud.board.is_visible_in_tree()

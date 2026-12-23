@@ -6,9 +6,14 @@ extends NightScreen
 ## Something new stands, or the house has other colours.
 signal built
 
-const CARD: Vector2 = Vector2(344.0, 516.0)
+const CARD: Vector2 = Vector2(344.0, 500.0)
 const PICTURE_HEIGHT: float = 170.0
+## The others lie in a list beside works that exclude each other.
+const LINE: Vector2 = Vector2(700.0, 108.0)
+const LINE_PADDING: int = 14
+const LINE_PICTURE: Vector2 = Vector2(112.0, 84.0)
 const TITLE_SIZE: int = 28
+const LINE_TITLE_SIZE: int = 24
 const SWATCH: int = 32
 
 var _airport: Airport
@@ -28,28 +33,93 @@ static func create(airport: Airport) -> WorksScreen:
 func _build() -> void:
 	var money: Dictionary = {"money": Ui.money(_money())}
 	_title("WORKS_TITLE", tr("WORKS_SMALL").format(money))
-	Ui.label(_page, "WORKS_TEXT" if not _airport.is_day() else "WORKS_DAY", &"DimLabel")
-	var cards: HBoxContainer = Ui.row(_page, 18)
-	var focus: Control = null
+	var rivals: Array[Dictionary] = []
+	var others: Array[Dictionary] = []
 	for work: Dictionary in WorkCatalog.of(_airport):
 		if WorkCatalog.is_livery(work) or not WorkCatalog.is_next_stage(_airport, work):
 			continue
-		var card: ChoiceCard = _add_card(cards, work)
-		if focus == null or work["id"] == _last:
-			focus = card
-	_add_colors()
-	var foot: HBoxContainer = Ui.row(_page)
-	foot.alignment = BoxContainer.ALIGNMENT_END
+		(rivals if work.has("choice") else others).append(work)
+	if _airport.is_day():
+		Ui.label(_page, "WORKS_DAY", &"DimLabel")
+	else:
+		Ui.label(_page, _choice_text(rivals), &"BodyLabel")
+	var places: HBoxContainer = Ui.row(_page, 18)
+	var focus: Control = _add_cards(places, rivals)
+	var other: Control = (
+		_add_cards(places, others) if rivals.is_empty() else _add_lines(places, others)
+	)
+	if focus == null or (other != null and other.get_meta(&"work") == _last):
+		focus = other
+	var foot: HBoxContainer = Ui.row(_page, 14)
+	_add_colors(foot)
+	var gap: Control = Control.new()
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	foot.add_child(gap)
 	Ui.button(foot, "COMMON_BACK", &"SmallButton", finish)
 	if focus != null:
 		UiOverlay.focus(focus)
 
 
+## Why only one of them is ever built, or that one is. What money can do where nothing competes.
+func _choice_text(rivals: Array[Dictionary]) -> String:
+	if rivals.is_empty():
+		return "WORKS_TEXT"
+	for work: Dictionary in rivals:
+		if _airport.sim.has_work(str(work["id"])):
+			return "WORKS_CHOSEN"
+	return "WORKS_CHOICE_" + str(rivals[0]["choice"]).to_upper()
+
+
+## Cards side by side. Returns the one that was used last, or the first.
+func _add_cards(parent: Control, works: Array[Dictionary]) -> ChoiceCard:
+	var focus: ChoiceCard = null
+	for work: Dictionary in works:
+		var card: ChoiceCard = _add_card(parent, work)
+		if focus == null or work["id"] == _last:
+			focus = card
+	return focus
+
+
+## The same as a list, for works that are not a question today.
+func _add_lines(parent: Control, works: Array[Dictionary]) -> ChoiceCard:
+	var list: VBoxContainer = Ui.column(parent, 10)
+	var focus: ChoiceCard = null
+	for work: Dictionary in works:
+		var line: ChoiceCard = _add_line(list, work)
+		if focus == null or work["id"] == _last:
+			focus = line
+	return focus
+
+
+func _add_line(parent: Control, work: Dictionary) -> ChoiceCard:
+	var id: String = work["id"]
+	var line: ChoiceCard = _new_card(parent, work, LINE, LINE_PADDING)
+	var row: HBoxContainer = Ui.row(line.body, 16)
+	var picture: TextureRect = Ui.picture(row, WorkCatalog.picture(work), LINE_PICTURE.y)
+	picture.custom_minimum_size.x = LINE_PICTURE.x
+	var words: VBoxContainer = Ui.column(row, 2)
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var title: Label = Ui.label(words, WorkCatalog.title(id), &"PanelTitle")
+	title.add_theme_font_size_override("font_size", LINE_TITLE_SIZE)
+	var width: float = LINE.x - LINE_PICTURE.x - 190.0
+	Ui.paragraph(words, WorkCatalog.explanation(id), &"DimLabel", width)
+	_add_airline(words, id, width)
+	_add_state(row, work)
+	return line
+
+
+func _new_card(
+	parent: Control, work: Dictionary, box: Vector2, padding: int = ChoiceCard.PADDING
+) -> ChoiceCard:
+	var card: ChoiceCard = ChoiceCard.create(parent, box, padding)
+	card.set_meta(&"work", work["id"])
+	card.pressed.connect(_ask.bind(work))
+	return card
+
+
 func _add_card(parent: Control, work: Dictionary) -> ChoiceCard:
 	var id: String = work["id"]
-	var card: ChoiceCard = ChoiceCard.create(parent, CARD)
-	card.set_meta(&"work", id)
-	card.pressed.connect(_ask.bind(work))
+	var card: ChoiceCard = _new_card(parent, work, CARD)
 	var picture: TextureRect = Ui.picture(card.body, WorkCatalog.picture(work), PICTURE_HEIGHT)
 	picture.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	var title: Label = Ui.label(card.body, WorkCatalog.title(id), &"PanelTitle")
@@ -58,31 +128,36 @@ func _add_card(parent: Control, work: Dictionary) -> ChoiceCard:
 		card.body, WorkCatalog.explanation(id), &"DimLabel", CARD.x - 52.0
 	)
 	text.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	var foot: HBoxContainer = Ui.row(card.body, 10)
-	if _airport.sim.has_work(id):
-		Ui.picture(foot, Ui.icon("check"), 28.0).modulate = Palette.positive()
-		Ui.label(foot, "WORKS_BUILT", &"BodyLabel")
-		return card
-	var airline: String = WorkCatalog.waiting_airline(_airport, id)
-	if not airline.is_empty():
-		var words: String = tr("WORKS_AIRLINE").format({"airline": airline})
-		var note: Label = Ui.paragraph(card.body, words, &"BodyLabel", CARD.x - 52.0)
-		note.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		card.body.move_child(note, foot.get_index())
-	foot.alignment = BoxContainer.ALIGNMENT_END
-	_add_price(foot, Fields.whole(work, "cost"))
+	_add_airline(card.body, id, CARD.x - 52.0)
+	_add_state(Ui.row(card.body, 10), work)
 	return card
 
 
-func _add_price(parent: Control, cost: int) -> void:
+## Who will ask for a contract once it stands.
+func _add_airline(parent: Control, id: String, width: float) -> void:
+	var airline: String = WorkCatalog.waiting_airline(_airport, id)
+	if airline.is_empty() or _airport.sim.has_work(id):
+		return
+	var words: String = tr("WORKS_AIRLINE").format({"airline": airline})
+	var note: Label = Ui.paragraph(parent, words, &"BodyLabel", width)
+	note.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+
+
+## The price, or that it stands.
+func _add_state(parent: HBoxContainer, work: Dictionary) -> void:
+	if _airport.sim.has_work(str(work["id"])):
+		Ui.picture(parent, Ui.icon("check"), 28.0).modulate = Palette.positive()
+		Ui.label(parent, "WORKS_BUILT", &"BodyLabel")
+		return
+	parent.alignment = BoxContainer.ALIGNMENT_END
+	var cost: int = Fields.whole(work, "cost")
 	var price: Label = Ui.label(parent, Ui.money(cost), &"PlateLabel", false)
 	if cost > _money():
 		price.add_theme_color_override("font_color", Palette.TEXT_DIM)
 
 
 ## The colours of the house: the bare ones and those that can be painted.
-func _add_colors() -> void:
-	var row: HBoxContainer = Ui.row(_page, 14)
+func _add_colors(row: HBoxContainer) -> void:
 	Ui.label(row, "WORKS_COLORS", &"BodyLabel")
 	var now: int = Fields.whole(_airport.sim.books(), "livery")
 	var bare: Button = _color_button(row, tr("WORKS_BARE"), AirportLook.BARE)
@@ -128,9 +203,11 @@ func _ask(work: Dictionary) -> void:
 		_draw_again()
 		return
 	var cost: Dictionary = {"cost": Ui.money(Fields.whole(work, "cost"))}
-	var dialog: ConfirmDialog = ConfirmDialog.create(
-		WorkCatalog.title(id), tr("WORKS_ASK").format(cost), "WORKS_BUILD"
-	)
+	var question: String = tr("WORKS_ASK").format(cost)
+	var rivals: PackedStringArray = WorkCatalog.rivals(_airport, work)
+	if not rivals.is_empty():
+		question += " " + tr("WORKS_ASK_CHOICE").format({"others": ", ".join(rivals)})
+	var dialog: ConfirmDialog = ConfirmDialog.create(WorkCatalog.title(id), question, "WORKS_BUILD")
 	UiOverlay.open(self, dialog, get_parent())
 	dialog.finished.connect(
 		func(confirmed: bool) -> void:

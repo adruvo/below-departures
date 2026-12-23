@@ -35,8 +35,21 @@ static func of(airport: Airport) -> Array[Dictionary]:
 	return works
 
 
-## Of a building that grows in stages only one is on offer: the last one built, or the next.
+## Names of the works that can never be built any more once this one stands.
+static func rivals(airport: Airport, work: Dictionary) -> PackedStringArray:
+	var names: PackedStringArray = []
+	for other: Dictionary in of(airport):
+		var is_rival: bool = work.has("choice") and other.get("choice") == work["choice"]
+		if is_rival and other["id"] != work["id"]:
+			names.append(TranslationServer.translate(title(str(other["id"]))))
+	return names
+
+
+## Of a building that grows in stages only one is on offer: the last one built, or the next. What
+## lost its site to another one is not on offer any more.
 static func is_next_stage(airport: Airport, work: Dictionary) -> bool:
+	if not airport.sim.chosen_instead(str(work["id"])).is_empty():
+		return false
 	if work.has("after") and not airport.sim.has_work(str(work["after"])):
 		return false
 	if not airport.sim.has_work(str(work["id"])):

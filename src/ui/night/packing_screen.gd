@@ -74,6 +74,8 @@ func _add_card(parent: Control, kind: String) -> ChoiceCard:
 		card.body, "PACKING_%s_TEXT" % kind.to_upper(), &"DimLabel", 360.0
 	)
 	text.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	if kind == "work":
+		_add_loss(card.body)
 	var foot: HBoxContainer = Ui.row(card.body, 10)
 	if Fields.list(_airport.sim.books(), "gifts").has(kind):
 		card.disabled = true
@@ -86,6 +88,17 @@ func _add_card(parent: Control, kind: String) -> ChoiceCard:
 	if card.disabled:
 		price.add_theme_color_override("font_color", Palette.TEXT_DIM)
 	return card
+
+
+## What can never be built there once this one stands.
+func _add_loss(parent: Control) -> void:
+	var work: Dictionary = WorkCatalog.find(_airport, str(_airport.map["head_start"]))
+	var rivals: PackedStringArray = WorkCatalog.rivals(_airport, work)
+	if rivals.is_empty():
+		return
+	var words: String = tr("WORKS_ASK_CHOICE").format({"others": ", ".join(rivals)})
+	var note: Label = Ui.paragraph(parent, words, &"BodyLabel", 360.0)
+	note.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 
 
 func _take(kind: String) -> void:

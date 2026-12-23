@@ -25,6 +25,7 @@ const CAUSES: PackedStringArray = [
 	"upset",
 	"opened",
 	"missed_bags",
+	"circle",
 	"ring_full",
 	"exit_full",
 	"too_slow",
@@ -32,6 +33,7 @@ const CAUSES: PackedStringArray = [
 	"rack_full",
 	"too_early",
 	"motor",
+	"fuse_blown",
 	"long_way",
 ]
 ## The longest line that fits over a part and into the report.

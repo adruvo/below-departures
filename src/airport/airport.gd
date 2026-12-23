@@ -273,6 +273,18 @@ func low_ground() -> Array:
 	return Fields.list(map, "low") if map.has("low") else []
 
 
+## Rectangles of the lower floor where tractors drive and only carts get across.
+func tunnels() -> Array:
+	var open: Array = []
+	if map.has("tunnels"):
+		var covered: PackedByteArray = sim.covered_tunnels()
+		var all: Array = Fields.list(map, "tunnels")
+		for index: int in all.size():
+			if covered[index] == 0:
+				open.append(all[index])
+	return open
+
+
 func stand_count() -> int:
 	return Fields.list(map, "stands").size()
 

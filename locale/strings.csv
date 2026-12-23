@@ -17,7 +17,7 @@ AIRPORT_ALPINE_HALT,Alpine Halt,Alpine Halt
 AIRPORT_OLD_HARBOUR,Old Harbour City,Starý prístav
 AIRPORT_OLD_HARBOUR_TEXT,"Two floors, one narrow cellar, and cargo that takes offence.","Dve poschodia, jedna úzka pivnica a náklad, ktorý sa urazí."
 AIRPORT_COSTA_MIRAGE,Costa Mirage,Costa Mirage
-AIRPORT_COSTA_MIRAGE_TEXT,Everybody comes early and leaves at sunset. Racks save the day.,Všetci prídu skoro a odletia pri západe slnka. Zachránia ťa regály.
+AIRPORT_COSTA_MIRAGE_TEXT,"Everybody comes at noon and leaves at sunset. Somewhere, all of it has to wait.","Všetci prídu na obed a odletia pri západe slnka. Niekde to všetko musí počkať."
 AIRPORT_ALPINE_HALT_TEXT,"Long skis, cold huskies, and nothing boards without security.","Dlhé lyže, premrznutí huskyovia a nič neodletí bez kontroly."
 PART_BELT,Belt,Pás
 PART_BELT_TEXT,Drag it from place to place. Curves and junctions come by themselves.,Ťahaj z miesta na miesto. Zákruty a spojenia vzniknú samy.
@@ -590,9 +590,9 @@ CONTRACT_LAST_LIGHT_TEXT,"The last plane on the board. When it leaves, the whole
 AIRPORT_FOGMOOR,Fogmoor International,Fogmoor International
 AIRPORT_FOGMOOR_TEXT,The tower names a gate when it can see one. Until then: go round.,"Veža povie východ, keď ho uvidí. Dovtedy krúž."
 AIRPORT_DUNE_GATE,Dune Gate Hub,Dune Gate Hub
-AIRPORT_DUNE_GATE_TEXT,Bags come out of planes and want into others. In minutes.,Kufre vyjdú z lietadla a chcú do iného. O pár minút.
+AIRPORT_DUNE_GATE_TEXT,"Bags come out of planes and want into others. A road runs in between.","Kufre vyjdú z lietadla a chcú do iného. Medzi nimi vedie cesta."
 AIRPORT_AURORA_NORTH,Aurora North,Aurora North
-AIRPORT_AURORA_NORTH_TEXT,"Cold animals, fragile science and just enough power for one of them.","Uzimené zvieratá, krehká veda a prúdu len tak pre jedno z nich."
+AIRPORT_AURORA_NORTH_TEXT,"Cold animals, fragile science and one fuse for all of it.","Uzimené zvieratá, krehká veda a na všetko jedna poistka."
 AIRPORT_MERIDIAN,Meridian Intercontinental,Meridian Intercontinental
 AIRPORT_MERIDIAN_TEXT,"Four piers, twelve halls, the whole world before midnight.","Štyri móla, dvanásť hál a do polnoci celý svet."
 PART_TOWER,Tower store,Vežový sklad
@@ -608,7 +608,6 @@ PART_GOODS_LIFT_TEXT,"Four bags at once to the other floor, nothing breaks. Ther
 PART_HATCH,Transfer hatch,Prestupný otvor
 PART_HATCH_TEXT,"Bags from a plane that has just landed. They were screened where they came from, and they are in a hurry.","Kufre z lietadla, ktoré práve pristálo. Kontrolu majú za sebou a ponáhľajú sa."
 ERROR_TOO_LOW,The ceiling is too low here,Je tu príliš nízky strop
-ERROR_NO_POWER,Not enough power for that,Na to tu nie je dosť prúdu
 ERROR_ONLY_ONE,There is no second one,Druhý už nie je
 ERROR_NO_PARTNER,The cart needs a longer way,Vozík potrebuje dlhšiu cestu
 RULE_BY_GATE,Gate,Východ
@@ -616,7 +615,7 @@ RULE_GATES,gate {gates},východ {gates}
 LEAD_TITLE,Let bags go early,Púšťať skôr
 LEAD_TEXT,So many seconds before the gate opens. For a long way to the gate.,Toľko sekúnd pred otvorením východu. Keď je k nemu ďaleko.
 BOARD_STAND_UNKNOWN,The tower has not named the gate yet,Veža ešte východ neurčila
-POWER_TIP,"Power of all your parts, and what the building can give",Príkon všetkých dielov a koľko budova dá
+POWER_TIP,"What everything that moves takes right now, and what the building gives. Too much for too long, and the fuse below gives up: everything stands still for eight seconds.","Koľko práve berie všetko, čo sa hýbe, a koľko dá budova. Priveľa pridlho a poistka pod tým to vzdá: všetko na osem sekúnd zastane."
 PART_LEFT,{count} left,ešte {count}
 GOAL_TEXT_FOGMOOR,"The fog is still there. Nobody minds any more. South of here, in the desert, people change planes in ten minutes and their bags would like to do the same.","Hmla je tu stále. Už nikomu nevadí. Na juhu, v púšti, ľudia prestupujú za desať minút a ich kufre by to chceli stihnúť tiež."
 GOAL_TEXT_DUNE_GATE,"The caravan moves on, and every bag moves with it. Far up north somebody has just turned off the last heater to save power. Take a warm coat.","Karavána ide ďalej a každý kufor s ňou. Ďaleko na severe práve niekto vypol posledný ohrievač, aby ušetril prúd. Vezmi si teplý kabát."
@@ -694,7 +693,7 @@ WORK_COURTYARD_TEXT,"A fountain, shade and tea. The best place to miss a plane."
 WORK_LIVERY_COBALT,Cobalt,Kobalt
 WORK_LIVERY_SAND,Sand,Piesok
 WORK_WELL,A deeper well,Hlbší vrt
-WORK_WELL_TEXT,Hot water from two kilometres down. A fifth more power.,Horúca voda z dvoch kilometrov. O pätinu viac prúdu.
+WORK_WELL_TEXT,"Hot water from two kilometres down. The fuse holds a third more.","Horúca voda z dvoch kilometrov. Poistka znesie o tretinu viac."
 WORK_GREENHOUSE,Greenhouse,Skleník
 WORK_GREENHOUSE_TEXT,"Tomatoes at eighty degrees north, with a view of the ice.",Paradajky na osemdesiatej rovnobežke s výhľadom na ľad.
 WORK_LIVERY_ICE,Ice,Ľad
@@ -909,3 +908,36 @@ HELP_TITLE,The till is empty,Pokladňa je prázdna
 HELP_TEXT,"The town would rather have an airport than a very large cupboard. It lends you {money}. One stamp goes back to it, the next one if you have none.","Mesto chce radšej letisko ako veľmi veľkú skriňu. Požičia ti {money}. Vezme si za to jednu pečiatku, a ak žiadnu nemáš, tak najbližšiu."
 HELP_TAKE,Take the money,Vziať peniaze
 HELP_LATER,Not tonight,Dnes nie
+ERROR_TUNNEL,Tractors drive here. Only a cart gets across,Tadiaľto jazdia ťahače. Na druhú stranu sa dostane len vozík
+POWER_NOW,{draw} / {limit} kW,{draw} / {limit} kW
+POWER_PEAK,Yesterday up to {draw} / {limit} kW,Včera najviac {draw} / {limit} kW
+POWER_DARK,Dark for {seconds} s,Tma ešte {seconds} s
+FUSE_BLOWN,The fuse is out!,Vyhodilo poistku!
+CAUSE_FUSE_BLOWN,"The fuse was out, everything stood in the dark","Vyhodilo poistku, všetko stálo potme"
+REPAIR_FUSE_BLOWN,"Let less run at once: slower belts, a shorter loop, or towers that let go a little earlier.","Nech toho naraz beží menej: pomalšie pásy, kratší okruh, alebo veže, čo púšťajú o chvíľu skôr."
+TIP_FIRST_ALPINE_HALT,"Skis, sledges and a dog that hates the cold. Heated floor is for whoever must wait, and long straight belts are for whatever does not bend.","Lyže, sane a pes, čo neznáša zimu. Vyhrievaná podlaha je pre toho, kto musí čakať, a dlhé rovné pásy pre to, čo sa neohne."
+TIP_FIRST_COSTA_MIRAGE,"They all check in at noon and leave at sunset. Racks at the gates will not hold a whole beach: let the bags wait further back, and send them off a little before the gate opens.",Všetci sa odbavia na obed a odletia pri západe slnka. Regály pri východoch celú pláž neudržia: nechaj batožinu čakať ďalej vzadu a vyšli ju kúsok pred otvorením východu.
+TIP_FIRST_OLD_HARBOUR,"Every fifth bag here is a cello, or worse. It breaks when it drops: down a spiral, or off a sorter loop. Belts and lifts have careful hands.",Každý piaty kus je tu violončelo alebo niečo horšie. Pádom sa rozbije: na špirále aj z triediaceho okruhu. Pásy a výťahy majú opatrné ruky.
+TIP_FIRST_FOGMOOR,"The tower names a gate at the very last moment, and there is no rack here to wait in. So nobody waits: keep the bags going round until somebody calls them.","Veža povie východ až v poslednej chvíli a nie je tu regál, kde by sa dalo čakať. Tak nech nikto nečaká: nechaj batožinu krúžiť, kým ju niekto nezavolá."
+TIP_FIRST_DUNE_GATE,"Tractors drive right through your hall, and no belt gets past them. A cart does. Choose what has to cross, and let the rest stay on its own side.","Stredom haly ti jazdia ťahače a žiadny pás cez ne neprejde. Vozík áno. Vyber, čo musí na druhú stranu, a zvyšok nechaj doma."
+TIP_FIRST_AURORA_NORTH,"Power is short up here, and only what moves takes any. A little too much is forgiven for a few seconds, then it gets dark. Let the bags sleep in a tower and wake them in turns.","Prúdu je tu málo a berie ho len to, čo sa hýbe. Trochu priveľa sa na pár sekúnd odpustí, potom je tma. Nechaj batožinu spať vo veži a buď ju postupne."
+TIP_FIRST_MERIDIAN,"Four piers, four airports. Pipes hang low over the first, the second is full of cellos, a road cuts through the third, and the fourth learns its gates last. One machine will not do.","Štyri móla, štyri letiská. Nad prvým visia nízko rúry, druhé je plné violončiel, tretie pretína cesta a štvrté sa dozvie východy posledné. Jeden stroj nestačí."
+WORKS_CHOSEN,The site is taken. What stands there stays.,"Miesto je obsadené. Čo na ňom stojí, to zostane."
+WORKS_ASK_CHOICE,And then never: {others}.,A potom už nikdy: {others}.
+ERROR_CHOSEN,The site is taken,Miesto je už obsadené
+WORKS_CHOICE_PIER,"The builders have one summer. They build one of these, and then they go to the beach.",Stavbári majú jedno leto. Postavia jedno z toho a idú na pláž.
+WORKS_CHOICE_STAIRS,Only one thing this heavy will ever fit down the harbour stairs.,Po prístavných schodoch sa dá zniesť len jedna taká ťažká vec.
+WORKS_CHOICE_HILL,The moor has one dry hill left. One of these gets it.,Vresovisko má už len jeden suchý kopec. Dostane ho jedno z toho.
+WORKS_CHOICE_CARAVAN,One caravan brings one crew of builders. What shall they do?,Jedna karavána privezie jednu partiu stavbárov. Čo majú postaviť?
+WORKS_CHOICE_SHIP,One ship comes through before the ice closes. It carries one of these.,"Kým zamrzne more, prejde jedna loď. Privezie jedno z toho."
+WORKS_CHOICE_SITE,"One piece of land is left beside the runway, and three people want it. Nobody can have everything, not even you.","Pri dráhe zostal jediný kus zeme a chcú ho traja. Všetko nemôže mať nikto, ani ty."
+WORK_UNDERPASS,The underpass,Podjazd
+WORK_UNDERPASS_TEXT,"One road goes below the floor. Where it ran, belts may cross.","Jedna cesta pôjde popod podlahu. Kadiaľ viedla, tade môžu ísť pásy."
+WORK_BATTERIES,Batteries,Batérie
+WORK_BATTERIES_TEXT,They swallow a rush. The fuse holds three times as long before it gives up.,"Prehltnú každú špičku. Poistka vydrží trikrát dlhšie, kým to vzdá."
+WORK_GREAT_RADAR,The great radar,Veľký radar
+WORK_GREAT_RADAR_TEXT,Sees planes before they have taken off. Every late gate is called fifteen seconds sooner.,"Vidí lietadlá skôr, než vzlietnu. Každý neskorý východ sa dozvieš o pätnásť sekúnd skôr."
+WORK_WOOL_MILL,The wool mill,Vlnárska fabrika
+WORK_WOOL_MILL_TEXT,Wool under every slide and in every tray. Let the cellos fall.,Vlna pod každou špirálou a v každej vaničke. Violončelá môžu padať.
+CAUSE_CIRCLE,The belts wait for each other,Pásy čakajú jeden na druhý
+REPAIR_CIRCLE,"They run in a circle and every one is full. Make them faster, or lead one stream out of it.","Idú dokola a všetky sú plné. Zrýchli ich, alebo jeden prúd z kruhu vyveď."

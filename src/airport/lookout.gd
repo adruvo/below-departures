@@ -4,7 +4,7 @@ extends RefCounted
 ## trouble. Every one of these stops the clock once a day, so nobody is told the same thing twice.
 
 ## Events that only happen when somebody should look.
-const CALLS: PackedStringArray = ["lost", "harmed", "special_bag", "trouble"]
+const CALLS: PackedStringArray = ["lost", "harmed", "special_bag", "trouble", "fuse_blown"]
 
 var _airport: Airport
 var _known: Dictionary[String, bool] = {}

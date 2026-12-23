@@ -8,6 +8,8 @@ const KINDS: PackedStringArray = ["duct_a", "duct_b", "duct_c"]
 const EDGE: String = "duct_edge"
 ## A bar hangs over every so many pieces of the rim.
 const BAR_EVERY: int = 4
+## Fields from north to south that one bundle stands for.
+const BUNDLE_EVERY: float = 9.0
 ## How much of the ducts is gone while somebody builds below them.
 const THIN: float = 0.88
 const FADE_SECONDS: float = 0.25
@@ -45,11 +47,14 @@ func _hang(area: Rect2, places: Dictionary[String, Array]) -> void:
 	var columns: int = int(area.size.x / PIECE)
 	var rows: int = int(area.size.y / PIECE)
 	var stretch: Vector2 = area.size / Vector2(columns, rows)
-	var middle: float = area.position.y + (floorf(rows * 0.5) + 0.5) * stretch.y
+	var bundles: int = maxi(roundi(area.size.y / BUNDLE_EVERY), 1)
 	for column: int in columns:
 		var x: float = area.position.x + (column + 0.5) * stretch.x
 		# Along x one kind goes on in the next.
-		places[KINDS[column % KINDS.size()]].append(_place(Vector2(x, middle), stretch.x / PIECE))
+		for bundle: int in bundles:
+			var row: float = floorf(rows * (bundle + 0.5) / bundles) + 0.5
+			var at: Vector2 = Vector2(x, area.position.y + row * stretch.y)
+			places[KINDS[column % KINDS.size()]].append(_place(at, stretch.x / PIECE))
 		if column % BAR_EVERY == BAR_EVERY >> 1:
 			places[EDGE].append(_place(Vector2(x, area.end.y), stretch.x / PIECE))
 
