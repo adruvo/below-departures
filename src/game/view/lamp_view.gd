@@ -17,6 +17,7 @@ const DUST_PER_LAMP: int = 14
 const DARK_POOL: float = 0.12
 const DARK_FILL: float = 0.3
 const EMERGENCY: Color = Color(1.0, 0.32, 0.26)
+const OUT: Color = Color(0.22, 0.2, 0.2)
 
 var _size: Vector2
 var _color: Color
@@ -29,6 +30,8 @@ var _places: Array[Vector3] = []
 var _cones: MultiMesh
 var _beams: MultiMeshInstance3D = MultiMeshInstance3D.new()
 var _fittings: Node3D = Node3D.new()
+## A lamp without light.
+var _out: StandardMaterial3D = StandardMaterial3D.new()
 
 
 ## No lamp hangs over the yard in the open, `court`.
@@ -41,6 +44,7 @@ func set_up(size: Vector2i, court: Rect2, look: AirportLook) -> void:
 	_size = size
 	_grid = Vector2i(across, down)
 	add_child(_fittings)
+	_out.albedo_color = OUT
 	var lamps: Array[Transform3D] = []
 	for x: int in across:
 		var column: float = (x + 0.5) * size.x / across
@@ -64,6 +68,8 @@ func show_day(day: float, power: float = 1.0) -> void:
 	_set_light(&"lamp_light", lerpf(_pool.x, _pool.y, day) * lerpf(DARK_POOL, 1.0, power), power)
 	_set_light(&"pit_light", lerpf(_fill.x, _fill.y, day) * lerpf(DARK_FILL, 1.0, power), power)
 	_beams.visible = power > 0.5
+	for node: GeometryInstance3D in _fittings.get_children():
+		node.material_override = null if power > 0.5 else _out
 
 
 ## Only the land of the player has power. `is_own` answers that for a field.

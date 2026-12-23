@@ -15,7 +15,7 @@ extends "res://tools/playtest.gd"
 ##   key:NAME     presses a key                press:TEXT   presses the button with this text or key
 ##   wait:s       waits                        shot:name    takes a picture
 ##   prepare      lets the bot build again     list         prints all parts and mistakes
-##   menu         leaves to the main menu
+##   menu         leaves to the main menu      dark         runs until the fuse blows
 
 const SAVE_PATH: String = "user://look_save.json"
 const SEED: int = 7
@@ -106,6 +106,8 @@ func _do(verb: String, object: String) -> void:
 			await _driver.wait(2.5)
 		"run":
 			_run_day(object.to_float())
+		"dark":
+			_run_until_dark()
 		"end":
 			_run_day(INF)
 			await _driver.wait(3.0)
@@ -146,6 +148,12 @@ func _run_day(seconds: float) -> void:
 	var end: float = airport.now() + seconds
 	while airport.is_day() and airport.now() < end:
 		airport.run(TICKS_A_FRAME)
+
+
+func _run_until_dark() -> void:
+	var airport: Airport = _game().airport
+	while airport.is_day() and Fields.number(airport.sim.fuse(), "dark") <= 0.0:
+		airport.run(1)
 
 
 func _press(text: String) -> void:

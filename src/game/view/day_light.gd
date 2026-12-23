@@ -17,6 +17,11 @@ const FOG_DENSITY: float = -0.14
 const FOG_SPEED: float = 0.5
 ## How fast the lamps go out and on again.
 const POWER_SPEED: float = 1.6
+## What is left of the sun meanwhile, and of all the light there is.
+const DARK_SUN: float = 0.12
+const DARK_EXPOSURE: float = 0.42
+## How long the picture is exposed.
+const EXPOSURE: float = 1.12
 ## How high the lamps in the terminal and in a yard beside the pit hang, and how far apart.
 const ROOM_LAMP: float = 3.6
 const ROOM_LAMP_GAP: float = 9.0
@@ -84,7 +89,7 @@ func _ready() -> void:
 	_environment.background_mode = Environment.BG_SKY
 	_environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	_environment.tonemap_mode = Environment.TONE_MAPPER_AGX
-	_environment.tonemap_exposure = 1.12
+	_environment.tonemap_exposure = EXPOSURE
 	_environment.glow_enabled = true
 	_environment.glow_intensity = 0.55
 	_environment.glow_bloom = 0.04
@@ -189,8 +194,8 @@ func show_fog(share: float, delta: float) -> void:
 	_apply_fog()
 
 
-## The lamps over the machine go down when the fuse has blown, and what is left is red. The apron
-## has a power line of its own.
+## The lamps over the machine go down when the fuse has blown, and what is left is red. The day
+## outside goes down with them, or nobody would see it at noon.
 func show_power(is_on: bool, delta: float) -> void:
 	var wanted: float = 1.0 if is_on else 0.0
 	if _power == wanted:
@@ -227,6 +232,7 @@ func show_hour(hour: float) -> void:
 	_sun.light_energy = (
 		lerpf(0.2, _look.number("strength", "light", 1.5), day)
 		* (1.0 - 0.45 * maxf(_fog - _haze, 0.0))
+		* lerpf(DARK_SUN, 1.0, _power)
 	)
 	var mist: Color = Color(0.2, 0.24, 0.34).lerp(Color(0.8, 0.84, 0.88), day)
 	# Where fog is at home, the low sun shines through it.
@@ -234,6 +240,7 @@ func show_hour(hour: float) -> void:
 		_look.color("low", "light"), dusk * minf(_haze * 3.0, 0.7)
 	)
 	_environment.ambient_light_energy = lerpf(0.4, _look.number("shade", "light", 0.6), day)
+	_environment.tonemap_exposure = EXPOSURE * lerpf(DARK_EXPOSURE, 1.0, _power)
 	_sky.set_shader_parameter("day", day)
 	_sky.set_shader_parameter("dusk", dusk)
 	RenderingServer.global_shader_parameter_set(&"night", 1.0 - day)
