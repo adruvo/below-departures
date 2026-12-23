@@ -40,7 +40,7 @@ jobs:
       - name: Clippy
         run: cargo clippy --all-targets -- -D warnings
       - name: Tests and properties
-        run: cargo test --release -- --skip contracts:: --skip ideas::
+        run: "cargo test --release -- --skip contracts:: --skip ideas::"
 
   # Hundreds of careers of the solver bot. One machine for all of them takes too long.
   proofs:
