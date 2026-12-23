@@ -92,8 +92,8 @@ Added since:
   Low at 1280x800 is, on a desktop card (testing.md).
 - Steam overlay, achievements and cloud with an own app id; `tools\steam_check.cmd` with this build.
 - Sound has been checked by levels and spectrum only. Nobody has listened to a whole day yet.
-- The frame budget holds on an idle machine (6.9 and 5.9 ms, testing.md), but only one of the last five
-  rounds was undisturbed: to be measured again on a machine that does nothing else.
+- The frame budget at 1440p holds in most rounds (Meridian day 24 and 25: 6.8 to 8.3 ms, testing.md), but
+  every round was measured beside other programs: to be measured again on a machine that does nothing else.
 
 ## Needs the owner
 

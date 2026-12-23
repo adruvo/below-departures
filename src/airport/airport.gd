@@ -13,6 +13,8 @@ signal happened(event: Dictionary)
 const TICKS_PER_SECOND: int = 20
 ## Mistakes in the machine are looked for this often while the airport is open.
 const FAULT_TICKS: int = 10
+## How old the list of flights on the boards may be.
+const FLIGHT_TICKS: int = 5
 ## Commands that change the machine; undo and redo may do either.
 const MACHINE_ORDERS: PackedStringArray = ["edit", "configure", "undo", "redo"]
 
@@ -35,6 +37,8 @@ var _colors: PackedColorArray = PackedColorArray()
 var _faults: Array[Dictionary] = []
 ## Machine and time for which `_faults` was asked.
 var _faults_of: Vector2i = Vector2i(-1, -1)
+var _flights: Array[Dictionary] = []
+var _flights_of: Vector3i = -Vector3i.ONE
 var _changes: int = 0
 
 
@@ -233,6 +237,16 @@ func faults() -> Array[Dictionary]:
 		_faults_of = now
 		_faults.assign(sim.faults())
 	return _faults
+
+
+## All flights of the day for whoever looks again and again: asked for once in FLIGHT_TICKS, and
+## after every order. Nobody writes into them.
+func flights() -> Array[Dictionary]:
+	var now: Vector3i = Vector3i(_changes, sim.now() / FLIGHT_TICKS, int(is_day()))
+	if now != _flights_of:
+		_flights_of = now
+		_flights.assign(sim.flights())
+	return _flights
 
 
 ## The mistake at a field, also anywhere on the machine that makes it. {} when all is well.

@@ -114,7 +114,7 @@ func _still_true(rule: Dictionary) -> Dictionary:
 
 func _flights_gone() -> Array[int]:
 	var gone: Array[int] = []
-	for flight: Dictionary in _airport.sim.flights():
+	for flight: Dictionary in _airport.flights():
 		if flight["phase"] == "gone":
 			gone.append(Fields.whole(flight, "id"))
 	return gone

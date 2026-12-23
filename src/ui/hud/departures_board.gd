@@ -95,7 +95,7 @@ func trouble_line() -> TroubleLine:
 func rebuild() -> void:
 	Ui.clear(_rows)
 	_title.text = "BOARD_TODAY" if _airport.is_day() else "BOARD_TOMORROW"
-	for state: Dictionary in _airport.sim.flights():
+	for state: Dictionary in _airport.flights():
 		var row: FlightRow = FlightRow.create(_airport, state)
 		row.stand_pressed.connect(gate_wanted.emit)
 		row.mouse_entered.connect(flight_pointed.emit.bind(row.flight))
@@ -138,7 +138,7 @@ func _fit() -> void:
 
 
 func refresh() -> void:
-	for state: Dictionary in _airport.sim.flights():
+	for state: Dictionary in _airport.flights():
 		for row: FlightRow in _rows.get_children():
 			if row.flight == Fields.whole(state, "id"):
 				row.refresh(state)

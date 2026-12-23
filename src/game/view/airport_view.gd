@@ -374,12 +374,14 @@ func _lead_crowd() -> void:
 		for source: int in people.size():
 			people[source] = waiting[source] * 2
 		_lead_team(people)
-		for flight: Dictionary in airport.sim.flights():
+		for flight: Dictionary in airport.flights():
+			var left: int = Fields.whole(flight, "planned") - Fields.whole(flight, "checked_in")
+			if left <= 0:
+				continue
 			var definition: Dictionary = airport.flight_defs[Fields.whole(flight, "id")]
 			var first: float = Fields.list(definition, "checkin")[0]
-			var left: int = Fields.whole(flight, "planned") - Fields.whole(flight, "checked_in")
 			var hall: int = Fields.whole(definition, "source")
-			if airport.now() > first - 8.0 and left > 0 and not airport.is_hatch(hall):
+			if airport.now() > first - 8.0 and not airport.is_hatch(hall):
 				people[hall] += mini(left, 7)
 	for source: int in people.size():
 		_crowd.set_demand(source, people[source])

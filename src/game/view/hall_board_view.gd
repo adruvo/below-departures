@@ -110,7 +110,7 @@ func move(delta: float) -> void:
 ## The next flights, the first one on top. Those that have left make room.
 func refresh() -> void:
 	var coming: Array[Dictionary] = []
-	for state: Dictionary in _airport.sim.flights():
+	for state: Dictionary in _airport.flights():
 		if state["phase"] != "gone":
 			coming.append(state)
 	coming.sort_custom(

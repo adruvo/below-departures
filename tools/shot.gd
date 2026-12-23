@@ -130,7 +130,17 @@ func _measure(view: AirportView, count: int) -> void:
 	var gpu: PackedFloat32Array = PackedFloat32Array()
 	var script: PackedFloat32Array = PackedFloat32Array()
 	var whole: PackedFloat32Array = PackedFloat32Array()
+	# What happened in the airport during each frame.
+	var news: Dictionary[int, PackedStringArray] = {}
+	var current: Array[int] = [0]
+	view.airport.happened.connect(
+		func(event: Dictionary) -> void:
+			var seen: PackedStringArray = news.get_or_add(current[0], PackedStringArray())
+			seen.append(str(event["type"]))
+			news[current[0]] = seen
+	)
 	for frame: int in count + SETTLE_FRAMES:
+		current[0] = frame - SETTLE_FRAMES
 		var start: int = Time.get_ticks_usec()
 		view.advance(1.0 / 60.0)
 		var advanced: int = Time.get_ticks_usec()
@@ -142,7 +152,8 @@ func _measure(view: AirportView, count: int) -> void:
 	for frame: int in count:
 		if whole[frame] > BUDGET:
 			var parts: Array[float] = [whole[frame], script[frame], gpu[frame]]
-			print("frame %d: %.2f ms, script %.2f, gpu %.2f" % ([frame] + parts))
+			var seen: PackedStringArray = news.get(frame, PackedStringArray())
+			print("frame %d: %.2f ms, script %.2f, gpu %.2f, %s" % ([frame] + parts + [", ".join(seen)]))
 	for times: PackedFloat32Array in [gpu, script, whole]:
 		times.sort()
 	print(

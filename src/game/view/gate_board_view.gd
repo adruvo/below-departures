@@ -29,6 +29,8 @@ class Board:
 	var below: MeshInstance3D
 	var words: Label3D
 	var closed: Label3D
+	## What it says: flight, phase, bags on board, colour, night, closed. Writing the same again would cost time.
+	var said: Array = []
 
 
 var _airport: Airport
@@ -53,7 +55,7 @@ func move(delta: float) -> void:
 ## Every gate shows the flight that leaves from it first.
 func refresh() -> void:
 	var next: Dictionary[int, Dictionary] = {}
-	for state: Dictionary in _airport.sim.flights():
+	for state: Dictionary in _airport.flights():
 		if not COMING.has(str(state["phase"])) or not Fields.flag(state, "is_known"):
 			continue
 		var stand: int = Fields.whole(state, "stand")
@@ -64,6 +66,14 @@ func refresh() -> void:
 	var loads: Array = Fields.list(_airport.sim.forecast(), "gates") if is_night else []
 	for stand: int in _boards.size():
 		var state: Dictionary = next.get(stand, {})
+		var paint: Color = Color.BLACK
+		if not state.is_empty():
+			paint = _airport.flight_color(Fields.whole(state, "id"))
+		var news: Array = [state.get("id"), state.get("phase"), state.get("loaded"), paint]
+		news.append_array([is_night, _is_closed(stand)])
+		if news == _boards[stand].said and not is_night:
+			continue
+		_boards[stand].said = news
 		_show(_boards[stand], state)
 		var load: Dictionary = loads[stand] if is_night else {}
 		_show_load(_boards[stand], load)

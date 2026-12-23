@@ -109,18 +109,22 @@ Only the second round is known to be undisturbed: there the GPU never took more 
 percentile. The working view has about 1 ms to spare, and that is the picture: whoever adds to it
 measures again.
 
-The busiest real moment is the last day of Meridian, day 25 at second 560, with 2,746 bags below, 1,587 of
-them on the screen, and all landmarks (`--shot=... airport=meridian day=25 seconds=560 frames=600 works=all`,
-with `save=` a career kept by `keep=`). The card was idle but for the desktop, the processor was not:
+The busiest real moments are the last days of Meridian on the way to Homecoming: day 24 at second 437 with
+1,640 bags below, 1,421 of them on the screen, and day 25 at second 560. All landmarks stand
+(`--shot=... airport=meridian day=24 seconds=437 frames=600 pixels=3686400 works=all save=FILE`, with a career
+kept by `KEEP=`). 2560x1440 pixels, high quality, 600 frames a round. The graphics card was idle, the
+processor was not: other programs used about a fifth of it.
 
-| Pixels and quality | GPU undisturbed, median | Frame undisturbed, median | Frame, 99 of 100, each round | Script, 99 of 100 |
+| Moment | GPU undisturbed, median | Frame undisturbed, median | Frame, 99 of 100, each round | Script, 99 of 100 |
 | --- | --- | --- | --- | --- |
-| 2560x1440, high (`pixels=3686400`) | 5.2 ms, 5.4 ms | 5.6 ms, 6.0 ms | 7.0, 9.3, 7.6 ms | 2.6 to 3.1 ms |
-| 1280x800, low (`quality=0`) | 0.8 ms, 0.8 ms | 2.9 ms, 4.0 ms | 7.7, 7.4 ms | 3.3 to 4.0 ms |
+| Day 24, second 437 | 5.9 ms, 5.9 ms | 6.2 ms, 6.4 ms | 8.3, 7.5 ms | 1.9 to 2.8 ms |
+| Day 25, second 560 | 5.1 ms, 5.1 ms | 5.4 ms, 5.5 ms | 7.3, 6.8 ms | 2.2 to 2.8 ms |
 
-One of three rounds at 1440p misses the 8 ms, with other programs on the processor. The second row stands in
-for the Steam Deck in size and quality only: its chip is far slower than this card, so the row says that the
-picture is light, not how fast it is there.
+Every frame above 8 ms is printed with what took it and what happened in the airport. Two things
+did: several boards asked the rules for all fifty flights in the same frame (now they share one list,
+`Airport.flights`, and a gate board writes only what changed), and hits of about 2 ms at any place in the script,
+where the system gave the core to another program. The second kind is left. One round in four was above
+8 ms because of it, so the budget is met on average and has still to be shown on a machine that does nothing else.
 
 One step of the rules with the same machine: 0.24 ms (`cargo bench -p prover`, 4 ms allowed).
 
