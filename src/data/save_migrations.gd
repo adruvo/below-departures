@@ -8,7 +8,12 @@ extends RefCounted
 ## v1: {version, airports: {id: {world, day, finished, medals}}, current, blueprints: [],
 ##      hints: []}. world is the text of the simulation, which has its own version.
 
-const CURRENT_VERSION: int = 1
+## v2: with "slot" and "shelf". airports, current and hints belong to the career in "slot"; the
+##      others wait on the shelf, each {airports, current, hints} or {}.
+
+const CURRENT_VERSION: int = 2
+## Careers side by side.
+const CAREERS: int = 3
 
 
 static func defaults() -> Dictionary:
@@ -18,6 +23,8 @@ static func defaults() -> Dictionary:
 		"current": "",
 		"blueprints": [],
 		"hints": [],
+		"slot": 0,
+		"shelf": _empty_shelf(),
 	}
 
 
@@ -44,7 +51,25 @@ static func can_migrate(data: Dictionary) -> bool:
 static func migrate(data: Dictionary) -> Dictionary:
 	if not can_migrate(data):
 		return {}
-	return _fill_missing(data.duplicate(true), defaults())
+	var upgraded: Dictionary = data.duplicate(true)
+	if version_of(upgraded) == 1:
+		upgraded = _v1_to_v2(upgraded)
+	return _fill_missing(upgraded, defaults())
+
+
+## The only career there was is the first of three.
+static func _v1_to_v2(data: Dictionary) -> Dictionary:
+	data["slot"] = 0
+	data["shelf"] = _empty_shelf()
+	data["version"] = 2
+	return data
+
+
+static func _empty_shelf() -> Array:
+	var shelf: Array = []
+	for slot: int in CAREERS:
+		shelf.append({})
+	return shelf
 
 
 ## Adds keys that exist in the template but not in the data. Keeps everything else.

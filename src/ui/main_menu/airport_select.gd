@@ -17,10 +17,7 @@ func _ready() -> void:
 	dim.color = Color(Palette.BACKGROUND_DEEP, 0.7)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
-	var center: CenterContainer = CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(center)
-	var page: VBoxContainer = Ui.column(Ui.panel(center, &"PanelContainer"), 20)
+	var page: VBoxContainer = Ui.column(Ui.panel(FitBox.page(self), &"PanelContainer"), 20)
 	Ui.label(page, "SELECT_TITLE", &"HeaderLabel")
 	var cards: GridContainer = GridContainer.new()
 	cards.columns = COLUMNS
@@ -45,8 +42,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _add_card(parent: Control, id: String) -> void:
-	var card: ChoiceCard = ChoiceCard.create(parent)
-	card.custom_minimum_size = CARD
+	var card: ChoiceCard = ChoiceCard.create(parent, CARD)
 	var is_open: bool = SaveProfile.is_open(Save.data, id)
 	card.disabled = not is_open
 	card.pressed.connect(_play.bind(id))

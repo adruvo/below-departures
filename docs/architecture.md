@@ -237,7 +237,8 @@ Order in `project.godot` matters.
 `SaveStore` writes JSON to a temporary file, reads it back, keeps the old file as backup and renames.
 A broken file is set aside and the backup used; a file of a newer version is never overwritten.
 `SaveMigrations` upgrades old versions step by step. `SaveProfile` is the only place that knows the
-keys: airports with their world text, day, medals; blueprints; seen hints.
+keys: airports with their world text, day, medals; blueprints; seen hints. Since version 2 there are three
+careers: the one that is played lies open, the others wait on the "shelf" in the same shape.
 
 ## Platform
 

@@ -14,17 +14,28 @@ func _ready() -> void:
 	dim.color = Color(Palette.BACKGROUND_DEEP, 0.55)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
-	var center: CenterContainer = CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(center)
+	var holder: MarginContainer = MarginContainer.new()
+	FitBox.page(self).add_child(holder)
 	_panel = PanelContainer.new()
-	center.add_child(_panel)
+	holder.add_child(_panel)
 	_page = Ui.column(_panel, 18)
 	_build()
 	Juice.fade_in(self, 0.18)
 	await get_tree().process_frame
 	_panel.pivot_offset = _panel.size * 0.5
 	Juice.pop(_panel, 0.22, 0.95)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"ui_cancel"):
+		get_viewport().set_input_as_handled()
+		Audio.play_ui(&"ui_back")
+		_leave()
+
+
+## What Escape means: the page can wait.
+func _leave() -> void:
+	finish()
 
 
 ## Fills the page. Each screen does this its own way.

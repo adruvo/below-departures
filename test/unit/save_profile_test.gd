@@ -51,3 +51,33 @@ func test_broken_data_reads_as_a_new_game() -> void:
 	)
 	assert_array(SaveProfile.blueprints({"blueprints": [1, "x"]})).is_empty()
 	assert_bool(SaveProfile.has_seen_hint({"hints": 4}, "jam")).is_false()
+
+
+func test_three_careers_do_not_touch_each_other() -> void:
+	var data: Dictionary = SaveMigrations.defaults()
+	SaveProfile.store_world(data, FIRST, "mine", 6, true, [1, 2, 3])
+	SaveProfile.mark_hint(data, "repair")
+	assert_bool(SaveProfile.has_other_career(data)).is_false()
+	SaveProfile.switch_career(data, 2)
+	assert_int(SaveProfile.slot(data)).is_equal(2)
+	assert_str(SaveProfile.current(data)).is_equal("")
+	assert_bool(SaveProfile.has_seen_hint(data, "repair")).is_false()
+	SaveProfile.store_world(data, FIRST, "yours", 2, false, [0, 0, 0])
+	assert_int(SaveProfile.day(SaveProfile.career_in(data, 0), FIRST)).is_equal(6)
+	assert_dict(SaveProfile.career_in(data, 1)).is_empty()
+	SaveProfile.switch_career(data, 0)
+	assert_str(SaveProfile.world(data, FIRST)).is_equal("mine")
+	assert_bool(SaveProfile.has_seen_hint(data, "repair")).is_true()
+	assert_bool(SaveProfile.has_other_career(data)).is_true()
+	SaveProfile.clear_career(data, 2)
+	assert_bool(SaveProfile.has_other_career(data)).is_false()
+	SaveProfile.clear_career(data, 0)
+	assert_str(SaveProfile.current(data)).is_equal("")
+
+
+func test_a_broken_shelf_reads_as_empty_careers() -> void:
+	var data: Dictionary = {"slot": 9, "shelf": ["x", 3]}
+	assert_int(SaveProfile.slot(data)).is_equal(SaveProfile.CAREERS - 1)
+	assert_dict(SaveProfile.career_in(data, 0)).is_empty()
+	SaveProfile.switch_career(data, 1)
+	assert_int(SaveProfile.slot(data)).is_equal(1)

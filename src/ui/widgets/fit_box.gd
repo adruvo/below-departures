@@ -7,9 +7,11 @@ extends Container
 const PAGE_MARGIN: float = 20.0
 
 ## Where the content sits in the room that is left: 0 at the left or top, 1 at the other end.
-var align: Vector2 = Vector2(0.5, 0.5)
+@export var align: Vector2 = Vector2(0.5, 0.5)
 ## The content is as wide as the box.
-var fills_width: bool = false
+@export var fills_width: bool = false
+## The content is as high as the box, for a list that scrolls.
+@export var fills_height: bool = false
 ## The box is as high as its content, for a bar at the edge of the screen.
 var takes_height: bool = false
 
@@ -49,6 +51,8 @@ func _arrange() -> void:
 	var wanted: Vector2 = content.get_combined_minimum_size()
 	if fills_width:
 		wanted.x = maxf(wanted.x, size.x / share)
+	if fills_height:
+		wanted.y = maxf(wanted.y, size.y / share)
 	fit_child_in_rect(content, Rect2((size - wanted * share) * align, wanted))
 	content.scale = Vector2.ONE * share
 

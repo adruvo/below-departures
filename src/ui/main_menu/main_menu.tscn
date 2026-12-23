@@ -1,8 +1,9 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://src/ui/main_menu/main_menu.gd" id="1"]
 [ext_resource type="PackedScene" path="res://src/game/view/airport_view.tscn" id="2"]
 [ext_resource type="Script" path="res://src/ui/widgets/hint_bar.gd" id="3"]
+[ext_resource type="Script" path="res://src/ui/widgets/fit_box.gd" id="4"]
 
 [sub_resource type="Gradient" id="ramp"]
 offsets = PackedFloat32Array(0, 0.6, 1)
@@ -40,37 +41,44 @@ grow_vertical = 2
 theme_override_constants/margin_left = 150
 theme_override_constants/margin_top = 36
 theme_override_constants/margin_right = 100
-theme_override_constants/margin_bottom = 72
+theme_override_constants/margin_bottom = 36
 
-[node name="Column" type="VBoxContainer" parent="Layer/Content"]
+[node name="Page" type="VBoxContainer" parent="Layer/Content"]
+layout_mode = 2
+
+[node name="Fit" type="Container" parent="Layer/Content/Page"]
+layout_mode = 2
+size_flags_vertical = 3
+script = ExtResource("4")
+align = Vector2(0, 0.5)
+
+[node name="Column" type="VBoxContainer" parent="Layer/Content/Page/Fit"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 0
-size_flags_vertical = 4
 theme_override_constants/separation = 9
 
-[node name="Title" type="Label" parent="Layer/Content/Column"]
+[node name="Title" type="Label" parent="Layer/Content/Page/Fit/Column"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"TitleLabel"
 theme_override_constants/line_spacing = -24
 text = "GAME_TITLE"
 
-[node name="Tagline" type="Label" parent="Layer/Content/Column"]
+[node name="Tagline" type="Label" parent="Layer/Content/Page/Fit/Column"]
 layout_mode = 2
 theme_type_variation = &"DimLabel"
 text = "GAME_TAGLINE"
 
-[node name="Gap" type="Control" parent="Layer/Content/Column"]
+[node name="Gap" type="Control" parent="Layer/Content/Page/Fit/Column"]
 custom_minimum_size = Vector2(0, 16)
 layout_mode = 2
 
-[node name="Where" type="Label" parent="Layer/Content/Column"]
+[node name="Where" type="Label" parent="Layer/Content/Page/Fit/Column"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"AccentLabel"
 
-[node name="Continue" type="Button" parent="Layer/Content/Column"]
+[node name="Continue" type="Button" parent="Layer/Content/Page/Fit/Column"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(460, 70)
 layout_mode = 2
@@ -78,7 +86,7 @@ size_flags_horizontal = 0
 theme_type_variation = &"PrimaryButton"
 text = "MENU_PLAY"
 
-[node name="Airports" type="Button" parent="Layer/Content/Column"]
+[node name="Airports" type="Button" parent="Layer/Content/Page/Fit/Column"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(460, 0)
 layout_mode = 2
@@ -86,7 +94,7 @@ theme_type_variation = &"SmallButton"
 size_flags_horizontal = 0
 text = "MENU_AIRPORTS"
 
-[node name="Daily" type="Button" parent="Layer/Content/Column"]
+[node name="Daily" type="Button" parent="Layer/Content/Page/Fit/Column"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(460, 0)
 layout_mode = 2
@@ -94,7 +102,7 @@ theme_type_variation = &"SmallButton"
 size_flags_horizontal = 0
 text = "MENU_DAILY"
 
-[node name="Visit" type="Button" parent="Layer/Content/Column"]
+[node name="Visit" type="Button" parent="Layer/Content/Page/Fit/Column"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(460, 0)
 layout_mode = 2
@@ -102,15 +110,15 @@ theme_type_variation = &"SmallButton"
 size_flags_horizontal = 0
 text = "MENU_VISIT"
 
-[node name="NewGame" type="Button" parent="Layer/Content/Column"]
+[node name="Careers" type="Button" parent="Layer/Content/Page/Fit/Column"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(460, 0)
 layout_mode = 2
 theme_type_variation = &"SmallButton"
 size_flags_horizontal = 0
-text = "MENU_NEW_GAME"
+text = "MENU_CAREERS"
 
-[node name="Settings" type="Button" parent="Layer/Content/Column"]
+[node name="Settings" type="Button" parent="Layer/Content/Page/Fit/Column"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(460, 0)
 layout_mode = 2
@@ -118,7 +126,7 @@ theme_type_variation = &"SmallButton"
 size_flags_horizontal = 0
 text = "MENU_SETTINGS"
 
-[node name="Credits" type="Button" parent="Layer/Content/Column"]
+[node name="Credits" type="Button" parent="Layer/Content/Page/Fit/Column"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(460, 0)
 layout_mode = 2
@@ -126,7 +134,7 @@ theme_type_variation = &"SmallButton"
 size_flags_horizontal = 0
 text = "MENU_CREDITS"
 
-[node name="Quit" type="Button" parent="Layer/Content/Column"]
+[node name="Quit" type="Button" parent="Layer/Content/Page/Fit/Column"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(460, 0)
 layout_mode = 2
@@ -134,21 +142,20 @@ theme_type_variation = &"SmallButton"
 size_flags_horizontal = 0
 text = "MENU_QUIT"
 
-[node name="Gap2" type="Control" parent="Layer/Content/Column"]
+[node name="Gap2" type="Control" parent="Layer/Content/Page/Fit/Column"]
 custom_minimum_size = Vector2(0, 4)
 layout_mode = 2
 
-[node name="Footer" type="HBoxContainer" parent="Layer/Content"]
+[node name="Footer" type="HBoxContainer" parent="Layer/Content/Page"]
 layout_mode = 2
-size_flags_vertical = 8
 
-[node name="Hints" type="HBoxContainer" parent="Layer/Content/Footer"]
+[node name="Hints" type="HBoxContainer" parent="Layer/Content/Page/Footer"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 script = ExtResource("3")
 
-[node name="Version" type="Label" parent="Layer/Content/Footer"]
+[node name="Version" type="Label" parent="Layer/Content/Page/Footer"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"DimLabel"

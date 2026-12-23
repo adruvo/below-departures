@@ -17,13 +17,6 @@ func _process(delta: float) -> void:
 	_scroll.scroll_vertical += int(way * SCROLL_SPEED * delta)
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"ui_cancel"):
-		get_viewport().set_input_as_handled()
-		Audio.play_ui(&"ui_back")
-		finish()
-
-
 func _build() -> void:
 	name = "CreditsScreen"
 	_title("GAME_TITLE", "CREDITS_SMALL")

@@ -4,9 +4,8 @@ GAME_TAGLINE,Every suitcase has a plane to catch.,Každý kufor má svoje lietad
 MENU_PLAY,Play,Hrať
 MENU_CONTINUE,Continue,Pokračovať
 MENU_AIRPORTS,Airports,Letiská
-MENU_NEW_GAME,New career,Nová kariéra
 MENU_WHERE,"{airport}, day {day}","{airport}, deň {day}"
-NEW_GAME_TITLE,Start a new career?,Začať novú kariéru?
+NEW_GAME_TITLE,Start this career over?,Začať túto kariéru odznova?
 NEW_GAME_TEXT,All your airports start again from day one. Your blueprints stay.,Všetky letiská začnú znova od prvého dňa. Plány ostanú.
 NEW_GAME_CONFIRM,Start over,Začať odznova
 SELECT_TITLE,Airports,Letiská
@@ -341,7 +340,7 @@ ACTION_TURN_LEFT,Turn left,Otočiť vľavo
 ACTION_TURN_RIGHT,Turn right,Otočiť vpravo
 ACTION_ZOOM_IN,Zoom in,Priblížiť
 ACTION_ZOOM_OUT,Zoom out,Oddialiť
-ACTION_REMOVE,Remove a part,Odstrániť diel
+ACTION_REMOVE,Remove an area,Odstrániť oblasť
 ACTION_BUILD_MENU,Tool ring,Kruh nástrojov
 ACTION_ROTATE_PART,Rotate,Otočiť diel
 ACTION_MIRROR_PART,Mirror,Zrkadliť diel
@@ -599,7 +598,7 @@ AIRPORT_MERIDIAN_TEXT,"Four piers, twelve halls, the whole world before midnight
 PART_TOWER,Tower store,Vežový sklad
 PART_TOWER_TEXT,"A crane and room for a hundred bags on sixteen fields. Warm inside, so animals may wait here too.","Žeriav a miesto pre sto kufrov na šestnástich poliach. Vnútri je teplo, počkajú tu aj zvieratá."
 PART_BIG_SCANNER,Big Eye,Veľké oko
-PART_BIG_SCANNER_TEXT,"One scanner for a whole hall. Looks at bags while they roll, odd ones leave to the left.","Jeden skener pre celú halu. Kufre kontroluje v pohybe, podozrivé idú doľava."
+PART_BIG_SCANNER_TEXT,"One scanner for a whole hall. Looks at bags while they roll, odd ones leave by the side.","Jeden skener pre celú halu. Kufre kontroluje v pohybe, podozrivé idú nabok."
 PART_CART_START,Express cart,Expresný vozík
 PART_CART_START_TEXT,Ten bags at a time over everything that stands in between. Drag from where they get on to where they get off.,"Desať kufrov naraz ponad všetko, čo stojí v ceste. Ťahaj odtiaľ, kde nastúpia, tam, kde vystúpia."
 PART_CART_END,"Express cart, last stop","Expresný vozík, cieľ"
@@ -873,3 +872,40 @@ GATE_FREE,free at that time,vtedy voľný
 GATE_TAKEN,"{flight}, {from} to {to}","{flight}, {from} až {to}"
 GATE_NO_LAND,on land for sale,pozemok na predaj
 GATE_NOT_BUILT,not built yet,ešte nestojí
+RATE_TAKES,{rate} bags a minute,{rate} kufrov za minútu
+RATE_TRAYS,{held} of {room} trays taken,Obsadených {held} z {room} vaničiek
+RATE_PLACES,{held} of {room} places taken,Obsadených {held} z {room} miest
+RATE_TODAY,{count} bags came by today,Dnes prešlo {count} kufrov
+RATE_ASKS,up to {peak}/min,do {peak}/min
+ACTION_REMOVE_HERE,Remove what is under the pointer,Odstrániť diel pod kurzorom
+TOAST_NO_SIDE,This part has no other side,Tento diel nemá druhú stranu
+GATE_CLOSED,CLOSED,ZATVORENÉ
+NEED_LAND,{hall} lies on land you do not own yet: {cost},"{hall} leží na pozemku, ktorý ešte nie je tvoj: {cost}"
+NEED_INSTRUMENT,Instruments break on loops and spirals,Nástroje sa na okruhoch a špirálach rozbijú
+NEED_PRAM,Prams are too wide for racks,Kočíky sa nezmestia do regálov
+NEED_SKIS,Skis fit on no loop and slow down fast curves,Lyže sa nezmestia na okruh a spomalia rýchle zákruty
+NEED_PET_CRATE,Animals must not wait in the cold,Zvieratá nesmú čakať v zime
+NEED_POUCH,Nobody may open a pouch: lead it around security,Poštu nesmie nikto otvoriť: veď ju mimo kontroly
+NEED_WET_BOX,Wet boxes burst at the second push,Mokré krabice sa pri druhom postrčení roztrhnú
+MEDAL_NEXT,{medal} from {goal},{medal} od {goal}
+MEDAL_NEXT_LESS,{medal} at {goal} or less,{medal} pri {goal} a menej
+TIP_MEDAL_COMPACT_ONE,"Compact stands at {value}, {medal} needs {goal}: the same bags on fewer fields. One has to go.","Úspornosť je {value}, {medal} chce {goal}: tie isté kufre na menšej ploche, o jedno pole."
+TIP_MEDAL_COMPACT_FEW,"Compact stands at {value}, {medal} needs {goal}: the same bags on fewer fields. {fields} have to go.","Úspornosť je {value}, {medal} chce {goal}: tie isté kufre na menšej ploche, o {fields} polia."
+RATE_TODAY_ONE,One bag came by today,Dnes prešiel jeden kufor
+RATE_TODAY_FEW,{count} bags came by today,Dnes prešli {count} kufre
+CAUSE_ADVICE_ONE,One bag lost. {cause}. {repair},Jeden stratený kufor. {cause}. {repair}
+MENU_CAREERS,Careers,Kariéry
+CAREERS_TITLE,Whose bags are we carrying?,Čie kufre dnes nosíme?
+CAREERS_SMALL,Careers,Kariéry
+CAREERS_NUMBER,Career {number},Kariéra {number}
+CAREERS_EMPTY,A new career,Nová kariéra
+CAREERS_STATE,"Day {day}, {count} of {all} airports done","Deň {day}, hotové letiská: {count} z {all}"
+CAREERS_CLEAR,Start over,Začať odznova
+OPENING_TITLE,Open like this?,Naozaj otvoriť?
+OPENING_ANYWAY,Open anyway,Aj tak otvoriť
+OPENING_SHOW,Show me,Ukáž mi to
+OPENING_MORE,and {count} more,a ďalšie: {count}
+HELP_TITLE,The till is empty,Pokladňa je prázdna
+HELP_TEXT,"The town would rather have an airport than a very large cupboard. It lends you {money}. One stamp goes back to it, the next one if you have none.","Mesto chce radšej letisko ako veľmi veľkú skriňu. Požičia ti {money}. Vezme si za to jednu pečiatku, a ak žiadnu nemáš, tak najbližšiu."
+HELP_TAKE,Take the money,Vziať peniaze
+HELP_LATER,Not tonight,Dnes nie

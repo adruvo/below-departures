@@ -1,15 +1,19 @@
 class_name ChoiceCard
 extends Button
-## One of three things to choose from: a big button with its own content.
+## One of several things to choose from: a big button with its own content, which it grows with.
 
 const BOX: Vector2 = Vector2(420.0, 470.0)
 
 var body: VBoxContainer
+var _box: Vector2 = BOX
+var _margin: MarginContainer
 
 
-static func create(parent: Control) -> ChoiceCard:
+## `box` is the least size of the card.
+static func create(parent: Control, box: Vector2 = BOX) -> ChoiceCard:
 	var card: ChoiceCard = ChoiceCard.new()
-	card.custom_minimum_size = BOX
+	card._box = box
+	card.custom_minimum_size = box
 	parent.add_child(card)
 	var margin: MarginContainer = MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -18,12 +22,22 @@ static func create(parent: Control) -> ChoiceCard:
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(margin)
 	card.body = Ui.column(margin, 12)
-	card.pivot_offset = BOX * 0.5
+	card._margin = margin
+	margin.minimum_size_changed.connect(card._grow)
+	card.resized.connect(card._center)
 	card.mouse_entered.connect(card._lift.bind(true))
 	card.mouse_exited.connect(card._lift.bind(false))
 	card.focus_entered.connect(card._lift.bind(true))
 	card.focus_exited.connect(card._lift.bind(false))
 	return card
+
+
+func _grow() -> void:
+	custom_minimum_size = _box.max(_margin.get_combined_minimum_size())
+
+
+func _center() -> void:
+	pivot_offset = size * 0.5
 
 
 func _lift(up: bool) -> void:

@@ -40,13 +40,22 @@ func test_missing_file_gives_defaults() -> void:
 func test_fixture_v1_loads() -> void:
 	var store: SaveStore = _store_with("v1.json")
 	var data: Dictionary = store.load_data()
-	assert_int(store.last_status).is_equal(SaveStore.Status.OK)
+	assert_int(store.last_status).is_equal(SaveStore.Status.MIGRATED)
 	assert_str(SaveProfile.current(data)).is_equal("alpine_halt")
 	assert_int(SaveProfile.day(data, "puddleton")).is_equal(4)
 	assert_bool(SaveProfile.is_finished(data, "puddleton")).is_true()
 	assert_array(Array(SaveProfile.medals(data, "puddleton"))).is_equal([2, 1, 0])
 	assert_int(SaveProfile.blueprints(data).size()).is_equal(1)
 	assert_bool(SaveProfile.has_seen_hint(data, "repair")).is_true()
+
+
+func test_fixture_v2_loads_with_the_careers_on_the_shelf() -> void:
+	var store: SaveStore = _store_with("v2.json")
+	var data: Dictionary = store.load_data()
+	assert_int(store.last_status).is_equal(SaveStore.Status.OK)
+	assert_int(SaveProfile.slot(data)).is_equal(1)
+	assert_int(SaveProfile.day(data, "puddleton")).is_equal(4)
+	assert_int(SaveProfile.day(SaveProfile.career_in(data, 0), "puddleton")).is_equal(9)
 
 
 func test_every_version_has_a_fixture() -> void:

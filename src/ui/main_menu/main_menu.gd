@@ -19,7 +19,7 @@ var _drift: float = 0.0
 @onready var _airports: Button = %Airports
 @onready var _daily: Button = %Daily
 @onready var _visit: Button = %Visit
-@onready var _new_game: Button = %NewGame
+@onready var _careers: Button = %Careers
 @onready var _settings: Button = %Settings
 @onready var _credits: Button = %Credits
 @onready var _quit: Button = %Quit
@@ -32,12 +32,13 @@ func _ready() -> void:
 	_view.set_up(_showcase())
 	_view.signs.is_wanted = false
 	_view.faults.is_wanted = false
+	_view.halls.is_wanted = false
 	_view.ground.show_prices(false)
 	_continue.pressed.connect(_on_continue)
 	_airports.pressed.connect(_on_airports)
 	_daily.pressed.connect(_on_daily)
 	_visit.pressed.connect(_on_visit)
-	_new_game.pressed.connect(_on_new_game)
+	_careers.pressed.connect(_on_careers)
 	_settings.pressed.connect(_on_settings)
 	_credits.pressed.connect(_on_credits)
 	_quit.pressed.connect(_on_quit)
@@ -93,7 +94,7 @@ func _refresh_career() -> void:
 	# Both lead to airports that the demo does not have.
 	_daily.visible = has_career and not Edition.is_demo()
 	_visit.visible = _daily.visible
-	_new_game.visible = has_career
+	_careers.visible = has_career or SaveProfile.has_other_career(Save.data)
 	_where.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_where.text = ""
 	if has_career:
@@ -137,20 +138,10 @@ func _on_code(code: String, _holds: Dictionary) -> void:
 	SceneRouter.go_to_game()
 
 
-func _on_new_game() -> void:
-	var dialog: ConfirmDialog = ConfirmDialog.create(
-		"NEW_GAME_TITLE", "NEW_GAME_TEXT", "NEW_GAME_CONFIRM"
-	)
-	UiOverlay.open(_content, dialog, $Layer)
-	dialog.finished.connect(_on_new_game_answer)
-
-
-func _on_new_game_answer(confirmed: bool) -> void:
-	if confirmed:
-		SaveProfile.start_over(Save.data)
-		Session.play_career()
-		Save.save_game()
-		SceneRouter.go_to_game()
+func _on_careers() -> void:
+	var page: CareersScreen = CareersScreen.create()
+	page.done.connect(_refresh_career)
+	UiOverlay.open(_content, page, $Layer)
 
 
 func _on_settings() -> void:
