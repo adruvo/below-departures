@@ -1,15 +1,18 @@
 class_name CursorLabel
 extends PanelContainer
-## Follows the pointer while something is planned: price, or why it cannot be built.
+## Follows the pointer while something is planned: price, or why it cannot be built. Over a panel
+## nothing can be built, so there it says nothing.
 
 const OFFSET: Vector2 = Vector2(28.0, 24.0)
 
 var _tool: BuildTool
+var _hud: Hud
 var _label: Label
 
 
-func set_up(tool: BuildTool) -> void:
+func set_up(tool: BuildTool, hud: Hud) -> void:
 	_tool = tool
+	_hud = hud
 	theme_type_variation = &"BoardPanel"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_label = Ui.label(self, "", &"PlateLabel", false)
@@ -36,4 +39,8 @@ func _process(_delta: float) -> void:
 	var at: Vector2 = view * 0.5
 	if InputHints.device == InputGlyphs.Device.KEYBOARD:
 		at = InputHints.pointer
+	var is_over_panel: bool = _hud.covered().any(
+		func(panel: Rect2) -> bool: return panel.has_point(at)
+	)
+	modulate.a = 0.0 if is_over_panel else 1.0
 	position = (at + OFFSET).min(view - size)

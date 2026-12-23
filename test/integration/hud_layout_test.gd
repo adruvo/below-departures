@@ -204,6 +204,23 @@ func test_panels_leave_each_other_and_the_world_alone() -> void:
 		await _try_airport(id)
 
 
+func test_the_price_at_the_pointer_is_silent_over_a_panel() -> void:
+	_open("puddleton", CANVASES[0])
+	await _settle()
+	var label: CursorLabel = _hud.find_children("*", "CursorLabel", true, false)[0]
+	var pointer_before: Vector2 = InputHints.pointer
+	_tool.take_part("belt")
+	_tool.point_at(Vector2i(10, 6))
+	assert_bool(label.visible).is_true()
+	InputHints.pointer = Vector2(_canvas.size) * 0.5
+	await _settle()
+	assert_float(label.modulate.a).is_equal(1.0)
+	InputHints.pointer = _hud.bar.get_global_rect().get_center()
+	await _settle()
+	assert_float(label.modulate.a).is_equal(0.0)
+	InputHints.pointer = pointer_before
+
+
 func _try_airport(id: String) -> void:
 	for language: String in ["en", "sk"]:
 		Settings.set_language(language)

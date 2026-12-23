@@ -63,6 +63,8 @@ Added since:
 - the end: Homecoming at Meridian and the page with the whole journey
 - Fogmoor International, Dune Gate Hub, Aurora North and Meridian Intercontinental are complete
 - yards: four late halls go around a garden that fills up with landmarks, Meridian is one full hall
+- the scripted player has won all eight airports with mouse and keyboard: day 10, 10, 15, 13, 16, 17, 16
+  and 20. Homecoming is proven by the bot only
 - decoration stands at the edges and sinks while somebody builds; pictograms in the build bar; signs in
   the world keep clear of each other, of panels and of the edge of the picture, tested in all airports
 

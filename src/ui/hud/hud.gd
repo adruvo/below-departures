@@ -77,7 +77,7 @@ func set_up(airport: Airport, tool: BuildTool, overlay: FlowOverlay) -> void:
 	bar.set_up(airport, tool)
 	var cursor: CursorLabel = CursorLabel.new()
 	add_child(cursor)
-	cursor.set_up(tool)
+	cursor.set_up(tool, self)
 	add_child(radial)
 	board.folded.connect(_place_clock)
 	clock.resized.connect(_place_clock)
