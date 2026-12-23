@@ -4,6 +4,7 @@ mod confused;
 mod contracts;
 mod daily;
 mod ideas;
+mod quiet;
 
 use std::path::Path;
 use std::sync::Arc;

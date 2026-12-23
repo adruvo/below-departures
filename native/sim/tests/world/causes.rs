@@ -12,7 +12,7 @@ use sim::planner;
 use sim::rule::{Condition, Rule, Status};
 use sim::{Command, Event};
 
-use crate::care::only;
+use crate::care::{only, security};
 use crate::table::{Table, at, bare, flight, to_flight};
 
 const BELT: PartKind = PartKind::Belt;
@@ -235,6 +235,15 @@ fn security_without_a_scanner() {
     table.run_day();
     let causes = causes(&table);
     assert!(causes.contains(&Cause::NotScreened), "{causes:?}");
+}
+
+#[test]
+fn a_pouch_that_goes_past_the_scanner_is_no_fault() {
+    let faults = |kinds: &[BagKind]| security(kinds, true).world.faults();
+    assert_eq!(faults(&[BagKind::Pouch, BagKind::Trolley]), []);
+    let astray = faults(&[BagKind::Trolley, BagKind::Pouch]);
+    assert!(astray.iter().all(|fault| fault.partial), "pouches may board all the same");
+    assert!(!astray.is_empty());
 }
 
 #[test]

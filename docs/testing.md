@@ -23,7 +23,8 @@
   ways, and the report has to name the real break every time; `contracts.rs` proves every contract with one or
   another of the works that exclude each other; `daily.rs` plays 24 schedules and has each score judged by its
   plan; `ideas.rs` holds the hard conditions of [depth.md](depth.md): which machines win where and which do not,
-  that no copied layout and no building work wins with an old machine, and that every medal is in reach. About
+  that no copied layout and no building work wins with an old machine, and that every medal is in reach;
+  `quiet.rs` lets no plan be called wrong before a day on which it loses nothing. About
   15 minutes in release with all cores, twice that with four (`RUST_TEST_THREADS=4`; each career is a thread of
   its own, so limit the cores of the process to keep the machine usable). CI runs all of it. The solver bot plays each airport with money, stamps and
   unlocks as a player has them, reaches the target of every contract and prints how long it took.

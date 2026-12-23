@@ -194,9 +194,11 @@ fn short_stops_add_up_until_the_patience_is_over() {
     assert_eq!(cold, PATIENCE_TICKS);
 }
 
-/// A security lane for PH: scanner at (3, 5), its alarm exit to a second look below.
-fn security(kind: BagKind, around: bool) -> Table {
-    let mut content = only(kind, 4);
+/// A security lane for PH: scanner at (5, 5), its alarm exit to a second look below. The first of
+/// the kinds may go around it.
+pub fn security(kinds: &[BagKind], around: bool) -> Table {
+    let mut content = only(kinds[0], 4);
+    flight(&mut content, "PH").mix = kinds.iter().map(|kind| (*kind, 1)).collect();
     content.airport.security = true;
     let mut table = Table::new(content);
     table.belts(BELT, &[(1, 5), (10, 5), (10, 3), (8, 3), (8, 1)]);
@@ -207,7 +209,7 @@ fn security(kind: BagKind, around: bool) -> Table {
     if around {
         table.belts(BELT, &[(3, 4), (3, 3), (7, 3)]);
         table.place(vec![
-            at(PartKind::Diverter, 3, 5, Dir::East).mirrored(true).with_rule(Rule::kind(kind)),
+            at(PartKind::Diverter, 3, 5, Dir::East).mirrored(true).with_rule(Rule::kind(kinds[0])),
         ]);
     }
     table.open();
@@ -216,17 +218,17 @@ fn security(kind: BagKind, around: bool) -> Table {
 
 #[test]
 fn a_pouch_that_meets_a_scanner_is_opened_and_that_is_an_incident() {
-    let mut table = security(BagKind::Pouch, false);
+    let mut table = security(&[BagKind::Pouch], false);
     table.run_day();
     assert_eq!(table.lost(), [Loss::Incident; 4]);
 }
 
 #[test]
 fn a_pouch_needs_no_screening() {
-    let mut table = security(BagKind::Pouch, true);
+    let mut table = security(&[BagKind::Pouch], true);
     table.run_day();
     assert_eq!(table.lost(), []);
-    let mut trolleys = security(BagKind::Trolley, true);
+    let mut trolleys = security(&[BagKind::Trolley], true);
     trolleys.run_day();
     assert_eq!(trolleys.lost(), [Loss::Unscreened; 4], "everybody else does");
 }

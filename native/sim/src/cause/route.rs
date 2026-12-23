@@ -70,13 +70,21 @@ impl World {
             {
                 let who =
                     Who { flight: id, source, stand, kind: None, priority: None, flagged: None };
-                let Some(fault) = map.follow(who) else {
+                // Followed all together some of them may seem lost that are not: a sealed pouch goes
+                // past the scanner and boards all the same. Each kind on its own tells.
+                let found = map.follow(who).map(|fault| {
+                    let kinds: Vec<(Key, Option<Fault>)> =
+                        self.kinds_of(who).map(|who| (who.key(), map.follow(who))).collect();
+                    (fault, kinds)
+                });
+                let Some((mut fault, kinds)) =
+                    found.filter(|(_, kinds)| kinds.iter().any(|(_, fault)| fault.is_some()))
+                else {
                     map.spares(who).into_iter().for_each(|fault| merge(&mut spares, fault));
                     continue;
                 };
-                if fault.partial {
-                    singles.extend(self.kinds_of(who).map(|who| (who.key(), map.follow(who))));
-                }
+                fault.partial |= kinds.iter().any(|(_, fault)| fault.is_none());
+                singles.extend(kinds);
                 merge(&mut faults, fault);
             }
         }
