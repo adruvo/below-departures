@@ -53,6 +53,28 @@ def great_radar():
     return m
 
 
+def site_pier():
+    """The pier of marble that carries whatever is built on the site. Its top is the ground."""
+    m = Model("site_pier")
+    wide, deep = 11.6, 8.8
+    m.box((0, 0, -0.06), (wide, deep, 0.18), CREAM, "cloth", 0.02)
+    for row in range(4):
+        for column in range(5):
+            tone = MARBLE_SHADE if (row + column) % 2 else CREAM
+            m.box((-4.32 + column * 2.16, -3.09 + row * 2.06, 0.031), (2.1, 2.0, 0.01), tone, "cloth", 0)
+    for side in (-1, 1):
+        m.box((side * (wide / 2 + 0.03), 0, -0.02), (0.1, deep + 0.1, 0.12), GOLD, "shell", 0.01)
+        m.box((0, side * (deep / 2 + 0.03), -0.02), (wide, 0.1, 0.12), GOLD, "shell", 0.01)
+        for step in range(5):
+            y = -deep / 2 + 0.3 + step * (deep - 0.6) / 4
+            m.tube((side * (wide / 2 - 0.25), y, 0.03), (side * (wide / 2 - 0.25), y, 0.5), 0.15, NAVY, "shell", 10, 0.1)
+            m.ball((side * (wide / 2 - 0.25), y, 0.58), (0.26, 0.26, 0.26), GOLD, "shell", 8)
+        for y in (-deep / 2 + 0.3, deep / 2 - 0.3):
+            m.tube((side * (wide / 2 - 0.9), y, 0.0), (side * (wide / 2 - 0.9), y, 1.9), 0.05, NAVY, "paint", 6)
+            m.ball((side * (wide / 2 - 0.9), y, 2.0), (0.3, 0.3, 0.32), LIGHT, "lamp", 8)
+    return m
+
+
 def pipes(m, x, y, turn):
     """A stack of what hung in the hall: three pipes below, two above."""
     stack = Model("stack")
@@ -119,5 +141,6 @@ def boiler_house():
 
 
 def models():
+    yield site_pier()
     yield great_radar()
     yield boiler_house()
