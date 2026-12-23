@@ -59,6 +59,14 @@ static func _halls(airport: Airport, why: Dictionary) -> String:
 	return ", ".join(names)
 
 
+## The machine in question, which may be gone by the time somebody reads about it.
+static func _part(airport: Airport, why: Dictionary) -> String:
+	var part: Dictionary = airport.sim.part_at(place(why))
+	if part.is_empty():
+		return _tr("CAUSE_GONE_PART")
+	return _tr(PartCatalog.title(str(part["kind"])))
+
+
 static func _key(why: Dictionary) -> String:
 	return str(why["cause"]).to_upper()
 
@@ -73,6 +81,7 @@ static func _say(key: String, airport: Airport, why: Dictionary) -> String:
 		"flights": who if not who.is_empty() else _tr("CAUSE_SOME_FLIGHTS"),
 		"hall": _halls(airport, why),
 		"gate": gate,
+		"part": _part(airport, why),
 	}
 	var text: String = _tr(key).format(words)
 	return text.left(1).to_upper() + text.substr(1)

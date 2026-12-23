@@ -16,13 +16,19 @@ const LONGEST_DAY: float = 120.0
 
 
 ## Plays every airport from its first morning to its goal, or only the one named by airport=ID.
+## With save=FILE that one starts in a night that an earlier run kept.
 func _career() -> void:
 	var airports: PackedStringArray = GameConfig.AIRPORTS
+	var kept: String = ""
 	for argument_word: String in OS.get_cmdline_user_args():
 		if argument_word.begins_with("airport="):
 			airports = PackedStringArray([argument_word.trim_prefix("airport=")])
+		elif argument_word.begins_with("save="):
+			kept = FileAccess.get_file_as_string(argument_word.trim_prefix("save="))
 	if airports[0] != GameConfig.AIRPORTS[0]:
 		SaveProfile.open_airport(Save.data, airports[0])
+		if not kept.is_empty():
+			Career.keep(Airport.open(airports[0], 1, kept))
 		Save.save_game()
 	await _start_game()
 	for index: int in airports.size():
@@ -71,7 +77,7 @@ func _play_airport(game: Game) -> void:
 	else:
 		await _build_and_open(game)
 	for day: int in MOST_DAYS:
-		await _run_day(game, day + 1)
+		await _run_day(game, Fields.whole(game.airport.sim.books(), "day"))
 		if _failed or await _spend_night(game):
 			return
 		await _build_and_open(game)
@@ -123,6 +129,7 @@ func _pack() -> void:
 
 
 func _build_and_open(game: Game) -> void:
+	_keep_night(game.airport)
 	var hand: BuilderHand = BuilderHand.new(_driver, game)
 	var missing: int = await hand.build(game.airport.sim.bot_plan())
 	if missing > 0:
@@ -132,6 +139,13 @@ func _build_and_open(game: Game) -> void:
 	if not game.airport.is_day():
 		await _shot("closed")
 		_fail("the airport did not open: %s" % game.airport.sim.check({"do": "open_day"}))
+
+
+## What a night was like before it was built, to play it again with save=FILE.
+func _keep_night(airport: Airport) -> void:
+	var day: int = Fields.whole(airport.sim.books(), "day")
+	var path: String = "%s/%s_night%02d.json" % [OUT_DIR, airport.id, day]
+	FileAccess.open(path, FileAccess.WRITE).store_string(airport.sim.save_text())
 
 
 func _run_day(game: Game, day: int) -> void:

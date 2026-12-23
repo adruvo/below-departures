@@ -84,7 +84,7 @@ func _build_floor(parts: Array) -> void:
 		kinds[kind].append(part)
 	if kinds.has(RING):
 		var exits: Array = kinds.get(EXIT, [])
-		for ring: Array in _rings_of(kinds[RING] + exits):
+		for ring: Array in RingDrags.groups(_standing_rings(), kinds[RING] + exits):
 			for exit: Dictionary in await _draw_ring(ring):
 				if not exits.any(_stands_with.bind(exit)):
 					exits.append(exit)
@@ -226,31 +226,6 @@ func _place(part: Dictionary) -> void:
 	await _driver.click(await _reach(Fields.cell(part)))
 
 
-## Tracks and exits that touch each other are one ring. When a ring grows the plan has only its new
-## end, so what stands already belongs to it as well.
-func _rings_of(tracks: Array) -> Array[Array]:
-	var left: Dictionary[Vector2i, Dictionary] = _standing_rings()
-	for track: Dictionary in tracks:
-		left[Fields.cell(track)] = track
-	var rings: Array[Array] = []
-	while not left.is_empty():
-		var open: Array[Vector2i] = [left.keys()[0]]
-		var ring: Array = []
-		while not open.is_empty():
-			var cell: Vector2i = open.pop_back()
-			if not left.has(cell):
-				continue
-			ring.append(left[cell])
-			left.erase(cell)
-			for way: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
-				open.append(cell + way)
-		if ring.any(
-			func(part: Dictionary) -> bool: return part["kind"] == RING and tracks.has(part)
-		):
-			rings.append(ring)
-	return rings
-
-
 static func _stands_with(one: Dictionary, other: Dictionary) -> bool:
 	return Fields.cell(one) == Fields.cell(other)
 
@@ -283,10 +258,15 @@ func _draw_ring(tracks: Array) -> Array:
 			exits.append(part)
 		await _driver.move(await _reach(cell))
 		await _driver.key(KEY_DELETE)
-	await _driver.press(_game.hud().bar.button_of(RING))
+	var drags: Array[Rect2i] = RingDrags.of(steps)
+	if drags.is_empty():
+		printerr("nobody can draw this loop: %s" % steps)
+	# The button of the tool in the hand would put it away.
+	if _game.tool.kind != RING:
+		await _driver.press(_game.hud().bar.button_of(RING))
 	if _game.tool.mirror == RingDrags.is_clockwise(steps):
 		await _driver.key(KEY_F)
-	for area: Rect2i in RingDrags.of(steps):
+	for area: Rect2i in drags:
 		var last: Vector2i = area.end - Vector2i.ONE
 		await _see(area)
 		var from: Vector2 = screen(area.position)
@@ -327,12 +307,23 @@ static func _lead_of(part: Dictionary) -> int:
 	return Fields.group(part, "config").get("lead", 0) if config is Dictionary else 0
 
 
+## Opens the panel of a part. When the sign of its neighbour lies over it, the first click means the
+## neighbour and the second one the part.
+func _select(cell: Vector2i) -> void:
+	for click: int in 2:
+		await _driver.click(await _reach(cell))
+		await _driver.frames(2)
+		var shown: Dictionary = _game.hud().part.part()
+		if not shown.is_empty() and Fields.cell(shown) == cell:
+			return
+
+
 ## How many seconds before the gate a store lets its bags go.
 func _set_lead(part: Dictionary) -> void:
 	var lead: int = _lead_of(part)
 	if lead == _lead_of(_game.airport.sim.part_at(Fields.cell(part))):
 		return
-	await _driver.click(await _reach(Fields.cell(part)))
+	await _select(Fields.cell(part))
 	await _driver.frames(3)
 	await _driver.press(_game.hud().part.lead_button(lead))
 	await _driver.frames(2)
@@ -348,7 +339,7 @@ func _set_rule(part: Dictionary) -> void:
 	if rule.is_empty() or _has_rule(part):
 		return
 	var now: Dictionary = RuleText.rule_of(_game.airport.sim.part_at(Fields.cell(part)))
-	await _driver.click(await _reach(Fields.cell(part)))
+	await _select(Fields.cell(part))
 	var way: String = rule["by"]
 	if way != "flight":
 		await _driver.press((await _editor()).button_of_way(way))

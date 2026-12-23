@@ -805,6 +805,7 @@ CAUSE_ADVICE,{bags} bags lost. {cause}. {repair},Stratené kufre: {bags}. {cause
 CAUSE_GATE,gate {gate},východ {gate}
 CAUSE_THEIR_GATE,their gate,ich východ
 CAUSE_SOME_FLIGHTS,somebody,niekto
+CAUSE_GONE_PART,A part that is gone,"Diel, ktorý už nestojí"
 CAUSE_HALL_CUT,{hall}: no belt takes its bags,{hall}: kufre nemá kto zobrať
 REPAIR_HALL_CUT,Start a belt right at its opening.,Začni pás hneď pri jej otvore.
 CAUSE_GATE_CLOSED,{gate} is on land you do not own,{gate}: pozemok ešte nie je tvoj
@@ -849,7 +850,7 @@ CAUSE_RING_FULL,The loop is full,Okruh je plný
 REPAIR_RING_FULL,"It has more riders than trays. Keep early bags in a store before it, or lead some flights another way.",Má viac kufrov ako vaničiek. Skoré kufre nechaj pred ním v sklade alebo niektoré lety veď inokade.
 CAUSE_EXIT_FULL,This exit is blocked,Tento výstup je plný
 REPAIR_EXIT_FULL,"There was no room behind it when the bags came by, so they went round again. Make that belt faster or add a second exit.","Keď kufre prišli, za ním nebolo miesto, a tak šli ešte raz dokola. Zrýchli ten pás alebo pridaj druhý výstup."
-CAUSE_TOO_SLOW,More bags than this can take,"Viac kufrov, než to zvládne"
+CAUSE_TOO_SLOW,{part}: more bags than it can take,"{part}: viac kufrov, než zvládne"
 REPAIR_TOO_SLOW,"They queue up in front of it. Make it faster, or lead some of them another way.","Stoja pred ním v rade. Zrýchli ho, alebo časť z nich veď inokade."
 CAUSE_HELD_TOO_LONG,It let the bags go too late,Pustil kufre príliš neskoro
 REPAIR_HELD_TOO_LONG,"From here to the gate is a long way. Click it and pick more seconds under ""Let bags go early"".",Odtiaľto je k východu ďaleko. Klikni naň a pod „Púšťať skôr“ vyber viac sekúnd.

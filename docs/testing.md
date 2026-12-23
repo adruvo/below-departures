@@ -58,6 +58,7 @@ tools\autoplay.cmd                        every screen at 1920x1080
 tools\autoplay.cmd 1280x800               the same at the size of a Steam Deck
 tools\autoplay.cmd 1920x1080 career       all airports, each up to its goal (about three hours)
 tools\autoplay.cmd 1920x1080 career costa_mirage   only one of them
+tools\autoplay.cmd 1920x1080 career costa_mirage out\autoplay\costa_mirage_night07.json   from that night on
 tools\autoplay.cmd 1920x1080 demo         the demo from its menu to its last page
 ```
 

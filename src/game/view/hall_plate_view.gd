@@ -10,6 +10,8 @@ const LINE: float = 0.5
 const NAME: float = 0.5
 const LOAD: float = 0.4
 const LOOK_SECONDS: float = 0.5
+## The plate turns with the camera and must not cut into the wall behind it.
+const FROM_WALL: float = 0.9
 ## A little more than the belt takes is no trouble, the queue is gone in a minute.
 const TOLERANCE: float = 1.1
 
@@ -89,7 +91,8 @@ func _rate_behind(hall: int) -> float:
 func _new_plate(hall: int) -> Plate:
 	var plate: Plate = Plate.new()
 	plate.cell = _airport.source_cell(hall)
-	plate.position = Floors.spot(plate.cell, HEIGHT)
+	var into_hall: Vector2 = -_airport.outwards(hall) * FROM_WALL
+	plate.position = Floors.spot(plate.cell, HEIGHT) + Vector3(into_hall.x, 0.0, into_hall.y)
 	add_child(plate)
 	_solid(SignParts.plate(plate, 0.0, SIZE, Palette.BACKGROUND_DEEP))
 	Prop.text(plate, _airport.hall_name(hall).to_upper(), Vector3(0.0, 0.0, 0.03), NAME)

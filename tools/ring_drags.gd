@@ -4,6 +4,32 @@ extends RefCounted
 ## corners remembered, until only a rectangle is left.
 
 
+## Tracks and exits that touch each other are one ring. When a ring grows the plan has only its new
+## end, so what stands already belongs to it as well.
+static func groups(standing: Dictionary[Vector2i, Dictionary], tracks: Array) -> Array[Array]:
+	var left: Dictionary[Vector2i, Dictionary] = standing.duplicate()
+	for track: Dictionary in tracks:
+		left[Fields.cell(track)] = track
+	var rings: Array[Array] = []
+	while not left.is_empty():
+		var open: Array[Vector2i] = [left.keys()[0]]
+		var ring: Array = []
+		while not open.is_empty():
+			var cell: Vector2i = open.pop_back()
+			if not left.has(cell):
+				continue
+			ring.append(left[cell])
+			left.erase(cell)
+			for way: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+				open.append(cell + way)
+		if ring.any(
+			func(part: Dictionary) -> bool:
+				return part["kind"] == "sorter_track" and tracks.has(part)
+		):
+			rings.append(ring)
+	return rings
+
+
 ## `steps` leads from every field of the loop to the next one. Returns the drags in the order in
 ## which they have to be drawn, each as two opposite corners. Empty when no such order exists.
 static func of(steps: Dictionary[Vector2i, Vector2i]) -> Array[Rect2i]:
