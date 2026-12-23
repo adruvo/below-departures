@@ -132,7 +132,8 @@ One step of the rules with the same machine: 0.24 ms (`cargo bench -p prover`, 4
 
 `.github/workflows/ci.yml`, on every push to `main` and on pull requests:
 
-1. **rules**: format, clippy, tests
+1. **rules**: format, clippy, tests; **proofs**: the careers of the solver bot on three machines, because one
+   machine needs more than half an hour for them
 2. **library**: the simulation for Windows and Linux
 3. **game**: lint, types, tests with the real library, coverage, both exports with the library inside, the
    icon, name and version of the Windows exe (`tools/check_exe.py`), the Linux build started without and
