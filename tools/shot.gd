@@ -153,7 +153,12 @@ func _measure(view: AirportView, count: int) -> void:
 		if whole[frame] > BUDGET:
 			var parts: Array[float] = [whole[frame], script[frame], gpu[frame]]
 			var seen: PackedStringArray = news.get(frame, PackedStringArray())
-			print("frame %d: %.2f ms, script %.2f, gpu %.2f, %s" % ([frame] + parts + [", ".join(seen)]))
+			print(
+				(
+					"frame %d: %.2f ms, script %.2f, gpu %.2f, %s"
+					% ([frame] + parts + [", ".join(seen)])
+				)
+			)
 	for times: PackedFloat32Array in [gpu, script, whole]:
 		times.sort()
 	print(
