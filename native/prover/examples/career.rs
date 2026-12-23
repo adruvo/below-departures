@@ -1,6 +1,7 @@
 //! Prints what the bot lived through, one line per day: the numbers behind money and pacing.
 //! `cargo run --release -p prover --example career -- puddleton 1 16 mail_run room`,
-//! or with one kind of machine only `-- costa_mirage 1 16 - - loop`
+//! or with one kind of machine only `-- costa_mirage 1 16 - - loop`.
+//! With `DREAMS` set in the environment it also says what came of each contract it left alone.
 
 use std::path::Path;
 use std::sync::Arc;
@@ -9,6 +10,7 @@ use prover::bot::{self, Mind, Wish};
 use prover::machine::Idea;
 use sim::content::Content;
 use sim::part::PartKind;
+use sim::report::Report;
 use sim::world::{Time, World};
 use sim::{Command, units};
 
@@ -20,12 +22,9 @@ fn main() {
     let (seed, days) = (number(1), number(16));
     let wish = words.next().filter(|word| word != "-");
     let keeps_room = words.next().is_some_and(|word| word == "room");
-    let mind = match words.next().as_deref() {
-        Some("comb") => Mind::Only(Idea::Comb),
-        Some("trunk") => Mind::Only(Idea::Trunk),
-        Some("loop") => Mind::Only(Idea::Loop),
-        _ => Mind::Open,
-    };
+    let idea = words.next().and_then(|word| Idea::named(&word));
+    let mind = idea.map_or(Mind::Open, Mind::Only);
+    let tells_dreams = std::env::var_os("DREAMS").is_some();
     // Days it goes on after the goal, for the medals.
     let mut more: u32 = words.next().and_then(|word| word.parse().ok()).unwrap_or(1);
     let mut world = World::new(content(&airport), u64::from(seed));
@@ -37,12 +36,15 @@ fn main() {
         let wish = wish.as_deref().map(|contract| Wish { contract, keeps_room });
         bot::prepare(&mut world, wish, mind);
         let built = world.books.money;
+        if tells_dreams {
+            tell_dreams(&world, mind);
+        }
         let trouble = world.trouble;
         let peak = watch_day(&mut world);
         let Some(report) = world.report() else { break };
         let met = report.contracts.iter().filter(|contract| contract.met).count();
         println!(
-            "{:3} {:7} {:7} {:6} {:7} {:2}/{:<2} {:5} ({}, {}) {:5} {:6}/{}/{} {} {} {:?} racks {} scanners {} mains {} towers {}",
+            "{:3} {:7} {:7} {:6} {:7} {:2}/{:<2} {:5} ({}, {}) {:5} {:6}/{}/{} {} {} {:?} racks {} scanners {} mains {} towers {} power {} blown {}",
             report.day,
             report.flights.len(),
             report.planned,
@@ -64,17 +66,10 @@ fn main() {
             count(&world, PartKind::Scanner),
             count(&world, PartKind::Reader),
             count(&world, PartKind::Tower),
+            world.fuse.peak,
+            world.fuse.blown,
         );
-        let short: Vec<String> = report
-            .flights
-            .iter()
-            .filter(|line| line.loaded < line.planned)
-            .map(|line| {
-                let flight = &world.content.airport.flights[line.flight as usize];
-                format!("{} {}/{}", flight.code, line.loaded, line.planned)
-            })
-            .collect();
-        println!("     losses {:?} {}", report.losses, short.join(", "));
+        println!("     losses {:?} {}", report.losses, short(&world, report));
         println!("     trouble {trouble:?} tip {:?}", report.tip);
         let wish_done = wish.is_none_or(|wish| world.books.has_signed(wish.contract));
         if world.books.finished && wish_done {
@@ -90,6 +85,29 @@ fn main() {
         world.books.medals,
         world.clock / units::seconds(60)
     );
+}
+
+/// The flights that did not get all of their bags.
+fn short(world: &World, report: &Report) -> String {
+    let lines = report.flights.iter().filter(|line| line.loaded < line.planned);
+    let short = lines.map(|line| {
+        let flight = &world.content.airport.flights[line.flight as usize];
+        format!("{} {}/{}", flight.code, line.loaded, line.planned)
+    });
+    short.collect::<Vec<_>>().join(", ")
+}
+
+/// What would have come of the contracts that were not signed. Set `DREAMS` to see it.
+fn tell_dreams(world: &World, mind: Mind) {
+    for (contract, report) in bot::dreams(world, mind) {
+        let met = report.contracts.iter().filter(|contract| contract.met).count();
+        println!(
+            "     not {contract}: {met}/{} {:?} {}",
+            report.contracts.len(),
+            report.losses,
+            short(world, &report)
+        );
+    }
 }
 
 fn count(world: &World, kind: PartKind) -> usize {

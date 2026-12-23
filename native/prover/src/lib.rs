@@ -5,11 +5,13 @@
 //! - [`comb`], [`screened`] and [`grand`] draw its floor plans.
 //! - [`machine`] puts whole machines together from one idea each, out of a [`yard`] behind every
 //!   check-in hall and a way to the gates.
+//! - [`copy`] carries the machine of one airport to the next.
 //! - [`stress`] makes the big machine of the performance budget.
 
 pub mod bot;
 pub mod canvas;
 pub mod comb;
+pub mod copy;
 pub mod grand;
 pub mod machine;
 pub mod screened;

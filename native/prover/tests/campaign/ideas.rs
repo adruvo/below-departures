@@ -3,48 +3,74 @@
 use std::thread;
 
 use prover::bot::{self, Career, Mind};
+use prover::copy;
 use prover::machine::Idea;
+use sim::content::Content;
+use sim::report::Report;
+use sim::world::World;
 
 use crate::content;
 
-/// Gold in the three medals.
-const ALL_GOLD: [u8; 3] = [3; 3];
-
-struct Race {
+/// An airport, the ideas that win it and those that do not.
+struct Puzzle {
     airport: &'static str,
-    seed: u64,
-    idea: Idea,
     days: u32,
-    /// How many days more it is played after the goal.
-    more: u32,
+    seeds: &'static [u64],
+    win: &'static [Idea],
+    lose: &'static [Idea],
 }
 
-/// Plays all careers next to each other.
-fn run(races: Vec<Race>) -> Vec<(Race, Career)> {
-    thread::scope(|scope| {
-        let careers: Vec<_> = races
-            .into_iter()
-            .map(|race| {
-                scope.spawn(move || {
-                    let mind = Mind::Only(race.idea);
-                    let mut career =
-                        bot::play(content(race.airport), race.seed, None, mind, race.days);
-                    bot::play_on(&mut career, mind, race.more);
-                    (race, career)
-                })
-            })
-            .collect();
-        careers.into_iter().map(|career| career.join().expect("the bot plays on")).collect()
-    })
-}
+/// The six airports from the third on. "Comb" is what wins the first two.
+const PUZZLES: [Puzzle; 6] = [
+    Puzzle {
+        airport: "costa_mirage",
+        days: 18,
+        seeds: &[1, 2],
+        win: &[Idea::Trunk, Idea::Loop],
+        lose: &[Idea::Comb],
+    },
+    Puzzle {
+        airport: "old_harbour",
+        days: 20,
+        seeds: &[1, 2],
+        win: &[Idea::Comb, Idea::Trunk],
+        lose: &[Idea::Loop],
+    },
+    Puzzle {
+        airport: "fogmoor",
+        days: 18,
+        seeds: &[1, 2],
+        win: &[Idea::Loop, Idea::Hold],
+        lose: &[Idea::Comb, Idea::Trunk],
+    },
+    Puzzle {
+        airport: "dune_gate",
+        days: 22,
+        seeds: &[1, 2],
+        win: &[Idea::Carts, Idea::Isles],
+        lose: &[Idea::Comb, Idea::Trunk, Idea::Loop, Idea::Hold],
+    },
+    Puzzle {
+        airport: "aurora_north",
+        days: 18,
+        seeds: &[1, 2],
+        win: &[Idea::Trunk, Idea::Carts],
+        lose: &[Idea::Comb, Idea::Loop, Idea::Hold, Idea::Isles],
+    },
+    Puzzle {
+        airport: "meridian",
+        days: 22,
+        seeds: &[1],
+        win: &[Idea::Mix(0), Idea::Mix(1)],
+        lose: &[Idea::Comb, Idea::Trunk, Idea::Loop, Idea::Hold, Idea::Carts, Idea::Isles],
+    },
+];
 
-fn tell(race: &Race, career: &Career) -> String {
+fn tell(airport: &str, seed: u64, idea: Idea, career: &Career) -> String {
     let books = &career.world.books;
+    let last = career.reports.last().map(|report| [report.on_time, report.compact, report.energy]);
     format!(
-        "{} seed {} with {:?}: day {}, finished {}, {} contracts, medals {:?}, open {} minutes",
-        race.airport,
-        race.seed,
-        race.idea,
+        "{airport} seed {seed} with {idea:?}: day {}, finished {}, {} contracts, medals {:?} for {last:?}, open {} minutes",
         career.reports.len(),
         books.finished,
         books.signed.len(),
@@ -53,44 +79,155 @@ fn tell(race: &Race, career: &Career) -> String {
     )
 }
 
-#[test]
-fn racks_at_the_gates_alone_do_not_win_the_second_half() {
-    let airports = [("fogmoor", 18), ("dune_gate", 20), ("aurora_north", 20), ("meridian", 24)];
-    let races = airports.into_iter().flat_map(|(airport, days)| {
-        [1, 2].map(|seed| Race { airport, seed, idea: Idea::Comb, days, more: 0 })
-    });
-    for (race, career) in run(races.collect()) {
-        println!("{}", tell(&race, &career));
-        assert!(!career.world.books.finished, "{}", tell(&race, &career));
-    }
+/// Plays all careers of an airport next to each other and says what did not come out as promised.
+fn surprises(puzzle: &Puzzle) -> Vec<String> {
+    let ideas = puzzle.win.iter().map(|idea| (*idea, true));
+    let ideas = ideas.chain(puzzle.lose.iter().map(|idea| (*idea, false)));
+    thread::scope(|scope| {
+        let careers: Vec<_> = ideas
+            .flat_map(|(idea, wins)| puzzle.seeds.iter().map(move |seed| (idea, wins, *seed)))
+            .map(|(idea, wins, seed)| {
+                scope.spawn(move || {
+                    let airport = content(puzzle.airport);
+                    let career = bot::play(airport, seed, None, Mind::Only(idea), puzzle.days);
+                    let line = tell(puzzle.airport, seed, idea, &career);
+                    println!("{line}");
+                    (career.world.books.finished != wins).then_some(line)
+                })
+            })
+            .collect();
+        careers.into_iter().filter_map(|career| career.join().expect("the bot plays on")).collect()
+    })
+}
+
+fn keeps_its_promise(airport: &str) {
+    let puzzle = PUZZLES.iter().find(|puzzle| puzzle.airport == airport).expect("a known one");
+    let surprises = surprises(puzzle);
+    assert!(surprises.is_empty(), "{surprises:#?}");
 }
 
 #[test]
-fn racks_at_the_gates_alone_do_not_win_all_gold_medals() {
-    let races = ["alpine_halt", "costa_mirage", "old_harbour"].into_iter().flat_map(|airport| {
-        [1, 2].map(|seed| Race { airport, seed, idea: Idea::Comb, days: 16, more: 5 })
-    });
-    for (race, career) in run(races.collect()) {
-        println!("{}", tell(&race, &career));
-        assert!(career.world.books.medals != ALL_GOLD, "{}", tell(&race, &career));
-    }
+fn costa_mirage_is_a_stomach() {
+    keeps_its_promise("costa_mirage");
 }
 
 #[test]
-fn two_other_machines_win_from_the_third_airport_on() {
-    let airports = [
-        ("costa_mirage", 18),
-        ("old_harbour", 18),
-        ("fogmoor", 18),
-        ("dune_gate", 18),
-        ("aurora_north", 18),
-        ("meridian", 26),
-    ];
-    let races = airports.into_iter().flat_map(|(airport, days)| {
-        [Idea::Trunk, Idea::Loop].map(|idea| Race { airport, seed: 1, idea, days, more: 0 })
-    });
-    for (race, career) in run(races.collect()) {
-        println!("{}", tell(&race, &career));
-        assert!(career.world.books.finished, "{}", tell(&race, &career));
+fn old_harbour_is_a_pair_of_careful_hands() {
+    keeps_its_promise("old_harbour");
+}
+
+#[test]
+fn fogmoor_is_a_carousel() {
+    keeps_its_promise("fogmoor");
+}
+
+#[test]
+fn dune_gate_is_a_ferry() {
+    keeps_its_promise("dune_gate");
+}
+
+#[test]
+fn aurora_north_hangs_on_one_fuse() {
+    keeps_its_promise("aurora_north");
+}
+
+#[test]
+fn meridian_is_a_city() {
+    keeps_its_promise("meridian");
+}
+
+/// What the table above has to say as a whole.
+#[test]
+fn no_idea_rules_the_second_half() {
+    let ideas = Idea::ALL.map(|(_, idea)| idea);
+    for puzzle in &PUZZLES {
+        assert!(puzzle.win.len() >= 2, "{} has one answer", puzzle.airport);
     }
+    for idea in ideas {
+        let wins = PUZZLES.iter().filter(|puzzle| puzzle.win.contains(&idea)).count();
+        assert!(wins * 2 <= PUZZLES.len(), "{idea:?} wins {wins} airports");
+    }
+    for idea in [Idea::Comb, Idea::Trunk, Idea::Loop] {
+        let late = &PUZZLES[1..];
+        let losses = late.iter().filter(|puzzle| puzzle.lose.contains(&idea)).count();
+        assert!(losses >= 3, "{idea:?} loses only {losses} of the last five");
+    }
+}
+
+/// The world on its last night, with the machine that wins the next day.
+fn last_night(airport: &str, idea: Idea, days: u32) -> World {
+    let mut before = World::new(content(airport), 1);
+    for _ in 0..days {
+        bot::prepare(&mut before, None, Mind::Only(idea));
+        let mut after = before.clone();
+        bot::run_day(&mut after);
+        if after.books.finished {
+            return before;
+        }
+        before = after;
+    }
+    panic!("{airport} is not won with {idea:?}");
+}
+
+/// The same night with money for everything and every part unlocked.
+fn with_open_purse(world: &World) -> World {
+    let mut rich = world.clone();
+    let mut content: Content = (*rich.content).clone();
+    content.airport.most.clear();
+    rich.content = content.into();
+    rich.books.money = 100_000_000;
+    let every = rich.content.parts.keys().filter(|part| !part.is_fixed()).copied();
+    rich.books.parts.extend(every);
+    rich
+}
+
+/// How many contracts the best copy of the machine of `old` is on target for at `new`.
+fn best_copy(old: &World, new: &World) -> (usize, String) {
+    let copies = copy::moved(old, new).into_iter();
+    let days = copies.map(|place| copy::day_with(new, place).expect("the copy fits"));
+    let score = |report: &Report| {
+        (report.contracts.iter().filter(|line| line.met).count(), report.delivered)
+    };
+    let best = days.max_by_key(score).expect("a gate meets");
+    let (met, delivered) = score(&best);
+    let why = best.damages.first().map(|damage| (damage.bags, damage.why.cause));
+    let (from, to) = (&old.content.airport.id, &new.content.airport);
+    let line = format!(
+        "{from} at {}: at best {delivered} bags, {met} of {} contracts, above all {why:?}",
+        to.id, to.goal
+    );
+    println!("{line}");
+    (met, line)
+}
+
+#[test]
+fn a_machine_carried_over_from_the_airport_before_never_wins() {
+    let nights: Vec<Vec<World>> = thread::scope(|scope| {
+        let airports: Vec<_> = PUZZLES
+            .iter()
+            .map(|puzzle| {
+                scope.spawn(move || {
+                    let nights = puzzle.win.iter();
+                    nights.map(|idea| last_night(puzzle.airport, *idea, puzzle.days)).collect()
+                })
+            })
+            .collect();
+        airports.into_iter().map(|nights| nights.join().expect("the bot plays on")).collect()
+    });
+    // The hand that copies is good at it: at home its machine wins.
+    for old in nights.iter().flatten() {
+        let (met, line) = best_copy(old, &with_open_purse(old));
+        assert!(met >= old.content.airport.goal as usize, "{line}");
+    }
+    let mut wins = Vec::new();
+    for (before, after) in nights.iter().zip(&nights[1..]) {
+        let rich = with_open_purse(&after[0]);
+        for old in before {
+            let (met, line) = best_copy(old, &rich);
+            if met >= rich.content.airport.goal as usize {
+                wins.push(line);
+            }
+        }
+    }
+    assert!(wins.is_empty(), "{wins:#?}");
 }

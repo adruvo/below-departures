@@ -13,10 +13,11 @@ use sim::bag::Nature;
 use sim::grid::{Cell, Dir};
 use sim::part::{Config, PartKind, PartSpec};
 use sim::planner;
-use sim::rule::Rule;
+use sim::rule::{Rule, Status};
 use sim::world::World;
 
 use crate::canvas::Canvas;
+use crate::machine::ring;
 use crate::screened::{self, Hall};
 
 /// Where the hall lies in the drawing.
@@ -31,8 +32,33 @@ const LANE_ROWS: [i16; 2] = [3, -3];
 const TOWER_DEPTH: i16 = 4;
 /// In one row.
 const MOST_TOWERS: usize = 6;
+const MOST_BENDS: usize = 16;
 /// Bags the bot trusts a tower with. Some come sooner than the average.
 pub const TOWER: usize = 90;
+
+/// Where early bags wait.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Bank {
+    None,
+    Towers(usize),
+    /// A loop of track with so many bends.
+    Track(usize),
+}
+
+impl Bank {
+    pub fn size(self) -> usize {
+        match self {
+            Bank::None => 0,
+            Bank::Towers(count) | Bank::Track(count) => count,
+        }
+    }
+
+    pub fn shrink(&mut self) {
+        if let Bank::Towers(count) | Bank::Track(count) = self {
+            *count = count.saturating_sub(1);
+        }
+    }
+}
 
 #[derive(Clone, Copy, Debug)]
 pub struct Yard {
@@ -41,8 +67,8 @@ pub struct Yard {
     pub scanners: usize,
     /// Whether there is room for one more on the right and on the left.
     pub lanes: [bool; 2],
-    pub towers: usize,
-    /// How many of them fit on the left and on the right.
+    pub bank: Bank,
+    /// How many towers fit on the left and on the right.
     pub room: [usize; 2],
     /// How long before the gate opens the towers let bags go.
     pub lead: u32,
@@ -64,7 +90,10 @@ pub fn draw(world: &World, yard: Yard, drawn: &Canvas) -> (Vec<PartSpec>, Cell) 
         canvas.put(PartSpec::new(yard.belt, Cell::new(BEHIND_SCANNERS, row), Dir::East));
     }
     canvas.put(PartSpec::new(PartKind::Reader, Cell::new(end, row), Dir::East));
-    end = bank(&mut canvas, yard, row, end + 1);
+    end = match yard.bank {
+        Bank::Track(bends) => carousel(&mut canvas, yard, row, end + 1, bends as i16),
+        _ => bank(&mut canvas, yard, row, end + 1),
+    };
     let mut below = row;
     if is_upstairs {
         let fragile = Hall::of(world, yard.hall, row).fragile;
@@ -153,11 +182,72 @@ fn bank(canvas: &mut Canvas, yard: Yard, row: i16, start: i16) -> i16 {
     end + 1
 }
 
+/// Columns from the first to the last bend, `Bank::Track(1)` has two of them.
+const TRACK_REACH: i16 = 4;
+/// Rows in front of the gates that belong to the main belts.
+const BELOW_GATES: i16 = 9;
+/// Trays that are free for new bags while others wait.
+const SPARE_TRAYS: usize = 24;
+/// Columns behind the bends for the way out and the belts that carry on.
+const BEHIND_TRACK: i16 = 5;
+
+/// Bends for so many bags.
+pub fn bends(waiting: usize) -> usize {
+    (waiting + SPARE_TRAYS).div_ceil(2 * (2 * TRACK_REACH as usize + 1)).max(1)
+}
+
+/// A loop as wide as the hall that fills the ground behind it. Bags get on in the middle of its first
+/// column, ride round until their gate opens, and leave from its last one.
+fn carousel(canvas: &mut Canvas, yard: Yard, row: i16, start: i16, bends: i16) -> i16 {
+    if bends == 0 {
+        return start;
+    }
+    let (top, bottom, last) = (row - TRACK_REACH, row + TRACK_REACH, start + 2 * bends - 1);
+    let mut path: Vec<Cell> = (top..=bottom).map(|y| Cell::new(start, y)).collect();
+    for x in start + 1..=last {
+        let highest = if x == last { top } else { top + 1 };
+        let column = (highest..=bottom).map(|y| Cell::new(x, y));
+        if (x - start) % 2 == 1 { path.extend(column.rev()) } else { path.extend(column) }
+    }
+    path.extend((start + 1..last).rev().map(|x| Cell::new(x, top)));
+    canvas.extend(ring::track(&path));
+    let is_due = Rule { except: true, ..Rule::status(Status::Early) };
+    for y in [row, row - 1] {
+        let exit = PartSpec::new(PartKind::SorterExit, Cell::new(last, y), Dir::North);
+        canvas.put(exit.with_rule(is_due.clone()));
+    }
+    canvas.lay(yard.belt, &[(last + 1, row - 1), (last + 1, row), (last + 2, row)]);
+    last + 2
+}
+
+/// How many bends fit behind every hall.
+pub fn room_for_track(world: &World) -> Vec<usize> {
+    let airport = &world.content.airport;
+    let start = if airport.security { BEHIND_SCANNERS + 2 } else { 2 };
+    let fits = |hall: usize, bends: usize| {
+        let columns = start..start + 2 * bends as i16 + BEHIND_TRACK;
+        let drawn: Vec<PartSpec> = columns
+            .flat_map(|x| (-TRACK_REACH..=TRACK_REACH).map(move |y| Cell::new(x, y)))
+            .map(|cell| PartSpec::new(PartKind::Belt, cell, Dir::East))
+            .collect();
+        let opening = &airport.sources[hall];
+        let turns = (opening.dir.index() + 4 - Dir::East.index()) % 4;
+        let there = planner::moved(&drawn, Cell::new(0, 0), opening.cell, turns);
+        let is_clear = |cell: Cell| {
+            // Bags from the south still have to turn in front of the gates.
+            world.layout.is_usable(cell) && (opening.dir != Dir::North || cell.y > BELOW_GATES)
+        };
+        there.iter().all(|spec| is_clear(spec.cell))
+    };
+    let most = |hall: usize| (1..MOST_BENDS).take_while(|bends| fits(hall, *bends)).count();
+    (0..airport.sources.len()).map(most).collect()
+}
+
 impl Yard {
     /// Towers in each row, about as many on both sides.
     fn rows(&self) -> [usize; 2] {
         let mut counts = [0; 2];
-        for _ in 0..self.towers {
+        for _ in 0..self.bank.size() {
             let free = (0..counts.len()).filter(|side| counts[*side] < self.room[*side]);
             let Some(side) = free.min_by_key(|side| counts[*side]) else { break };
             counts[side] += 1;

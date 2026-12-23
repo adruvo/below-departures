@@ -138,6 +138,18 @@ pub fn prepare(world: &mut World, wish: Option<Wish>, mind: Mind) {
     spend_rest(world, mind, most);
 }
 
+/// The day tomorrow would be with each contract on offer, for whoever wants to know what a machine
+/// cannot do.
+pub fn dreams(world: &World, mind: Mind) -> Vec<(String, Report)> {
+    let dream = |offer: &String| {
+        let mut trial = world.clone();
+        prepare_for(&mut trial, Some(offer.clone()), mind);
+        run_day(&mut trial);
+        Some((offer.clone(), trial.report()?.clone()))
+    };
+    world.books.offers.iter().filter_map(dream).collect()
+}
+
 /// Pays the building works a contract waits for, the first ones first, and keeps some money for belts.
 fn build_towards(world: &mut World, contract: &str) {
     let content = Arc::clone(&world.content);
@@ -217,7 +229,9 @@ fn spend_stamps(world: &mut World) {
 pub fn prepare_ground(world: &mut World) {
     reach_halls(world);
     reach_stands(world);
-    if world.books.parts.contains(&PartKind::SorterTrack) {
+    // Piers are bought when a flight leaves from there.
+    let is_whole = world.content.airport.piers.is_empty();
+    if is_whole && world.books.parts.contains(&PartKind::SorterTrack) {
         buy_all_land(world);
     }
 }
@@ -306,11 +320,9 @@ pub fn build_best(world: &mut World, mind: Mind) -> Vec<String> {
 /// All plans that come into question, each of them once. Of equally good ones the first is taken.
 fn plans(world: &World, mind: Mind) -> Vec<Vec<PartSpec>> {
     let ideas: Vec<Idea> = match mind {
-        Mind::Open => vec![Idea::Loop, Idea::Trunk, Idea::Comb],
-        // Until the loop is unlocked its friends get along like everybody else.
-        Mind::Only(Idea::Loop) if !world.books.parts.contains(&PartKind::SorterTrack) => {
-            vec![Idea::Trunk, Idea::Comb]
-        }
+        Mind::Open => Idea::ALL.into_iter().map(|(_, idea)| idea).collect(),
+        // Until their parts are unlocked its friends get along like everybody else.
+        Mind::Only(idea) if !idea.has_all(world) => idea.instead(),
         Mind::Only(idea) => vec![idea],
     };
     let styles = styles(world);

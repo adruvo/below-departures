@@ -45,9 +45,10 @@ enum Slip {
     PramsIntoARack,
     CrossingMadeABelt,
     LostAndFoundInTheWay,
+    CartTakenAway,
 }
 
-const SLIPS: [Slip; 25] = [
+const SLIPS: [Slip; 26] = [
     Slip::NoBelts,
     Slip::HallNotJoined,
     Slip::HoleInBelt,
@@ -73,16 +74,22 @@ const SLIPS: [Slip; 25] = [
     Slip::PramsIntoARack,
     Slip::CrossingMadeABelt,
     Slip::LostAndFoundInTheWay,
+    Slip::CartTakenAway,
 ];
 
 /// The names that fit a mistake. An empty list of places means anywhere.
+/// A queue stands in front of its reason, this many fields at most.
+const CLOSE: u16 = 4;
+
 struct Truth {
     causes: Vec<Cause>,
     places: Vec<Cell>,
+    /// Two streams meet here that did not before.
+    crowd: Option<Cell>,
 }
 
 fn truth(causes: &[Cause], places: impl IntoIterator<Item = Cell>) -> Truth {
-    Truth { causes: causes.to_vec(), places: places.into_iter().collect() }
+    Truth { causes: causes.to_vec(), places: places.into_iter().collect(), crowd: None }
 }
 
 struct Hand<'a> {
@@ -336,9 +343,18 @@ impl Hand<'_> {
             }
             Slip::NothingHoldsEarlyBags => {
                 let stores = self.specs(|spec| spec.kind.is_store());
+                let healthy = harmful(self.world);
                 self.make_belts(&stores)?;
+                // Where a belt instead of a tower does not meet the next one this is another slip.
+                if harmful(self.world) != healthy {
+                    return None;
+                }
                 // Everybody rides at once now, or stands before a gate that is shut.
-                Some(truth(&[Cause::TooEarly, Cause::RingFull, Cause::TooSlow], []))
+                let mut causes = vec![Cause::TooEarly, Cause::RingFull, Cause::TooSlow];
+                if self.world.power_limit().is_some() {
+                    causes.push(Cause::FuseBlown);
+                }
+                Some(truth(&causes, []))
             }
             Slip::SlowMainBelt => {
                 let quick = self
@@ -346,8 +362,9 @@ impl Hand<'_> {
                 quick.first()?;
                 let slow = |spec: PartSpec| PartSpec { kind: PartKind::Belt, ..spec };
                 self.change(Vec::new(), quick.into_iter().map(slow).collect())?;
-                let causes = [Cause::TooSlow, Cause::LongWay, Cause::ExitFull, Cause::HeldTooLong];
-                Some(truth(&causes, []))
+                let slow = [Cause::TooSlow, Cause::LongWay, Cause::ExitFull, Cause::HeldTooLong];
+                // Slow belts that cross fill up and wait for each other.
+                Some(truth(&[slow.as_slice(), &[Cause::Circle]].concat(), []))
             }
             Slip::HarpsOnTheLoop => {
                 self.world.network.rings.first()?;
@@ -365,7 +382,9 @@ impl Hand<'_> {
                 let crossing = self.pick(self.specs(|spec| spec.kind == PartKind::Crossing))?;
                 let belt = PartSpec::new(PartKind::Belt, crossing.cell, crossing.dir);
                 self.change(Vec::new(), vec![belt])?;
-                Some(truth(&[Cause::SentAway, Cause::NoExit, Cause::GateCut, Cause::DeadEnd], []))
+                let astray = [Cause::SentAway, Cause::NoExit, Cause::GateCut, Cause::DeadEnd];
+                // Who still gets home meets the others there: two streams on one belt.
+                Some(truth(&astray, []).or_crowd(crossing.cell))
             }
             Slip::LostAndFoundInTheWay => {
                 let counter =
@@ -380,6 +399,13 @@ impl Hand<'_> {
                 let belt = self.pick(belts)?;
                 self.change(Vec::new(), vec![counter(&belt)])?;
                 Some(truth(&[Cause::GateCut, Cause::DeadEnd], []))
+            }
+            Slip::CartTakenAway => {
+                let cart = self.pick(self.specs(|spec| spec.kind == PartKind::CartStart))?;
+                self.change(vec![cart.cell], Vec::new())?;
+                // Another cart may lead there on a longer way, then its sign mends it as well.
+                let cut = [Cause::DeadEnd, Cause::GateCut, Cause::HallCut, Cause::NoSideBelt];
+                Some(truth(&[cut.as_slice(), &[Cause::NoExit]].concat(), []))
             }
         }
     }
@@ -444,7 +470,19 @@ impl Truth {
         self
     }
 
+    fn or_crowd(mut self, cell: Cell) -> Self {
+        self.crowd = Some(cell);
+        self
+    }
+
     fn fits(&self, damage: &Damage) -> bool {
+        let is_close = |cell: &Cell| {
+            let place = damage.why.place;
+            place.x.abs_diff(cell.x) + place.y.abs_diff(cell.y) <= CLOSE
+        };
+        if damage.why.cause == Cause::TooSlow && self.crowd.as_ref().is_some_and(is_close) {
+            return true;
+        }
         self.causes.contains(&damage.why.cause)
             && (self.places.is_empty() || self.places.contains(&damage.why.place))
     }
@@ -480,17 +518,19 @@ fn the_report_names_the_real_mistake() {
         ("puddleton", 6, Idea::Comb),
         ("puddleton", 8, Idea::Loop),
         ("alpine_halt", 7, Idea::Comb),
-        ("old_harbour", 9, Idea::Trunk),
+        ("old_harbour", 14, Idea::Trunk),
         ("costa_mirage", 1, Idea::Loop),
         ("costa_mirage", 2, Idea::Comb),
-        ("fogmoor", 1, Idea::Trunk),
+        ("fogmoor", 1, Idea::Loop),
         ("costa_mirage", 6, Idea::Trunk),
         ("costa_mirage", 9, Idea::Loop),
         ("old_harbour", 9, Idea::Comb),
-        ("fogmoor", 9, Idea::Trunk),
+        ("fogmoor", 9, Idea::Hold),
         ("fogmoor", 9, Idea::Loop),
-        ("dune_gate", 9, Idea::Loop),
+        ("dune_gate", 9, Idea::Carts),
+        ("dune_gate", 9, Idea::Isles),
         ("aurora_north", 9, Idea::Trunk),
+        ("aurora_north", 9, Idea::Carts),
     ];
     let results: Vec<(Slip, bool, String)> = thread::scope(|scope| {
         let runs: Vec<_> = places
@@ -537,6 +577,7 @@ fn confuse(airport: &'static str, days: u32, idea: Idea) -> Vec<(Slip, bool, Str
             if is_plan && faults == healthy {
                 continue;
             }
+            let warnings = world.faults();
             bot::run_day(&mut world);
             // Some mistakes do no harm on a quiet day.
             if lost(&world) < usual + 12 {
@@ -556,17 +597,27 @@ fn confuse(airport: &'static str, days: u32, idea: Idea) -> Vec<(Slip, bool, Str
             {
                 continue;
             }
-            let is_named = matches!(&tip, Some(Tip::Loss { damage }) if truth.fits(damage));
+            // Two streams on one belt can bring everything to a stop somewhere else. The night
+            // before has to name the break itself then.
+            let is_warned = truth.crowd.is_some()
+                && warnings.iter().any(|fault| truth.causes.contains(&fault.cause));
+            let is_named = matches!(&tip, Some(Tip::Loss { damage })
+                if truth.fits(damage) || is_warned && damage.why.cause == Cause::Circle);
             let there = tip.as_ref().and_then(|tip| match tip {
                 Tip::Loss { damage } => world.layout.part_at(damage.why.place).map(|p| &p.spec),
                 Tip::Medal { .. } => None,
             });
             let story = format!(
                 "{airport} {idea:?} {slip:?} {turn}: lost {} (usually {usual}), expected {:?} at \
-                 {:?}, told {tip:?} {there:?}",
+                 {:?} or a crowd at {:?}, told {tip:?} {there:?}, all {:?}",
                 lost(&world),
                 truth.causes,
                 truth.places.iter().take(4).collect::<Vec<_>>(),
+                truth.crowd,
+                world.report().map(|report| {
+                    let told = report.damages.iter().take(6);
+                    told.map(|d| (d.bags, d.why.cause, d.why.place)).collect::<Vec<_>>()
+                }),
             );
             results.push((slip, is_named, story));
         }
