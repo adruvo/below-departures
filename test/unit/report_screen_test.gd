@@ -40,7 +40,11 @@ func test_a_late_report_fits_and_names_new_contracts_first() -> void:
 
 
 func test_the_day_an_airport_is_won_does_not_say_that_people_wait() -> void:
-	var screen: ReportScreen = auto_free(ReportScreen.create(Airport.open("puddleton", 5)))
+	var airport: Airport = Airport.open("puddleton", 5)
+	airport.order({"do": "open_day"})
+	while airport.is_day():
+		airport.run(400)
+	var screen: ReportScreen = auto_free(ReportScreen.create(airport))
 	screen._report = {"contracts": [{"met": false}], "goal_is_new": false}
 	assert_str(screen._headline()).is_equal("REPORT_TITLE_BAD")
 	screen._report["goal_is_new"] = true
