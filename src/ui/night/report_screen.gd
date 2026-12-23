@@ -30,10 +30,18 @@ static func create(airport: Airport) -> ReportScreen:
 	return screen
 
 
+## The day that ends the game or an airport is a good day, whatever else went wrong.
+func _headline() -> String:
+	if EndingScreen.is_due(_airport):
+		return "REPORT_TITLE_HOME"
+	if Fields.flag(_report, "goal_is_new"):
+		return "REPORT_TITLE_GOAL"
+	return "REPORT_TITLE_GOOD" if _all_met() else "REPORT_TITLE_BAD"
+
+
 func _build() -> void:
 	var day: int = Fields.whole(_report, "day")
-	var title: String = "REPORT_TITLE_GOOD" if _all_met() else "REPORT_TITLE_BAD"
-	_title(title, tr("REPORT_DAY").format({"day": day}))
+	_title(_headline(), tr("REPORT_DAY").format({"day": day}))
 	var clear: MarginContainer = MarginContainer.new()
 	clear.add_theme_constant_override("margin_right", BAR_GAP)
 	_scroll().add_child(clear)

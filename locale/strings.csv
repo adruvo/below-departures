@@ -945,3 +945,5 @@ REPAIR_CIRCLE,"They run in a circle and every one is full. Make them faster, or 
 DAILY_CHECKING,Every day is played again before it counts...,Každý deň si pred zápisom prehráme ešte raz...
 DAILY_REFUSED,"Left out, because no day ends like that: {count}","Vynechané, lebo tak sa deň skončiť nedá: {count}"
 WORKS_OR,Rules out: {others}.,Vylúči: {others}.
+REPORT_TITLE_HOME,Everybody is home,Všetci sú doma
+REPORT_TITLE_GOAL,This airport works,Toto letisko funguje

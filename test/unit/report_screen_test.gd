@@ -39,6 +39,14 @@ func test_a_late_report_fits_and_names_new_contracts_first() -> void:
 	assert_array(labels).contains([more])
 
 
+func test_the_day_an_airport_is_won_does_not_say_that_people_wait() -> void:
+	var screen: ReportScreen = auto_free(ReportScreen.create(Airport.open("puddleton", 5)))
+	screen._report = {"contracts": [{"met": false}], "goal_is_new": false}
+	assert_str(screen._headline()).is_equal("REPORT_TITLE_BAD")
+	screen._report["goal_is_new"] = true
+	assert_str(screen._headline()).is_equal("REPORT_TITLE_GOAL")
+
+
 func test_an_airline_warns_before_it_leaves() -> void:
 	var airport: Airport = Airport.open("puddleton", 5)
 	var built: Array[Vector2i] = []

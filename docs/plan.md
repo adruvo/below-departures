@@ -53,6 +53,9 @@ Open:
   one of three sites. Whether people want those things is not known (gdd.md, "What is left to want")
 - the solver bot draws no way from a hall to a gate straight above it when nothing else goes there
   (Meridian, hall 11 to gate 18); no contract needs that now
+- twice in about ten thousand placed parts a click of the scripted player put nothing down (an express belt at
+  Alpine Halt and one at Meridian). The same nights played again are complete, so the cause is not known. The
+  player's hand draws such a part again and says so
 - the whole campaign has not been timed with a person. The bot needs 113 days and 12 open hours at 1x to all
   eight goals; about 20 hours is an estimate that rests on eight minutes of planning a night (gdd.md)
 
@@ -66,8 +69,9 @@ Added since:
 - the end: Homecoming at Meridian and the page with the whole journey
 - Fogmoor International, Dune Gate Hub, Aurora North and Meridian Intercontinental are complete
 - yards: four late halls go around a garden that fills up with landmarks, Meridian is one full hall
-- the scripted player has won all eight airports with mouse and keyboard: day 10, 10, 15, 13, 16, 17, 16
-  and 20. Homecoming is proven by the bot only
+- the scripted player has won all eight airports with mouse and keyboard, each with the machine its rules
+  ask for: day 10, 10, 15, 13, 15, 17, 15 and 16, and Homecoming at Meridian on day 26. Dune Gate went on
+  from its kept night 17, Meridian from its nights 16 and 26, after a mistake of the script was mended there
 - one true cause for every bag that is lost or stuck, the same in the sign, the panel, the late view and the
   report; a bot breaks winning machines in 26 usual ways and the report names each break
 - bags a minute on every part, what tomorrow brings to every hall and gate, one question before the doors
