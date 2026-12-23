@@ -92,5 +92,5 @@
   "built": [],
   "troubles": {"from_day": 4, "every": 2, "kinds": ["gate_change", "fog", "motor", "strike"]},
   "goal": 13,
-  "medals": {"on_time": [920, 960, 990], "compact": [280, 330, 380], "energy": [165, 148, 132]}
+  "medals": {"on_time": [920, 960, 990], "compact": [280, 350, 450], "energy": [240, 180, 140]}
 }

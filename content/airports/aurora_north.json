@@ -100,5 +100,5 @@
   "signed": ["first_light"],
   "troubles": {"from_day": 4, "every": 2, "kinds": ["motor", "fog", "team", "strike"]},
   "goal": 15,
-  "medals": {"on_time": [920, 960, 990], "compact": [420, 520, 620], "energy": [130, 105, 82]}
+  "medals": {"on_time": [920, 960, 990], "compact": [420, 650, 900], "energy": [180, 135, 100]}
 }

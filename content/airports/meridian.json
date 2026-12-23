@@ -200,5 +200,5 @@
   "signed": ["opening_night"],
   "troubles": {"from_day": 4, "every": 2, "kinds": ["fog", "motor", "gate_change", "team", "strike"]},
   "goal": 16,
-  "medals": {"on_time": [920, 960, 990], "compact": [600, 750, 900], "energy": [230, 195, 165]}
+  "medals": {"on_time": [920, 960, 990], "compact": [600, 850, 1050], "energy": [400, 310, 230]}
 }

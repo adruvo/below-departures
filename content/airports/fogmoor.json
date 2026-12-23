@@ -94,5 +94,5 @@
   "signed": ["first_fog"],
   "troubles": {"from_day": 4, "every": 2, "kinds": ["fog", "team", "motor", "strike"]},
   "goal": 15,
-  "medals": {"on_time": [920, 960, 990], "compact": [330, 420, 520], "energy": [230, 205, 180]}
+  "medals": {"on_time": [920, 960, 990], "compact": [330, 420, 520], "energy": [680, 560, 430]}
 }

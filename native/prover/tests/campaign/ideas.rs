@@ -79,8 +79,16 @@ fn tell(airport: &str, seed: u64, idea: Idea, career: &Career) -> String {
     )
 }
 
-/// Plays all careers of an airport next to each other and says what did not come out as promised.
-fn surprises(puzzle: &Puzzle) -> Vec<String> {
+/// How one career ended.
+struct Outcome {
+    line: String,
+    is_as_promised: bool,
+    finished: bool,
+    medals: [u8; 3],
+}
+
+/// Plays all careers of an airport next to each other.
+fn outcomes(puzzle: &Puzzle) -> Vec<Outcome> {
     let ideas = puzzle.win.iter().map(|idea| (*idea, true));
     let ideas = ideas.chain(puzzle.lose.iter().map(|idea| (*idea, false)));
     thread::scope(|scope| {
@@ -92,18 +100,34 @@ fn surprises(puzzle: &Puzzle) -> Vec<String> {
                     let career = bot::play(airport, seed, None, Mind::Only(idea), puzzle.days);
                     let line = tell(puzzle.airport, seed, idea, &career);
                     println!("{line}");
-                    (career.world.books.finished != wins).then_some(line)
+                    let books = &career.world.books;
+                    Outcome {
+                        line,
+                        is_as_promised: books.finished == wins,
+                        finished: books.finished,
+                        medals: books.medals,
+                    }
                 })
             })
             .collect();
-        careers.into_iter().filter_map(|career| career.join().expect("the bot plays on")).collect()
+        careers.into_iter().map(|career| career.join().expect("the bot plays on")).collect()
     })
 }
 
 fn keeps_its_promise(airport: &str) {
     let puzzle = PUZZLES.iter().find(|puzzle| puzzle.airport == airport).expect("a known one");
-    let surprises = surprises(puzzle);
+    let outcomes = outcomes(puzzle);
+    let broken = outcomes.iter().filter(|outcome| !outcome.is_as_promised);
+    let surprises: Vec<&String> = broken.map(|outcome| &outcome.line).collect();
     assert!(surprises.is_empty(), "{surprises:#?}");
+    // Every medal is in reach, and nobody who only wins has them all in gold.
+    let winners: Vec<&Outcome> = outcomes.iter().filter(|outcome| outcome.finished).collect();
+    for (index, medal) in ["on time", "compact", "energy"].into_iter().enumerate() {
+        let best = winners.iter().map(|outcome| outcome.medals[index]).max();
+        assert!(best >= Some(1), "{airport}: no machine gets the medal for {medal}");
+    }
+    let sated = winners.iter().find(|outcome| outcome.medals == [3; 3]);
+    assert!(sated.is_none(), "{:?} leaves nothing to do", sated.map(|outcome| &outcome.line));
 }
 
 #[test]

@@ -111,5 +111,5 @@
   "signed": ["first_caravan"],
   "troubles": {"from_day": 4, "every": 2, "kinds": ["strike", "gate_change", "motor", "team"]},
   "goal": 17,
-  "medals": {"on_time": [920, 960, 990], "compact": [450, 560, 680], "energy": [130, 105, 80]}
+  "medals": {"on_time": [920, 960, 990], "compact": [450, 700, 900], "energy": [165, 110, 75]}
 }
