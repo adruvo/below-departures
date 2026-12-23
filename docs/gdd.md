@@ -183,9 +183,9 @@ are gone for this career. All of them stand in the world afterwards.
 | Aurora North | ship before the ice closes | a warm well with 450 more power, or batteries that carry the fuse for 12 seconds |
 | Meridian Intercontinental | piece of land beside the runway | a way below the road, a radar for the whole country, or a boiler house: the pipes over the first pier are gone |
 
-At Meridian each of the three costs 110,000 and turns the finished machine into another one. The wings there
+At Meridian each of the three costs 80,000 and turns the finished machine into another one. The wings there
 exclude each other as well: a second belt for the West or for the Garden, and one for the River or for the East
-(40,000 each), so it is the player who says which two halls get easier. Nobody can have
+(50,000 each), so it is the player who says which two halls get easier. Nobody can have
 all of them, so the last thing one saves up for is a decision and not a list.
 
 **Packing.** Money left at a finished airport pays for up to two things that go along to the next one: a
@@ -219,16 +219,16 @@ lasts as long as the fault.
 `cargo run --release -p prover --example career -- puddleton 1 16` prints every day. The bot signs a
 contract only when the plan for tomorrow can carry it.
 
-| Airport, seeds 1 and 2 | Days to the goal | Open hours at 1x | Most bags below on the last day | On time on that day |
+| Airport, seed 1, with a machine that suits it | Days to the goal | Open minutes at 1x | Most bags below on the last day | On time on that day |
 | --- | --- | --- | --- | --- |
-| Puddleton | 10 to 11 | 33 to 36 min | 281 to 425 | 99.5 to 99.9% |
-| Alpine Halt | 10 | 52 to 58 min | 948 to 1,116 | 99.3 to 99.7% |
-| Costa Mirage | 15 | 83 to 89 min | 1,008 to 1,011 | 100% |
-| Old Harbour City | 13 | 79 to 80 min | 468 to 647 | 99.9 to 100% |
-| Fogmoor International | 15 to 16 | 85 to 90 min | 733 to 871 | 99.2 to 100% |
-| Dune Gate Hub | 17 | 92 to 101 min | 367 to 381 | 100% |
-| Aurora North | 15 | 79 to 80 min | 378 to 395 | 99.1 to 99.5% |
-| Meridian Intercontinental, to its goal | 17 to 18 | 200 to 220 min | 1,635 to 1,730 | 97.6 to 98.6% |
+| Puddleton, comb | 11 | 36 | 366 | 99.2% |
+| Alpine Halt, comb | 10 | 52 | 948 | 99.7% |
+| Costa Mirage, loop with towers | 15 | 89 | 1,008 | 100% |
+| Old Harbour City, comb | 14 | 84 | 534 | 99.9% |
+| Fogmoor International, loop with a waiting line | 15 | 86 | 282 | 100% |
+| Dune Gate Hub, carts | 17 | 102 | 396 | 100% |
+| Aurora North, carts | 15 | 79 | 399 | 99.5% |
+| Meridian Intercontinental, a machine for each pier | 16 | 183 | 936 (1,364 on day 14) | 99.7% |
 
 These careers have trouble in them.
 
@@ -236,26 +236,29 @@ These careers have trouble in them.
 
 `cargo run --release -p prover --example ledger -- fogmoor 1 16` prints the till at a quarter, half, three
 quarters and the end of a career, what was for sale and what was bought, and draws the floor of the last day.
-The bot buys works that help as soon as twice their price is there, and a landmark when it could still pay
-for all of those. Seed 1:
+The bot picks the machine itself, buys works that help as soon as twice their price is there, and a landmark
+when it could still pay for all of those. After the goal it saves for nothing. Seed 1:
 
-| Airport | Money at 25 / 50 / 75 / 100% | Bought on the way | Still for sale at the end | Own floor in use |
-| --- | --- | --- | --- | --- |
-| Puddleton, 11 days | 1,086 / 3,322 / 3,992 / 4,734 | land 1, land 2, `used_tower` | 3 for 3,100 | 48% |
-| Alpine Halt, 10 days | 2,012 / 2,800 / 5,674 / 11,446 | land 1 | 4 for 10,500 | 51% |
-| Costa Mirage, 16 days | 2,909 / 9,435 / 15,110 / 20,024 | land 1, land 2, `new_gate`, `express_cart`, `water_slide` | 4 for 27,000 | 30% |
-| Old Harbour City, 13 days | 2,186 / 3,535 / 4,997 / 13,644 | land 2, land 3, `carousel` | 3 for 11,000 | 56% |
-| Fogmoor International, 16 days | 2,496 / 4,614 / 16,623 / 15,955 | land 1, land 2, `radar`, `new_gate`, `flap_board` | 6 for 42,000 | 39% |
-| Dune Gate Hub, 17 days | 9,094 / 23,210 / 18,708 / 34,030 | land 1, `new_gate`, `tug_crew`, `courtyard` | 4 for 44,000 | 28% |
-| Aurora North, 15 days | 10,004 / 16,696 / 23,582 / 21,633 | land 1, `well`, `greenhouse`, `new_gate` | 4 for 40,000 | 30% |
-| Meridian Intercontinental, 24 days | 19,489 / 19,317 / 60,001 / 108,444 | land 1, land 2, land 3, `dome_1`, `dome_2`, `dome_3` | 6 for 116,000 | 41% |
+| Airport | Money at 25 / 50 / 75 / 100% | Bought on the way | Own floor in use |
+| --- | --- | --- | --- |
+| Puddleton, 11 days | 1,086 / 3,322 / 3,992 / 4,734 | land 1, land 2, `used_tower` | 48% |
+| Alpine Halt, 10 days | 2,012 / 2,800 / 5,674 / 11,446 | land 1 | 51% |
+| Costa Mirage, 18 days | 3,405 / 5,483 / 13,984 / 32,404 | land 1, land 2, `new_gate`, `water_slide`, `beach_bar` | 30% |
+| Old Harbour City, 16 days | 2,186 / 5,286 / 7,320 / 16,305 | land 2, land 3, `goods_lift`, `carousel` | 65% |
+| Fogmoor International, 16 days | 2,464 / 4,333 / 14,807 / 25,207 | land 1, land 2, `big_eye`, `new_gate`, `flap_board`, `tea_garden` | 45% |
+| Dune Gate Hub, 17 days | 7,120 / 19,000 / 25,235 / 39,425 | land 1, `new_gate`, `courtyard` | 26% |
+| Aurora North, 15 days | 9,530 / 12,542 / 23,640 / 30,618 | land 1, `well`, `greenhouse` | 33% |
+| Meridian Intercontinental, 25 days | 9,061 / 19,312 / 58,578 / 50,663 | land 1 to 3, `underpass`, `dome_1`, `dome_2`, `dome_3` | 39% |
 
-On the day of the goal more is for sale than the till can pay at Costa Mirage, Fogmoor, Dune Gate, Aurora
-North and Meridian. Puddleton, Alpine Halt and Old Harbour City are the easy ones: there the last evening
-pays for everything, and what is left goes along to the next airport as packing. A bot has no taste, so
-this shows only that there is something to choose, not that people want it.
+At Costa Mirage, Old Harbour, Fogmoor, Dune Gate, Aurora North and Meridian part of what is for sale is
+gone for good once something else was bought, so nobody ever owns the whole list. At Meridian the dome, one
+site, two wings and both paints cost 364,000. The bot finishes the dome, wins Homecoming on day 25 and has
+52,000 left, not enough for a site: `homecoming_can_be_won_and_the_money_is_not_left_over` keeps it under
+100,000. Puddleton and Alpine Halt are the easy ones, and what is left there goes along to the next airport
+as packing. A bot has no taste, so this shows only that there is something to choose, not that people want it.
 
-**How long the campaign is.** 120 to 127 days, and 14 to 15 open hours if nobody ever touches the clock.
+**How long the campaign is.** 113 days to all eight goals and 12 open hours if nobody ever touches the clock,
+9 days more to Homecoming.
 With the clock running ahead a day took 45 to 80 seconds at the first five airports, with five to nine
 stops of eight seconds each: the whole campaign can be watched in about two and a half hours. The rest is
 building. The target of 20 hours means some eight minutes of planning a night on top of that. That is an
@@ -322,7 +325,7 @@ dome (160,000 in three steps, seen in the hall and from the apron), and sends se
 every airport of the campaign. They check in and leave together in the last minutes of the day, on top
 of the full timetable. Whoever gets 90% of their bags away sees the celebration once more and then the last
 page: all eight airports with their days, bags and medals, and the sum of every bag ever carried. It comes
-once. After it Meridian stays open. The bot needs 24 to 28 days for it.
+once. After it Meridian stays open. The bot needs 25 days for it.
 
 ## After the goal
 

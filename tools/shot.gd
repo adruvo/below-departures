@@ -3,7 +3,7 @@ extends Node
 ## Run: godot --path . --resolution 1920x1080 -- --shot=C:/shots/a.png \
 ##   airport=puddleton day=4 seconds=120 cell=22,12 distance=45 yaw=34
 ## Without a distance it is the first look of a player. works=all or works=id,id shows landmarks
-## that nobody bought, livery=1 the first colours of the house, tool=on the floor while somebody
+## that nobody bought, bot=off a day on which nobody has built anything, livery=1 the first colours of the house, tool=on the floor while somebody
 ## builds. save=FILE starts from a career written with keep=FILE, in the night before `day`.
 ## frames=600 measures that many frames before the picture, with pixels=3686400 as many of them as a
 ## 2560x1440 screen has, whatever fits on this one.
@@ -13,6 +13,8 @@ const STEPS_A_FRAME: int = 40
 ## Seconds in the airport that the picture sees before it is taken.
 const LEAD: float = 40.0
 const SETTLE_FRAMES: int = 40
+## Milliseconds for a frame at 120 pictures a second, a little less. Every one above it is named.
+const BUDGET: float = 8.0
 
 ## Where the picture goes, from --shot=FILE.
 var argument: String = ""
@@ -20,6 +22,7 @@ var argument: String = ""
 var _options: Dictionary[String, String] = {
 	"airport": "puddleton",
 	"day": "1",
+	"bot": "on",
 	"seconds": "60",
 	"cell": "",
 	"distance": "",
@@ -135,6 +138,10 @@ func _measure(view: AirportView, count: int) -> void:
 			gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(viewport))
 			script.append((advanced - start) / 1000.0)
 			whole.append((Time.get_ticks_usec() - start) / 1000.0)
+	for frame: int in count:
+		if whole[frame] > BUDGET:
+			var parts: Array[float] = [whole[frame], script[frame], gpu[frame]]
+			print("frame %d: %.2f ms, script %.2f, gpu %.2f" % ([frame] + parts))
 	for times: PackedFloat32Array in [gpu, script, whole]:
 		times.sort()
 	print(
@@ -175,7 +182,8 @@ func _celebrate(view: AirportView) -> void:
 
 func _play_until_day(airport: Airport) -> void:
 	for day: int in range(Fields.whole(airport.sim.books(), "day") - 1, _options["day"].to_int()):
-		airport.let_bot_prepare()
+		if _options["bot"] == "on":
+			airport.let_bot_prepare()
 		if not _options["keep"].is_empty() and day == _options["day"].to_int() - 1:
 			var file: FileAccess = FileAccess.open(_options["keep"], FileAccess.WRITE)
 			file.store_string(airport.sim.save_text())

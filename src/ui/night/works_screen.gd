@@ -104,19 +104,19 @@ func _add_line(parent: Control, work: Dictionary) -> ChoiceCard:
 	var title: Label = Ui.label(words, WorkCatalog.title(id), &"PanelTitle")
 	title.add_theme_font_size_override("font_size", LINE_TITLE_SIZE)
 	var width: float = LINE.x - LINE_PICTURE.x - 190.0
-	Ui.paragraph(words, WorkCatalog.explanation(id), &"DimLabel", width)
+	var text: String = tr(WorkCatalog.explanation(id)) + _rivals_of(work)
+	Ui.paragraph(words, text, &"DimLabel", width)
 	_add_airline(words, id, width)
-	_add_rivals(words, work)
 	_add_state(row, work)
 	return line
 
 
 ## What is given away with this one.
-func _add_rivals(parent: Control, work: Dictionary) -> void:
+func _rivals_of(work: Dictionary) -> String:
 	var names: PackedStringArray = WorkCatalog.rivals(_airport, work)
 	if names.is_empty() or _airport.sim.has_work(str(work["id"])):
-		return
-	Ui.label(parent, tr("WORKS_OR").format({"others": ", ".join(names)}), &"BodyLabel", false)
+		return ""
+	return " " + tr("WORKS_OR").format({"others": ", ".join(names)})
 
 
 func _new_card(

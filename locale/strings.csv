@@ -705,13 +705,13 @@ WORK_DOME_2_TEXT,Nine hundred panes. Somebody has to clean them.,Deväťsto tab�
 WORK_DOME_3,The dome: light,Kupola: svetlo
 WORK_DOME_3_TEXT,The lamp on top is seen from every plane in the sky.,Lampu na vrchu vidno z každého lietadla na oblohe.
 WORK_WING_A,West wing,Západné krídlo
-WORK_WING_A_TEXT,A second belt for hall 2. Every other bag comes down there.,Druhý pás pre halu 2. Každý druhý kufor zíde tadiaľ.
+WORK_WING_A_TEXT,A second belt shares the bags of hall 2.,Druhý pás si delí kufre haly 2.
 WORK_WING_B,Garden wing,Záhradné krídlo
-WORK_WING_B_TEXT,A second belt for hall 5. Every other bag comes down there.,Druhý pás pre halu 5. Každý druhý kufor zíde tadiaľ.
+WORK_WING_B_TEXT,A second belt shares the bags of hall 5.,Druhý pás si delí kufre haly 5.
 WORK_WING_C,River wing,Riečne krídlo
-WORK_WING_C_TEXT,A second belt for hall 8. Every other bag comes down there.,Druhý pás pre halu 8. Každý druhý kufor zíde tadiaľ.
+WORK_WING_C_TEXT,A second belt shares the bags of hall 8.,Druhý pás si delí kufre haly 8.
 WORK_WING_D,East wing,Východné krídlo
-WORK_WING_D_TEXT,A second belt for hall 11. Every other bag comes down there.,Druhý pás pre halu 11. Každý druhý kufor zíde tadiaľ.
+WORK_WING_D_TEXT,A second belt shares the bags of hall 11.,Druhý pás si delí kufre haly 11.
 WORK_LIVERY_ULTRAMARINE,Ultramarine,Ultramarín
 WORK_LIVERY_IVORY,Ivory,Slonovina
 CONTRACT_AIR_SHOW,Air show,Letecký deň
@@ -943,4 +943,4 @@ CAUSE_CIRCLE,The belts wait for each other,Pásy čakajú jeden na druhý
 REPAIR_CIRCLE,"They run in a circle and every one is full. Make them faster, or lead one stream out of it.","Idú dokola a všetky sú plné. Zrýchli ich, alebo jeden prúd z kruhu vyveď."
 DAILY_CHECKING,Every day is played again before it counts...,Každý deň si pred zápisom prehráme ešte raz...
 DAILY_REFUSED,"Left out, because no day ends like that: {count}","Vynechané, lebo tak sa deň skončiť nedá: {count}"
-WORKS_OR,This one or the other: {others}.,"Buď toto, alebo druhé: {others}."
+WORKS_OR,Rules out: {others}.,Vylúči: {others}.

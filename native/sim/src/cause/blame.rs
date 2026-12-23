@@ -24,14 +24,19 @@ enum Look {
 
 impl World {
     /// Books the time of all bags that stand still or wait upstairs on whatever holds them up.
-    /// Every line is looked at once in [`SAMPLE_TICKS`].
+    /// Every line, hall and machine is looked at once in [`SAMPLE_TICKS`], each tick some of them.
     pub(crate) fn watch_waits(&mut self) {
         let first = self.clock as usize % SAMPLE_TICKS;
         let lines = self.network.order.iter().skip(first).step_by(SAMPLE_TICKS);
         let standing: Vec<LineId> =
             lines.copied().filter(|id| self.network.line(*id).standing > 0).collect();
+        let queues = (first..self.queues.len()).step_by(SAMPLE_TICKS);
+        let queues: Vec<usize> = queues.filter(|hall| !self.queues[*hall].is_empty()).collect();
+        let keepers = self.network.keepers.iter().skip(first).step_by(SAMPLE_TICKS);
+        let keepers: Vec<PartId> = keepers.copied().filter(|id| self.is_kept_back(*id)).collect();
         let refused = std::mem::take(&mut self.refused);
-        if standing.is_empty() && refused.is_empty() && first > 0 {
+        let is_calm = queues.is_empty() && keepers.is_empty();
+        if standing.is_empty() && refused.is_empty() && is_calm && first > 0 {
             return;
         }
         self.know();
@@ -47,12 +52,12 @@ impl World {
         held.extend(
             refused.into_iter().map(|(bag, exit, ticks)| (bag, self.blame_exit(exit), ticks)),
         );
-        if first == 0 {
-            for hall in (0..self.queues.len()).filter(|hall| !self.queues[*hall].is_empty()) {
-                let spot = self.blame_hall(hall);
-                held.extend(self.queues[hall].iter().map(|id| (*id, spot, SAMPLE_TICKS as u32)));
-            }
-            held.extend(self.kept_back());
+        for hall in queues {
+            let spot = self.blame_hall(hall);
+            held.extend(self.queues[hall].iter().map(|id| (*id, spot, SAMPLE_TICKS as u32)));
+        }
+        for part in keepers {
+            self.find_kept_back(part, &mut held);
         }
         let now = self.flights.now;
         for (id, spot, ticks) in held {
@@ -63,25 +68,24 @@ impl World {
         }
     }
 
-    /// Bags inside machines that would come out if the belt behind had room.
-    fn kept_back(&self) -> Vec<(BagId, Spot, u32)> {
-        let mut held = Vec::new();
-        for id in &self.network.keepers {
-            let part = self.layout.part(*id);
-            let line = part.lines[OUT_FRONT];
-            if part.node.stock.is_empty() || line == NO_LINE || !self.is_full(line) {
-                continue;
-            }
-            let is_store = part.spec.kind.is_store();
-            let waits = |bag: &BagId| {
-                let bag = self.bags.get(*bag);
-                is_store && bag.read && self.flights.is_waiting(bag.flight, part.spec.lead())
-            };
-            let spot = self.blame(line);
-            let due = part.node.inside().filter(|bag| !waits(bag));
-            held.extend(due.map(|bag| (bag, spot, SAMPLE_TICKS as u32)));
-        }
-        held
+    /// A machine has bags inside, and the belt behind it has no room.
+    fn is_kept_back(&self, id: PartId) -> bool {
+        let part = self.layout.part(id);
+        let line = part.lines[OUT_FRONT];
+        !part.node.stock.is_empty() && line != NO_LINE && self.is_full(line)
+    }
+
+    /// Bags inside such a machine that would come out if there was room.
+    fn find_kept_back(&self, id: PartId, held: &mut Vec<(BagId, Spot, u32)>) {
+        let part = self.layout.part(id);
+        let is_store = part.spec.kind.is_store();
+        let waits = |bag: &BagId| {
+            let bag = self.bags.get(*bag);
+            is_store && bag.read && self.flights.is_waiting(bag.flight, part.spec.lead())
+        };
+        let spot = self.blame(part.lines[OUT_FRONT]);
+        let due = part.node.inside().filter(|bag| !waits(bag));
+        held.extend(due.map(|bag| (bag, spot, SAMPLE_TICKS as u32)));
     }
 
     /// Why bags wait upstairs.

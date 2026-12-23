@@ -32,6 +32,8 @@ func _career() -> void:
 			return
 		await _shot("%s_first_night" % game.airport.id)
 		await _play_airport(game)
+		if not _failed and game.airport.id == GameConfig.AIRPORTS[-1]:
+			await _play_finale(game)
 		if _failed or index == airports.size() - 1:
 			return
 		await _travel_on(game)
@@ -74,6 +76,20 @@ func _play_airport(game: Game) -> void:
 			return
 		await _build_and_open(game)
 	_fail("%s was not finished in %d days" % [game.airport.id, MOST_DAYS])
+
+
+## The last airport stays open until all seven planes of the finale are home.
+func _play_finale(game: Game) -> void:
+	var stay: Button = _find_node("GoalScreen").find_children("*", "Button", true, false)[-1]
+	await _driver.press(stay)
+	await _driver.wait(0.5)
+	await _plan_night(game)
+	for day: int in MOST_DAYS:
+		await _build_and_open(game)
+		await _run_day(game, Fields.whole(game.airport.sim.books(), "day"))
+		if _failed or await _spend_night(game):
+			return
+	_fail("the finale was not won in %d days more" % MOST_DAYS)
 
 
 ## From the page with the goal to the next airport.
@@ -161,7 +177,8 @@ func _mend(game: Game) -> void:
 func _spend_night(game: Game) -> bool:
 	await _driver.wait(1.3)
 	var report: Dictionary = Fields.group(game.airport.sim.books(), "report")
-	if Fields.flag(report, "goal_is_new"):
+	var is_ending: bool = EndingScreen.is_due(game.airport)
+	if is_ending or Fields.flag(report, "goal_is_new"):
 		await _driver.wait(1.0)
 		await _shot("%s_joy" % game.airport.id)
 		await _driver.key(KEY_SPACE)
@@ -178,15 +195,22 @@ func _spend_night(game: Game) -> bool:
 		)
 	)
 	await _shot("%s_report_day%02d" % [game.airport.id, Fields.whole(report, "day")])
-	var advice: Dictionary = game.airport.sim.bot_night()
 	await _driver.key(KEY_ENTER)
-	if Fields.flag(report, "goal_is_new"):
-		if not await _driver.until(_is_open.bind("GoalScreen"), PAGE_SECONDS):
-			_fail("the goal page of %s does not open" % game.airport.id)
+	if is_ending or Fields.flag(report, "goal_is_new"):
+		var page: String = "EndingScreen" if is_ending else "GoalScreen"
+		if not await _driver.until(_is_open.bind(page), PAGE_SECONDS):
+			_fail("%s of %s does not open" % [page, game.airport.id])
 			return false
 		await _driver.wait(0.5)
-		await _shot("%s_goal" % game.airport.id)
+		await _shot("%s_%s" % [game.airport.id, "ending" if is_ending else "goal"])
 		return true
+	await _plan_night(game)
+	return false
+
+
+## Contract, unlock and building works as the bot would have them.
+func _plan_night(game: Game) -> void:
+	var advice: Dictionary = game.airport.sim.bot_night()
 	await _choose("ContractScreen", &"contract", advice.get("contract"))
 	var unlocks: Array = Fields.list(advice, "unlocks")
 	var group: Variant = null if unlocks.is_empty() else unlocks[0]
@@ -194,15 +218,17 @@ func _spend_night(game: Game) -> bool:
 	for work: String in Fields.list(advice, "works"):
 		await _build_work(game, work)
 	await _build_landmark(game)
-	return false
 
 
-## Buys the first thing to look at as soon as it is a small part of the money. The bot never does.
+## Buys the first thing to look at as soon as it is a small part of the money, or at once when
+## there is nothing left to save for.
 func _build_landmark(game: Game) -> void:
 	var money: int = Fields.whole(game.airport.sim.books(), "money")
+	var is_finished: bool = Fields.flag(game.airport.sim.books(), "finished")
+	var share: int = 1 if is_finished else WELL_OFF
 	for work: Dictionary in WorkCatalog.of(game.airport):
 		var is_look: bool = Fields.group(work, "gives")["what"] == "look"
-		var is_cheap: bool = Fields.whole(work, "cost") * WELL_OFF <= money
+		var is_cheap: bool = Fields.whole(work, "cost") * share <= money
 		var order: Dictionary = {"do": "build", "work": work["id"]}
 		if is_look and is_cheap and game.airport.sim.check(order).is_empty():
 			await _build_work(game, str(work["id"]))

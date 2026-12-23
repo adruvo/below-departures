@@ -42,21 +42,24 @@ Done so far:
 
 Open:
 
-- the depth rules of [depth.md](depth.md) are in, with bots that prove them; nobody but bots has tried them
-- Dune Gate Hub uses 28% of its own floor even on the last day, most of the rest is the south-west
+- the depth rules of [depth.md](depth.md) are in: no machine wins more than half of the airports from the
+  third on, and none can be copied from one to the next. Bots prove that; nobody but bots has tried it, so
+  whether each rule is found, understood and enjoyed is not known
+- Dune Gate Hub uses 26% of its own floor even on the last day, most of the rest is the south-west
 - the lead of a tower decides Costa Mirage: with towers that wait for the gate the same machine loses 5% of
   the bags every day and never reaches the goal. The night report names the tower since then; whether people
   understand it is not known
-- the bot has money left over at the end of every airport. From Costa Mirage on more is for sale than it can
-  pay, but whether people want those things is not known (gdd.md, "What is left to want")
+- from Costa Mirage on some works exclude each other, and at Meridian the late money goes into the dome and
+  one of three sites. Whether people want those things is not known (gdd.md, "What is left to want")
 - the solver bot draws no way from a hall to a gate straight above it when nothing else goes there
   (Meridian, hall 11 to gate 18); no contract needs that now
-- the whole campaign has not been timed with a person. The bot needs 120 to 127 days and 14 to 15 open hours
-  at 1x; about 20 hours is an estimate that rests on eight minutes of planning a night (gdd.md)
+- the whole campaign has not been timed with a person. The bot needs 113 days and 12 open hours at 1x to all
+  eight goals; about 20 hours is an estimate that rests on eight minutes of planning a night (gdd.md)
 
 Added since:
 
-- works: extensions, one-off machines, landmarks, colours of the house, packing for the next airport
+- works: extensions, one-off machines, landmarks, colours of the house, packing for the next airport;
+  works that exclude each other
 - the first days of all eight airports are furnished
 - endless mode, the schedule of the day, codes for blueprints and airports, the demo
 - the clock runs ahead to the next thing that needs the player
@@ -65,6 +68,11 @@ Added since:
 - yards: four late halls go around a garden that fills up with landmarks, Meridian is one full hall
 - the scripted player has won all eight airports with mouse and keyboard: day 10, 10, 15, 13, 16, 17, 16
   and 20. Homecoming is proven by the bot only
+- one true cause for every bag that is lost or stuck, the same in the sign, the panel, the late view and the
+  report; a bot breaks winning machines in 26 usual ways and the report names each break
+- bags a minute on every part, what tomorrow brings to every hall and gate, one question before the doors
+  open with a mistake, three careers
+- tunnels, low ceilings, the harbour wall, one fuse for Aurora North, piers with different demands
 - decoration stands at the edges and sinks while somebody builds; pictograms in the build bar; signs in
   the world keep clear of each other, of panels and of the edge of the picture, tested in all airports
 
