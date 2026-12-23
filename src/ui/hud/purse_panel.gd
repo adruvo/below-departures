@@ -28,6 +28,10 @@ func _init() -> void:
 	_works.tooltip_text = "TOOL_WORKS"
 
 
+func contracts_button() -> Button:
+	return _contracts
+
+
 func _chip(parent: Control, icon: String, pressed: Signal) -> Button:
 	var chip: Button = Ui.button(parent, "", &"ChipButton", func() -> void: pressed.emit())
 	chip.icon = Ui.icon(icon)

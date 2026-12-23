@@ -2,6 +2,8 @@ extends "res://tools/playtest.gd"
 ## Plays whole airports: the solver bot says what to sign, buy and build, and this does it by hand.
 
 const MOST_DAYS: int = 26
+## The great contract of the last airport, which ends the game.
+const FINALE: String = "homecoming"
 ## A landmark may cost one part in so many of the money.
 const WELL_OFF: int = 3
 ## The quickest speed is not enough to sit through forty days; the test lets the clock of the
@@ -29,6 +31,10 @@ func _career() -> void:
 			_fail("expected %s, got %s" % [airports[index], game.airport.id])
 			return
 		await _shot("%s_first_night" % game.airport.id)
+		if SaveProfile.is_finished(Save.data, game.airport.id):
+			await _driver.press(game.hud().purse.contracts_button())
+			await _win_homecoming(game)
+			return
 		await _play_airport(game)
 		if not _failed and game.airport.id == GameConfig.AIRPORTS[-1]:
 			await _play_finale(game)
@@ -107,11 +113,16 @@ func _play_finale(game: Game) -> void:
 	var stay: Button = _find_node("GoalScreen").find_children("*", "Button", true, false)[-1]
 	await _driver.press(stay)
 	await _driver.wait(0.5)
-	await _plan_night(game)
+	await _win_homecoming(game)
+
+
+## Night after night with one contract in mind. Also goes on from a kept night after the goal.
+func _win_homecoming(game: Game) -> void:
+	await _plan_night(game, FINALE)
 	for day: int in MOST_DAYS:
 		await _build_and_open(game)
 		await _run_day(game, Fields.whole(game.airport.sim.books(), "day"))
-		if _failed or await _spend_night(game):
+		if _failed or await _spend_night(game, FINALE):
 			return
 	_fail("the finale was not won in %d days more" % MOST_DAYS)
 
@@ -206,7 +217,7 @@ func _mend(game: Game) -> void:
 
 
 ## Returns true when the airport is finished. The page with the goal is still open then.
-func _spend_night(game: Game) -> bool:
+func _spend_night(game: Game, wish: String = "") -> bool:
 	await _driver.wait(1.3)
 	var report: Dictionary = Fields.group(game.airport.sim.books(), "report")
 	var is_ending: bool = EndingScreen.is_due(game.airport)
@@ -236,13 +247,13 @@ func _spend_night(game: Game) -> bool:
 		await _driver.wait(0.5)
 		await _shot("%s_%s" % [game.airport.id, "ending" if is_ending else "goal"])
 		return true
-	await _plan_night(game)
+	await _plan_night(game, wish)
 	return false
 
 
-## Contract, unlock and building works as the bot would have them.
-func _plan_night(game: Game) -> void:
-	var advice: Dictionary = game.airport.sim.bot_night()
+## Contract, unlock and building works as the bot would have them, `wish` first when it is on offer.
+func _plan_night(game: Game, wish: String = "") -> void:
+	var advice: Dictionary = game.airport.sim.bot_night(wish)
 	await _choose("ContractScreen", &"contract", advice.get("contract"))
 	var unlocks: Array = Fields.list(advice, "unlocks")
 	var group: Variant = null if unlocks.is_empty() else unlocks[0]
