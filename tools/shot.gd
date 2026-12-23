@@ -3,8 +3,9 @@ extends Node
 ## Run: godot --path . --resolution 1920x1080 -- --shot=C:/shots/a.png \
 ##   airport=puddleton day=4 seconds=120 cell=22,12 distance=45 yaw=34
 ## Without a distance it is the first look of a player. works=all or works=id,id shows landmarks
-## that nobody bought, bot=off a day on which nobody has built anything, livery=1 the first colours of the house, tool=on the floor while somebody
-## builds. save=FILE starts from a career written with keep=FILE, in the night before `day`.
+## that nobody bought, bot=off a day on which nobody builds, livery=1 the first colours of the
+## house, tool=on the floor while somebody builds. save=FILE starts from a career written with
+## keep=FILE, in the night before `day`.
 ## frames=600 measures that many frames before the picture, with pixels=3686400 as many of them as a
 ## 2560x1440 screen has, whatever fits on this one.
 
