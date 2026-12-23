@@ -11,11 +11,13 @@ const EXIT: String = "sorter_exit"
 const CART: String = "cart_start"
 const CART_END: String = "cart_end"
 const MENDING_DISTANCE: float = 30.0
+const CROWDED_DISTANCE: float = 18.0
 const PLANNING_DISTANCE: float = 88.0
 const FARTHEST: float = 150.0
 ## Nobody clicks closer to the edge of the screen.
 const SCREEN_EDGE: float = 8.0
 const Driver: GDScript = preload("res://tools/driver.gd")
+const PlanCheck := preload("res://tools/plan_check.gd")
 const RingDrags := preload("res://tools/ring_drags.gd")
 
 var _driver: Driver
@@ -59,7 +61,10 @@ func build(whole_plan: Dictionary) -> int:
 	# With nothing left to close this key would open the pause menu.
 	if _game.hud().part.visible:
 		await _driver.key(KEY_ESCAPE)
-	return _missing(Fields.list(plan, "place")) + _astray(stands)
+	return (
+		PlanCheck.missing(_game.airport.sim, Fields.list(plan, "place"))
+		+ PlanCheck.astray(_game.airport.sim, stands)
+	)
 
 
 ## Stops the clock and draws a new belt over the one that smokes. Returns whether it helped.
@@ -194,7 +199,9 @@ func _reach(cell: Vector2i) -> Vector2:
 	if _is_covered(screen(cell)):
 		await _look_at(cell, PLANNING_DISTANCE)
 	var sign: Vector2i = _game.view.cell_of_sign(screen(cell))
-	if _game.tool.mode == BuildTool.Mode.SELECT and sign not in [FloatingSign.NOTHING, cell]:
+	var is_far: bool = _game.view.rig.distance > MENDING_DISTANCE
+	var looks: bool = _game.tool.mode == BuildTool.Mode.SELECT
+	if is_far and looks and sign not in [FloatingSign.NOTHING, cell]:
 		await _look_at(cell, MENDING_DISTANCE)
 	return screen(cell)
 
@@ -306,28 +313,28 @@ func _draw_cart(start: Dictionary, end: Dictionary) -> void:
 	await _driver.button(false)
 
 
-static func _lead_of(part: Dictionary) -> int:
-	var config: Variant = part.get("config")
-	return Fields.group(part, "config").get("lead", 0) if config is Dictionary else 0
-
-
 ## Opens the panel of a part. When the sign of its neighbour lies over it, the first click means the
-## neighbour and the second one the part.
-func _select(cell: Vector2i) -> void:
-	for click: int in 2:
+## neighbour and the second one the part. Where signs crowd it takes a closer look. Returns whether
+## the panel shows the part.
+func _select(cell: Vector2i) -> bool:
+	for distance: float in [0.0, 0.0, CROWDED_DISTANCE, CROWDED_DISTANCE]:
+		if distance > 0.0:
+			await _look_at(cell, distance)
 		await _driver.click(await _reach(cell))
 		await _driver.frames(2)
 		var shown: Dictionary = _game.hud().part.part()
 		if not shown.is_empty() and Fields.cell(shown) == cell:
-			return
+			return true
+	return false
 
 
 ## How many seconds before the gate a store lets its bags go.
 func _set_lead(part: Dictionary) -> void:
-	var lead: int = _lead_of(part)
-	if lead == _lead_of(_game.airport.sim.part_at(Fields.cell(part))):
+	var lead: int = PlanCheck.lead_of(part)
+	if lead == PlanCheck.lead_of(_game.airport.sim.part_at(Fields.cell(part))):
 		return
-	await _select(Fields.cell(part))
+	if not await _select(Fields.cell(part)):
+		return
 	await _driver.frames(3)
 	await _driver.press(_game.hud().part.lead_button(lead))
 	await _driver.frames(2)
@@ -343,7 +350,8 @@ func _set_rule(part: Dictionary) -> void:
 	if rule.is_empty() or _has_rule(part):
 		return
 	var now: Dictionary = RuleText.rule_of(_game.airport.sim.part_at(Fields.cell(part)))
-	await _select(Fields.cell(part))
+	if not await _select(Fields.cell(part)):
+		return
 	var way: String = rule["by"]
 	if way != "flight":
 		await _driver.press((await _editor()).button_of_way(way))
@@ -369,40 +377,3 @@ func _set_rule(part: Dictionary) -> void:
 func _editor() -> RuleEditor:
 	await _driver.frames(3)
 	return _game.hud().part.rule_editor()
-
-
-## How many flights did not get the gate of the plan.
-func _astray(stands: Array) -> int:
-	var gates: Dictionary[int, int] = {}
-	for state: Dictionary in _game.airport.sim.flights():
-		gates[Fields.whole(state, "id")] = Fields.whole(state, "stand")
-	var astray: int = 0
-	for pair: Array in stands:
-		var flight: int = pair[0]
-		var stand: int = pair[1]
-		if gates.get(flight) != stand:
-			astray += 1
-			printerr("flight %d is not at gate %d" % [flight, stand + 1])
-	return astray
-
-
-## Compares the floor with the plan.
-func _missing(parts: Array) -> int:
-	var missing: int = 0
-	for part: Dictionary in parts:
-		var there: Dictionary = _game.airport.sim.part_at(Fields.cell(part))
-		var is_same: bool = there.get("mirror", false) == part.get("mirror", false)
-		for field: String in ["kind", "dir"]:
-			is_same = is_same and there.get(field) == part[field]
-		if not is_same:
-			missing += 1
-			printerr("not as planned at %s: %s, not %s" % [Fields.cell(part), there, part])
-		elif str(RuleText.rule_of(there)) != str(RuleText.rule_of(part)):
-			missing += 1
-			printerr("rule at %s: %s" % [Fields.cell(part), RuleText.rule_of(there)])
-		elif _lead_of(there) != _lead_of(part):
-			missing += 1
-			printerr(
-				"%s lets go %d s early, not %d" % [part["cell"], _lead_of(there), _lead_of(part)]
-			)
-	return missing
