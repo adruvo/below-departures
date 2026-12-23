@@ -182,9 +182,11 @@ fn spend_rest(world: &mut World, mind: Mind, most: usize) {
     let (useful, others): (Vec<_>, Vec<_>) =
         content.airport.works.iter().partition(|work| is_useful(&work.gives));
     let landmarks = others.into_iter().filter(|work| work.gives == Gives::Look);
+    // After the goal there is nothing left to save for.
+    let caution = if world.books.finished { 1 } else { 2 };
     for work in &useful {
         let command = Command::Build { work: work.id.clone() };
-        if work.cost * 2 > world.books.money || world.check(&command).is_err() {
+        if work.cost * caution > world.books.money || world.check(&command).is_err() {
             continue;
         }
         let mut trial = world.clone();
@@ -203,7 +205,8 @@ fn spend_rest(world: &mut World, mind: Mind, most: usize) {
     let saved: u32 = missing.map(|(_, work)| work.cost).sum();
     for work in landmarks {
         let command = Command::Build { work: work.id.clone() };
-        if work.cost + work.cost.max(saved) <= world.books.money && world.check(&command).is_ok() {
+        let rest = if caution > 1 { work.cost.max(saved) } else { 0 };
+        if work.cost + rest <= world.books.money && world.check(&command).is_ok() {
             let built = world.apply(command);
             debug_assert_eq!(built, Ok(()));
         }

@@ -943,3 +943,4 @@ CAUSE_CIRCLE,The belts wait for each other,Pásy čakajú jeden na druhý
 REPAIR_CIRCLE,"They run in a circle and every one is full. Make them faster, or lead one stream out of it.","Idú dokola a všetky sú plné. Zrýchli ich, alebo jeden prúd z kruhu vyveď."
 DAILY_CHECKING,Every day is played again before it counts...,Každý deň si pred zápisom prehráme ešte raz...
 DAILY_REFUSED,"Left out, because no day ends like that: {count}","Vynechané, lebo tak sa deň skončiť nedá: {count}"
+WORKS_OR,This one or the other: {others}.,"Buď toto, alebo druhé: {others}."

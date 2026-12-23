@@ -307,6 +307,18 @@ A player starts with nothing built, so the room has to carry the picture.
 - Props in the pit stay under about 1,500 triangles and go through `calm`; only the pieces a hall is
   remembered by (piano, orrery, shop, bar) have more.
 
+### Roads, pipes and the fuse
+
+What the floor asks must be read on the first evening, before anything is built.
+
+- **Road** (`TunnelView`): dark asphalt (454750) with a dashed line, kerbs in yellow and black, amber lamps in
+  the kerb, a mouth of concrete at both ends. Tugs with two carts drive on it all day, one lane each way. The
+  only dark strip across a pale floor: nobody takes it for floor. A belt over it is refused in red.
+- **Pipes** (`DuctView`): a bundle every nine fields and striped bars along the rim. They fade to a tenth while a
+  part is in the hand.
+- **Fuse**: the gauge at the top has a groove that fills while the wires heat. When it goes, the lamps are out,
+  belts stand and red lamps glow along the walls, for eight seconds; the picture itself never moves or flashes.
+
 ### Landmarks (content/looks, group `works`)
 
 What money buys because it is lovely. They stand in the departures hall upstairs, in the yard or beside the
@@ -323,11 +335,12 @@ that much for each of its two parts.
 | costa_mirage | `water_slide`, `beach_bar`, `orange_court` | slide around a striped tower, swimmers, somebody at the top who thinks about it; straw roofs and deck chairs; a fountain among orange trees and white walls |
 | old_harbour | `carousel` | striped roof that turns; horses and boats; a balloon |
 | fogmoor | `radar`, `flap_board`, `tea_garden`, `moor_farm`, `stone_circle` | the tower with the turning dish (a small mast stands there before); the old flap board on a rug; round tables under lamps; a long roof and sheep behind a dry wall; a ring of old stones in heather |
-| dune_gate | `courtyard`, `tug_crew`, `caravan`, `water_garden` | fountain and rugs; shelter with tea and two tugs; sails, tents and resting camels; two fountains between long channels and palms |
-| aurora_north | `well`, `greenhouse`, `husky_yard`, `star_station` | hot well with steam; the green dome; sleds and huskies; a red station with a dish |
-| meridian | `dome_1` to `dome_3`, `wing_a` to `wing_d` | the great dome in three stages, each instead of the one before; carpet, rope and glass vault with the letter of the pier |
+| dune_gate | `courtyard`, `tug_crew`, `underpass`, `caravan`, `water_garden` | fountain and rugs; shelter with tea and two tugs; a ramp that leads below the hall; sails, tents and resting camels; two fountains between long channels and palms |
+| aurora_north | `well`, `batteries`, `greenhouse`, `husky_yard`, `star_station` | hot well with steam; a row of batteries in the snow, with lights that say how full they are; the green dome; sleds and huskies; a red station with a dish |
+| meridian | `dome_1` to `dome_3`, `underpass`, `great_radar`, `boiler_house`, `wing_a` to `wing_d` | the great dome in three stages, each instead of the one before; on the one site beside the runway a ramp, a round house with a dish, or a brick house with two copper boilers and the pipes of the hall in its yard; carpet, rope and glass vault with the letter of the pier |
 
-`art/blender/works.py` has the first four and the shelter, `meridian_wing.py` the wings of Meridian, the others are in the file of their airport.
+`art/blender/works.py` has the first four and the shelter, `meridian_wing.py` the wings of Meridian,
+`meridian_site.py` what may stand on its site, the others are in the file of their airport.
 
 ### Colours of the house (content/looks, `liveries`; `AirportView.paint_house`)
 
@@ -425,9 +438,9 @@ readable, up to a largest size, and never cover each other, a panel or the edge 
 - The picture stands still in ordinary play: no camera shake, sway or freeze for anything (rule and
   its one exception in gdd.md). Celebrations and warnings move things in the world, never the camera.
 - Motion (`src/core/juice.gd`): pop 0.22 s with back ease from 0.8, punch 0.18 s, fades 0.2 s, slide
-  in 0.28 s cubic out; main menu slides in 0.4 s from 60 px left over an airport at work, seen by a camera that stands still;
-  scene fades 0.22 s (half with reduced motion); report percentage counts up. Reduced motion makes
-  pops and slides jump, keeps fades, stops the menu drift, the sign bounce and the flaps.
+  in 0.28 s cubic out; main menu slides in 0.4 s from 60 px left over an airport at work, seen by a
+  camera that stands still; scene fades 0.22 s (half with reduced motion); report percentage counts up. Reduced motion makes
+  pops and slides jump, keeps fades, stops the sign bounce and the flaps.
 - Controller: radial build menu (`radial_menu.gd`) with ACCENT wedge for the selection and name and
   price in the hub. Keys are keycaps with letters (`KeycapPanel`: SURFACE_RAISED, 5 px bottom border).
   Buttons of a pad are drawn pictures (`pad_glyph.gd`) in four families, told by the name of the pad:

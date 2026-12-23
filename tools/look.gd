@@ -3,7 +3,8 @@ extends "res://tools/playtest.gd"
 ## Run: godot --path . --resolution 1280x800 -- --look=C:/shots/a airport=puddleton day=3 \
 ##   scale=1.5 steps="cut:12,5;part:11,5;shot:panel;open;run:80;late;shot:late;end;shot:report"
 ## The solver bot plays up to the night before `day` and builds for it. "sandbox" as a day starts on
-## the first morning with an empty hall. Every shot goes to the path of --look and its own name.
+## the first morning with an empty hall. save=FILE opens a night kept by the example `career` of the
+## prover instead, see docs/testing.md. Every shot goes to the path of --look and its own name.
 ##
 ##   cut:x,y      takes the part away          open         opens the airport
 ##   part:x,y     selects the part             run:seconds  lets the day run, end to its last second
@@ -57,8 +58,11 @@ func _run() -> void:
 
 
 func _play_until(id: String, day: String) -> void:
-	var airport: Airport = Airport.open(id, SEED)
-	if day != "sandbox":
+	var kept: String = ""
+	if _options.has("save"):
+		kept = FileAccess.get_file_as_string(_options["save"])
+	var airport: Airport = Airport.open(id, SEED, kept)
+	if day != "sandbox" and kept.is_empty():
 		for past: int in day.to_int() - 1:
 			airport.let_bot_prepare()
 			airport.order({"do": "open_day"})

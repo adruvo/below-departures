@@ -38,7 +38,9 @@ func _build() -> void:
 	for work: Dictionary in WorkCatalog.of(_airport):
 		if WorkCatalog.is_livery(work) or not WorkCatalog.is_next_stage(_airport, work):
 			continue
-		(rivals if work.has("choice") else others).append(work)
+		# The first question gets the big cards, any other one stands in the list.
+		var is_first: bool = rivals.is_empty() or work.get("choice") == rivals[0]["choice"]
+		(rivals if work.has("choice") and is_first else others).append(work)
 	if _airport.is_day():
 		Ui.label(_page, "WORKS_DAY", &"DimLabel")
 	else:
@@ -104,8 +106,17 @@ func _add_line(parent: Control, work: Dictionary) -> ChoiceCard:
 	var width: float = LINE.x - LINE_PICTURE.x - 190.0
 	Ui.paragraph(words, WorkCatalog.explanation(id), &"DimLabel", width)
 	_add_airline(words, id, width)
+	_add_rivals(words, work)
 	_add_state(row, work)
 	return line
+
+
+## What is given away with this one.
+func _add_rivals(parent: Control, work: Dictionary) -> void:
+	var names: PackedStringArray = WorkCatalog.rivals(_airport, work)
+	if names.is_empty() or _airport.sim.has_work(str(work["id"])):
+		return
+	Ui.label(parent, tr("WORKS_OR").format({"others": ", ".join(names)}), &"BodyLabel", false)
 
 
 func _new_card(

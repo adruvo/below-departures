@@ -14,14 +14,18 @@
 
 - `native/sim/src/*`: unit tests next to the code.
 - `native/sim/tests/world`: whole worlds. `table.rs` draws small machines as text, `parts.rs` checks each
-  part, `causes.rs` builds a small broken machine for every cause, `planning.rs` the gestures, `care.rs` the bags that need care, `career.rs` the nights between the days, `invariants.rs` holds
-  the properties (proptest): no bag is lost or doubled, the same commands give the same day, a save goes
+  part, `causes.rs` builds a small broken machine for every cause, `planning.rs` the gestures, `care.rs` the
+  bags that need care, `career.rs` the nights between the days, `works.rs` what buildings change, `modes.rs`
+  schedules and their judge, `invariants.rs` holds the properties (proptest): no bag is lost or doubled, the same commands give the same day, a save goes
   on exactly like the original, undo restores the layout.
 - `native/prover/tests/snapshot.rs`: threads that share a big picture leave no bag out.
-- `native/prover/tests/campaign`: `confused.rs` is a player who breaks a winning machine in twenty usual
-  ways, and the report has to name the real break every time; `contracts.rs` proves every contract, the rest holds the hard
-  conditions of [depth.md](depth.md): where a plain comb must fail and which machines must win. About six
-  minutes in release. The solver bot plays each airport with money, stamps and
+- `native/prover/tests/campaign`: `confused.rs` is a player who breaks a winning machine in 26 usual
+  ways, and the report has to name the real break every time; `contracts.rs` proves every contract with one or
+  another of the works that exclude each other; `daily.rs` plays 24 schedules and has each score judged by its
+  plan; `ideas.rs` holds the hard conditions of [depth.md](depth.md): which machines win where and which do not,
+  that no copied layout and no building work wins with an old machine, and that every medal is in reach. About
+  15 minutes in release with all cores, twice that with four (`RUST_TEST_THREADS=4`; each career is a thread of
+  its own, so limit the cores of the process to keep the machine usable). CI runs all of it. The solver bot plays each airport with money, stamps and
   unlocks as a player has them, reaches the target of every contract and prints how long it took.
   To win one certain contract it plays in two ways, growing with everything else first or keeping
   room for it: one of them has to succeed.
@@ -71,7 +75,8 @@ belts were missing. Only one of them at a time: they share a save.
 day by day: bags, peak on the floor, money, medals, and which flights fell short. A contract as fourth
 word makes the bot sign that one as soon as it is offered; `room` after it keeps room for it. `ledger` in place
 of `career` prints the till, what is for sale and what was bought at each quarter of a career, and draws the
-floor of the last day.
+floor of the last day. With `KEEP=<folder>` in the environment `career` writes every night as
+`<airport>_<day>.json`, and `-- --look=... airport=meridian save=<file>` opens it in the game in a second.
 
 `-- --shot=FILE` takes one picture of an airport the bot built, at any hour and from any side, for
 example `airport=alpine_halt day=4 seconds=trouble+8`, eight seconds into the trouble of that day. All

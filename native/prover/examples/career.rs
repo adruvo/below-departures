@@ -1,6 +1,7 @@
 //! Prints what the bot lived through, one line per day: the numbers behind money and pacing.
 //! `cargo run --release -p prover --example career -- puddleton 1 16 mail_run room`,
 //! or with one kind of machine only `-- costa_mirage 1 16 - - loop`.
+//! With `KEEP` set to a folder every night is kept there, ready to open, for `save=` of tools/look.gd.
 //! With `DREAMS` set in the environment it also says what came of each contract it left alone.
 
 use std::path::Path;
@@ -36,6 +37,10 @@ fn main() {
         let wish = wish.as_deref().map(|contract| Wish { contract, keeps_room });
         bot::prepare(&mut world, wish, mind);
         let built = world.books.money;
+        if let Some(folder) = std::env::var_os("KEEP") {
+            let file = format!("{airport}_{:02}.json", world.books.day);
+            std::fs::write(Path::new(&folder).join(file), world.to_json()).expect("KEEP exists");
+        }
         if tells_dreams {
             tell_dreams(&world, mind);
         }
