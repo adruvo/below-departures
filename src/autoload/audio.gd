@@ -98,8 +98,8 @@ func play_ui(sound: StringName) -> void:
 	_next_ui = _play(_ui_players, _next_ui, sound, 0.0, 0.0)
 
 
-## Ends every sound, and waits until the mixer has let go of it. What still plays when the engine goes
-## down is never freed.
+## Ends every sound, and waits until the mixer has let go of it. What still plays when the engine
+## goes down is never freed.
 func hush() -> void:
 	music.stop()
 	for player: Node in get_tree().root.find_children("*", "", true, false):
