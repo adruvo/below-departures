@@ -16,7 +16,7 @@ fi
 GS_TMP="$(mktemp -d)"
 trap 'rm -rf "$GS_TMP"' EXIT
 echo "Downloading GodotSteam $GS_VERSION ..."
-curl -fsSL --retry 3 -o "$GS_TMP/godotsteam.zip" "$GS_URL"
+curl -fsSL --retry 5 --retry-delay 3 --retry-all-errors -o "$GS_TMP/godotsteam.zip" "$GS_URL"
 echo "$GS_SHA256  $GS_TMP/godotsteam.zip" | sha256sum -c -
 unzip -q "$GS_TMP/godotsteam.zip" "addons/godotsteam/win64/*" "addons/godotsteam/linux64/*" -d "$GS_TMP"
 mkdir -p "$GS_DIR/win64" "$GS_DIR/linux64"

@@ -127,7 +127,7 @@ Every frame above 8 ms is printed with what took it and what happened in the air
 did: several boards asked the rules for all fifty flights in the same frame (now they share one list,
 `Airport.flights`, and a gate board writes only what changed), and hits of about 2 ms at any place in the script,
 where the system gave the core to another program. The second kind is left. One round in four was above
-8 ms because of it, so the budget is met on average and has still to be shown on a machine that does nothing else.
+8 ms because of it (a later round of day 25 beside other programs that kept the card at 25 to 40%: 7.6 ms), so the budget is met on average and has still to be shown on a machine that does nothing else.
 
 One step of the rules with the same machine: 0.24 ms (`cargo bench -p prover`, 4 ms allowed).
 

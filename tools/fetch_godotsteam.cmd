@@ -22,7 +22,7 @@ if exist "%GS_DIR%\win64\steam_api64.dll" if exist "%GS_DIR%\linux64\libsteam_ap
 :download
 mkdir "%GS_TMP%" || exit /b 1
 echo Downloading GodotSteam %GS_VERSION% ...
-curl -fsSL -o "%GS_TMP%\godotsteam.zip" "%GS_URL%" || goto fail
+curl -fsSL --retry 5 --retry-delay 3 --retry-all-errors -o "%GS_TMP%\godotsteam.zip" "%GS_URL%" || goto fail
 set "GS_ACTUAL="
 for /f "skip=1 tokens=*" %%h in ('certutil -hashfile "%GS_TMP%\godotsteam.zip" SHA256') do (
     if not defined GS_ACTUAL set "GS_ACTUAL=%%h"
