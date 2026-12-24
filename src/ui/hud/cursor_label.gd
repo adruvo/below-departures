@@ -99,4 +99,8 @@ func _process(delta: float) -> void:
 		func(panel: Rect2) -> bool: return panel.has_point(at)
 	)
 	modulate.a = 0.0 if is_over_panel else 1.0
-	position = (at + OFFSET).min(view - size)
+	var away: Vector2 = OFFSET
+	if is_instance_valid(_tool.sign):
+		# The machine a sign means lies below it.
+		away.y = -OFFSET.y - size.y
+	position = (at + away).clamp(Vector2.ZERO, view - size)

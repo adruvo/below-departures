@@ -80,7 +80,11 @@ func _add_codes(airport: Airport, flights: Array) -> void:
 		plate.position.y = -place.y * step.y
 		var middle: Vector3 = Vector3(place.x * step.x, -place.y * step.y - 0.03, 0.012)
 		SignParts.words(self, text, middle, CODE, ink)
-	extent = Vector2(columns, rows) * step
+	extent = Vector2(columns, rows) * step + Vector2.ONE * MARGIN
+	# Holds the rows together where two signs stand close.
+	var ground: MeshInstance3D = SignParts.plate(self, 0.0, extent, WORD_GROUND)
+	ground.material_override.render_priority = SignParts.GROUND_ORDER
+	extent += Vector2.ONE * MARGIN * 2.0
 
 
 ## A red bar through the sign: everything except these.
