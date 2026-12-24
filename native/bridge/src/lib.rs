@@ -17,6 +17,7 @@ use godot::prelude::*;
 use sim::Command;
 use sim::bag::BagKind;
 use sim::campaign::Books;
+use sim::command::OrderKind;
 use sim::content::Content;
 use sim::models::Group;
 use sim::part::{PartId, PartKind, PartSpec};
@@ -87,18 +88,15 @@ impl SimWorld {
 
     // Start, save, load
 
-    /// Takes the texts of the content files. Returns what is wrong with them, or "".
+    /// Reads everything about an airport. `text` is asked for one file of `content/` after the other.
+    /// Returns what is wrong with them, or "".
     #[func]
-    fn read_content(
-        &mut self,
-        parts: GString,
-        bags: GString,
-        airlines: GString,
-        airport: GString,
-    ) -> GString {
-        let [parts, bags, airlines, airport] =
-            [parts, bags, airlines, airport].map(|text| text.to_string());
-        match Content::parse(&parts, &bags, &airlines, &airport) {
+    fn read_content(&mut self, airport: GString, text: Callable) -> GString {
+        let text = |path: &str| {
+            let text = text.call(&[GString::from(path).to_variant()]);
+            text.try_to::<GString>().unwrap_or_default().to_string()
+        };
+        match Content::read(&airport.to_string(), text) {
             Ok(content) => {
                 self.content = Some(Arc::new(content));
                 GString::new()
@@ -108,7 +106,7 @@ impl SimWorld {
     }
 
     /// The airport as the rules know it: the content file with numbers for names, see
-    /// `sim::content::Names`. After `plan_daily` the one of that day.
+    /// `sim::content::Names`. After `deal` or `visit` as it is played then.
     #[func]
     fn map(&self) -> VarDictionary {
         to_dictionary(&self.content.as_ref().expect("call read_content first").airport)
@@ -162,6 +160,14 @@ impl SimWorld {
             },
             Err(problem) => GString::from(problem.as_str()),
         }
+    }
+
+    /// Whether there is such an order at all in the way this airport is played, by its word in `do`.
+    #[func]
+    fn has_order(&self, word: GString) -> bool {
+        let content = self.content.as_ref().expect("call read_content first");
+        let order = from_variant::<OrderKind>(&word.to_variant());
+        order.is_ok_and(|order| content.play.rules.orders.contains(&order))
     }
 
     /// Like `apply`, but only looks whether it would work.

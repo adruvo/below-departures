@@ -3,19 +3,17 @@
 use std::sync::Arc;
 
 use crate::bag::Bags;
-use crate::campaign::{Mode, Signed};
+use crate::campaign::Signed;
 use crate::command::Command;
 use crate::content::{Content, Names};
 use crate::gates::Berth;
 use crate::layout::Layout;
 use crate::part::{Config, PartSpec};
 use crate::rule::Condition;
+use crate::scenario::GUEST;
 use crate::share::{ShareError, Shared, Tomorrow};
 use crate::trouble::Trouble;
 use crate::world::World;
-
-/// A guest may build on with this.
-const GUEST_MONEY: u32 = 50_000;
 
 impl World {
     /// The whole airport as a code.
@@ -102,8 +100,9 @@ impl World {
         else {
             return Err(ShareError::Impossible);
         };
-        let mut world = Self::bare(content, tomorrow.map_or(seed, |tomorrow| tomorrow.seed));
-        world.books.mode = Mode::Guest;
+        let content = content.dealt(GUEST, 0).expect("the content was checked");
+        let seed = tomorrow.map_or(seed, |tomorrow| tomorrow.seed);
+        let mut world = Self::bare(Arc::new(content), seed);
         world
             .books
             .parts
@@ -134,7 +133,7 @@ impl World {
         for part in plan.new {
             world.layout.place(part);
         }
-        world.books.money = GUEST_MONEY;
+        world.books.money = world.content.airport.money;
         world.assemble_all();
         if let Some(Tomorrow { day, clock, bags, growth, .. }) = tomorrow {
             world.clock = clock;

@@ -63,7 +63,7 @@ func _build() -> void:
 
 
 func _ask() -> void:
-	var board: String = Session.board_of(_date)
+	var board: String = Session.board_of(_date, _jury.sim)
 	if _score >= 0:
 		Platform.backend.submit_score(board, _score, _plan)
 	if not Platform.backend.ask_for_board(board):
@@ -85,7 +85,7 @@ func _say(text: String) -> void:
 
 
 func _on_board(board: String, rows: Array[Dictionary]) -> void:
-	if board == Session.board_of(_date):
+	if board == Session.board_of(_date, _jury.sim):
 		_jury.look_at(rows)
 
 

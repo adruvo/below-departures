@@ -9,6 +9,8 @@
 //! cargo test --release -p prover --test recorded -- --ignored judge_again   same orders, new days
 //! cargo test --release -p prover --test recorded -- --ignored play_again    new orders too
 //! ```
+//!
+//! With `RUNS=schedule_` in the environment only the runs with such a name get new orders.
 
 mod changed;
 mod damage;
@@ -59,22 +61,39 @@ fn kept(name: &str) -> Run {
     Run::unpack(&bytes).unwrap_or_else(|| panic!("{name}: not a run"))
 }
 
-fn write_down(days: BTreeMap<&str, Vec<String>>) {
-    let mut lines = days.into_values().flatten().collect::<Vec<_>>().join("\n");
-    lines.push('\n');
-    fs::write(folder().join("hashes.txt"), lines).expect("the folder is there");
+/// The first line says for which rules the days were played.
+fn written() -> (u32, Vec<String>) {
+    let text = fs::read_to_string(folder().join("hashes.txt")).expect("the hashes are there");
+    let mut lines = text.lines().map(str::to_owned);
+    let rules = lines.next().and_then(|line| line.strip_prefix("rules ")?.parse().ok());
+    (rules.expect("it begins with the number of the rules"), lines.collect())
+}
+
+fn write_down(days: BTreeMap<&str, Vec<String>>, has_new_orders: bool) {
+    let days: Vec<String> = days.into_values().flatten().collect();
+    let (rules, before) = written();
+    // What the game says about a day may change without making it another one.
+    let outcome = |line: &String| line.split(" words ").next().map(str::to_owned);
+    let is_same = before.iter().map(outcome).eq(days.iter().map(outcome));
+    assert!(
+        is_same || has_new_orders || rules != sim::RULES,
+        "the same orders give another day: raise sim::RULES, or old scores of a day look false"
+    );
+    let text = format!("rules {}\n{}\n", sim::RULES, days.join("\n"));
+    fs::write(folder().join("hashes.txt"), text).expect("the folder is there");
 }
 
 #[test]
 fn every_day_ends_as_it_did_when_it_was_recorded() {
-    let written = fs::read_to_string(folder().join("hashes.txt")).expect("the hashes are there");
+    let (rules, written) = written();
+    assert_eq!(rules, sim::RULES, "judge the days again for these rules");
     let now = for_each(|name| kept(name).days(name));
     let mut wrong = Vec::new();
     for (name, days) in &now {
-        let mut then = written.lines().filter(|line| line.split(' ').next() == Some(name));
+        let mut then = written.iter().filter(|line| line.split(' ').next() == Some(name));
         let first = days.iter().map(Some).chain([None]).find_map(|day| {
             let then = then.next();
-            (then != day.map(String::as_str)).then(|| format!("was {then:?}\nnow {day:?}"))
+            (then != day).then(|| format!("was {then:?}\nnow {day:?}"))
         });
         wrong.extend(first);
     }
@@ -84,16 +103,21 @@ fn every_day_ends_as_it_did_when_it_was_recorded() {
 #[test]
 #[ignore = "writes hashes.txt"]
 fn judge_again() {
-    write_down(for_each(|name| kept(name).days(name)));
+    write_down(for_each(|name| kept(name).days(name)), false);
 }
 
 #[test]
 #[ignore = "writes runs and hashes.txt"]
 fn play_again() {
-    write_down(for_each(|name| {
+    let only = std::env::var("RUNS").unwrap_or_default();
+    let days = for_each(|name| {
+        if !name.starts_with(&only) {
+            return kept(name).days(name);
+        }
         let played = PLAYED.iter().find(|played| played.name == name).expect("it is in the list");
         let run = played.play();
         fs::write(file_of(name), run.pack()).expect("the folder is there");
         run.days(name)
-    }));
+    });
+    write_down(days, true);
 }

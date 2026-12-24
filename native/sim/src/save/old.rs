@@ -15,7 +15,11 @@ use crate::content::{Content, Names};
 use crate::layout::Layout;
 use crate::part::PartKind;
 use crate::save::{Save, Settled, VERSION};
+use crate::scenario::CAREER;
 use crate::world::Time;
+
+/// From this version on saves know what their numbers stand for.
+const NAMED: u32 = 5;
 
 #[derive(Deserialize)]
 struct Numbered {
@@ -37,17 +41,29 @@ pub(crate) fn names_of(airport: &str) -> Names {
 }
 
 pub(super) fn read(content: &Content, version: u32, text: &str) -> Result<Save, serde_json::Error> {
-    match numbered(&content.airport.id).filter(|numbered| version >= numbered.since) {
-        Some(Numbered { names, .. }) => {
-            let mut file: Value = serde_json::from_str(text)?;
-            give_names(content, names, &mut file);
-            serde_json::from_value(file)
-        }
-        None => Ok(empty_hall(content, serde_json::from_str(text)?)),
+    let mut file: Value = serde_json::from_str(text)?;
+    if version < NAMED {
+        let numbered = numbered(&content.airport.id).filter(|numbered| version >= numbered.since);
+        let Some(Numbered { names, .. }) = numbered else {
+            return Ok(empty_hall(content, serde_json::from_value(file)?));
+        };
+        give_names(content, names, &mut file);
     }
+    give_scenario(&mut file);
+    serde_json::from_value(file)
 }
 
-/// Everything version 5 has and those before it had not. Older ones lack more, and all of that is
+/// The books of version 5 and older said which of three ways to play this was, the oldest nothing.
+fn give_scenario(file: &mut Value) {
+    let mode = &file["books"]["mode"];
+    let scenario = mode["is"].as_str().unwrap_or(CAREER).to_owned();
+    let deal = mode["date"].as_u64().unwrap_or(0);
+    file["scenario"] = scenario.into();
+    file["deal"] = deal.into();
+    file["version"] = VERSION.into();
+}
+
+/// Everything version 5 had and those before it had not. Older ones lack more, and all of that is
 /// optional.
 fn give_names(content: &Content, names: Names, file: &mut Value) {
     let land = owned(&file["parcels"], &names, content);
@@ -64,7 +80,7 @@ fn give_names(content: &Content, names: Names, file: &mut Value) {
     let Some(file) = file.as_object_mut() else { return };
     file.remove("parcels");
     let new = serde_json::json!({
-        "version": VERSION, "revision": 0, "names": names, "land": land, "works": works,
+        "revision": 0, "names": names, "land": land, "works": works,
         "heat": heat, "passes": passes,
     });
     if let Value::Object(new) = new {
@@ -147,6 +163,8 @@ fn empty_hall(content: &Content, old: OldSave) -> Save {
         version: VERSION,
         airport: content.airport.id.clone(),
         revision: 0,
+        scenario: CAREER.to_owned(),
+        deal: 0,
         land: owned(&old.parcels, &names, content),
         works: BTreeMap::new(),
         names,

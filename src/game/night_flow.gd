@@ -96,7 +96,7 @@ func open_demo_end() -> void:
 func _open_daily() -> void:
 	var till: int = Fields.whole(_airport.sim.books(), "money")
 	Session.keep(_airport)
-	var page: DailyScreen = DailyScreen.create(Session.date, till, _airport.sim.plan_of_day())
+	var page: DailyScreen = DailyScreen.create(Session.date, till, _airport.sim.plan())
 	page.play_pressed.connect(day_again_pressed.emit)
 	_open(page, menu_pressed.emit)
 

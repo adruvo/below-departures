@@ -99,7 +99,7 @@ stand. `World.settled` says what came back, `Rescue.tell_about_changes` tells th
 that time and never changes again.
 
 **Orders.** The save keeps every order since the last morning (`Logged`). The first day begins at an empty hall, so
-there they are a whole replay: the board of the schedule uses it, `daily::judge` plays the day of a stranger again and
+there they are a whole replay: the board of the schedule uses it, `scenario::judge` plays the day of a stranger again and
 says what was in the till. On later days they go with the file of the morning, which the game keeps beside the save:
 `cargo run --release -p prover --example evenings` plays such a pair again and tells about the evening.
 
@@ -167,6 +167,28 @@ asks: `can_...`. Built: `move_flight(flight, gate)`, `buy_land(parcel)`, `open_d
 `build(edit)`, `configure(cell, rule)`, `sign_contract(contract)`, `unlock(group)`, `build_work(work)`, `paint(livery)`, `pack(gift)`,
 `take(gift)`, `ask_for_help()`, `stay_open()`. New with incidents: `decide(incident, choice)`, for a telephone call, a wish and a page of a story as well. Which of them exist
 in a mode is asked of the ruleset (`not_here`), a screen hides the button when `ScenarioNow` says so and decides nothing itself.
+
+## Scenarios
+
+*For whoever writes a new way to play.* `content/scenarios.json` has an entry for each: career, guest, the schedule of the day.
+`Content::dealt(scenario, deal)` makes the airport for it, and `deal` stands for everything chance decides about that (a date, the
+number of a stop). No rule asks which scenario it is.
+
+| Field | What it says |
+| --- | --- |
+| `orders` | which orders there are. All others are refused with `not_here`, for the player, for a guest and for a plan somebody sent |
+| `days` | after so many nothing can be ordered. An airport with an end is not carried over an update, it begins again |
+| `sells_by_day` | whether a part gives its price back while the airport is open |
+| `scores` | what is compared, in this order: `till`, `bags`, `price`, `room`, `time`, `energy` |
+| `changes` | done to the airport before the first evening, one after the other: draw or sign contracts, purse, pay, prices, so many of a part, free land, all parts, an empty hall, closed areas, chance of trouble |
+
+A quirk is a list of changes. A board of the Model Room is an airport file of its own and a scenario with three scores; a stop of a Relief
+Week is a known airport with a part of its floor closed. `sim/tests/fixtures` has one of each, and `tests/world/scenarios.rs` plays them. A
+new kind of change is a variant of `Change`, a new score one of `Score`. Lives, crates and the road between two stops are no matter of
+one airport: they belong to the run around it.
+
+`Content::edition` is a checksum of all files and of `sim::RULES`. A plan carries it, and the name of a board does. `RULES` is raised
+when the same orders give another day; `judge_again` refuses to write other days without it.
 
 ## Names and numbers
 

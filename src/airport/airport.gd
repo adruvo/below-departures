@@ -77,12 +77,10 @@ static func daily_id(date: int) -> String:
 ## The schedule of a day from the start, or as it was left. Null when that cannot be read.
 static func open_daily(date: int, saved: String = "") -> Airport:
 	var airport: Airport = _bare(daily_id(date))
-	airport.sim.plan_daily(date)
-	airport.map = airport.sim.map()
+	airport.sim.deal("daily", date)
+	airport._read_map()
 	if not airport._begin(date, saved):
 		return null
-	# What stands for years is not built for one day.
-	airport.map["works"] = []
 	airport.refresh_look()
 	return airport
 
@@ -102,6 +100,7 @@ static func visit(code: String) -> Airport:
 	var airport: Airport = _bare(str(content["airport"]))
 	if not airport.sim.visit(code, randi()).is_empty():
 		return null
+	airport._read_map()
 	airport.refresh_look()
 	return airport
 
@@ -109,12 +108,7 @@ static func visit(code: String) -> Airport:
 static func _bare(airport_id: String) -> Airport:
 	var airport: Airport = Airport.new()
 	airport.id = airport_id
-	var problem: String = airport.sim.read_content(
-		ContentFiles.text("parts.json"),
-		ContentFiles.text("bags.json"),
-		ContentFiles.text("airlines.json"),
-		ContentFiles.airport_text(airport_id)
-	)
+	var problem: String = airport.sim.read_content(airport_id, ContentFiles.text)
 	assert(problem.is_empty(), problem)
 	airport._read_map()
 	return airport
@@ -277,8 +271,6 @@ func is_hatch(source: int) -> bool:
 
 ## True for an opening that waits for a wing of the terminal: its desks come with the wing.
 func is_wing(source: int) -> bool:
-	if not map.has("works"):
-		return false
 	return Fields.list(map, "works").any(
 		func(work: Dictionary) -> bool:
 			var gives: Dictionary = Fields.group(work, "gives")

@@ -36,8 +36,6 @@ pub enum Time {
 #[derive(Clone, Debug)]
 pub struct World {
     pub content: Arc<Content>,
-    /// Of the content, see [`Content::revision`].
-    pub(crate) revision: u32,
     pub seed: u64,
     /// Ticks since the run started. The tick of the day is `flights.now`.
     pub clock: u32,
@@ -96,7 +94,6 @@ impl World {
             layout.place(fixed(PartKind::Chute, opening, id));
         }
         Self {
-            revision: content.revision(),
             seed,
             clock: 0,
             time: Time::Night,
@@ -143,6 +140,7 @@ impl World {
 
     /// Whether a command would work right now.
     pub fn check(&self, command: &Command) -> Result<(), CommandError> {
+        self.check_rules(command.kind())?;
         let night_only = |ok: bool| if ok { Ok(()) } else { Err(CommandError::NotNow) };
         let night = self.time == Time::Night;
         match command {
@@ -281,7 +279,7 @@ impl World {
             self.watch_animals();
         }
         for event in &self.events[first_new..] {
-            self.books.digest(&self.content, event);
+            self.books.digest(&self.content, event, self.flights.now);
         }
         self.clock += 1;
         self.flights.now += 1;

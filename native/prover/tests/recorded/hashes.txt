@@ -1,3 +1,4 @@
+rules 1
 career_alpine_halt day 01 outcome ba97d70628eb9795 words 89cd31291d2aefa4 bags 178/178 late 0 money 3804
 career_alpine_halt day 02 outcome 30673ff5cfa03610 words 581cd0fa58d99645 bags 234/234 late 0 money 3910
 career_alpine_halt day 03 outcome cc44817b5efe53d5 words 8b2de55a4af806c4 bags 324/324 late 0 money 2012
@@ -147,11 +148,11 @@ restless_puddleton day 01 outcome d4ecb7b52f8c6a10 words 852bfff7c9e6d1c2 bags 1
 restless_puddleton day 02 outcome f39e57e7a18b1f2b words 157e789ca60fbd79 bags 25/146 late 0 money 0
 restless_puddleton day 03 outcome f83c879fd194638d words 930b125fc3923fb9 bags 0/146 late 0 money 0
 restless_puddleton day 04 outcome ef7e779038edec64 words 2364e7aae2b28177 bags 0/160 late 0 money 0
-schedule_alpine_halt day 01 outcome 5a42454e82574fb2 words 910aee19a1157fcf bags 1327/1329 late 0 money 52260
+schedule_alpine_halt day 01 outcome 3c9459cda9e631f6 words 910aee19a1157fcf bags 1327/1329 late 0 money 55260
 schedule_aurora_north day 01 outcome 125d76596de0000d words 3b397f2565b6c845 bags 1599/1600 late 1 money 60130
 schedule_costa_mirage day 01 outcome d171df653ea4daef words 89cd31291d2aefa4 bags 1990/1990 late 0 money 42650
 schedule_dune_gate day 01 outcome ecdd403bba601327 words 7048b27422fad761 bags 1473/1490 late 17 money 45864
 schedule_fogmoor day 01 outcome 750441daebcd555c words 89cd31291d2aefa4 bags 940/940 late 0 money 33468
 schedule_meridian day 01 outcome ff9d662abef5e00d words 016b9c331a509fd8 bags 8351/8510 late 19 money 161768
 schedule_old_harbour day 01 outcome 77f1f816101b0506 words 98ec250b151523ff bags 1457/1460 late 0 money 44690
-schedule_puddleton day 01 outcome fd61d92c3c190ceb words 0980b73d908e5744 bags 1126/1130 late 4 money 48058
+schedule_puddleton day 01 outcome d8c4996df6df77c9 words 0980b73d908e5744 bags 1126/1130 late 4 money 53058

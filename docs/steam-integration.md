@@ -75,7 +75,7 @@ Not checkable on app 480: the overlay (`activateGameOverlayToStore`) exists only
 started. Without it the store page opens in the browser.
 
 The leaderboards were compared with the method list of the installed extension 4.24 and its documentation.
-They have never run against a Steam client. There is one board a day, `daily_<days since 1970>`, highest
+They have never run against a Steam client. There is one board a day, `daily_<days since 1970>_<edition>`, highest
 score first.
 
 ## A score and its plan
@@ -83,16 +83,20 @@ score first.
 Steam believes every number a game sends, so the other games do not. `SteamBoards` hands in both:
 
 1. `uploadLeaderboardScore` keeps the best score. Only when that changed (`score_changed`) goes the plan along.
-2. The plan is the packed list of all orders of the day (`SimWorld.plan_of_day`, a few kilobytes). It is written
+2. The plan is the packed list of all orders of the day (`SimWorld.plan`, a few kilobytes). It is written
    with `fileWrite` under the name of the board, shared with `fileShare` and hung on the line with
    `attachLeaderboardUGC`. This needs Steam Cloud: at least 20 MB and 1,000 files for each player.
 3. Whoever opens the board gets the best 20 lines, loads their plans (`ugcDownload`, `ugcRead`) and gives them
-   to `DailyJury`. It plays each day again in a thread of its own (`sim::daily::judge`) and shows the line only
+   to `DailyJury`. It plays each day again in a thread of its own (`sim::scenario::judge`) and shows the line only
    when the same money is in the till in the evening. Ten lines and the own one are shown.
 
 A plan comes from a stranger, so it is read like a share code: limited in size, checked before anything is
-reckoned with it, and every order has to pass the rules. When an update changes the rules in the middle of a
-day, scores from before it are left out until midnight.
+reckoned with it, and every order has to pass the rules of the scenario. It may not lay more than two million
+parts, or it would keep the page busy: that is worked off in about a second.
+
+The name of a board holds the date and the edition of the game (`daily_20832_1f0c22ab`): a checksum of the
+content and `sim::RULES`. When an update changes either of them in the middle of a day, that day has a new board,
+since nobody could prove the scores of the morning any more.
 
 ## GodotSteam calls the adapter makes
 
