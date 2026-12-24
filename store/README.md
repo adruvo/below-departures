@@ -40,13 +40,17 @@ suitcases under it. Five ideas were laid beside the capsules of five neighbours 
 
 | Idea | What it says in a second | Verdict |
 |---|---|---|
-| Two planes at their gates, one row of suitcases each | airport, bags, sorting by colour; the name has quiet ground | **chosen** |
+| Planes above, their bags below: a mixed belt turns around, and each flight gets a belt of its own | the name of the game, and that it is a machine that sorts; orange bags belong to the orange plane | **chosen** |
 | The whole machine from above, diagonal | the hugest of all, but the name covers it and small it is a pattern | second |
 | One suitcase falls out of the light | a strong single thing, nothing about a machine | no |
 | The ground cut open: planes above, belts below | says the title word for word, but too much for 231 pixels | no |
 | A picture of the game | honest, and noise at this size | no |
 
-Known weak points: it shows rows of bags more than a machine, and at 120x45 the planes are only white shapes.
+The first version had straight rows of bags in many colours and looked like shelves. The turn, the diverter in it and
+two flights a floor make it a machine; the planes stand in less light than the bags.
+
+Known weak points: the smallest capsule has room for one floor, so it is less colourful than the others, and at
+120x45 the planes are only white shapes.
 
 ## What was checked in the films
 

@@ -8,11 +8,11 @@ import paint
 import plates
 from logotype import lettering, tag
 
-SMALL = dict(scene="terraces_small", word=0.66, at=(0.5, 0.42))
-HEADER = dict(scene="terraces_header", word=0.58, at=(0.5, 0.36))
-MAIN = dict(scene="terraces_main", word=0.54, at=(0.5, 0.33))
-VERTICAL = dict(scene="terraces_vertical", word=0.82, at=(0.5, 0.205))
-TALL = dict(scene="terraces_tall", word=0.86, at=(0.5, 0.185))
+SMALL = dict(scene="terraces_small", word=0.57, at=(0.5, 0.345))
+HEADER = dict(scene="terraces_header", word=0.52, at=(0.5, 0.3))
+MAIN = dict(scene="terraces_main", word=0.5, at=(0.5, 0.28))
+VERTICAL = dict(scene="terraces_vertical", word=0.8, at=(0.5, 0.19))
+TALL = dict(scene="terraces_tall", word=0.84, at=(0.5, 0.17))
 
 
 def plate(name):
