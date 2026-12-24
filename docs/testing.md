@@ -224,7 +224,7 @@ what is left is ours:
 | Script of a frame | Median | 99 of 100 | Longest |
 | --- | --- | --- | --- |
 | before | 1.46 ms | 3.01 ms | 6.65 ms |
-| looks spread over the frames, signs, plates and vehicles touched only when they change | 1.09 ms | 2.32 ms | 2.51 ms |
+| looks spread over the frames, signs, plates and vehicles touched only when they change | 1.10 to 1.38 ms | 2.08 to 2.61 ms | 2.51 to 2.82 ms |
 
 The long frames were ours, not those of other programs: seven views looked at the airport every half second, all in the
 same frame, and one flight that left made all signs anew (0.9 ms).
