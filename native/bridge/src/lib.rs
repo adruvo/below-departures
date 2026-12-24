@@ -260,11 +260,15 @@ impl SimWorld {
         choices.into_iter().map(|group| group as i32).collect()
     }
 
-    /// Diverters and sorter exits with their rules, for the signs above them.
+    /// Diverters and sorter exits with their rules and bars with what they hold for, for the signs above
+    /// them.
     #[func]
     fn signs(&self) -> Array<Variant> {
         let parts = self.world().layout.iter().map(|(_, part)| &part.spec);
-        parts.filter(|spec| spec.kind.has_rule()).map(to_variant).collect()
+        parts
+            .filter(|spec| spec.kind.has_rule() || spec.until().is_some())
+            .map(to_variant)
+            .collect()
     }
 
     /// The part on a cell, empty when there is none.

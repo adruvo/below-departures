@@ -21,6 +21,9 @@ const FIELDS: Dictionary[StringName, String] = {
 	CLASS: "class",
 	TIME: "seconds",
 }
+## The switch for `full`, once the player knows it, and its hint.
+const FULL_TITLE: String = "SETTING_FULL_AHEAD"
+const FULL_HINT: String = "SETTING_FULL_AHEAD_TEXT"
 ## Questions with more than one answer at a time.
 const LISTS: Array[StringName] = [FLIGHT, GATE]
 

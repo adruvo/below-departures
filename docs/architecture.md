@@ -177,8 +177,10 @@ order that comes too early is refused with `locked`.
 | Setting or part | Read | Order | Words |
 | --- | --- | --- | --- |
 | `full_ahead`, on diverters and exits | `config.rule.full` of the part, missing when false. With `by: none` it means everybody, so the choice "all bags" goes with it. `except` can be combined with everything but `none` | `configure(cell, {"rule": {..., "full": true}})`, all other fields as they are | `SETTING_FULL_AHEAD` for the switch, `SETTING_FULL_AHEAD_TEXT` is the hint; `RuleText.sentence` has the line for the panel |
+| `hold_bar`, one field across a belt | `PartNow.hold` (`HoldNow`): `by` is one of `HoldNow.TITLES`, `number` the bags, the second of the day or the gate, `cell` the tied field; `sentence` is the line for the panel, `short` the sign over the bar | `orders.set_hold(cell, HoldNow.of(by, number))` or `HoldNow.tied_to(field)`. Refused with `wrong_config`: fewer than 2 or more than 40 bags, an hour after the day, a chain of more than 3 ties or one that leads back | `HOLD_TITLE` over the four choices, `HoldNow.COUNTS` for bags, steps of `HOUR_STEP` seconds for the hour, a click on a field of the hall for the tie, `HOLD_HINT` is the hint |
 
-Sounds and lamps go by motions: `way_full` (16) when a sign begins to push bags aside because the way ahead stands, `way_clear` (17)
+`TieView` draws every tie on the floor. Sounds and lamps go by motions: `bar_up` (18) and `bar_down` (19) for the pole, a short motor and a
+knock at its end; `way_full` (16) when a sign begins to push bags aside because the way ahead stands, `way_clear` (17)
 when it stops. A soft relay click for each would do, the second one lower.
 
 ## Scenarios

@@ -24,6 +24,7 @@ varying flat float ground;
 #endif
 
 const float ARM_ANGLE = 0.82;
+const float BOOM_ANGLE = 1.4;
 // See sim::models.
 const float ASIDE = 0.75;
 
@@ -61,6 +62,14 @@ void vertex() {
 		VERTEX.xz = UV + turn_by(-sign(UV.y) * turned * PI * 0.5) * (VERTEX.xz - UV);
 		NORMAL.xz = turn_by(-sign(UV.y) * turned * PI * 0.5) * NORMAL.xz;
 		flash = turned;
+	}
+	else if (kind == BOOM || kind == BOOM_BACK) {
+		// Lies across the belt, and stands up once the bar is open. UV holds the height and the depth of its hinge.
+		float open = smoothstep(0.0, 1.0, fract(max(INSTANCE_CUSTOM.x, 0.0)) / ASIDE);
+		mat2 lifted = turn_by(sign(UV.y) * open * BOOM_ANGLE);
+		VERTEX.yz = UV + lifted * (VERTEX.yz - UV);
+		NORMAL.yz = lifted * NORMAL.yz;
+		flash = 1.0 - open;
 	}
 	else if (kind == CAR) {
 		// Up or down with the bag, then back for the next one. UV.y says how far.
@@ -100,6 +109,10 @@ void fragment() {
 	}
 	if (kind == VANE) {
 		s.emission = COLOR.rgb * flash * 1.7;
+	}
+	if (kind == BOOM) {
+		// Shut it is the lit thing on the belt, open it is only a pole.
+		s.emission = COLOR.rgb * flash * 0.55;
 	}
 	if (kind == SYMBOL) {
 		// The question mark of lost and found, the last picture of the atlas.

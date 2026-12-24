@@ -56,6 +56,9 @@ const int CLOTHES = 17;
 // The pointer of signs that watch the way ahead, and its dark rim.
 const int VANE = 18;
 const int VANE_BACK = 19;
+// The pole of a hold bar, and its dark rings.
+const int BOOM = 20;
+const int BOOM_BACK = 21;
 
 struct Surface {
 	vec3 albedo;

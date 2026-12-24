@@ -48,6 +48,7 @@ and airport share codes.
 | Diverter | sends bags to the side by one readable rule: flights (one or several), airline, class, kind of bag, status, time left; "everything except" turns a rule round; from Costa Mirage on also "only when the way ahead is full" |
 | Security scanner | takes time; 6% go to the second look; unscreened bags never load |
 | Second look table | slow; clears or opens the bag |
+| Hold bar | lies across a belt and lets nobody pass until 2 to 40 bags wait (or the first one for half a minute), an hour comes, a gate takes bags, or a field elsewhere is free; belts behind it stand and draw no power |
 | Early store | a rack of three lanes that holds bags until their flight opens; first in, first out per lane |
 | Tower | a high rack with a crane, 100 bags on 4 x 4 fields; gives any bag back, keeps it warm; not under a low ceiling |
 | Big scanner | screens a moving belt, four bags a second; dear and long |
@@ -69,6 +70,10 @@ diverter there by itself, and out of a loop an exit, because that is what the pl
 go straight on, and only once the belt ahead has stood for a second they leave here, everybody or the flights that are named. It
 goes straight on again as soon as that has room. On a full loop it takes one tray in five. A pointer on the machine shows where
 bags go now.
+
+The **hold bar** comes on the third evening at Aurora North, where every moving belt draws from a small mains. It makes no
+machine faster: it saves power, keeps early bags off a trunk, and lets two belts take turns. A tie to a field is drawn on the
+floor, and no chain has more than three of them.
 
 Racks and towers have one setting, the **lead**: let go 4, 8, 12, 20 or 30 seconds before the gate opens. A rule can
 also name a **gate** instead of flights, then it follows the board. Where the tower calls gates late the

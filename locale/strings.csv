@@ -630,6 +630,8 @@ AIRPORT_AURORA_NORTH,Aurora North,Aurora North
 AIRPORT_AURORA_NORTH_TEXT,"Cold animals, fragile science and one fuse for all of it.","Uzimené zvieratá, krehká veda a na všetko jedna poistka."
 AIRPORT_MERIDIAN,Meridian Intercontinental,Meridian Intercontinental
 AIRPORT_MERIDIAN_TEXT,"Four piers, twelve halls, the whole world before midnight.","Štyri móla, dvanásť hál a do polnoci celý svet."
+PART_HOLD_BAR,Hold bar,Závora
+PART_HOLD_BAR_TEXT,"Holds bags until enough of them wait, an hour comes, a gate opens or a field is free.","Zadrží kufre, kým ich nie je dosť, nepríde hodina, neotvorí sa východ alebo sa neuvoľní pole."
 PART_TOWER,Tower store,Vežový sklad
 PART_TOWER_TEXT,"A crane and room for a hundred bags on sixteen fields. Warm inside, so animals may wait here too.","Žeriav a miesto pre sto kufrov na šestnástich poliach. Vnútri je teplo, počkajú tu aj zvieratá."
 PART_BIG_SCANNER,Big Eye,Veľké oko
@@ -647,6 +649,20 @@ ERROR_ONLY_ONE,There is no second one,Druhý už nie je
 ERROR_NO_PARTNER,"Drag to where they get off, at least four fields away","Potiahni až tam, kde majú vystúpiť, aspoň štyri políčka"
 RULE_BY_GATE,Gate,Východ
 RULE_GATES,gate {gates},východ {gates}
+HOLD_BY_BAGS,Bags,Kufre
+HOLD_BY_HOUR,Hour,Hodina
+HOLD_BY_GATE,Gate,Východ
+HOLD_BY_FIELD,Free field,Voľné pole
+HOLD_TITLE,Opens for,Otvorí sa na
+HOLD_SHORT_BAGS,{bags} bags,{bags} kufrov
+HOLD_SHORT_BAGS_ONE,{bags} bag,{bags} kufor
+HOLD_SHORT_BAGS_FEW,{bags} bags,{bags} kufre
+HOLD_SHORT_FIELD,when free,keď je voľno
+HOLD_SENTENCE_BAGS,"Opens when {bags} bags stand here, or after half a minute.","Otvorí sa, keď tu stojí {bags} kufrov, alebo po pol minúte."
+HOLD_SENTENCE_HOUR,Opens at {time} and stays open.,Otvorí sa o {time} a ostane tak.
+HOLD_SENTENCE_GATE,Opens while gate {gate} takes bags.,"Otvorená, kým východ {gate} berie kufre."
+HOLD_SENTENCE_FIELD,Opens while no bag is on its field.,"Otvorená, kým na jej poli nie je kufor."
+HOLD_HINT,Belts behind a shut bar stand still and draw no power.,Pásy za zavretou závorou stoja a neberú prúd.
 LEAD_TITLE,Let bags go early,Púšťať skôr
 LEAD_TEXT,So many seconds before the gate opens. For a long way to the gate.,Toľko sekúnd pred otvorením východu. Keď je k nemu ďaleko.
 BOARD_STAND_UNKNOWN,The tower names one of these gates shortly before the flight opens,Veža určí jeden z týchto východov tesne pred začiatkom nakladania
@@ -990,6 +1006,8 @@ REPAIR_TOO_SLOW_SCANNER,"Put a splitter before it and a second one beside it, wi
 REPAIR_TOO_SLOW_CROSSING,"Two belts take turns on this tile. Make both faster, or lead one of them around.","Dva pásy sa tu striedajú. Zrýchli oba, alebo jeden veď okolo."
 CAUSE_RACK_MIXED,"{flights} wait in here, and nobody gets past them",{flights} tu čakajú a nikto sa cez ne nedostane
 REPAIR_RACK_MIXED,"It lets bags out only in the order they came. Give {flights} a store of their own, with a diverter before it.","Púšťa kufre len v poradí, v akom prišli. Daj letu {flights} vlastný sklad a pred neho výhybku."
+CAUSE_BAR_SHUT,A hold bar did not let {flights} go in time,Závora nepustila {flights} včas
+REPAIR_BAR_SHUT,"Let it open earlier, wait for fewer bags, or take it away.","Nech sa otvorí skôr, čaká na menej kufrov, alebo ju zober."
 CAUSE_SHUT_GATE,"{flights} stand before {gate}, and it is still shut",{flights} stoja pred zavretým ({gate})
 REPAIR_SHUT_GATE,"They came before it opens and block the belt for the others. Give them room on the stretch that leads only there: a store, or a longer belt.","Prišli, kým sa otvorí, a zapchali pás ostatným. Daj im miesto na úseku, ktorý vedie len tam: sklad alebo dlhší pás."
 REPAIR_SHUT_GATE_BARE,They came before it opens and block the belt for the others. Give them room on the stretch that leads only there: a longer belt with a few bends.,"Prišli, kým sa otvorí, a zapchali pás ostatným. Daj im miesto na úseku, ktorý vedie len tam: dlhší pás s pár zákrutami."

@@ -24,6 +24,13 @@ pub struct Spot {
 }
 
 impl Spot {
+    /// The one that is named most often, and the first field among equals.
+    pub(super) fn most_of(spots: &[Spot]) -> Spot {
+        let count = |spot: &Spot| spots.iter().filter(|other| *other == spot).count();
+        let most = spots.iter().max_by_key(|spot| (count(spot), std::cmp::Reverse(spot.cell)));
+        *most.expect("only asked about some")
+    }
+
     pub const fn new(cause: Cause, cell: Cell) -> Self {
         Self { cause, cell, flight: None }
     }

@@ -45,9 +45,12 @@ MAT = {
     # The pointer of signs that watch the way ahead, and its dark rim: see vane.py.
     "vane": 18,
     "vane_back": 19,
+    # The pole of a hold bar and its dark rings: see bars.py.
+    "boom": 20,
+    "boom_back": 21,
 }
 
-TURNING = (MAT["arm"], MAT["vane"], MAT["vane_back"])
+TURNING = (MAT["arm"], MAT["vane"], MAT["vane_back"], MAT["boom"], MAT["boom_back"])
 """Pieces whose UV is the hinge they turn around."""
 
 LIMBS = {"body": 0, "leg_a": 1, "leg_b": 2, "arm_a": 3, "arm_b": 4, "head": 5, "case": 6, "held": 7}

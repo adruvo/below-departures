@@ -411,7 +411,7 @@ impl World {
         let is_late = |id: &&BagId| self.flights.is_late(self.bags.get(**id).flight);
         let lost: Vec<Spot> = riders.iter().filter_map(|id| self.mistake_of(*id)).collect();
         if lost.len() * MANY >= ring.tiles.len() {
-            return Look::Found(most_of(&lost));
+            return Look::Found(Spot::most_of(&lost));
         }
         let missed = riders.iter().filter(is_late).count();
         if missed * MANY >= ring.tiles.len() {
@@ -424,7 +424,7 @@ impl World {
             .filter_map(|id| self.bags.get(*id).waits.latest(now, ring.tiles.len() as u32 * 4))
             .collect();
         if turned.len() * MANY >= ring.tiles.len() {
-            return Look::Found(most_of(&turned));
+            return Look::Found(Spot::most_of(&turned));
         }
         Look::Found(Spot::new(Cause::RingFull, cell))
     }
@@ -450,10 +450,4 @@ impl World {
 /// Where the front bag of a line stands.
 fn end_of(line: &Line) -> Cell {
     line.lanes[line.lanes.len() - 1].cell
-}
-
-fn most_of(spots: &[Spot]) -> Spot {
-    let count = |spot: &Spot| spots.iter().filter(|other| *other == spot).count();
-    let most = spots.iter().max_by_key(|spot| (count(spot), std::cmp::Reverse(spot.cell)));
-    *most.expect("only asked about some")
 }

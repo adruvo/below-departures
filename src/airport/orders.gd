@@ -46,6 +46,11 @@ func set_lead(cell: Vector2i, seconds: int) -> StringName:
 	return _configure(cell, {"lead": seconds})
 
 
+## What a hold bar waits for.
+func set_hold(cell: Vector2i, hold: HoldNow) -> StringName:
+	return _configure(cell, {"hold": hold.to_fields()})
+
+
 ## Turns a part to the other side of its belt.
 func flip(cell: Vector2i) -> StringName:
 	var part: Dictionary = _airport.sim.part_at(cell)

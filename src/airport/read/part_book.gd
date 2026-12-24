@@ -46,6 +46,7 @@ func at(cell: Vector2i) -> PartNow:
 	part.can_flip = _can_flip(part.kind)
 	if PartCatalog.has_trait(part.kind, PartCatalog.RULE):
 		part.rule = SortRule.read(RuleText.rule_of(fields))
+	part.hold = HoldNow.read(fields)
 	var config: Dictionary = {}
 	if fields.get("config") is Dictionary:
 		config = fields["config"]

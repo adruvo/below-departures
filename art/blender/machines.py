@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
+import bars  # noqa: E402
 import bmesh  # noqa: E402
 import ducts  # noqa: E402
 import express  # noqa: E402
@@ -570,7 +571,7 @@ def models():
     yield lift("lift_down", -1)
     for build in (splitter, reader, second_look, store, track_straight, tray, lost_found, spiral, chute, chute_door, source, cap):
         yield build()
-    for topic in (tower, express, gates, harbour_lift, ducts):
+    for topic in (tower, express, gates, harbour_lift, ducts, bars):
         yield from topic.models()
 
 

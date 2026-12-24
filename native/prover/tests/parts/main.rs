@@ -2,6 +2,7 @@
 //! the one of the recorded career on that night, from somebody who saved money on it.
 
 mod full_ahead;
+mod hold_bar;
 
 use prover::{evening, orders};
 use sim::Command;

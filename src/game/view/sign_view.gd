@@ -1,7 +1,7 @@
 class_name SignView
 extends Node3D
-## Signs that float over the machine: the rules of diverters. Neighbours with the same rule share
-## one sign, and flights that have left are not on it any more.
+## Signs that float over the machine: the rules of diverters, and what hold bars wait for.
+## Neighbours with the same rule share one sign, and flights that have left are not on it any more.
 
 ## From here a sign says nothing any more, it only covers the picture.
 const FAR_AWAY: float = 220.0
@@ -102,7 +102,7 @@ func _check() -> void:
 func _clusters() -> Array[Cluster]:
 	var clusters: Array[Cluster] = []
 	for spec: Dictionary in _airport.sim.signs():
-		var rule: Dictionary = _still_true(RuleText.rule_of(spec))
+		var rule: Dictionary = _still_true(_said_by(spec))
 		if rule.is_empty() or Floors.of(Fields.cell(spec)) != floor:
 			continue
 		var at: Vector3 = Floors.spot(Fields.cell(spec))
@@ -120,7 +120,12 @@ func _clusters() -> Array[Cluster]:
 
 
 func _says_something(rule: Dictionary) -> bool:
-	return rule.get("by", "none") != "none" or RuleText.is_when_full(rule)
+	return not rule.has("by") or rule["by"] != "none" or RuleText.is_when_full(rule)
+
+
+## What a part says: its rule, or what it waits for.
+func _said_by(spec: Dictionary) -> Dictionary:
+	return RuleText.rule_of(spec) if HoldNow.read(spec) == null else spec["config"]
 
 
 ## The rule without flights that have left. Empty when nothing is left to say.

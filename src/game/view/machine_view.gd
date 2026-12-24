@@ -20,12 +20,18 @@ const LOADED: int = 11
 const LIFTED: int = 13
 const WAY_FULL: int = 16
 const WAY_CLEAR: int = 17
+const BAR_UP: int = 18
+const BAR_DOWN: int = 19
 const REACTIONS: PackedInt32Array = [
 	READ, PUSHED, SCAN_STARTED, SCAN_ALARM, OPENED, RELEASED, LOADED, LIFTED
 ]
 
-## How far the pointer of a sign turns that sees a full way ahead, see sim::models, and how fast.
+## How far the pointer of a sign turns that sees a full way ahead, and the pole of a bar that opens:
+## see sim::models, and how fast.
 const ASIDE: float = 0.75
+const TURNS: Dictionary[int, float] = {
+	WAY_FULL: ASIDE, WAY_CLEAR: 0.0, BAR_UP: ASIDE, BAR_DOWN: 0.0
+}
 const TURN_SPEED: float = 3.0
 
 ## How many floors the airport has.
@@ -42,7 +48,7 @@ var _numbers: Array[PackedFloat32Array] = []
 ## Cell to (group, instance) for models that react.
 var _places: Dictionary[Vector2i, Vector2i] = {}
 var _events: Dictionary[Vector2i, float] = {}
-## Pointers on their way to where they shall stand.
+## Pointers and poles on their way to where they shall stand.
 var _turning: Dictionary[Vector2i, float] = {}
 var _travel_texture: ImageTexture
 
@@ -105,8 +111,8 @@ func react(motions: PackedInt32Array, view_time: float, window: Rect2) -> void:
 	for index: int in range(0, motions.size(), 3):
 		var what: int = motions[index + 2]
 		var cell: Vector2i = Vector2i(motions[index], motions[index + 1])
-		if what == WAY_FULL or what == WAY_CLEAR:
-			_turning[cell] = ASIDE if what == WAY_FULL else 0.0
+		if TURNS.has(what):
+			_turning[cell] = TURNS[what]
 		if not REACTIONS.has(what):
 			continue
 		if not _places.has(cell) or not window.has_point(Vector2(Floors.flat(cell))):
@@ -119,7 +125,8 @@ func react(motions: PackedInt32Array, view_time: float, window: Rect2) -> void:
 		_groups[group].buffer = _numbers[group]
 
 
-## Pointers turn to where their sign sends bags now. Only a few of them do so at the same time.
+## Pointers turn to where their sign sends bags now, poles stand up or lie down. Only a few of them
+## do so at the same time.
 func turn_pointers(delta: float) -> void:
 	var changed: Dictionary[int, bool] = {}
 	for cell: Vector2i in _turning.keys():

@@ -129,8 +129,20 @@ each flight and the new sign. The tests are in `native/prover/tests/parts`, bags
 | | Dune Gate 8, slower belts: two equal ways | 1,108 | **1,279**, a splitter | 1,108 |
 | | Aurora North 7, slow belts: the side leads past the gates | 834 | **868**, a splitter | 325 |
 
-Over 46 such halls it was the best single sign in 6, an old one in 14, and in the others neither helped more. It saves the bags of a
+| Hold bar | Aurora North 4: groups of twenty at the first trunk | 105 power, silver | - | **97, gold**, the same 600 bags |
+| | Aurora North 7: three bars that wait for their gates | 106, silver | - | **94, gold**, the same 1,090 bags |
+| | Aurora North 9, express belts: the house has too little power for them | 853 | - | **1,126** |
+| | Meridian 8, slower belts: bags for shut gates stay off a trunk | 5,051 | - | **5,098** |
+| | Aurora North 14: a bar for one gate on the belt of all | **2,460** | - | 1,612 |
+| | Aurora North 7: a bar that opens at noon | **1,090** | - | 662 |
+| | Aurora North 6: tied to a belt that is always busy | **920** | - | 530 |
+
+Of the sign over 46 such halls: it was the best single sign in 6, an old one in 14, and in the others neither helped more. It saves the bags of a
 peak. A way that is too narrow all day needs a second one that is used from the start.
+
+`examples/bar_answers.rs` puts a bar on every few fields with everything it can wait for. Of some 22,000 bars at Aurora North and Meridian
+half lost bags, a fifth saved power, and one in fourteen brought more bags, nearly all of them in halls that draw more than the
+house has. In a hall that works it saves 2 to 5 percent each, and no bar ever beat the machine built for the day.
 
 ## Hard conditions, kept as tests
 
