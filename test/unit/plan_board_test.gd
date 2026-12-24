@@ -2,6 +2,9 @@ extends GdUnitTestSuite
 
 ## The clipboard of the night and the gate plan: what they say, and every way to another gate.
 
+## By then many airlines fly.
+const MANY_DAYS: int = 10
+
 var _airport: Airport
 var _port: Port
 var _board: PlanBoard
@@ -158,6 +161,47 @@ func test_the_lines_shrink_before_the_list_is_scrolled() -> void:
 	assert_float(_board.get_combined_minimum_size().y).is_less_equal(900.0)
 	_board.room = 480.0
 	assert_float(_board.get_combined_minimum_size().y).is_less_equal(480.0)
+
+
+## Words that wrap say how high they are only when they know how wide they may be.
+func test_long_news_leaves_the_rest_of_the_board_to_the_flights() -> void:
+	_open("puddleton", MANY_DAYS)
+	_board.room = 560.0
+	var worry: WorryNow = WorryNow.new()
+	worry.title = "Fog: every plane from 11:24 leaves 30 minutes later"
+	worry.detail = "The bags come down on time all the same. Give them a rack to wait in."
+	_board.news().show_worry(worry)
+	_board._fit_lines()
+	for frame: int in 4:
+		await get_tree().process_frame
+	var above: float = _board.get_combined_minimum_size().y - _board._scroll.custom_minimum_size.y
+	var wanted: float = PlanLine.LEAST_HEIGHT * _port.read.flights().size()
+	assert_float(_board._scroll.size.y).is_greater_equal(minf(wanted, 560.0 - above) - 1.0)
+	assert_float(_board.size.y).is_less_equal(561.0)
+
+
+func test_a_long_list_comes_a_few_lines_a_frame() -> void:
+	_open("puddleton", MANY_DAYS)
+	var lines: Array[Node] = _board._rows.get_children()
+	assert_int(lines.size()).is_greater(PlanBoard.LINES_AT_ONCE)
+	var seen: Callable = func(line: PlanLine) -> bool: return line.visible
+	assert_int(lines.filter(seen).size()).is_equal(PlanBoard.LINES_AT_ONCE)
+	for frame: int in ceili(float(lines.size()) / PlanBoard.LINES_AT_ONCE) + 1:
+		await get_tree().process_frame
+	assert_int(lines.filter(seen).size()).is_equal(lines.size())
+
+
+func test_the_gates_a_flight_may_get_fit_into_their_box() -> void:
+	_open("fogmoor")
+	var columns: PlanColumns = PlanColumns.new()
+	var unknown: Array[FlightNow] = _port.read.flights().filter(
+		func(one: FlightNow) -> bool: return one.gate < 0
+	)
+	var flight: FlightNow = unknown[0]
+	columns.fit([flight] as Array[FlightNow], _board, false)
+	var font: Font = _board.get_theme_font(&"font", &"PaperNumber")
+	var text: float = PlanColumns._width(font, flight.gate_text(), Tokens.TEXT_SMALL)
+	assert_float(columns.widths[PlanColumns.GATE]).is_greater_equal(text + 8.0)
 
 
 func test_trouble_is_on_the_list_the_night_before() -> void:

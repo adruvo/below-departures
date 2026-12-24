@@ -7,6 +7,8 @@ signal landmark_built(things: Array)
 
 var airport: Airport
 var look: AirportLook
+## Through which everything is seen. Null for a layer that is looked at alone.
+var rig: CameraRig
 ## What stands around on the floor of the hall.
 var decor: DecorView
 ## The ground under everything that people walk around, seen from above: in the departures hall and

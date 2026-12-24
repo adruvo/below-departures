@@ -45,8 +45,7 @@ func open_contracts() -> void:
 
 
 func back_to_building() -> void:
-	game.ui().refresh()
-	game.view.refresh_land()
+	game.view.errands.add(game.view.refresh_land)
 	game.guide.show_place()
 	if not _flow.wanted_part.is_empty():
 		game.tool.take_part(_flow.wanted_part)
@@ -58,7 +57,6 @@ func _on_event(event: Dictionary) -> void:
 	if str(event["type"]) == "day_ended":
 		game.view.pace.level = 0
 		game.tool.put_away()
-		game.ui().refresh()
 		game.view.errands.add(_flow.begin)
 
 

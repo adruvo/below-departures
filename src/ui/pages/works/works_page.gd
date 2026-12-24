@@ -12,6 +12,10 @@ const WIDTH: float = 1700.0
 const LIST_WIDTH: float = 440.0
 const SHORT_LIST: float = 380.0
 const TIGHT: float = 1600.0
+const WHY_WIDTH: float = 230.0
+const SHORT_WHY: float = 110.0
+## A little more than an even share of the words, so that no line has to give one away.
+const EVEN: float = 1.12
 
 var chosen: WorkNow
 
@@ -22,6 +26,8 @@ var _colors: HFlowContainer
 var _cards: HBoxContainer
 var _list: VBoxContainer
 var _build_it: Button
+## Why it cannot be built now.
+var _why: Label
 var _see: Button
 var _buttons: Array[Button] = []
 var _back: PanelContainer
@@ -84,6 +90,9 @@ func _build_frame() -> void:
 	_colors = Ui.flow(foot, 10)
 	_colors.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_see = Ui.button(foot, "WORKS_SEE", &"PlainButton", _look_at_it)
+	_why = Ui.paragraph(foot, "", &"PaperNote", SHORT_WHY if _is_tight() else WHY_WIDTH)
+	_why.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_why.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_build_it = Ui.button(foot, "", &"GoButton", _order)
 	_build_it.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	for button: Control in [_see, _build_it, _colors]:
@@ -214,7 +223,11 @@ func _show_way_on() -> void:
 	var refusal: StringName = _port.orders.can_build(chosen.id) if not chosen.is_built else &""
 	_build_it.visible = not chosen.is_built
 	_build_it.disabled = not refusal.is_empty()
-	_build_it.tooltip_text = Orders.words(refusal) if not refusal.is_empty() else ""
+	_why.visible = _build_it.disabled
+	_why.text = Orders.words(refusal)
+	if refusal == &"too_expensive":
+		var money: String = Amounts.money(chosen.short_of).replace(" ", "\u00a0")
+		_why.text = tr("WORKS_SHORT").format({"money": money})
 	var words: String = "WORKS_BUILD_FOR" if chosen.livery < 0 else "WORKS_PAINT_FOR"
 	_build_it.text = tr(words).format({"cost": Amounts.money(chosen.cost)})
 	_see.visible = chosen.has_model
@@ -265,7 +278,24 @@ func _shade(is_there: bool) -> void:
 	(get_child(0) as Control).visible = is_there
 
 
+## The question above the cards in lines of one length, not with a last word alone.
+func _even_out() -> void:
+	var font: Font = _says.get_theme_font(&"font")
+	var font_size: int = _says.get_theme_font_size(&"font_size")
+	var words: float = font.get_string_size(tr(_says.text), 0, -1, font_size).x
+	var line: HBoxContainer = _says.get_parent()
+	var room: float = inner_width() - line.get_theme_constant(&"separation") * 2.0
+	for index: int in 2:
+		room -= (line.get_child(index) as Control).get_combined_minimum_size().x
+	var lines: float = ceilf(words / maxf(room, 1.0))
+	var wanted: float = room if lines < 2.0 else minf(words / lines * EVEN, room)
+	_says.size_flags_horizontal = Control.SIZE_EXPAND | Control.SIZE_SHRINK_END
+	_says.custom_minimum_size.x = floorf(maxf(wanted, 200.0))
+
+
 func _fit() -> void:
+	if _says != null:
+		_even_out()
 	super()
 	if _back != null:
 		_back.position = Vector2((size.x - _back.size.x) * 0.5, size.y - _back.size.y - 24.0)

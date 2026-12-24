@@ -229,14 +229,27 @@ RTX 3070 Ti, Ryzen 7 3700X, 1600x900, the worst of five days in each of three ru
 | new land | 461 to 534 ms | 18, 19, 25 ms, the longest frame |
 | another gate for a flight in the middle of a day | 18 to 25 ms, the longest frame | 8 to 9.5 ms, the longest frame, one run of five days |
 
-With the board of flaps gone and the rail in its place, one run of the same five days on a quiet machine: start of a day 19 ms at
-worst and 11 to 13 ms in the other four, end of a day 7 ms, back to the building 27 ms, new land 20 ms, a save 0.5 ms. While
-another program was building, the end of a day went up to 36 ms.
+Later the same day, with the new interface, two runs of five days while other programs used 30 to 45% of the processor,
+1,100 to 1,900 bags at noon. The first is the interface as it was finished, the second after what the run had shown:
+
+| Longest frame | First | After |
+| --- | --- | --- |
+| start of a day | 38 ms | 29 ms |
+| end of a day | 51 ms | 35 ms, 23 to 32 in the other four |
+| back to the building | 54 ms | 22 ms |
+| new land | 22 ms | 22 ms |
+| another gate | 19 ms | 14 ms |
+
+The end of a day is still over its limit now and then when the machine is busy. What it was: the interface read every book at once after each order, although its
+reader looks at one a frame by itself; the clipboard of the night laid out and drew all of its 60 lines in one frame and
+again whenever a flight changed (now six a frame, and only lines on which something is new); the report was read and built
+in the same step; a hand that holds nothing made its plan again. An earlier note here said 19 ms and less: that run had not found its night and
+measured an empty hall. The tool now stops without a night and fails when a day has no bags.
 
 What took so long: the save was written again for all airports, the letters on the floor were cut out again, the
 furniture searched for its places in one go, all lines of the board were built again, hundreds of lost bags played the
 same sound, the band read its next piece from the disk, every achievement wrote the whole local file. What is left is
-done one thing per frame (`Errands`), and the board brings six lines up to date in a frame. The calls themselves take 5 to
+done one thing per frame (`Errands`), and the clipboard brings six lines in a frame. The calls themselves take 5 to
 10 ms. The third of the five days has a tired motor: whatever an incident shows has to be made before the day begins, the
 smoke alone took 13 ms of that frame. The planes of a day get their
 times in a thread of low priority (`RampView`), in the frame of the start it took 30 to 40 ms. The same thread plans anew
@@ -244,6 +257,10 @@ when fog or a changed gate moves flights (12 to 17 ms before): it works on copie
 next two seconds stays as it is. There is little room left at the
 start of a day: the longest frame is the one in which the board lists its flights, and with other programs at work single runs
 go over the limit.
+
+Opening a day that runs already, as the menu and a loaded game do: `AirportView.set_up` took 4.4 s in Meridian on day
+24, 3.0 s of them waiting for the timetable of the apron. Now the planes are placed at once and the vehicles come when
+their timetable is made: 0.7 to 0.9 s.
 
 ### What made single frames of the script long
 

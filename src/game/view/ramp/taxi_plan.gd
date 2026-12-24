@@ -36,6 +36,14 @@ var courses: Array[PlaneCourse] = []
 var _moves: Array[Move] = []
 
 
+## The same for planes that somebody else still plans with.
+static func of_copies(flights: Array[PlaneCourse]) -> TaxiPlan:
+	var copies: Array[PlaneCourse] = []
+	for course: PlaneCourse in flights:
+		copies.append(course.copy())
+	return of(copies)
+
+
 ## Fills in the times of these flights. Column, stand, `open` and `close` are known. What has begun
 ## before `now` stays as it is.
 static func of(flights: Array[PlaneCourse], now: float = -INF) -> TaxiPlan:

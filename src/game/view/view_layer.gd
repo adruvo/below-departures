@@ -35,6 +35,16 @@ func rebuild() -> void:
 	pass
 
 
+## The player looks at another floor, see Floors.
+func show_floor(_floor: int) -> void:
+	pass
+
+
+## Somebody builds, and what hangs or stands in the way makes itself thin.
+func step_aside(_is_aside: bool) -> void:
+	pass
+
+
 ## Money, stamps, works or the day changed.
 func refresh_books() -> void:
 	pass

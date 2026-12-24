@@ -8,6 +8,7 @@ const MARK: float = 26.0
 signal news_heard
 
 var _port: Port
+var _list: VBoxContainer
 var _stay: Button
 
 
@@ -25,17 +26,27 @@ func stay_button() -> Button:
 
 func _build() -> void:
 	_title("SIGNED_TITLE", tr("SIGNED_SMALL").format({"goal": _port.read.contracts.goal()}))
-	var list: VBoxContainer = Ui.column(body, 0)
+	_list = Ui.column(body, 0)
+
+
+## A line in each: a big airport has twenty.
+func _steps() -> Array[Callable]:
+	var steps: Array[Callable] = [_build]
 	for letter: Letter in _port.read.contracts.signed():
-		_add_line(list, letter)
+		steps.append(_add_line.bind(letter))
+	steps.append(_build_foot)
+	return steps
+
+
+func _build_foot() -> void:
 	_add_growth()
 	_add_news()
 	_push()
 	_way_on("COMMON_BACK")
 
 
-func _add_line(parent: Control, letter: Letter) -> void:
-	var row: HBoxContainer = Ui.row(Ui.panel(parent, &"PaperRow"), 16)
+func _add_line(letter: Letter) -> void:
+	var row: HBoxContainer = Ui.row(Ui.panel(_list, &"PaperRow"), 16)
 	row.custom_minimum_size.y = Tokens.ROW
 	var mark: Texture2D = Ui.icon("check" if letter.is_met else "cross")
 	var ink: Color = Tokens.good() if letter.is_met else Tokens.bad()

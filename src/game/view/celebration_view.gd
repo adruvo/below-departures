@@ -1,5 +1,5 @@
 class_name CelebrationView
-extends Node3D
+extends ViewLayer
 ## Joy in the world: paper over a gate whose plane left with every bag, and fireworks over the
 ## apron when an airport reaches its goal. The camera never moves for it.
 
@@ -22,6 +22,7 @@ const DEPTH: Vector2 = Vector2(0.38, 0.72)
 const CALM_SHARE: float = 0.25
 
 var _airport: Airport
+var _rig: CameraRig
 var _pops: Array[GPUParticles3D] = []
 var _rockets: Array[GPUParticles3D] = []
 var _next_pop: int = 0
@@ -31,12 +32,21 @@ var _until_rocket: float = 0.0
 var _until_pop: float = 0.0
 
 
-func set_up(airport: Airport) -> void:
-	_airport = airport
+func set_up(stage: ViewStage) -> void:
+	_airport = stage.airport
+	_rig = stage.rig
 	for index: int in POPS:
 		_pops.append(_add(_paper(), PAPERS, PAPER_SECONDS, Vector2(0.2, 0.13), 1.0))
 	for index: int in ROCKETS:
 		_rockets.append(_add(_sparks(), SPARKS, SPARK_SECONDS, Vector2(0.15, 0.15), 1.7))
+
+
+func handle(event: Dictionary) -> void:
+	if event["type"] != "plane_left":
+		return
+	for flight: Dictionary in _airport.sim.flights():
+		if flight["id"] == event["flight"] and Fields.whole(flight, "lost") == 0:
+			wave_off(Fields.whole(event, "stand"), Fields.whole(flight, "id"))
 
 
 ## A plane left and nothing of it stayed behind. A joy that comes every few seconds is litter, so
@@ -74,17 +84,18 @@ func is_showing() -> bool:
 	return _show_left > 0.0
 
 
-## `delta` in real seconds: the show goes on while the airport sleeps. `window` is what the player
-## sees of the ground: the fireworks come to the camera, the camera does not go to them.
-func move(delta: float, window: Rect2) -> void:
-	_until_pop = maxf(_until_pop - delta, 0.0)
+## In real seconds: the show goes on while the airport sleeps. The fireworks come to the camera, the
+## camera does not go to them.
+func move(moment: ViewMoment) -> void:
+	_until_pop = maxf(_until_pop - moment.delta, 0.0)
 	if _show_left <= 0.0:
 		return
-	_show_left -= delta
-	_until_rocket -= delta
+	_show_left -= moment.delta
+	_until_rocket -= moment.delta
 	if _until_rocket > 0.0:
 		return
 	_until_rocket = ROCKET_EVERY / (CALM_SHARE if Juice.reduced_motion else 1.0)
+	var window: Rect2 = _rig.window()
 	var flight: int = randi() % _airport.flight_defs.size()
 	var side: float = randf_range(0.15, 0.85)
 	var across: float = window.position.x + window.size.x * side

@@ -1,5 +1,5 @@
 class_name GateBoardView
-extends Node3D
+extends ViewLayer
 ## A lit board over every gate: which flight loads here now or next, by color, symbol and code, and
 ## how much of it is on board. Pale until the gate opens. At night a second plate says how many bags
 ## a minute have to get there tomorrow. A gate on land that is not bought says that it is closed.
@@ -40,16 +40,15 @@ var _turn: Turn = Turn.take()
 var _closed: PackedByteArray = PackedByteArray()
 
 
-func set_up(airport: Airport) -> void:
-	_airport = airport
-	for stand: int in airport.stand_count():
-		_boards.append(_new_board(airport.chute_cell(stand)))
-	airport.books_changed.connect(_forget_land)
+func set_up(stage: ViewStage) -> void:
+	_airport = stage.airport
+	for stand: int in _airport.stand_count():
+		_boards.append(_new_board(_airport.chute_cell(stand)))
 	refresh()
 
 
-func move(delta: float) -> void:
-	if _turn.is_due(delta):
+func move(moment: ViewMoment) -> void:
+	if _turn.is_due(moment.delta):
 		refresh()
 
 
@@ -119,7 +118,8 @@ func _show_load(board: Board, load: Dictionary) -> void:
 	board.words.text = text
 
 
-func _forget_land() -> void:
+## Land may have been bought.
+func refresh_books() -> void:
 	_closed.clear()
 
 

@@ -1,5 +1,5 @@
 class_name FlightMarks
-extends Node3D
+extends ViewLayer
 ## Shows where the bags of one flight come down and which gate they belong to, while the player
 ## points at it on the board.
 
@@ -10,8 +10,8 @@ var _gate: Marker = Marker.new()
 var _offer: Marker = Marker.new()
 
 
-func set_up(airport: Airport) -> void:
-	_airport = airport
+func set_up(stage: ViewStage) -> void:
+	_airport = stage.airport
 	add_child(_hall)
 	add_child(_gate)
 	add_child(_offer)

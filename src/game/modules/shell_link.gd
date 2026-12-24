@@ -52,7 +52,6 @@ func join(new_game: Game) -> void:
 	_join_stage()
 	_port.page_wanted.connect(_on_page_wanted)
 	_shell.wheel.tool_chosen.connect(_take_tool)
-	game.airport.books_changed.connect(_shell.refresh)
 
 
 ## Fills the panels that ask for more than the port.
