@@ -64,3 +64,30 @@ func test_every_side_has_its_bus() -> void:
 	for places: Dictionary in [SoundBuses.MACHINE_PLACES, SoundBuses.SIGNAL_PLACES]:
 		for bus: StringName in places.values():
 			assert_int(AudioServer.get_bus_index(bus)).is_greater(0)
+
+
+func test_mono_gives_both_ears_the_same() -> void:
+	var capture: AudioEffectCapture = AudioEffectCapture.new()
+	capture.buffer_length = 2.0
+	AudioServer.add_bus_effect(0, capture)
+	assert_float(await _difference(capture)).is_greater(0.001)
+	SoundBuses.set_switch(SoundBuses.MONO, true)
+	await get_tree().create_timer(0.3).timeout
+	assert_float(await _difference(capture)).is_equal_approx(0.0, 0.00001)
+	SoundBuses.set_switch(SoundBuses.MONO, false)
+	AudioServer.remove_bus_effect(0, AudioServer.get_bus_effect_count(0) - 1)
+
+
+## How far left and right are apart at most while something heavy moves on the left.
+func _difference(capture: AudioEffectCapture) -> float:
+	capture.clear_buffer()
+	var cue: SoundCue = SoundCue.create(&"load", SoundRule.Rank.MACHINE, 0.0).with(0.0, -0.9)
+	assert_bool(_pool.play(cue, _bank.pick(&"load"))).is_true()
+	await get_tree().create_timer(0.5).timeout
+	var most: float = 0.0
+	var loudest: float = 0.0
+	for frame: Vector2 in capture.get_buffer(capture.get_frames_available()):
+		most = maxf(most, absf(frame.x - frame.y))
+		loudest = maxf(loudest, absf(frame.x))
+	assert_float(loudest).is_greater(0.001)
+	return most

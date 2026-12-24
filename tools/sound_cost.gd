@@ -11,6 +11,7 @@ const RUSH: float = 184.0
 const LARGEST_BAND: String = "costa_mirage"
 const WARM_UP: int = 120
 const BUDGET_MSEC: float = 0.3
+const CHANGE_SECONDS: float = 4.0
 
 ## Seconds that are measured, from --sound-cost=60.
 var argument: String = "60"
@@ -40,6 +41,7 @@ func _ready() -> void:
 	game.view.pace.level = speed
 	_take_over()
 	await _measure(argument.to_float())
+	await _change_the_piece()
 	Save.store.delete_all()
 	await Audio.hush()
 	get_tree().quit(1 if _failed else 0)
@@ -103,6 +105,26 @@ func _measure(seconds: float) -> void:
 	print("COST frame %.2f median, %.2f p99" % [_at(frames, 0.5), _at(frames, 0.99)])
 	if total / count > BUDGET_MSEC:
 		_fail("the sound costs more than %.1f ms a frame" % BUDGET_MSEC)
+
+
+## Another piece is read from the disk and begins while the airport is busy.
+func _change_the_piece() -> void:
+	var worst: float = 0.0
+	var longest: float = 0.0
+	Audio.music.play(MusicPlan.Mood.BUILD)
+	var wanted: StringName = Audio.music.piece()
+	var left: float = CHANGE_SECONDS
+	while left > 0.0:
+		var start: int = Time.get_ticks_usec()
+		await get_tree().process_frame
+		var begin: int = Time.get_ticks_usec()
+		Audio.music.call(&"_process", get_process_delta_time())
+		worst = maxf(worst, _since(begin))
+		longest = maxf(longest, _since(start))
+		left -= get_process_delta_time()
+	if Audio.music.chart.piece != wanted:
+		_fail("%s has not begun" % wanted)
+	print("COST change of piece %.2f ms at worst, longest frame %.2f ms" % [worst, longest])
 
 
 func _remember(part: String, cost: float) -> void:
