@@ -24,6 +24,7 @@ var _port: Port
 var _is_ending: bool = false
 var _flaps: FlapText
 var _count: Label
+var _columns: HBoxContainer
 var _rows: Array[LossRow] = []
 var _pin: PlacePin
 var _note: TipNote
@@ -55,7 +56,7 @@ func _exit_tree() -> void:
 
 
 func _steps() -> Array[Callable]:
-	return [_build_head, _build_losses, _build_numbers, _build_medals, _build_tip]
+	return [_build_head, _build_losses, _build_contracts, _build_till, _build_medals, _build_tip]
 
 
 ## The day that ends the game or an airport is a good day, whatever else went wrong.
@@ -105,14 +106,17 @@ func _build_losses() -> void:
 		_items.append(Ui.label(list, more, &"PaperNote", false))
 
 
-func _build_numbers() -> void:
-	var columns: HBoxContainer = Ui.row(body, 40)
-	var left: VBoxContainer = Ui.column(columns, 4)
-	var right: VBoxContainer = Ui.column(columns, 4)
-	for column: VBoxContainer in [left, right]:
-		column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+func _build_contracts() -> void:
+	_columns = Ui.row(body, 40)
+	var left: VBoxContainer = Ui.column(_columns, 4)
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	left.size_flags_stretch_ratio = 1.35
 	_add_contracts(left)
+
+
+func _build_till() -> void:
+	var right: VBoxContainer = Ui.column(_columns, 4)
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_add_till(right)
 
 

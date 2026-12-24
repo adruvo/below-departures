@@ -5,7 +5,7 @@ MENU_PLAY,Play,Hrať
 MENU_CONTINUE,Continue,Pokračovať
 MENU_AIRPORTS,Airports,Letiská
 MENU_WHERE,"{airport}, day {day}","{airport}, deň {day}"
-MENU_ON_TIME,"{airport}, {percent}% on time yesterday","{airport}, včera načas {percent} %"
+MENU_ON_TIME,"{airport}, {percent}% on time yesterday","{airport}, včera načas {percent}%"
 SIGNED_NEW,new,nová
 NEW_GAME_TITLE,Start this career over?,Začať túto kariéru odznova?
 NEW_GAME_TEXT,All your airports start again from day one. Your blueprints stay.,Všetky letiská začnú znova od prvého dňa. Plány ostanú.
@@ -157,7 +157,7 @@ MEDAL_COMPACT,Compact,Úsporne
 MEDAL_ENERGY,Energy,Energia
 CONTRACTS_TITLE,Who flies from here tomorrow?,Kto odtiaľto zajtra poletí?
 CONTRACTS_TEXT,"One a night. It pays every day it is on target, the stamp comes once.","Jedna za noc. Platí každý deň, keď ju splníš, pečiatku dostaneš raz."
-CONTRACTS_TARGET,{percent}% on time,{percent} % včas
+CONTRACTS_TARGET,{percent}% on time,{percent}% včas
 CONTRACTS_SKIP,Not tonight,Dnes nie
 UNLOCK_TITLE,Spend a stamp,Minúť pečiatku
 UNLOCK_TEXT,Pick one. The others come back another night.,Vyber jedno. Ostatné sa vrátia inokedy.
@@ -787,7 +787,7 @@ BLUEPRINTS_SHARE,Copy as a code,Skopírovať ako kód
 BLUEPRINTS_DROP,Throw away,Zahodiť
 ENDLESS_TEXT,"Stay, and the world grows a little after every good day.",Zostaň a svet po každom dobrom dni o kúsok narastie.
 ENDLESS_BEGIN,Stay open for good,Zostať otvorení navždy
-ENDLESS_NOW,The world has grown by {growth}%. Best day: {record} bags.,Svet narástol o {growth} %. Najlepší deň: {record} kufrov.
+ENDLESS_NOW,The world has grown by {growth}%. Best day: {record} bags.,Svet narástol o {growth}%. Najlepší deň: {record} kufrov.
 REPORT_RECORD,Most bags on a good day,Najviac kufrov za dobrý deň
 REPORT_GROWTH,Bags more than in the beginning,Kufrov viac než na začiatku
 DEMO_TITLE,That was the first day up here,To bol prvý deň tu hore
@@ -1079,7 +1079,7 @@ REPORT_SHOW,Show me,Ukáž
 REPORT_TILL,Till,Pokladnica
 REPORT_TONIGHT,Tonight,Dnes večer
 REPORT_TAKE,Take one,Vziať jeden
-REPORT_OF,of {percent}%,z {percent} %
+REPORT_OF,of {percent}%,z {percent}%
 LETTER_BAGS,Bags,Kufre
 LETTER_LEAVES,Leaves,Odlet
 LETTER_HALLS,From,Odkiaľ
