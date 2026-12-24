@@ -63,7 +63,10 @@ func test_solutions_of_an_older_edition_give_way() -> void:
 
 func test_a_file_changed_by_hand_harms_nobody() -> void:
 	var broken: Array = [
-		3, {}, {"code": "a"}, {"code": "a", "numbers": [1, "x", 3], "edition": 7},
+		3,
+		{},
+		{"code": "a"},
+		{"code": "a", "numbers": [1, "x", 3], "edition": 7},
 		{"code": "a", "numbers": [1, 2], "edition": 7}
 	]
 	for entry: Variant in [4, {"solutions": 3}, {"solutions": broken, "edition": "x"}]:

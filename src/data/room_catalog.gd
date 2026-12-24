@@ -15,12 +15,14 @@ static var _answers: Dictionary = {}
 ## Each {needs, solved, boards}, see native/sim/src/content/board.rs. Not to be changed.
 static func drawers() -> Array[Dictionary]:
 	if _drawers.is_empty():
-		_drawers.assign(ContentFiles.parsed(FILE)["drawers"])
+		var all: Array = ContentFiles.parsed(FILE)["drawers"]
+		_drawers.assign(all)
 	return _drawers
 
 
 static func boards(drawer: int) -> PackedStringArray:
-	return PackedStringArray(drawers()[drawer]["boards"])
+	var all: Array = drawers()[drawer]["boards"]
+	return PackedStringArray(all)
 
 
 ## The drawer a board lies in, -1 when there is no such board.
@@ -46,8 +48,9 @@ static func number_of(board: String) -> int:
 static func answers(board: String) -> Array[Dictionary]:
 	if _answers.is_empty():
 		_answers = ContentFiles.parsed(ANSWERS)
+	var known: Array = _answers.get(board, [])
 	var found: Array[Dictionary] = []
-	found.assign(_answers.get(board, []))
+	found.assign(known)
 	return found
 
 

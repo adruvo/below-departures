@@ -1,8 +1,8 @@
 class_name ScoreJury
 extends Node
-## Looks at the best of a leaderboard before anybody sees them: the plan that came with a score is played
-## again, and a score it does not earn is left out. One after the other, beside the game. `DailyJury`
-## and `BoardJury` say what was played.
+## Looks at the best of a leaderboard before anybody sees them: the plan that came with a score is
+## played again, and a score it does not earn is left out. One after the other, beside the game.
+## `DailyJury` and `BoardJury` say what was played.
 
 ## The rows that hold so far, with their own ranks. `is_over` when nothing is left to look at.
 signal judged(rows: Array[Dictionary], refused: int, is_over: bool)
@@ -24,7 +24,8 @@ var _refused: int = 0
 var _is_busy: bool = false
 
 
-## `content` has read what was played, `score` is the place of the score in the list of the scenario.
+## `content` has read what was played, `score` is the place of the score among those of the
+## scenario.
 func _preside(content: SimWorld, scenario: String, deal: int, score: int) -> void:
 	sim = content
 	_scenario = scenario

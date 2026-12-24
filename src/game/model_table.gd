@@ -91,7 +91,9 @@ func ask_what_is_wrong(data: Dictionary) -> PackedStringArray:
 	if now().is_silent:
 		RoomProfile.mark_told(data, board)
 	var answers: PackedStringArray = []
-	var wrong: Array = airport.sim.damages() if now().is_over else airport.sim.faults()
+	var wrong: Array = airport.sim.faults()
+	if now().is_over:
+		wrong = Fields.list(Fields.group(airport.sim.books(), "report"), "damages")
 	for why: Dictionary in wrong:
 		var answer: String = CauseText.title(airport, why)
 		if not answers.has(answer):

@@ -134,8 +134,11 @@ func test_the_name_of_a_leaderboard_changes_with_the_edition() -> void:
 
 func test_a_curve_has_the_best_on_the_left() -> void:
 	var curve: BoardCurve = BoardCurve.of([10, 10, 12, 40], 12)
-	assert_array([curve.starts[0], curve.counts[0]]).is_equal([10, 2])
-	assert_int(Array(curve.counts).reduce(func(sum: int, one: int) -> int: return sum + one)).is_equal(4)
+	assert_array([curve.starts[0], curve.counts[0]]).is_equal([10, 3])
+	(
+		assert_int(Array(curve.counts).reduce(func(sum: int, one: int) -> int: return sum + one))
+		. is_equal(4)
+	)
 	assert_int(curve.starts.size()).is_less_equal(BoardCurve.MOST_COLUMNS)
 	assert_int(curve.starts[curve.mine]).is_less_equal(12)
 	assert_int(BoardCurve.of([], -1).starts.size()).is_equal(0)

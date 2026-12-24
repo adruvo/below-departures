@@ -15,8 +15,11 @@ static func solutions(data: Dictionary, board: String) -> Array[Dictionary]:
 	if stored is Array:
 		var items: Array = stored
 		for item: Variant in items:
-			if item is Dictionary and _is_whole(item):
-				kept.append(item)
+			if not item is Dictionary:
+				continue
+			var solution: Dictionary = item
+			if _is_whole(solution):
+				kept.append(solution)
 	return kept
 
 
@@ -103,7 +106,8 @@ static func missing(data: Dictionary, drawer: int) -> int:
 
 
 static func numbers_of(solution: Dictionary) -> PackedInt32Array:
-	return PackedInt32Array(solution["numbers"])
+	var numbers: Array = solution["numbers"]
+	return PackedInt32Array(numbers)
 
 
 static func edition_of(solution: Dictionary) -> int:
@@ -136,7 +140,10 @@ static func _best_of(all: Array[Dictionary], number: int, newest: int) -> Dictio
 
 static func _newest(data: Dictionary, board: String) -> int:
 	var edition: Variant = _entry(data, board).get("edition")
-	return int(edition) if edition is float or edition is int else 0
+	if edition is float or edition is int:
+		var number: float = edition
+		return int(number)
+	return 0
 
 
 static func _rank(solution: Dictionary, number: int, newest: int) -> Array[int]:

@@ -5,7 +5,8 @@ extends RefCounted
 
 signal arrived(board: String, rows: Array[Dictionary])
 
-## Steam.LEADERBOARD_SORT_METHOD_ASCENDING, ..._DESCENDING and Steam.LEADERBOARD_DISPLAY_TYPE_NUMERIC
+## Steam.LEADERBOARD_SORT_METHOD_ASCENDING, ..._DESCENDING and
+## Steam.LEADERBOARD_DISPLAY_TYPE_NUMERIC
 const LEAST_FIRST: int = 1
 const MOST_FIRST: int = 2
 const AS_NUMBER: int = 1
