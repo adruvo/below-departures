@@ -22,7 +22,8 @@ func _build() -> void:
 	var groups: Array = Fields.list(_airport.map, "unlocks")
 	var first: ChoiceCard = null
 	for group: int in _airport.sim.unlock_choices():
-		var parts: Array = groups[group]
+		var sold: Dictionary = groups[group]
+		var parts: Array = Fields.list(sold, "parts")
 		var card: ChoiceCard = _add_card(row, group, parts)
 		if first == null:
 			first = card

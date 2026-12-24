@@ -79,7 +79,7 @@ fn each_contract_can_be_met_alone(airport: &str, purse: u32, is_meant: fn(&Contr
         content.airport.works.clear();
         content.airport.parts.extend(content.airport.most.keys());
         content.airport.most.clear();
-        let unlocks = content.airport.unlocks.concat();
+        let unlocks = content.airport.unlocks.iter().flat_map(|unlock| unlock.parts.clone());
         content.airport.parts.extend(unlocks);
         let career = bot::play(Arc::new(content), 1, None, Mind::Open, 1);
         let report = &career.reports[0];

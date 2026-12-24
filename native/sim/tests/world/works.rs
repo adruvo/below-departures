@@ -88,7 +88,12 @@ fn a_machine_there_is_only_one_of_can_be_bought() {
 fn the_radar_and_the_crew_give_time() {
     let gives = [("radar", Gives::Radar { seconds: 5 }), ("crew", Gives::Crew { seconds: 6 })];
     let mut content = with(gives.to_vec());
-    content.airport.sources.push(Opening { cell: Cell::new(12, 0), dir: Dir::South, hatch: true });
+    content.airport.sources.push(Opening {
+        id: "wing".into(),
+        cell: Cell::new(12, 0),
+        dir: Dir::South,
+        hatch: true,
+    });
     let source = content.airport.sources.len() as u8 - 1;
     let ph = flight(&mut content, "PH");
     ph.announce = Some(10);
@@ -110,10 +115,11 @@ fn gifts_come_before_the_first_morning() {
     let mut content = with(vec![("crane", Gives::Machine { part: PartKind::Tower })]);
     content.airport.head_start = Some("crane".into());
     content.airport.parcels[0].area = Area { x: 0, y: 0, w: 20, h: 13 };
-    content
-        .airport
-        .parcels
-        .push(sim::content::Parcel { area: Area { x: 20, y: 0, w: 10, h: 13 }, cost: 900 });
+    content.airport.parcels.push(sim::content::Parcel {
+        id: "yard".into(),
+        area: Area { x: 20, y: 0, w: 10, h: 13 },
+        cost: 900,
+    });
     content.airport.most.insert(PartKind::Tower, 0);
     let mut table = Table::new(content);
     let take = |gift| Command::Take { gift };
@@ -153,7 +159,12 @@ fn only_a_finished_airport_pays_for_the_next_one() {
 #[test]
 fn a_new_gate_brings_the_airline_that_waited_for_it() {
     let mut content = with(vec![("pier", Gives::Stand { stand: 5 })]);
-    content.airport.stands.push(Opening { cell: Cell::new(3, 0), dir: Dir::North, hatch: false });
+    content.airport.stands.push(Opening {
+        id: "new".into(),
+        cell: Cell::new(3, 0),
+        dir: Dir::North,
+        hatch: false,
+    });
     let code = content.airport.flights.last().unwrap().code.clone();
     flight(&mut content, &code).stand = 5;
     let mut great = content.airport.contracts[0].clone();

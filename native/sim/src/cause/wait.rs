@@ -8,6 +8,7 @@ use super::Cause;
 use crate::bag::BagId;
 use crate::grid::Cell;
 use crate::refs::{Ref, Refs};
+use crate::save::by_number;
 
 /// So many different things are remembered per bag, the longest ones.
 const MOST: usize = 4;
@@ -128,6 +129,11 @@ impl Holdups {
         &mut self.halls[hall]
     }
 
+    /// The halls have other numbers now.
+    pub(crate) fn move_halls(&mut self, numbers: &[Option<u8>], count: usize) {
+        self.halls = by_number(std::mem::take(&mut self.halls), numbers, count);
+    }
+
     pub(crate) fn note(&mut self, spot: Spot, held: u8) {
         self.crowds.extend(spot.flight.filter(|flight| *flight != held));
     }
@@ -169,15 +175,20 @@ impl Queue {
 }
 
 impl Refs for Waits {
-    fn refs(&self, see: &mut impl FnMut(Ref)) {
-        self.all.iter().for_each(|wait| wait.spot.refs(see));
+    fn refs(&mut self, see: &mut impl FnMut(Ref) -> bool) -> bool {
+        self.all.retain_mut(|wait| wait.spot.refs(see));
+        true
     }
 }
 
 impl Refs for Holdups {
-    fn refs(&self, see: &mut impl FnMut(Ref)) {
-        let stops = self.halls.iter().flat_map(|queue| &queue.stops);
-        stops.for_each(|(spot, _)| spot.refs(see));
-        self.crowds.iter().for_each(|flight| see(Ref::Flight(*flight)));
+    fn refs(&mut self, see: &mut impl FnMut(Ref) -> bool) -> bool {
+        for queue in &mut self.halls {
+            queue.stops.retain_mut(|(spot, _)| spot.refs(see));
+        }
+        let crowds = std::mem::take(&mut self.crowds).into_iter();
+        let still = crowds.filter_map(|mut flight| see(Ref::Flight(&mut flight)).then_some(flight));
+        self.crowds = still.collect();
+        true
     }
 }

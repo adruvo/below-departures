@@ -33,13 +33,14 @@ func _saved_parts() -> Array:
 func test_a_blueprint_survives_the_save_file_and_the_code() -> void:
 	var parts: Array = _saved_parts()
 	assert_array(parts).is_not_empty()
-	var code: String = ShareCode.of_blueprint("puddleton", parts)
+	var code: String = ShareCode.of_blueprint(_airport, parts)
 	assert_str(code).starts_with(ShareCode.MARK)
 	var content: Dictionary = ShareCode.read(code, "blueprint")
 	assert_int(Fields.list(content, "parts").size()).is_equal(parts.size())
-	assert_int(_airport.sim.fit_parts("puddleton", parts).size()).is_equal(parts.size())
+	assert_int(_airport.sim.parts_for_here(code).size()).is_equal(parts.size())
 	# Elsewhere the parts stay, only rules about flights nobody knows there go.
-	assert_int(_airport.sim.fit_parts("meridian", parts).size()).is_equal(parts.size())
+	var elsewhere: Airport = Airport.open("meridian", 1)
+	assert_int(elsewhere.sim.parts_for_here(code).size()).is_equal(parts.size())
 
 
 func test_other_texts_say_what_is_wrong() -> void:
@@ -80,12 +81,12 @@ func test_a_plan_from_a_code_waits_among_the_blueprints() -> void:
 	var panel: BlueprintPanel = auto_free(BlueprintPanel.new())
 	add_child(panel)
 	panel.set_up(_airport)
-	var code: String = ShareCode.of_blueprint("puddleton", _saved_parts())
+	var code: String = ShareCode.of_blueprint(_airport, _saved_parts())
 	panel._on_code(code, ShareCode.read(code, "blueprint"))
 	var saved: Array[Dictionary] = SaveProfile.blueprints(Save.data)
 	assert_int(saved.size()).is_equal(1)
-	assert_str(saved[0]["airport"]).is_equal("puddleton")
+	assert_str(saved[0]["code"]).is_equal(code)
 	var taken: Array = []
 	panel.taken.connect(func(parts: Array) -> void: taken.assign(parts))
-	panel._take(saved[0])
+	panel._take(code)
 	assert_int(taken.size()).is_equal(_saved_parts().size())

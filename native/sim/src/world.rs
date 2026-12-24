@@ -5,24 +5,24 @@ use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
 
-use crate::bag::{Bag, BagId, Bags, Harm, Nature, Screening};
+use crate::bag::{BagId, Bags};
 use crate::campaign::Books;
 use crate::cause::{Gone, Holdups, Knowledge};
 use crate::command::{Command, CommandError};
 use crate::content::Content;
-use crate::event::{Event, Loss, Motion, MotionKind};
-use crate::flight::{Flights, GROUND_TICKS, Phase};
+use crate::event::{Event, Motion};
+use crate::flight::{Flights, Phase};
 use crate::flow::Flow;
 use crate::fuse::Fuse;
-use crate::heat::{Heat, SAMPLE_TICKS};
+use crate::heat::Heat;
 use crate::history::{Direction, History};
 use crate::layout::Layout;
-use crate::line::{LineId, NO_LINE};
+use crate::line::LineId;
 use crate::network::{Loose, Network};
-use crate::node::PATIENCE_TICKS;
-use crate::part::{Config, OUT_FRONT, PartId, PartKind, PartSpec};
+use crate::part::{Config, PartId, PartKind, PartSpec};
 use crate::replay::Logged;
 use crate::report::Report;
+use crate::save::Settled;
 use crate::trouble::{Failing, Trouble};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -36,6 +36,8 @@ pub enum Time {
 #[derive(Clone, Debug)]
 pub struct World {
     pub content: Arc<Content>,
+    /// Of the content, see [`Content::revision`].
+    pub(crate) revision: u32,
     pub seed: u64,
     /// Ticks since the run started. The tick of the day is `flights.now`.
     pub clock: u32,
@@ -58,14 +60,16 @@ pub struct World {
     pub(crate) history: History,
     /// Every order since the last morning.
     pub(crate) log: Vec<Logged>,
-    sources: Vec<PartId>,
+    /// What came back when it was loaded into a game that has changed.
+    pub settled: Option<Settled>,
+    pub(crate) sources: Vec<PartId>,
     pub(crate) events: Vec<Event>,
     /// What is wrong with the plan, until it changes.
     pub(crate) knowledge: Option<Knowledge>,
     /// See [`Flow::gone`] and [`Flow::refused`].
     pub(crate) gone: Vec<Gone>,
     pub(crate) refused: Vec<(BagId, LineId, u32)>,
-    motions: Vec<Motion>,
+    pub(crate) motions: Vec<Motion>,
 }
 
 impl World {
@@ -92,6 +96,7 @@ impl World {
             layout.place(fixed(PartKind::Chute, opening, id));
         }
         Self {
+            revision: content.revision(),
             seed,
             clock: 0,
             time: Time::Night,
@@ -107,6 +112,7 @@ impl World {
             failing: None,
             history: History::default(),
             log: Vec::new(),
+            settled: None,
             sources,
             events: Vec::new(),
             knowledge: None,
@@ -125,15 +131,6 @@ impl World {
         self.network.dissolve(&mut self.layout, &parts, &mut loose);
         let homeless = self.network.assemble(&mut self.layout, &self.bags, &self.content, loose);
         self.send_back(homeless);
-    }
-
-    /// Bags that lost their belt start again at their check-in hall, first in the queue.
-    pub(crate) fn send_back(&mut self, mut bags: Vec<BagId>) {
-        bags.sort_unstable_by_key(|id| std::cmp::Reverse(self.bags.get(*id).serial));
-        for id in bags {
-            let source = self.bags.get(id).source as usize;
-            self.queues[source].push_front(id);
-        }
     }
 
     /// Applies a command, or says why not and changes nothing.
@@ -302,110 +299,6 @@ impl World {
         }
     }
 
-    fn announce(&mut self) {
-        let now = self.flights.now;
-        // From now on it is the only gate of that flight that counts.
-        if self.flights.active().any(|(_, flight)| flight.announced > 0 && now == flight.announced)
-        {
-            self.knowledge = None;
-        }
-        for (id, flight) in self.flights.active() {
-            let stand = flight.stand;
-            if flight.announced > 0 && now == flight.announced {
-                self.events.push(Event::GateCalled { flight: id, stand });
-            }
-            if now == flight.open.saturating_sub(GROUND_TICKS) {
-                self.events.push(Event::PlaneArrived { flight: id, stand });
-            }
-            if now == flight.open {
-                self.events.push(Event::ChuteOpened { flight: id, stand });
-            }
-            if now == flight.close {
-                self.events.push(Event::ChuteClosed {
-                    flight: id,
-                    stand,
-                    loaded: flight.loaded,
-                    planned: flight.arrivals.len() as u32,
-                });
-            }
-            if now == flight.close + GROUND_TICKS {
-                self.events.push(Event::PlaneLeft { flight: id, stand });
-            }
-        }
-    }
-
-    /// New bags join the queue of their hall, and each hall sends one down when it has room.
-    fn check_in(&mut self) {
-        let now = self.flights.now;
-        for id in 0..self.flights.list.len() {
-            let flight = &mut self.flights.list[id];
-            while flight.active
-                && let Some(arrival) = flight.arrivals.get(flight.next)
-                && arrival.tick <= now
-            {
-                let length = self.content.bag(arrival.kind).length;
-                let source = arrival.source;
-                let is_transfer = self.content.airport.sources[usize::from(source)].hatch;
-                let bag = Bag {
-                    priority: arrival.priority,
-                    flagged: arrival.flagged,
-                    team: arrival.team,
-                    born: now,
-                    screening: if is_transfer { Screening::Cleared } else { Screening::Unscreened },
-                    ..Bag::new(arrival.kind, id as u8, source, length)
-                };
-                flight.next += 1;
-                self.queues[usize::from(source)].push_back(self.bags.check_in(bag));
-            }
-        }
-        for (source, queue) in self.queues.iter_mut().enumerate() {
-            let part = self.layout.part(self.sources[source]);
-            let line = part.lines[OUT_FRONT];
-            let Some(first) = queue.front().copied().filter(|_| line != NO_LINE) else { continue };
-            let line = self.network.line_mut(line);
-            if line.tail() >= 0 {
-                queue.pop_front();
-                let bag = self.bags.get(first);
-                let nature = self.content.bag(bag.kind).nature;
-                line.push(first, bag.length, 0, nature);
-                self.heat.count(&self.layout, line);
-                let cell = part.spec.cell;
-                self.motions.push(Motion { cell, what: MotionKind::CheckedIn });
-                let can_go_wrong = self.books.can_go_wrong(&self.content, nature);
-                if can_go_wrong && self.books.today.special.insert(bag.kind) {
-                    self.events.push(Event::SpecialBag { bag: bag.kind, cell });
-                }
-            }
-        }
-    }
-
-    /// Animals that stand where the floor is cold lose their patience. Every line is looked at
-    /// once in [`SAMPLE_TICKS`], like for the heat map.
-    fn watch_animals(&mut self) {
-        let first = self.clock as usize % SAMPLE_TICKS;
-        for id in self.network.order.iter().skip(first).step_by(SAMPLE_TICKS) {
-            let line = self.network.line(*id);
-            if line.animals == 0 {
-                continue;
-            }
-            for (item, front) in line.fronts().take(line.standing) {
-                let cell = line.lane_at(front - 1).cell;
-                if item.nature != Nature::Alive || self.layout.is_warm(cell) {
-                    continue;
-                }
-                let bag = self.bags.get_mut(item.bag);
-                bag.cold += SAMPLE_TICKS as u32;
-                if bag.cold >= PATIENCE_TICKS && bag.harm.is_none() {
-                    let at = self.flights.now;
-                    bag.harm = Some(Harm { reason: Loss::Upset, cell, at });
-                    let (flight, reason) = (bag.flight, Loss::Upset);
-                    self.events.push(Event::Harmed { flight, reason, cell });
-                    self.motions.push(Motion { cell, what: MotionKind::Harmed });
-                }
-            }
-        }
-    }
-
     /// Cells covered by the player's parts.
     pub fn tiles(&self) -> u32 {
         self.layout
@@ -433,11 +326,6 @@ impl World {
 
     pub fn drain_motions(&mut self) -> Vec<Motion> {
         std::mem::take(&mut self.motions)
-    }
-
-    /// Line that starts at a check-in opening.
-    pub fn source_line(&self, source: usize) -> LineId {
-        self.layout.part(self.sources[source]).lines[OUT_FRONT]
     }
 }
 

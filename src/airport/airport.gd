@@ -30,7 +30,7 @@ static var refusal: String = ""
 
 var id: String
 var sim: SimWorld = SimWorld.new()
-## Content of the airport file.
+## The airport as the rules know it, see sim.map.
 var map: Dictionary
 var size: Vector2i
 ## 1, or 2 with a deck above the floor.
@@ -78,9 +78,9 @@ static func daily_id(date: int) -> String:
 static func open_daily(date: int, saved: String = "") -> Airport:
 	var airport: Airport = _bare(daily_id(date))
 	airport.sim.plan_daily(date)
+	airport.map = airport.sim.map()
 	if not airport._begin(date, saved):
 		return null
-	airport.map["goal"] = airport.sim.goal()
 	# What stands for years is not built for one day.
 	airport.map["works"] = []
 	airport.refresh_look()
@@ -90,14 +90,8 @@ static func open_daily(date: int, saved: String = "") -> Airport:
 ## Builds the machine of a code of this airport in an empty hall, as much of it as can be paid, and
 ## sends every flight to the gate it had.
 func rebuild(code: String) -> void:
-	var content: Dictionary = ShareCode.read(code, "airport")
-	if content.has("problem") or content["airport"] != id:
-		return
-	for gate: Array in Fields.list(content, "gates"):
-		var flight: int = flight_index(str(gate[0]))
-		order({"do": "move_flight", "flight": flight, "stand": gate[1]})
-	var parts: Array = sim.affordable(Fields.list(content, "parts"))
-	order({"do": "edit", "remove": [], "place": parts})
+	for command: Dictionary in sim.orders_of(code):
+		order(command)
 
 
 ## Somebody's airport from its code, or null when it cannot be opened.
@@ -329,7 +323,7 @@ func _pass_on_events() -> void:
 
 
 func _read_map() -> void:
-	map = ContentFiles.parsed("airports/%s.json" % id)
+	map = sim.map()
 	airlines = ContentFiles.parsed("airlines.json")
 	size = Fields.cell(map, "size")
 	if map.has("floors"):

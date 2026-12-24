@@ -18,7 +18,8 @@ var _cancel: Button
 var _done: bool = false
 
 
-## All texts are translation keys or plain text.
+## All texts are translation keys or plain text. Without a `cancel_text` there is nothing
+## to decide, only something to read.
 static func create(
 	title: String, message: String, confirm_text: String, cancel_text: String = "COMMON_CANCEL"
 ) -> ConfirmDialog:
@@ -63,12 +64,13 @@ func _ready() -> void:
 	buttons.add_theme_constant_override("separation", 20)
 	column.add_child(buttons)
 	_cancel = _button(_cancel_text, false)
+	_cancel.visible = not _cancel_text.is_empty()
 	buttons.add_child(_cancel)
 	_confirm = _button(_confirm_text, true)
 	buttons.add_child(_confirm)
 	_cancel.pressed.connect(_finish.bind(false))
 	_confirm.pressed.connect(_finish.bind(true))
-	UiOverlay.focus(_cancel)
+	UiOverlay.focus(_cancel if _cancel.visible else _confirm)
 	Juice.fade_in(self, 0.14)
 	await get_tree().process_frame
 	_panel.pivot_offset = _panel.size * 0.5

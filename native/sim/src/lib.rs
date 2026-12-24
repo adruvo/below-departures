@@ -6,6 +6,7 @@
 //!
 //! The flow of a tick is in [`world::World::step`], the movement of bags in [`flow`].
 
+mod animals;
 pub mod audit;
 pub mod bag;
 pub mod batch;
@@ -15,6 +16,7 @@ pub mod command;
 pub mod content;
 pub mod daily;
 mod day;
+mod desks;
 pub mod edit;
 pub mod endless;
 pub mod event;
@@ -32,7 +34,6 @@ pub mod line;
 pub mod models;
 pub mod network;
 pub mod node;
-mod old_save;
 pub mod part;
 pub mod planner;
 pub mod rates;
@@ -43,7 +44,6 @@ pub mod ring;
 pub mod rng;
 pub mod rule;
 pub mod save;
-mod save_check;
 pub mod shape;
 pub mod share;
 pub mod snapshot;

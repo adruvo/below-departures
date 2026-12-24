@@ -179,10 +179,11 @@ fn a_gate_on_land_that_is_not_bought() {
     let mut content = bare();
     let height = content.airport.size.1;
     content.airport.parcels[0].area.w = 12;
-    content
-        .airport
-        .parcels
-        .push(sim::content::Parcel { area: Area { x: 12, y: 0, w: 20, h: height }, cost: 900 });
+    content.airport.parcels.push(sim::content::Parcel {
+        id: "yard".into(),
+        area: Area { x: 12, y: 0, w: 20, h: height },
+        cost: 900,
+    });
     let mut table = Table::new(content);
     table.belts(BELT, &[(1, 5), (8, 5), (8, 1)]);
     assert_worst(table, Cause::GateClosed, (16, 0), &["GG"]);

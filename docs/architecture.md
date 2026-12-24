@@ -48,9 +48,12 @@ and commands give the same day, on every machine.
 | `tip` | the one thing worth improving, for the night report |
 | `rates` | bags a minute of every part, what tomorrow asks of every hall and gate |
 | `works` | extensions, one-off machines, liveries: what money buys beside parts |
+| `desks`, `animals` | how bags come down and what the board announces; who freezes in a crate |
 | `heat`, `audit` | where bags stand; proof that none is lost or doubled |
 | `snapshot`, `batch`, `models` | buffers for MultiMesh: bags, trays, belts, parts |
-| `save`, `old_save`, `replay`, `rng`, `content`, `units` | files, seeds, constants |
+| `save/` | what a save holds, whether it can be played, what becomes of it in a changed game |
+| `refs` | everything that points to a flight, a stand, a hall, land or an unlock |
+| `content/`, `replay`, `rng`, `units` | game data and its mistakes, names, seeds, constants |
 
 **Lines.** Belts that follow each other are one line. A line keeps its bags front to back with the
 gaps between them. Bags that ride need no work at all, only the first one and those that close up
@@ -80,10 +83,20 @@ hall leads to, as long as it lies in the same pier, else the one of the timetabl
 **Events and motions.** Events matter to the books (delivered, lost, plane left, day ended). Motions
 matter only to eyes and ears (a bag was read, an arm pushed) and carry a cell and a kind.
 
-**Saves.** A save holds the whole airport with a version. `save_check` looks at everything a day is reckoned with
+**Names and numbers.** See [below](#names-and-numbers). `content/names` turns one into the other, `refs` is the only
+place that knows where a number is kept.
+
+**Saves.** A save holds the whole airport with a version, the names its numbers stood for, and the `revision` of the
+content it was made with (a checksum, nobody has to raise it). `save/check` looks at everything a day is reckoned with
 before anything is built, and `audit` counts the bags afterwards: a file is refused with a reason (`LoadError`) or
-it can be played. Saves from before the floors of milestone 2 keep the career: `old_save` pays the old machine back
-and starts at the night before the saved day.
+it can be played.
+
+When the content is another one now, `save/settle` gives every number the place its name has today and pays back what the
+game has no more: parts and land in money, unlocks in stamps. As long as every bag keeps its place the day goes on.
+If not (a pillar where a belt stands, a flight that is gone) the day begins again with the machine as far as it can
+stand. `World.settled` says what came back, `Rescue.tell_about_changes` tells the player. A schedule of the day is refused
+(`outdated`): it is another day now. Saves of version 4 and older have no names; `save/numbers.json` keeps the lists of
+that time and never changes again.
 
 **Orders.** The save keeps every order since the last morning (`Logged`). The first day begins at an empty hall, so
 there they are a whole replay: the board of the schedule uses it, `daily::judge` plays the day of a stranger again and
@@ -137,6 +150,33 @@ asks: `can_...`. Those of today: `build(edit)`, `configure(cell, rule)`, `move_f
 `unlock(group)`, `buy_land(parcel)`, `build_work(work)`, `paint(livery)`, `pack(gift)`, `take(gift)`, `ask_for_help()`, `stay_open()`, `open_day()`,
 `undo()`, `redo()`. New with incidents: `decide(incident, choice)`, for a telephone call, a wish and a page of a story as well. Which of them exist
 in a mode is asked of the ruleset (`not_here`), a screen hides the button when `ScenarioNow` says so and decides nothing itself.
+
+## Names and numbers
+
+*For whoever writes content.* In every file things are called by name. Numbers exist only in a running world, and no file, save,
+code or order log on disk depends on the order of a list. So lists may be sorted, and new things may stand anywhere in them.
+
+| Thing | Its name | Where it is written |
+| --- | --- | --- |
+| airport | file name without `.json`, `id` in it | `"airport": "fogmoor"` |
+| flight | its two letters, `code` | `"flight": "MO"`; in a rule `{"by": "flight", "flights": ["MO", "PT"]}`; in a contract `"flights": ["MO"]` |
+| gate | `id` of the stand, `g1` to `g20` today | `"stand": "g3"`, `"gates": ["g1", "g3"]`, `"piers": [["g1", "g2"]]` |
+| hall, hatch | `id` of the source, `hall_1`, `hatch_1` | `"source": "hall_2"`, `"hall": "hall_1"` |
+| piece of land | `id`, `home`, `land_1` | by itself only |
+| unlock | `id` of the group, named after its first part | by itself only |
+| contract, building work, evening, wish, incident, story | `id`, lower case with `_` | `"contract": "first_fog"`, `"needs": "new_gate"` |
+
+- The word before a name says what it is the name of (`Names::number`), in any depth of a file. An evening that says
+  `{"flight": "MO", "stand": "g3"}` needs no code of its own for that: read it as a `serde_json::Value`, call
+  `Names::of(&airport).number(&mut value)`, and read its types with plain numbers after that. An unknown name is an error with the
+  name in it.
+- A name is unique in its list and is never used again for something else. What it stands for may move, change its price or
+  its colour. Whoever drops a name takes something away from players; it is paid back.
+- What a save keeps of an evening, a goal or an incident is the `id`, never the place in a list. A flight that only one evening
+  needs stands in the airport file like all the others; nobody sees it as long as no contract and no evening puts it on the board.
+- A new list of things that others point to gets a field in `Names` and a variant of `Ref`. Then saves and codes follow by
+  themselves.
+- `Airport.map` in Godot is the airport as the rules know it (`SimWorld.map`), with numbers. Only pictures read files themselves.
 
 ## The files of a player
 
@@ -393,7 +433,7 @@ it), `SignalDesk` (distances, one gong at a time) and `SoundBook`, which reads t
 A broken file is set aside and the backup used; a file of a newer version is never overwritten.
 `SaveMigrations` upgrades old versions step by step. `SaveProfile` is the only place that knows the
 keys: airports with day and medals; blueprints; seen hints. Since version 2 there are three careers: the one that is
-played lies open, the others wait on the "shelf" in the same shape. Since version 3 every airport has a file of its own.
+played lies open, the others wait on the "shelf" in the same shape. Since version 3 every airport has a file of its own, since version 4 blueprints are share codes.
 
 ## Platform
 

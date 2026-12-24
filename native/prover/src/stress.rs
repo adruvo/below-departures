@@ -36,7 +36,7 @@ pub fn world(content: &Content, blocks: i16) -> Result<World, CommandError> {
     let rows = (blocks + COLUMNS - 1) / COLUMNS;
     airport.size = (COLUMNS * WIDTH + 2, rows * HEIGHT + 4);
     let area = Area { x: 0, y: 0, w: airport.size.0, h: airport.size.1 };
-    airport.parcels = vec![Parcel { area, cost: 0 }];
+    airport.parcels = vec![Parcel { id: "home".into(), area, cost: 0 }];
     airport.solid.clear();
     airport.built.clear();
     airport.money = u32::MAX / 2;

@@ -16,6 +16,13 @@ fn parts_of(parts: &Array<Variant>) -> Vec<PartSpec> {
     from_variant(&parts.to_variant()).unwrap_or_default()
 }
 
+fn code_of(shared: Shared) -> GString {
+    if shared.parts().is_empty() {
+        return GString::new();
+    }
+    GString::from(shared.encode().as_str())
+}
+
 #[godot_api(secondary)]
 impl SimWorld {
     /// The airport that is played on a date, out of `airports`.
@@ -38,31 +45,26 @@ impl SimWorld {
         PackedByteArray::from(self.world().plan_of_day())
     }
 
-    /// Contracts that have to be on target on one day.
-    #[func]
-    fn goal(&self) -> i64 {
-        i64::from(self.world().content.airport.goal)
-    }
-
     /// The airport as a code for others.
     #[func]
     fn share_code(&self) -> GString {
         GString::from(self.world().share().encode().as_str())
     }
 
-    /// Some parts as a code, "" when they are no parts.
+    /// Parts of this airport as a code, "" when they are no parts.
     #[func]
-    fn blueprint_code(airport: GString, parts: Array<Variant>) -> GString {
-        let parts = parts_of(&parts);
-        if parts.is_empty() {
-            return GString::new();
-        }
-        let shared = Shared::Blueprint { airport: airport.to_string(), parts };
-        GString::from(shared.encode().as_str())
+    fn blueprint_code(&self, parts: Array<Variant>) -> GString {
+        code_of(Shared::blueprint(&self.world().content, parts_of(&parts)))
     }
 
-    /// What a code holds: `is`, `airport`, `parts` and more, see `sim::share::Shared`. With
-    /// `problem` alone when it cannot be used.
+    /// The same for parts as profiles kept them before version 4.
+    #[func]
+    fn old_blueprint_code(airport: GString, parts: Array<Variant>) -> GString {
+        code_of(Shared::old_blueprint(&airport.to_string(), parts_of(&parts)))
+    }
+
+    /// What a code holds: `is`, `airport`, `parts` and more, see `sim::share::Shared`. Its numbers mean
+    /// something in the code only. With `problem` alone when it cannot be used.
     #[func]
     fn read_code(code: GString) -> VarDictionary {
         match Shared::decode(&code.to_string()) {
@@ -91,16 +93,19 @@ impl SimWorld {
         }
     }
 
-    /// The longest start of a list of parts that can stand here and be paid.
+    /// The parts of a code as they can stand here.
     #[func]
-    fn affordable(&self, parts: Array<Variant>) -> Array<Variant> {
-        self.world().affordable(parts_of(&parts)).iter().map(to_variant).collect()
+    fn parts_for_here(&self, code: GString) -> Array<Variant> {
+        let shared = Shared::decode(&code.to_string());
+        let parts = shared.map(|shared| self.world().fit_parts(shared)).unwrap_or_default();
+        parts.iter().map(to_variant).collect()
     }
 
-    /// Parts copied at some airport as they can stand here.
+    /// Orders that build the machine of a code of this airport, as much of it as can be paid.
     #[func]
-    fn fit_parts(&self, airport: GString, parts: Array<Variant>) -> Array<Variant> {
-        let parts = self.world().fit_parts(&airport.to_string(), parts_of(&parts));
-        parts.iter().map(to_variant).collect()
+    fn orders_of(&self, code: GString) -> Array<Variant> {
+        let shared = Shared::decode(&code.to_string());
+        let orders = shared.map(|shared| self.world().orders_of(shared)).unwrap_or_default();
+        orders.iter().map(to_variant).collect()
     }
 }

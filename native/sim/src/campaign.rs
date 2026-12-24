@@ -126,6 +126,17 @@ impl Books {
         }
     }
 
+    /// Every kind of part the player may build.
+    pub(crate) fn parts_for_sale(&self, content: &Content) -> BTreeSet<PartKind> {
+        let airport = &content.airport;
+        let unlocked = self.groups.iter().filter_map(|group| airport.unlocks.get(*group));
+        let works = self.works.iter().filter_map(|id| content.work(id));
+        let mut parts: BTreeSet<PartKind> = airport.parts.iter().copied().collect();
+        parts.extend(unlocked.flat_map(|unlock| &unlock.parts));
+        parts.extend(works.flat_map(|work| work.gives.parts()));
+        parts
+    }
+
     /// Whoever has less than this in the till may ask the town for help.
     pub fn poverty_line(content: &Content) -> u32 {
         (content.airport.money / 6).max(LEAST_HELP / 4)
@@ -350,7 +361,7 @@ impl Books {
         }
         self.stamps -= 1;
         self.groups.push(group);
-        self.parts.extend(&content.airport.unlocks[group]);
+        self.parts.extend(&content.airport.unlocks[group].parts);
         Ok(())
     }
 }
