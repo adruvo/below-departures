@@ -209,7 +209,8 @@ func _mend(game: Game) -> void:
 	Engine.time_scale = 1.0
 	await _shot("%s_smoke" % game.airport.id)
 	var hand: BuilderHand = BuilderHand.new(_driver, game)
-	if not await hand.mend(Fields.cell(game.airport.sim.failing())):
+	var failing: Dictionary = game.airport.sim.failing()[0]
+	if not await hand.mend(Fields.cell(failing)):
 		_fail("the smoking belt was not mended")
 	_look_from_above(game)
 	Engine.time_scale = HASTE

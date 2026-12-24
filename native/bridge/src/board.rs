@@ -2,6 +2,8 @@
 
 use godot::prelude::*;
 use sim::flight::Phase;
+use sim::grid::Cell;
+use sim::incident::{Choice, Effect, Incident};
 
 use crate::SimWorld;
 use crate::convert::{to_dictionary, to_variant};
@@ -30,7 +32,49 @@ struct FlightView {
     lost: u32,
 }
 
+#[derive(serde::Serialize)]
+struct IncidentView<'a> {
+    id: &'a str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    story: Option<&'a str>,
+    effects: Vec<&'a Effect>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    place: Option<Cell>,
+    is_over: bool,
+    /// What can be answered right now, and until which tick.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    choices: Option<&'a [Choice]>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    until: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    answer: Option<&'a str>,
+}
+
+#[derive(serde::Serialize)]
+struct FailingView {
+    cell: Cell,
+    at: u32,
+    until: u32,
+}
+
 impl SimWorld {
+    fn view_of<'a>(&'a self, incident: &'a Incident) -> IncidentView<'a> {
+        let world = self.world();
+        let effects = world.effects.iter().filter(|active| active.by == incident.id);
+        let effects: Vec<&Effect> = effects.map(|active| &active.effect).collect();
+        let asks = world.question(&incident.id);
+        IncidentView {
+            id: &incident.id,
+            story: world.content.incident(&incident.id).and_then(|def| def.story.as_deref()),
+            place: effects.iter().find_map(|effect| world.place_of(effect)),
+            effects,
+            is_over: world.is_incident_over(&incident.id),
+            choices: asks.map(|asks| &asks.choices[..]),
+            until: incident.rings.map(|(_, until)| until).filter(|_| asks.is_some()),
+            answer: incident.answer.as_deref(),
+        }
+    }
+
     fn is_transfer(&self, source: u8) -> bool {
         self.world().content.airport.sources[usize::from(source)].hatch
     }
@@ -115,7 +159,7 @@ impl SimWorld {
             books.stamps as i32,
             met as i32,
             books.day as i32,
-            i32::from(books.endless),
+            i32::from(books.endless.is_on),
             books.parts.len() as i32,
         ]
         .into_iter()
@@ -128,22 +172,21 @@ impl SimWorld {
         self.world_mut().holdups_now().iter().map(to_variant).collect()
     }
 
-    /// What the board announces for the day, empty on a quiet one: see `sim::trouble::Trouble`.
+    /// What happens today, as far as anybody knows of it: `id`, `story`, `effects` with ticks of the day
+    /// (`sim::incident::Effect`), `place` where there is one, `is_over`. While somebody waits for an
+    /// answer `choices` and `until` (not for a page at night), afterwards `answer`.
     #[func]
-    fn trouble(&self) -> VarDictionary {
-        self.world().trouble.as_ref().map(to_dictionary).unwrap_or_default()
+    fn incidents(&self) -> Array<Variant> {
+        let world = self.world();
+        let known = world.incidents.iter().filter(|one| world.is_incident_known(&one.id));
+        known.map(|incident| to_variant(&self.view_of(incident))).collect()
     }
 
-    /// Whether the trouble of today is behind us, see `World::is_trouble_over`.
+    /// Belts whose motor smokes or stands still.
     #[func]
-    fn is_trouble_over(&self) -> bool {
-        self.world().is_trouble_over()
-    }
-
-    /// The belt whose motor smokes or stands still, empty when all are fine.
-    #[func]
-    fn failing(&self) -> VarDictionary {
-        self.world().failing.as_ref().map(to_dictionary).unwrap_or_default()
+    fn failing(&self) -> Array<Variant> {
+        let view = |(cell, at, until)| to_variant(&FailingView { cell, at, until });
+        self.world().failing().map(view).collect()
     }
 
     /// Bags and the busiest minute of the coming day, per opening and per gate: see

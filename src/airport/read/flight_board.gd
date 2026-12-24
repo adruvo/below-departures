@@ -13,7 +13,7 @@ var _airport: Airport
 var _by_index: Dictionary[int, FlightNow] = {}
 ## The numbers of the last look, by flight.
 var _rows: Dictionary[int, PackedInt32Array] = {}
-var _moved: int = -1
+var _moved: Dictionary[int, bool] = {}
 
 
 func _init(airport: Airport) -> void:
@@ -72,10 +72,9 @@ func note_faults(faults: Array[Dictionary]) -> bool:
 
 ## After a night, an order or another palette: what does not come with the rows.
 func forget() -> void:
-	var trouble: Dictionary = _airport.sim.trouble()
-	_moved = -1
-	if trouble.get("what") == "gate_change":
-		_moved = Fields.whole(trouble, "flight")
+	_moved.clear()
+	for change: Dictionary in Incidents.effects(_airport, "other_gate"):
+		_moved[Fields.whole(change, "flight")] = true
 	_rows.clear()
 	for index: int in _by_index:
 		_paint(_by_index[index])
@@ -119,7 +118,7 @@ func _write(flight: FlightNow, row: PackedInt32Array) -> void:
 
 
 func _reason(flight: FlightNow) -> StringName:
-	if flight.index == _moved:
+	if _moved.has(flight.index):
 		return &"gate_fixed"
 	if _airport.is_day():
 		return &"not_now"

@@ -1,10 +1,11 @@
 //! Building works, gifts from the airport before, and hours that can be skipped.
 
 use crate::table::{Table, at, bare, flight};
+use sim::books::Gift;
+use sim::books::works::{Gives, RIVAL_STAMPS, WorkDef};
 use sim::content::{Content, Opening, Transfer};
 use sim::grid::{Area, Cell, Dir};
 use sim::part::{PartKind, PartSpec};
-use sim::works::{Gift, Gives, RIVAL_STAMPS, WorkDef};
 use sim::world::World;
 use sim::{Command, CommandError};
 use std::sync::Arc;

@@ -231,8 +231,7 @@ impl World {
     fn look_ahead(&self, id: LineId) -> Look {
         let line = self.network.line(id);
         let here = |cause: Cause| Look::Found(Spot::new(cause, end_of(line)));
-        if id == self.stopped_line() {
-            let cell = self.failing.map_or(end_of(line), |failing| failing.cell);
+        if let Some((_, cell)) = self.stopped_lines().into_iter().find(|(line, _)| *line == id) {
             return Look::Found(Spot::new(Cause::Motor, cell));
         }
         match line.end {

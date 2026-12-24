@@ -6,7 +6,7 @@ use std::sync::Arc;
 use serde::{Deserialize, Serialize};
 
 use crate::bag::{BagId, Bags};
-use crate::campaign::Books;
+use crate::books::Books;
 use crate::cause::{Gone, Holdups, Knowledge};
 use crate::command::{Command, CommandError};
 use crate::content::Content;
@@ -16,6 +16,7 @@ use crate::flow::Flow;
 use crate::fuse::Fuse;
 use crate::heat::Heat;
 use crate::history::{Direction, History};
+use crate::incident::{Active, Incident};
 use crate::layout::Layout;
 use crate::line::LineId;
 use crate::network::{Loose, Network};
@@ -24,7 +25,6 @@ use crate::preview::Passers;
 use crate::replay::Logged;
 use crate::report::Report;
 use crate::save::Settled;
-use crate::trouble::{Failing, Trouble};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -51,12 +51,11 @@ pub struct World {
     pub books: Books,
     pub heat: Heat,
     pub(crate) passers: Passers,
-    /// Of the day on the board, known since the night before.
-    pub trouble: Option<Trouble>,
+    /// What happens on the day on the board, and what it does to it. See [`crate::incident`].
+    pub incidents: Vec<Incident>,
+    pub effects: Vec<Active>,
     /// Only matters where the building has little power.
     pub fuse: Fuse,
-    /// The belt whose motor smokes or stands still.
-    pub failing: Option<Failing>,
     pub(crate) history: History,
     /// Every order since the last morning.
     pub(crate) log: Vec<Logged>,
@@ -107,9 +106,9 @@ impl World {
             books: Books::new(&content),
             heat: Heat::new(&layout),
             passers: Passers::default(),
-            trouble: None,
+            incidents: Vec::new(),
+            effects: Vec::new(),
             fuse: Fuse::default(),
-            failing: None,
             history: History::default(),
             log: Vec::new(),
             settled: None,
@@ -176,6 +175,8 @@ impl World {
                 night_only(night)?;
                 self.books.check_help(&self.content)
             }
+            Command::Decide { incident, choice, on } => self.check_decision(incident, choice, *on),
+            Command::Remember { .. } => self.check_memory(),
             Command::StayOpen => self.check_stay(),
             Command::OpenDay => night_only(night),
             Command::Undo | Command::Redo => {
@@ -218,7 +219,9 @@ impl World {
             Command::Pack { gift } => self.pack(*gift),
             Command::Take { gift } => self.take_gift(*gift),
             Command::AskForHelp => self.books.take_help(&self.content),
-            Command::StayOpen => self.books.endless = true,
+            Command::Decide { incident, choice, on } => self.decide(incident, choice, *on),
+            Command::Remember { memory } => self.remember(memory),
+            Command::StayOpen => self.books.endless.is_on = true,
             Command::OpenDay => self.begin_day(),
         }
         let layout = &self.layout;
@@ -255,9 +258,9 @@ impl World {
         let first_new = self.events.len();
         self.announce();
         self.keep_mistakes();
-        self.watch_trouble();
+        self.watch_incidents();
         self.check_in();
-        let stopped = self.stopped_line();
+        let stopped = self.stopped_lines();
         let before = self.books.today.energy;
         let mut flow = Flow {
             network: &mut self.network,

@@ -186,12 +186,11 @@ func _lead() -> void:
 
 ## A team stands in line before its bags come down.
 func _lead_team(people: PackedInt32Array) -> void:
-	var news: Dictionary = _airport.sim.trouble()
 	var hall: int = -1
-	if news.get("what") == "team":
-		var from: float = Fields.number(news, "at") / Airport.TICKS_PER_SECOND
+	for team: Dictionary in Incidents.effects(_airport, "crowd"):
+		var from: float = Fields.number(team, "at") / Airport.TICKS_PER_SECOND
 		if _airport.now() > from - TEAM_EARLY and _airport.now() < from + TEAM_STAYS:
-			hall = Fields.whole(_airport.flight_defs[Fields.whole(news, "flight")], "source")
+			hall = Fields.whole(_airport.flight_defs[Fields.whole(team, "flight")], "source")
 			people[hall] = PLAYERS
 	_team_hall = hall
 

@@ -163,10 +163,10 @@ func test_the_lines_shrink_before_the_list_is_scrolled() -> void:
 func test_trouble_is_on_the_list_the_night_before() -> void:
 	for days: int in range(4, 16, 2):
 		_open("puddleton", days)
-		if not _airport.sim.trouble().is_empty():
+		if not _airport.sim.incidents().is_empty():
 			break
 	assert_str(_board.news().text()).is_equal(
-		TroubleText.sentence(_airport, _airport.sim.trouble())
+		TroubleText.sentence(_airport, _airport.sim.incidents()[0])
 	)
 	_board.set_folded(true)
 	assert_bool(_board.news().is_visible_in_tree()).is_true()

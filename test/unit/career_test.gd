@@ -138,3 +138,17 @@ func test_an_older_profile_gives_each_airport_its_file() -> void:
 	Save.finish()
 	Save.load_game()
 	assert_bool(SaveProfile.is_finished(Save.data, HOME)).is_true()
+
+
+func test_the_next_airport_knows_what_was_said_here() -> void:
+	SaveProfile.store_memory(Save.data, {"flags": ["waved"], "seen": ["quiet_seen"]})
+	SaveProfile.store_memory(Save.data, {"flags": ["waved", "paid"], "seen": []})
+	SaveProfile.open_airport(Save.data, "alpine_halt")
+	var books: Dictionary = Career.open_current().sim.books()
+	assert_array(Fields.list(books, "flags")).contains_exactly_in_any_order(["waved", "paid"])
+	assert_array(Fields.list(books, "seen")).is_equal(["quiet_seen"])
+	# Another career has heard nothing of it, and finds it again when it comes back.
+	SaveProfile.switch_career(Save.data, 1)
+	assert_array(Fields.list(SaveProfile.memory(Save.data), "flags")).is_empty()
+	SaveProfile.switch_career(Save.data, 0)
+	assert_array(Fields.list(SaveProfile.memory(Save.data), "flags")).has_size(2)

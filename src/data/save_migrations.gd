@@ -13,6 +13,7 @@ extends RefCounted
 ##      they are written an older profile carries them along in "worlds", by the names of the files.
 ## v4: blueprints are share codes, which say what flights and gates are called in their rules.
 ##      Before that each was {airport, parts}, the first ones without the airport.
+##      Later: "memory" of a career, {flags, seen}. Nobody misses it in an older file.
 
 const CURRENT_VERSION: int = 4
 ## Careers side by side.

@@ -7,6 +7,7 @@ mod drags;
 mod endless;
 mod floors;
 mod gates;
+mod incidents;
 mod invariants;
 mod joins;
 mod machines;

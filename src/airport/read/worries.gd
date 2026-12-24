@@ -31,8 +31,8 @@ func look(power: PowerNow, faults: Array[Dictionary]) -> bool:
 		for fault: Dictionary in faults:
 			if list.size() < MOST and not Fields.list(fault, "flights").is_empty():
 				list.append(_fault(fault))
-	if not _airport.sim.is_trouble_over():
-		_announce()
+	for incident: Dictionary in Incidents.to_warn_of(_airport):
+		_announce(incident)
 	_forget_words()
 	var next: WorryNow = _choose()
 	if next != null:
@@ -115,18 +115,19 @@ func _fault(fault: Dictionary) -> WorryNow:
 	return worry
 
 
-func _announce() -> void:
-	var trouble: Dictionary = _airport.sim.trouble()
-	var is_motor: bool = trouble["what"] == "motor"
-	var place: Vector2i = TroubleText.place(_airport, trouble)
+func _announce(incident: Dictionary) -> void:
+	var is_motor: bool = Fields.list(incident, "effects").any(
+		func(effect: Dictionary) -> bool: return effect["do"] == "stop_belt"
+	)
+	var place: Vector2i = TroubleText.place(incident)
 	var is_day: bool = _airport.is_day()
 	var worry: WorryNow = _worded(
-		"announced %s %s %s" % [trouble, place, is_day],
+		"announced %s %s %s" % [incident["id"], place, is_day],
 		func(made: WorryNow) -> void:
-			made.title = TroubleText.sentence(_airport, trouble)
+			made.title = TroubleText.sentence(_airport, incident)
 			# A motor can still be saved when its belt smokes already.
 			if is_motor or not is_day:
-				made.detail = _tr(TroubleText.answer_key(_airport, trouble))
+				made.detail = _tr(TroubleText.answer_key(_airport, incident))
 	)
 	worry.kind = WorryNow.Kind.MOTOR if is_motor else WorryNow.Kind.ANNOUNCED
 	worry.cell = place

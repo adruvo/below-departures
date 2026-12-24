@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use crate::bag::Bags;
-use crate::campaign::Signed;
+use crate::books::Signed;
 use crate::command::Command;
 use crate::content::{Content, Names};
 use crate::gates::Berth;
@@ -12,7 +12,6 @@ use crate::part::{Config, PartSpec};
 use crate::rule::Condition;
 use crate::scenario::GUEST;
 use crate::share::{ShareError, Shared, Tomorrow};
-use crate::trouble::Trouble;
 use crate::world::World;
 
 impl World {
@@ -20,22 +19,18 @@ impl World {
     pub fn share(&self) -> Shared {
         let bought = self.content.airport.parcels.iter().enumerate();
         let bought = bought.filter(|(id, parcel)| parcel.cost > 0 && self.layout.owns_parcel(*id));
-        let gates = self.flights.active().map(|(id, flight)| {
+        let gates = self.flights.active().map(|(id, _)| {
             let code = self.content.airport.flights[usize::from(id)].code.clone();
             // Tomorrow's news will send this one away once more.
-            let stand = match self.trouble {
-                Some(Trouble::GateChange { flight, from, .. }) if flight == id => from,
-                _ => flight.stand,
-            };
-            (code, stand)
+            (code, self.usual_stand(id))
         });
         let tomorrow = Tomorrow {
             seed: self.seed,
             day: self.books.day,
             clock: self.clock,
             bags: self.bags.next_serial(),
-            growth: self.books.growth,
-            is_calm: self.trouble.is_none(),
+            growth: self.books.endless.growth,
+            is_calm: self.incidents.is_empty(),
         };
         Shared::Airport {
             airport: self.content.airport.id.clone(),
@@ -139,12 +134,12 @@ impl World {
             world.clock = clock;
             world.bags = Bags::with_next_serial(bags);
             world.books.day = day;
-            world.books.growth = growth;
+            world.books.endless.growth = growth;
         }
         world.take_gates(&gates)?;
         world.prepare_day();
         if tomorrow.is_some_and(|tomorrow| tomorrow.is_calm) {
-            world.call_off_trouble();
+            world.call_off_incidents();
         }
         Ok(world)
     }

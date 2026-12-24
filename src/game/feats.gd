@@ -42,7 +42,7 @@ var _airport: Airport
 var _given: Dictionary[String, bool] = {}
 ## Bags that were lost on the day before this one.
 var _lost_before: int = 0
-var _trouble_today: String = ""
+var _troubles_today: PackedStringArray = []
 
 
 func set_up(airport: Airport) -> void:
@@ -60,7 +60,7 @@ func _on_event(event: Dictionary) -> void:
 		return
 	match str(event["type"]):
 		"day_started":
-			_trouble_today = str(_airport.sim.trouble().get("what", ""))
+			_troubles_today = Incidents.names(_airport)
 		"delivered":
 			_on_delivered(event)
 		"power_back":
@@ -108,10 +108,10 @@ func _on_clean_day() -> void:
 	_give(Achievement.CLEAN_DAY)
 	if _lost_before >= MANY_LOST:
 		_give(Achievement.FOUND_IT)
-	if not _trouble_today.is_empty():
+	for id: String in _troubles_today:
 		_give(Achievement.TROUBLE)
-	if TROUBLES.has(_trouble_today):
-		_give(TROUBLES[_trouble_today])
+		if TROUBLES.has(id):
+			_give(TROUBLES[id])
 
 
 func _look_at_medals() -> void:

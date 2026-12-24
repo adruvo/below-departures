@@ -1,0 +1,7 @@
+{
+  "fog": {"effects": [{"do": "later", "seconds": 24}]},
+  "gate_change": {"effects": [{"do": "other_gate"}]},
+  "motor": {"effects": [{"do": "stop_belt", "seconds": 40}]},
+  "strike": {"effects": [{"do": "close_desks", "seconds": 30}]},
+  "team": {"effects": [{"do": "crowd", "bags": 15, "share": 4}]}
+}

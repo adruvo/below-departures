@@ -208,10 +208,10 @@ func _look_for_tip() -> void:
 		return
 	if _ui.has_open_panel() or not _ui.is_visible_in_tree() or _teach():
 		return
-	var trouble: String = "trouble_" + str(_airport.sim.trouble().get("what", ""))
-	for tip: String in [
-		"night",
-		trouble,
+	var tips: PackedStringArray = ["night"]
+	for id: String in Incidents.names(_airport):
+		tips.append("trouble_" + id)
+	var others: PackedStringArray = [
 		"floors",
 		"first_" + _airport.id,
 		"drag",
@@ -220,8 +220,9 @@ func _look_for_tip() -> void:
 		"speed",
 		"missed",
 		"jam",
-		"leftovers"
-	]:
+		"leftovers",
+	]
+	for tip: String in tips + others:
 		if _is_new(tip) and _is_useful(tip):
 			_tip = tip
 			_ui.hint.show_hint("TIP_" + tip.to_upper(), null, false)
@@ -253,7 +254,7 @@ func _is_useful(tip: String) -> bool:
 
 func _is_useful_at_night(tip: String, day: int) -> bool:
 	if tip.begins_with("trouble_"):
-		return not _airport.sim.trouble().is_empty() and _ui.plan.is_visible_in_tree()
+		return not Incidents.names(_airport).is_empty() and _ui.plan.is_visible_in_tree()
 	if tip.begins_with("first_"):
 		return day == 1 and _airport.id != FIRST_AIRPORT
 	match tip:
