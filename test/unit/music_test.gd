@@ -62,6 +62,18 @@ func test_the_clock_never_runs_backwards_and_counts_rounds() -> void:
 	assert_float(clock.left()).is_between(0.0, 0.1)
 
 
+func test_the_clock_believes_a_leap_when_it_comes_twice() -> void:
+	var clock: MusicClock = MusicClock.new()
+	clock.start(10.0)
+	clock.follow(1.0, 0.0, 1.0)
+	clock.follow(1.2, 0.0, 0.016)
+	assert_float(clock.seconds).is_equal_approx(1.016, 0.0001)
+	assert_bool(clock.is_unsure).is_true()
+	clock.follow(1.2, 0.016, 0.016)
+	assert_float(clock.seconds).is_equal_approx(1.216, 0.0001)
+	assert_bool(clock.is_unsure).is_false()
+
+
 func test_a_third_of_the_day_and_more_than_half_of_the_night_are_silent() -> void:
 	var pieces: Array[StringName] = [&"one", &"two"]
 	for mood: MusicPlan.Mood in [MusicPlan.Mood.DAY, MusicPlan.Mood.BUILD]:

@@ -7,11 +7,12 @@ extends RefCounted
 const LEAP: float = 0.02
 
 var seconds: float = 0.0
+## The last reading was too far ahead to be believed at once: look again in the next frame.
+var is_unsure: bool = false
 
 var _round_seconds: float = 0.0
 var _rounds: int = 0
 var _shown: float = 0.0
-var _has_leapt: bool = false
 
 
 ## A piece begins, one round of which lasts so long.
@@ -36,8 +37,8 @@ func follow(position: float, since_mix: float, delta: float) -> void:
 	var now: float = _rounds * _round_seconds + position + since_mix
 	# The two numbers do not change in the same moment. While the engine mixes, one of them is old and
 	# the sum is off by a whole piece of sound: a step back is thrown away, a leap has to come twice.
-	_has_leapt = now > seconds + delta + LEAP and not _has_leapt
-	seconds = maxf(seconds, seconds + delta if _has_leapt else now)
+	is_unsure = now > seconds + delta + LEAP and not is_unsure
+	seconds = maxf(seconds, seconds + delta if is_unsure else now)
 
 
 ## Rounds that are over.

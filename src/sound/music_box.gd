@@ -106,6 +106,8 @@ func _process(delta: float) -> void:
 	else:
 		_until_look = LOOK_EVERY
 		clock.follow(_player.get_playback_position(), _since_mix(), delta)
+		if clock.is_unsure:
+			_until_look = 0
 	var index: int = clock.rounds() - _first_round
 	_is_rush = layers.share > (RUSH.y if _is_rush else RUSH.x)
 	if _is_rush and index > _round and _plan.round_at(index) == MusicPlan.Round.REST:
