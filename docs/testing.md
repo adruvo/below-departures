@@ -4,6 +4,7 @@
 | --- | --- | --- |
 | Rules | `cargo test` in `native\` | units, properties, replays, every contract can be won |
 | Rules, speed | `cargo bench -p prover` | one tick and one snapshot with 60 000 bags |
+| Rules, held still | `cargo test --release -p prover --test recorded` | no day ends in another way than when it was recorded |
 | Lint, types | `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `tools\lint.cmd` | style, no warnings, no unsafe code in GDScript |
 | Godot side | `tools\run_tests.cmd --headless` | tools, panels, save, settings, content, scenes with the real library |
 | Coverage | `tools\coverage_report.cmd` | every class that is not a view is named in a test |
@@ -33,6 +34,28 @@
   A bot proves that content can be won and how long a day is. It does not prove that it is fun.
 
 Properties that failed once are kept in `proptest-regressions`.
+
+### Recorded runs
+
+`native/prover/tests/recorded/runs` holds 23 runs with every order that was given: the eight airports from
+the first day to their goal, six evenings of somebody who clicks everywhere, eight schedules and a visit. Each is
+played again and every one of its 158 days has to end as it did when it was recorded, on Linux and on Windows.
+A line of `hashes.txt` is a day: `outcome` is everything that happened with its tick, the books, the machine, the
+report and the board of tomorrow; `words` is what the player is told about causes and tips. Flights and gates go
+in by name, so the hashes survive another format of the saves and another order in the content files.
+
+Whoever only moves code about must not change a line of it. When a rule or the content changes on purpose:
+
+```
+cargo test --release -p prover --test recorded -- --ignored judge_again   the same orders, new days
+cargo test --release -p prover --test recorded -- --ignored play_again    new orders too, about 5 minutes
+```
+
+and the reason goes into this table with the change:
+
+| When | Runs | Why the days end in another way |
+| --- | --- | --- |
+| 2026-12-24 | all | recorded for the first time |
 
 ## Godot side (gdUnit4)
 
@@ -156,10 +179,10 @@ One step of the rules with the same machine: 0.24 ms (`cargo bench -p prover`, 4
 
 `.github/workflows/ci.yml`, on every push to `main` and on pull requests:
 
-1. **rules**: format, clippy, tests; **proofs**: the careers of the solver bot on three machines, because one
+1. **rules**: format, clippy, tests, recorded runs; **proofs**: the careers of the solver bot on three machines, because one
    machine needs more than half an hour for them
-2. **library**: the simulation for Windows and Linux
-3. **game**: lint, types, tests with the real library, coverage, both exports with the library inside, the
+2. **library**: the simulation for Windows and Linux; the recorded runs once more on Windows
+3. **game**: lint, layers and sizes of files (`tools/check_layers.py`), types, tests with the real library, coverage, both exports with the library inside, the
    icon, name and version of the Windows exe (`tools/check_exe.py`), the Linux build started without and
    with the Steam extension
 4. **pictures**: autoplay on a software renderer, screenshots as an artifact. It runs with a fixed
