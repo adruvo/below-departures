@@ -38,6 +38,10 @@ func set_up(port: Port) -> void:
 	_more.focus_mode = Control.FOCUS_NONE
 	_more.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_more.tooltip_text = "RAIL_MORE"
+	_more.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_more.add_theme_constant_override("icon_max_width", 26)
+	for state: String in ["icon_normal_color", "icon_hover_color", "icon_pressed_color"]:
+		_more.add_theme_color_override(state, Tokens.INK)
 	_more.add_theme_font_override("font", get_theme_font(&"font", &"TagCode"))
 	for state: String in ["normal", "hover", "pressed"]:
 		var paper: StyleBoxFlat = MaterialStyles.box(
@@ -111,7 +115,9 @@ func _arrange() -> void:
 	for flight: FlightNow in flights:
 		ahead += int(flight.is_ahead())
 	var rest: int = ahead - chosen.size()
-	var text: String = "+%d" % rest if rest > 0 else "="
+	# With nothing left out it is still the way to the whole board.
+	var text: String = "+%d" % rest if rest > 0 else ""
+	_more.icon = null if rest > 0 else Ui.icon("board")
 	if _more.text != text:
 		_more.text = text
 

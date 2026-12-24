@@ -340,6 +340,19 @@ func test_flights_that_left_stand_at_the_end_of_the_board() -> void:
 	assert_array(FlightTable.in_order([gone, next])).is_equal([next, gone])
 
 
+## The first game of all begins in the morning, not at night.
+func test_a_shell_that_opens_by_day_shows_the_rail() -> void:
+	_airport.order({"do": "open_day"})
+	var shell: Shell = Shell.new()
+	shell.set_up(_port)
+	var overlay: FlowOverlay = auto_free(FlowOverlay.new())
+	UiLink.set_up_panels(shell, _airport, _tool, overlay)
+	_canvas.add_child(shell)
+	shell.advance(0.0)
+	assert_bool(shell.rail.visible).is_true()
+	assert_bool(shell.board.visible).is_false()
+
+
 func test_the_game_with_the_new_interface() -> void:
 	var dir: String = create_temp_dir("shell_game")
 	DevTools.force_automated = true
@@ -352,6 +365,8 @@ func test_the_game_with_the_new_interface() -> void:
 	var game: Game = runner.scene() as Game
 	var ui: AirportUi = game.ui()
 	assert_object(ui).is_instanceof(Shell)
+	assert_bool((ui as Shell).rail.visible).is_equal(game.airport.is_day())
+	assert_bool(ui.board.visible).is_equal(not game.airport.is_day())
 	var money: int = game.airport.sim.money()
 	runner.simulate_key_pressed(KEY_1)
 	await runner.await_input_processed()
@@ -374,3 +389,12 @@ func test_the_game_with_the_new_interface() -> void:
 	Shell.is_on = false
 	DevTools.force_automated = false
 	Save.data = SaveMigrations.defaults()
+
+
+func test_a_new_hint_lets_go_of_what_the_last_one_pointed_at() -> void:
+	var tile: Control = _shell.button_of("diverter")
+	_shell.hint.show_hint("HINT_TAKE", tile)
+	await await_millis(200)
+	assert_that(tile.self_modulate).is_not_equal(Color.WHITE)
+	_shell.hint.show_hint("HINT_PLACE")
+	assert_that(tile.self_modulate).is_equal(Color.WHITE)

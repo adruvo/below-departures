@@ -34,7 +34,7 @@ func show_hint(text: String, target: Control = null, waits: bool = true) -> void
 	_text.text = text
 	_waits = waits
 	_done.visible = not waits
-	_pointing_at = target
+	point_at(target)
 	_age = 0.0
 	visible = true
 	Juice.fade_in(self, 0.2)

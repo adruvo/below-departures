@@ -23,15 +23,16 @@ func _ready() -> void:
 	# Keeps Godot from importing the screenshots as project assets.
 	FileAccess.open("res://out/.gdignore", FileAccess.WRITE).close()
 	# Never touch the developer's real settings and save.
-	for path: String in [SETTINGS_PATH, SAVE_PATH, SAVE_PATH + ".bak"]:
-		if FileAccess.file_exists(path):
-			DirAccess.remove_absolute(path)
+	if FileAccess.file_exists(SETTINGS_PATH):
+		DirAccess.remove_absolute(SETTINGS_PATH)
 	Settings.use_path(SETTINGS_PATH)
 	Settings.set_language("en")
 	if OS.get_cmdline_user_args().has("quality=low"):
 		# For machines without a graphics card.
 		Settings.set_quality(SettingsData.Quality.LOW)
 	Save.use_path(SAVE_PATH)
+	Save.store.delete_all()
+	Save.data = SaveMigrations.defaults()
 	get_tree().change_scene_to_file(SceneRouter.MAIN_MENU)
 	await _driver.wait(3.0)
 	match argument:
@@ -168,7 +169,7 @@ func _walk_night(game: Game) -> void:
 
 
 func _walk_pad(game: Game) -> void:
-	await _driver.pad(JOY_BUTTON_Y)
+	await _driver.trigger(JOY_AXIS_TRIGGER_LEFT)
 	await _driver.wait(0.3)
 	await _shot("pad_ring")
 	await _driver.pad(JOY_BUTTON_DPAD_RIGHT)

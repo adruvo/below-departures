@@ -64,6 +64,8 @@ func set_up(port: Port) -> void:
 		add_child(piece)
 		piece.minimum_size_changed.connect(_make_stale)
 		piece.visibility_changed.connect(_make_stale)
+	# The night has the old board, the first look says whether it is day.
+	rail.visible = false
 	add_child(tip)
 	add_child(cursor)
 	add_child(wheel)
