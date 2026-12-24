@@ -6,22 +6,26 @@ use sim::cause::Cause;
 use sim::command::{Command, CommandError};
 use sim::content::Content;
 use sim::event::{Event, Stage};
-use sim::grid::Dir;
+use sim::grid::{Cell, Dir};
+use sim::incident::{Effect, Troubles};
 use sim::part::PartKind::{Belt, FastBelt, Reader};
 use sim::tip::{Medal, Tip};
-use sim::trouble::{Trouble, TroubleKind, Troubles};
 use sim::world::{Time, World};
 
 use crate::table::{Table, at, bare, flight};
 
-fn with(kinds: &[TroubleKind]) -> Content {
+fn with(kinds: &[&str]) -> Content {
     let mut content = bare();
-    content.airport.troubles = Some(Troubles { from_day: 1, every: 2, kinds: kinds.to_vec() });
+    content.airport.troubles = Some(Troubles {
+        from_day: 1,
+        every: 2,
+        kinds: kinds.iter().map(|kind| (*kind).to_owned()).collect(),
+    });
     content
 }
 
 /// The hall of PH leads to the gate of PH, that of GG to nowhere.
-fn table_with(kind: TroubleKind) -> Table {
+fn table_with(kind: &str) -> Table {
     let mut content = with(&[kind]);
     // No other flight that could ever come leaves room for every kind of trouble.
     content.airport.flights.truncate(2);
@@ -31,19 +35,33 @@ fn table_with(kind: TroubleKind) -> Table {
     table
 }
 
-fn told(table: &Table) -> Vec<(TroubleKind, Stage)> {
-    let trouble = |event: &Event| match event {
-        Event::Trouble { what, stage, .. } => Some((*what, *stage)),
+fn told(table: &Table) -> Vec<(&str, Stage)> {
+    let trouble = |event| match event {
+        &Event::Incident { ref incident, stage, .. } => Some((incident.as_str(), stage)),
         _ => None,
     };
     table.events.iter().filter_map(trouble).collect()
 }
 
+/// What the first incident of the day does.
+fn effect(world: &World) -> Effect {
+    world.effects.first().expect("something happens").effect.clone()
+}
+
+fn is_over(world: &World) -> bool {
+    world.incidents.iter().all(|one| world.is_incident_over(&one.id))
+}
+
+/// The belt that smokes, when it stops and when it runs again.
+fn failing(table: &Table) -> (Cell, u32, u32) {
+    table.world.failing().next().expect("a belt smokes from the morning")
+}
+
 #[test]
 fn fog_moves_later_flights_and_makes_the_day_longer() {
     let calm = Table::new(bare());
-    let mut table = table_with(TroubleKind::Fog);
-    let Some(Trouble::Fog { from, delay }) = table.world.trouble else { panic!("no fog") };
+    let mut table = table_with("fog");
+    let Effect::Later { from, delay, .. } = effect(&table.world) else { panic!("no fog") };
     for (id, flight) in table.world.flights.active() {
         let before = calm.world.flights.get(id);
         let later = if before.open >= from { delay } else { 0 };
@@ -52,14 +70,14 @@ fn fog_moves_later_flights_and_makes_the_day_longer() {
     }
     table.open();
     table.run_day();
-    assert_eq!(told(&table), [(TroubleKind::Fog, Stage::Begins)]);
+    assert_eq!(told(&table), [("fog", Stage::Begins)]);
     assert_eq!(table.delivered("PH"), 26);
 }
 
 #[test]
 fn a_changed_gate_is_fixed_and_only_for_one_day() {
-    let mut table = table_with(TroubleKind::GateChange);
-    let Some(Trouble::GateChange { flight, from, to }) = table.world.trouble else {
+    let mut table = table_with("gate_change");
+    let Effect::OtherGate { flight, from, to } = effect(&table.world) else {
         panic!("no gate change")
     };
     assert_ne!(from, to);
@@ -68,55 +86,55 @@ fn a_changed_gate_is_fixed_and_only_for_one_day() {
     assert_eq!(table.world.check(&back), Err(CommandError::GateFixed));
     table.open();
     table.run_day();
-    assert_eq!(table.world.trouble, None);
+    assert_eq!(table.world.effects, []);
     assert_eq!(table.world.flights.get(flight).stand, from);
 }
 
 #[test]
 fn a_broken_motor_stops_its_belt_until_it_is_mended() {
-    let mut table = table_with(TroubleKind::Motor);
+    let mut table = table_with("motor");
     table.open();
-    let failing = table.world.failing.expect("a belt smokes from the morning");
+    let (cell, at, until) = failing(&table);
     let line = |table: &Table| {
-        let part = table.world.layout.part_at(failing.cell).expect("the belt is there");
+        let part = table.world.layout.part_at(cell).expect("the belt is there");
         let id =
             part.lines.iter().find(|id| **id != sim::line::NO_LINE).expect("a belt has a line");
         table.world.network.line(*id).travel
     };
-    table.run(failing.at + 1);
+    table.run(at + 1);
     let stood = line(&table);
-    table.run(failing.until - failing.at - 2);
+    table.run(until - at - 2);
     assert_eq!(line(&table), stood);
     table.run(20);
     assert!(line(&table) > stood);
     table.run_day();
     let stages = [Stage::Soon, Stage::Begins, Stage::Ends];
-    assert_eq!(told(&table), stages.map(|stage| (TroubleKind::Motor, stage)));
+    assert_eq!(told(&table), stages.map(|stage| ("motor", stage)));
 }
 
 #[test]
 fn a_new_belt_has_a_new_motor() {
     // The same belt drawn over the old one costs nothing, a better one its price.
     for (kind, price) in [(Belt, 0), (FastBelt, 1)] {
-        let mut table = table_with(TroubleKind::Motor);
+        let mut table = table_with("motor");
         table.open();
-        let failing = table.world.failing.expect("a belt smokes");
-        let old = table.world.layout.part_at(failing.cell).expect("it is there").spec.clone();
+        let (cell, ..) = failing(&table);
+        let old = table.world.layout.part_at(cell).expect("it is there").spec.clone();
         let money = table.world.books.money;
-        table.place(vec![at(kind, failing.cell.x, failing.cell.y, old.dir)]);
-        assert_eq!(table.world.failing, None);
+        table.place(vec![at(kind, cell.x, cell.y, old.dir)]);
+        assert_eq!(table.world.failing().next(), None);
         assert_eq!(table.world.books.money < money, price > 0);
         table.run_day();
         let stages = [Stage::Soon, Stage::Ends];
-        assert_eq!(told(&table), stages.map(|stage| (TroubleKind::Motor, stage)));
+        assert_eq!(told(&table), stages.map(|stage| ("motor", stage)));
         assert_eq!(table.delivered("PH"), 26);
     }
 }
 
 #[test]
 fn a_strike_brings_all_bags_at_once_and_in_time() {
-    let mut table = table_with(TroubleKind::Strike);
-    let Some(Trouble::Strike { hall, from, until }) = table.world.trouble else {
+    let mut table = table_with("strike");
+    let Effect::CloseDesks { hall, from, until } = effect(&table.world) else {
         panic!("no strike")
     };
     let calm = Table::new(bare());
@@ -130,13 +148,13 @@ fn a_strike_brings_all_bags_at_once_and_in_time() {
     table.open();
     table.run_day();
     let stages = [Stage::Begins, Stage::Ends];
-    assert_eq!(told(&table), stages.map(|stage| (TroubleKind::Strike, stage)));
+    assert_eq!(told(&table), stages.map(|stage| ("strike", stage)));
 }
 
 #[test]
 fn a_team_adds_bags_that_look_the_same() {
-    let table = table_with(TroubleKind::Team);
-    let Some(Trouble::Team { flight, bags, .. }) = table.world.trouble else { panic!("no team") };
+    let table = table_with("team");
+    let Effect::Crowd { flight, bags, .. } = effect(&table.world) else { panic!("no team") };
     let calm = Table::new(bare());
     let (now, before) = (table.world.flights.get(flight), calm.world.flights.get(flight));
     assert_eq!(now.arrivals.len(), before.arrivals.len() + bags as usize);
@@ -145,46 +163,41 @@ fn a_team_adds_bags_that_look_the_same() {
 
 #[test]
 fn the_board_warns_until_the_trouble_is_over() {
-    let kinds = [
-        (TroubleKind::Fog, false),
-        (TroubleKind::GateChange, true),
-        (TroubleKind::Motor, true),
-        (TroubleKind::Strike, true),
-        (TroubleKind::Team, true),
-    ];
+    let kinds =
+        [("fog", false), ("gate_change", true), ("motor", true), ("strike", true), ("team", true)];
     for (kind, goes_by) in kinds {
         let mut table = table_with(kind);
-        assert!(!table.world.is_trouble_over(), "{kind:?} is announced the night before");
+        assert!(!is_over(&table.world), "{kind:?} is announced the night before");
         table.open();
-        let mut seen = vec![table.world.is_trouble_over()];
+        let mut seen = vec![is_over(&table.world)];
         while table.world.time == Time::Day {
             table.run(1);
             if table.world.time == Time::Day {
-                seen.push(table.world.is_trouble_over());
+                seen.push(is_over(&table.world));
             }
         }
         assert!(!seen[0], "{kind:?} is announced in the morning");
         assert!(seen.is_sorted(), "{kind:?} comes back after it was over");
         assert_eq!(seen.last(), Some(&goes_by), "{kind:?} in the evening");
     }
-    assert!(Table::new(bare()).world.is_trouble_over());
+    assert!(is_over(&Table::new(bare()).world));
 }
 
 #[test]
 fn kinds_take_turns_with_quiet_days_between() {
-    let mut table = Table::new(with(&[TroubleKind::Fog, TroubleKind::Motor]));
+    let mut table = Table::new(with(&["fog", "motor"]));
     let mut seen = Vec::new();
     for _ in 0..4 {
-        seen.push(table.world.trouble.map(Trouble::kind));
+        seen.push(table.world.incidents.first().map(|one| one.id.clone()));
         table.open();
         table.run_day();
     }
-    assert_eq!(seen, [Some(TroubleKind::Fog), None, Some(TroubleKind::Motor), None]);
+    assert_eq!(seen, [Some("fog".into()), None, Some("motor".into()), None]);
 }
 
 #[test]
 fn a_new_contract_never_puts_two_flights_on_one_stand() {
-    for kind in [TroubleKind::GateChange, TroubleKind::Fog] {
+    for kind in ["gate_change", "fog"] {
         for seed in 1..20 {
             let content = Arc::new(with(&[kind]));
             let mut world = World::new(Arc::clone(&content), seed);
@@ -209,7 +222,7 @@ fn a_new_contract_never_puts_two_flights_on_one_stand() {
 
 #[test]
 fn trouble_survives_a_save() {
-    for kind in [TroubleKind::Motor, TroubleKind::Fog, TroubleKind::Team, TroubleKind::Strike] {
+    for kind in ["motor", "fog", "team", "strike"] {
         let mut table = table_with(kind);
         table.open();
         table.run(900);
@@ -262,4 +275,43 @@ fn after_a_clean_day_the_tip_is_about_the_nearest_medal() {
     };
     assert_eq!((quiet.cell.y, quiet.bags), (12, 0));
     assert!(fields > 0);
+}
+
+/// A save of version 6 knew one trouble of five kinds.
+#[test]
+fn an_old_save_keeps_its_trouble() {
+    let kinds = [
+        ("fog", "later"),
+        ("gate_change", "other_gate"),
+        ("motor", "stop_belt"),
+        ("strike", "close_desks"),
+        ("team", "crowd"),
+    ];
+    for (kind, does) in kinds {
+        let mut table = table_with(kind);
+        table.open();
+        table.run(200);
+        let today = table.world.to_json();
+        let mut save: serde_json::Value = serde_json::from_str(&today).unwrap();
+        let mut trouble = save["effects"][0].take();
+        assert_eq!(trouble["do"], does);
+        let old = trouble.as_object_mut().unwrap();
+        old.retain(|field, _| !["do", "by", "number"].contains(&field.as_str()));
+        if kind == "fog" {
+            old.remove("flight");
+        }
+        let cell = old.remove("cell");
+        old.insert("what".into(), kind.into());
+        if let Some(cell) = cell.filter(|cell| !cell.is_null()) {
+            save["failing"] =
+                serde_json::json!({"cell": cell, "at": old["at"], "until": old["until"]});
+        }
+        save["trouble"] = trouble;
+        save["version"] = 6.into();
+        let file = save.as_object_mut().unwrap();
+        file.retain(|field, _| !["effects", "incidents"].contains(&field.as_str()));
+        let content = Arc::clone(&table.world.content);
+        let loaded = World::from_json(content, &save.to_string()).unwrap();
+        assert_eq!(loaded.to_json(), today, "{kind}");
+    }
 }

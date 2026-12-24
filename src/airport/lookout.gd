@@ -4,7 +4,7 @@ extends RefCounted
 ## trouble. Every one of these stops the clock once a day, so nobody is told the same thing twice.
 
 ## Events that only happen when somebody should look.
-const CALLS: PackedStringArray = ["lost", "harmed", "special_bag", "trouble", "fuse_blown"]
+const CALLS: PackedStringArray = ["lost", "harmed", "special_bag", "incident", "fuse_blown"]
 
 var _airport: Airport
 var _known: Dictionary[String, bool] = {}
@@ -35,7 +35,7 @@ func _on_event(event: Dictionary) -> void:
 	if type == "day_started":
 		_known.clear()
 	elif CALLS.has(type):
-		# Of one thing at one place: the reason of a loss, the stage of trouble, the kind of bag.
+		# Of one thing at one place: the reason of a loss, the stage of an incident, the kind of bag.
 		var what: String = str(event.get("reason", event.get("stage", event.get("bag", ""))))
 		_note("%s %s %s" % [type, what, event["cell"]])
 

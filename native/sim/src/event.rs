@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use crate::bag::BagKind;
 use crate::cause::Verdict;
 use crate::grid::Cell;
-use crate::trouble::TroubleKind;
+use crate::incident::Effect;
 
 /// Why a bag did not reach its plane.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
@@ -51,7 +51,7 @@ impl Loss {
     }
 }
 
-/// How far trouble has come.
+/// How far an effect has come.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Stage {
@@ -124,11 +124,20 @@ pub enum Event {
     DayEnded {
         day: u32,
     },
-    /// What the board announced the night before.
-    Trouble {
-        what: TroubleKind,
+    Incident {
+        incident: String,
+        effect: Effect,
         stage: Stage,
         cell: Cell,
+    },
+    /// Somebody would like an answer.
+    Rings {
+        incident: String,
+    },
+    /// `choice` is [`crate::incident::SILENCE`] when nobody gave one.
+    Answered {
+        incident: String,
+        choice: String,
     },
     ContractSigned {
         contract: String,

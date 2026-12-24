@@ -37,6 +37,10 @@ pub struct Ruleset {
     /// Whether a part gives its price back while the airport is open. Not where the till decides who is
     /// ahead: nobody sells the machine when the last bag is through.
     pub sells_by_day: bool,
+    /// Whether people call and stories go on, see [`crate::incident::When`]. Other trouble takes its turn
+    /// everywhere.
+    #[serde(default)]
+    pub stories: bool,
     /// What is compared with others.
     #[serde(default)]
     pub scores: Vec<Score>,

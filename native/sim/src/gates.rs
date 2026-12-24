@@ -49,7 +49,7 @@ impl World {
             }
             self.flights.get_mut(id).active = true;
             if self.is_gate_fixed(id) {
-                self.trouble = None;
+                self.call_off_moves(Some(id));
             }
             match self.gate_for(id) {
                 Some(stand) => self.seat(id, stand),
@@ -172,7 +172,7 @@ impl World {
     /// The last resort. In the timetable everything fits.
     fn send_all_home(&mut self) {
         let content = Arc::clone(&self.content);
-        self.trouble = self.trouble.filter(|trouble| trouble.moved_flight().is_none());
+        self.call_off_moves(None);
         for (flight, def) in self.flights.list.iter_mut().zip(&content.airport.flights) {
             flight.stand = def.stand;
             flight.berth =

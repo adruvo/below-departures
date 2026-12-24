@@ -2,12 +2,12 @@
 
 use std::path::Path;
 
+use sim::books::Gift;
 use sim::content::Content;
 use sim::grid::{Cell, Dir};
 use sim::part::{Config, PartKind, PartSpec};
 use sim::rule::Rule;
 use sim::scenario::{daily, judge};
-use sim::works::Gift;
 use sim::world::World;
 use sim::{Command, CommandError};
 

@@ -1,7 +1,7 @@
 //! What the hand of the player turns into, and the numbers it plans with.
 
 use crate::table::{Table, at, bare, content, flight, to_flight};
-use sim::campaign::Books;
+use sim::books::Books;
 use sim::cause::Cause;
 use sim::grid::{Cell, Dir};
 use sim::layout::Layout;
