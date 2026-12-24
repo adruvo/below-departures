@@ -76,6 +76,17 @@ func test_a_third_of_the_day_and_more_than_half_of_the_night_are_silent() -> voi
 		assert_str(plan.piece()).is_equal("two")
 
 
+func test_a_rush_moves_the_rest_to_the_next_round() -> void:
+	var plan: MusicPlan = MusicPlan.new(MusicPlan.Mood.DAY, [&"one", &"two"])
+	assert_bool(plan.is_resting(2)).is_true()
+	plan.postpone_rest(2)
+	assert_bool(plan.is_resting(2)).is_false()
+	assert_bool(plan.is_over(3)).is_false()
+	assert_bool(plan.is_resting(3)).is_true()
+	plan.go_on()
+	assert_bool(plan.is_resting(2)).is_true()
+
+
 func test_layers_open_with_the_load_and_a_jam_takes_the_drums_away() -> void:
 	var layers: MusicLayers = MusicLayers.new()
 	layers.has_tune = true

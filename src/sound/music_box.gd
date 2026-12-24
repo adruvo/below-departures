@@ -11,6 +11,9 @@ const LEAVE_SECONDS: float = 2.5
 const COME_SECONDS: float = 0.3
 ## Before a round in which nobody plays the band fades away.
 const OUTRO_SECONDS: float = 3.5
+## A silence belongs to the quiet hours. From this load on the band plays, and below the second one
+## it may rest again.
+const RUSH: Vector2 = Vector2(0.6, 0.4)
 
 var layers: MusicLayers = MusicLayers.new()
 var clock: MusicClock = MusicClock.new()
@@ -26,11 +29,14 @@ var _mood: int = -1
 var _plan: MusicPlan
 ## The round of the clock in which the plan began.
 var _first_round: int = 0
+## The round of the plan that plays.
+var _round: int = 0
 var _player: AudioStreamPlayer
 var _stream: AudioStreamSynchronized
 ## The piece that is being read from the disk, null when there is none.
 var _next: MusicChart
 var _hold: float = 0.0
+var _is_rush: bool = false
 var _loudness: float = 0.0
 var _is_filmed: bool = not Engine.get_write_movie_path().is_empty()
 
@@ -90,9 +96,14 @@ func _process(delta: float) -> void:
 		return
 	clock.follow(_player.get_playback_position(), _since_mix())
 	var index: int = clock.rounds() - _first_round
+	_is_rush = layers.share > (RUSH.y if _is_rush else RUSH.x)
+	if _is_rush and index > _round and _plan.round_at(index) == MusicPlan.Round.REST:
+		_plan.postpone_rest(index)
+	_round = index
 	if _plan.is_over(index):
 		_go_on(index)
 		index = 0
+		_round = 0
 	_mix(index, delta)
 
 
@@ -125,6 +136,7 @@ func _start_when_read() -> void:
 	add_child(_player)
 	clock.start(chart.seconds())
 	_first_round = 0
+	_round = 0
 	_loudness = 0.0
 	_mix(0, 0.0)
 	_player.play()
@@ -143,9 +155,13 @@ func _mix(index: int, delta: float) -> void:
 		_stream.set_sync_stream_volume(layer, linear_to_db(level))
 
 
-## Not in a round of rest, and not in the last bars before one.
+## Not in a round of rest, and not in the last bars before one, unless the hall is full.
 func _is_heard(index: int) -> bool:
-	if _hold > 0.0 or _plan.is_resting(index):
+	if _hold > 0.0:
+		return false
+	if _is_rush:
+		return true
+	if _plan.is_resting(index):
 		return false
 	return clock.left() > OUTRO_SECONDS or not _plan.is_resting(index + 1)
 

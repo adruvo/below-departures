@@ -13,14 +13,16 @@ const ROUNDS: Dictionary[Mood, Array] = {
 	Mood.DAY: [Round.BAND, Round.TUNE, Round.REST],
 }
 
+var _mood: Mood
 var _pieces: Array[StringName] = []
 var _rounds: Array = []
 var _next: int = 0
 
 
 func _init(mood: Mood, pieces: Array[StringName], first: int = 0) -> void:
+	_mood = mood
 	_pieces = pieces
-	_rounds = ROUNDS[mood]
+	_rounds = ROUNDS[mood].duplicate()
 	_next = first
 
 
@@ -32,6 +34,11 @@ func piece() -> StringName:
 ## What happens in a round of this piece.
 func round_at(index: int) -> Round:
 	return _rounds[mini(index, _rounds.size() - 1)]
+
+
+## The hall is too full for a rest: the band plays this round, and rests in the next one.
+func postpone_rest(index: int) -> void:
+	_rounds.insert(index, Round.BAND)
 
 
 ## Whether nobody plays in a round, or the piece has had all of them.
@@ -47,3 +54,4 @@ func is_over(index: int) -> bool:
 ## The next piece is another one, where there is more than one.
 func go_on() -> void:
 	_next += 1
+	_rounds = ROUNDS[_mood].duplicate()

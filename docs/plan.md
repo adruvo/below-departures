@@ -105,7 +105,11 @@ Added since:
 - The stress bench with 63,705 bags at 1440p, 99th percentile on a quiet card: 7.4 to 7.6 ms in the working view, 7.7 to
   8.2 ms for the whole floor, where 8 is the limit. One round of four misses it (testing.md).
 - Steam overlay, achievements and cloud with an own app id; `tools\steam_check.cmd` with this build.
-- Sound has been checked by levels and spectrum only. Nobody has listened to a whole day yet, nor to the trailer.
+- Sound has been checked by levels and spectrum only. Nobody has listened to a whole day yet, nor to the trailer. Until
+  a person has, the tones of the machine are a guess; `Settings > The machine sounds like` has both designs.
+- Six airports still share two day pieces in two layers, and all share the night pieces. Costa Mirage and Aurora North
+  show the pattern (`art/audio/costa.py`, `aurora.py`). Announcements in a voice and an ending with every airport's
+  instrument are planned and not begun.
 - Texts and pictures of the store page have been seen by nobody outside; the Slovak ones need a native reader.
 
 ## Needs the owner

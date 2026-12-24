@@ -7,6 +7,8 @@ extends RefCounted
 ##   --thumbnails       pictures of the parts for the build bar (tools/thumbnails.gd)
 ##   --bench=155        frame times of a machine with N blocks (tools/bench.gd)
 ##   --feats=FOLDER     which achievements the days of kept nights earn (tools/feats.gd)
+##   --film=TAKE        short scenes for the store (tools/film.gd)
+##   --sound-film=DAY   whole days for the ear (tools/sound_film.gd)
 ## The tools folder is not in release exports, so those ignore these arguments.
 
 const TOOLS: Dictionary[String, String] = {
@@ -17,6 +19,7 @@ const TOOLS: Dictionary[String, String] = {
 	"--bench": "res://tools/bench.gd",
 	"--feats": "res://tools/feats.gd",
 	"--film": "res://tools/film.gd",
+	"--sound-film": "res://tools/sound_film.gd",
 }
 
 ## Tests set this so a window that loses focus does not open the pause menu mid-test.

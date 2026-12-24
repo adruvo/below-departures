@@ -1,0 +1,7 @@
+VCSL, Versilian Community Sample Library (CC0 1.0) https://github.com/sgossner/VCSL
+Karoryfer Meatbass (CC0 1.0) https://github.com/sfzinstruments/karoryfer.meatbass
+Karoryfer Swirly Drums (CC0 1.0) https://github.com/sfzinstruments/karoryfer.swirly-drums
+FreePats Spanish Classical Guitar (CC0 1.0) https://github.com/freepats/spanish-classical-guitar
+FreePats Upright Piano KW (CC0 1.0) https://github.com/freepats/upright-piano-KW
+
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/

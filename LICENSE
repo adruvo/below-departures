@@ -9,4 +9,5 @@ Third party components keep their own licenses:
 - addons/godotsteam: MIT, see addons/godotsteam/license.md
 - assets/fonts/Overpass-Variable.ttf, assets/fonts/OverpassMono-Variable.ttf:
   SIL Open Font License 1.1, see assets/fonts/OFL.txt
+- The instruments in assets/audio are cut from recordings under CC0 1.0, see art/audio/LICENCES.md
 - Rust crates listed in native/Cargo.lock: MIT, Apache-2.0 or MPL-2.0, each in its own package

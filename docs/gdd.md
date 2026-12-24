@@ -312,8 +312,9 @@ Hints are one sentence at the place where they matter. Undo and redo everywhere.
 - Bags are the colour. Shapes differ so that a kind is readable from far. A bag has the coat its
   owner bought; the flight is a broad strap or tag with colour and symbol, put on by the reader.
   Painting the whole bag in the colour of its flight was tried: all bags looked like one product.
-- Sound is mixed from the flow itself: rollers, thuds, scanner beeps rising with load; airport
-  chimes mark openings and closings. Quiet lounge music; its drums come in when the belts are full.
+- Sound is mixed from the flow itself: the machine is a percussion band and plays along with the music, in its key
+  and on its beat. Gongs mark openings and closings, and only a full plane hears the last note of the tune. Drums come
+  in when the belts are full and leave when they jam. See "Audio direction" in [art-bible.md](art-bible.md).
 - Zoomed out, the machine must look beautiful as a pattern. That picture sells the game.
 
 ### The picture stands still
