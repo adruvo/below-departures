@@ -31,6 +31,7 @@ impl Content {
         self.check_flights(&mut problems);
         self.check_contracts(&mut problems);
         self.check_works(&mut problems);
+        self.check_scenarios(&mut problems);
         problems
     }
 

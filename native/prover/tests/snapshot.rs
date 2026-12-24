@@ -14,9 +14,7 @@ const BLOCKS: i16 = 30;
 fn content() -> Content {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
     let read = |path: &str| std::fs::read_to_string(root.join(path)).expect("content files exist");
-    let airport = read("airports/puddleton.json");
-    Content::parse(&read("parts.json"), &read("bags.json"), &read("airlines.json"), &airport)
-        .expect("content is valid")
+    Content::read("puddleton", read).expect("content is valid")
 }
 
 type Row = [u32; FLOATS];

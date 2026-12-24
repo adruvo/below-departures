@@ -8,7 +8,6 @@ use std::sync::Arc;
 
 use serde::Serialize;
 
-use crate::campaign::Mode;
 use crate::cause::Holdups;
 use crate::content::{Content, Names};
 use crate::fuse::Fuse;
@@ -36,7 +35,7 @@ impl World {
         if save.revision == content.revision() {
             return Self::build(content, save);
         }
-        if matches!(save.books.mode, Mode::Daily { .. }) {
+        if content.play.rules.days.is_some() {
             return Err(LoadError::Outdated);
         }
         let is_whole = save.rename(&content);

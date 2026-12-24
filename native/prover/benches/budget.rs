@@ -21,13 +21,7 @@ const BUDGET: Duration = Duration::from_millis(4);
 fn content() -> Content {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
     let read = |path: &str| std::fs::read_to_string(root.join(path)).expect("files exist");
-    Content::parse(
-        &read("parts.json"),
-        &read("bags.json"),
-        &read("airlines.json"),
-        &read("airports/puddleton.json"),
-    )
-    .expect("content is valid")
+    Content::read("puddleton", read).expect("content is valid")
 }
 
 fn step(world: &mut World) {

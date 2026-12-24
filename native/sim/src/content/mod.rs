@@ -12,6 +12,7 @@ use serde_json::Value;
 use crate::bag::{BagKind, Nature};
 use crate::grid::{Area, Cell, Dir};
 use crate::part::{PartKind, PartSpec};
+use crate::scenario::{Play, Scenario};
 use crate::share::checksum;
 use crate::trouble::Troubles;
 use crate::units::seconds;
@@ -161,9 +162,6 @@ const fn one() -> u8 {
 #[serde(deny_unknown_fields)]
 pub struct Airport {
     pub id: String,
-    /// Set when this is the schedule of one date, see [`crate::daily`].
-    #[serde(skip)]
-    pub date: Option<u32>,
     pub size: (i16, i16),
     /// 1, or 2 with a deck above the floor. Its cells start in row [`crate::grid::UPSTAIRS`].
     #[serde(default = "one")]
@@ -237,29 +235,47 @@ pub struct Airport {
     pub medals: Medals,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug)]
 pub struct Content {
     pub parts: BTreeMap<PartKind, PartInfo>,
     pub bags: BTreeMap<BagKind, BagInfo>,
     pub airlines: BTreeMap<String, Airline>,
+    /// Ways to play, see [`crate::scenario`].
+    pub scenarios: BTreeMap<String, Scenario>,
     pub airport: Airport,
+    pub play: Play,
+    revision: u32,
 }
 
 impl Content {
-    /// `parts`, `bags`, `airlines` and one airport, each a JSON text.
-    pub fn parse(parts: &str, bags: &str, airlines: &str, airport: &str) -> Result<Self, String> {
-        fn read<T: serde::de::DeserializeOwned>(name: &str, text: &str) -> Result<T, String> {
-            serde_json::from_str(text).map_err(|error| format!("{name}: {error}"))
+    /// One airport with everything that is the same everywhere. `text` gives the text of a file in
+    /// `content/`.
+    pub fn read<Text: AsRef<str>>(
+        airport: &str,
+        text: impl Fn(&str) -> Text,
+    ) -> Result<Self, String> {
+        fn parse<T: serde::de::DeserializeOwned>(
+            path: &str,
+            text: impl AsRef<str>,
+        ) -> Result<T, String> {
+            serde_json::from_str(text.as_ref()).map_err(|error| format!("{path}: {error}"))
         }
-        let mut airport: Value = read("airport", airport)?;
+        let file = format!("airports/{airport}.json");
+        let mut airport: Value = parse(&file, text(&file))?;
         Names::declared(&airport)?.number(&mut airport)?;
+        let scenarios = parse("scenarios.json", text("scenarios.json"))?;
         let mut content = Self {
-            parts: read("parts", parts)?,
-            bags: read("bags", bags)?,
-            airlines: read("airlines", airlines)?,
-            airport: serde_json::from_value(airport)
-                .map_err(|error| format!("airport: {error}"))?,
+            parts: parse("parts.json", text("parts.json"))?,
+            bags: parse("bags.json", text("bags.json"))?,
+            airlines: parse("airlines.json", text("airlines.json"))?,
+            play: Play::career(&scenarios).ok_or("scenarios.json: no career")?,
+            scenarios,
+            airport: serde_json::from_value(airport).map_err(|error| format!("{file}: {error}"))?,
+            revision: 0,
         };
+        let is_all = (&content.parts, &content.bags, &content.airlines, &content.scenarios);
+        let is_all = serde_json::to_vec(&(is_all, &content.airport));
+        content.revision = checksum(&is_all.expect("content holds plain data"));
         for (kind, energy) in &content.airport.energy {
             if let Some(part) = content.parts.get_mut(kind) {
                 part.energy = *energy;
@@ -307,8 +323,14 @@ impl Content {
 
     /// Another number for every state of the files. A save that knows another one is looked at for
     /// what this version has no more.
-    pub fn revision(&self) -> u32 {
-        checksum(&serde_json::to_vec(self).expect("content holds plain data"))
+    pub const fn revision(&self) -> u32 {
+        self.revision
+    }
+
+    /// Another number whenever the same orders may give another day: scores of one edition can be
+    /// compared and proven.
+    pub fn edition(&self) -> u32 {
+        checksum(&[self.revision.to_le_bytes(), crate::RULES.to_le_bytes()].concat())
     }
 
     pub fn day_ticks(&self) -> u32 {

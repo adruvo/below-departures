@@ -33,7 +33,7 @@ pub use settle::Settled;
 
 /// Bump when the shape of [`Save`] changes, and teach [`old`] what came before. Changes of the
 /// content need nothing.
-pub const VERSION: u32 = 5;
+pub const VERSION: u32 = 6;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Save {
@@ -43,6 +43,9 @@ pub struct Save {
     pub revision: u32,
     /// What the numbers in here stand for.
     pub names: Names,
+    /// See [`crate::scenario::Play`].
+    pub scenario: String,
+    pub deal: u64,
     pub seed: u64,
     pub clock: u32,
     pub now: u32,
@@ -158,8 +161,10 @@ impl World {
         Save {
             version: VERSION,
             airport: airport.id.clone(),
-            revision: self.revision,
+            revision: self.content.revision(),
             names: Names::of(airport),
+            scenario: self.content.play.scenario.clone(),
+            deal: self.content.play.deal,
             seed: self.seed,
             clock: self.clock,
             now: self.flights.now,

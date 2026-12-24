@@ -119,7 +119,7 @@ Contracts and medals are won in the tests of `native/prover`, the rest needs onl
 
 ## 5. Leaderboards of the schedule of the day
 
-One board a day, `daily_<days since 1 January 1970>`, for example `daily_20811` on 24 December 2026. The
+One board a day and edition of the game, `daily_<days since 1 January 1970>_<edition>`, for example `daily_20811_1f0c22ab` on 24 December 2026. The
 game creates each board itself on the first score of the day, there is nothing to do for each one.
 
 1. Check once in Stats & Achievements > Leaderboards that a board made by the game has these values:

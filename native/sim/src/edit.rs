@@ -3,7 +3,6 @@
 
 use std::collections::BTreeSet;
 
-use crate::campaign::Mode;
 use crate::command::{Command, CommandError};
 use crate::gates::Berth;
 use crate::grid::Cell;
@@ -84,9 +83,7 @@ impl World {
             new.push(spec.clone());
         }
         self.check_supply(&gone, &new)?;
-        // In the schedule of the day the till decides who is ahead, so nobody sells the machine
-        // when the last bag is through.
-        let is_sold = self.time == Time::Night || !matches!(self.books.mode, Mode::Daily { .. });
+        let is_sold = self.time == Time::Night || self.content.play.rules.sells_by_day;
         let old: Vec<PartKind> =
             gone.iter().map(|id| self.layout.part(*id).spec.kind).filter(|_| is_sold).collect();
         let kinds: BTreeSet<PartKind> =

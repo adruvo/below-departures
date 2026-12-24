@@ -21,6 +21,9 @@ pub struct Tally {
     pub fines: u32,
     /// Energy in units of one tick.
     pub energy: u64,
+    /// Tick of the day when the last bag was in its plane.
+    #[serde(default)]
+    pub last: u32,
     /// Kinds that need care and came down today.
     #[serde(default)]
     pub special: BTreeSet<BagKind>,
@@ -68,6 +71,9 @@ pub struct Report {
     pub on_time: u32,
     pub compact: u32,
     pub energy: u32,
+    /// See [`Tally::last`].
+    #[serde(default)]
+    pub last: u32,
     /// Bronze 1, silver 2, gold 3 for on time, compact and energy.
     pub medals: [u8; 3],
     /// The same for the values of the day, whether the goal was reached or not.

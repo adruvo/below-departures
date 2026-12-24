@@ -58,10 +58,7 @@ fn opened(case: &str, time: Time) -> World {
     let old = folder().join("content");
     let file: serde_json::Value = serde_json::from_str(&text).expect("saves are JSON");
     let airport = file["airport"].as_str().expect("it says where it is from");
-    let airport = read(old.join(format!("airports/{airport}.json")));
-    let [parts, bags, airlines] =
-        ["parts.json", "bags.json", "airlines.json"].map(|file| read(old.join(file)));
-    let content = Content::parse(&parts, &bags, &airlines, &airport).expect("it was valid once");
+    let content = Content::read(airport, |path| read(old.join(path))).expect("it was valid once");
     let save = Save::read(&content, &text).expect("the game wrote it");
     let world = World::load(Arc::new(content), Save { time, ..save }).expect("old saves load");
     assert_eq!(world.settled, None, "{case} is as it was saved");

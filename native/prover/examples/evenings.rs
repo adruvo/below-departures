@@ -99,7 +99,5 @@ fn read(file: &str) -> Save {
 fn content(airport: &str) -> Content {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
     let read = |path: &str| std::fs::read_to_string(root.join(path)).expect("content files exist");
-    let airport = read(&format!("airports/{airport}.json"));
-    Content::parse(&read("parts.json"), &read("bags.json"), &read("airlines.json"), &airport)
-        .expect("content is valid")
+    Content::read(airport, read).expect("content is valid")
 }

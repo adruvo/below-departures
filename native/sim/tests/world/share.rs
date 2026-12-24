@@ -4,11 +4,11 @@ use std::sync::Arc;
 
 use proptest::prelude::*;
 use sim::Command;
-use sim::campaign::Mode;
 use sim::content::{Content, Names};
 use sim::grid::{Cell, Dir};
 use sim::part::{Config, PartKind, PartSpec};
 use sim::rule::{Rule, Status};
+use sim::scenario::GUEST;
 use sim::share::{ShareError, Shared, Tomorrow};
 use sim::world::{Time, World};
 
@@ -55,7 +55,7 @@ fn an_airport_comes_out_of_its_code_as_it_was() {
     assert_eq!(Shared::decode(&broken), Ok(shared.clone()));
 
     let mut guest = World::visit(Arc::clone(&world.content), shared.clone(), 5).unwrap();
-    assert_eq!(guest.books.mode, Mode::Guest);
+    assert_eq!(guest.content.play.scenario, GUEST);
     assert_eq!(guest.share(), shared);
     assert_eq!(guest.books.livery, 2);
     guest.apply(Command::OpenDay).unwrap();

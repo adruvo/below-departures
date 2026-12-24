@@ -41,9 +41,10 @@ static func today() -> int:
 	return floori(Time.get_unix_time_from_system() / SECONDS_A_DAY)
 
 
-## The name of the board of a day.
-static func board_of(day: int) -> String:
-	return "daily_%d" % day
+## The name of the board of a day. After an update of rules or content the day has a new one: nobody
+## could prove the scores of the morning any more. `sim` has read the airport of the day.
+static func board_of(day: int, sim: SimWorld) -> String:
+	return "daily_%d_%08x" % [day, sim.edition()]
 
 
 ## The airport to play, or null when that of the career cannot be read, see `Career`. A code that

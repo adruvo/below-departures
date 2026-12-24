@@ -111,4 +111,3 @@ func test_ink_can_be_read_on_every_flight() -> void:
 
 func test_content_files_are_objects() -> void:
 	assert_dict(ContentFiles.parsed("parts.json")).is_not_empty()
-	assert_str(ContentFiles.airport_text("puddleton")).contains("puddleton")
