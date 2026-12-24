@@ -16,6 +16,7 @@ const TOOLS: Dictionary[String, String] = {
 	"--thumbnails": "res://tools/thumbnails.gd",
 	"--bench": "res://tools/bench.gd",
 	"--feats": "res://tools/feats.gd",
+	"--film": "res://tools/film.gd",
 }
 
 ## Tests set this so a window that loses focus does not open the pause menu mid-test.

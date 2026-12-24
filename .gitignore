@@ -1,5 +1,6 @@
 # Godot
 .godot/
+override.cfg
 *.translation
 *.tmp
 # Local output

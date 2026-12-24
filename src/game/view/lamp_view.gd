@@ -10,8 +10,8 @@ const UNLIT: float = 0.12
 const CONE_WIDTH: float = 3.1
 ## Nothing hangs between the player and the belts when the camera is down there.
 const CLOSE_UP: float = 40.0
-## From here a lamp is smaller than a pixel. Its light stays.
-const FAR_AWAY: float = 200.0
+## From here a lamp is only a pale dot over the bags. Its light stays.
+const FAR_AWAY: float = 56.0
 ## By day a lamp is one more white spot over the bags, so it comes into the picture at dusk.
 const DUSK: float = 0.6
 const DUST_PER_LAMP: int = 14

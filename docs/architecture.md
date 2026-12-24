@@ -254,12 +254,13 @@ careers: the one that is played lies open, the others wait on the "shelf" in the
 
 `Platform.backend` is a `PlatformBackend`: achievements, rich presence, store page. `PlatformFactory`
 picks `SteamBackend` when the GodotSteam extension is loaded and Steam answers, else `NullBackend`,
-which keeps achievements and the own scores in a local file. `SteamBoards` does the leaderboards. See [steam-integration.md](steam-integration.md).
+which keeps achievements and the own scores in a local file. `Feats` listens to the airport that is
+played and says which `Achievement` it earned; it asks the rules and decides none. `SteamBoards` does the leaderboards. See [steam-integration.md](steam-integration.md).
 
 ## Tools in the game
 
 `DevTools` attaches a script from `tools/` when the game starts with `-- --autoplay`, `--shot`,
-`--thumbnails` or `--bench`. Exports do not contain the folder.
+`--thumbnails`, `--film` or `--bench`. Exports do not contain the folder.
 
 ## Models from scripts
 

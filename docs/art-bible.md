@@ -206,8 +206,8 @@ Owned by `src/game/view/day_light.gd`; one `WorldEnvironment` built in code, no 
   colour 333d57 at night to ccd6e0 by day. Fog lies upstairs, the pit stays clear.
 - Pit lamps (`lamp_view.gd`, `pit_light.gdshaderinc`, decision 10): not engine lights. A lamp every
   8 tiles at height 3.5 on a short cord, a light cone 3.1 wide, pool and fill strengths per airport
-  (night, noon), lamps over unbought land at 12%. Fittings show at dusk and at night, and hide when the
-  camera is nearer than 40: by day they were white spots over the bags.
+  (night, noon), lamps over unbought land at 12%. Fittings show at dusk and at night, and only while the
+  camera is 40 to 56 away: nearer they hide the bags, from afar and by day they are pale spots over them.
 - Apron masts: real `SpotLight3D` per stand, ffedcc, range 17, angle 44, energy 9 at night, off by day.
 - Emissive: lamp material colour x (1.6 + 7 x flash) with a flash that decays at 5 per second when a
   machine acts; windows ffd499-ish x 1.5 at night; screens with scan lines.
