@@ -95,8 +95,8 @@ void fragment() {
 	if (kind == BELT) {
 		show_heat(s.albedo, s.emission, world);
 	}
-	s.emission = s.emission * shade + pit_shine(s, world, mat3(INV_VIEW_MATRIX) * NORMAL, mat3(INV_VIEW_MATRIX) * VIEW);
-	ALBEDO = s.albedo * shade;
+	s.emission = s.emission * shade + hall_shine(s, world, mat3(INV_VIEW_MATRIX) * NORMAL, mat3(INV_VIEW_MATRIX) * VIEW);
+	ALBEDO = s.albedo * shade * daylight(world);
 	EMISSION = s.emission;
 	ROUGHNESS = s.roughness;
 	METALLIC = s.metallic;

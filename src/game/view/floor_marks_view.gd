@@ -1,10 +1,10 @@
 class_name FloorMarksView
 extends Node3D
 ## What the floor of the pit tells before a machine stands on it: `marks` in the look of the
-## airport names worn ways, zones painted for sorting, storage or early bags, and light that falls
-## in from above. They mean nothing to the rules; machines and furniture stand on them.
+## airport names worn ways and zones painted for sorting, storage or early bags. They mean nothing
+## to the rules; machines and furniture stand on them.
 
-enum Kind { WAY, ZONE, SKYLIGHT }
+enum Kind { WAY, ZONE }
 
 const ABOVE: float = 0.006
 ## Letters lie over the zone they name.
@@ -30,8 +30,6 @@ func set_up(look: AirportLook) -> void:
 	for material: ShaderMaterial in [_material, _paint]:
 		material.set_shader_parameter("ink", look.color("ink", "marks"))
 		material.set_shader_parameter("gain", look.number("gain", "marks", 1.5))
-		material.set_shader_parameter("daylight", look.color("noon", "light"))
-		material.set_shader_parameter("nightlight", look.color("lamp", "light"))
 
 
 ## Paints everything whose middle lies on land of the player. `is_own` answers that for a field.
@@ -56,12 +54,6 @@ func refresh(is_own: Callable) -> void:
 			places.append(_place(area.get_center(), area.size, 0.0))
 			kinds.append(Color(Kind.ZONE, area.size.x, area.size.y, 0.0))
 			_name(area, zone)
-	for light: Array in Fields.list(_marks, "skylights"):
-		var area: Rect2 = Fields.area(light)
-		if is_own.call(area.get_center()):
-			var skew: float = light[4]
-			places.append(_place(area.get_center(), area.size, 0.0))
-			kinds.append(Color(Kind.SKYLIGHT, area.size.x, area.size.y, skew))
 	_lay(places, kinds)
 
 

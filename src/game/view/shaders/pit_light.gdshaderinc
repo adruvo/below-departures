@@ -3,6 +3,7 @@
 // and a big airport has more of them than the engine takes. See LampView.
 
 #include "floors.gdshaderinc"
+#include "roof_light.gdshaderinc"
 
 // Color times strength: of the light under a lamp, and of what all lamps leave in the air.
 global uniform vec3 lamp_light;
@@ -44,4 +45,9 @@ vec3 pit_shine(Surface s, vec3 world, vec3 facing, vec3 towards) {
 	float glint = pow(along, gloss) * gloss * 0.014 * s.specular;
 	vec3 mirror = mix(vec3(1.0), s.albedo * 3.0, s.metallic);
 	return depth * (shine + light * max(dot(facing, way), 0.0) * (diffuse + mirror * glint));
+}
+
+// The same for everything but bags.
+vec3 hall_shine(Surface s, vec3 world, vec3 facing, vec3 towards) {
+	return below_lamps * pit_shine(s, world, facing, towards);
 }
