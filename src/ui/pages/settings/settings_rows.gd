@@ -55,7 +55,7 @@ func slider(title: String, value: float, setter: Callable) -> void:
 ## On and off are written beside it: the colour is never the only sign.
 func switch(title: String, is_on: bool, setter: Callable) -> void:
 	var line: SwitchLine = SwitchLine.create(_word(is_on), is_on)
-	line.custom_minimum_size.x = SwitchLine.TRACK.x + NUMBER
+	line.turn_round()
 	line.accessibility_name = title
 	line.toggled.connect(
 		func(is_now_on: bool) -> void:

@@ -52,14 +52,13 @@ static func _on_paper(theme: Theme) -> void:
 		var line: StyleBoxFlat = theme.get_stylebox(state, "RiskButton")
 		line.border_color = Color("b3261a")
 	# On paper: a line around it.
-	_button(
-		theme,
-		"PlainButton",
-		MaterialStyles.font(MaterialStyles.OVERPASS, 700),
-		Tokens.TEXT,
-		Tokens.INK
-	)
-	_line_button(theme, "PlainButton", Vector2(18.0, 9.0))
+	# The loose one lies on the hall, not on paper, and brings its own.
+	for name: String in ["PlainButton", "LooseButton"]:
+		var face: FontVariation = MaterialStyles.font(MaterialStyles.OVERPASS, 700)
+		_button(theme, name, face, Tokens.TEXT, Tokens.INK)
+		_line_button(theme, name, Vector2(18.0, 9.0))
+	var loose: StyleBoxFlat = theme.get_stylebox("normal", "LooseButton")
+	loose.bg_color = Tokens.PAPER
 	_button(
 		theme,
 		"PlainSmall",
@@ -139,17 +138,13 @@ static func _choices(theme: Theme) -> void:
 	_states(theme, "PassButton", [card, card_lit, card_on, card])
 	theme.set_stylebox("focus", "PassButton", FocusRing.create(Tokens.RADIUS_CASE))
 	# A switch draws itself, the words keep clear of it.
-	_button(
-		theme,
-		"SwitchButton",
-		MaterialStyles.font(MaterialStyles.OVERPASS, 600),
-		Tokens.TEXT,
-		Tokens.INK
-	)
-	var clear: StyleBoxEmpty = StyleBoxEmpty.new()
-	MaterialStyles.margins(clear, Vector2(4.0, 6.0))
-	clear.content_margin_left = 68.0
-	_states(theme, "SwitchButton", [clear, clear, clear, clear])
+	for name: String in ["SwitchButton", "SwitchRight"]:
+		var face: FontVariation = MaterialStyles.font(MaterialStyles.OVERPASS, 600)
+		_button(theme, name, face, Tokens.TEXT, Tokens.INK)
+		var clear: StyleBoxEmpty = StyleBoxEmpty.new()
+		MaterialStyles.margins(clear, Vector2(4.0, 6.0))
+		clear.set_content_margin(SIDE_LEFT if name == "SwitchButton" else SIDE_RIGHT, 68.0)
+		_states(theme, name, [clear, clear, clear, clear])
 
 
 static func _in_the_case(theme: Theme) -> void:

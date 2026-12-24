@@ -35,6 +35,7 @@ var _port: Port
 var _right: FitBox = FitBox.new()
 var _is_stale: bool = true
 var _is_back: bool = false
+var _coming: Tween
 var _tied: TiedNotes
 
 
@@ -157,11 +158,14 @@ func step_back(is_back: bool) -> void:
 	if is_back == _is_back:
 		return
 	_is_back = is_back
+	if _coming != null:
+		_coming.kill()
+		_coming = null
 	if is_back:
 		case.close_drawer()
 		modulate.a = 0.0
 	else:
-		Juice.fade_in(self, Tokens.CALM_TIME)
+		_coming = Juice.fade_in(self, Tokens.CALM_TIME)
 
 
 ## Whether the wheel has all input for itself.

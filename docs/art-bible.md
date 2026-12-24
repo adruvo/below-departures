@@ -462,6 +462,7 @@ readable, up to a largest size, and never cover each other, a panel or the edge 
 - Buying takes two steps: choose, then press the yellow button that names the price. A landmark can be looked at in its place first,
   see-through like every plan.
 - The main menu is a departures board under the name of the game, before the airport of the last save at work.
+  To go on is a flight of a second from there to the machine, any press ends it at once.
 - Every screen sets a first focus and opens through `UiOverlay`, which gives the focus back. The parts of the pages come 60 ms apart,
   any key shows them all.
 - The picture stands still in ordinary play: no camera shake, sway or freeze for anything (rule and

@@ -101,8 +101,10 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var face: Texture2D = ThemeIcons.flap()
+	var line: float = 2.0 if _cell.y >= 34.0 else 1.0
 	for index: int in _cells:
 		draw_texture_rect(face, _box(index), false)
+		_draw_hinge(index, line, Tokens.HINGE)
 	var font: Font = get_theme_font(&"font", &"FlapText")
 	var font_size: int = int(_cell.y * LETTER_SHARE)
 	var width: float = font.get_string_size("0", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
@@ -116,11 +118,14 @@ func _draw() -> void:
 	for index: int in _cells:
 		if _left[index] > 0.0:
 			_draw_fall(index)
-	var line: float = 2.0 if _cell.y >= 34.0 else 1.0
-	var hinge: Color = Color(Tokens.HINGE, 1.0 if _cell.y >= 34.0 else 0.6)
+	# Over a letter only a trace of it, or it reads as crossed out.
 	for index: int in _cells:
-		var box: Rect2 = _box(index)
-		draw_rect(Rect2(box.position.x, _cell.y * 0.5 - line * 0.5, box.size.x, line), hinge)
+		_draw_hinge(index, 1.0, Color(Tokens.HINGE, 0.45))
+
+
+func _draw_hinge(index: int, line: float, color: Color) -> void:
+	var box: Rect2 = _box(index)
+	draw_rect(Rect2(box.position.x, _cell.y * 0.5 - line * 0.5, box.size.x, line), color)
 
 
 ## The leaf that falls: it opens the upper half from above, then lays down the lower one.

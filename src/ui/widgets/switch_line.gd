@@ -18,8 +18,15 @@ static func create(words: String, is_on: bool) -> SwitchLine:
 	return line
 
 
+## The words before the switch, for a column of them at the right.
+func turn_round() -> void:
+	theme_type_variation = &"SwitchRight"
+	alignment = HORIZONTAL_ALIGNMENT_RIGHT
+
+
 func _draw() -> void:
-	var place: Rect2 = Rect2(Vector2(0.0, (size.y - TRACK.y) * 0.5), TRACK)
+	var left: float = size.x - TRACK.x if alignment == HORIZONTAL_ALIGNMENT_RIGHT else 0.0
+	var place: Rect2 = Rect2(Vector2(left, (size.y - TRACK.y) * 0.5), TRACK)
 	draw_style_box(MaterialStyles.box(Tokens.INK if button_pressed else Color("b9a98a"), 15), place)
 	var x: float = place.end.x - KNOB - 3.0 if button_pressed else place.position.x + 3.0
 	var knob: Rect2 = Rect2(x, place.position.y + 3.0, KNOB, KNOB)

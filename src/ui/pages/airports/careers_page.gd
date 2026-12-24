@@ -21,7 +21,6 @@ func _build() -> void:
 	_title("CAREERS_TITLE", "CAREERS_SMALL")
 	_list = Ui.column(body, 0)
 	_fill()
-	_push()
 	Ui.button(foot, "COMMON_BACK", &"PlainButton", finish)
 
 
@@ -48,6 +47,8 @@ func _add_career(slot: int) -> void:
 		picture.queue_free()
 		picture = shown
 	else:
+		picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		picture.draw.connect(_draw_empty.bind(picture))
 		row.add_child(picture)
 	picture.custom_minimum_size = PICTURE
 	var words: VBoxContainer = Ui.column(row, 0)
@@ -72,6 +73,21 @@ func _add_career(slot: int) -> void:
 	play.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	if is_mine:
 		first = play
+
+
+## A place where a picture will hang one day.
+static func _draw_empty(picture: Control) -> void:
+	var frame: Rect2 = Rect2(Vector2.ZERO, picture.size).grow(-2.0)
+	var corners: PackedVector2Array = [
+		frame.position,
+		Vector2(frame.end.x, frame.position.y),
+		frame.end,
+		Vector2(frame.position.x, frame.end.y)
+	]
+	for index: int in 4:
+		picture.draw_dashed_line(
+			corners[index], corners[(index + 1) % 4], Tokens.PAPER_LINE, 3.0, 9.0
+		)
 
 
 static func _state_of(career: Dictionary, id: String) -> String:

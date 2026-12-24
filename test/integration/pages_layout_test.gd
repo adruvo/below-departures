@@ -11,6 +11,7 @@ const CANVASES: Array[Vector2i] = [
 	Vector2i(1280, 800)
 ]
 const PATIENCE: int = 40
+const LICENCES: int = 120
 
 var _canvas: SubViewport
 var _port: Port
@@ -91,6 +92,19 @@ func _check(page: Page) -> void:
 			_blame("%s '%s' leaves the picture at %s" % [item.name, _words(item), _place_of(item)])
 		if item is Label:
 			_check_words(item as Label)
+			_check_holder(item as Label)
+
+
+## A card is a button and does not grow with what lies on it by itself.
+func _check_holder(label: Label) -> void:
+	var above: Node = label.get_parent()
+	while above != _canvas:
+		if above is Button:
+			var card: Button = above
+			var place: Rect2 = card.get_global_transform().affine_inverse() * _place_of(label)
+			if not Rect2(Vector2.ZERO, card.size).grow(1.0).encloses(place):
+				_blame("'%s' leaves its card" % _words(label))
+		above = above.get_parent()
 
 
 ## The box around it, tilted or not.
@@ -108,7 +122,9 @@ func _check_words(label: Label) -> void:
 	var font_size: int = label.get_theme_font_size(&"font_size")
 	var pieces: PackedStringArray = [text]
 	if label.autowrap_mode != TextServer.AUTOWRAP_OFF:
-		pieces = text.replace("\n", " ").split(" ")
+		# The padding of the longer language hangs whole on the first and the last word. It counts
+		# for the lines, a single word is measured without it.
+		pieces = text.replace("\n", " ").replace("_", "").split(" ")
 	for piece: String in pieces:
 		var wide: float = (
 			font.get_multiline_string_size(piece, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
@@ -127,6 +143,10 @@ func _open(make: Callable) -> Page:
 			break
 		await await_idle_frame()
 	page.show_all()
+	if page is CreditsPage:
+		# Its licences come later.
+		for frame: int in LICENCES:
+			await await_idle_frame()
 	await await_idle_frame()
 	await await_idle_frame()
 	return page

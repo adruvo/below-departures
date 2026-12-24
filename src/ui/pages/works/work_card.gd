@@ -12,12 +12,14 @@ const LINE_PICTURE: Vector2 = Vector2(96.0, 76.0)
 var work: WorkNow
 
 var _margin: MarginContainer
-var _price: HBoxContainer
+var _width: float = 0.0
+var _price: Container
 
 
 static func large(new_work: WorkNow, is_short: bool) -> WorkCard:
 	var card: WorkCard = _make(new_work, 0)
-	card.custom_minimum_size.x = SHORT_WIDTH if is_short else WIDTH
+	card._width = SHORT_WIDTH if is_short else WIDTH
+	card.custom_minimum_size.x = card._width
 	var page: VBoxContainer = Ui.column(card._margin, 0)
 	page.add_child(BlueprintPicture.create(new_work.picture, LOW_PICTURE if is_short else PICTURE))
 	var around: MarginContainer = MarginContainer.new()
@@ -33,7 +35,7 @@ static func large(new_work: WorkNow, is_short: bool) -> WorkCard:
 	story.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	card._add_effect(words)
 	card._add_airline(words)
-	card._price = Ui.row(words, 10)
+	card._price = Ui.flow(words, 10)
 	card._show_price()
 	return card
 
@@ -76,7 +78,8 @@ static func _make(new_work: WorkNow, padding: int) -> WorkCard:
 
 
 func _grow() -> void:
-	custom_minimum_size.y = _margin.get_combined_minimum_size().y
+	var least: Vector2 = _margin.get_combined_minimum_size()
+	custom_minimum_size = Vector2(maxf(_width, least.x), least.y)
 
 
 func _say(parent: Control, text: String, look: StringName) -> Label:
@@ -116,6 +119,6 @@ func _show_price() -> void:
 	price.add_theme_color_override("font_color", Tokens.bad())
 	var short: String = tr("WORKS_SHORT").format({"money": Amounts.money(work.short_of)})
 	price.tooltip_text = short
-	if custom_minimum_size.x > 0.0:
+	if _width > 0.0:
 		var words: Label = Ui.label(_price, short, &"PaperNote", false)
 		words.size_flags_vertical = Control.SIZE_SHRINK_CENTER

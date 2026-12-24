@@ -22,3 +22,5 @@ var target: int = 0
 var stamps: int = 0
 ## Whether it was on target on the last day. Only of a signed one.
 var is_met: bool = false
+## Signed, but no day has tried it yet.
+var is_new: bool = false

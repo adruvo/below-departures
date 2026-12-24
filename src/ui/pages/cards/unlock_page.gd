@@ -33,7 +33,7 @@ func _steps() -> Array[Callable]:
 
 func _build() -> void:
 	_title("UNLOCK_TITLE", "UNLOCK_TEXT")
-	first = Ui.button(foot, "UNLOCK_LATER", &"PlainButton", finish)
+	first = Ui.button(foot, "UNLOCK_LATER", &"LooseButton", finish)
 
 
 func _add_offer(offer: PartOffer) -> void:

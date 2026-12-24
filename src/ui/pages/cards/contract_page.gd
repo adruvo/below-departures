@@ -36,7 +36,7 @@ func _steps() -> Array[Callable]:
 func _build() -> void:
 	set_process(false)
 	_title("CONTRACTS_TITLE", "CONTRACTS_TEXT")
-	first = Ui.button(foot, "CONTRACTS_SKIP", &"PlainButton", finish)
+	first = Ui.button(foot, "CONTRACTS_SKIP", &"LooseButton", finish)
 
 
 func _add_letter(letter: Letter) -> void:

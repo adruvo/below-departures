@@ -10,11 +10,19 @@ const YAW: float = 34.0
 ## Where the camera looks, seen from the middle of the gates. The board covers the left half.
 const BESIDE: Vector2 = Vector2(-7.0, 2.0)
 const MENU_SHARE: float = 0.12
+## The day of a copy is well under way when the menu opens, as far as this many milliseconds go.
+const HEAD_START: float = 95.0
+const MOST_WAITING: int = 350
+## The flight from the menu into the hall. A press ends it.
+const FLIGHT_SECONDS: float = 1.0
 
 var board: MenuBoard = MenuBoard.new()
 
 var _text: String = ""
 var _demo: Airport
+## Percent of the bags that were on time yesterday, -1 for nothing to boast of.
+var _on_time: int = -1
+var _is_leaving: bool = false
 
 @onready var _view: AirportView = $View
 @onready var _layer: CanvasLayer = $Layer
@@ -44,8 +52,15 @@ func _process(delta: float) -> void:
 	if not _view.airport.is_day():
 		_view.airport.sim.resume(_text)
 		_view.airport.order({"do": "open_day"})
+		_run_ahead(_view.airport)
 		_view.airport.refresh_look()
 		_view.rebuild()
+
+
+func _input(event: InputEvent) -> void:
+	if _is_leaving and event.is_pressed() and not event.is_echo():
+		get_viewport().set_input_as_handled()
+		SceneRouter.go_to_game()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -83,7 +98,8 @@ func refresh() -> void:
 		var words: Dictionary = {
 			"airport": tr("AIRPORT_" + id.to_upper()), "day": SaveProfile.day(Save.data, id)
 		}
-		where = tr("MENU_WHERE").format(words)
+		words["percent"] = _on_time
+		where = tr("MENU_WHERE" if _on_time < 0 else "MENU_ON_TIME").format(words)
 	board.show_lines(lines, where)
 
 
@@ -97,12 +113,31 @@ func _open_demo() -> Airport:
 	var airport: Airport = Career.copy_of_current()
 	if airport != null and airport.floors >= 1:
 		_text = airport.sim.save_text()
-		if airport.is_day() or airport.order({"do": "open_day"}).is_empty():
+		_on_time = _percent_of(airport)
+		if airport.is_day():
+			return airport
+		if airport.order({"do": "open_day"}).is_empty():
+			_run_ahead(airport)
 			return airport
 	_text = ContentFiles.text(SHOWCASE)
 	airport = Airport.open(SHOWCASE_AIRPORT, 0, _text)
 	assert(airport != null, "run tools\\build_showcase.cmd, the content changed")
 	return airport
+
+
+static func _percent_of(airport: Airport) -> int:
+	var report: Dictionary = Fields.group(airport.sim.books(), "report")
+	var planned: int = Fields.whole(report, "planned")
+	return -1 if planned == 0 else floori(100.0 * Fields.whole(report, "delivered") / planned)
+
+
+## An empty hall before dawn invites nobody.
+static func _run_ahead(airport: Airport) -> void:
+	var start: int = Time.get_ticks_msec()
+	while airport.is_day() and airport.now() < HEAD_START:
+		airport.run(Airport.TICKS_PER_SECOND)
+		if Time.get_ticks_msec() - start > MOST_WAITING:
+			return
 
 
 static func _gates_of(airport: Airport) -> Vector2:
@@ -174,6 +209,22 @@ func _open(page: Page) -> void:
 func _play_career() -> void:
 	Session.play_career()
 	Audio.play(&"ui_confirm")
+	_fly_in()
+
+
+## The board steps aside and the camera goes down to the machine, where the game takes over.
+func _fly_in() -> void:
+	if _is_leaving:
+		return
+	if Juice.reduced_motion or _view.airport.id != SaveProfile.current(Save.data):
+		SceneRouter.go_to_game()
+		return
+	_is_leaving = true
+	for item: Node in _layer.get_children():
+		if item is CanvasItem:
+			Juice.fade_out(item as CanvasItem, Tokens.PAPER_TIME)
+	_view.look_at_machine()
+	await get_tree().create_timer(FLIGHT_SECONDS).timeout
 	SceneRouter.go_to_game()
 
 

@@ -10,6 +10,7 @@ func before_test() -> void:
 	Settings.use_path(create_temp_dir("codes").path_join("settings.cfg"))
 	Settings.set_reduced_motion(true)
 	Save.use_path(create_temp_dir("codes").path_join("save.json"))
+	Save.data = SaveMigrations.defaults()
 	_airport = Airport.open("puddleton", 1)
 
 

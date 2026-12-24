@@ -5,6 +5,8 @@ MENU_PLAY,Play,Hrať
 MENU_CONTINUE,Continue,Pokračovať
 MENU_AIRPORTS,Airports,Letiská
 MENU_WHERE,"{airport}, day {day}","{airport}, deň {day}"
+MENU_ON_TIME,"{airport}, {percent}% on time yesterday","{airport}, včera načas {percent} %"
+SIGNED_NEW,new,nová
 NEW_GAME_TITLE,Start this career over?,Začať túto kariéru odznova?
 NEW_GAME_TEXT,All your airports start again from day one. Your blueprints stay.,Všetky letiská začnú znova od prvého dňa. Plány ostanú.
 NEW_GAME_CONFIRM,Start over,Začať odznova
@@ -1131,7 +1133,7 @@ SELECT_GATE,Gate,Východ
 SELECT_FLY,Fly there,Letíme tam
 SETTINGS_TAB_SOUND,Sound,Zvuk
 SETTINGS_TAB_PICTURE,Picture,Obraz
-SETTINGS_TAB_GAME,Game,Hra
+SETTINGS_TAB_GAME,Game and access,Hra a prístupnosť
 SETTINGS_TAB_CONTROLS,Controls,Ovládanie
 SETTINGS_DONE,Done,Hotovo
 SETTINGS_ON,On,Áno

@@ -22,7 +22,11 @@ extends "res://tools/playtest.gd"
 ##   cost:frames  prints what the new interface costs a frame, with time running
 ##   prepare      lets the bot build again     list         prints all parts and mistakes
 ##   menu         leaves to the main menu      dark         runs until the fuse blows
+##   page:NAME    opens a page, see look_pages  tab:name   turns to a tab of the settings
+##   close        closes every page
+##   set:a=b      size=1280x800, scale=1.5, language=sk, longer=1 (or 0) from now on
 
+const LookPages := preload("res://tools/look_pages.gd")
 const SAVE_PATH: String = "user://look_save.json"
 const SEED: int = 7
 const TICKS_A_FRAME: int = 40
@@ -30,6 +34,7 @@ const TICKS_A_FRAME: int = 40
 ## Path and first part of the name of all pictures, from --look=PATH.
 var argument: String = ""
 
+var _page: Page
 var _options: Dictionary[String, String] = {
 	"airport": "puddleton",
 	"day": "1",
@@ -53,8 +58,7 @@ func _run() -> void:
 	Settings.set_captions(_options.has("captions"))
 	Settings.set_ui_scale(_options["scale"].to_float())
 	Settings.set_color_safe_palette(_options.has("safe"))
-	if _options.has("longer"):
-		_make_words_longer()
+	_make_words_longer(_options.has("longer"))
 	Save.use_path(SAVE_PATH)
 	Save.data = SaveMigrations.defaults()
 	_play_until(_options["airport"], _options["day"])
@@ -71,14 +75,14 @@ func _run() -> void:
 
 
 ## Words of a language that needs more room than any of today.
-static func _make_words_longer() -> void:
+static func _make_words_longer(are_longer: bool) -> void:
 	var key: String = "internationalization/pseudolocalization/"
 	for setting: String in ["replace_with_accents", "double_vowels", "fake_bidi", "override"]:
 		ProjectSettings.set_setting(key + setting, false)
 	ProjectSettings.set_setting(key + "expansion_ratio", 0.38)
 	ProjectSettings.set_setting(key + "prefix", "")
 	ProjectSettings.set_setting(key + "suffix", "")
-	TranslationServer.pseudolocalization_enabled = true
+	TranslationServer.pseudolocalization_enabled = are_longer
 	TranslationServer.reload_pseudolocalization()
 
 
@@ -136,6 +140,19 @@ func _do(verb: String, object: String) -> void:
 			game.keeper.store()
 			SceneRouter.go_to_menu()
 			await _driver.wait(2.5)
+		"page":
+			_page = await LookPages.open(game, object)
+			if _page == null:
+				_fail("no such page: %s" % object)
+			else:
+				_page.show_all()
+		"tab":
+			(_page as SettingsPage).show_tab(StringName(object))
+		"close":
+			if is_instance_valid(_page):
+				_page.finish()
+		"set":
+			await _change(object.get_slice("=", 0), object.get_slice("=", 1))
 		"run":
 			_run_day(object.to_float())
 		"dark":
@@ -168,6 +185,20 @@ func _do(verb: String, object: String) -> void:
 			get_viewport().get_texture().get_image().save_png("%s_%s.png" % [argument, object])
 		_:
 			_fail("no such step: %s" % verb)
+
+
+func _change(name: String, value: String) -> void:
+	match name:
+		"size":
+			var numbers: PackedStringArray = value.split("x")
+			get_window().size = Vector2i(numbers[0].to_int(), numbers[1].to_int())
+		"scale":
+			Settings.set_ui_scale(value.to_float())
+		"language":
+			Settings.set_language(value)
+		"longer":
+			_make_words_longer(value == "1")
+	await _driver.wait(0.4)
 
 
 ## The interface is advanced twice a frame meanwhile, once by the game and once here, where the

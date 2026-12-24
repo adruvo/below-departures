@@ -24,8 +24,13 @@ func offers() -> Array[Letter]:
 
 func signed() -> Array[Letter]:
 	var letters: Array[Letter] = []
-	for fields: Dictionary in Fields.list(_airport.sim.books(), "signed"):
+	var books: Dictionary = _airport.sim.books()
+	var judged: Array = Fields.list(Fields.group(books, "report"), "contracts").map(
+		func(fields: Dictionary) -> String: return str(fields["contract"])
+	)
+	for fields: Dictionary in Fields.list(books, "signed"):
 		var letter: Letter = _letter(str(fields["contract"]))
+		letter.is_new = not judged.has(letter.id)
 		letter.is_met = Fields.flag(fields, "met")
 		letters.append(letter)
 	return letters

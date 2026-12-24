@@ -18,6 +18,7 @@ const LOW: float = 860.0
 const LOW_AROUND: float = 250.0
 const TITLE: int = 104
 const LOW_TITLE: int = 62
+const TITLE_LINES: int = -28
 
 var hints: HintBar = HintBar.new()
 
@@ -37,6 +38,7 @@ func _init() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_frame = Ui.column(self, 0)
 	_title = Ui.label(_frame, "GAME_TITLE", &"MenuTitle")
+	_title.add_theme_constant_override("line_spacing", TITLE_LINES)
 	Ui.label(_frame, "GAME_TAGLINE", &"MenuStory")
 	Ui.space(_frame, 26.0)
 	_case = Ui.panel(_frame, &"MenuCase")

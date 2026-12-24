@@ -124,10 +124,14 @@ of `career` prints the till, what is for sale and what was bought at each quarte
 floor of the last day. With `KEEP=<folder>` in the environment `career` writes every night as
 `<airport>_<day>.json`, and `-- --look=... airport=meridian save=<file>` opens it in the game in a second.
 
-`--look` takes pictures of the interface in any state, its steps stand in `tools/look.gd`. `shell` shows the new interface,
+`--look` takes pictures of the interface in any state, its steps stand in `tools/look.gd`.
 `scale=1.5` another size of it, `language=sk` or `longer` (every text a good third longer) other words, `pad` the buttons of a pad.
 The step `cost:900` prints what the interface costs a frame; the goal is 0.5 ms on average and never more than 4 ms.
 `shell_layout_test.gd` lays it out in all airports, languages and sizes and counts how much of the picture is covered.
+The steps `page:works` and `tab:2` open a page of `tools/look_pages.gd` and print the longest frame of its opening (the
+goal is under 33 ms), `set:size=1280x800`, `set:scale=1.5`, `set:language=sk` and `set:longer=1` change the picture on the way,
+so that one run shows a page in every shape. `pages_layout_test.gd` does the same for every page without a picture and finds
+what is cut, lies outside its card or leaves the screen.
 
 `-- --shot=FILE` takes one picture of an airport the bot built, at any hour and from any side, for
 example `airport=alpine_halt day=4 seconds=trouble+8`, eight seconds into the trouble of that day. All

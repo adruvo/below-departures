@@ -11,6 +11,7 @@ const COLUMNS: int = 4
 const FLAPS: float = 72.0
 
 var _total: FlapText
+var _cards: GridContainer
 var _bags: String = ""
 
 
@@ -20,6 +21,13 @@ static func create() -> EndingPage:
 	page.width = WIDTH
 	page.shade = 0.2
 	return page
+
+
+func _steps() -> Array[Callable]:
+	var steps: Array[Callable] = [_build]
+	for id: String in GameConfig.AIRPORTS:
+		steps.append(_add_card.bind(id))
+	return steps
 
 
 func _build() -> void:
@@ -39,13 +47,11 @@ func _build() -> void:
 	Ui.paragraph(body, words, &"PaperStrong", 200.0).auto_translate_mode = (
 		Node.AUTO_TRANSLATE_MODE_DISABLED
 	)
-	var cards: GridContainer = GridContainer.new()
-	cards.columns = COLUMNS
+	_cards = GridContainer.new()
+	_cards.columns = COLUMNS
 	for gap: StringName in [&"h_separation", &"v_separation"]:
-		cards.add_theme_constant_override(gap, 18)
-	body.add_child(cards)
-	for id: String in GameConfig.AIRPORTS:
-		_add_card(cards, id)
+		_cards.add_theme_constant_override(gap, 18)
+	body.add_child(_cards)
 	Ui.button(foot, "PAUSE_TO_MENU", &"PlainButton", menu_pressed.emit)
 	_push()
 	_way_on("ENDING_STAY")
@@ -55,8 +61,8 @@ func _on_shown() -> void:
 	_total.show_text(_bags)
 
 
-func _add_card(parent: Control, id: String) -> void:
-	var card: VBoxContainer = Ui.column(parent, 4)
+func _add_card(id: String) -> void:
+	var card: VBoxContainer = Ui.column(_cards, 4)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var texture: Texture2D = load("res://assets/textures/airports/%s.png" % id)
 	var picture: TextureRect = Ui.picture(card, texture, PICTURE_HEIGHT)

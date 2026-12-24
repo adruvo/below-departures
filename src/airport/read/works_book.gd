@@ -54,7 +54,8 @@ func _work(fields: Dictionary) -> WorkNow:
 	work.title = TranslationServer.translate(WorkCatalog.title(work.id))
 	work.story = TranslationServer.translate(WorkCatalog.explanation(work.id))
 	work.effect = WorkCatalog.effect(fields)
-	work.picture = WorkCatalog.picture(fields)
+	if not WorkCatalog.is_livery(fields):
+		work.picture = WorkCatalog.picture(fields)
 	work.has_model = _models.has(work.id)
 	work.cost = Fields.whole(fields, "cost")
 	work.stamps = _airport.sim.stamps_for(work.id)

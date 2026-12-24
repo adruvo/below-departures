@@ -6,6 +6,7 @@ extends Page
 const EDGE: float = 40.0
 const LEAST_EDGE: float = 14.0
 const BAR_GAP: int = 14
+const RING: int = 6
 
 ## How wide the clipboard is, as long as there is room.
 var width: float = 1000.0
@@ -17,17 +18,19 @@ var head: VBoxContainer
 var body: VBoxContainer
 var foot: HBoxContainer
 
-var _scroll: ScrollContainer = ScrollContainer.new()
-var _clear: MarginContainer = MarginContainer.new()
+var _scroll: ScrollContainer
+var _clear: MarginContainer
 
 
 func _ready() -> void:
 	board = Clipboard.new()
 	head = Ui.column(board.page, 4)
+	_scroll = ScrollContainer.new()
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.follow_focus = true
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	board.page.add_child(_scroll)
+	_clear = MarginContainer.new()
 	_clear.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_scroll.add_child(_clear)
 	body = Ui.column(_clear, Tokens.GAP)
@@ -75,6 +78,9 @@ func _fit() -> void:
 	var around: float = board.get_combined_minimum_size().y
 	var wanted: float = body.get_combined_minimum_size().y
 	var there: float = maxf(room.y - around, Tokens.ROW * 2.0)
+	# The ring of the focus and a shadow lie outside of a control.
+	_scroll.clip_contents = wanted > there
+	_clear.add_theme_constant_override("margin_left", RING if wanted > there else 0)
 	_clear.add_theme_constant_override("margin_right", BAR_GAP if wanted > there else 0)
 	_scroll.custom_minimum_size.y = minf(wanted, there)
 	board.size = Vector2(_board_width(), 0.0)

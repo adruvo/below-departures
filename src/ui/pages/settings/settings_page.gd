@@ -5,6 +5,9 @@ extends BoardPage
 
 const WIDTH: float = 1240.0
 const SHEET_HEIGHT: float = 560.0
+const LEAST_HEIGHT: float = 240.0
+## Head, tabs, foot and board.
+const AROUND: float = 360.0
 const UI_SCALES: Array[float] = [0.8, 0.9, 1.0, 1.1, 1.25, 1.5]
 const LANGUAGE_CODES: PackedStringArray = ["", "en", "sk"]
 const LANGUAGE_NAMES: PackedStringArray = ["SETTINGS_LANGUAGE_SYSTEM", "English", "Slovenčina"]
@@ -101,12 +104,18 @@ func _build() -> void:
 		tab.toggle_mode = true
 		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_tabs[id] = tab
-	body.custom_minimum_size.y = SHEET_HEIGHT
 	body.add_theme_constant_override("separation", 0)
 	Ui.button(foot, "SETTINGS_RESET", &"RiskButton", _on_reset)
 	_push()
 	Ui.button(foot, "SETTINGS_DONE", &"GoButton", finish)
 	show_tab(_open)
+
+
+## All sheets are as high, so that nothing jumps when they turn, but no higher than there is room.
+func _fit() -> void:
+	if body != null:
+		body.custom_minimum_size.y = clampf(size.y - AROUND, LEAST_HEIGHT, SHEET_HEIGHT)
+	super()
 
 
 func _fill_sound() -> void:
@@ -124,14 +133,19 @@ func _fill_sound() -> void:
 
 func _fill_picture() -> void:
 	var data: SettingsData = Settings.data
+	_rows.cycle("SETTINGS_WINDOW_MODE", WINDOW_MODES, data.window_mode, _on_window_mode)
+	_rows.cycle("SETTINGS_QUALITY", QUALITIES, data.quality, _on_quality)
+	_rows.switch("SETTINGS_VSYNC", data.vsync, Settings.set_vsync)
+
+
+func _fill_game() -> void:
+	var data: SettingsData = Settings.data
+	var language: int = maxi(LANGUAGE_CODES.find(data.language), 0)
+	_rows.cycle("SETTINGS_LANGUAGE", LANGUAGE_NAMES, language, _on_language)
 	var scales: PackedStringArray = PackedStringArray()
 	for share: float in UI_SCALES:
 		scales.append("%d%%" % roundi(share * 100.0))
 	_rows.cycle("SETTINGS_UI_SCALE", scales, _nearest_scale(data.ui_scale), _on_ui_scale)
-	_rows.cycle("SETTINGS_WINDOW_MODE", WINDOW_MODES, data.window_mode, _on_window_mode)
-	_rows.cycle("SETTINGS_QUALITY", QUALITIES, data.quality, _on_quality)
-	_rows.switch("SETTINGS_VSYNC", data.vsync, Settings.set_vsync)
-	_rows.switch("SETTINGS_REDUCED_MOTION", data.reduced_motion, Settings.set_reduced_motion)
 	var sample: LookSample = LookSample.new()
 	_rows.switch(
 		"SETTINGS_COLOR_SAFE",
@@ -141,12 +155,7 @@ func _fill_picture() -> void:
 			sample.refresh()
 	)
 	_rows.add("SETTINGS_SAMPLE", sample)
-
-
-func _fill_game() -> void:
-	var data: SettingsData = Settings.data
-	var language: int = maxi(LANGUAGE_CODES.find(data.language), 0)
-	_rows.cycle("SETTINGS_LANGUAGE", LANGUAGE_NAMES, language, _on_language)
+	_rows.switch("SETTINGS_REDUCED_MOTION", data.reduced_motion, Settings.set_reduced_motion)
 	_rows.switch("SETTINGS_RULE_PAUSE", data.rule_pause, Settings.set_rule_pause)
 	_rows.switch("SETTINGS_CLICK_TO_DRAG", data.click_to_drag, Settings.set_click_to_drag)
 

@@ -6,13 +6,13 @@ extends Button
 const HEIGHT: float = 188.0
 const LOW_HEIGHT: float = 146.0
 const PICTURE_WIDTH: float = 300.0
-const LOW_PICTURE_WIDTH: float = 190.0
+const LOW_PICTURE_WIDTH: float = 156.0
 const STUB_WIDTH: float = 148.0
 const LOW_STUB_WIDTH: float = 116.0
 const EDGE: float = 5.0
 const DASH: float = 9.0
 ## A locked airport is a promise, not a secret: its picture is there, in grey.
-const LOCKED: Color = Color(0.72, 0.72, 0.74)
+const LOCKED: Color = Color(0.78, 0.78, 0.8)
 
 var id: String
 
@@ -53,7 +53,7 @@ func _add_picture(parent: Control, width: float) -> void:
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	if disabled:
-		picture.modulate = Color(0.8, 0.8, 0.85, 0.55)
+		picture.modulate = Color(0.86, 0.86, 0.9, 0.8)
 
 
 func _add_words(parent: Control, is_low: bool) -> void:
@@ -69,7 +69,10 @@ func _add_words(parent: Control, is_low: bool) -> void:
 	Ui.paragraph(words, "AIRPORT_" + id.to_upper(), &"PaperHeading", 80.0)
 	var text: Label = Ui.paragraph(words, "AIRPORT_%s_TEXT" % id.to_upper(), &"PaperSmall", 80.0)
 	text.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	Ui.label(words, _state(), &"PaperNote" if disabled else &"PaperStrong", false)
+	var state: Label = Ui.paragraph(
+		words, _state(), &"PaperNote" if disabled else &"PaperStrong", 80.0
+	)
+	state.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 
 
 ## The day it stands at, or what has to happen before it opens.

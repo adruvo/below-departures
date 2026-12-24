@@ -14,6 +14,8 @@ var _frame: VBoxContainer
 var _cards: Dictionary[String, BoardingPass] = {}
 var _chosen: String = ""
 var _fly: Button
+var _scroll: ScrollContainer
+var _grid: GridContainer
 
 
 static func create() -> AirportsPage:
@@ -31,32 +33,45 @@ func fly_button() -> Button:
 	return _fly
 
 
-func _build() -> void:
+func _steps() -> Array[Callable]:
+	var steps: Array[Callable] = [_build_frame]
+	for id: String in GameConfig.AIRPORTS:
+		steps.append(_add_card.bind(id))
+	steps.append(_choose_current)
+	return steps
+
+
+func _build_frame() -> void:
 	_frame = Ui.column(self, 18)
 	Ui.label(_frame, "SELECT_TITLE", &"CaseHuge")
-	var scroll: ScrollContainer = ScrollContainer.new()
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.follow_focus = true
-	_frame.add_child(scroll)
-	var grid: GridContainer = GridContainer.new()
-	grid.columns = COLUMNS
-	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	grid.add_theme_constant_override("h_separation", 24)
-	grid.add_theme_constant_override("v_separation", 18)
-	scroll.add_child(grid)
-	for id: String in GameConfig.AIRPORTS:
-		var card: BoardingPass = BoardingPass.create(id, size.x < TIGHT)
-		card.pressed.connect(_on_pressed.bind(id))
-		card.focus_entered.connect(_choose.bind(id))
-		grid.add_child(card)
-		_cards[id] = card
+	_scroll = ScrollContainer.new()
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_scroll.follow_focus = true
+	_frame.add_child(_scroll)
+	_grid = GridContainer.new()
+	_grid.columns = COLUMNS
+	_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_grid.add_theme_constant_override("h_separation", 24)
+	_grid.add_theme_constant_override("v_separation", 18)
+	_scroll.add_child(_grid)
 	var foot: HBoxContainer = Ui.row(_frame, Tokens.GAP)
-	Ui.button(foot, "COMMON_BACK", &"PlainButton", finish)
+	Ui.button(foot, "COMMON_BACK", &"LooseButton", finish)
 	var gap: Control = Control.new()
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	foot.add_child(gap)
 	_fly = Ui.button(foot, "SELECT_FLY", &"GoButton", _leave_for)
+
+
+func _add_card(id: String) -> void:
+	var card: BoardingPass = BoardingPass.create(id, size.x < TIGHT)
+	card.pressed.connect(_on_pressed.bind(id))
+	card.focus_entered.connect(_choose.bind(id))
+	_grid.add_child(card)
+	_cards[id] = card
+
+
+func _choose_current() -> void:
 	var id: String = SaveProfile.current(Save.data)
 	if not _cards.has(id) or _cards[id].disabled:
 		id = GameConfig.AIRPORTS[0]
@@ -90,3 +105,4 @@ func _fit() -> void:
 	var margin: Vector2 = (size * Vector2(0.05, 0.039)).clamp(LEAST_MARGIN, MARGIN)
 	_frame.position = margin
 	_frame.size = size - margin * 2.0
+	_scroll.clip_contents = _grid.get_combined_minimum_size().y > _scroll.size.y
