@@ -14,6 +14,8 @@ uniform float dusk = 0.0;
 // How much of the ground it covers, how dense it is there.
 uniform float cover = 0.5;
 uniform float dense = 0.5;
+// It comes and goes with this, 0 is clear air.
+uniform float share = 1.0;
 // Size of its patches: along the wind, across it. The wind in fields per second.
 uniform vec2 patches = vec2(9.0, 5.0);
 uniform vec2 wind = vec2(0.5, 0.1);
@@ -41,5 +43,5 @@ void fragment() {
 	float gap = VERTEX.z - view.z / view.w;
 	vec3 tint = mix(mix(color_day, color_dusk, min(dusk * 1.8, 1.0)), color_night, night * night);
 	ALBEDO = tint * (0.86 + 0.24 * cloud);
-	ALPHA = dense * body * inside * smoothstep(0.0, soft, gap);
+	ALPHA = share * dense * body * inside * smoothstep(0.0, soft, gap);
 }

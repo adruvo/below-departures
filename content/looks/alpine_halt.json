@@ -16,13 +16,13 @@
   "board": "4a2f1d",
   "letters": "fff3dc",
   "floor": {
-    "pattern": 1, "low": "565c64", "high": "7a7f84", "bare_low": "6b5240", "bare_high": "8e6f55",
+    "pattern": 1, "low": "5d5d5e", "high": "88837b", "bare_low": "6b5240", "bare_high": "8e6f55",
     "gloss": 0.35, "emblem": 23, "emblem_color": "d9eef7",
     "inlay": 3, "inlay_color": "7f5253", "inlay_second": "d8d2c4", "inlay_ink": 0.8, "bay": 0.1,
     "lane_color": "56675d", "lane_ink": 0.6, "lane_length": 6.5, "lane_letters": "f3ead6"
   },
   "land": {
-    "slab_low": "8b939b", "slab_high": "a5adb4", "land_low": "dbe6f0", "land_high": "f7fafd",
+    "slab_low": "5f656b", "slab_high": "72777c", "land_low": "dbe6f0", "land_high": "f7fafd",
     "mown": 0.0, "cover": 0.42, "cover_color": "eef4f9", "hall_low": "a87f55", "hall_high": "bd9366",
     "hall_planks": 1.0, "depth": 33.0
   },
@@ -33,11 +33,11 @@
   },
   "light": {
     "noon": "eaf3ff", "low": "ffc7a6", "strength": 1.3, "shade": 0.72,
-    "lamp": "ffd39c", "pool": [2.2, 2.0], "fill": [1.1, 0.85]
+    "lamp": "ffc684", "pool": [2.6, 2.6], "fill": [1.1, 0.85]
   },
   "roof": {
-    "windows": "dormers", "size": [24, 24], "shade": "dce7ff", "dim": 0.7, "window": "ffe6c0", "sun": 2.6,
-    "bags": 1.42, "bags_in_sun": 0.12, "lamps": 0.35, "contact": 0.5
+    "windows": "dormers", "size": [24, 24], "shade": "ece6ea", "dim": 0.7, "window": "ffdfae", "sun": 3.0,
+    "bags": 1.42, "bags_in_sun": 0.12, "lamps": 0.7, "contact": 0.5
   },
   "weather": "snow",
   "islands": [
@@ -79,12 +79,15 @@
     {"model": "alpine/mountains", "from": "west", "at": [14.0, -29.5], "turn": 0},
     {"model": "alpine/snow_plough", "from": "west", "at": [-3.0, -8.0], "turn": 30},
     {"model": "alpine/snow_heap", "from": "west", "at": [-1.4, -20.8], "turn": 0},
-    {"model": "alpine/snow_heap", "from": "west", "at": [15.5, -21.0], "turn": 80},
-    {"model": "alpine/snow_heap", "from": "east", "at": [-1.4, -14.5], "turn": 40},
+    {"model": "alpine/snow_heap", "from": "west", "at": [15.5, -22.2], "turn": 80},
+    {"model": "alpine/snow_heap", "from": "east", "at": [6.4, -13.0], "turn": 40},
     {"model": "stairs", "from": "west", "at": [-3.6, -4.6], "turn": 14}
   ],
   "works": {
     "ice_rink": [{"model": "works/ice_rink", "from": "west", "at": [-6.9, 17.0], "turn": 0, "glow": 4.0}]
   },
-  "trees": ["alpine/tree_snow"]
+  "trees": ["alpine/tree_snow"],
+  "finds": [
+    {"find": "husky", "from": "west", "at": [9.6, -3.4], "turn": -70}
+  ]
 }

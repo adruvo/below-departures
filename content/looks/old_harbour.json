@@ -22,7 +22,7 @@
     "lane_color": "465652", "lane_ink": 0.7, "lane_length": 7.0, "lane_letters": "e9c877"
   },
   "land": {
-    "slab_low": "7c7b7a", "slab_high": "959391", "land_low": "6a645e", "land_high": "8b847b",
+    "slab_low": "5a5958", "slab_high": "6c6b69", "land_low": "6a645e", "land_high": "8b847b",
     "mown": 0.0, "wet": 0.7, "water_from": -21.6, "water_color": "2c4146", "hall_low": "3c4a48", "hall_high": "cfc7b4",
     "depth": 34.0
   },
@@ -82,13 +82,13 @@
   ],
   "scenery": [
     {"model": "harbour/warehouse", "from": "west", "at": [-8.0, -13.5], "turn": -90},
-    {"model": "harbour/dock_crane", "from": "east", "at": [-8.0, -19.9], "turn": 100},
+    {"model": "harbour/dock_crane", "from": "east", "at": [-8.0, -22.7], "turn": 100},
     {"model": "harbour/ship", "from": "west", "at": [10.0, -25.6], "turn": 0},
-    {"model": "harbour/lighthouse_red", "from": "east", "at": [-2.5, -20.2], "turn": 0},
+    {"model": "harbour/lighthouse_red", "from": "east", "at": [-2.5, -21.8], "turn": 0},
     {"model": "harbour/bollard", "from": "west", "at": [5.0, -21.1], "turn": 0},
     {"model": "harbour/bollard", "from": "west", "at": [14.0, -21.1], "turn": 0},
     {"model": "harbour/lobster_pots", "from": "west", "at": [1.0, -20.6], "turn": 20},
-    {"model": "harbour/buoys", "from": "west", "at": [17.0, -20.6], "turn": 0},
+    {"model": "harbour/buoys", "from": "west", "at": [17.0, -21.4], "turn": 0},
     {"model": "stairs", "from": "west", "at": [-3.6, -5.0], "turn": 14}
   ],
   "works": {
@@ -109,5 +109,9 @@
       [20.0, 2.5, 20.0, 26.0, 1.4],
       [2.0, 19.2, 28.0, 19.4, 1.3]
     ]
-  }
+  },
+  "finds": [
+    {"find": "cat"},
+    {"find": "companion", "model": "finds/cello_case", "away": [-0.16, -0.34]}
+  ]
 }

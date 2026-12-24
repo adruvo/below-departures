@@ -22,7 +22,7 @@
     "lane_color": "7c9696", "lane_ink": 0.62, "lane_length": 8.0, "lane_letters": "f7f3ea"
   },
   "land": {
-    "slab_low": "b5ada0", "slab_high": "cdc5b6", "land_low": "d3b884", "land_high": "ecd9ab",
+    "slab_low": "786c5a", "slab_high": "887b67", "land_low": "d3b884", "land_high": "ecd9ab",
     "mown": 0.0, "water_from": -22.2, "water_color": "1e8fa8", "hall_low": "e3dccd", "hall_high": "cfe0e4",
     "depth": 34.0
   },
@@ -92,10 +92,10 @@
   "scenery": [
     {"model": "costa/villa", "from": "west", "at": [-8.0, -13.5], "turn": -90},
     {"model": "costa/lighthouse_blue", "from": "east", "at": [-4.0, -23.6], "turn": 0},
-    {"model": "costa/parasol", "from": "west", "at": [3.0, -20.8], "turn": 0},
+    {"model": "costa/parasol", "from": "west", "at": [3.0, -21.6], "turn": 0},
     {"model": "costa/deckchair", "from": "west", "at": [4.4, -20.9], "turn": -100},
     {"model": "costa/deckchair", "from": "west", "at": [1.8, -20.7], "turn": -80},
-    {"model": "costa/parasol", "from": "west", "at": [15.0, -20.9], "turn": 0},
+    {"model": "costa/parasol", "from": "west", "at": [15.0, -21.7], "turn": 0},
     {"model": "costa/deckchair", "from": "west", "at": [16.2, -20.8], "turn": -95},
     {"model": "stairs", "from": "west", "at": [-3.6, -5.0], "turn": 14}
   ],
@@ -117,6 +117,8 @@
       {"model": "costa/wicker_sofa", "from": "court", "at": [53.24, 25.25], "turn": 270},
       {"model": "costa/lamp", "from": "court", "at": [47.76, 25.6], "turn": 0, "glow": 1.5},
       {"model": "costa/oranges", "from": "court", "at": [48.38, 24.03], "turn": 30},
+      {"model": "yards/bar_lights", "from": "court", "at": [49.5, 26.5], "turn": 0},
+      {"model": "yards/bar_lights", "from": "court", "at": [50.6, 29.7], "turn": 0},
       {"model": "costa/deckchair", "from": "court", "at": [47.59, 30.85], "turn": 270},
       {"model": "costa/deckchair", "from": "court", "at": [48.91, 30.85], "turn": 270},
       {"model": "costa/deckchair", "from": "court", "at": [50.24, 30.85], "turn": 270},
@@ -182,5 +184,8 @@
     {"model": "costa/parasol", "from": "court", "at": [41.24, 31.03], "turn": 0},
     {"model": "costa/amphora", "from": "court", "at": [34.88, 20.88], "turn": 0},
     {"model": "costa/amphora", "from": "court", "at": [34.88, 33.12], "turn": 0}
+  ],
+  "finds": [
+    {"find": "companion", "model": "finds/flamingo_ring", "away": [0, 0], "every": 7}
   ]
 }

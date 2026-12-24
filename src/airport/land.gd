@@ -46,3 +46,11 @@ static func _without(airport: Airport, list: String, gone: PackedByteArray) -> A
 static func _area_of(airport: Airport, parcel: int) -> Rect2:
 	var definition: Dictionary = Fields.list(airport.map, "parcels")[parcel]
 	return Fields.area(Fields.list(definition, "area"))
+
+
+## Whether this place belongs to the player.
+static func holds(field: Vector2, airport: Airport) -> bool:
+	for area: Rect2 in owned(airport):
+		if area.has_point(field):
+			return true
+	return false

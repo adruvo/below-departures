@@ -63,7 +63,7 @@ func _line(
 	from: Vector2, to: Vector2, turn: float, look: AirportLook, walls: Dictionary[String, Array]
 ) -> void:
 	var length: float = from.distance_to(to)
-	var count: int = maxi(roundi(length / GroundView.WALL), 1)
+	var count: int = maxi(roundi(length / HallWalls.WALL), 1)
 	var inwards: Vector2 = -Vector2.from_angle(deg_to_rad(-turn)) * SKIN
 	var plain: Array[String] = []
 	for model: String in look.walls:
@@ -72,7 +72,7 @@ func _line(
 	for index: int in count:
 		var at: Vector2 = from.lerp(to, (index + 0.5) / count) + inwards
 		var place: Transform3D = Prop.turned(Vector3(at.x, 0.0, at.y), turn)
-		var stretch: float = length / (count * GroundView.WALL)
+		var stretch: float = length / (count * HallWalls.WALL)
 		place.basis *= Basis.from_scale(Vector3(1.0, 1.0, stretch))
 		Prop.add_place(walls, plain[index % plain.size()], place)
 

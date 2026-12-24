@@ -51,7 +51,7 @@ tools\build_postcards.cmd           pictures of the airports for the page where 
 tools\build_showcase.cmd            the airport behind the menu, after content or save changes
 tools\export.cmd                    release builds in build\
 tools\steam_check.cmd               the Steam adapter against the running Steam client
-blender -b --factory-startup --python art\blender\<bags|machines|airport|alpine|costa|harbour>.py
+blender -b --factory-startup --python art\blender\<bags|machines|airport|people|yards|...>.py
 python art\audio\build.py           every sound again, from the recordings (once pip install -r requirements.txt)
 tools\sound_film.cmd                whole days of the game as sound files, then art\audio\scenes.py
 ```

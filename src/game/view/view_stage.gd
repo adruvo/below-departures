@@ -13,6 +13,9 @@ var decor: DecorView
 ## in a hall in the south.
 var taken_upstairs: Array[Rect2] = []
 var taken_south: Array[Rect2] = []
+## Where one can sit there.
+var seats_upstairs: Array[HallPlace] = []
+var seats_south: Array[HallPlace] = []
 
 
 static func of(shown: Airport, furnished: DecorView = null) -> ViewStage:

@@ -163,7 +163,7 @@ float low_mark(vec2 spot) {
 		float inside = step(0.0, min(rim.x, rim.y));
 		float stripe = within(abs(fract((spot.x - spot.y) * 0.5) - 0.5) - 0.045, fwidth(spot.x) * 0.5);
 		float frame = step(min(rim.x, rim.y), 0.1);
-		mark = max(mark, inside * max(stripe * 0.6, frame));
+		mark = max(mark, inside * max(stripe * 0.6, frame)) * mix(1.0, WHITE_LEFT, overview);
 	}
 	return mark;
 }
