@@ -51,7 +51,7 @@ func test_a_new_career_keeps_the_blueprints() -> void:
 	var data: Dictionary = SaveMigrations.defaults()
 	SaveProfile.store_airport(data, FIRST, 3, true, [0, 0, 0])
 	SaveProfile.mark_hint(data, "repair")
-	SaveProfile.store_blueprints(data, [{"name": "Loop", "parts": []}])
+	SaveProfile.store_blueprints(data, [{"code": "BELOW3-loop"}])
 	SaveProfile.start_over(data)
 	assert_bool(SaveProfile.has_begun(data, FIRST)).is_false()
 	assert_str(SaveProfile.current(data)).is_equal("")
@@ -72,7 +72,7 @@ func test_broken_data_reads_as_a_new_game() -> void:
 	assert_array(Array(SaveProfile.medals({"airports": {FIRST: {"medals": 3}}}, FIRST))).is_equal(
 		[0, 0, 0]
 	)
-	assert_array(SaveProfile.blueprints({"blueprints": [1, "x"]})).is_empty()
+	assert_array(SaveProfile.blueprints({"blueprints": [1, "x", {"parts": []}]})).is_empty()
 	assert_bool(SaveProfile.has_seen_hint({"hints": 4}, "jam")).is_false()
 
 

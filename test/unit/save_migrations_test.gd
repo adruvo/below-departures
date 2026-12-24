@@ -31,6 +31,32 @@ func test_unknown_versions_are_rejected() -> void:
 	assert_bool(SaveMigrations.can_migrate({"version": 99})).is_false()
 
 
+## The number in the rule was the place of the flight in the airport file of that time.
+func test_blueprints_become_codes_that_know_their_flights() -> void:
+	var rule: Dictionary = {"by": "flight", "flights": [1.0], "except": false}
+	var part: Dictionary = {
+		"kind": "diverter",
+		"cell": [8.0, 5.0],
+		"dir": "east",
+		"mirror": true,
+		"config": {"rule": rule}
+	}
+	var blueprints: Array = [
+		{"airport": "puddleton", "parts": [part]}, {"parts": [part]}, {"parts": []}, "broken"
+	]
+	var data: Dictionary = SaveMigrations.migrate(
+		{"version": 3, "current": "alpine_halt", "blueprints": blueprints}
+	)
+	var names: Array = SaveProfile.blueprints(data).map(
+		func(blueprint: Dictionary) -> Array:
+			var code: Dictionary = ShareCode.read(str(blueprint["code"]), "blueprint")
+			return Fields.list(Fields.group(code, "names"), "flights")
+	)
+	assert_array(names[0]).is_equal(["GG"])
+	assert_int(names.size()).is_equal(2)
+	assert_array(names[1]).is_not_equal(["GG"])
+
+
 func test_the_airports_of_all_careers_move_out_of_an_older_profile() -> void:
 	var data: Dictionary = (
 		SaveMigrations

@@ -189,6 +189,27 @@ func test_an_airport_nobody_can_read_is_asked_about_and_left_alone() -> void:
 	assert_str(FileAccess.get_file_as_string(path)).is_equal("half a fi")
 
 
+## The land it was built on is no more: its price is in the till, and the player hears of it once.
+func test_an_update_that_took_something_away_is_told() -> void:
+	Career.keep(Airport.open("puddleton", 4))
+	Save.save_game()
+	Save.finish()
+	var path: String = Save.store.worlds.path_of(WorldFiles.name_of(0, "puddleton"))
+	var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	saved["revision"] = 1
+	saved["land"] = {"the_old_yard": 500}
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(saved))
+	var game: Game = await _open()
+	await _runner.simulate_frames(4)
+	assert_int(game.airport.sim.money()).is_equal(Fields.whole(game.airport.map, "money") + 500)
+	var dialog: ConfirmDialog = game.find_child("ConfirmDialog", true, false)
+	assert_bool(dialog.cancel_button().visible).is_false()
+	dialog.confirm_button().pressed.emit()
+	game.store()
+	Save.finish()
+	assert_dict(Career.open_current().sim.settled()).is_empty()
+
+
 func test_a_bug_in_the_rules_stops_the_game_and_the_last_save_stays() -> void:
 	var game: Game = await _open_veteran()
 	await _open_day(game)

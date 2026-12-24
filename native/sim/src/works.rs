@@ -53,6 +53,15 @@ pub enum Gives {
     Livery { livery: u8 },
 }
 
+impl Gives {
+    /// Kinds of parts that can be built because of it. A cart needs both ends.
+    pub(crate) fn parts(self) -> impl Iterator<Item = PartKind> {
+        let part = if let Gives::Machine { part } = self { Some(part) } else { None };
+        let other = part.filter(|part| *part == PartKind::CartStart).map(|_| PartKind::CartEnd);
+        part.into_iter().chain(other)
+    }
+}
+
 /// What an engineer takes along from the airport before.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -187,12 +196,7 @@ impl World {
         self.books.works.push(id.to_owned());
         self.books.call_airlines(&self.content, id);
         match gives {
-            Gives::Machine { part } => {
-                self.books.parts.insert(part);
-                if part == PartKind::CartStart {
-                    self.books.parts.insert(PartKind::CartEnd);
-                }
-            }
+            Gives::Machine { .. } => self.books.parts.extend(gives.parts()),
             Gives::Livery { livery } => self.books.livery = livery + 1,
             // Tomorrow's bags come from two openings, or sooner.
             Gives::Wing { .. } | Gives::Crew { .. } | Gives::Radar { .. } => self.schedule_all(),

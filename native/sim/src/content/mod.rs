@@ -1,16 +1,24 @@
 //! Game data from `content/*.json`: what parts cost, what bags look like, airports with their
-//! flights and contracts. [`Content::check`] finds mistakes a schema cannot see.
+//! flights and contracts. The files speak of names, everything in here of numbers, see [`Names`].
 
-use std::collections::{BTreeMap, BTreeSet};
+mod check;
+mod names;
+
+use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 
 use crate::bag::{BagKind, Nature};
 use crate::grid::{Area, Cell, Dir};
 use crate::part::{PartKind, PartSpec};
+use crate::share::checksum;
 use crate::trouble::Troubles;
-use crate::units::{HALF, LONGEST_BAG, seconds};
+use crate::units::seconds;
 use crate::works::{Gift, WorkDef};
+
+pub use names::Names;
+pub(crate) use names::Numbers;
 
 /// Flights fit into rules and stands; more would not fit on a board either.
 pub const MOST_FLIGHTS: usize = 96;
@@ -43,6 +51,7 @@ pub struct Airline {
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Parcel {
+    pub id: String,
     pub area: Area,
     /// 0: the airport owns it from the start.
     pub cost: u32,
@@ -51,11 +60,20 @@ pub struct Parcel {
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Opening {
+    pub id: String,
     pub cell: Cell,
     pub dir: Dir,
     /// Bags come in from the apron, from planes that have just landed.
     #[serde(default)]
     pub hatch: bool,
+}
+
+/// Parts that one stamp unlocks together.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Unlock {
+    pub id: String,
+    pub parts: Vec<PartKind>,
 }
 
 /// Bags of passengers who change planes. They all come down at once and were screened where they
@@ -72,7 +90,7 @@ pub struct Transfer {
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct FlightDef {
-    /// Two letters painted on bags and signs.
+    /// Two letters painted on bags and signs, and the name of the flight everywhere else.
     pub code: String,
     pub number: String,
     pub to: String,
@@ -95,7 +113,7 @@ pub struct FlightDef {
     pub transfers: Vec<Transfer>,
     /// The tower decides on the gate only this many seconds before it opens, on another one
     /// every day.
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub announce: Option<u32>,
 }
 
@@ -120,7 +138,7 @@ pub struct ContractDef {
     pub reward: u32,
     pub stamps: u32,
     /// The building work it waits for. Such a contract is a great one: it asks more than the others.
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub needs: Option<String>,
 }
 
@@ -167,16 +185,16 @@ pub struct Airport {
     #[serde(default)]
     pub tunnels: Vec<Area>,
     /// A yard in the open that the building goes around. Nobody builds machines there.
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub court: Option<Area>,
     /// Pipes hang low here: belts and small machines only.
     #[serde(default)]
     pub low: Vec<Area>,
     /// All the parts together may not take more energy than this.
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub power: Option<u32>,
     /// What there is of it on the first evening. Every further contract brings its share of the rest.
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub first_power: Option<u32>,
     /// Parts that take another amount of energy here than elsewhere.
     #[serde(default)]
@@ -188,7 +206,7 @@ pub struct Airport {
     #[serde(default)]
     pub works: Vec<WorkDef>,
     /// The work an engineer can bring along for the first day.
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub head_start: Option<String>,
     /// What it costs here to take something along to the next airport.
     #[serde(default)]
@@ -204,15 +222,15 @@ pub struct Airport {
     pub piers: Vec<Vec<u8>>,
     /// Parts that can be built from the first day.
     pub parts: Vec<PartKind>,
-    /// Groups of parts that stamps unlock, one group per stamp.
-    pub unlocks: Vec<Vec<PartKind>>,
+    /// What stamps buy, one group for each.
+    pub unlocks: Vec<Unlock>,
     pub flights: Vec<FlightDef>,
     pub contracts: Vec<ContractDef>,
     /// Contracts signed before the first morning, and what the last engineer left behind.
     pub signed: Vec<String>,
     #[serde(default)]
     pub built: Vec<PartSpec>,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub troubles: Option<Troubles>,
     /// Contracts on target on one day that finish the airport.
     pub goal: u32,
@@ -233,11 +251,14 @@ impl Content {
         fn read<T: serde::de::DeserializeOwned>(name: &str, text: &str) -> Result<T, String> {
             serde_json::from_str(text).map_err(|error| format!("{name}: {error}"))
         }
+        let mut airport: Value = read("airport", airport)?;
+        Names::declared(&airport)?.number(&mut airport)?;
         let mut content = Self {
             parts: read("parts", parts)?,
             bags: read("bags", bags)?,
             airlines: read("airlines", airlines)?,
-            airport: read("airport", airport)?,
+            airport: serde_json::from_value(airport)
+                .map_err(|error| format!("airport: {error}"))?,
         };
         for (kind, energy) in &content.airport.energy {
             if let Some(part) = content.parts.get_mut(kind) {
@@ -284,140 +305,13 @@ impl Content {
         mine.cloned().unwrap_or_else(|| (0..self.airport.stands.len() as u8).collect())
     }
 
+    /// Another number for every state of the files. A save that knows another one is looked at for
+    /// what this version has no more.
+    pub fn revision(&self) -> u32 {
+        checksum(&serde_json::to_vec(self).expect("content holds plain data"))
+    }
+
     pub fn day_ticks(&self) -> u32 {
         seconds(self.airport.day_seconds)
-    }
-
-    /// Problems in the data, empty when it is fine.
-    pub fn check(&self) -> Vec<String> {
-        let mut problems = Vec::new();
-        for kind in PartKind::ALL {
-            if !self.parts.contains_key(&kind) {
-                problems.push(format!("part {kind:?} has no entry"));
-            }
-        }
-        for kind in BagKind::ALL {
-            match self.bags.get(&kind) {
-                None => problems.push(format!("bag {kind:?} has no entry")),
-                Some(bag) if bag.length < HALF / 2 || bag.length > LONGEST_BAG => {
-                    problems.push(format!("bag {kind:?} has a length no belt can carry"));
-                }
-                Some(_) => {}
-            }
-        }
-        self.check_airport(&mut problems);
-        self.check_flights(&mut problems);
-        self.check_contracts(&mut problems);
-        self.check_works(&mut problems);
-        problems
-    }
-
-    fn check_airport(&self, problems: &mut Vec<String>) {
-        let airport = &self.airport;
-        let (width, height) = airport.size;
-        if !(1..=2).contains(&airport.floors) {
-            problems.push("an airport has one floor or two".into());
-        }
-        let inside = |cell: Cell| {
-            let (below, exists) = (cell.downstairs(), !cell.is_upstairs() || airport.floors > 1);
-            exists && below.x >= 0 && below.y >= 0 && below.x < width && below.y < height
-        };
-        for opening in airport.sources.iter().chain(&airport.stands) {
-            if !inside(opening.cell) {
-                problems.push(format!("opening at {:?} is outside", opening.cell));
-            }
-        }
-        if airport.first_power > airport.power {
-            problems.push("the first evening has more power than there is".into());
-        }
-        if airport.goal as usize > airport.contracts.len() || airport.goal == 0 {
-            problems.push("the goal needs more contracts than there are".into());
-        }
-        if airport.clock.0 >= airport.clock.1 || airport.day_seconds == 0 {
-            problems.push("the day has no length".into());
-        }
-        if airport.troubles.as_ref().is_some_and(|plan| plan.every == 0 || plan.kinds.is_empty()) {
-            problems.push("trouble without a kind or a rhythm".into());
-        }
-        let mut stands: Vec<u8> = airport.piers.concat();
-        stands.sort_unstable();
-        if !stands.is_empty() && !stands.into_iter().eq(0..airport.stands.len() as u8) {
-            problems.push("every stand belongs to one pier".into());
-        }
-        let is_court = |cell| airport.court.is_some_and(|court| court.contains(cell));
-        if airport.parcels.iter().flat_map(|parcel| parcel.area.cells()).any(is_court) {
-            problems.push("a piece of land reaches into the yard".into());
-        }
-        if !airport.parcels.iter().any(|parcel| parcel.cost == 0) {
-            problems.push("no ground to start on".into());
-        }
-    }
-
-    fn check_flights(&self, problems: &mut Vec<String>) {
-        let airport = &self.airport;
-        if airport.flights.len() > MOST_FLIGHTS {
-            problems.push(format!("more than {MOST_FLIGHTS} flights"));
-        }
-        let mut codes = BTreeSet::new();
-        for flight in &airport.flights {
-            let code = &flight.code;
-            if code.chars().count() != 2 || !codes.insert(code) {
-                problems.push(format!("flight code {code} is not two letters or used twice"));
-            }
-            if !self.airlines.contains_key(&flight.airline) {
-                problems.push(format!("flight {code}: unknown airline"));
-            }
-            if flight.source as usize >= airport.sources.len()
-                || flight.stand as usize >= airport.stands.len()
-            {
-                problems.push(format!("flight {code}: no such hall or stand"));
-            }
-            let ordered = flight.checkin.0 < flight.checkin.1
-                && flight.checkin.1 < flight.close
-                && flight.open < flight.close
-                && flight.close < airport.day_seconds;
-            if !ordered {
-                problems.push(format!("flight {code}: times out of order"));
-            }
-            for transfer in &flight.transfers {
-                let hatch = airport.sources.get(transfer.source as usize);
-                if hatch.is_none_or(|opening| !opening.hatch) || transfer.at + 8 >= flight.close {
-                    problems.push(format!("flight {code}: transfer that cannot arrive"));
-                }
-            }
-            if airport.sources.get(flight.source as usize).is_some_and(|opening| opening.hatch) {
-                problems.push(format!("flight {code}: checks in at a hatch"));
-            }
-            if flight.bags == 0 || flight.mix.values().sum::<u32>() == 0 {
-                problems.push(format!("flight {code}: nothing to load"));
-            }
-        }
-        for (index, a) in airport.flights.iter().enumerate() {
-            for b in &airport.flights[index + 1..] {
-                let apart = a.close <= b.open || b.close <= a.open;
-                if a.stand == b.stand && !apart {
-                    problems.push(format!("{} and {} share stand {}", a.code, b.code, a.stand));
-                }
-            }
-        }
-    }
-
-    fn check_contracts(&self, problems: &mut Vec<String>) {
-        let mut taken = BTreeSet::new();
-        for contract in &self.airport.contracts {
-            for code in &contract.flights {
-                if self.flight_id(code).is_none() || !taken.insert(code) {
-                    problems.push(format!("contract {}: flight {code} is wrong", contract.id));
-                }
-            }
-            if contract.target > 100 || contract.flights.is_empty() {
-                problems.push(format!("contract {} cannot be judged", contract.id));
-            }
-        }
-        for id in &self.airport.signed {
-            if self.contract(id).is_none() {
-                problems.push(format!("signed contract {id} does not exist"));
-            }
-        }
     }
 }

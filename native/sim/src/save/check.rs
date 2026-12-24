@@ -28,9 +28,8 @@ fn must(holds: bool, what: &'static str) -> Checked {
 }
 
 impl Save {
-    pub(crate) fn check(&self, content: &Content) -> Checked {
+    pub(super) fn check(&mut self, content: &Content) -> Checked {
         let airport = &content.airport;
-        must(self.parcels.len() == airport.parcels.len(), "parcels")?;
         must(self.queues.len() == airport.sources.len(), "queues")?;
         self.check_refs(content)?;
         self.check_time(content)?;
@@ -39,31 +38,25 @@ impl Save {
         self.books.check(content)
     }
 
-    /// Every flight, stand, hall and cell it speaks of is there.
-    fn check_refs(&self, content: &Content) -> Checked {
+    /// Everything it speaks of is there.
+    fn check_refs(&mut self, content: &Content) -> Checked {
         let airport = &content.airport;
         let layout = Layout::new(airport);
         let mut wrong = None;
-        let mut see = |one: Ref| {
+        self.refs(&mut |one| {
             let (is_there, what) = match one {
-                Ref::Flight(id) => (usize::from(id) < airport.flights.len(), "flights"),
-                Ref::Stand(id) => (usize::from(id) < airport.stands.len(), "stands"),
-                Ref::Hall(id) => (usize::from(id) < airport.sources.len(), "halls"),
+                Ref::Flight(id) => (usize::from(*id) < airport.flights.len(), "flights"),
+                Ref::Stand(id) => (usize::from(*id) < airport.stands.len(), "stands"),
+                Ref::Hall(id) => (usize::from(*id) < airport.sources.len(), "halls"),
+                Ref::Parcel(id) => (*id < airport.parcels.len(), "parcels"),
+                Ref::Unlock(id) => (*id < airport.unlocks.len(), "unlocks"),
                 Ref::Cell(cell) => (layout.index(cell).is_some(), "cells"),
             };
             if !is_there {
                 wrong = Some(what);
             }
-        };
-        self.flights.values().for_each(|flight| see(Ref::Stand(flight.stand)));
-        self.parts.iter().for_each(|part| part.spec.refs(&mut see));
-        self.lines.iter().for_each(|line| line.start.refs(&mut see));
-        self.log.iter().for_each(|logged| logged.command.refs(&mut see));
-        self.failing.map(|failing| failing.cell).refs(&mut see);
-        self.bags.refs(&mut see);
-        self.trouble.refs(&mut see);
-        self.holdups.refs(&mut see);
-        self.books.refs(&mut see);
+            true
+        });
         wrong.map_or(Ok(()), |what| Err(LoadError::Damaged(what)))
     }
 
@@ -109,8 +102,7 @@ impl Books {
         must((1..=MOST).contains(&self.day), "day")?;
         must(self.growth <= MOST_GROWTH, "growth")?;
         let groups: BTreeSet<usize> = self.groups.iter().copied().collect();
-        let are_known = groups.iter().all(|group| *group < airport.unlocks.len());
-        must(are_known && groups.len() == self.groups.len(), "unlocks")
+        must(groups.len() == self.groups.len(), "unlocks")
     }
 
     /// Contracts and works that the game no longer has. Whatever else there is goes on without them.

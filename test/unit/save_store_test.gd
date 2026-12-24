@@ -73,10 +73,19 @@ func test_fixture_v2_loads_with_the_careers_on_the_shelf() -> void:
 func test_fixture_v3_loads() -> void:
 	var store: SaveStore = _store_with("v3.json")
 	var data: Dictionary = store.load_data()
-	assert_int(store.last_status).is_equal(SaveStore.Status.OK)
+	assert_int(store.last_status).is_equal(SaveStore.Status.MIGRATED)
 	assert_int(SaveProfile.day(data, "alpine_halt")).is_equal(2)
 	assert_bool(SaveProfile.has_begun_daily(data, 20800)).is_true()
 	assert_int(SaveProfile.day(SaveProfile.career_in(data, 0), "puddleton")).is_equal(9)
+
+
+func test_fixture_v4_loads() -> void:
+	var store: SaveStore = _store_with("v4.json")
+	var data: Dictionary = store.load_data()
+	assert_int(store.last_status).is_equal(SaveStore.Status.OK)
+	var saved: Array[Dictionary] = SaveProfile.blueprints(data)
+	assert_int(saved.size()).is_equal(1)
+	assert_dict(ShareCode.read(str(saved[0]["code"]), "blueprint")).contains_keys(["parts"])
 
 
 func test_every_version_has_a_fixture() -> void:

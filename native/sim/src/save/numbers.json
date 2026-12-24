@@ -1,0 +1,79 @@
+{
+  "alpine_halt": {
+    "since": 2,
+    "flights": ["EW", "SL", "CH", "AV", "HU", "CO", "SS", "CP", "FN", "GA", "GB", "RF", "RW",
+      "GS", "LL", "WG"],
+    "stands": ["g1", "g2", "g3", "g4"],
+    "halls": ["hall_1", "hall_2", "hall_3"],
+    "parcels": ["home", "land_1"],
+    "unlocks": ["store", "express_belt", "sorter_track"]
+  },
+  "aurora_north": {
+    "since": 2,
+    "flights": ["NP", "HU", "MS", "IC", "SV", "GL", "RE", "PO", "ST", "WH", "CO", "SL", "AU",
+      "FJ", "OB", "GR", "KE", "LL", "EX"],
+    "stands": ["g1", "g2", "g3", "g4", "g5", "g6", "g7"],
+    "halls": ["hall_1", "hall_2", "hall_3"],
+    "parcels": ["home", "land_1", "home_2"],
+    "unlocks": ["express_belt", "sorter_track", "cart_start"]
+  },
+  "costa_mirage": {
+    "since": 2,
+    "flights": ["SB", "FF", "BT", "SG", "NF", "PR", "KC", "SU", "FM", "PN", "CR", "GP", "WD",
+      "AL", "AM", "SN", "CV", "CW"],
+    "stands": ["g1", "g2", "g3", "g4", "g5", "g6", "g7"],
+    "halls": ["hall_1", "hall_2", "hall_3"],
+    "parcels": ["home", "land_1", "land_2"],
+    "unlocks": ["tower", "express_belt", "sorter_track"]
+  },
+  "dune_gate": {
+    "since": 4,
+    "flights": ["SW", "AZ", "QA", "FA", "TE", "MI", "CA", "LA", "DA", "SH", "RU", "WI", "BR",
+      "SI", "NI", "OR", "MO", "KH", "ST", "LC", "SG"],
+    "stands": ["g1", "g2", "g3", "g4", "g5", "g6", "g7", "g8", "g9"],
+    "halls": ["hall_1", "hall_2", "hall_3", "hatch_1", "hatch_2", "hatch_3", "hatch_4"],
+    "parcels": ["home", "land_1", "home_2"],
+    "unlocks": ["express_belt", "sorter_track"]
+  },
+  "fogmoor": {
+    "since": 4,
+    "flights": ["MO", "PT", "HE", "CP", "BG", "LN", "SH", "ST", "PB", "CO", "RA", "WI", "MI",
+      "ME", "FL", "NI", "GH", "LA", "RV"],
+    "stands": ["g1", "g2", "g3", "g4", "g5", "g6", "g7"],
+    "halls": ["hall_1", "hall_2", "hall_3"],
+    "parcels": ["home", "land_1", "land_2", "home_2"],
+    "unlocks": ["express_belt"]
+  },
+  "meridian": {
+    "since": 4,
+    "flights": ["EM", "NH", "CL", "BR", "GS", "LX", "HB", "SK", "FA", "TW", "PA", "OP", "GR",
+      "ZE", "MA", "MN", "CS", "FL", "SU", "PO", "OL", "LE", "TA", "SI", "CO", "PI", "LA", "SA",
+      "BO", "CA", "ME", "NI", "DU", "KA", "QU", "FK", "SP", "RU", "JA", "LO", "PG", "NE", "TE",
+      "MO", "SM", "KY", "DR", "LN", "AL", "AU", "FO", "IC", "PR", "FJ", "WO", "SN", "CU", "RE",
+      "BI", "ST", "GL", "PE", "HU", "LT", "PU", "AH", "CM", "OH", "FM", "DG", "AN"],
+    "stands": ["g1", "g2", "g3", "g4", "g5", "g6", "g7", "g8", "g9", "g10", "g11", "g12", "g13",
+      "g14", "g15", "g16", "g17", "g18", "g19", "g20"],
+    "halls": ["hall_1", "hall_2", "hall_3", "hall_4", "hall_5", "hall_6", "hall_7", "hall_8",
+      "hall_9", "hall_10", "hall_11", "hall_12", "hall_13", "hall_14", "hall_15", "hall_16"],
+    "parcels": ["home", "land_1", "land_2", "land_3"],
+    "unlocks": ["cart_start", "big_scanner"]
+  },
+  "old_harbour": {
+    "since": 2,
+    "flights": ["LT", "FG", "OP", "AM", "FM", "KW", "SB", "PH", "CN", "OY", "TR", "DK", "OL",
+      "LA", "NM", "HB", "RG"],
+    "stands": ["g1", "g2", "g3", "g4"],
+    "halls": ["hall_1", "hall_2", "hall_3"],
+    "parcels": ["home", "home_2", "land_1", "land_2"],
+    "unlocks": ["tower", "express_belt", "sorter_track"]
+  },
+  "puddleton": {
+    "since": 2,
+    "flights": ["PH", "GG", "PP", "ST", "RT", "BB", "EB", "CM", "CN", "SC", "DD", "DE", "GF",
+      "EM", "EN", "HR", "LC", "NO", "AS"],
+    "stands": ["g1", "g2", "g3", "g4", "g5"],
+    "halls": ["hall_1", "hall_2", "hall_3"],
+    "parcels": ["home", "land_1", "land_2"],
+    "unlocks": ["fast_belt", "splitter", "store", "sorter_track", "express_belt"]
+  }
+}

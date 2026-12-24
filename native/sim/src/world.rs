@@ -23,6 +23,7 @@ use crate::node::PATIENCE_TICKS;
 use crate::part::{Config, OUT_FRONT, PartId, PartKind, PartSpec};
 use crate::replay::Logged;
 use crate::report::Report;
+use crate::save::Settled;
 use crate::trouble::{Failing, Trouble};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -36,6 +37,8 @@ pub enum Time {
 #[derive(Clone, Debug)]
 pub struct World {
     pub content: Arc<Content>,
+    /// Of the content, see [`Content::revision`].
+    pub(crate) revision: u32,
     pub seed: u64,
     /// Ticks since the run started. The tick of the day is `flights.now`.
     pub clock: u32,
@@ -58,6 +61,8 @@ pub struct World {
     pub(crate) history: History,
     /// Every order since the last morning.
     pub(crate) log: Vec<Logged>,
+    /// What came back when it was loaded into a game that has changed.
+    pub settled: Option<Settled>,
     sources: Vec<PartId>,
     pub(crate) events: Vec<Event>,
     /// What is wrong with the plan, until it changes.
@@ -92,6 +97,7 @@ impl World {
             layout.place(fixed(PartKind::Chute, opening, id));
         }
         Self {
+            revision: content.revision(),
             seed,
             clock: 0,
             time: Time::Night,
@@ -107,6 +113,7 @@ impl World {
             failing: None,
             history: History::default(),
             log: Vec::new(),
+            settled: None,
             sources,
             events: Vec::new(),
             knowledge: None,

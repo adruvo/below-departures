@@ -132,6 +132,20 @@ impl SimWorld {
         }
     }
 
+    /// The airport as the rules know it: the content file with numbers for names, see
+    /// `sim::content::Names`. After `plan_daily` the one of that day.
+    #[func]
+    fn map(&self) -> VarDictionary {
+        to_dictionary(&self.content.as_ref().expect("call read_content first").airport)
+    }
+
+    /// What came back when a save was opened that was made with other content: `parts`, `money`,
+    /// `stamps`, `day_again`. Empty when nothing had to be settled.
+    #[func]
+    fn settled(&self) -> VarDictionary {
+        self.world().settled.as_ref().map(to_dictionary).unwrap_or_default()
+    }
+
     #[func]
     fn begin(&mut self, seed: i64) {
         let content = self.content.clone().expect("call read_content first");

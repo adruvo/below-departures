@@ -29,7 +29,10 @@ fn main() {
         .filter(|(index, contract)| named(*index, &contract.id))
         .map(|(_, contract)| contract.id.clone())
         .collect();
-    content.airport.parts.extend(content.airport.unlocks.concat());
+    content
+        .airport
+        .parts
+        .extend(content.airport.unlocks.iter().flat_map(|unlock| unlock.parts.clone()));
     let world = if count >= FIRST_DATE {
         World::daily(&self::content(airport), count as u32)
     } else {
