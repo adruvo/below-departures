@@ -261,10 +261,16 @@ One step of the rules with the same machine: 0.24 ms (`cargo bench -p prover`, 4
 
 1. **rules**: format, clippy, tests, recorded runs; **proofs**: the careers of the solver bot on three machines, because one
    machine needs more than half an hour for them
-2. **library**: the simulation for Windows and Linux; the recorded runs once more on Windows
+2. **library**: the simulation for Windows and Linux, with and without the solver bot; the recorded runs once more on Windows.
+   **supply**: `cargo deny` with `native/deny.toml` (licences, sources, known holes)
 3. **game**: lint, layers and sizes of files (`tools/check_layers.py`), types, tests with the real library, coverage, both exports with the library inside, the
    icon, name and version of the Windows exe (`tools/check_exe.py`), the Linux build started without and
    with the Steam extension
-4. **pictures**: autoplay on a software renderer, screenshots as an artifact. It runs with a fixed
+4. **windows**: the exported game and the demo are started on Windows, then all Godot tests run there
+5. **pictures**: autoplay on a software renderer, screenshots as an artifact. It runs with a fixed
    number of frames per second, so that a slow machine plays the same game, and on Ubuntu 22.04:
    the software renderer of 24.04 (Mesa 26, LLVM 22) crashes
+
+Everything from outside is held still: Rust in `native/rust-toolchain.toml`, libraries in `Cargo.lock` (`--locked`), Godot in
+`tools/fetch_godot.sh` with its checksum, actions by their commit. Only one of them is raised at a time, with a run of its own. CI builds for
+Windows with MSVC, `rustup` on the machine of the developer may use the GNU one: the recorded runs are the same with both.

@@ -61,7 +61,7 @@ func test_the_cat_sleeps_on_a_scanner() -> void:
 	add_child(cat)
 	cat.set_up(ViewStage.of(airport))
 	assert_bool(cat.is_there()).is_false()
-	airport.let_bot_prepare()
+	BotPlayer.prepare(airport)
 	var moment: ViewMoment = ViewMoment.new()
 	moment.floor = 1
 	cat.move(moment)

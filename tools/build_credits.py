@@ -1,15 +1,17 @@
 """Writes content/libraries.txt: the libraries inside the game and their licences, for the credits.
 
-Run after a change of native/Cargo.lock: python tools/build_credits.py
+  python tools/build_credits.py            after a change of native/Cargo.lock
+  python tools/build_credits.py --check    exit code 0 = the file has every library that is in the game
 """
 
 import json
 import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TARGET = ROOT / "content" / "libraries.txt"
-OWN = {"bridge", "sim", "prover"}
+OWN = {"bridge", "picture", "sim"}
 # Where a library lets us choose, the first of these that it offers.
 CHOICE = ("MIT", "MPL-2.0")
 MPL = "https://mozilla.org/MPL/2.0/"
@@ -19,7 +21,7 @@ def shipped():
     """Every package that ends up in the library of the game."""
     data = json.loads(
         subprocess.run(
-            ["cargo", "metadata", "--format-version", "1", "--locked"],
+            ["cargo", "metadata", "--format-version", "1", "--locked"],  # without "tools", so without the bot
             cwd=ROOT / "native", check=True, capture_output=True, encoding="utf-8",
         ).stdout
     )
@@ -63,7 +65,12 @@ def main():
     parts = ["\n".join(lines)]
     for text, names in texts.items():
         parts.append(f"{', '.join(names)}\n\n{text}")
-    TARGET.write_bytes(("\n\n\n".join(parts) + "\n").encode("utf-8"))
+    wanted = ("\n\n\n".join(parts) + "\n").replace("\r\n", "\n").encode("utf-8")
+    if "--check" in sys.argv:
+        if wanted != TARGET.read_bytes():
+            sys.exit(f"{TARGET.name} is not up to date: python tools/build_credits.py")
+    else:
+        TARGET.write_bytes(wanted)
     print(f"{len(lines) - 1} libraries in {TARGET.name}")
 
 

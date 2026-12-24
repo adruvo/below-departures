@@ -40,7 +40,7 @@ func test_the_goal_is_celebrated_once_whatever_was_saved_meanwhile() -> void:
 
 
 func _play_a_day() -> void:
-	_airport.let_bot_prepare()
+	BotPlayer.prepare(_airport)
 	_airport.order({"do": "open_day"})
 	while _airport.is_day():
 		_airport.run(400)

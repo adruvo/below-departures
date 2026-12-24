@@ -86,14 +86,6 @@ impl SimWorld {
         stands.map(|stand| u8::from(world.is_stand_built(stand))).collect()
     }
 
-    /// Per check-in hall or hatch: 1 when bags come down there.
-    #[func]
-    fn built_sources(&self) -> PackedByteArray {
-        let world = self.world();
-        let sources = 0..world.content.airport.sources.len() as u8;
-        sources.map(|source| u8::from(world.is_source_built(source))).collect()
-    }
-
     /// Per cell, the upper floor after the lower one: 0 solid, 1 for sale, 2 usable.
     #[func]
     fn ground(&self) -> PackedByteArray {

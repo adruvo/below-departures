@@ -1,16 +1,16 @@
 //! Two floors: the way down, the way up, and what gets hurt on it.
 
+use picture::batch::Batch;
+use picture::geometry::Window;
+use picture::snapshot::{Look, Snapshot};
 use sim::CommandError;
 use sim::bag::BagKind;
-use sim::batch::Batch;
 use sim::command::Command;
 use sim::content::Content;
 use sim::event::Loss;
-use sim::geometry::Window;
 use sim::grid::{Area, Cell, Dir, UPSTAIRS};
 use sim::part::PartKind::{Belt, Lift, Reader, Spiral};
 use sim::planner;
-use sim::snapshot::{Look, Snapshot};
 
 use crate::care::only;
 use crate::table::{Table, at, bare};

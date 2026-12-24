@@ -46,7 +46,7 @@ func test_two_never_take_the_same_floor_at_the_same_time() -> void:
 func test_halls_are_full_of_life_and_nobody_stands_in_anybody() -> void:
 	for id: String in Catalog.airports():
 		var airport: Airport = Airport.open(id, SEED)
-		airport.let_bot_prepare()
+		BotPlayer.prepare(airport)
 		airport.order({"do": "open_day"})
 		var crowd: CrowdView = _crowd_of(airport)
 		var moment: ViewMoment = ViewMoment.new()
@@ -85,7 +85,7 @@ func test_nobody_is_in_a_thing() -> void:
 func test_the_crew_stays_off_the_machine_and_apart() -> void:
 	for id: String in Catalog.airports():
 		var airport: Airport = Airport.open(id, SEED)
-		airport.let_bot_prepare()
+		BotPlayer.prepare(airport)
 		var decor: DecorView = auto_free(DecorView.new())
 		add_child(decor)
 		decor.set_up(airport, AirportLook.of(id))

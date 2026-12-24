@@ -1,10 +1,10 @@
 //! What the picture is told about bags and belts in trouble.
 
 use crate::table::{Table, at, bare, flight};
-use sim::geometry::Window;
+use picture::geometry::Window;
+use picture::snapshot::{FLAG_LATE, Look, Snapshot};
 use sim::grid::{Cell, Dir};
 use sim::part::PartKind;
-use sim::snapshot::{FLAG_LATE, Look, Snapshot};
 
 const BELT: PartKind = PartKind::Belt;
 
