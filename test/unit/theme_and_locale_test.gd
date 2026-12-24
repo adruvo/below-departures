@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 const MIN_FONT_SIZE: int = 18
 const READABLE: float = 4.5
 ## Beginnings of keys that no page reads yet.
-const WAITING: Array[String] = ["WISH_", "SLIP_", "HEADLINE_", "EVENING_", "LETTER_", "PERSON_"]
+const WAITING: Array[String] = ["WISH_", "SLIP_", "HEADLINE_", "EVENING_", "PERSON_"]
 
 
 func after_test() -> void:
@@ -204,7 +204,8 @@ func test_every_key_used_in_code_is_translated() -> void:
 
 
 ## Nobody should have to translate what no player reads. Some keys end with an id or a plural.
-## Texts of [constant WAITING] are written before the game reads them, see "Evenings and wishes" in docs/plan.md.
+## Texts of [constant WAITING] are written before the game reads them, see "Evenings and wishes" in
+## docs/plan.md.
 func test_every_text_is_used() -> void:
 	var source: String = _source_text("res://src") + _source_text("res://content")
 	var whole: Dictionary[String, bool] = {}

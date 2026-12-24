@@ -1168,11 +1168,11 @@ EVENING_LIFT_IS_STUCK,The lift is stuck,Výťah uviazol
 EVENING_LIFT_IS_STUCK_TEXT,One hall will be empty for a while tomorrow. Then all its people arrive at once.,Jedna hala bude zajtra chvíľu prázdna. Potom prídu všetci naraz.
 EVENING_SUNDAY,Sunday,Nedeľa
 EVENING_SUNDAY_TEXT,"The village sleeps, so no express belt runs tomorrow.","Dedina spí, a tak zajtra nepôjde žiaden expresný pás."
-LETTER_FAREWELL_SOON,"If tomorrow goes well, {airline} leaves in peace.","Ak to zajtra vyjde, {airline} odíde v dobrom."
-LETTER_FAREWELL,{airline} says thank you and takes its planes home tonight. The contract stays counted.,{airline} ďakuje a dnes večer si berie lietadlá domov. Zmluva sa ráta ďalej.
-LETTER_ASKS_AGAIN,{airline} asks again. It will not ask a third time.,{airline} sa pýta znova. Tretíkrát sa nespýta.
-LETTER_ELSEWHERE,We fly from somewhere else now. The belts are slower and the tea is better.,Teraz lietame odinakiaľ. Pásy sú pomalšie a čaj je lepší.
-LETTER_HALF_REWARD,After three good days this contract pays half.,Po troch dobrých dňoch platí táto zmluva polovicu.
+EVENING_FAREWELL_SOON,"If tomorrow goes well, {airline} leaves in peace.","Ak to zajtra vyjde, {airline} odíde v dobrom."
+EVENING_FAREWELL,{airline} says thank you and takes its planes home tonight. The contract stays counted.,{airline} ďakuje a dnes večer si berie lietadlá domov. Zmluva sa ráta ďalej.
+EVENING_ASKS_AGAIN,{airline} asks again. It will not ask a third time.,{airline} sa pýta znova. Tretíkrát sa nespýta.
+EVENING_ELSEWHERE,We fly from somewhere else now. The belts are slower and the tea is better.,Teraz lietame odinakiaľ. Pásy sú pomalšie a čaj je lepší.
+EVENING_HALF_REWARD,After three good days this contract pays half.,Po troch dobrých dňoch platí táto zmluva polovicu.
 PERSON_PUDDLE_HOPPER,Maud Finch,Maud Finch
 PERSON_PUDDLE_HOPPER_SAYS,"Two gates, one of me. Be gentle.","Dva východy, ja jedna. Buďte jemní."
 PERSON_GREY_GOOSE,Edmund Gander,Edmund Gander
