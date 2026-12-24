@@ -46,7 +46,9 @@ var _entries: Dictionary[StringName, Entry] = {}
 var _beds: Dictionary
 var _streams: Dictionary[String, AudioStream] = {}
 var _unpacked: Dictionary[String, AudioStream] = {}
-var _task: int = -1
+## Its own thread: a task of low priority in the pool of the engine crashes it on four cores when
+## the game is left in the first moments.
+var _worker: Thread
 var _chance: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
@@ -96,22 +98,23 @@ func prepare() -> void:
 		else:
 			mono.append_array(files(sound))
 	var rate: int = int(AudioServer.get_mix_rate())
-	_task = WorkerThreadPool.add_task(_unpack.bind(stereo, mono, rate), false, "short sounds")
+	_worker = Thread.new()
+	_worker.start(_unpack.bind(stereo, mono, rate), Thread.PRIORITY_LOW)
 
 
 ## True as soon as all sounds are unpacked.
 func is_ready() -> bool:
-	if _task >= 0 and WorkerThreadPool.is_task_completed(_task):
+	if _worker != null and not _worker.is_alive():
 		finish()
-	return _task < 0 and not _streams.is_empty()
+	return _worker == null and not _streams.is_empty()
 
 
 ## Waits for the other thread.
 func finish() -> void:
-	if _task < 0:
+	if _worker == null:
 		return
-	WorkerThreadPool.wait_for_task_completion(_task)
-	_task = -1
+	_worker.wait_to_finish()
+	_worker = null
 	_streams = _unpacked
 
 

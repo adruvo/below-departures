@@ -273,7 +273,7 @@ with recorded days and without a sound card. It asks `MachineBodies` (what moves
 it), `SignalDesk` (distances, one gong at a time) and `SoundBook`, which reads the rules from `content/sounds.json`.
 
 - `SoundBank` knows the files and their levels from `content/bank`, which the scripts write. It unpacks all short sounds
-  once in a worker thread: starting an ogg costs the main thread 0.6 ms, starting an unpacked one 0.03 ms.
+  once in a thread of its own: starting an ogg costs the main thread 0.6 ms, starting an unpacked one 0.03 ms.
 - `VoicePool` has the players, a group for every rank. `SoundBuses` is the only place that names buses and effects.
 - `MusicBox` plays a piece as one `AudioStreamSynchronized`, so its layers cannot drift. `MusicPlan` says which round
   is silent, `MusicLayers` how loud each layer is, `MusicChart` holds bars, chords and masks, and `MusicClock` turns the
