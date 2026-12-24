@@ -69,14 +69,14 @@ func test_early_bags_are_news_until_a_day_with_them_went_well() -> void:
 	assert_int(ContractText.needs(_airport, _airport.contract("mail_run")).size()).is_equal(0)
 	while not ContractText.needs(_airport, early).is_empty():
 		assert_int(Fields.whole(_airport.sim.books(), "day")).is_less(12)
-		_airport.let_bot_prepare()
+		BotPlayer.prepare(_airport)
 		assert_str(_airport.order({"do": "open_day"})).is_empty()
 		_airport.run(Airport.TICKS_PER_SECOND * 1000)
 
 
 func test_an_empty_till_says_what_could_be_sold() -> void:
 	assert_dict(PartCatalog.dearest(_airport)).is_not_empty()
-	_airport.let_bot_prepare()
+	BotPlayer.prepare(_airport)
 	var best: Dictionary = PartCatalog.dearest(_airport)
 	assert_str(tr("HELP_SELL").format(best)).not_contains("{")
 
@@ -89,7 +89,7 @@ func test_a_hall_without_a_way_is_asked_about_until_it_is_waved_through() -> voi
 	assert_object(dialog).is_not_null()
 	check.wave_through(worries)
 	assert_array(check.worries(_airport)).is_empty()
-	_airport.let_bot_prepare()
+	BotPlayer.prepare(_airport)
 	assert_array(check.worries(_airport)).is_empty()
 
 

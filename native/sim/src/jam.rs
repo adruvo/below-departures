@@ -41,10 +41,9 @@ impl Line {
         self.stuck >= JAM_TICKS
     }
 
-    /// 0 for a belt that runs, 1 for one that has been full for a long time.
-    pub fn jam_share(&self) -> f32 {
-        let over = self.stuck.saturating_sub(JAM_TICKS);
-        over as f32 / (WORST_TICKS - JAM_TICKS) as f32
+    /// 0 for a belt that runs, 1000 for one that has been full for a long time.
+    pub fn jam_permille(&self) -> u32 {
+        self.stuck.saturating_sub(JAM_TICKS) * 1000 / (WORST_TICKS - JAM_TICKS)
     }
 }
 

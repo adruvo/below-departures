@@ -68,11 +68,11 @@ func _play_until(id: String, day: String) -> void:
 	var airport: Airport = Airport.open(id, SEED, kept)
 	if day != "sandbox" and kept.is_empty():
 		for past: int in day.to_int() - 1:
-			airport.let_bot_prepare()
+			BotPlayer.prepare(airport)
 			airport.order({"do": "open_day"})
 			while airport.is_day():
 				airport.run(TICKS_A_FRAME)
-		airport.let_bot_prepare()
+		BotPlayer.prepare(airport)
 	Career.keep(airport)
 
 
@@ -122,7 +122,7 @@ func _do(verb: String, object: String) -> void:
 		"heat":
 			game.view.overlay.show_mode(FlowOverlay.Mode.HEAT)
 		"prepare":
-			game.airport.let_bot_prepare()
+			BotPlayer.prepare(game.airport)
 			game.hud().refresh()
 		"list":
 			_list(game.airport)

@@ -11,7 +11,7 @@
 use std::collections::VecDeque;
 
 use crate::bag::{BagId, Nature};
-use crate::geometry::{Piece, Point, Window};
+use crate::geometry::{Bounds, Piece};
 use crate::grid::Cell;
 use crate::part::{PartId, Slot};
 use crate::units::SPEED_BELT;
@@ -56,7 +56,7 @@ pub struct Line {
     /// Start along the line and form, for drawing.
     pub pieces: Vec<(i32, Piece)>,
     /// Ground it covers, for drawing.
-    pub bounds: Window,
+    pub bounds: Bounds,
     pub length: i32,
     pub speed: i32,
     pub curved: bool,
@@ -101,7 +101,7 @@ impl Line {
     ) -> Self {
         Self {
             lanes,
-            bounds: Window::around(pieces.iter().map(|(_, piece)| piece)),
+            bounds: Bounds::around(pieces.iter().map(|(_, piece)| piece)),
             pieces,
             length,
             speed,
@@ -264,13 +264,6 @@ impl Line {
     pub fn lane_at(&self, at: i32) -> &LaneRef {
         let index = self.lanes.partition_point(|lane| lane.start <= at.max(0));
         &self.lanes[index.max(1) - 1]
-    }
-
-    /// Point at `at`, running on in a straight line before the start.
-    pub fn point(&self, at: i32) -> Point {
-        let index = self.pieces.partition_point(|(start, _)| *start <= at).max(1) - 1;
-        let (start, piece) = &self.pieces[index];
-        piece.point(at - start)
     }
 }
 

@@ -60,7 +60,7 @@ func test_after_the_evening_the_hall_is_empty_again() -> void:
 func test_the_same_machine_can_begin_the_day_once_more() -> void:
 	Session.play_daily(DATE)
 	var airport: Airport = Session.open()
-	airport.let_bot_prepare()
+	BotPlayer.prepare(airport)
 	var machine: int = _tiles(airport)
 	airport.order({"do": "open_day"})
 	while airport.is_day():

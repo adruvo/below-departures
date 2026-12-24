@@ -99,7 +99,7 @@ func test_hints_end_with_the_day() -> void:
 func test_keys_run_the_clock() -> void:
 	var game: Game = await _open_veteran()
 	assert_bool(game.airport.is_day()).is_false()
-	game.airport.let_bot_prepare()
+	BotPlayer.prepare(game.airport)
 	await _key(KEY_SPACE)
 	assert_bool(game.airport.is_day()).is_true()
 	await _key(KEY_SPACE)
@@ -115,7 +115,7 @@ func test_keys_run_the_clock() -> void:
 
 func test_the_night_leads_from_report_to_tomorrow() -> void:
 	var game: Game = await _open_veteran()
-	game.airport.let_bot_prepare()
+	BotPlayer.prepare(game.airport)
 	await _open_day(game)
 	await _end_day(game)
 	assert_object(game.find_child("ReportScreen", true, false)).is_not_null()
@@ -147,7 +147,7 @@ func test_the_ring_of_tools_opens_for_a_pad() -> void:
 
 func test_the_day_pays_out_behind_the_report() -> void:
 	var game: Game = await _open_veteran()
-	game.airport.let_bot_prepare()
+	BotPlayer.prepare(game.airport)
 	await _open_day(game)
 	await _end_day(game)
 	await _runner.simulate_frames(80, 20)
