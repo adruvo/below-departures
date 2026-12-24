@@ -174,13 +174,13 @@ asks: `can_...`. Those of today: `build(edit)`, `configure(cell, rule)`, `move_f
 `undo()`, `redo()`. New with incidents: `decide(incident, choice, target)`, for a telephone call, a person on shift and a page of a story. Which of them exist
 in a mode is asked of the ruleset (`not_here`), a screen hides the button when `ScenarioNow` says so and decides nothing itself.
 
-**A report of a problem** *(built, waits for its button)*. The game sends nothing by itself. `Save.make_report(airport.sim)` puts a folder together,
+**A report of a problem** (`HandIn`). The game sends nothing by itself. `Save.make_report(airport.sim)` puts a folder together,
 also when the airport has broken down or, without an argument, from the menu, and gives its path, `""` when the disk refused.
 `ProblemReport.show(folder)` opens it for the player, who sends it or does not. Inside are `about.txt` (`Build.text()`, rules, system,
 graphics card), the log of this game and of the one before, the profile, the airport that was played last with its morning,
-and every order of the open day. Names of folders and of the user are taken out. What the interface needs: a button "Report a problem" in the pause
-menu, in the settings and in the window of `Rescue.tell_about_bug`; and when `LastRun.ended_badly` is true, one quiet line in the main menu that
-offers the same. `Build.text()` belongs into a corner of the main menu.
+and every order of the open day. Names of folders and of the user are taken out. "Report a problem" stands in the
+pause menu, in the settings and in the window of `Rescue.tell_about_bug`; when `LastRun.ended_badly` is true the main menu has one more line
+that offers it, until it was pressed. `Build.text()` is in a corner of the main menu.
 
 ## Scenarios
 

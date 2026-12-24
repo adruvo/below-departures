@@ -37,7 +37,7 @@ func _ready() -> void:
 	_view.ground.show_prices(false)
 	_layer.add_child(_shade())
 	_layer.add_child(board)
-	board.show_version(str(ProjectSettings.get_setting("application/config/version", "")))
+	board.show_version(Build.text())
 	board.chosen.connect(_on_chosen)
 	refresh()
 	Juice.fade_in(board, 0.3)
@@ -90,6 +90,8 @@ func refresh() -> void:
 		lines.append(MenuLine.create(&"careers", "13:05", "MENU_CAREERS"))
 	lines.append(MenuLine.create(&"settings", "13:20", "MENU_SETTINGS"))
 	lines.append(MenuLine.create(&"credits", "13:40", "MENU_CREDITS"))
+	if LastRun.ended_badly:
+		lines.append(MenuLine.create(&"report", "13:50", "PROBLEM_REPORT", "MENU_STOPPED"))
 	lines.append(MenuLine.create(&"quit", "22:00", "MENU_QUIT"))
 	var where: String = ""
 	if has_career:
@@ -200,6 +202,11 @@ func _on_chosen(id: StringName) -> void:
 			_open(SettingsPage.create())
 		&"credits":
 			_open(CreditsPage.create())
+		&"report":
+			HandIn.report()
+			# Said once. The settings offer it at any time.
+			LastRun.ended_badly = false
+			refresh()
 		&"quit":
 			_ask_to_quit()
 

@@ -51,7 +51,7 @@ func test_another_gate_moves_no_plane_that_is_there() -> void:
 ## In the middle of a day the picture is there at once, with its planes; the vehicles come later.
 func test_nobody_waits_for_the_plan_of_a_day_that_runs() -> void:
 	var airport: Airport = Airport.open("alpine_halt", SEED)
-	airport.let_bot_prepare()
+	BotPlayer.prepare(airport)
 	airport.order({"do": "open_day"})
 	while airport.now() < LATEST:
 		airport.run(20)

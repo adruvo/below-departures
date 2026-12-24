@@ -19,6 +19,7 @@ func before_test() -> void:
 	Settings.set_reduced_motion(true)
 	Save.use_path(_dir.path_join("save.json"))
 	InputHints.set_device(InputGlyphs.Device.KEYBOARD)
+	LastRun.ended_badly = false
 
 
 func after() -> void:
@@ -262,3 +263,32 @@ func test_the_board_is_away_while_the_tickets_lie_there() -> void:
 	await _key(runner, KEY_ESCAPE)
 	assert_float(menu.board.modulate.a).is_equal(1.0)
 	assert_bool(menu.board.is_ancestor_of(get_viewport().gui_get_focus_owner())).is_true()
+
+
+func test_a_game_that_stopped_offers_a_report_once() -> void:
+	var folders: Array[String] = []
+	HandIn.opener = folders.append
+	LastRun.ended_badly = true
+	var runner: GdUnitSceneRunner = scene_runner(MENU)
+	await runner.simulate_frames(30)
+	var menu: MainMenu = runner.scene() as MainMenu
+	menu.board.row_of(&"report").pressed.emit()
+	assert_int(folders.size()).is_equal(1)
+	assert_bool(DirAccess.dir_exists_absolute(folders[0])).is_true()
+	assert_object(menu.board.row_of(&"report")).is_null()
+	HandIn.opener = ProblemReport.show
+
+
+func test_the_settings_and_the_pause_report_a_problem() -> void:
+	var asked: Array[int] = []
+	var settings: SettingsPage = auto_free(SettingsPage.create(asked.append.bind(1)))
+	var pause: PausePage = auto_free(PausePage.create())
+	pause.report_wanted.connect(asked.append.bind(2))
+	for page: Page in [settings, pause] as Array[Page]:
+		add_child(page)
+		for frame: int in 6:
+			await get_tree().process_frame
+		for button: Button in page.find_children("*", "Button", true, false):
+			if button.text == "PROBLEM_REPORT":
+				button.pressed.emit()
+	assert_array(asked).is_equal([1, 2])

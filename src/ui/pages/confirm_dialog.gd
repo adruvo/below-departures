@@ -18,6 +18,9 @@ var _confirm_text: String
 var _cancel_text: String
 ## What it asks for takes something away.
 var _is_risky: bool = false
+## Something else to do that answers nothing, below the words.
+var _aside_text: String = ""
+var _aside: Callable
 var _tag: PanelContainer
 var _confirm: Button
 var _cancel: Button
@@ -48,6 +51,11 @@ static func warn(
 	return dialog
 
 
+func offer(text: String, action: Callable) -> void:
+	_aside_text = text
+	_aside = action
+
+
 func confirm_button() -> Button:
 	return _confirm
 
@@ -63,6 +71,9 @@ func _build() -> void:
 	var words: VBoxContainer = Ui.column(_tag, 10)
 	Ui.paragraph(words, _title, &"PaperTitle", 200.0)
 	Ui.paragraph(words, _message, &"PaperBody", 200.0)
+	if not _aside_text.is_empty():
+		var aside: Button = Ui.button(words, _aside_text, &"PlainSmall", _aside)
+		aside.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	Ui.space(words, 8.0)
 	var row: HBoxContainer = Ui.row(words, 16)
 	if _is_risky:

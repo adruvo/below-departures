@@ -31,6 +31,7 @@ static func tell_about_bug(airport: Airport, desk: PageDesk) -> void:
 	var dialog: ConfirmDialog = ConfirmDialog.create(
 		"BROKEN_TITLE", "BROKEN_TEXT", "BROKEN_RELOAD", "BROKEN_LEAVE"
 	)
+	dialog.offer("PROBLEM_REPORT", HandIn.report.bind(airport.sim))
 	desk.open(dialog)
 	dialog.finished.connect(
 		func(goes_on: bool) -> void:
