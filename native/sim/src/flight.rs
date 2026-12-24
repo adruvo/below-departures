@@ -3,9 +3,9 @@
 use serde::{Deserialize, Serialize};
 
 use crate::bag::{BagKind, Nature};
-use crate::campaign::Books;
+use crate::books::Books;
+use crate::books::endless::grown;
 use crate::content::{Content, FlightDef};
-use crate::endless::grown;
 use crate::gates::Berth;
 use crate::rng::Rng;
 use crate::units::seconds;
@@ -242,7 +242,7 @@ fn arrivals(content: &Content, id: u8, seed: u64, books: &Books) -> Vec<Arrival>
     let security = content.airport.security;
     let mut rng = Rng::stream(seed, &[1, u64::from(books.day), u64::from(id)]);
     let (first, last) = (seconds(def.checkin.0), seconds(def.checkin.1));
-    let mut arrivals: Vec<Arrival> = (0..grown(def.bags, books.growth))
+    let mut arrivals: Vec<Arrival> = (0..grown(def.bags, books.endless.growth))
         .map(|_| {
             let span = last - first;
             let tick = first + (rng.below(span) + rng.below(span)) / 2;
@@ -260,7 +260,7 @@ fn arrivals(content: &Content, id: u8, seed: u64, books: &Books) -> Vec<Arrival>
         .collect();
     for transfer in &def.transfers {
         let first = seconds(transfer.at);
-        arrivals.extend((0..grown(transfer.bags, books.growth)).map(|_| Arrival {
+        arrivals.extend((0..grown(transfer.bags, books.endless.growth)).map(|_| Arrival {
             tick: first + rng.below(TRANSFER_TICKS),
             kind: pick_kind(def, &mut rng),
             priority: true,

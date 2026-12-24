@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize};
 use crate::bag::BagKind;
 use crate::flight::{Arrival, FLAGGED_PERCENT, Flight};
 use crate::grid::Cell;
+use crate::incident::question::Target;
 use crate::rng::Rng;
 
 /// Between two bags of a flight when the desks open again.
@@ -33,6 +34,8 @@ pub enum EffectDef {
     /// One of the belts that most of the bags need stands still.
     StopBelt {
         seconds: u32,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        cell: Option<Cell>,
     },
     /// Nobody checks in at a hall, and then everybody who has waited.
     CloseDesks {
@@ -115,6 +118,29 @@ pub struct Active {
 }
 
 impl EffectDef {
+    /// Whoever it does not name itself is the one the player points at.
+    pub(super) fn on(mut self, target: Target) -> Self {
+        match &mut self {
+            EffectDef::Later { flight, .. }
+            | EffectDef::OtherGate { flight, .. }
+            | EffectDef::Crowd { flight, .. } => *flight = flight.or(target.flight),
+            EffectDef::CloseDesks { hall, .. } => *hall = hall.or(target.hall),
+            EffectDef::StopBelt { cell, .. } => *cell = cell.or(target.cell),
+            EffectDef::Money { .. } | EffectDef::Stamps { .. } | EffectDef::Flag { .. } => {}
+        }
+        self
+    }
+
+    /// The effect when it does not need a day and nobody to hit.
+    pub(crate) fn at_once(&self) -> Option<Effect> {
+        match self {
+            EffectDef::Money { amount } => Some(Effect::Money { amount: *amount }),
+            EffectDef::Stamps { count } => Some(Effect::Stamps { count: *count }),
+            EffectDef::Flag { flag } => Some(Effect::Flag { flag: flag.clone() }),
+            _ => None,
+        }
+    }
+
     /// What the player has to have in the till for it.
     pub(super) fn price(&self) -> u32 {
         if let EffectDef::Money { amount } = self { amount.min(&0).unsigned_abs() } else { 0 }

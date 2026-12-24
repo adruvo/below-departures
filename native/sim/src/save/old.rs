@@ -10,7 +10,7 @@ use std::collections::BTreeMap;
 use serde::Deserialize;
 use serde_json::Value;
 
-use crate::campaign::{Books, Signed};
+use crate::books::{Books, Signed};
 use crate::content::{Content, Names};
 use crate::layout::Layout;
 use crate::part::PartKind;

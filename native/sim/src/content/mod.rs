@@ -3,6 +3,7 @@
 
 mod check;
 mod names;
+mod stories;
 
 use std::collections::BTreeMap;
 
@@ -10,13 +11,14 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::bag::{BagKind, Nature};
+use crate::books::{Gift, works::WorkDef};
+use crate::content::stories::{Stories, steps_at};
 use crate::grid::{Area, Cell, Dir};
-use crate::incident::{IncidentDef, Troubles};
+use crate::incident::{EffectDef, IncidentDef, Troubles};
 use crate::part::{PartKind, PartSpec};
 use crate::scenario::{Play, Scenario};
 use crate::share::checksum;
 use crate::units::seconds;
-use crate::works::{Gift, WorkDef};
 
 pub use names::Names;
 pub(crate) use names::Numbers;
@@ -141,6 +143,9 @@ pub struct ContractDef {
     /// The building work it waits for. Such a contract is a great one: it asks more than the others.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub needs: Option<String>,
+    /// What comes of it when its wish is fulfilled for the first time: money, stamps, a flag.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub thanks: Vec<EffectDef>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -256,7 +261,7 @@ impl Content {
     /// One airport with everything that is the same everywhere. `text` gives the text of a file in
     /// `content/`.
     pub fn read<Text: AsRef<str>>(
-        airport: &str,
+        airport_id: &str,
         text: impl Fn(&str) -> Text,
     ) -> Result<Self, String> {
         fn parse<T: serde::de::DeserializeOwned>(
@@ -265,9 +270,10 @@ impl Content {
         ) -> Result<T, String> {
             serde_json::from_str(text.as_ref()).map_err(|error| format!("{path}: {error}"))
         }
-        let file = format!("airports/{airport}.json");
+        let file = format!("airports/{airport_id}.json");
         let mut airport: Value = parse(&file, text(&file))?;
-        Names::declared(&airport)?.number(&mut airport)?;
+        let names = Names::declared(&airport)?;
+        names.number(&mut airport)?;
         let scenarios = parse("scenarios.json", text("scenarios.json"))?;
         let mut content = Self {
             parts: parse("parts.json", text("parts.json"))?,
@@ -279,6 +285,8 @@ impl Content {
             airport: serde_json::from_value(airport).map_err(|error| format!("{file}: {error}"))?,
             revision: 0,
         };
+        let stories: Stories = parse("stories.json", text("stories.json"))?;
+        content.airport.incidents.extend(steps_at(airport_id, stories, &names)?);
         let lists = (&content.parts, &content.bags, &content.airlines);
         let all = (lists, &content.incidents, &content.scenarios, &content.airport);
         let all = serde_json::to_vec(&all).expect("content holds plain data");

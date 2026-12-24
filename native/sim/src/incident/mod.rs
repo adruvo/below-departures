@@ -15,28 +15,21 @@
 
 mod aim;
 mod effect;
+mod question;
 mod run;
 mod when;
 
-use std::collections::BTreeMap;
-
 use serde::{Deserialize, Serialize};
 
-use crate::command::CommandError;
-use crate::event::Event;
 use crate::rng::Rng;
-use crate::units::seconds;
 use crate::world::{Time, World};
 
 pub use effect::{Active, Effect, EffectDef};
+pub use question::{Choice, Question, Ring, SILENCE, Target};
 pub use when::When;
 
-/// More than so many are no choice, they are a list.
-const MOST_CHOICES: usize = 3;
 /// So many a day come because their time has come, besides the one whose turn it is.
 const MOST_A_DAY: usize = 2;
-/// The answer of somebody who did not pick up.
-pub const SILENCE: &str = "silence";
 
 /// When an airport has trouble, and which.
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -55,32 +48,18 @@ pub struct IncidentDef {
     /// Once in a career, on the first day this holds. Without it, when it is its turn, see [`Troubles`].
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub when: Option<When>,
+    /// On every day on which `when` holds, not only on the first.
+    #[serde(default)]
+    pub again: bool,
     /// What the board announces the night before.
     #[serde(default)]
     pub effects: Vec<EffectDef>,
     /// What somebody wants to know while the airport is open.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub asks: Option<Question>,
-}
-
-#[derive(Clone, Debug, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Question {
-    /// Second of the day at which it rings, and for how long.
-    pub at: u32,
-    pub seconds: u32,
-    pub choices: Vec<Choice>,
-    /// What happens when nobody picks up. That is always allowed.
-    #[serde(default)]
-    pub silence: Vec<EffectDef>,
-}
-
-#[derive(Clone, Debug, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Choice {
-    pub id: String,
-    #[serde(default)]
-    pub effects: Vec<EffectDef>,
+    /// The story it is a step of, see [`crate::content::Content::read`].
+    #[serde(default, skip_deserializing, skip_serializing_if = "Option::is_none")]
+    pub story: Option<String>,
 }
 
 /// An incident of the day that is on the board.
@@ -96,23 +75,21 @@ pub struct Incident {
 }
 
 impl IncidentDef {
-    pub(crate) fn problems(&self) -> Vec<&'static str> {
+    pub(crate) fn problems(&self, day: u32) -> Vec<&'static str> {
         let mut problems = Vec::new();
         if self.effects.is_empty() && self.asks.is_none() {
             problems.push("does nothing");
         }
-        if let Some(Question { seconds, choices, .. }) = &self.asks {
-            let is_same = |(at, choice): (usize, &Choice)| {
-                choice.id == SILENCE || choices[..at].iter().any(|other| other.id == choice.id)
-            };
-            if *seconds == 0 || choices.is_empty() || choices.len() > MOST_CHOICES {
-                problems.push("asks without a choice or too many of them");
-            }
-            if choices.iter().enumerate().any(is_same) {
-                problems.push("has two choices with one name");
-            }
+        if self.again && self.when.is_none() {
+            problems.push("comes again and nobody knows when");
         }
+        problems.extend(self.asks.iter().flat_map(|asks| asks.problems(day)));
         problems
+    }
+
+    /// Whether it comes back on no other day.
+    fn is_once(&self) -> bool {
+        self.when.is_some() && !self.again
     }
 }
 
@@ -129,15 +106,35 @@ impl World {
         if !self.content.play.rules.stories {
             return;
         }
-        let own: BTreeMap<String, IncidentDef> = self.content.airport.incidents.clone();
-        let is_due = |(id, def): &(&String, &IncidentDef)| {
-            let is_new = !self.books.seen.contains(*id);
-            is_new && def.when.as_ref().is_some_and(|when| when.holds(&self.books))
-        };
-        let due: Vec<&String> = own.iter().filter(is_due).map(|(id, _)| id).collect();
-        for (at, id) in due.into_iter().take(MOST_A_DAY).enumerate() {
+        let (once, again): (Vec<_>, Vec<_>) = self.due().into_iter().partition(|(_, once)| *once);
+        let due = once.into_iter().take(MOST_A_DAY).chain(again);
+        for (at, (id, _)) in due.enumerate() {
             let parts = [10, u64::from(self.books.day), at as u64];
-            self.announce_incident(id, &mut Rng::stream(self.seed, &parts));
+            self.announce_incident(&id, &mut Rng::stream(self.seed, &parts));
+        }
+    }
+
+    /// What wants to happen on the coming day, and whether only once.
+    fn due(&self) -> Vec<(String, bool)> {
+        let memory = &self.books.memory;
+        let own = self.content.airport.incidents.iter();
+        let is_due = own.filter(|(id, def)| {
+            let is_over = def.is_once() && memory.seen.contains(*id);
+            !is_over && def.when.as_ref().is_some_and(|when| when.holds(&self.books))
+        });
+        is_due.map(|(id, def)| (id.clone(), def.is_once())).collect()
+    }
+
+    /// The day begins: what happens only once has happened now, and everybody is paid.
+    pub(crate) fn begin_incidents(&mut self) {
+        self.close_pages();
+        for incident in &self.incidents {
+            if self.content.incident(&incident.id).is_some_and(IncidentDef::is_once) {
+                self.books.memory.seen.insert(incident.id.clone());
+            }
+        }
+        for active in &self.effects {
+            self.books.settle(&active.effect);
         }
     }
 
@@ -160,65 +157,10 @@ impl World {
             let Some(found) = self.aim(wanted, None, rng) else { return false };
             effects.extend(found);
         }
-        let rings = def.asks.map(|asks| (seconds(asks.at), seconds(asks.at + asks.seconds)));
+        let rings = def.asks.and_then(|asks| asks.hours());
         self.incidents.push(Incident { id: id.to_owned(), rings, answer: None });
         effects.into_iter().for_each(|effect| self.add_effect(id, effect));
         true
-    }
-
-    pub(crate) fn check_decision(&self, id: &str, choice: &str) -> Result<(), CommandError> {
-        let incident = self.incident(id).ok_or(CommandError::NothingThere)?;
-        let now = self.flights.now;
-        let is_ringing = incident.rings.is_some_and(|(from, until)| (from..until).contains(&now));
-        if self.time != Time::Day || !is_ringing || incident.answer.is_some() {
-            return Err(CommandError::NotNow);
-        }
-        let choice = self.choice(id, choice).ok_or(CommandError::NothingThere)?;
-        let price = choice.effects.iter().map(EffectDef::price).sum::<u32>();
-        if price > self.books.money { Err(CommandError::TooExpensive) } else { Ok(()) }
-    }
-
-    fn choice(&self, id: &str, choice: &str) -> Option<&Choice> {
-        let asks = self.content.incident(id)?.asks.as_ref()?;
-        asks.choices.iter().find(|one| one.id == choice)
-    }
-
-    /// Somebody has answered. From now on it is as if the day had been planned like that.
-    pub(crate) fn decide(&mut self, id: &str, choice: &str) {
-        let effects = self.choice(id, choice).map(|choice| choice.effects.clone());
-        self.answer(id, choice, &effects.unwrap_or_default());
-    }
-
-    fn answer(&mut self, id: &str, answer: &str, effects: &[EffectDef]) {
-        let Some(at) = self.incidents.iter().position(|incident| incident.id == id) else { return };
-        self.incidents[at].answer = Some(answer.to_owned());
-        let parts = [11, u64::from(self.books.day), at as u64];
-        let mut rng = Rng::stream(self.seed, &parts);
-        for wanted in effects {
-            // Whom it was meant for may be gone by now. Then nothing comes of it.
-            let found = self.aim(wanted, Some(self.flights.now), &mut rng).unwrap_or_default();
-            found.into_iter().for_each(|effect| self.start_effect(id, effect));
-        }
-        self.events.push(Event::Answered { incident: id.to_owned(), choice: answer.to_owned() });
-    }
-
-    /// Somebody rings, or gives up.
-    fn watch_questions(&mut self) {
-        let now = self.flights.now;
-        for at in 0..self.incidents.len() {
-            let incident = &self.incidents[at];
-            let Some((from, until)) = incident.rings.filter(|_| incident.answer.is_none()) else {
-                continue;
-            };
-            let id = incident.id.clone();
-            if now == from {
-                self.events.push(Event::Rings { incident: id });
-            } else if now >= until {
-                let asks = self.content.incident(&id).and_then(|def| def.asks.as_ref());
-                let silence = asks.map(|asks| asks.silence.clone()).unwrap_or_default();
-                self.answer(&id, SILENCE, &silence);
-            }
-        }
     }
 
     /// Whether nothing more comes of it, so that nobody has to be warned.
@@ -227,18 +169,13 @@ impl World {
         effects.all(|active| self.is_effect_over(&active.effect))
     }
 
-    /// Whether it comes back on no other day.
-    pub(crate) fn is_once(&self, id: &str) -> bool {
-        self.content.incident(id).is_some_and(|def| def.when.is_some())
-    }
-
     /// Whether anybody knows of it yet: a call says nothing before it rings.
     pub fn is_incident_known(&self, id: &str) -> bool {
-        let is_ringing = |incident: &Incident| {
+        let is_secret = self.content.incident(id).is_some_and(IncidentDef::is_secret);
+        let has_rung = |incident: &Incident| {
             let rang = incident.rings.is_some_and(|(from, _)| self.flights.now >= from);
             self.time == Time::Day && rang
         };
-        let is_announced = self.effects.iter().any(|active| active.by == id);
-        is_announced || self.incident(id).is_some_and(is_ringing)
+        self.incident(id).is_some_and(|incident| !is_secret || has_rung(incident))
     }
 }

@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use sim::endless::GOOD;
+use sim::books::endless::GOOD;
 use sim::grid::Cell;
 use sim::part::PartKind;
 use sim::world::World;
@@ -31,7 +31,10 @@ fn a_finished_airport_grows_after_good_days_and_shrinks_after_bad_ones() {
     table.run_day();
     let report = table.world.report().unwrap().clone();
     assert!(report.on_time >= GOOD, "{report:?}");
-    assert_eq!((table.world.books.growth, table.world.books.record), (5, report.delivered));
+    assert_eq!(
+        (table.world.books.endless.growth, table.world.books.endless.record),
+        (5, report.delivered)
+    );
     assert!(planned(&table.world) > first);
     assert!(report.medals != [0; 3]);
 
@@ -42,12 +45,12 @@ fn a_finished_airport_grows_after_good_days_and_shrinks_after_bad_ones() {
     table.open();
     table.run_day();
     assert_eq!(table.world.report().unwrap().medals, [0; 3]);
-    assert_eq!(table.world.books.growth, 10);
+    assert_eq!(table.world.books.endless.growth, 10);
 
-    let record = table.world.books.record;
+    let record = table.world.books.endless.record;
     let remove = vec![Cell::new(8, 5)];
     table.world.apply(Command::Edit { remove, place: Vec::new() }).unwrap();
     table.open();
     table.run_day();
-    assert_eq!((table.world.books.growth, table.world.books.record), (5, record));
+    assert_eq!((table.world.books.endless.growth, table.world.books.endless.record), (5, record));
 }

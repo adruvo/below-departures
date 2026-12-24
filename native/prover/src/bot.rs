@@ -4,11 +4,11 @@
 use std::sync::Arc;
 
 use sim::Command;
+use sim::books::works::{Gives, WorkDef};
 use sim::content::Content;
 use sim::flight::Flight;
 use sim::part::{PartKind, PartSpec};
 use sim::report::Report;
-use sim::works::{Gives, WorkDef};
 use sim::world::{Time, World};
 
 use crate::comb::{self, Style};

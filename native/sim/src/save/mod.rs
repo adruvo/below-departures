@@ -17,7 +17,7 @@ use std::fmt;
 use serde::{Deserialize, Serialize};
 
 use crate::bag::{Bag, BagId};
-use crate::campaign::Books;
+use crate::books::Books;
 use crate::cause::Holdups;
 use crate::content::Names;
 use crate::flight::{Flight, FlightState};

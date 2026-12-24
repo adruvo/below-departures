@@ -132,10 +132,10 @@ impl Digest {
     pub fn close(&mut self, world: &World) {
         let (content, books) = (&world.content, &world.books);
         let sum = &mut self.outcome;
-        for number in [books.day, books.money, books.stamps, books.owed, books.growth] {
+        for number in [books.day, books.money, books.stamps, books.owed, books.endless.growth] {
             sum.number(number);
         }
-        for number in [books.record, books.carried, u32::from(books.finished)] {
+        for number in [books.endless.record, books.carried, u32::from(books.finished)] {
             sum.number(number);
         }
         for signed in &books.signed {

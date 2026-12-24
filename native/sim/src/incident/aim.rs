@@ -27,9 +27,12 @@ impl World {
                 let from = at.or_else(|| Some(self.middle()?.saturating_sub(GROUND_TICKS)))?;
                 vec![Effect::Later { flight: None, from, delay: seconds(*delay) }]
             }
-            EffectDef::StopBelt { seconds: length } => {
+            EffectDef::StopBelt { seconds: length, cell } => {
+                if cell.is_some_and(|cell| self.line_at(cell).is_none()) {
+                    return None;
+                }
                 let at = at.or_else(|| self.middle())?;
-                vec![Effect::StopBelt { cell: None, at, until: at + seconds(*length) }]
+                vec![Effect::StopBelt { cell: *cell, at, until: at + seconds(*length) }]
             }
             EffectDef::OtherGate { flight, stand } => {
                 let is_wanted = |effect: &Effect| {
@@ -43,9 +46,9 @@ impl World {
                 self.closed_desks(at, seconds(*length), *hall)
             }
             EffectDef::Crowd { bags, share, flight } => self.crowds(at, *bags, *share, *flight),
-            EffectDef::Money { amount } => vec![Effect::Money { amount: *amount }],
-            EffectDef::Stamps { count } => vec![Effect::Stamps { count: *count }],
-            EffectDef::Flag { flag } => vec![Effect::Flag { flag: flag.clone() }],
+            EffectDef::Money { .. } | EffectDef::Stamps { .. } | EffectDef::Flag { .. } => {
+                wanted.at_once().into_iter().collect()
+            }
         };
         rng.shuffle(&mut found);
         found.pop().map(|effect| vec![effect])

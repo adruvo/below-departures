@@ -36,14 +36,13 @@ impl World {
         if self.books.day > 1 {
             self.log.clear();
         }
+        self.begin_incidents();
         self.time = Time::Day;
         self.holdups = Holdups::default();
         self.heat.reset();
         self.fuse = Fuse::default();
         self.books.offers.clear();
         self.events.push(Event::DayStarted { day: self.books.day });
-        let rung = self.incidents.iter().filter(|incident| self.is_once(&incident.id));
-        self.books.seen.extend(rung.map(|incident| incident.id.clone()).collect::<Vec<_>>());
         self.pick_belts();
         self.draw_gates();
     }

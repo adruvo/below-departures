@@ -3,9 +3,9 @@
 
 use std::collections::BTreeSet;
 
-use crate::campaign::Books;
+use crate::books::Books;
+use crate::books::endless::MOST_GROWTH;
 use crate::content::Content;
-use crate::endless::MOST_GROWTH;
 use crate::fuse::DARK_TICKS;
 use crate::incident::Effect;
 use crate::layout::Layout;
@@ -108,7 +108,7 @@ impl Save {
 impl Books {
     fn check(&self) -> Checked {
         must((1..=MOST).contains(&self.day), "day")?;
-        must(self.growth <= MOST_GROWTH, "growth")?;
+        must(self.endless.growth <= MOST_GROWTH, "growth")?;
         let groups: BTreeSet<usize> = self.groups.iter().copied().collect();
         must(groups.len() == self.groups.len(), "unlocks")
     }

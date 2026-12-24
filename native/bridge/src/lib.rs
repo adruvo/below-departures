@@ -16,7 +16,7 @@ use std::sync::Arc;
 use godot::prelude::*;
 use sim::Command;
 use sim::bag::BagKind;
-use sim::campaign::Books;
+use sim::books::Books;
 use sim::command::OrderKind;
 use sim::content::Content;
 use sim::models::Group;
@@ -242,7 +242,7 @@ impl SimWorld {
         self.world().bags.len() as i64
     }
 
-    /// Money, stamps, parts, contracts, offers, the last report: see `sim::campaign::Books`.
+    /// Money, stamps, parts, contracts, offers, the last report: see `sim::books::Books`.
     #[func]
     fn books(&self) -> VarDictionary {
         to_dictionary(&self.world().books)

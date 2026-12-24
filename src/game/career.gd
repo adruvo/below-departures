@@ -29,7 +29,7 @@ static func before(airport: Airport) -> Airport:
 ## reached there stays reached.
 static func start_again(id: String) -> void:
 	Save.put_world_aside(_file_of(id))
-	keep(Airport.open(id, randi()))
+	keep(_begin(id))
 	Save.save_game()
 
 
@@ -46,6 +46,7 @@ static func keep(airport: Airport, is_morning: bool = false) -> void:
 		airport.sim.has_star(),
 		Fields.whole(books, "carried")
 	)
+	SaveProfile.store_memory(Save.data, books)
 
 
 static func _file_of(id: String) -> String:
@@ -54,8 +55,17 @@ static func _file_of(id: String) -> String:
 
 static func _open(id: String) -> Airport:
 	if not SaveProfile.has_begun(Save.data, id):
-		return Airport.open(id, randi())
+		return _begin(id)
 	return open_first(_file_of(id), func(text: String) -> Airport: return Airport.open(id, 0, text))
+
+
+## The first evening of an airport. Who comes there may know what happened at the others.
+static func _begin(id: String) -> Airport:
+	var airport: Airport = Airport.open(id, randi())
+	var memory: Dictionary = SaveProfile.memory(Save.data)
+	if memory.values().any(func(list: Array) -> bool: return not list.is_empty()):
+		airport.order(memory.merged({"do": "remember"}))
+	return airport
 
 
 ## Opens the newest text of an airport that can be read. One of a newer version of the game is not

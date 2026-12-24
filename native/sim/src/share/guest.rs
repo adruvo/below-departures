@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use crate::bag::Bags;
-use crate::campaign::Signed;
+use crate::books::Signed;
 use crate::command::Command;
 use crate::content::{Content, Names};
 use crate::gates::Berth;
@@ -29,7 +29,7 @@ impl World {
             day: self.books.day,
             clock: self.clock,
             bags: self.bags.next_serial(),
-            growth: self.books.growth,
+            growth: self.books.endless.growth,
             is_calm: self.incidents.is_empty(),
         };
         Shared::Airport {
@@ -134,7 +134,7 @@ impl World {
             world.clock = clock;
             world.bags = Bags::with_next_serial(bags);
             world.books.day = day;
-            world.books.growth = growth;
+            world.books.endless.growth = growth;
         }
         world.take_gates(&gates)?;
         world.prepare_day();

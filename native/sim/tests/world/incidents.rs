@@ -4,7 +4,8 @@
 use std::sync::Arc;
 
 use sim::content::Content;
-use sim::incident::{Effect, SILENCE};
+use sim::grid::Cell;
+use sim::incident::{Effect, SILENCE, Target};
 use sim::part::PartKind::Belt;
 use sim::replay::Replay;
 use sim::units::seconds;
@@ -42,7 +43,11 @@ fn table(incidents: &str) -> Table {
 }
 
 fn decide(incident: &str, choice: &str) -> Command {
-    Command::Decide { incident: incident.to_owned(), choice: choice.to_owned() }
+    Command::Decide {
+        incident: incident.to_owned(),
+        choice: choice.to_owned(),
+        on: Target::default(),
+    }
 }
 
 fn effects(world: &World) -> Vec<Effect> {
@@ -52,7 +57,7 @@ fn effects(world: &World) -> Vec<Effect> {
 /// Call 2: twelve passengers are still in the pool.
 const CAPTAIN: &str = r#"{"captain": {
     "when": {"day": 1},
-    "asks": {"at": 30, "seconds": 15, "choices": [
+    "asks": {"rings": {"at": 30, "seconds": 15}, "choices": [
         {"id": "wait", "effects": [{"do": "later", "seconds": 20, "flight": "PH"}]},
         {"id": "leave", "effects": [{"do": "flag", "flag": "left_twelve"}]}
     ]}
@@ -83,7 +88,7 @@ fn a_captain_asks_and_the_door_stays_open() {
     table.run_day();
     assert_eq!(table.delivered("PH"), 26);
     assert!(table.world.incident("captain").is_none(), "nobody calls twice");
-    assert!(table.world.books.seen.contains("captain"));
+    assert!(table.world.books.memory.seen.contains("captain"));
 }
 
 #[test]
@@ -94,14 +99,14 @@ fn not_picking_up_is_an_answer() {
     let answer = table.world.incident("captain").unwrap().answer.clone();
     assert_eq!(answer.as_deref(), Some(SILENCE));
     assert_eq!(table.world.apply(decide("captain", "wait")), Err(CommandError::NotNow));
-    assert_eq!((effects(&table.world), table.world.books.flags.len()), (vec![], 0));
+    assert_eq!((effects(&table.world), table.world.books.memory.flags.len()), (vec![], 0));
 }
 
 /// Call 5: an ice cart pays for its place, and there is one thing nobody can afford.
 #[test]
 fn an_answer_moves_money_and_is_remembered() {
     let mut table = table(
-        r#"{"ice_cart": {"when": {"day": 1}, "asks": {"at": 5, "seconds": 15, "choices": [
+        r#"{"ice_cart": {"when": {"day": 1}, "asks": {"rings": {"at": 5, "seconds": 15}, "choices": [
             {"id": "rent", "effects": [{"do": "money", "amount": 600}, {"do": "stamps", "count": 1},
                 {"do": "flag", "flag": "ice_cart"}]},
             {"id": "buy", "effects": [{"do": "money", "amount": -90000000}]}
@@ -114,16 +119,15 @@ fn an_answer_moves_money_and_is_remembered() {
     table.world.apply(decide("ice_cart", "rent")).unwrap();
     let books = &table.world.books;
     assert_eq!((books.money, books.stamps), (money + 600, stamps + 1));
-    assert!(books.flags.contains("ice_cart"));
+    assert!(books.memory.flags.contains("ice_cart"));
 }
 
-/// Something a person on shift does by themselves: no question, only a time that has come. And a call that
-/// waits for what was said on another evening.
+/// A call that waits for what was said on another evening.
 #[test]
 fn what_was_said_comes_back_later() {
     let mut table = table(
         r#"{
-        "wish_me_luck": {"when": {"day": 1}, "asks": {"at": 5, "seconds": 5, "choices": [
+        "wish_me_luck": {"when": {"day": 1}, "asks": {"rings": {"at": 5, "seconds": 5}, "choices": [
             {"id": "luck", "effects": [{"do": "flag", "flag": "luck"}]}]}},
         "choir": {"when": {"day": 2, "flags": ["luck"]}, "effects": [
             {"do": "crowd", "bags": 10, "flight": "PH"}, {"do": "close_desks", "seconds": 8, "hall": "hall_1"}]},
@@ -157,7 +161,7 @@ fn a_day_with_answers_can_be_saved_and_played_again() {
     ];
     for effect in effects {
         let content = Arc::new(with(&format!(
-            r#"{{"call": {{"when": {{"day": 1}}, "asks": {{"at": 12, "seconds": 15, "choices": [
+            r#"{{"call": {{"when": {{"day": 1}}, "asks": {{"rings": {{"at": 12, "seconds": 15}}, "choices": [
                 {{"id": "yes", "effects": [{effect}]}}]}}}}}}"#
         )));
         let mut table = Table { world: World::new(Arc::clone(&content), 1), events: Vec::new() };
@@ -180,15 +184,153 @@ fn a_day_with_answers_can_be_saved_and_played_again() {
     }
 }
 
+/// Ines holds one door a day, whichever the player points at. She is there on every day once she was hired.
+#[test]
+fn a_person_on_shift_does_one_thing_a_day_when_the_player_says_so() {
+    let mut table = table(
+        r#"{
+        "hire": {"when": {"day": 1}, "asks": {"choices": [
+            {"id": "ines", "effects": [{"do": "flag", "flag": "ines"}]}]}},
+        "ines": {"when": {"flags": ["ines"]}, "again": true, "asks": {
+            "rings": {"at": 0, "seconds": 100}, "choices": [
+            {"id": "hold", "effects": [{"do": "later", "seconds": 20}]}]}}
+        }"#,
+    );
+    table.world.apply(decide("hire", "ines")).unwrap();
+    table.open();
+    table.run_day();
+    for _ in 2..4 {
+        let flight = table.world.content.flight_id("PH");
+        let hold = |flight| Command::Decide {
+            incident: "ines".into(),
+            choice: "hold".into(),
+            on: Target { flight, ..Target::default() },
+        };
+        assert_eq!(table.world.check(&hold(flight)), Err(CommandError::NotNow));
+        table.open();
+        table.run(seconds(20));
+        let close = table.world.flights.get(flight.unwrap()).close;
+        assert_eq!(table.world.check(&hold(Some(90))), Err(CommandError::NothingThere));
+        table.world.apply(hold(flight)).unwrap();
+        assert_eq!(table.world.flights.get(flight.unwrap()).close, close + seconds(20));
+        assert_eq!(table.world.check(&hold(flight)), Err(CommandError::NotNow), "once a day");
+        table.run_day();
+    }
+}
+
+/// A goose sits on the belt somebody points at, and nothing passes until it gets up.
+#[test]
+fn a_goose_sits_where_the_player_wants() {
+    let mut table = table(
+        r#"{"harold": {"when": {"day": 1}, "again": true, "asks": {"rings": {"at": 0, "seconds": 90},
+            "choices": [{"id": "sit", "effects": [{"do": "stop_belt", "seconds": 20}]}]}}}"#,
+    );
+    table.open();
+    table.run(seconds(20));
+    let sit = |x, y| Command::Decide {
+        incident: "harold".into(),
+        choice: "sit".into(),
+        on: Target { cell: Some(Cell::new(x, y)), ..Target::default() },
+    };
+    assert_eq!(table.world.check(&sit(4, 1)), Err(CommandError::NothingThere), "no belt");
+    table.world.apply(sit(8, 3)).unwrap();
+    let belts = |table: &Table| table.world.failing().map(|(cell, ..)| cell).collect::<Vec<_>>();
+    assert_eq!(belts(&table), [Cell::new(8, 3)]);
+    table.run(seconds(21));
+    assert_eq!(belts(&table), []);
+}
+
+/// The quiet passenger: a page on the first evening, and what was said there decides which step comes at
+/// the next airport.
+const STORY: &str = r#"{"quiet": {
+    "seen": {"airport": "puddleton", "when": {"day": 2}, "asks": {"choices": [
+        {"id": "wave", "effects": [{"do": "flag", "flag": "waved"}, {"do": "money", "amount": 50}]},
+        {"id": "work"}], "silence": [{"do": "flag", "flag": "missed_him"}]}},
+    "postcard": {"airport": "alpine_halt", "when": {"seen": ["quiet_seen"], "flags": ["waved"]},
+        "asks": {"choices": [{"id": "keep"}]}},
+    "nobody": {"airport": "alpine_halt", "when": {"seen": ["quiet_seen"], "unless": ["waved"]},
+        "effects": [{"do": "later", "seconds": 5}]}
+}}"#;
+
+fn in_a_story(airport: &str) -> World {
+    let text = |path: &str| if path == "stories.json" { STORY.to_owned() } else { read(path) };
+    World::new(Arc::new(Content::read(airport, text).unwrap()), 1)
+}
+
+#[test]
+fn a_story_goes_on_at_the_next_airport() {
+    let names =
+        |world: &World| world.incidents.iter().map(|one| one.id.clone()).collect::<Vec<String>>();
+    for (answer, next) in [(Some("wave"), "quiet_postcard"), (None, "quiet_nobody")] {
+        let mut first = in_a_story("puddleton");
+        assert_eq!(names(&first), <[String; 0]>::default());
+        first.apply(Command::OpenDay).unwrap();
+        first.run_until(u32::MAX);
+        assert_eq!(names(&first), ["quiet_seen"]);
+        assert!(first.question("quiet_seen").is_some(), "a page is read at night");
+        let money = first.books.money;
+        if let Some(answer) = answer {
+            first.apply(decide("quiet_seen", answer)).unwrap();
+            assert_eq!(first.books.money, money + 50);
+            assert!(first.question("quiet_seen").is_none());
+        }
+        let content = Arc::clone(&first.content);
+        let mut first = World::from_json(content, &first.to_json()).unwrap();
+        first.apply(Command::OpenDay).unwrap();
+        assert_eq!(first.books.money, money + if answer.is_some() { 50 } else { 0 }, "paid once");
+        assert_eq!(first.books.memory.flags.contains("missed_him"), answer.is_none());
+
+        let mut second = in_a_story("alpine_halt");
+        assert_eq!(names(&second), <[String; 0]>::default(), "nobody was there before");
+        let memory = first.books.memory.clone();
+        let remember = Command::Remember { memory };
+        second.apply(remember.clone()).unwrap();
+        assert_eq!(names(&second), [next]);
+        assert_eq!(second.check(&remember), Err(CommandError::NotNow));
+        let content = Arc::clone(&second.content);
+        assert_eq!(second.content.incident(next).unwrap().story.as_deref(), Some("quiet"));
+        assert_eq!(names(&second.replay().run(content).unwrap()), [next]);
+    }
+}
+
+/// Lady Philippa Wren says thanks for a wish once, and the ghost of her aunt comes because of it.
+#[test]
+fn a_wish_is_paid_once_and_a_story_knows_of_it() {
+    let mut content = with(
+        r#"{"aunt": {"when": {"pleased": ["first_light"], "flags": ["slow_tea"]},
+            "effects": [{"do": "later", "seconds": 5}]}}"#,
+    );
+    let first = &mut content.airport.contracts[0];
+    let contract = first.id.clone();
+    let thanks = r#"[{"do": "stamps", "count": 1}, {"do": "money", "amount": 80},
+        {"do": "flag", "flag": "slow_tea"}]"#;
+    first.thanks = serde_json::from_str(thanks).unwrap();
+    let mut world = World::new(Arc::new(content), 1);
+    let (money, stamps) = (world.books.money, world.books.stamps);
+    assert!(world.please(&contract));
+    assert!(!world.please(&contract), "once in a career");
+    assert!(!world.please("nobody"));
+    assert_eq!((world.books.money, world.books.stamps), (money + 80, stamps + 1));
+    world.apply(Command::OpenDay).unwrap();
+    world.run_until(u32::MAX);
+    assert_eq!(world.incidents[0].id, "aunt");
+}
+
 #[test]
 fn a_file_with_a_mistake_is_not_played() {
     let choices = |list: &str| {
-        format!(r#"{{"call": {{"asks": {{"at": 1, "seconds": 9, "choices": [{list}]}}}}}}"#)
+        format!(
+            r#"{{"call": {{"when": {{}}, "asks": {{"rings": {{"at": 1, "seconds": 9}}, "choices": [{list}]}}}}}}"#
+        )
     };
     let wrong = [
-        r#"{"nothing": {}}"#.to_owned(),
-        r#"{"who": {"effects": [{"do": "later", "seconds": 9, "flight": "ZZ"}]}}"#.to_owned(),
-        r#"{"what": {"effects": [{"do": "sing"}]}}"#.to_owned(),
+        r#"{"nothing": {"when": {}}}"#.to_owned(),
+        r#"{"never": {"effects": [{"do": "later", "seconds": 9}]}}"#.to_owned(),
+        r#"{"after": {"when": {"after": ["moon"]}, "effects": [{"do": "later", "seconds": 9}]}}"#
+            .to_owned(),
+        r#"{"who": {"when": {}, "effects": [{"do": "later", "seconds": 9, "flight": "ZZ"}]}}"#
+            .to_owned(),
+        r#"{"what": {"when": {}, "effects": [{"do": "sing"}]}}"#.to_owned(),
         choices(""),
         choices(r#"{"id": "a"}, {"id": "a"}"#),
         choices(r#"{"id": "silence"}"#),

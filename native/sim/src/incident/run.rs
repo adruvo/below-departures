@@ -1,12 +1,13 @@
 //! How an effect begins, what it does while it lasts, and how it ends.
 
+use crate::books::Books;
 use crate::event::{Event, Stage};
 use crate::grid::Cell;
 use crate::incident::effect::{Active, CROWD_TICKS, Effect};
 use crate::line::{LineId, NO_LINE};
 use crate::rng::Rng;
 use crate::units::seconds;
-use crate::world::World;
+use crate::world::{Time, World};
 
 /// Bags that came down so long before a motor stops may still be on its belt.
 const MOTOR_LEAD_TICKS: u32 = seconds(20);
@@ -18,25 +19,20 @@ impl World {
         self.effects.push(Active { by: by.to_owned(), number, effect });
     }
 
-    /// In the middle of the day.
+    /// Somebody has answered, by day or at night.
     pub(super) fn start_effect(&mut self, by: &str, effect: Effect) {
-        let books = &mut self.books;
-        match &effect {
-            Effect::Money { amount } => {
-                books.money = books.money.saturating_add_signed(*amount);
-            }
-            Effect::Stamps { count } => books.earn_stamps(*count),
-            Effect::Flag { flag } => {
-                books.flags.insert(flag.clone());
-            }
-            _ => {}
+        if self.books.settle(&effect) {
+            return;
         }
-        let (is_plan, moved) = (effect.changes_flights(), effect.clone());
-        self.add_effect(by, effect);
-        if is_plan {
+        self.add_effect(by, effect.clone());
+        if self.time == Time::Night {
+            self.schedule_all();
+            return;
+        }
+        if effect.changes_flights() {
             self.plan_flights_again();
         }
-        if let Effect::OtherGate { flight, to, .. } = moved {
+        if let Effect::OtherGate { flight, to, .. } = effect {
             self.flights.get_mut(flight).stand = to;
         }
         self.pick_belts();
@@ -212,11 +208,12 @@ impl World {
     /// The lines that stand still because a motor is broken, and where that is.
     pub(crate) fn stopped_lines(&self) -> Vec<(LineId, Cell)> {
         let broken = self.failing().filter(|(_, at, _)| *at <= self.flights.now);
-        let line = |cell: Cell| {
-            let lines = &self.layout.part_at(cell)?.lines;
-            lines.iter().copied().find(|line| *line != NO_LINE)
-        };
-        broken.filter_map(|(cell, ..)| Some((line(cell)?, cell))).collect()
+        broken.filter_map(|(cell, ..)| Some((self.line_at(cell)?, cell))).collect()
+    }
+
+    pub(super) fn line_at(&self, cell: Cell) -> Option<LineId> {
+        let lines = &self.layout.part_at(cell)?.lines;
+        lines.iter().copied().find(|line| *line != NO_LINE)
     }
 
     fn tell(&mut self, at: usize, stage: Stage, cell: Cell) {
@@ -228,4 +225,19 @@ impl World {
 /// When the last one of a crowd has checked in.
 const fn crowd_until(at: u32, bags: u32) -> u32 {
     at + bags * CROWD_TICKS
+}
+
+impl Books {
+    /// Pays and notes what can be done at once. False when it takes a while.
+    pub(crate) fn settle(&mut self, effect: &Effect) -> bool {
+        match effect {
+            Effect::Money { amount } => self.money = self.money.saturating_add_signed(*amount),
+            Effect::Stamps { count } => self.earn_stamps(*count),
+            Effect::Flag { flag } => {
+                self.memory.flags.insert(flag.clone());
+            }
+            _ => return false,
+        }
+        true
+    }
 }

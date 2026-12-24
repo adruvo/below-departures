@@ -3,7 +3,7 @@
 //! belongs to, and get other numbers when the airport has changed.
 
 use crate::bag::Bag;
-use crate::campaign::Books;
+use crate::books::Books;
 use crate::cause::{Damage, Fault, Spot, Verdict};
 use crate::command::Command;
 use crate::content::Numbers;
@@ -103,6 +103,11 @@ impl Refs for Command {
             }
             Command::BuyParcel { parcel } => see(Ref::Parcel(parcel)),
             Command::Unlock { group } => see(Ref::Unlock(group)),
+            Command::Decide { on, .. } => {
+                let mut is_known = on.cell.is_none_or(|cell| see(Ref::Cell(cell)));
+                is_known &= on.flight.as_mut().is_none_or(|flight| see(Ref::Flight(flight)));
+                is_known && on.hall.as_mut().is_none_or(|hall| see(Ref::Hall(hall)))
+            }
             _ => true,
         }
     }

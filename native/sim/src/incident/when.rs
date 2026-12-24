@@ -2,7 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::campaign::Books;
+use crate::books::Books;
 
 /// All of it has to hold.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -14,6 +14,12 @@ pub struct When {
     /// Contracts that were on target once.
     #[serde(default)]
     pub after: Vec<String>,
+    /// Contracts whose wish was fulfilled once.
+    #[serde(default)]
+    pub pleased: Vec<String>,
+    /// Incidents and steps of stories that have happened, here or at an airport before.
+    #[serde(default)]
+    pub seen: Vec<String>,
     #[serde(default)]
     pub flags: Vec<String>,
     /// Not when one of these is set.
@@ -23,9 +29,12 @@ pub struct When {
 
 impl When {
     pub fn holds(&self, books: &Books) -> bool {
+        let memory = &books.memory;
         books.day >= self.day
             && self.after.iter().all(|contract| books.has_fulfilled(contract))
-            && self.flags.iter().all(|flag| books.flags.contains(flag))
-            && !self.unless.iter().any(|flag| books.flags.contains(flag))
+            && self.pleased.iter().all(|contract| books.pleased.contains(contract))
+            && self.seen.iter().all(|id| memory.seen.contains(id))
+            && self.flags.iter().all(|flag| memory.flags.contains(flag))
+            && !self.unless.iter().any(|flag| memory.flags.contains(flag))
     }
 }

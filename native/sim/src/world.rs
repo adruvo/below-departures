@@ -6,7 +6,7 @@ use std::sync::Arc;
 use serde::{Deserialize, Serialize};
 
 use crate::bag::{BagId, Bags};
-use crate::campaign::Books;
+use crate::books::Books;
 use crate::cause::{Gone, Holdups, Knowledge};
 use crate::command::{Command, CommandError};
 use crate::content::Content;
@@ -172,7 +172,8 @@ impl World {
                 night_only(night)?;
                 self.books.check_help(&self.content)
             }
-            Command::Decide { incident, choice } => self.check_decision(incident, choice),
+            Command::Decide { incident, choice, on } => self.check_decision(incident, choice, *on),
+            Command::Remember { .. } => self.check_memory(),
             Command::StayOpen => self.check_stay(),
             Command::OpenDay => night_only(night),
             Command::Undo | Command::Redo => {
@@ -215,8 +216,9 @@ impl World {
             Command::Pack { gift } => self.pack(*gift),
             Command::Take { gift } => self.take_gift(*gift),
             Command::AskForHelp => self.books.take_help(&self.content),
-            Command::Decide { incident, choice } => self.decide(incident, choice),
-            Command::StayOpen => self.books.endless = true,
+            Command::Decide { incident, choice, on } => self.decide(incident, choice, *on),
+            Command::Remember { memory } => self.remember(memory),
+            Command::StayOpen => self.books.endless.is_on = true,
             Command::OpenDay => self.begin_day(),
         }
     }

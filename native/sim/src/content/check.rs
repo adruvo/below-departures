@@ -80,11 +80,22 @@ impl Content {
     fn check_incidents(&self, problems: &mut Vec<String>) {
         for (id, incident) in self.incidents.iter().chain(&self.airport.incidents) {
             let told = |what| format!("incident {id} {what}");
-            problems.extend(incident.problems().into_iter().map(told));
+            problems.extend(incident.problems(self.airport.day_seconds).into_iter().map(told));
         }
-        let kinds = self.airport.troubles.iter().flat_map(|plan| &plan.kinds);
+        let kinds = || self.airport.troubles.iter().flat_map(|plan| &plan.kinds);
+        for (id, incident) in &self.airport.incidents {
+            let after =
+                incident.when.iter().flat_map(|when| when.after.iter().chain(&when.pleased));
+            let unknown = after.filter(|contract| self.contract(contract).is_none());
+            let told =
+                |contract| format!("incident {id} waits for {contract}, which does not exist");
+            problems.extend(unknown.map(told));
+            if incident.when.is_none() && !kinds().any(|kind| kind == id) {
+                problems.push(format!("incident {id} never happens"));
+            }
+        }
         let has_turn = |id: &&String| self.incident(id).is_some_and(|def| def.when.is_none());
-        let unknown = kinds.filter(|id| !has_turn(id));
+        let unknown = kinds().filter(|id| !has_turn(id));
         problems.extend(unknown.map(|id| format!("incident {id} cannot take turns")));
     }
 
@@ -147,6 +158,9 @@ impl Content {
             }
             if contract.target > 100 || contract.flights.is_empty() {
                 problems.push(format!("contract {} cannot be judged", contract.id));
+            }
+            if contract.thanks.iter().any(|thanks| thanks.at_once().is_none()) {
+                problems.push(format!("contract {}: no day is left for its thanks", contract.id));
             }
         }
         for id in &self.airport.signed {
