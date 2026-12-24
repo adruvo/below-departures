@@ -170,6 +170,20 @@ of the card before and after them, once 24%. All seven keep the budget, and one 
 | Day 24, second 437 | 5.9 ms, 6.0 ms | 6.3 ms, 6.5 ms | 7.6, 7.5, 7.4, 7.6 ms | 1.8 to 1.9 ms |
 | Day 25, second 560 | 5.1 ms, 5.1 ms | 5.5 ms, 5.7 ms | 6.7, 6.7, 6.6 ms | 1.7 to 2.2 ms |
 
+The same card with people in the terminal, the working apron, yards, sunlight through the roof and small things to find
+(2026-12-24, same view, 600 frames a round, other programs 2 to 3% of the card after each round):
+
+| Moment | GPU undisturbed | Frame undisturbed | Frame, 99 of 100, each round | Script, 99 of 100 |
+| --- | --- | --- | --- | --- |
+| Day 24, second 437, hall | 5.8, 5.8 ms | 6.2, 6.2 ms | 7.4, 7.3 ms | 2.6 ms |
+| Day 24, second 437, apron | 5.9, 5.7 ms | 6.3, 6.1 ms | 7.4, 7.6 ms | 2.6 ms |
+| Day 14, second 437, hall | 5.5, 5.6 ms | 6.0, 6.0 ms | 7.1, 7.0 ms | 2.1 ms |
+| Day 14, second 560, hall | 5.5 ms | 5.9 ms | 6.9 ms | 1.9 ms |
+| Day 24, Low, 1280x800, hall | 1.3 ms | 1.8 ms | 4.7 ms | 2.1 ms |
+
+All of that cost 0.3 ms of the card more than before and went over the budget once, 8.3 ms. `godot --gpu-profile` showed
+0.65 ms for screen space reflections that nobody could see. They are gone.
+
 Every frame above 8 ms is printed with what took it and what happened in the airport. Two things
 did: several boards asked the rules for all fifty flights in the same frame (now they share one list,
 `Airport.flights`, and a gate board writes only what changed), and hits of about 2 ms at any place in the script,

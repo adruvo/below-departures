@@ -293,7 +293,7 @@ with the update.
 - `Materials`, `ModelLibrary` and `Prop` are the only places that load models and shaders.
 - `DayLight` owns sun, sky and the quality levels. The shadows of the sun have two splits and reach twice
   as far as the camera is away, because it always looks down from a distance. From more than 200 fields
-  away reflections and contact shadows are off: they would be smaller than a pixel or two.
+  away contact shadows are off: they would be smaller than a pixel or two.
 - `LampView` hangs lamps with light cones over the pit, without wires, which looked like scratches.
   The pools of light are weak enough at night that a bag under a lamp keeps its color. Their light is no light of the engine: the lamps
   hang on a grid, so `pit_light.gdshaderinc` works out what the next one does to a surface. That is

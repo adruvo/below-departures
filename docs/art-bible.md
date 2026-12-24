@@ -223,7 +223,8 @@ Owned by `src/game/view/day_light.gd`; one `WorldEnvironment` built in code, no 
 - Shadow distance: twice the camera distance, in steps of 20, capped by quality at 80, 120, 160.
 - SSAO: radius 0.7, intensity 2.6, light affect 0.15; on for Medium and High while the camera is
   nearer than 200 tiles.
-- SSR: 40 steps, High only, nearer than 200 tiles.
+- No SSR. It took 0.65 ms of the card at 2560x1440 and changed the picture by one step of 255 on average, in the
+  dense hall and at night from 14 tiles away (2026-12-24). Puddles and wet ground draw their own mirror of sky and lamps.
 - Fog: exponential, density 0, used only as height fog: height 3.4 (apron level 5.0 minus 1.6),
   height density -0.14 times the fog share, fades in and out at 0.5 per second, sky affect 1.0, light
   colour 333d57 at night to ccd6e0 by day. Fog lies upstairs, the pit stays clear.
@@ -576,7 +577,6 @@ give the same bytes. The recordings stay out of the repository.
 | MSAA 3D | off | 2x | 4x |
 | Screen-space AA | FXAA | off | off |
 | SSAO (near 200) | off | on | on |
-| SSR (near 200) | off | off | on |
 | Glow | off | on | on |
 | Shadow maps, sun and lamps | 2048 | 4096 | 4096 |
 | Sun shadow reach cap | 80 | 120 | 160 |

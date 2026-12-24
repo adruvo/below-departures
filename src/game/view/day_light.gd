@@ -51,7 +51,7 @@ const SUN_SHADOWS: PackedInt32Array = [2048, 4096, 4096]
 const LAMP_SHADOWS: PackedInt32Array = [2048, 4096, 4096]
 ## How many of the pixels of the screen the world is drawn with. Text always has all of them.
 const PIXELS: PackedFloat32Array = [0.75, 1.0, 1.0]
-## From farther away reflections and the dark of corners are smaller than the eye can see.
+## From farther away the dark of corners is smaller than the eye can see.
 const FINE_REACH: float = 200.0
 
 ## 1 at noon, 0 at night.
@@ -202,7 +202,6 @@ func follow(distance: float) -> void:
 	_sun.directional_shadow_max_distance = minf(reach, SHADOW_MOST[quality])
 	var is_near: bool = distance < FINE_REACH
 	_environment.ssao_enabled = is_near and quality != SettingsData.Quality.LOW
-	_environment.ssr_enabled = is_near and quality == SettingsData.Quality.HIGH
 	_pit.follow(distance)
 
 
@@ -295,7 +294,6 @@ func _apply_quality() -> void:
 	_environment.ssao_radius = 0.7
 	_environment.ssao_intensity = 2.6
 	_environment.ssao_light_affect = 0.15
-	_environment.ssr_max_steps = 40
 	var samples: PackedInt32Array = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X]
 	var screen: Viewport = get_viewport()
 	screen.msaa_3d = samples[quality] as Viewport.MSAA
