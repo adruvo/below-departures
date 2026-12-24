@@ -38,7 +38,7 @@ func show_hint(text: String, target: Control = null, waits: bool = true) -> void
 	_age = 0.0
 	visible = true
 	Juice.fade_in(self, 0.2)
-	Audio.play_ui(&"hint")
+	Audio.play(&"hint")
 
 
 func hide_hint() -> void:

@@ -1,0 +1,13 @@
+{
+  "alarm": {"takes": 2, "gain": -9.79, "seconds": 0.38},
+  "harmed": {"takes": 3, "gain": -6.99, "seconds": 0.53},
+  "lost": {"takes": 2, "gain": -16.79, "seconds": 0.56},
+  "jam_knock": {"takes": 3, "gain": -14.59, "seconds": 0.88},
+  "time_stops": {"takes": 2, "gain": -9.9, "seconds": 2.48},
+  "fuse": {"takes": 2, "gain": -9.01, "seconds": 1.75},
+  "power_back": {"takes": 2, "gain": -11.67, "seconds": 2.78},
+  "plane_door": {"takes": 2, "gain": -11.34, "seconds": 1.18},
+  "takeoff": {"takes": 2, "gain": -12.28, "seconds": 7.0},
+  "landing": {"takes": 2, "gain": -17.55, "seconds": 5.0},
+  "firework": {"takes": 3, "gain": -4.19, "seconds": 1.57}
+}

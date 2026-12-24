@@ -47,6 +47,6 @@ func _add_card(parent: Control, group: int, parts: Array) -> ChoiceCard:
 
 func _unlock(group: int) -> void:
 	if _airport.order({"do": "unlock", "group": group}).is_empty():
-		Audio.play_sfx(&"stamp")
+		Audio.play(&"stamp")
 		unlocked.emit()
 		finish()

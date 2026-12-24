@@ -84,6 +84,6 @@ func _add_flight(parent: Control, flight: int) -> void:
 
 func _sign(id: String) -> void:
 	if _airport.order({"do": "sign_contract", "contract": id}).is_empty():
-		Audio.play_sfx(&"stamp")
+		Audio.play(&"stamp")
 		signed.emit(id)
 		finish()

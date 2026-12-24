@@ -1,5 +1,5 @@
 extends Node
-## Changes scenes with a fade and hosts the global overlay (fade, toasts).
+## Changes scenes with a fade and hosts the global overlay (fade, toasts, captions).
 ## Knows scene paths, nothing about game rules.
 
 signal scene_changed(path: String)
@@ -21,6 +21,7 @@ func _ready() -> void:
 	_layer = CanvasLayer.new()
 	_layer.layer = OVERLAY_LAYER
 	add_child(_layer)
+	_layer.add_child(CaptionBar.new())
 	_toast = Toast.new()
 	_layer.add_child(_toast)
 	_fade = ColorRect.new()

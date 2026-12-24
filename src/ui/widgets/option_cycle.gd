@@ -44,7 +44,7 @@ func step(direction: int) -> void:
 		return
 	index = posmod(index + direction, _options.size())
 	_refresh()
-	Audio.play_ui(&"ui_click")
+	Audio.play(&"ui_click")
 	selected.emit(index)
 
 

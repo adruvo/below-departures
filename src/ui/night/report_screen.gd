@@ -99,9 +99,11 @@ func _add_result(parent: Control) -> void:
 		count.text = tr("REPORT_BAGS").format({"delivered": floori(loaded), "planned": planned})
 	if Juice.reduced_motion:
 		show_share.call(delivered)
+		Audio.play(&"money")
 		return
 	var tween: Tween = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tween.tween_method(show_share, 0.0, float(delivered), COUNT_SECONDS)
+	tween.tween_callback(Audio.play.bind(&"money"))
 
 
 func _add_losses(parent: Control) -> void:

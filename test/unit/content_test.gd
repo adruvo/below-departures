@@ -18,6 +18,18 @@ func _translated(key: String) -> void:
 		)
 
 
+## The engine only exports files it knows; ours have to be named.
+func test_every_export_takes_all_our_files_along() -> void:
+	var presets: ConfigFile = ConfigFile.new()
+	assert_int(presets.load("res://export_presets.cfg")).is_equal(OK)
+	for section: String in presets.get_sections():
+		if section.ends_with(".options"):
+			continue
+		var filter: String = presets.get_value(section, "include_filter", "")
+		for folder: String in DirAccess.get_directories_at("res://content"):
+			assert_str(filter).contains("content/%s/*.json" % folder)
+
+
 func test_parts_have_prices_pictures_and_words() -> void:
 	for kind: String in PartCatalog.kinds():
 		assert_int(PartCatalog.index_of(kind)).is_greater_equal(0)

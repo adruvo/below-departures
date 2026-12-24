@@ -8,6 +8,7 @@
 | Godot side | `tools\run_tests.cmd --headless` | tools, panels, save, settings, content, scenes with the real library |
 | Coverage | `tools\coverage_report.cmd` | every class that is not a view is named in a test |
 | Playing | `tools\autoplay.cmd` | a scripted player gets through every screen; pictures |
+| Sound | `python art\audio\check.py`, `tools\sound_film.cmd` | every file; whole days of the real game as sound files |
 | Picture, speed | `tools\bench.cmd` | frame times of the design budget |
 
 ## Rules (Rust)

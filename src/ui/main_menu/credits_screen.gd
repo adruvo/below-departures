@@ -5,6 +5,7 @@ extends NightScreen
 const WIDTH: float = 1180.0
 const HEIGHT: float = 700.0
 const FONT_LICENCE: String = "res://assets/fonts/OFL.txt"
+const RECORDINGS: String = "recordings.txt"
 const LIBRARIES: String = "libraries.txt"
 ## Pixels a second that the stick or the arrows move the page.
 const SCROLL_SPEED: float = 900.0
@@ -27,6 +28,7 @@ func _build() -> void:
 	var text: VBoxContainer = Ui.column(_scroll, 14)
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_part(text, "CREDITS_MADE", tr("CREDITS_MADE_TEXT"))
+	_part(text, "CREDITS_RECORDINGS", ContentFiles.text(RECORDINGS))
 	_part(text, "CREDITS_FONT", FileAccess.get_file_as_string(FONT_LICENCE))
 	_part(text, "CREDITS_ENGINE", Engine.get_license_text())
 	_part(text, "CREDITS_LIBRARIES", ContentFiles.text(LIBRARIES))

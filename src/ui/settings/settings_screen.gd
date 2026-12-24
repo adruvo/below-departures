@@ -14,6 +14,7 @@ const WINDOW_MODES: PackedStringArray = [
 const QUALITIES: PackedStringArray = [
 	"SETTINGS_QUALITY_LOW", "SETTINGS_QUALITY_MEDIUM", "SETTINGS_QUALITY_HIGH"
 ]
+const MACHINE_SOUNDS: PackedStringArray = ["SETTINGS_MACHINE_TONES", "SETTINGS_MACHINE_WORKSHOP"]
 
 var _first_control: Control
 var _listening_action: StringName = &""
@@ -56,7 +57,7 @@ func _input(event: InputEvent) -> void:
 	_listening_action = &""
 	if not event.is_action(&"ui_cancel"):
 		Settings.rebind(action, _clean_event(event))
-		Audio.play_ui(&"ui_confirm")
+		Audio.play(&"ui_confirm")
 	_refresh_bindings()
 
 
@@ -65,7 +66,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
-		Audio.play_ui(&"ui_back")
+		Audio.play(&"ui_back")
 		close()
 
 
@@ -87,7 +88,13 @@ func _build_rows() -> void:
 	_section("SETTINGS_AUDIO")
 	_first_control = _slider("SETTINGS_MASTER", data.master_volume, Settings.set_master_volume)
 	_slider("SETTINGS_MUSIC", data.music_volume, Settings.set_music_volume)
-	_slider("SETTINGS_SFX", data.sfx_volume, Settings.set_sfx_volume)
+	_slider("SETTINGS_MACHINE", data.machine_volume, Settings.set_machine_volume)
+	_slider("SETTINGS_SIGNALS", data.signal_volume, Settings.set_signal_volume)
+	_slider("SETTINGS_INTERFACE", data.interface_volume, Settings.set_interface_volume)
+	_cycle("SETTINGS_MACHINE_SOUND", MACHINE_SOUNDS, int(data.machine_sound), _on_machine_sound)
+	_switch("SETTINGS_QUIET_NIGHTS", data.quiet_nights, Settings.set_quiet_nights)
+	_switch("SETTINGS_MONO", data.mono, Settings.set_mono)
+	_switch("SETTINGS_CAPTIONS", data.captions, Settings.set_captions)
 
 	_section("SETTINGS_DISPLAY")
 	_cycle("SETTINGS_WINDOW_MODE", WINDOW_MODES, int(data.window_mode), _on_window_mode)
@@ -170,7 +177,7 @@ func _slider(title: String, value: float, setter: Callable) -> HSlider:
 func _on_slider_changed(value: float, percent: Label, setter: Callable) -> void:
 	percent.text = "%d%%" % roundi(value * 100.0)
 	setter.call(value)
-	Audio.play_ui(&"ui_hover")
+	Audio.play(&"ui_hover")
 
 
 func _switch(title: String, value: bool, setter: Callable) -> CheckButton:
@@ -230,6 +237,10 @@ func _on_device_changed(_device: int) -> void:
 
 func _on_window_mode(index: int) -> void:
 	Settings.set_window_mode(index as SettingsData.WindowMode)
+
+
+func _on_machine_sound(index: int) -> void:
+	Settings.set_machine_sound(index as SettingsData.MachineSound)
 
 
 func _on_quality(index: int) -> void:

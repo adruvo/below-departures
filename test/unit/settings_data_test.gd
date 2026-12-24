@@ -38,7 +38,13 @@ func test_round_trip_of_every_value() -> void:
 	var data: SettingsData = SettingsData.new()
 	data.master_volume = 0.35
 	data.music_volume = 0.1
-	data.sfx_volume = 0.55
+	data.machine_volume = 0.55
+	data.signal_volume = 0.45
+	data.interface_volume = 0.65
+	data.mono = true
+	data.quiet_nights = true
+	data.machine_sound = SettingsData.MachineSound.WORKSHOP
+	data.captions = true
 	data.window_mode = SettingsData.WindowMode.BORDERLESS_FULLSCREEN
 	data.vsync = false
 	data.ui_scale = 1.25
@@ -52,7 +58,11 @@ func test_round_trip_of_every_value() -> void:
 	assert_int(loaded.load_from(_path)).is_equal(OK)
 	assert_float(loaded.master_volume).is_equal_approx(0.35, 0.0001)
 	assert_float(loaded.music_volume).is_equal_approx(0.1, 0.0001)
-	assert_float(loaded.sfx_volume).is_equal_approx(0.55, 0.0001)
+	assert_float(loaded.machine_volume).is_equal_approx(0.55, 0.0001)
+	assert_float(loaded.signal_volume).is_equal_approx(0.45, 0.0001)
+	assert_float(loaded.interface_volume).is_equal_approx(0.65, 0.0001)
+	assert_bool(loaded.mono and loaded.quiet_nights and loaded.captions).is_true()
+	assert_int(loaded.machine_sound).is_equal(SettingsData.MachineSound.WORKSHOP)
 	assert_int(loaded.window_mode).is_equal(SettingsData.WindowMode.BORDERLESS_FULLSCREEN)
 	assert_bool(loaded.vsync).is_false()
 	assert_float(loaded.ui_scale).is_equal_approx(1.25, 0.0001)
@@ -92,19 +102,31 @@ func test_bad_values_are_clamped_or_replaced() -> void:
 	config.set_value("game", "language", 5)
 	config.set_value("video", "quality", 9)
 	config.set_value("audio", "sfx", NAN)
+	config.set_value("audio", "machine_sound", 7)
 	config.set_value("input", "move_up", "not events")
 	config.set_value("input", "move_down", [1, 2])
 	var data: SettingsData = SettingsData.new()
 	data.read_config(config)
 	assert_float(data.master_volume).is_equal(1.0)
 	assert_float(data.music_volume).is_equal(0.0)
-	assert_float(data.sfx_volume).is_equal(1.0)
+	assert_float(data.machine_volume).is_equal(1.0)
+	assert_int(data.machine_sound).is_equal(SettingsData.MachineSound.WORKSHOP)
 	assert_int(data.window_mode).is_equal(SettingsData.WindowMode.EXCLUSIVE_FULLSCREEN)
 	assert_bool(data.vsync).is_true()
 	assert_float(data.ui_scale).is_equal(SettingsData.UI_SCALE_MAX)
 	assert_str(data.language).is_equal("")
 	assert_int(data.quality).is_equal(SettingsData.Quality.HIGH)
 	assert_dict(data.input_bindings).is_empty()
+
+
+func test_the_one_volume_of_old_files_becomes_three() -> void:
+	var config: ConfigFile = ConfigFile.new()
+	config.set_value("audio", "sfx", 0.3)
+	var data: SettingsData = SettingsData.new()
+	data.read_config(config)
+	assert_float(data.machine_volume).is_equal_approx(0.3, 0.0001)
+	assert_float(data.signal_volume).is_equal_approx(0.3, 0.0001)
+	assert_float(data.interface_volume).is_equal_approx(0.3, 0.0001)
 
 
 func test_garbage_file_keeps_defaults() -> void:

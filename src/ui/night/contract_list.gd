@@ -51,5 +51,5 @@ func _add_growth() -> void:
 
 func _stay_open() -> void:
 	_airport.order({"do": "stay_open"})
-	Audio.play_sfx(&"stamp")
+	Audio.play(&"stamp")
 	finish()
