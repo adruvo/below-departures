@@ -9,8 +9,16 @@ const VIEW: PackedScene = preload("res://src/game/view/airport_view.tscn")
 var airport: Airport
 var tool: BuildTool
 var view: AirportView
+var reader: AirportReader:
+	get:
+		return port.read
+var orders: Orders:
+	get:
+		return port.orders
+var port: Port
 
-var _hud: Hud
+var _ui: AirportUi
+var _link: UiLink
 var _input: BuildInput
 var _onboarding: Onboarding
 var _night: NightFlow
@@ -36,15 +44,16 @@ func _ready() -> void:
 	var build_view: BuildView = BuildView.new()
 	add_child(build_view)
 	build_view.set_up(tool, view)
-	_hud = Hud.new()
-	_layer.add_child(_hud)
-	_hud.set_up(airport, tool, view.overlay)
+	port = Port.new(airport)
+	_link = ShellLink.new() if Shell.is_wanted() else HudLink.new()
+	add_child(_link)
+	_ui = _link.join(self, _layer)
 	_input = BuildInput.new()
 	add_child(_input)
 	_input.set_up(tool, view)
 	_night = NightFlow.new()
 	add_child(_night)
-	_night.set_up(airport, _hud, _layer)
+	_night.set_up(airport, _ui, _layer)
 	_night.finished.connect(_on_night_ready)
 	_night.goal_celebrated.connect(view.joy.show_goal)
 	_night.next_airport_pressed.connect(_on_next_airport)
@@ -52,19 +61,18 @@ func _ready() -> void:
 	_night.menu_pressed.connect(SceneRouter.go_to_menu)
 	_onboarding = Onboarding.new()
 	add_child(_onboarding)
-	_onboarding.set_up(view, _hud, tool)
+	_onboarding.set_up(view, _ui, tool)
 	_improvement = Improvement.new()
 	add_child(_improvement)
-	_improvement.set_up(view, _hud.hint)
+	_improvement.set_up(view, _ui.hint)
 	var sound: FlowSound = FlowSound.new()
 	add_child(sound)
 	sound.set_up(view)
-	_connect_hud()
+	view.came_to_a_stop.connect(func() -> void: view.pace.level = 0)
 	airport.happened.connect(_on_event)
 	airport.broke_down.connect(_on_broke_down)
 	_feats.earned.connect(Platform.backend.unlock_achievement)
 	_feats.set_up(airport)
-	airport.books_changed.connect(_hud.refresh)
 	tool.built.connect(_on_built)
 	tool.removed.connect(func(_count: int, _money: int) -> void: Audio.play(&"erase"))
 	tool.refused.connect(_on_refused)
@@ -73,25 +81,23 @@ func _ready() -> void:
 			Audio.play(&"ui_error")
 			Events.toast_requested.emit("TOAST_NO_SIDE")
 	)
-	tool.copied.connect(_hud.blueprints.offer)
-	tool.land_pressed.connect(LandSale.ask.bind(airport, _hud, _layer, view.refresh_land))
-	_hud.refresh()
+	tool.land_pressed.connect(LandSale.ask.bind(airport, _ui, _layer, view.refresh_land))
+	_ui.refresh()
 	Platform.backend.set_rich_presence("steam_display", "#Playing_" + airport.id)
 	if _onboarding.is_leading():
 		open_day()
 	if Edition.is_over(airport):
 		_night.open_demo_end.call_deferred()
 	else:
-		Unpacking.offer.call_deferred(airport, _hud, _layer, _on_unpacked)
+		Unpacking.offer.call_deferred(airport, _ui, _layer, _on_unpacked)
 
 
 func _process(delta: float) -> void:
-	view.floating.panels = _hud.covered()
+	view.floating.panels = _ui.covered()
 	view.advance(delta)
-	_input.enabled = _hud.focus_behavior_recursive != Control.FOCUS_BEHAVIOR_DISABLED
-	_input.enabled = _input.enabled and not _hud.radial.visible
-	_hud.clock.show_time(airport, view.pace, Fields.whole(airport.sim.books(), "day"))
-	_hud.show_now()
+	_input.enabled = _ui.focus_behavior_recursive != Control.FOCUS_BEHAVIOR_DISABLED
+	_input.enabled = _input.enabled and not _ui.is_choosing()
+	_link.advance(delta)
 	tool.fills_rules = not _onboarding.is_leading()
 	_until_save -= delta
 	if _until_save <= 0.0:
@@ -103,7 +109,7 @@ func _notification(what: int) -> void:
 		store()
 	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT and not DevTools.is_automated():
 		if airport != null and airport.is_day() and not get_tree().paused:
-			_open_pause()
+			open_pause()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -112,7 +118,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"pause"):
 		_on_escape()
 	elif event.is_action_pressed(&"time_pause"):
-		_on_time_pause()
+		pause_time()
 	elif event.is_action_pressed(&"faster"):
 		_faster()
 	elif event.is_action_pressed(&"slower"):
@@ -122,20 +128,24 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"show_late"):
 		view.overlay.toggle(FlowOverlay.Mode.LATE)
 	elif event.is_action_pressed(&"show_floor"):
-		_change_floor()
+		change_floor()
 	elif event.is_action_pressed(&"show_board"):
-		_on_show_board()
+		_link.show_board()
+	elif event.is_action_pressed(&"show_trouble"):
+		_link.show_trouble()
+	elif event.is_action_pressed(&"show_blueprints"):
+		_ui.blueprints.toggle()
 	elif event.is_action_pressed(&"show_works"):
-		_on_works()
+		open_works()
 	elif event.is_action_pressed(&"build_menu"):
-		_hud.radial.open(RadialItems.list(airport))
+		_link.open_wheel()
 	else:
 		return
 	get_viewport().set_input_as_handled()
 
 
-func hud() -> Hud:
-	return _hud
+func ui() -> AirportUi:
+	return _ui
 
 
 ## Opens the airport, after a question when bags of tomorrow cannot get to their gates.
@@ -147,7 +157,7 @@ func open_day() -> void:
 		_begin_day()
 		return
 	var dialog: ConfirmDialog = OpeningCheck.dialog(airport, worries)
-	UiOverlay.open(_hud, dialog, _layer)
+	UiOverlay.open(_ui, dialog, _layer)
 	dialog.finished.connect(
 		func(is_sure: bool) -> void:
 			if is_sure:
@@ -160,12 +170,12 @@ func open_day() -> void:
 
 func _show_worry(fault: Dictionary) -> void:
 	var cell: Vector2i = Fields.cell(fault)
-	_fly_to(cell)
+	fly_to(cell)
 	tool.put_away()
 	tool.look_at_part(cell)
 
 
-func _fly_to(cell: Vector2i) -> void:
+func fly_to(cell: Vector2i) -> void:
 	view.show_floor(Floors.of(cell))
 	view.rig.look_at_cell(Vector2(Floors.flat(cell)), Improvement.DISTANCE, AirportView.START_YAW)
 
@@ -175,7 +185,7 @@ func _begin_day() -> void:
 		return
 	view.pace.paused = false
 	_improvement.put_away()
-	view.errands.add(_hud.board.rebuild)
+	view.errands.add(_ui.board.rebuild)
 	store(true)
 
 
@@ -198,31 +208,7 @@ func _stand_still() -> void:
 func _on_broke_down() -> void:
 	_stand_still()
 	get_tree().paused = true
-	Rescue.tell_about_bug(airport, _hud, _layer)
-
-
-func _connect_hud() -> void:
-	_hud.clock.open_pressed.connect(open_day)
-	_hud.clock.pause_pressed.connect(_on_time_pause)
-	_hud.clock.speed_pressed.connect(_on_speed_pressed)
-	_hud.clock.ahead_pressed.connect(view.run_ahead)
-	view.came_to_a_stop.connect(_on_came_to_a_stop)
-	_hud.purse.contracts_pressed.connect(_on_contracts)
-	_hud.purse.works_pressed.connect(_on_works)
-	_hud.bar.overlay_pressed.connect(view.overlay.toggle)
-	view.overlay.changed.connect(_hud.bar.show_overlay)
-	_hud.bar.floor_pressed.connect(_change_floor)
-	view.floor_changed.connect(_hud.bar.show_floor)
-	_hud.bar.blueprints_pressed.connect(_hud.blueprints.toggle)
-	_hud.blueprints.taken.connect(tool.take_stamp)
-	_hud.blueprints.code_wanted.connect(
-		func(dialog: CodeDialog) -> void: UiOverlay.open(_hud, dialog, _layer)
-	)
-	_hud.menu_button.pressed.connect(_open_pause)
-	_hud.radial.chosen.connect(_on_radial)
-	_hud.board.flapped.connect(_on_flapped)
-	_hud.board.trouble_line().place_wanted.connect(_fly_to)
-	_hud.board.flight_pointed.connect(view.flight_marks.point_out)
+	Rescue.tell_about_bug(airport, _ui, _layer)
 
 
 func _on_event(event: Dictionary) -> void:
@@ -233,17 +219,17 @@ func _on_event(event: Dictionary) -> void:
 func _on_day_ended() -> void:
 	view.pace.level = 0
 	tool.put_away()
-	_hud.refresh()
+	_ui.refresh()
 	view.errands.add(_night.begin)
 
 
 func _on_night_ready() -> void:
-	view.errands.add(_hud.board.rebuild)
-	_hud.refresh()
+	view.errands.add(_ui.board.rebuild)
+	_ui.refresh()
 	view.refresh_land()
 	_improvement.show_place()
 	store()
-	TillHelp.offer(airport, _hud, _layer, store)
+	TillHelp.offer(airport, _ui, _layer, store)
 
 
 func _on_day_again(with_machine: bool) -> void:
@@ -281,25 +267,25 @@ func _on_refused(_problem: String) -> void:
 	Audio.play(&"ui_error")
 
 
-func _on_contracts() -> void:
+func open_contracts() -> void:
 	if _night.can_sign() or _night.can_unlock():
 		_night.open_contracts()
 	else:
-		UiOverlay.open(_hud, ContractList.create(airport), _layer)
+		UiOverlay.open(_ui, ContractList.create(airport), _layer)
 
 
-func _on_works() -> void:
+func open_works() -> void:
 	if WorkCatalog.of(airport).is_empty():
 		return
 	var works: WorksScreen = WorksScreen.create(airport)
 	works.built.connect(_on_work_built)
-	UiOverlay.open(_hud, works, _layer)
+	UiOverlay.open(_ui, works, _layer)
 
 
 func _on_work_built() -> void:
 	view.show_livery()
-	_hud.refresh()
-	_hud.board.rebuild()
+	_ui.refresh()
+	_ui.board.rebuild()
 	store()
 
 
@@ -308,15 +294,11 @@ func _on_unpacked() -> void:
 	_on_work_built()
 
 
-func _on_time_pause() -> void:
+func pause_time() -> void:
 	if airport.is_day():
 		view.pace.paused = not view.pace.paused
 	else:
 		open_day()
-
-
-func _on_speed_pressed(level: int) -> void:
-	view.pace.choose(level)
 
 
 ## Beyond the highest speed time runs ahead to the next thing that needs the player.
@@ -327,45 +309,10 @@ func _faster() -> void:
 		view.run_ahead()
 
 
-func _on_came_to_a_stop() -> void:
-	view.pace.level = 0
-
-
-func _change_floor() -> void:
+func change_floor() -> void:
 	if airport.floors > 1:
 		view.show_floor(1 - view.floor)
 		Audio.play(&"ui_click")
-
-
-func _on_show_board() -> void:
-	if InputHints.device == InputGlyphs.Device.GAMEPAD and not _hud.board.is_folded():
-		if _hud.board.focus_first():
-			return
-	_hud.board.set_folded(not _hud.board.is_folded())
-	if not _hud.board.is_folded():
-		Audio.play(&"flap_board")
-
-
-func _on_flapped() -> void:
-	Audio.play(&"flap")
-
-
-func _on_radial(id: String) -> void:
-	match id:
-		"erase":
-			tool.take_eraser()
-		"copy":
-			tool.take_copier()
-		"blueprint":
-			_hud.blueprints.toggle()
-		"floors":
-			_change_floor()
-		"contract":
-			_on_contracts()
-		"works":
-			_on_works()
-		_:
-			tool.take_part(id)
 
 
 ## Escape first puts things away, then opens the menu.
@@ -373,10 +320,15 @@ func _on_escape() -> void:
 	if tool.mode != BuildTool.Mode.SELECT:
 		tool.cancel()
 	else:
-		_open_pause()
+		open_pause()
 
 
-func _open_pause() -> void:
+## A page over the hall that came from one of the panels.
+func open_page(page: Control) -> void:
+	UiOverlay.open(_ui, page, _layer)
+
+
+func open_pause() -> void:
 	if get_tree().paused:
 		return
 	store()
@@ -384,4 +336,4 @@ func _open_pause() -> void:
 	var menu: PauseMenu = PauseMenu.create(airport)
 	menu.resumed.connect(func() -> void: get_tree().paused = false)
 	menu.menu_requested.connect(SceneRouter.go_to_menu)
-	UiOverlay.open(_hud, menu, _layer)
+	UiOverlay.open(_ui, menu, _layer)

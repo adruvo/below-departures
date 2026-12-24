@@ -113,6 +113,7 @@ func _build_rows() -> void:
 	_switch("SETTINGS_CLICK_TO_DRAG", data.click_to_drag, Settings.set_click_to_drag)
 
 	_section("SETTINGS_CONTROLS")
+	_switch("SETTINGS_PART_KEYS", data.part_keys, Settings.set_part_keys)
 	for action: StringName in Settings.REMAPPABLE_ACTIONS:
 		_binding(action)
 	var reset_controls: Button = Button.new()

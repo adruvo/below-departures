@@ -1,5 +1,8 @@
 extends GdUnitTestSuite
 
+## A pad has too few buttons for these: the name of the tool in the last place of the wheel.
+const IN_WHEEL: Dictionary[StringName, String] = {&"redo": "redo", &"show_blueprints": "blueprint"}
+
 
 func _key(code: Key) -> InputEventKey:
 	var event: InputEventKey = InputEventKey.new()
@@ -70,7 +73,13 @@ func test_action_text_by_device() -> void:
 func test_every_gameplay_action_has_keyboard_and_gamepad_binding() -> void:
 	for action: StringName in Settings.REMAPPABLE_ACTIONS:
 		assert_str(InputGlyphs.action_text(action, InputGlyphs.Device.KEYBOARD)).is_not_empty()
-		assert_str(InputGlyphs.action_text(action, InputGlyphs.Device.GAMEPAD)).is_not_empty()
+		if not IN_WHEEL.has(action):
+			assert_str(InputGlyphs.action_text(action, InputGlyphs.Device.GAMEPAD)).is_not_empty()
+
+
+func test_what_has_no_button_of_a_pad_is_in_the_wheel() -> void:
+	for action: StringName in IN_WHEEL:
+		assert_array(ToolWheel.TOOLS).contains([IN_WHEEL[action]])
 
 
 func test_pads_are_told_apart_by_their_names() -> void:
@@ -98,7 +107,7 @@ func test_shoulders_have_the_name_of_their_pad() -> void:
 func test_every_button_of_a_pad_that_the_game_uses_has_a_picture_or_a_name() -> void:
 	for action: StringName in Settings.REMAPPABLE_ACTIONS:
 		var event: InputEvent = InputGlyphs.action_event(action, InputGlyphs.Device.GAMEPAD)
-		if not InputGlyphs.has_picture(event):
+		if event != null and not InputGlyphs.has_picture(event):
 			assert_str(InputGlyphs.event_text(event)).is_not_empty()
 	assert_bool(InputGlyphs.has_picture(_button(JOY_BUTTON_PADDLE1))).is_false()
 	assert_bool(InputGlyphs.has_picture(_key(KEY_A))).is_false()

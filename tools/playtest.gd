@@ -36,7 +36,7 @@ func _repair(game: Game) -> void:
 		_fail("the introduction does not stop the time")
 	await _driver.wait(0.3)
 	await _shot("hint_take")
-	await _driver.press(game.hud().bar.button_of("diverter"))
+	await _driver.press(game.ui().button_of("diverter"))
 	var spot: Vector2 = _screen(game, Onboarding.REPAIR_CELL)
 	await _driver.move(spot)
 	await _driver.wait(0.5)
@@ -44,10 +44,10 @@ func _repair(game: Game) -> void:
 	await _driver.click(spot)
 	await _driver.wait(0.5)
 	await _shot("hint_rule")
-	if game.hud().part.rule_editor() == null:
+	if game.ui().part.rule_editor() == null:
 		_fail("placing a diverter does not open its rule")
 		return
-	await _driver.press(game.hud().part.rule_editor().button_of_flight(Onboarding.REPAIR_FLIGHT))
+	await _driver.press(game.ui().part.rule_editor().button_of_flight(Onboarding.REPAIR_FLIGHT))
 	await _driver.wait(0.4)
 	await _shot("hint_run")
 	await _driver.key(KEY_SPACE)

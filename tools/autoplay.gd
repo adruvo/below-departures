@@ -122,7 +122,7 @@ func _walk_tools(game: Game) -> void:
 	await _driver.move(_screen(game, Vector2i(18, 9)))
 	await _driver.wait(0.2)
 	await _shot("copy_in_hand")
-	await _driver.press(game.hud().bar.button_of_tool("blueprint"))
+	await _driver.press(game.ui().tool_button("blueprint"))
 	await _driver.wait(0.3)
 	await _shot("blueprints")
 	await _driver.key(KEY_ESCAPE)
@@ -135,7 +135,7 @@ func _walk_tools(game: Game) -> void:
 
 
 func _finish_day(game: Game) -> void:
-	await _driver.press(game.hud().clock.speed_button(3))
+	await _driver.press(game.ui().speed_button(3))
 	if not await _driver.until(func() -> bool: return not game.airport.is_day(), 90.0):
 		_fail("the day does not end")
 

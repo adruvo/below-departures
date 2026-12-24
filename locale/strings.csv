@@ -1046,3 +1046,24 @@ NEED_EARLY_BARE,"Bags from {first}, gate open from {gate}. Until then they have 
 HELP_SELL,"Or sell something, everything goes back for its full price: {name}, {count} of them, would bring {money}.","Alebo niečo predaj, všetko sa berie späť za plnú cenu: {name} ({count} ks) by ti vrátili {money}."
 CAUSE_MENDED,{flights} came by before you rebuilt this,{flights}: prišli ešte pred prestavbou
 REPAIR_MENDED,The hall as it stands now takes them to {gate}. Nothing left to do.,"Hala, ako stojí teraz, ich dovedie, kam treba ({gate}). Netreba nič robiť."
+SETTINGS_PART_KEYS,One key for each part,Každý diel má vlastný kláves
+ACTION_SHOW_TROUBLE,Go to the worst trouble,Ísť k najhoršiemu problému
+ACTION_SHOW_BLUEPRINTS,Blueprints,Plány
+GROUP_BELTS,Belts,Pásy
+GROUP_SORTING,Sorting,Triedenie
+GROUP_SECURITY,Security,Kontrola
+GROUP_WAITING,Waiting,Čakanie
+GROUP_LOOP,Loop,Okruh
+GROUP_WAYS,Ways,Cesty
+GROUP_LOST,Lost and found,Straty a nálezy
+GROUP_TOOLS,Tools,Nástroje
+RAIL_MORE,The whole board,Celá tabuľa
+BOARD_LOADED,On board,Na palube
+WORRY_DARK,The fuse is out,Vyhodilo poistku
+WORRY_BAGS_WAIT,{count} bags wait,Čaká {count} kufrov
+WORRY_BAGS_WAIT_FEW,{count} bags wait,Čakajú {count} kufre
+WORRY_BAGS_WAIT_ONE,One bag waits,Čaká jeden kufor
+HAND_COUNT,{part} x {count},{part} x {count}
+HAND_PARTS,{count} parts,{count} dielov
+HAND_PARTS_FEW,{count} parts,{count} diely
+HAND_PARTS_ONE,One part,Jeden diel

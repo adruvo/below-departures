@@ -21,7 +21,7 @@ const MARK: Color = Color(1.0, 0.78, 0.17, 1.0)
 var step: Step = Step.OFF
 
 var _airport: Airport
-var _hud: Hud
+var _ui: AirportUi
 var _tool: BuildTool
 var _pace: Pace
 var _marker: Marker = Marker.new()
@@ -34,13 +34,13 @@ var _tip: String = ""
 var _lessons: Dictionary[String, Vector2i] = {}
 
 
-func set_up(view: AirportView, hud: Hud, tool: BuildTool) -> void:
+func set_up(view: AirportView, ui: AirportUi, tool: BuildTool) -> void:
 	_airport = view.airport
 	_pace = view.pace
-	_hud = hud
+	_ui = ui
 	_tool = tool
 	view.add_child(_marker)
-	hud.hint.dismissed.connect(_on_dismissed)
+	ui.hint.dismissed.connect(_on_dismissed)
 	_airport.happened.connect(_on_event)
 	# Whoever leaves in the middle of the lesson finds it again: it goes on where the machine is.
 	var is_new: bool = Fields.whole(_airport.sim.books(), "day") == 1
@@ -84,7 +84,7 @@ func _lead() -> void:
 				_pace.paused = true
 				_go(Step.TAKE)
 		Step.TAKE:
-			_hud.hint.point_at(_hud.bar.button_of("diverter"))
+			_ui.hint.point_at(_ui.button_of("diverter"))
 			if _has_diverter():
 				_go(Step.RULE)
 			elif _tool.kind == "diverter":
@@ -101,9 +101,9 @@ func _lead() -> void:
 				_done_at = _airport.now() + DONE_SECONDS
 				_go(Step.DONE)
 		Step.DONE:
-			if _hud.hint.current().is_empty() and _airport.now() >= _done_at:
-				_hud.hint.show_hint("HINT_DONE", null, false)
-			elif not _hud.hint.current().is_empty() and _hud.has_open_panel():
+			if _ui.hint.current().is_empty() and _airport.now() >= _done_at:
+				_ui.hint.show_hint("HINT_DONE", null, false)
+			elif not _ui.hint.current().is_empty() and _ui.has_open_panel():
 				_finish()
 
 
@@ -111,10 +111,10 @@ func _lead_to_rule() -> void:
 	if not _has_diverter():
 		_go(Step.TAKE)
 		return
-	var editor: RuleEditor = _hud.part.rule_editor()
+	var editor: RuleEditor = _ui.part.rule_editor()
 	_marker.visible = editor == null
 	if editor != null:
-		_hud.hint.point_at(editor.button_of_flight(REPAIR_FLIGHT))
+		_ui.hint.point_at(editor.button_of_flight(REPAIR_FLIGHT))
 
 
 func _go(next: Step) -> void:
@@ -122,21 +122,21 @@ func _go(next: Step) -> void:
 	_marker.visible = false
 	match step:
 		Step.WAIT:
-			_hud.hint.show_hint("HINT_SOON")
+			_ui.hint.show_hint("HINT_SOON")
 		Step.WATCH:
-			_hud.hint.show_hint("HINT_WATCH")
+			_ui.hint.show_hint("HINT_WATCH")
 		Step.TAKE:
-			_hud.hint.show_hint("HINT_TAKE", _hud.bar.button_of("diverter"))
+			_ui.hint.show_hint("HINT_TAKE", _ui.button_of("diverter"))
 		Step.PLACE:
-			_hud.hint.show_hint("HINT_PLACE")
+			_ui.hint.show_hint("HINT_PLACE")
 			_marker.show_over(Rect2i(REPAIR_CELL, Vector2i.ONE), MARK)
 		Step.RULE:
-			_hud.hint.show_hint("HINT_RULE")
+			_ui.hint.show_hint("HINT_RULE")
 			_marker.show_over(Rect2i(REPAIR_CELL, Vector2i.ONE), MARK)
 		Step.RUN:
-			_hud.hint.show_hint("HINT_RUN")
+			_ui.hint.show_hint("HINT_RUN")
 		Step.DONE, Step.OFF:
-			_hud.hint.hide_hint()
+			_ui.hint.hide_hint()
 
 
 func _has_diverter() -> bool:
@@ -166,7 +166,7 @@ func _finish() -> void:
 
 
 func _on_dismissed() -> void:
-	_hud.hint.hide_hint()
+	_ui.hint.hide_hint()
 	if step == Step.DONE:
 		_finish()
 	elif not _tip.is_empty():
@@ -190,17 +190,17 @@ func _teach() -> bool:
 	_tip = _lessons.keys()[0]
 	_marker.show_over(Rect2i(_lessons[_tip], Vector2i.ONE), MARK)
 	_lessons.erase(_tip)
-	_hud.hint.show_hint("TIP_" + _tip.to_upper(), null, false)
+	_ui.hint.show_hint("TIP_" + _tip.to_upper(), null, false)
 	return true
 
 
 func _look_for_tip() -> void:
 	if not _tip.is_empty():
-		if _hud.has_open_panel() or not _is_useful(_tip):
+		if _ui.has_open_panel() or not _is_useful(_tip):
 			# Its moment is over: it was read, or the player is busy with something else.
 			_on_dismissed()
 		return
-	if _hud.has_open_panel() or not _hud.is_visible_in_tree() or _teach():
+	if _ui.has_open_panel() or not _ui.is_visible_in_tree() or _teach():
 		return
 	var trouble: String = "trouble_" + str(_airport.sim.trouble().get("what", ""))
 	for tip: String in [
@@ -218,7 +218,7 @@ func _look_for_tip() -> void:
 	]:
 		if _is_new(tip) and _is_useful(tip):
 			_tip = tip
-			_hud.hint.show_hint("TIP_" + tip.to_upper(), null, false)
+			_ui.hint.show_hint("TIP_" + tip.to_upper(), null, false)
 			return
 
 
@@ -247,12 +247,12 @@ func _is_useful(tip: String) -> bool:
 
 func _is_useful_at_night(tip: String, day: int) -> bool:
 	if tip.begins_with("trouble_"):
-		return not _airport.sim.trouble().is_empty() and _hud.board.is_visible_in_tree()
+		return not _airport.sim.trouble().is_empty() and _ui.board.is_visible_in_tree()
 	if tip.begins_with("first_"):
 		return day == 1 and _airport.id != FIRST_AIRPORT
 	match tip:
 		"night":
-			return day == 2 and _hud.board.is_visible_in_tree()
+			return day == 2 and _ui.board.is_visible_in_tree()
 		"floors":
 			return _airport.floors > 1
 		"drag":

@@ -24,6 +24,7 @@ func test_defaults() -> void:
 	assert_bool(data.reduced_motion).is_false()
 	assert_bool(data.color_safe_palette).is_false()
 	assert_bool(data.click_to_drag).is_false()
+	assert_bool(data.part_keys).is_false()
 	assert_int(data.quality).is_equal(SettingsData.Quality.HIGH)
 	assert_int(data.window_mode).is_equal(SettingsData.WindowMode.WINDOWED)
 
@@ -52,6 +53,7 @@ func test_round_trip_of_every_value() -> void:
 	data.reduced_motion = true
 	data.quality = SettingsData.Quality.LOW
 	data.click_to_drag = true
+	data.part_keys = true
 	data.color_safe_palette = true
 	assert_int(data.save_to(_path)).is_equal(OK)
 	var loaded: SettingsData = SettingsData.new()
@@ -70,6 +72,7 @@ func test_round_trip_of_every_value() -> void:
 	assert_bool(loaded.reduced_motion).is_true()
 	assert_int(loaded.quality).is_equal(SettingsData.Quality.LOW)
 	assert_bool(loaded.click_to_drag).is_true()
+	assert_bool(loaded.part_keys).is_true()
 	assert_bool(loaded.color_safe_palette).is_true()
 
 

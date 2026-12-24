@@ -4,7 +4,9 @@ extends "res://tools/playtest.gd"
 ##   scale=1.5 steps="cut:12,5;part:11,5;shot:panel;open;run:80;late;shot:late;end;shot:report"
 ## The solver bot plays up to the night before `day` and builds for it. "sandbox" as a day starts on
 ## the first morning with an empty hall. save=FILE opens a night kept by the example `career` of the
-## prover instead, see docs/testing.md. Every shot goes to the path of --look and its own name.
+## prover instead, see docs/testing.md. `shell` shows the new interface, `longer` makes every text a
+## good third longer, `pad` shows the buttons of a pad, `safe` the colour-safe palette.
+## Every shot goes to the path of --look and its own name.
 ##
 ##   cut:x,y      takes the part away          open         opens the airport
 ##   part:x,y     selects the part             run:seconds  lets the day run, end to its last second
@@ -13,6 +15,7 @@ extends "res://tools/playtest.gd"
 ##   floor:n      shows a floor                gates:n      opens the gates of flight n
 ##   take:kind    takes a part in hand         near:x,y,d   looks at a tile from a distance
 ##   drag:x,y,a,b draws with it from x,y to a,b
+##   pull:x,y,a,b the same without letting go   wheel:n   opens the wheel at place n, from 0
 ##   say:NAME     plays a sound left of the picture, for its caption (with captions=1)
 ##   key:NAME     presses a key                press:TEXT   presses the button with this text or key
 ##   wait:s       waits                        shot:name    takes a picture
@@ -48,17 +51,35 @@ func _run() -> void:
 	Settings.set_language(_options["language"])
 	Settings.set_captions(_options.has("captions"))
 	Settings.set_ui_scale(_options["scale"].to_float())
+	Settings.set_color_safe_palette(_options.has("safe"))
+	Shell.is_on = _options.has("shell")
+	if _options.has("longer"):
+		_make_words_longer()
 	Save.use_path(SAVE_PATH)
 	Save.data = SaveMigrations.defaults()
 	_play_until(_options["airport"], _options["day"])
 	SceneRouter.go_to_game()
 	await _driver.until(func() -> bool: return _game() != null, LOADING_SECONDS)
 	await _driver.wait(1.5)
+	if _options.has("pad"):
+		InputHints.set_device(InputGlyphs.Device.GAMEPAD, InputGlyphs.Family.XBOX)
 	for step: String in _options["steps"].split(";", false):
 		await _do(step.get_slice(":", 0), step.get_slice(":", 1))
 	Save.finish()
 	Save.store.delete_all()
 	get_tree().quit(1 if _failed else 0)
+
+
+## Words of a language that needs more room than any of today.
+static func _make_words_longer() -> void:
+	var key: String = "internationalization/pseudolocalization/"
+	for setting: String in ["replace_with_accents", "double_vowels", "fake_bidi", "override"]:
+		ProjectSettings.set_setting(key + setting, false)
+	ProjectSettings.set_setting(key + "expansion_ratio", 0.38)
+	ProjectSettings.set_setting(key + "prefix", "")
+	ProjectSettings.set_setting(key + "suffix", "")
+	TranslationServer.pseudolocalization_enabled = true
+	TranslationServer.reload_pseudolocalization()
 
 
 func _play_until(id: String, day: String) -> void:
@@ -95,15 +116,21 @@ func _do(verb: String, object: String) -> void:
 			game.view.show_floor(object.to_int())
 		"take":
 			game.tool.take_part(object)
-		"drag":
+		"drag", "pull":
+			InputHints.pointer = _screen(game, _cell(",".join(object.split(",").slice(2))))
 			game.tool.point_at(_cell(object))
 			game.tool.press()
 			game.tool.point_at(_cell(",".join(object.split(",").slice(2))))
-			game.tool.release()
+			if verb == "drag":
+				game.tool.release()
+		"wheel":
+			var shell: Shell = game.ui() as Shell
+			shell.wheel.open()
+			shell.wheel.choose(object.to_int())
 		"gates":
 			for flight: Dictionary in game.airport.sim.flights():
 				if Fields.whole(flight, "id") == object.to_int():
-					game.hud().gates.toggle(flight)
+					game.ui().gates.toggle(flight)
 		"open":
 			game.open_day()
 		"menu":
@@ -123,7 +150,7 @@ func _do(verb: String, object: String) -> void:
 			game.view.overlay.show_mode(FlowOverlay.Mode.HEAT)
 		"prepare":
 			game.airport.let_bot_prepare()
-			game.hud().refresh()
+			game.ui().refresh()
 		"list":
 			_list(game.airport)
 		"say":

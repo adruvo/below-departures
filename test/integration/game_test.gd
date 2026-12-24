@@ -63,33 +63,33 @@ func _end_day(game: Game) -> void:
 func test_a_new_player_starts_in_a_running_day_with_a_hint() -> void:
 	var game: Game = await _open()
 	assert_bool(game.airport.is_day()).is_true()
-	assert_str(game.hud().hint.current()).is_equal("HINT_SOON")
+	assert_str(game.ui().hint.current()).is_equal("HINT_SOON")
 	while Fields.whole(game.airport.flights()[0], "checked_in") == 0:
 		game.airport.run(4)
 	await _runner.simulate_frames(30, 20)
-	assert_str(game.hud().hint.current()).is_equal("HINT_WATCH")
+	assert_str(game.ui().hint.current()).is_equal("HINT_WATCH")
 	game.airport.run(int(Onboarding.WATCH_SECONDS) * Airport.TICKS_PER_SECOND)
 	await _runner.simulate_frames(30, 20)
 	assert_bool(game.view.pace.paused).is_true()
-	assert_str(game.hud().hint.current()).is_equal("HINT_TAKE")
+	assert_str(game.ui().hint.current()).is_equal("HINT_TAKE")
 	game.tool.take_part("diverter")
 	await _runner.simulate_frames(30, 20)
-	assert_str(game.hud().hint.current()).is_equal("HINT_PLACE")
+	assert_str(game.ui().hint.current()).is_equal("HINT_PLACE")
 	game.tool.point_at(Onboarding.REPAIR_CELL)
 	game.tool.press()
 	await _runner.simulate_frames(30, 20)
-	assert_str(game.hud().hint.current()).is_equal("HINT_RULE")
-	var button: BaseButton = game.hud().part.rule_editor().button_of_flight(0)
+	assert_str(game.ui().hint.current()).is_equal("HINT_RULE")
+	var button: BaseButton = game.ui().part.rule_editor().button_of_flight(0)
 	button.pressed.emit()
 	await _runner.simulate_frames(30, 20)
-	assert_str(game.hud().hint.current()).is_equal("HINT_RUN")
+	assert_str(game.ui().hint.current()).is_equal("HINT_RUN")
 
 
 func test_hints_end_with_the_day() -> void:
 	var game: Game = await _open()
 	await _end_day(game)
 	await _runner.simulate_frames(30, 20)
-	assert_str(game.hud().hint.current()).not_contains("HINT_")
+	assert_str(game.ui().hint.current()).not_contains("HINT_")
 	assert_bool(SaveProfile.has_seen_hint(Save.data, Onboarding.REPAIR)).is_true()
 
 
@@ -138,8 +138,12 @@ func test_the_game_goes_on_from_its_save() -> void:
 
 func test_the_ring_of_tools_opens_for_a_pad() -> void:
 	var game: Game = await _open_veteran()
-	await _key(KEY_TAB)
-	assert_bool(game.hud().radial.visible).is_true()
+	var trigger: InputEventJoypadMotion = InputEventJoypadMotion.new()
+	trigger.axis = JOY_AXIS_TRIGGER_LEFT
+	trigger.axis_value = 1.0
+	Input.parse_input_event(trigger)
+	await _runner.simulate_frames(3)
+	assert_bool(game.ui().is_choosing()).is_true()
 
 
 func test_the_day_pays_out_behind_the_report() -> void:
@@ -151,11 +155,12 @@ func test_the_day_pays_out_behind_the_report() -> void:
 	var books: Dictionary = game.airport.sim.books()
 	var goal: int = Fields.whole(game.airport.map, "goal")
 	var words: Array[String] = []
-	for node: Node in game.hud().purse.find_children("*", "Label", true, false):
+	var purse: PursePanel = (game.ui() as Hud).purse
+	for node: Node in purse.find_children("*", "Label", true, false):
 		words.append((node as Label).text)
-	for node: Node in game.hud().purse.find_children("*", "Button", true, false):
+	for node: Node in purse.find_children("*", "Button", true, false):
 		words.append((node as Button).text)
-	assert_array(words).contains([Ui.money(Fields.whole(books, "money")), "1 / %d" % goal])
+	assert_array(words).contains([Amounts.money(Fields.whole(books, "money")), "1 / %d" % goal])
 
 
 func test_the_game_asks_before_it_opens_a_hall_without_a_way() -> void:

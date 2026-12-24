@@ -1,5 +1,5 @@
 class_name Hud
-extends Control
+extends AirportUi
 ## Everything that lies over the running airport. Holds the panels and their places; what
 ## buttons mean is decided by the game.
 ##
@@ -14,22 +14,16 @@ const LEFT_SHARE: float = 0.6
 var purse: PursePanel = PursePanel.new()
 var power: PowerGauge = PowerGauge.new()
 var clock: ClockPanel = ClockPanel.new()
-var board: DeparturesBoard = DeparturesBoard.new()
-var gates: GateList = GateList.new()
 var bar: BuildBar = BuildBar.new()
 var tip: PartTip = PartTip.new()
-var part: PartPanel = PartPanel.new()
-var blueprints: BlueprintPanel = BlueprintPanel.new()
 var radial: RadialMenu = RadialMenu.new()
-var hint: HintCard = HintCard.new()
-var legend: OverlayLegend = OverlayLegend.new()
 var menu_button: Button
 
 var _airport: Airport
 var _middle: Control = Control.new()
 
 
-func set_up(airport: Airport, tool: BuildTool, overlay: FlowOverlay) -> void:
+func set_up(airport: Airport, tool: BuildTool) -> void:
 	name = "Hud"
 	_airport = airport
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -41,8 +35,8 @@ func set_up(airport: Airport, tool: BuildTool, overlay: FlowOverlay) -> void:
 	_middle.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_middle.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_middle.resized.connect(_share_room)
-	_add_left(tool)
-	_add_right(tool, overlay)
+	_add_left()
+	_add_right()
 	_row_box(rows).add_child(hint)
 	_row_box(rows).add_child(bar)
 	bar.set_up(airport, tool)
@@ -53,9 +47,6 @@ func set_up(airport: Airport, tool: BuildTool, overlay: FlowOverlay) -> void:
 	add_child(cursor)
 	cursor.set_up(airport, tool, self)
 	add_child(radial)
-	board.folded.connect(gates.close)
-	board.gate_wanted.connect(gates.toggle)
-	gates.chosen.connect(_on_gate_chosen)
 
 
 func refresh() -> void:
@@ -92,25 +83,19 @@ func _add_top(parent: FitBox) -> void:
 	menu_button.focus_mode = Control.FOCUS_NONE
 
 
-func _add_left(tool: BuildTool) -> void:
+func _add_left() -> void:
 	var lists: HBoxContainer = Ui.row(_side(Vector2.ZERO, 0.0, LEFT_SHARE))
 	lists.add_child(board)
 	board.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	board.set_up(_airport)
-	tool.changed.connect(func() -> void: board.set_building(tool.mode != BuildTool.Mode.SELECT))
 	lists.add_child(gates)
 	gates.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	gates.set_up(_airport)
 
 
-func _add_right(tool: BuildTool, overlay: FlowOverlay) -> void:
+func _add_right() -> void:
 	var panels_there: VBoxContainer = Ui.column(_side(Vector2(1.0, 0.0), LEFT_SHARE, 1.0), 12)
 	for panel: Control in [legend, part, blueprints]:
 		panels_there.add_child(panel)
 		panel.size_flags_horizontal = Control.SIZE_SHRINK_END
-	legend.set_up(_airport, overlay)
-	part.set_up(_airport, tool)
-	blueprints.set_up(_airport)
 
 
 ## A box at one side of the middle, from one share of its width to another.
@@ -135,27 +120,28 @@ static func _row_box(parent: Control) -> FitBox:
 	return box
 
 
-func _on_gate_chosen(flight: int, stand: int) -> void:
-	var command: Dictionary = {"do": "move_flight", "flight": flight, "stand": stand}
-	if _airport.order(command).is_empty():
-		board.refresh()
-		Audio.play(&"place")
-	else:
-		Audio.play(&"ui_error")
+func button_of(kind: String) -> Control:
+	return bar.button_of(kind)
 
 
-## Whether a panel that takes the focus of a pad is open.
-func has_open_panel() -> bool:
-	return part.visible or blueprints.visible or radial.visible or gates.visible
+func tool_button(icon: String) -> BaseButton:
+	return bar.button_of_tool(icon)
 
 
-## Where panels lie over the airport.
-func covered() -> Array[Rect2]:
-	var places: Array[Rect2] = []
-	for panel: Control in panels():
-		if panel.is_visible_in_tree():
-			places.append(panel.get_global_rect())
-	return places
+func open_button() -> BaseButton:
+	return clock.open_button()
+
+
+func contracts_button() -> BaseButton:
+	return purse.contracts_button()
+
+
+func speed_button(level: int) -> BaseButton:
+	return clock.speed_button(level)
+
+
+func is_choosing() -> bool:
+	return radial.visible
 
 
 ## Everything that may lie over the airport, open or not.

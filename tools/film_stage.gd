@@ -130,7 +130,7 @@ static func _between(from: Vector4, to: Vector4, share: float) -> Vector4:
 
 ## Without panels the picture belongs to the machine.
 func _show_panels(are_shown: bool) -> void:
-	game.hud().visible = are_shown
+	game.ui().visible = are_shown
 
 
 ## Moves the pointer the way a hand does.
@@ -188,7 +188,7 @@ func _still(what: String) -> void:
 
 
 func _is_board_quiet() -> bool:
-	var letters: Array[Node] = game.hud().find_children("*", "FlapLabel", true, false)
+	var letters: Array[Node] = game.ui().find_children("*", "FlapLabel", true, false)
 	return not letters.any(func(label: Node) -> bool: return label.is_processing())
 
 

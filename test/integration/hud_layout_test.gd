@@ -59,7 +59,8 @@ func _open(id: String, size: Vector2i) -> void:
 	_overlay.set_up(_airport)
 	_hud = Hud.new()
 	_canvas.add_child(_hud)
-	_hud.set_up(_airport, _tool, _overlay)
+	_hud.set_up(_airport, _tool)
+	UiLink.set_up_panels(_hud, _airport, _tool, _overlay)
 	_refresh()
 
 

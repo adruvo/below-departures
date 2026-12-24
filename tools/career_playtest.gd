@@ -32,7 +32,7 @@ func _career() -> void:
 			return
 		await _shot("%s_first_night" % game.airport.id)
 		if SaveProfile.is_finished(Save.data, game.airport.id):
-			await _driver.press(game.hud().purse.contracts_button())
+			await _driver.press(game.ui().contracts_button())
 			await _win_homecoming(game)
 			return
 		await _play_airport(game)
@@ -179,7 +179,7 @@ func _keep_night(airport: Airport) -> void:
 
 func _run_day(game: Game, day: int) -> void:
 	_look_from_above(game)
-	await _driver.press(game.hud().clock.speed_button(3))
+	await _driver.press(game.ui().speed_button(3))
 	Engine.time_scale = HASTE
 	var most: Array[int] = [0]
 	var left: float = LONGEST_DAY

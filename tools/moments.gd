@@ -49,7 +49,7 @@ func _run() -> void:
 		await _run_until(game, day * 0.5)
 		print("  %d bags" % game.airport.sim.bag_count())
 		await _measure("autosave", game.store)
-		await _measure("board refresh", game.hud().board.refresh)
+		await _measure("board refresh", game.ui().board.refresh)
 		await _measure("whole picture", game.view.rebuild)
 		await _run_until(game, _last_close(game.airport))
 		await _end_day(game)
