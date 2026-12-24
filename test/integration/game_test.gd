@@ -14,6 +14,7 @@ func before_test() -> void:
 	Settings.set_language("en")
 	Settings.set_reduced_motion(true)
 	Save.use_path(dir.path_join("save.json"))
+	Save.store.delete_all()
 	Save.data = SaveMigrations.defaults()
 	InputHints.set_device(InputGlyphs.Device.KEYBOARD)
 
@@ -196,7 +197,7 @@ func test_a_bug_in_the_rules_stops_the_game_and_the_last_save_stays() -> void:
 	var before: String = FileAccess.get_file_as_string(path)
 	assert_str(before).is_not_empty()
 	game.airport.sim.break_down()
-	await _runner.simulate_frames(3)
+	await _runner.simulate_frames(20, 20)
 	assert_bool(get_tree().paused).is_true()
 	assert_object(game.find_child("ConfirmDialog", true, false)).is_not_null()
 	game.store()

@@ -8,6 +8,7 @@ const DATE: int = 20800
 
 func before_test() -> void:
 	Save.use_path(create_temp_dir("session").path_join("save.json"))
+	Save.store.delete_all()
 
 
 func after_test() -> void:

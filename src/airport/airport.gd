@@ -138,7 +138,7 @@ func _begin(sim_seed: int, saved: String) -> bool:
 ## Gives an order. Returns "" when it was carried out, else the reason (see CommandError).
 func order(command: Dictionary) -> String:
 	var problem: String = sim.apply(command)
-	if not problem.is_empty():
+	if not _is_well() or not problem.is_empty():
 		return problem
 	_changes += 1
 	if MACHINE_ORDERS.has(str(command["do"])):

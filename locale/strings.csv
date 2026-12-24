@@ -362,6 +362,7 @@ LOST_TEXT,"The save of {airport} is damaged, and so is the copy before it. You c
 LOST_NEWER,"{airport} was saved by a newer version of the game. Update the game and it goes on where you left it. You can also start this airport again. Your medals stay, and the file is kept beside the new one.","Letisko {airport} uložila novšia verzia hry. Aktualizuj hru a pôjde ďalej tam, kde ostalo. Môžeš na ňom aj začať odznova. Medaily ti zostanú a súbor sa odloží vedľa nového."
 LOST_AGAIN,Start this airport again,Začať na letisku odznova
 LOST_LEAVE,Leave it alone,Nechať tak
+ERROR_BROKEN,The airport has stopped,Letisko sa zastavilo
 BROKEN_TITLE,The airport has stopped,Letisko sa zastavilo
 BROKEN_TEXT,"A bug in the game has stopped everything. Nothing was written over your last save, which is less than a minute old.","Chyba v hre všetko zastavila. Posledná uložená hra zostala nedotknutá a nemá ani minútu."
 BROKEN_RELOAD,Go on from the last save,Pokračovať z uloženej hry

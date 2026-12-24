@@ -4,21 +4,22 @@ extends Node3D
 ## the rules are in the simulation.
 
 const AUTOSAVE_SECONDS: float = 45.0
+const VIEW: PackedScene = preload("res://src/game/view/airport_view.tscn")
 
 var airport: Airport
 var tool: BuildTool
+var view: AirportView
 
-var _hud: Hud = Hud.new()
-var _input: BuildInput = BuildInput.new()
-var _onboarding: Onboarding = Onboarding.new()
-var _night: NightFlow = NightFlow.new()
-var _improvement: Improvement = Improvement.new()
+var _hud: Hud
+var _input: BuildInput
+var _onboarding: Onboarding
+var _night: NightFlow
+var _improvement: Improvement
 var _opening: OpeningCheck = OpeningCheck.new()
 var _feats: Feats = Feats.new()
 var _until_save: float = AUTOSAVE_SECONDS
 var _is_closing: bool = false
 
-@onready var view: AirportView = $View
 @onready var _layer: CanvasLayer = $Layer
 
 
@@ -26,19 +27,22 @@ func _ready() -> void:
 	airport = Session.open()
 	if airport == null:
 		_stand_still()
-		for part: Node in [_hud, _input, _onboarding, _night, _improvement]:
-			part.free()
 		Rescue.ask_about_lost_airport(_layer)
 		return
+	view = VIEW.instantiate()
+	add_child(view)
 	view.set_up(airport)
 	tool = BuildTool.new(airport)
 	var build_view: BuildView = BuildView.new()
 	add_child(build_view)
 	build_view.set_up(tool, view)
+	_hud = Hud.new()
 	_layer.add_child(_hud)
 	_hud.set_up(airport, tool, view.overlay)
+	_input = BuildInput.new()
 	add_child(_input)
 	_input.set_up(tool, view)
+	_night = NightFlow.new()
 	add_child(_night)
 	_night.set_up(airport, _hud, _layer)
 	_night.finished.connect(_on_night_ready)
@@ -46,8 +50,10 @@ func _ready() -> void:
 	_night.next_airport_pressed.connect(_on_next_airport)
 	_night.day_again_pressed.connect(_on_day_again)
 	_night.menu_pressed.connect(SceneRouter.go_to_menu)
+	_onboarding = Onboarding.new()
 	add_child(_onboarding)
 	_onboarding.set_up(view, _hud, tool)
+	_improvement = Improvement.new()
 	add_child(_improvement)
 	_improvement.set_up(view, _hud.hint)
 	var sound: FlowSound = FlowSound.new()
@@ -76,7 +82,7 @@ func _ready() -> void:
 	if Edition.is_over(airport):
 		_night.open_demo_end.call_deferred()
 	else:
-		_unpack.call_deferred()
+		Unpacking.offer.call_deferred(airport, _hud, _layer, _on_unpacked)
 
 
 func _process(delta: float) -> void:
@@ -292,20 +298,7 @@ func _on_work_built() -> void:
 	store()
 
 
-## A new airport starts with what the engineer brings along from the last one.
-func _unpack() -> void:
-	if not Session.is_career():
-		return
-	var last: Airport = Career.before(airport)
-	if last == null or not PackingScreen.has_choice(airport, last):
-		return
-	var packing: PackingScreen = PackingScreen.create(airport, last)
-	packing.done.connect(_on_unpacked.bind(last))
-	UiOverlay.open(_hud, packing, _layer)
-
-
-func _on_unpacked(last: Airport) -> void:
-	Career.keep(last)
+func _on_unpacked() -> void:
 	view.refresh_land()
 	_on_work_built()
 
