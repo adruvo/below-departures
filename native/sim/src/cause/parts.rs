@@ -60,6 +60,7 @@ impl Map<'_> {
                 halls: vec![who.source],
                 gate: None,
                 other: None,
+                also: Vec::new(),
                 partial: true,
             })
             .collect()
@@ -88,7 +89,16 @@ impl World {
             if seen.insert(spec.cell) {
                 let (flights, halls) = (Vec::new(), Vec::new());
                 let cell = spec.cell;
-                faults.push(Fault { cause, cell, flights, halls, gate: None, other: None, partial: false });
+                faults.push(Fault {
+                    cause,
+                    cell,
+                    flights,
+                    halls,
+                    gate: None,
+                    other: None,
+                    also: Vec::new(),
+                    partial: false,
+                });
             }
         }
         faults

@@ -16,6 +16,8 @@ use crate::world::World;
 /// A bag that stood still for so long was late because of that, whatever else happened to it.
 const LONG_WAIT: u32 = seconds(5);
 const SHORT_WAIT: u32 = seconds(1);
+/// Bags let go so many seconds before they need to be are still no crowd at their gate.
+const SPARE: u32 = 5;
 /// Something in the way is blamed before something slow unless it cost this many times less.
 const MOSTLY: u32 = 2;
 
@@ -42,6 +44,9 @@ pub struct Verdict {
     /// The gate the bags got to instead, or could leave from.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub other: Option<u8>,
+    /// See [`Fault::also`].
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub also: Vec<(u8, Cell)>,
     /// How long the way from that place to the gate is, or how long before the gate opens a store
     /// has to let bags go.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -165,9 +170,7 @@ impl World {
                 let seen = self.verdict(bag, Spot::new(Cause::Strayed, *cell), bag.born);
                 Verdict { other, ..seen }
             }
-            Loss::Unscreened => {
-                self.verdict(bag, Spot::new(Cause::NotScreened, *cell), bag.born)
-            }
+            Loss::Unscreened => self.verdict(bag, Spot::new(Cause::NotScreened, *cell), bag.born),
             _ => self.judge_late(bag),
         }
     }
@@ -239,6 +242,11 @@ impl World {
         }
         let since = flight.open.saturating_sub(seconds(lead));
         let sooner = lead + in_seconds(missing);
+        // Letting go sooner makes up for the way. It does not get more bags through one belt.
+        let is_way = sooner <= in_seconds(way) + SPARE;
+        if !is_way && let Some(cell) = self.slow_belt_from(held.cell, bag.flight) {
+            return Some(self.verdict(bag, Spot::new(Cause::TooSlow, cell), since));
+        }
         if sooner <= LONGEST_LEAD {
             let why = self.verdict(bag, Spot::new(Cause::HeldTooLong, held.cell), since);
             return Some(Verdict { seconds: Some(sooner), ..why });
@@ -257,6 +265,14 @@ impl World {
         let Some(blocker) = wait.spot.flight else {
             return self.verdict(bag, wait.spot, wait.since);
         };
+        // A flight that only stands in its own way would be in time if more of its bags got through
+        // while the plane boards.
+        let opening = self.content.airport.sources[usize::from(bag.source)].cell;
+        let start = bag.held.map_or(opening, |held| held.cell);
+        let is_alone = blocker == bag.flight && !self.holdups.is_crowd(blocker);
+        if is_alone && let Some(cell) = self.slow_belt_from(start, bag.flight) {
+            return self.verdict(bag, Spot::new(Cause::TooSlow, cell), wait.since);
+        }
         if is_shut(&wait)
             && let Some(store) = self.known().and_then(|known| known.blind_store(blocker, None))
         {
@@ -309,6 +325,7 @@ impl World {
             halls: fault.halls.clone(),
             gate: fault.gate,
             other: fault.other,
+            also: fault.also.clone(),
             seconds: None,
         }
     }
@@ -322,6 +339,7 @@ impl World {
             halls: vec![bag.source],
             gate: Some(self.flights.get(bag.flight).stand),
             other: None,
+            also: Vec::new(),
             seconds: None,
         }
     }

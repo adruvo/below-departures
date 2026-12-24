@@ -1,5 +1,7 @@
 //! The time a bag lost on its way, by what held it up.
 
+use std::collections::BTreeSet;
+
 use serde::{Deserialize, Serialize};
 
 use super::Cause;
@@ -102,6 +104,38 @@ impl Waits {
     }
 }
 
+/// What went on around the bags that wait, beyond what each of them remembers.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub struct Holdups {
+    /// Why bags wait upstairs, per hall.
+    #[serde(default)]
+    halls: Vec<Queue>,
+    /// Flights whose early bags stood in the way of other flights today.
+    #[serde(default)]
+    crowds: BTreeSet<u8>,
+}
+
+impl Holdups {
+    pub fn is_none(&self) -> bool {
+        self.crowds.is_empty() && self.halls.iter().all(|queue| queue.stops.is_empty())
+    }
+
+    pub(crate) fn hall(&mut self, hall: usize) -> &mut Queue {
+        if self.halls.len() <= hall {
+            self.halls.resize(hall + 1, Queue::default());
+        }
+        &mut self.halls[hall]
+    }
+
+    pub(crate) fn note(&mut self, spot: Spot, held: u8) {
+        self.crowds.extend(spot.flight.filter(|flight| *flight != held));
+    }
+
+    pub(crate) fn is_crowd(&self, flight: u8) -> bool {
+        self.crowds.contains(&flight)
+    }
+}
+
 /// Why the queue of a hall began, and for how long nothing came down because of that. A queue that
 /// has run up like this is still there long after the way is free again, and whoever joins it waits
 /// for the same reason.
@@ -113,10 +147,6 @@ pub struct Queue {
 impl Queue {
     pub(crate) fn clear(&mut self) {
         self.stops.clear();
-    }
-
-    pub fn is_none(&self) -> bool {
-        self.stops.is_empty()
     }
 
     /// Nothing comes down now because of something further on.

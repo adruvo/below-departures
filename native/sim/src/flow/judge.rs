@@ -243,7 +243,7 @@ impl Flow<'_> {
         if !self.works(part, if long { SCAN_TICKS * 2 } else { SCAN_TICKS }) {
             return Verdict::Wait;
         }
-        let alarm = self.raises_alarm(bag);
+        let alarm = self.bags.get(bag).raises_alarm(self.nature(bag));
         let side = self.layout.part(part).spec.exit_side().0;
         let slot = if alarm && self.lane(part, side).is_some() { side } else { OUT_FRONT };
         if !self.is_clear(part) || !self.admits(part, slot, length) {
@@ -256,7 +256,7 @@ impl Flow<'_> {
 
     /// The big one looks while the bag rides on.
     fn judge_big_scanner(&mut self, part: PartId, bag: BagId) -> Verdict {
-        let alarm = self.raises_alarm(bag);
+        let alarm = self.bags.get(bag).raises_alarm(self.nature(bag));
         let side = self.layout.part(part).spec.exit_side().0;
         let slot = if alarm && self.lane(part, side).is_some() { side } else { OUT_FRONT };
         if !self.is_clear(part) || !self.admits(part, slot, self.bags.get(bag).length) {
@@ -264,14 +264,6 @@ impl Flow<'_> {
         }
         self.screen(part, bag, alarm);
         Verdict::Pass(slot)
-    }
-
-    /// Whether a scanner sends the bag to the second look. It sees nothing but lead in a sealed
-    /// one, however often it looks.
-    fn raises_alarm(&self, bag: BagId) -> bool {
-        let details = self.bags.get(bag);
-        let known = details.screening == Screening::Cleared;
-        self.nature(bag) == Nature::Sealed || (details.flagged && !known)
     }
 
     fn screen(&mut self, part: PartId, bag: BagId, alarm: bool) {

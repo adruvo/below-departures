@@ -146,6 +146,9 @@ fn merge(faults: &mut Vec<Fault>, fault: Fault) {
         faults.push(fault);
         return;
     };
+    known.also.extend(fault.also);
+    known.also.sort_unstable();
+    known.also.dedup();
     let join = |all: &mut Vec<u8>, more: Vec<u8>| {
         all.extend(more);
         all.sort_unstable();

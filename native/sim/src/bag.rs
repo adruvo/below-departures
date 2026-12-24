@@ -131,6 +131,12 @@ pub struct Harm {
 }
 
 impl Bag {
+    /// Whether a scanner sends the bag to the second look. It sees nothing but lead in a sealed
+    /// one, however often it looks.
+    pub(crate) fn raises_alarm(&self, nature: Nature) -> bool {
+        nature == Nature::Sealed || (self.flagged && self.screening != Screening::Cleared)
+    }
+
     /// A bag as it comes from the desk: unread, unscreened, in one piece.
     pub fn new(kind: BagKind, flight: u8, source: u8, length: i32) -> Self {
         Self {

@@ -38,7 +38,7 @@ impl World {
         let refused = std::mem::take(&mut self.refused);
         let is_calm = halls.clone().all(|hall| self.queues[hall].is_empty()) && keepers.is_empty();
         if is_calm {
-            halls.clone().for_each(|hall| self.jams[hall].clear());
+            halls.clone().for_each(|hall| self.holdups.hall(hall).clear());
         }
         if standing.is_empty() && refused.is_empty() && is_calm && first > 0 {
             return;
@@ -48,8 +48,11 @@ impl World {
         for id in standing {
             self.watch_line(id, &mut stops);
         }
-        stops.extend(refused.into_iter().map(|(bag, exit, ticks)| {
-            Stop { bag, spot: self.blame_exit(exit), ticks, upstairs: false }
+        stops.extend(refused.into_iter().map(|(bag, exit, ticks)| Stop {
+            bag,
+            spot: self.blame_exit(exit),
+            ticks,
+            upstairs: false,
         }));
         for hall in halls {
             self.watch_hall(hall, &mut stops);
@@ -59,6 +62,7 @@ impl World {
         }
         let now = self.flights.now;
         for Stop { bag, spot, ticks, upstairs } in stops {
+            self.holdups.note(spot, self.bags.get(bag).flight);
             // What holds up a bag that missed its plane long ago is not why it did.
             if !self.flights.is_late(self.bags.get(bag).flight) {
                 self.bags.get_mut(bag).waits.add(spot, now, ticks, upstairs);
@@ -75,9 +79,8 @@ impl World {
             LineEnd::Node(part) if line.rack.is_some() => Some(self.layout.part(part)),
             _ => None,
         };
-        let (cell, lead) = keeper.map_or((Cell::default(), 0), |part| {
-            (part.spec.cell, part.spec.lead())
-        });
+        let (cell, lead) =
+            keeper.map_or((Cell::default(), 0), |part| (part.spec.cell, part.spec.lead()));
         let is_due = |bag: BagId| {
             let bag = self.bags.get(bag);
             !(bag.read && self.flights.is_waiting(bag.flight, lead))
@@ -112,19 +115,19 @@ impl World {
     /// is free again: everybody in it, and who joins it later, waits for the same reason.
     fn watch_hall(&mut self, hall: usize, stops: &mut Vec<Stop>) {
         if self.queues[hall].is_empty() {
-            self.jams[hall].clear();
+            self.holdups.hall(hall).clear();
             return;
         }
         let ticks = SAMPLE_TICKS as u32;
         let spot = self.blame_hall(hall);
         let is_stop = spot.cell != self.content.airport.sources[hall].cell;
         if is_stop {
-            self.jams[hall].stop(spot, ticks);
+            self.holdups.hall(hall).stop(spot, ticks);
         }
         let now = self.flights.now;
         for bag in &self.queues[hall] {
             let waited = now - self.bags.get(*bag).born;
-            let reason = if is_stop { None } else { self.jams[hall].reason(waited) };
+            let reason = if is_stop { None } else { self.holdups.hall(hall).reason(waited) };
             let spot = reason.unwrap_or(spot);
             stops.push(Stop { bag: *bag, spot, ticks, upstairs: true });
         }
@@ -205,17 +208,23 @@ impl World {
         }
     }
 
-    /// Everybody waits for the next one. The sign belongs where bags of two belts meet, and always
-    /// at the same place.
+    /// Everybody waits for the next one. The sign belongs where bags of two belts meet and have only
+    /// one to go on, else where they cross, and always at the same place.
     fn name_circle(&self, lines: &[LineId]) -> Spot {
         let end = |id: &LineId| end_of(self.network.line(*id));
         let at = |id: &LineId| match self.network.line(*id).end {
             LineEnd::Node(part) => self.layout.part(part).spec.cell,
             _ => end(id),
         };
-        let is_crossing = |cell: &Cell| self.layout.kind_at(*cell) == Some(PartKind::Crossing);
-        let cells = lines.iter().map(at);
-        let cell = cells.min_by_key(|cell| (!is_crossing(cell), *cell));
+        let meets = |id: &LineId| match self.network.line(*id).end {
+            LineEnd::Node(part) => match self.layout.part(part).spec.kind {
+                kind if kind.is_belt() => 0,
+                PartKind::Crossing => 1,
+                _ => 2,
+            },
+            _ => 2,
+        };
+        let cell = lines.iter().map(|id| (meets(id), at(id))).min().map(|(_, cell)| cell);
         Spot::new(Cause::Circle, cell.expect("a circle has belts"))
     }
 
@@ -298,7 +307,12 @@ impl World {
             PartKind::Store => {
                 let keeps = self.bags.get(bag).read
                     && self.flights.is_waiting(self.bags.get(bag).flight, part.spec.lead());
-                if keeps { found(Cause::RackFull) } else { behind(OUT_FRONT) }
+                if keeps {
+                    let flight = self.bags.get(bag).flight;
+                    Look::Found(Spot::new(Cause::RackFull, cell).of(flight))
+                } else {
+                    behind(OUT_FRONT)
+                }
             }
             PartKind::CartStart => {
                 let end = part.spec.partner().and_then(|cell| self.layout.part_at(cell));
@@ -321,10 +335,16 @@ impl World {
                 match either(mine, other) {
                     Look::Found(spot) if self.crosses_itself(id) => {
                         let is_here = (spot.cause, spot.cell) == (Cause::TooSlow, cell);
-                        if is_here { found(Cause::Circle) } else { Look::Found(spot) }
+                        if is_here { found(Cause::CrossesItself) } else { Look::Found(spot) }
                     }
                     look => look,
                 }
+            }
+            PartKind::Scanner | PartKind::BigScanner => {
+                let side = part.spec.exit_side().0;
+                let is_wanted =
+                    out(side).is_some() && self.bags.get(bag).raises_alarm(self.nature_of(bag));
+                behind(if is_wanted { side } else { OUT_FRONT })
             }
             PartKind::Splitter => {
                 let full = [OUT_FRONT, OUT_LEFT, OUT_RIGHT].into_iter().filter_map(out);
@@ -373,7 +393,7 @@ impl World {
 
     /// A full loop is somebody's fault: bags that ride round because nobody takes them off.
     fn look_at_ring(&self, station: PartId, bag: BagId, cell: Cell) -> Look {
-        let long = self.content.bag(self.bags.get(bag).kind).nature == Nature::Long;
+        let long = self.nature_of(bag) == Nature::Long;
         let has = |ring: &&Ring| ring.tiles.iter().any(|tile| tile.part == station);
         let Some(ring) = self.network.rings.iter().find(has) else {
             let fault = self.fault_of(bag).unwrap_or(Spot::new(Cause::OpenRing, cell));
@@ -402,6 +422,10 @@ impl World {
             return Look::Found(most_of(&turned));
         }
         Look::Found(Spot::new(Cause::RingFull, cell))
+    }
+
+    fn nature_of(&self, bag: BagId) -> Nature {
+        self.content.bag(self.bags.get(bag).kind).nature
     }
 
     /// The mistake that this very bag ran into, also when others of its flight get through.

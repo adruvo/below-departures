@@ -70,6 +70,7 @@ fn try_out(case: &str, orders: &str) {
         println!("refused: {error:?}");
     }
     println!("{}", picture::of(&world));
+    println!("{} left, sold here: {:?}", world.books.money, world.books.parts);
     evening(&mut world, None);
 }
 

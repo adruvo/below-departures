@@ -36,7 +36,7 @@ func test_every_kind_says_what_happens_and_what_helps() -> void:
 		for what: String in SAMPLES:
 			var words: String = TroubleText.sentence(airport, SAMPLES[what])
 			assert_str(words).not_contains("{").not_contains("TROUBLE_")
-			var answer: String = TroubleText.answer_key(SAMPLES[what])
+			var answer: String = TroubleText.answer_key(airport, SAMPLES[what])
 			assert_str(tr(answer)).is_not_equal(answer)
 			var lesson: String = "TIP_TROUBLE_" + what.to_upper()
 			assert_str(tr(lesson)).is_not_equal(lesson)

@@ -17,7 +17,7 @@ AIRPORT_ALPINE_HALT,Alpine Halt,Alpine Halt
 AIRPORT_OLD_HARBOUR,Old Harbour City,Starý prístav
 AIRPORT_OLD_HARBOUR_TEXT,"Two floors, one narrow cellar, and cargo that takes offence.","Dve poschodia, jedna úzka pivnica a náklad, ktorý sa urazí."
 AIRPORT_COSTA_MIRAGE,Costa Mirage,Costa Mirage
-AIRPORT_COSTA_MIRAGE_TEXT,"Everybody comes at noon and leaves at sunset. Somewhere, all of it has to wait.","Všetci prídu na obed a odletia pri západe slnka. Niekde to všetko musí počkať."
+AIRPORT_COSTA_MIRAGE_TEXT,"Everybody comes at noon and leaves at sunset. Somewhere, all of it has to wait.",Všetci prídu na obed a odletia pri západe slnka. Niekde to všetko musí počkať.
 AIRPORT_ALPINE_HALT_TEXT,"Long skis, cold huskies, and nothing boards without security.","Dlhé lyže, premrznutí huskyovia a nič neodletí bez kontroly."
 PART_BELT,Belt,Pás
 PART_BELT_TEXT,Drag it from place to place. Curves and junctions come by themselves.,Ťahaj z miesta na miesto. Zákruty a spojenia vzniknú samy.
@@ -590,7 +590,7 @@ CONTRACT_LAST_LIGHT_TEXT,"The last plane on the board. When it leaves, the whole
 AIRPORT_FOGMOOR,Fogmoor International,Fogmoor International
 AIRPORT_FOGMOOR_TEXT,The tower names a gate when it can see one. Until then: go round.,"Veža povie východ, keď ho uvidí. Dovtedy krúž."
 AIRPORT_DUNE_GATE,Dune Gate Hub,Dune Gate Hub
-AIRPORT_DUNE_GATE_TEXT,"Bags come out of planes and want into others. A road runs in between.","Kufre vyjdú z lietadla a chcú do iného. Medzi nimi vedie cesta."
+AIRPORT_DUNE_GATE_TEXT,Bags come out of planes and want into others. A road runs in between.,Kufre vyjdú z lietadla a chcú do iného. Medzi nimi vedie cesta.
 AIRPORT_AURORA_NORTH,Aurora North,Aurora North
 AIRPORT_AURORA_NORTH_TEXT,"Cold animals, fragile science and one fuse for all of it.","Uzimené zvieratá, krehká veda a na všetko jedna poistka."
 AIRPORT_MERIDIAN,Meridian Intercontinental,Meridian Intercontinental
@@ -620,7 +620,7 @@ PART_LEFT,{count} left,ešte {count}
 GOAL_TEXT_FOGMOOR,"The fog is still there. Nobody minds any more. South of here, in the desert, people change planes in ten minutes and their bags would like to do the same.","Hmla je tu stále. Už nikomu nevadí. Na juhu, v púšti, ľudia prestupujú za desať minút a ich kufre by to chceli stihnúť tiež."
 GOAL_TEXT_DUNE_GATE,"The caravan moves on, and every bag moves with it. Far up north somebody has just turned off the last heater to save power. Take a warm coat.","Karavána ide ďalej a každý kufor s ňou. Ďaleko na severe práve niekto vypol posledný ohrievač, aby ušetril prúd. Vezmi si teplý kabát."
 GOAL_TEXT_AURORA_NORTH,"No nose froze, no lamp went out. One letter is left on the desk: Meridian Intercontinental. Twenty gates. It says please.","Žiadny ňufák nezamrzol, žiadna lampa nezhasla. Na stole zostal jeden list: Meridian Intercontinental. Dvadsať východov. Píšu prosím."
-GOAL_TEXT_MERIDIAN,"You began with three belts under a terminal nobody could spell. Tonight four piers hum above you, and not one passenger knows your name. They just find their bags. That is how you know it was done well.","Začalo to tromi pásmi pod terminálom, ktorého meno nikto nevedel napísať. Dnes ti nad hlavou hučia štyri móla a ani jeden cestujúci nepozná tvoje meno. Len nájdu svoje kufre. Podľa toho sa pozná dobrá práca."
+GOAL_TEXT_MERIDIAN,"You began with three belts under a terminal nobody could spell. Tonight the whole house hums above you, and not one passenger knows your name. They just find their bags. That is how you know it was done well.","Začalo to tromi pásmi pod terminálom, ktorého meno nikto nevedel napísať. Dnes ti nad hlavou hučí celý dom a ani jeden cestujúci nepozná tvoje meno. Len nájdu svoje kufre. Podľa toho sa pozná dobrá práca."
 MENU_CREDITS,Credits,Tvorcovia
 CREDITS_SMALL,Credits and licences,Tvorcovia a licencie
 CREDITS_MADE,The game,Hra
@@ -693,7 +693,7 @@ WORK_COURTYARD_TEXT,"A fountain, shade and tea. The best place to miss a plane."
 WORK_LIVERY_COBALT,Cobalt,Kobalt
 WORK_LIVERY_SAND,Sand,Piesok
 WORK_WELL,A deeper well,Hlbší vrt
-WORK_WELL_TEXT,"Hot water from two kilometres down. The fuse holds a third more.","Horúca voda z dvoch kilometrov. Poistka znesie o tretinu viac."
+WORK_WELL_TEXT,Hot water from two kilometres down. The fuse holds a third more.,Horúca voda z dvoch kilometrov. Poistka znesie o tretinu viac.
 WORK_GREENHOUSE,Greenhouse,Skleník
 WORK_GREENHOUSE_TEXT,"Tomatoes at eighty degrees north, with a view of the ice.",Paradajky na osemdesiatej rovnobežke s výhľadom na ľad.
 WORK_LIVERY_ICE,Ice,Ľad
@@ -779,7 +779,7 @@ ENDING_SMALL,Everybody came home,Všetci sa vrátili domov
 ENDING_TITLE,Nobody noticed a thing,Nikto si nič nevšimol
 ENDING_TEXT,"Seven planes left in one evening, one for every place that once asked for you. Up in the hall people looked at the light under the dome. Nobody asked how the bags got there. This is what lies below them.","V jeden večer odletelo sedem lietadiel, za každé miesto, čo ťa kedysi zavolalo, jedno. Ľudia v hale hľadeli na svetlo pod kupolou. Nikto sa nepýtal, ako sa tam dostali kufre. Toto všetko leží pod nimi."
 ENDING_CARD,"{days} days, {bags} bags","Dni: {days}, kufre: {bags}"
-ENDING_TOTAL,"{bags} bags in {days} days, each one in the right plane.","Kufrov: {bags}, dní: {days}. Každý kufor v správnom lietadle."
+ENDING_TOTAL,{bags} bags found their plane in {days} days.,Kufrov v správnom lietadle: {bags}. Dní: {days}.
 ENDING_STAY,Back to work,Späť do práce
 WORK_BEACH_BAR,Beach bar,Plážový bar
 WORK_BEACH_BAR_TEXT,Cold lemonade ten steps from the belts. The crew found it first.,Studená limonáda desať krokov od pásov. Posádka ju našla prvá.
@@ -810,8 +810,8 @@ CAUSE_HALL_CUT,{hall}: no belt takes its bags,{hall}: kufre nemá kto zobrať
 REPAIR_HALL_CUT,Start a belt right at its opening.,Začni pás hneď pri jej otvore.
 CAUSE_GATE_CLOSED,{gate} is on land you do not own,{gate}: pozemok ešte nie je tvoj
 REPAIR_GATE_CLOSED,"Buy the land, or click the gate of {flights} on the board and pick an open one.","Kúp pozemok, alebo na tabuli klikni na východ letu {flights} a vyber otvorený."
-CAUSE_GATE_CUT,No belt reaches {gate},{gate}: nevedie tam žiadny pás
-REPAIR_GATE_CUT,Lead a belt up to its door.,Priveď pás až k dverám.
+CAUSE_GATE_CUT,No belt leads from {hall} to {gate},"{hall}: nevedie odtiaľ pás, kam treba ({gate})"
+REPAIR_GATE_CUT,Lead a belt from there up to its door.,Natiahni odtiaľ pás až k dverám.
 CAUSE_DEAD_END,The belt just ends,Pás sa tu len tak skončí
 REPAIR_DEAD_END,One missing piece is enough. Lay it on to the next belt or to the gate.,Stačí jeden chýbajúci kus. Natiahni ho k ďalšiemu pásu alebo k východu.
 CAUSE_OPEN_RING,This loop is not closed,Okruh nie je uzavretý
@@ -827,7 +827,7 @@ REPAIR_NOT_READ,It cannot tell which flight they are for. Put a tag reader on th
 CAUSE_NO_EXIT,No exit lets {flights} through,{flights}: žiadna výhybka ich nepustí
 REPAIR_NO_EXIT,This one leads to {gate}. Click it and add {flights}.,"Táto vedie tam, kam treba ({gate}). Klikni na ňu a pridaj {flights}."
 CAUSE_SENT_AWAY,Sends {flights} the wrong way,{flights}: tu odbočia zle
-REPAIR_SENT_AWAY,"They belong to {gate}. Take them off this list, and look at ""Everything except these"".",Patria inam ({gate}). Vyhoď ich z tohto zoznamu a pozri aj „Všetko okrem týchto“.
+REPAIR_SENT_AWAY,They belong to {gate}. Click it and take {flights} off its list.,Patria inam ({gate}). Klikni naň a vyhoď z jeho zoznamu {flights}.
 CAUSE_NOT_SCREENED,{flights}: bags that nobody screened,{flights}: kufre bez kontroly
 REPAIR_NOT_SCREENED,Somewhere a way leads past the scanners. Put one on it.,Niekde vedie cesta mimo skenerov. Postav na ňu jeden.
 CAUSE_NO_SECOND_LOOK,Odd bags have nowhere to go,Podozrivé kufre nemajú kam ísť
@@ -851,17 +851,17 @@ REPAIR_RING_FULL,"It has more riders than trays. Keep early bags in a store befo
 CAUSE_EXIT_FULL,This exit is blocked,Tento výstup je plný
 REPAIR_EXIT_FULL,"There was no room behind it when the bags came by, so they went round again. Make that belt faster or add a second exit.","Keď kufre prišli, za ním nebolo miesto, a tak šli ešte raz dokola. Zrýchli ten pás alebo pridaj druhý výstup."
 CAUSE_TOO_SLOW,{part}: more bags than it can take,"{part}: viac kufrov, než zvládne"
-REPAIR_TOO_SLOW,"They queue up in front of it. Make it faster, or lead some of them another way.","Stoja pred ním v rade. Zrýchli ho, alebo časť z nich veď inokade."
+REPAIR_TOO_SLOW,"They queue up in front of it. Put a second one beside it, or lead some flights another way.","Stoja pred ním v rade. Postav vedľa druhý, alebo niektoré lety veď inokade."
 CAUSE_HELD_TOO_LONG,It let the bags go too late,Pustil kufre príliš neskoro
-REPAIR_HELD_TOO_LONG,"From here to the gate is a long way. Click it and pick more seconds under ""Let bags go early"".",Odtiaľto je k východu ďaleko. Klikni naň a pod „Púšťať skôr“ vyber viac sekúnd.
-CAUSE_RACK_FULL,The store is full,Sklad je plný
-REPAIR_RACK_FULL,Everybody behind it has to wait. Add a second one.,Všetci za ním čakajú. Pridaj druhý.
-CAUSE_TOO_EARLY,Bags came before their gate was open,"Kufre prišli, kým bol východ zavretý"
-REPAIR_TOO_EARLY,They block the way or ride past. A store before the gates lets them go in time.,"Zavadzajú, alebo prejdú okolo. Sklad pred východmi ich pustí načas."
+REPAIR_HELD_TOO_LONG,"The way to {gate} takes its time. Click it and pick {seconds} seconds under ""Let bags go early"".",Cesta trvá svoj čas ({gate}). Klikni naň a pod „Púšťať skôr“ vyber {seconds} s.
+CAUSE_RACK_FULL,{part}: full of {flights},{part}: plný kufrov {flights}
+REPAIR_RACK_FULL,"Their gate is still shut, and everybody behind them has to wait. Add a second one on their way, or a longer belt.",Ich východ je ešte zavretý a všetci za nimi čakajú. Pridaj im po ceste druhý alebo dlhší pás.
+CAUSE_TOO_EARLY,{flights} got to {gate} while another plane stood there,"{flights} prišli, keď tam ešte stálo iné lietadlo ({gate})"
+REPAIR_TOO_EARLY,"Let them wait on the way: a tag reader, and behind it a store that lets them go when their own plane is there.","Nech počkajú cestou: čítačka štítkov a za ňou sklad, ktorý ich pustí, keď príde ich lietadlo."
 CAUSE_MOTOR,The motor of this belt is broken,Pásu odišiel motor
 REPAIR_MOTOR,Lay a new belt over it.,Polož cezeň nový pás.
-CAUSE_LONG_WAY,The way is too long,Cesta je príliš dlhá
-REPAIR_LONG_WAY,"Nothing held up {flights}, they just did not make it. A faster belt, or a shorter way to {gate}.","{flights}: nič ich nezdržalo, len to nestihli. Pomôže rýchlejší pás alebo kratšia cesta ({gate})."
+CAUSE_LONG_WAY,{flights}: the way from {hall} takes {seconds} seconds,{flights}: cesta ({hall}) trvá {seconds} s
+REPAIR_LONG_WAY,"Nothing held up the last bags, they just did not make it. A shorter way to {gate}, or faster belts all along it.","Posledné kufre nič nezdržalo, len to nestihli. Pomôže kratšia cesta ({gate}) alebo všade rýchlejšie pásy."
 HALL_NUMBER,Hall {number},Hala {number}
 HATCH_NUMBER,Hatch {number},Otvor {number}
 REPORT_MORE_CAUSES,and {count} more bags for other reasons,a ďalšie kufre z iných dôvodov: {count}
@@ -939,7 +939,7 @@ WORK_BATTERIES_TEXT,They swallow a rush. The fuse holds three times as long befo
 WORK_GREAT_RADAR,The great radar,Veľký radar
 WORK_GREAT_RADAR_TEXT,Sees planes before they have taken off. Every late gate is called eight seconds sooner.,"Vidí lietadlá skôr, než vzlietnu. Každý neskorý východ sa dozvieš o osem sekúnd skôr."
 WORK_BOILER_HOUSE,The boiler house,Kotolňa
-WORK_BOILER_HOUSE_TEXT,"The pipes over the first pier get a house of their own. Below, there is room for towers and carts.","Rúry nad prvým mólom dostanú vlastný dom. Pod nimi sa uvoľní miesto pre veže a vozíky."
+WORK_BOILER_HOUSE_TEXT,"The pipes over the first pier get a house of their own. Below, there is room for towers and carts.",Rúry nad prvým mólom dostanú vlastný dom. Pod nimi sa uvoľní miesto pre veže a vozíky.
 CAUSE_CIRCLE,The belts wait for each other,Pásy čakajú jeden na druhý
 REPAIR_CIRCLE,"They run in a circle and every one is full. Make them faster, or lead one stream out of it.","Idú dokola a všetky sú plné. Zrýchli ich, alebo jeden prúd z kruhu vyveď."
 DAILY_CHECKING,Every day is played again before it counts...,Každý deň si pred zápisom prehráme ešte raz...
@@ -947,3 +947,36 @@ DAILY_REFUSED,"Left out, because no day ends like that: {count}","Vynechané, le
 WORKS_OR,Rules out: {others}.,Vylúči: {others}.
 REPORT_TITLE_HOME,Everybody is home,Všetci sú doma
 REPORT_TITLE_GOAL,This airport works,Toto letisko funguje
+REPAIR_GATE_CUT_OTHER,"Their belt goes to {other}, and their plane can stand there. Click {gate} beside {flights} on the board and pick {other}, or lead a belt up here.","Ich pás vedie inam ({other}) a lietadlo tam môže stáť. Na tabuli klikni pri {flights} na východ a vyber {other}, alebo sem natiahni pás."
+CAUSE_TURNED_AWAY,{flights} pass the belt to {gate},"{flights}: minú pás, ktorý vedie, kam treba ({gate})"
+REPAIR_TURNED_AWAY,"It begins right beside this tile, and nothing leads into it. Put a diverter here: one way each.","Začína hneď vedľa tohto poľa a nič doň nevedie. Daj sem výhybku, nech má každý svoju cestu."
+CAUSE_NO_CROSSING,The belt to {gate} breaks off at this one,Pás ({gate}) sa tu preruší o iný pás
+REPAIR_NO_CROSSING,"It goes on right behind it. Drag the belt of {flights} straight on, across this one, and they will cross.",Hneď za ním pokračuje. Ťahaj pás letu {flights} rovno ďalej cez tento a skrížia sa.
+REPAIR_NOT_READ_STORE,"It cannot tell which plane they wait for, so it holds nobody. Put a tag reader on the belt before it.","Nevie, na ktoré lietadlo čakajú, a tak nepodrží nikoho. Daj pred neho na pás čítačku štítkov."
+CAUSE_TOO_SLOW_BELT,"{part}: takes {rate} bags a minute, and more come",{part}: zvládne {rate} kufrov za minútu a prichádza viac
+CAUSE_TOO_SLOW_HALL,{hall}: more bags than its belt can take,"{hall}: viac kufrov, než jej pás zvládne"
+REPAIR_TOO_SLOW_BELT,One faster stretch is not enough. Lay faster belts from here all the way to {gate}.,Jeden rýchlejší kúsok nestačí. Polož rýchlejšie pásy odtiaľto až na koniec ({gate}).
+REPAIR_TOO_SLOW_BEST,There is no faster belt here. Give some of the flights a second belt from {hall}.,Rýchlejší pás tu nemajú. Daj časti letov druhý pás ({hall}).
+REPAIR_TOO_SLOW_SCANNER,"Put a splitter before it and a second one beside it, with a second look of its own.","Daj pred neho rozdeľovač a vedľa druhý, s vlastným druhým pohľadom."
+REPAIR_TOO_SLOW_CROSSING,"Two belts take turns on this tile. Make both faster, or lead one of them around.","Dva pásy sa tu striedajú. Zrýchli oba, alebo jeden veď okolo."
+CAUSE_RACK_MIXED,"{flights} wait in here, and nobody gets past them",{flights} tu čakajú a nikto sa cez ne nedostane
+REPAIR_RACK_MIXED,"It lets bags out only in the order they came. Give {flights} a store of their own, with a diverter before it.","Púšťa kufre len v poradí, v akom prišli. Daj letu {flights} vlastný sklad a pred neho výhybku."
+CAUSE_SHUT_GATE,"{flights} stand before {gate}, and it is still shut",{flights} stoja pred zavretým ({gate})
+REPAIR_SHUT_GATE,"They came before it opens and block the belt for the others. Give them room on the stretch that leads only there: a store, or a longer belt.","Prišli, kým sa otvorí, a zapchali pás ostatným. Daj im miesto na úseku, ktorý vedie len tam: sklad alebo dlhší pás."
+REPAIR_SHUT_GATE_BARE,They came before it opens and block the belt for the others. Give them room on the stretch that leads only there: a longer belt with a few bends.,"Prišli, kým sa otvorí, a zapchali pás ostatným. Daj im miesto na úseku, ktorý vedie len tam: dlhší pás s pár zákrutami."
+REPAIR_TOO_EARLY_BARE,"Let them travel longer: a belt with a few bends, or a loop they ride until their own plane is there.","Nech idú dlhšie: pás s pár zákrutami, alebo okruh, na ktorom krúžia, kým príde ich lietadlo."
+CAUSE_STRAYED,Bags of {flights} ended here,Tu skončili kufre {flights}
+REPAIR_STRAYED,"Every sign on their way is right, so nobody can say why. Watch them come down tomorrow.","Všetky značky po ceste sú správne, takže nik nevie prečo. Zajtra si ich cestu pozri."
+REPAIR_RING_FULL_BARE,"It has more riders than trays. Pull its edge out to make it longer, or lead some flights another way.","Má viac kufrov ako vaničiek. Vytiahni mu okraj, nech je dlhší, alebo niektoré lety veď inokade."
+REPAIR_UPSET_BARE,"Let them wait over a warm grate, or not at all.",Nech čakajú nad teplým roštom alebo vôbec.
+TROUBLE_FOG_ANSWER_BARE,The bags come down on time all the same. Give them a loop or a long branch to wait in.,"Batožina príde načas aj tak. Daj jej okruh alebo dlhú vetvu, kde počká."
+REPAIR_TOO_WIDE_BARE,"Lead prams past it, with a diverter for prams.","Kočíky veď okolo, výhybkou na kočíky."
+REPAIR_FUSE_BLOWN_BARE,Let less run at once: slower belts or a shorter loop.,Nech toho naraz beží menej: pomalšie pásy alebo kratší okruh.
+CAUSE_CROSSES_ITSELF,The belt crosses itself here,Pás tu križuje sám seba
+REPAIR_CROSSES_ITSELF,"Every bag needs this tile twice, and the belts wait for each other. Lead this one so that it does not come back here.","Každý kufor potrebuje toto pole dvakrát a pásy čakajú na seba. Veď ho tak, aby sa sem nevracal."
+REPAIR_NO_RULE_GATE,"It leads to {gate}. Click it, choose ""Gate"" and pick {gate}.","Vedie tam, kam treba ({gate}). Klikni naň, zvoľ „Východ“ a vyber {gate}."
+REPAIR_NO_EXIT_GATE,"This one leads to {gate}. Click it, choose ""Gate"" and add {gate}.","Táto vedie tam, kam treba ({gate}). Klikni na ňu, zvoľ „Východ“ a pridaj {gate}."
+REPAIR_SENT_AWAY_GATE,It does not lead to {gate}. Click it and take {gate} off its list.,Tadiaľto sa tam nedostanú. Klikni naň a zo zoznamu vyhoď {gate}.
+REPAIR_SENT_AWAY_EXCEPT,"""Everything except these"" is on, so all the others leave here. Click it and turn that off.","Je zapnuté „Všetko okrem týchto“, takže tu odbočia všetci ostatní. Klikni naň a vypni to."
+REPAIR_ALSO,The exit that leads to {gate} does not let them out either: add them there as well.,"Nepustí ich ani výhybka, ktorá vedie, kam treba ({gate}): pridaj ich aj tam."
+HINT_SOON,The airport is open. The first bags are on their way down.,Letisko je otvorené. Prvé kufre už idú dolu.

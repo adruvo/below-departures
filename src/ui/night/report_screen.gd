@@ -94,14 +94,14 @@ func _add_result(parent: Control) -> void:
 	words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	Ui.label(words, "REPORT_ON_TIME", &"BodyLabel")
 	var count: Label = Ui.label(words, "", &"DimLabel", false)
-	count.text = tr("REPORT_BAGS").format({"delivered": delivered, "planned": planned})
-	var percent: float = 100.0 * delivered / maxi(planned, 1)
-	var show_share: Callable = func(value: float) -> void: share.text = "%d%%" % floori(value)
+	var show_share: Callable = func(loaded: float) -> void:
+		share.text = "%d%%" % floori(100.0 * loaded / maxi(planned, 1))
+		count.text = tr("REPORT_BAGS").format({"delivered": floori(loaded), "planned": planned})
 	if Juice.reduced_motion:
-		show_share.call(percent)
+		show_share.call(delivered)
 		return
 	var tween: Tween = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tween.tween_method(show_share, 0.0, percent, COUNT_SECONDS)
+	tween.tween_method(show_share, 0.0, float(delivered), COUNT_SECONDS)
 
 
 func _add_losses(parent: Control) -> void:
@@ -110,7 +110,7 @@ func _add_losses(parent: Control) -> void:
 		Ui.label(parent, "REPORT_NOTHING_LOST", &"BodyLabel")
 		return
 	Ui.label(parent, "REPORT_LOST", &"SectionLabel")
-	var damages: Array = Fields.list(_report, "damages")
+	var damages: Array = CauseText.grouped(_airport, Fields.list(_report, "damages"))
 	for damage: Dictionary in damages.slice(0, MOST_CAUSES):
 		var bags: String = str(Fields.whole(damage, "bags"))
 		_line(parent, CauseText.title(_airport, damage), bags, Palette.negative())

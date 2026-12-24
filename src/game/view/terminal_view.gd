@@ -45,9 +45,9 @@ func set_up(airport: Airport, look: AirportLook) -> void:
 	_furnish(things)
 	Prop.scatter(self, carpets)
 	var title: String = "AIRPORT_" + airport.id.to_upper()
-	var name_sign: Label3D = Prop.text(
+	var name_sign: Label3D = Prop.words(
 		self,
-		tr(title),
+		title,
 		Vector3(FRONT + 0.12, LEVEL + 3.35, length * 0.5),
 		1.5,
 		look.color("letters")

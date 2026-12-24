@@ -21,6 +21,7 @@ class Plate:
 	var cell: Vector2i
 	var below: MeshInstance3D
 	var words: Label3D
+	var title: Label3D
 
 
 ## Off in the menu, where nobody plans anything.
@@ -60,6 +61,7 @@ func refresh() -> void:
 	var loads: Array = Fields.list(_airport.sim.forecast(), "halls") if is_night else []
 	for hall: int in _plates.size():
 		var plate: Plate = _plates[hall]
+		plate.title.text = _airport.hall_name(hall).to_upper()
 		plate.visible = Floors.of(plate.cell) == _floor
 		var load: Dictionary = loads[hall] if is_night else {}
 		_show_load(plate, hall, load)
@@ -95,7 +97,7 @@ func _new_plate(hall: int) -> Plate:
 	plate.position = Floors.spot(plate.cell, HEIGHT) + Vector3(into_hall.x, 0.0, into_hall.y)
 	add_child(plate)
 	_solid(SignParts.plate(plate, 0.0, SIZE, Palette.BACKGROUND_DEEP))
-	Prop.text(plate, _airport.hall_name(hall).to_upper(), Vector3(0.0, 0.0, 0.03), NAME)
+	plate.title = Prop.text(plate, "", Vector3(0.0, 0.0, 0.03), NAME)
 	plate.below = _solid(SignParts.plate(plate, 0.0, Vector2(SIZE.x, LINE), Palette.SURFACE))
 	var down: float = -(SIZE.y + LINE) * 0.5
 	plate.below.position.y = down

@@ -3,7 +3,9 @@
 mod confused;
 mod contracts;
 mod daily;
+mod evenings;
 mod ideas;
+mod mender;
 mod quiet;
 
 use std::path::Path;

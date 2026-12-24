@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::bag::{Bag, BagId, Bags, Harm, Nature, Screening};
 use crate::campaign::Books;
-use crate::cause::{Gone, Knowledge, Queue};
+use crate::cause::{Gone, Holdups, Knowledge};
 use crate::command::{Command, CommandError};
 use crate::content::Content;
 use crate::event::{Event, Loss, Motion, MotionKind};
@@ -46,8 +46,7 @@ pub struct World {
     pub flights: Flights,
     /// Bags that wait upstairs because the first belt is full, per check-in hall.
     pub queues: Vec<VecDeque<BagId>>,
-    /// Why bags wait upstairs, per hall.
-    pub(crate) jams: Vec<Queue>,
+    pub(crate) holdups: Holdups,
     pub books: Books,
     pub heat: Heat,
     /// Of the day on the board, known since the night before.
@@ -99,7 +98,7 @@ impl World {
             bags: Bags::default(),
             flights: Flights::new(&content),
             queues: vec![VecDeque::new(); airport.sources.len()],
-            jams: vec![Queue::default(); airport.sources.len()],
+            holdups: Holdups::default(),
             books: Books::new(&content),
             heat: Heat::new(&layout),
             trouble: None,
@@ -223,6 +222,7 @@ impl World {
             Command::StayOpen => self.books.endless = true,
             Command::OpenDay => {
                 self.time = Time::Day;
+                self.holdups = Holdups::default();
                 self.heat.reset();
                 self.fuse = Fuse::default();
                 self.books.offers.clear();

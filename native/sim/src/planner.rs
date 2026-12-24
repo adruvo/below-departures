@@ -58,9 +58,7 @@ pub fn belts(layout: &Layout, kind: PartKind, path: &[Cell], fallback: Dir) -> V
         }
         let straight = came.is_none() || goes.is_none() || came == goes;
         if spec.kind.is_belt() {
-            let crossing = came == goes
-                && came.is_some_and(|came| came != spec.dir && came != spec.dir.back())
-                && belt_shape(layout, spec) == BeltShape::Straight;
+            let crossing = came == goes && came.is_some_and(|came| can_cross(layout, spec, came));
             if crossing {
                 let mirror = came == Some(spec.dir.left());
                 place.push(PartSpec::new(PartKind::Crossing, *cell, spec.dir).mirrored(mirror));
@@ -77,6 +75,17 @@ pub fn belts(layout: &Layout, kind: PartKind, path: &[Cell], fallback: Dir) -> V
         }
     }
     place
+}
+
+/// Whether a drag goes across a belt and leaves it as it is. The belt that is dragged on may have
+/// ended here before.
+fn can_cross(layout: &Layout, spec: &PartSpec, came: Dir) -> bool {
+    let shape = belt_shape(layout, spec);
+    let ends_here = [(spec.dir.right(), 0b011), (spec.dir.left(), 0b101)];
+    let is_across = came != spec.dir && came != spec.dir.back();
+    is_across
+        && (shape == BeltShape::Straight
+            || ends_here.iter().any(|(dir, fed)| *dir == came && shape == BeltShape::Merge(*fed)))
 }
 
 /// Whether `spec` takes bags that come over side `side` of `cell`.

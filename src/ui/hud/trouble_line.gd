@@ -26,7 +26,7 @@ func show_trouble(airport: Airport) -> void:
 	if not visible:
 		return
 	_text.text = TroubleText.sentence(airport, trouble)
-	_answer.text = TroubleText.answer_key(trouble)
+	_answer.text = TroubleText.answer_key(airport, trouble)
 	_answer.visible = not airport.is_day()
 
 

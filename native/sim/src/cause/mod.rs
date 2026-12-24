@@ -12,6 +12,7 @@ use crate::grid::Cell;
 
 mod blame;
 mod map;
+mod mend;
 mod naming;
 mod parts;
 mod route;
@@ -23,9 +24,9 @@ mod way;
 
 pub(crate) use route::Knowledge;
 pub(crate) use verdict::sort;
-pub(crate) use wait::Stop;
 pub use verdict::{Damage, Gone, Verdict};
-pub use wait::{Queue, Spot, Wait, Waits};
+pub(crate) use wait::Stop;
+pub use wait::{Holdups, Queue, Spot, Wait, Waits};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -38,6 +39,8 @@ pub enum Cause {
     GateCut,
     /// The belt turns off or passes by, and the one that goes on to the gate begins beside it.
     TurnedAway,
+    /// The same, but the belt ends in one that comes from the side, and should cross it.
+    NoCrossing,
     /// A belt ends and nothing takes the bags.
     DeadEnd,
     /// Track that does not close to a loop. Its trays stand still.
@@ -68,6 +71,8 @@ pub enum Cause {
     Opened,
     /// Bags that missed their plane have no way out and take the room of the others.
     MissedBags,
+    /// A belt comes back to a crossing it left before: every bag needs that place twice.
+    CrossesItself,
     /// Belts in a circle, each of them full and waiting for the next one.
     Circle,
     /// Every tray of a loop is taken.
@@ -97,11 +102,12 @@ pub enum Cause {
 }
 
 impl Cause {
-    pub const ALL: [Cause; 34] = [
+    pub const ALL: [Cause; 36] = [
         Cause::HallCut,
         Cause::GateClosed,
         Cause::GateCut,
         Cause::TurnedAway,
+        Cause::NoCrossing,
         Cause::DeadEnd,
         Cause::OpenRing,
         Cause::NoSideBelt,
@@ -119,6 +125,7 @@ impl Cause {
         Cause::Upset,
         Cause::Opened,
         Cause::MissedBags,
+        Cause::CrossesItself,
         Cause::Circle,
         Cause::RingFull,
         Cause::ExitFull,
@@ -167,6 +174,9 @@ pub struct Fault {
     /// Where the bags end up instead, when that is one gate and their plane could stand there.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub other: Option<u8>,
+    /// Flights that further signs on their way have to let out as well, and where these are.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub also: Vec<(u8, Cell)>,
     /// Only some bags of the flights take the wrong way: those that came early, or those a scanner
     /// does not trust.
     pub partial: bool,

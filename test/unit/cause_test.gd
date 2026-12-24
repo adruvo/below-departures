@@ -8,6 +8,8 @@ const CAUSES: PackedStringArray = [
 	"hall_cut",
 	"gate_closed",
 	"gate_cut",
+	"turned_away",
+	"no_crossing",
 	"dead_end",
 	"open_ring",
 	"no_side_belt",
@@ -25,16 +27,20 @@ const CAUSES: PackedStringArray = [
 	"upset",
 	"opened",
 	"missed_bags",
+	"crosses_itself",
 	"circle",
 	"ring_full",
 	"exit_full",
 	"too_slow",
 	"held_too_long",
 	"rack_full",
+	"rack_mixed",
 	"too_early",
+	"shut_gate",
 	"motor",
 	"fuse_blown",
 	"long_way",
+	"strayed",
 ]
 ## The longest line that fits over a part and into the report.
 const LONGEST: int = 58
@@ -64,6 +70,46 @@ func test_every_cause_has_a_name_and_a_repair_in_both_languages() -> void:
 				assert_str(text).not_contains("{").not_contains("CAUSE_").not_contains("REPAIR_")
 			assert_int(title.length()).is_less_equal(LONGEST)
 			assert_int(repair.length()).is_greater(12)
+
+
+func test_advice_names_only_what_is_sold() -> void:
+	var fogmoor: Airport = Airport.open("fogmoor", 1)
+	var why: Dictionary = {"flights": [0], "halls": [0], "gate": 0, "cell": [4, 4]}
+	# These happen inside of a store.
+	var inside: PackedStringArray = ["rack_full", "rack_mixed", "held_too_long"]
+	for cause: String in CAUSES:
+		if inside.has(cause):
+			continue
+		why["cause"] = cause
+		var words: String = CauseText.repair(fogmoor, why).to_lower()
+		for part: String in ["store", "rack", "tower"]:
+			assert_str(words).not_contains(part)
+	assert_str(TroubleText.answer_key(fogmoor, {"what": "fog"})).ends_with("_BARE")
+
+
+func test_the_same_words_are_said_once() -> void:
+	var read: Dictionary = {
+		"cause": "not_read", "place": [4, 4], "flights": [0], "halls": [0], "bags": 9, "since": 40
+	}
+	var other: Dictionary = read.merged({"place": [8, 4], "flights": [1], "since": 20}, true)
+	var groups: Array[Dictionary] = CauseText.grouped(_airport, [read, other])
+	assert_int(groups.size()).is_equal(1)
+	assert_int(Fields.whole(groups[0], "bags")).is_equal(18)
+	assert_int(Fields.whole(groups[0], "since")).is_equal(20)
+	assert_array(Fields.list(groups[0], "flights")).is_equal([0, 1])
+	assert_array(Fields.list(read, "flights")).is_equal([0])
+
+
+func test_a_repair_knows_the_belt_and_the_gate() -> void:
+	var why: Dictionary = {"cause": "too_slow", "cell": [6, 5], "flights": [0], "halls": [0]}
+	why["gate"] = 0
+	assert_str(CauseText.title(_airport, why)).contains("bags a minute")
+	# Puddleton begins with one kind of belt.
+	assert_str(CauseText.repair(_airport, why)).contains("no faster belt")
+	var cut: Dictionary = {
+		"cause": "gate_cut", "cell": [16, 0], "flights": [1], "halls": [1], "gate": 1, "other": 2
+	}
+	assert_str(CauseText.repair(_airport, cut)).contains("pick gate 3")
 
 
 func test_many_flights_are_counted() -> void:

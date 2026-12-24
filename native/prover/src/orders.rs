@@ -5,6 +5,7 @@
 //! put store 14,4 west left        a machine, `left` for the other side
 //! take 3,4 5,6
 //! rule 8,5 flights EB ST          also `gates 1 2`, `late`, `kind skis`, each after `except`
+//! add 8,5 EB                      one more flight on the sign, or `drop` for one less
 //! lead 3,8 30                     a store that lets bags go 30 seconds early
 //! gate LC 4                       a click on the board
 //! ```
@@ -49,7 +50,26 @@ fn read(world: &World, line: &str) -> Vec<Command> {
             vec![Command::Edit { remove, place: Vec::new() }]
         }
         ["rule", at, ref rule @ ..] => {
-            vec![Command::Configure { cell: cell(at), config: Config::Rule(read_rule(world, rule)) }]
+            vec![Command::Configure {
+                cell: cell(at),
+                config: Config::Rule(read_rule(world, rule)),
+            }]
+        }
+        [change @ ("add" | "drop"), at, code] => {
+            let (at, flight) = (cell(at), flight(world, code));
+            let old = world.layout.part_at(at).and_then(|part| part.spec.rule().cloned());
+            let mut rule = old.unwrap_or_default();
+            if !matches!(rule.condition, Condition::Flight { .. }) {
+                rule.condition = Condition::Flight { flights: Vec::new() };
+            }
+            if let Condition::Flight { flights } = &mut rule.condition {
+                flights.retain(|known| *known != flight);
+                if change == "add" {
+                    flights.push(flight);
+                    flights.sort_unstable();
+                }
+            }
+            vec![Command::Configure { cell: at, config: Config::Rule(rule) }]
         }
         ["lead", at, seconds] => {
             vec![Command::Configure { cell: cell(at), config: Config::Lead(number(seconds)) }]

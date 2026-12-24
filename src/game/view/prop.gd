@@ -90,6 +90,13 @@ static func text(
 	return label
 
 
+## Words from the table of texts. They change with the language.
+static func words(parent: Node3D, key: String, at: Vector3, height: float, color: Color) -> Label3D:
+	var label: Label3D = text(parent, key, at, height, color)
+	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_ALWAYS
+	return label
+
+
 ## The letters of the airport, `height` high.
 static func style(label: Label3D, words: String, height: float, color: Color) -> void:
 	label.text = words

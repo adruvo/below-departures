@@ -429,5 +429,5 @@ fn belts_that_wait_for_each_other_in_a_circle() {
         at(PartKind::Crossing, 6, 5, Dir::East).mirrored(true),
         at(PartKind::Diverter, 8, 3, Dir::East).mirrored(true).with_rule(ph),
     ]);
-    assert_worst(table, Cause::Circle, (6, 5), &["PH", "GG"]);
+    assert_worst(table, Cause::CrossesItself, (6, 5), &["PH", "GG"]);
 }
