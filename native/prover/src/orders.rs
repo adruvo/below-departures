@@ -8,11 +8,13 @@
 //! rule 8,5 flights EB full        only while the way ahead is full, or `full` alone for everybody
 //! add 8,5 EB                      one more flight on the sign, or `drop` for one less
 //! lead 3,8 30                     a store that lets bags go 30 seconds early
+//! hold 9,5 bags 10               a hold bar, also `hour 120`, `gate 3`, `field 12,5`
 //! gate LC 4                       a click on the board
 //! ```
 
 use serde::de::DeserializeOwned;
 use sim::grid::{Cell, Dir};
+use sim::hold::Until;
 use sim::part::{Config, PartKind, PartSpec};
 use sim::planner;
 use sim::rule::{Condition, Rule, Status};
@@ -43,12 +45,24 @@ fn read(world: &World, line: &str) -> Vec<Command> {
         }
         ["put", kind, at, dir, ref more @ ..] => {
             let kind: PartKind = named(kind);
-            let spec = PartSpec::new(kind, cell(at), named(dir)).mirrored(more == ["left"]);
+            let mut spec = PartSpec::new(kind, cell(at), named(dir)).mirrored(more == ["left"]);
+            if kind == PartKind::HoldBar {
+                spec.config = Config::Hold(Until::default());
+            }
             vec![Command::Edit { remove: Vec::new(), place: vec![spec] }]
         }
         ["take", ref cells @ ..] => {
             let remove = cells.iter().map(|word| cell(word)).collect();
             vec![Command::Edit { remove, place: Vec::new() }]
+        }
+        ["hold", at, what, value] => {
+            let until = match what {
+                "bags" => Until::Bags(number(value)),
+                "hour" => Until::Hour(number(value)),
+                "gate" => Until::Gate(number::<u8>(value) - 1),
+                _ => Until::Field(cell(value)),
+            };
+            vec![Command::Configure { cell: cell(at), config: Config::Hold(until) }]
         }
         ["rule", at, ref rule @ ..] => {
             vec![Command::Configure {

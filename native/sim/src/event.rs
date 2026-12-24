@@ -179,4 +179,7 @@ pub enum MotionKind {
     /// A sign that waits for it sees the way ahead stand still, and move again.
     WayFull,
     WayClear,
+    /// A hold bar lets bags through, and stops them again.
+    BarUp,
+    BarDown,
 }

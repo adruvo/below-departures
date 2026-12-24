@@ -57,7 +57,7 @@ pub struct Cart {
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
 pub struct NodeState {
-    /// Lane that was used last: way in for merges, way out for splitters.
+    /// Lane that was used last: way in for merges, way out for splitters. Hold bars: 1 while open.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub turn: u8,
     /// Ticks the bag in the middle has been here. Signs that wait for a full way ahead: how much longer
@@ -65,7 +65,7 @@ pub struct NodeState {
     #[serde(default, skip_serializing_if = "is_zero_ticks")]
     pub wait: u32,
     /// Goods lifts: ticks since the platform left, 0 while it is at home. Carts: ticks until the
-    /// next one is there. Towers: ticks until the crane can hand out the next bag.
+    /// next one is there. Towers: ticks until the crane can hand out the next bag. Hold bars: bags of a group that still go.
     #[serde(default, skip_serializing_if = "is_zero_ticks")]
     pub away: u32,
     /// Bags inside, in the order they came.
@@ -84,6 +84,11 @@ impl NodeState {
     /// The way ahead of this sign is full.
     pub fn sees_jam(&self) -> bool {
         self.wait >= FULL_TICKS
+    }
+
+    /// A hold bar lets bags through.
+    pub fn is_open(&self) -> bool {
+        self.turn > 0
     }
 
     pub(crate) fn forget_jam(&mut self) {

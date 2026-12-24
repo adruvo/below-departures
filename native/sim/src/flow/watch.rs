@@ -16,8 +16,13 @@ impl Flow<'_> {
     pub(super) fn step_watchers(&mut self) {
         for index in 0..self.network.watchers.len() {
             let id = self.network.watchers[index];
-            if self.layout.part(id).spec.kind != PartKind::Diverter {
-                continue;
+            match self.layout.part(id).spec.kind {
+                PartKind::Diverter => {}
+                PartKind::HoldBar => {
+                    self.step_bar(id);
+                    continue;
+                }
+                _ => continue,
             }
             let first = self.lane(id, IN_BACK).and_then(|line| self.network.line(line).head());
             let length = first.map_or(TILE, |bag| bag.length);

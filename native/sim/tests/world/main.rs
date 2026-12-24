@@ -1,6 +1,7 @@
 //! Tests of the whole simulation from outside.
 
 mod ahead;
+mod bars;
 mod care;
 mod career;
 mod causes;

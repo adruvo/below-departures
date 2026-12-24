@@ -62,7 +62,12 @@ impl World {
         }
         let now = self.flights.now;
         for Stop { bag, spot, ticks, upstairs } in stops {
-            self.holdups.note(spot, self.bags.get(bag).flight);
+            let flight = self.bags.get(bag).flight;
+            // Behind a bar it loses nothing as long as its gate is shut anyway.
+            if spot.cause == Cause::BarShut && self.flights.is_waiting(flight, 0) {
+                continue;
+            }
+            self.holdups.note(spot, flight);
             // What holds up a bag that missed its plane long ago is not why it did.
             if !self.flights.is_late(self.bags.get(bag).flight) {
                 self.bags.get_mut(bag).waits.add(spot, now, ticks, upstairs);
@@ -339,6 +344,7 @@ impl World {
                     look => look,
                 }
             }
+            PartKind::HoldBar if !part.node.is_open() => found(Cause::BarShut),
             PartKind::Scanner | PartKind::BigScanner => {
                 let side = part.spec.exit_side().0;
                 let is_wanted =

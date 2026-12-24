@@ -6,6 +6,7 @@ use super::naming::is_personal;
 use super::state::{Answer, End, Phase, Screen, State, Who};
 use crate::bag::{BagKind, Nature};
 use crate::grid::Cell;
+use crate::hold::Until;
 use crate::line::{LineEnd, LineId, NO_LINE};
 use crate::part::{Config, IN_BACK, OUT_FRONT, OUT_LEFT, OUT_RIGHT, PartId, PartKind, PartSpec};
 use crate::rule::{Condition, Rule, Status, TravelClass};
@@ -154,6 +155,9 @@ impl<'a> Map<'a> {
             }
             // It keeps every bag whose flight it can read until the gate is known and open.
             kind if kind.is_store() && state.read => {
+                ways.extend(front.map(|spot| State { spot, phase: Phase::Open, ..state }));
+            }
+            PartKind::HoldBar if spec.until() == Some(Until::Gate(who.stand)) => {
                 ways.extend(front.map(|spot| State { spot, phase: Phase::Open, ..state }));
             }
             PartKind::Diverter => {

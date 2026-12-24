@@ -17,6 +17,7 @@ use crate::part::{IN_BACK, IN_LEFT, IN_RIGHT, PartId, PartKind, Slot};
 use crate::ring::TRAY_TICKS;
 use crate::units::{HALF, LONGEST_BAG};
 
+mod bar;
 mod judge;
 pub mod keep;
 mod ring;

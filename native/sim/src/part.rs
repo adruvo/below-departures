@@ -3,6 +3,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::grid::{Cell, Dir};
+use crate::hold::Until;
 use crate::rule::Rule;
 
 pub type PartId = u32;
@@ -44,6 +45,8 @@ pub enum PartKind {
     GoodsLift,
     /// Fixed: where bags of connecting passengers come in from the apron.
     Hatch,
+    /// Lies across a belt until something happens, see [`crate::hold`].
+    HoldBar,
 }
 
 /// A side of a part, seen from a bag that travels through it.
@@ -88,6 +91,8 @@ pub enum Config {
     Lead(u32),
     /// Stations of a cart: where the other one stands.
     Partner(Cell),
+    /// Hold bars: what they wait for.
+    Hold(Until),
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -109,7 +114,7 @@ pub const LONGEST_LEAD: u32 = 60;
 pub const LONG_LEAD: u32 = 30;
 
 impl PartKind {
-    pub const ALL: [PartKind; 23] = [
+    pub const ALL: [PartKind; 24] = [
         PartKind::Belt,
         PartKind::FastBelt,
         PartKind::ExpressBelt,
@@ -133,6 +138,7 @@ impl PartKind {
         PartKind::BigScanner,
         PartKind::GoodsLift,
         PartKind::Hatch,
+        PartKind::HoldBar,
     ];
 
     pub const fn is_belt(self) -> bool {
@@ -221,6 +227,11 @@ impl PartSpec {
         self.rule().is_some_and(|rule| rule.full)
     }
 
+    /// Has something to look at in every tick, whether a bag stands in front of it or not.
+    pub fn looks_around(&self) -> bool {
+        self.is_watching() || self.kind == PartKind::HoldBar
+    }
+
     /// Whether `config` may be put on this kind of part.
     pub fn accepts(&self, config: &Config) -> bool {
         match config {
@@ -232,6 +243,7 @@ impl PartSpec {
             Config::Fixed(_) => self.kind.is_fixed(),
             Config::Lead(seconds) => self.kind.is_store() && *seconds <= LONGEST_LEAD,
             Config::Partner(_) => self.kind.is_station(),
+            Config::Hold(_) => self.kind == PartKind::HoldBar,
         }
     }
 

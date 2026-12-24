@@ -16,7 +16,7 @@ pub const FLOATS: usize = 16;
 
 /// Models of one belt speed: straight, left, right and the merges of 3, 5, 6 and 7.
 const BELT_MODELS: usize = 7;
-const MACHINES: [&str; 33] = [
+const MACHINES: [&str; 34] = [
     "crossing",
     "crossing_mirrored",
     "splitter",
@@ -50,6 +50,7 @@ const MACHINES: [&str; 33] = [
     "diverter_watching_mirrored",
     "sorter_exit_watching",
     "sorter_exit_watching_mirrored",
+    "hold_bar",
 ];
 const CAP: usize = BELT_MODELS * 3 + MACHINES.len();
 
@@ -102,7 +103,8 @@ pub fn build(world: &World) -> Vec<Group> {
     let mut groups = vec![Group::default(); CAP + 1];
     for (_, part) in world.layout.iter() {
         add(&mut groups, &world.layout, &part.spec, &part.lines, bends.get(&part.spec.cell));
-        if part.node.sees_jam() && part.spec.is_watching() {
+        let is_aside = part.node.sees_jam() && part.spec.is_watching();
+        if is_aside || (part.spec.kind == PartKind::HoldBar && part.node.is_open()) {
             point_aside(&mut groups[BELT_MODELS * 3 + machine(&part.spec, None)]);
         }
     }
@@ -185,8 +187,8 @@ fn add(
     }
 }
 
-/// The pointer of a sign that sees a full way ahead turns by this share of a line number, see
-/// `VANE` in machine.gdshaderinc.
+/// The pointer of a sign that sees a full way ahead and an open hold bar turn by this share of a line
+/// number, see `VANE` in machine.gdshaderinc.
 const ASIDE: f32 = 0.75;
 
 /// For the part that was added last.
@@ -226,6 +228,7 @@ fn machine(spec: &PartSpec, bend: Option<&Dir>) -> usize {
         PartKind::BigScanner => 24 + 4 * mirrored,
         PartKind::GoodsLift => 25 + usize::from(spec.cell.is_upstairs()),
         PartKind::Hatch => 27,
+        PartKind::HoldBar => 33,
         // Belts have their own models, only the crossing is left.
         PartKind::Crossing | PartKind::Belt | PartKind::FastBelt | PartKind::ExpressBelt => {
             mirrored

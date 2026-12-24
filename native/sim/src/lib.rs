@@ -27,6 +27,7 @@ pub mod geometry;
 pub mod grid;
 pub mod heat;
 pub mod history;
+pub mod hold;
 pub mod incident;
 pub mod jam;
 pub mod layout;

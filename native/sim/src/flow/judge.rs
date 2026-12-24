@@ -67,6 +67,7 @@ impl Flow<'_> {
             | PartKind::Source
             | PartKind::Hatch
             | PartKind::CartEnd => Verdict::Wait,
+            PartKind::HoldBar => self.judge_bar(part),
             PartKind::Belt | PartKind::FastBelt | PartKind::ExpressBelt => {
                 self.judge_merge(part, from)
             }
@@ -87,7 +88,7 @@ impl Flow<'_> {
         self.overhang(LineEnd::Node(part), LONGEST_BAG) == 0
     }
 
-    fn pass_front(&self, part: PartId) -> Verdict {
+    pub(super) fn pass_front(&self, part: PartId) -> Verdict {
         if self.is_clear(part) { Verdict::Pass(OUT_FRONT) } else { Verdict::Wait }
     }
 

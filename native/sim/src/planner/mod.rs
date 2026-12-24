@@ -2,6 +2,7 @@
 //! diverters. Nothing here changes the airport; the result goes into an edit command.
 
 use crate::grid::{Cell, Dir};
+use crate::hold::Until;
 use crate::layout::Layout;
 use crate::part::{Config, PartKind, PartSpec};
 use crate::shape::{BeltShape, belt_shape};
@@ -160,7 +161,11 @@ pub fn machine(layout: &Layout, kind: PartKind, cell: Cell, dir: Dir, mirror: bo
         PartKind::Diverter | PartKind::Scanner | PartKind::BigScanner | PartKind::SorterExit
     );
     if !has_side {
-        return spec.mirrored(mirror && kind == PartKind::Crossing);
+        let config = match kind {
+            PartKind::HoldBar => Config::Hold(Until::default()),
+            _ => Config::None,
+        };
+        return PartSpec { config, ..spec.mirrored(mirror && kind == PartKind::Crossing) };
     }
     let waits = |mirror: bool| {
         let (slot, _) = spec.clone().mirrored(mirror).exit_side();
@@ -247,6 +252,7 @@ pub fn moved(specs: &[PartSpec], anchor: Cell, target: Cell, turns: usize) -> Ve
     let is_whole = |spec: &&PartSpec| {
         spec.partner().is_none_or(|cell| specs.iter().any(|other| other.cell == cell))
     };
+    let is_copied = |field: Cell| specs.iter().any(|spec| spec.cells().any(|cell| cell == field));
     specs
         .iter()
         .filter(is_whole)
@@ -254,6 +260,10 @@ pub fn moved(specs: &[PartSpec], anchor: Cell, target: Cell, turns: usize) -> Ve
             let dir = Dir::from_index(spec.dir.index() + turns);
             let config = match spec.config {
                 Config::Partner(cell) => Config::Partner(place(cell)),
+                // What it waits for comes along when it is copied too.
+                Config::Hold(Until::Field(field)) if is_copied(field) => {
+                    Config::Hold(Until::Field(place(field)))
+                }
                 ref other => other.clone(),
             };
             on_its_floor(PartSpec { cell: place(spec.cell), dir, config, ..spec.clone() })

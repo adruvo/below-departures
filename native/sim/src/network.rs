@@ -131,7 +131,7 @@ impl Network {
         self.sort(layout);
         homeless.extend(self.rebuild_rings(layout));
         self.keepers = layout.sorted_where(|spec| spec.kind.keeps_bags());
-        self.watchers = layout.sorted_where(PartSpec::is_watching);
+        self.watchers = layout.sorted_where(PartSpec::looks_around);
         homeless
     }
 

@@ -172,6 +172,7 @@ impl World {
                 Condition::Airline { airline } => self.content.airlines.contains_key(airline),
                 _ => true,
             },
+            Config::Hold(until) => self.can_wait_for(spec.cell, *until),
             _ => true,
         };
         known && spec.accepts(config)
@@ -189,7 +190,7 @@ impl World {
                 let spec = &mut self.layout.part_mut(id).spec;
                 let before = std::mem::replace(&mut spec.config, config.clone());
                 self.layout.part_mut(id).node.forget_jam();
-                self.network.watchers = self.layout.sorted_where(PartSpec::is_watching);
+                self.network.watchers = self.layout.sorted_where(PartSpec::looks_around);
                 Command::Configure { cell: *cell, config: before }
             }
             Command::MoveFlight { flight, stand } => {
