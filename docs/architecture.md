@@ -228,7 +228,8 @@ in a thread of its own.
   are not on it. All signs that float over the machine (rules, queues, mishaps) are a `FloatingSign`.
   `FloatingSigns` gives them their places once a frame: queues first, then mishaps, then rules. `SignLayout`
   moves one up on the screen until it covers no other, lies under no panel (`Hud.covered`) and is not cut
-  by the edge of the picture; what finds no room comes back when the camera is closer.
+  by the edge of the picture; what finds no room comes back when the camera is closer. Under the pointer a sign
+  says all its flights (`CursorLabel`), and `SignLine` leads from it to its machine.
 - `BagView` has three models for each kind: close, `_mid` (outline, straps, wheels; the distance where
   people play) and `_far`.
 - `AirportView.look_at_machine` is the first look: `CameraRig.frame` fills the screen with what is

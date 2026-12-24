@@ -9,7 +9,9 @@ extends RefCounted
 ## fall into different frames.
 
 const BEATS: float = 20.0
-const SPEEDS: PackedInt32Array = [1, 2, 4, 8]
+const SPEEDS: PackedInt32Array = [1, 2, 4, 8, 16]
+## As fast as time runs while bags are stuck somewhere.
+const MOST_WHEN_STUCK: int = 8
 ## A long hitch is skipped instead of being caught up with.
 const MOST_BEATS: int = 4
 ## So far into a beat the steps of the next one are due.
@@ -20,6 +22,8 @@ const AHEAD_STEPS: int = 12
 
 var paused: bool = false
 var level: int = 0
+## Bags stand still somewhere. The highest speed waits until they go on.
+var is_stuck: bool = false
 ## Time runs ahead until something happens. The speed comes back afterwards.
 var is_running_ahead: bool = false
 ## From 0 (last picture) to 1 (this picture).
@@ -33,7 +37,7 @@ var _waiting: float = 0.0
 
 
 func speed() -> int:
-	return SPEEDS[level]
+	return mini(SPEEDS[level], MOST_WHEN_STUCK) if is_stuck else SPEEDS[level]
 
 
 func change(by: int) -> void:

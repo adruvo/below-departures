@@ -54,6 +54,16 @@ func test_pause_stops_everything() -> void:
 	assert_float(pace.airport_seconds(1.0)).is_equal(0.0)
 
 
+func test_the_highest_speed_waits_while_bags_are_stuck() -> void:
+	var pace: Pace = Pace.new()
+	pace.level = Pace.SPEEDS.size() - 1
+	assert_int(pace.speed()).is_equal(16)
+	pace.is_stuck = true
+	assert_int(pace.speed()).is_equal(Pace.MOST_WHEN_STUCK)
+	pace.level = 0
+	assert_int(pace.speed()).is_equal(1)
+
+
 func test_a_long_hitch_is_skipped() -> void:
 	assert_int(Pace.new().advance(3.0)).is_equal(Pace.MOST_BEATS)
 
@@ -63,8 +73,8 @@ func test_speed_stays_in_range() -> void:
 	pace.change(-1)
 	assert_int(pace.speed()).is_equal(1)
 	pace.change(9)
-	assert_int(pace.speed()).is_equal(8)
-	assert_float(pace.airport_seconds(0.5)).is_equal(4.0)
+	assert_int(pace.speed()).is_equal(16)
+	assert_float(pace.airport_seconds(0.5)).is_equal(8.0)
 
 
 func test_time_runs_ahead_until_another_speed_is_chosen() -> void:
@@ -91,3 +101,17 @@ func test_the_lookout_calls_once_for_the_same_thing() -> void:
 	assert_bool(lookout.is_needed()).is_false()
 	airport.happened.emit({"type": "chute_opened", "flight": 0, "stand": 1})
 	assert_bool(lookout.is_needed()).is_false()
+
+
+func test_a_good_day_runs_at_the_highest_speed_most_of_the_time() -> void:
+	for id: String in ["puddleton", "fogmoor", "aurora_north"]:
+		var airport: Airport = Airport.open(id, 7)
+		airport.let_bot_prepare()
+		assert_str(airport.order({"do": "open_day"})).is_empty()
+		var moments: int = 0
+		var stuck: int = 0
+		while airport.is_day():
+			airport.run(Airport.TICKS_PER_SECOND)
+			moments += 1
+			stuck += 0 if airport.sim.jams().is_empty() else 1
+		assert_int(stuck * 3).is_less(moments)

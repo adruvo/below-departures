@@ -114,14 +114,16 @@ impl World {
         stands
     }
 
-    /// The best gate that is free: one with a belt from the right hall, then the one of the
-    /// timetable, then the nearest to that. Without a free one the timetable counts, also when its
+    /// The best gate that is free: one of its pier with a belt from the right hall, then the one of
+    /// the timetable, then the nearest to that. Another pier is another task, so no belt leads there
+    /// unasked. Without a free one the timetable counts, also when its
     /// gate is not bought yet.
     fn gate_for(&self, id: u8) -> Option<u8> {
         let is_late = self.flights.get(id).announced > 0;
         let led = if is_late { Vec::new() } else { self.led_gates(id) };
         let open = self.open_gates(id);
-        let is_led = |stand: &&u8| led.contains(stand);
+        let pier = self.content.pier_of(self.content.airport.flights[usize::from(id)].stand);
+        let is_led = |stand: &&u8| led.contains(stand) && pier.contains(stand);
         let is_ready = |stand: &&u8| is_late && self.is_reachable(**stand);
         open.iter().find(is_led).or(open.iter().find(is_ready)).or(open.first()).copied().or_else(
             || {

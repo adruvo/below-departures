@@ -223,6 +223,7 @@ func _run_day(delta: float) -> void:
 	if not airport.is_day():
 		pace.finish()
 	if pace.is_beat:
+		pace.is_stuck = not airport.sim.jams().is_empty()
 		while _rounds_left > 0:
 			_go_on_with_snapshot()
 		machine.move_belts(airport.sim)

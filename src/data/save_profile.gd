@@ -140,10 +140,14 @@ static func carried(data: Dictionary, airport: String) -> int:
 	return _int_of(_airport(data, airport).get("carried", 0))
 
 
-## The first airport is always open, each other one when the airport before it is finished.
+## The first airport is always open. Every finished one opens the next two, so that whoever is stuck
+## at one can go to another.
 static func is_open(data: Dictionary, airport: String) -> bool:
 	var index: int = Edition.airports().find(airport)
-	return index == 0 or (index > 0 and is_finished(data, GameConfig.AIRPORTS[index - 1]))
+	if index <= 0:
+		return index == 0
+	var earlier: PackedStringArray = GameConfig.AIRPORTS.slice(maxi(index - 2, 0), index)
+	return Array(earlier).any(func(id: String) -> bool: return is_finished(data, id))
 
 
 ## Each one {name, parts}; parts as the simulation describes them.

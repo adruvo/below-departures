@@ -302,7 +302,12 @@ impl World {
     /// What the building can give, `None` where that does not matter.
     pub fn power_limit(&self) -> Option<u32> {
         let extra = |gives| if let Gives::Power { power } = gives { power } else { 0 };
-        Some(self.content.airport.power? + self.built().map(extra).sum::<u32>())
+        let airport = &self.content.airport;
+        let whole = airport.power?;
+        let first = airport.first_power.unwrap_or(whole).min(whole);
+        let signed = (self.books.signed.len() as u32).saturating_sub(1).min(airport.goal - 1);
+        let grown = first + (whole - first) * signed / (airport.goal - 1).max(1);
+        Some(grown + self.built().map(extra).sum::<u32>())
     }
 
     /// Seconds for which the fuse holds twice of what it is made for.
