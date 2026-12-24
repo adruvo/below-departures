@@ -26,7 +26,7 @@ func _played() -> Airport:
 	return airport
 
 
-func _texts(page: DailyScreen) -> Array:
+func _texts(page: DailyPage) -> Array:
 	var texts: Array = []
 	for label: Label in page._rows.find_children("*", "Label", true, false):
 		texts.append(label.text)
@@ -41,19 +41,23 @@ func test_only_scores_that_somebody_earned_are_on_the_board() -> void:
 	_backend.submit_score(board, till + 1000000, plan)
 	_backend.submit_score(board, till + 500, PackedByteArray([1, 2, 3]))
 	_backend.submit_score(board, till + 1, PackedByteArray())
-	var page: DailyScreen = auto_free(DailyScreen.create(DATE, till, plan))
+	var page: DailyPage = auto_free(DailyDesk.open_page(DATE, till, plan))
 	add_child(page)
 	assert_array(_texts(page)).is_equal(["DAILY_CHECKING"])
-	await page._jury.judged
+	await _jury_of(page).judged
 	await _until_over(page)
 	assert_array(_texts(page)).is_equal(
-		["1.", tr("DAILY_YOU"), Ui.money(till), tr("DAILY_REFUSED").format({"count": 3})]
+		["1.", tr("DAILY_YOU"), Amounts.money(till), tr("DAILY_REFUSED").format({"count": 3})]
 	)
 
 
-func _until_over(page: DailyScreen) -> void:
-	while not page._jury._waiting.is_empty():
-		await page._jury.judged
+func _jury_of(page: DailyPage) -> DailyJury:
+	return page.find_children("*", "DailyJury", true, false)[0]
+
+
+func _until_over(page: DailyPage) -> void:
+	while not _jury_of(page)._waiting.is_empty():
+		await _jury_of(page).judged
 
 
 func test_a_page_ends_after_ten_lines_and_the_own_one() -> void:

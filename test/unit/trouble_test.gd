@@ -50,73 +50,22 @@ func test_the_words_name_flight_gate_and_time() -> void:
 	assert_str(motor).contains(airport.clock_text(60.0))
 
 
-func test_the_board_announces_trouble_the_night_before() -> void:
+func test_the_news_leads_to_the_place_and_goes_when_it_is_over() -> void:
 	var airport: Airport = _airport_with_trouble()
-	var incident: Dictionary = airport.sim.incidents()[0]
-	var board: DeparturesBoard = DeparturesBoard.new()
-	add_child(board)
-	auto_free(board)
-	board.set_up(airport)
-	assert_bool(airport.is_day()).is_false()
-	assert_str(board.trouble_list().lines()[0].text()).is_equal(
-		TroubleText.sentence(airport, incident)
-	)
-	board.set_folded(true)
-	assert_bool(board.trouble_list().is_visible_in_tree()).is_true()
-
-
-func test_the_news_leads_to_the_place() -> void:
-	var airport: Airport = _airport_with_trouble()
-	var incident: Dictionary = airport.sim.incidents()[0]
-	var line: TroubleLine = TroubleLine.new()
-	add_child(line)
-	auto_free(line)
-	line.show_incident(airport, incident)
-	assert_bool(line.show_button().visible).is_equal(incident.has("place"))
+	var incident: Dictionary = _first(airport)
+	assert_bool(TroubleText.place(incident) != Floors.NOWHERE).is_equal(incident.has("place"))
 	incident["place"] = [3, 4]
 	assert_vector(TroubleText.place(incident)).is_equal(Vector2i(3, 4))
-
-
-func test_the_announcement_goes_when_the_trouble_is_over() -> void:
-	var airport: Airport = _airport_with_trouble()
-	var list: TroubleList = _list()
 	airport.order({"do": "open_day"})
-	list.refresh(airport)
-	assert_array(list.lines()).has_size(1)
+	assert_array(Incidents.to_warn_of(airport)).has_size(1)
 	while airport.is_day() and not Fields.flag(_first(airport), "is_over"):
 		airport.run(20)
 	assert_bool(airport.is_day()).is_true()
-	list.refresh(airport)
-	assert_array(list.lines()).is_empty()
-
-
-func test_a_quiet_day_announces_nothing() -> void:
-	var list: TroubleList = _list()
-	list.refresh(Airport.open("puddleton", 5))
-	assert_array(list.lines()).is_empty()
-	assert_bool(list.visible).is_false()
+	assert_array(Incidents.to_warn_of(airport)).is_empty()
 
 
 func _first(airport: Airport) -> Dictionary:
 	return airport.sim.incidents()[0]
-
-
-func _list() -> TroubleList:
-	var list: TroubleList = TroubleList.new()
-	add_child(list)
-	return auto_free(list)
-
-
-func test_a_moved_gate_cannot_be_changed_on_the_board() -> void:
-	var airport: Airport = Airport.open("puddleton", 5)
-	var flight: Dictionary = airport.sim.flights()[0]
-	var row: FlightRow = FlightRow.create(airport, flight)
-	add_child(row)
-	auto_free(row)
-	assert_bool(row.stand_button().disabled).is_false()
-	row.mark_moved([{"do": "other_gate", "flight": row.flight, "from": 0, "to": 2}])
-	row.refresh(flight)
-	assert_bool(row.stand_button().disabled).is_true()
 
 
 func test_the_picture_asks_what_is_done_and_when() -> void:

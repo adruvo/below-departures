@@ -53,6 +53,12 @@ func pad(button: JoyButton) -> void:
 		await wait(TAP)
 
 
+## Presses a trigger and lets it go.
+func trigger(axis: JoyAxis) -> void:
+	await stick(axis, 1.0)
+	await stick(axis, 0.0)
+
+
 func stick(axis: JoyAxis, value: float) -> void:
 	var event: InputEventJoypadMotion = InputEventJoypadMotion.new()
 	event.axis = axis

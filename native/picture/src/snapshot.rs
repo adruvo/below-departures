@@ -4,13 +4,13 @@
 //! shader moves along that way, so the picture is smooth at any frame rate.
 
 use crate::batch::Batch;
-use crate::geometry::{Point, STOREY, Window, middle, on_line, point, tray_way};
+use crate::geometry::{Point, STOREY, Window, on_line, point, tray_way};
 use sim::bag::{BagId, BagKind, Nature, Screening};
 use sim::line::{Line, LineEnd, NO_LINE};
 use sim::node::{LIFT_TICKS, PATIENCE_TICKS};
 use sim::part::PartKind;
 use sim::ring::{Ring, TRAY_TICKS};
-use sim::units::{SPEED_FAST, TICKS_PER_SECOND, TILE};
+use sim::units::{TICKS_PER_SECOND, TILE};
 use sim::world::World;
 
 mod inside;
@@ -34,8 +34,6 @@ pub const FLAG_HURRY: u32 = COAT * COATS;
 pub const FLAG_TROUBLE: u32 = FLAG_HURRY * 2;
 /// On a high shelf of the lower floor: it does not belong to the deck beside it.
 pub const FLAG_SHELF: u32 = FLAG_TROUBLE * 2;
-/// A gate takes bags that stand this close to it, in tiles.
-const NEARBY: f32 = 1.5;
 /// Numbers per line in [`Snapshot::belts`].
 pub const BELT_VALUES: usize = 3;
 const HURRY_TICKS: u32 = 15 * TICKS_PER_SECOND;
@@ -313,7 +311,7 @@ impl Hand {
         let mut flags = u32::from(symbol) + mark;
         flags += if bag.read { FLAG_READ } else { 0 };
         flags += if bag.priority { FLAG_PRIORITY } else { 0 };
-        let way = ticks_to_gate(world, bag.flight, now.at);
+        let way = world.ticks_to_gate(bag.flight, now.at.into());
         let is_late = world.flights.is_lost_cause(bag.flight, way);
         flags += if is_late { FLAG_LATE } else { 0 };
         flags += if bag.screening == Screening::Suspicious { FLAG_SUSPICIOUS } else { 0 };
@@ -326,16 +324,6 @@ impl Hand {
         flags += if bag.harm.is_some() || torn || shivers { FLAG_TROUBLE } else { 0 };
         push(&mut self.bags[bag.kind.index()], now, was, color, flags as f32);
     }
-}
-
-/// The least time a bag needs from here to its gate: on fast belts, without a detour. Nobody can say
-/// that of a gate that is not on the board yet.
-fn ticks_to_gate(world: &World, flight: u8, at: Point) -> u32 {
-    let Some(stand) = world.flights.known_gate(flight) else { return 0 };
-    let gate = middle(world.content.airport.stands[stand as usize].cell);
-    let tiles = (at.x - gate.x).abs() + (at.z - gate.z).abs();
-    let tiles_a_tick = SPEED_FAST as f32 / TILE as f32;
-    ((tiles - NEARBY).max(0.0) / tiles_a_tick) as u32
 }
 
 /// How far the first bag of a line is above it, or below: only a lift at its end changes that.

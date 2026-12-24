@@ -87,6 +87,8 @@ func test_simple_settings_apply() -> void:
 	Settings.set_color_safe_palette(false)
 	Settings.set_click_to_drag(true)
 	assert_bool(Settings.data.click_to_drag).is_true()
+	Settings.set_part_keys(true)
+	assert_bool(Settings.data.part_keys).is_true()
 	Settings.set_quality(SettingsData.Quality.LOW)
 	assert_int(Settings.data.quality).is_equal(SettingsData.Quality.LOW)
 	Settings.set_vsync(false)

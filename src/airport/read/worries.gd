@@ -1,0 +1,156 @@
+class_name Worries
+extends RefCounted
+## Everything that goes wrong now, the worst first, in the words of [CauseText]. Only the one
+## that is shown is put into words, and only when the thing itself is another.
+
+## A queue has to be so much longer than the one on show to take its place.
+const CLEARLY: float = 1.6
+## Longer lists help nobody.
+const MOST: int = 4
+
+var list: Array[WorryNow] = []
+## The one to show when there is room for one. It stays while it is true and nothing is far worse.
+var worst: WorryNow
+
+var _airport: Airport
+var _words: Dictionary[String, WorryNow] = {}
+
+
+func _init(airport: Airport) -> void:
+	_airport = airport
+
+
+## Says whether [member worst] reads in another way than before.
+func look(power: PowerNow, faults: Array[Dictionary]) -> bool:
+	list = []
+	if _airport.is_day():
+		if power.dark > 0.0:
+			list.append(_dark())
+		for damage: Dictionary in _airport.sim.holdups().slice(0, MOST):
+			list.append(_queue(damage))
+		for fault: Dictionary in faults:
+			if list.size() < MOST and not Fields.list(fault, "flights").is_empty():
+				list.append(_fault(fault))
+	for incident: Dictionary in Incidents.to_warn_of(_airport):
+		# Whoever still waits for an answer has a card of their own.
+		if not incident.has("choices") and not Fields.list(incident, "effects").is_empty():
+			_announce(incident)
+	_forget_words()
+	var next: WorryNow = _choose()
+	if next != null:
+		next.put_into_words()
+	var is_news: bool = next != worst and (next == null or not next.reads_like(worst))
+	worst = next
+	return is_news
+
+
+## Everything that made bags miss their plane today, the worst first. Only for the view that shows
+## them: it is put into words each time.
+func late_reasons() -> Array[LateReason]:
+	var reasons: Array[LateReason] = []
+	for damage: Dictionary in _airport.sim.damages():
+		var reason: LateReason = LateReason.new()
+		reason.bags = Fields.whole(damage, "bags")
+		reason.title = CauseText.title(_airport, damage)
+		reasons.append(reason)
+	return reasons
+
+
+## Another language, other words.
+func forget() -> void:
+	_words.clear()
+
+
+func _choose() -> WorryNow:
+	if list.is_empty():
+		return null
+	var first: WorryNow = list[0]
+	if worst == null or first.kind != WorryNow.Kind.QUEUE:
+		return first
+	for worry: WorryNow in list:
+		if worry.kind == worst.kind and worry.cell == worst.cell:
+			return first if first.bags > worry.bags * CLEARLY else worry
+	return first
+
+
+func _dark() -> WorryNow:
+	var worry: WorryNow = _worded(
+		"dark", func(made: WorryNow) -> void: made.title = _tr("WORRY_DARK")
+	)
+	worry.kind = WorryNow.Kind.DARK
+	worry.icon = "power"
+	return worry
+
+
+func _queue(damage: Dictionary) -> WorryNow:
+	var cell: Vector2i = CauseText.place(damage)
+	var bags: int = Fields.whole(damage, "bags")
+	var name: String = "queue %s %s %s" % [damage["cause"], cell, damage["flights"]]
+	var worry: WorryNow = _worded(
+		name, func(made: WorryNow) -> void: made.title = CauseText.title(_airport, damage)
+	)
+	if worry.bags == bags:
+		return worry
+	# The words stay, the number runs: a new object, so that nobody misses it.
+	var now: WorryNow = WorryNow.new()
+	now.kind = WorryNow.Kind.QUEUE
+	now.icon = "jam"
+	now.title = worry.title
+	now.writer = worry.writer
+	now.cell = cell
+	now.bags = bags
+	now.detail = Counted.text("WORRY_BAGS_WAIT", bags).format({"count": bags})
+	_words[name] = now
+	return now
+
+
+func _fault(fault: Dictionary) -> WorryNow:
+	var name: String = "fault %s" % str(fault)
+	var worry: WorryNow = _worded(
+		name,
+		func(made: WorryNow) -> void:
+			made.title = CauseText.title(_airport, fault)
+			made.detail = CauseText.flights(_airport, fault)
+	)
+	worry.kind = WorryNow.Kind.FAULT
+	worry.cell = CauseText.place(fault)
+	return worry
+
+
+func _announce(incident: Dictionary) -> void:
+	var is_motor: bool = Fields.list(incident, "effects").any(
+		func(effect: Dictionary) -> bool: return effect["do"] == "stop_belt"
+	)
+	var place: Vector2i = TroubleText.place(incident)
+	var is_day: bool = _airport.is_day()
+	var worry: WorryNow = _worded(
+		"announced %s %s %s" % [incident["id"], place, is_day],
+		func(made: WorryNow) -> void:
+			made.title = TroubleText.sentence(_airport, incident)
+			# A motor can still be saved when its belt smokes already.
+			if is_motor or not is_day:
+				made.detail = _tr(TroubleText.answer_key(_airport, incident))
+	)
+	worry.kind = WorryNow.Kind.MOTOR if is_motor else WorryNow.Kind.ANNOUNCED
+	worry.cell = place
+	if is_motor and is_day and worry.has_place():
+		list.push_front(worry)
+	else:
+		list.append(worry)
+
+
+func _worded(name: String, write: Callable) -> WorryNow:
+	if not _words.has(name):
+		var made: WorryNow = WorryNow.new()
+		made.writer = write
+		_words[name] = made
+	return _words[name]
+
+
+func _forget_words() -> void:
+	if _words.size() > MOST * 8:
+		_words.clear()
+
+
+static func _tr(key: String) -> String:
+	return TranslationServer.translate(key)

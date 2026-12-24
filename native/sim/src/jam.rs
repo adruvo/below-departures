@@ -14,7 +14,7 @@ const WORST_TICKS: u32 = seconds(10);
 /// A belt that moves again forgets this much faster than it learned.
 const RELIEF: u32 = 4;
 /// Fewer bags are no jam.
-const FEW: usize = 5;
+pub(crate) const FEW: usize = 5;
 /// Belts can run in a circle.
 const LONGEST_CHAIN: usize = 64;
 
@@ -50,13 +50,22 @@ impl Line {
 impl World {
     /// Where queues begin, not every belt that is part of one.
     pub fn jams(&self) -> Vec<Jam> {
-        let mut bags: BTreeMap<Cell, usize> = BTreeMap::new();
-        for (id, line) in self.network.iter().filter(|(_, line)| line.is_jammed()) {
-            let first = self.network.line(self.front_of(id));
-            *bags.entry(first.lane_at(first.length).cell).or_default() += line.items().len();
+        let mut jams: BTreeMap<Cell, usize> = BTreeMap::new();
+        for (first, bags) in self.queues_by_front() {
+            let first = self.network.line(first);
+            *jams.entry(first.lane_at(first.length).cell).or_default() += bags;
         }
-        let jams = bags.into_iter().filter(|(_, bags)| *bags >= FEW);
+        let jams = jams.into_iter().filter(|(_, bags)| *bags >= FEW);
         jams.map(|(cell, bags)| Jam { cell, bags }).collect()
+    }
+
+    /// The first line of every queue, with the bags of all lines that stand behind it.
+    pub(crate) fn queues_by_front(&self) -> BTreeMap<LineId, usize> {
+        let mut queues: BTreeMap<LineId, usize> = BTreeMap::new();
+        for (id, line) in self.network.iter().filter(|(_, line)| line.is_jammed()) {
+            *queues.entry(self.front_of(id)).or_default() += line.items().len();
+        }
+        queues
     }
 
     /// The last full line on the way from `id` on.

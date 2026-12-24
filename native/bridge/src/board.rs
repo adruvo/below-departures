@@ -1,4 +1,4 @@
-//! The board of the day: flights, what goes wrong, and how much is coming.
+//! What the boards ask for: flights, queues, what goes wrong and how much is coming.
 
 use godot::prelude::*;
 use sim::flight::Phase;
@@ -7,6 +7,9 @@ use sim::incident::{Choice, Effect, Incident};
 
 use crate::SimWorld;
 use crate::convert::{to_dictionary, to_variant};
+
+/// Numbers in one row of [`SimWorld::board`].
+const ROW: i64 = 13;
 
 #[derive(serde::Serialize)]
 struct FlightView {
@@ -103,6 +106,70 @@ impl SimWorld {
             .collect();
         views.sort_by_key(|view| (view.close, view.id));
         views.iter().map(to_variant).collect()
+    }
+
+    /// How many numbers a row of `board` has.
+    #[func]
+    fn board_row() -> i64 {
+        ROW
+    }
+
+    /// The same flights in plain numbers, for whoever looks several times a second. A row is: flight,
+    /// phase as in `sim::flight::Phase`, gate or -1 while nobody knows it, the first and the last gate
+    /// it may be then, opens, closes, planned, checked in, on board, lost, bags below that cannot get
+    /// there in time any more, hall.
+    #[func]
+    fn board(&self) -> PackedInt32Array {
+        let world = self.world();
+        let flights = &world.flights;
+        let doomed = world.doomed();
+        let mut active: Vec<_> = flights.active().collect();
+        active.sort_by_key(|(id, flight)| (flight.close, *id));
+        let row = |(id, flight): (u8, &sim::flight::Flight)| -> [i32; ROW as usize] {
+            let known = flights.known_gate(id).map(i32::from);
+            let maybe = if known.is_some() { Vec::new() } else { world.maybe_gates(id) };
+            let end = |gate: Option<&u8>| gate.map_or(-1, |gate| i32::from(*gate));
+            [
+                i32::from(id),
+                flights.phase(id) as i32,
+                known.unwrap_or(-1),
+                end(maybe.first()),
+                end(maybe.last()),
+                flight.open as i32,
+                flight.close as i32,
+                flight.arrivals.len() as i32,
+                flight.next as i32,
+                flight.loaded as i32,
+                flight.lost as i32,
+                doomed[usize::from(id)] as i32,
+                i32::from(flight.source),
+            ]
+        };
+        active.into_iter().flat_map(row).collect()
+    }
+
+    /// What the purse shows, in plain numbers: money, stamps, contracts on target, the day that runs or
+    /// comes next, whether the airport stays open for good, how many kinds of parts are for sale.
+    #[func]
+    fn till(&self) -> PackedInt32Array {
+        let books = &self.world().books;
+        let met = books.signed.iter().filter(|signed| signed.met).count();
+        [
+            books.money as i32,
+            books.stamps as i32,
+            met as i32,
+            books.day as i32,
+            i32::from(books.endless.is_on),
+            books.parts.len() as i32,
+        ]
+        .into_iter()
+        .collect()
+    }
+
+    /// Queues of this moment with what holds them up, the longest first: see `sim::cause::Damage`.
+    #[func]
+    fn holdups(&mut self) -> Array<Variant> {
+        self.world_mut().holdups_now().iter().map(to_variant).collect()
     }
 
     /// What happens today, as far as anybody knows of it: `id`, `story`, `effects` with ticks of the day

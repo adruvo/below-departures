@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## Walks the real main menu scene with simulated keyboard and gamepad input.
 
-const MENU: String = "res://src/ui/main_menu/main_menu.tscn"
+const MENU: String = "res://src/game/menu/main_menu.tscn"
 
 var _dir: String
 
@@ -81,12 +81,12 @@ func test_enter_opens_settings_and_escape_returns_focus() -> void:
 	await runner.simulate_frames(3)
 	await _key(runner, KEY_DOWN)
 	await _key(runner, KEY_ENTER)
-	var screen: SettingsScreen = runner.find_child("SettingsScreen")
+	var screen: SettingsPage = runner.find_child("SettingsPage")
 	assert_object(screen).is_not_null()
 	assert_object(get_viewport().gui_get_focus_owner()).is_instanceof(HSlider)
 	await _key(runner, KEY_ESCAPE)
 	await runner.simulate_frames(3)
-	assert_object(runner.find_child("SettingsScreen", true, false)).is_null()
+	assert_object(runner.find_child("SettingsPage", true, false)).is_null()
 	assert_str(_focused()).is_equal("Settings")
 
 
@@ -95,10 +95,10 @@ func test_gamepad_a_opens_settings_and_b_closes_it() -> void:
 	await runner.simulate_frames(3)
 	await _pad(runner, JOY_BUTTON_DPAD_DOWN)
 	await _pad(runner, JOY_BUTTON_A)
-	assert_object(runner.find_child("SettingsScreen")).is_not_null()
+	assert_object(runner.find_child("SettingsPage")).is_not_null()
 	await _pad(runner, JOY_BUTTON_B)
 	await runner.simulate_frames(3)
-	assert_object(runner.find_child("SettingsScreen", true, false)).is_null()
+	assert_object(runner.find_child("SettingsPage", true, false)).is_null()
 
 
 func test_settings_slider_changes_volume_with_keyboard() -> void:
@@ -120,7 +120,7 @@ func test_settings_focus_cannot_escape_to_the_menu_below() -> void:
 	await runner.simulate_frames(3)
 	await _key(runner, KEY_DOWN)
 	await _key(runner, KEY_ENTER)
-	var screen: SettingsScreen = runner.find_child("SettingsScreen")
+	var screen: SettingsPage = runner.find_child("SettingsPage")
 	for step: int in 45:
 		await _key(runner, KEY_DOWN)
 		var focused: Control = get_viewport().gui_get_focus_owner()
@@ -156,6 +156,8 @@ func test_language_cycle_switches_texts_live() -> void:
 	await runner.simulate_frames(3)
 	await _key(runner, KEY_DOWN)
 	await _key(runner, KEY_ENTER)
+	await _key(runner, KEY_PAGEDOWN)
+	await _key(runner, KEY_PAGEDOWN)
 	await _walk_to_text(runner, "English")
 	var cycle: OptionCycle = get_viewport().gui_get_focus_owner()
 	assert_str(cycle.current_text()).is_equal("English")
@@ -172,16 +174,17 @@ func test_rebinding_a_key_from_the_settings_screen() -> void:
 	await runner.simulate_frames(3)
 	await _key(runner, KEY_DOWN)
 	await _key(runner, KEY_ENTER)
-	var screen: SettingsScreen = runner.find_child("SettingsScreen")
-	await _walk_to_text(runner, "A")
+	var screen: SettingsPage = runner.find_child("SettingsPage")
+	await _key(runner, KEY_PAGEUP)
+	await _walk_to_text(runner, "D")
 	var button: Button = get_viewport().gui_get_focus_owner()
-	assert_str(button.text).is_equal("A")
+	assert_str(button.text).is_equal("D")
 	await _key(runner, KEY_ENTER)
 	assert_bool(screen.is_listening()).is_true()
 	await _key(runner, KEY_I)
 	assert_bool(screen.is_listening()).is_false()
 	assert_str(button.text).is_equal("I")
-	assert_str(InputGlyphs.action_text(&"camera_left", InputGlyphs.Device.KEYBOARD)).is_equal("I")
+	assert_str(InputGlyphs.action_text(&"camera_right", InputGlyphs.Device.KEYBOARD)).is_equal("I")
 	await _key(runner, KEY_ENTER)
 	await _key(runner, KEY_ESCAPE)
 	assert_bool(screen.is_listening()).is_false()
@@ -196,9 +199,9 @@ func test_escape_asks_before_quitting_and_cancel_is_default() -> void:
 	var dialog: ConfirmDialog = runner.find_child("ConfirmDialog")
 	assert_object(dialog).is_not_null()
 	assert_object(get_viewport().gui_get_focus_owner()).is_same(dialog.cancel_button())
-	await _key(runner, KEY_RIGHT)
-	assert_object(get_viewport().gui_get_focus_owner()).is_same(dialog.confirm_button())
 	await _key(runner, KEY_LEFT)
+	assert_object(get_viewport().gui_get_focus_owner()).is_same(dialog.confirm_button())
+	await _key(runner, KEY_RIGHT)
 	await _key(runner, KEY_ENTER)
 	await runner.simulate_frames(3)
 	assert_object(runner.find_child("ConfirmDialog", true, false)).is_null()
@@ -209,15 +212,30 @@ func test_a_career_is_offered_to_continue() -> void:
 	SaveProfile.store_airport(Save.data, "puddleton", 7, false, [0, 0, 0])
 	var runner: GdUnitSceneRunner = scene_runner(MENU)
 	await runner.simulate_frames(3)
-	var start: Button = runner.find_child("Continue")
-	assert_str(start.text).is_equal("MENU_CONTINUE")
+	var start: MenuRow = runner.find_child("Continue")
+	assert_str(start.shown_text()).is_equal("NOW CONTINUE DAY 7")
 	var label: Label = runner.find_child("Where")
 	assert_str(label.text).is_equal("Puddleton Regional, day 7")
 	await _key(runner, KEY_DOWN)
 	assert_str(_focused()).is_equal("Airports")
 	await _key(runner, KEY_ENTER)
-	assert_object(runner.find_child("AirportSelect", true, false)).is_not_null()
+	assert_object(runner.find_child("AirportsPage", true, false)).is_not_null()
 	Save.data = SaveMigrations.defaults()
+
+
+## Another language builds the board anew while the settings lie over it.
+func test_the_focus_comes_back_after_the_language_changed() -> void:
+	var runner: GdUnitSceneRunner = scene_runner(MENU)
+	await runner.simulate_frames(3)
+	await _key(runner, KEY_DOWN)
+	await _key(runner, KEY_ENTER)
+	assert_object(runner.find_child("SettingsPage", true, false)).is_not_null()
+	Settings.set_language("sk")
+	await runner.simulate_frames(2)
+	await _key(runner, KEY_ESCAPE)
+	await runner.simulate_frames(20)
+	assert_str(_focused()).is_equal("Settings")
+	Settings.set_language("en")
 
 
 ## Goes down until something with this text on it has the focus.

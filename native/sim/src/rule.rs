@@ -72,6 +72,49 @@ pub struct Rule {
     pub except: bool,
 }
 
+/// All that a rule can ask about a bag, whether it lies on the belt now or came by a while ago.
+pub trait Traits {
+    fn kind(&self) -> BagKind;
+    fn flight(&self) -> u8;
+    fn is_read(&self) -> bool;
+    fn has_priority(&self) -> bool;
+    fn screening(&self) -> Screening;
+
+    fn is_early(&self, flights: &Flights) -> bool {
+        flights.is_early(self.flight())
+    }
+
+    fn is_late(&self, flights: &Flights) -> bool {
+        flights.is_late(self.flight())
+    }
+
+    fn ticks_to_close(&self, flights: &Flights) -> Option<u32> {
+        flights.ticks_to_close(self.flight())
+    }
+}
+
+impl Traits for Bag {
+    fn kind(&self) -> BagKind {
+        self.kind
+    }
+
+    fn flight(&self) -> u8 {
+        self.flight
+    }
+
+    fn is_read(&self) -> bool {
+        self.read
+    }
+
+    fn has_priority(&self) -> bool {
+        self.priority
+    }
+
+    fn screening(&self) -> Screening {
+        self.screening
+    }
+}
+
 impl Rule {
     pub fn flights(mut flights: Vec<u8>) -> Self {
         flights.sort_unstable();
@@ -94,37 +137,39 @@ impl Rule {
     }
 
     pub fn matches(&self, bag: &Bag, flights: &Flights) -> bool {
+        self.fits(bag, flights)
+    }
+
+    pub fn fits(&self, bag: &impl Traits, flights: &Flights) -> bool {
         let hit = match &self.condition {
             Condition::None => return false,
-            Condition::Kind { kind } => bag.kind == *kind,
+            Condition::Kind { kind } => bag.kind() == *kind,
             Condition::Status { status } => status_of(*status, bag, flights),
             // An unread bag has no known flight: it neither matches nor counts as an exception.
-            _ if !bag.read => return false,
+            _ if !bag.is_read() => return false,
             // A bag that missed its plane has no business at the gate any more.
-            Condition::Flight { .. } | Condition::Gate { .. } if flights.is_late(bag.flight) => {
-                false
-            }
-            Condition::Flight { flights } => flights.contains(&bag.flight),
+            Condition::Flight { .. } | Condition::Gate { .. } if bag.is_late(flights) => false,
+            Condition::Flight { flights } => flights.contains(&bag.flight()),
             Condition::Gate { gates } => {
-                flights.known_gate(bag.flight).is_some_and(|gate| gates.contains(&gate))
+                flights.known_gate(bag.flight()).is_some_and(|gate| gates.contains(&gate))
             }
-            Condition::Airline { airline } => flights.airline(bag.flight) == Some(airline),
-            Condition::Class { class } => (*class == TravelClass::Priority) == bag.priority,
-            Condition::TimeLeft { seconds } => flights
-                .ticks_to_close(bag.flight)
+            Condition::Airline { airline } => flights.airline(bag.flight()) == Some(airline),
+            Condition::Class { class } => (*class == TravelClass::Priority) == bag.has_priority(),
+            Condition::TimeLeft { seconds } => bag
+                .ticks_to_close(flights)
                 .is_some_and(|left| left < crate::units::seconds(*seconds)),
         };
         hit != self.except
     }
 }
 
-fn status_of(status: Status, bag: &Bag, flights: &Flights) -> bool {
+fn status_of(status: Status, bag: &impl Traits, flights: &Flights) -> bool {
     match status {
-        Status::Unread => !bag.read,
-        Status::Unscreened => bag.screening == Screening::Unscreened,
-        Status::Cleared => bag.screening == Screening::Cleared,
-        Status::Suspicious => bag.screening == Screening::Suspicious,
-        Status::Early => bag.read && flights.is_early(bag.flight),
-        Status::Late => bag.read && flights.is_late(bag.flight),
+        Status::Unread => !bag.is_read(),
+        Status::Unscreened => bag.screening() == Screening::Unscreened,
+        Status::Cleared => bag.screening() == Screening::Cleared,
+        Status::Suspicious => bag.screening() == Screening::Suspicious,
+        Status::Early => bag.is_read() && bag.is_early(flights),
+        Status::Late => bag.is_read() && bag.is_late(flights),
     }
 }

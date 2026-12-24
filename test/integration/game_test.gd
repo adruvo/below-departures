@@ -45,7 +45,7 @@ func _key(key: Key) -> void:
 
 ## Opens the airport, whatever the game has to say about it.
 func _open_day(game: Game) -> void:
-	game.open_day()
+	game.day.open_day()
 	await _runner.simulate_frames(2)
 	var question: Node = game.find_child("ConfirmDialog", true, false)
 	if question != null:
@@ -66,33 +66,33 @@ func _end_day(game: Game) -> void:
 func test_a_new_player_starts_in_a_running_day_with_a_hint() -> void:
 	var game: Game = await _open()
 	assert_bool(game.airport.is_day()).is_true()
-	assert_str(game.hud().hint.current()).is_equal("HINT_SOON")
+	assert_str(game.ui().hint.current()).is_equal("HINT_SOON")
 	while Fields.whole(game.airport.flights()[0], "checked_in") == 0:
 		game.airport.run(4)
 	await _runner.simulate_frames(30, 20)
-	assert_str(game.hud().hint.current()).is_equal("HINT_WATCH")
+	assert_str(game.ui().hint.current()).is_equal("HINT_WATCH")
 	game.airport.run(int(Onboarding.WATCH_SECONDS) * Airport.TICKS_PER_SECOND)
 	await _runner.simulate_frames(30, 20)
 	assert_bool(game.view.pace.paused).is_true()
-	assert_str(game.hud().hint.current()).is_equal("HINT_TAKE")
+	assert_str(game.ui().hint.current()).is_equal("HINT_TAKE")
 	game.tool.take_part("diverter")
 	await _runner.simulate_frames(30, 20)
-	assert_str(game.hud().hint.current()).is_equal("HINT_PLACE")
+	assert_str(game.ui().hint.current()).is_equal("HINT_PLACE")
 	game.tool.point_at(Onboarding.REPAIR_CELL)
 	game.tool.press()
 	await _runner.simulate_frames(30, 20)
-	assert_str(game.hud().hint.current()).is_equal("HINT_RULE")
-	var button: BaseButton = game.hud().part.rule_editor().button_of_flight(0)
+	assert_str(game.ui().hint.current()).is_equal("HINT_RULE")
+	var button: BaseButton = game.ui().part.sheet.answer_of_flight(0)
 	button.pressed.emit()
 	await _runner.simulate_frames(30, 20)
-	assert_str(game.hud().hint.current()).is_equal("HINT_RUN")
+	assert_str(game.ui().hint.current()).is_equal("HINT_RUN")
 
 
 func test_hints_end_with_the_day() -> void:
 	var game: Game = await _open()
 	await _end_day(game)
 	await _runner.simulate_frames(30, 20)
-	assert_str(game.hud().hint.current()).not_contains("HINT_")
+	assert_str(game.ui().hint.current()).not_contains("HINT_")
 	assert_bool(SaveProfile.has_seen_hint(Save.data, Onboarding.REPAIR)).is_true()
 
 
@@ -110,7 +110,39 @@ func test_keys_run_the_clock() -> void:
 	assert_str(game.tool.kind).is_equal("")
 	await _key(KEY_ESCAPE)
 	assert_bool(get_tree().paused).is_true()
-	assert_object(game.find_child("PauseMenu", true, false)).is_not_null()
+	assert_object(game.find_child("PausePage", true, false)).is_not_null()
+
+
+func test_escape_puts_away_what_lies_open_before_it_opens_the_menu() -> void:
+	var game: Game = await _open_veteran()
+	var shell: Shell = game.ui()
+	await _key(KEY_B)
+	assert_bool(shell.blueprints.visible).is_true()
+	await _key(KEY_ESCAPE)
+	assert_bool(shell.blueprints.visible).is_false()
+	assert_bool(get_tree().paused).is_false()
+	shell.plan.chooser.toggle(shell.plan._port.read.flights()[0])
+	await _key(KEY_ESCAPE)
+	assert_bool(shell.plan.chooser.visible).is_false()
+	BotPlayer.prepare(game.airport)
+	await _open_day(game)
+	await _key(KEY_TAB)
+	assert_bool(shell.table.visible).is_true()
+	await _key(KEY_ESCAPE)
+	assert_bool(shell.table.visible).is_false()
+	assert_bool(get_tree().paused).is_false()
+	await _key(KEY_ESCAPE)
+	assert_bool(get_tree().paused).is_true()
+
+
+## A page is built in some frames before the player gets it.
+func _until_shown(game: Game, name: String) -> void:
+	for frame: int in 120:
+		var page: Page = game.find_child(name, true, false)
+		if page != null and page.is_shown:
+			return
+		await get_tree().process_frame
+	fail("%s does not open" % name)
 
 
 func test_the_night_leads_from_report_to_tomorrow() -> void:
@@ -118,13 +150,10 @@ func test_the_night_leads_from_report_to_tomorrow() -> void:
 	BotPlayer.prepare(game.airport)
 	await _open_day(game)
 	await _end_day(game)
-	assert_object(game.find_child("ReportScreen", true, false)).is_not_null()
-	await _key(KEY_ENTER)
-	assert_object(game.find_child("ContractScreen", true, false)).is_not_null()
-	await _key(KEY_ENTER)
-	assert_object(game.find_child("UnlockScreen", true, false)).is_not_null()
-	await _key(KEY_ENTER)
-	assert_object(game.find_child("UnlockScreen", true, false)).is_null()
+	for page: String in ["ReportPage", "ContractPage", "UnlockPage"]:
+		await _until_shown(game, page)
+		await _key(KEY_ENTER)
+	assert_object(game.find_child("UnlockPage", true, false)).is_null()
 	assert_int(SaveProfile.day(Save.data, "puddleton")).is_equal(2)
 
 
@@ -132,7 +161,7 @@ func test_the_game_goes_on_from_its_save() -> void:
 	var game: Game = await _open_veteran()
 	await _open_day(game)
 	game.airport.run(400)
-	game.store()
+	game.keeper.store()
 	var before: float = game.airport.now()
 	var again: Game = await _open()
 	assert_float(again.airport.now()).is_equal_approx(before, 1.0)
@@ -141,8 +170,12 @@ func test_the_game_goes_on_from_its_save() -> void:
 
 func test_the_ring_of_tools_opens_for_a_pad() -> void:
 	var game: Game = await _open_veteran()
-	await _key(KEY_TAB)
-	assert_bool(game.hud().radial.visible).is_true()
+	var trigger: InputEventJoypadMotion = InputEventJoypadMotion.new()
+	trigger.axis = JOY_AXIS_TRIGGER_LEFT
+	trigger.axis_value = 1.0
+	Input.parse_input_event(trigger)
+	await _runner.simulate_frames(3)
+	assert_bool(game.ui().is_choosing()).is_true()
 
 
 func test_the_day_pays_out_behind_the_report() -> void:
@@ -153,12 +186,9 @@ func test_the_day_pays_out_behind_the_report() -> void:
 	await _runner.simulate_frames(80, 20)
 	var books: Dictionary = game.airport.sim.books()
 	var goal: int = Fields.whole(game.airport.map, "goal")
-	var words: Array[String] = []
-	for node: Node in game.hud().purse.find_children("*", "Label", true, false):
-		words.append((node as Label).text)
-	for node: Node in game.hud().purse.find_children("*", "Button", true, false):
-		words.append((node as Button).text)
-	assert_array(words).contains([Ui.money(Fields.whole(books, "money")), "1 / %d" % goal])
+	var purse: PurseTag = game.ui().purse
+	assert_str(purse.accessibility_name).contains(Amounts.money(Fields.whole(books, "money")))
+	assert_str(purse.contracts_text()).is_equal("1/%d" % goal)
 
 
 func test_the_game_asks_before_it_opens_a_hall_without_a_way() -> void:
@@ -208,7 +238,7 @@ func test_an_update_that_took_something_away_is_told() -> void:
 	var dialog: ConfirmDialog = game.find_child("ConfirmDialog", true, false)
 	assert_bool(dialog.cancel_button().visible).is_false()
 	dialog.confirm_button().pressed.emit()
-	game.store()
+	game.keeper.store()
 	Save.finish()
 	assert_dict(Career.open_current().sim.settled()).is_empty()
 
@@ -224,6 +254,36 @@ func test_a_bug_in_the_rules_stops_the_game_and_the_last_save_stays() -> void:
 	await _runner.simulate_frames(20, 20)
 	assert_bool(get_tree().paused).is_true()
 	assert_object(game.find_child("ConfirmDialog", true, false)).is_not_null()
-	game.store()
+	game.keeper.store()
 	Save.finish()
 	assert_str(FileAccess.get_file_as_string(path)).is_equal(before)
+
+
+func test_the_clock_waits_while_a_rule_is_open_in_the_first_days() -> void:
+	var game: Game = await _open_veteran()
+	BotPlayer.prepare(game.airport)
+	await _open_day(game)
+	var label: PartLabel = game.ui().part
+	var pace: Pace = game.view.pace
+	label.show_part(_some_diverter(game))
+	await _runner.simulate_frames(3)
+	assert_bool(pace.paused).is_true()
+	label.show_part(Floors.NOWHERE)
+	await _runner.simulate_frames(3)
+	assert_bool(pace.paused).is_false()
+	# Whoever stopped the clock before finds it stopped afterwards.
+	pace.paused = true
+	label.show_part(_some_diverter(game))
+	await _runner.simulate_frames(3)
+	label.show_part(Floors.NOWHERE)
+	await _runner.simulate_frames(3)
+	assert_bool(pace.paused).is_true()
+
+
+func _some_diverter(game: Game) -> Vector2i:
+	for y: int in game.airport.size.y:
+		for x: int in game.airport.size.x:
+			if game.airport.sim.part_at(Vector2i(x, y)).get("kind", "") == "diverter":
+				return Vector2i(x, y)
+	fail("There is no diverter")
+	return Floors.NOWHERE

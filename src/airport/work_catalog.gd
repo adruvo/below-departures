@@ -2,6 +2,8 @@ class_name WorkCatalog
 extends RefCounted
 ## Building works as a player sees them: names and pictures. What they do is in the simulation.
 
+## Rails and machines before anybody paints them.
+const BARE: Color = Color("dedad0")
 const PICTURES: String = "res://assets/textures/works"
 
 
@@ -20,6 +22,18 @@ static func picture(work: Dictionary) -> Texture2D:
 	var id: String = work["id"]
 	var texture: Texture2D = load(PICTURES.path_join(id + ".png"))
 	return texture
+
+
+## What the machine gets out of it, in words, "" for what is only nice to look at.
+static func effect(work: Dictionary) -> String:
+	var gives: Dictionary = Fields.group(work, "gives")
+	var key: String = "EFFECT_" + str(gives["what"]).to_upper()
+	if not StringTable.has(key):
+		return ""
+	var words: Dictionary = gives.duplicate()
+	if gives.has("part"):
+		words["part"] = TranslationServer.translate(PartCatalog.title(str(gives["part"])))
+	return TranslationServer.translate(key).format(words)
 
 
 static func is_livery(work: Dictionary) -> bool:

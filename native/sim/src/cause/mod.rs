@@ -14,6 +14,7 @@ mod blame;
 mod map;
 mod mend;
 mod naming;
+mod now;
 mod parts;
 mod route;
 mod state;

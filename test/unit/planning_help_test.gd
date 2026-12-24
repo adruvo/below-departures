@@ -93,13 +93,6 @@ func test_a_hall_without_a_way_is_asked_about_until_it_is_waved_through() -> voi
 	assert_array(check.worries(_airport)).is_empty()
 
 
-func test_a_part_keeps_its_key() -> void:
-	var kinds: PackedStringArray = PartCatalog.kinds()
-	assert_str(BuildBar.key_of(kinds[0])).is_equal("1")
-	assert_str(BuildBar.key_of(kinds[9])).is_equal("0")
-	assert_str(BuildBar.key_of(kinds[10])).is_equal(BuildBar.SHIFT + "1")
-
-
 func test_what_is_too_large_is_drawn_smaller_and_what_fits_is_left_alone() -> void:
 	var room: Control = auto_free(Control.new())
 	room.size = Vector2(440.0, 240.0)
