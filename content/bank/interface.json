@@ -1,0 +1,20 @@
+{
+  "ui_hover": {"takes": 5, "gain": -24.4, "seconds": 0.03},
+  "ui_click": {"takes": 4, "gain": -15.82, "seconds": 0.08},
+  "ui_confirm": {"takes": 2, "gain": -16.44, "seconds": 0.73},
+  "ui_back": {"takes": 2, "gain": -16.7, "seconds": 0.45},
+  "ui_open": {"takes": 2, "gain": -17.27, "seconds": 0.45},
+  "ui_error": {"takes": 3, "gain": -14.12, "seconds": 0.39},
+  "place": {"takes": 6, "gain": -11.15, "seconds": 0.12},
+  "place_machine": {"takes": 3, "gain": -7.7, "seconds": 0.67},
+  "erase": {"takes": 4, "gain": -13.18, "seconds": 0.21},
+  "rule": {"takes": 3, "gain": -16.45, "seconds": 0.3},
+  "stamp": {"takes": 3, "gain": -6.91, "seconds": 0.36},
+  "flap": {"takes": 8, "gain": -14.37, "seconds": 0.03},
+  "flap_board": {"takes": 3, "gain": -15.75, "seconds": 1.08},
+  "money": {"takes": 3, "gain": -16.23, "seconds": 0.98},
+  "hint": {"takes": 2, "gain": -21.92, "seconds": 1.44},
+  "medal": {"takes": 2, "gain": -19.1, "seconds": 1.9},
+  "speed_up": {"takes": 2, "gain": -20.26, "seconds": 0.41},
+  "speed_down": {"takes": 2, "gain": -20.44, "seconds": 0.41}
+}

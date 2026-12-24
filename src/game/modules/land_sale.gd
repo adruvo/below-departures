@@ -21,8 +21,8 @@ static func ask(
 static func _buy(airport: Airport, parcel: int) -> bool:
 	var problem: String = airport.order({"do": "buy_parcel", "parcel": parcel})
 	if problem.is_empty():
-		Audio.play_sfx(&"stamp")
+		Audio.play(&"stamp")
 	else:
-		Audio.play_ui(&"ui_error")
+		Audio.play(&"ui_error")
 		Events.toast_requested.emit("ERROR_" + problem.to_upper())
 	return problem.is_empty()

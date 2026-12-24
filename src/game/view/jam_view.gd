@@ -73,6 +73,11 @@ func shown_count() -> int:
 	return _plates.size()
 
 
+## One of the places, anything while there is none.
+func first_cell() -> Vector2i:
+	return Vector2i.ZERO if _plates.is_empty() else _plates.keys()[0]
+
+
 func _new_plate(cell: Vector2i) -> Plate:
 	var plate: Plate = Plate.new(cell)
 	add_child(plate)

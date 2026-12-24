@@ -108,7 +108,7 @@ func _aim(way: Vector2, least: float) -> void:
 
 func _highlight(index: int) -> void:
 	if index != _current:
-		Audio.play_ui(&"ui_hover")
+		Audio.play(&"ui_hover")
 	_current = index
 	_title.text = str(_items[index]["title"])
 	queue_redraw()

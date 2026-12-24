@@ -66,11 +66,11 @@ func _ready() -> void:
 	_feats.set_up(airport)
 	airport.books_changed.connect(_hud.refresh)
 	tool.built.connect(_on_built)
-	tool.removed.connect(func(_count: int, _money: int) -> void: Audio.play_sfx(&"erase", 0.05))
+	tool.removed.connect(func(_count: int, _money: int) -> void: Audio.play(&"erase"))
 	tool.refused.connect(_on_refused)
 	tool.flip_refused.connect(
 		func() -> void:
-			Audio.play_ui(&"ui_error")
+			Audio.play(&"ui_error")
 			Events.toast_requested.emit("TOAST_NO_SIDE")
 	)
 	tool.copied.connect(_hud.blueprints.offer)
@@ -271,11 +271,14 @@ func _on_built(parts: Array, _money: int) -> void:
 			# A diverter without a rule does nothing, so it asks for one at once. The tool stays in
 			# the hand for the next one.
 			tool.selected.emit(airport.sim.part_at(Fields.cell(part)))
-	Audio.play_sfx(&"place_machine" if is_machine else &"place", 0.06, -3.0)
+	if is_machine:
+		Audio.play(&"place_machine")
+	else:
+		Audio.desk.lay(parts.size())
 
 
 func _on_refused(_problem: String) -> void:
-	Audio.play_ui(&"ui_error")
+	Audio.play(&"ui_error")
 
 
 func _on_contracts() -> void:
@@ -308,7 +311,6 @@ func _on_unpacked() -> void:
 func _on_time_pause() -> void:
 	if airport.is_day():
 		view.pace.paused = not view.pace.paused
-		Audio.play_ui(&"ui_click")
 	else:
 		open_day()
 
@@ -327,14 +329,12 @@ func _faster() -> void:
 
 func _on_came_to_a_stop() -> void:
 	view.pace.level = 0
-	if airport.is_day():
-		Audio.play_ui(&"ui_open")
 
 
 func _change_floor() -> void:
 	if airport.floors > 1:
 		view.show_floor(1 - view.floor)
-		Audio.play_ui(&"ui_click")
+		Audio.play(&"ui_click")
 
 
 func _on_show_board() -> void:
@@ -342,10 +342,12 @@ func _on_show_board() -> void:
 		if _hud.board.focus_first():
 			return
 	_hud.board.set_folded(not _hud.board.is_folded())
+	if not _hud.board.is_folded():
+		Audio.play(&"flap_board")
 
 
 func _on_flapped() -> void:
-	Audio.play_sfx(&"flap", 0.2, -24.0)
+	Audio.play(&"flap")
 
 
 func _on_radial(id: String) -> void:

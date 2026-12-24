@@ -475,20 +475,38 @@ readable, up to a largest size, and never cover each other, a panel or the edge 
 
 ## Audio direction
 
-All sounds are synthesised by `art/audio/effects.py` and `art/audio/music.py` (numpy, `synth.py`)
-into `assets/audio/*.ogg`. Buses: Master, Music, SFX, UI (`default_bus_layout.tres`).
+The machine is a percussion band, and the music of the airport is the band it plays in. Everything is made by
+`python art/audio/build.py`: it fetches free recordings (CC0, [LICENCES.md](../art/audio/LICENCES.md)), checks their
+checksums, plays the scripts on them and writes `assets/audio`, `content/bank` and `content/music`. The same scripts
+give the same bytes. The recordings stay out of the repository.
 
-- Flow (`src/game/view/flow_sound.gd`): loops of rollers (louder with bags on belts near the camera),
-  a distant hall and a night room tone; machine motions are voiced (read beep, push servo, scan
-  sweep, alarm, load thud, lift, mishap) with a budget of 11 a second, quieter with distance.
-- Chimes: two- and three-note gongs for gate open and close, announcement, day start and end,
-  last call, a six-note goal.
-- UI: short clicks, a soft bell for confirm and back, low buzz for errors, a flap click per flap.
-- Music (`src/core/music_box.gd`): four pieces of 83 to 103 s: `lounge` (slow bossa, menu and nights),
-  `night_mail` (slow, minor, nights), `first_shift` (waltz) and `rush_hour` (light swing) for the day.
-  Each plays twice, then 14 s of quiet, then the next. Every piece has two layers that run together:
-  electric piano and bass always, brushes, shaker and vibraphone only as loud as the airport is full
-  (all of it at 260 bags). Nothing cuts: moods cross over in 2.5 s.
+- **Bodies.** What moves makes a sound of wood, rubber or air at once with the picture: two in a tenth of a second at
+  most, the heavy and the rare ones first. What comes all the time gets quieter, what comes in crowds a little louder,
+  what is outside the picture is silent. Every sound has two to six takes, and all of them have their turn.
+- **Voices.** Some movements also have a tone. It belongs to the chord of the moment and falls on a step of the bar
+  that a mask leaves open, so many bags become a figure and not rain. `Settings > The machine sounds like: a workshop`
+  leaves the tones away.
+- **Ranks** (`SoundRule.Rank`): trouble, the hand of the player, interface, airport, machine. Each has players of its own
+  (32 together), so no crowd takes the voice of an alarm. Trouble is heard wherever the camera is, the band and the
+  machine step back for it. A gong or a plane is never cut; the airport would rather say nothing.
+- **Gongs.** A gate opens with the first three notes of one tune, and only when every bag is aboard the last note
+  answers. A gate that closes too early leaves it open. Nobody is scolded.
+- **A jam** takes the drums out of the band, the belts sink, and something knocks on every second beat, softer each time.
+  When it clears, six tones run upwards.
+- **Beds.** Three belt beds (empty, busy, full) fade into one another, one for the hall and one for the night.
+- **Music.** A piece is a handful of layers that play as one stream: the calm one always, bass and drums from 6 percent of a
+  full hall, more from 35, the tune in every second round. About a third of a quiet day and more than half of the
+  night are silent. A rush brings the band back and moves its rest to the next round. While the clock stands only the calm
+  layer plays; after a day and at a goal the band waits. Every airport has its own gong, room and instruments
+  (`content/sounds.json`, "stages"). Costa Mirage ("Second Suitcase") and Aurora North ("Lights Under the Ice") have a
+  day piece of their own in four layers; the others share "First Shift" and "Rush Hour" in two.
+- **Interface.** Dry and close to the ear, never in the room of the hall. A row of belts climbs a scale. The stamp has
+  air before it and paper after it.
+- **For everybody.** Five volumes, mono, a compressor for quiet nights, and captions for the sounds of trouble and of
+  the airport, with an arrow when the place is outside the picture.
+- **Levels.** Around -20 LUFS in a full hall, highest true peak under -1 dB, every short file begins and ends below
+  -60 dB, no more than 6 dB lost on a laptop. `check.py` measures the files, `tools\sound_film.cmd` and
+  `art/audio/scenes.py` the game itself.
 - Mood words: an empty airport at night, warm, unhurried, never a siren.
 
 ## Quality levels

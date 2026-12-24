@@ -151,6 +151,15 @@ func window() -> Rect2:
 	return rect.grow(4.0)
 
 
+## Where a field is in the picture: from -1 to 1 across and down, more when it is out of sight.
+func seen_at(cell: Vector2i) -> Vector2:
+	var view: Vector2 = get_viewport().get_visible_rect().size
+	var spot: Vector3 = camera.global_transform.affine_inverse() * Floors.spot(cell, 0.0)
+	# What lies behind the camera is still on its side.
+	var reach: float = maxf(-spot.z, 0.1) * tan(deg_to_rad(FOV) * 0.5)
+	return Vector2(spot.x / (reach * view.aspect()), -spot.y / reach)
+
+
 func _process(delta: float) -> void:
 	var weight: float = 1.0 - exp(-SMOOTHNESS * delta)
 	_now_target = _now_target.lerp(target, weight)

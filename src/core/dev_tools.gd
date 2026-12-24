@@ -8,6 +8,10 @@ extends RefCounted
 ##   --bench=155        frame times of a machine with N blocks (tools/bench.gd)
 ##   --moments=FILE     the single long frames of a kept night (tools/moments.gd)
 ##   --feats=FOLDER     which achievements the days of kept nights earn (tools/feats.gd)
+##   --film=TAKE        short scenes for the store (tools/film.gd)
+##   --sound-film=DAY   whole days for the ear (tools/sound_film.gd)
+##   --sound-cost=60    what the sound costs in a full hall (tools/sound_cost.gd)
+##   --sound-clock=600  the clock of the music against the mixer (tools/sound_clock.gd)
 ## The tools folder is not in release exports, so those ignore these arguments.
 
 const TOOLS: Dictionary[String, String] = {
@@ -19,6 +23,9 @@ const TOOLS: Dictionary[String, String] = {
 	"--moments": "res://tools/moments.gd",
 	"--feats": "res://tools/feats.gd",
 	"--film": "res://tools/film.gd",
+	"--sound-film": "res://tools/sound_film.gd",
+	"--sound-cost": "res://tools/sound_cost.gd",
+	"--sound-clock": "res://tools/sound_clock.gd",
 }
 
 ## Tests set this so a window that loses focus does not open the pause menu mid-test.

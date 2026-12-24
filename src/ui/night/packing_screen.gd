@@ -107,6 +107,6 @@ func _take(kind: String) -> void:
 	var problem: String = _last.order({"do": "pack", "gift": kind})
 	problem += _airport.order({"do": "take", "gift": kind})
 	assert(problem.is_empty(), problem)
-	Audio.play_sfx(&"stamp")
+	Audio.play(&"stamp")
 	Ui.clear(_page)
 	_build()

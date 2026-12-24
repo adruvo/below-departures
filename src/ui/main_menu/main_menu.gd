@@ -9,7 +9,7 @@ const SHOWCASE_AIRPORT: String = "puddleton"
 const VIEW_FROM: Vector2 = Vector2(9.0, 7.0)
 const DISTANCE: float = 46.0
 const YAW: float = 38.0
-const MENU_DRIVE: float = 0.4
+const MENU_SHARE: float = 0.12
 
 @onready var _view: AirportView = $View
 @onready var _content: MarginContainer = %Content
@@ -46,8 +46,9 @@ func _ready() -> void:
 	_hints.set_hints([&"ui_accept", &"ui_cancel"], ["HINT_SELECT", "HINT_QUIT"])
 	_refresh_career()
 	Juice.slide_in(_content, Vector2(-60.0, 0.0), 0.4)
-	Audio.music.play(MusicBox.Mood.MENU)
-	Audio.music.set_drive(MENU_DRIVE)
+	Audio.enter(SoundBook.COMMON)
+	Audio.music.play(MusicPlan.Mood.MENU)
+	Audio.music.layers.share = MENU_SHARE
 
 
 func _process(delta: float) -> void:
@@ -103,7 +104,7 @@ func _refresh_career() -> void:
 
 func _on_continue() -> void:
 	Session.play_career()
-	Audio.play_ui(&"ui_confirm")
+	Audio.play(&"ui_confirm")
 	SceneRouter.go_to_game()
 
 

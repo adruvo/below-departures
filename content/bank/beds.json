@@ -1,0 +1,7 @@
+{
+  "belt_empty": {"gain": -17.95, "seconds": 10.0},
+  "belt_busy": {"gain": -17.67, "seconds": 10.0},
+  "belt_full": {"gain": -17.32, "seconds": 10.0},
+  "hall": {"gain": 0.24, "seconds": 15.8},
+  "night": {"gain": 0.24, "seconds": 13.8}
+}

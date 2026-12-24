@@ -86,7 +86,7 @@ TRAILER = Film(
     ],
     music={
         "rush_hour_calm": [(0, 0.35), (BAR - 0.05, 0.35), (BAR, 1.0), (23.3 * BAR, 1.0), (25.4 * BAR, 0.0)],
-        "rush_hour_drive": [(0, 0.0), (BAR - 0.05, 0.0), (BAR, 0.9), (16.4 * BAR, 0.9), (16.6 * BAR, 0.15), (18 * BAR, 0.15), (18.1 * BAR, 0.8), (23.3 * BAR, 0.8), (25.4 * BAR, 0.0)],
+        "rush_hour_run": [(0, 0.0), (BAR - 0.05, 0.0), (BAR, 0.9), (16.4 * BAR, 0.9), (16.6 * BAR, 0.15), (18 * BAR, 0.15), (18.1 * BAR, 0.8), (23.3 * BAR, 0.8), (25.4 * BAR, 0.0)],
     },
     card=(23 * BAR + 0.1, 2.5 * BAR - 0.1),
     dark=1.0,
@@ -106,7 +106,7 @@ SHORT = Film(
     ],
     music={
         "rush_hour_calm": [(0, 0.35), (BAR - 0.05, 0.35), (BAR, 1.0), (6 * BAR, 1.0), (7 * BAR, 0.0)],
-        "rush_hour_drive": [(0, 0.0), (BAR - 0.05, 0.0), (BAR, 0.9), (6 * BAR, 0.8), (7 * BAR, 0.0)],
+        "rush_hour_run": [(0, 0.0), (BAR - 0.05, 0.0), (BAR, 0.9), (6 * BAR, 0.8), (7 * BAR, 0.0)],
     },
     card=(5.4 * BAR, 1.6 * BAR),
 )
@@ -126,7 +126,7 @@ DEMO = Film(
     ],
     music={
         "rush_hour_calm": [(0, 1.0), (7 * BAR, 1.0), (8 * BAR, 0.0)],
-        "rush_hour_drive": [(0, 0.0), (BAR, 0.8), (7 * BAR, 0.8), (8 * BAR, 0.0)],
+        "rush_hour_run": [(0, 0.0), (BAR, 0.8), (7 * BAR, 0.8), (8 * BAR, 0.0)],
     },
     card=(6.8 * BAR, 1.2 * BAR),
 )

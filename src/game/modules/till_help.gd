@@ -17,7 +17,7 @@ static func offer(airport: Airport, blocked: Control, layer: Node, on_taken: Cal
 	dialog.finished.connect(
 		func(is_taken: bool) -> void:
 			if is_taken and airport.order({"do": "ask_for_help"}).is_empty():
-				Audio.play_sfx(&"stamp")
+				Audio.play(&"stamp")
 				on_taken.call()
 	)
 

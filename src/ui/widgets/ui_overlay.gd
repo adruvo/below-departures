@@ -15,6 +15,7 @@ static func open(blocked: Control, overlay: Control, parent: Node) -> void:
 	overlay.set_meta(META_BLOCKED, blocked)
 	blocked.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
 	parent.add_child(overlay)
+	Audio.play(&"ui_open")
 
 
 static func close(overlay: Control) -> void:
