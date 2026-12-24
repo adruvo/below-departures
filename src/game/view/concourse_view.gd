@@ -1,5 +1,5 @@
 class_name ConcourseView
-extends Node3D
+extends ViewLayer
 ## The hall along the south edge of the pit, for an airport whose people check in there: a strip of
 ## the floor of the house at the level of the machine and a road with taxis before it. `concourse`
 ## in the look says how deep both are and what stands there, once for every pier.
@@ -9,9 +9,6 @@ const DEPTH: float = 1.3
 ## The beam along the pit is in between.
 const EDGE: float = 0.24
 
-## The ground under everything that stands there, seen from above.
-var taken: Array[Rect2] = []
-
 
 ## How far the strip and its road reach south of the pit. 0 where there is none.
 static func depth_of(look: AirportLook) -> float:
@@ -20,7 +17,9 @@ static func depth_of(look: AirportLook) -> float:
 	return look.number("hall", "concourse", 0.0) + look.number("road", "concourse", 0.0)
 
 
-func set_up(airport: Airport, look: AirportLook) -> void:
+func set_up(stage: ViewStage) -> void:
+	var airport: Airport = stage.airport
+	var look: AirportLook = stage.look
 	if not look.has_group("concourse"):
 		return
 	position.z = airport.size.y
@@ -36,7 +35,7 @@ func set_up(airport: Airport, look: AirportLook) -> void:
 	for model: String in things:
 		for place: Transform3D in things[model]:
 			var ground: Rect2 = Prop.footprint(model, place)
-			taken.append(Rect2(ground.position + Vector2(0.0, position.z), ground.size))
+			stage.taken_south.append(Rect2(ground.position + Vector2(0.0, position.z), ground.size))
 
 
 func _build_ground(width: float, look: AirportLook) -> void:

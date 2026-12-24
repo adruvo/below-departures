@@ -1,5 +1,5 @@
 class_name TroubleView
-extends Node3D
+extends ViewLayer
 ## Makes the trouble of the day visible where it is: a sign at the gate that moved, smoke over a
 ## tired motor, pickets in front of the desks. Fog and football teams are up to the light and the
 ## crowd.
@@ -25,8 +25,8 @@ var _cell: Vector2i
 var _time: float = 0.0
 
 
-func set_up(airport: Airport) -> void:
-	_airport = airport
+func set_up(stage: ViewStage) -> void:
+	_airport = stage.airport
 	add_child(_gate_sign)
 	add_child(_picket_hall)
 	for look: int in PICKET_LOOKS:
@@ -43,11 +43,11 @@ func set_up(airport: Airport) -> void:
 	_icon.no_depth_test = true
 	_icon.shaded = false
 	add_child(_icon)
-	refresh()
+	rebuild()
 
 
 ## Reads again what is wrong. Called when the day or the machine changed.
-func refresh() -> void:
+func rebuild() -> void:
 	var trouble: Dictionary = _airport.sim.trouble()
 	for old: Node in _gate_sign.get_children():
 		old.queue_free()
@@ -63,15 +63,20 @@ func refresh() -> void:
 	_picket_hall.visible = is_on_strike(_airport)
 
 
-## `floor` is the one on show. Smoke on the other one is only told by the sign.
-func move(seconds: float, pace: float, distance: float, floor: int) -> void:
-	_time += seconds
-	_smoke.speed_scale = clampf(pace, 0.0, 2.0)
+func handle(event: Dictionary) -> void:
+	if event["type"] == "trouble":
+		rebuild()
+
+
+## Smoke on the floor that is not on show is only told by the sign.
+func move(moment: ViewMoment) -> void:
+	_time += moment.seconds
+	_smoke.speed_scale = clampf(moment.tempo, 0.0, 2.0)
 	if _icon.visible:
-		var far: float = maxf(1.0, distance / READING_DISTANCE)
+		var far: float = maxf(1.0, moment.distance / READING_DISTANCE)
 		_icon.scale = Vector3.ONE * far
 		_icon.position = Floors.spot(_cell, ICON_HEIGHT + 0.12 * sin(_time * 3.0))
-		_smoke.visible = Floors.of(_cell) == floor
+		_smoke.visible = Floors.of(_cell) == moment.floor
 	if _picket_hall.visible:
 		_walk_pickets()
 
