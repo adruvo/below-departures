@@ -267,7 +267,7 @@ def hair_on(m, color, style):
         m.box((0.115, 0, 0.752), (0.1, 0.14, 0.016), color, "cloth", 0.006)
 
 
-def person(m, x, y, turn, jacket, trousers="2c3340", skin="d9a066", hair="4a2f22", vest=None, style="short"):
+def person(m, x, y, turn, jacket, trousers="2c3340", skin="d9a066", hair="4a2f22", vest=None, style="short", cloth="cloth"):
     """A small round figure, as tall as one and a half tiles would make a toy."""
     m.at(x, y, 0, turn)
     for side, leg in ((-0.055, "leg_a"), (0.055, "leg_b")):
@@ -277,13 +277,13 @@ def person(m, x, y, turn, jacket, trousers="2c3340", skin="d9a066", hair="4a2f22
         m.box((0, side, 0.1), (0.092, 0.08, 0.15), trousers, "cloth", 0.02)
         m.box((0.02, side, 0.025), (0.15, 0.09, 0.05), DARK, "rubber", 0.018)
     m.limb = 0
-    m.box((0, 0, 0.44), (0.16, 0.25, 0.28), jacket, "cloth", 0.06, 2)
+    m.box((0, 0, 0.44), (0.16, 0.25, 0.28), jacket, cloth, 0.06, 2)
     if vest:
         m.box((0, 0, 0.46), (0.172, 0.262, 0.2), vest, "cloth", 0.05, 2)
         m.box((0, 0, 0.44), (0.176, 0.266, 0.03), WHITE, "paint", 0.01)
     for side, arm in ((-0.155, "arm_a"), (0.155, "arm_b")):
         m.limb = LIMBS[arm]
-        m.tube((0, side, 0.54), (0.06, side * 1.08, 0.34), 0.036, jacket, "cloth", 7)
+        m.tube((0, side, 0.54), (0.06, side * 1.08, 0.34), 0.036, jacket, cloth, 7)
         m.ball((0.065, side * 1.08, 0.32), (0.07, 0.07, 0.07), skin, "cloth", 7)
     m.limb = LIMBS["head"]
     m.ball((0, 0, 0.7), (0.2, 0.2, 0.21), skin, "cloth", 11)

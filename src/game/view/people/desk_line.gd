@@ -105,6 +105,10 @@ func _let_in(next: Callable) -> void:
 	_next_entry = _figures.clock + PATIENCE
 	var way: PackedVector2Array = PackedVector2Array([place_of(people.size())])
 	var who: Figure = next.call()
+	# Twins one behind the other look like a mistake.
+	if who != null and not people.is_empty() and who.group == people[-1].group:
+		_figures.give_back(who)
+		who = next.call()
 	if who == null:
 		return
 	if not _book.take(who.get_instance_id(), door, way, _figures.clock):

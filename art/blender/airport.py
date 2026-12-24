@@ -582,11 +582,11 @@ STYLES = ("short", "bob", "short", "bun", "cap", "long")
 
 def passenger(name, jacket, trousers, hair, skin, case, style="short"):
     m = Model(name)
-    person(m, 0, 0, 0, jacket, trousers, skin, hair, style=style)
+    person(m, 0, 0, 0, jacket, trousers, skin, hair, style=style, cloth="clothes")
     if case:
         # The grip is where the hand of an arm is that points back (CASE_ARM in walk.gdshaderinc).
         m.limb = LIMBS["case"]
-        m.box((-0.17, -0.235, 0.155), (0.15, 0.24, 0.25), case, "shell", 0.035)
+        m.box((-0.17, -0.235, 0.155), (0.15, 0.24, 0.25), case, "clothes", 0.035)
         m.box((-0.092, -0.235, 0.155), (0.012, 0.03, 0.22), GRAPHITE, "paint", 0)
         for side in (-0.045, 0.045):
             m.tube((-0.16, -0.205 + side, 0.27), (-0.105, -0.19 + side, 0.338), 0.008, STEEL, "metal", 5)

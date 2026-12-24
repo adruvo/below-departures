@@ -40,6 +40,8 @@ MAT = {
     "brick": 14,
     "wood": 15,
     "car": 16,
+    # Clothes and cases of passengers: `dress` in walk.gdshaderinc gives everybody their own.
+    "clothes": 17,
 }
 
 LIMBS = {"body": 0, "leg_a": 1, "leg_b": 2, "arm_a": 3, "arm_b": 4, "head": 5, "case": 6, "held": 7}

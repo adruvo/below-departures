@@ -17,6 +17,7 @@ varying flat int kind;
 
 void vertex() {
 	kind = int(UV2.y + 0.5);
+	dress(kind, COLOR.rgb, int(UV2.x + 0.5), INSTANCE_ID);
 	model_at = VERTEX;
 	model_facing = NORMAL;
 	vec3 ahead = MODEL_MATRIX[0].xyz;

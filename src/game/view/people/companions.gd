@@ -10,6 +10,10 @@ const DOGS: int = 6
 const DOG: String = "people/dog"
 const CHILD: String = "people/child_%d"
 const SMALL: float = 0.68
+const SUITCASE: String = "people/suitcase"
+## Families who wait all day in a hall. The child sits on a suitcase, so far from who is with it.
+const WAITING: int = 2
+const APART: float = 0.3
 ## Beside the hand of a guest.
 const BESIDE: Vector2 = Vector2(0.05, -0.42)
 
@@ -31,8 +35,9 @@ static func of(figures: Figures, look: AirportLook, day: int) -> Companions:
 ## Figures for so many families at once.
 func make_room(families: int) -> void:
 	for index: int in CHILDREN:
-		_figures.add_model(CHILD % index, ceili(families / float(FAMILY)))
+		_figures.add_model(CHILD % index, ceili(families / float(FAMILY)) + WAITING)
 	_figures.add_model(DOG, DOGS)
+	_figures.add_model(SUITCASE, WAITING)
 	if not _special.is_empty():
 		_figures.add_model(str(_special["model"]), 1)
 
@@ -48,6 +53,27 @@ func join(guest: Figure) -> void:
 	elif _families % FAMILY == 4:
 		guest.friend = _figures.take(CHILD % (_families % CHILDREN))
 		_place(guest, Figure.Pose.STAND, SMALL, BESIDE)
+
+
+## Somebody waits with a child, who sits on a suitcase and looks up.
+func wait_with_child(place: HallPlace, level: float, parent: Figure) -> void:
+	var child: Figure = _figures.take(CHILD % posmod(place.approach.y, CHILDREN))
+	if parent == null or child == null:
+		return
+	var way: Vector2 = place.ahead()
+	parent.pose = Figure.Pose.TALK
+	child.pose = Figure.Pose.PERCH
+	child.has_case = false
+	child.size = SMALL
+	child.friend = _figures.take(SUITCASE)
+	child.friend.size = 1.0 / SMALL
+	child.friend_away = Vector2.ZERO
+	parent.level = level
+	child.level = level
+	parent.place(place.at - way * APART, place.angle, _figures.clock)
+	child.place(place.at + way * APART, place.angle + PI, _figures.clock)
+	_figures.show_figure(parent)
+	_figures.show_figure(child)
 
 
 ## `every` so many days, without it always.

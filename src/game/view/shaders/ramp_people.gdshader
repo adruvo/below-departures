@@ -40,6 +40,7 @@ bool on_piece(vec2 from, vec2 to, inout float along, out vec2 at, out vec2 way) 
 
 void vertex() {
 	kind = int(UV2.y + 0.5);
+	dress(kind, COLOR.rgb, int(UV2.x + 0.5), INSTANCE_ID);
 	model_at = VERTEX;
 	model_facing = NORMAL;
 	int stand = int(INSTANCE_CUSTOM.x + 0.5);

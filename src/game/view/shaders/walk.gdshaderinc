@@ -18,6 +18,27 @@ const float SHOULDER = 0.54;
 // How far back the arm points that has hold of a case.
 const float CASE_ARM = 0.75;
 
+// What passengers wear. None is as loud as the strap of a bag.
+const int COLOURS_WORN = 12;
+const vec3 WORN[COLOURS_WORN] = {
+	vec3(0.687, 0.080, 0.078), vec3(0.042, 0.296, 0.138), vec3(0.791, 0.723, 0.591),
+	vec3(0.212, 0.122, 0.624), vec3(0.708, 0.376, 0.042), vec3(0.034, 0.080, 0.195),
+	vec3(0.078, 0.309, 0.392), vec3(0.509, 0.159, 0.068), vec3(0.184, 0.246, 0.078),
+	vec3(0.565, 0.212, 0.332), vec3(0.063, 0.072, 0.098), vec3(0.292, 0.402, 0.552)
+};
+
+// A jacket and a case for everybody who has a number. The same model never comes twice in a row
+// with the same clothes. Needs surface.gdshaderinc.
+void dress(inout int kind, inout vec3 color, int limb, int number) {
+	if (kind != CLOTHES) {
+		return;
+	}
+	bool is_case = limb == CASE;
+	int first = int(color.r * 211.0 + color.b * 97.0);
+	color = WORN[(first + number * (is_case ? 7 : 5)) % COLOURS_WORN];
+	kind = is_case ? SHELL : CLOTH;
+}
+
 // Where a leg is in its step: from 1 (in front) to -1 (behind) on the ground, then back in the air.
 // y is how high it is lifted.
 vec2 swing(float phase) {

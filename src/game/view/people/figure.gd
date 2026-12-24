@@ -1,10 +1,8 @@
 class_name Figure
 extends RefCounted
-## One figure of a crowd: it is somewhere, or goes straight from there to somewhere else. Where
-## it is
-## at any moment follows from when it set out, so nobody moves it frame by frame: `Figures` tells
-## the
-## picture when something about it changes, and people.gdshaderinc does the walking.
+## One figure of a crowd: it is somewhere, or goes straight from there to somewhere else. Where it
+## is at any moment follows from when it set out, so nobody moves it frame by frame: `Figures` tells
+## the picture when something about it changes, and people.gdshaderinc does the walking.
 
 ## What it does, as people.gdshaderinc numbers it. From SIT to SIP somebody sits.
 enum Pose {

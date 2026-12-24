@@ -110,6 +110,8 @@ func _invite(concourse: float) -> void:
 		halls[-1].add_spots(_spots_in(_court.grow(-2.0), 4.0))
 		standing.append(int(_court.get_area() * GUESTS_PER_FIELD))
 	_make_room_for(standing)
+	for place: HallPlace in halls[0].set_aside(Companions.WAITING):
+		_companions.wait_with_child(place, LEVEL, _next_passenger())
 	for index: int in halls.size():
 		halls[index].fill(standing[index], _next_guest)
 

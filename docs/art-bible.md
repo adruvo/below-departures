@@ -379,6 +379,9 @@ What the floor asks must be read on the first evening, before anything is built.
 
 ### The departures halls (src/game/view/people, art/blender/people.py)
 
+- Six models of passengers, and everybody has a jacket and a case of their own out of twelve muted colours (`dress` in
+  `walk.gdshaderinc`). Never the same model twice in a row in a line. Up to two children wait on a suitcase beside a
+  grown-up in every terminal.
 - By day two of three seats are taken. People read, look at a phone, knit, sleep or drink coffee; those who stand talk
   in twos and threes; some have a child or a dog. Now and then somebody gets up and somebody else sits down.
 - Every opening has two desks, a rope between its lines, carpets from the door to the desks and stairs down to the

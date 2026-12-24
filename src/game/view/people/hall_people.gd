@@ -122,6 +122,19 @@ func fill(standing: int, next: Callable) -> void:
 		_put(stander, spots[index])
 
 
+## Places where one stands alone, for somebody who stays there all day, but no more than a third of
+## them. Nobody else goes there, and the field in front is theirs too.
+func set_aside(count: int) -> Array[HallPlace]:
+	var lonely: Array[HallPlace] = places.filter(
+		func(one: HallPlace) -> bool: return not one.is_seat and one.company == 1
+	)
+	lonely = lonely.slice(0, mini(count, int(lonely.size() / 3.0)))
+	for one: HallPlace in lonely:
+		_grid.set_point_solid(one.approach)
+	places = places.filter(func(one: HallPlace) -> bool: return not lonely.has(one))
+	return lonely
+
+
 ## Something new stands there. Whoever sat or walked there is somewhere else.
 func keep_free(area: Rect2) -> void:
 	if not _fill(area):
