@@ -1,5 +1,5 @@
 class_name TerminalView
-extends Node3D
+extends ViewLayer
 ## The departures hall above the west wall: glass front, benches, plants, the big name, and what
 ## the look puts there (`hall`).
 
@@ -9,14 +9,16 @@ const MODULE: float = 2.0
 ## A bench or a plant this near to a landmark makes room for it.
 const NEAR_LANDMARK: float = 0.15
 
-## The ground under everything that people walk around, seen from above.
-var taken: Array[Rect2] = []
-
 ## Everything that stands in the hall, and where.
 var _furniture: Dictionary[MultiMesh, Array] = {}
+var _stage: ViewStage
 
 
-func set_up(airport: Airport, look: AirportLook) -> void:
+func set_up(stage: ViewStage) -> void:
+	_stage = stage
+	stage.landmark_built.connect(_make_room)
+	var airport: Airport = stage.airport
+	var look: AirportLook = stage.look
 	var length: float = airport.size.y
 	var glass: Array[Transform3D] = []
 	for index: int in int(length / MODULE):
@@ -61,13 +63,18 @@ func set_up(airport: Airport, look: AirportLook) -> void:
 
 
 ## A landmark stands there now and brings seats of its own.
-func make_room(area: Rect2) -> void:
+func _make_room(things: Array) -> void:
+	for area: Rect2 in _stage.areas_of(things):
+		_clear_away(area.grow(NEAR_LANDMARK))
+
+
+func _clear_away(area: Rect2) -> void:
 	for kind: MultiMesh in _furniture:
 		var places: Array[Transform3D] = _furniture[kind]
 		for index: int in places.size():
 			var box: AABB = places[index] * kind.mesh.get_aabb()
 			var ground: Rect2 = Rect2(box.position.x, box.position.z, box.size.x, box.size.z)
-			if area.grow(NEAR_LANDMARK).intersects(ground):
+			if area.intersects(ground):
 				kind.set_instance_transform(index, Prop.HIDDEN)
 
 
@@ -76,7 +83,7 @@ func _furnish(things: Dictionary[String, Array]) -> void:
 		var places: Array[Transform3D] = things[model]
 		_furniture[Prop.many(self, model, places)] = places
 		for place: Transform3D in places:
-			taken.append(Prop.footprint(model, place))
+			_stage.taken_upstairs.append(Prop.footprint(model, place))
 
 
 ## The board behind the letters.

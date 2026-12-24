@@ -88,6 +88,11 @@ in a thread of its own.
 - The ticks of a beat run half a beat early, with their snapshot; the buffers go out when the beat comes
   (`Pace.is_beat`). In a big airport both take milliseconds, and this way they fall into two frames. When
   frames are longer than half a beat, both happen in one.
+- What lives beside the machines (terminal, concourse, apron, crowd, crew, weather, works, trouble, tunnels,
+  cups) is a `ViewLayer`, one entry in the list of `AirportView`. A layer gets the `ViewStage` once (airport,
+  look, furniture, what is taken) and is then only told what happened: `move` with the `ViewMoment` of the
+  frame (one object, used again), `beat`, `handle` for an event, `rebuild`, `refresh_books`, `refresh_land`. A
+  new view is a new layer in the list; it is not wired by hand and layers do not know each other.
 - Bags, trays and parts are MultiMesh instances. A bag's custom data is the way back to where it was
   at the last snapshot; `glide.gdshaderinc` moves along it with the global `step_share`, so the
   picture is smooth at any frame rate. Belts move by the distances in the texture `belt_travel`.

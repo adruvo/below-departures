@@ -1,16 +1,14 @@
 class_name WorksView
-extends Node3D
+extends ViewLayer
 ## The landmarks that money buys, see `works` in content/looks. Each is built once and stands for
 ## good. A new one rises out of the ground, those of a loaded game are simply there.
-
-## A work stands now. These are its things, for whoever has to make room.
-signal built(things: Array)
 
 const RISE_SECONDS: float = 1.1
 ## A lamp over a thing with `glow`: how high above its top, and how far its light goes beyond that.
 const GLOW_ABOVE: float = 1.2
 const GLOW_REACH: float = 5.0
 
+var _stage: ViewStage
 var _airport: Airport
 var _look: AirportLook
 var _shown: Dictionary[String, SceneryView] = {}
@@ -19,16 +17,17 @@ var _glows: Dictionary[OmniLight3D, float] = {}
 var _night: float = 0.0
 
 
-func set_up(airport: Airport, look: AirportLook) -> void:
-	_airport = airport
-	_look = look
-	for id: String in look.works():
-		if airport.sim.has_work(id):
+func set_up(stage: ViewStage) -> void:
+	_stage = stage
+	_airport = stage.airport
+	_look = stage.look
+	for id: String in _look.works():
+		if _airport.sim.has_work(id):
 			show_work(id, false)
 
 
 ## Builds what was bought since the last time.
-func refresh() -> void:
+func refresh_books() -> void:
 	for id: String in _look.works():
 		if _airport.sim.has_work(id):
 			show_work(id, true)
@@ -49,7 +48,7 @@ func show_work(id: String, is_new: bool) -> void:
 	for thing: Dictionary in things:
 		if thing.has("glow"):
 			_hang_lamp(view, thing, width)
-	built.emit(things)
+	_stage.landmark_built.emit(things)
 	if not is_new or Juice.reduced_motion:
 		_hide_former(things)
 		return
@@ -64,17 +63,12 @@ func show_work(id: String, is_new: bool) -> void:
 	rise.tween_callback(_hide_former.bind(things))
 
 
-## `seconds` that passed in the airport.
-func move(seconds: float) -> void:
+func move(moment: ViewMoment) -> void:
 	for id: String in _shown:
-		_shown[id].move(seconds)
-
-
-## `day` is 1 at noon and 0 at night.
-func show_day(day: float) -> void:
-	if _night == 1.0 - day:
+		_shown[id].move(moment.seconds)
+	if _night == 1.0 - moment.day:
 		return
-	_night = 1.0 - day
+	_night = 1.0 - moment.day
 	for lamp: OmniLight3D in _glows:
 		_light(lamp)
 

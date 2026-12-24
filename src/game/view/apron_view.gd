@@ -1,5 +1,5 @@
 class_name ApronView
-extends Node3D
+extends ViewLayer
 ## The world upstairs: stands with their planes, loaders and chute doors, vehicles, the tower.
 
 const LEVEL: float = DayLight.LEVEL
@@ -49,22 +49,25 @@ var _train_at: float = 0.0
 var _scenery: SceneryView
 
 
-func set_up(airport: Airport, look: AirportLook) -> void:
+func set_up(stage: ViewStage) -> void:
+	var airport: Airport = stage.airport
+	var look: AirportLook = stage.look
 	_airport = airport
 	for stand: int in airport.stand_count():
 		_build_stand(stand)
 		_at_stand.append(null)
 		_open.append(0)
-	show_stands()
-	airport.books_changed.connect(show_stands)
+	refresh_books()
 	_build_scenery(look)
 	_build_train()
 	_build_bags()
+	if airport.is_day():
+		_restore(airport.sim.flights())
 
 
 ## Shows planes for the flights as they are now, without any arriving. For a loaded game.
-func restore(flights: Array) -> void:
-	clear()
+func _restore(flights: Array) -> void:
+	_clear()
 	for flight: Dictionary in flights:
 		var phase: String = flight["phase"]
 		var stand: int = Fields.whole(flight, "stand")
@@ -75,14 +78,14 @@ func restore(flights: Array) -> void:
 
 
 ## A gate that nobody has paid for yet is a place behind a fence.
-func show_stands() -> void:
+func refresh_books() -> void:
 	var built: PackedByteArray = _airport.sim.built_stands()
 	for stand: int in built.size():
 		_gear[stand].visible = built[stand] == 1
 		_fences[stand].visible = built[stand] == 0
 
 
-func clear() -> void:
+func _clear() -> void:
 	for plane: PlaneView in _planes:
 		plane.queue_free()
 	_planes.clear()
@@ -108,12 +111,15 @@ func handle(event: Dictionary) -> void:
 				_at_stand[stand] = null
 		"delivered":
 			_load(event)
+		"day_started":
+			_clear()
 		"day_ended":
 			for plane: PlaneView in _planes:
 				plane.leave()
 
 
-func move(seconds: float) -> void:
+func move(moment: ViewMoment) -> void:
+	var seconds: float = moment.seconds
 	for index: int in range(_planes.size() - 1, -1, -1):
 		_planes[index].roll(seconds)
 		if _planes[index].state == PlaneView.State.GONE:

@@ -1,5 +1,5 @@
 class_name CrewView
-extends Node3D
+extends ViewLayer
 ## The people who keep the machine running. They walk around the belts, stop at a machine, look
 ## at it and go on. What the player builds is never in their way: they find a way around it.
 
@@ -22,13 +22,14 @@ var _groups: Array[MultiMesh] = []
 var _workers: Array[Walker] = []
 
 
-func set_up(airport: Airport, decor: DecorView) -> void:
+func set_up(stage: ViewStage) -> void:
+	var airport: Airport = stage.airport
 	_airport = airport
-	_decor = decor
+	_decor = stage.decor
 	_grid.region = Rect2i(Vector2i.ZERO, airport.size)
 	_grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
 	_grid.update()
-	refresh_ground()
+	rebuild()
 	var count: int = mini(ceili(_open.size() / FIELDS_PER_WORKER), MOST)
 	for look: int in LOOKS:
 		var places: Array[Transform3D] = []
@@ -40,7 +41,7 @@ func set_up(airport: Airport, decor: DecorView) -> void:
 
 
 ## The machine or the land changed: other fields are free now.
-func refresh_ground() -> void:
+func rebuild() -> void:
 	_open.clear()
 	_posts.clear()
 	var free: PackedByteArray = _airport.sim.free_ground()
@@ -60,17 +61,30 @@ func refresh_ground() -> void:
 		worker.way = PackedVector2Array()
 
 
-func walk(seconds: float) -> void:
+func refresh_land() -> void:
+	rebuild()
+
+
+## A motor fails: somebody goes there.
+func handle(event: Dictionary) -> void:
+	if event["type"] != "trouble" or event["what"] != "motor" or event["stage"] != "begins":
+		return
+	var failing: Dictionary = _airport.sim.failing()
+	var ticks: float = Fields.number(failing, "until") - Fields.number(failing, "at")
+	_call_to(Fields.cell(event), ticks / Airport.TICKS_PER_SECOND)
+
+
+func move(moment: ViewMoment) -> void:
 	for worker: Walker in _workers:
-		if worker.follow(seconds):
-			worker.rest -= seconds
+		if worker.follow(moment.seconds):
+			worker.rest -= moment.seconds
 			if worker.rest <= 0.0:
 				_send(worker)
 		_groups[worker.look].set_instance_transform(worker.instance, worker.pose(0.0))
 
 
 ## The nearest one goes to a broken belt and stays there for a while.
-func call_to(cell: Vector2i, seconds: float) -> void:
+func _call_to(cell: Vector2i, seconds: float) -> void:
 	if _workers.is_empty() or Floors.of(cell) > 0:
 		return
 	var spot: Vector2 = _middle(cell)

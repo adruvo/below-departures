@@ -4,6 +4,7 @@ extends GdUnitTestSuite
 
 var _airport: Airport
 var _view: WorksView
+var _stage: ViewStage
 
 
 func before_test() -> void:
@@ -19,12 +20,13 @@ func _open(id: String) -> void:
 	_view = WorksView.new()
 	add_child(_view)
 	auto_free(_view)
-	_view.set_up(_airport, AirportLook.of(id))
+	_stage = ViewStage.of(_airport)
+	_view.set_up(_stage)
 
 
 func test_nothing_stands_before_it_is_bought() -> void:
 	_open("dune_gate")
-	_view.refresh()
+	_view.refresh_books()
 	assert_int(_view.get_child_count()).is_equal(0)
 	assert_bool(_view.is_shown("courtyard")).is_false()
 
@@ -32,10 +34,10 @@ func test_nothing_stands_before_it_is_bought() -> void:
 func test_what_was_bought_stands_once() -> void:
 	_open("dune_gate")
 	var monitor: Array[int] = [0]
-	_view.built.connect(func(_things: Array) -> void: monitor[0] += 1)
+	_stage.landmark_built.connect(func(_things: Array) -> void: monitor[0] += 1)
 	assert_str(_airport.order({"do": "build", "work": "courtyard"})).is_empty()
-	_view.refresh()
-	_view.refresh()
+	_view.refresh_books()
+	_view.refresh_books()
 	assert_bool(_view.is_shown("courtyard")).is_true()
 	assert_bool(_view.is_shown("tug_crew")).is_false()
 	assert_int(_view.get_child_count()).is_equal(1)
@@ -74,11 +76,13 @@ func test_the_carousel_turns_and_glows_at_night() -> void:
 	for node: Node in _view.find_children("*", "MeshInstance3D", true, false):
 		if (node as MeshInstance3D).mesh == ModelLibrary.building("works/carousel_ride"):
 			ride = node
-	_view.move(1.0)
+	var moment: ViewMoment = ViewMoment.new()
+	moment.seconds = 1.0
+	_view.move(moment)
 	assert_float(ride.rotation_degrees.y).is_equal_approx(14.0, 0.01)
 	var lamp: OmniLight3D = _view.find_children("*", "OmniLight3D", true, false)[0]
-	_view.show_day(1.0)
 	assert_bool(lamp.visible).is_false()
-	_view.show_day(0.0)
+	moment.day = 0.0
+	_view.move(moment)
 	assert_bool(lamp.visible).is_true()
 	assert_float(lamp.light_energy).is_greater(0.0)
