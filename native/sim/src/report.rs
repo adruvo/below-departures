@@ -26,6 +26,9 @@ pub struct Tally {
     pub special: BTreeSet<BagKind>,
     #[serde(default)]
     pub damages: Vec<Damage>,
+    /// When the player last changed the hall today.
+    #[serde(default)]
+    pub changed: Option<u32>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

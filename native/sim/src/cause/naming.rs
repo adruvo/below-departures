@@ -114,12 +114,15 @@ impl Map<'_> {
         });
         let (cell, ahead) =
             starts.filter(|(cell, _)| on_way(*cell)).min_by_key(|(cell, _)| *cell)?;
-        // Another belt runs into it from behind and goes straight on.
+        // Their belt comes straight towards the start, and another one lies across and goes on.
         let layout = &self.world.layout;
         let dir = layout.part_at(cell)?.spec.dir;
         let behind = layout.part_at(cell.step(dir.back())).map(|part| &part.spec);
         let is_other = |spec: &PartSpec| spec.kind.is_belt() && spec.dir == dir;
-        let crosses = dir != ahead && behind.is_some_and(is_other);
+        let comes = cell.step(ahead.back());
+        let is_ahead = layout.part_at(comes).is_some_and(|part| part.spec.dir == ahead);
+        let is_theirs = is_ahead && on_way(comes);
+        let crosses = is_theirs && dir != ahead && behind.is_some_and(is_other);
         Some((if crosses { Cause::NoCrossing } else { Cause::TurnedAway }, cell))
     }
 

@@ -193,6 +193,9 @@ impl World {
             _ => return,
         };
         self.history.record(direction, inverse);
+        if self.time == Time::Day {
+            self.note_mended();
+        }
     }
 
     fn edit(&mut self, plan: EditPlan) -> Command {

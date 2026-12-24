@@ -43,6 +43,11 @@ var _until_check: float = 0.0
 var _gone: Array[int] = []
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and _airport != null:
+		rebuild.call_deferred()
+
+
 func set_up(airport: Airport) -> void:
 	_airport = airport
 

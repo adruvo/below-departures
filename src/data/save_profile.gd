@@ -174,13 +174,19 @@ static func carried(data: Dictionary, airport: String) -> int:
 	return _int_of(_airport(data, airport).get("carried", 0))
 
 
+## The first of the airports that open this one.
+static func opener(airport: String) -> String:
+	return GameConfig.AIRPORTS[maxi(GameConfig.AIRPORTS.find(airport) - 2, 0)]
+
+
 ## The first airport is always open. Every finished one opens the next two, so that whoever is stuck
 ## at one can go to another.
 static func is_open(data: Dictionary, airport: String) -> bool:
 	var index: int = Edition.airports().find(airport)
 	if index <= 0:
 		return index == 0
-	var earlier: PackedStringArray = GameConfig.AIRPORTS.slice(maxi(index - 2, 0), index)
+	var first: int = GameConfig.AIRPORTS.find(opener(airport))
+	var earlier: PackedStringArray = GameConfig.AIRPORTS.slice(first, index)
 	return Array(earlier).any(func(id: String) -> bool: return is_finished(data, id))
 
 
