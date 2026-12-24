@@ -18,6 +18,7 @@ mod day;
 mod desks;
 pub mod edit;
 pub mod endless;
+pub mod evening;
 pub mod event;
 pub mod flight;
 pub mod flow;

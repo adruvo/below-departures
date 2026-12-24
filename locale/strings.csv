@@ -1053,3 +1053,94 @@ NEED_EARLY_BARE,"Bags from {first}, gate open from {gate}. Until then they have 
 HELP_SELL,"Or sell something, everything goes back for its full price: {name}, {count} of them, would bring {money}.","Alebo niečo predaj, všetko sa berie späť za plnú cenu: {name} ({count} ks) by ti vrátili {money}."
 CAUSE_MENDED,{flights} came by before you rebuilt this,{flights}: prišli ešte pred prestavbou
 REPAIR_MENDED,The hall as it stands now takes them to {gate}. Nothing left to do.,"Hala, ako stojí teraz, ich dovedie, kam treba ({gate}). Netreba nič robiť."
+WISH_WINDOW,Past the window,Popri okne
+WISH_WINDOW_SAYS,We would like to see them go by.,Radi by sme ich videli prejsť.
+WISH_WINDOW_RULE,Every bag crosses a window in the floor.,Každý kufor prejde ponad okno v podlahe.
+WISH_WALK,Walking pace,Krokom
+WISH_WALK_SAYS,"No running, please.",Prosíme nebehať.
+WISH_WALK_RULE,"No bag is ever on a fast belt, an express belt or a cart.","Žiaden kufor nejde po rýchlom ani expresnom páse, ani vozíkom."
+WISH_TOGETHER,All or nobody,Všetci alebo nikto
+WISH_TOGETHER_SAYS,We board together or not at all.,Nastupujeme spolu alebo vôbec.
+WISH_TOGETHER_RULE,The last bag is in the plane within {seconds} s of the first.,Posledný kufor je v lietadle do {seconds} s po prvom.
+WISH_NECK_AND_NECK,Neck and neck,Bok po boku
+WISH_NECK_AND_NECK_SAYS,Neither of us wants to be second.,Ani jeden z nás nechce byť druhý.
+WISH_NECK_AND_NECK_RULE,Both planes have {percent}% of their bags within {seconds} s of each other.,Obe lietadlá majú {percent} % kufrov najviac {seconds} s po sebe.
+WISH_NAP,A nap,Zdriemnutie
+WISH_NAP_SAYS,They get cross without it.,Bez neho sú nevrlé.
+WISH_NAP_RULE,{kind}: each of them stands on a warm grate for {seconds} s without a break.,{kind}: každý kus stojí {seconds} s bez prestávky na teplom rošte.
+WISH_PROMPT,From desk to wing,Od pultu ku krídlu
+WISH_PROMPT_SAYS,Is it there yet?,Už je to tam?
+WISH_PROMPT_RULE,Every bag is in its plane within {seconds} s of coming down.,"Každý kufor je v lietadle do {seconds} s, odkedy prišiel z haly."
+WISH_FIRST_IN,Heavy first,Najprv ťažké
+WISH_FIRST_IN_SAYS,The other way round it tips.,Naopak sa to prevráti.
+WISH_FIRST_IN_RULE,{kind}: {percent}% of them are in before anything else is loaded.,{kind}: {percent} % je dnu skôr ako čokoľvek iné.
+WISH_KID_GLOVES,Kid gloves,V rukavičkách
+WISH_KID_GLOVES_SAYS,It is older than you.,Je to staršie ako vy.
+WISH_KID_GLOVES_RULE_NEVER,"No arm pushes a bag, and none drops.",Žiaden kufor neposunie rameno a žiaden nespadne.
+WISH_KID_GLOVES_RULE_ONCE,"No bag is pushed more than once, and none drops.",Žiaden kufor neposunie rameno viac ako raz a žiaden nespadne.
+WISH_LAST_IN,"Last in, first out","Posledné dnu, prvé von"
+WISH_LAST_IN_SAYS,They come off first. So they go on last.,Vykladajú sa prvé. Tak sa nakladajú posledné.
+WISH_LAST_IN_RULE,{kind}: nothing else is among the last {percent}% loaded.,{kind}: medzi poslednými {percent} % v lietadle nie je nič iné.
+WISH_SILENCE,Not a sound,Ani hlások
+WISH_SILENCE_SAYS,You could hear a suitcase drop.,Bolo by počuť spadnúť kufor.
+WISH_SILENCE_RULE,From {from} to {to} the hall draws at most {percent}% of its usual power.,Od {from} do {to} hala odoberá najviac {percent} % bežného prúdu.
+WISH_THRIFTY,Hardly there,Skoro nič
+WISH_THRIFTY_SAYS,We pay by the kilowatt.,Platíme od kilowattu.
+WISH_THRIFTY_RULE,At most {most} units of power for each bag.,Na jeden kufor najviac {most} jednotiek prúdu.
+WISH_OFF_LIMITS,Not on the grass,Nevstupovať na trávnik
+WISH_OFF_LIMITS_SAYS,My sheep use that way.,Tadiaľ chodia moje ovce.
+WISH_OFF_LIMITS_RULE,Nothing stands on the marked floor all day.,Na vyznačenej podlahe celý deň nič nestojí.
+WISH_SPREAD,Never all of them,Nikdy všetky naraz
+WISH_SPREAD_SAYS,Do not ask.,Nepýtajte sa.
+WISH_SPREAD_RULE,No belt between hall and gate carries more than {percent}% of the bags.,Žiaden pás medzi halou a východom nevezie viac ako {percent} % kufrov.
+WISH_UPSTAIRS,Upstairs until it is time,"Hore, kým nepríde čas"
+WISH_UPSTAIRS_SAYS,It is damp down there.,Dole je vlhko.
+WISH_UPSTAIRS_RULE,No bag comes down before its gate opens.,"Žiaden kufor nejde dolu, kým sa neotvorí jeho východ."
+WISH_APART,Not with them,S nimi nie
+WISH_APART_SAYS,We do not share.,My sa nedelíme.
+WISH_APART_RULE,Never on one belt with a bag of {flights}.,"Nikdy na jednom páse s kuframi, ktoré letia tadiaľto: {flights}."
+WISH_APART_RULE_OWN,Bags of the two flights are never on one belt.,Kufre tých dvoch letov nie sú nikdy na jednom páse.
+WISH_LAP,A lap of honour,Čestné kolo
+WISH_LAP_SAYS,Once around. They like it.,Raz dokola. Majú to rady.
+WISH_LAP_RULE,Every bag rides once around on a sorter loop.,Každý kufor prejde raz dokola po triediacom okruhu.
+WISH_PAIRS,Left and right,Ľavá a pravá
+WISH_PAIRS_SAYS,One shoe is no use to anybody.,Jedna topánka nie je nikomu na nič.
+WISH_PAIRS_RULE,"{kind} and {other} take turns at the gate, at most {percent}% out of turn.","{kind} a {other} sa pri východe striedajú, mimo poradia najviac {percent} %."
+WISH_RIDE,A ride on the cart,Jazda na vozíku
+WISH_RIDE_SAYS,We were promised a ride.,Sľúbili nám jazdu.
+WISH_RIDE_RULE,Every bag rides {fields} fields on one cart.,Každý kufor prejde na jednom vozíku {fields} polí.
+WISH_NEVER_STILL,Never still,Nikdy nestáť
+WISH_NEVER_STILL_SAYS,It curdles.,Zrazí sa to.
+WISH_NEVER_STILL_RULE,No bag stands for more than {seconds} s at a time.,Žiaden kufor nestojí dlhšie ako {seconds} s v kuse.
+WISH_COUNT,{kept} of {all},{kept} z {all}
+WISH_AMOUNT,"{kept}, at most {all}","{kept}, najviac {all}"
+WISH_KEPT,Just as they wished,Presne podľa želania
+WISH_BROKEN,Not as they wished,Nie podľa želania
+WISH_TOO_FEW,Too many bags stayed below to judge the wish,"Dole ostalo priveľa kufrov, želanie sa nedá posúdiť"
+SLIP_NO_GLASS,{bag} saw no window. No belt runs over one.,{bag}: bez okna. Ponad žiadne nevedie pás.
+SLIP_OFF_GLASS,{bag} took a way without a window.,{bag}: táto cesta nevedie ponad okno.
+SLIP_RAN,{bag} was on a fast belt.,{bag}: odtiaľto ide pás prirýchlo.
+SLIP_CARTED,{bag} rode on a cart.,{bag}: ďalej sa išlo vozíkom.
+SLIP_SCATTERED,{bag} was in {count} s after the first.,{bag}: v lietadle {count} s po prvom.
+SLIP_BEHIND,The second plane had its share {count} s after the first.,Druhé lietadlo malo svoj diel {count} s po prvom.
+SLIP_NEVER_FULL,One of the two planes left with {count}% of its bags.,Jedno z lietadiel odletelo s {count} % kufrov.
+SLIP_NO_NAP,{bag} never stood on a warm grate.,{bag}: ani chvíľa na teplom rošte.
+SLIP_SHORT_NAP,{bag} slept for {count} s only.,{bag}: spánok len {count} s.
+SLIP_HELD_UP,{bag} was under way for {count} s and stood here the longest.,"{bag}: na ceste {count} s, najdlhšie státie bolo tu."
+SLIP_LONG_WAY,"{bag} was under way for {count} s. Nothing held it up, the way is too long.","{bag}: na ceste {count} s. Nič nezdržalo, cesta je pridlhá."
+SLIP_OUT_OF_ORDER,{bag} was loaded when only {count}% of the first were in.,"{bag}: naložené, keď z prvých bolo dnu len {count} %."
+SLIP_NOT_LAST,{bag} was loaded among the last.,{bag}: naložené medzi poslednými.
+SLIP_OUT_OF_TURN,"{bag} was the first out of turn, {count}% were.","{bag}: prvý kus mimo poradia, spolu {count} %."
+SLIP_PUSHED_AGAIN,An arm pushed {bag} once too often.,{bag}: o jedno postrčenie ramenom viac.
+SLIP_DROPPED,{bag} fell.,{bag}: tu to spadlo.
+SLIP_LOUD,"The hall drew {count}% of its usual power, most of it here.","Hala odoberala {count} % bežného prúdu, najviac tu."
+SLIP_HUNGRY,"{count} units of power for each bag, most of them here.","Na jeden kufor {count} jednotiek prúdu, najviac tu."
+SLIP_BUILT_OVER,Something stands on the marked floor here.,Na vyznačenej podlahe tu niečo stojí.
+SLIP_CROWDED,This belt carried {count}% of the bags.,Tento pás viezol {count} % kufrov.
+SLIP_DOWN_EARLY,{bag} came down {count} s before its gate opened.,{bag}: dolu {count} s pred otvorením východu.
+SLIP_SHARED,{bag} was on one belt with one of theirs.,{bag}: na jednom páse s cudzím kufrom.
+SLIP_NO_LOOP,{bag} was never on a loop.,{bag}: ani raz na okruhu.
+SLIP_HALF_ROUND,{bag} left the loop before it was once around.,{bag}: z okruhu von skôr ako po celom kole.
+SLIP_NO_CART,{bag} never rode on a cart.,{bag}: ani raz na vozíku.
+SLIP_SHORT_RIDE,{bag} rode {count} fields at most.,{bag}: najdlhšia jazda mala {count} polí.
+SLIP_STOOD,{bag} stood for {count} s.,{bag}: státie {count} s.

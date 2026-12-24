@@ -1,0 +1,253 @@
+//! Evenings as content: `content/evenings/<airport>.json` has the hand of an airport, one card for each
+//! evening. A card has a headline, what the hands will do, and a letter with the contracts that are
+//! signed. [`check`] finds what is wrong with a hand, [`deal`] puts it in an order for one career,
+//! [`diary`] says what comes tonight. Nothing here touches a world: whoever plays a calendar takes the
+//! [`Calendar::content`] of an evening and signs what the letter says.
+
+use std::collections::BTreeMap;
+
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+
+use crate::content::{Content, FlightDef, Names};
+use crate::grid::Area;
+use crate::part::PartKind;
+use crate::wish::Wish;
+
+mod check;
+pub mod deal;
+pub mod diary;
+
+/// What kind of evening it is, in one word above the card.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Headline {
+    /// The first evening of an airport.
+    Open,
+    /// Somebody has a wish.
+    Client,
+    /// Something new to build with.
+    Part,
+    /// Two people want one slot.
+    Crossroads,
+    /// Something happens tomorrow, and it is known tonight.
+    News,
+    Story,
+    /// Somebody comes for one day.
+    Guest,
+    /// Something is forbidden for a day.
+    Rule,
+    Breather,
+    Reunion,
+    /// The last evening: the goal is within reach.
+    Finale,
+}
+
+/// What the player does with the machine.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Hands {
+    Lay,
+    Detour,
+    Hold,
+    Slow,
+    Gather,
+    Split,
+    Trace,
+    Strengthen,
+    Screen,
+    Repair,
+    Hurry,
+    Sort,
+    Reroute,
+    Separate,
+    Pairs,
+    Shape,
+}
+
+/// The hours of a flight from this evening on, where they are not those of the airport.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Hours {
+    pub checkin: Option<(u32, u32)>,
+    pub open: Option<u32>,
+    pub close: Option<u32>,
+    pub bags: Option<u32>,
+    pub stand: Option<u8>,
+    pub hall: Option<u8>,
+}
+
+/// One of two people who want the same slot. Whoever is refused flies from somewhere else.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Person {
+    pub id: String,
+    pub wish: Wish,
+    #[serde(default)]
+    pub hours: BTreeMap<String, Hours>,
+}
+
+/// What is signed on an evening.
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Letter {
+    pub contracts: Vec<String>,
+    /// Wishes by contract.
+    #[serde(default)]
+    pub wishes: BTreeMap<String, Wish>,
+    /// Hours by flight.
+    #[serde(default)]
+    pub hours: BTreeMap<String, Hours>,
+    /// The first contract is for one of these two.
+    #[serde(default)]
+    pub people: Vec<Person>,
+}
+
+/// What is otherwise on the one day after an evening.
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DayRules {
+    /// Ground that is roped off: nothing may stand there.
+    #[serde(default)]
+    pub ropes: Vec<Area>,
+    /// Parts that do not run.
+    #[serde(default)]
+    pub rests: Vec<PartKind>,
+    #[serde(default)]
+    pub sooner: Option<Sooner>,
+}
+
+/// Gates that open after this second open and close so many seconds sooner.
+#[derive(Clone, Copy, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Sooner {
+    pub after: u32,
+    pub seconds: u32,
+}
+
+/// A card. The name of its texts is its `id`: `EVENING_FIRST_BELT`, `EVENING_FIRST_BELT_TEXT`.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Evening {
+    pub id: String,
+    pub headline: Headline,
+    pub hands: Vec<Hands>,
+    /// It keeps its place in every career.
+    #[serde(default)]
+    pub pinned: bool,
+    /// A reserve card has none: it takes over the letter of the card it comes for.
+    #[serde(default)]
+    pub letter: Letter,
+    /// Planes that come for this one day.
+    #[serde(default)]
+    pub guests: Vec<FlightDef>,
+    /// What happens on the day after it, by the names of `content/incidents.json`.
+    #[serde(default)]
+    pub incidents: Vec<String>,
+    #[serde(default)]
+    pub day: DayRules,
+    /// Minutes for plan, day and report, as the author thinks.
+    pub minutes: u32,
+}
+
+/// The hand of an airport.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Calendar {
+    pub airport: String,
+    /// Bags that fly on the day of the goal. No day has more than [`deal::ROOM`] percent of that.
+    pub load: u32,
+    /// Bags above which somebody leaves, for every evening but the last. So the farewells do not all fall on
+    /// the end.
+    pub rooms: Vec<u32>,
+    /// Contracts whose airlines leave in peace when there is no more room, the first ones first.
+    pub farewells: Vec<String>,
+    pub evenings: Vec<Evening>,
+    /// Cards that may come in place of one that is not pinned.
+    #[serde(default)]
+    pub reserve: Vec<Evening>,
+}
+
+impl Calendar {
+    /// Reads a calendar for the airport of `content` and refuses one with a mistake in it.
+    pub fn read(text: &str, content: &Content) -> Result<Self, String> {
+        let id = &content.airport.id;
+        let fail = |why: String| format!("evenings/{id}.json: {why}");
+        let mut file: Value = serde_json::from_str(text).map_err(|why| fail(why.to_string()))?;
+        Names::of(&content.airport).number(&mut file).map_err(fail)?;
+        let calendar: Self = serde_json::from_value(file).map_err(|why| fail(why.to_string()))?;
+        let problems = calendar.check(content);
+        if problems.is_empty() { Ok(calendar) } else { Err(fail(problems.join("\n"))) }
+    }
+
+    pub fn card(&self, id: &str) -> Option<&Evening> {
+        self.evenings.iter().chain(&self.reserve).find(|evening| evening.id == id)
+    }
+
+    /// Contracts that have to be fulfilled once: all but two.
+    pub fn goal(&self) -> usize {
+        let contracts = self.evenings.iter().map(|evening| evening.letter.contracts.len());
+        contracts.sum::<usize>().saturating_sub(SPARE)
+    }
+}
+
+/// Seconds that the last bag has at least where a plane leaves sooner.
+const WAY: u32 = 20;
+/// So many contracts may stay open.
+const SPARE: usize = 2;
+
+impl Letter {
+    /// Writes the wishes and hours of this letter into the airport. `person` is who was chosen where two
+    /// people asked.
+    pub fn write_into(&self, content: &mut Content, person: Option<&str>) {
+        let person = self.people.iter().find(|one| Some(one.id.as_str()) == person);
+        let hours = self.hours.iter().chain(person.iter().flat_map(|person| &person.hours));
+        for (code, hours) in hours {
+            let flight = content.airport.flights.iter_mut().find(|flight| flight.code == *code);
+            flight.into_iter().for_each(|flight| hours.write_into(flight));
+        }
+        let first = self.contracts.first().zip(person).map(|(first, person)| (first, &person.wish));
+        for (id, wish) in self.wishes.iter().chain(first) {
+            let airport = &mut content.airport;
+            let contract = airport.contracts.iter_mut().find(|contract| contract.id == *id);
+            let Some(contract) = contract else { continue };
+            contract.wish = Some(wish.clone());
+            // Whoever wants something of the way knows the gate in the morning.
+            let flights = airport.flights.iter_mut();
+            let mine = flights.filter(|flight| contract.flights.contains(&flight.code));
+            mine.for_each(|flight| flight.announce = None);
+        }
+    }
+}
+
+impl DayRules {
+    /// Writes them into the airport of this one day. Whoever has parts on roped ground has to move them.
+    pub fn write_into(&self, content: &mut Content) {
+        let airport = &mut content.airport;
+        airport.solid.extend(&self.ropes);
+        airport.parts.retain(|part| !self.rests.contains(part));
+        airport.unlocks.iter_mut().for_each(|unlock| {
+            unlock.parts.retain(|part| !self.rests.contains(part));
+        });
+        let Some(sooner) = self.sooner else { return };
+        for flight in airport.flights.iter_mut().filter(|flight| flight.open > sooner.after) {
+            flight.open -= sooner.seconds;
+            flight.close -= sooner.seconds;
+            flight.checkin.1 = flight.checkin.1.min(flight.close - WAY);
+        }
+    }
+}
+
+impl Hours {
+    pub fn write_into(&self, flight: &mut FlightDef) {
+        fn write<T: Copy>(value: &mut T, new: Option<T>) {
+            *value = new.unwrap_or(*value);
+        }
+        write(&mut flight.checkin, self.checkin);
+        write(&mut flight.open, self.open);
+        write(&mut flight.close, self.close);
+        write(&mut flight.bags, self.bags);
+        write(&mut flight.stand, self.stand);
+        write(&mut flight.source, self.hall);
+    }
+}
