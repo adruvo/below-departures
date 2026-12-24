@@ -1,6 +1,7 @@
 //! Two belts that meet and do not do what the player meant: the advice has to know on which of them the
 //! lost bags came.
 
+use sim::Command;
 use sim::cause::Cause;
 use sim::grid::{Cell, Dir};
 use sim::part::PartKind;
@@ -41,4 +42,16 @@ fn bags_that_came_before_the_repair_are_no_advice_for_tomorrow() {
         report.damages
     );
     assert!(!matches!(report.tip, Some(Tip::Loss { .. })), "{:?}", report.tip);
+}
+
+/// The long belt bent up to gate 1: what is left of it still ends at the door of gate 2.
+#[test]
+fn a_belt_that_was_bent_away_leaves_the_other_gate_without_one() {
+    let mut table = Table::new(content("puddleton"));
+    let gg = table.world.content.flight_id("GG").unwrap();
+    table.world.apply(Command::Edit { remove: vec![Cell::new(8, 5)], place: vec![] }).unwrap();
+    table.place(vec![at(PartKind::Belt, 8, 5, Dir::North)]);
+    let faults = table.world.faults();
+    let fault = faults.iter().find(|fault| fault.flights.contains(&gg)).unwrap();
+    assert_eq!((fault.cause, fault.cell), (Cause::TurnedAway, Cell::new(8, 5)), "{faults:?}");
 }
