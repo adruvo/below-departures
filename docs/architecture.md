@@ -139,9 +139,13 @@ in a thread of its own.
   in saturation, because the bags are the color there. Strong color goes high up, outside or into small
   things.
 - `FloorMarksView` lays on that floor what years left there, from `marks` in the look: worn `ways`, painted
-  `zones` with a word from the string table (sorting, storage, early bags) and `skylights`. One MultiMesh
+  `zones` with a word from the string table (sorting, storage, early bags). One MultiMesh
   with a shader that multiplies, so that lamps and shadows work below it; only on land of the player,
   and gone in the overlays.
+- `RoofLight` is the daylight of the hall: a share of the open light, and sun through the windows of a roof that
+  is not drawn. It sets global shader values once a frame, the include `roof_light.gdshaderinc` does the rest
+  with one look into a picture that repeats. `hall_of` is a map of the hall, one texel a field: where something
+  stands, and where there is a roof.
 - `CourtView` is the yard some halls go around (`court` in the content of the airport: fields that are never
   for sale). It has a ground of its own one step lower, things that stand there from the first day
   (`court_things` in the look), guests who stroll, and room for the landmarks. `LandForSaleView` fences the

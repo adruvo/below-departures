@@ -88,7 +88,9 @@ floor of the last day. With `KEEP=<folder>` in the environment `career` writes e
 example `airport=alpine_halt day=4 seconds=trouble+8`, eight seconds into the trouble of that day. All
 options are in `tools/shot.gd`. `day=0` is the first look before anything is built; `frames=600` also
 prints the times of script, frame and GPU, triangles and draw calls of that view, to compare two states of
-the code; `pixels=3686400` measures them with as many pixels as a 2560x1440 screen has. Days end when the
+the code; `pixels=3686400` measures them with as many pixels as a 2560x1440 screen has. `mask=FILE`
+takes the same moment again with every bag in one plain colour, and `python tools/bag_light.py MASK BEFORE
+AFTER` says how bright the bags are in two pictures of it. Days end when the
 last plane has left, so `seconds` has to lie before that.
 
 ## Picture, speed

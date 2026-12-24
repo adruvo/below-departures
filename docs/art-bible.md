@@ -58,7 +58,7 @@ without their yellow first, then tones found by search that stay apart in all fo
 Ink on a flight plate is ACCENT_TEXT when the colour's luminance is above 0.45, else TEXT
 (`FlightColors.ink_on`).
 
-An unread bag carries a white tag with black bars and a pale strap, a pattern that no flight has.
+An unread bag carries a grey tag with a question mark and a pale strap, a pattern that no flight has.
 The reader replaces it with the flight colour and the symbol.
 
 ### Bags (art/blender/bags.py, src/game/view/shaders/bag.gdshaderinc)
@@ -73,7 +73,7 @@ States on a bag. Every signal colour has one meaning:
 | State | Look |
 | --- | --- |
 | cannot reach its gate any more | the whole bag glows ALARM red and pulses; strap and tag keep the flight |
-| suspicious | glows SUSPECT magenta |
+| held (suspicious) | glows SUSPECT magenta, two tapes in black and white around it |
 | trouble (a bag that rattles) | pale blink, shakes a little |
 | priority | black and white chequered rim around the tag |
 | late overlay | ALARM red, bag 35% larger |
@@ -122,16 +122,16 @@ Late ff3f24, hurry warm white.
 
 ### Airports (content/looks/*.json)
 
-| Airport | Floor low / high | Bare floor | Gloss | Sun noon / low | Pit lamps, pool night / noon |
-| --- | --- | --- | --- | --- | --- |
-| puddleton | 68696a / 8b8983 | 534e4a / 746d66 | 0.7 | fffbf3 / ffcf9e | ffc27a, 2.4 / 2.2 |
-| alpine_halt | 565c64 / 7a7f84 | 6b5240 / 8e6f55 | 0.35 | eaf3ff / ffc7a6 | ffd39c, 2.2 / 2.0 |
-| costa_mirage | a08a6c / bfa882 | a58f6c / c5ae87 | 0.6 | fff3dc / ffcb9a | ffdcac, 2.1 / 1.6 |
-| old_harbour | 4a4b50 / 6c6a69 | 4b4038 / 6c5a4d | 0.95 | eef0ee / ffbe8a | ffcf96, 2.3 / 2.2 |
-| fogmoor | 6f6454 / a3957a | 4f4130 / 6f6046 | 0.95 | f3f1e6 / ffa92e | ffd29a, 2.2 / 2.4 |
-| dune_gate | 5f5446 / 857662 | a58b60 / c2a878 | 0.75 | fff6e4 / ffa566 | ffd6a0, 2.3 / 1.5 |
-| aurora_north | 87827b / b1aba1 | 9fb4c4 / dbe7ef | 0.55 | ffd093 / ff8f4a | ffdcb4, 2.1 / 1.7 |
-| meridian | 4a505c / 686d79 | 5c5852 / 7d776e | 0.9 | fffaf0 / ffc58f | ffe6c6, 2.0 / 1.2 |
+| Airport | Floor low / high | Bare floor | Gloss | Sun noon / low | Pit lamps, pool night / noon | Roof, shade / window |
+| --- | --- | --- | --- | --- | --- | --- |
+| puddleton | 69706a / 989c8e | 534e4a / 746d66 | 0.7 | fffbf3 / ffcf9e | ffc27a, 2.4 / 2.2 | sheds, 0.58 / 1.7 |
+| alpine_halt | 565c64 / 7a7f84 | 6b5240 / 8e6f55 | 0.35 | eaf3ff / ffc7a6 | ffd39c, 2.2 / 2.0 | dormers, 0.7 / 2.6 |
+| costa_mirage | a7a59e / cfcbc0 | a58f6c / c5ae87 | 0.6 | fff3dc / ffcb9a | ffdcac, 2.1 / 1.6 | blinds, 0.6 / 1.1 |
+| old_harbour | 4a4b50 / 6c6a69 | 4b4038 / 6c5a4d | 0.95 | eef0ee / ffbe8a | ffcf96, 2.3 / 2.2 | portholes, 0.74 / 2.0 |
+| fogmoor | 69695f / 97947f | 4f4130 / 6f6046 | 0.95 | f3f1e6 / ffa92e | ffd29a, 2.2 / 2.4 | nave, 0.64 / 1.6 |
+| dune_gate | 6e675d / 9b9182 | a58b60 / c2a878 | 0.75 | fff6e4 / ffa566 | ffd6a0, 2.3 / 1.5 | lattice, 0.5 / 1.5 |
+| aurora_north | 6f7d87 / 9aa8b0 | 9fb4c4 / dbe7ef | 0.55 | ffd093 / ff8f4a | ffdcb4, 2.1 / 1.7 | low_sun, 0.56 / 2.7 |
+| meridian | 4a505c / 686d79 | 5c5852 / 7d776e | 0.9 | fffaf0 / ffc58f | ffe6c6, 2.0 / 1.2 | arches, 0.5 / 2.0 |
 
 Land, table, sky and scenery are in the same files. The floor is low in chroma everywhere: warm or
 cold, never coloured, so that bags stand out on it.
@@ -161,7 +161,8 @@ lost and found), packed into an 8 x 4 atlas `assets/textures/symbols.png` (1024 
 
 Colour-safe mode (`Settings > Colour-safe palette`, off by default) swaps flight colours to the
 SAFE set and turns positive/negative into blue/orange. Signals do not need it: late glows and pulses,
-suspicious glows without a pulse, priority is a pattern, a jam has a plate with a picture.
+held bags wear a tape in black and white, unread ones a grey tag with a question mark, priority is a
+chequered rim, a jam has a plate with a picture.
 
 ## Shape language
 
@@ -187,7 +188,8 @@ Owned by `src/game/view/day_light.gd`; one `WorldEnvironment` built in code, no 
 
 - Renderer Forward+, `project.godot`: MSAA 3D default 4x, directional shadow atlas 4096, soft shadow
   filter quality 3, ambient occlusion quality 2.
-- Tone mapping AgX, exposure 1.12. Adjustments on: contrast 1.06, saturation 1.16.
+- Tone mapping AgX, exposure 1.12. Adjustments on: contrast 1.06, saturation 1.2, and a split
+  tone (`SPLIT_TONE`): shadows a little cool, lights a little warm.
 - Glow on: intensity 0.55, bloom 0.04, HDR threshold 1.1.
 - Sky: shader `sky.gdshader`, radiance 128, ambient light from the sky. Below the horizon the sky
   draws a flat "table" (table_day by day, linear 0.012, 0.016, 0.03 at night) the model stands on.
@@ -197,6 +199,18 @@ Owned by `src/game/view/day_light.gd`; one `WorldEnvironment` built in code, no 
   look, moon 809eff at night. Energy 0.2 at night up to the look's strength (Puddleton 1.5, Alpine
   1.3, Costa 1.75, Harbour 1.05), minus 45% in thick fog. Ambient energy 0.4 at night up to the
   look's shade (0.6 to 0.78).
+- The hall lies below (`roof_light.gd`, `roof_light.gdshaderinc`, group `roof` of a look): by day floor,
+  machines and furniture get `dim` times the light, in the colour `shade`, and `sun` more in the colour
+  `window` where the sun falls through a roof that is never drawn. The windows of a roof are one picture that
+  repeats (`art/light/roofs.py` -> `assets/textures/roofs`), another one for every airport, so that each can
+  be told by the light on its floor alone. With `lamps` the lamps go down by day. The light wanders with the
+  sun, it fades out from 2.4 up to the eaves at 4.6, and yards in the open have none of it. At night
+  nothing of this is there.
+- Bags are never darker than they would be in the open: they keep all of the lamps and get `bags` times the
+  light, never less than 1 (`roof_light_test.gd`). `tools/bag_light.py` measures it on the bags of a picture.
+  Darker floors are a means to let bags stand out, not a style: sunny airports reach it with pale stone, cool
+  shade and patches of sun, not with brown.
+- Floors get darker under and beside what stands on them (`contact`), from a map with one texel a field.
 - Shadow distance: twice the camera distance, in steps of 20, capped by quality at 80, 120, 160.
 - SSAO: radius 0.7, intensity 2.6, light affect 0.15; on for Medium and High while the camera is
   nearer than 200 tiles.

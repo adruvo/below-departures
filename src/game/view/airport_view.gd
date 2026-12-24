@@ -80,6 +80,7 @@ var _layers: Array[ViewLayer] = [
 	TroubleView.new(),
 	TunnelView.new(),
 	CupView.new(),
+	RoofLight.new(),
 ]
 
 @onready var rig: CameraRig = $CameraRig
@@ -188,6 +189,7 @@ func advance(delta: float) -> void:
 	_moment.floor = floor
 	_moment.day = _light.day
 	_moment.dusk = _light.dusk
+	_moment.sun_way = _light.sun_way()
 	_moment.is_foggy = is_foggy
 	for layer: ViewLayer in _layers:
 		layer.move(_moment)
