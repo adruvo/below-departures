@@ -198,6 +198,11 @@ func cell_of_sign(at: Vector2) -> Vector2i:
 	return floating.cell_at(at, rig.camera, rig.current_distance(), _floating_groups())
 
 
+## The sign itself, null where there is none.
+func sign_at(at: Vector2) -> FloatingSign:
+	return floating.sign_at(at, rig.camera, rig.current_distance(), _floating_groups())
+
+
 func _floating_groups() -> Array[Array]:
 	return [jams.shown(floor), mishaps.shown(), faults.shown(floor), signs.shown()]
 

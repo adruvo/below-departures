@@ -1,13 +1,16 @@
 class_name RuleSign
 extends FloatingSign
-## Sign above a diverter: which bags leave here. Colored plates with the symbols of flights, or a
+## Sign above a diverter: which bags leave here. Colored plates with the codes of flights, or a
 ## short word for other rules. Grows with the distance, so that it stays readable.
 
 const HEIGHT: float = 1.55
 const PLATE: float = 0.62
 const PLATE_WITH_CODE: float = 1.2
 const CODE: float = 0.4
-const MOST_PLATES: int = 3
+## Several flights: only their codes, in rows, so that hardly any sign has to leave one out.
+const SHORT_PLATE: Vector2 = Vector2(0.94, 0.5)
+const A_ROW: int = 3
+const MOST_PLATES: int = 6
 const MARGIN: float = 0.06
 const WORD: float = 0.34
 const WORD_PLATE: float = 0.5
@@ -33,32 +36,51 @@ static func create(airport: Airport, rule: Dictionary, at: Vector3) -> RuleSign:
 	return sign
 
 
-## One flight has room for its code. Of several there are only the symbols.
+## One flight has room for its symbol as well.
 func _add_flights(airport: Airport, flights: Array, except: bool) -> void:
-	var count: int = mini(flights.size(), MOST_PLATES)
-	var width: float = PLATE_WITH_CODE if flights.size() == 1 else PLATE
-	for index: int in count:
-		var flight: int = flights[index]
-		var x: float = (index - (count - 1) * 0.5) * (width + MARGIN)
-		var color: Color = airport.flight_color(flight)
-		var ink: Color = FlightColors.ink_on(color)
-		SignParts.plate(self, x, Vector2(width, PLATE), color)
-		var picture: Vector3 = Vector3(x, 0.0, 0.012)
-		if flights.size() == 1:
-			picture.x -= (width - PLATE) * 0.5
-			var code: String = str(airport.flight_defs[flight]["code"])
-			SignParts.words(self, code, Vector3(PLATE * 0.5 - 0.04, -0.03, 0.012), CODE, ink)
-		SignParts.picture(
-			self, Symbols.of(airport.flight_symbol(flight)), picture, PLATE * 0.86, ink
-		)
-	extent = Vector2(count * (width + MARGIN), PLATE)
-	if flights.size() > MOST_PLATES:
-		var more: Vector3 = Vector3(extent.x * 0.5 + 0.32, 0.0, 0.012)
-		SignParts.words(self, "+%d" % (flights.size() - MOST_PLATES), more, 0.4, Palette.TEXT)
-		# The number stands on the right only, and the box is around the middle.
-		extent.x += 1.1
+	if flights.size() == 1:
+		var flight: int = flights[0]
+		_add_flight(airport, flight)
+	else:
+		_add_codes(airport, flights)
 	if except:
-		_strike(count * (width + MARGIN))
+		_strike(extent.x)
+
+
+func _add_flight(airport: Airport, flight: int) -> void:
+	var color: Color = airport.flight_color(flight)
+	var ink: Color = FlightColors.ink_on(color)
+	SignParts.plate(self, 0.0, Vector2(PLATE_WITH_CODE, PLATE), color)
+	var picture: Vector3 = Vector3((PLATE - PLATE_WITH_CODE) * 0.5, 0.0, 0.012)
+	var code: String = str(airport.flight_defs[flight]["code"])
+	SignParts.words(self, code, Vector3(PLATE * 0.5 - 0.04, -0.03, 0.012), CODE, ink)
+	SignParts.picture(self, Symbols.of(airport.flight_symbol(flight)), picture, PLATE * 0.86, ink)
+	extent = Vector2(PLATE_WITH_CODE + MARGIN, PLATE)
+
+
+func _add_codes(airport: Airport, flights: Array) -> void:
+	# The last plate counts those that found no room.
+	var shown: int = MOST_PLATES if flights.size() <= MOST_PLATES else MOST_PLATES - 1
+	var count: int = mini(flights.size(), MOST_PLATES)
+	var columns: int = mini(count, A_ROW)
+	var rows: int = ceili(float(count) / A_ROW)
+	var step: Vector2 = SHORT_PLATE + Vector2.ONE * MARGIN
+	for index: int in count:
+		var place: Vector2 = Vector2(index % A_ROW, index / A_ROW)
+		place -= Vector2(columns - 1, rows - 1) * 0.5
+		var text: String = "+%d" % (flights.size() - shown)
+		var color: Color = WORD_GROUND
+		var ink: Color = Palette.TEXT
+		if index < shown:
+			var flight: int = flights[index]
+			text = str(airport.flight_defs[flight]["code"])
+			color = airport.flight_color(flight)
+			ink = FlightColors.ink_on(color)
+		var plate: MeshInstance3D = SignParts.plate(self, place.x * step.x, SHORT_PLATE, color)
+		plate.position.y = -place.y * step.y
+		var middle: Vector3 = Vector3(place.x * step.x, -place.y * step.y - 0.03, 0.012)
+		SignParts.words(self, text, middle, CODE, ink)
+	extent = Vector2(columns, rows) * step
 
 
 ## A red bar through the sign: everything except these.

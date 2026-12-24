@@ -49,6 +49,8 @@ var stop: String = ""
 ## Old belts that would lead somewhere else afterwards.
 var turns: Array[Vector2i] = []
 var cost: int = 0
+## The sign under the pointer, null when there is none or something is in the hand.
+var sign: FloatingSign
 ## Whether a new diverter gets the rule that follows from where it leads.
 var fills_rules: bool = true
 
@@ -150,6 +152,18 @@ func point_at(new_cell: Vector2i) -> void:
 	if is_dragging:
 		_trail.append(cell)
 	_plan()
+
+
+## The pointer rests on a sign: it says all it knows, and one sees which machine it means.
+func read_sign(new_sign: FloatingSign) -> void:
+	if new_sign != sign:
+		sign = new_sign
+		changed.emit()
+
+
+## The part the pointer speaks about: the one a sign stands for, else the one below it.
+func meant_cell() -> Vector2i:
+	return sign.stands_for if is_instance_valid(sign) else cell
 
 
 func press() -> void:

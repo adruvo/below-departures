@@ -1,7 +1,8 @@
 class_name CursorLabel
 extends PanelContainer
 ## Follows the pointer while something is planned: price, or why it cannot be built. With empty
-## hands it says what is wrong with the part below. Over a panel it says nothing.
+## hands it says what is wrong with the part below, or which bags leave there. Over a panel it says
+## nothing.
 
 ## How long an answer stays.
 const SAY_SECONDS: float = 2.0
@@ -74,10 +75,13 @@ func _reason(problem: String) -> String:
 
 
 func _show_fault() -> void:
-	var fault: Dictionary = _airport.fault_at(_tool.cell)
-	visible = not fault.is_empty() or _say_left > 0.0
+	var fault: Dictionary = _airport.fault_at(_tool.meant_cell())
+	var rule: Dictionary = RuleText.rule_of(_airport.sim.part_at(_tool.meant_cell()))
+	visible = _say_left > 0.0
 	if not fault.is_empty():
 		_show(CauseText.title(_airport, fault), Palette.ACCENT)
+	elif not rule.is_empty():
+		_show(RuleText.in_lines(_airport, rule), Palette.TEXT)
 
 
 func _process(delta: float) -> void:

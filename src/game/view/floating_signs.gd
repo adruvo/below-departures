@@ -47,12 +47,18 @@ func _comes_and_goes(group: Array) -> bool:
 
 ## The part that the sign at a point of the screen stands for. Alarms are asked first.
 func cell_at(at: Vector2, camera: Camera3D, distance: float, groups: Array[Array]) -> Vector2i:
+	var sign: FloatingSign = sign_at(at, camera, distance, groups)
+	return FloatingSign.NOTHING if sign == null else sign.stands_for
+
+
+## The sign at a point of the screen that stands for a part, null where there is none.
+func sign_at(at: Vector2, camera: Camera3D, distance: float, groups: Array[Array]) -> FloatingSign:
 	for group: Array in groups:
 		for sign: FloatingSign in group:
 			var is_there: bool = sign.visible and sign.stands_for != FloatingSign.NOTHING
 			if is_there and sign.shown_box(camera, distance).has_point(at):
-				return sign.stands_for
-	return FloatingSign.NOTHING
+				return sign
+	return null
 
 
 func arrange(camera: Camera3D, distance: float, groups: Array[Array]) -> void:

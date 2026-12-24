@@ -13,6 +13,7 @@ var _selection: Marker = Marker.new()
 ## Over old belts that would lead somewhere else.
 var _turned: Array[Marker] = []
 var _speeds: SpeedFrames = SpeedFrames.new()
+var _line: SignLine = SignLine.new()
 
 
 func set_up(tool: BuildTool, view: AirportView) -> void:
@@ -21,6 +22,7 @@ func set_up(tool: BuildTool, view: AirportView) -> void:
 	add_child(_pointer)
 	add_child(_selection)
 	add_child(_speeds)
+	add_child(_line)
 	tool.changed.connect(_refresh)
 	view.airport.machine_changed.connect(_show_speeds)
 	view.floor_changed.connect(func(_floor: int) -> void: _show_speeds())
@@ -44,6 +46,7 @@ func _refresh() -> void:
 	else:
 		_pointer.show_over(Rect2i(_tool.cell, Vector2i.ONE), POINTER)
 	_show_turned()
+	_line.lead(_tool.sign)
 	if _speeds.visible != _lays_belts():
 		_show_speeds()
 
