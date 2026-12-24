@@ -110,6 +110,12 @@ func set_interface_volume(value: float) -> void:
 	_changed(&"interface_volume")
 
 
+func set_announcement_volume(value: float) -> void:
+	data.announcement_volume = clampf(value, 0.0, 1.0)
+	_apply_audio()
+	_changed(&"announcement_volume")
+
+
 func set_mono(enabled: bool) -> void:
 	data.mono = enabled
 	_apply_audio()
@@ -229,6 +235,7 @@ func _apply_audio() -> void:
 	SoundBuses.set_volume(SoundBuses.MACHINE, data.machine_volume)
 	SoundBuses.set_volume(SoundBuses.SIGNALS, data.signal_volume)
 	SoundBuses.set_volume(SoundBuses.INTERFACE, data.interface_volume)
+	SoundBuses.set_volume(SoundBuses.ANNOUNCEMENTS, data.announcement_volume)
 	SoundBuses.set_switch(SoundBuses.MONO, data.mono)
 	SoundBuses.set_switch(SoundBuses.QUIET, data.quiet_nights)
 

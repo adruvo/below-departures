@@ -31,6 +31,7 @@ Python needs numpy and Pillow. The films are not in git; the pictures are, in `p
 | `make.py` | writes every picture |
 | `../tools/film.gd` | plays and films the takes, with a real pointer where something is built |
 | `cuts.py`, `trailer.py` | what is shown when, and the cutting |
+| `music/` | the music of the three films, from `art/audio/film.py` |
 
 ## Why this capsule
 
@@ -59,6 +60,32 @@ One frame in every second and both sides of every cut were looked at. Loudness b
 the picture; while the camera flies back over the racks, fine patterns flicker in up to an eighth of it.
 
 All takes were filmed twice: every mark lies on the same frame again, so the cuts stay right.
+
+These films still have the old music. When the picture is done, film the takes again and run `trailer.py`: it lays the new
+music under them.
+
+## The music and its cuts
+
+`python art/audio/film.py` plays "One Suitcase" once for every film into `music/`. 112 beats a minute, a bar is 2.143 s. It is
+written for these cuts, so a cut that moves needs its bar moved too. The trailer:
+
+| Bar | Second | Picture | Music |
+|---|---|---|---|
+| 1 | 0.0 | one suitcase | a piano alone asks, 6 5 2 |
+| 2 to 4.5 | 2.1 | eleven thousand more | the whole band |
+| 5.5 to 7.5 | 9.6 | the machine is built | marimba in eighths, a piano |
+| 8.5 | 16.1 | snow | zither |
+| 10 | 19.3 | summer | marimba |
+| 11.5 | 22.5 | two floors | accordion |
+| 13 | 25.7 | fog | glasses |
+| 14.5 | 28.9 | carts | thumb piano |
+| 16 to 16.5 | 32.1 | one fuse, the lights go out at 33.2 | the band breaks off at 33.2 |
+| 17.5 to 20 | 35.4 | who lost the bag, and why | a piano alone, then harp and bass |
+| 21 to 22 | 42.9 | the racks | marimba, then drums that rise |
+| 23 | 47.1 | the goal | gong, vibraphone and chimes ask together |
+| 24 to 25.5 | 49.3 | the hall, the name | they answer, and ring out |
+
+The short cut asks at bar 6 (10.7 s) and answers under the name; the film of the demo at bars 7 and 8 (12.9 s, 15.0 s).
 
 **Nobody has listened to them.** The mix was made by numbers. The camera of the films is led by a script and
 goes nearer and further than a player's; the first suitcase is filmed at 40% of its speed.

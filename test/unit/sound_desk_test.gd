@@ -113,7 +113,9 @@ func test_a_gong_rings_in_the_key_and_on_the_step_of_the_piece() -> void:
 
 
 func test_every_voice_is_a_tone_of_the_chord_on_an_open_step() -> void:
-	for piece: String in ["second_suitcase", "lights_under_the_ice", "rush_hour", "first_shift"]:
+	for piece: String in [
+		"second_suitcase", "shade_at_noon", "under_the_crane", "lamps_on_the_quay"
+	]:
 		_desk = SoundDesk.new(3)
 		_desk.stage = _desk.book.stage("costa_mirage")
 		_desk.share = 0.5

@@ -11,6 +11,9 @@ signal next_airport_pressed
 signal day_again_pressed(with_machine: bool)
 signal menu_pressed
 
+## The band of every airport once more, for as long as the last page stands.
+const ENDING_MUSIC: StringName = &"everybody_home"
+
 var _airport: Airport
 var _content: Control
 var _layer: Node
@@ -28,7 +31,7 @@ func begin() -> void:
 		_open_report()
 		return
 	Audio.play(&"goal")
-	Audio.music.hold(Audio.bank.seconds(&"goal"))
+	Audio.music.hold(Audio.seconds_of(&"goal"))
 	goal_celebrated.emit()
 	var moment: GoalMoment = GoalMoment.create(
 		_airport, "ENDING_SMALL" if is_ending else "GOAL_SMALL"
@@ -82,6 +85,7 @@ func _after_report() -> void:
 ## The end of the campaign. Whoever stays goes on as on any other night.
 func _open_ending() -> void:
 	Career.keep(_airport)
+	Audio.music.perform(ENDING_MUSIC)
 	var page: EndingScreen = EndingScreen.create()
 	page.menu_pressed.connect(menu_pressed.emit)
 	_open(page, open_contracts)

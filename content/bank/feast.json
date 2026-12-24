@@ -1,3 +1,10 @@
 {
-  "goal": {"takes": 1, "gain": -3.52, "seconds": 9.0}
+  "goal_puddleton": {"takes": 1, "gain": -1.75, "seconds": 9.0},
+  "goal_alpine_halt": {"takes": 1, "gain": -2.61, "seconds": 9.0},
+  "goal_costa_mirage": {"takes": 1, "gain": -2.61, "seconds": 9.0},
+  "goal_old_harbour": {"takes": 1, "gain": -3.91, "seconds": 9.0},
+  "goal_fogmoor": {"takes": 1, "gain": -4.45, "seconds": 9.0},
+  "goal_dune_gate": {"takes": 1, "gain": -0.75, "seconds": 9.0},
+  "goal_aurora_north": {"takes": 1, "gain": -3.09, "seconds": 9.0},
+  "goal_meridian": {"takes": 1, "gain": -2.61, "seconds": 9.0}
 }

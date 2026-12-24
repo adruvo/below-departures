@@ -388,6 +388,7 @@ SETTINGS_MUSIC,Music,Hudba
 SETTINGS_MACHINE,Machine,Stroj
 SETTINGS_SIGNALS,Signals and announcements,Signály a hlásenia
 SETTINGS_INTERFACE,Interface,Rozhranie
+SETTINGS_ANNOUNCEMENTS,Announcements,Hlásenia
 SETTINGS_MACHINE_SOUND,The machine sounds like,Stroj znie ako
 SETTINGS_MACHINE_TONES,Part of the band,Člen kapely
 SETTINGS_MACHINE_WORKSHOP,A workshop,Dielňa
@@ -413,6 +414,31 @@ CAPTION_DAY_ENDS,Four strokes going down: the airport closes,Štyri údery nadol
 CAPTION_TAKEOFF,Engines: {flight} takes off,Motory: {flight} vzlieta
 CAPTION_LANDING,Engines: {flight} has landed,Motory: {flight} pristál
 CAPTION_GOAL,The whole band plays: goal reached,Hrá celá kapela: cieľ je dosiahnutý
+CAPTION_ATTENTION,Announcement: {line},Hlásenie: {line}
+ANNOUNCE_PUDDLETON_LAST_CALL,Last call for {city}. The door closes when the kettle boils.,"Posledná výzva: {city}. Dvere zatvárame, keď zovrie kanvica."
+ANNOUNCE_PUDDLETON_GATE_CHANGE,{flight} now leaves from gate {gate}. It is the other one.,{flight} dnes odletí z východu {gate}. Teda z toho druhého.
+ANNOUNCE_PUDDLETON_TROUBLE,"Something is not as it was this morning. Please stay calm, both of you.","Niečo nie je tak, ako bolo ráno. Prosíme o pokoj, vás oboch."
+ANNOUNCE_ALPINE_HALT_LAST_CALL,Last call for {city}. Please leave the snow outside.,"Posledná výzva: {city}. Sneh, prosím, nechajte vonku."
+ANNOUNCE_ALPINE_HALT_GATE_CHANGE,{flight} has moved to gate {gate}. Skis follow later.,{flight} sa sťahuje k východu {gate}. Lyže prídu neskôr.
+ANNOUNCE_ALPINE_HALT_TROUBLE,The mountain has other plans today. We are working on ours.,Hora má dnes iné plány. My ladíme tie svoje.
+ANNOUNCE_COSTA_MIRAGE_LAST_CALL,Last call for {city}. Flamingos travel deflated.,Posledná výzva: {city}. Plameniaky cestujú vypustené.
+ANNOUNCE_COSTA_MIRAGE_GATE_CHANGE,{flight} leaves from gate {gate}. Follow the smell of sun cream.,{flight} odletí z východu {gate}. Choďte za vôňou opaľovacieho krému.
+ANNOUNCE_COSTA_MIRAGE_TROUBLE,There is a small delay in paradise. The bar stays open.,V raji nastalo malé zdržanie. Bar zostáva otvorený.
+ANNOUNCE_OLD_HARBOUR_LAST_CALL,"Last call for {city}. The tide will not wait, and neither will we.",Posledná výzva: {city}. Príliv nečaká a my tiež nie.
+ANNOUNCE_OLD_HARBOUR_GATE_CHANGE,{flight} casts off from gate {gate} today.,{flight} dnes vypláva od východu {gate}.
+ANNOUNCE_OLD_HARBOUR_TROUBLE,Rough water in the sorting hall. Hold on to something.,V triediarni sa zdvihli vlny. Niečoho sa chyťte.
+ANNOUNCE_FOGMOOR_LAST_CALL,"Last call for {city}. If you can see the gate, please go there.","Posledná výzva: {city}. Ak východ vidíte, choďte k nemu."
+ANNOUNCE_FOGMOOR_GATE_CHANGE,{flight} is believed to leave from gate {gate}.,{flight} podľa všetkého odletí z východu {gate}.
+ANNOUNCE_FOGMOOR_TROUBLE,Something has happened. We cannot see yet what it was.,"Niečo sa stalo. Čo presne, to zatiaľ nevidno."
+ANNOUNCE_DUNE_GATE_LAST_CALL,Last call for {city}. Please shake out your shoes.,"Posledná výzva: {city}. Vysypte si, prosím, topánky."
+ANNOUNCE_DUNE_GATE_GATE_CHANGE,"{flight} has wandered to gate {gate}, like the dune.","{flight} sa presunul k východu {gate}, tak ako duna."
+ANNOUNCE_DUNE_GATE_TROUBLE,There is sand where no sand should be. Please bear with us.,"Piesok je tam, kde nemá byť. Prosíme o strpenie."
+ANNOUNCE_AURORA_NORTH_LAST_CALL,Last call for {city}. It will be light there.,Posledná výzva: {city}. Tam bude svetlo.
+ANNOUNCE_AURORA_NORTH_GATE_CHANGE,"{flight} now leaves from gate {gate}. Walk quickly, it is warmer.","{flight} odletí z východu {gate}. Kráčajte rýchlo, zahreje vás to."
+ANNOUNCE_AURORA_NORTH_TROUBLE,Something has frozen. It was not supposed to.,Niečo zamrzlo. Nemalo.
+ANNOUNCE_MERIDIAN_LAST_CALL,Last call for {city}. All other calls were only practice.,Posledná výzva: {city}. Všetky ostatné boli len nácvik.
+ANNOUNCE_MERIDIAN_GATE_CHANGE,{flight} now leaves from gate {gate}. We apologise to your feet.,{flight} odletí z východu {gate}. Vašim nohám sa ospravedlňujeme.
+ANNOUNCE_MERIDIAN_TROUBLE,A small thing has happened in a very large building.,Vo veľmi veľkej budove sa stala maličkosť.
 SETTINGS_DISPLAY,Display,Obraz
 SETTINGS_WINDOW_MODE,Window mode,Režim okna
 SETTINGS_WINDOW_WINDOWED,Windowed,V okne

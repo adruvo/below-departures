@@ -1,0 +1,42 @@
+{
+  "puddleton": {
+    "last_call": 5.62,
+    "gate_change": 4.29,
+    "trouble": 5.21
+  },
+  "alpine_halt": {
+    "last_call": 4.86,
+    "gate_change": 3.81,
+    "trouble": 4.24
+  },
+  "costa_mirage": {
+    "last_call": 5.0,
+    "gate_change": 4.2,
+    "trouble": 4.68
+  },
+  "old_harbour": {
+    "last_call": 5.01,
+    "gate_change": 4.15,
+    "trouble": 4.55
+  },
+  "fogmoor": {
+    "last_call": 5.19,
+    "gate_change": 4.77,
+    "trouble": 5.09
+  },
+  "dune_gate": {
+    "last_call": 5.14,
+    "gate_change": 3.93,
+    "trouble": 5.0
+  },
+  "aurora_north": {
+    "last_call": 5.14,
+    "gate_change": 3.81,
+    "trouble": 4.82
+  },
+  "meridian": {
+    "last_call": 5.87,
+    "gate_change": 5.0,
+    "trouble": 5.13
+  }
+}

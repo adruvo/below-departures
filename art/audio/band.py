@@ -9,14 +9,15 @@ from typing import Callable
 import numpy as np
 import theory
 from measure import fall, loudness
-from mixdown import Piece, stems, write_chart
-from ogg import write_layers
+from mixdown import Piece, finish, stems, write_chart
+from ogg import MUSIC, write, write_layers
 from studio import RATE, Score, eq, tone
 
 # A singer breathes: after a rest of so many beats a new phrase begins.
 BREATH = 0.45
-# Loudness of a phrase: it swells by so much, high notes and long ones gain, what is beside the beat loses.
-SWELLS, HIGH, LONG, BESIDE = 2.4, 1.6, 0.8, 1.1
+# Loudness of a phrase: it swells by so much, high notes and long ones gain, what is beside the beat loses, and
+# no hand plays evenly.
+SWELLS, HIGH, LONG, BESIDE, HAND = 3.0, 1.8, 0.8, 1.1, 1.0
 # A small note before a long one: how long it lasts and how soft it is.
 GRACE_SECONDS, GRACE_LEVEL = 0.075, -6.0
 
@@ -54,7 +55,7 @@ class Singer:
 
 @dataclass
 class Part:
-    """Some bars of a song. `who` has the tune, `out` are the chairs that listen, `feel` picks other patterns,
+    """Some bars of a song. `who` has the tune, `solos` gives tunes of their own to more of them, `out` are the chairs that listen, `feel` picks other patterns,
     `swell` makes everybody louder or softer, `early` is how often a note of the tune comes before its beat."""
 
     chords: str
@@ -64,6 +65,7 @@ class Part:
     feel: str = ""
     swell: float = 0.0
     early: float = 0.0
+    solos: dict = field(default_factory=dict)
 
 
 @dataclass
@@ -89,6 +91,8 @@ class Song:
     fall: float = FALL
     swing: float = 0.5
     tail: float = 7.0
+    # A piece that is played once and ends, so many seconds long. 0 is a loop in layers.
+    once: float = 0.0
     bars: list = field(init=False)
 
     def __post_init__(self):
@@ -104,11 +108,13 @@ class Song:
         return tuple(theory.step_of(name) for name in self.scale.split())
 
     def tunes(self):
-        """(first bar, part, notes of the tune) for every part that has one."""
+        """(first bar, part, who sings, notes) for every tune of every part."""
         first = 0
         for part in self.parts:
             if part.tune:
-                yield first, part, theory.tune(part.tune, self.piece.beats)
+                yield first, part, part.who, theory.tune(part.tune, self.piece.beats)
+            for name, text in part.solos.items():
+                yield first, part, (name,), theory.tune(text, self.piece.beats)
             first += len(theory.chords(part.chords))
 
 
@@ -138,12 +144,13 @@ class Band:
             for name, chair in self.song.chairs.items():
                 if chair.player and name not in bar.part.out:
                     chair.player.play(self, name, bar)
-        for first, part, notes in self.song.tunes():
-            for name in part.who:
-                self._sing(name, self.song.singers[name], first, part, notes)
+        for first, part, who, notes in self.song.tunes():
+            for name in who:
+                self.sing(name, self.song.singers[name], first, part, notes)
         return self.score
 
-    def _sing(self, chair, singer, first, part, notes):
+    def sing(self, chair, singer, first, part, notes):
+        """Plays a tune from a bar on."""
         beats = self.song.piece.beats
         track = self.score.tracks[chair]
         for phrase in phrases(notes, beats):
@@ -151,7 +158,7 @@ class Band:
             for index, (bar, beat, length, note) in enumerate(phrase):
                 level = SWELLS * np.sin(np.pi * (index + 0.7) / (len(phrase) + 0.4)) - SWELLS / 2
                 level += HIGH * (note - middle) / theory.OCTAVE + LONG * (length >= 1.9) - BESIDE * (beat % 1 > 0)
-                level += part.swell - singer.soft + self.random.normal(0, 0.7)
+                level += part.swell - singer.soft + self.random.normal(0, HAND)
                 if part.early and index and beat % 1 == 0 and phrase[index - 1][2] >= 1:
                     early = 0.5 if self.random.random() < part.early else 0
                     beat, length = beat - early, length + early
@@ -196,12 +203,16 @@ def balanced(song, score):
 
 
 def mixed(song, seed=1):
-    """The layers of a song, ready for the game. The mixer listens once and turns the brightness until it is right."""
+    """The layers of a song, ready for the game, or the one sound of a song that ends. The mixer listens and turns
+    the brightness until it is right."""
     score = Band(song, seed).play()
     colours = {name: chair.colour for name, chair in song.chairs.items()}
     levels, shine = balanced(song, score), 2.0
     for _ in range(MIXES):
-        layers = stems(score, song.layers, levels, colours, song.room, song.lufs, shine)
+        if song.once:
+            layers = {"": finish(score, levels, colours, song.room, song.lufs, song.once, shine)}
+        else:
+            layers = stems(score, song.layers, levels, colours, song.room, song.lufs, shine)
         off = fall(sum(layers.values()), RATE) - song.fall
         if abs(off) < NEAR_ENOUGH:
             break
@@ -210,6 +221,10 @@ def mixed(song, seed=1):
 
 
 def make(song, seed=1):
-    write_layers(song.piece.name, mixed(song, seed))
+    layers = mixed(song, seed)
+    if song.once:
+        write(f"music/{song.piece.name}", layers[""], MUSIC)
+        return
+    write_layers(song.piece.name, layers)
     chart = [(bar.chord.name, bar.chord.bass, list(bar.chord.machine)) for bar in song.bars]
     write_chart(song.piece, song.layers, chart)

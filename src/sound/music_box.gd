@@ -19,6 +19,8 @@ const LONG_FRAME: float = 0.034
 ## A silence belongs to the quiet hours. From this load on the band plays, and below the second one
 ## it may rest again.
 const RUSH: Vector2 = Vector2(0.6, 0.4)
+## No phrase is set before the ground is there.
+const GROUND_IS_THERE: float = 0.9
 
 var layers: MusicLayers = MusicLayers.new()
 var clock: MusicClock = MusicClock.new()
@@ -44,11 +46,19 @@ var _hold: float = 0.0
 var _until_look: int = 0
 var _is_rush: bool = false
 var _loudness: float = 0.0
+var _heard: MusicLog = MusicLog.new()
+var _phrases: NightPhrases = NightPhrases.new()
+var _phrase_streams: Array[AudioStreamOggVorbis] = []
+var _solo: SoloPlayer = SoloPlayer.new()
+## The file of a solo that is being read, "" when there is none.
+var _solo_path: String = ""
+var _is_performing: bool = false
 var _is_filmed: bool = not Engine.get_write_movie_path().is_empty()
 
 
 func set_up(menu: Array[StringName]) -> void:
 	_menu = menu
+	add_child(_solo)
 
 
 ## Whose pieces are played from now on.
@@ -62,16 +72,26 @@ func play(mood: MusicPlan.Mood) -> void:
 	if _mood == mood:
 		return
 	_mood = mood
+	_end_solo()
 	var pieces: Array[StringName] = _menu
 	if mood != MusicPlan.Mood.MENU:
 		pieces = _stage.day if mood == MusicPlan.Mood.DAY else _stage.night
-	_plan = MusicPlan.new(mood, pieces, randi() % pieces.size())
+	_plan = MusicPlan.new(mood, pieces, _heard.longest_ago(pieces, randf()))
 	_read_next()
+
+
+## Plays a piece from its beginning to its end instead of the band, until other music is wanted.
+func perform(solo: StringName) -> void:
+	_solo_path = "%s/%s.ogg" % [FOLDER, solo]
+	_is_performing = true
+	ResourceLoader.load_threaded_request(_solo_path)
 
 
 ## Until the next `play`.
 func stop() -> void:
 	_mood = -1
+	_end_solo()
+	_solo.stop()
 	_plan = null
 	_next = null
 	chart = null
@@ -96,6 +116,9 @@ func is_sounding() -> bool:
 
 func _process(delta: float) -> void:
 	_hold = maxf(_hold - delta, 0.0)
+	_heard.advance(delta)
+	if not _solo_path.is_empty():
+		_perform_when_read()
 	if _next != null:
 		_start_when_read()
 	if _player == null:
@@ -118,6 +141,8 @@ func _process(delta: float) -> void:
 		index = 0
 		_round = 0
 	_mix(index, delta)
+	if not chart.phrases.is_empty():
+		_set_phrase(index)
 
 
 func _go_on(rounds_done: int) -> void:
@@ -130,18 +155,24 @@ func _go_on(rounds_done: int) -> void:
 ## A piece is some megabytes: it is read beside the game, and the old one plays on until then.
 func _read_next() -> void:
 	_next = MusicChart.read(_plan.piece())
-	for path: String in _files(_next):
+	for path: String in _files(_next) + _phrase_files(_next):
 		ResourceLoader.load_threaded_request(path)
 
 
 func _start_when_read() -> void:
-	for path: String in _files(_next):
+	for path: String in _files(_next) + _phrase_files(_next):
 		if ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 			return
 	if _player != null:
 		_leave(_player)
+	if not _is_performing:
+		_solo.leave()
 	chart = _next
 	_next = null
+	_phrases.forget()
+	_phrase_streams.clear()
+	for path: String in _phrase_files(chart):
+		_phrase_streams.append(ResourceLoader.load_threaded_get(path))
 	_stream = _stream_of(chart)
 	_player = AudioStreamPlayer.new()
 	_player.bus = SoundBuses.MUSIC
@@ -157,7 +188,7 @@ func _start_when_read() -> void:
 
 func _mix(index: int, delta: float) -> void:
 	layers.is_calm = is_waiting or get_tree().paused
-	layers.has_tune = _plan.round_at(index) == MusicPlan.Round.TUNE
+	layers.has_tune = _plan.has_tune(index, _heard)
 	layers.advance(delta)
 	var goal: float = 1.0 if _is_heard(index) else 0.0
 	var seconds: float = COME_SECONDS if goal > _loudness else OUTRO_SECONDS
@@ -166,6 +197,34 @@ func _mix(index: int, delta: float) -> void:
 	for layer: int in chart.layers.size():
 		var level: float = maxf(layers.level(chart.layers[layer]), 0.001)
 		_stream.set_sync_stream_volume(layer, linear_to_db(level))
+
+
+func _set_phrase(index: int) -> void:
+	if _is_performing or _loudness < GROUND_IS_THERE or not _is_heard(index):
+		return
+	var phrase: int = _phrases.next(chart, clock.seconds, _heard)
+	if phrase != NightPhrases.NONE:
+		_solo.perform(_phrase_streams[phrase])
+
+
+func _perform_when_read() -> void:
+	var status: ResourceLoader.ThreadLoadStatus = ResourceLoader.load_threaded_get_status(
+		_solo_path
+	)
+	if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		return
+	var stream: AudioStreamOggVorbis = ResourceLoader.load_threaded_get(_solo_path)
+	_solo_path = ""
+	_solo.perform(stream)
+	hold(stream.get_length())
+
+
+func _end_solo() -> void:
+	if _is_performing:
+		_hold = 0.0
+	_is_performing = false
+	_solo_path = ""
+	_solo.leave()
 
 
 ## Not in a round of rest, and not in the last bars before one, unless the hall is full.
@@ -210,4 +269,11 @@ static func _files(of: MusicChart) -> PackedStringArray:
 	var paths: PackedStringArray = PackedStringArray()
 	for layer: String in of.layers:
 		paths.append("%s/%s_%s.ogg" % [FOLDER, of.piece, layer])
+	return paths
+
+
+static func _phrase_files(of: MusicChart) -> PackedStringArray:
+	var paths: PackedStringArray = PackedStringArray()
+	for index: int in of.phrases.size():
+		paths.append("%s/%s.ogg" % [FOLDER, NightPhrases.phrase_name(of, index)])
 	return paths

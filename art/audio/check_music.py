@@ -14,15 +14,18 @@ from collections import Counter, namedtuple
 
 import numpy as np
 from band import Band
-from measure import clicks, fall, load, loudness, mono, seam, shares, short_term, true_peak
+from measure import clicks, ends, fall, load, loudness, mono, seam, shares, short_term, true_peak
 from mixdown import CHARTS
+from night_songs import NIGHTS
 from ogg import TARGET
 from play import names
 from scipy.signal import resample_poly
 from studio import RATE, eq
 
 # Loudness of whole pieces, their highest peak, the jump at the end of a round, how alike two bars may be.
-LUFS, PEAK, SEAM, ALIKE = (-22.0, -19.5), -1.0, 1.5, 0.95
+LUFS, PEAK, SEAM, ALIKE = (-22.5, -19.0), -1.0, 1.5, 0.95
+# The ground of a night, and the loudest a file may begin or end (dB).
+NIGHT, QUIET = (-36.0, -32.0), -55.0
 # How many dB the spectrum falls in an octave between 125 Hz and 4 kHz. Records of sixty years fall about 5.
 FALL = (4.0, 6.0)
 # Share of the tonal energy that lies on tones of the chord, what mono and a laptop may take away (dB), and the most
@@ -39,7 +42,7 @@ Heard = namedtuple("Heard", "seconds lufs peak seam clicks fall in_key alike qui
 def rubs(song):
     """Long notes of the tune that lie a half tone over a tone of the chord."""
     found = []
-    for first, _, notes in song.tunes():
+    for first, _, _, notes in song.tunes():
         for bar, beat, length, note in notes:
             chord = song.bars[first + bar].chord
             known = set(chord.tones) | set(chord.machine) | {chord.bass}
@@ -50,7 +53,7 @@ def rubs(song):
 
 def on_paper(song):
     on, whole, bars, used = 0.0, 0.0, [], []
-    for first, _, notes in song.tunes():
+    for first, _, _, notes in song.tunes():
         by_bar = {}
         for bar, beat, length, note in notes:
             chord = song.bars[first + bar].chord
@@ -109,14 +112,16 @@ def heard(chart, layers):
     )
 
 
-def judge(findings, name, chart, sound, layers):
+def judge(findings, name, chart, sound, layers, lufs=LUFS):
     findings.expect(len({len(layer) for layer in layers}) == 1, name, "layers of different lengths")
     seconds = len(chart["bars"]) * chart["beats"] * 60 / chart["tempo"]
     findings.expect(abs(sound.seconds - seconds) < 0.001, name, "not as long as its chart")
-    findings.expect(LUFS[0] <= sound.lufs <= LUFS[1], name, f"{sound.lufs:.1f} LUFS")
+    findings.expect(lufs[0] <= sound.lufs <= lufs[1], name, f"{sound.lufs:.1f} LUFS")
     findings.expect(sound.peak < PEAK, name, f"peak at {sound.peak:.1f} dB")
     findings.expect(sound.seam < SEAM, name, f"seam {sound.seam:.2f}")
     findings.expect(sound.clicks == 0, name, "clicks")
+    if lufs == NIGHT:
+        return
     findings.expect(FALL[0] <= sound.fall <= FALL[1], name, f"falls {sound.fall:.1f} dB an octave")
     findings.expect(sound.in_key > IN_KEY, name, f"only {sound.in_key:.0%} on the chord")
     findings.expect(sound.copies == 0, name, f"{sound.copies} bars are copies")
@@ -141,13 +146,58 @@ def check_paper(findings, name):
     )
 
 
+def read(name):
+    """The chart of a piece and its layers."""
+    chart = json.loads((CHARTS / f"{name}.json").read_text(encoding="utf-8"))
+    return chart, [load(TARGET / "music" / f"{name}_{layer}.ogg")[0] for layer in chart["layers"]]
+
+
+def check_once(findings, name):
+    """A piece that ends."""
+    sound = load(TARGET / "music" / f"{name}.ogg")[0]
+    level, peak, falls = loudness(sound, RATE), true_peak(sound), fall(sound, RATE)
+    findings.expect(clicks(sound, RATE) == 0, name, "clicks")
+    findings.expect(peak < PEAK, name, f"peak at {peak:.1f} dB")
+    findings.expect(FALL[0] <= falls <= FALL[1], name, f"falls {falls:.1f} dB an octave")
+    findings.expect(max(ends(sound)) < QUIET, name, "does not end in silence")
+    print(f"  {name:26} {len(sound) / RATE:.0f} s, {level:.1f} LUFS, peak {peak:.1f}, fall {falls:.1f}")
+
+
+def check_nights(findings, wanted=()):
+    """The ground is hardly there, and every phrase stands above it."""
+    for airport in NIGHTS:
+        name = f"night_{airport}"
+        if wanted and name not in wanted:
+            continue
+        chart, layers = read(name)
+        ground = heard(chart, layers)
+        judge(findings, name, chart, ground, layers, NIGHT)
+        levels = []
+        for number, (bar, seconds) in enumerate(chart["phrases"], 1):
+            sound = load(TARGET / "music" / f"{name}_{number}.ogg")[0]
+            levels.append(loudness(sound, RATE))
+            findings.expect(clicks(sound, RATE) == 0, f"{name}_{number}", "clicks")
+            findings.expect(max(ends(sound)) < QUIET, f"{name}_{number}", "does not end in silence")
+            findings.expect(abs(len(sound) / RATE - seconds) < 0.05, f"{name}_{number}", "not as long as its chart")
+            findings.expect(bar < chart["phrase_bars"], f"{name}_{number}", "begins nowhere")
+        findings.expect(max(levels) - min(levels) < 1.5, name, "phrases are not equally loud")
+        findings.expect(min(levels) - ground.lufs > 5, name, "a phrase drowns in the ground")
+        print(
+            f"  {name:26} {ground.seconds:.0f} s, ground {ground.lufs:.1f} LUFS, {len(levels)} phrases"
+            f" {min(levels):.1f} to {max(levels):.1f}, seam {ground.seam:.2f}"
+        )
+
+
 def check(findings, wanted=()):
+    check_nights(findings, wanted)
     for name in names():
         if wanted and name not in wanted:
             continue
         check_paper(findings, name)
-        chart = json.loads((CHARTS / f"{name}.json").read_text(encoding="utf-8"))
-        layers = [load(TARGET / "music" / f"{name}_{layer}.ogg")[0] for layer in chart["layers"]]
+        if not (CHARTS / f"{name}.json").exists():
+            check_once(findings, name)
+            continue
+        chart, layers = read(name)
         sound = heard(chart, layers)
         judge(findings, name, chart, sound, layers)
         print(

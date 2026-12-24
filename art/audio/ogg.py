@@ -55,9 +55,9 @@ def _with_serial(data, serial):
     return bytes(out)
 
 
-def write(name, sound, quality=SHORT):
+def write(name, sound, quality=SHORT, target=TARGET):
     """`name` may hold a folder: "machine/push_1"."""
-    path = TARGET / f"{name}.ogg"
+    path = target / f"{name}.ogg"
     path.parent.mkdir(parents=True, exist_ok=True)
     sound = np.clip(np.asarray(sound), -1, 1)
     sides = 1 if sound.ndim == 1 else 2

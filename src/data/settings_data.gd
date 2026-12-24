@@ -21,6 +21,8 @@ var machine_volume: float = 1.0
 ## Trouble, gongs and planes.
 var signal_volume: float = 1.0
 var interface_volume: float = 1.0
+## The voice in the hall. At 0 its caption stays.
+var announcement_volume: float = 0.8
 ## Both ears hear the same.
 var mono: bool = false
 ## Loud things are made softer and soft ones louder.
@@ -52,6 +54,7 @@ func reset() -> void:
 	machine_volume = fresh.machine_volume
 	signal_volume = fresh.signal_volume
 	interface_volume = fresh.interface_volume
+	announcement_volume = fresh.announcement_volume
 	mono = fresh.mono
 	quiet_nights = fresh.quiet_nights
 	machine_sound = fresh.machine_sound
@@ -92,6 +95,8 @@ func read_config(config: ConfigFile) -> void:
 	machine_volume = _unit(config.get_value(SECTION_AUDIO, "machine", effects), effects)
 	signal_volume = _unit(config.get_value(SECTION_AUDIO, "signals", effects), effects)
 	interface_volume = _unit(config.get_value(SECTION_AUDIO, "interface", effects), effects)
+	var voice: Variant = config.get_value(SECTION_AUDIO, "announcements", announcement_volume)
+	announcement_volume = _unit(voice, announcement_volume)
 	mono = _bool(config.get_value(SECTION_AUDIO, "mono", false), false)
 	quiet_nights = _bool(config.get_value(SECTION_AUDIO, "quiet_nights", false), false)
 	var design: int = _int(config.get_value(SECTION_AUDIO, "machine_sound", 0), 0)
@@ -126,6 +131,7 @@ func to_config() -> ConfigFile:
 	config.set_value(SECTION_AUDIO, "machine", machine_volume)
 	config.set_value(SECTION_AUDIO, "signals", signal_volume)
 	config.set_value(SECTION_AUDIO, "interface", interface_volume)
+	config.set_value(SECTION_AUDIO, "announcements", announcement_volume)
 	config.set_value(SECTION_AUDIO, "mono", mono)
 	config.set_value(SECTION_AUDIO, "quiet_nights", quiet_nights)
 	config.set_value(SECTION_AUDIO, "machine_sound", int(machine_sound))
