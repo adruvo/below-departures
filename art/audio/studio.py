@@ -208,9 +208,12 @@ class Track:
     def __init__(self, count, pan=0.0, send=-14.0, narrow=0.6):
         self.sound = np.zeros((count, 2))
         self.pan, self.send, self.narrow = pan, send, narrow
+        # Second and decibels of everything that was played, for who checks how it was played.
+        self.strokes = []
 
     def add(self, at, sound, volume=0.0, pan=0.0):
         """Plays a sound from the second `at` on."""
+        self.strokes.append((at, volume))
         start = int(round(at * RATE))
         if start < 0:
             sound = sound[-start:]
@@ -226,12 +229,14 @@ class Track:
 
 
 class Score:
-    """Pace and tracks of one piece: bars and beats in, seconds out."""
+    """Pace and tracks of one piece: bars and beats in, seconds out. In a swing the second half of a beat comes
+    later: 0.5 is straight, 0.66 a full triplet."""
 
-    def __init__(self, tempo, beats, bars, seed, tail=6.0):
+    def __init__(self, tempo, beats, bars, seed, tail=6.0, swing=0.5):
         self.beat = 60 / tempo
         self.beats = beats
         self.bars = bars
+        self.swing = swing
         self.size = int(round(bars * beats * self.beat * RATE))
         self.count = self.size + int(tail * RATE)
         self.dice = Dice(seed)
@@ -243,7 +248,9 @@ class Score:
 
     def at(self, bar, beat, loose=0.006):
         """When a beat comes, played by people."""
-        return (bar * self.beats + beat) * self.beat + self.dice.random.normal(0, loose)
+        whole, half = divmod(beat, 1)
+        half = half * 2 * self.swing if half <= 0.5 else 1 - (1 - half) * 2 * (1 - self.swing)
+        return (bar * self.beats + whole + half) * self.beat + self.dice.random.normal(0, loose)
 
     def wrap(self, sound):
         """A loop: what rings after the last bar belongs to the first one of the next round."""

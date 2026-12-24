@@ -1,14 +1,10 @@
 """Aurora North, day: "Lights Under the Ice", E dorian, 72 beats a minute, 36 bars, loops.
-
-python art/audio/aurora.py [seed]      another seed is another take of the same piece
 """
 
-import sys
-
-import numpy as np
 from mixdown import Piece, stems, write_chart
 from ogg import write_layers
-from studio import RATE, Score, bell_eq, eq, hertz, hit, tone
+from pads import frost
+from studio import Score, bell_eq, eq, hit, tone
 
 PIECE = Piece(
     "lights_under_the_ice",
@@ -138,25 +134,6 @@ FRAME_DRUM = (
 )
 # The glass sings one of its own notes, by the best tone of the chord.
 GLASS = {6: 78, 11: 83, 4: 76, 9: 81}
-# Partials of the frost and their strength.
-FROST = ((1, 1), (2, 0.5), (3, 0.32), (4, 0.12), (5, 0.13), (7, 0.05), (9, 0.03))
-
-
-def frost(note, seconds, dice):
-    """A pad of slow, slightly wandering partials: the only voice that is computed."""
-    random = dice.random
-    count = int(seconds * RATE)
-    time = np.arange(count) / RATE
-    turn = 2 * np.pi * time
-    out = np.zeros((count, 2))
-    for partial, strength in FROST:
-        for side in (0, 1):
-            freq = hertz(note) * partial * 2 ** (random.normal(0, 4) / 1200)
-            swell = 1 + 0.4 * np.sin(random.uniform(0.05, 0.22) * turn + random.uniform(0, 6.3))
-            drift = 2.5 * np.sin(random.uniform(0.08, 0.2) * turn)
-            out[:, side] += strength * swell * np.sin(freq * turn + drift + random.uniform(0, 6.3))
-    edge = np.minimum(np.minimum(time / 1.6, (seconds - time) / 2.0), 1)
-    return out * (np.sin(edge * np.pi / 2) ** 2)[:, None] * 0.06
 
 
 class Band:
@@ -277,12 +254,8 @@ class Band:
             first += len(chords)
 
 
-def main(seed=1):
+def make(seed=1):
     score = Band(seed).play()
     write_layers(PIECE.name, stems(score, LAYERS, LEVELS, COLOURS, ROOM, LUFS, SHINE))
     chords = [(chord, CHORDS[chord][0], CHORDS[chord][2]) for _, _, chord in BARS]
     write_chart(PIECE, LAYERS, chords)
-
-
-if __name__ == "__main__":
-    main(*map(int, sys.argv[1:]))

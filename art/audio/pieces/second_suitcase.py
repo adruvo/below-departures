@@ -1,9 +1,5 @@
 """Costa Mirage, day: "Second Suitcase", a bossa in D, 126 beats a minute, 64 bars, loops.
-
-python art/audio/costa.py [seed]      another seed is another take of the same piece
 """
-
-import sys
 
 from ogg import write_layers
 from mixdown import Piece, stems, write_chart
@@ -317,12 +313,8 @@ class Band:
             first += len(chords)
 
 
-def main(seed=1):
+def make(seed=1):
     score = Band(seed).play()
     write_layers(PIECE.name, stems(score, LAYERS, LEVELS, COLOURS, ROOM, LUFS, SHINE))
     chords = [(chord, CHORDS[chord][0], CHORDS[chord][2]) for _, _, chord in BARS]
     write_chart(PIECE, LAYERS, chords)
-
-
-if __name__ == "__main__":
-    main(*map(int, sys.argv[1:]))
