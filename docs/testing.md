@@ -181,17 +181,18 @@ RTX 3070 Ti, Ryzen 7 3700X, 1600x900, the worst of five days in each of three ru
 
 | Moment | Before | Now, three runs |
 | --- | --- | --- |
-| save in the middle of a day | 57 ms, up to 128 | 1.1 to 1.3 ms |
-| start of a day | 111 to 121 ms, only the call | 25, 27, 30 ms, the longest frame |
-| end of a day | 364 ms, only the call | 23, 24, 24 ms, the longest frame |
-| back to the building after the night | 461 to 534 ms, only the land | 19, 19, 23 ms, the longest frame |
-| new land | 461 to 534 ms | 14, 14, 19 ms, the longest frame |
+| save in the middle of a day | 57 ms, up to 128 | 1.4 to 1.5 ms |
+| start of a day | 111 to 121 ms, only the call | 24, 25, 26 ms, the longest frame |
+| end of a day | 364 ms, only the call | 26, 26, 28 ms, the longest frame |
+| back to the building after the night | 461 to 534 ms, only the land | 22, 22, 26 ms, the longest frame |
+| new land | 461 to 534 ms | 13, 13, 15 ms, the longest frame |
 
 What took so long: the save was written again for all airports, the letters on the floor were cut out again, the
 furniture searched for its places in one go, all lines of the board were built again, hundreds of lost bags played the
 same sound, the band read its next piece from the disk, every achievement wrote the whole local file. What is left is
 done one thing per frame (`Errands`), and the board brings six lines up to date in a frame. The calls themselves take 5 to
-10 ms. In five runs an hour earlier, while other programs took up to half of the processor, two went over the limit, with
+10 ms. The third of the five days has a tired motor: whatever an incident shows has to be made before the day begins, the
+smoke alone took 13 ms of that frame. In five earlier runs, while other programs took up to half of the processor, two went over the limit, with
 34 and 45 ms.
 
 ### Low, as a stand-in for the Steam Deck
