@@ -42,7 +42,8 @@ func set_up() -> void:
 
 
 ## `flag` is the color of the flight with the symbol and the coat of the bag.
-func start(column: float, door: Vector3, bag: int, flag: Color) -> void:
+## Down again when it `returns`.
+func start(column: float, door: Vector3, bag: int, flag: Color, returns: bool = false) -> void:
 	if _rides.size() >= POOL:
 		return
 	var loader: Transform3D = Prop.turned(
@@ -50,6 +51,8 @@ func start(column: float, door: Vector3, bag: int, flag: Color) -> void:
 	)
 	var ride: Ride = Ride.new()
 	ride.way = [loader * FOOT, loader * TOP, door]
+	if returns:
+		ride.way.reverse()
 	ride.color = flag
 	ride.bag = bag
 	_rides.append(ride)

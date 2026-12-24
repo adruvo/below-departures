@@ -153,6 +153,11 @@ func hall() -> Array:
 	return Fields.list(_data, "hall") if _data.has("hall") else []
 
 
+## Small things to find, see FindsView.
+func finds() -> Array:
+	return Fields.list(_data, "finds") if _data.has("finds") else []
+
+
 ## Fields painted for machines that will stand there, see FloorMarksView.
 func zones() -> Array[Rect2i]:
 	var zones_of_it: Array[Rect2i] = []

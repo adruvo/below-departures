@@ -405,11 +405,11 @@ def cocoa_hut():
     return m
 
 
-def light_line():
+def light_line(name="light_line", foot=SNOW):
     """Two poles, four fields apart, and warm bulbs between them."""
-    m = Model("light_line")
+    m = Model(name)
     for x in (-2.0, 2.0):
-        m.ball((x, 0, 0), (0.75, 0.7, 0.34), SNOW, "cloth", 8)
+        m.ball((x, 0, 0), (0.75, 0.7, 0.34) if foot == SNOW else (0.4, 0.4, 0.24), foot, "cloth", 8)
         m.tube((x, 0, 0), (x, 0, 2.5), 0.05, BIRCH_DARK, "wood", 6)
         m.box((x, 0, 2.5), (0.12, 0.5, 0.07), BIRCH_DARK, "wood", 0.01)
     line = [(-2.0 + 0.25 * step, 0, 2.44 - 0.5 * (1 - (step / 8 - 1) ** 2)) for step in range(17)]
@@ -420,6 +420,11 @@ def light_line():
         m.tube((x, 0, z), (x, 0, z - 0.07), 0.028, DARK, "cloth", 5)
         m.ball((x, 0, z - 0.13), (0.14, 0.14, 0.16), BULBS[(index // 2) % 5], "lamp", 7)
     return m
+
+
+def bar_lights():
+    """The same by the sea, in two pots of sand."""
+    return light_line("bar_lights", "c98f5a")
 
 
 def ice_goose():
@@ -463,7 +468,7 @@ def fishing_hole():
 def models():
     for build in (
         well, goats, spice_stall, lamp_stall, dig, camp_fire, date_nursery, bunting, bread_oven,
-        snow_family, snow_fort, igloo, ice_rink, cocoa_hut, light_line, ice_goose, fishing_hole,
+        snow_family, snow_fort, igloo, ice_rink, cocoa_hut, light_line, bar_lights, ice_goose, fishing_hole,
     ):
         yield build()
 

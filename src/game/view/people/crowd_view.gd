@@ -35,6 +35,7 @@ const DESK_ROOM: int = 3
 const TEAM_EARLY: float = 9.0
 const TEAM_STAYS: float = 14.0
 ## Every so many of those who stand around have a child or a dog with them.
+const COMPANION: int = 3
 const FAMILY: int = 6
 const SMALL: float = 0.68
 ## What people hold, and how many of each there are.
@@ -59,6 +60,7 @@ var _book: FloorBook = FloorBook.new()
 var _team_hall: int = -1
 var _takes: int = 0
 var _families: int = 0
+var _companion: Dictionary = {}
 ## How far from the pit the doors of the south side are.
 var _south_door: float = DOOR_AWAY
 ## Size of the pit. Whoever is east or south of it stands at the level of the machine.
@@ -151,6 +153,17 @@ func _make_room_for(standing: Array[int]) -> void:
 		figures.add_model("people/child_%d" % index, ceili(families / float(FAMILY)))
 	for thing: String in THINGS:
 		figures.add_model(thing, THINGS[thing])
+	for find: Dictionary in stage.look.finds():
+		if str(find["find"]) != "companion" or not _comes_today(find):
+			continue
+		_companion = find
+		figures.add_model(str(find["model"]), 1)
+
+
+## `every` so many days, 1 is always.
+func _comes_today(find: Dictionary) -> bool:
+	var every: int = Fields.whole(find, "every") if find.has("every") else 1
+	return Fields.whole(_airport.sim.books(), "day") % every == 0
 
 
 ## Desks and lines of one opening.
@@ -308,6 +321,9 @@ func _next_guest(is_alone: bool) -> Figure:
 	if guest == null or not is_alone:
 		return guest
 	_families += 1
+	if _families == COMPANION and not _companion.is_empty():
+		_bring_companion(guest)
+		return guest
 	if _families % FAMILY == 1:
 		guest.friend = figures.take("people/dog")
 	elif _families % FAMILY == 4:
@@ -318,6 +334,19 @@ func _next_guest(is_alone: bool) -> Figure:
 		guest.friend.size = 1.0 if is_dog else SMALL
 		guest.friend_away = Vector2(0.05, -0.42)
 	return guest
+
+
+## One guest of the day has something with them that only this airport knows.
+func _bring_companion(guest: Figure) -> void:
+	guest.friend = figures.take(str(_companion["model"]))
+	if guest.friend == null:
+		return
+	var away: Array = Fields.list(_companion, "away")
+	var ahead: float = away[0]
+	var aside: float = away[1]
+	guest.friend_away = Vector2(ahead, aside)
+	guest.friend.pose = Figure.Pose.DOG if _companion.has("walks") else Figure.Pose.STAND
+	guest.friend.size = Fields.number(_companion, "size") if _companion.has("size") else 1.0
 
 
 ## All over an area, `apart` fields from each other, but not in rows.

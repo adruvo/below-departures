@@ -221,12 +221,12 @@
     "slabs": 0.0
   },
   "court_things": [
-    {"model": "aurora/drift", "from": "court", "at": [22.5, 14.7], "turn": 134},
-    {"model": "aurora/drift", "from": "court", "at": [29.5, 15.3], "turn": 321},
-    {"model": "aurora/drift", "from": "court", "at": [35.5, 15.1], "turn": 321},
-    {"model": "aurora/drift", "from": "court", "at": [41.6, 14.9], "turn": 228},
-    {"model": "aurora/drift", "from": "court", "at": [47.7, 15.0], "turn": 174},
-    {"model": "aurora/drift", "from": "court", "at": [53.4, 15.4], "turn": 187},
+    {"model": "aurora/drift", "from": "court", "at": [22.5, 15.6], "turn": 134},
+    {"model": "aurora/drift", "from": "court", "at": [29.5, 16.2], "turn": 321},
+    {"model": "aurora/drift", "from": "court", "at": [35.5, 16.0], "turn": 321},
+    {"model": "aurora/drift", "from": "court", "at": [41.6, 15.8], "turn": 228},
+    {"model": "aurora/drift", "from": "court", "at": [47.7, 15.9], "turn": 174},
+    {"model": "aurora/drift", "from": "court", "at": [53.4, 16.3], "turn": 187},
     {"model": "aurora/drift", "from": "court", "at": [59.8, 15.7], "turn": 291},
     {"model": "aurora/drift", "from": "court", "at": [23.2, 30.3], "turn": 311},
     {"model": "aurora/drift", "from": "court", "at": [44.9, 29.7], "turn": 287},
@@ -258,5 +258,8 @@
     {"model": "yards/fishing_hole", "from": "court", "at": [49.6, 26.2], "turn": 30, "until": "star_station"},
     {"model": "aurora/tent", "from": "court", "at": [58.6, 19.2], "turn": 150, "size": 1.3, "until": "star_station"},
     {"model": "yards/light_line", "from": "court", "at": [54.0, 21.6], "turn": 0, "until": "star_station"}
+  ],
+  "finds": [
+    {"find": "sledge"}
   ]
 }

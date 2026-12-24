@@ -14,7 +14,7 @@ const DECK: float = 0.55
 ## The stairs as they were made are this high.
 const DECK_HEIGHT: float = 1.22
 ## So far aside they wait for the next plane.
-const ASIDE: Vector2 = Vector2(0.62, 0.62)
+const ASIDE: Vector2 = Vector2(0.24, 0.95)
 
 var door: Vector2
 var foot: Vector2

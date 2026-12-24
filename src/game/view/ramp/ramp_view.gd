@@ -24,12 +24,18 @@ var _paths: Dictionary[String, GatePath] = {}
 ## What the plan was made of.
 var _planned: int = 0
 var _look_at: float = 0.0
+var _is_snowy: bool = false
 var _open: PackedByteArray = PackedByteArray()
 ## 1 where a plane is, comes or has just left.
 var _busy: PackedByteArray = PackedByteArray()
 var _road: RampRoad
 var _columns: PackedFloat32Array = PackedFloat32Array()
 var _table: RampTimetable
+## When animals have the road.
+var _crossings: Array[Vector2] = []
+## Kind of bag that a ministry sends back when it is on board, -1 for none, and whether it did so.
+var _returned: int = -1
+var _has_returned: bool = false
 ## Makes a timetable while the picture goes on.
 var _maker: Thread = Thread.new()
 var _vehicles: TrafficView = TrafficView.new()
@@ -49,10 +55,17 @@ func set_up(stage: ViewStage) -> void:
 	_busy.resize(_airport.stand_count())
 	for part: Node3D in [_stands, _vehicles, _people, _rides, _life]:
 		add_child(part)
+	_is_snowy = stage.look.number("cover", "land", 0.0) > 0.0
 	_stands.set_up(_airport)
 	_life.set_up(stage)
 	Prop.single(self, "ramp/garage", RampPlaces.GARAGE)
 	_road = RampRoad.around(last)
+	for find: Dictionary in stage.look.finds():
+		match str(find["find"]):
+			"goose":
+				_crossings = GooseWalk.crossings(_airport)
+			"returned":
+				_returned = SimWorld.bag_kinds().find(str(find["bag"]))
 	_vehicles.set_up()
 	_people.set_up(_airport.stand_count(), _airport.size.x)
 	_rides.set_up()
@@ -113,6 +126,7 @@ func _start_day() -> void:
 	_rides.clear()
 	_stands.clear()
 	_open.fill(0)
+	_has_returned = false
 	_planned = 0
 	if _maker.is_started():
 		_maker.wait_to_finish()
@@ -217,6 +231,8 @@ func _move_planes(seconds: float) -> void:
 				add_child(plane)
 				_planes[course.flight] = plane
 			plane.follow(course, _clock, seconds)
+			if _is_snowy and course.is_rolling(_clock) and _clock > course.push:
+				plane.shed_snow()
 		elif plane != null:
 			plane.queue_free()
 			_planes.erase(course.flight)
@@ -243,6 +259,10 @@ func _serve(seconds: float) -> void:
 		var boarding: Boarding = _boardings[course.flight]
 		var before: float = boarding.front
 		boarding.step(_clock, seconds)
+		if boarding.share >= 1.0 and _returned >= 0 and not _has_returned:
+			_has_returned = true
+			var door: Vector3 = _planes[course.flight].cargo_door()
+			_rides.start(course.column, door, _returned, Color(0.6, 0.6, 0.6, 0.0), true)
 		var walks: bool = boarding.is_arriving(_clock) or boarding.front > before + 0.0001
 		_people.show_line(course.stand, boarding, path, _clock, walks, seconds)
 	_people.send()
@@ -260,7 +280,10 @@ func _make_table() -> void:
 		for trip: RampTrip in _table.trips:
 			if trip.starts() < from and trip.ends() > _clock:
 				kept.append(trip)
-	_maker.start(RampTimetable.of.bind(_courses.duplicate(), _columns, _road, from, kept))
+	var plan: Callable = RampTimetable.of.bind(
+		_courses.duplicate(), _columns, _road, from, kept, _crossings
+	)
+	_maker.start(plan)
 
 
 func _take_table() -> void:

@@ -117,6 +117,8 @@
       {"model": "costa/wicker_sofa", "from": "court", "at": [53.24, 25.25], "turn": 270},
       {"model": "costa/lamp", "from": "court", "at": [47.76, 25.6], "turn": 0, "glow": 1.5},
       {"model": "costa/oranges", "from": "court", "at": [48.38, 24.03], "turn": 30},
+      {"model": "yards/bar_lights", "from": "court", "at": [49.5, 26.5], "turn": 0},
+      {"model": "yards/bar_lights", "from": "court", "at": [50.6, 29.7], "turn": 0},
       {"model": "costa/deckchair", "from": "court", "at": [47.59, 30.85], "turn": 270},
       {"model": "costa/deckchair", "from": "court", "at": [48.91, 30.85], "turn": 270},
       {"model": "costa/deckchair", "from": "court", "at": [50.24, 30.85], "turn": 270},
@@ -182,5 +184,8 @@
     {"model": "costa/parasol", "from": "court", "at": [41.24, 31.03], "turn": 0},
     {"model": "costa/amphora", "from": "court", "at": [34.88, 20.88], "turn": 0},
     {"model": "costa/amphora", "from": "court", "at": [34.88, 33.12], "turn": 0}
+  ],
+  "finds": [
+    {"find": "companion", "model": "finds/flamingo_ring", "away": [0, 0], "every": 7}
   ]
 }

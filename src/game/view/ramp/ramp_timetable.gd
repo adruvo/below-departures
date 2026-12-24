@@ -15,6 +15,8 @@ const QUARTER: float = PI * 0.5
 const CROSSING: Vector2 = Vector2(-3.6, 4.0)
 const SPARE: float = 0.6
 ## The garage: out on the front road, in from the road in the west.
+## Whoever walks over the road in the west does it between these two, from north to south.
+const GEESE: Vector2 = Vector2(-9.2, -7.0)
 const GARAGE: float = -9.3
 const GARAGE_IN: float = -3.3
 const MERGE: float = 3.2
@@ -52,7 +54,8 @@ static func of(
 	columns: PackedFloat32Array,
 	road: RampRoad,
 	from: float = 0.0,
-	kept: Array[RampTrip] = []
+	kept: Array[RampTrip] = [],
+	crossings: Array[Vector2] = []
 ) -> RampTimetable:
 	var table: RampTimetable = RampTimetable.new()
 	table._road = road
@@ -63,6 +66,9 @@ static func of(
 	table.book = RoadBook.of(road, last + AFTER_HOURS)
 	for course: PlaneCourse in courses:
 		table._cross(course)
+	var west: Vector2 = Vector2(road.down_west(GEESE.x), road.down_west(GEESE.y))
+	for crossing: Vector2 in crossings:
+		table.book.book(table._owner(), west.x, west.y, crossing.x, crossing.y)
 	for trip: RampTrip in kept:
 		trip.take_from(table.book, table._owner())
 	table.trips.append_array(kept)

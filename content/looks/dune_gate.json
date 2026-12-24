@@ -301,5 +301,8 @@
     {"model": "dune/tent", "from": "court", "at": [53.2, 16.6], "turn": 0, "size": 1.15, "until": "caravan"},
     {"model": "yards/date_nursery", "from": "court", "at": [72.0, 18.6], "turn": 0, "until": "water_garden"},
     {"model": "yards/date_nursery", "from": "court", "at": [72.0, 24.6], "turn": 180, "until": "water_garden"}
+  ],
+  "finds": [
+    {"find": "falcon"}
   ]
 }

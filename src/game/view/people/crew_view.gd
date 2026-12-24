@@ -17,6 +17,11 @@ const FARTHEST: float = 40.0
 ## So many of all ways are made with a box in the arms, and so many of all rests with a broom.
 const CARRIES: float = 0.3
 const SWEEPS: float = 0.35
+## When nothing has jammed for so long, some of them have a break together.
+const QUIET: float = 120.0
+const BREAK: float = 18.0
+const PARTY: int = 4
+const COFFEE: String = "people/coffee"
 const BOX: String = "people/box"
 const BROOM: String = "people/broom"
 const SPANNER: String = "people/spanner"
@@ -33,6 +38,7 @@ var _posts: Array[Vector2i] = []
 var _book: FloorBook = FloorBook.new()
 ## Every field somebody goes over now.
 var _ways: Dictionary[Figure, Array] = {}
+var _quiet: float = 0.0
 var _chance: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
@@ -50,7 +56,7 @@ func set_up(stage: ViewStage) -> void:
 	var count: int = mini(ceili(_open.size() / FIELDS_PER_WORKER), MOST)
 	for look: int in LOOKS:
 		figures.add_model("worker_%d" % look, ceili(count / float(LOOKS)))
-	for thing: String in [BOX, BROOM, SPANNER]:
+	for thing: String in [BOX, BROOM, SPANNER, COFFEE]:
 		figures.add_model(thing, count)
 	for number: int in count:
 		var worker: Figure = figures.take("worker_%d" % (number % LOOKS))
@@ -97,6 +103,47 @@ func move(moment: ViewMoment) -> void:
 	if moment.seconds > 0.0:
 		figures.pass_time(moment.seconds)
 		_book.pass_to(figures.clock)
+		_wait_for_quiet(moment.seconds)
+
+
+## Counts the time without a jam. Asked twice a second at most, a break needs no more.
+func _wait_for_quiet(seconds: float) -> void:
+	_quiet += seconds
+	if _quiet < QUIET or workers.size() < PARTY:
+		return
+	_quiet = 0.0
+	if _airport.sim.jams().is_empty() and _airport.is_day():
+		have_a_break()
+
+
+## Four of them meet around a free field and drink coffee. Returns how many come.
+func have_a_break() -> int:
+	var sides: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
+	for attempt: int in TRIES:
+		if _open.is_empty():
+			break
+		var middle: Vector2i = _any_of(_open)
+		if not sides.all(func(side: Vector2i) -> bool: return _is_free(middle + side)):
+			continue
+		var come: int = 0
+		var free: Array[Figure] = workers.duplicate()
+		var by_distance: Callable = func(one: Figure, other: Figure) -> bool:
+			return (
+				one.at(figures.clock).distance_squared_to(_middle(middle))
+				< other.at(figures.clock).distance_squared_to(_middle(middle))
+			)
+		free.sort_custom(by_distance)
+		for side: Vector2i in sides:
+			var looks: float = -Vector2(-side).angle()
+			for worker: Figure in free:
+				var sip: Callable = _work.bind(worker, looks, Figure.Pose.DRINK, COFFEE, BREAK)
+				if _go(worker, middle + side, "", sip):
+					free.erase(worker)
+					come += 1
+					break
+		if come > 1:
+			return come
+	return 0
 
 
 ## Whoever stands or walks where something was built now steps out where there is room.

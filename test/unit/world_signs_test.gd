@@ -73,6 +73,26 @@ func test_a_jam_gets_a_plate_and_loses_it_when_it_is_gone() -> void:
 	assert_int(jams.shown_count()).is_equal(0)
 
 
+func test_plates_that_would_touch_are_one_with_a_sum() -> void:
+	var jams: JamView = auto_free(JamView.new())
+	add_child(jams)
+	jams.set_up(_airport)
+	var queues: Dictionary[Vector2i, int] = {}
+	queues[Vector2i(4, 4)] = 5
+	queues[Vector2i(6, 4)] = 7
+	queues[Vector2i(20, 4)] = 3
+	jams.show_queues(queues)
+	assert_int(jams.shown(0, 30.0).size()).is_equal(3)
+	var from_afar: Array[FloatingSign] = jams.shown(0, 60.0)
+	assert_int(from_afar.size()).is_equal(2)
+	var words: Array[String] = []
+	for plate: JamView.Plate in from_afar:
+		words.append(plate.words.text)
+	words.sort()
+	assert_array(words).is_equal(["12", "3"])
+	assert_int(jams.shown(0, 30.0).size()).is_equal(3)
+
+
 func test_every_gate_has_its_board() -> void:
 	var gates: GateBoardView = auto_free(GateBoardView.new())
 	add_child(gates)

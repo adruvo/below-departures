@@ -280,15 +280,9 @@ def orrery():
     for step in range(8):
         a = math.tau * step / 8
         m.tube((math.cos(a) * 0.33, math.sin(a) * 0.33, 1.95), (math.cos(a) * 0.52, math.sin(a) * 0.52, 1.95), 0.05, GOLD, "shell", 5, 0.004)
-    planets = ((0.72, 20, 0.16, "b98a68"), (0.98, 140, 0.22, ULTRA), (1.24, 255, 0.18, VELVET), (1.52, 330, 0.36, "d9c08a"))
-    for index, (reach, turn, size, color) in enumerate(planets):
-        a, z = math.radians(turn), 1.3 + index * 0.1
-        hoop(m, (0, 0, z), reach, 0.02, GOLD, "shell", "z", 24, 3)
-        x, y = math.cos(a) * reach, math.sin(a) * reach
-        m.tube((0, 0, z), (x, y, z), 0.022, BRASS, "shell", 5)
-        m.tube((x, y, z), (x, y, z + 0.26), 0.018, BRASS, "shell", 5)
-        m.ball((x, y, z + 0.26 + size / 2), (size, size, size), color, "shell", 10)
-    hoop(m, (math.cos(math.radians(330)) * 1.52, math.sin(math.radians(330)) * 1.52, 2.04), 0.3, 0.03, GOLD, "shell", "z", 18, 4, squash=0.4)
+    # The planets themselves are in finds.py: they stand where the real ones are today.
+    for index, reach in enumerate((0.72, 0.98, 1.24, 1.52)):
+        hoop(m, (0, 0, 1.3 + index * 0.1), reach, 0.02, GOLD, "shell", "z", 24, 3)
     m.at(0, 0, 1.95, 24, 0, 22)
     hoop(m, (0, 0, 0), 1.05, 0.03, GOLD, "shell", "x", 24, 4)
     m.at()
@@ -298,7 +292,7 @@ def orrery():
 def club_chair():
     """Deep, blue and brass. Who sits down misses a plane."""
     m = Model("club_chair")
-    m.box((0, 0, 0.13), (0.96, 0.92, 0.08), BRASS, "shell", 0.015)
+    m.box((0, 0, 0.13), (0.8, 0.8, 0.08), NAVY, "shell", 0.015)
     cushion(m, (0, -0.06, 0.32), (0.66, 0.74, 0.26), "3a55a3")
     for step in range(9):
         a = math.radians(-14 + step * 26)

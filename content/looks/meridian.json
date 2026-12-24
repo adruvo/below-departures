@@ -224,6 +224,7 @@
     {"model": "meridian_hall/runner", "at": [-7.0, 32.6], "turn": 90, "flat": true},
     {"model": "meridian_hall/orrery", "at": [-7.0, 12.6], "turn": 0},
     {"model": "meridian_south/newsstand", "at": [-11.2, 11.0], "turn": 90},
+    {"model": "finds/traveller", "at": [-7.0, 28.3], "turn": -90},
     {"model": "meridian/velvet_bench", "at": [-3.0, 12.2], "turn": 180},
     {"model": "meridian/velvet_bench", "at": [-3.0, 14.4], "turn": 180},
     {"model": "meridian_south/palm_bench", "at": [-10.6, 16.0], "turn": 0},
@@ -281,5 +282,9 @@
       {"model": "meridian_south/street_door", "at": [-7.5, 9.3], "turn": 0},
       {"model": "meridian_south/taxi", "at": [-6.0, 11.6], "turn": 180}
     ]
-  }
+  },
+  "finds": [
+    {"find": "orrery", "from": "west", "at": [-7.0, 12.6], "turn": 0},
+    {"find": "traveller", "from": "west", "at": [-7.0, 28.3], "turn": -90}
+  ]
 }

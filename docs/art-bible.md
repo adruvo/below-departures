@@ -109,7 +109,8 @@ Machines are graphite, steel, white and black, never a colour. What a machine do
 
 A jam is a place where a queue begins: at least five bags whose first has stood for four seconds,
 racks and stores excluded (`native/sim/src/jam.rs`). Its belts turn red along the edges, stronger the
-longer it stands (full after ten seconds), and a red plate with the number of bags behind it hangs
+longer it stands (full after ten seconds), and a red plate with the number of bags behind it (plates that
+would touch are one with the sum) hangs
 over the head of the queue (`jam_view.gd`).
 
 ### Build tools (src/game/build/build_view.gd, ghost_view.gd)
@@ -424,6 +425,17 @@ play camera. Until then its plot is used: a dig, a camp fire with camels and bed
 fort, an igloo and a hole for fishing at Aurora. Paths lead along it, stalls and an ice rink stay for good.
 The yard is one step lower, has the ground of its landscape and no lamps of the hall, and
 nothing in it looks like a part. Meridian has no yard: it is the one hall that fills up with machine.
+
+### Small things to find
+
+Two for each airport (`finds` in the look), silent, never over a bag, no points. A goose leads her young over the
+apron of Puddleton at noon and every vehicle waits; a duckling follows a guest. A husky in a crate at Alpine looks at
+the pointer, and snow slides from the wings at push back. A guest of Costa wears a flamingo ring every seventh day, and
+the bar has its strings of lamps. The cat of the harbour sleeps on a warm scanner, a guest rolls a cello. The Ministry of
+Fogmoor sends one parcel back a day, and a lamp in the fog is the marshaller. A falcon goes from mast to mast at
+Dune Gate, where the roof draws stars. Somebody pulls a sledge along the yard of Aurora, and at night its machines turn
+green. The planets of the orrery in Meridian stand where the real ones do, and the traveller has another case every
+day. Everywhere: the crew has a coffee together after two minutes without a jam.
 
 ### What is in the way
 

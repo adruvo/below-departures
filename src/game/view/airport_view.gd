@@ -77,6 +77,7 @@ var _layers: Array[ViewLayer] = [
 	CrewView.new(),
 	WeatherView.new(),
 	CourtView.new(),
+	FindsView.new(),
 	works,
 	TroubleView.new(),
 	TunnelView.new(),
@@ -207,7 +208,8 @@ func sign_at(at: Vector2) -> FloatingSign:
 
 
 func _floating_groups() -> Array[Array]:
-	return [jams.shown(floor), mishaps.shown(), faults.shown(floor), signs.shown()]
+	var queues: Array[FloatingSign] = jams.shown(floor, rig.current_distance())
+	return [queues, mishaps.shown(), faults.shown(floor), signs.shown()]
 
 
 func _run_day(delta: float) -> void:

@@ -95,5 +95,9 @@
   "works": {
     "duck_pond": [{"model": "works/duck_pond", "from": "west", "at": [-6.4, 9.0], "turn": 0, "glow": 3.0}]
   },
-  "trees": ["tree_round", "tree_fir", "tree_fir"]
+  "trees": ["tree_round", "tree_fir", "tree_fir"],
+  "finds": [
+    {"find": "goose"},
+    {"find": "companion", "model": "finds/duckling", "away": [-0.42, 0.2], "size": 0.62, "walks": true}
+  ]
 }

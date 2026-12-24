@@ -86,5 +86,8 @@
   "works": {
     "ice_rink": [{"model": "works/ice_rink", "from": "west", "at": [-6.9, 17.0], "turn": 0, "glow": 4.0}]
   },
-  "trees": ["alpine/tree_snow"]
+  "trees": ["alpine/tree_snow"],
+  "finds": [
+    {"find": "husky", "from": "west", "at": [9.6, -3.4], "turn": -70}
+  ]
 }

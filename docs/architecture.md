@@ -188,6 +188,9 @@ in a thread of its own.
   - `StandLife` is the corner beside every gate and the two who work there. `nook_of` gives each stand one of six
     corners, never the same as its neighbor. The loadmaster is a `Figure`: he goes to the loader before a plane
     comes, waves when it leaves with every bag, and goes back to his coffee.
+- `FindsView` holds the small things to find, each a `ViewLayer` of its own in `src/game/view/finds`, listed as `finds`
+  in the look. Two kinds belong to others: `companion` to `CrowdView`, `returned` to `RampView`. The goose books the
+  road in the `RoadBook` like a vehicle, so nothing has to brake for her.
 - `WorksView` shows what `SimWorld.has_work` says was bought. `works` in the look has a list of things for
   every id, in the format of the scenery, with two more keys: `glow` hangs a lamp over the thing for the
   night, `instead_of` names the work whose place it takes (the stages of the dome). A new one rises out of
@@ -340,4 +343,4 @@ Everything in `assets/models` comes from `art/blender`, run by Blender without a
 `machines`, `gates`, `tower`, `express`, `harbour_lift`, `ducts`; bags: `bags`. Airports, one file each:
 `ramp` (vehicles and gear on every apron), `airport` (Puddleton), `alpine`, `costa`, `harbour`, `fogmoor`, `dune`, `aurora`, `meridian`, with `yard` for
 the furniture of all halls and `lighthouse` for the coasts. What only stands around has files of its own:
-`people` (what they carry and use, children, a dog), `yards` (Dune Gate and Aurora), `aurora_hall` (pit) and `aurora_front` (departures hall), `meridian_hall` and `meridian_south` (concourse, taxis).
+`people` (what they carry and use, children, a dog), `yards` (Dune Gate and Aurora), `finds` (small things to find), `aurora_hall` (pit) and `aurora_front` (departures hall), `meridian_hall` and `meridian_south` (concourse, taxis).

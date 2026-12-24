@@ -282,5 +282,8 @@
     {"model": "fogmoor/sheep", "from": "court", "at": [45.4, 31.6], "turn": 250},
     {"model": "fogmoor/reeds", "from": "court", "at": [31.2, 22.4], "turn": 0},
     {"model": "fogmoor/reeds", "from": "court", "at": [31.4, 24], "turn": 60}
+  ],
+  "finds": [
+    {"find": "returned", "bag": "box"}
   ]
 }
