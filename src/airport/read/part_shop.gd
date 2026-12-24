@@ -30,8 +30,7 @@ func look(is_all: bool, money: int) -> bool:
 		var open: Array = Fields.list(_airport.sim.books(), "parts")
 		is_new = open != _open
 		if is_new:
-			_open = open
-			_fill()
+			offer(open)
 	for group: PartGroup in groups:
 		for part: PartForSale in group.parts:
 			if is_all:
@@ -68,7 +67,9 @@ func group_number(number: int) -> PartGroup:
 	return null
 
 
-func _fill() -> void:
+## Puts these parts into their groups.
+func offer(open: Array) -> void:
+	_open = open
 	groups.clear()
 	var number: int = 0
 	for id: StringName in GROUPS:

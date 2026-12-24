@@ -483,6 +483,11 @@ readable, up to a largest size, and never cover each other, a panel or the edge 
   with a pictogram for each part (`assets/icons/parts/*.svg`: grey body, light outline, and in ACCENT
   only what the part does with a bag; no flight colour), price strips as wide as the price and key
   hints, then tools (erase, copy, blueprints, undo, redo, heat, late), floor switch at Old Harbour.
+- The new interface (`src/ui/shell`, off until it is whole): purse as a paper tag top left, a rail with a tag for each flight,
+  clock and speeds in a dark case top right, one paper note bottom left with the worst thing that goes wrong, the tool case with seven
+  groups bottom centre. Paper decides, flaps report, colour belongs to the floor. Yellow is only what is pressed or chosen,
+  red only what is bad, always with a sign or a number. Below 1600 units of width purse, clock and note get shorter and the note
+  lies over the case. By day it covers less than 12% of the picture at 100% and nothing in the middle 60%; at 150% less than 20%.
 - Night pages and reports: large centred dialog (radius 12, 48 margin, 45% shadow), grey section
   heads, a big number, yellow tip card ("One thing for tomorrow"), cards with a yellow focus ring
   for contracts.

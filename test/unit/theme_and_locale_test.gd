@@ -206,3 +206,10 @@ func test_translations_are_loaded_for_both_languages() -> void:
 	TranslationServer.set_locale("sk")
 	assert_str(tr("MENU_PLAY")).is_equal("Hrať")
 	TranslationServer.set_locale(before)
+
+
+func test_a_surface_gives_its_margins_to_what_lies_on_it() -> void:
+	var face: StyleBoxFlat = MaterialStyles.box(Color.WHITE, 6)
+	var sheet: Surface = Surface.create(face, Color.WHITE, Color.BLACK, Vector2(12.0, 7.0))
+	assert_vector(sheet.get_minimum_size()).is_equal(Vector2(24.0, 14.0))
+	assert_float(sheet.box.bg_color.r).is_equal_approx(0.5, 0.01)

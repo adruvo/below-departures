@@ -3,8 +3,11 @@ extends Button
 ## A slip of paper in the corner with the worst thing that goes wrong now. A press goes there.
 ## There is never more than one.
 
-const WIDTH: float = 392.0
+const WIDTH: float = 396.0
 const ICON: float = 34.0
+## Widest line of words, and the same where there is little room. Then the icon goes as well.
+const WORDS: float = 262.0
+const SHORT_WORDS: float = 214.0
 
 var _port: Port
 var _title: Label
@@ -12,6 +15,7 @@ var _detail: Label
 var _icon: TextureRect
 var _key: KeyMark
 var _worry: WorryNow
+var _is_short: bool = false
 
 
 func set_up(port: Port) -> void:
@@ -28,6 +32,10 @@ func set_up(port: Port) -> void:
 	words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_title = Ui.label(words, "", &"PaperStrong", false)
 	_detail = Ui.label(words, "", &"PaperSmall", false)
+	for label: Label in [_title, _detail]:
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.max_lines_visible = 3
+		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_WORD_ELLIPSIS
 	_key = KeyMark.create(&"show_trouble", true)
 	row.add_child(_key)
 	visible = false
@@ -41,6 +49,14 @@ func go_there() -> void:
 		_port.stage.place_wanted.emit(_worry.cell)
 
 
+func set_short(is_short: bool) -> void:
+	if is_short == _is_short:
+		return
+	_is_short = is_short
+	_icon.visible = not is_short
+	_on_changed(AirportReader.WORRIES)
+
+
 func title_text() -> String:
 	return _title.text if visible else ""
 
@@ -48,14 +64,15 @@ func title_text() -> String:
 func _on_changed(what: StringName) -> void:
 	if what != AirportReader.WORRIES:
 		return
-	var is_new: bool = _worry == null
+	var is_new: bool = not visible
 	_worry = _port.read.worries.worst
-	visible = _worry != null
-	if _worry == null:
+	# The night has a board of its own for what comes tomorrow.
+	visible = _worry != null and _port.read.clock.is_day
+	if not visible:
 		return
-	_write(_title, _worry.title)
+	var is_long: bool = _write(_title, _worry.title)
 	_write(_detail, _worry.detail)
-	_detail.visible = not _worry.detail.is_empty()
+	_detail.visible = not _worry.detail.is_empty() and not (_is_short and is_long)
 	_icon.texture = Ui.icon(_worry.icon)
 	# The triangle has its own colours, the others are one line.
 	_icon.modulate = Color.WHITE if _worry.icon == "warning" else Tokens.ALARM
@@ -67,17 +84,15 @@ func _on_changed(what: StringName) -> void:
 		Juice.fade_in(self, Tokens.PAPER_TIME)
 
 
-## As wide as its words, up to WIDTH. Then they break.
-func _write(label: Label, text: String) -> void:
-	if label.text == text:
-		return
-	label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	label.custom_minimum_size.x = 0.0
+## As wide as its words, up to WIDTH. Then they break, which is what it returns.
+func _write(label: Label, text: String) -> bool:
 	label.text = text
-	var most: float = WIDTH - ICON - 100.0
-	if label.get_minimum_size().x > most:
-		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		label.custom_minimum_size.x = most
+	var font: Font = label.get_theme_font(&"font")
+	var font_size: int = label.get_theme_font_size(&"font_size")
+	var width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	var most: float = SHORT_WORDS if _is_short else WORDS
+	label.custom_minimum_size.x = minf(ceilf(width) + 1.0, most)
+	return width >= most
 
 
 func _fit() -> void:

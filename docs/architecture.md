@@ -106,17 +106,34 @@ nobody can save it; `failure` says why. `Airport.broke_down` tells the game, whi
 
 ## What a screen may use
 
-*Agreed, not built. Today panels still ask `airport.sim` and take dictionaries apart. The foundation keeps the bridge able to
-fill these models, the interface is written against them, and `tools/layer_debts.txt` shrinks as panels move over.*
+*Built for the working day in `src/ui/shell`. The panels and pages in `src/ui/hud`, `src/ui/night` and `src/ui/main_menu` still ask
+`airport.sim`; `tools/layer_debts.txt` lists them and shrinks as they move over. Models that nobody shows yet (`PartNow`, `RuleNow`,
+`FaultNow`, `IncidentNow`, `ContractNow`, `NightNow`, `ScenarioNow`, `RunNow`) are agreed, not built.*
 
-A screen gets a `Port` and nothing else: `port.read` (what is), `port.orders` (what can be done) and `port.open(page)`.
+A screen gets a `Port` and nothing else:
+
+| Part | What |
+| --- | --- |
+| `port.read` | `AirportReader`: what is. One look at the simulation a frame at most, the most overdue one first |
+| `port.orders` | `Orders`: what can be done, and why not |
+| `port.hand` | `Hand`: what the player holds, what it costs here and why it does not fit. The interface wishes (`part_wanted`, `undo_wanted`), the game answers |
+| `port.stage` | `Stage`: pace, floor and overlay of the picture, and the wish to be shown a place or a flight |
+| `port.open(page)` | asks for a page |
+
+`Shell` (or `Hud`, the old interface) is an `AirportUi`. A `UiLink` in `src/game/modules` joins it to the game: `ShellLink` writes `Hand`
+and `Stage` and alone knows what their wishes mean. So no file of the shell knows `src/game`. The new interface is off until it is
+whole: `--shell` behind the `--` of the command line turns it on, `Shell.is_on` does in a test.
+
 A read model is a small typed class in `src/airport/read` with fields and no methods that change anything. Whoever holds one
 holds a picture of one moment. Things are named by their id from the content (`flight: StringName`), never by their place in a file.
 
 | Model | Holds | Changes |
 | --- | --- | --- |
-| `ClockNow` | day, minutes, is_day, ticks to the next thing that needs somebody | with every step |
-| `TillNow` | money, earned and spent today, energy, stamps, endless, streak | with a sale, an order, a day |
+| `ClockNow` | day, minutes, seconds, is_day | with every step |
+| `TillNow` | money, stamps, contracts met and needed, endless | with a sale, an order, a day |
+| `PowerNow` | limit, draw, heat, dark | twice a second where power is short |
+| `PartShop` (groups) | what is for sale, in seven groups with a fixed number, price and what is left | with the money, an unlock |
+| `Worries` (list) | what goes wrong now, the worst first, in words with a place; the worst stays until another is far worse | four times a second |
 | `FlightNow` (list) | id, plate, to, hall, gate or the gates it may get, phase, opens, closes, loaded, planned, lost, why the gate is fixed | one row at a time |
 | `PartNow` | cell, kind, config as a typed rule, bags a minute, share of a day, fault, price to sell | while a panel is open |
 | `RuleNow` | what a diverter or an exit asks: flights, gates, natures, first or last, with the words made elsewhere | with an edit |
@@ -128,14 +145,14 @@ holds a picture of one moment. Things are named by their id from the content (`f
 | `ScenarioNow` | what the ruleset allows: orders, parts for sale, money without end, days, what is scored | never while it is open |
 | `RunNow` | score so far, lives, best of others | with a day |
 
-`Airport.changed(what: StringName)` says which model is out of date (`till`, `flights`, `faults`, ...). A panel asks again then,
+`AirportReader.changed(what: StringName)` says which model is out of date (`TILL`, `FLIGHTS`, `WORRIES`, ...). A panel asks again then,
 never in every frame; only `ClockNow` is written each frame, into the same object. `FlightNow` has a `stamp` that changes with its
 content, so a board touches only the rows that did.
 
 Orders are built in `src/airport/orders.gd` and nowhere else. Each gives a `Refusal` (`&""` when it is fine) and has a twin that only
-asks: `can_...`. Those of today: `build(edit)`, `configure(cell, rule)`, `move_flight(flight, gate)`, `sign_contract(contract)`,
-`unlock(group)`, `buy_land(parcel)`, `build_work(work)`, `paint(livery)`, `pack(gift)`, `take(gift)`, `ask_for_help()`, `stay_open()`, `open_day()`,
-`undo()`, `redo()`. New with incidents: `decide(incident, choice)`, for a telephone call, a wish and a page of a story as well. Which of them exist
+asks: `can_...`. Built: `move_flight(flight, gate)`, `buy_land(parcel)`, `open_day()`, `undo()`, `redo()`. To come:
+`build(edit)`, `configure(cell, rule)`, `sign_contract(contract)`, `unlock(group)`, `build_work(work)`, `paint(livery)`, `pack(gift)`,
+`take(gift)`, `ask_for_help()`, `stay_open()`. New with incidents: `decide(incident, choice)`, for a telephone call, a wish and a page of a story as well. Which of them exist
 in a mode is asked of the ruleset (`not_here`), a screen hides the button when `ScenarioNow` says so and decides nothing itself.
 
 ## The files of a player
@@ -316,6 +333,10 @@ with the update.
 held, asks the simulation for a plan (`plan_belts`, `plan_ring`, `plan_machine`, `plan_copy`) and
 places it. `BuildView` draws plan, price and refusal. None of the three knows the others' business,
 so `BuildTool` is tested without a scene.
+
+In the shell the keys 1 to 7 take a group: its last part comes into the hand and the drawer opens, where 1 to 9 choose another one.
+A press on a tile takes the part, a second or a long one opens the drawer. A pad has the wheel: the stick points at a group, the
+cross or the shoulders choose the part, and its last place holds the tools. The setting `part_keys` gives each part its own key.
 
 `Game` connects tool, view, panels, onboarding, night pages, sound and save. `NightFlow` leads from report
 to contracts to unlocks. Whether the goal is new is written in the report by the simulation, never read

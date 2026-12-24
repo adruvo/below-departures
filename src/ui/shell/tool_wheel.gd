@@ -1,9 +1,10 @@
 class_name ToolWheel
 extends Control
 ## The tool case for the pad. Hold the trigger, push a stick towards a group, and let go to take
-## the part in the middle. The shoulders change the part. A short press of the trigger keeps the
-## wheel open until something is taken. A group has its place for the whole career; the last place
-## holds the tools.
+## the part in the middle. The shoulders change the part, the cross goes straight to one of them:
+## up is the first, then clockwise. A short press of the trigger keeps the wheel open until
+## something is taken. A group has its place for the whole career; the last place holds the
+## tools.
 
 ## Name of a tool, as an icon.
 signal tool_chosen(tool: String)
@@ -21,6 +22,9 @@ const STICK_MIN: float = 0.5
 ## A trigger that was held shorter than this leaves the wheel open.
 const TAP_SECONDS: float = 0.25
 const ARC_STEPS: int = 14
+const CROSS: Array[JoyButton] = [
+	JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_LEFT
+]
 const TOOLS: PackedStringArray = [
 	"erase", "copy", "blueprint", "redo", "late", "floors", "contract", "works"
 ]
@@ -109,6 +113,14 @@ func change(by: int) -> void:
 	_show_place()
 
 
+## The part of the group with this number, from 0.
+func pick(number: int) -> void:
+	if _place == TOOLS_PLACE:
+		change(1 if number < 2 else -1)
+	elif number < _group().parts.size():
+		change(number - _group().parts.find(_parts[_group().id]))
+
+
 func title_text() -> String:
 	return _name.text
 
@@ -126,6 +138,12 @@ func _input(event: InputEvent) -> void:
 		_aim((motion.position - size * 0.5) / INNER, 0.6)
 	elif event is InputEventMouseButton and event.is_pressed():
 		take()
+	elif (
+		event is InputEventJoypadButton
+		and CROSS.has((event as InputEventJoypadButton).button_index)
+	):
+		if event.is_pressed():
+			pick(CROSS.find((event as InputEventJoypadButton).button_index))
 	elif event is InputEventJoypadMotion and not event.is_action(&"build_menu"):
 		_aim(_stick(event.device), STICK_MIN)
 	elif event.is_action_released(&"build_menu") and _open_for >= TAP_SECONDS:

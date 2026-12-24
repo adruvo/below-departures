@@ -12,6 +12,14 @@ var icon: String = "warning"
 ## Floors.NOWHERE when it is everywhere, or nobody knows yet.
 var cell: Vector2i = Floors.NOWHERE
 var bags: int = 0
+## Fills in the words. Called once, for the worry that is shown.
+var writer: Callable = Callable()
+
+
+func put_into_words() -> void:
+	if writer.is_valid():
+		writer.call(self)
+		writer = Callable()
 
 
 func has_place() -> bool:

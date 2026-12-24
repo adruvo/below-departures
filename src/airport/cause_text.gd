@@ -169,7 +169,7 @@ static func _kind(airport: Airport, why: Dictionary) -> String:
 
 static func _first(keys: PackedStringArray) -> String:
 	for key: String in keys:
-		if _tr(key) != key:
+		if StringTable.has(key):
 			return key
 	return keys[-1]
 

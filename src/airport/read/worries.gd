@@ -1,11 +1,11 @@
 class_name Worries
 extends RefCounted
-## Everything that goes wrong now, the worst first, in the words of [CauseText]. The words are only
-## made anew when the thing itself is another.
+## Everything that goes wrong now, the worst first, in the words of [CauseText]. Only the one
+## that is shown is put into words, and only when the thing itself is another.
 
 ## A queue has to be so much longer than the one on show to take its place.
 const CLEARLY: float = 1.6
-## The first ones are put in words, nobody reads more.
+## Longer lists help nobody.
 const MOST: int = 4
 
 var list: Array[WorryNow] = []
@@ -35,6 +35,8 @@ func look(power: PowerNow, faults: Array[Dictionary]) -> bool:
 		_announce()
 	_forget_words()
 	var next: WorryNow = _choose()
+	if next != null:
+		next.put_into_words()
 	var is_news: bool = next != worst and (next == null or not next.reads_like(worst))
 	worst = next
 	return is_news
@@ -80,6 +82,7 @@ func _queue(damage: Dictionary) -> WorryNow:
 	now.kind = WorryNow.Kind.QUEUE
 	now.icon = "jam"
 	now.title = worry.title
+	now.writer = worry.writer
 	now.cell = cell
 	now.bags = bags
 	now.detail = Counted.text("WORRY_BAGS_WAIT", bags).format({"count": bags})
@@ -93,7 +96,7 @@ func _fault(fault: Dictionary) -> WorryNow:
 		name,
 		func(made: WorryNow) -> void:
 			made.title = CauseText.title(_airport, fault)
-			made.detail = CauseText.repair(_airport, fault)
+			made.detail = CauseText.flights(_airport, fault)
 	)
 	worry.kind = WorryNow.Kind.FAULT
 	worry.cell = CauseText.place(fault)
@@ -124,7 +127,7 @@ func _announce() -> void:
 func _worded(name: String, write: Callable) -> WorryNow:
 	if not _words.has(name):
 		var made: WorryNow = WorryNow.new()
-		write.call(made)
+		made.writer = write
 		_words[name] = made
 	return _words[name]
 

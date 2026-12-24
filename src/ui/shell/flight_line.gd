@@ -14,8 +14,8 @@ const COLUMNS: Dictionary[String, float] = {
 	"BOARD_TIME": 0.0,
 	"BOARD_FLIGHT": 126.0,
 	"BOARD_TO": 232.0,
-	"BOARD_HALL": 602.0,
-	"BOARD_GATE": 676.0,
+	"BOARD_HALL": 592.0,
+	"BOARD_GATE": 654.0,
 	"BOARD_STATUS": 748.0,
 	"BOARD_LOADED": 1044.0,
 }

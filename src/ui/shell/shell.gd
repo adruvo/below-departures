@@ -162,6 +162,7 @@ func _set_up_pieces() -> void:
 	chips.set_up(_port)
 	table.set_up(_port)
 	wheel.set_up(_port)
+	wheel.visibility_changed.connect(_on_wheel_turned)
 	cursor.set_up(_port)
 	cursor.is_covered = func(at: Vector2) -> bool:
 		return covered().any(func(place: Rect2) -> bool: return place.has_point(at))
@@ -169,6 +170,11 @@ func _set_up_pieces() -> void:
 	case.pointed.connect(tip.show_part)
 	case.drawer_moved.connect(_make_stale)
 	chips.pointed.connect(_on_chip_pointed)
+
+
+func _on_wheel_turned() -> void:
+	case.set_aside(wheel.visible)
+	chips.visible = not wheel.visible
 
 
 func _on_chip_pointed(chip: Button) -> void:
@@ -207,17 +213,22 @@ func _arrange() -> void:
 	_arrange_sides()
 
 
-## The case and its chips in the middle, the note beside them or, without room, over them.
+## The case and its chips in the middle, or as far to the right as the note needs it. They stay
+## there when it comes and goes. Without room for both the note lies over them.
 func _arrange_bottom() -> void:
 	case.reset_size()
 	chips.reset_size()
 	var width: float = case.size.x + GAP + chips.size.x
 	var left: float = maxf((size.x - width) * 0.5, Tokens.EDGE)
+	var beside: float = Tokens.EDGE + TroubleNoteCard.WIDTH + GAP
+	var has_place: bool = beside + width + Tokens.EDGE <= size.x
+	if has_place:
+		left = maxf(left, beside)
+	note.set_short(not has_place)
 	var bottom: float = size.y - BOTTOM
 	case.position = Vector2(left, bottom - case.size.y)
 	chips.position = Vector2(left + width - chips.size.x, bottom - 4.0 - chips.size.y)
-	var is_beside: bool = note.size.x + Tokens.EDGE + GAP <= left
-	var under: float = size.y - 24.0 if is_beside else case.position.y - GAP
+	var under: float = size.y - 24.0 if has_place else case.position.y - GAP
 	note.position = Vector2(Tokens.EDGE, under - note.size.y)
 	var drawer: ToolDrawer = case.drawer
 	if drawer.visible:
@@ -227,6 +238,8 @@ func _arrange_bottom() -> void:
 		var at: float = tile.get_center().x - global_position.x - drawer.size.x * 0.5
 		drawer.position = Vector2(clampf(at, case.position.x, most), 0.0)
 		drawer.position.y = case.position.y - 10.0 - drawer.size.y
+		if Rect2(note.position, note.size).intersects(Rect2(drawer.position, drawer.size)):
+			note.position.y = drawer.position.y - GAP - note.size.y
 
 
 func _arrange_sides() -> void:

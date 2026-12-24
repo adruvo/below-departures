@@ -19,6 +19,7 @@ extends "res://tools/playtest.gd"
 ##   say:NAME     plays a sound left of the picture, for its caption (with captions=1)
 ##   key:NAME     presses a key                press:TEXT   presses the button with this text or key
 ##   wait:s       waits                        shot:name    takes a picture
+##   cost:frames  prints what the new interface costs a frame, with time running
 ##   prepare      lets the bot build again     list         prints all parts and mistakes
 ##   menu         leaves to the main menu      dark         runs until the fuse blows
 
@@ -125,7 +126,8 @@ func _do(verb: String, object: String) -> void:
 				game.tool.release()
 		"wheel":
 			var shell: Shell = game.ui() as Shell
-			shell.wheel.open()
+			if not shell.wheel.visible:
+				shell.wheel.open()
 			shell.wheel.choose(object.to_int())
 		"gates":
 			for flight: Dictionary in game.airport.sim.flights():
@@ -151,6 +153,8 @@ func _do(verb: String, object: String) -> void:
 		"prepare":
 			game.airport.let_bot_prepare()
 			game.ui().refresh()
+		"cost":
+			await _measure(game.ui() as Shell, object.to_int())
 		"list":
 			_list(game.airport)
 		"say":
@@ -167,6 +171,37 @@ func _do(verb: String, object: String) -> void:
 			get_viewport().get_texture().get_image().save_png("%s_%s.png" % [argument, object])
 		_:
 			_fail("no such step: %s" % verb)
+
+
+## The interface is advanced twice a frame meanwhile, once by the game and once here, where the
+## time is taken. Both together look twice as often, so this half does the work of one.
+func _measure(shell: Shell, frames: int) -> void:
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	var costs: PackedFloat64Array = PackedFloat64Array()
+	for frame: int in frames:
+		await get_tree().process_frame
+		var start: int = Time.get_ticks_usec()
+		shell.advance(get_process_delta_time())
+		costs.append((Time.get_ticks_usec() - start) / 1000.0)
+	costs.sort()
+	var sum: float = 0.0
+	for cost: float in costs:
+		sum += cost
+	print(
+		(
+			"interface: %.3f ms a frame, 99 of 100 under %.3f, longest %.3f"
+			% [sum / frames, costs[int(frames * 0.99)], costs[-1]]
+		)
+	)
+	for is_shown: bool in [true, false, true, false]:
+		shell.visible = is_shown
+		var start: int = Time.get_ticks_usec()
+		for frame: int in frames:
+			await get_tree().process_frame
+		var average: float = (Time.get_ticks_usec() - start) / 1000.0 / frames
+		print("whole frame %s: %.2f ms" % ["with it" if is_shown else "without", average])
+	shell.visible = true
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED)
 
 
 func _list(airport: Airport) -> void:

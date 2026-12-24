@@ -16,6 +16,7 @@ const KEYS: String = "1234567890"
 
 var drawer: ToolDrawer = ToolDrawer.new()
 
+var _is_aside: bool = false
 var _port: Port
 var _row: HBoxContainer
 var _tiles: Dictionary[StringName, ToolTile] = {}
@@ -50,6 +51,16 @@ func close_drawer() -> void:
 	if drawer.visible:
 		drawer.close()
 		drawer_moved.emit()
+
+
+## The wheel shows the same parts: meanwhile the case makes room.
+func set_aside(is_aside: bool) -> void:
+	_is_aside = is_aside
+	_show_if_wanted()
+
+
+func _show_if_wanted() -> void:
+	visible = not _is_aside and not _port.read.shop.groups.is_empty()
 
 
 func _process(delta: float) -> void:
@@ -146,7 +157,7 @@ func _fill(groups: Array[PartGroup]) -> void:
 		tile.mouse_exited.connect(pointed.emit.bind(null))
 		_row.add_child(tile)
 		_tiles[group.id] = tile
-	visible = not groups.is_empty()
+	_show_if_wanted()
 	_show_keys()
 	_show_hand()
 

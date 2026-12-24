@@ -889,7 +889,7 @@ CAUSE_RING_FULL,The loop is full,Okruh je plný
 REPAIR_RING_FULL,"It has more riders than trays. Keep early bags in a store before it, or lead some flights another way.",Má viac kufrov ako vaničiek. Skoré kufre nechaj pred ním v sklade alebo niektoré lety veď inokade.
 CAUSE_EXIT_FULL,This exit is blocked,Tento výstup je plný
 REPAIR_EXIT_FULL,"There was no room behind it when the bags came by, so they went round again. Make that belt faster or add a second exit.","Keď kufre prišli, za ním nebolo miesto, a tak šli ešte raz dokola. Zrýchli ten pás alebo pridaj druhý výstup."
-CAUSE_TOO_SLOW,{part}: more bags than it can take,"{part}: viac kufrov, než zvládne"
+CAUSE_TOO_SLOW,{part} cannot keep up,{part} nestíha
 REPAIR_TOO_SLOW,"They queue up in front of it. Put a second one beside it, or lead some flights another way.","Stoja pred ním v rade. Postav vedľa druhý, alebo niektoré lety veď inokade."
 CAUSE_HELD_TOO_LONG,It let the bags go too late,Pustil kufre príliš neskoro
 REPAIR_HELD_TOO_LONG,"The way to {gate} takes its time. Click it and pick {seconds} seconds under ""Let bags go early"".",Cesta trvá svoj čas ({gate}). Klikni naň a pod „Púšťať skôr“ vyber {seconds} s.
@@ -993,7 +993,7 @@ CAUSE_NO_CROSSING,The belt to {gate} breaks off at this one,Pás ({gate}) sa tu 
 REPAIR_NO_CROSSING,"It goes on right behind it. Drag the belt of {flights} straight on, across this one, and they will cross.",Hneď za ním pokračuje. Ťahaj pás letu {flights} rovno ďalej cez tento a skrížia sa.
 REPAIR_NOT_READ_STORE,"It cannot tell which plane they wait for, so it holds nobody. Put a tag reader on the belt before it.","Nevie, na ktoré lietadlo čakajú, a tak nepodrží nikoho. Daj pred neho na pás čítačku štítkov."
 CAUSE_TOO_SLOW_BELT,"{part}: takes {rate} bags a minute, and more come",{part}: zvládne {rate} kufrov za minútu a prichádza viac
-CAUSE_TOO_SLOW_HALL,{hall}: more bags than its belt can take,"{hall}: viac kufrov, než jej pás zvládne"
+CAUSE_TOO_SLOW_HALL,{hall}: its belt cannot keep up,{hall}: jej pás nestíha
 REPAIR_TOO_SLOW_BELT,One faster stretch is not enough. Lay faster belts from here all the way to {gate}.,Jeden rýchlejší kúsok nestačí. Polož rýchlejšie pásy odtiaľto až na koniec ({gate}).
 REPAIR_TOO_SLOW_BEST,There is no faster belt here. Give some of the flights a second belt from {hall}.,Rýchlejší pás tu nemajú. Daj časti letov druhý pás ({hall}).
 REPAIR_TOO_SLOW_SCANNER,"Put a splitter before it and a second one beside it, with a second look of its own.","Daj pred neho rozdeľovač a vedľa druhý, s vlastným druhým pohľadom."
