@@ -49,7 +49,7 @@ pub struct Ruleset {
     /// What is compared with others.
     #[serde(default)]
     pub scores: Vec<Score>,
-    /// Who does not reach the goal has no scores at all.
+    /// Who misses the goal, or what somebody wished, has no scores at all.
     #[serde(default, skip_serializing_if = "is_not")]
     pub must_win: bool,
     /// Nothing is built or moved while the airport is open, so a machine is all there is to a plan.

@@ -25,6 +25,7 @@ use crate::preview::Passers;
 use crate::replay::Logged;
 use crate::report::Report;
 use crate::save::Settled;
+use crate::wish::Wishes;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -56,6 +57,8 @@ pub struct World {
     pub effects: Vec<Active>,
     /// Only matters where the building has little power.
     pub fuse: Fuse,
+    /// What the airlines of the day wish for, and how far that is.
+    pub wishes: Wishes,
     pub(crate) history: History,
     /// Every order since the last morning.
     pub(crate) log: Vec<Logged>,
@@ -109,6 +112,7 @@ impl World {
             incidents: Vec::new(),
             effects: Vec::new(),
             fuse: Fuse::default(),
+            wishes: Wishes::default(),
             history: History::default(),
             log: Vec::new(),
             settled: None,
@@ -277,13 +281,16 @@ impl World {
             heat: &mut self.heat,
             passers: &mut self.passers,
             stopped,
+            wishes: &mut self.wishes,
         };
         if !self.fuse.is_dark() {
             flow.step();
         }
-        self.watch_fuse((self.books.today.energy - before) as u32);
+        let draw = (self.books.today.energy - before) as u32;
+        self.watch_fuse(draw);
         self.heat.sample(&self.layout, &self.network, self.clock);
         self.watch_waits();
+        self.watch_wishes(draw);
         self.report_gone();
         if self.content.airport.cold {
             self.watch_animals();
@@ -302,6 +309,7 @@ impl World {
     pub(crate) fn report_gone(&mut self) {
         for gone in std::mem::take(&mut self.gone) {
             let why = self.judge_loss(&gone);
+            self.wishes.lose(&gone.bag, &self.flights);
             let Gone { bag, reason, cell } = gone;
             self.events.push(Event::Lost { flight: bag.flight, reason, cell, why });
         }

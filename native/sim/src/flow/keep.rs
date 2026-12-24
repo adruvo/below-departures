@@ -51,8 +51,12 @@ impl Flow<'_> {
 
     pub(super) fn stow(&mut self, part: PartId, bag: BagId) {
         let spec = &self.layout.part(part).spec;
+        let spec_kind = spec.kind;
         if spec.kind.is_store() && self.must_wait(bag, spec.lead()) {
             self.note_held(part, bag);
+        }
+        if spec_kind == PartKind::CartStart {
+            self.saw_cart(bag, part);
         }
         let part_state = self.layout.part_mut(part);
         part_state.node.stow(bag);
@@ -106,7 +110,9 @@ impl Flow<'_> {
         let line = self.network.line_mut(line);
         line.push(bag, length, 0, nature);
         line.from = NO_LINE;
-        self.heat.count(self.layout, self.network.line(self.layout.part(id).lines[OUT_FRONT]));
+        let line = self.layout.part(id).lines[OUT_FRONT];
+        self.heat.count(self.layout, self.network.line(line));
+        self.saw_line(bag, line);
         Some(bag)
     }
 

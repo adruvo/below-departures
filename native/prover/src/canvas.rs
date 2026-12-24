@@ -53,7 +53,13 @@ impl Canvas {
         }
     }
 
-    fn belt_or_crossing(&self, kind: PartKind, at: Cell, came: Option<Dir>, dir: Dir) -> PartSpec {
+    pub(crate) fn belt_or_crossing(
+        &self,
+        kind: PartKind,
+        at: Cell,
+        came: Option<Dir>,
+        dir: Dir,
+    ) -> PartSpec {
         let below = self.at(at).filter(|spec| spec.kind.is_belt());
         match below {
             Some(below) if came == Some(dir) && dir != below.dir && dir != below.dir.back() => {

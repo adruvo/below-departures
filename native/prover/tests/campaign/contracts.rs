@@ -3,7 +3,7 @@
 use std::sync::Arc;
 use std::thread;
 
-use prover::bot::{self, Mind, Wish};
+use prover::bot::{self, Aim, Mind};
 use prover::machine::Idea;
 use sim::content::ContractDef;
 
@@ -20,8 +20,8 @@ fn each_contract_is_met(airport: &str, seed: u64) {
     let content = content(airport);
     let is_never_won = |contract: &&str| {
         let is_won = |keeps_room: &bool| {
-            let wish = Wish { contract, keeps_room: *keeps_room };
-            let career = bot::play(Arc::clone(&content), seed, Some(wish), Mind::Open, DAYS);
+            let aim = Aim { contract, keeps_room: *keeps_room };
+            let career = bot::play(Arc::clone(&content), seed, Some(aim), Mind::Open, DAYS);
             let mut reports = career.reports.iter().flat_map(|report| &report.contracts);
             reports.any(|report| report.contract == *contract && report.met)
         };
@@ -153,9 +153,9 @@ fn the_first_half_can_be_finished() {
 /// site beside the runway or a wing on top of it means some days more.
 #[test]
 fn homecoming_can_be_won_and_the_money_is_not_left_over() {
-    let wish = Wish { contract: "homecoming", keeps_room: false };
+    let aim = Aim { contract: "homecoming", keeps_room: false };
     let mix = Mind::Only(Idea::Mix(0));
-    let career = bot::play(content("meridian"), 1, Some(wish), mix, 28);
+    let career = bot::play(content("meridian"), 1, Some(aim), mix, 28);
     let books = &career.world.books;
     println!("Homecoming on day {}, {} in the till, {:?}", books.day - 1, books.money, books.works);
     let last = career.reports.last().expect("days were played");

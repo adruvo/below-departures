@@ -17,6 +17,7 @@ use crate::part::{IN_BACK, IN_LEFT, IN_RIGHT, PartId, PartKind, Slot};
 use crate::preview::Passers;
 use crate::ring::TRAY_TICKS;
 use crate::units::{HALF, LONGEST_BAG};
+use crate::wish::Wishes;
 
 mod judge;
 pub mod keep;
@@ -38,13 +39,13 @@ pub struct Flow<'a> {
     pub motions: &'a mut Vec<Motion>,
     /// Ticks since the run started, never reset.
     pub clock: u32,
-    /// What drops falls softly here.
     /// Energy used, in units of one tick.
     pub energy: &'a mut u64,
     pub heat: &'a mut Heat,
     pub passers: &'a mut Passers,
     /// Lines with a broken motor, and where that is.
     pub stopped: Vec<(LineId, Cell)>,
+    pub wishes: &'a mut Wishes,
 }
 
 /// What a part does with the bag in front of it.
@@ -215,6 +216,7 @@ impl Flow<'_> {
         line.push(head.bag, head.length, front, head.nature);
         line.from = id;
         self.heat.count(self.layout, line);
+        self.saw_line(head.bag, next);
     }
 
     fn leave(&mut self, id: BagId, cell: Cell, result: Result<(), Loss>) {
@@ -229,6 +231,7 @@ impl Flow<'_> {
                 let (flight, kind, serial) = (bag.flight, bag.kind, bag.serial);
                 self.events.push(Event::Delivered { flight, bag: kind, serial, cell, ticks });
                 self.motions.push(Motion { cell, what: MotionKind::Loaded });
+                self.saw_boarding(&bag, cell);
             }
             Err(reason) => {
                 flight.lost += 1;

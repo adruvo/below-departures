@@ -2,6 +2,8 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::report::{ContractReport, Report};
+use crate::wish::Outcome;
 use crate::world::World;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -22,10 +24,14 @@ pub enum Score {
 }
 
 impl World {
-    /// The numbers of the scenario, in its order. `None` when it asks for the goal and that was missed.
+    /// The numbers of the scenario, in its order. `None` when it asks for the goal and that was missed, or
+    /// a wish was: where nobody pays, there is no other reason to fulfil one.
     pub fn scores(&self) -> Option<Vec<u32>> {
         let rules = &self.content.play.rules;
-        let is_won = !rules.must_win || self.report().is_some_and(|report| report.goal_reached);
+        let is_kept =
+            |line: &ContractReport| line.wish.is_none_or(|wish| wish.outcome == Outcome::Kept);
+        let is_done = |report: &Report| report.goal_reached && report.contracts.iter().all(is_kept);
+        let is_won = !rules.must_win || self.report().is_some_and(is_done);
         is_won.then(|| rules.scores.iter().map(|score| self.score(*score)).collect())
     }
 
@@ -36,7 +42,7 @@ impl World {
     }
 
     fn score(&self, score: Score) -> u32 {
-        let of_day = |value: fn(&crate::report::Report) -> u32| self.report().map_or(0, value);
+        let of_day = |value: fn(&Report) -> u32| self.report().map_or(0, value);
         match score {
             Score::Till => self.books.money,
             Score::Bags => of_day(|report| report.delivered),
