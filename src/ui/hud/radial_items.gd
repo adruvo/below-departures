@@ -24,7 +24,7 @@ static func list(airport: Airport) -> Array[Dictionary]:
 					{
 						"id": kind,
 						"picture": PartCatalog.sign(kind),
-						"title": "%s\n%s" % [title, Ui.money(PartCatalog.cost(kind))],
+						"title": "%s\n%s" % [title, _price(airport, kind)],
 					}
 				)
 			)
@@ -40,3 +40,8 @@ static func list(airport: Airport) -> Array[Dictionary]:
 			}
 		)
 	return items
+
+
+static func _price(airport: Airport, kind: String) -> String:
+	var price: int = PartCatalog.price(airport, kind)
+	return Ui.money(price) if price > 0 else str(TranslationServer.translate("PART_PAID"))

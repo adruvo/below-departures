@@ -10,6 +10,7 @@ use std::collections::{BTreeSet, HashMap};
 use super::Fault;
 use super::map::Map;
 use super::state::{Key, Who};
+use super::way::Ways;
 use crate::bag::{Bag, BagKind};
 use crate::world::{Time, World};
 
@@ -21,6 +22,9 @@ pub(crate) struct Knowledge {
     singles: HashMap<Key, Option<Fault>>,
     /// Signs that name a flight and lead nowhere, although it gets to its gate another way.
     spares: Vec<Fault>,
+    /// Stores that bags get to unread. They let such a bag pass, whatever the time.
+    blind: Vec<Fault>,
+    pub(super) ways: Ways,
 }
 
 impl Knowledge {
@@ -36,6 +40,17 @@ impl Knowledge {
             fault.flights.contains(&bag.flight) && fault.halls.contains(&bag.source)
         };
         self.of(bag.flight, bag.source).or_else(|| self.spares.iter().find(mine))
+    }
+
+    /// The store that could have kept bags of a flight, and does not because nobody read them.
+    pub(crate) fn blind_store(&self, flight: u8, source: Option<u8>) -> Option<&Fault> {
+        let is_from = |fault: &Fault| source.is_none_or(|source| fault.halls.contains(&source));
+        self.blind.iter().find(|fault| fault.flights.contains(&flight) && is_from(fault))
+    }
+
+    /// Everything wrong with the plan that a sign can point at.
+    pub(super) fn told(&self) -> impl Iterator<Item = &Fault> {
+        self.faults.iter().chain(&self.blind)
     }
 
     /// The same, or a mistake that other bags of its hall run into.
@@ -63,6 +78,7 @@ impl World {
         let mut faults: Vec<Fault> = Vec::new();
         let mut singles = HashMap::new();
         let mut spares = Vec::new();
+        let mut blind = Vec::new();
         for (id, flight) in self.flights.active() {
             let sources: BTreeSet<u8> = flight.arrivals.iter().map(|bag| bag.source).collect();
             for (source, stand) in
@@ -70,6 +86,7 @@ impl World {
             {
                 let who =
                     Who { flight: id, source, stand, kind: None, priority: None, flagged: None };
+                map.blind_stores(who).into_iter().for_each(|fault| merge(&mut blind, fault));
                 // Followed all together some of them may seem lost that are not: a sealed pouch goes
                 // past the scanner and boards all the same. Each kind on its own tells.
                 let found = map.follow(who).map(|fault| {
@@ -89,7 +106,8 @@ impl World {
             }
         }
         faults.sort_by_key(|fault| (fault.partial, fault.cause, fault.cell));
-        Knowledge { faults, singles, spares }
+        blind.sort_by_key(|fault| fault.cell);
+        Knowledge { faults, singles, spares, blind, ways: Ways::new(self.flights.list.len()) }
     }
 
     /// Every kind of bag that comes from there, one after the other.
@@ -128,6 +146,9 @@ fn merge(faults: &mut Vec<Fault>, fault: Fault) {
         faults.push(fault);
         return;
     };
+    known.also.extend(fault.also);
+    known.also.sort_unstable();
+    known.also.dedup();
     let join = |all: &mut Vec<u8>, more: Vec<u8>| {
         all.extend(more);
         all.sort_unstable();
@@ -136,4 +157,5 @@ fn merge(faults: &mut Vec<Fault>, fault: Fault) {
     join(&mut known.flights, fault.flights);
     join(&mut known.halls, fault.halls);
     known.gate = known.gate.filter(|gate| Some(*gate) == fault.gate);
+    known.other = known.other.filter(|gate| Some(*gate) == fault.other);
 }

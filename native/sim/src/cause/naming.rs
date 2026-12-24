@@ -1,17 +1,14 @@
 //! Finds the first step from which a gate cannot be reached any more, and gives it a name.
 
-use std::cmp::Reverse;
-use std::collections::BinaryHeap;
-
 use super::map::Map;
-use super::parts::side_fault;
+use super::mend::Near;
 use super::state::{CLOSE, End, FAR, Phase, Screen, State, Who};
 use super::walk::{Mistake, Walk};
 use super::{Cause, Fault};
 use crate::grid::Cell;
 use crate::layout::Part;
 use crate::line::{LineEnd, LineId, NO_LINE};
-use crate::part::{PartId, PartKind};
+use crate::part::{PartId, PartKind, PartSpec};
 use crate::rule::{Condition, Rule};
 
 impl Map<'_> {
@@ -24,6 +21,8 @@ impl Map<'_> {
             return Vec::new();
         }
         let walk = Walk::new(self, who, self.start(who));
+        let gate = self.world.content.airport.stands[usize::from(who.stand)].cell;
+        let near = self.leading_to(who, gate);
         let signs = walk.states.iter().flat_map(|(state, _)| {
             let signs = self.deciders(state.spot).into_iter();
             signs.filter(|part| self.is_open_sign(*part, who, *state))
@@ -32,11 +31,13 @@ impl Map<'_> {
             .map(|part| {
                 let spec = self.spec(part);
                 Fault {
-                    cause: side_fault(&self.world.layout, spec),
+                    cause: self.open_side(spec, &near),
                     cell: spec.cell,
                     flights: vec![who.flight],
                     halls: vec![who.source],
                     gate: Some(who.stand),
+                    other: None,
+                    also: Vec::new(),
                     partial: true,
                 }
             })
@@ -48,7 +49,9 @@ impl Map<'_> {
         let world = self.world;
         let fault = |cause, cell, partial| {
             let (flights, halls) = (vec![who.flight], vec![who.source]);
-            Some(Fault { cause, cell, flights, halls, gate: Some(who.stand), partial })
+            let also = self.also_wrong(who, cause, cell);
+            let gate = Some(who.stand);
+            Some(Fault { cause, cell, flights, halls, gate, other: None, also, partial })
         };
         let opening = world.content.airport.sources[usize::from(who.source)].cell;
         let first = world.source_line(usize::from(who.source));
@@ -89,7 +92,35 @@ impl Map<'_> {
             return fault(Cause::TooEarly, self.spec(part).cell, partial);
         }
         let (cause, cell) = self.name(who, &lost, gate);
-        fault(cause, cell, partial)
+        let other = if cause == Cause::GateCut { self.other_gate(who, &lost) } else { None };
+        fault(cause, cell, partial).map(|fault| Fault { other, ..fault })
+    }
+
+    /// Where the belt of these bags passes the start of one that goes on to their gate and that
+    /// nothing leads to. A diverter there sends each bag its own way.
+    fn bend_beside(&self, lost: &[(State, Option<End>)], near: &[Near]) -> Option<(Cause, Cell)> {
+        let on_way = |cell: Cell| {
+            lost.iter().filter(|(state, _)| state.spot < self.lines).any(|(state, _)| {
+                let line = self.world.network.line(state.spot as LineId);
+                line.lanes
+                    .iter()
+                    .any(|lane| lane.cell == cell && self.spec(lane.part).kind.is_belt())
+            })
+        };
+        let starts = self.loose_starts(near, false).into_iter().filter_map(|start| {
+            let ahead = self.world.layout.part_at(start)?.spec.dir;
+            let cell = start.step(ahead.back());
+            Some((cell, ahead))
+        });
+        let (cell, ahead) =
+            starts.filter(|(cell, _)| on_way(*cell)).min_by_key(|(cell, _)| *cell)?;
+        // Another belt runs into it from behind and goes straight on.
+        let layout = &self.world.layout;
+        let dir = layout.part_at(cell)?.spec.dir;
+        let behind = layout.part_at(cell.step(dir.back())).map(|part| &part.spec);
+        let is_other = |spec: &PartSpec| spec.kind.is_belt() && spec.dir == dir;
+        let crosses = dir != ahead && behind.is_some_and(is_other);
+        Some((if crosses { Cause::NoCrossing } else { Cause::TurnedAway }, cell))
     }
 
     /// Puts a name to bags that are in `lost` and do not get to their gate.
@@ -106,7 +137,7 @@ impl Map<'_> {
             for part in self.deciders(state.spot) {
                 if self.is_open_sign(part, who, state) {
                     let spec = self.spec(part);
-                    return (side_fault(&self.world.layout, spec), spec.cell);
+                    return (self.open_side(spec, &near), spec.cell);
                 }
             }
         }
@@ -135,7 +166,12 @@ impl Map<'_> {
                     && ((ends_dead && !strays(who, lost)) || ends_at_counter(lost));
                 (!means_well).then_some((cause, part))
             });
-            let (cause, part) = signs.next()?;
+            let first = signs.next()?;
+            // Of several that do not let them out, the one that lets out nobody was forgotten.
+            let is_free = |(cause, part): &(Cause, PartId)| {
+                *cause == Cause::NoRule && first.0 == Cause::NoExit && !self.is_taken(*part)
+            };
+            let (cause, part) = signs.find(is_free).unwrap_or(first);
             // A sign before it does name the flight, but cannot read the bags.
             let unread = states().filter(|_| cause == Cause::NoExit).find_map(|state| {
                 let signs = self.deciders(state.spot).into_iter();
@@ -168,7 +204,8 @@ impl Map<'_> {
                     let cause = self.sign_fault(*part, who, *state);
                     let is_about_bags = self.is_about_bags(*part);
                     let (is_taken, cell) = (self.is_taken(*part), self.spec(*part).cell);
-                    (is_about_bags, cause != Cause::NotRead, near[*next], is_taken, cell)
+                    let near = near[*next];
+                    (is_about_bags, cause != Cause::NotRead, near.signs, is_taken, near, cell)
                 })
                 .map(|(state, (part, _))| (self.sign_fault(part, who, state), self.spec(part).cell))
         };
@@ -182,6 +219,7 @@ impl Map<'_> {
             .or_else(dead_end)
             .or_else(|| turned_off(false))
             .or_else(|| passed_by(false))
+            .or_else(|| self.bend_beside(lost, &near))
             .unwrap_or((Cause::GateCut, gate))
     }
 
@@ -313,39 +351,6 @@ impl Map<'_> {
         }
     }
 
-    /// Per place, how far it is from there to the gate of somebody.
-    fn leading_to(&self, who: Who, gate: Cell) -> Vec<Near> {
-        let mut near = vec![Near::NEVER; self.before.len()];
-        let chute = self.world.layout.at(gate).map(LineEnd::Node);
-        let lines = self.world.network.iter().filter(|(_, line)| Some(line.end) == chute);
-        let mut open: BinaryHeap<Reverse<(Near, usize)>> =
-            lines.map(|(id, _)| Reverse((Near::default(), id as usize))).collect();
-        open.iter().for_each(|Reverse((_, spot))| near[*spot] = Near::default());
-        while let Some(Reverse((here, spot))) = open.pop() {
-            if near[spot] < here {
-                continue;
-            }
-            for before in &self.before[spot] {
-                let mut ways = self.ways(*before).into_iter().filter(|(next, _)| *next == spot);
-                let is_led = ways.any(|(next, part)| self.leads(part, who, *before, next));
-                let there = Near { signs: here.signs + u32::from(!is_led), belts: here.belts + 1 };
-                if there < near[*before] {
-                    near[*before] = there;
-                    open.push(Reverse((there, *before)));
-                }
-            }
-        }
-        near
-    }
-
-    /// Whether bags that were read and may board go from `spot` to `next` as the signs are now.
-    fn leads(&self, part: Option<PartId>, who: Who, spot: usize, next: usize) -> bool {
-        let Some(part) = part.filter(|part| self.spec(*part).kind.has_rule()) else { return true };
-        let state = State { spot, read: true, phase: Phase::Open, screen: Screen::Cleared };
-        let is_side = self.lane(part, self.spec(part).exit_side().0) == Some(next);
-        self.answer(part, who, state).yes == is_side
-    }
-
     /// The sides of signs that bags pass at a place, with where they lead.
     fn sides(&self, spot: usize) -> Vec<(PartId, usize)> {
         let is_side = |part: PartId, next: usize| {
@@ -367,22 +372,6 @@ impl Map<'_> {
             (!first.kind.is_fixed()).then_some(first.cell)
         });
         starts.collect()
-    }
-}
-
-/// How far a gate is: signs that would have to say something else, then belts.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Default)]
-pub(super) struct Near {
-    signs: u32,
-    belts: u32,
-}
-
-impl Near {
-    const NEVER: Near = Near { signs: FAR, belts: FAR };
-
-    /// Whether there is a way at all, or one on which every sign is right.
-    fn is_close(self, is_enough: bool) -> bool {
-        if is_enough { self.signs == 0 } else { self != Near::NEVER }
     }
 }
 

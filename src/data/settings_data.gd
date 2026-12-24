@@ -26,6 +26,9 @@ var reduced_motion: bool = false
 var color_safe_palette: bool = false
 ## One click starts a belt and another one ends it, instead of holding the button.
 var click_to_drag: bool = false
+## The list of departures as the player left it: only its head, or with everything it knows.
+var board_folded: bool = false
+var board_wide: bool = false
 ## Action name to Array[InputEvent]. Only actions the player changed are stored.
 var input_bindings: Dictionary[String, Array] = {}
 
@@ -43,6 +46,8 @@ func reset() -> void:
 	reduced_motion = fresh.reduced_motion
 	color_safe_palette = fresh.color_safe_palette
 	click_to_drag = fresh.click_to_drag
+	board_folded = fresh.board_folded
+	board_wide = fresh.board_wide
 	input_bindings = {}
 
 
@@ -77,6 +82,8 @@ func read_config(config: ConfigFile) -> void:
 	reduced_motion = _bool(config.get_value(SECTION_GAME, "reduced_motion", false), false)
 	color_safe_palette = _bool(config.get_value(SECTION_GAME, "color_safe_palette", false), false)
 	click_to_drag = _bool(config.get_value(SECTION_GAME, "click_to_drag", false), false)
+	board_folded = _bool(config.get_value(SECTION_GAME, "board_folded", false), false)
+	board_wide = _bool(config.get_value(SECTION_GAME, "board_wide", false), false)
 	input_bindings = {}
 	if config.has_section(SECTION_INPUT):
 		for action: String in config.get_section_keys(SECTION_INPUT):
@@ -98,6 +105,8 @@ func to_config() -> ConfigFile:
 	config.set_value(SECTION_GAME, "reduced_motion", reduced_motion)
 	config.set_value(SECTION_GAME, "color_safe_palette", color_safe_palette)
 	config.set_value(SECTION_GAME, "click_to_drag", click_to_drag)
+	config.set_value(SECTION_GAME, "board_folded", board_folded)
+	config.set_value(SECTION_GAME, "board_wide", board_wide)
 	for action: String in input_bindings:
 		config.set_value(SECTION_INPUT, action, input_bindings[action])
 	return config

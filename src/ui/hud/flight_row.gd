@@ -12,7 +12,7 @@ const GAP: int = 8
 const TIME_WIDTH: float = 80.0
 const TO_WIDTH: float = 208.0
 const PLATE_WIDTH: float = 92.0
-const HALL_WIDTH: float = 48.0
+const HALL_WIDTH: float = 74.0
 const STAND_WIDTH: float = 92.0
 const LOST_WIDTH: float = 40.0
 
@@ -45,10 +45,11 @@ func refresh(state: Dictionary) -> void:
 	var close: float = Fields.number(state, "close") / TICKS
 	_time.text = _airport.clock_text(close)
 	var is_known: bool = Fields.flag(state, "is_known")
-	_stand.text = str(Fields.whole(state, "stand") + 1) if is_known else "?"
+	_stand.text = str(Fields.whole(state, "stand") + 1) if is_known else _maybe(state)
+	_stand.add_theme_color_override("font_color", Palette.TEXT if is_known else Palette.TEXT_DIM)
 	var is_waiting: bool = phase == "expected" or phase == "arrived"
-	_stand.disabled = not is_waiting or _airport.is_day() or _is_moved
-	if not is_known and _airport.is_day():
+	_stand.disabled = not is_waiting or _airport.is_day() or _is_moved or not is_known
+	if not is_known:
 		_stand.tooltip_text = "BOARD_STAND_UNKNOWN"
 	elif not _is_moved:
 		_stand.tooltip_text = "BOARD_STAND_TIP"
@@ -63,7 +64,7 @@ func refresh(state: Dictionary) -> void:
 	tooltip_text = tr("BOARD_ROW_TIP").format(
 		{
 			"to": str(_airport.flight_defs[flight]["to"]),
-			"hall": _airport.hall_name(_hall()),
+			"hall": Halls.of_flight(_airport, flight),
 			"loaded": loaded,
 			"planned": planned
 		}
@@ -71,12 +72,13 @@ func refresh(state: Dictionary) -> void:
 	modulate.a = 0.5 if phase == "gone" else 1.0
 
 
-## The short form leaves more of the airport free, the narrow one says only what a hand that builds
-## has to know: from which hall to which gate.
-func set_form(short: bool, narrow: bool) -> void:
-	_destination.visible = not short and not narrow
-	for control: Control in [_time, _progress, _lost]:
-		control.visible = not narrow
+## A hand that builds has to know only from which hall to which gate. The wide form says everything.
+func set_form(form: DeparturesBoard.Form) -> void:
+	var is_wide: bool = form == DeparturesBoard.Form.WIDE
+	_destination.visible = is_wide
+	_time.visible = form != DeparturesBoard.Form.HAND
+	for control: Control in [_progress, _lost]:
+		control.visible = is_wide or form == DeparturesBoard.Form.DAY
 
 
 ## A gate that the airport gave away for tomorrow stands out and cannot be changed.
@@ -108,7 +110,7 @@ func _build() -> void:
 	_destination.custom_minimum_size.x = TO_WIDTH
 	_destination.clip_text = true
 	_destination.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	var hall: Label = Ui.label(self, _airport.hall_short(_hall()), &"MonoLabel", false)
+	var hall: Label = Ui.label(self, Halls.of_flight(_airport, flight, true), &"MonoLabel", false)
 	hall.custom_minimum_size.x = HALL_WIDTH
 	hall.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_stand = Ui.button(self, "", &"ToolButton", _on_stand)
@@ -135,8 +137,14 @@ func _on_stand() -> void:
 	stand_pressed.emit(_last)
 
 
-func _hall() -> int:
-	return Fields.whole(_airport.flight_defs[flight], "source")
+## The gates one of which the tower will name: "4-6".
+static func _maybe(state: Dictionary) -> String:
+	var gates: Array = Fields.list(state, "maybe")
+	if gates.is_empty():
+		return "?"
+	var first: int = gates[0]
+	var last: int = gates[-1]
+	return "%d-%d" % [first + 1, last + 1] if last > first else str(first + 1)
 
 
 static func _flat(color: Color) -> StyleBoxFlat:

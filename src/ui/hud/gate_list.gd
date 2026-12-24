@@ -102,7 +102,7 @@ func _reason(problem: String, stand: int) -> String:
 		var is_there: bool = Fields.whole(state, "stand") == stand
 		if is_there and _overlap(state, mine):
 			return (
-				tr("GATE_TAKEN")
+				tr("GATE_TAKEN" if Fields.flag(state, "is_known") else "GATE_KEPT")
 				. format(
 					{
 						"flight": str(_airport.flight_defs[Fields.whole(state, "id")]["code"]),

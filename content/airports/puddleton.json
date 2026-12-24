@@ -15,9 +15,10 @@
     [12, 10, 1, 1],
     [28, 10, 1, 1]
   ],
-  "most": {"tower": 0},
+  "most": {"tower": 0, "cart_start": 0},
   "works": [
-    {"id": "used_tower", "cost": 3500, "gives": {"what": "machine", "part": "tower"}},
+    {"id": "used_tower", "cost": 3500, "choice": "yard", "gives": {"what": "machine", "part": "tower"}},
+    {"id": "milk_cart", "cost": 3500, "choice": "yard", "gives": {"what": "machine", "part": "cart_start"}},
     {"id": "duck_pond", "cost": 1500, "gives": {"what": "look"}},
     {"id": "livery_meadow", "cost": 800, "gives": {"what": "livery", "livery": 0}},
     {"id": "livery_plum", "cost": 800, "gives": {"what": "livery", "livery": 1}}

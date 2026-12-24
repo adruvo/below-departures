@@ -23,12 +23,13 @@ func wave_through(found: Array[Dictionary]) -> void:
 
 static func dialog(airport: Airport, found: Array[Dictionary]) -> ConfirmDialog:
 	var lines: PackedStringArray = PackedStringArray()
-	for fault: Dictionary in found.slice(0, MOST_LINES):
+	for fault: Dictionary in found:
 		var line: String = "\u2022 " + CauseText.title(airport, fault)
 		if not lines.has(line):
 			lines.append(line)
-	if found.size() > MOST_LINES:
-		var more: int = found.size() - MOST_LINES
+	if lines.size() > MOST_LINES:
+		var more: int = lines.size() - MOST_LINES
+		lines.resize(MOST_LINES)
 		lines.append(TranslationServer.translate("OPENING_MORE").format({"count": more}))
 	return ConfirmDialog.create("OPENING_TITLE", "\n".join(lines), "OPENING_ANYWAY", "OPENING_SHOW")
 

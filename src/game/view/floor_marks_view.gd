@@ -16,8 +16,15 @@ const NAME_SHARE: float = 0.62
 const MARGIN: float = 0.7
 
 var _marks: Dictionary = {}
+## Names of zones, with the key of the text and the room there is.
+var _names: Dictionary[MeshInstance3D, Dictionary] = {}
 var _material: ShaderMaterial
 var _paint: ShaderMaterial
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED:
+		_names.keys().map(_spell)
 
 
 func set_up(look: AirportLook) -> void:
@@ -36,6 +43,7 @@ func set_up(look: AirportLook) -> void:
 func refresh(is_own: Callable) -> void:
 	for child: Node in get_children():
 		child.queue_free()
+	_names.clear()
 	if _marks.is_empty():
 		return
 	var places: Array[Transform3D] = []
@@ -89,11 +97,21 @@ func _name(area: Rect2, zone: Dictionary) -> void:
 		var wide: float = letter.mesh.get_aabb().size.x
 		letter.position = Vector3(corner.x, WORDS_ABOVE, corner.y + LETTER_HEIGHT * 0.5)
 		indent = wide + 0.4
-	var words: MeshInstance3D = _write(tr(str(zone["name"])).to_upper(), NAME_HEIGHT)
+	var words: MeshInstance3D = _write("", NAME_HEIGHT)
 	var most: float = maxf(area.size.x * NAME_SHARE, area.size.x - indent - MARGIN * 2.0)
-	var share: float = minf(1.0, most / words.mesh.get_aabb().size.x)
+	_names[words] = {"key": zone["name"], "most": most, "corner": corner + Vector2(indent, 0.0)}
+	_spell(words)
+
+
+## Writes a name in the language of today, smaller when there is no room for it.
+func _spell(words: MeshInstance3D) -> void:
+	var line: Dictionary = _names[words]
+	var mesh: TextMesh = words.mesh
+	mesh.text = tr(str(line["key"])).to_upper()
+	var share: float = minf(1.0, Fields.number(line, "most") / mesh.get_aabb().size.x)
+	var corner: Vector2 = line["corner"]
 	words.scale = Vector3(share, share, 1.0)
-	words.position = Vector3(corner.x + indent, WORDS_ABOVE, corner.y + NAME_HEIGHT * share * 0.5)
+	words.position = Vector3(corner.x, WORDS_ABOVE, corner.y + NAME_HEIGHT * share * 0.5)
 
 
 func _write(words: String, height: float) -> MeshInstance3D:

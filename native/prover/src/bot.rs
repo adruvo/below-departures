@@ -5,6 +5,7 @@ use std::sync::Arc;
 
 use sim::Command;
 use sim::content::Content;
+use sim::flight::Flight;
 use sim::part::{PartKind, PartSpec};
 use sim::report::Report;
 use sim::works::{Gives, WorkDef};
@@ -274,12 +275,30 @@ fn reach_halls(world: &mut World) {
     }
 }
 
+/// Sends the flights that leave from `stand` at the time of `flight` to their own gate, or to any
+/// other one.
+fn make_way(world: &mut World, flight: u8, stand: u8) {
+    let in_way = |(other, there): &(u8, &Flight)| {
+        *other != flight && there.stand == stand && !world.flights.fits_beside(flight, *other)
+    };
+    let others: Vec<u8> = world.flights.active().filter(in_way).map(|(id, _)| id).collect();
+    for other in others {
+        let home = world.content.airport.flights[usize::from(other)].stand;
+        let all = 0..world.content.airport.stands.len() as u8;
+        let _ =
+            [home].into_iter().chain(all).filter(|goal| *goal != stand).find(|goal| {
+                world.apply(Command::MoveFlight { flight: other, stand: *goal }).is_ok()
+            });
+    }
+}
+
 /// Buys the land below the stands of the timetable and sends their flights home. Whoever has no land
 /// there yet leaves from where the airport put them.
 fn reach_stands(world: &mut World) {
     let content = Arc::clone(&world.content);
     let flights: Vec<u8> = world.flights.active().map(|(id, _)| id).collect();
-    for flight in flights {
+    // Whoever stands at the gate of somebody else goes out of the way first, so it takes some rounds.
+    for flight in flights.repeat(4) {
         let home = content.airport.flights[usize::from(flight)].stand;
         if world.flights.get(flight).stand == home {
             continue;
@@ -291,11 +310,9 @@ fn reach_stands(world: &mut World) {
             // Too dear today: the flight stays where it is.
             let _ = world.apply(Command::BuyParcel { parcel });
         }
-        let command = Command::MoveFlight { flight, stand: home };
-        if world.check(&command).is_ok() {
-            let moved = world.apply(command);
-            debug_assert_eq!(moved, Ok(()));
-        }
+        make_way(world, flight, home);
+        // Somebody who cannot go anywhere else stays, and so does this one.
+        let _ = world.apply(Command::MoveFlight { flight, stand: home });
     }
 }
 

@@ -3,7 +3,8 @@ extends NightScreen
 ## The schedule of the day: where it is played, and who is ahead. Opened from the main menu and
 ## after the evening of such a day.
 
-signal play_pressed
+## Open the hall, empty or with the machine of the last try.
+signal play_pressed(with_machine: bool)
 
 const WIDTH: float = 760.0
 const PICTURE: Vector2 = Vector2(760.0, 214.0)
@@ -48,7 +49,11 @@ func _build() -> void:
 	foot.alignment = BoxContainer.ALIGNMENT_END
 	Ui.button(foot, "COMMON_BACK", &"SmallButton", finish)
 	var text: String = "DAILY_AGAIN" if _score >= 0 else "DAILY_PLAY"
-	var play: Button = Ui.button(foot, text, &"PrimaryButton", func() -> void: play_pressed.emit())
+	var has_machine: bool = not SaveProfile.daily_machine(Save.data, _date).is_empty()
+	var look: StringName = &"SmallButton" if has_machine else &"PrimaryButton"
+	var play: Button = Ui.button(foot, text, look, play_pressed.emit.bind(false))
+	if has_machine:
+		play = Ui.button(foot, "DAILY_REBUILD", &"PrimaryButton", play_pressed.emit.bind(true))
 	UiOverlay.focus(play)
 	_jury = DailyJury.create(_date)
 	_jury.judged.connect(_show_rows)
@@ -95,9 +100,10 @@ func _show_rows(rows: Array[Dictionary], refused: int, is_over: bool) -> void:
 		var rank: Label = Ui.label(row, "%d." % Fields.whole(entry, "rank"), &"MonoLabel", false)
 		rank.custom_minimum_size.x = 72.0
 		var who: String = entry["name"]
-		var player: Label = Ui.label(
-			row, who if not who.is_empty() else tr("DAILY_YOU"), look, false
-		)
+		if who.is_empty():
+			var is_new: bool = Fields.whole(entry, "score") == _score
+			who = tr("DAILY_YOU" if is_new or _score < 0 else "DAILY_YOU_BEFORE")
+		var player: Label = Ui.label(row, who, look, false)
 		player.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		player.clip_text = true
 		Ui.label(row, Ui.money(Fields.whole(entry, "score")), &"MonoLabel", false)

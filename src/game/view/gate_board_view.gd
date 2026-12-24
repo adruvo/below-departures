@@ -149,8 +149,8 @@ func _new_board(gate: Vector2i) -> Board:
 	var down: float = -(SIZE.y + LINE) * 0.5 - FRAME
 	board.below = _quad(board, Vector2(SIZE.x, LINE), Vector3(0.0, down, 0.02), Palette.SURFACE)
 	board.words = Prop.text(board, "", Vector3(0.0, down, 0.04), LOAD)
-	board.closed = Prop.text(board, tr("GATE_CLOSED"), Vector3(0.0, 0.0, 0.04), CLOSED)
-	board.closed.modulate = Palette.TEXT_DIM
+	var middle: Vector3 = Vector3(0.0, 0.0, 0.04)
+	board.closed = Prop.words(board, "GATE_CLOSED", middle, CLOSED, Palette.TEXT_DIM)
 	return board
 
 

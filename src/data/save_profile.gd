@@ -169,9 +169,15 @@ static func daily_world(data: Dictionary, date: int) -> String:
 	return str(daily.get("world", "")) if _int_of(daily.get("date")) == date else ""
 
 
+## The machine of the last evening of this schedule as a code, "" before the first one.
+static func daily_machine(data: Dictionary, date: int) -> String:
+	var daily: Dictionary = _part(data, "daily")
+	return str(daily.get("machine", "")) if _int_of(daily.get("date")) == date else ""
+
+
 ## Only one schedule is kept, that of the day it belongs to.
-static func store_daily(data: Dictionary, date: int, text: String) -> void:
-	data["daily"] = {"date": date, "world": text}
+static func store_daily(data: Dictionary, date: int, text: String, machine: String) -> void:
+	data["daily"] = {"date": date, "world": text, "machine": machine}
 
 
 static func has_seen_hint(data: Dictionary, hint: String) -> bool:

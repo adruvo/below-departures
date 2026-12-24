@@ -15,12 +15,15 @@
 - `native/sim/src/*`: unit tests next to the code.
 - `native/sim/tests/world`: whole worlds. `table.rs` draws small machines as text, `parts.rs` checks each
   part, `causes.rs` builds a small broken machine for every cause, `planning.rs` the gestures, `care.rs` the
-  bags that need care, `career.rs` the nights between the days, `works.rs` what buildings change, `modes.rs`
+  bags that need care, `gates.rs` who leaves from where, `career.rs` the nights between the days, `works.rs` what buildings change, `modes.rs`
   schedules and their judge, `invariants.rs` holds the properties (proptest): no bag is lost or doubled, the same commands give the same day, a save goes
   on exactly like the original, undo restores the layout.
 - `native/prover/tests/snapshot.rs`: threads that share a big picture leave no bag out.
 - `native/prover/tests/campaign`: `confused.rs` is a player who breaks a winning machine in 26 usual
-  ways, and the report has to name the real break every time; `contracts.rs` proves every contract with one or
+  ways: the report has to name the real break every time, and `mender.rs` then does literally what the report
+  says, after which fewer bags may be lost; `evenings.rs` holds evenings of real careers as saves
+  (`tests/cases`, with the airports of that time beside them, cut out with the example `evenings`): what the
+  page has to say, that its advice helps, and that a visitor with a code has the same evening; `contracts.rs` proves every contract with one or
   another of the works that exclude each other; `daily.rs` plays 24 schedules and has each score judged by its
   plan; `ideas.rs` holds the hard conditions of [depth.md](depth.md): which machines win where and which do not,
   that no copied layout and no building work wins with an old machine, and that every medal is in reach;

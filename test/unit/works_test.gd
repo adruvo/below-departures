@@ -58,7 +58,7 @@ func test_a_work_is_paid_after_a_question_and_the_airline_calls() -> void:
 	assert_str(WorkCatalog.waiting_airline(airport, "used_tower")).is_equal("Grey Goose Air")
 
 
-func test_one_of_two_works_leaves_the_other_out_for_good() -> void:
+func test_the_second_of_two_works_takes_stamps() -> void:
 	var airport: Airport = _rich("costa_mirage")
 	var screen: WorksScreen = _show_works(airport)
 	assert_object(_card(screen, &"work", "new_gate")).is_not_null()
@@ -71,8 +71,17 @@ func test_one_of_two_works_leaves_the_other_out_for_good() -> void:
 	assert_bool(airport.sim.has_work("express_cart")).is_true()
 	assert_str(airport.order({"do": "build", "work": "new_gate"})).is_equal("chosen")
 	await get_tree().process_frame
-	assert_object(_card(screen, &"work", "new_gate")).is_null()
+	assert_object(_card(screen, &"work", "new_gate")).is_not_null()
+	assert_int(airport.sim.stamps_for("new_gate")).is_equal(2)
+	assert_int(airport.sim.stamps_for("water_slide")).is_equal(0)
 	assert_object(_card(screen, &"work", "water_slide")).is_not_null()
+
+
+func test_a_machine_that_came_as_a_work_is_paid() -> void:
+	var airport: Airport = _rich("puddleton")
+	airport.order({"do": "build", "work": "milk_cart"})
+	assert_int(PartCatalog.price(airport, "cart_start")).is_equal(0)
+	assert_int(PartCatalog.price(airport, "belt")).is_equal(PartCatalog.cost("belt"))
 
 
 func test_the_boiler_house_takes_the_pipes_away() -> void:

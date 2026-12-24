@@ -70,13 +70,23 @@ static func thumbnail(kind: String) -> Texture2D:
 	return picture
 
 
+## What the next one costs in this airport. The first one that came as a building work is paid.
+static func price(airport: Airport, kind: String) -> int:
+	var sum: int = 0
+	for one: String in _pieces(kind):
+		sum += airport.sim.price_of(index_of(one))
+	return sum
+
+
+## Both ends of a cart are one tool.
+static func _pieces(kind: String) -> PackedStringArray:
+	return STATIONS if STATIONS.has(kind) else PackedStringArray([kind])
+
+
 static func cost(kind: String) -> int:
 	if _costs.is_empty():
 		_costs = ContentFiles.parsed("parts.json")
-	var kinds_of_it: PackedStringArray = (
-		STATIONS if STATIONS.has(kind) else PackedStringArray([kind])
-	)
 	var sum: int = 0
-	for one: String in kinds_of_it:
+	for one: String in _pieces(kind):
 		sum += Fields.whole(Fields.group(_costs, one), "cost")
 	return sum

@@ -69,10 +69,10 @@ impl World {
         self.fuse =
             Fuse { dark: DARK_TICKS, heat: 0, draw: 0, blown: self.fuse.blown + 1, ..self.fuse };
         self.events.push(Event::FuseBlown { cell });
-        let (now, spot) = (self.flights.now, Spot { cause: Cause::FuseBlown, cell });
+        let (now, spot) = (self.flights.now, Spot::new(Cause::FuseBlown, cell));
         let below: Vec<_> = self.bags.ids().collect();
         for id in below {
-            self.bags.get_mut(id).waits.add(spot, now, DARK_TICKS);
+            self.bags.get_mut(id).waits.add(spot, now, DARK_TICKS, false);
         }
     }
 

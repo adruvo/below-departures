@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::bag::{Bag, BagId, Bags};
 use crate::campaign::Books;
+use crate::cause::Holdups;
 use crate::content::Content;
 use crate::flight::FlightState;
 use crate::fuse::Fuse;
@@ -44,6 +45,9 @@ pub struct Save {
     pub lines: Vec<SavedLine>,
     pub trays: Vec<(Cell, u32)>,
     pub queues: Vec<Vec<u32>>,
+    /// Not in older saves, and not when nobody waits.
+    #[serde(default, skip_serializing_if = "Holdups::is_none")]
+    pub holdups: Holdups,
     /// By flight code, so new flights in a later version do not mix them up.
     pub flights: BTreeMap<String, FlightState>,
     /// Cell index and samples.
@@ -134,6 +138,7 @@ impl World {
                 .iter()
                 .map(|queue| queue.iter().map(|id| index[id]).collect())
                 .collect(),
+            holdups: self.holdups.clone(),
             flights: self
                 .flights
                 .list
@@ -146,6 +151,7 @@ impl World {
                         loaded: flight.loaded,
                         lost: flight.lost,
                         travel: flight.travel,
+                        berth: flight.berth,
                     };
                     (def.code.clone(), state)
                 })
@@ -228,6 +234,7 @@ impl World {
                 queue.push_back(places.take(bag)?);
             }
         }
+        world.holdups = save.holdups;
         if !places.is_done() {
             return Err(LoadError::Damaged("bags without a place"));
         }
@@ -280,6 +287,7 @@ impl World {
                 flight.loaded = state.loaded;
                 flight.lost = state.lost;
                 flight.travel = state.travel;
+                flight.berth = state.berth;
             }
         }
     }

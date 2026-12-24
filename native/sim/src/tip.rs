@@ -15,6 +15,8 @@ use crate::world::World;
 
 /// More than one lost bag in this many and nothing else matters.
 const CLEAN: u32 = 50;
+/// So many bags lost to one mistake in the plan are worth a word on any day.
+const DOZEN: u32 = 12;
 /// A belt that fewer than one of this many bags used is a quiet one.
 const QUIET: u32 = 20;
 /// Shorter belts are joints between machines. Nobody can do without them.
@@ -58,7 +60,11 @@ impl Tip {
     pub(crate) fn find(world: &World, report: &Report) -> Option<Self> {
         let lost: u32 = report.losses.values().sum();
         let is_let_down = report.contracts.iter().any(|contract| !contract.met);
-        if is_let_down || lost * CLEAN > report.planned {
+        // A mistake in the plan costs the same tomorrow, however few they were.
+        let worst = report.damages.first();
+        let is_plan =
+            worst.is_some_and(|damage| damage.why.cause.is_plan() && damage.bags >= DOZEN);
+        if is_let_down || is_plan || lost * CLEAN > report.planned {
             return loss(report);
         }
         let medals = open_medals(&world.content, report);

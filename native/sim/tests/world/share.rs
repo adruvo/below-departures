@@ -5,10 +5,11 @@ use std::sync::Arc;
 use proptest::prelude::*;
 use sim::Command;
 use sim::campaign::Mode;
+use sim::content::Content;
 use sim::grid::{Cell, Dir};
 use sim::part::{Config, PartKind, PartSpec};
 use sim::rule::{Rule, Status};
-use sim::share::{ShareError, Shared};
+use sim::share::{ShareError, Shared, Tomorrow};
 use sim::world::{Time, World};
 
 use crate::table::{Table, bare, content};
@@ -21,12 +22,16 @@ fn blueprint(parts: Vec<PartSpec>) -> Shared {
     Shared::Blueprint { airport: "puddleton".into(), parts }
 }
 
-/// An airport with a machine, a second contract and colours.
-fn busy() -> World {
+fn bare_with_works() -> Content {
     let mut content = bare();
     content.airport.works = crate::table::content("puddleton").airport.works;
     content.airport.contracts[1].day = 1;
-    let mut table = Table::new(content);
+    content
+}
+
+/// An airport with a machine, a second contract and colours.
+fn busy() -> World {
+    let mut table = Table::new(bare_with_works());
     table.belts(PartKind::Belt, &[(1, 5), (8, 5), (8, 1)]);
     table.place(vec![
         PartSpec::new(PartKind::Diverter, Cell::new(4, 5), Dir::East)
@@ -43,7 +48,7 @@ fn an_airport_comes_out_of_its_code_as_it_was() {
     let world = busy();
     let shared = world.share();
     let code = shared.encode();
-    assert!(code.starts_with("BELOW1-"));
+    assert!(code.starts_with("BELOW2-"));
     assert!(code.len() < 700, "{} letters for {} parts", code.len(), world.tiles());
     // A chat breaks long lines.
     let broken = format!(" {}\r\n{}\n", &code[..40], &code[40..]);
@@ -59,6 +64,34 @@ fn an_airport_comes_out_of_its_code_as_it_was() {
         guest.audit().unwrap();
     }
     assert!(guest.report().unwrap().delivered > 0);
+}
+
+/// As a player copied it before gates were in the code.
+const OLD_CODE: &str = "BELOW1-4tDRvq2S0W7CMAxF_8XPeVgLbKi_MiEUGhcsTBK5KdtU9d_nFMT2grRBnmJf3xwrVxmBemjAksQgCcytaiAOzjGm4FWNVlpkdb5vDHwEOeYSmM4oX9vIwwlUv7TQ1Aba4JPYNs22jqRPW6b9IWWbsmZ9hCN5p4t2yHmzLmCVK7NSkyPRCdo-T04kErTvLPc4wzva69gHjzCZO6C6FGjxOMjlSBLKD2z5Z9gIMjDmc6ehQncJ0FyLnOCLqZSFny3GdL0-TXefsSqVx2sp0Fsp0PoXyOvvPTxBWhYjLYqR6mKk6p-kzfQN";
+
+#[test]
+fn a_code_of_the_first_version_still_opens() {
+    let shared = Shared::decode(OLD_CODE).unwrap();
+    let guest = World::visit(Arc::new(bare_with_works()), shared, 5).unwrap();
+    assert_eq!((guest.tiles(), guest.books.livery, guest.books.day), (12, 2, 1));
+    // Nobody told where its flight leaves from, so it goes where the belts lead.
+    assert_eq!(guest.flights.get(0).stand, 0);
+}
+
+#[test]
+fn a_guest_has_the_day_of_the_host() {
+    let mut world = busy();
+    let flight = world.flights.active().map(|(id, _)| id).next().unwrap();
+    world.apply(Command::MoveFlight { flight, stand: 3 }).unwrap();
+    world.books.day = 9;
+    let shared = Shared::decode(&world.share().encode()).unwrap();
+    let mut guest = World::visit(Arc::clone(&world.content), shared, 77).unwrap();
+    assert_eq!(guest.flights.get(flight).stand, 3);
+    assert_eq!((guest.seed, guest.books.day), (world.seed, 9));
+    // Nobody sends it anywhere else when a new airline comes.
+    guest.apply(Command::OpenDay).unwrap();
+    guest.run_until(u32::MAX);
+    assert_eq!(guest.flights.get(flight).stand, 3);
 }
 
 #[test]
@@ -80,9 +113,9 @@ fn a_bad_code_says_what_is_wrong() {
     let code = blueprint(vec![belt(2, 2), belt(3, 2)]).encode();
     assert_eq!(Shared::decode(""), Err(ShareError::NoCode));
     assert_eq!(Shared::decode("hello - there"), Err(ShareError::NoCode));
-    assert_eq!(Shared::decode(&code.replace("BELOW1", "BELOW9")), Err(ShareError::TooNew));
+    assert_eq!(Shared::decode(&code.replace("BELOW2", "BELOW9")), Err(ShareError::TooNew));
     assert_eq!(Shared::decode(&code[..code.len() - 2]), Err(ShareError::Damaged));
-    assert_eq!(Shared::decode(&"BELOW1-A".repeat(100_000)), Err(ShareError::NoCode));
+    assert_eq!(Shared::decode(&"BELOW2-A".repeat(100_000)), Err(ShareError::NoCode));
 }
 
 #[test]
@@ -168,6 +201,22 @@ fn any_part() -> impl Strategy<Value = PartSpec> {
     )
 }
 
+fn any_code() -> impl Strategy<Value = String> {
+    prop::sample::select(vec!["PH", "GG", "EB", "nobody"]).prop_map(str::to_owned)
+}
+
+fn any_day() -> impl Strategy<Value = Tomorrow> {
+    let day = (any::<u64>(), prop_oneof![1..40_u32, any::<u32>()], 0..200_u32, any::<bool>());
+    day.prop_map(|(seed, day, growth, is_calm)| Tomorrow {
+        seed,
+        day,
+        clock: day,
+        bags: day,
+        growth,
+        is_calm,
+    })
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(400))]
 
@@ -175,7 +224,7 @@ proptest! {
     #[test]
     fn no_text_breaks_the_reader(text in "\\PC*") {
         prop_assert!(Shared::decode(&text).is_err());
-        let marked = format!("BELOW1-{text}");
+        let marked = format!("BELOW2-{text}");
         prop_assert!(Shared::decode(&marked).is_err());
     }
 
@@ -195,14 +244,18 @@ proptest! {
         parts in prop::collection::vec(any_part(), 0..5),
         parcels in prop::collection::vec(0..6_usize, 0..3),
         livery in prop_oneof![Just(2_u8), 0..4_u8],
+        gates in prop::collection::vec((any_code(), 0..9_u8), 0..3),
+        tomorrow in prop::option::of(any_day()),
     ) {
         let shared = Shared::Airport {
             airport: "puddleton".into(),
             parcels,
             works: vec!["livery_plum".into()],
             livery,
-            contracts: vec!["honest_mail".into()],
+            contracts: vec!["first_light".into()],
             parts,
+            gates,
+            tomorrow,
         };
         let Ok(shared) = Shared::decode(&shared.encode()) else { return Ok(()) };
         let here = Table::new(bare()).world;

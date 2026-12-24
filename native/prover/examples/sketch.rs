@@ -2,15 +2,13 @@
 //! `cargo run -p prover --example sketch -- fogmoor loop 6` signs the first six contracts first, `-- fogmoor loop royal_visit` only that one,
 //! `-- fogmoor loop 20835` plays the schedule of a day.
 
-use std::collections::BTreeMap;
 use std::path::Path;
 use std::sync::Arc;
 
 use prover::bot;
 use prover::machine::{self, Idea};
+use prover::picture;
 use sim::content::Content;
-use sim::grid::{Cell, Dir};
-use sim::part::{PartKind, PartSpec};
 use sim::world::World;
 
 /// Numbers from here on are days since 1970, not a count of contracts.
@@ -38,7 +36,7 @@ fn main() {
         World::new(Arc::new(content), 1)
     };
     for place in machine::sketches(&world, idea) {
-        println!("{}", picture(&world, &place));
+        println!("{}", picture::draw(&world, &place));
         let mut world = world.clone();
         let built = world.apply(bot::rebuild(&world, place));
         println!("{built:?}");
@@ -59,51 +57,6 @@ fn tell(world: &World) {
     for line in report.flights.iter().filter(|line| line.loaded < line.planned) {
         let flight = &world.content.airport.flights[usize::from(line.flight)];
         println!("{} {}/{}", flight.code, line.loaded, line.planned);
-    }
-}
-
-fn picture(world: &World, place: &[PartSpec]) -> String {
-    let mut signs: BTreeMap<Cell, char> = BTreeMap::new();
-    for spec in place {
-        let sign = sign(spec);
-        signs.extend(spec.cells().map(|cell| (cell, sign)));
-    }
-    let (width, height) = world.layout.size();
-    let row = |y: i16, is_upstairs: bool| -> String {
-        let cell = |x: i16| {
-            let below = Cell::new(x, y);
-            let cell = if is_upstairs { below.other_floor() } else { below };
-            let empty = if world.layout.is_usable(cell) { '.' } else { ' ' };
-            signs.get(&cell).copied().unwrap_or(empty)
-        };
-        (0..width).map(cell).collect()
-    };
-    let floor = |is_upstairs: bool| (0..height).map(move |y| (y, is_upstairs));
-    let floors = 0..world.content.airport.floors;
-    let rows = floors.rev().flat_map(|above| floor(above > 0));
-    rows.map(|(y, is_upstairs)| row(y, is_upstairs)).collect::<Vec<_>>().join("\n")
-}
-
-fn sign(spec: &PartSpec) -> char {
-    match spec.kind {
-        kind if kind.is_belt() || kind.is_track() => match spec.dir {
-            Dir::North => '^',
-            Dir::East => '>',
-            Dir::South => 'v',
-            Dir::West => '<',
-        },
-        PartKind::Crossing => '+',
-        PartKind::Splitter => 'Y',
-        PartKind::Reader => 'R',
-        PartKind::Diverter => 'D',
-        PartKind::Scanner | PartKind::BigScanner => 'S',
-        PartKind::SecondLook => '2',
-        PartKind::Store => '#',
-        PartKind::Tower => 'T',
-        PartKind::LostFound => 'L',
-        PartKind::CartStart => 'C',
-        PartKind::CartEnd => 'c',
-        _ => '?',
     }
 }
 

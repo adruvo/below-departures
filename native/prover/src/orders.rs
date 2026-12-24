@@ -1,0 +1,123 @@
+//! What a player does with the mouse, written as text, one order in a line:
+//!
+//! ```text
+//! belt fast_belt 1,5 10,5 10,1    a belt dragged from corner to corner
+//! put store 14,4 west left        a machine, `left` for the other side
+//! take 3,4 5,6
+//! rule 8,5 flights EB ST          also `gates 1 2`, `late`, `kind skis`, each after `except`
+//! add 8,5 EB                      one more flight on the sign, or `drop` for one less
+//! lead 3,8 30                     a store that lets bags go 30 seconds early
+//! gate LC 4                       a click on the board
+//! ```
+
+use serde::de::DeserializeOwned;
+use sim::grid::{Cell, Dir};
+use sim::part::{Config, PartKind, PartSpec};
+use sim::planner;
+use sim::rule::{Condition, Rule, Status};
+use sim::world::World;
+use sim::{Command, CommandError};
+
+/// Carries out all orders. An order nobody can read is a mistake in the test that wrote it.
+pub fn follow(world: &mut World, orders: &str) -> Result<(), (String, CommandError)> {
+    for line in orders.lines().map(str::trim).filter(|line| !line.is_empty()) {
+        for command in read(world, line) {
+            world.apply(command).map_err(|error| (line.to_owned(), error))?;
+        }
+    }
+    Ok(())
+}
+
+fn read(world: &World, line: &str) -> Vec<Command> {
+    let words: Vec<&str> = line.split_whitespace().collect();
+    match words[..] {
+        ["belt", kind, ref corners @ ..] => {
+            let corners: Vec<Cell> = corners.iter().map(|word| cell(word)).collect();
+            let mut path = vec![corners[0]];
+            for pair in corners.windows(2) {
+                path.extend(planner::route(pair[0], pair[1], true).into_iter().skip(1));
+            }
+            let place = planner::belts(&world.layout, named(kind), &path, Dir::East);
+            vec![Command::Edit { remove: Vec::new(), place }]
+        }
+        ["put", kind, at, dir, ref more @ ..] => {
+            let kind: PartKind = named(kind);
+            let spec = PartSpec::new(kind, cell(at), named(dir)).mirrored(more == ["left"]);
+            vec![Command::Edit { remove: Vec::new(), place: vec![spec] }]
+        }
+        ["take", ref cells @ ..] => {
+            let remove = cells.iter().map(|word| cell(word)).collect();
+            vec![Command::Edit { remove, place: Vec::new() }]
+        }
+        ["rule", at, ref rule @ ..] => {
+            vec![Command::Configure {
+                cell: cell(at),
+                config: Config::Rule(read_rule(world, rule)),
+            }]
+        }
+        [change @ ("add" | "drop"), at, code] => {
+            let (at, flight) = (cell(at), flight(world, code));
+            let old = world.layout.part_at(at).and_then(|part| part.spec.rule().cloned());
+            let mut rule = old.unwrap_or_default();
+            if !matches!(rule.condition, Condition::Flight { .. }) {
+                rule.condition = Condition::Flight { flights: Vec::new() };
+            }
+            if let Condition::Flight { flights } = &mut rule.condition {
+                flights.retain(|known| *known != flight);
+                if change == "add" {
+                    flights.push(flight);
+                    flights.sort_unstable();
+                }
+            }
+            vec![Command::Configure { cell: at, config: Config::Rule(rule) }]
+        }
+        ["lead", at, seconds] => {
+            vec![Command::Configure { cell: cell(at), config: Config::Lead(number(seconds)) }]
+        }
+        ["gate", code, gate] => {
+            let stand = number::<u8>(gate) - 1;
+            vec![Command::MoveFlight { flight: flight(world, code), stand }]
+        }
+        _ => panic!("no such order: {line}"),
+    }
+}
+
+fn read_rule(world: &World, words: &[&str]) -> Rule {
+    let (except, words) = match words {
+        ["except", rest @ ..] => (true, rest),
+        _ => (false, words),
+    };
+    let condition = match words {
+        ["flights", codes @ ..] => {
+            let mut flights: Vec<u8> = codes.iter().map(|code| flight(world, code)).collect();
+            flights.sort_unstable();
+            Condition::Flight { flights }
+        }
+        ["gates", gates @ ..] => {
+            Condition::Gate { gates: gates.iter().map(|gate| number::<u8>(gate) - 1).collect() }
+        }
+        ["late"] => Condition::Status { status: Status::Late },
+        ["kind", kind] => Condition::Kind { kind: named(kind) },
+        _ => panic!("no such rule: {words:?}"),
+    };
+    Rule { condition, except }
+}
+
+fn flight(world: &World, code: &str) -> u8 {
+    world.content.flight_id(code).unwrap_or_else(|| panic!("no flight {code}"))
+}
+
+fn cell(word: &str) -> Cell {
+    let (x, y) = word.split_once(',').unwrap_or_else(|| panic!("no place: {word}"));
+    Cell::new(number(x), number(y))
+}
+
+fn number<T: std::str::FromStr>(word: &str) -> T {
+    word.parse().unwrap_or_else(|_| panic!("no number: {word}"))
+}
+
+/// A name as it stands in the content files.
+fn named<T: DeserializeOwned>(word: &str) -> T {
+    let name = serde::de::value::StrDeserializer::<serde::de::value::Error>::new(word);
+    T::deserialize(name).unwrap_or_else(|_| panic!("unknown name: {word}"))
+}

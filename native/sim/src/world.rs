@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::bag::{Bag, BagId, Bags, Harm, Nature, Screening};
 use crate::campaign::Books;
-use crate::cause::{Gone, Knowledge};
+use crate::cause::{Gone, Holdups, Knowledge};
 use crate::command::{Command, CommandError};
 use crate::content::Content;
 use crate::event::{Event, Loss, Motion, MotionKind};
@@ -46,6 +46,7 @@ pub struct World {
     pub flights: Flights,
     /// Bags that wait upstairs because the first belt is full, per check-in hall.
     pub queues: Vec<VecDeque<BagId>>,
+    pub(crate) holdups: Holdups,
     pub books: Books,
     pub heat: Heat,
     /// Of the day on the board, known since the night before.
@@ -97,6 +98,7 @@ impl World {
             bags: Bags::default(),
             flights: Flights::new(&content),
             queues: vec![VecDeque::new(); airport.sources.len()],
+            holdups: Holdups::default(),
             books: Books::new(&content),
             heat: Heat::new(&layout),
             trouble: None,
@@ -200,7 +202,7 @@ impl World {
             Command::SignContract { contract } => {
                 if self.books.sign(contract).is_ok() {
                     self.schedule(contract);
-                    self.settle_stands();
+                    self.deal_gates();
                     self.events.push(Event::ContractSigned { contract: contract.clone() });
                 }
             }
@@ -220,6 +222,7 @@ impl World {
             Command::StayOpen => self.books.endless = true,
             Command::OpenDay => {
                 self.time = Time::Day;
+                self.holdups = Holdups::default();
                 self.heat.reset();
                 self.fuse = Fuse::default();
                 self.books.offers.clear();
@@ -230,7 +233,7 @@ impl World {
         }
     }
 
-    fn check_move(&self, flight: u8, stand: u8) -> Result<(), CommandError> {
+    pub(crate) fn check_move(&self, flight: u8, stand: u8) -> Result<(), CommandError> {
         let known = (flight as usize) < self.flights.list.len()
             && (stand as usize) < self.content.airport.stands.len();
         if !known {

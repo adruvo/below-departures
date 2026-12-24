@@ -101,10 +101,9 @@ pub struct Bag {
     /// What spoiled it on the way. It travels on, but its owner will not be pleased.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub harm: Option<Harm>,
-    /// The rack or tower that kept it until its gate was open, although it can be told to let bags
-    /// go earlier.
+    /// The last rack or tower it waited in for its gate.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub kept: Option<Cell>,
+    pub held: Option<Held>,
     /// What held it up on its way.
     #[serde(default, skip_serializing_if = "Waits::is_none")]
     pub waits: Waits,
@@ -112,6 +111,14 @@ pub struct Bag {
     /// Whatever is mended later comes too late for this one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mistake: Option<Box<Fault>>,
+}
+
+/// A bag that waits for its gate in a rack or tower, or did.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Held {
+    pub cell: Cell,
+    /// Tick of the day it was let go, `None` while it is inside.
+    pub left: Option<u32>,
 }
 
 /// Something spoiled a bag.
@@ -124,6 +131,12 @@ pub struct Harm {
 }
 
 impl Bag {
+    /// Whether a scanner sends the bag to the second look. It sees nothing but lead in a sealed
+    /// one, however often it looks.
+    pub(crate) fn raises_alarm(&self, nature: Nature) -> bool {
+        nature == Nature::Sealed || (self.flagged && self.screening != Screening::Cleared)
+    }
+
     /// A bag as it comes from the desk: unread, unscreened, in one piece.
     pub fn new(kind: BagKind, flight: u8, source: u8, length: i32) -> Self {
         Self {
@@ -141,7 +154,7 @@ impl Bag {
             pushes: 0,
             cold: 0,
             harm: None,
-            kept: None,
+            held: None,
             waits: Waits::default(),
             mistake: None,
         }
