@@ -110,6 +110,28 @@ func test_keys_run_the_clock() -> void:
 	assert_object(game.find_child("PausePage", true, false)).is_not_null()
 
 
+func test_escape_puts_away_what_lies_open_before_it_opens_the_menu() -> void:
+	var game: Game = await _open_veteran()
+	var shell: Shell = game.ui()
+	await _key(KEY_B)
+	assert_bool(shell.blueprints.visible).is_true()
+	await _key(KEY_ESCAPE)
+	assert_bool(shell.blueprints.visible).is_false()
+	assert_bool(get_tree().paused).is_false()
+	shell.plan.chooser.toggle(shell.plan._port.read.flights()[0])
+	await _key(KEY_ESCAPE)
+	assert_bool(shell.plan.chooser.visible).is_false()
+	game.airport.let_bot_prepare()
+	await _open_day(game)
+	await _key(KEY_TAB)
+	assert_bool(shell.table.visible).is_true()
+	await _key(KEY_ESCAPE)
+	assert_bool(shell.table.visible).is_false()
+	assert_bool(get_tree().paused).is_false()
+	await _key(KEY_ESCAPE)
+	assert_bool(get_tree().paused).is_true()
+
+
 ## A page is built in some frames before the player gets it.
 func _until_shown(game: Game, name: String) -> void:
 	for frame: int in 120:

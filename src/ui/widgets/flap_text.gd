@@ -4,6 +4,8 @@ extends Control
 ## a few steps, each cell a moment after the one before it. A still one costs nothing.
 
 const LETTERS: String = " AÁÄBCČDĎEÉFGHIÍJKLĹĽMNŇOÓÔPQRŔSŠTŤUÚVWXYÝZŽ0123456789:-./%$+"
+## From one figure to another only figures come by, so a clock can be read while it falls.
+const FIGURES: String = "0123456789"
 const SHAPE: float = 0.64
 const LETTER_SHARE: float = 0.78
 const GAP: float = 2.0
@@ -76,8 +78,13 @@ func is_still() -> bool:
 
 ## At most a few letters on the way, however far apart they are.
 static func _steps(from: String, to: String) -> int:
-	var way: int = posmod(LETTERS.find(to) - LETTERS.find(from), LETTERS.length())
-	return clampi(way, 1, Tokens.FLAP_STEPS)
+	var drum: String = _drum(from, to)
+	return clampi(posmod(drum.find(to) - drum.find(from), drum.length()), 1, Tokens.FLAP_STEPS)
+
+
+## What is painted on the leaves between two letters.
+static func _drum(from: String, to: String) -> String:
+	return FIGURES if FIGURES.contains(from) and FIGURES.contains(to) else LETTERS
 
 
 func _process(delta: float) -> void:
@@ -154,8 +161,9 @@ func _letter(index: int) -> String:
 	if _is_waiting(index):
 		return _shown[index]
 	var steps_left: int = ceili(_left[index] / Tokens.FLAP_TIME) - 1
-	var goal: int = LETTERS.find(_goal(index))
-	return LETTERS[posmod(goal - steps_left, LETTERS.length())] if goal >= 0 else _goal(index)
+	var drum: String = _drum(_shown[index], _goal(index))
+	var goal: int = drum.find(_goal(index))
+	return drum[posmod(goal - steps_left, drum.length())] if goal >= 0 else _goal(index)
 
 
 ## The cells before it have begun already.

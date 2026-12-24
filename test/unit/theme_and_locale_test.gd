@@ -22,7 +22,7 @@ func _csv_rows() -> Array[PackedStringArray]:
 func _source_text(dir_path: String) -> String:
 	var text: String = ""
 	for file: String in DirAccess.get_files_at(dir_path):
-		if file.ends_with(".gd") or file.ends_with(".tscn"):
+		if file.get_extension() in ["gd", "tscn", "json"]:
 			text += FileAccess.get_file_as_string(dir_path.path_join(file))
 	for dir: String in DirAccess.get_directories_at(dir_path):
 		text += _source_text(dir_path.path_join(dir))
@@ -188,6 +188,26 @@ func test_every_key_used_in_code_is_translated() -> void:
 	assert_int(found_keys).is_greater(40)
 	for action: StringName in Settings.REMAPPABLE_ACTIONS:
 		assert_bool(keys.has("ACTION_" + String(action).to_upper())).is_true()
+
+
+## Nobody should have to translate what no player reads. Some keys end with an id or a plural.
+func test_every_text_is_used() -> void:
+	var source: String = _source_text("res://src") + _source_text("res://content")
+	var whole: Dictionary[String, bool] = {}
+	var beginnings: Array[String] = []
+	var regex: RegEx = RegEx.create_from_string('"([A-Z][A-Z0-9_]*)(%s)?')
+	for found: RegExMatch in regex.search_all(source):
+		var key: String = found.get_string(1)
+		whole[key] = true
+		if key.ends_with("_") and not beginnings.has(key):
+			beginnings.append(key)
+	var rows: Array[PackedStringArray] = _csv_rows()
+	for index: int in range(1, rows.size()):
+		var key: String = rows[index][0]
+		var is_used: bool = whole.has(key.trim_suffix("_ONE").trim_suffix("_FEW"))
+		for beginning: String in beginnings:
+			is_used = is_used or key.begins_with(beginning)
+		assert_bool(is_used).override_failure_message("nobody reads " + key).is_true()
 
 
 func test_translations_are_loaded_for_both_languages() -> void:

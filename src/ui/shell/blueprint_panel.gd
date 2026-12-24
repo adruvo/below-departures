@@ -41,8 +41,9 @@ func toggle() -> void:
 			UiOverlay.focus(first)
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if visible and event.is_action_pressed(&"ui_cancel"):
+## Before the keys of the game, which would open the menu.
+func _shortcut_input(event: InputEvent) -> void:
+	if visible and event.is_action_pressed(&"ui_cancel") and not UiOverlay.covers(self):
 		get_viewport().set_input_as_handled()
 		toggle()
 

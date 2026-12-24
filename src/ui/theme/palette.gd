@@ -5,17 +5,13 @@ extends RefCounted
 
 const BACKGROUND_DEEP: Color = Color("0b0c0f")
 const BACKGROUND: Color = Color("121418")
-const BACKGROUND_GLOW: Color = Color("2a2d35")
 const SURFACE: Color = Color("17191e")
 const SURFACE_RAISED: Color = Color("24272e")
-const SURFACE_HOVER: Color = Color("31353e")
-const OUTLINE: Color = Color("3a3f49")
 const OUTLINE_BRIGHT: Color = Color("6b7280")
 const TEXT: Color = Color("f6f5f0")
 const TEXT_DIM: Color = Color("a8adb8")
 ## Yours to press, to choose or to buy, and nothing else.
 const ACCENT: Color = Color("ffc72c")
-const ACCENT_BRIGHT: Color = Color("ffdb70")
 const ACCENT_TEXT: Color = Color("17140a")
 ## Signals in the hall. No flight has a color close to one of these.
 ## Time runs out here: bags that are too late, belts that stand still, a door that closes.

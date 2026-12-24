@@ -101,16 +101,12 @@ func fault_text() -> String:
 ## Whether a number is an answer here and not a part of the bar: while the pointer or the keys are
 ## at the label.
 func owns_digits() -> bool:
-	if not is_visible_in_tree() or sheet == null or _is_blocked():
+	if not is_visible_in_tree() or sheet == null or UiOverlay.covers(self):
 		return false
 	return _is_by_key or get_global_rect().has_point(get_global_mouse_position())
 
 
 ## A page lies over everything.
-func _is_blocked() -> bool:
-	return _done.get_focus_mode_with_override() == Control.FOCUS_NONE
-
-
 func _input(event: InputEvent) -> void:
 	if part == null or not is_visible_in_tree():
 		return
@@ -122,7 +118,7 @@ func _input(event: InputEvent) -> void:
 
 ## Before the tools of the hand, which have the same keys.
 func _shortcut_input(event: InputEvent) -> void:
-	if part == null or not is_visible_in_tree() or _is_blocked():
+	if part == null or not is_visible_in_tree() or UiOverlay.covers(self):
 		return
 	if event.is_action_pressed(&"ui_cancel"):
 		close()

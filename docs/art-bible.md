@@ -24,16 +24,12 @@ equivalent is given so they can be compared with the rest.
 | --- | --- | --- |
 | BACKGROUND_DEEP | 0b0c0f | board panels (93% alpha), menu gradient, flap divider line, label outlines |
 | BACKGROUND | 121418 | screen backgrounds |
-| BACKGROUND_GLOW | 2a2d35 | background highlights |
 | SURFACE | 17191e | dialog panels, disabled buttons, flap cells |
 | SURFACE_RAISED | 24272e | buttons, rows (55% alpha), keycaps, toasts, board border |
-| SURFACE_HOVER | 31353e | button hover |
-| OUTLINE | 3a3f49 | 2 px borders, separators, slider track |
 | OUTLINE_BRIGHT | 6b7280 | hover border, keycap border, scroll grabber |
 | TEXT | f6f5f0 | all body text |
 | TEXT_DIM | a8adb8 | secondary text, column heads, gone flights |
 | ACCENT | ffc72c | yours to press, choose or buy: primary buttons, focus ring, the chosen thing, tip card, ground prices. Nothing else is yellow |
-| ACCENT_BRIGHT | ffdb70 | primary hover, sign border |
 | ACCENT_TEXT | 17140a | ink on yellow |
 | ALARM | ff3322 | too late or stuck: bags that miss their plane, jams, closing status |
 | SUSPECT | e23bd2 | a bag that the scanner stopped |

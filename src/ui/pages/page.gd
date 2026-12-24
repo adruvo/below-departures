@@ -1,13 +1,15 @@
 class_name Page
 extends Control
 ## Something that lies over the hall and wants to be read: a shade, one thing on it, one way on.
-## It is built a step per frame before anybody sees it, so that no frame takes long.
+## It is built in steps before anybody sees it, as many as there is time for in a frame.
 
 signal done
 
 ## Rows appear one after the other, but a press shows them all at once.
 const ROW_SECONDS: float = 0.06
 const FIRST_ROW: float = 0.25
+## Microseconds after which the next step waits for the next frame.
+const STEP_BUDGET: int = 6000
 
 ## How dark the hall gets behind it.
 var shade: float = 0.4
@@ -34,9 +36,13 @@ func _ready() -> void:
 		move_child(dark, 0)
 	modulate.a = 0.0
 	resized.connect(_fit)
+	var end: int = Time.get_ticks_usec() + STEP_BUDGET
 	for step: Callable in _steps():
+		if Time.get_ticks_usec() > end:
+			await get_tree().process_frame
+			end = Time.get_ticks_usec() + STEP_BUDGET
 		step.call()
-		await get_tree().process_frame
+	await get_tree().process_frame
 	# Broken lines need a frame more to know how high they are.
 	_fit()
 	await get_tree().process_frame
@@ -89,7 +95,7 @@ func _leave() -> void:
 	finish()
 
 
-## What fills the page, one step per frame. A long page has several.
+## What fills the page, a long page in several steps.
 func _steps() -> Array[Callable]:
 	return [_build]
 

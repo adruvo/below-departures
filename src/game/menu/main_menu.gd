@@ -64,8 +64,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	var is_covered: bool = board.focus_behavior_recursive == Control.FOCUS_BEHAVIOR_DISABLED
-	if not is_covered and event.is_action_pressed(&"ui_cancel"):
+	if not UiOverlay.covers(board) and event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
 		_on_chosen(&"quit")
 
@@ -127,7 +126,8 @@ func _open_demo() -> Airport:
 
 static func _percent_of(airport: Airport) -> int:
 	var report: Dictionary = Fields.group(airport.sim.books(), "report")
-	var planned: int = Fields.whole(report, "planned")
+	# While a day runs there is no report yet.
+	var planned: int = Fields.whole(report, "planned") if report.has("planned") else 0
 	return -1 if planned == 0 else floori(100.0 * Fields.whole(report, "delivered") / planned)
 
 

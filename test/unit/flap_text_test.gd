@@ -41,6 +41,16 @@ func test_only_new_letters_fall() -> void:
 	assert_str(_seen(flaps)).is_equal("12:08")
 
 
+func test_a_clock_can_be_read_while_it_falls() -> void:
+	var flaps: FlapText = _flaps(5)
+	flaps.show_text("07:19")
+	flaps._process(LONGEST)
+	flaps.show_text("07:52")
+	for step: int in 30:
+		flaps._process(Tokens.FLAP_TIME * 0.5)
+		assert_bool(_seen(flaps).replace(":", "").is_valid_int()).is_true()
+
+
 func test_reduced_motion_shows_the_text_at_once() -> void:
 	Juice.reduced_motion = true
 	var flaps: FlapText = _flaps(4)

@@ -223,6 +223,21 @@ func test_a_career_is_offered_to_continue() -> void:
 	Save.data = SaveMigrations.defaults()
 
 
+## Another language builds the board anew while the settings lie over it.
+func test_the_focus_comes_back_after_the_language_changed() -> void:
+	var runner: GdUnitSceneRunner = scene_runner(MENU)
+	await runner.simulate_frames(3)
+	await _key(runner, KEY_DOWN)
+	await _key(runner, KEY_ENTER)
+	assert_object(runner.find_child("SettingsPage", true, false)).is_not_null()
+	Settings.set_language("sk")
+	await runner.simulate_frames(2)
+	await _key(runner, KEY_ESCAPE)
+	await runner.simulate_frames(20)
+	assert_str(_focused()).is_equal("Settings")
+	Settings.set_language("en")
+
+
 ## Goes down until something with this text on it has the focus.
 func _walk_to_text(runner: GdUnitSceneRunner, text: String) -> void:
 	for step: int in 40:
