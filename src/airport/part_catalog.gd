@@ -79,6 +79,15 @@ static func thumbnail(kind: String) -> Texture2D:
 	return _thumbnails[kind]
 
 
+## The box of a diverter or exit stands on the field next to it: a click there means the machine.
+static func box_owner(airport: Airport, box: Vector2i) -> Dictionary:
+	for way: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+		var part: Dictionary = airport.sim.part_at(box + way)
+		if has_trait(str(part.get("kind", "")), RULE):
+			return part
+	return {}
+
+
 ## What the next one costs in this airport. The first one that came as a building work is paid.
 static func price(airport: Airport, kind: String) -> int:
 	var sum: int = 0

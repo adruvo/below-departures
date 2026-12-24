@@ -104,7 +104,7 @@ func test_only_an_airport_with_openings_in_the_south_has_a_concourse() -> void:
 
 func test_marks_are_painted_on_land_of_the_player_only() -> void:
 	var marks: FloorMarksView = auto_free(FloorMarksView.new())
-	marks.set_up(AirportLook.of("meridian"))
+	marks.set_up(ViewStage.of(Airport.open("meridian", SEED)))
 	marks.refresh(func(_at: Vector2) -> bool: return false)
 	assert_int(_painted(marks)).is_equal(0)
 	marks.refresh(func(_at: Vector2) -> bool: return true)

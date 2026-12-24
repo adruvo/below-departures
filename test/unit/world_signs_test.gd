@@ -19,7 +19,7 @@ func test_the_board_in_the_terminal_shows_the_next_flights() -> void:
 	var board: HallBoardView = auto_free(HallBoardView.new())
 	add_child(board)
 	assert_str(_airport.order({"do": "open_day"})).is_empty()
-	board.set_up(_airport, Vector3.ZERO)
+	board.set_up(ViewStage.of(_airport))
 	var first: Dictionary = _airport.sim.flights()[0]
 	for flight: Dictionary in _airport.sim.flights():
 		if Fields.whole(flight, "close") < Fields.whole(first, "close"):
@@ -55,14 +55,22 @@ func test_its_letters_turn_over_until_they_are_right() -> void:
 func test_a_perfect_departure_throws_paper_and_a_goal_lights_the_sky() -> void:
 	var joy: CelebrationView = auto_free(CelebrationView.new())
 	add_child(joy)
-	joy.set_up(_airport)
+	var stage: ViewStage = ViewStage.of(_airport)
+	stage.rig = auto_free(CameraRig.new())
+	var camera: Camera3D = Camera3D.new()
+	camera.name = "Camera"
+	stage.rig.add_child(camera)
+	add_child(stage.rig)
+	joy.set_up(stage)
 	assert_bool(joy.is_showing()).is_false()
 	joy.wave_off(0, 0)
 	assert_bool(joy.is_showing()).is_false()
 	joy.show_goal()
 	assert_bool(joy.is_showing()).is_true()
+	var moment: ViewMoment = ViewMoment.new()
+	moment.delta = 1.0
 	for second: int in 12:
-		joy.move(1.0, Rect2(0.0, 0.0, 20.0, 20.0))
+		joy.move(moment)
 	assert_bool(joy.is_showing()).is_false()
 
 
@@ -96,9 +104,11 @@ func test_plates_that_would_touch_are_one_with_a_sum() -> void:
 func test_every_gate_has_its_board() -> void:
 	var gates: GateBoardView = auto_free(GateBoardView.new())
 	add_child(gates)
-	gates.set_up(_airport)
+	gates.set_up(ViewStage.of(_airport))
 	assert_str(_airport.order({"do": "open_day"})).is_empty()
-	gates.move(10.0)
+	var moment: ViewMoment = ViewMoment.new()
+	moment.delta = 10.0
+	gates.move(moment)
 	assert_int(gates.get_child_count()).is_equal(_airport.stand_count())
 
 

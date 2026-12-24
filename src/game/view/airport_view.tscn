@@ -4,7 +4,6 @@
 [ext_resource type="Script" path="res://src/game/view/camera_rig.gd" id="2"]
 [ext_resource type="Script" path="res://src/game/view/ground_view.gd" id="3"]
 [ext_resource type="Script" path="res://src/game/view/machine_view.gd" id="4"]
-[ext_resource type="Script" path="res://src/game/view/sign_view.gd" id="5"]
 [ext_resource type="Script" path="res://src/game/view/ghost_view.gd" id="6"]
 [ext_resource type="Script" path="res://src/game/view/bag_view.gd" id="7"]
 [ext_resource type="Script" path="res://src/game/view/day_light.gd" id="11"]
@@ -34,6 +33,3 @@ script = ExtResource("7")
 
 [node name="Ghost" type="Node3D" parent="."]
 script = ExtResource("6")
-
-[node name="Signs" type="Node3D" parent="."]
-script = ExtResource("5")

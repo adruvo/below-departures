@@ -49,8 +49,9 @@ var turns: Array[Vector2i] = []
 var cost: int = 0
 ## The sign under the pointer, null when there is none or something is in the hand.
 var sign: FloatingSign
-## Whether a new diverter gets the rule that follows from where it leads.
+## A key or a pad chose the part, so its label takes the focus.
 var is_by_key: bool = false
+## Whether a new diverter gets the rule that follows from where it leads.
 var fills_rules: bool = true
 
 var _airport: Airport
@@ -171,7 +172,7 @@ func press() -> void:
 			_sign_cell = NOWHERE
 			var parcel: int = Land.for_sale(_airport, cell)
 			var part: Dictionary = _airport.sim.part_at(cell)
-			selected.emit(_beside(cell) if part.is_empty() else part)
+			selected.emit(PartCatalog.box_owner(_airport, cell) if part.is_empty() else part)
 			if parcel >= 0:
 				land_pressed.emit(parcel)
 		Mode.PASTE:
@@ -201,15 +202,6 @@ func look_at_part(at: Vector2i) -> void:
 		press()
 	else:
 		selected.emit(_airport.sim.part_at(at))
-
-
-## The box of a diverter or exit stands on the field next to it: a click there means the machine.
-func _beside(at: Vector2i) -> Dictionary:
-	for way: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
-		var part: Dictionary = _airport.sim.part_at(at + way)
-		if PartCatalog.has_trait(str(part.get("kind", "")), PartCatalog.RULE):
-			return part
-	return {}
 
 
 func release() -> void:

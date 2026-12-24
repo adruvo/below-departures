@@ -6,7 +6,5 @@ native/sim/src/cause/blame.rs lines 453
 native/sim/src/cause/naming.rs lines 418
 native/sim/src/network.rs lines 423
 src/data/edition.gd airport 2
-src/game/build/build_tool.gd lines 361
-src/game/view/airport_view.gd lines 390
 src/platform/null_backend.gd airport 1
 src/platform/steam_boards.gd airport 1

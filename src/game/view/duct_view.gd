@@ -1,5 +1,5 @@
 class_name DuctView
-extends Node3D
+extends ViewLayer
 ## The low ceiling: a bundle of ducts, pipes and cables over a piece of the hall where nothing tall
 ## can stand, and striped bars with a plate at its rim. Thin on purpose: what happens below counts.
 
@@ -25,13 +25,13 @@ var _is_far: bool = false
 var _count: int = 0
 
 
-func set_up(airport: Airport) -> void:
-	_airport = airport
-	refresh()
+func set_up(stage: ViewStage) -> void:
+	_airport = stage.airport
+	refresh_books()
 
 
 ## Hangs everything anew when the pipes over a piece of the hall are gone.
-func refresh() -> void:
+func refresh_books() -> void:
 	var areas: Array = Land.low(_airport)
 	if areas.size() == _count:
 		return
@@ -58,9 +58,8 @@ func step_aside(is_aside: bool) -> void:
 		_fade()
 
 
-## `distance` of the camera.
-func follow(distance: float) -> void:
-	if (distance > FAR_AWAY) != _is_far:
+func move(moment: ViewMoment) -> void:
+	if (moment.distance > FAR_AWAY) != _is_far:
 		_is_far = not _is_far
 		_fade()
 

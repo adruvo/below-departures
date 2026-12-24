@@ -33,7 +33,6 @@ func _ready() -> void:
 	_view.set_up(_demo)
 	_view.signs.is_wanted = false
 	_view.rig.look_at_cell(_gates_of(_demo) + BESIDE, DISTANCE, YAW)
-	_view.faults.is_wanted = false
 	_view.halls.is_wanted = false
 	_view.ground.show_prices(false)
 	_layer.add_child(_shade())

@@ -97,11 +97,11 @@ func test_the_boiler_house_takes_the_pipes_away() -> void:
 	var airport: Airport = _rich("meridian")
 	var ducts: DuctView = auto_free(DuctView.new())
 	add_child(ducts)
-	ducts.set_up(airport)
+	ducts.set_up(ViewStage.of(airport))
 	var before: int = Land.low(airport).size()
 	assert_str(airport.order({"do": "build", "work": "boiler_house"})).is_empty()
 	assert_int(Land.low(airport).size()).is_equal(before - 1)
-	ducts.refresh()
+	ducts.refresh_books()
 	assert_int(ducts._count).is_equal(before - 1)
 	assert_str(airport.order({"do": "build", "work": "underpass"})).is_equal("chosen")
 

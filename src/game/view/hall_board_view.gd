@@ -1,5 +1,5 @@
 class_name HallBoardView
-extends Node3D
+extends ViewLayer
 ## The big departures board in the terminal. Its letters turn over like those of the real ones, a
 ## few steps a second, whenever something about a flight changes.
 
@@ -79,10 +79,9 @@ var _until_flip: float = 0.0
 var _mono: Font = ThemeDB.get_project_theme().get_font(&"font", &"SignNumber")
 
 
-## `at` is the middle of its lower edge. It looks to the south.
-func set_up(airport: Airport, at: Vector3) -> void:
-	_airport = airport
-	position = at
+func set_up(stage: ViewStage) -> void:
+	_airport = stage.airport
+	position = AT
 	rotation_degrees.x = TILT
 	var height: float = ROWS * ROW + HEAD
 	var size: Vector2 = Vector2(WIDTH, height)
@@ -96,10 +95,10 @@ func set_up(airport: Airport, at: Vector3) -> void:
 	refresh()
 
 
-func move(delta: float) -> void:
-	if _turn.is_due(delta):
+func move(moment: ViewMoment) -> void:
+	if _turn.is_due(moment.delta):
 		refresh()
-	_until_flip -= delta
+	_until_flip -= moment.delta
 	if _until_flip <= 0.0:
 		_until_flip = FLIP_SECONDS
 		for row: Row in _rows:

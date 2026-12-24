@@ -1,5 +1,5 @@
 class_name HallPlateView
-extends Node3D
+extends ViewLayer
 ## A plate over every opening that bags come out of: which hall it is, and at night how many bags a
 ## minute it will send tomorrow. Red when the belt behind it takes less than that. The board and
 ## the contracts name the same halls.
@@ -27,6 +27,7 @@ class Plate:
 var is_wanted: bool = true
 
 var _airport: Airport
+var _camera: Camera3D
 var _plates: Array[Plate] = []
 var _turn: Turn = Turn.take()
 var _floor: int = 0
@@ -34,9 +35,10 @@ var _floor: int = 0
 var _language: String = ""
 
 
-func set_up(airport: Airport) -> void:
-	_airport = airport
-	for hall: int in airport.source_count():
+func set_up(stage: ViewStage) -> void:
+	_airport = stage.airport
+	_camera = stage.rig.camera if stage.rig != null else null
+	for hall: int in _airport.source_count():
 		_plates.append(_new_plate(hall))
 	refresh()
 
@@ -46,11 +48,11 @@ func show_floor(floor: int) -> void:
 	refresh()
 
 
-func follow(camera: Camera3D, delta: float) -> void:
+func move(moment: ViewMoment) -> void:
 	visible = is_wanted
-	if _turn.is_due(delta):
+	if _turn.is_due(moment.delta):
 		refresh()
-	var yaw: float = camera.global_rotation.y
+	var yaw: float = _camera.global_rotation.y
 	for plate: Plate in _plates:
 		plate.rotation.y = yaw
 
