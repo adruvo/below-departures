@@ -86,7 +86,8 @@ fn machines(case: &Case, draws: bool, keeps: bool) {
     let mut names: Vec<&str> = Vec::new();
     let mut kept: Vec<Kept> = Vec::new();
     let companies = [Company::All, Company::Tonight, Company::Nobody];
-    for (company, seed) in companies.into_iter().flat_map(|one| [(one, 1), (one, 2), (one, 3)]) {
+    let tries = companies.into_iter().flat_map(|one| (1..=SEEDS).map(move |seed| (one, seed)));
+    for (company, seed) in tries {
         if names.len() >= FEW {
             break;
         }

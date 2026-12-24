@@ -125,11 +125,12 @@ impl Evening {
     }
 
     /// Machines that fulfil the wish, one of each kind: the whole machines of the bot, planned with the
-    /// wish in mind as far as that is a matter of leaving something out, then the ways it has learned
+    /// wish in mind as far as that is a matter of leaving something out and then without, then the ways it has learned
     /// for the wishful alone. It stops when it has `enough`.
     pub fn machines(&self, enough: usize) -> Vec<Found> {
         let mut found: Vec<Found> = Vec::new();
-        for (idea, place) in drafts::all(&self.without(), Mind::Open) {
+        let thought = drafts::all(&self.without(), Mind::Open);
+        for (idea, place) in thought.into_iter().chain(drafts::all(&self.world, Mind::Open)) {
             let known = Idea::ALL.into_iter().find(|(_, known)| *known == idea);
             let name = known.map_or("", |(name, _)| name);
             if found.len() == enough {

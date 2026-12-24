@@ -97,6 +97,13 @@ pub(super) fn recipes(world: &World, wish: &Wish, flights: &[u8]) -> Vec<Recipe>
                 through(round(guest.bags(), guest.when_all_are_there()))
             }),
             all("towers", best, &|guest| through(towers(guest.bags()))),
+            all("racks", best, &|guest| through(racks(guest.bags()))),
+            all("towers and a cart", best, &|guest| {
+                vec![
+                    Stage::Through(towers(guest.bags())),
+                    Stage::Through(Piece::Cart { fields: FERRY }),
+                ]
+            }),
         ],
         Wish::NeckAndNeck { .. } => {
             let start = guests
@@ -267,17 +274,33 @@ pub(super) fn recipes(world: &World, wish: &Wish, flights: &[u8]) -> Vec<Recipe>
             all("a line of its own with towers", best, &|guest| through(towers(guest.bags()))),
             all("a cart", best, &|_| through(Piece::Cart { fields: FERRY })),
         ],
-        Wish::Thrifty { .. } => vec![
-            all("a slow line of its own", PartKind::Belt, &|_| Vec::new()),
-            all("slow belts and racks", PartKind::Belt, &|guest| through(racks(guest.bags()))),
-            all("slow belts and towers", PartKind::Belt, &|guest| through(towers(guest.bags()))),
-            Recipe {
-                name: "two slow ways",
-                lines: guests.iter().map(|guest| two_soft_ways(guest, PartKind::Belt)).collect(),
-                street: Vec::new(),
-            },
-            all("a line of its own", best, &|_| Vec::new()),
-        ],
+        Wish::Thrifty { .. } => {
+            // One slow belt is too slow for a big plane.
+            let halves = |name: &'static str, store: &dyn Fn(usize) -> Piece| {
+                all(name, PartKind::Belt, &|guest| {
+                    let half = || through(store(guest.bags().div_ceil(2)));
+                    vec![Stage::Part { by: None, right: half(), on: half(), first: First::Turns }]
+                })
+            };
+            vec![
+                all("a slow line of its own", PartKind::Belt, &|_| Vec::new()),
+                all("slow belts and racks", PartKind::Belt, &|guest| through(racks(guest.bags()))),
+                all("slow belts and towers", PartKind::Belt, &|guest| {
+                    through(towers(guest.bags()))
+                }),
+                Recipe {
+                    name: "two slow ways",
+                    lines: guests
+                        .iter()
+                        .map(|guest| two_soft_ways(guest, PartKind::Belt))
+                        .collect(),
+                    street: Vec::new(),
+                },
+                halves("two slow ways and racks", &racks),
+                halves("two slow ways and towers", &towers),
+                all("a line of its own", best, &|_| Vec::new()),
+            ]
+        }
         Wish::OffLimits { .. } | Wish::Silence { .. } => {
             vec![
                 all("a line of its own", best, &|_| Vec::new()),
