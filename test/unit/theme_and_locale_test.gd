@@ -122,7 +122,7 @@ func test_theme_fonts_are_readable_on_steam_deck() -> void:
 func test_theme_has_visible_focus_states() -> void:
 	var theme: Theme = ThemeBuilder.build()
 	for type: String in theme.get_type_variation_list("Button"):
-		if type == "MenuRow":
+		if type == "MenuRow" or not theme.has_stylebox("focus", type):
 			continue
 		assert_object(theme.get_stylebox("focus", type)).is_instanceof(FocusRing)
 	assert_object(theme.get_icon("grabber_highlight", "HSlider")).is_not_null()

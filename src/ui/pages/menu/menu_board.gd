@@ -77,7 +77,8 @@ func row_of(id: StringName) -> MenuRow:
 
 
 func _build() -> void:
-	var held: int = maxi(_rows.find(get_viewport().gui_get_focus_owner()), 0)
+	var focused: MenuRow = get_viewport().gui_get_focus_owner() as MenuRow
+	var held: int = maxi(_rows.find(focused), 0)
 	_rows.clear()
 	Ui.clear(_table)
 	if _lines.is_empty():

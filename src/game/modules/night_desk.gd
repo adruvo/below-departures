@@ -2,11 +2,12 @@ class_name NightDesk
 extends GameModule
 ## What follows the end of a day: the pages of the evening, and then the quiet building.
 
-var _flow: NightFlow = NightFlow.new()
+var _flow: NightFlow
 
 
 func join(new_game: Game) -> void:
 	super(new_game)
+	_flow = NightFlow.new()
 	add_child(_flow)
 	_flow.set_up(game.airport, game.port, game.ui(), game.desk)
 	_flow.finished.connect(back_to_building)

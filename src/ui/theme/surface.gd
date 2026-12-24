@@ -65,8 +65,9 @@ func _outline(face: Rect2) -> PackedVector2Array:
 		face.position,
 		Vector2(face.end.x, face.position.y)
 	]
+	var most: float = minf(face.size.x, face.size.y) * 0.5
 	for index: int in 4:
-		var radius: float = maxf(radii[index] - inset, 0.0)
+		var radius: float = clampf(radii[index] - inset, 0.0, most)
 		var inward: Vector2 = -Vector2(1.0, 1.0).rotated(index * PI * 0.5).round()
 		var middle: Vector2 = ends[index] + inward * radius
 		if radius < 1.0:

@@ -2,12 +2,13 @@ class_name BuildDesk
 extends GameModule
 ## The hand of the player: what mouse, keys and pad do to the machine, and how that sounds.
 
-var _input: BuildInput = BuildInput.new()
+var _input: BuildInput
 
 
 func join(new_game: Game) -> void:
 	super(new_game)
 	var tool: BuildTool = game.tool
+	_input = BuildInput.new()
 	add_child(_input)
 	_input.set_up(tool, game.view)
 	tool.built.connect(_on_built)

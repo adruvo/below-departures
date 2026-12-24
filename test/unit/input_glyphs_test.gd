@@ -2,6 +2,8 @@ extends GdUnitTestSuite
 
 ## A pad has too few buttons for these: the name of the tool in the last place of the wheel.
 const IN_WHEEL: Dictionary[StringName, String] = {&"redo": "redo", &"show_blueprints": "blueprint"}
+## With a pad the button that builds opens the label of the part below it.
+const WITH_BUILD: StringName = &"open_label"
 
 
 func _key(code: Key) -> InputEventKey:
@@ -73,7 +75,7 @@ func test_action_text_by_device() -> void:
 func test_every_gameplay_action_has_keyboard_and_gamepad_binding() -> void:
 	for action: StringName in Settings.REMAPPABLE_ACTIONS:
 		assert_str(InputGlyphs.action_text(action, InputGlyphs.Device.KEYBOARD)).is_not_empty()
-		if not IN_WHEEL.has(action):
+		if not IN_WHEEL.has(action) and action != WITH_BUILD:
 			assert_str(InputGlyphs.action_text(action, InputGlyphs.Device.GAMEPAD)).is_not_empty()
 
 

@@ -40,7 +40,7 @@ func test_the_airport_of_the_career_is_chosen_and_a_press_flies() -> void:
 	var flown: Array[String] = []
 	page.airport_chosen.connect(flown.append)
 	assert_object(get_viewport().gui_get_focus_owner()).is_same(page.card_of("puddleton"))
-	assert_bool(page.card_of("costa_mirage").disabled).is_true()
+	assert_bool(page.card_of("meridian").disabled).is_true()
 	page.card_of("alpine_halt").pressed.emit()
 	assert_array(flown).is_empty()
 	page.fly_button().pressed.emit()
