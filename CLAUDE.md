@@ -49,6 +49,7 @@ tools\build_theme.cmd               src\ui\theme\main_theme.tres from ThemeBuild
 tools\build_symbols.cmd             flight symbols from art\symbols
 tools\build_thumbnails.cmd          pictures of the parts and the app icon
 tools\build_postcards.cmd           pictures of the airports for the page where one is chosen
+tools\build_keepsakes.cmd           pictures of the finds and the people who sign (run signers.py first)
 tools\build_showcase.cmd            the airport behind the menu, after content or save changes
 python tools\build_credits.py       content\libraries.txt, after a change of native\Cargo.lock
 tools\export.cmd                    release builds in build\

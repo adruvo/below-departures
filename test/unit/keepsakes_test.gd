@@ -57,6 +57,12 @@ func test_every_find_has_its_picture() -> void:
 		_expect_picture(Keepsakes.FINDS_DIR, find, Keepsakes.FIND_SIZE)
 
 
+func test_everybody_who_signs_has_a_face() -> void:
+	assert_int(Keepsakes.PEOPLE.size()).is_equal(17)
+	for id: String in Keepsakes.PEOPLE:
+		_expect_picture(Keepsakes.PEOPLE_DIR, id, Keepsakes.PEOPLE_SIZE)
+
+
 func _expect_picture(folder: String, name: String, side: int) -> void:
 	var path: String = folder.path_join(name + ".png")
 	assert_bool(ResourceLoader.exists(path)).override_failure_message(path).is_true()

@@ -448,6 +448,27 @@ Dune Gate, where the roof draws stars. Somebody pulls a sledge along the yard of
 green. The planets of the orrery in Meridian stand where the real ones do, and the traveller has another case every
 day. Everywhere: the crew has a coffee together after two minutes without a jam.
 
+### The shelf of the lost and found (art/blender/keepsakes.py)
+
+- Twelve finds that nobody came for, each with one joke that is read at the size of a thumb: the sandwich with a tag,
+  one left shoe, the cup for the second place, the flamingo that is tired. They stand on the floor at 0, look to the
+  viewer and are at most half a field wide, one third deep. Pictures for the pages: `assets/textures/finds`.
+- The shelf has twelve places, four by three (`PLACES`): x -0.78, -0.26, 0.26 and 0.78, z 0.02, height 1.24 for the
+  open row on top, then 0.72 and 0.2. The tall finds belong on top.
+- What the stories need: the trolley case of Quill, the violin case, crate eleven with its goose, a ribbon that is tied
+  on a lid (its origin is the foot of the knot; beside the tag, never over it), and red and white tape with its posts.
+- Floor of glass is one field: brass between two dark lines, so that it is found on a pale and on a dark floor. The
+  glass is painted, nothing shows through it. Belts stand above it on their feet.
+- Writing on things is made of strokes (`paper.py`): large signs can be read, handwriting is loops and says nothing.
+
+### The people who sign (art/blender/signers.py)
+
+- Everybody with a name has a picture, `assets/textures/people/<id>.png`: the figure of the halls from close by, so
+  with a face. One light, one eye a little above and aside, the head always at the same height, cut below the chest.
+- Three things tell them apart at 96 pixels: the outline of the hat, the colour of the coat and one thing in
+  the hand. The face adds one mood, not more.
+- The models are not in the game. After a change: `signers.py` in Blender, then `tools\build_keepsakes.cmd`.
+
 ### What is in the way
 
 - Small props stand along walls, open edges and beside pillars. In the open there are only furnished islands,

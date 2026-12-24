@@ -37,6 +37,33 @@ const FROM: Dictionary[String, Vector3] = {
 	"santa_letter": Vector3(-0.3, 0.3, 1.0),
 	"slope_map": Vector3(0.25, 0.3, 1.0),
 }
+## The people who sign. Their models are not in the game: art/blender/signers.py writes them.
+const PEOPLE_DIR: String = "res://assets/textures/people"
+const PEOPLE_FILE: String = "res://out/portraits/signers.glb"
+const PEOPLE_SIZE: int = 512
+const PEOPLE: PackedStringArray = [
+	"maud_finch",
+	"edmund_gander",
+	"philippa_wren",
+	"walter_coombe",
+	"ada_klein",
+	"reto_aebischer",
+	"britt_halvorsen",
+	"jonas_rask",
+	"margrit_zumstein",
+	"bruno",
+	"fondue_club",
+	"mountain_rescue",
+	"miss_okoro",
+	"albert_quill",
+	"harold",
+	"ms_grey",
+	"tobias",
+]
+## Everybody is taken from the same place: a little from above and a little from one side.
+const PEOPLE_TURN: float = -78.0
+const PEOPLE_AIM: Vector3 = Vector3(0.0, 0.682, 0.0)
+const PEOPLE_EYE: Vector3 = Vector3(0.0, 0.8, 1.5)
 const USUAL: Vector3 = Vector3(0.35, 0.42, 1.0)
 const SHEET: int = 1400
 const GAP: float = 0.12
@@ -52,6 +79,7 @@ func _ready() -> void:
 	add_child(_studio)
 	if argument == "1":
 		await _photograph_finds()
+		await _photograph_people()
 	else:
 		await _take_sheet()
 	get_tree().quit()
@@ -68,6 +96,36 @@ func _photograph_finds() -> void:
 	print("%d finds" % FINDS.size())
 
 
+func _photograph_people() -> void:
+	var people: Dictionary[String, Mesh] = _read_people()
+	if people.is_empty():
+		print("No people: run art/blender/signers.py first")
+		return
+	DirAccess.make_dir_recursive_absolute(PEOPLE_DIR)
+	for id: String in PEOPLE:
+		_studio.clear()
+		_studio.put(people[id], Vector3.ZERO, PEOPLE_TURN)
+		var eye: Vector3 = PhotoStudio.PLACE + PEOPLE_EYE
+		var aim: Vector3 = PhotoStudio.PLACE + PEOPLE_AIM
+		var picture: Image = await _studio.take(eye, aim, PEOPLE_SIZE * 3)
+		picture.resize(PEOPLE_SIZE, PEOPLE_SIZE, Image.INTERPOLATE_LANCZOS)
+		picture.save_png(PEOPLE_DIR.path_join(id + ".png"))
+	print("%d people" % PEOPLE.size())
+
+
+func _read_people() -> Dictionary[String, Mesh]:
+	var people: Dictionary[String, Mesh] = {}
+	var state: GLTFState = GLTFState.new()
+	var file: GLTFDocument = GLTFDocument.new()
+	if file.append_from_file(ProjectSettings.globalize_path(PEOPLE_FILE), state) != OK:
+		return people
+	var root: Node = file.generate_scene(state)
+	for node: Node in root.find_children("*", "MeshInstance3D", true, false):
+		people[String(node.name)] = (node as MeshInstance3D).mesh
+	root.free()
+	return people
+
+
 func _take_sheet() -> void:
 	var options: Dictionary[String, String] = {"models": "", "way": "0.32,0.42,1", "turn": "0"}
 	for told: String in OS.get_cmdline_user_args():
@@ -77,7 +135,9 @@ func _take_sheet() -> void:
 		var place: PackedStringArray = model.split(":")
 		var mesh: Mesh = ModelLibrary.building(place[0])
 		if place.size() == 4:
-			var told: Vector3 = Vector3(place[1].to_float(), place[2].to_float(), place[3].to_float())
+			var told: Vector3 = Vector3(
+				place[1].to_float(), place[2].to_float(), place[3].to_float()
+			)
 			_studio.put(mesh, told)
 			continue
 		var box: AABB = mesh.get_aabb()

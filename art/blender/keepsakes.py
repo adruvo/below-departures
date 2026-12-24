@@ -762,7 +762,7 @@ def tape_span():
     stripes, half, steps = 5, 0.037, 20
     # Hangs a little and turns a little, as tape does.
     sag = lambda u: 0.03 * (1.0 - (2.0 * u - 1.0) ** 2)  # noqa: E731
-    lean = lambda u: 0.35 * math.sin(math.tau * u)  # noqa: E731
+    lean = lambda u: 0.18 * math.sin(math.tau * u)  # noqa: E731
 
     def spot(u, v):
         a = lean(u)
@@ -790,7 +790,7 @@ def glass_field():
     """A window in the floor. Belts run over it, so its frame goes to the rim of the field and its corners carry
     lamps: that much is seen beside a belt."""
     m = Model("glass_field")
-    rim, high = 0.085, 0.02
+    rim, high = 0.105, 0.02
     m.box((0, 0, 0.004), (0.98 - rim, 0.98 - rim, 0.008), "28505f", "glass", 0)
     inner = 0.5 - rim
     # Depth: a darker middle, a lighter border, and the light that runs across.
@@ -801,13 +801,16 @@ def glass_field():
             points.append((min(max(x, -inner), inner), y, 0.0096))
         m.face(points, color, "glass")
     for side in (-1, 1):
-        m.box((0, side * (0.5 - rim / 2), high / 2), (1.0, rim, high), "c2923f", "shell", 0.006)
-        m.box((side * (0.5 - rim / 2), 0, high / 2), (rim, 1.0 - 2 * rim, high), "c2923f", "shell", 0.006)
+        # Brass between two dark lines, or it would be lost on a pale floor.
+        m.box((0, side * (0.5 - rim / 2 - 0.009), high / 2), (0.964, rim - 0.018, high), "d6a548", "shell", 0.006)
+        m.box((side * (0.5 - rim / 2 - 0.009), 0, high / 2), (rim - 0.018, 1.0 - 2 * rim, high), "d6a548", "shell", 0.006)
+        m.box((0, side * 0.491, 0.007), (1.0, 0.018, 0.014), "2b2118", "rubber", 0)
+        m.box((side * 0.491, 0, 0.007), (0.018, 0.964, 0.014), "2b2118", "rubber", 0)
         m.box((0, side * (inner - 0.006), 0.007), (2 * inner, 0.012, 0.014), "5b4420", "rubber", 0)
         m.box((side * (inner - 0.006), 0, 0.007), (0.012, 2 * inner, 0.014), "5b4420", "rubber", 0)
         for other in (-1, 1):
-            m.slab([(side * (0.5 - a), other * (0.5 - b)) for a, b in ((0.014, 0.014), (0.2, 0.014), (0.2, 0.075), (0.075, 0.2), (0.014, 0.2))], 0.004, 0.0245, BRASS, "metal", 0.003)
-            m.tube((side * 0.443, other * 0.443, 0.02), (side * 0.443, other * 0.443, 0.03), 0.03, "ffe6b0", "lamp", 12)
+            m.slab([(side * (0.5 - a), other * (0.5 - b)) for a, b in ((0.02, 0.02), (0.22, 0.02), (0.22, 0.09), (0.09, 0.22), (0.02, 0.22))], 0.004, 0.0245, BRASS, "metal", 0.003)
+            m.tube((side * 0.436, other * 0.436, 0.02), (side * 0.436, other * 0.436, 0.03), 0.032, "ffe6b0", "lamp", 12)
     return m
 
 

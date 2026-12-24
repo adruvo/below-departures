@@ -637,4 +637,5 @@ Everything in `assets/models` comes from `art/blender`, run by Blender without a
 `machines`, `gates`, `tower`, `express`, `harbour_lift`, `ducts`; bags: `bags`. Airports, one file each:
 `ramp` (vehicles and gear on every apron), `airport` (Puddleton), `alpine`, `costa`, `harbour`, `fogmoor`, `dune`, `aurora`, `meridian`, with `yard` for
 the furniture of all halls and `lighthouse` for the coasts. What only stands around has files of its own:
-`people` (what they carry and use, children, a dog), `yards` (Dune Gate and Aurora), `finds` (small things to find), `aurora_hall` (pit) and `aurora_front` (departures hall), `meridian_hall` and `meridian_south` (concourse, taxis).
+`people` (what they carry and use, children, a dog), `yards` (Dune Gate and Aurora), `finds` (small things to find), `keepsakes` (lost and found, with `paper`), `aurora_hall` (pit) and `aurora_front` (departures hall), `meridian_hall` and `meridian_south` (concourse, taxis).
+Only `signers` is not in the game: it writes `out/portraits`, from which `tools/keepsakes.gd` takes the pictures.
