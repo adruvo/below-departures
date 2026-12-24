@@ -82,12 +82,12 @@ func _demo() -> void:
 	await _run_day(game, 1)
 	await _driver.wait(1.3)
 	await _driver.key(KEY_ENTER)
-	if not await _driver.until(_is_open.bind("DemoEndScreen"), PAGE_SECONDS):
+	if not await _driver.until(_is_open.bind("DemoEndPage"), PAGE_SECONDS):
 		_fail("the demo does not end after its last day")
 		return
 	await _driver.wait(0.5)
 	await _shot("demo_end")
-	var to_menu: Button = _find_node("DemoEndScreen").find_children("*", "Button", true, false)[0]
+	var to_menu: Button = _find_node("DemoEndPage").find_children("*", "Button", true, false)[0]
 	await _driver.press(to_menu)
 	await _driver.wait(2.5)
 	_expect_scene("MainMenu")
@@ -110,8 +110,8 @@ func _play_airport(game: Game) -> void:
 
 ## The last airport stays open until all seven planes of the finale are home.
 func _play_finale(game: Game) -> void:
-	var stay: Button = _find_node("GoalScreen").find_children("*", "Button", true, false)[-1]
-	await _driver.press(stay)
+	var goal: GoalPage = _find_node("GoalPage")
+	await _driver.press(goal.stay_button())
 	await _driver.wait(0.5)
 	await _win_homecoming(game)
 
@@ -141,19 +141,18 @@ func _travel_on(game: Game) -> void:
 
 ## Takes along the first thing the last airport can pay for.
 func _pack() -> void:
-	var page: Node = _find_node("PackingScreen")
+	var page: PackingPage = _find_node("PackingPage")
 	if page == null:
 		return
 	await _shot("%s_packing" % _game().airport.id)
-	for card: ChoiceCard in page.find_children("*", "ChoiceCard", true, false):
-		if not card.disabled:
-			await _driver.press(card)
+	for button: Button in page.find_children("*", "Button", true, false):
+		if button.has_meta(&"gift"):
+			await _driver.press(button)
 			await _driver.wait(0.3)
 			break
 	if Fields.list(_game().airport.sim.books(), "gifts").is_empty():
 		_fail("nothing was packed")
-	var way_on: Button = page.find_children("*", "Button", true, false)[-1]
-	await _driver.press(way_on)
+	await _driver.press(page.foot.get_child(0) as Button)
 	await _driver.wait(0.6)
 
 
@@ -220,7 +219,7 @@ func _mend(game: Game) -> void:
 func _spend_night(game: Game, wish: String = "") -> bool:
 	await _driver.wait(1.3)
 	var report: Dictionary = Fields.group(game.airport.sim.books(), "report")
-	var is_ending: bool = EndingScreen.is_due(game.airport)
+	var is_ending: bool = Career.is_ending(game.airport)
 	if is_ending or Fields.flag(report, "goal_is_new"):
 		await _driver.wait(1.0)
 		await _shot("%s_joy" % game.airport.id)
@@ -240,7 +239,7 @@ func _spend_night(game: Game, wish: String = "") -> bool:
 	await _shot("%s_report_day%02d" % [game.airport.id, Fields.whole(report, "day")])
 	await _driver.key(KEY_ENTER)
 	if is_ending or Fields.flag(report, "goal_is_new"):
-		var page: String = "EndingScreen" if is_ending else "GoalScreen"
+		var page: String = "EndingPage" if is_ending else "GoalPage"
 		if not await _driver.until(_is_open.bind(page), PAGE_SECONDS):
 			_fail("%s of %s does not open" % [page, game.airport.id])
 			return false
@@ -254,10 +253,10 @@ func _spend_night(game: Game, wish: String = "") -> bool:
 ## Contract, unlock and building works as the bot would have them, `wish` first when it is on offer.
 func _plan_night(game: Game, wish: String = "") -> void:
 	var advice: Dictionary = game.airport.sim.bot_night(wish)
-	await _choose("ContractScreen", &"contract", advice.get("contract"))
+	await _choose("ContractPage", &"contract", advice.get("contract"))
 	var unlocks: Array = Fields.list(advice, "unlocks")
 	var group: Variant = null if unlocks.is_empty() else unlocks[0]
-	await _choose("UnlockScreen", &"group", group)
+	await _choose("UnlockPage", &"group", group)
 	for work: String in Fields.list(advice, "works"):
 		await _build_work(game, work)
 	await _build_landmark(game)
@@ -281,13 +280,10 @@ func _build_landmark(game: Game) -> void:
 ## One building work, bought on its page like a player would.
 func _build_work(game: Game, id: String) -> void:
 	await _driver.key(KEY_K)
-	await _choose("WorksScreen", &"work", id)
-	var dialog: ConfirmDialog = _find_node("ConfirmDialog")
-	if dialog == null:
-		_fail("nobody asks before %s is paid" % id)
-		return
+	await _choose("WorksPage", &"work", id)
 	await _shot("%s_works" % game.airport.id)
-	await _driver.press(dialog.confirm_button())
+	var page: WorksPage = _find_node("WorksPage")
+	await _driver.press(page.build_button())
 	await _driver.wait(0.5)
 	await _driver.key(KEY_ESCAPE)
 	await _driver.wait(1.0)

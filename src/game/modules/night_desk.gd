@@ -1,0 +1,71 @@
+class_name NightDesk
+extends GameModule
+## What follows the end of a day: the pages of the evening, and then the quiet building.
+
+var _flow: NightFlow = NightFlow.new()
+
+
+func join(new_game: Game) -> void:
+	super(new_game)
+	add_child(_flow)
+	_flow.set_up(game.airport, game.port, game.ui(), game.desk)
+	_flow.finished.connect(back_to_building)
+	_flow.goal_celebrated.connect(game.view.joy.show_goal)
+	_flow.next_airport_pressed.connect(_on_next_airport)
+	_flow.day_again_pressed.connect(_on_day_again)
+	_flow.menu_pressed.connect(SceneRouter.go_to_menu)
+	game.airport.happened.connect(_on_event)
+
+
+func begin() -> void:
+	if Edition.is_over(game.airport):
+		_flow.open_demo_end.call_deferred()
+	else:
+		Unpacking.offer.call_deferred(game.airport, game.desk, _on_unpacked)
+
+
+## The contracts of the evening, or the ones that are signed when there is nothing to sign.
+func open_contracts() -> void:
+	if _flow.can_sign() or _flow.can_unlock():
+		_flow.open_contracts()
+	else:
+		game.desk.open(SignedPage.create(game.port))
+
+
+func back_to_building() -> void:
+	game.ui().refresh()
+	game.view.refresh_land()
+	game.guide.show_place()
+	if not _flow.wanted_part.is_empty():
+		game.tool.take_part(_flow.wanted_part)
+	game.keeper.store()
+	TillHelp.offer(game.airport, game.desk, game.keeper.store)
+
+
+func _on_event(event: Dictionary) -> void:
+	if str(event["type"]) == "day_ended":
+		game.view.pace.level = 0
+		game.tool.put_away()
+		game.ui().refresh()
+		game.view.errands.add(_flow.begin)
+
+
+func _on_unpacked() -> void:
+	game.view.refresh_land()
+	game.pages.on_work_built()
+
+
+func _on_day_again(with_machine: bool) -> void:
+	game.keeper.store()
+	game.is_closing = true
+	Session.play_daily(Session.date, with_machine)
+	SceneRouter.go_to_game()
+
+
+func _on_next_airport() -> void:
+	game.keeper.store()
+	game.is_closing = true
+	var next: int = GameConfig.AIRPORTS.find(game.airport.id) + 1
+	SaveProfile.open_airport(Save.data, GameConfig.AIRPORTS[next])
+	Save.save_game()
+	SceneRouter.go_to_game()

@@ -12,7 +12,7 @@ config_version=5
 
 config/name="Below Departures"
 config/version="0.1.0"
-run/main_scene="res://src/ui/main_menu/main_menu.tscn"
+run/main_scene="res://src/game/menu/main_menu.tscn"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="BelowDepartures"
 config/features=PackedStringArray("4.7", "Forward Plus")
@@ -167,6 +167,10 @@ show_board={
 show_late={
 "deadzone": 0.4,
 "events": [Object(InputEventKey,"physical_keycode":76), Object(InputEventJoypadButton,"button_index":8)]
+}
+open_label={
+"deadzone": 0.4,
+"events": [Object(InputEventKey,"physical_keycode":4194309), Object(InputEventKey,"physical_keycode":4194310)]
 }
 show_works={
 "deadzone": 0.4,

@@ -1,0 +1,269 @@
+extends GdUnitTestSuite
+
+## The clipboard of the night and the gate plan: what they say, and every way to another gate.
+
+var _airport: Airport
+var _port: Port
+var _board: PlanBoard
+var _answers: Array[String] = []
+
+
+func before() -> void:
+	Settings.use_path(create_temp_dir("plan").path_join("settings.cfg"))
+
+
+func before_test() -> void:
+	Settings.set_language("en")
+	Settings.set_board(false, false)
+	_answers.clear()
+	_open("puddleton")
+
+
+func after_test() -> void:
+	Settings.set_language("en")
+
+
+func _open(id: String, days: int = 0) -> void:
+	_airport = Airport.open(id, 5)
+	for day: int in days:
+		_airport.let_bot_prepare()
+		_airport.order({"do": "open_day"})
+		while _airport.is_day():
+			_airport.run(400)
+	_port = Port.new(_airport)
+	_port.hand.answered.connect(
+		func(text: String, is_bad: bool) -> void:
+			if is_bad:
+				_answers.append(text)
+	)
+	_board = auto_free(PlanBoard.new(_port))
+	add_child(_board)
+	_board.add_sibling(_board.chooser)
+	_board.add_sibling(_board.carry)
+	auto_free(_board.chooser)
+	auto_free(_board.carry)
+	_port.read.look_at_all()
+
+
+func _flight(index: int) -> FlightNow:
+	return _port.read.board.flight_of(index)
+
+
+func _key(code: Key) -> void:
+	var event: InputEventKey = InputEventKey.new()
+	event.keycode = code
+	event.pressed = true
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
+
+func test_every_flight_of_tomorrow_has_a_line() -> void:
+	assert_object(_board.line_of(0)).is_not_null()
+	assert_object(_board.line_of(1)).is_not_null()
+	assert_object(_board.line_of(2)).is_null()
+	assert_str(_board.line_of(0).gate_text()).is_equal("1")
+
+
+func test_the_board_stays_folded_when_the_player_folded_it() -> void:
+	_board.fold_button().pressed.emit()
+	assert_bool(_board.is_folded()).is_true()
+	var next: PlanBoard = auto_free(PlanBoard.new(_port))
+	add_child(next)
+	auto_free(next.chooser)
+	auto_free(next.carry)
+	assert_bool(next.is_folded()).is_true()
+	next.toggle_fold()
+	assert_bool(Settings.data.board_folded).is_false()
+
+
+func test_a_hand_that_builds_leaves_only_hall_and_gate() -> void:
+	var wide: float = _board.get_combined_minimum_size().x
+	_port.hand.hold(Hand.PART, "belt")
+	assert_float(_board.get_combined_minimum_size().x).is_less(wide * 0.75)
+	assert_bool(_board.plan_button().visible).is_false()
+	_port.hand.hold(Hand.NOTHING, "")
+	assert_float(_board.get_combined_minimum_size().x).is_equal(wide)
+
+
+func test_the_slip_beside_a_line_offers_the_gates() -> void:
+	_board.line_of(0).pressed.emit()
+	assert_object(_board.chooser.flight).is_same(_flight(0))
+	assert_bool(_board.chooser.gate_button(2).disabled).is_false()
+	_board.chooser.gate_button(2).pressed.emit()
+	assert_bool(_board.chooser.visible).is_false()
+	_port.read.look_at_all()
+	assert_int(_flight(0).gate).is_equal(2)
+	assert_str(_board.line_of(0).gate_text()).is_equal("3")
+
+
+func test_a_number_is_the_gate_of_the_flight_below_the_pointer() -> void:
+	_key(KEY_3)
+	assert_int(_flight(0).gate).is_equal(0)
+	_board.line_of(0).mouse_entered.emit()
+	_key(KEY_3)
+	_port.read.look_at_all()
+	assert_int(_flight(0).gate).is_equal(2)
+	# With a part in the hand the numbers belong to the parts.
+	_port.hand.hold(Hand.PART, "belt")
+	_key(KEY_1)
+	_port.read.look_at_all()
+	assert_int(_flight(0).gate).is_equal(2)
+
+
+func test_a_gate_that_cannot_be_had_says_why() -> void:
+	var other: int = _flight(1).gate
+	var choice: GateChoice = _port.read.gates.choice(_flight(0), other)
+	assert_int(choice.state).is_equal(GateChoice.State.TAKEN)
+	assert_str(choice.words).contains(String(_flight(1).id)).not_contains("{")
+	_board.send(_flight(0), other)
+	assert_array(_answers).has_size(1)
+	assert_str(_answers[0]).contains(choice.words)
+	assert_int(_flight(0).gate).is_equal(0)
+
+
+func test_a_flight_is_put_down_on_a_gate_in_the_hall() -> void:
+	_port.stage.carried_to.connect(
+		func(_index: int, at: Vector2) -> void: _port.stage.gate_there = 2 if at.x > 500.0 else -1
+	)
+	var line: PlanLine = _board.line_of(0)
+	line.pulled.emit(Vector2(300.0, 300.0))
+	assert_bool(_board.carry.visible).is_true()
+	line.dropped.emit()
+	assert_int(_flight(0).gate).is_equal(0)
+	line.pulled.emit(Vector2(900.0, 300.0))
+	line.dropped.emit()
+	_port.read.look_at_all()
+	assert_bool(_board.carry.visible).is_false()
+	assert_int(_flight(0).gate).is_equal(2)
+
+
+func test_two_digits_where_there_are_many_gates() -> void:
+	var digits: GateDigits = GateDigits.new()
+	assert_int(digits.type(3, 4)).is_equal(2)
+	assert_int(digits.type(7, 4)).is_equal(GateDigits.NONE)
+	assert_int(digits.type(1, 16)).is_equal(GateDigits.NONE)
+	assert_bool(digits.is_waiting()).is_true()
+	assert_int(digits.type(2, 16)).is_equal(11)
+	assert_int(digits.type(1, 16)).is_equal(GateDigits.NONE)
+	assert_int(digits.type(9, 16)).is_equal(8)
+	assert_int(digits.type(1, 16)).is_equal(GateDigits.NONE)
+	assert_int(digits.advance(0.1)).is_equal(GateDigits.NONE)
+	assert_int(digits.advance(GateDigits.WAIT)).is_equal(0)
+	assert_int(digits.type(0, 16)).is_equal(GateDigits.NONE)
+
+
+func test_the_lines_shrink_before_the_list_is_scrolled() -> void:
+	_open("meridian", 0)
+	_board.room = 900.0
+	assert_float(_board.get_combined_minimum_size().y).is_less_equal(900.0)
+	_board.room = 480.0
+	assert_float(_board.get_combined_minimum_size().y).is_less_equal(480.0)
+
+
+func test_trouble_is_on_the_list_the_night_before() -> void:
+	for days: int in range(4, 16, 2):
+		_open("puddleton", days)
+		if not _airport.sim.trouble().is_empty():
+			break
+	assert_str(_board.news().text()).is_equal(
+		TroubleText.sentence(_airport, _airport.sim.trouble())
+	)
+	_board.set_folded(true)
+	assert_bool(_board.news().is_visible_in_tree()).is_true()
+
+
+func test_a_gate_the_tower_names_later_cannot_be_chosen() -> void:
+	_open("fogmoor")
+	var unknown: Array[FlightNow] = _port.read.flights().filter(
+		func(flight: FlightNow) -> bool: return flight.gate < 0
+	)
+	assert_array(unknown).is_not_empty()
+	_board.line_of(unknown[0].index).pressed.emit()
+	assert_bool(_board.chooser.visible).is_false()
+	assert_array(_answers).is_equal([tr("BOARD_STAND_UNKNOWN")])
+
+
+func _plan() -> GatePlan:
+	var page: GatePlan = auto_free(GatePlan.create(_port))
+	page.size = Vector2(1920.0, 1080.0)
+	add_child(page)
+	return page
+
+
+func _press(on: Control, action: StringName) -> void:
+	var event: InputEventAction = InputEventAction.new()
+	event.action = action
+	event.pressed = true
+	on.gui_input.emit(event)
+
+
+func test_the_plan_shows_when_a_flight_is_at_its_gate() -> void:
+	var page: GatePlan = _plan()
+	await await_idle_frame()
+	await await_idle_frame()
+	var first: GateBlock = page.chart.block_of(0)
+	var second: GateBlock = page.chart.block_of(1)
+	assert_bool(_flight(0).opens < _flight(1).opens).is_equal(first.position.x < second.position.x)
+	assert_float(first.size.x).is_greater(40.0)
+	assert_bool(page.chart.row_of(0).encloses(Rect2(first.position, first.size))).is_true()
+
+
+func test_a_flight_is_lifted_and_moved_with_keys() -> void:
+	var page: GatePlan = _plan()
+	var block: GateBlock = page.chart.block_of(0)
+	_press(block, &"ui_accept")
+	assert_bool(block.is_lifted).is_true()
+	while block.gate != _flight(1).gate:
+		_press(block, &"ui_down")
+	assert_bool(block.is_wrong).is_true()
+	assert_str(page.warning()).contains(String(_flight(1).id))
+	_press(block, &"ui_accept")
+	assert_int(block.gate).is_equal(0)
+	assert_int(_flight(0).gate).is_equal(0)
+	_press(block, &"ui_accept")
+	while block.gate != 2:
+		_press(block, &"ui_down")
+	assert_bool(block.is_wrong).is_false()
+	assert_str(page.warning()).is_empty()
+	_press(block, &"ui_accept")
+	_port.read.look_at_all()
+	assert_int(_flight(0).gate).is_equal(2)
+
+
+func test_a_lifted_flight_goes_back_with_escape() -> void:
+	var page: GatePlan = _plan()
+	var block: GateBlock = page.chart.block_of(0)
+	_press(block, &"ui_accept")
+	_press(block, &"ui_down")
+	_press(block, &"ui_cancel")
+	assert_int(block.gate).is_equal(0)
+	assert_bool(block.is_lifted).is_false()
+
+
+func test_a_number_moves_the_flight_in_focus() -> void:
+	var page: GatePlan = _plan()
+	page.chart.block_of(0).grab_focus()
+	_key(KEY_3)
+	_port.read.look_at_all()
+	assert_int(_flight(0).gate).is_equal(2)
+
+
+func test_bags_from_a_hatch_are_on_the_list_and_on_the_card() -> void:
+	var hub: Airport = Airport.open("dune_gate", 3)
+	var flight: int = hub.flight_index("QA")
+	assert_str(Halls.of_flight(hub, flight, true)).contains("+H")
+	assert_int(Halls.bags_of(hub, flight)).is_equal(160)
+
+
+func test_every_status_fits_on_the_flaps_in_both_languages() -> void:
+	for language: String in ["en", "sk"]:
+		Settings.set_language(language)
+		for key: String in ["CHECKIN", "OPEN", "CLOSED", "GONE"]:
+			_fits(tr("FLIGHT_" + key))
+		_fits(tr("FLIGHT_CLOSING") + " 15")
+		_fits(tr("FLIGHT_FROM").format({"time": "23:59"}))
+
+
+func _fits(text: String) -> void:
+	var cells: int = FlightLine.STATUS_CELLS
+	assert_int(text.length()).override_failure_message(text).is_less_equal(cells)

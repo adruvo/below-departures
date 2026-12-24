@@ -1,0 +1,179 @@
+class_name PartBook
+extends RefCounted
+## The parts that stand and what can be asked of them, for whoever looks at one. Nothing in here is
+## asked for in every frame.
+
+const MERGE_SIDES: Dictionary[String, String] = {
+	"": "SIDE_TURNS", "back": "SIDE_BACK", "left": "SIDE_LEFT", "right": "SIDE_RIGHT"
+}
+const SPLIT_SIDES: Dictionary[String, String] = {
+	"": "SIDE_TURNS", "front": "SIDE_FRONT", "left": "SIDE_LEFT", "right": "SIDE_RIGHT"
+}
+const WITH_LEAD: PackedStringArray = ["store", "tower"]
+const SECONDS: PackedInt32Array = [10, 20, 30, 45, 60]
+const CHECKS: PackedStringArray = ["unscreened", "cleared", "suspicious"]
+## The questions in the order of their tabs.
+const TITLES: Dictionary[StringName, String] = {
+	SortRule.FLIGHT: "RULE_BY_FLIGHT",
+	SortRule.GATE: "RULE_BY_GATE",
+	SortRule.STATUS: "RULE_BY_STATUS",
+	SortRule.KIND: "RULE_BY_KIND",
+	SortRule.AIRLINE: "RULE_BY_AIRLINE",
+	SortRule.CLASS: "RULE_BY_CLASS",
+	SortRule.TIME: "RULE_BY_TIME",
+}
+
+var _airport: Airport
+var _board: FlightBoard
+
+
+func _init(airport: Airport, board: FlightBoard) -> void:
+	_airport = airport
+	_board = board
+
+
+## Null where nothing stands.
+func at(cell: Vector2i) -> PartNow:
+	var fields: Dictionary = _airport.sim.part_at(cell)
+	if fields.is_empty():
+		return null
+	var part: PartNow = PartNow.new()
+	part.cell = Fields.cell(fields)
+	part.kind = str(fields["kind"])
+	part.title = PartCatalog.title(part.kind)
+	part.explanation = PartCatalog.explanation(part.kind)
+	part.sold_as = PartCatalog.sold_as(part.kind)
+	part.numbers = RateText.of_part(fields)
+	part.can_flip = PartCatalog.WITH_FLIP.has(part.kind)
+	if PartCatalog.WITH_RULE.has(part.kind):
+		part.rule = SortRule.read(RuleText.rule_of(fields))
+	var config: Dictionary = {}
+	if fields.get("config") is Dictionary:
+		config = fields["config"]
+	if PartCatalog.BELTS.has(part.kind) and Fields.whole(fields, "entries") > 1:
+		part.sides = MERGE_SIDES
+		part.sides_title = "SIDE_MERGE_TITLE"
+	elif part.kind == "splitter":
+		part.sides = SPLIT_SIDES
+		part.sides_title = "SIDE_SPLIT_TITLE"
+	if config.get("first") != null:
+		part.first = str(config["first"])
+	if WITH_LEAD.has(part.kind):
+		part.lead = Fields.whole(config, "lead") if config.has("lead") else 0
+	return part
+
+
+func numbers_of(cell: Vector2i) -> PackedStringArray:
+	var fields: Dictionary = _airport.sim.part_at(cell)
+	return RateText.of_part(fields) if not fields.is_empty() else PackedStringArray()
+
+
+## What is wrong with a part and what to do about it, null when nothing is.
+func fault_of(cell: Vector2i) -> WorryNow:
+	var fault: Dictionary = _airport.fault_at(cell)
+	if fault.is_empty():
+		return null
+	var worry: WorryNow = WorryNow.new()
+	worry.kind = WorryNow.Kind.FAULT
+	worry.title = CauseText.title(_airport, fault)
+	worry.detail = CauseText.repair(_airport, fault)
+	worry.cell = cell
+	return worry
+
+
+## The questions that make sense here. On the first airport one is enough; from the second one on
+## a gate in a rule saves the clicks for every new flight.
+func questions() -> Array[StringName]:
+	var found: Array[StringName] = []
+	for by: StringName in TITLES:
+		if by == SortRule.GATE and not _airport.has_gate_rules():
+			continue
+		if by == SortRule.CLASS and not _has_classes():
+			continue
+		found.append(by)
+	return found
+
+
+func options(by: StringName) -> Array[RuleOption]:
+	var found: Array[RuleOption] = []
+	match by:
+		SortRule.FLIGHT:
+			for flight: FlightNow in _board.flights:
+				var option: RuleOption = _numbered(by, flight.index, String(flight.id))
+				option.flight = flight
+				found.append(option)
+		SortRule.GATE:
+			for gate: int in _airport.stand_count():
+				found.append(_numbered(by, gate, str(gate + 1)))
+		SortRule.TIME:
+			for seconds: int in SECONDS:
+				found.append(_numbered(by, seconds, _seconds_text(seconds)))
+		SortRule.STATUS:
+			for status: String in RuleText.STATUS_KEYS:
+				if not CHECKS.has(status) or Fields.flag(_airport.map, "security"):
+					found.append(_named(by, status, RuleText.STATUS_KEYS[status]))
+		SortRule.KIND:
+			for kind: String in _kinds():
+				found.append(_named(by, kind, RuleText.KIND_KEYS[kind]))
+		SortRule.AIRLINE:
+			for airline: String in _airlines():
+				found.append(_named(by, airline, str(_airport.airlines[airline]["name"])))
+		SortRule.CLASS:
+			found.append(_named(by, "priority", "RULE_PRIORITY"))
+			found.append(_named(by, "standard", "RULE_STANDARD"))
+	return found
+
+
+## What a rule would do at a part.
+func preview(cell: Vector2i, rule: SortRule) -> RulePreview:
+	var found: RulePreview = RulePreview.new()
+	var fields: Dictionary = _airport.sim.preview_rule(cell, rule.to_fields())
+	var bags: PackedInt32Array = fields["bags"]
+	for place: int in range(0, bags.size(), 2):
+		found.flights.append(bags[place])
+		found.leaves.append(bags[place + 1])
+		found.leaving += bags[place + 1]
+	found.day = fields["day"]
+	found.of_day = fields["of_day"]
+	return found
+
+
+func _has_classes() -> bool:
+	return _airport.flight_defs.any(func(flight: Dictionary) -> bool: return flight.has("priority"))
+
+
+static func _numbered(by: StringName, number: int, text: String) -> RuleOption:
+	var option: RuleOption = RuleOption.new()
+	option.by = by
+	option.number = number
+	option.text = text
+	return option
+
+
+static func _named(by: StringName, name: String, text: String) -> RuleOption:
+	var option: RuleOption = _numbered(by, 0, text)
+	option.name = name
+	return option
+
+
+static func _seconds_text(seconds: int) -> String:
+	var key: StringName = &"RULE_LESS_THAN"
+	return String(TranslationServer.translate(key)).format({"seconds": seconds})
+
+
+func _kinds() -> PackedStringArray:
+	var kinds: PackedStringArray = PackedStringArray()
+	for flight: FlightNow in _board.flights:
+		for kind: String in Fields.group(_airport.flight_defs[flight.index], "mix"):
+			if not kinds.has(kind):
+				kinds.append(kind)
+	return kinds
+
+
+func _airlines() -> PackedStringArray:
+	var airlines: PackedStringArray = PackedStringArray()
+	for flight: FlightNow in _board.flights:
+		var airline: String = _airport.flight_defs[flight.index]["airline"]
+		if not airlines.has(airline):
+			airlines.append(airline)
+	return airlines

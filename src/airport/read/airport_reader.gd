@@ -25,7 +25,13 @@ var power: PowerNow = PowerNow.new()
 var machine: MachineNow = MachineNow.new()
 var shop: PartShop
 var board: FlightBoard
+var gates: GateBook
+var parts: PartBook
 var worries: Worries
+var reports: ReportBook
+var contracts: ContractBook
+var works: WorksBook
+var plans: PlanBook
 
 var _airport: Airport
 var _left: Dictionary[StringName, float] = {}
@@ -47,7 +53,13 @@ func _init(airport: Airport) -> void:
 	_airport = airport
 	shop = PartShop.new(airport)
 	board = FlightBoard.new(airport)
+	gates = GateBook.new(airport)
+	parts = PartBook.new(airport, board)
 	worries = Worries.new(airport)
+	reports = ReportBook.new(airport, board)
+	contracts = ContractBook.new(airport, board)
+	works = WorksBook.new(airport)
+	plans = PlanBook.new(airport)
 	till.goal = Fields.whole(airport.map, "goal")
 	till.has_works = not WorkCatalog.of(airport).is_empty()
 	airport.books_changed.connect(_on_books_changed)

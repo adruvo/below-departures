@@ -2,6 +2,9 @@ class_name Career
 extends RefCounted
 ## The airports of a career in the save: which one is played, and how one is written back.
 
+## Kept with the hints, so that the last page comes once.
+const ENDING: String = "ending"
+
 
 ## The airport "Continue" leads to.
 static func current_id() -> String:
@@ -13,6 +16,25 @@ static func current_id() -> String:
 ## `Airport.refusal` says why, and nothing is changed until the player has decided.
 static func open_current() -> Airport:
 	return _open(current_id())
+
+
+## The airport "Continue" leads to, only to look at: nothing in the save is touched, and nothing of
+## it is ever written. Null when there is none that can be read.
+static func copy_of_current() -> Airport:
+	var id: String = SaveProfile.current(Save.data)
+	if not Edition.airports().has(id) or not SaveProfile.has_begun(Save.data, id):
+		return null
+	for text: String in Save.texts_of(_file_of(id)):
+		var airport: Airport = Airport.open(id, 0, text)
+		if airport != null:
+			return airport
+	return null
+
+
+## Whether the great contract of the last airport was just won for the first time.
+static func is_ending(airport: Airport) -> bool:
+	var is_last: bool = airport.id == GameConfig.AIRPORTS[-1] and Session.is_career()
+	return is_last and airport.sim.has_star() and not SaveProfile.has_seen_hint(Save.data, ENDING)
 
 
 ## The last finished airport before `airport`, as it was left, or null when there is none to come

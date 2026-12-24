@@ -17,8 +17,8 @@ func after() -> void:
 	Settings.set_reduced_motion(false)
 
 
-func _dialog(wanted: String) -> CodeDialog:
-	var dialog: CodeDialog = auto_free(CodeDialog.create(wanted))
+func _dialog(wanted: String) -> CodePage:
+	var dialog: CodePage = auto_free(CodePage.create(wanted))
 	add_child(dialog)
 	return dialog
 
@@ -64,7 +64,7 @@ func test_every_problem_has_words() -> void:
 
 
 func test_the_dialog_takes_a_good_code_only() -> void:
-	var dialog: CodeDialog = _dialog("airport")
+	var dialog: CodePage = _dialog("airport")
 	var taken: Array = []
 	dialog.accepted.connect(func(code: String, _holds: Dictionary) -> void: taken.append(code))
 	dialog.read("hello")
@@ -80,7 +80,7 @@ func test_the_dialog_takes_a_good_code_only() -> void:
 func test_a_plan_from_a_code_waits_among_the_blueprints() -> void:
 	var panel: BlueprintPanel = auto_free(BlueprintPanel.new())
 	add_child(panel)
-	panel.set_up(_airport)
+	panel.set_up(PlanBook.new(_airport))
 	var code: String = ShareCode.of_blueprint(_airport, _saved_parts())
 	panel._on_code(code, ShareCode.read(code, "blueprint"))
 	var saved: Array[Dictionary] = SaveProfile.blueprints(Save.data)

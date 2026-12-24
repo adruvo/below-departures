@@ -27,10 +27,7 @@ func before_test() -> void:
 	_port = Port.new(_airport)
 	_shell = Shell.new()
 	_shell.set_up(_port)
-	var overlay: FlowOverlay = FlowOverlay.new()
-	_canvas.add_child(overlay)
-	overlay.set_up(_airport)
-	UiLink.set_up_panels(_shell, _airport, _tool, overlay)
+	ShellLink.set_up_panels(_shell, _tool)
 	_canvas.add_child(_shell)
 	_port.hand.part_wanted.connect(func(kind: String) -> void: _port.hand.hold(Hand.PART, kind))
 	_port.hand.tool_wanted.connect(func(tool: StringName) -> void: _port.hand.hold(tool, ""))
@@ -349,12 +346,11 @@ func test_a_shell_that_opens_by_day_shows_the_rail() -> void:
 	_airport.order({"do": "open_day"})
 	var shell: Shell = Shell.new()
 	shell.set_up(_port)
-	var overlay: FlowOverlay = auto_free(FlowOverlay.new())
-	UiLink.set_up_panels(shell, _airport, _tool, overlay)
+	ShellLink.set_up_panels(shell, _tool)
 	_canvas.add_child(shell)
 	shell.advance(0.0)
 	assert_bool(shell.rail.visible).is_true()
-	assert_bool(shell.board.visible).is_false()
+	assert_bool(shell.plan.visible).is_false()
 
 
 func test_the_game_with_the_new_interface() -> void:
@@ -363,14 +359,12 @@ func test_the_game_with_the_new_interface() -> void:
 	Save.use_path(dir.path_join("save.json"))
 	Save.data = SaveMigrations.defaults()
 	SaveProfile.mark_hint(Save.data, Onboarding.REPAIR)
-	Shell.is_on = true
 	var runner: GdUnitSceneRunner = scene_runner(GAME)
 	await runner.simulate_frames(3)
 	var game: Game = runner.scene() as Game
-	var ui: AirportUi = game.ui()
-	assert_object(ui).is_instanceof(Shell)
-	assert_bool((ui as Shell).rail.visible).is_equal(game.airport.is_day())
-	assert_bool(ui.board.visible).is_equal(not game.airport.is_day())
+	var ui: Shell = game.ui()
+	assert_bool(ui.rail.visible).is_equal(game.airport.is_day())
+	assert_bool(ui.plan.visible).is_equal(not game.airport.is_day())
 	var money: int = game.airport.sim.money()
 	runner.simulate_key_pressed(KEY_1)
 	await runner.await_input_processed()
@@ -390,7 +384,6 @@ func test_the_game_with_the_new_interface() -> void:
 	assert_int(game.airport.sim.money()).is_equal(money)
 	game.port.stage.overlay_wanted.emit(Stage.HEAT)
 	assert_str(game.port.stage.overlay).is_equal(String(Stage.HEAT))
-	Shell.is_on = false
 	DevTools.force_automated = false
 	Save.data = SaveMigrations.defaults()
 

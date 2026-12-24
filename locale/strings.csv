@@ -8,7 +8,7 @@ MENU_WHERE,"{airport}, day {day}","{airport}, deň {day}"
 NEW_GAME_TITLE,Start this career over?,Začať túto kariéru odznova?
 NEW_GAME_TEXT,All your airports start again from day one. Your blueprints stay.,Všetky letiská začnú znova od prvého dňa. Plány ostanú.
 NEW_GAME_CONFIRM,Start over,Začať odznova
-SELECT_TITLE,Airports,Letiská
+SELECT_TITLE,Where to?,Kam letíme?
 SELECT_LOCKED,Finish {airport} first.,Najprv dokonči letisko {airport}.
 SELECT_DAY,Day {day},Deň {day}
 AIRPORT_PUDDLETON,Puddleton Regional,Puddleton Regional
@@ -84,6 +84,7 @@ SIDE_RIGHT,Right,Vpravo
 RULE_SENTENCE_NONE,Pick what leaves here,"Vyber, čo tu odbočí"
 RULE_SENTENCE,Leaves here: {what},Tu odbočí: {what}
 RULE_SENTENCE_EXCEPT,Leaves here: all but {what},Tu odbočí všetko okrem: {what}
+RULE_HEAD,Leaves here,Tu odbočí
 RULE_BY_FLIGHT,Flight,Let
 RULE_BY_STATUS,State,Stav
 RULE_BY_KIND,Shape,Tvar
@@ -428,7 +429,7 @@ SETTINGS_COLOR_SAFE,Color-safe palette,Paleta pre farbosleposť
 SETTINGS_CONTROLS,Controls,Ovládanie
 SETTINGS_PRESS_KEY,Press a key...,Stlač kláves...
 SETTINGS_RESET_CONTROLS,Reset controls,Obnoviť ovládanie
-SETTINGS_RESET,Reset all,Obnoviť všetko
+SETTINGS_RESET,Put everything back,Vrátiť všetko späť
 SETTINGS_RESET_TITLE,Reset all settings?,Obnoviť všetky nastavenia?
 SETTINGS_RESET_TEXT,"Volume, display, language and controls return to their defaults.","Hlasitosť, obraz, jazyk aj ovládanie sa vrátia na pôvodné hodnoty."
 SETTINGS_RESET_CONFIRM,Reset,Obnoviť
@@ -1075,3 +1076,71 @@ HAND_PARTS,{count} parts,{count} dielov
 HAND_PARTS_FEW,{count} parts,{count} diely
 HAND_PARTS_ONE,One part,Jeden diel
 BUILD_IN_THE_WAY,In the way: {part},V ceste stojí: {part}
+BOARD_LINE_TIP,"{to}, {hall}. Click it, drag it to a gate in the hall, or press the number of a gate","{to}, {hall}. Klikni, potiahni let k východu v hale alebo stlač číslo východu"
+BOARD_FOLD,Fold the list,Zložiť zoznam
+BOARD_UNFOLD,Unfold the list,Rozložiť zoznam
+GATE_PLAN,Gate plan,Plán východov
+GATE_PLAN_TITLE,"Gate plan, day {day}","Plán východov, deň {day}"
+GATE_PLAN_LATER,Not placed yet,Ešte bez východu
+GATE_PLAN_DONE,Done,Hotovo
+GATE_PLAN_HOW,"Drag a flight to its gate, or press a number",Potiahni let k východu alebo stlač číslo
+GATE_PLAN_HOW_PAD,"Lift a flight, then move it up or down","Zdvihni let, potom ho posuň hore alebo dole"
+GATE_PLAN_CLASH,Gate {gate}: {why},Východ {gate}: {why}
+GATE_BLOCK_TIP,"{to}, at the gate from {from} to {until}","{to}, pri východe od {from} do {until}"
+GATE_NUMBER,Gate {gate},Východ {gate}
+PREVIEW_BAGS,Of the last {count} bags [b]{leaving} would leave here.[/b],Z posledných {count} kufrov [b]by tu odbočilo {leaving}.[/b]
+PREVIEW_BAGS_FEW,Of the last {count} bags [b]{leaving} would leave here.[/b],Z posledných {count} kufrov [b]by tu odbočili {leaving}.[/b]
+PREVIEW_BAGS_ONE,Of the last {count} bags [b]one would leave here.[/b],Z posledných {count} kufrov [b]by tu odbočil jeden.[/b]
+PREVIEW_TODAY,[b]{leaving}[/b] of today's {count} bags are meant.,Týka sa [b]{leaving}[/b] z {count} dnešných kufrov.
+PREVIEW_TOMORROW,[b]{leaving}[/b] of tomorrow's {count} bags are meant.,Týka sa [b]{leaving}[/b] z {count} zajtrajších kufrov.
+PREVIEW_NONE,No bag has come by here yet.,Ešte tadiaľto nešiel žiaden kufor.
+RULE_LESS_THAN,under {seconds} s,do {seconds} s
+RULE_NOT_TODAY,Nothing on the list right now,V zozname práve nič
+RULE_MORE,More kinds of rule,Ďalšie druhy pravidiel
+HINT_FROM,From the day shift,Od dennej zmeny
+ACTION_OPEN_LABEL,Open the label below the pointer,Otvoriť štítok pod kurzorom
+REPORT_SINCE,since {time},od {time}
+REPORT_SMALL,"Shift report, day {day}","Hlásenie zo zmeny, deň {day}"
+REPORT_CAUGHT,{delivered} of {planned} bags caught their plane,{delivered} z {planned} kufrov stihlo lietadlo
+REPORT_SHOW,Show me,Ukáž
+REPORT_TILL,Till,Pokladnica
+REPORT_TONIGHT,Tonight,Dnes večer
+REPORT_TAKE,Take one,Vziať jeden
+REPORT_OF,of {percent}%,z {percent} %
+LETTER_BAGS,Bags,Kufre
+LETTER_LEAVES,Leaves,Odlet
+LETTER_HALLS,From,Odkiaľ
+LETTER_SIGN,Sign,Podpísať
+LETTER_SIGNED,SIGNED,PODPÍSANÉ
+UNLOCK_TAKE,Take this one,Vziať toto
+WORKS_BUILD_FOR,Build for {cost},Postaviť za {cost}
+WORKS_PAINT_FOR,Paint for {cost},Natrieť za {cost}
+WORKS_SHORT,{money} short,chýba {money}
+WORKS_SEE,See it in place,Pozrieť na mieste
+WORKS_STANDS,BUILT,STOJÍ
+EFFECT_STAND,One more gate,O východ viac
+EFFECT_MACHINE,{part} at no cost,{part} zadarmo
+EFFECT_RADAR,Late gates are known {seconds} s sooner,Neskoré východy poznáš o {seconds} s skôr
+EFFECT_CREW,Connecting bags are down {seconds} s sooner,Prestupné kufre sú dole o {seconds} s skôr
+EFFECT_POWER,The fuse holds {power} more,Poistka znesie o {power} viac
+EFFECT_BATTERIES,The fuse forgives {seconds} seconds,Poistka odpustí {seconds} sekúnd
+EFFECT_BRIDGE,Belts may cross the road,Pásy môžu križovať cestu
+EFFECT_HEADROOM,Room for towers and carts,Miesto pre veže a vozíky
+EFFECT_WING,Takes bags off one hall,Odľahčí jednu halu
+SELECT_GATE,Gate,Východ
+SELECT_FLY,Fly there,Letíme tam
+SETTINGS_TAB_SOUND,Sound,Zvuk
+SETTINGS_TAB_PICTURE,Picture,Obraz
+SETTINGS_TAB_GAME,Game,Hra
+SETTINGS_TAB_CONTROLS,Controls,Ovládanie
+SETTINGS_DONE,Done,Hotovo
+SETTINGS_ON,On,Áno
+SETTINGS_OFF,Off,Nie
+SETTINGS_SAMPLE,Looks like this,Vyzerá to takto
+SETTINGS_RULE_PAUSE,Stop the clock while a rule is open,Zastaviť čas pri otvorenom pravidle
+MENU_NOW,Now,Teraz
+MENU_LEAVES,Leaves,Odlet
+MENU_TO,To,Kam
+MENU_REMARK,Remark,Poznámka
+MENU_OPEN,{count} open,Otvorené {count}
+MENU_NEW,New,Nový

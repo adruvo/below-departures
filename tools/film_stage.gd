@@ -188,7 +188,7 @@ func _still(what: String) -> void:
 
 
 func _is_board_quiet() -> bool:
-	var letters: Array[Node] = game.ui().find_children("*", "FlapLabel", true, false)
+	var letters: Array[Node] = game.ui().find_children("*", "FlapText", true, false)
 	return not letters.any(func(label: Node) -> bool: return label.is_processing())
 
 

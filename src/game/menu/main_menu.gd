@@ -1,0 +1,208 @@
+class_name MainMenu
+extends Node3D
+## The main menu before an airport at work. It is the one of the last save, a copy of it whose day
+## nobody writes down. Who has none yet looks at the machine that tools/build_showcase.gd makes.
+
+const SHOWCASE: String = "showcase.json"
+const SHOWCASE_AIRPORT: String = "puddleton"
+const DISTANCE: float = 44.0
+const YAW: float = 34.0
+## Where the camera looks, seen from the middle of the gates. The board covers the left half.
+const BESIDE: Vector2 = Vector2(-7.0, 2.0)
+const MENU_SHARE: float = 0.12
+
+var board: MenuBoard = MenuBoard.new()
+
+var _text: String = ""
+var _demo: Airport
+
+@onready var _view: AirportView = $View
+@onready var _layer: CanvasLayer = $Layer
+
+
+func _ready() -> void:
+	_demo = _open_demo()
+	_view.set_up(_demo)
+	_view.signs.is_wanted = false
+	_view.rig.look_at_cell(_gates_of(_demo) + BESIDE, DISTANCE, YAW)
+	_view.faults.is_wanted = false
+	_view.halls.is_wanted = false
+	_view.ground.show_prices(false)
+	_layer.add_child(_shade())
+	_layer.add_child(board)
+	board.show_version(str(ProjectSettings.get_setting("application/config/version", "")))
+	board.chosen.connect(_on_chosen)
+	refresh()
+	Juice.fade_in(board, 0.3)
+	Audio.enter(SoundBook.COMMON)
+	Audio.music.play(MusicPlan.Mood.MENU)
+	Audio.music.layers.share = MENU_SHARE
+
+
+func _process(delta: float) -> void:
+	_view.advance(delta)
+	if not _view.airport.is_day():
+		_view.airport.sim.resume(_text)
+		_view.airport.order({"do": "open_day"})
+		_view.airport.refresh_look()
+		_view.rebuild()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var is_covered: bool = board.focus_behavior_recursive == Control.FOCUS_BEHAVIOR_DISABLED
+	if not is_covered and event.is_action_pressed(&"ui_cancel"):
+		get_viewport().set_input_as_handled()
+		_on_chosen(&"quit")
+
+
+## What the save allows to do now.
+func refresh() -> void:
+	var id: String = SaveProfile.current(Save.data)
+	var has_career: bool = Edition.airports().has(id)
+	var lines: Array[MenuLine] = []
+	if has_career:
+		var day: String = tr("SELECT_DAY").format({"day": SaveProfile.day(Save.data, id)})
+		lines.append(MenuLine.create(&"continue", "MENU_NOW", "MENU_CONTINUE", day))
+		var open: String = tr("MENU_OPEN").format({"count": _open_airports()})
+		lines.append(MenuLine.create(&"airports", "11:45", "MENU_AIRPORTS", open))
+		# Both lead to airports that the demo does not have.
+		if not Edition.is_demo():
+			var is_new: bool = SaveProfile.daily_machine(Save.data, Session.today()).is_empty()
+			var remark: String = "MENU_NEW" if is_new else ""
+			lines.append(MenuLine.create(&"daily", "12:10", "MENU_DAILY", remark))
+			lines.append(MenuLine.create(&"visit", "12:30", "MENU_VISIT"))
+	else:
+		lines.append(MenuLine.create(&"continue", "MENU_NOW", "MENU_PLAY"))
+	if has_career or SaveProfile.has_other_career(Save.data):
+		lines.append(MenuLine.create(&"careers", "13:05", "MENU_CAREERS"))
+	lines.append(MenuLine.create(&"settings", "13:20", "MENU_SETTINGS"))
+	lines.append(MenuLine.create(&"credits", "13:40", "MENU_CREDITS"))
+	lines.append(MenuLine.create(&"quit", "22:00", "MENU_QUIT"))
+	var where: String = ""
+	if has_career:
+		var words: Dictionary = {
+			"airport": tr("AIRPORT_" + id.to_upper()), "day": SaveProfile.day(Save.data, id)
+		}
+		where = tr("MENU_WHERE").format(words)
+	board.show_lines(lines, where)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		refresh()
+
+
+## The airport of the save, already open for the day, or the one that was built for this.
+func _open_demo() -> Airport:
+	var airport: Airport = Career.copy_of_current()
+	if airport != null and airport.floors >= 1:
+		_text = airport.sim.save_text()
+		if airport.is_day() or airport.order({"do": "open_day"}).is_empty():
+			return airport
+	_text = ContentFiles.text(SHOWCASE)
+	airport = Airport.open(SHOWCASE_AIRPORT, 0, _text)
+	assert(airport != null, "run tools\\build_showcase.cmd, the content changed")
+	return airport
+
+
+static func _gates_of(airport: Airport) -> Vector2:
+	var sum: Vector2 = Vector2.ZERO
+	var gates: int = airport.stand_count()
+	for gate: int in gates:
+		sum += Vector2(Floors.flat(airport.chute_cell(gate)))
+	return sum / maxi(gates, 1)
+
+
+## The left of the picture is darker, so that everything written there can be read.
+static func _shade() -> TextureRect:
+	var ramp: Gradient = Gradient.new()
+	ramp.offsets = PackedFloat32Array([0.0, 0.55, 1.0])
+	var dark: Color = Tokens.HINGE
+	ramp.colors = PackedColorArray([Color(dark, 0.78), Color(dark, 0.5), Color(dark, 0.0)])
+	var texture: GradientTexture2D = GradientTexture2D.new()
+	texture.gradient = ramp
+	texture.height = 4
+	var shade: TextureRect = TextureRect.new()
+	shade.texture = texture
+	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shade.anchor_right = 0.62
+	shade.anchor_bottom = 1.0
+	return shade
+
+
+static func _open_airports() -> int:
+	var count: int = 0
+	for id: String in Edition.airports():
+		count += int(SaveProfile.is_open(Save.data, id))
+	return count
+
+
+func _on_chosen(id: StringName) -> void:
+	match id:
+		&"continue":
+			_play_career()
+		&"airports":
+			var airports: AirportsPage = AirportsPage.create()
+			airports.airport_chosen.connect(_play_airport)
+			_open(airports)
+		&"daily":
+			var daily: DailyPage = DailyDesk.open_page(Session.today())
+			daily.play_pressed.connect(_play_daily)
+			_open(daily)
+		&"visit":
+			var code: CodePage = CodePage.create("airport")
+			code.accepted.connect(_play_visit)
+			_open(code)
+		&"careers":
+			var careers: CareersPage = CareersPage.create()
+			careers.career_chosen.connect(_choose_career)
+			careers.done.connect(refresh)
+			_open(careers)
+		&"settings":
+			_open(SettingsPage.create())
+		&"credits":
+			_open(CreditsPage.create())
+		&"quit":
+			_ask_to_quit()
+
+
+func _open(page: Page) -> void:
+	UiOverlay.open(board, page, _layer)
+
+
+func _play_career() -> void:
+	Session.play_career()
+	Audio.play(&"ui_confirm")
+	SceneRouter.go_to_game()
+
+
+func _play_airport(id: String) -> void:
+	SaveProfile.open_airport(Save.data, id)
+	_play_career()
+
+
+func _play_daily(with_machine: bool) -> void:
+	Session.play_daily(Session.today(), with_machine)
+	SceneRouter.go_to_game()
+
+
+func _play_visit(code: String, _holds: Dictionary) -> void:
+	Session.visit(code)
+	SceneRouter.go_to_game()
+
+
+func _choose_career(slot: int) -> void:
+	SaveProfile.switch_career(Save.data, slot)
+	Save.save_game()
+	_play_career()
+
+
+func _ask_to_quit() -> void:
+	var dialog: ConfirmDialog = ConfirmDialog.warn("QUIT_TITLE", "QUIT_TEXT", "QUIT_CONFIRM")
+	_open(dialog)
+	dialog.finished.connect(
+		func(is_sure: bool) -> void:
+			if is_sure:
+				SceneRouter.quit_game()
+	)

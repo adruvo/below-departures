@@ -26,6 +26,9 @@ const LAY: Dictionary[String, Lay] = {
 	"goods_lift": Lay.CLICK,
 }
 const WITH_RULE: PackedStringArray = ["diverter", "sorter_exit"]
+## They work on one side of the belt and can work on the other.
+const WITH_FLIP: PackedStringArray = ["diverter", "sorter_exit"]
+const BELTS: PackedStringArray = ["belt", "fast_belt", "express_belt"]
 const JOINS_FLOORS: PackedStringArray = ["lift", "spiral", "goods_lift"]
 ## A cart is one thing to buy and two stations on the floor.
 const STATIONS: PackedStringArray = ["cart_start", "cart_end"]

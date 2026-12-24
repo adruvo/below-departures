@@ -114,10 +114,15 @@ func test_every_button_of_a_pad_that_the_game_uses_has_a_picture_or_a_name() -> 
 
 
 func test_hints_follow_the_pad() -> void:
-	InputHints.set_device(InputGlyphs.Device.GAMEPAD, InputGlyphs.Family.PLAYSTATION)
-	var picture: Control = auto_free(KeyGlyph.of(&"build"))
-	assert_object(picture).is_instanceof(PadGlyph)
 	InputHints.set_device(InputGlyphs.Device.KEYBOARD)
-	var cap: Control = auto_free(KeyGlyph.of(&"undo"))
-	assert_object(cap).is_instanceof(PanelContainer)
-	assert_object(KeyGlyph.of(&"no_such_action")).is_null()
+	var mark: KeyMark = auto_free(KeyMark.create(&"build", false))
+	add_child(mark)
+	InputHints.set_device(InputGlyphs.Device.GAMEPAD, InputGlyphs.Family.PLAYSTATION)
+	assert_object(mark.get_child(0)).is_instanceof(PadGlyph)
+	InputHints.set_device(InputGlyphs.Device.KEYBOARD)
+	var cap: KeyMark = auto_free(KeyMark.create(&"undo", false))
+	add_child(cap)
+	assert_object(cap.get_child(0)).is_instanceof(PanelContainer)
+	var none: KeyMark = auto_free(KeyMark.create(&"no_such_action", false))
+	add_child(none)
+	assert_bool(none.visible).is_false()

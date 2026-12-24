@@ -9,6 +9,26 @@ const BELTS: PackedStringArray = ["express_belt", "fast_belt", "belt"]
 const STORES: PackedStringArray = ["store", "tower"]
 const RULE_CAUSES: PackedStringArray = ["no_rule", "no_exit", "sent_away"]
 const SCANNERS: PackedStringArray = ["scanner", "second_look", "big_scanner"]
+## The part that mends a cause. "faster" is the best belt, where a slower one lies.
+const HELPERS: Dictionary[String, String] = {
+	"hall_cut": "belt",
+	"gate_cut": "belt",
+	"dead_end": "belt",
+	"no_side_belt": "belt",
+	"no_crossing": "crossing",
+	"not_read": "reader",
+	"not_screened": "scanner",
+	"no_second_look": "second_look",
+	"missed_bags": "diverter",
+	"ring_full": "store",
+	"rack_full": "store",
+	"rack_mixed": "store",
+	"shut_gate": "store",
+	"too_early": "store",
+	"too_slow": "faster",
+	"motor": "belt",
+	"circle": "faster",
+}
 
 
 ## What is wrong, in a few words.
@@ -24,13 +44,26 @@ static func repair(airport: Airport, why: Dictionary) -> String:
 	return text + " " + _say("REPAIR_ALSO", airport, why)
 
 
+## The part that mends it, "" when none does or it is not sold here.
+static func helper(airport: Airport, why: Dictionary) -> String:
+	var kind: String = HELPERS.get(str(why["cause"]), "")
+	if kind == "faster":
+		if SCANNERS.has(_kind(airport, why)):
+			kind = "splitter"
+		elif _belt_at(airport, why) == _best_belt(airport):
+			kind = "belt"
+		else:
+			kind = _best_belt(airport)
+	return kind if Fields.list(airport.sim.books(), "parts").has(kind) else ""
+
+
 ## Advice that only names what is sold here: the text with BARE behind it knows no stores.
 static func for_sale(airport: Airport, key: String) -> String:
 	var parts: Array = Fields.list(airport.sim.books(), "parts")
 	return key if parts.has(STORES[0]) or parts.has(STORES[1]) else _first([key + "_BARE", key])
 
 
-## One line of the report: what, since when, and for whom.
+## Since when and for whom.
 static func details(airport: Airport, damage: Dictionary) -> String:
 	var since: float = Fields.number(damage, "since") / Airport.TICKS_PER_SECOND
 	return _tr("CAUSE_SINCE").format(

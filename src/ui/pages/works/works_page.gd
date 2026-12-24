@@ -1,0 +1,237 @@
+class_name WorksPage
+extends BoardPage
+## What money builds for good: extensions, one-off machines, landmarks and the colours of the
+## house. One is chosen, looked at in its place, and built.
+
+## Something new stands, or the house has other colours.
+signal built
+## The hall shows a work before it is paid, "" for none.
+signal look_wanted(work: String)
+
+const WIDTH: float = 1700.0
+const LIST_WIDTH: float = 440.0
+const SHORT_LIST: float = 380.0
+const TIGHT: float = 1600.0
+
+var chosen: WorkNow
+
+var _port: Port
+var _money: Label
+var _says: Label
+var _colors: HFlowContainer
+var _cards: HBoxContainer
+var _build_it: Button
+var _see: Button
+var _buttons: Array[Button] = []
+var _back: PanelContainer
+
+
+static func create(port: Port) -> WorksPage:
+	var page: WorksPage = WorksPage.new()
+	page.name = "WorksPage"
+	page._port = port
+	page.width = WIDTH
+	page.align = Vector2(0.5, 0.35)
+	return page
+
+
+## The control of a work: its card, or the button with its colours.
+func button_of(id: String) -> Button:
+	for button: Button in _buttons:
+		if button.get_meta(&"work") == id:
+			return button
+	return null
+
+
+func build_button() -> Button:
+	return _build_it
+
+
+func see_button() -> Button:
+	return _see
+
+
+func is_looking() -> bool:
+	return _back != null and _back.visible
+
+
+func _steps() -> Array[Callable]:
+	return [_build_frame, _fill]
+
+
+func _leave() -> void:
+	if is_looking():
+		_stop_looking()
+	else:
+		finish()
+
+
+func _build_frame() -> void:
+	var line: HBoxContainer = Ui.row(head, 30)
+	_title("WORKS_TITLE").reparent(line)
+	var till: HBoxContainer = Ui.row(line, 10)
+	till.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_money = Ui.label(till, "", &"PaperMoney", false)
+	_says = Ui.paragraph(line, "", &"PaperSmall", 200.0)
+	_says.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_says.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_says.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_cards = Ui.row(body, 18)
+	Ui.button(foot, "COMMON_BACK", &"PlainButton", finish)
+	_colors = Ui.flow(foot, 10)
+	_colors.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_see = Ui.button(foot, "WORKS_SEE", &"PlainButton", _look_at_it)
+	_build_it = Ui.button(foot, "", &"GoButton", _order)
+	_build_it.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	for button: Control in [_see, _build_it, _colors]:
+		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+
+
+## Everything new, with the one that was chosen before.
+func _fill() -> void:
+	var last: String = chosen.id if chosen != null else ""
+	chosen = null
+	_buttons.clear()
+	Ui.clear(_cards)
+	Ui.clear(_colors)
+	_money.text = Amounts.money(_port.read.till.money)
+	var rivals: Array[WorkNow] = []
+	var others: Array[WorkNow] = []
+	for work: WorkNow in _port.read.works.all():
+		# The first question gets the big cards, any other one stands in the list.
+		var is_first: bool = rivals.is_empty() or work.choice == rivals[0].choice
+		(rivals if not work.choice.is_empty() and is_first else others).append(work)
+	var is_short: bool = get_viewport_rect().size.x < TIGHT
+	for work: WorkNow in rivals:
+		var card: WorkCard = WorkCard.large(work, is_short)
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_add(_cards, card, work)
+	if not others.is_empty():
+		var list: VBoxContainer = Ui.column(_cards, 10)
+		list.custom_minimum_size.x = SHORT_LIST if is_short else LIST_WIDTH
+		for work: WorkNow in others:
+			_add(list, WorkCard.line(work), work)
+	for work: WorkNow in _port.read.works.liveries():
+		_add(_colors, ColorButton.create(work), work)
+	_say_question(rivals)
+	var start: Button = button_of(last)
+	if start == null or last.is_empty():
+		start = _first_to_build()
+	_choose(start)
+	first = start
+	if modulate.a > 0.0:
+		UiOverlay.focus(start)
+
+
+func _add(parent: Control, button: Button, work: WorkNow) -> void:
+	parent.add_child(button)
+	_buttons.append(button)
+	button.focus_entered.connect(_choose.bind(button))
+	button.pressed.connect(_on_pressed.bind(button))
+	button.mouse_entered.connect(button.queue_redraw)
+	assert(work != null)
+
+
+func _first_to_build() -> Button:
+	for button: Button in _buttons:
+		var card: WorkCard = button as WorkCard
+		if card != null and not card.work.is_built:
+			return card
+	return _buttons[0]
+
+
+## Why money buys only one of them, or how to get another.
+func _say_question(rivals: Array[WorkNow]) -> void:
+	_says.text = "WORKS_TEXT"
+	if _port.read.clock.is_day:
+		_says.text = "WORKS_DAY"
+	elif not rivals.is_empty():
+		_says.text = "WORKS_CHOICE_" + rivals[0].choice.to_upper()
+		for work: WorkNow in rivals:
+			if work.stamps > 0:
+				_says.text = tr("WORKS_CHOSEN").format({"stamps": work.stamps})
+
+
+static func _work_of(button: Button) -> WorkNow:
+	var card: WorkCard = button as WorkCard
+	return card.work if card != null else (button as ColorButton).work
+
+
+func _choose(button: Button) -> void:
+	chosen = _work_of(button)
+	for other: Button in _buttons:
+		var work: WorkNow = _work_of(other)
+		other.set_pressed_no_signal(other == button or (work.livery >= 0 and work.is_painted))
+		other.queue_redraw()
+	_show_way_on()
+
+
+## A press on what is paid paints. On anything else it leads to the button that builds.
+func _on_pressed(button: Button) -> void:
+	_choose(button)
+	if chosen.livery >= 0 and chosen.is_built:
+		if not chosen.is_painted:
+			_answer(_port.orders.paint(chosen.livery), chosen)
+	elif _build_it.visible and not _build_it.disabled:
+		UiOverlay.focus(_build_it)
+
+
+func _show_way_on() -> void:
+	var refusal: StringName = _port.orders.can_build(chosen.id) if not chosen.is_built else &""
+	_build_it.visible = not chosen.is_built
+	_build_it.disabled = not refusal.is_empty()
+	_build_it.tooltip_text = Orders.words(refusal) if not refusal.is_empty() else ""
+	var words: String = "WORKS_BUILD_FOR" if chosen.livery < 0 else "WORKS_PAINT_FOR"
+	_build_it.text = tr(words).format({"cost": Amounts.money(chosen.cost)})
+	_see.visible = chosen.has_model
+
+
+func _order() -> void:
+	_answer(_port.orders.build(chosen.id), chosen)
+
+
+func _answer(refusal: StringName, work: WorkNow) -> void:
+	if not refusal.is_empty():
+		Audio.play(&"ui_error")
+		Events.toast_requested.emit(Orders.words(refusal))
+		return
+	Audio.play(&"stamp")
+	built.emit()
+	if not work.airline.is_empty():
+		Events.toast_requested.emit("WORKS_CALLED")
+	_fill()
+
+
+## The board goes away, the hall shows the thing where it would stand.
+func _look_at_it() -> void:
+	if _back == null:
+		_back = Ui.panel(self, &"CaseBar")
+		var row: HBoxContainer = Ui.row(_back, 18)
+		Ui.label(row, "", &"CaseTitle", false)
+		Ui.button(row, "COMMON_BACK", &"GoButton", _stop_looking)
+	(_back.get_child(0).get_child(0) as Label).text = "  " + chosen.title
+	_back.visible = true
+	_back.reset_size()
+	board.visible = false
+	_shade(false)
+	look_wanted.emit(chosen.id)
+	_fit()
+	UiOverlay.focus(_back.get_child(0).get_child(1) as Button)
+
+
+func _stop_looking() -> void:
+	_back.visible = false
+	board.visible = true
+	_shade(true)
+	look_wanted.emit("")
+	UiOverlay.focus(_see)
+
+
+func _shade(is_there: bool) -> void:
+	(get_child(0) as Control).visible = is_there
+
+
+func _fit() -> void:
+	super()
+	if _back != null:
+		_back.position = Vector2((size.x - _back.size.x) * 0.5, size.y - _back.size.y - 24.0)

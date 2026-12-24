@@ -18,6 +18,26 @@ static func create(action: StringName, is_on_paper: bool, height: float = 30.0) 
 	return mark
 
 
+## At the right end of a button that has words at the left. The button makes room for both.
+static func put_on(button: Button, action: StringName) -> void:
+	var mark: KeyMark = create(action, true, 28.0)
+	button.add_child(mark)
+	mark.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+	mark.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	mark.grow_vertical = Control.GROW_DIRECTION_BOTH
+	mark.offset_right = -12.0
+	mark.offset_left = -12.0
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var space: Callable = func() -> void:
+		var font: Font = button.get_theme_font(&"font")
+		var words: Vector2 = font.get_string_size(
+			button.tr(button.text), HORIZONTAL_ALIGNMENT_LEFT, -1, Tokens.TEXT
+		)
+		button.custom_minimum_size.x = words.x + mark.get_combined_minimum_size().x + 44.0
+	mark.minimum_size_changed.connect(space)
+	button.ready.connect(space)
+
+
 func _ready() -> void:
 	Events.input_device_changed.connect(func(_device: int) -> void: refresh())
 	Events.setting_changed.connect(

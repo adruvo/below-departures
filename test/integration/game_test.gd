@@ -45,7 +45,7 @@ func _key(key: Key) -> void:
 
 ## Opens the airport, whatever the game has to say about it.
 func _open_day(game: Game) -> void:
-	game.open_day()
+	game.day.open_day()
 	await _runner.simulate_frames(2)
 	var question: Node = game.find_child("ConfirmDialog", true, false)
 	if question != null:
@@ -79,7 +79,7 @@ func test_a_new_player_starts_in_a_running_day_with_a_hint() -> void:
 	game.tool.press()
 	await _runner.simulate_frames(30, 20)
 	assert_str(game.ui().hint.current()).is_equal("HINT_RULE")
-	var button: BaseButton = game.ui().part.rule_editor().button_of_flight(0)
+	var button: BaseButton = game.ui().part.sheet.answer_of_flight(0)
 	button.pressed.emit()
 	await _runner.simulate_frames(30, 20)
 	assert_str(game.ui().hint.current()).is_equal("HINT_RUN")
@@ -107,7 +107,17 @@ func test_keys_run_the_clock() -> void:
 	assert_str(game.tool.kind).is_equal("")
 	await _key(KEY_ESCAPE)
 	assert_bool(get_tree().paused).is_true()
-	assert_object(game.find_child("PauseMenu", true, false)).is_not_null()
+	assert_object(game.find_child("PausePage", true, false)).is_not_null()
+
+
+## A page is built in some frames before the player gets it.
+func _until_shown(game: Game, name: String) -> void:
+	for frame: int in 120:
+		var page: Page = game.find_child(name, true, false)
+		if page != null and page.is_shown:
+			return
+		await get_tree().process_frame
+	fail("%s does not open" % name)
 
 
 func test_the_night_leads_from_report_to_tomorrow() -> void:
@@ -115,13 +125,10 @@ func test_the_night_leads_from_report_to_tomorrow() -> void:
 	game.airport.let_bot_prepare()
 	await _open_day(game)
 	await _end_day(game)
-	assert_object(game.find_child("ReportScreen", true, false)).is_not_null()
-	await _key(KEY_ENTER)
-	assert_object(game.find_child("ContractScreen", true, false)).is_not_null()
-	await _key(KEY_ENTER)
-	assert_object(game.find_child("UnlockScreen", true, false)).is_not_null()
-	await _key(KEY_ENTER)
-	assert_object(game.find_child("UnlockScreen", true, false)).is_null()
+	for page: String in ["ReportPage", "ContractPage", "UnlockPage"]:
+		await _until_shown(game, page)
+		await _key(KEY_ENTER)
+	assert_object(game.find_child("UnlockPage", true, false)).is_null()
 	assert_int(SaveProfile.day(Save.data, "puddleton")).is_equal(2)
 
 
@@ -129,7 +136,7 @@ func test_the_game_goes_on_from_its_save() -> void:
 	var game: Game = await _open_veteran()
 	await _open_day(game)
 	game.airport.run(400)
-	game.store()
+	game.keeper.store()
 	var before: float = game.airport.now()
 	var again: Game = await _open()
 	assert_float(again.airport.now()).is_equal_approx(before, 1.0)
@@ -154,13 +161,9 @@ func test_the_day_pays_out_behind_the_report() -> void:
 	await _runner.simulate_frames(80, 20)
 	var books: Dictionary = game.airport.sim.books()
 	var goal: int = Fields.whole(game.airport.map, "goal")
-	var words: Array[String] = []
-	var purse: PursePanel = (game.ui() as Hud).purse
-	for node: Node in purse.find_children("*", "Label", true, false):
-		words.append((node as Label).text)
-	for node: Node in purse.find_children("*", "Button", true, false):
-		words.append((node as Button).text)
-	assert_array(words).contains([Amounts.money(Fields.whole(books, "money")), "1 / %d" % goal])
+	var purse: PurseTag = game.ui().purse
+	assert_str(purse.accessibility_name).contains(Amounts.money(Fields.whole(books, "money")))
+	assert_str(purse.contracts_text()).is_equal("1/%d" % goal)
 
 
 func test_the_game_asks_before_it_opens_a_hall_without_a_way() -> void:
@@ -210,7 +213,7 @@ func test_an_update_that_took_something_away_is_told() -> void:
 	var dialog: ConfirmDialog = game.find_child("ConfirmDialog", true, false)
 	assert_bool(dialog.cancel_button().visible).is_false()
 	dialog.confirm_button().pressed.emit()
-	game.store()
+	game.keeper.store()
 	Save.finish()
 	assert_dict(Career.open_current().sim.settled()).is_empty()
 
@@ -226,6 +229,6 @@ func test_a_bug_in_the_rules_stops_the_game_and_the_last_save_stays() -> void:
 	await _runner.simulate_frames(20, 20)
 	assert_bool(get_tree().paused).is_true()
 	assert_object(game.find_child("ConfirmDialog", true, false)).is_not_null()
-	game.store()
+	game.keeper.store()
 	Save.finish()
 	assert_str(FileAccess.get_file_as_string(path)).is_equal(before)

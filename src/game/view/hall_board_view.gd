@@ -75,7 +75,7 @@ var _airport: Airport
 var _rows: Array[Row] = []
 var _until_look: float = 0.0
 var _until_flip: float = 0.0
-var _mono: Font = ThemeDB.get_project_theme().get_font(&"font", &"MonoLabel")
+var _mono: Font = ThemeDB.get_project_theme().get_font(&"font", &"SignNumber")
 
 
 ## `at` is the middle of its lower edge. It looks to the south.

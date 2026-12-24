@@ -55,6 +55,7 @@ var cost: int = 0
 ## The sign under the pointer, null when there is none or something is in the hand.
 var sign: FloatingSign
 ## Whether a new diverter gets the rule that follows from where it leads.
+var is_by_key: bool = false
 var fills_rules: bool = true
 
 var _airport: Airport
@@ -190,6 +191,13 @@ func press() -> void:
 			_plan()
 
 
+## What the keyboard or the pad points at. Its label takes the keys then.
+func open_with_key() -> void:
+	is_by_key = true
+	press()
+	is_by_key = false
+
+
 ## Looks at the part a sign speaks about. A second click on the same sign means the field below it.
 func look_at_part(at: Vector2i) -> void:
 	var is_again: bool = at == _sign_cell
@@ -241,10 +249,6 @@ func redo() -> void:
 	_order({"do": "redo"})
 
 
-func configure(at: Vector2i, config: Variant) -> bool:
-	return _order({"do": "configure", "cell": [at.x, at.y], "config": config})
-
-
 func _take(new_mode: Mode) -> void:
 	mode = new_mode
 	kind = ""
@@ -281,7 +285,10 @@ func _command() -> Dictionary:
 
 
 func _erase(where: Rect2i) -> void:
-	var cells: Array = _cells_of(_airport.sim.parts_in(where))
+	var cells: Array = []
+	for part: Dictionary in _airport.sim.parts_in(where):
+		var at: Vector2i = Fields.cell(part)
+		cells.append([at.x, at.y])
 	if cells.is_empty():
 		refused.emit("nothing_there" if _airport.sim.part_at(cell).is_empty() else "house")
 		return
@@ -352,11 +359,3 @@ func _part_plan() -> Array:
 		PartCatalog.Lay.CART:
 			return _airport.sim.plan_cart(from, cell, _turns)
 	return _airport.sim.plan_machine(index, cell, dir, mirror, _is_side_chosen)
-
-
-static func _cells_of(parts: Array) -> Array:
-	var cells: Array = []
-	for part: Dictionary in parts:
-		var at: Vector2i = Fields.cell(part)
-		cells.append([at.x, at.y])
-	return cells

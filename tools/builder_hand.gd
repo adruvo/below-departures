@@ -138,8 +138,9 @@ func _build_floor(parts: Array) -> void:
 		await _set_lead(part)
 		await _set_rule(part)
 		if not _has_rule(part):
-			var shown: Dictionary = _game.ui().part.part()
-			print("%s has no rule yet, the panel shows %s" % [Fields.cell(part), shown.get("cell")])
+			var shown: PartNow = _game.ui().part.part
+			var place: Vector2i = shown.cell if shown != null else Floors.NOWHERE
+			print("%s has no rule yet, the label shows %s" % [Fields.cell(part), place])
 			await _driver.wait(0.3)
 			await _set_rule(part)
 
@@ -158,16 +159,16 @@ func _look_at_floor(cell: Vector2i) -> void:
 
 ## Opens the list of gates from the board and picks the one the flight should leave from.
 func _send_to_stand(flight: int, stand: int) -> void:
-	var board: DeparturesBoard = _game.ui().board
+	var board: PlanBoard = _game.ui().plan
 	if board.is_folded():
 		await _driver.press(board.fold_button())
 		await _driver.frames(3)
-	var button: Button = board.stand_button(flight)
-	if button.text == str(stand + 1):
+	var line: PlanLine = board.line_of(flight)
+	if line.flight.gate == stand:
 		return
-	await _driver.press(button)
+	await _driver.press(line)
 	await _driver.frames(3)
-	await _driver.press(_game.ui().gates.gate_button(stand))
+	await _driver.press(board.chooser.gate_button(stand))
 
 
 func _buy(parcel: int) -> void:
@@ -182,8 +183,8 @@ func _buy(parcel: int) -> void:
 
 
 func _see_everything() -> void:
-	if not _game.ui().board.is_folded():
-		await _driver.press(_game.ui().board.fold_button())
+	if not _game.ui().plan.is_folded():
+		await _driver.press(_game.ui().plan.fold_button())
 	var hint: HintCard = _game.ui().hint
 	if hint.visible and hint.done_button().visible:
 		await _driver.press(hint.done_button())
@@ -229,7 +230,7 @@ func _look_at(cell: Vector2i, distance: float) -> void:
 
 
 func _is_covered(at: Vector2) -> bool:
-	var hud: AirportUi = _game.ui()
+	var hud: Shell = _game.ui()
 	if not hud.get_global_rect().grow(-SCREEN_EDGE).has_point(at):
 		return true
 	return hud.covered().any(func(panel: Rect2) -> bool: return panel.has_point(at))
@@ -241,11 +242,11 @@ func screen(cell: Vector2i) -> Vector2:
 	return _game.view.rig.camera.unproject_position(middle)
 
 
-## Takes a part from the bar, in the new interface with a second press and its drawer.
+## Takes a part from the bar, if need be with a second press and its drawer.
 func take_part(kind: String) -> void:
 	await _driver.press(_game.ui().button_of(kind))
-	var shell: Shell = _game.ui() as Shell
-	if shell == null or _game.tool.kind == kind:
+	var shell: Shell = _game.ui()
+	if _game.tool.kind == kind:
 		return
 	if not shell.case.drawer.visible:
 		await _driver.press(shell.button_of(kind))
@@ -349,8 +350,8 @@ func _select(cell: Vector2i) -> bool:
 			await _look_at(cell, distance)
 		await _driver.click(await _reach(cell))
 		await _driver.frames(2)
-		var shown: Dictionary = _game.ui().part.part()
-		if not shown.is_empty() and Fields.cell(shown) == cell:
+		var shown: PartNow = _game.ui().part.part
+		if shown != null and shown.cell == cell:
 			return true
 	return false
 
@@ -381,18 +382,19 @@ func _set_rule(part: Dictionary) -> void:
 		return
 	var way: String = rule["by"]
 	if way != "flight":
-		await _driver.press((await _editor()).button_of_way(way))
+		await _editor()
+		await _driver.press(_game.ui().part.tabs().tab_of(StringName(way)))
 	# Flights and gates are lists, the others have one answer.
 	if way in ["flight", "gate"]:
 		var had: Array = Fields.list(now, way + "s") if now.get("by") == way else []
 		for number: int in Fields.list(rule, way + "s"):
 			if number not in had:
-				await _driver.press((await _editor()).button_of_answer(number))
+				await _driver.press(_answer_to(await _editor(), way, number))
 		for number: int in had:
 			if number not in Fields.list(rule, way + "s"):
-				await _driver.press((await _editor()).button_of_answer(number))
+				await _driver.press(_answer_to(await _editor(), way, number))
 	else:
-		await _driver.press((await _editor()).button_of_answer(str(rule[way])))
+		await _driver.press((await _editor()).answer_named(str(rule[way])))
 	await _driver.frames(2)
 	var stands: Dictionary = RuleText.rule_of(_game.airport.sim.part_at(Fields.cell(part)))
 	if Fields.flag(stands, "except") != Fields.flag(rule, "except"):
@@ -400,7 +402,11 @@ func _set_rule(part: Dictionary) -> void:
 		await _driver.frames(2)
 
 
-## The panel with the rule, after its buttons found their places.
-func _editor() -> RuleEditor:
+static func _answer_to(sheet: RuleSheet, way: String, number: int) -> AnswerButton:
+	return sheet.answer_of_flight(number) if way == "flight" else sheet.answer_of_gate(number)
+
+
+## The label with the rule, after its buttons found their places.
+func _editor() -> RuleSheet:
 	await _driver.frames(3)
-	return _game.ui().part.rule_editor()
+	return _game.ui().part.sheet

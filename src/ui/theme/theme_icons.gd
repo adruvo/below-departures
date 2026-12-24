@@ -1,9 +1,7 @@
 class_name ThemeIcons
 extends RefCounted
-## Small antialiased icons drawn in code for the theme (slider knob, toggle switch), so
-## the template ships without image assets.
+## Small pictures drawn in code: the knob of a slider and the empty face of a flap.
 
-const SWITCH_SIZE: Vector2i = Vector2i(84, 44)
 ## Large enough for the biggest flap on a screen of 2560x1440 at 150 percent.
 const FLAP_SIZE: Vector2i = Vector2i(96, 144)
 
@@ -20,27 +18,6 @@ static func knob(size: int, fill: Color, ring: Color) -> ImageTexture:
 			var distance: float = (Vector2(x + 0.5, y + 0.5) - center).length()
 			var color: Color = ring.lerp(fill, _cover(radius - 4.0 - distance))
 			color.a *= _cover(radius - distance)
-			image.set_pixel(x, y, color)
-	return ImageTexture.create_from_image(image)
-
-
-## Pill shaped toggle with the knob on the right when on.
-static func switch(on: bool, track: Color, knob_color: Color) -> ImageTexture:
-	var width: int = SWITCH_SIZE.x
-	var height: int = SWITCH_SIZE.y
-	var image: Image = Image.create_empty(width, height, false, Image.FORMAT_RGBA8)
-	var half: float = float(height) * 0.5
-	var left: Vector2 = Vector2(half, half)
-	var right: Vector2 = Vector2(float(width) - half, half)
-	var knob_center: Vector2 = right if on else left
-	for y: int in height:
-		for x: int in width:
-			var point: Vector2 = Vector2(x + 0.5, y + 0.5)
-			var nearest: Vector2 = Vector2(clampf(point.x, left.x, right.x), half)
-			var color: Color = track
-			var knob_cover: float = _cover(half - 7.0 - (point - knob_center).length())
-			color = color.lerp(knob_color, knob_cover)
-			color.a *= _cover(half - 1.0 - (point - nearest).length())
 			image.set_pixel(x, y, color)
 	return ImageTexture.create_from_image(image)
 

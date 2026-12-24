@@ -138,6 +138,9 @@ func test_configure_changes_a_rule() -> void:
 	_tool.point_at(Vector2i(4, 9))
 	_tool.press()
 	var rule: Dictionary = {"by": "flight", "flights": [1]}
-	assert_bool(_tool.configure(Vector2i(4, 9), {"rule": rule})).is_true()
+	(
+		assert_str(_airport.order({"do": "configure", "cell": [4, 9], "config": {"rule": rule}}))
+		. is_empty()
+	)
 	var there: Dictionary = RuleText.rule_of(_airport.sim.part_at(Vector2i(4, 9)))
 	assert_str(str(there["by"])).is_equal("flight")

@@ -13,6 +13,20 @@ const CANVASES: Dictionary[Vector2i, float] = {
 	Vector2i(1280, 720): 0.20,
 	Vector2i(1280, 800): 0.18
 }
+const NIGHTS: Dictionary[Vector2i, float] = {
+	Vector2i(2400, 1350): 0.20,
+	Vector2i(1920, 1080): 0.31,
+	Vector2i(1920, 1200): 0.29,
+	Vector2i(1600, 900): 0.40,
+	Vector2i(1280, 720): 0.46,
+	Vector2i(1280, 800): 0.46
+}
+const DIVERTER: Dictionary = {
+	"kind": "diverter",
+	"dir": "east",
+	"mirror": false,
+	"config": {"rule": {"by": "flight", "flights": [0]}}
+}
 const BESIDE: float = 4.0
 ## This much around the middle belongs to the hall, in each direction, and on a small canvas.
 const MIDDLE: float = 0.6
@@ -28,6 +42,7 @@ var _airport: Airport
 var _port: Port
 var _tool: BuildTool
 var _world: World
+var _with_rule: Vector2i
 var _is_longer: bool = false
 
 
@@ -69,14 +84,12 @@ func _open(id: String, size: Vector2i) -> void:
 	_canvas.add_child(_world)
 	_airport = Airport.open(id, 1)
 	_tool = BuildTool.new(_airport)
-	var overlay: FlowOverlay = FlowOverlay.new()
-	_canvas.add_child(overlay)
-	overlay.set_up(_airport)
+	_lay_a_diverter()
 	_port = Port.new(_airport)
 	_port.stage.floors = _airport.floors
 	_shell = Shell.new()
 	_shell.set_up(_port)
-	UiLink.set_up_panels(_shell, _airport, _tool, overlay)
+	ShellLink.set_up_panels(_shell, _tool)
 	_canvas.add_child(_shell)
 	_port.hand.part_wanted.connect(func(kind: String) -> void: _port.hand.hold(Hand.PART, kind))
 	_port.hand.tool_wanted.connect(func(tool: StringName) -> void: _port.hand.hold(tool, ""))
@@ -202,12 +215,64 @@ func _check_middle(state: String) -> void:
 		)
 
 
+func _check_share(state: String, most: Dictionary[Vector2i, float]) -> void:
+	var share: float = _covered_share()
+	(
+		assert_float(share)
+		. override_failure_message("%s: %.1f percent covered" % [_state(state), share * 100.0])
+		. is_less(most[_canvas.size] + (LONGER if _is_longer else 0.0))
+	)
+
+
+func _choose_a_gate(flight: FlightNow) -> void:
+	_shell.plan.line_of(flight.index).pressed.emit()
+	await _settle()
+	assert_bool(_shell.plan.chooser.visible).is_true()
+	_check_places("night with the gates of a flight")
+	_shell.plan.chooser.close()
+
+
+## The label of a rule, of a machine at the left and of one at the right.
+func _check_label(state: String) -> void:
+	for share: float in [0.2, 0.8]:
+		_port.stage.part_at = Vector2(_canvas.size) * Vector2(share, 0.5)
+		_shell.part.show_part(_with_rule)
+		assert_bool(_shell.part.visible).is_true()
+		await _settle()
+		_check_places(state)
+		_check_clicks(state)
+	_shell.part.show_part(Floors.NOWHERE)
+
+
+## Lays a diverter anywhere it fits.
+func _lay_a_diverter() -> void:
+	for y: int in _airport.size.y:
+		for x: int in _airport.size.x:
+			var part: Dictionary = DIVERTER.duplicate(true)
+			part["cell"] = [x, y]
+			if _airport.order({"do": "edit", "place": [part]}).is_empty():
+				_with_rule = Vector2i(x, y)
+				return
+
+
 func _go_through_a_day() -> void:
 	_fill()
 	await _settle()
 	_check_places("night")
 	_check_clicks("night")
+	_check_share("night", NIGHTS)
 	assert_bool(_shell.open_button().visible).is_true()
+	for flight: FlightNow in _port.read.flights():
+		if flight.fixed.is_empty():
+			await _choose_a_gate(flight)
+			break
+	await _check_label("night with a rule open")
+	_port.hand.hold(Hand.PART, "belt")
+	_shell.blueprints.toggle()
+	await _settle()
+	_check_places("night with blueprints")
+	_shell.blueprints.toggle()
+	_port.hand.hold(Hand.NOTHING, "")
 	_airport.order({"do": "open_day"})
 	_airport.run(20 * 60)
 	_shell.refresh()
@@ -216,12 +281,12 @@ func _go_through_a_day() -> void:
 	_check_places("day")
 	_check_clicks("day")
 	_check_middle("day")
-	var share: float = _covered_share()
-	(
-		assert_float(share)
-		. override_failure_message("%s: %.1f percent covered" % [_state("day"), share * 100.0])
-		. is_less(CANVASES[_canvas.size] + (LONGER if _is_longer else 0.0))
-	)
+	_check_share("day", CANVASES)
+	_port.stage.show_overlay(Stage.HEAT)
+	_shell.hint.show_hint("HINT_RULE")
+	await _check_label("day with a rule open")
+	_port.stage.show_overlay(&"")
+	_shell.hint.hide_hint()
 	var tile: ToolTile = _shell.case.tile_of(&"belts")
 	for press: int in 2:
 		tile.pressed.emit()

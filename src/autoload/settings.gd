@@ -28,6 +28,7 @@ const REMAPPABLE_ACTIONS: Array[StringName] = [
 	&"show_trouble",
 	&"show_blueprints",
 	&"show_heat",
+	&"open_label",
 	&"show_works",
 	&"show_late",
 	&"show_floor",
@@ -181,6 +182,11 @@ func set_color_safe_palette(enabled: bool) -> void:
 func set_part_keys(enabled: bool) -> void:
 	data.part_keys = enabled
 	_changed(&"part_keys")
+
+
+func set_rule_pause(enabled: bool) -> void:
+	data.rule_pause = enabled
+	_changed(&"rule_pause")
 
 
 func set_click_to_drag(enabled: bool) -> void:

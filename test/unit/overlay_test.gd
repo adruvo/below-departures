@@ -28,15 +28,15 @@ func test_one_overlay_at_a_time() -> void:
 
 
 func test_the_legend_is_there_with_its_overlay() -> void:
-	var overlay: FlowOverlay = _overlay()
+	var port: Port = Port.new(_airport)
 	var legend: OverlayLegend = OverlayLegend.new()
 	add_child(legend)
 	auto_free(legend)
-	legend.set_up(_airport, overlay)
+	legend.set_up(port)
 	assert_bool(legend.visible).is_false()
-	overlay.toggle(FlowOverlay.Mode.HEAT)
+	port.stage.show_overlay(Stage.HEAT)
 	assert_bool(legend.visible).is_true()
-	overlay.toggle(FlowOverlay.Mode.HEAT)
+	port.stage.show_overlay(&"")
 	assert_bool(legend.visible).is_false()
 
 

@@ -1,5 +1,5 @@
 class_name Shell
-extends AirportUi
+extends Control
 ## The interface over the running airport. Everything lies at the edges: purse, rail and clock at
 ## the top, the tool case at the bottom, one note in the corner. The middle belongs to the hall.
 ##
@@ -14,8 +14,6 @@ const GAP: float = 14.0
 ## Panels at the sides begin under the rail.
 const SIDE_TOP: float = 96.0
 
-static var is_on: bool = false
-
 var purse: PurseTag = PurseTag.new()
 var power: PowerStrip = PowerStrip.new()
 var rail: FlightRail = FlightRail.new()
@@ -27,17 +25,17 @@ var table: FlightTable = FlightTable.new()
 var wheel: ToolWheel = ToolWheel.new()
 var tip: TipCase = TipCase.new()
 var cursor: CursorNote = CursorNote.new()
+var plan: PlanBoard
+var part: PartLabel = PartLabel.new()
+var blueprints: BlueprintPanel = BlueprintPanel.new()
+var hint: HintCard = HintCard.new()
+var legend: OverlayLegend = OverlayLegend.new()
 
 var _port: Port
-var _left: FitBox = FitBox.new()
 var _right: FitBox = FitBox.new()
-var _hint_box: FitBox = FitBox.new()
 var _is_stale: bool = true
-
-
-## While it grows beside the old interface: `--shell`, or a test that says so.
-static func is_wanted() -> bool:
-	return is_on or OS.get_cmdline_user_args().has("--shell")
+var _is_back: bool = false
+var _tied: TiedNotes
 
 
 func set_up(port: Port) -> void:
@@ -45,33 +43,47 @@ func set_up(port: Port) -> void:
 	_port = port
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_left)
-	_left.align = Vector2.ZERO
-	var lists: HBoxContainer = Ui.row(_left)
 	add_child(_right)
 	_right.align = Vector2(1.0, 0.0)
 	var panels_there: VBoxContainer = Ui.column(_right, 12)
-	add_child(_hint_box)
-	_hint_box.align = Vector2(0.5, 1.0)
-	_hint_box.add_child(hint)
-	for list: Control in [board, gates]:
-		list.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-		lists.add_child(list)
-	for panel: Control in [legend, part, blueprints]:
+	for panel: Control in [legend, blueprints]:
 		panel.size_flags_horizontal = Control.SIZE_SHRINK_END
 		panels_there.add_child(panel)
-	for piece: Control in [purse, power, rail, clock, note, chips, case, case.drawer, table]:
+	plan = PlanBoard.new(port)
+	_tied = TiedNotes.new(self, port.stage)
+	add_child(_tied.line)
+	add_child(_tied.arrow)
+	for piece: Control in [
+		purse,
+		power,
+		rail,
+		clock,
+		note,
+		plan,
+		plan.chooser,
+		part,
+		chips,
+		case,
+		case.drawer,
+		table,
+		hint
+	]:
 		add_child(piece)
 		piece.minimum_size_changed.connect(_make_stale)
 		piece.visibility_changed.connect(_make_stale)
-	# The night has the old board, the first look says whether it is day.
+	# The first look says whether it is day.
 	rail.visible = false
+	plan.visible = false
 	add_child(tip)
 	add_child(cursor)
+	add_child(plan.carry)
 	add_child(wheel)
 	_set_up_pieces()
+	plan.changed_size.connect(_make_stale)
+	part.set_up(_port)
+	part.resized_itself.connect(_make_stale)
+	part.visibility_changed.connect(_tied.choose_side)
 	resized.connect(_make_stale)
-	hint.visibility_changed.connect(_make_stale)
 	port.read.changed.connect(_on_changed)
 	_arrange()
 
@@ -85,13 +97,14 @@ func advance(delta: float) -> void:
 	_port.read.look(delta)
 	clock.advance()
 	var is_day: bool = _port.read.clock.is_day
-	if rail.visible != is_day:
+	if rail.visible != is_day or plan.visible == is_day:
 		rail.visible = is_day
-		board.visible = not is_day
+		plan.visible = not is_day
 		table.close()
 		_make_stale()
 	if _is_stale:
 		_arrange()
+	_tied.advance()
 
 
 ## Opens the whole board, or closes it.
@@ -102,14 +115,23 @@ func toggle_board() -> void:
 		case.close_drawer()
 		table.open(_room_below(SIDE_TOP))
 		_arrange()
+	elif InputHints.device == InputGlyphs.Device.GAMEPAD and not plan.is_ancestor_of(_focused()):
+		plan.focus_first()
 	else:
-		board.set_folded(not board.is_folded())
+		plan.toggle_fold()
 
 
+func _focused() -> Node:
+	var focused: Control = get_viewport().gui_get_focus_owner()
+	return focused if focused != null else self
+
+
+## Where a part is taken from, null while it is locked. Hints point at it.
 func button_of(kind: String) -> Control:
 	return case.tile_with(kind)
 
 
+## A tool that is not a part, by the name of its icon.
 func tool_button(icon: String) -> BaseButton:
 	return chips.chip(icon)
 
@@ -126,10 +148,44 @@ func speed_button(level: int) -> BaseButton:
 	return clock.speed_button(level)
 
 
+func pause_button() -> BaseButton:
+	return clock.pause_button()
+
+
+## A page lies over the hall. What cannot be used meanwhile is not shown.
+func step_back(is_back: bool) -> void:
+	if is_back == _is_back:
+		return
+	_is_back = is_back
+	if is_back:
+		case.close_drawer()
+		modulate.a = 0.0
+	else:
+		Juice.fade_in(self, Tokens.CALM_TIME)
+
+
+## Whether the wheel has all input for itself.
 func is_choosing() -> bool:
 	return wheel.visible
 
 
+## Whether a panel that takes the focus of a pad is open.
+func has_open_panel() -> bool:
+	return part.visible or blueprints.visible or plan.chooser.visible or is_choosing()
+
+
+## Where panels lie over the airport.
+func covered() -> Array[Rect2]:
+	var places: Array[Rect2] = []
+	if _is_back:
+		return places
+	for panel: Control in panels():
+		if panel.is_visible_in_tree():
+			places.append(panel.get_global_rect())
+	return places
+
+
+## Everything that may lie over the airport, open or not.
 func panels() -> Array[Control]:
 	return [
 		purse,
@@ -141,8 +197,8 @@ func panels() -> Array[Control]:
 		case.drawer,
 		chips,
 		table,
-		board,
-		gates,
+		plan,
+		plan.chooser,
 		legend,
 		part,
 		blueprints,
@@ -165,6 +221,8 @@ func _set_up_pieces() -> void:
 	table.set_up(_port)
 	wheel.set_up(_port)
 	wheel.visibility_changed.connect(_on_wheel_turned)
+	legend.set_up(_port)
+	blueprints.set_up(_port.read.plans)
 	cursor.set_up(_port)
 	cursor.panels = covered
 	rail.board_pressed.connect(toggle_board)
@@ -246,19 +304,34 @@ func _arrange_sides() -> void:
 	if power.visible:
 		top = power.position.y + power.size.y + GAP
 	var bottom: float = case.position.y - GAP
-	_put(_left, Rect2(Tokens.EDGE, top, size.x * 0.6, bottom - top))
-	board.room = bottom - top
-	_put(_right, Rect2(size.x * 0.55, SIDE_TOP, size.x * 0.45 - Tokens.EDGE, bottom - SIDE_TOP))
-	if case.drawer.visible:
-		bottom = case.drawer.position.y - GAP
-	var is_over_note: bool = note.visible and note.position.y < case.position.y - GAP
-	var side: float = note.size.x + Tokens.EDGE + GAP if is_over_note else Tokens.EDGE
-	_put(_hint_box, Rect2(side, bottom - 200.0, size.x - side - Tokens.EDGE, 200.0))
+	_arrange_plan(top + Clipboard.CLIP, bottom)
+	_tied.arrange_part(SIDE_TOP, bottom)
+	var right: float = size.x - Tokens.EDGE
+	if part.visible and part.position.x > size.x * 0.5:
+		right = part.position.x - GAP
+	_put(_right, Rect2(right - size.x * 0.4, SIDE_TOP, size.x * 0.4, bottom - SIDE_TOP))
 	if table.visible:
 		table.fit(_room_below(SIDE_TOP))
 		var most: float = size.x - table.size.x - Tokens.EDGE
 		table.position = Vector2(clampf(rail.position.x, 0.0, maxf(most, 0.0)), SIDE_TOP - 6.0)
-	note.set_aside(_is_over_note(case.drawer) or _is_over_note(table))
+	note.set_aside([case.drawer, table, part].any(_is_over_note))
+
+
+## The slip with the gates lies beside the line it is about.
+func _arrange_plan(top: float, bottom: float) -> void:
+	if not plan.visible:
+		return
+	plan.room = bottom - top
+	plan.position = Vector2(Tokens.EDGE + 6.0, top)
+	var chooser: GateChooser = plan.chooser
+	if chooser.visible:
+		var line: PlanLine = plan.line_of(chooser.flight.index)
+		var at: float = line.get_global_rect().get_center().y - global_position.y
+		var most: float = bottom - chooser.size.y
+		chooser.position = Vector2(
+			plan.position.x + plan.size.x + GAP,
+			clampf(at - chooser.size.y * 0.5, minf(SIDE_TOP, most), most)
+		)
 
 
 func _is_over_note(panel: Control) -> bool:

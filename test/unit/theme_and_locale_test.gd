@@ -121,11 +121,9 @@ func test_theme_fonts_are_readable_on_steam_deck() -> void:
 
 func test_theme_has_visible_focus_states() -> void:
 	var theme: Theme = ThemeBuilder.build()
-	for type: String in ["Button", "PrimaryButton", "SmallButton", "CheckButton"]:
-		var focus: StyleBoxFlat = theme.get_stylebox("focus", type)
-		assert_int(focus.border_width_left).is_greater_equal(3)
-		assert_bool(focus.draw_center).is_false()
-	for type: String in ["GoButton", "PlainButton", "CaseButton", "CardButton", "TabButton"]:
+	for type: String in theme.get_type_variation_list("Button"):
+		if type == "MenuRow":
+			continue
 		assert_object(theme.get_stylebox("focus", type)).is_instanceof(FocusRing)
 	assert_object(theme.get_icon("grabber_highlight", "HSlider")).is_not_null()
 
@@ -137,8 +135,8 @@ func test_saved_theme_resource_matches_builder() -> void:
 	assert_array(Array(saved.get_type_list())).contains_exactly_in_any_order(
 		Array(built.get_type_list())
 	)
-	var saved_button: StyleBoxFlat = saved.get_stylebox("normal", "Button")
-	var built_button: StyleBoxFlat = built.get_stylebox("normal", "Button")
+	var saved_button: StyleBoxFlat = saved.get_stylebox("normal", "GoButton")
+	var built_button: StyleBoxFlat = built.get_stylebox("normal", "GoButton")
 	assert_object(saved_button.bg_color).is_equal(built_button.bg_color)
 	assert_str(str(ProjectSettings.get_setting("gui/theme/custom"))).is_equal(
 		"res://src/ui/theme/main_theme.tres"
@@ -151,17 +149,10 @@ func test_theme_icons() -> void:
 	var knob_image: Image = knob.get_image()
 	assert_float(knob_image.get_pixel(0, 0).a).is_equal(0.0)
 	assert_float(knob_image.get_pixel(16, 16).a).is_equal(1.0)
-	var on: Image = ThemeIcons.switch(true, Color.RED, Color.WHITE).get_image()
-	var off: Image = ThemeIcons.switch(false, Color.RED, Color.WHITE).get_image()
-	assert_object(on.get_size()).is_equal(ThemeIcons.SWITCH_SIZE)
-	var right: Vector2i = Vector2i(ThemeIcons.SWITCH_SIZE.x - 22, 22)
-	assert_object(on.get_pixelv(right)).is_equal(Color.WHITE)
-	assert_object(off.get_pixelv(right)).is_equal(Color.RED)
-	assert_float(off.get_pixel(0, 0).a).is_equal(0.0)
 
 
 func test_font_licenses_are_shipped() -> void:
-	for file: String in CreditsScreen.FONT_LICENCES:
+	for file: String in CreditsPage.FONT_LICENCES:
 		assert_str(FileAccess.get_file_as_string(file)).contains("SIL OPEN FONT LICENSE")
 	for file: String in [ThemeBuilder.FONT_PATH, ThemeBuilder.MONO_PATH, MaterialStyles.BITTER]:
 		assert_bool(ResourceLoader.exists(file)).is_true()

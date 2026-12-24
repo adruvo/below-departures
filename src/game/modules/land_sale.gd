@@ -3,14 +3,12 @@ extends RefCounted
 ## Asks before a piece of land is bought.
 
 
-static func ask(
-	parcel: int, airport: Airport, blocked: Control, layer: Node, on_bought: Callable
-) -> void:
+static func ask(parcel: int, airport: Airport, desk: PageDesk, on_bought: Callable) -> void:
 	var definition: Dictionary = Fields.list(airport.map, "parcels")[parcel]
 	var cost: Dictionary = {"cost": Amounts.money(Fields.whole(definition, "cost"))}
 	var text: String = TranslationServer.translate("LAND_TEXT").format(cost)
 	var dialog: ConfirmDialog = ConfirmDialog.create("LAND_TITLE", text, "LAND_BUY")
-	UiOverlay.open(blocked, dialog, layer)
+	desk.open(dialog)
 	dialog.finished.connect(
 		func(is_sure: bool) -> void:
 			if is_sure and _buy(airport, parcel):

@@ -24,6 +24,13 @@ func flight_of(index: int) -> FlightNow:
 	return _by_index.get(index)
 
 
+## A flight that may not be on the board: of a contract nobody signed, or of the day before.
+func any_flight(index: int) -> FlightNow:
+	if not _by_index.has(index):
+		_by_index[index] = _introduce(index)
+	return _by_index[index]
+
+
 ## Reads all rows. Says whether one of them is another than before.
 func look() -> bool:
 	var board: PackedInt32Array = _airport.sim.board()

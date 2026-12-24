@@ -62,6 +62,8 @@ func _shortcut(event: InputEvent) -> void:
 		_tool.undo()
 	elif event.is_action_pressed(&"redo", true, true):
 		_tool.redo()
+	elif event.is_action_pressed(&"open_label") and _tool.mode == BuildTool.Mode.SELECT:
+		_tool.open_with_key()
 	elif event.is_action_pressed(&"rotate_part"):
 		_tool.rotate()
 	elif event.is_action_pressed(&"mirror_part"):

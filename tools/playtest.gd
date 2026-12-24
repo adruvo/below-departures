@@ -19,7 +19,7 @@ var _driver: Driver = Driver.new()
 
 func _start_game() -> void:
 	var menu: MainMenu = get_tree().current_scene as MainMenu
-	var start: Button = menu.get_node("%Continue")
+	var start: Button = menu.board.row_of(&"continue")
 	# The first frame of the menu can take longer than any wait; the buttons have no place before.
 	await _driver.frames(3)
 	await _driver.wait(MENU_SECONDS)
@@ -44,10 +44,10 @@ func _repair(game: Game) -> void:
 	await _driver.click(spot)
 	await _driver.wait(0.5)
 	await _shot("hint_rule")
-	if game.ui().part.rule_editor() == null:
+	if game.ui().part.sheet == null:
 		_fail("placing a diverter does not open its rule")
 		return
-	await _driver.press(game.ui().part.rule_editor().button_of_flight(Onboarding.REPAIR_FLIGHT))
+	await _driver.press(game.ui().part.sheet.answer_of_flight(Onboarding.REPAIR_FLIGHT))
 	await _driver.wait(0.4)
 	await _shot("hint_run")
 	await _driver.key(KEY_SPACE)

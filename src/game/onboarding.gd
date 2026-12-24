@@ -10,6 +10,8 @@ const FIRST_AIRPORT: String = "puddleton"
 const REPAIR: String = "repair"
 const REPAIR_CELL: Vector2i = Vector2i(8, 5)
 const REPAIR_FLIGHT: int = 0
+## Notes of the lesson that ask for something or show it.
+const STEPS: int = 5
 ## Long enough to see the first bag come down and ride past its gate.
 const WATCH_SECONDS: float = 9.0
 const DONE_SECONDS: float = 6.0
@@ -21,7 +23,7 @@ const MARK: Color = Color(1.0, 0.78, 0.17, 1.0)
 var step: Step = Step.OFF
 
 var _airport: Airport
-var _ui: AirportUi
+var _ui: Shell
 var _tool: BuildTool
 var _pace: Pace
 var _marker: Marker = Marker.new()
@@ -34,7 +36,7 @@ var _tip: String = ""
 var _lessons: Dictionary[String, Vector2i] = {}
 
 
-func set_up(view: AirportView, ui: AirportUi, tool: BuildTool) -> void:
+func set_up(view: AirportView, ui: Shell, tool: BuildTool) -> void:
 	_airport = view.airport
 	_pace = view.pace
 	_ui = ui
@@ -111,10 +113,10 @@ func _lead_to_rule() -> void:
 	if not _has_diverter():
 		_go(Step.TAKE)
 		return
-	var editor: RuleEditor = _ui.part.rule_editor()
+	var editor: RuleSheet = _ui.part.sheet
 	_marker.visible = editor == null
 	if editor != null:
-		_ui.hint.point_at(editor.button_of_flight(REPAIR_FLIGHT))
+		_ui.hint.point_at(editor.answer_of_flight(REPAIR_FLIGHT))
 
 
 func _go(next: Step) -> void:
@@ -124,17 +126,19 @@ func _go(next: Step) -> void:
 		Step.WAIT:
 			_ui.hint.show_hint("HINT_SOON")
 		Step.WATCH:
-			_ui.hint.show_hint("HINT_WATCH")
+			_ui.hint.show_step("HINT_WATCH", 1, STEPS)
 		Step.TAKE:
-			_ui.hint.show_hint("HINT_TAKE", _ui.button_of("diverter"))
+			_ui.hint.show_step("HINT_TAKE", 2, STEPS, _ui.button_of("diverter"))
 		Step.PLACE:
-			_ui.hint.show_hint("HINT_PLACE")
+			_ui.hint.show_step("HINT_PLACE", 3, STEPS)
+			_ui.hint.cell = REPAIR_CELL
 			_marker.show_over(Rect2i(REPAIR_CELL, Vector2i.ONE), MARK)
 		Step.RULE:
-			_ui.hint.show_hint("HINT_RULE")
+			_ui.hint.show_step("HINT_RULE", 4, STEPS)
+			_ui.hint.cell = REPAIR_CELL
 			_marker.show_over(Rect2i(REPAIR_CELL, Vector2i.ONE), MARK)
 		Step.RUN:
-			_ui.hint.show_hint("HINT_RUN")
+			_ui.hint.show_step("HINT_RUN", 5, STEPS, _ui.pause_button())
 		Step.DONE, Step.OFF:
 			_ui.hint.hide_hint()
 
@@ -189,8 +193,10 @@ func _teach() -> bool:
 		return false
 	_tip = _lessons.keys()[0]
 	_marker.show_over(Rect2i(_lessons[_tip], Vector2i.ONE), MARK)
+	var at: Vector2i = _lessons[_tip]
 	_lessons.erase(_tip)
 	_ui.hint.show_hint("TIP_" + _tip.to_upper(), null, false)
+	_ui.hint.cell = at
 	return true
 
 
@@ -247,12 +253,12 @@ func _is_useful(tip: String) -> bool:
 
 func _is_useful_at_night(tip: String, day: int) -> bool:
 	if tip.begins_with("trouble_"):
-		return not _airport.sim.trouble().is_empty() and _ui.board.is_visible_in_tree()
+		return not _airport.sim.trouble().is_empty() and _ui.plan.is_visible_in_tree()
 	if tip.begins_with("first_"):
 		return day == 1 and _airport.id != FIRST_AIRPORT
 	match tip:
 		"night":
-			return day == 2 and _ui.board.is_visible_in_tree()
+			return day == 2 and _ui.plan.is_visible_in_tree()
 		"floors":
 			return _airport.floors > 1
 		"drag":

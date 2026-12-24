@@ -37,6 +37,19 @@ static func button(
 	return made
 
 
+## A button on paper that is only a picture. `words` say what it does.
+static func tool(
+	parent: Node, picture_name: String, words: String, action: Callable, side: float = 44.0
+) -> Button:
+	var made: Button = button(parent, "", &"PaperTool", action)
+	made.icon = icon(picture_name)
+	made.expand_icon = true
+	made.tooltip_text = words
+	made.custom_minimum_size = Vector2(side, side)
+	made.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return made
+
+
 static func row(parent: Node, gap: int = 12) -> HBoxContainer:
 	var made: HBoxContainer = HBoxContainer.new()
 	made.add_theme_constant_override("separation", gap)

@@ -42,6 +42,18 @@ func look(power: PowerNow, faults: Array[Dictionary]) -> bool:
 	return is_news
 
 
+## Everything that made bags miss their plane today, the worst first. Only for the view that shows
+## them: it is put into words each time.
+func late_reasons() -> Array[LateReason]:
+	var reasons: Array[LateReason] = []
+	for damage: Dictionary in _airport.sim.damages():
+		var reason: LateReason = LateReason.new()
+		reason.bags = Fields.whole(damage, "bags")
+		reason.title = CauseText.title(_airport, damage)
+		reasons.append(reason)
+	return reasons
+
+
 ## Another language, other words.
 func forget() -> void:
 	_words.clear()

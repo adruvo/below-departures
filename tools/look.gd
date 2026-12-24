@@ -53,7 +53,6 @@ func _run() -> void:
 	Settings.set_captions(_options.has("captions"))
 	Settings.set_ui_scale(_options["scale"].to_float())
 	Settings.set_color_safe_palette(_options.has("safe"))
-	Shell.is_on = _options.has("shell")
 	if _options.has("longer"):
 		_make_words_longer()
 	Save.use_path(SAVE_PATH)
@@ -125,18 +124,16 @@ func _do(verb: String, object: String) -> void:
 			if verb == "drag":
 				game.tool.release()
 		"wheel":
-			var shell: Shell = game.ui() as Shell
+			var shell: Shell = game.ui()
 			if not shell.wheel.visible:
 				shell.wheel.open()
 			shell.wheel.choose(object.to_int())
 		"gates":
-			for flight: Dictionary in game.airport.sim.flights():
-				if Fields.whole(flight, "id") == object.to_int():
-					game.ui().gates.toggle(flight)
+			game.ui().plan.line_of(object.to_int()).pressed.emit()
 		"open":
-			game.open_day()
+			game.day.open_day()
 		"menu":
-			game.store()
+			game.keeper.store()
 			SceneRouter.go_to_menu()
 			await _driver.wait(2.5)
 		"run":
@@ -154,7 +151,7 @@ func _do(verb: String, object: String) -> void:
 			game.airport.let_bot_prepare()
 			game.ui().refresh()
 		"cost":
-			await _measure(game.ui() as Shell, object.to_int())
+			await _measure(game.ui(), object.to_int())
 		"list":
 			_list(game.airport)
 		"say":

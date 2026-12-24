@@ -15,19 +15,6 @@ func before() -> void:
 	TranslationServer.set_locale("en")
 
 
-## The first airport on the morning of its first trouble.
-func _airport_with_trouble() -> Airport:
-	var airport: Airport = Airport.open("puddleton", 5)
-	for day: int in 20:
-		airport.let_bot_prepare()
-		if not airport.sim.trouble().is_empty():
-			return airport
-		airport.order({"do": "open_day"})
-		while airport.is_day():
-			airport.run(400)
-	return airport
-
-
 func test_every_kind_says_what_happens_and_what_helps() -> void:
 	var airport: Airport = Airport.open("puddleton", 1)
 	assert_str(TroubleText.sentence(airport, {})).is_empty()
@@ -60,54 +47,3 @@ func test_the_words_name_flight_gate_and_time() -> void:
 	assert_str(gate).contains("PH").contains("gate 3 instead of gate 1")
 	var motor: String = TroubleText.sentence(airport, SAMPLES["motor"])
 	assert_str(motor).contains(airport.clock_text(60.0))
-
-
-func test_the_board_announces_trouble_the_night_before() -> void:
-	var airport: Airport = _airport_with_trouble()
-	assert_dict(airport.sim.trouble()).is_not_empty()
-	var board: DeparturesBoard = DeparturesBoard.new()
-	add_child(board)
-	auto_free(board)
-	board.set_up(airport)
-	assert_bool(airport.is_day()).is_false()
-	assert_str(board.trouble_line().text()).is_equal(
-		TroubleText.sentence(airport, airport.sim.trouble())
-	)
-	board.set_folded(true)
-	assert_bool(board.trouble_line().is_visible_in_tree()).is_true()
-
-
-func test_the_announcement_goes_when_the_trouble_is_over() -> void:
-	var airport: Airport = _airport_with_trouble()
-	var line: TroubleLine = TroubleLine.new()
-	add_child(line)
-	auto_free(line)
-	airport.order({"do": "open_day"})
-	line.show_trouble(airport)
-	assert_str(line.text()).is_not_empty()
-	while airport.is_day() and not airport.sim.is_trouble_over():
-		airport.run(20)
-	assert_bool(airport.is_day()).is_true()
-	line.show_trouble(airport)
-	assert_str(line.text()).is_empty()
-
-
-func test_a_quiet_day_announces_nothing() -> void:
-	var line: TroubleLine = TroubleLine.new()
-	add_child(line)
-	auto_free(line)
-	line.show_trouble(Airport.open("puddleton", 5))
-	assert_str(line.text()).is_empty()
-	assert_bool(line.visible).is_false()
-
-
-func test_a_moved_gate_cannot_be_changed_on_the_board() -> void:
-	var airport: Airport = Airport.open("puddleton", 5)
-	var flight: Dictionary = airport.sim.flights()[0]
-	var row: FlightRow = FlightRow.create(airport, flight)
-	add_child(row)
-	auto_free(row)
-	assert_bool(row.stand_button().disabled).is_false()
-	row.mark_moved(SAMPLES["gate_change"])
-	row.refresh(flight)
-	assert_bool(row.stand_button().disabled).is_true()
