@@ -18,7 +18,12 @@ cd "$home"
 fetch() {
 	curl -fsSL --retry 5 --retry-delay 3 --retry-all-errors -o "$1" "$URL/$1"
 	echo "$2  $1" | sha512sum -c -
-	unzip -q -o "$1"
+	if command -v unzip >/dev/null; then
+		unzip -q -o "$1"
+	else
+		# Windows brings a tar that reads zip files.
+		"$(cygpath "$SYSTEMROOT")/System32/tar.exe" -xf "$1"
+	fi
 	rm "$1"
 }
 

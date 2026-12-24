@@ -289,7 +289,9 @@ jobs:
 
       - name: Fetch Godot
         run: sh tools/fetch_godot.sh
-      - *steam
+      - name: Fetch GodotSteam binaries
+        shell: cmd
+        run: tools\fetch_godotsteam.cmd
       - *import
 
       - name: Tests
