@@ -64,6 +64,7 @@ impl Save {
         self.trouble.refs(&mut see);
         self.holdups.refs(&mut see);
         self.books.refs(&mut see);
+        self.wishes.refs(&mut see);
         wrong.map_or(Ok(()), |what| Err(LoadError::Damaged(what)))
     }
 

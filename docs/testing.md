@@ -19,7 +19,7 @@
 - `native/sim/tests/world`: whole worlds. `table.rs` draws small machines as text, `parts.rs` checks each
   part, `causes.rs` builds a small broken machine for every cause, `planning.rs` the gestures, `drags.rs` a drag on every kind of field, `care.rs` the
   bags that need care, `gates.rs` who leaves from where, `career.rs` the nights between the days, `works.rs` what buildings change, `modes.rs`
-  schedules and their judge, `invariants.rs` holds the properties (proptest): no bag is lost or doubled, the same commands give the same day, a save goes
+  schedules and their judge, `wishes.rs` a machine that fulfils and one that breaks every wish, `invariants.rs` holds the properties (proptest): no bag is lost or doubled, the same commands give the same day, a save goes
   on exactly like the original, undo restores the layout.
 - `native/prover/tests/snapshot.rs`: threads that share a big picture leave no bag out.
 - `native/prover/tests/campaign`: `confused.rs` is a player who breaks a winning machine in 26 usual

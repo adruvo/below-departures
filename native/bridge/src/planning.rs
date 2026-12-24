@@ -222,7 +222,7 @@ impl SimWorld {
     #[func]
     fn begin_stress(&mut self, blocks: i64) -> Vector2i {
         let content = self.content.clone().expect("call read_content first");
-        let world = stress::world(&content, blocks as i16).expect("the stress machine fits");
+        let world = stress::world(&content, blocks as i16, None).expect("the stress machine fits");
         let (width, height) = world.layout.size();
         self.world = Some(world);
         Vector2i::new(i32::from(width), i32::from(height))

@@ -24,6 +24,7 @@ use crate::part::{Config, OUT_FRONT, PartId, PartKind, PartSpec};
 use crate::replay::Logged;
 use crate::report::Report;
 use crate::trouble::{Failing, Trouble};
+use crate::wish::Wishes;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -53,6 +54,8 @@ pub struct World {
     pub trouble: Option<Trouble>,
     /// Only matters where the building has little power.
     pub fuse: Fuse,
+    /// What the airlines of the day wish for, and how far that is.
+    pub wishes: Wishes,
     /// The belt whose motor smokes or stands still.
     pub failing: Option<Failing>,
     pub(crate) history: History,
@@ -104,6 +107,7 @@ impl World {
             heat: Heat::new(&layout),
             trouble: None,
             fuse: Fuse::default(),
+            wishes: Wishes::default(),
             failing: None,
             history: History::default(),
             log: Vec::new(),
@@ -272,13 +276,16 @@ impl World {
             energy: &mut self.books.today.energy,
             heat: &mut self.heat,
             stopped,
+            wishes: &mut self.wishes,
         };
         if !self.fuse.is_dark() {
             flow.step();
         }
-        self.watch_fuse((self.books.today.energy - before) as u32);
+        let draw = (self.books.today.energy - before) as u32;
+        self.watch_fuse(draw);
         self.heat.sample(&self.layout, &self.network, self.clock);
         self.watch_waits();
+        self.watch_wishes(draw);
         self.report_gone();
         if self.content.airport.cold {
             self.watch_animals();
@@ -297,6 +304,7 @@ impl World {
     pub(crate) fn report_gone(&mut self) {
         for gone in std::mem::take(&mut self.gone) {
             let why = self.judge_loss(&gone);
+            self.wishes.lose(&gone.bag, &self.flights);
             let Gone { bag, reason, cell } = gone;
             self.events.push(Event::Lost { flight: bag.flight, reason, cell, why });
         }
@@ -352,22 +360,25 @@ impl World {
                     team: arrival.team,
                     born: now,
                     screening: if is_transfer { Screening::Cleared } else { Screening::Unscreened },
+                    trace: self.wishes.trace(id as u8),
                     ..Bag::new(arrival.kind, id as u8, source, length)
                 };
                 flight.next += 1;
                 self.queues[usize::from(source)].push_back(self.bags.check_in(bag));
             }
         }
+        let mut came_down = Vec::new();
         for (source, queue) in self.queues.iter_mut().enumerate() {
             let part = self.layout.part(self.sources[source]);
-            let line = part.lines[OUT_FRONT];
-            let Some(first) = queue.front().copied().filter(|_| line != NO_LINE) else { continue };
-            let line = self.network.line_mut(line);
+            let id = part.lines[OUT_FRONT];
+            let Some(first) = queue.front().copied().filter(|_| id != NO_LINE) else { continue };
+            let line = self.network.line_mut(id);
             if line.tail() >= 0 {
                 queue.pop_front();
                 let bag = self.bags.get(first);
                 let nature = self.content.bag(bag.kind).nature;
                 line.push(first, bag.length, 0, nature);
+                came_down.push((first, id));
                 self.heat.count(&self.layout, line);
                 let cell = part.spec.cell;
                 self.motions.push(Motion { cell, what: MotionKind::CheckedIn });
@@ -377,6 +388,7 @@ impl World {
                 }
             }
         }
+        came_down.into_iter().for_each(|(bag, line)| self.saw_line(bag, line));
     }
 
     /// Animals that stand where the floor is cold lose their patience. Every line is looked at

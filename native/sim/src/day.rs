@@ -13,6 +13,7 @@ use crate::node::NodeState;
 use crate::tip::Tip;
 use crate::trouble::Trouble;
 use crate::units::seconds;
+use crate::wish::Wishes;
 use crate::world::{Time, World};
 
 /// After the last plane left, bags that are still below get this long to reach lost and found.
@@ -43,6 +44,7 @@ impl World {
         self.holdups = Holdups::default();
         self.heat.reset();
         self.fuse = Fuse::default();
+        self.wishes = Wishes::of(&self.content, &self.books.signed);
         self.books.offers.clear();
         self.events.push(Event::DayStarted { day: self.books.day });
         self.pick_failing_belt();
@@ -143,8 +145,13 @@ impl World {
         let tiles = self.tiles();
         let report = self.books.close_day(&self.content, &self.flights, tiles, slowest);
         let tip = Tip::find(self, &report);
+        let wishes = self.close_wishes(&report);
         if let Some(report) = &mut self.books.report {
             report.tip = tip;
+            for (contract, wish) in wishes {
+                let line = report.contracts.iter_mut().find(|line| line.contract == contract);
+                line.into_iter().for_each(|line| line.wish = Some(wish));
+            }
         }
         self.grow(&report);
         self.time = Time::Night;

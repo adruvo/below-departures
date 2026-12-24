@@ -99,6 +99,7 @@ impl Refs for Bag {
         self.held.map(|held| held.cell).refs(see);
         self.waits.refs(see);
         self.mistake.refs(see);
+        self.trace.refs(see);
     }
 }
 
@@ -150,6 +151,7 @@ impl Refs for Report {
         self.slowest.map(|(cell, _)| cell).refs(see);
         self.damages.refs(see);
         self.tip.refs(see);
+        self.contracts.iter().for_each(|report| report.wish.refs(see));
     }
 }
 

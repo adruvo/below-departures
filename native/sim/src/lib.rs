@@ -48,8 +48,10 @@ pub mod shape;
 pub mod share;
 pub mod snapshot;
 pub mod tip;
+pub mod trace;
 pub mod trouble;
 pub mod units;
+pub mod wish;
 pub mod works;
 pub mod world;
 

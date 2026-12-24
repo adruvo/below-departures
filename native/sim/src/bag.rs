@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 use crate::cause::{Fault, Waits};
 use crate::event::Loss;
 use crate::grid::Cell;
+use crate::trace::Trace;
 
 pub type BagId = u32;
 
@@ -111,6 +112,9 @@ pub struct Bag {
     /// Whatever is mended later comes too late for this one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mistake: Option<Box<Fault>>,
+    /// Its record, kept only when its airline has a wish.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub trace: Option<Box<Trace>>,
 }
 
 /// A bag that waits for its gate in a rack or tower, or did.
@@ -157,6 +161,7 @@ impl Bag {
             held: None,
             waits: Waits::default(),
             mistake: None,
+            trace: None,
         }
     }
 }

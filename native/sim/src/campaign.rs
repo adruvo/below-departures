@@ -209,6 +209,7 @@ impl Books {
                 reward,
                 stamps,
                 days_left: PATIENCE.saturating_sub(signed.missed),
+                wish: None,
             });
         }
         self.earn_stamps(earned_stamps);

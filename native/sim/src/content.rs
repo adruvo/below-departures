@@ -10,6 +10,7 @@ use crate::grid::{Area, Cell, Dir};
 use crate::part::{PartKind, PartSpec};
 use crate::trouble::Troubles;
 use crate::units::{HALF, LONGEST_BAG, seconds};
+use crate::wish::{self, Wish};
 use crate::works::{Gift, WorkDef};
 
 /// Flights fit into rules and stands; more would not fit on a board either.
@@ -122,6 +123,9 @@ pub struct ContractDef {
     /// The building work it waits for. Such a contract is a great one: it asks more than the others.
     #[serde(default)]
     pub needs: Option<String>,
+    /// What the airline would like to see beyond its percent. Never needed for the goal.
+    #[serde(default)]
+    pub wish: Option<Wish>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -196,6 +200,9 @@ pub struct Airport {
     /// Heated grates in the floor. A belt on top of one is a warm belt.
     #[serde(default)]
     pub warm: Vec<Area>,
+    /// Windows in the floor. Whoever is below sees the bags go by.
+    #[serde(default)]
+    pub glass: Vec<Cell>,
     pub sources: Vec<Opening>,
     pub stands: Vec<Opening>,
     /// Stands that belong together. A gate that is called late or changes stays in its pier.
@@ -413,7 +420,11 @@ impl Content {
             if contract.target > 100 || contract.flights.is_empty() {
                 problems.push(format!("contract {} cannot be judged", contract.id));
             }
+            if let Some(wish) = &contract.wish {
+                problems.extend(wish.problems(contract, self));
+            }
         }
+        problems.extend(wish::check_windows(self));
         for id in &self.airport.signed {
             if self.contract(id).is_none() {
                 problems.push(format!("signed contract {id} does not exist"));

@@ -20,6 +20,7 @@ use crate::old_save;
 use crate::part::{PartSpec, Slot};
 use crate::replay::Logged;
 use crate::trouble::{Failing, Trouble};
+use crate::wish::Wishes;
 use crate::world::{Time, World};
 
 /// Bump when the shape of [`Save`] or the floor of an airport changes, and teach
@@ -62,6 +63,9 @@ pub struct Save {
     pub failing: Option<Failing>,
     #[serde(default)]
     pub fuse: Fuse,
+    /// Not there when no airline of the day has any.
+    #[serde(default, skip_serializing_if = "Wishes::is_empty")]
+    pub wishes: Wishes,
     pub log: Vec<Logged>,
 }
 
@@ -177,6 +181,7 @@ impl World {
             trouble: self.trouble,
             failing: self.failing,
             fuse: self.fuse,
+            wishes: self.wishes.clone(),
             log: self.log.clone(),
         }
     }
@@ -218,6 +223,8 @@ impl World {
         world.trouble = save.trouble;
         world.failing = save.failing;
         world.fuse = save.fuse;
+        world.wishes = save.wishes;
+        world.wishes.forget_unknown(&world.content);
         for (id, owned) in save.parcels.iter().enumerate() {
             if *owned {
                 world.layout.own_parcel(id);

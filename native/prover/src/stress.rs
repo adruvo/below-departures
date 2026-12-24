@@ -3,11 +3,12 @@
 
 use std::sync::Arc;
 
-use sim::bag::{Bag, BagKind, Bags};
+use sim::bag::{Bag, BagKind};
 use sim::content::{Content, Parcel};
 use sim::grid::{Area, Cell, Dir};
 use sim::part::{PartKind, PartSpec};
 use sim::rule::{Condition, Rule, Status};
+use sim::wish::Wish;
 use sim::world::World;
 use sim::{Command, CommandError};
 
@@ -18,6 +19,7 @@ const WIDTH: i16 = 32;
 const HEIGHT: i16 = 14;
 const STORES: i16 = 13;
 const COLUMNS: i16 = 14;
+const WINDOWS: i16 = 10;
 /// What lies on the belts, in turns.
 const KINDS: [BagKind; 7] = [
     BagKind::Cabin,
@@ -30,7 +32,8 @@ const KINDS: [BagKind; 7] = [
 ];
 
 /// A world with `blocks` blocks (almost 150 parts and 400 bags each) in the middle of a busy day.
-pub fn world(content: &Content, blocks: i16) -> Result<World, CommandError> {
+/// With a wish, every single bag has a record.
+pub fn world(content: &Content, blocks: i16, wish: Option<Wish>) -> Result<World, CommandError> {
     let mut content = content.clone();
     let airport = &mut content.airport;
     let rows = (blocks + COLUMNS - 1) / COLUMNS;
@@ -50,6 +53,8 @@ pub fn world(content: &Content, blocks: i16) -> Result<World, CommandError> {
     }
     airport.contracts[0].flights = airport.flights.iter().map(|it| it.code.clone()).collect();
     airport.signed = vec![airport.contracts[0].id.clone()];
+    airport.contracts[0].wish = wish;
+    airport.glass = (0..WINDOWS).map(|index| Cell::new(12 + index * WIDTH, 3)).collect();
     let mut world = World::new(Arc::new(content), 1);
     let place = (0..blocks)
         .flat_map(|block| draw_block(1 + block % COLUMNS * WIDTH, 3 + block / COLUMNS * HEIGHT))
@@ -90,6 +95,7 @@ fn draw_block(x: i16, y: i16) -> Vec<PartSpec> {
 fn fill(world: &mut World) {
     let content = Arc::clone(&world.content);
     let mut bags = std::mem::take(&mut world.bags);
+    let has_wish = content.airport.contracts[0].wish.is_some();
     let lines: Vec<u32> = world.network.order.clone();
     for id in lines {
         let line = world.network.line_mut(id);
@@ -106,20 +112,13 @@ fn fill(world: &mut World) {
             if front < length {
                 break;
             }
-            line.push(
-                check_in(&mut bags, kind, flight, length),
-                length,
-                front,
-                content.bag(kind).nature,
-            );
+            let trace = has_wish.then(Box::default);
+            let bag = Bag { read: true, trace, ..Bag::new(kind, flight, 0, length) };
+            line.push(bags.check_in(bag), length, front, content.bag(kind).nature);
             front -= length + gap;
         }
     }
     world.bags = bags;
-}
-
-fn check_in(bags: &mut Bags, kind: BagKind, flight: u8, length: i32) -> u32 {
-    bags.check_in(Bag { read: true, ..Bag::new(kind, flight, 0, length) })
 }
 
 #[cfg(test)]
@@ -129,7 +128,7 @@ mod tests {
     #[test]
     fn the_stress_machine_keeps_moving() {
         let content = crate::tests::content("puddleton");
-        let mut world = world(&content, 3).unwrap();
+        let mut world = world(&content, 3, None).unwrap();
         let bags = world.bags.len();
         assert!(bags > 600, "{bags}");
         for _ in 0..2000 {

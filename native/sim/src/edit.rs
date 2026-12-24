@@ -220,6 +220,7 @@ impl World {
             self.network.assemble(&mut self.layout, &self.bags, &self.content, loose);
         homeless.extend(inside);
         self.send_back(homeless);
+        self.see_all_lines();
         cells.into_iter().for_each(|cell| self.mend(cell));
         self.books.money = (i64::from(self.books.money) - plan.cost) as u32;
         Command::Edit { remove, place: old }

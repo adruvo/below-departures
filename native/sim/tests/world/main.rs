@@ -16,4 +16,5 @@ mod share;
 mod signals;
 mod table;
 mod trouble;
+mod wishes;
 mod works;

@@ -13,6 +13,7 @@ use sim::geometry::Window;
 use sim::grid::{Cell, Dir};
 use sim::part::{PartKind, PartSpec};
 use sim::snapshot::{Look, Snapshot};
+use sim::wish::Wish;
 use sim::world::World;
 
 const BLOCKS: i16 = 155;
@@ -36,17 +37,29 @@ fn step(world: &mut World) {
     world.drain_motions();
 }
 
+/// Average time of a step, checked against the budget.
+fn measure(world: &mut World, what: &str) {
+    (0..200).for_each(|_| step(world));
+    let start = Instant::now();
+    (0..500).for_each(|_| step(world));
+    let average = start.elapsed() / 500;
+    println!("{what}: one step takes {average:?} on average, {BUDGET:?} are allowed");
+    assert!(average < BUDGET);
+}
+
 fn budget(criterion: &mut Criterion) {
-    let mut world = stress::world(&content(), BLOCKS).expect("the machine fits");
+    // The dearest wishes: one looks at every field of glass, one shares out the power, one
+    // watches who stands.
+    for wish in [Wish::Window {}, Wish::Thrifty { most: 1 }, Wish::NeverStill { seconds: 5 }] {
+        let what = format!("{wish:?}");
+        let mut world = stress::world(&content(), BLOCKS, Some(wish)).expect("the machine fits");
+        measure(&mut world, &what);
+    }
+    let mut world = stress::world(&content(), BLOCKS, None).expect("the machine fits");
     let (bags, parts) = (world.bags.len(), world.layout.iter().count());
     println!("{bags} bags, {parts} parts, {} lines", world.network.iter().count());
     assert!(bags >= 60_000 && parts >= 20_000);
-    (0..200).for_each(|_| step(&mut world));
-    let start = Instant::now();
-    (0..500).for_each(|_| step(&mut world));
-    let average = start.elapsed() / 500;
-    println!("one step takes {average:?} on average, {BUDGET:?} are allowed");
-    assert!(average < BUDGET);
+    measure(&mut world, "nobody has a wish");
 
     criterion.bench_function("step", |bencher| bencher.iter(|| step(&mut world)));
     let mut snapshot = Snapshot::default();
