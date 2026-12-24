@@ -47,7 +47,7 @@ func test_only_scores_that_somebody_earned_are_on_the_board() -> void:
 	await page._jury.judged
 	await _until_over(page)
 	assert_array(_texts(page)).is_equal(
-		["1.", tr("DAILY_YOU"), Ui.money(till), tr("DAILY_REFUSED").format({"count": 3})]
+		["1.", tr("DAILY_YOU"), Amounts.money(till), tr("DAILY_REFUSED").format({"count": 3})]
 	)
 
 

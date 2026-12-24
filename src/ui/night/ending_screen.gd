@@ -58,7 +58,7 @@ func _add_card(parent: Control, id: String) -> void:
 	Ui.label(card, "AIRPORT_" + id.to_upper(), &"BodyLabel").clip_text = true
 	var numbers: Dictionary = {
 		"days": SaveProfile.day(Save.data, id) - 1,
-		"bags": Ui.number(SaveProfile.carried(Save.data, id)),
+		"bags": Amounts.number(SaveProfile.carried(Save.data, id)),
 	}
 	Ui.label(card, tr("ENDING_CARD").format(numbers), &"DimLabel", false)
 	MedalRows.add_earned(card, SaveProfile.medals(Save.data, id))
@@ -69,7 +69,7 @@ func _add_total(bags: int, days: int) -> void:
 	var line: Label = Ui.label(_page, "", &"PanelTitle", false)
 	line.add_theme_color_override("font_color", Palette.ACCENT)
 	var show_bags: Callable = func(count: float) -> void:
-		line.text = tr("ENDING_TOTAL").format({"bags": Ui.number(int(count)), "days": days})
+		line.text = tr("ENDING_TOTAL").format({"bags": Amounts.number(int(count)), "days": days})
 	show_bags.call(float(bags))
 	if not Juice.reduced_motion:
 		var tween: Tween = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)

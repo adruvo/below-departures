@@ -54,7 +54,7 @@ func refresh(state: Dictionary) -> void:
 	if is_same and state["phase"] != "open":
 		return
 	_status.show_text(FlightStatus.text(_airport, state))
-	_status.color = FlightStatus.color(_airport, state)
+	_status.color = StatusInk.of(FlightStatus.tone(_airport, state))
 	if is_same:
 		return
 	_last = state

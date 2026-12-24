@@ -146,7 +146,7 @@ func _show(row: Row, state: Dictionary) -> void:
 	var is_known: bool = Fields.flag(state, "is_known")
 	row.gate.say(str(Fields.whole(state, "stand") + 1).lpad(2) if is_known else " ?", 2)
 	row.status.say(FlightStatus.text(_airport, state), STATUS_LETTERS)
-	row.status.label.modulate = FlightStatus.color(_airport, state)
+	row.status.label.modulate = StatusInk.of(FlightStatus.tone(_airport, state))
 	var color: Color = _airport.flight_color(row.flight)
 	row.paint.albedo_color = color
 	row.symbol.texture = Symbols.of(_airport.flight_symbol(row.flight))

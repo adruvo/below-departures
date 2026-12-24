@@ -59,7 +59,7 @@ func _refresh() -> void:
 	var lines: PackedStringArray = PackedStringArray()
 	if _tool.cost != 0:
 		var sign_of_it: String = "" if _tool.cost > 0 else "+"
-		lines.append(sign_of_it + Ui.money(-_tool.cost))
+		lines.append(sign_of_it + Amounts.money(-_tool.cost))
 	if _tool.is_dragging and not _tool.stop.is_empty():
 		lines.append(_reason(_tool.stop))
 	if not _tool.turns.is_empty():

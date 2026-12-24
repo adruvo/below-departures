@@ -75,7 +75,7 @@ func _add_line(blueprint: Dictionary, index: int) -> void:
 	take.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	take.alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	take.text = tr("BLUEPRINTS_LINE").format(
-		{"number": index + 1, "parts": parts.size(), "cost": Ui.money(_cost_of(parts))}
+		{"number": index + 1, "parts": parts.size(), "cost": Amounts.money(_cost_of(parts))}
 	)
 	var plan: PlanPicture = PlanPicture.create(parts, Vector2(110.0, 68.0))
 	plan.position = Vector2(10.0, 8.0)

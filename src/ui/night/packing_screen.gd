@@ -37,7 +37,7 @@ static func _is_offered(airport: Airport, last: Airport, kind: String) -> bool:
 func _build() -> void:
 	var books: Dictionary = _last.sim.books()
 	var left: Dictionary = {
-		"money": Ui.money(Fields.whole(books, "money")),
+		"money": Amounts.money(Fields.whole(books, "money")),
 		"airport": tr("AIRPORT_" + _last.id.to_upper()),
 	}
 	_title("PACKING_TITLE", tr("PACKING_SMALL").format(left))
@@ -84,7 +84,7 @@ func _add_card(parent: Control, kind: String) -> ChoiceCard:
 		return card
 	card.disabled = not _is_offered(_airport, _last, kind)
 	var cost: int = Fields.whole(Fields.group(_last.map, "farewell"), kind)
-	var price: Label = Ui.label(foot, Ui.money(cost), &"PlateLabel", false)
+	var price: Label = Ui.label(foot, Amounts.money(cost), &"PlateLabel", false)
 	if card.disabled:
 		price.add_theme_color_override("font_color", Palette.TEXT_DIM)
 	return card

@@ -44,4 +44,4 @@ static func list(airport: Airport) -> Array[Dictionary]:
 
 static func _price(airport: Airport, kind: String) -> String:
 	var price: int = PartCatalog.price(airport, kind)
-	return Ui.money(price) if price > 0 else str(TranslationServer.translate("PART_PAID"))
+	return Amounts.money(price) if price > 0 else str(TranslationServer.translate("PART_PAID"))

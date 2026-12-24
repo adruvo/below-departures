@@ -61,4 +61,4 @@ func show_books(books: Dictionary, goal: int) -> void:
 
 func _show_money(amount: float) -> void:
 	_shown_money = amount
-	_money.text = Ui.money(roundi(amount))
+	_money.text = Amounts.money(roundi(amount))

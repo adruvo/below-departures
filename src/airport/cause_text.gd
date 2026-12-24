@@ -186,7 +186,7 @@ static func _say(plain: String, airport: Airport, why: Dictionary) -> String:
 	var who: String = flights(airport, why)
 	var seconds: int = Fields.whole(why, "seconds") if why.get("seconds") != null else 0
 	if why["cause"] == "held_too_long":
-		seconds = PartPanel.lead_for(seconds)
+		seconds = Lead.at_least(seconds)
 	var index: int = PartCatalog.index_of(_belt_at(airport, why))
 	var rate: int = airport.sim.rate_of(index) if index >= 0 else 0
 	var words: Dictionary = {

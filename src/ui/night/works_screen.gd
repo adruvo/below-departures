@@ -31,7 +31,7 @@ static func create(airport: Airport) -> WorksScreen:
 
 
 func _build() -> void:
-	var money: Dictionary = {"money": Ui.money(_money())}
+	var money: Dictionary = {"money": Amounts.money(_money())}
 	_title("WORKS_TITLE", tr("WORKS_SMALL").format(money))
 	var rivals: Array[Dictionary] = []
 	var others: Array[Dictionary] = []
@@ -167,7 +167,7 @@ func _add_state(parent: HBoxContainer, work: Dictionary) -> void:
 	var stamps: int = _airport.sim.stamps_for(str(work["id"]))
 	if stamps > 0:
 		Ui.label(parent, tr("WORKS_STAMPS").format({"stamps": stamps}), &"DimLabel")
-	var price: Label = Ui.label(parent, Ui.money(cost), &"PlateLabel", false)
+	var price: Label = Ui.label(parent, Amounts.money(cost), &"PlateLabel", false)
 	if cost > _money():
 		price.add_theme_color_override("font_color", Palette.TEXT_DIM)
 
@@ -187,7 +187,7 @@ func _add_colors(row: HBoxContainer) -> void:
 		var is_paid: bool = _airport.sim.has_work(id)
 		var text: String = tr(WorkCatalog.title(id))
 		if not is_paid:
-			text += "  " + Ui.money(Fields.whole(work, "cost"))
+			text += "  " + Amounts.money(Fields.whole(work, "cost"))
 		var button: Button = _color_button(row, text, _look.livery(livery))
 		button.set_meta(&"work", id)
 		button.set_pressed_no_signal(now == livery + 1)
@@ -218,7 +218,7 @@ func _ask(work: Dictionary) -> void:
 			Events.toast_requested.emit("ERROR_" + problem.to_upper())
 		_draw_again()
 		return
-	var cost: Dictionary = {"cost": Ui.money(Fields.whole(work, "cost"))}
+	var cost: Dictionary = {"cost": Amounts.money(Fields.whole(work, "cost"))}
 	var question: String = tr("WORKS_ASK").format(cost)
 	var stamps: int = _airport.sim.stamps_for(id)
 	var rivals: PackedStringArray = WorkCatalog.rivals(_airport, work)

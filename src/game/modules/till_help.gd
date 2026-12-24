@@ -9,7 +9,7 @@ static func offer(airport: Airport, blocked: Control, layer: Node, on_taken: Cal
 	var is_working: bool = Fields.whole(report, "delivered") * 2 >= Fields.whole(report, "planned")
 	if help == 0 or is_working:
 		return
-	var money: Dictionary = {"money": Ui.money(help)}
+	var money: Dictionary = {"money": Amounts.money(help)}
 	var text: String = TranslationServer.translate("HELP_TEXT").format(money)
 	text += _worth_selling(airport)
 	var dialog: ConfirmDialog = ConfirmDialog.create("HELP_TITLE", text, "HELP_TAKE", "HELP_LATER")

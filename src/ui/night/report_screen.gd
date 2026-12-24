@@ -151,13 +151,21 @@ func _add_money(parent: Control) -> void:
 		_line(parent, tr("REPORT_RECORD"), record, Palette.TEXT)
 		var growth: String = "+%d%%" % Fields.whole(books, "growth")
 		_line(parent, tr("REPORT_GROWTH"), growth, Palette.TEXT)
-	_line(parent, tr("REPORT_FEES"), "+" + Ui.money(Fields.whole(_report, "income")), Palette.TEXT)
 	_line(
-		parent, tr("REPORT_REWARDS"), "+" + Ui.money(Fields.whole(_report, "rewards")), Palette.TEXT
+		parent,
+		tr("REPORT_FEES"),
+		"+" + Amounts.money(Fields.whole(_report, "income")),
+		Palette.TEXT
+	)
+	_line(
+		parent,
+		tr("REPORT_REWARDS"),
+		"+" + Amounts.money(Fields.whole(_report, "rewards")),
+		Palette.TEXT
 	)
 	var fines: int = Fields.whole(_report, "fines")
 	if fines > 0:
-		_line(parent, tr("REPORT_FINES"), Ui.money(-fines), Palette.negative())
+		_line(parent, tr("REPORT_FINES"), Amounts.money(-fines), Palette.negative())
 
 
 func _add_contracts(parent: Control) -> void:

@@ -83,7 +83,7 @@ func show_left(count: int, price: int) -> void:
 		return
 	_price.text = tr("PART_LEFT").format({"count": count})
 	if count > 0:
-		_price.text += ", " + (tr("PART_PAID") if price == 0 else Ui.money(price))
+		_price.text += ", " + (tr("PART_PAID") if price == 0 else Amounts.money(price))
 	disabled = count == 0
 
 
@@ -121,6 +121,6 @@ func _add_price(cost: int) -> void:
 	_strip.offset_left = 3.0
 	_strip.offset_right = -3.0
 	_strip.offset_bottom = -3.0
-	_price = Ui.label(_strip, Ui.money(cost), &"TinyLabel", false)
+	_price = Ui.label(_strip, Amounts.money(cost), &"TinyLabel", false)
 	_price.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_price.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

@@ -34,7 +34,7 @@ func _build() -> void:
 	var day: Dictionary = Time.get_datetime_dict_from_unix_time(_date * Session.SECONDS_A_DAY)
 	_title("AIRPORT_" + airport.to_upper(), tr("DAILY_SMALL").format(day))
 	if _score >= 0:
-		var result: String = tr("DAILY_RESULT").format({"money": Ui.money(_score)})
+		var result: String = tr("DAILY_RESULT").format({"money": Amounts.money(_score)})
 		Ui.paragraph(_page, result, &"BodyLabel", WIDTH).auto_translate_mode = (
 			Node.AUTO_TRANSLATE_MODE_DISABLED
 		)
@@ -106,7 +106,7 @@ func _show_rows(rows: Array[Dictionary], refused: int, is_over: bool) -> void:
 		var player: Label = Ui.label(row, who, look, false)
 		player.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		player.clip_text = true
-		Ui.label(row, Ui.money(Fields.whole(entry, "score")), &"MonoLabel", false)
+		Ui.label(row, Amounts.money(Fields.whole(entry, "score")), &"MonoLabel", false)
 	if not is_over:
 		Ui.label(_rows, "DAILY_CHECKING", &"DimLabel")
 	elif refused > 0:

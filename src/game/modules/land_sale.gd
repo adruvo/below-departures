@@ -7,7 +7,7 @@ static func ask(
 	parcel: int, airport: Airport, blocked: Control, layer: Node, on_bought: Callable
 ) -> void:
 	var definition: Dictionary = Fields.list(airport.map, "parcels")[parcel]
-	var cost: Dictionary = {"cost": Ui.money(Fields.whole(definition, "cost"))}
+	var cost: Dictionary = {"cost": Amounts.money(Fields.whole(definition, "cost"))}
 	var text: String = TranslationServer.translate("LAND_TEXT").format(cost)
 	var dialog: ConfirmDialog = ConfirmDialog.create("LAND_TITLE", text, "LAND_BUY")
 	UiOverlay.open(blocked, dialog, layer)

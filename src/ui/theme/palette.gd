@@ -24,7 +24,11 @@ const ALARM: Color = Color("ff3322")
 const SUSPECT: Color = Color("e23bd2")
 
 ## Set by Settings. When on, meaning is never carried by red against green.
-static var color_safe: bool = false
+static var color_safe: bool:
+	get:
+		return FlightColors.is_safe
+	set(value):
+		FlightColors.is_safe = value
 
 
 static func positive() -> Color:

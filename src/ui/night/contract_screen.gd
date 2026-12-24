@@ -58,7 +58,7 @@ func _add_card(parent: Control, id: String) -> ChoiceCard:
 	Ui.label(terms, target, &"BodyLabel", false).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for stamp: int in Fields.whole(contract, "stamps"):
 		Ui.picture(terms, Ui.icon("stamp"), 34.0)
-	Ui.label(terms, "+" + Ui.money(Fields.whole(contract, "reward")), &"PlateLabel", false)
+	Ui.label(terms, "+" + Amounts.money(Fields.whole(contract, "reward")), &"PlateLabel", false)
 	return card
 
 

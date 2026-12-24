@@ -1,0 +1,138 @@
+class_name Worries
+extends RefCounted
+## Everything that goes wrong now, the worst first, in the words of [CauseText]. The words are only
+## made anew when the thing itself is another.
+
+## A queue has to be so much longer than the one on show to take its place.
+const CLEARLY: float = 1.6
+## The first ones are put in words, nobody reads more.
+const MOST: int = 4
+
+var list: Array[WorryNow] = []
+## The one to show when there is room for one. It stays while it is true and nothing is far worse.
+var worst: WorryNow
+
+var _airport: Airport
+var _words: Dictionary[String, WorryNow] = {}
+
+
+func _init(airport: Airport) -> void:
+	_airport = airport
+
+
+## Says whether [member worst] reads in another way than before.
+func look(power: PowerNow, faults: Array[Dictionary]) -> bool:
+	list = []
+	if _airport.is_day():
+		if power.dark > 0.0:
+			list.append(_dark())
+		for damage: Dictionary in _airport.sim.holdups().slice(0, MOST):
+			list.append(_queue(damage))
+		for fault: Dictionary in faults:
+			if list.size() < MOST and not Fields.list(fault, "flights").is_empty():
+				list.append(_fault(fault))
+	if not _airport.sim.is_trouble_over():
+		_announce()
+	_forget_words()
+	var next: WorryNow = _choose()
+	var is_news: bool = next != worst and (next == null or not next.reads_like(worst))
+	worst = next
+	return is_news
+
+
+## Another language, other words.
+func forget() -> void:
+	_words.clear()
+
+
+func _choose() -> WorryNow:
+	if list.is_empty():
+		return null
+	var first: WorryNow = list[0]
+	if worst == null or first.kind != WorryNow.Kind.QUEUE:
+		return first
+	for worry: WorryNow in list:
+		if worry.kind == worst.kind and worry.cell == worst.cell:
+			return first if first.bags > worry.bags * CLEARLY else worry
+	return first
+
+
+func _dark() -> WorryNow:
+	var worry: WorryNow = _worded(
+		"dark", func(made: WorryNow) -> void: made.title = _tr("WORRY_DARK")
+	)
+	worry.kind = WorryNow.Kind.DARK
+	worry.icon = "power"
+	return worry
+
+
+func _queue(damage: Dictionary) -> WorryNow:
+	var cell: Vector2i = CauseText.place(damage)
+	var bags: int = Fields.whole(damage, "bags")
+	var name: String = "queue %s %s %s" % [damage["cause"], cell, damage["flights"]]
+	var worry: WorryNow = _worded(
+		name, func(made: WorryNow) -> void: made.title = CauseText.title(_airport, damage)
+	)
+	if worry.bags == bags:
+		return worry
+	# The words stay, the number runs: a new object, so that nobody misses it.
+	var now: WorryNow = WorryNow.new()
+	now.kind = WorryNow.Kind.QUEUE
+	now.icon = "jam"
+	now.title = worry.title
+	now.cell = cell
+	now.bags = bags
+	now.detail = Counted.text("WORRY_BAGS_WAIT", bags).format({"count": bags})
+	_words[name] = now
+	return now
+
+
+func _fault(fault: Dictionary) -> WorryNow:
+	var name: String = "fault %s" % str(fault)
+	var worry: WorryNow = _worded(
+		name,
+		func(made: WorryNow) -> void:
+			made.title = CauseText.title(_airport, fault)
+			made.detail = CauseText.repair(_airport, fault)
+	)
+	worry.kind = WorryNow.Kind.FAULT
+	worry.cell = CauseText.place(fault)
+	return worry
+
+
+func _announce() -> void:
+	var trouble: Dictionary = _airport.sim.trouble()
+	var is_motor: bool = trouble["what"] == "motor"
+	var place: Vector2i = TroubleText.place(_airport, trouble)
+	var is_day: bool = _airport.is_day()
+	var worry: WorryNow = _worded(
+		"announced %s %s %s" % [trouble, place, is_day],
+		func(made: WorryNow) -> void:
+			made.title = TroubleText.sentence(_airport, trouble)
+			# A motor can still be saved when its belt smokes already.
+			if is_motor or not is_day:
+				made.detail = _tr(TroubleText.answer_key(_airport, trouble))
+	)
+	worry.kind = WorryNow.Kind.MOTOR if is_motor else WorryNow.Kind.ANNOUNCED
+	worry.cell = place
+	if is_motor and is_day and worry.has_place():
+		list.push_front(worry)
+	else:
+		list.append(worry)
+
+
+func _worded(name: String, write: Callable) -> WorryNow:
+	if not _words.has(name):
+		var made: WorryNow = WorryNow.new()
+		write.call(made)
+		_words[name] = made
+	return _words[name]
+
+
+func _forget_words() -> void:
+	if _words.size() > MOST * 8:
+		_words.clear()
+
+
+static func _tr(key: String) -> String:
+	return TranslationServer.translate(key)

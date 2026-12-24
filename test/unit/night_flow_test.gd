@@ -114,7 +114,7 @@ func test_the_campaign_ends_once_with_all_that_was_carried() -> void:
 	add_child(page)
 	var said: bool = false
 	for label: Label in page.find_children("*", "Label", true, false):
-		said = said or label.text.contains(Ui.number(189500))
+		said = said or label.text.contains(Amounts.number(189500))
 	assert_bool(said).is_true()
 	assert_bool(SaveProfile.has_seen_hint(Save.data, EndingScreen.SEEN)).is_true()
 	assert_bool(EndingScreen.is_due(_airport)).is_false()

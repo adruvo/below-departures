@@ -13,8 +13,6 @@ const SPLIT_SIDES: Dictionary[String, String] = {
 	"": "SIDE_TURNS", "front": "SIDE_FRONT", "left": "SIDE_LEFT", "right": "SIDE_RIGHT"
 }
 const WITH_LEAD: PackedStringArray = ["store", "tower"]
-## Seconds before its gate opens that a store may let a bag go.
-const LEADS: PackedInt32Array = [0, 4, 8, 12, 20, 30, 45, 60]
 const LOOK_SECONDS: float = 0.5
 const WITH_SIDES: PackedStringArray = ["belt", "fast_belt", "express_belt"]
 
@@ -166,18 +164,10 @@ func _add_leads() -> void:
 	if config is Dictionary:
 		var fields: Dictionary = config
 		now = Fields.whole(fields, "lead")
-	for seconds: int in LEADS:
+	for seconds: int in Lead.SECONDS:
 		var button: Button = Ui.button(row, "%d s" % seconds, &"ChipButton", _on_lead.bind(seconds))
 		button.toggle_mode = true
 		button.set_pressed_no_signal(seconds == now)
-
-
-## The shortest head start to pick that is at least so long.
-static func lead_for(seconds: int) -> int:
-	for lead: int in LEADS:
-		if lead >= seconds:
-			return lead
-	return LEADS[-1]
 
 
 ## The button that lets bags go so many seconds early, null when the part has none.
