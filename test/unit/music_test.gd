@@ -68,10 +68,36 @@ func test_the_clock_believes_a_leap_when_it_comes_twice() -> void:
 	clock.follow(1.0, 0.0, 1.0)
 	clock.follow(1.2, 0.0, 0.016)
 	assert_float(clock.seconds).is_equal_approx(1.016, 0.0001)
-	assert_bool(clock.is_unsure).is_true()
+	assert_bool(clock.is_off).is_true()
 	clock.follow(1.2, 0.016, 0.016)
 	assert_float(clock.seconds).is_equal_approx(1.216, 0.0001)
-	assert_bool(clock.is_unsure).is_false()
+	clock.follow(1.2, 0.032, 0.016)
+	assert_bool(clock.is_off).is_false()
+
+
+func test_a_reading_of_an_old_piece_of_sound_does_not_cost_the_clock_a_long_frame() -> void:
+	var clock: MusicClock = MusicClock.new()
+	clock.start(10.0)
+	clock.follow(1.0, 0.0, 1.0)
+	# The engine mixed between the two questions: the old position with the new time.
+	clock.follow(1.0, 0.0, 0.08)
+	assert_float(clock.seconds).is_equal_approx(1.08, 0.0001)
+	assert_bool(clock.is_off).is_true()
+	clock.follow(1.09, 0.0, 0.01)
+	assert_float(clock.seconds).is_equal_approx(1.09, 0.0001)
+	assert_bool(clock.is_off).is_false()
+
+
+func test_the_clock_waits_for_sound_that_has_fallen_behind() -> void:
+	var clock: MusicClock = MusicClock.new()
+	clock.start(10.0)
+	clock.follow(1.0, 0.0, 1.0)
+	clock.follow(1.0, 0.0, 0.1)
+	for frame: int in 5:
+		clock.follow(1.0, 0.0, 0.03)
+		assert_float(clock.seconds).is_equal_approx(1.1, 0.0001)
+	clock.follow(1.12, 0.0, 0.01)
+	assert_float(clock.seconds).is_equal_approx(1.12, 0.0001)
 
 
 func test_a_third_of_the_day_and_more_than_half_of_the_night_are_silent() -> void:

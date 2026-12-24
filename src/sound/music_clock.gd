@@ -3,12 +3,13 @@ extends RefCounted
 ## Where the music is, in seconds since the piece began. It counts on over the end of a round, never
 ## runs backwards, and knows nothing of players: whoever has one says what it shows.
 
-## Further ahead than this after one frame is a wrong reading, unless the next one says it too.
+## A reading further away than this from where the clock should be is wrong, unless the next one
+## says it too.
 const LEAP: float = 0.02
 
 var seconds: float = 0.0
-## The last reading was too far ahead to be believed at once: look again in the next frame.
-var is_unsure: bool = false
+## The last reading was far away from the clock: look again in the next frame.
+var is_off: bool = false
 
 var _round_seconds: float = 0.0
 var _rounds: int = 0
@@ -20,6 +21,7 @@ func start(round_seconds: float) -> void:
 	_round_seconds = round_seconds
 	_rounds = 0
 	_shown = 0.0
+	is_off = false
 	seconds = 0.0
 
 
@@ -36,9 +38,11 @@ func follow(position: float, since_mix: float, delta: float) -> void:
 	_shown = position
 	var now: float = _rounds * _round_seconds + position + since_mix
 	# The two numbers do not change in the same moment. While the engine mixes, one of them is old and
-	# the sum is off by a whole piece of sound: a step back is thrown away, a leap has to come twice.
-	is_unsure = now > seconds + delta + LEAP and not is_unsure
-	seconds = maxf(seconds, seconds + delta if is_unsure else now)
+	# the sum is a whole piece of sound too high or too low. So a leap has to come twice, and until
+	# then the clock runs on by itself. It waits where the sound has really fallen behind.
+	var was_off: bool = is_off
+	is_off = absf(now - seconds - delta) > LEAP
+	seconds = seconds + delta if is_off and not was_off else maxf(seconds, now)
 
 
 ## Rounds that are over.

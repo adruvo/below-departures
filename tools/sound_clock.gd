@@ -3,6 +3,9 @@ extends Node
 ## samples that were really mixed, which has nothing to do with the player the clock asks:
 ##   godot --headless --path . -- --sound-clock=600
 
+## Emitted in `_process`: the signal of the tree comes before the music has moved its clock.
+signal measured
+
 const ALLOWED_MSEC: float = 15.0
 const PIECE: String = "costa_mirage"
 
@@ -26,6 +29,10 @@ func _ready() -> void:
 	await _look_on(argument.to_float())
 
 
+func _process(_delta: float) -> void:
+	measured.emit()
+
+
 func _look_on(seconds: float) -> void:
 	var rate: float = AudioServer.get_mix_rate()
 	var clock: MusicClock = Audio.music.clock
@@ -36,7 +43,7 @@ func _look_on(seconds: float) -> void:
 	_mixed = 0
 	var begin: float = clock.seconds
 	while clock.seconds - begin < seconds and Audio.music.chart != null:
-		await get_tree().process_frame
+		await measured
 		backwards += int(clock.seconds < last)
 		last = clock.seconds
 		var before: float = AudioServer.get_time_since_last_mix()
