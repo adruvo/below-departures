@@ -76,6 +76,7 @@ var _layers: Array[ViewLayer] = [
 	WeatherView.new(),
 	CourtView.new(),
 	FindsView.new(),
+	EveningFloorView.new(),
 	works,
 	TroubleView.new(),
 	TunnelView.new(),

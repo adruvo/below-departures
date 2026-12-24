@@ -45,7 +45,10 @@ impl Calendar {
                 (0..hand.len()).filter(|at| !hand[*at].card.pinned).collect();
             rng.shuffle(&mut reserve);
             rng.shuffle(&mut free);
-            for (card, at) in reserve.iter().zip(&free).take(guests) {
+            // Nobody has tried a wish on a day with a surprise of its own.
+            let plain = free.iter().filter(|at| hand[**at].letter.wishes.is_empty());
+            let places: Vec<usize> = plain.copied().collect();
+            for (card, at) in reserve.iter().zip(&places).take(guests) {
                 hand[*at].card = card;
             }
             let mut loose: Vec<Dealt> = free.iter().map(|at| hand[*at]).collect();

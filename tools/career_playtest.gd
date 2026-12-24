@@ -12,6 +12,8 @@ const HASTE: float = 4.0
 ## Seconds of the day until the scripted player sees the smoke.
 const MENDS_AFTER: float = 12.0
 ## Close enough to see the bags, far enough for all gates.
+## Letters and piles of letters of one evening.
+const MOST_LETTERS: int = 16
 const DAY_DISTANCE: float = 66.0
 ## Seconds after which a day counts as stuck.
 const LONGEST_DAY: float = 120.0
@@ -254,13 +256,41 @@ func _spend_night(game: Game, wish: String = "") -> bool:
 ## Contract, unlock and building works as the bot would have them, `wish` first when it is on offer.
 func _plan_night(game: Game, wish: String = "") -> void:
 	var advice: Dictionary = SolverBot.night(game.airport.sim, wish)
-	await _choose("ContractPage", &"contract", advice.get("contract"))
+	if game.airport.sim.evening().is_empty():
+		var contracts: Array = Fields.list(advice, "contracts")
+		await _choose(
+			"ContractPage", &"contract", null if contracts.is_empty() else contracts[0]
+		)
+	else:
+		await _sign_letters(game)
 	var unlocks: Array = Fields.list(advice, "unlocks")
 	var group: Variant = null if unlocks.is_empty() else unlocks[0]
 	await _choose("UnlockPage", &"group", group)
 	for work: String in Fields.list(advice, "works"):
 		await _build_work(game, work)
 	await _build_landmark(game)
+
+
+## By a calendar everybody gets a yes, letter after letter.
+func _sign_letters(game: Game) -> void:
+	if not await _driver.until(_is_open.bind("ContractPage"), PAGE_SECONDS):
+		return
+	await _driver.wait(0.5)
+	var day: int = Fields.whole(game.airport.sim.books(), "day")
+	await _shot("%s_evening%02d" % [game.airport.id, day])
+	for turn: int in MOST_LETTERS:
+		var page: ContractPage = _find_node("ContractPage")
+		if page == null:
+			return
+		var open: Array = page.sheets.filter(
+			func(sheet: ContractLetter) -> bool: return not sheet.is_answered
+		)
+		var letter: ContractLetter = null if open.is_empty() else open[0]
+		await _driver.press(page.skip_button() if letter == null else letter.sign_button())
+		await _driver.wait(0.3)
+		if letter != null and not letter.letter.person_id.is_empty():
+			await _shot("%s_signed%02d" % [game.airport.id, day])
+		await _driver.wait(0.9)
 
 
 ## Buys the first thing to look at as soon as it is a small part of the money, or at once when

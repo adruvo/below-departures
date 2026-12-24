@@ -77,6 +77,8 @@ func set_up(airport: Airport, look: AirportLook) -> void:
 	_kept_free.append(Rect2i(GroundView.emblem_area(airport)))
 	for grate: Array in airport.map.get("warm", []):
 		_kept_free.append(Rect2i(Fields.area(grate)))
+	for cell: Vector2i in EveningFloorView.glass(airport):
+		_kept_free.append(Rect2i(cell, Vector2i.ONE))
 	if not airport.sim.machine_area().has_area():
 		_kept_free.append_array(FirstWay.of(airport).legs())
 
