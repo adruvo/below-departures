@@ -37,7 +37,10 @@ func _ready() -> void:
 	await _open(NIGHT)
 	Audio.desk.stage.day = Audio.desk.book.stage(LARGEST_BAND).day
 	Audio.music.enter(Audio.desk.stage)
+	game.open_day()
 	await _play_to(RUSH)
+	if not game.airport.is_day():
+		_fail("the airport is not open")
 	game.view.pace.level = speed
 	_take_over()
 	await _measure(argument.to_float())
@@ -107,24 +110,30 @@ func _measure(seconds: float) -> void:
 		_fail("the sound costs more than %.1f ms a frame" % BUDGET_MSEC)
 
 
-## Another piece is read from the disk and begins while the airport is busy.
+## Another piece is read from the disk and begins while the airport is busy. The same seconds
+## without it say what this machine does anyway.
 func _change_the_piece() -> void:
-	var worst: float = 0.0
-	var longest: float = 0.0
+	print("COST without a change: %s" % await _worst_of(CHANGE_SECONDS))
 	Audio.music.play(MusicPlan.Mood.BUILD)
 	var wanted: StringName = Audio.music.piece()
-	var left: float = CHANGE_SECONDS
+	print("COST change of piece:  %s" % await _worst_of(CHANGE_SECONDS))
+	if Audio.music.chart.piece != wanted:
+		_fail("%s has not begun" % wanted)
+
+
+func _worst_of(seconds: float) -> String:
+	var music: float = 0.0
+	var longest: float = 0.0
+	var left: float = seconds
 	while left > 0.0:
 		var start: int = Time.get_ticks_usec()
 		await get_tree().process_frame
 		var begin: int = Time.get_ticks_usec()
 		Audio.music.call(&"_process", get_process_delta_time())
-		worst = maxf(worst, _since(begin))
+		music = maxf(music, _since(begin))
 		longest = maxf(longest, _since(start))
 		left -= get_process_delta_time()
-	if Audio.music.chart.piece != wanted:
-		_fail("%s has not begun" % wanted)
-	print("COST change of piece %.2f ms at worst, longest frame %.2f ms" % [worst, longest])
+	return "music %.2f ms at worst, longest frame %.2f ms" % [music, longest]
 
 
 func _remember(part: String, cost: float) -> void:
