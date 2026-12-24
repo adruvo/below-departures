@@ -1,0 +1,42 @@
+# a full belt is silent
+belt belt 1,1003 4,1003 east
+put reader 2,1003 east
+put diverter 3,1003 east
+rule 3,1003 flights BO
+put spiral 5,1003 east
+belt belt 7,3 9,3 9,2 north
+belt belt 3,1004 3,1005 4,1005 east
+put spiral 5,1005 east
+belt belt 7,5 9,5 south
+
+# the late ones in a rack
+belt belt 1,1003 4,1003 east
+put reader 2,1003 east
+put diverter 3,1003 east
+rule 3,1003 flights BO
+put spiral 5,1003 east
+belt belt 7,3 9,3 9,2 north
+belt belt 3,1004 0,1004 0,1006 east
+put spiral 1,1006 east
+put store 3,6 east
+belt belt 8,6 8,5 9,5 south
+
+# one quick lift for both
+put reader 1,1003 east
+belt fast_belt 2,1003 5,1003 east
+put lift 6,1003 east
+put crossing 7,3 east
+belt fast_belt 9,3 9,2 north
+put diverter 8,3 east
+rule 8,3 flights BO
+belt fast_belt 8,4 9,4 south
+put splitter 9,5 south
+
+# not one lift for both
+belt belt 1,1003 5,1003 east
+put reader 2,1003 east
+put lift 6,1003 east
+belt belt 7,3 9,3 9,2 north
+put diverter 8,3 east
+rule 8,3 flights BO
+belt belt 8,4 9,4 9,5 south

@@ -1330,3 +1330,15 @@ MENU_TO,To,Kam
 MENU_REMARK,Remark,Poznámka
 MENU_OPEN,{count} open,Otvorené {count}
 MENU_NEW,New,Nový
+MODEL_TWO_OF_A_KIND,Two of a kind,Dvaja rovnakí
+MODEL_TWO_OF_A_KIND_ASK,"Two halls, two gates, one hurry. The last bags of both planes go in within one second.","Dve haly, dva východy, jeden zhon. Posledné kufre oboch lietadiel nastúpia do jednej sekundy."
+MODEL_MERGE,Merge,Spojka
+MODEL_MERGE_ASK,"Three halls, three gates, one door in the wall. No bag may stand for more than two seconds.","Tri haly, tri východy, jedny dvere v stene. Žiadny kufor nesmie stáť dlhšie ako dve sekundy."
+MODEL_QUEUE_MOVES_LEFT,The queue moves left,Rad sa posúva doľava
+MODEL_QUEUE_MOVES_LEFT_ASK,"Every bag is screened, the scanners are slow and the gate closes early. Let them share.","Každý kufor ide cez kontrolu, skenery sú pomalé a východ zavrie skoro. Nech sa podelia."
+MODEL_NEVER_TOUCHING,Never touching,Bez dotyku
+MODEL_NEVER_TOUCHING_ASK,"Two airlines, one hall, and they do not speak. Their bags never share a belt.","Dve aerolínie, jedna hala a nehovoria spolu. Ich kufre sa na jednom páse nestretnú."
+MODEL_NINE_QUIET_MINUTES,Nine quiet minutes,Deväť tichých minút
+MODEL_NINE_QUIET_MINUTES_ASK,From second 30 to 45 the cellar may hardly draw any power. The bags stay where they are.,"Od 30. do 45. sekundy nesmie pivnica brať skoro žiadny prúd. Kufre zostanú, kde sú."
+MODEL_LEFT_AND_RIGHT,Left and right,Ľavá a pravá
+MODEL_LEFT_AND_RIGHT_ASK,Cabin cases and boxes from one hall. At the gate they take turns.,Príručné kufre a krabice z jednej haly. Pri východe sa striedajú.

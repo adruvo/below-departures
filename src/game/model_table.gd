@@ -63,6 +63,8 @@ func now() -> BoardNow:
 		var report: Dictionary = Fields.group(books, "report")
 		state.delivered = Fields.whole(report, "delivered")
 		state.planned = Fields.whole(report, "planned")
+		for contract: Dictionary in Fields.list(report, "contracts"):
+			state.wish = contract.get("wish", {})
 		var numbers: PackedInt32Array = airport.sim.scores()
 		state.is_solved = not numbers.is_empty()
 		state.time = numbers[2] if state.is_solved else -1

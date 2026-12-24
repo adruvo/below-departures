@@ -8,6 +8,7 @@ use sim::part::{Config, PartKind, PartSpec};
 use sim::rule::Rule;
 use sim::scenario::{BOARD, judge};
 use sim::share::Shared;
+use sim::wish::Outcome;
 use sim::world::{Time, World};
 use sim::{Command, CommandError};
 
@@ -53,6 +54,20 @@ fn a_board_has_numbers_only_when_every_bag_has_arrived() {
     let report = world.report().unwrap();
     assert_eq!(report.delivered, report.planned);
     assert_eq!(world.scores(), Some(vec![price, room, report.last]));
+}
+
+/// All of them are there, but not in turns.
+#[test]
+fn a_board_with_a_wish_has_numbers_only_when_it_is_fulfilled() {
+    let mut world = open("left_and_right");
+    let mut belts: Vec<_> = (1..10).map(|x| part(PartKind::Belt, x, 4, Dir::East)).collect();
+    belts.extend((2..5).map(|y| part(PartKind::Belt, 10, y, Dir::North)));
+    world.apply(edit(&[], belts)).unwrap();
+    play(&mut world);
+    let report = world.report().unwrap();
+    assert_eq!(report.delivered, report.planned);
+    assert_eq!(report.contracts[0].wish.unwrap().outcome, Outcome::Broken);
+    assert_eq!(world.scores(), None);
 }
 
 /// Nobody waits for a table on which nothing happens any more.

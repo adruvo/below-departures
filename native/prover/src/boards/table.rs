@@ -7,7 +7,9 @@ use sim::Command;
 use sim::command::CommandError;
 use sim::content::Content;
 use sim::part::PartSpec;
+use sim::report::Report;
 use sim::scenario::BOARD;
+use sim::wish::{self, WishReport};
 use sim::world::{Time, World};
 
 use crate::orders;
@@ -31,6 +33,8 @@ pub struct Outcome {
     pub numbers: Numbers,
     /// Bags in their planes, of all.
     pub bags: (u32, u32),
+    /// How far a wish is from being fulfilled, in thousandths. Only says which of two is closer.
+    pub off: u32,
     pub is_solved: bool,
 }
 
@@ -114,8 +118,19 @@ pub fn outcome(world: &World) -> Outcome {
     Outcome {
         numbers: [price, room, last],
         bags: (delivered, planned),
+        off: report.map_or(0, off),
         is_solved: world.scores().is_some(),
     }
+}
+
+fn off(report: &Report) -> u32 {
+    let wishes = report.contracts.iter().filter_map(|contract| contract.wish);
+    let of_one = |WishReport { outcome, kept, of, first }: WishReport| match outcome {
+        wish::Outcome::Kept => 0,
+        _ if kept != of => kept.abs_diff(of) * 1000 / kept.max(of),
+        _ => first.map_or(0, |breach| breach.count * 10).min(1000),
+    };
+    wishes.map(of_one).sum()
 }
 
 /// Machines somebody has thought of, written as orders of a player ([`orders`]). A line `# name` begins one.

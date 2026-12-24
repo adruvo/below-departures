@@ -10,14 +10,18 @@
   },
   "drawers": [
     {"needs": "puddleton", "solved": 0, "boards": [
-      "short_belts", "knot", "one_diverter", "snake", "kettle_line"
+      "short_belts", "knot", "one_diverter", "snake",
+      "two_of_a_kind", "merge", "kettle_line"
     ]},
     {"needs": "alpine_halt", "solved": 4, "boards": [
-      "glass_box", "skis", "second_opinion", "dog_hotel", "shampoo", "red_lamp"
+      "glass_box", "skis", "second_opinion", "dog_hotel", "shampoo",
+      "queue_moves_left", "red_lamp"
     ]},
     {"needs": "costa_mirage", "solved": 4, "boards": [
       "high_noon", "leftovers", "paper_hats", "narrow_door", "yesterday"
     ]},
-    {"needs": "dune_gate", "solved": 3, "boards": ["glass_lift", "islands", "fusco"]}
+    {"needs": "dune_gate", "solved": 3, "boards": [
+      "glass_lift", "never_touching", "nine_quiet_minutes", "left_and_right", "islands", "fusco"
+    ]}
   ]
 }

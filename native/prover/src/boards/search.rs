@@ -97,6 +97,7 @@ fn anneal(
     let cost = |outcome: &Outcome| {
         let (delivered, planned) = outcome.bags;
         let missing = f64::from(planned - delivered) / f64::from(planned.max(1));
+        let missing = missing + f64::from(outcome.off) / 1000.0;
         let failed = if outcome.is_solved { 0.0 } else { UNSOLVED + LOST * missing };
         wanted(outcome.numbers) + failed
     };

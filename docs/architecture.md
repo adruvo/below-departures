@@ -228,7 +228,7 @@ number of a stop). No rule asks which scenario it is.
 | `days` | after so many nothing can be ordered. An airport with an end is not carried over an update, it begins again |
 | `sells_by_day` | whether a part gives its price back while the airport is open |
 | `scores` | what is compared, in this order: `till`, `bags`, `price`, `room`, `time`, `energy` |
-| `must_win` | who misses the goal has no scores at all |
+| `must_win` | who misses the goal, or a wish of a contract, has no scores at all |
 | `builds_at_night` | nothing is built or moved while the airport is open, so a machine is all there is to a plan |
 | `ends_with_last_bag` | the day is over when the last bag is in its plane |
 | `most_changes`, `keeps_machine` | how far the machine that stood there may be changed: so many fields (`enough_changed`), or no part of it may go (`stays`). Signs can always be set |
@@ -248,14 +248,14 @@ when the same orders give another day; `judge_again` refuses to write other days
 
 **A board** is `content/boards/<id>.json`: an airport file with only what is special about it (`size`, `floors`, `solid`, `warm`, `parts`,
 `most`, `built`, halls, gates, flights). `sim::content::board` adds the rest: one contract for every bag, more money than anybody spends, the
-looks of the flights, and the scenario `board` with the rules of `content/boards.json`. `asks` in the file says what is special about playing
+looks of the flights, and the scenario `board` with the rules of `content/boards.json`. `contract` may give that one contract a wish (`{"wish": {"kind": "never_still", "seconds": 2}}`). `asks` in the file says what is special about playing
 it: `moves_gates`, `most_changes`, `keeps_machine`, `is_silent`. A flight may say with `odd` how many percent of its bags a scanner does not
 trust. `boards.json` has the drawers too: `needs` (the last airport whose parts they use), `solved` (so many of the drawer before) and the
 boards in their order. A new board is a file, a line there, its two texts (`MODEL_<ID>`, `MODEL_<ID>_ASK`), its machines and its answers, see
 [testing.md](testing.md#the-model-room).
 
 A board has three numbers, less is better: `price`, `room` (fields), `time` (ticks until the last bag is in its plane). It has them only when
-every bag arrived. It is one evening long: after it nothing can be ordered, the next try is another world with the same machine.
+every bag arrived and its wish, if it has one, is kept. It is one evening long: after it nothing can be ordered, the next try is another world with the same machine.
 
 **A solution is a code** (`World::solution`), an airport code without a day, so it is the same whenever it is taken. `World::lay` puts one in
 the place of what stands there with the orders a player could give; a code that asks for more is refused and changes nothing.
@@ -273,7 +273,7 @@ demo has none.
 | --- | --- |
 | `RoomBook.new(Save.data)` | `is_open()`, `drawers()` (`RoomDrawer`: open or not, boards missing before, airport to come to) and `card(board)` (`BoardCard`: number, title, what is asked, best numbers, question mark) |
 | `ModelTable.new(board, solution)` | a board on the table. `airport` is an `Airport` like any other: parts are laid through its orders. `run()`, `again()` (same machine), `clear()`, `lay(code)`, `code()`, signal `opened` when `airport` is another one |
-| `ModelTable.now()` | `BoardNow`: price and room at every moment, time and solved after the run, changes left at a repair |
+| `ModelTable.now()` | `BoardNow`: price and room at every moment, time and solved after the run, changes left at a repair. `wish` after the run: `outcome`, `kept`, `of` and `first` (the first bag that missed it, with its place). A missed wish is no cause, `ask_what_is_wrong` does not name it |
 | `ModelTable.finish(Save.data)` | after `day_ended`: keeps the solution, hands the numbers in that are a new best and gives their places back. `Save.save_game()` follows |
 | `ModelTable.ask_what_is_wrong(Save.data)` | the causes in words. At a repair the board carries a question mark from then on, so ask the player first. Until then a board with `is_silent` shows no "!" over parts |
 | `RoomProfile.solutions(Save.data, board)` | up to three, each with the code that `lay` takes |

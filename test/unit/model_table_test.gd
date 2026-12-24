@@ -23,6 +23,11 @@ func _answer(board: String) -> Dictionary:
 	return RoomCatalog.answers(board)[0]
 
 
+func _belt(table: ModelTable, cell: Vector2i, dir: String) -> void:
+	var belt: Dictionary = {"kind": "belt", "cell": [cell.x, cell.y], "dir": dir}
+	assert_str(table.airport.order({"do": "edit", "place": [belt]})).is_empty()
+
+
 func _play(table: ModelTable) -> void:
 	assert_str(table.run()).is_empty()
 	while table.airport.is_day():
@@ -81,6 +86,21 @@ func test_a_board_that_is_not_solved_has_no_numbers() -> void:
 	assert_bool(RoomProfile.was_told(data, REPAIR)).is_false()
 	assert_int(table.ask_what_is_wrong(data).size()).is_greater(0)
 	assert_bool(RoomProfile.was_told(data, REPAIR)).is_true()
+
+
+## Every bag arrives, but nobody took turns: the screen can say so.
+func test_a_board_says_what_came_of_its_wish() -> void:
+	var table: ModelTable = ModelTable.new("left_and_right")
+	for x: int in range(1, 10):
+		_belt(table, Vector2i(x, 4), "east")
+	for y: int in range(4, 1, -1):
+		_belt(table, Vector2i(10, y), "north")
+	assert_dict(table.now().wish).is_empty()
+	_play(table)
+	var now: BoardNow = table.now()
+	assert_int(now.delivered).is_equal(now.planned)
+	assert_bool(now.is_solved).is_false()
+	assert_str(str(now.wish["outcome"])).is_equal("broken")
 
 
 func test_every_board_opens_as_an_airport() -> void:
