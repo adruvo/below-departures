@@ -96,6 +96,7 @@ Machines are graphite, steel, white and black, never a colour. What a machine do
 | diverter, exit | white posts and an arm |
 | splitter | white disc with arrows |
 | hold bar | a pole across the belt, white with dark rings, that stands up when it is open; its tie is broken white paint on the floor |
+| rebooking desk | a white counter with a clerk, a stamp that swings over the belt, a clock with an arrow around it |
 | rack | steel lattice |
 | scanner | long white housing with a screen |
 | lost and found, second look | white room with a sign and people |

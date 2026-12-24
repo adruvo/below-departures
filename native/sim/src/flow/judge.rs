@@ -68,6 +68,7 @@ impl Flow<'_> {
             | PartKind::Hatch
             | PartKind::CartEnd => Verdict::Wait,
             PartKind::HoldBar => self.judge_bar(part),
+            PartKind::RebookingDesk => self.judge_desk(part, bag, gap),
             PartKind::Belt | PartKind::FastBelt | PartKind::ExpressBelt => {
                 self.judge_merge(part, from)
             }
@@ -232,7 +233,7 @@ impl Flow<'_> {
     }
 
     /// Counts ticks while a bag stands in the middle. True once `needed` are over.
-    fn works(&mut self, part: PartId, needed: u32) -> bool {
+    pub(super) fn works(&mut self, part: PartId, needed: u32) -> bool {
         let node = &mut self.layout.part_mut(part).node;
         node.wait += 1;
         node.wait > needed

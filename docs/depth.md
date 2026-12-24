@@ -128,7 +128,6 @@ each flight and the new sign. The tests are in `native/prover/tests/parts`, bags
 | | Dune Gate 15, slower belts: too much for the trunk all day | 1,562 | **2,428**, a flight with its own belt | 2,033 |
 | | Dune Gate 8, slower belts: two equal ways | 1,108 | **1,279**, a splitter | 1,108 |
 | | Aurora North 7, slow belts: the side leads past the gates | 834 | **868**, a splitter | 325 |
-
 | Hold bar | Aurora North 4: groups of twenty at the first trunk | 105 power, silver | - | **97, gold**, the same 600 bags |
 | | Aurora North 7: three bars that wait for their gates | 106, silver | - | **94, gold**, the same 1,090 bags |
 | | Aurora North 9, express belts: the house has too little power for them | 853 | - | **1,126** |
@@ -136,6 +135,12 @@ each flight and the new sign. The tests are in `native/prover/tests/parts`, bags
 | | Aurora North 14: a bar for one gate on the belt of all | **2,460** | - | 1,612 |
 | | Aurora North 7: a bar that opens at noon | **1,090** | - | 662 |
 | | Aurora North 6: tied to a belt that is always busy | **920** | - | 530 |
+| Rebooking desk, in dollars of profit | Aurora North 16: three trunks end, a belt leads back to all gates | 7,529 | 7,523, the belt back alone | **7,559** |
+| | Aurora North 15, slower belts: a contract more, too | 6,283 | 6,180 | **6,644** |
+| | Aurora North 13, slower belts | 5,867 | 5,859 | **5,889** |
+| | Aurora North 16, all belts one class slower: the trunks are full all day | **5,940** | 5,187 | 3,592 |
+| | Aurora North 9, slow belts: the same | **984** | 937 | 827 |
+| | Aurora North 12, slower belts: a loop that does not reach the gate of the next plane | **2,680** | - | 1,129 |
 
 Of the sign over 46 such halls: it was the best single sign in 6, an old one in 14, and in the others neither helped more. It saves the bags of a
 peak. A way that is too narrow all day needs a second one that is used from the start.
@@ -143,6 +148,11 @@ peak. A way that is too narrow all day needs a second one that is used from the 
 `examples/bar_answers.rs` puts a bar on every few fields with everything it can wait for. Of some 22,000 bars at Aurora North and Meridian
 half lost bags, a fifth saved power, and one in fourteen brought more bags, nearly all of them in halls that draw more than the
 house has. In a hall that works it saves 2 to 5 percent each, and no bar ever beat the machine built for the day.
+
+The rebooking desk is for the few who miss a plane, never for a hall that is too slow: a bag with a new tag needs the way to all gates
+a second time. It was meant for Fogmoor and is not sold there. Late bags at Fogmoor turn late on the short arm at their
+gate, behind every place where a desk could stand, and the best day brought two dollars. `examples/desk_answers.rs` puts a desk into
+a belt and beside it, and none of those places without a way back earned more than a few dollars.
 
 ## Hard conditions, kept as tests
 

@@ -158,6 +158,7 @@ LOSS_BROKEN,Dropped and broken,Spadlo a rozbilo sa
 LOSS_UPSET,Froze and lost patience,Premrzlo a stratilo trpezlivosť
 LOSS_INCIDENT,Diplomatic incident,Diplomatický incident
 LOSS_BURST,Pushed until it burst,Pretlačené a roztrhnuté
+LOSS_REBOOKED,Left with a later plane,Odletelo neskorším lietadlom
 MEDAL_ON_TIME,On time,Včas
 MEDAL_COMPACT,Compact,Úsporne
 MEDAL_ENERGY,Energy,Energia
@@ -632,6 +633,8 @@ AIRPORT_MERIDIAN,Meridian Intercontinental,Meridian Intercontinental
 AIRPORT_MERIDIAN_TEXT,"Four piers, twelve halls, the whole world before midnight.","Štyri móla, dvanásť hál a do polnoci celý svet."
 PART_HOLD_BAR,Hold bar,Závora
 PART_HOLD_BAR_TEXT,"Holds bags until enough of them wait, an hour comes, a gate opens or a field is free.","Zadrží kufre, kým ich nie je dosť, nepríde hodina, neotvorí sa východ alebo sa neuvoľní pole."
+PART_REBOOKING_DESK,Rebooking desk,Prebookovanie
+PART_REBOOKING_DESK_TEXT,Gives late bags a tag for the next plane of their airline. Half the fee is better than none.,Neskoré kufre dostanú štítok na ďalšie lietadlo svojej linky. Polovica peňazí je viac ako nič.
 PART_TOWER,Tower store,Vežový sklad
 PART_TOWER_TEXT,"A crane and room for a hundred bags on sixteen fields. Warm inside, so animals may wait here too.","Žeriav a miesto pre sto kufrov na šestnástich poliach. Vnútri je teplo, počkajú tu aj zvieratá."
 PART_BIG_SCANNER,Big Eye,Veľké oko

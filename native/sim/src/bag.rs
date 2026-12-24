@@ -78,6 +78,9 @@ pub struct Bag {
     pub serial: u32,
     pub kind: BagKind,
     pub flight: u8,
+    /// The plane it missed, once a desk gave it a tag for another one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub missed: Option<u8>,
     /// Which check-in hall it came from. It goes back there when its belt is removed.
     pub source: u8,
     pub read: bool,
@@ -137,12 +140,18 @@ impl Bag {
         nature == Nature::Sealed || (self.flagged && self.screening != Screening::Cleared)
     }
 
+    /// The flight it was checked in for. That one counts it, whatever its tag says now.
+    pub fn home(&self) -> u8 {
+        self.missed.unwrap_or(self.flight)
+    }
+
     /// A bag as it comes from the desk: unread, unscreened, in one piece.
     pub fn new(kind: BagKind, flight: u8, source: u8, length: i32) -> Self {
         Self {
             serial: 0,
             kind,
             flight,
+            missed: None,
             source,
             read: false,
             priority: false,

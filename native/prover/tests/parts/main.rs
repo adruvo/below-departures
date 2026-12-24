@@ -3,6 +3,7 @@
 
 mod full_ahead;
 mod hold_bar;
+mod rebooking;
 
 use prover::{evening, orders};
 use sim::Command;

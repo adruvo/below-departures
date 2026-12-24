@@ -29,6 +29,7 @@ const LOSS_KEYS: Dictionary[String, String] = {
 	"upset": "LOSS_UPSET",
 	"incident": "LOSS_INCIDENT",
 	"burst": "LOSS_BURST",
+	"rebooked": "LOSS_REBOOKED",
 }
 const STATUS_KEYS: Dictionary[String, String] = {
 	"unread": "STATUS_UNREAD",

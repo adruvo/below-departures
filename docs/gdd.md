@@ -59,6 +59,7 @@ and airport share codes.
 | Express cart | two stations and a rail over everything; ten bags, 15 fields a second; for tight transfers |
 | Chute | one flight at a time; open and close times; assigned by the board or by the player |
 | Lost and found | catches what nobody wanted; costs reputation, tells you why the bag came there |
+| Rebooking desk | 2 seconds for a bag that is late and read: it gets the tag of the next plane of its airline and brings half the fee there; all others ride through |
 
 Two of these were added while building. The **crossing** is there because on one floor any second
 stream would otherwise need a detour round the whole hall. **Several flights in one rule** and the
@@ -74,6 +75,10 @@ bags go now.
 The **hold bar** comes on the third evening at Aurora North, where every moving belt draws from a small mains. It makes no
 machine faster: it saves power, keeps early bags off a trunk, and lets two belts take turns. A tie to a field is drawn on the
 floor, and no chain has more than three of them.
+
+The **rebooking desk** comes on the eighth evening at Aurora North. The contract of the missed plane has still lost the bag, only half
+the fee is saved. The bag has to get to another gate, so the desk belongs on a belt that leads back to all of them. Who
+misses the second plane too, or whose airline has no plane left, is late as ever.
 
 Racks and towers have one setting, the **lead**: let go 4, 8, 12, 20 or 30 seconds before the gate opens. A rule can
 also name a **gate** instead of flights, then it follows the board. Where the tower calls gates late the

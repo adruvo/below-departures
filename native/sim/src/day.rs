@@ -97,7 +97,7 @@ impl World {
         left.sort_unstable_by_key(|(id, _)| self.bags.get(*id).serial);
         for (id, cell) in left {
             let bag = self.bags.remove(id);
-            self.flights.get_mut(bag.flight).lost += 1;
+            self.flights.get_mut(bag.home()).lost += 1;
             self.gone.push(Gone { bag, reason: Loss::LeftBehind, cell });
         }
         let first_new = self.events.len();
