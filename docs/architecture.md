@@ -148,7 +148,7 @@ content, so a board touches only the rows that did.
 Orders are built in `src/airport/orders.gd` and nowhere else. Each gives a `Refusal` (`&""` when it is fine) and has a twin that only
 asks: `can_...`. Those of today: `build(edit)`, `configure(cell, rule)`, `move_flight(flight, gate)`, `sign_contract(contract)`,
 `unlock(group)`, `buy_land(parcel)`, `build_work(work)`, `paint(livery)`, `pack(gift)`, `take(gift)`, `ask_for_help()`, `stay_open()`, `open_day()`,
-`undo()`, `redo()`. New with incidents: `decide(incident, choice)`, for a telephone call, a wish and a page of a story as well. Which of them exist
+`undo()`, `redo()`. New with incidents: `decide(incident, choice, target)`, for a telephone call, a person on shift and a page of a story. Which of them exist
 in a mode is asked of the ruleset (`not_here`), a screen hides the button when `ScenarioNow` says so and decides nothing itself.
 
 ## Scenarios
@@ -217,6 +217,22 @@ At night an effect waits on the board as `World.effects`; in the middle of a day
 they are. Views ask what is done (`Incidents.effects(airport, "close_desks")`), never by whom. A new effect is a variant of `EffectDef`
 and `Effect` and what it does in `effect.rs` or `run.rs`. `tests/world/incidents.rs` has a captain, an ice cart, a door that is held, a goose, a story
 over two airports and a wish as examples.
+
+## The catalog
+
+`content/index.json` says what there is to play. **A new airport** is an entry there, `content/airports/<id>.json`,
+`content/looks/<id>.json`, a picture and its words. No script and no list of the export has to change.
+
+| Field | What it says |
+| --- | --- |
+| `airports` | in the order a career visits them. `needs`: any finished one of these opens it (one that was begun stays open whatever comes before it later). `achievement` for its goal, `tips` that are explained here first, `demo` when the demo has it |
+| `daily` | pools of the schedule of the day, each `from` a date (days since 1970) on. Never change a pool that has begun: add one that begins after the release, and every day before stays what it was |
+
+`tools/demo_files.py` makes the list of files the demo leaves out from it: the airports without `demo` and the models only their looks
+use. The lint refuses a list that is not up to date.
+
+`content/parts.json` has the build bar too: `bar` with `lay` (`drag`, `ring`, `cart`, `click`), `traits` (`rule`, `mirror`, `merges`, `lead`,
+`joins_floors`) and `other_end`, in the order of the bar. The rules do not read it.
 
 ## Names and numbers
 

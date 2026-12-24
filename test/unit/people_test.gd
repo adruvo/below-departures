@@ -22,6 +22,16 @@ func test_people_walk_around_the_furniture() -> void:
 	assert_array(hall.way_between(Vector2i(1, 2), Vector2i(4, 3))).is_empty()
 
 
+func test_a_crowd_leaves_nobody_behind_when_the_picture_closes() -> void:
+	var figures: Figures = Figures.inside(AABB(Vector3.ZERO, Vector3.ONE * 9.0))
+	figures.add_model("worker_0", 3)
+	var known: Array[WeakRef] = _walkers(figures)
+	figures.pass_time(1.0)
+	figures.free()
+	for one: WeakRef in known:
+		assert_object(one.get_ref()).is_null()
+
+
 func test_two_never_take_the_same_floor_at_the_same_time() -> void:
 	var book: FloorBook = FloorBook.new()
 	var way: PackedVector2Array = PackedVector2Array([Vector2(6.0, 0.5)])
@@ -34,7 +44,7 @@ func test_two_never_take_the_same_floor_at_the_same_time() -> void:
 
 
 func test_halls_are_full_of_life_and_nobody_stands_in_anybody() -> void:
-	for id: String in GameConfig.AIRPORTS:
+	for id: String in Catalog.airports():
 		var airport: Airport = Airport.open(id, SEED)
 		airport.let_bot_prepare()
 		airport.order({"do": "open_day"})
@@ -58,7 +68,7 @@ func test_halls_are_full_of_life_and_nobody_stands_in_anybody() -> void:
 
 
 func test_nobody_is_in_a_thing() -> void:
-	for id: String in GameConfig.AIRPORTS:
+	for id: String in Catalog.airports():
 		var crowd: CrowdView = _crowd_of(Airport.open(id, SEED))
 		var stage: ViewStage = crowd.stage
 		for index: int in mini(crowd.halls.size(), 2):
@@ -73,7 +83,7 @@ func test_nobody_is_in_a_thing() -> void:
 
 
 func test_the_crew_stays_off_the_machine_and_apart() -> void:
-	for id: String in GameConfig.AIRPORTS:
+	for id: String in Catalog.airports():
 		var airport: Airport = Airport.open(id, SEED)
 		airport.let_bot_prepare()
 		var decor: DecorView = auto_free(DecorView.new())
@@ -139,3 +149,14 @@ func _look(
 		if not fields.has(field):
 			fields[field] = []
 		fields[field].append(one)
+
+
+## Nothing but the crowd itself holds them afterwards.
+func _walkers(figures: Figures) -> Array[WeakRef]:
+	var known: Array[WeakRef] = []
+	for number: int in 3:
+		var figure: Figure = figures.take("worker_0")
+		known.append(weakref(figure))
+		var way: PackedVector2Array = [Vector2(4.0, number), Vector2(8.0, number)]
+		figures.walk(figure, way, 0.0, figures.show_figure.bind(figure))
+	return known

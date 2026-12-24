@@ -196,24 +196,30 @@ quiet machine.
 An average says nothing about the one frame in which the game stands still. `tools\moments.cmd
 out\nights\meridian_24.json meridian` plays five days from the kept night 24 at Meridian (62 flights, up to 1,750
 bags) and measures the calls that used to stop the game and the longest of the 120 frames from then on, the one with
-the call included. It fails above 33 ms, and above 3 ms for a save in the middle of a day. The night comes from
+the call included. It fails above 33 ms, above 16 ms for a changed gate, and above 3 ms for a save in the middle of a day. The night comes from
 `KEEP=out/nights` and `cargo run --release -p prover --example career -- meridian 1 24`; the tool needs a window.
 RTX 3070 Ti, Ryzen 7 3700X, 1600x900, the worst of five days in each of three runs (2026-12-24):
 
 | Moment | Before | Now, three runs |
 | --- | --- | --- |
-| save in the middle of a day | 57 ms, up to 128 | 1.1 to 1.3 ms |
-| start of a day | 111 to 121 ms, only the call | 25, 27, 30 ms, the longest frame |
-| end of a day | 364 ms, only the call | 23, 24, 24 ms, the longest frame |
-| back to the building after the night | 461 to 534 ms, only the land | 19, 19, 23 ms, the longest frame |
-| new land | 461 to 534 ms | 14, 14, 19 ms, the longest frame |
+| save in the middle of a day | 57 ms, up to 128 | 1.3 to 1.5 ms |
+| start of a day | 111 to 121 ms, only the call | 25, 30, 33 ms, the longest frame |
+| end of a day | 364 ms, only the call | 25, 25, 30 ms, the longest frame |
+| back to the building after the night | 461 to 534 ms, only the land | 23, 28, 29 ms, the longest frame |
+| new land | 461 to 534 ms | 18, 19, 25 ms, the longest frame |
+| another gate for a flight in the middle of a day | 18 to 25 ms, the longest frame | 8 to 9.5 ms, the longest frame, one run of five days |
 
 What took so long: the save was written again for all airports, the letters on the floor were cut out again, the
 furniture searched for its places in one go, all lines of the board were built again, hundreds of lost bags played the
 same sound, the band read its next piece from the disk, every achievement wrote the whole local file. What is left is
 done one thing per frame (`Errands`), and the board brings six lines up to date in a frame. The calls themselves take 5 to
-10 ms. In five runs an hour earlier, while other programs took up to half of the processor, two went over the limit, with
-34 and 45 ms.
+10 ms. The third of the five days has a tired motor: whatever an incident shows has to be made before the day begins, the
+smoke alone took 13 ms of that frame. The planes of a day get their
+times in a thread of low priority (`RampView`), in the frame of the start it took 30 to 40 ms. The same thread plans anew
+when fog or a changed gate moves flights (12 to 17 ms before): it works on copies of the courses, and what begins within the
+next two seconds stays as it is. There is little room left at the
+start of a day: the longest frame is the one in which the board lists its flights, and with other programs at work single runs
+go over the limit.
 
 ### What made single frames of the script long
 

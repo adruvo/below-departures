@@ -3,8 +3,8 @@
 use std::sync::Arc;
 
 use godot::prelude::*;
+use sim::content::index::Index;
 use sim::part::PartSpec;
-use sim::scenario::daily;
 use sim::share::Shared;
 use sim::world::World;
 
@@ -25,11 +25,11 @@ fn code_of(shared: Shared) -> GString {
 
 #[godot_api(secondary)]
 impl SimWorld {
-    /// The airport that is played on a date, out of `airports`.
+    /// The airport that is played on a date. `index` is the text of `content/index.json`.
     #[func]
-    fn daily_airport(date: i64, airports: PackedStringArray) -> GString {
-        let ids: Vec<String> = airports.as_slice().iter().map(GString::to_string).collect();
-        daily::airport_of(date as u32, &ids).map(GString::from).unwrap_or_default()
+    fn daily_airport(date: i64, index: GString) -> GString {
+        let index = Index::read(&index.to_string()).expect("the index was checked");
+        index.airport_of(date as u32).map(GString::from).unwrap_or_default()
     }
 
     /// Makes the airport that was read ready for a way to play, see `content/scenarios.json`. For the

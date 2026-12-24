@@ -6,7 +6,7 @@ const SEED: int = 3
 
 
 func test_the_first_way_joins_an_opening_and_a_gate() -> void:
-	for id: String in GameConfig.AIRPORTS:
+	for id: String in Catalog.airports():
 		var airport: Airport = Airport.open(id, SEED)
 		var way: FirstWay = FirstWay.of(airport)
 		assert_int(Floors.of(way.opening)).is_equal(0)
@@ -25,7 +25,7 @@ func test_a_way_from_the_south_goes_north_first() -> void:
 
 
 func test_islands_with_a_place_leave_the_first_way_free() -> void:
-	for id: String in GameConfig.AIRPORTS:
+	for id: String in Catalog.airports():
 		var airport: Airport = Airport.open(id, SEED)
 		var free: PackedByteArray = airport.sim.free_ground()
 		var plots: Array[Rect2i] = []
@@ -51,7 +51,7 @@ func test_islands_with_a_place_leave_the_first_way_free() -> void:
 
 
 func test_every_airport_shows_furniture_on_the_first_day() -> void:
-	for id: String in GameConfig.AIRPORTS:
+	for id: String in Catalog.airports():
 		var airport: Airport = Airport.open(id, SEED)
 		var decor: DecorView = auto_free(DecorView.new())
 		decor.set_up(airport, AirportLook.of(id))
@@ -96,7 +96,7 @@ func test_leftovers_lie_along_the_rim_of_the_land_for_sale() -> void:
 
 
 func test_only_an_airport_with_openings_in_the_south_has_a_concourse() -> void:
-	for id: String in GameConfig.AIRPORTS:
+	for id: String in Catalog.airports():
 		var is_from_south: bool = FirstWay.of(Airport.open(id, SEED)).is_from_south
 		var depth: float = ConcourseView.depth_of(AirportLook.of(id))
 		assert_bool(depth > 0.0).is_equal(is_from_south)

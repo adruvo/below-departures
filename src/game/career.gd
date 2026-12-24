@@ -6,7 +6,7 @@ extends RefCounted
 ## The airport "Continue" leads to.
 static func current_id() -> String:
 	var id: String = SaveProfile.current(Save.data)
-	return id if Edition.airports().has(id) else GameConfig.AIRPORTS[0]
+	return id if Edition.airports().has(id) else Catalog.airports()[0]
 
 
 ## Opens the airport "Continue" leads to. Null when it was played and no text of it can be read:
@@ -18,8 +18,8 @@ static func open_current() -> Airport:
 ## The last finished airport before `airport`, as it was left, or null when there is none to come
 ## from.
 static func before(airport: Airport) -> Airport:
-	for index: int in range(GameConfig.AIRPORTS.find(airport.id) - 1, -1, -1):
-		var id: String = GameConfig.AIRPORTS[index]
+	for index: int in range(Catalog.airports().find(airport.id) - 1, -1, -1):
+		var id: String = Catalog.airports()[index]
 		if SaveProfile.is_finished(Save.data, id):
 			return _open(id)
 	return null

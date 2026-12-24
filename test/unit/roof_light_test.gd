@@ -5,7 +5,7 @@ extends GdUnitTestSuite
 
 func test_every_airport_has_a_roof_of_its_own() -> void:
 	var seen: Array[String] = []
-	for id: String in GameConfig.AIRPORTS:
+	for id: String in Catalog.airports():
 		var windows: String = str(AirportLook.of(id).group("roof")["windows"])
 		assert_bool(ResourceLoader.exists(RoofLight.PICTURES % windows)).is_true()
 		assert_array(seen).not_contains([windows])
@@ -13,7 +13,7 @@ func test_every_airport_has_a_roof_of_its_own() -> void:
 
 
 func test_bags_never_get_less_than_the_open_light() -> void:
-	for id: String in GameConfig.AIRPORTS:
+	for id: String in Catalog.airports():
 		var look: AirportLook = AirportLook.of(id)
 		assert_float(look.number("bags", "roof", 0.0)).is_greater_equal(1.0)
 		assert_float(look.number("bags_in_sun", "roof", 0.0)).is_greater_equal(0.0)

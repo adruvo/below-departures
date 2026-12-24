@@ -13,12 +13,15 @@ const LIMITS: Dictionary[String, float] = {
 	"day end": 33.0,
 	"back to the building": 33.0,
 	"new land": 33.0,
+	"another gate": 16.0,
 }
 ## The same for what happens in the middle of a day, without its frame.
 const OWN_LIMITS: Dictionary[String, float] = {"autosave": 3.0}
 const TIMES: int = 5
 const FRAMES_AFTER: int = 120
 const TICKS_AT_ONCE: int = 8
+## When a gate changes: planes are under way, and most of the day still has to be planned anew.
+const EARLY: float = 0.15
 
 ## A save of a night, from --moments=FILE.
 var argument: String = ""
@@ -46,6 +49,8 @@ func _run() -> void:
 	await _quiet()
 	for time: int in TIMES:
 		await _measure("day start", game._begin_day)
+		await _run_until(game, day * EARLY)
+		await _measure("another gate", _move_a_flight.bind(game.airport))
 		await _run_until(game, day * 0.5)
 		print("  %d bags" % game.airport.sim.bag_count())
 		await _measure("autosave", game.store)
@@ -119,6 +124,20 @@ func _end_day(game: Game) -> void:
 		longest = maxf(longest, float(Time.get_ticks_usec() - start) / 1000.0)
 	game.airport.sim.motions()
 	await _note("day end", longest)
+
+
+## The last flight that has another gate to go to. Its planes and all vehicles need new times.
+func _move_a_flight(airport: Airport) -> void:
+	var flights: Array[Dictionary] = airport.flights()
+	for number: int in range(flights.size() - 1, -1, -1):
+		for stand: int in airport.stand_count():
+			var command: Dictionary = {
+				"do": "move_flight", "flight": Fields.whole(flights[number], "id"), "stand": stand
+			}
+			if Fields.whole(flights[number], "stand") != stand:
+				if airport.order(command).is_empty():
+					return
+	push_error("no flight can go to another gate")
 
 
 func _last_close(airport: Airport) -> float:

@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 
 
 func test_every_airport_has_something_to_find() -> void:
-	for id: String in GameConfig.AIRPORTS:
+	for id: String in Catalog.airports():
 		var look: AirportLook = AirportLook.of(id)
 		assert_array(look.finds()).is_not_empty()
 		var stage: ViewStage = ViewStage.of(Airport.open(id, 1))

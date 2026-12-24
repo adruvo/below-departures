@@ -19,7 +19,7 @@ const HALL_HALF: float = 1.45
 
 func test_every_airport_has_a_look_of_its_own() -> void:
 	var seen: Array[String] = []
-	for id: String in GameConfig.AIRPORTS:
+	for id: String in Catalog.airports():
 		var look: AirportLook = AirportLook.of(id)
 		assert_bool(look.walls.is_empty()).is_false()
 		assert_array(seen).not_contains([look.walls[0]])
@@ -63,7 +63,7 @@ func test_things_stand_on_their_island() -> void:
 
 
 func test_every_landmark_has_a_picture() -> void:
-	for id: String in GameConfig.AIRPORTS:
+	for id: String in Catalog.airports():
 		var works: Array = AirportLook.of(id).works()
 		assert_array(works).is_not_empty()
 		var map: Dictionary = ContentFiles.parsed("airports/%s.json" % id)
@@ -85,7 +85,7 @@ func test_a_landmark_takes_the_place_of_an_earlier_one() -> void:
 
 
 func test_landmarks_leave_the_lines_at_the_desks_free() -> void:
-	for id: String in GameConfig.AIRPORTS:
+	for id: String in Catalog.airports():
 		var airport: Airport = Airport.open(id, 1)
 		var look: AirportLook = AirportLook.of(id)
 		var halls: Array[Rect2] = []
@@ -147,11 +147,11 @@ func test_zones_have_a_name_in_every_language() -> void:
 
 ## In the first four halls the west half is kept for landmarks that can be bought.
 func test_things_of_the_departures_hall_stand_in_it() -> void:
-	for id: String in GameConfig.AIRPORTS:
+	for id: String in Catalog.airports():
 		for thing: Dictionary in AirportLook.of(id).hall():
 			var x: float = Fields.list(thing, "at")[0]
 			assert_float(x).is_between(TerminalView.FRONT, 0.0)
-			if GameConfig.AIRPORTS.find(id) < 4:
+			if Catalog.airports().find(id) < 4:
 				assert_float(x).is_greater(TerminalView.FRONT * 0.5)
 
 
@@ -164,7 +164,7 @@ func _looks() -> PackedStringArray:
 
 ## Snow and sand lie against whatever stands there, and plants grow into each other.
 func test_yards_have_room_for_everything_in_them() -> void:
-	for id: String in GameConfig.AIRPORTS:
+	for id: String in Catalog.airports():
 		var look: AirportLook = AirportLook.of(id)
 		var works: PackedStringArray = PackedStringArray(look.works())
 		for thing: Dictionary in look.things_in_court():
@@ -191,7 +191,7 @@ func _is_built(thing: Dictionary) -> bool:
 
 ## Building happens at night: somewhere there is light and company.
 func test_every_airport_has_one_or_two_cosy_islands() -> void:
-	for id: String in GameConfig.AIRPORTS:
+	for id: String in Catalog.airports():
 		var cosy: Array = AirportLook.of(id).islands().filter(
 			func(island: Dictionary) -> bool: return island.has("cosy")
 		)

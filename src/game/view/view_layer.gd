@@ -5,6 +5,11 @@ extends Node3D
 ## is there to be overridden, nobody has to.
 
 
+static func rebuild_all(layers: Array[ViewLayer]) -> void:
+	for layer: ViewLayer in layers:
+		layer.rebuild()
+
+
 ## Called once, in the order of the list.
 func set_up(_stage: ViewStage) -> void:
 	pass

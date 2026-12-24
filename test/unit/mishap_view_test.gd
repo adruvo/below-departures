@@ -26,7 +26,7 @@ func test_does_not_repeat_itself_at_one_place() -> void:
 	view.handle(HARMED)
 	view.handle({"type": "lost", "reason": "too_wide", "cell": [8.0, 4.0]})
 	assert_int(view.shown().size()).is_equal(2)
-	view.clear()
+	view.handle({"type": "day_started"})
 	assert_int(view.shown().size()).is_equal(0)
 
 

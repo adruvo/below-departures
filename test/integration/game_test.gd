@@ -57,7 +57,10 @@ func _open_day(game: Game) -> void:
 func _end_day(game: Game) -> void:
 	while game.airport.is_day():
 		game.airport.run(200)
-	await _runner.simulate_frames(4)
+	# The report comes after everything else that the end of a day leaves to the next pictures.
+	while not game.view.errands.is_done():
+		await _runner.simulate_frames(1)
+	await _runner.simulate_frames(1)
 
 
 func test_a_new_player_starts_in_a_running_day_with_a_hint() -> void:

@@ -50,10 +50,10 @@ func _describe(parent: Control, career: Dictionary, id: String) -> void:
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	Ui.paragraph(parent, "AIRPORT_" + id.to_upper(), &"PanelTitle", CARD.x - 60.0)
 	var finished: int = 0
-	for airport: String in GameConfig.AIRPORTS:
+	for airport: String in Catalog.airports():
 		finished += 1 if SaveProfile.is_finished(career, airport) else 0
 	var words: Dictionary = {
-		"day": SaveProfile.day(career, id), "count": finished, "all": GameConfig.AIRPORTS.size()
+		"day": SaveProfile.day(career, id), "count": finished, "all": Catalog.airports().size()
 	}
 	Ui.label(parent, tr("CAREERS_STATE").format(words), &"DimLabel", false)
 

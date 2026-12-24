@@ -2,11 +2,13 @@
 //! flights and contracts. The files speak of names, everything in here of numbers, see [`Names`].
 
 mod check;
+pub mod index;
 mod names;
 mod stories;
 
 use std::collections::BTreeMap;
 
+use serde::de::IgnoredAny;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -33,6 +35,9 @@ pub struct PartInfo {
     pub cost: u32,
     /// Energy per second while it works, in watts of a small kettle. Only medals use it.
     pub energy: u32,
+    /// How it is laid and sold. That is up to the build bar of the game.
+    #[serde(default, skip_serializing)]
+    pub bar: IgnoredAny,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]

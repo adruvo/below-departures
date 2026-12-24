@@ -20,7 +20,7 @@ const LONGEST_DAY: float = 120.0
 ## Plays every airport from its first morning to its goal, or only the one named by airport=ID.
 ## With save=FILE that one starts in a night that an earlier run kept.
 func _career() -> void:
-	var airports: PackedStringArray = GameConfig.AIRPORTS
+	var airports: PackedStringArray = Catalog.airports()
 	var only: String = _option("airport")
 	if not only.is_empty():
 		airports = PackedStringArray([only])
@@ -36,7 +36,7 @@ func _career() -> void:
 			await _win_homecoming(game)
 			return
 		await _play_airport(game)
-		if not _failed and game.airport.id == GameConfig.AIRPORTS[-1]:
+		if not _failed and game.airport.id == Catalog.airports()[-1]:
 			await _play_finale(game)
 		if _failed or index == airports.size() - 1:
 			return
@@ -53,7 +53,7 @@ func _night() -> void:
 ## The game at an airport, in the night of save=FILE when there is one.
 func _start_at(id: String) -> void:
 	var file: String = _option("save")
-	if id != GameConfig.AIRPORTS[0]:
+	if id != Catalog.airports()[0]:
 		SaveProfile.open_airport(Save.data, id)
 	if not file.is_empty():
 		Career.keep(Airport.open(id, 1, FileAccess.get_file_as_string(file)))

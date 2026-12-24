@@ -28,7 +28,7 @@ func test_the_demo_has_two_airports() -> void:
 	assert_bool(SaveProfile.is_open(Save.data, "costa_mirage")).is_false()
 	Edition.is_demo_forced = false
 	assert_bool(SaveProfile.is_open(Save.data, "costa_mirage")).is_true()
-	assert_int(Edition.airports().size()).is_equal(GameConfig.AIRPORTS.size())
+	assert_int(Edition.airports().size()).is_equal(Catalog.airports().size())
 
 
 func test_only_the_first_day_of_the_last_airport_can_be_played() -> void:

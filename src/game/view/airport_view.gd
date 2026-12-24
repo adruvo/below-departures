@@ -338,6 +338,11 @@ func refresh_land() -> void:
 
 
 func rebuild() -> void:
+	_rebuild_hall()
+	ViewLayer.rebuild_all(_layers)
+
+
+func _rebuild_hall() -> void:
 	machine.rebuild(airport.sim)
 	ground.refresh_deck()
 	decor.refresh()
@@ -346,8 +351,6 @@ func rebuild() -> void:
 	keepers.rebuild(airport.sim)
 	_take_snapshot()
 	_show_bags()
-	for layer: ViewLayer in _layers:
-		layer.rebuild()
 
 
 func shown_bags() -> int:
@@ -379,12 +382,11 @@ func _on_event(event: Dictionary) -> void:
 			for flight: Dictionary in airport.sim.flights():
 				if flight["id"] == event["flight"] and Fields.whole(flight, "lost") == 0:
 					joy.wave_off(Fields.whole(event, "stand"), Fields.whole(flight, "id"))
-		"day_started":
-			mishaps.clear()
-			errands.add(rebuild)
-		"day_ended":
-			errands.add(rebuild)
-			errands.add(decor.furnish.bind(true))
+		"day_started", "day_ended":
+			errands.add(_rebuild_hall)
+			errands.add(ViewLayer.rebuild_all.bind(_layers))
+			if event["type"] == "day_ended":
+				errands.add(decor.furnish.bind(true))
 
 
 func _on_setting_changed(key: StringName) -> void:

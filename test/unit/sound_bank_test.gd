@@ -23,7 +23,7 @@ func test_every_sound_the_code_plays_has_a_rule_and_every_rule_is_played() -> vo
 
 func test_every_rule_has_files_and_every_file_a_rule() -> void:
 	var instruments: Array[StringName] = []
-	for id: String in GameConfig.AIRPORTS:
+	for id: String in Catalog.airports():
 		var stage: SoundStage = _book.stage(id)
 		instruments.append(stage.gong)
 		for role: String in stage.voices:

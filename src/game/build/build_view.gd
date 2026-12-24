@@ -52,7 +52,7 @@ func _refresh() -> void:
 
 
 func _lays_belts() -> bool:
-	return PartCatalog.LAY.get(_tool.kind) == PartCatalog.Lay.DRAG
+	return PartCatalog.lay_of(_tool.kind) == PartCatalog.Lay.DRAG
 
 
 func _show_speeds() -> void:

@@ -18,7 +18,7 @@ func _build() -> void:
 	_title("DEMO_TITLE", "DEMO_SMALL")
 	Ui.paragraph(_page, "DEMO_TEXT", &"BodyLabel", WIDTH)
 	var cards: HBoxContainer = Ui.row(_page, 12)
-	for id: String in GameConfig.AIRPORTS.slice(Edition.DEMO_AIRPORTS, SHOWN):
+	for id: String in Catalog.airports().slice(Catalog.demo().size(), SHOWN):
 		var texture: Texture2D = load("res://assets/textures/airports/%s.png" % id)
 		var picture: TextureRect = Ui.picture(cards, texture, PICTURE.y)
 		picture.custom_minimum_size = PICTURE

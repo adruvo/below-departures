@@ -52,6 +52,22 @@ static func create(at: float, width: float) -> PlaneCourse:
 	return course
 
 
+## The same plane, for a planner that works while the picture still shows this one.
+func copy() -> PlaneCourse:
+	var other: PlaneCourse = PlaneCourse.create(column, _width)
+	other.flight = flight
+	other.stand = stand
+	other.open = open
+	other.close = close
+	other.model = model
+	other.color = color
+	other.turn_in = turn_in
+	other.push = push
+	other.go = go
+	other.farewell = farewell
+	return other
+
+
 func set_push(at: float) -> void:
 	push = at
 	go = at + PUSH_TIME + RELEASE
