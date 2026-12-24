@@ -1,5 +1,5 @@
 class_name FloorMarksView
-extends Node3D
+extends ViewLayer
 ## What the floor of the pit tells before a machine stands on it: `marks` in the look of the
 ## airport names worn ways and zones painted for sorting, storage or early bags. They mean nothing
 ## to the rules; machines and furniture stand on them.
@@ -15,6 +15,7 @@ const LETTER_HEIGHT: float = 3.0
 const NAME_SHARE: float = 0.62
 const MARGIN: float = 0.7
 
+var _airport: Airport
 var _marks: Dictionary = {}
 ## Names of zones, with the key of the text and the room there is.
 var _names: Dictionary[MeshInstance3D, Dictionary] = {}
@@ -29,7 +30,9 @@ func _notification(what: int) -> void:
 		_names.keys().map(_spell)
 
 
-func set_up(look: AirportLook) -> void:
+func set_up(stage: ViewStage) -> void:
+	_airport = stage.airport
+	var look: AirportLook = stage.look
 	if not look.has_group("marks"):
 		return
 	_marks = look.group("marks")
@@ -39,6 +42,11 @@ func set_up(look: AirportLook) -> void:
 	for material: ShaderMaterial in [_material, _paint]:
 		material.set_shader_parameter("ink", look.color("ink", "marks"))
 		material.set_shader_parameter("gain", look.number("gain", "marks", 1.5))
+	refresh_land()
+
+
+func refresh_land() -> void:
+	refresh(Land.holds.bind(_airport))
 
 
 ## Paints everything whose middle lies on land of the player. `is_own` answers that for a field.

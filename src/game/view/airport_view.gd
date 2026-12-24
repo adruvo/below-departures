@@ -45,19 +45,12 @@ var view_time: float = 0.0
 ## The floor on show, see Floors.
 var floor: int = 0
 var overlay: FlowOverlay = FlowOverlay.new()
-var marks: FloorMarksView = FloorMarksView.new()
 var decor: DecorView = DecorView.new()
-var ducts: DuctView = DuctView.new()
 var halls: HallPlateView = HallPlateView.new()
 var works: WorksView = WorksView.new()
-var mishaps: MishapView = MishapView.new()
-var jams: JamView = JamView.new()
-var faults: FaultView = FaultView.new()
+var signs: SpeakingSigns = SpeakingSigns.new()
 var flight_marks: FlightMarks = FlightMarks.new()
-var gates: GateBoardView = GateBoardView.new()
-var board: HallBoardView = HallBoardView.new()
 var joy: CelebrationView = CelebrationView.new()
-var floating: FloatingSigns = FloatingSigns.new()
 var keepers: KeeperView = KeeperView.new()
 ## What the start and the end of a day leave to the next pictures.
 var errands: Errands = Errands.new()
@@ -72,6 +65,7 @@ var _moment: ViewMoment = ViewMoment.new()
 var _turn: Turn = Turn.take()
 ## The parts of the picture that are layers, in the order they are set up: furniture before people.
 var _layers: Array[ViewLayer] = [
+	FloorMarksView.new(),
 	TerminalView.new(),
 	ConcourseView.new(),
 	ApronView.new(),
@@ -88,12 +82,18 @@ var _layers: Array[ViewLayer] = [
 	TieView.new(),
 	RoofLight.new(),
 	NookLight.new(),
+	GateBoardView.new(),
+	halls,
+	HallBoardView.new(),
+	DuctView.new(),
+	flight_marks,
+	joy,
+	signs,
 ]
 
 @onready var rig: CameraRig = $CameraRig
 @onready var ground: GroundView = $Ground
 @onready var machine: MachineView = $Machine
-@onready var signs: SignView = $Signs
 @onready var ghost: GhostView = $Ghost
 @onready var _bags: BagView = $Bags
 @onready var _light: DayLight = $DayLight
@@ -108,38 +108,18 @@ func set_up(new_airport: Airport) -> void:
 	_bags.set_up(airport.floors)
 	rig.top = Floors.HEIGHT if has_deck else 0.0
 	var stage: ViewStage = ViewStage.of(airport, decor)
+	stage.rig = rig
 	ground.set_up(airport, stage.look)
-	add_child(marks)
-	marks.set_up(stage.look)
-	marks.refresh(Land.holds.bind(airport))
 	add_child(decor)
 	decor.set_up(airport, stage.look)
 	decor.furnish()
 	_land = Land.owned(airport)
-	signs.set_up(airport)
 	for layer: ViewLayer in _layers:
 		add_child(layer)
 		layer.set_up(stage)
-	add_child(mishaps)
-	add_child(gates)
-	gates.set_up(airport)
-	add_child(halls)
-	halls.set_up(airport)
-	add_child(jams)
-	jams.set_up(airport)
-	add_child(faults)
-	faults.set_up(airport)
-	add_child(flight_marks)
-	flight_marks.set_up(airport)
-	add_child(ducts)
-	ducts.set_up(airport)
 	add_child(keepers)
 	keepers.set_up(airport.floors)
-	add_child(board)
-	board.set_up(airport, HallBoardView.AT)
 	add_child(errands)
-	add_child(joy)
-	joy.set_up(airport)
 	_lookout = Lookout.over(airport)
 	show_livery()
 	add_child(overlay)
@@ -151,7 +131,6 @@ func set_up(new_airport: Airport) -> void:
 	rig.cut()
 	airport.machine_changed.connect(rebuild)
 	airport.happened.connect(_on_event)
-	airport.books_changed.connect(ducts.refresh)
 	for layer: ViewLayer in _layers:
 		airport.books_changed.connect(layer.refresh_books)
 	Events.setting_changed.connect(_on_setting_changed)
@@ -175,20 +154,10 @@ func advance(delta: float) -> void:
 		_moment.is_foggy = Incidents.is_foggy(airport)
 	_light.show_fog(1.0 if _moment.is_foggy else 0.0, delta)
 	_light.show_power(Fields.number(airport.sim.fuse(), "dark") <= 0.0, delta)
-	signs.follow(rig.current_distance(), delta)
-	mishaps.age(delta)
-	gates.move(delta)
-	halls.follow(rig.camera, delta)
-	board.move(delta)
-	joy.move(delta, rig.window())
-	jams.follow(delta)
-	faults.follow(delta)
-	floating.follow(rig.camera, rig.current_distance(), _floating_groups(), delta)
 	RenderingServer.global_shader_parameter_set(
 		&"overview", smoothstep(NEAR_WORK, OVERVIEW, rig.current_distance())
 	)
 	_light.follow(rig.current_distance())
-	ducts.follow(rig.current_distance())
 	_set_detail(rig.current_distance())
 	_fade_floors(delta)
 	_light.show_hour(airport.clock_minutes() / 60.0 if airport.is_day() else 22.5)
@@ -204,14 +173,11 @@ func advance(delta: float) -> void:
 		layer.move(_moment)
 
 
-## The sign at a point of the screen that speaks about a machine, null where there is none.
-func sign_at(at: Vector2) -> FloatingSign:
-	return floating.sign_at(at, rig.camera, rig.current_distance(), _floating_groups())
-
-
-func _floating_groups() -> Array[Array]:
-	var queues: Array[FloatingSign] = jams.shown(floor, rig.current_distance())
-	return [queues, mishaps.shown(), faults.shown(floor), signs.shown()]
+## Somebody builds, or does not any more: what is in the way makes itself thin.
+func step_aside(is_aside: bool) -> void:
+	decor.step_aside(is_aside)
+	for layer: ViewLayer in _layers:
+		layer.step_aside(is_aside)
 
 
 func _run_day(delta: float) -> void:
@@ -281,8 +247,8 @@ func show_floor(wanted: int) -> void:
 	floor = wanted
 	rig.set_level(Floors.HEIGHT * floor)
 	ground.show_floor(floor)
-	signs.floor = floor
-	halls.show_floor(floor)
+	for layer: ViewLayer in _layers:
+		layer.show_floor(floor)
 	floor_changed.emit(floor)
 
 
@@ -322,7 +288,6 @@ func _first_view(way: FirstWay) -> Rect2:
 ## The player bought land.
 func refresh_land() -> void:
 	ground.refresh_land()
-	marks.refresh(Land.holds.bind(airport))
 	_light.light_land(Land.holds.bind(airport))
 	for layer: ViewLayer in _layers:
 		layer.refresh_land()
@@ -341,8 +306,6 @@ func _rebuild_hall() -> void:
 	machine.rebuild(airport.sim)
 	ground.refresh_deck()
 	decor.refresh()
-	signs.rebuild()
-	faults.refresh()
 	keepers.rebuild(airport.sim)
 	_take_snapshot()
 	_show_bags()
@@ -371,17 +334,11 @@ func _show_bags() -> void:
 func _on_event(event: Dictionary) -> void:
 	for layer: ViewLayer in _layers:
 		layer.handle(event)
-	mishaps.handle(event)
-	match str(event["type"]):
-		"plane_left":
-			for flight: Dictionary in airport.sim.flights():
-				if flight["id"] == event["flight"] and Fields.whole(flight, "lost") == 0:
-					joy.wave_off(Fields.whole(event, "stand"), Fields.whole(flight, "id"))
-		"day_started", "day_ended":
-			errands.add(_rebuild_hall)
-			errands.add(ViewLayer.rebuild_all.bind(_layers))
-			if event["type"] == "day_ended":
-				errands.add(decor.furnish.bind(true))
+	if event["type"] in ["day_started", "day_ended"]:
+		errands.add(_rebuild_hall)
+		errands.add(ViewLayer.rebuild_all.bind(_layers))
+		if event["type"] == "day_ended":
+			errands.add(decor.furnish.bind(true))
 
 
 func _on_setting_changed(key: StringName) -> void:
