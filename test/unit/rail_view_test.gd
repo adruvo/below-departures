@@ -39,7 +39,7 @@ func test_rails_that_cross_or_lie_apart_stand_for_themselves() -> void:
 func test_the_pointer_finds_the_nearest_rail() -> void:
 	var airport: Airport = Airport.open("dune_gate", 1)
 	var tool: BuildTool = BuildTool.new(airport)
-	var from: Vector2i = Vector2i(airport.own_land()[-1].get_center()) - Vector2i(6, 1)
+	var from: Vector2i = Vector2i(Land.owned(airport)[-1].get_center()) - Vector2i(6, 1)
 	for row: int in 2:
 		tool.take_part("cart_start")
 		tool.point_at(from + Vector2i(0, row * 2))

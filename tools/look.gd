@@ -56,6 +56,7 @@ func _run() -> void:
 	await _driver.wait(1.5)
 	for step: String in _options["steps"].split(";", false):
 		await _do(step.get_slice(":", 0), step.get_slice(":", 1))
+	Save.finish()
 	Save.store.delete_all()
 	get_tree().quit(1 if _failed else 0)
 

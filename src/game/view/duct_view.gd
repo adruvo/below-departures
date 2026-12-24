@@ -32,7 +32,7 @@ func set_up(airport: Airport) -> void:
 
 ## Hangs everything anew when the pipes over a piece of the hall are gone.
 func refresh() -> void:
-	var areas: Array = _airport.low_ground()
+	var areas: Array = Land.low(_airport)
 	if areas.size() == _count:
 		return
 	_count = areas.size()

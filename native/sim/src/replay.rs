@@ -38,21 +38,26 @@ impl Replay {
             return Err(ReplayError::WrongAirport);
         }
         let mut world = World::new(content, self.seed);
-        for (index, logged) in self.commands.iter().enumerate() {
-            world.run_until(logged.clock);
-            if world.clock != logged.clock {
-                return Err(ReplayError::OutOfTime(index));
-            }
-            world
-                .apply(logged.command.clone())
-                .map_err(|error| ReplayError::Refused(index, error))?;
-        }
+        world.catch_up(&self.commands)?;
         world.run_until(self.end);
         Ok(world)
     }
 }
 
 impl World {
+    /// Gives every order at its time.
+    pub fn catch_up(&mut self, orders: &[Logged]) -> Result<(), ReplayError> {
+        for (index, logged) in orders.iter().enumerate() {
+            self.run_until(logged.clock);
+            if self.clock != logged.clock {
+                return Err(ReplayError::OutOfTime(index));
+            }
+            self.apply(logged.command.clone())
+                .map_err(|error| ReplayError::Refused(index, error))?;
+        }
+        Ok(())
+    }
+
     /// Lets the day run without anybody watching, to a tick or to its evening.
     pub fn run_until(&mut self, clock: u32) {
         while self.clock < clock && self.time == Time::Day {
@@ -62,6 +67,9 @@ impl World {
         }
     }
 
+    /// The first day, from the empty hall. Later on `commands` holds only what was ordered since the
+    /// last morning: played with [`World::catch_up`] on the airport of that morning they give the
+    /// same day again.
     pub fn replay(&self) -> Replay {
         Replay {
             airport: self.content.airport.id.clone(),

@@ -4,12 +4,14 @@
 | --- | --- | --- |
 | Rules | `cargo test` in `native\` | units, properties, replays, every contract can be won |
 | Rules, speed | `cargo bench -p prover` | one tick and one snapshot with 60 000 bags |
+| Rules, held still | `cargo test --release -p prover --test recorded` | no day ends in another way than when it was recorded; damaged saves are refused or can be played |
 | Lint, types | `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `tools\lint.cmd` | style, no warnings, no unsafe code in GDScript |
 | Godot side | `tools\run_tests.cmd --headless` | tools, panels, save, settings, content, scenes with the real library |
 | Coverage | `tools\coverage_report.cmd` | every class that is not a view is named in a test |
 | Playing | `tools\autoplay.cmd` | a scripted player gets through every screen; pictures |
 | Sound | `python art\audio\check.py`, `tools\sound_film.cmd` | every file; whole days of the real game as sound files |
 | Picture, speed | `tools\bench.cmd` | frame times of the design budget |
+| Picture, long frames | `tools\moments.cmd NIGHT AIRPORT` | saving, the start and the end of a day do not stop the game |
 
 ## Rules (Rust)
 
@@ -37,6 +39,35 @@
   A bot proves that content can be won and how long a day is. It does not prove that it is fun.
 
 Properties that failed once are kept in `proptest-regressions`.
+
+### Recorded runs
+
+`native/prover/tests/recorded/runs` holds 23 runs with every order that was given: the eight airports from
+the first day to their goal, six evenings of somebody who clicks everywhere, eight schedules and a visit. Each is
+played again and every one of its 157 days has to end as it did when it was recorded, on Linux and on Windows.
+A line of `hashes.txt` is a day: `outcome` is everything that happened with its tick, the books, the machine, the
+report and the board of tomorrow; `words` is what the player is told about causes and tips. Flights and gates go
+in by name, so the hashes survive another format of the saves and another order in the content files.
+
+Whoever only moves code about must not change a line of it. When a rule or the content changes on purpose:
+
+```
+cargo test --release -p prover --test recorded -- --ignored judge_again   the same orders, new days
+cargo test --release -p prover --test recorded -- --ignored play_again    new orders too, about 5 minutes
+```
+
+and the reason goes into this table with the change:
+
+| When | Runs | Why the days end in another way |
+| --- | --- | --- |
+| 2026-12-24 | all | recorded for the first time |
+| 2026-12-24 | 13, played again | flights keep the gate the player chose, a new one goes where a belt leads already, the motor of one of the busiest belts fails |
+| 2026-12-24 | 7, played again | other contracts come first at Puddleton, Meridian and Aurora North; a flight that is called late moves others to the gate nearest to their own (with the old content this changed one day of 159, at Meridian) |
+| 2026-12-24 | 3, judged again | only `words`, on ten days: nobody is sent to a mistake that is mended by now |
+
+`damage.rs` beside it spoils saves of three of these airports in 900 ways: a number out of range, an entry twice or
+gone. Each file is refused, or it can be played for two days with every bag accounted for. Once 1,800 and once
+18,000 were tried.
 
 ## Godot side (gdUnit4)
 
@@ -138,6 +169,30 @@ did: several boards asked the rules for all fifty flights in the same frame (now
 where the system gave the core to another program. The second kind is left, and it is rare on a
 quiet machine.
 
+### Single long frames
+
+An average says nothing about the one frame in which the game stands still. `tools\moments.cmd
+out\nights\meridian_24.json meridian` plays five days from the kept night 24 at Meridian (62 flights, up to 1,750
+bags) and measures the calls that used to stop the game and the longest of the 120 frames from then on, the one with
+the call included. It fails above 33 ms, and above 3 ms for a save in the middle of a day. The night comes from
+`KEEP=out/nights` and `cargo run --release -p prover --example career -- meridian 1 24`; the tool needs a window.
+RTX 3070 Ti, Ryzen 7 3700X, 1600x900, the worst of five days in each of three runs (2026-12-24):
+
+| Moment | Before | Now, three runs |
+| --- | --- | --- |
+| save in the middle of a day | 57 ms, up to 128 | 1.1 to 1.3 ms |
+| start of a day | 111 to 121 ms, only the call | 25, 27, 30 ms, the longest frame |
+| end of a day | 364 ms, only the call | 23, 24, 24 ms, the longest frame |
+| back to the building after the night | 461 to 534 ms, only the land | 19, 19, 23 ms, the longest frame |
+| new land | 461 to 534 ms | 14, 14, 19 ms, the longest frame |
+
+What took so long: the save was written again for all airports, the letters on the floor were cut out again, the
+furniture searched for its places in one go, all lines of the board were built again, hundreds of lost bags played the
+same sound, the band read its next piece from the disk, every achievement wrote the whole local file. What is left is
+done one thing per frame (`Errands`), and the board brings six lines up to date in a frame. The calls themselves take 5 to
+10 ms. In five runs an hour earlier, while other programs took up to half of the processor, two went over the limit, with
+34 and 45 ms.
+
 ### Low, as a stand-in for the Steam Deck
 
 Nobody has run the game on a Deck. What can be measured here is what the processor does for a frame, on day 24 at
@@ -162,10 +217,10 @@ One step of the rules with the same machine: 0.24 ms (`cargo bench -p prover`, 4
 
 `.github/workflows/ci.yml`, on every push to `main` and on pull requests:
 
-1. **rules**: format, clippy, tests; **proofs**: the careers of the solver bot on three machines, because one
+1. **rules**: format, clippy, tests, recorded runs; **proofs**: the careers of the solver bot on three machines, because one
    machine needs more than half an hour for them
-2. **library**: the simulation for Windows and Linux
-3. **game**: lint, types, tests with the real library, coverage, both exports with the library inside, the
+2. **library**: the simulation for Windows and Linux; the recorded runs once more on Windows
+3. **game**: lint, layers and sizes of files (`tools/check_layers.py`), types, tests with the real library, coverage, both exports with the library inside, the
    icon, name and version of the Windows exe (`tools/check_exe.py`), the Linux build started without and
    with the Steam extension
 4. **pictures**: autoplay on a software renderer, screenshots as an artifact. It runs with a fixed

@@ -56,6 +56,7 @@ pub struct World {
     /// The belt whose motor smokes or stands still.
     pub failing: Option<Failing>,
     pub(crate) history: History,
+    /// Every order since the last morning.
     pub(crate) log: Vec<Logged>,
     sources: Vec<PartId>,
     pub(crate) events: Vec<Event>,
@@ -220,16 +221,7 @@ impl World {
             Command::Take { gift } => self.take_gift(*gift),
             Command::AskForHelp => self.books.take_help(&self.content),
             Command::StayOpen => self.books.endless = true,
-            Command::OpenDay => {
-                self.time = Time::Day;
-                self.holdups = Holdups::default();
-                self.heat.reset();
-                self.fuse = Fuse::default();
-                self.books.offers.clear();
-                self.events.push(Event::DayStarted { day: self.books.day });
-                self.pick_failing_belt();
-                self.draw_gates();
-            }
+            Command::OpenDay => self.begin_day(),
         }
     }
 

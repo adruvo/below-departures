@@ -318,6 +318,16 @@ fn broken_saves_are_refused_not_loaded() {
     missing.lines.clear();
     missing.queues.iter_mut().for_each(Vec::clear);
     assert_eq!(load(missing), LoadError::Damaged("bags without a place"));
+    let mut nowhere = good.clone();
+    nowhere.flights.values_mut().for_each(|flight| flight.stand = 200);
+    assert_eq!(load(nowhere), LoadError::Damaged("stands"));
+    let mut unknown = good.clone();
+    unknown.bags[0].flight = 200;
+    assert_eq!(load(unknown), LoadError::Damaged("flights"));
+    let mut moved = good.clone();
+    let next = (moved.bags[0].flight + 1) % 2;
+    moved.bags[0].flight = next;
+    assert!(matches!(load(moved), LoadError::Uncounted(_)));
     let mut elsewhere = good.clone();
     elsewhere.airport = "moon".into();
     assert_eq!(load(elsewhere), LoadError::WrongAirport);

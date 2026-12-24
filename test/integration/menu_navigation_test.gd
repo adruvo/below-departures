@@ -206,7 +206,7 @@ func test_escape_asks_before_quitting_and_cancel_is_default() -> void:
 
 
 func test_a_career_is_offered_to_continue() -> void:
-	SaveProfile.store_world(Save.data, "puddleton", "", 7, false, [0, 0, 0])
+	SaveProfile.store_airport(Save.data, "puddleton", 7, false, [0, 0, 0])
 	var runner: GdUnitSceneRunner = scene_runner(MENU)
 	await runner.simulate_frames(3)
 	var start: Button = runner.find_child("Continue")

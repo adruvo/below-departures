@@ -90,6 +90,11 @@ jobs:
           workspaces: native
       - name: Build
         run: ${{ matrix.build }}
+      # The rules job plays them on Linux. A plan of the day has to end the same way everywhere.
+      - name: Recorded runs on Windows
+        if: matrix.system == 'windows'
+        working-directory: native
+        run: cargo test --release -p prover --test recorded
       - uses: actions/upload-artifact@v4
         with:
           name: library-${{ matrix.system }}
@@ -116,6 +121,9 @@ jobs:
 
       - name: Lint
         run: gdlint src test tools
+
+      - name: Layers and sizes of files
+        run: python tools/check_layers.py
 
       - &libraries
         name: Get the simulation

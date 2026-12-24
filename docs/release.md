@@ -142,11 +142,12 @@ Application > Steam Cloud ([cloud](https://partner.steamgames.com/doc/features/c
 | Number of files allowed per user | 1,000 |
 | Root path | `WinAppDataRoaming` |
 | Subdirectory | `BelowDepartures` |
-| Pattern | `save.json`, not recursive |
+| Pattern | `save.json`, not recursive, and as a second path `save_worlds/*.json` in the same folder |
 | OS | all, root set to cross-platform |
 | Root override | Linux: `LinuxXdgDataHome`, no other change |
 
-Only `save.json`. Settings belong to the machine, `.bak` and `.corrupt` are spare copies. Test it once from
+Only the profile and its airports. Settings belong to the machine, `.bak`, `.morning` and everything put aside are spare
+copies. Test it once from
 Windows to Linux and back; this has never been tried.
 
 ## 7. What friends see, and the controller

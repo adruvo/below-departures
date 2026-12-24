@@ -46,7 +46,8 @@ static func board_of(day: int) -> String:
 	return "daily_%d" % day
 
 
-## The airport to play. A code that stopped working leads back to the career.
+## The airport to play, or null when that of the career cannot be read, see `Career`. A code that
+## stopped working leads back to the career.
 static func open() -> Airport:
 	match kind:
 		Kind.DAILY:
@@ -59,24 +60,38 @@ static func open() -> Airport:
 	return Career.open_current()
 
 
-static func _open_daily() -> Airport:
-	var begun: String = SaveProfile.daily_world(Save.data, date)
-	var airport: Airport = Airport.open_daily(date, begun)
-	if begun.is_empty() and brings_machine:
-		airport.rebuild(SaveProfile.daily_machine(Save.data, date))
-	brings_machine = false
-	return airport
-
-
-## Writes the airport back. A visit leaves nothing behind.
-static func keep(airport: Airport) -> void:
+## Writes the airport back. A visit leaves nothing behind. An airport that has broken down is not
+## written: what was kept before is all there is to go on with.
+static func keep(airport: Airport, is_morning: bool = false) -> void:
+	if airport.has_broken_down():
+		return
 	match kind:
 		Kind.CAREER:
-			Career.keep(airport)
+			Career.keep(airport, is_morning)
 		Kind.DAILY:
 			# After the evening the next try starts in an empty hall again, or with this machine.
-			if Fields.whole(airport.sim.books(), "day") > 1:
-				SaveProfile.store_daily(Save.data, date, "", ShareCode.of_airport(airport))
+			var is_begun: bool = Fields.whole(airport.sim.books(), "day") == 1
+			var machine: String = SaveProfile.daily_machine(Save.data, date)
+			if is_begun:
+				Save.keep_world(WorldFiles.DAILY, airport.sim, is_morning)
 			else:
-				var machine: String = SaveProfile.daily_machine(Save.data, date)
-				SaveProfile.store_daily(Save.data, date, airport.sim.save_text(), machine)
+				machine = ShareCode.of_airport(airport)
+			SaveProfile.store_daily(Save.data, date, is_begun, machine)
+
+
+## A day that cannot be read begins once more. It is lost to nobody but its player, so there is
+## nothing to decide.
+static func _open_daily() -> Airport:
+	if SaveProfile.has_begun_daily(Save.data, date):
+		var begun: Airport = Career.open_first(
+			WorldFiles.DAILY, func(text: String) -> Airport: return Airport.open_daily(date, text)
+		)
+		if begun != null:
+			return begun
+		Save.put_world_aside(WorldFiles.DAILY)
+		Events.toast_requested.emit("TOAST_DAILY_RESET")
+	var airport: Airport = Airport.open_daily(date)
+	if brings_machine:
+		airport.rebuild(SaveProfile.daily_machine(Save.data, date))
+		brings_machine = false
+	return airport

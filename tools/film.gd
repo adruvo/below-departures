@@ -52,6 +52,7 @@ func _ready() -> void:
 		_fail("no take %s" % argument)
 	_mark("end")
 	_write_marks(argument)
+	Save.finish()
 	Save.store.delete_all()
 	# The last sounds are given back behind the mark.
 	await _driver.frames(6)

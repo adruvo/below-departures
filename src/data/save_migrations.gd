@@ -7,11 +7,12 @@ extends RefCounted
 ##
 ## v1: {version, airports: {id: {world, day, finished, medals}}, current, blueprints: [],
 ##      hints: []}. world is the text of the simulation, which has its own version.
-
 ## v2: with "slot" and "shelf". airports, current and hints belong to the career in "slot"; the
 ##      others wait on the shelf, each {airports, current, hints} or {}.
+## v3: no texts of the simulation any more, each has a file of its own (`WorldFiles`). Only until
+##      they are written an older profile carries them along in "worlds", by the names of the files.
 
-const CURRENT_VERSION: int = 2
+const CURRENT_VERSION: int = 3
 ## Careers side by side.
 const CAREERS: int = 3
 
@@ -54,6 +55,8 @@ static func migrate(data: Dictionary) -> Dictionary:
 	var upgraded: Dictionary = data.duplicate(true)
 	if version_of(upgraded) == 1:
 		upgraded = _v1_to_v2(upgraded)
+	if version_of(upgraded) == 2:
+		upgraded = _v2_to_v3(upgraded)
 	return _fill_missing(upgraded, defaults())
 
 
@@ -63,6 +66,34 @@ static func _v1_to_v2(data: Dictionary) -> Dictionary:
 	data["shelf"] = _empty_shelf()
 	data["version"] = 2
 	return data
+
+
+static func _v2_to_v3(data: Dictionary) -> Dictionary:
+	var worlds: Dictionary = {}
+	for career: int in CAREERS:
+		var airports: Dictionary = _table(SaveProfile.career_in(data, career).get("airports"))
+		for id: String in airports:
+			_take_world(worlds, WorldFiles.name_of(career, id), _table(airports[id]))
+	var daily: Dictionary = _table(data.get("daily"))
+	_take_world(worlds, WorldFiles.DAILY, daily)
+	daily["begun"] = worlds.has(WorldFiles.DAILY)
+	data["worlds"] = worlds
+	data["version"] = 3
+	return data
+
+
+static func _take_world(worlds: Dictionary, name: String, entry: Dictionary) -> void:
+	var text: String = str(entry.get("world", ""))
+	entry.erase("world")
+	if not text.is_empty():
+		worlds[name] = text
+
+
+static func _table(value: Variant) -> Dictionary:
+	if value is Dictionary:
+		var table: Dictionary = value
+		return table
+	return {}
 
 
 static func _empty_shelf() -> Array:

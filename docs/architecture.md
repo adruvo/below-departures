@@ -20,6 +20,9 @@ src/ui                         panels, pages, menus, theme
 src/autoload, src/core, src/data, src/platform      settings, save files, input, Steam
 ```
 
+`tools/check_layers.py` holds the layers of the Godot side and the length of files. What is not in order yet stands in
+`tools/layer_debts.txt`: a debt may shrink, never grow, and who pays one takes it off the list.
+
 Dependencies go upwards in this picture and never back: `sim` knows nobody, `src/airport` knows
 `SimWorld`, views know `Airport`. `src/data` and `src/platform` are plain classes that know no node.
 
@@ -77,11 +80,15 @@ hall leads to, as long as it lies in the same pier, else the one of the timetabl
 **Events and motions.** Events matter to the books (delivered, lost, plane left, day ended). Motions
 matter only to eyes and ears (a bag was read, an arm pushed) and carry a cell and a kind.
 
-**Saves.** `save_text` holds the whole world with a version and a fingerprint of the content.
-Saves from before the floors of milestone 2 keep the career: `old_save` pays the old machine back and
-starts at the night before the saved day. A replay is the seed and the list of commands; tests and bug reports
-use it, and the board of the schedule: `daily::judge` plays the day of a stranger again and says what was in
-the till.
+**Saves.** A save holds the whole airport with a version. `save_check` looks at everything a day is reckoned with
+before anything is built, and `audit` counts the bags afterwards: a file is refused with a reason (`LoadError`) or
+it can be played. Saves from before the floors of milestone 2 keep the career: `old_save` pays the old machine back
+and starts at the night before the saved day.
+
+**Orders.** The save keeps every order since the last morning (`Logged`). The first day begins at an empty hall, so
+there they are a whole replay: the board of the schedule uses it, `daily::judge` plays the day of a stranger again and
+says what was in the till. On later days they go with the file of the morning, which the game keeps beside the save:
+`cargo run --release -p prover --example evenings` plays such a pair again and tells about the evening.
 
 **The building.** The airport file has `tunnels` (roads only a cart crosses), `low` (ceilings nothing tall fits
 under) and `power` (what the fuse holds, `fuse`). A work can take one of them away: `Layout` is altered when it is
@@ -92,7 +99,64 @@ built and again after loading (`alter_building`). Works with the same `choice` e
 
 `SimWorld` in `native/bridge` takes and returns dictionaries and packed arrays. Plain serde types
 cross the border through `convert.rs`. A rule in there is in the wrong crate. `Jury` plays plans of strangers
-in a thread of its own.
+in a thread of its own, `Scribe` writes saves in another one.
+
+A panic in a step or an order is caught (`guard`). The world is half changed then, so nothing moves in it any more and
+nobody can save it; `failure` says why. `Airport.broke_down` tells the game, which stops and offers the last save.
+
+## What a screen may use
+
+*Agreed, not built. Today panels still ask `airport.sim` and take dictionaries apart. The foundation keeps the bridge able to
+fill these models, the interface is written against them, and `tools/layer_debts.txt` shrinks as panels move over.*
+
+A screen gets a `Port` and nothing else: `port.read` (what is), `port.orders` (what can be done) and `port.open(page)`.
+A read model is a small typed class in `src/airport/read` with fields and no methods that change anything. Whoever holds one
+holds a picture of one moment. Things are named by their id from the content (`flight: StringName`), never by their place in a file.
+
+| Model | Holds | Changes |
+| --- | --- | --- |
+| `ClockNow` | day, minutes, is_day, ticks to the next thing that needs somebody | with every step |
+| `TillNow` | money, earned and spent today, energy, stamps, endless, streak | with a sale, an order, a day |
+| `FlightNow` (list) | id, plate, to, hall, gate or the gates it may get, phase, opens, closes, loaded, planned, lost, why the gate is fixed | one row at a time |
+| `PartNow` | cell, kind, config as a typed rule, bags a minute, share of a day, fault, price to sell | while a panel is open |
+| `RuleNow` | what a diverter or an exit asks: flights, gates, natures, first or last, with the words made elsewhere | with an edit |
+| `FaultNow` (list) | cause, cell, flights it hits, since when, the repair that fits | twice a second |
+| `IncidentNow` (list) | id, words, icon, from, until, place, choices with their price and whether they can be paid, time left to decide | when one begins, ends or is answered |
+| `ContractNow` (list) | id, flights, goals with how far each is, reward, signed, met | at night, and goals with the day |
+| `NightNow` | report, tip, offers, unlock groups with price and reason, works, land, pages that are due | once a night |
+| `MachineNow` | undo and redo possible, tiles, help offered | with an edit |
+| `ScenarioNow` | what the ruleset allows: orders, parts for sale, money without end, days, what is scored | never while it is open |
+| `RunNow` | score so far, lives, best of others | with a day |
+
+`Airport.changed(what: StringName)` says which model is out of date (`till`, `flights`, `faults`, ...). A panel asks again then,
+never in every frame; only `ClockNow` is written each frame, into the same object. `FlightNow` has a `stamp` that changes with its
+content, so a board touches only the rows that did.
+
+Orders are built in `src/airport/orders.gd` and nowhere else. Each gives a `Refusal` (`&""` when it is fine) and has a twin that only
+asks: `can_...`. Those of today: `build(edit)`, `configure(cell, rule)`, `move_flight(flight, gate)`, `sign_contract(contract)`,
+`unlock(group)`, `buy_land(parcel)`, `build_work(work)`, `paint(livery)`, `pack(gift)`, `take(gift)`, `ask_for_help()`, `stay_open()`, `open_day()`,
+`undo()`, `redo()`. New with incidents: `decide(incident, choice)`, for a telephone call, a wish and a page of a story as well. Which of them exist
+in a mode is asked of the ruleset (`not_here`), a screen hides the button when `ScenarioNow` says so and decides nothing itself.
+
+## The files of a player
+
+| File | What |
+| --- | --- |
+| `save.json` | the profile: careers, days, medals, blueprints, seen hints. Small, `SaveMigrations` has its versions |
+| `save_worlds/0_puddleton.json` | one airport of the first career, the text of the simulation |
+| `save_worlds/0_puddleton.morning` | the same when its day began, for reports |
+| `save_worlds/daily.json` | the schedule that was begun |
+| `.bak`, `.tmp` | the text before this one; one that is being written |
+| `.old1`, `.corrupt`, `.newer`, `.older` | put aside, never thrown away: an airport nobody could read, a broken profile, one of a newer game, one from before an update |
+
+`Save` (autoload) hands the airport to `Scribe`: only the copy is made in the frame, the text and the disk have a thread.
+A new text goes beside the old one, is read back and then takes its place.
+
+What is reached stays reached: `SaveProfile.store_airport` never takes back a goal, a medal or a star. An airport that cannot
+be opened is not started again by itself. `Career.open_current` tries the copy before it, unless the newest one belongs to a
+newer version of the game, and else gives null; `Rescue` asks the player. Without a profile it is put together
+from what the airports say about themselves. A profile of a newer game waits as `.newer` with its airports and comes back
+with the update.
 
 ## The picture
 
@@ -123,6 +187,10 @@ in a thread of its own.
   machines in view, the crowd is counted once per step.
 - Models carry their material number in UV2, so all machines share one material and all bags another
   (`surface.gdshaderinc`, list in `art/blender/kit.py`).
+- `Errands` (`AirportView.errands`) runs what the start and the end of a day leave to do, one errand per frame:
+  the picture of the machine, the furniture, the board, the first page of the night. A page builds itself in `_steps`,
+  one per frame, before it fades in. Whatever is new at these two moments goes there as well, not into the frame of the
+  event.
 - `AirportLook` reads `content/looks/<airport>.json`: walls, pillars, lamps, what stands around, the
   landscape, colours and values for the shaders of floor, ground and sky, light and weather. No view
   names a wall or a lamp itself. A model `alpine/lamp` is `lamp` in `alpine.glb`, so that an airport
@@ -132,6 +200,8 @@ in a thread of its own.
   one comes twice and never near its twin, then small groups of `decor`, only along walls, open edges and
   beside pillars. While a tool is in the hand all of it sinks into the floor (`step_aside`, called by
   `BuildView`) and the floor puts a striped rim around pillars: what still stands is really in the way.
+  After the first picture the search is spread over frames (`furnish(true)`), and `furnished` tells `CrewView`
+  where people can walk.
   An island with a place of its own (`at`) goes there first: that composes the picture of the first day. Zones on the
   floor, warm grates and, until something is built, the way of the first belt (`FirstWay`) stay free. They
   mean nothing to the rules. A thing goes when a part needs its fields, new ones come between days.
@@ -289,8 +359,8 @@ it), `SignalDesk` (distances, one gong at a time) and `SoundBook`, which reads t
 `SaveStore` writes JSON to a temporary file, reads it back, keeps the old file as backup and renames.
 A broken file is set aside and the backup used; a file of a newer version is never overwritten.
 `SaveMigrations` upgrades old versions step by step. `SaveProfile` is the only place that knows the
-keys: airports with their world text, day, medals; blueprints; seen hints. Since version 2 there are three
-careers: the one that is played lies open, the others wait on the "shelf" in the same shape.
+keys: airports with day and medals; blueprints; seen hints. Since version 2 there are three careers: the one that is
+played lies open, the others wait on the "shelf" in the same shape. Since version 3 every airport has a file of its own.
 
 ## Platform
 
@@ -302,7 +372,8 @@ played and says which `Achievement` it earned; it asks the rules and decides non
 ## Tools in the game
 
 `DevTools` attaches a script from `tools/` when the game starts with `-- --autoplay`, `--shot`,
-`--thumbnails`, `--film`, `--sound-film`, `--sound-cost` or `--bench`. Exports do not contain the folder.
+`--thumbnails`, `--film`, `--sound-film`, `--sound-cost`, `--bench` or `--moments`. Exports do not contain the
+folder.
 
 ## Models from scripts
 
