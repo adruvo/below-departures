@@ -9,8 +9,10 @@ signal judged(rows: Array[Dictionary], refused: int, is_over: bool)
 ## Lines on a page, and the one of the player below them.
 const MOST_ROWS: int = 10
 
+## The airport of that day, only read.
+var sim: SimWorld
+
 var _date: int
-var _sim: SimWorld
 var _jury: Jury = Jury.new()
 var _waiting: Array[Dictionary] = []
 var _good: Array[Dictionary] = []
@@ -21,7 +23,7 @@ var _is_busy: bool = false
 static func create(date: int) -> DailyJury:
 	var jury: DailyJury = DailyJury.new()
 	jury._date = date
-	jury._sim = Airport.content_of(Airport.daily_id(date))
+	jury.sim = Airport.content_of(Airport.daily_id(date))
 	return jury
 
 
@@ -57,5 +59,5 @@ func _next() -> void:
 	judged.emit(_good, _refused, _waiting.is_empty())
 	if not _waiting.is_empty():
 		var plan: PackedByteArray = _waiting[0]["plan"]
-		_jury.hear(_sim, _date, plan)
+		_jury.hear(sim, "daily", _date, plan)
 		_is_busy = true

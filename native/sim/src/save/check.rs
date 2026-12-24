@@ -3,7 +3,7 @@
 
 use std::collections::BTreeSet;
 
-use crate::campaign::{Books, Mode};
+use crate::campaign::Books;
 use crate::content::Content;
 use crate::endless::MOST_GROWTH;
 use crate::fuse::DARK_TICKS;
@@ -30,12 +30,14 @@ fn must(holds: bool, what: &'static str) -> Checked {
 impl Save {
     pub(super) fn check(&mut self, content: &Content) -> Checked {
         let airport = &content.airport;
+        let play = &content.play;
+        must(self.scenario == play.scenario && self.deal == play.deal, "scenario")?;
         must(self.queues.len() == airport.sources.len(), "queues")?;
         self.check_refs(content)?;
         self.check_time(content)?;
         self.check_bags()?;
         must(self.parts.iter().all(|part| part.spec.accepts(&part.spec.config)), "parts")?;
-        self.books.check(content)
+        self.books.check()
     }
 
     /// Everything it speaks of is there.
@@ -92,13 +94,7 @@ impl Save {
 }
 
 impl Books {
-    fn check(&self, content: &Content) -> Checked {
-        let airport = &content.airport;
-        let is_its_day = match self.mode {
-            Mode::Daily { date } => airport.date == Some(date),
-            Mode::Career | Mode::Guest => airport.date.is_none(),
-        };
-        must(is_its_day, "mode")?;
+    fn check(&self) -> Checked {
         must((1..=MOST).contains(&self.day), "day")?;
         must(self.growth <= MOST_GROWTH, "growth")?;
         let groups: BTreeSet<usize> = self.groups.iter().copied().collect();

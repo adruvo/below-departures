@@ -14,7 +14,6 @@ pub mod campaign;
 pub mod cause;
 pub mod command;
 pub mod content;
-pub mod daily;
 mod day;
 mod desks;
 pub mod edit;
@@ -44,6 +43,7 @@ pub mod ring;
 pub mod rng;
 pub mod rule;
 pub mod save;
+pub mod scenario;
 pub mod shape;
 pub mod share;
 pub mod snapshot;
@@ -56,6 +56,9 @@ pub mod world;
 pub use command::{Command, CommandError};
 pub use event::Event;
 pub use world::World;
+
+/// Raised whenever the same orders give another day. A test with recorded days asks for it.
+pub const RULES: u32 = 1;
 
 pub fn version() -> &'static str {
     env!("CARGO_PKG_VERSION")

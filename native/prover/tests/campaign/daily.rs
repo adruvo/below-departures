@@ -4,8 +4,8 @@
 use std::thread;
 
 use prover::bot::{self, Mind};
-use sim::daily;
 use sim::report::Report;
+use sim::scenario::{daily, judge};
 use sim::world::World;
 
 use crate::content;
@@ -44,7 +44,7 @@ fn play(date: u32) -> Played {
     bot::prepare(&mut world, None, Mind::Open);
     bot::run_day(&mut world);
     // Others take this score only when they can play it again.
-    assert_eq!(daily::judge(&content, date, &world.plan_of_day()), Some(world.books.money));
+    assert_eq!(judge(&content, "daily", date.into(), &world.plan()), Some(vec![world.books.money]));
     let report = world.report().expect("the day is over").clone();
     let (till, idle) = (world.books.money, idle.books.money);
     Played { airport: airport.clone(), purse, till, idle, report }

@@ -1,0 +1,27 @@
+{
+  "career": {"orders": ["edit", "open_day"], "sells_by_day": true},
+  "guest": {"orders": ["edit", "open_day"], "sells_by_day": true},
+  "daily": {"orders": ["edit", "open_day"], "sells_by_day": false, "days": 1},
+  "board": {
+    "orders": ["edit", "configure", "undo", "redo", "open_day"],
+    "sells_by_day": true,
+    "days": 1,
+    "scores": ["price", "room", "time"]
+  },
+  "relief_monday": {
+    "orders": ["edit", "configure", "undo", "redo", "move_flight", "open_day"],
+    "sells_by_day": true,
+    "days": 1,
+    "scores": ["bags"],
+    "changes": [
+      {"do": "sign", "contracts": ["first_light", "mail_run"]},
+      {"do": "empty_hall"},
+      {"do": "free_land"},
+      {"do": "all_parts"},
+      {"do": "price", "parts": ["belt", "reader", "diverter", "splitter", "crossing"], "percent": 0},
+      {"do": "most", "part": "fast_belt", "count": 4},
+      {"do": "most", "part": "store", "count": 0},
+      {"do": "close", "areas": [[0, 12, 44, 8]]}
+    ]
+  }
+}

@@ -33,10 +33,7 @@ pub fn file(path: &str) -> String {
 }
 
 pub fn content(airport: &str) -> Arc<Content> {
-    let airport = file(&format!("airports/{airport}.json"));
-    let [parts, bags, airlines] = ["parts.json", "bags.json", "airlines.json"].map(file);
-    let content = Content::parse(&parts, &bags, &airlines, &airport);
-    Arc::new(content.expect("content is valid"))
+    Arc::new(Content::read(airport, file).expect("content is valid"))
 }
 
 impl Start {

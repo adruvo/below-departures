@@ -39,10 +39,15 @@ fn middle_of_a_day() -> World {
 
 /// The airport after somebody has worked on its file.
 fn content(airport: &str, change: impl Fn(&mut Value)) -> Arc<Content> {
-    let mut map = serde_json::from_str(&file(&format!("airports/{airport}.json"))).unwrap();
-    change(&mut map);
-    let [parts, bags, airlines] = ["parts.json", "bags.json", "airlines.json"].map(file);
-    Arc::new(Content::parse(&parts, &bags, &airlines, &map.to_string()).expect("it is valid"))
+    let read = |path: &str| {
+        if !path.starts_with("airports/") {
+            return file(path);
+        }
+        let mut map = serde_json::from_str(&file(path)).unwrap();
+        change(&mut map);
+        map.to_string()
+    };
+    Arc::new(Content::read(airport, read).expect("it is valid"))
 }
 
 /// Everything a number is kept for, in words.

@@ -35,22 +35,8 @@ pub struct Signed {
     pub missed: u8,
 }
 
-/// What an airport is opened for.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(tag = "is", rename_all = "snake_case")]
-pub enum Mode {
-    #[default]
-    Career,
-    /// The one schedule of a date, the same for everybody.
-    Daily { date: u32 },
-    /// Somebody else built it.
-    Guest,
-}
-
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Books {
-    #[serde(default)]
-    pub mode: Mode,
     /// The day that runs or comes next, from 1.
     pub day: u32,
     pub money: u32,
@@ -101,7 +87,6 @@ impl Books {
     pub fn new(content: &Content) -> Self {
         let airport = &content.airport;
         Self {
-            mode: airport.date.map_or(Mode::Career, |date| Mode::Daily { date }),
             day: 1,
             money: airport.money,
             stamps: 0,
@@ -149,7 +134,7 @@ impl Books {
 
     pub(crate) fn check_help(&self, content: &Content) -> Result<(), CommandError> {
         let is_poor = self.money < Self::poverty_line(content);
-        if self.mode == Mode::Career && is_poor { Ok(()) } else { Err(CommandError::NotOffered) }
+        if is_poor { Ok(()) } else { Err(CommandError::NotOffered) }
     }
 
     pub(crate) fn take_help(&mut self, content: &Content) {
@@ -169,10 +154,11 @@ impl Books {
     }
 
     /// Books one bag that left.
-    pub fn digest(&mut self, content: &Content, event: &Event) {
+    pub fn digest(&mut self, content: &Content, event: &Event, now: u32) {
         match event {
             Event::Delivered { .. } => {
                 self.today.delivered += 1;
+                self.today.last = now;
                 self.today.income += content.airport.fee;
                 self.money += content.airport.fee;
             }
@@ -254,6 +240,7 @@ impl Books {
             on_time,
             compact,
             energy,
+            last: today.last,
             medals: earned,
             levels,
             goal_reached,

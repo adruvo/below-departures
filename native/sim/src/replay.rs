@@ -17,6 +17,8 @@ pub struct Logged {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Replay {
     pub airport: String,
+    /// See [`Content::edition`].
+    pub edition: u32,
     pub seed: u64,
     pub commands: Vec<Logged>,
     /// Tick the recording ends at.
@@ -73,6 +75,7 @@ impl World {
     pub fn replay(&self) -> Replay {
         Replay {
             airport: self.content.airport.id.clone(),
+            edition: self.content.edition(),
             seed: self.seed,
             commands: self.log.clone(),
             end: self.clock,

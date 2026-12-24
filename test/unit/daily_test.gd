@@ -36,8 +36,8 @@ func _texts(page: DailyScreen) -> Array:
 func test_only_scores_that_somebody_earned_are_on_the_board() -> void:
 	var airport: Airport = _played()
 	var till: int = Fields.whole(airport.sim.books(), "money")
-	var plan: PackedByteArray = airport.sim.plan_of_day()
-	var board: String = Session.board_of(DATE)
+	var plan: PackedByteArray = airport.sim.plan()
+	var board: String = Session.board_of(DATE, airport.sim)
 	_backend.submit_score(board, till + 1000000, plan)
 	_backend.submit_score(board, till + 500, PackedByteArray([1, 2, 3]))
 	_backend.submit_score(board, till + 1, PackedByteArray())
@@ -62,7 +62,7 @@ func test_a_page_ends_after_ten_lines_and_the_own_one() -> void:
 	var rows: Array[Dictionary] = []
 	for index: int in 14:
 		var row: Dictionary = {"rank": index + 1, "name": "x", "score": till, "is_me": index == 12}
-		row["plan"] = airport.sim.plan_of_day()
+		row["plan"] = airport.sim.plan()
 		rows.append(row)
 	rows[3]["score"] = till + 5
 	var jury: DailyJury = auto_free(DailyJury.create(DATE))
