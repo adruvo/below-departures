@@ -159,7 +159,7 @@ impl SimWorld {
             books.stamps as i32,
             met as i32,
             books.day as i32,
-            i32::from(books.endless),
+            i32::from(books.endless.is_on),
             books.parts.len() as i32,
         ]
         .into_iter()
