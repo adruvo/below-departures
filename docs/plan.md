@@ -84,6 +84,9 @@ Added since:
   shine over everything else from afar
 - tips stay at the airport that first needs them
 - no plan is called wrong before a day on which it loses nothing (`quiet.rs`)
+- 35 achievements, none that can be missed for good (`src/game/feats.gd`)
+- the Steam page: texts, survey, capsules, badges, screenshots, trailer, short cut, film of the demo and loops, all
+  made by scripts (`store/README.md`); the steps of the owner (`release.md`)
 
 ## Milestone 3: a game that lasts
 
@@ -102,8 +105,9 @@ Added since:
 - The stress bench with 63,705 bags is above its 8 ms: 8.4 and 9.4 ms at the 99th percentile. The busiest
   days of Meridian keep the budget at 1440p, 6.6 to 7.6 ms (testing.md).
 - Steam overlay, achievements and cloud with an own app id; `tools\steam_check.cmd` with this build.
-- Sound has been checked by levels and spectrum only. Nobody has listened to a whole day yet.
+- Sound has been checked by levels and spectrum only. Nobody has listened to a whole day yet, nor to the trailer.
+- Texts and pictures of the store page have been seen by nobody outside; the Slovak ones need a native reader.
 
 ## Needs the owner
 
-- Steamworks app, fee, store page, price
+- Steamworks app, fee, store page, price: every step in [release.md](release.md)

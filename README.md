@@ -12,9 +12,9 @@ The rules run in Rust, the picture and the controls in Godot 4.7.2.
 
 ## Status
 
-In development. Playable from start to end: the first airport, Puddleton Regional, and the opening
-day of the second one, Alpine Halt. [docs/plan.md](docs/plan.md) lists everything that is still
-missing before version 1.0.
+In development. All eight airports are playable from the first day to the goal, with an endless mode, a
+schedule of the day and a demo. Only bots and the developer have played it so far.
+[docs/plan.md](docs/plan.md) lists everything that is still missing before version 1.0.
 
 ## Build and run
 
@@ -48,7 +48,8 @@ On Linux `sh tools/build_native.sh` builds the simulation; the other steps are i
 | `content/` | airports, flights, contracts, parts and bags as JSON |
 | `src/` | picture, sound, controls, menus |
 | `art/` | scripts that build every model, symbol and sound |
-| `docs/` | [design](docs/gdd.md), [architecture](docs/architecture.md), [decisions](docs/architecture-decisions.md), [testing](docs/testing.md), [release](docs/release.md), [plan](docs/plan.md) |
+| `store/` | scripts for every picture and film of the Steam page, see [store/README.md](store/README.md) |
+| `docs/` | [design](docs/gdd.md), [architecture](docs/architecture.md), [decisions](docs/architecture-decisions.md), [testing](docs/testing.md), [release](docs/release.md), [store page](docs/store-page.md), [plan](docs/plan.md) |
 
 ## Third party
 
