@@ -79,6 +79,10 @@ States on a bag. Every signal colour has one meaning:
 | late overlay | ALARM red, bag 35% larger |
 | hurry overlay | warm white, bag 35% larger |
 
+The flow is the brightest thing in every picture. The global `overview` runs from 0 (camera nearer than
+24 fields) to 1 (62 and more, `AirportView`). With it bags grow a little wider and higher, the lids shine
+in the color of their flight, and floor, machines and furniture keep 70% of their light.
+
 Red belongs to the bag that will really miss its plane: the simulation compares the way to the gate on
 the quickest belt with the time left (`FLAG_LATE` in `native/sim/src/snapshot.rs`). Its neighbours on the same
 flight that still make it stay calm.
@@ -140,8 +144,8 @@ ALARM red, what went wrong in the books is `negative()`.
 
 ## Colour-blind safety of bags and tags
 
-What carries a flight, by distance (`BagView.REACH`: close under 30, mid under 140, far beyond;
-24 and 60 when more than 2,500 bags are shown):
+What carries a flight, by distance (`BagView.REACH`: close under 30, mid under 58, far beyond;
+24 and 50 when more than 2,500 bags are shown):
 
 - close and mid models: coloured strap plus a tag with the flight symbol in black or white ink
   (luminance above 0.17 gets black ink);
@@ -202,7 +206,8 @@ Owned by `src/game/view/day_light.gd`; one `WorldEnvironment` built in code, no 
   colour 333d57 at night to ccd6e0 by day. Fog lies upstairs, the pit stays clear.
 - Pit lamps (`lamp_view.gd`, `pit_light.gdshaderinc`, decision 10): not engine lights. A lamp every
   8 tiles at height 3.5 on a short cord, a light cone 3.1 wide, pool and fill strengths per airport
-  (night, noon), lamps over unbought land at 12%. Fittings hide when the camera is nearer than 40.
+  (night, noon), lamps over unbought land at 12%. Fittings show at dusk and at night, and hide when the
+  camera is nearer than 40: by day they were white spots over the bags.
 - Apron masts: real `SpotLight3D` per stand, ffedcc, range 17, angle 44, energy 9 at night, off by day.
 - Emissive: lamp material colour x (1.6 + 7 x flash) with a flash that decays at 5 per second when a
   machine acts; windows ffd499-ish x 1.5 at night; screens with scan lines.
@@ -316,8 +321,11 @@ What the floor asks must be read on the first evening, before anything is built.
   only dark strip across a pale floor: nobody takes it for floor. A belt over it is refused in red.
 - Express carts: a white rail on bows. All rails set their bows on the same lines, 6 fields apart, and one bow
   stands for every rail within 2.4 fields of it. A bow for each rail made a fence that hid the belts below.
+  Rails that run beside each other are a bundle (`RailView`): from afar only the longest is drawn, half as
+  wide and at 30%, its bows at 14%. Around a riding cart, 2.5 fields and 5 more to fade, and under the
+  pointer a rail is whole. Rule plates with words are dark, so that only flights have a color.
 - **Pipes** (`DuctView`): a bundle every nine fields and striped bars along the rim. They fade to a tenth while a
-  part is in the hand.
+  part is in the hand, and to a quarter from 45 fields away.
 - **Fuse**: the gauge at the top has a groove that fills while the wires heat. When it goes, the lamps are out,
   belts stand and red lamps glow along the walls, for eight seconds; the picture itself never moves or flashes.
 

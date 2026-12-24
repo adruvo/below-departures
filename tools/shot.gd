@@ -103,8 +103,14 @@ func _run() -> void:
 	get_viewport().get_texture().get_image().save_png(argument)
 	print(
 		(
-			"%s: %d bags on screen, %d below, second %d"
-			% [argument, view.shown_bags(), airport.sim.bag_count(), int(airport.now())]
+			"%s: %d bags on screen, %d below, second %d, from %d fields away"
+			% [
+				argument,
+				view.shown_bags(),
+				airport.sim.bag_count(),
+				int(airport.now()),
+				int(view.rig.current_distance())
+			]
 		)
 	)
 	get_tree().quit()

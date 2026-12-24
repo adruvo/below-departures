@@ -13,6 +13,10 @@ signal came_to_a_stop
 ## Between these distances of the camera models lose their details.
 const NEAR_DETAIL: float = 60.0
 const FAR_DETAIL: float = 220.0
+## Between these the picture turns from the work at one machine to the overview: bags grow brighter,
+## everything that hangs above them steps back.
+const NEAR_WORK: float = 24.0
+const OVERVIEW: float = 62.0
 ## What the first look shows beside the machine: apron above the gates, and floor to build on.
 const GATES_ABOVE: float = 1.0
 const SMALLEST_VIEW: Vector2 = Vector2(20.0, 11.0)
@@ -20,6 +24,8 @@ const SMALLEST_VIEW: Vector2 = Vector2(20.0, 11.0)
 const FIRST_VIEW: Vector2 = Vector2(38.0, 22.0)
 ## From the south, or from the east when the machine lies along the west wall.
 const START_YAW: float = 15.0
+## No airport opens further away: from here the symbols on the bags can still be told apart.
+const START_FARTHEST: float = 90.0
 const SIDE_YAW: float = 64.0
 ## How fast one floor fades and the other comes up, in shares per second.
 const FLOOR_SPEED: float = 4.0
@@ -171,6 +177,7 @@ func advance(delta: float) -> void:
 	works.move(seconds)
 	tunnels.move(seconds)
 	keepers.move(seconds)
+	keepers.rails.seek(delta)
 	var tempo: float = 1.0 if delta <= 0.0 else seconds / delta
 	_weather.move(tempo)
 	trouble.move(seconds, tempo, rig.current_distance(), floor)
@@ -187,7 +194,11 @@ func advance(delta: float) -> void:
 	jams.follow(delta)
 	faults.follow(delta)
 	floating.follow(rig.camera, rig.current_distance(), _floating_groups(), delta)
+	RenderingServer.global_shader_parameter_set(
+		&"overview", smoothstep(NEAR_WORK, OVERVIEW, rig.current_distance())
+	)
 	_light.follow(rig.current_distance())
+	ducts.follow(rig.current_distance())
 	_set_detail(rig.current_distance())
 	_fade_floors(delta)
 	_light.show_hour(airport.clock_minutes() / 60.0 if airport.is_day() else 22.5)
@@ -293,6 +304,7 @@ func look_at_machine() -> void:
 	if Fields.whole(airport.sim.books(), "day") <= 1:
 		area = area.intersection(_first_view(way))
 	rig.frame(area.grow(1.0), [START_YAW, SIDE_YAW])
+	rig.come_closer(START_FARTHEST)
 
 
 ## On the first day the eye belongs to one belt, not to the whole hall.

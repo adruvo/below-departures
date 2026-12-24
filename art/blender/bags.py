@@ -373,7 +373,7 @@ def mid_models():
 
 
 def far(name, size, extra=()):
-    """The same outline from above in a few faces. The tag covers the top."""
+    """The same outline from above in a few faces. The color and the symbol of the flight cover the top."""
     m = Model(f"{name}_far", PAINTS)
     m.box((0, 0, size[2] / 2 + 0.01), size, COAT, "shell", 0.04)
     lid(m, size)
@@ -384,6 +384,8 @@ def far(name, size, extra=()):
 
 def lid(m, size, share=0.74):
     m.box((0, 0, size[2] + 0.012), (size[0] * share, size[1] * 0.8, 0.02), FLIGHT, "paint", 0)
+    side = min(size[0] * share, size[1] * 0.8)
+    m.plate((0, 0, size[2] + 0.024), (side, side))
 
 
 def far_models():

@@ -161,7 +161,7 @@ func _on_dismissed() -> void:
 func _on_event(event: Dictionary) -> void:
 	if str(event["type"]) == "special_bag":
 		var lesson: String = "bag_" + str(event["bag"])
-		if not SaveProfile.has_seen_hint(Save.data, lesson):
+		if _is_new(lesson):
 			_lessons[lesson] = Fields.cell(event)
 
 
@@ -198,10 +198,14 @@ func _look_for_tip() -> void:
 		"jam",
 		"leftovers"
 	]:
-		if not SaveProfile.has_seen_hint(Save.data, tip) and _is_useful(tip):
+		if _is_new(tip) and _is_useful(tip):
 			_tip = tip
 			_hud.hint.show_hint("TIP_" + tip.to_upper(), null, false)
 			return
+
+
+func _is_new(tip: String) -> bool:
+	return TipHome.is_open(tip, _airport.id) and not SaveProfile.has_seen_hint(Save.data, tip)
 
 
 func _is_useful(tip: String) -> bool:

@@ -5,10 +5,12 @@ use crate::table::{Table, at, bare, belts, flight, to_flight};
 use sim::cause::Cause;
 use sim::content::{Content, Opening, Transfer};
 use sim::event::Event;
+use sim::geometry::Window;
 use sim::grid::{Area, Cell, Dir};
 use sim::part::{Config, PartKind, PartSpec};
 use sim::planner;
 use sim::rule::Rule;
+use sim::snapshot::{Look, Snapshot};
 use sim::tip::Tip;
 use sim::units::TICKS_PER_SECOND;
 use sim::world::World;
@@ -142,6 +144,28 @@ fn a_cart_carries_bags_over_everything() {
     table.open();
     table.run_day();
     assert_eq!((table.delivered("PH"), table.delivered("GG"), table.lost()), (26, 24, vec![]));
+}
+
+#[test]
+fn the_picture_knows_how_far_each_cart_has_come() {
+    let mut table = cart_table();
+    table.open();
+    let mut snapshot = Snapshot::default();
+    let mut ways = Vec::new();
+    for _ in 0..200 * TICKS_PER_SECOND {
+        table.run(1);
+        snapshot.build(&table.world, &Look::default(), Window::EVERYTHING);
+        if let [x, y, now, was, ..] = snapshot.riders[..] {
+            assert_eq!((x, y), (3.0, 5.0));
+            ways.push((was, now));
+        }
+        if ways.len() == 20 {
+            break;
+        }
+    }
+    assert!(ways.len() == 20, "{} looks at a cart", ways.len());
+    assert!(ways.iter().all(|(was, now)| 0.0 <= *was && was <= now && *now <= 1.0));
+    assert!(ways.windows(2).all(|pair| pair[0].1 == pair[1].0), "no step is left out");
 }
 
 #[test]

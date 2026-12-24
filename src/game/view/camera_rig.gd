@@ -73,6 +73,13 @@ func _distance_for(area: Rect2, side: float) -> float:
 	return far
 
 
+## No further away than this. What is near the gates stays in the picture.
+func come_closer(most: float) -> void:
+	if distance > most:
+		target.z *= most / distance
+		distance = most
+
+
 ## Jumps to the target without a glide.
 func cut() -> void:
 	_now_target = target
@@ -112,6 +119,11 @@ func current_distance() -> float:
 ## Point on the floor that is on show, under a position on the screen.
 func floor_point(screen: Vector2) -> Vector3:
 	return _point_at(screen, _now_target.y)
+
+
+## The same `above` the floor on show, for things that hang there.
+func point_above(screen: Vector2, above: float) -> Vector3:
+	return _point_at(screen, _now_target.y + above)
 
 
 ## Looks at the ground at this height from now on.

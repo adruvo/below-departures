@@ -56,6 +56,7 @@ impl Snapshot {
     /// The carts themselves, seen or not: there are few.
     pub(super) fn add_carts(&mut self, world: &World) {
         self.carts.clear();
+        self.riders.clear();
         for id in &world.network.keepers {
             let part = world.layout.part(*id);
             let is_there = match part.spec.kind {
@@ -71,6 +72,9 @@ impl Snapshot {
             for cart in &part.node.carts {
                 let (now, was) = (way.pose(cart.gone), way.pose(cart.gone.saturating_sub(1)));
                 push(&mut self.carts, now, was, [1.0; 3], 0.0);
+                let (x, y) = (f32::from(part.spec.cell.x), f32::from(part.spec.cell.y));
+                let share = [cart.gone, cart.gone.saturating_sub(1)].map(|gone| way.share(gone));
+                self.riders.extend([x, y, share[0], share[1]]);
             }
         }
         self.carts.close();
@@ -100,10 +104,15 @@ impl Way {
         Some(Self { from: local(spec, 1.0, 0.0, 0.0), to: middle(goal), trip })
     }
 
-    /// `gone` ticks after it left. It speeds up and slows down on the way.
+    /// How much of its way is behind it `gone` ticks after it left. It speeds up and slows down.
+    fn share(&self, gone: u32) -> f32 {
+        let share = (gone as f32 / self.trip).min(1.0);
+        share * share * (3.0 - 2.0 * share)
+    }
+
     fn pose(&self, gone: u32) -> Pose {
         let share = (gone as f32 / self.trip).min(1.0);
-        let eased = share * share * (3.0 - 2.0 * share);
+        let eased = self.share(gone);
         let lift = (share.min(1.0 - share) / DESCENT).clamp(0.0, 1.0);
         let (dx, dz) = (self.to.x - self.from.x, self.to.z - self.from.z);
         let way = (dx * dx + dz * dz).sqrt().max(1e-4);

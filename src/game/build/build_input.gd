@@ -155,6 +155,7 @@ func _point() -> void:
 	var at: Vector2 = viewport.get_visible_rect().size * 0.5
 	if InputHints.device == InputGlyphs.Device.KEYBOARD:
 		at = InputHints.pointer
+	_view.keepers.rails.pointer = _rig.point_above(at, RailView.HEIGHT)
 	var floor_at: Vector3 = _rig.floor_point(at)
 	var field: Vector2i = Vector2i(floori(floor_at.x), floori(floor_at.z))
 	_tool.point_at(Floors.on(_view.floor, field))

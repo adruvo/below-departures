@@ -1,7 +1,7 @@
 class_name KeeperView
 extends Node3D
 ## What moves around machines that keep bags: the cranes of the towers with their number boards,
-## and the express carts on their rails. The bags themselves are in the snapshot.
+## and the express carts. The bags themselves are in the snapshot.
 
 ## Numbers per tower in SimWorld.towers.
 const TOWER_ROW: int = 5
@@ -21,12 +21,6 @@ const FORK_SPEED: float = 3.4
 const BOARD: Vector3 = Vector3(1.83, 3.81, 0.68)
 const BOARD_TILT: float = -50.0
 const DIGITS: float = 0.42
-## Directions as the simulation names them.
-const DIRS: PackedStringArray = ["east", "south", "west", "north"]
-## A bow holds the rail every so many fields.
-const BOW_EVERY: float = 6.0
-## Bows closer to each other than this hide what runs below them. The second one is left out.
-const BOW_GAP: float = 2.4
 
 
 class Crane:
@@ -38,15 +32,16 @@ class Crane:
 	var place: int = 0
 
 
+var rails: RailView = RailView.new()
+
 var _floors: int = 1
 var _cranes: Dictionary[Vector2i, Crane] = {}
-var _rails: Node3D = Node3D.new()
 var _carts: MultiMesh
 
 
 func set_up(floors: int) -> void:
 	_floors = floors
-	add_child(_rails)
+	add_child(rails)
 	_carts = MultiMesh.new()
 	_carts.transform_format = MultiMesh.TRANSFORM_3D
 	_carts.use_colors = true
@@ -70,12 +65,13 @@ func rebuild(sim: SimWorld) -> void:
 	for index: int in range(0, towers.size(), TOWER_ROW):
 		var cell: Vector2i = Vector2i(towers[index], towers[index + 1])
 		_cranes[cell] = _build_crane(cell, towers[index + 2])
-	_build_rails(sim)
+	rails.rebuild(sim)
 
 
 ## Takes over the last snapshot.
 func refresh(sim: SimWorld) -> void:
 	BagView.fill(_carts, sim.cart_buffer(), sim.carts_shown())
+	rails.refresh(sim)
 	var towers: PackedInt32Array = sim.towers()
 	for index: int in range(0, towers.size(), TOWER_ROW):
 		var crane: Crane = _cranes.get(Vector2i(towers[index], towers[index + 1]))
@@ -126,70 +122,3 @@ func _piece(parent: Node3D, model: String, cell: Vector2i) -> MeshInstance3D:
 		node.set_instance_shader_parameter(&"home", Floors.level(cell))
 	parent.add_child(node)
 	return node
-
-
-func _build_rails(sim: SimWorld) -> void:
-	for old: Node in _rails.get_children():
-		old.queue_free()
-	var tiles: Array[Transform3D] = []
-	var bows: Array[Transform3D] = []
-	for start: Dictionary in sim.parts_of(PartCatalog.index_of("cart_start")):
-		var config: Variant = start.get("config")
-		if not config is Dictionary:
-			continue
-		var fields: Dictionary = config
-		var pair: Array = fields["partner"]
-		var goal_x: int = pair[0]
-		var goal_y: int = pair[1]
-		var way: Vector2i = _step(DIRS.find(str(start["dir"])))
-		var from: Vector3 = Floors.spot(Fields.cell(start) + way)
-		var to: Vector3 = Floors.spot(Vector2i(goal_x, goal_y))
-		var length: float = from.distance_to(to)
-		var along: Basis = Basis(Vector3.UP, atan2(from.z - to.z, to.x - from.x))
-		var count: int = ceili(length)
-		for index: int in count:
-			var place: Transform3D = Transform3D(along, from.lerp(to, index / float(count)))
-			tiles.append(place.scaled_local(Vector3(length / count, 1.0, 1.0)))
-		for spot: Vector3 in bow_spots(from, to):
-			var is_free: bool = bows.all(
-				func(bow: Transform3D) -> bool: return bow.origin.distance_to(spot) > BOW_GAP
-			)
-			if is_free:
-				bows.append(Transform3D(along, spot))
-	_many("cart_rail", tiles)
-	_many("cart_post", bows)
-
-
-## Where a rail wants to be held: at both ends, and wherever it crosses one of the lines that all
-## rails share, so that bows of rails side by side stand in a row.
-static func bow_spots(from: Vector3, to: Vector3) -> Array[Vector3]:
-	var spots: Array[Vector3] = [from, to]
-	var axis: int = (to - from).abs().max_axis_index()
-	var low: float = minf(from[axis], to[axis])
-	var high: float = maxf(from[axis], to[axis])
-	var line: float = ceilf(low / BOW_EVERY) * BOW_EVERY
-	while line < high:
-		var part: float = (line - from[axis]) / (to[axis] - from[axis])
-		if minf(line - low, high - line) > BOW_EVERY / 3.0:
-			spots.append(from.lerp(to, part))
-		line += BOW_EVERY
-	return spots
-
-
-func _many(model: String, places: Array[Transform3D]) -> void:
-	if places.is_empty():
-		return
-	var multimesh: MultiMesh = MultiMesh.new()
-	multimesh.transform_format = MultiMesh.TRANSFORM_3D
-	multimesh.mesh = ModelLibrary.mesh(ModelLibrary.MACHINES, model)
-	multimesh.instance_count = places.size()
-	for index: int in places.size():
-		multimesh.set_instance_transform(index, places[index])
-	var node: MultiMeshInstance3D = MultiMeshInstance3D.new()
-	node.multimesh = multimesh
-	node.material_override = Materials.machine()
-	_rails.add_child(node)
-
-
-static func _step(dir: int) -> Vector2i:
-	return [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP][dir]

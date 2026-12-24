@@ -183,6 +183,7 @@ in a thread of its own.
 - `TroubleView` shows where the trouble of the day is: sign at the gate, smoke, pickets. Fog belongs to
   `DayLight` and `WeatherView`, the football team to `CrowdView`. All of them ask `SimWorld.trouble()` and
   decide nothing. `TroubleText` has the words for the board.
+- `RailView` draws the rails of the carts. The shader gets where each cart is (`SimWorld.cart_riders`).
 - `KeeperView` draws what moves inside towers: cranes, the board with the number of bags, and the rails and
   carts of express carts. `DuctView` hangs the low ceiling of an airport over the fields of `low`.
 - A look with `pier` has one set of walls for every pier of that width, in the order of the list.
@@ -225,6 +226,7 @@ to contracts to unlocks. Whether the goal is new is written in the report by the
 from the profile: that may have been saved while the report was open. `Improvement` then shows the place
 that the tip of the report is about. The last contract of the last airport opens `EndingScreen` instead of the
 report, once: a mark beside the hints in the profile remembers it. `Onboarding` watches the airport and shows one hint at a time.
+`TipHome` knows the airport where each tip belongs; at a later one it never comes.
 
 ## Autoloads
 

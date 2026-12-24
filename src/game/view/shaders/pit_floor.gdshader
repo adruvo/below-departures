@@ -243,6 +243,7 @@ void fragment() {
 		rough = mix(rough, 0.45, iron.x);
 		glow = vec3(1.0, 0.2, 0.02) * iron.y * (0.95 + 0.15 * sin(view_time * 0.8 + floor(spot.x / 8.0)));
 	}
+	color = step_back(color);
 	turn_grey(color, glow);
 	Surface plain = Surface(color, vec3(0.0), rough, 0.0, 0.45);
 	EMISSION = glow + pit_shine(plain, at, vec3(0.0, 1.0, 0.0), mat3(INV_VIEW_MATRIX) * VIEW);

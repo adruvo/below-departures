@@ -7,6 +7,15 @@ global uniform float heat_share;
 // Per field, the upper floor below the lower one: the share of the day that a bag stood there, 0 to 1.
 global uniform sampler2D heat_map : filter_nearest, repeat_disable;
 global uniform vec2 floor_size;
+// 0 beside the machine, 1 with the whole hall in sight.
+global uniform float overview;
+
+// How much of its light a machine or a floor keeps in the overview. Bags keep all of theirs.
+const float BACKGROUND = 0.7;
+
+vec3 step_back(vec3 albedo) {
+	return albedo * mix(1.0, BACKGROUND, overview);
+}
 
 vec3 heat_color(float value) {
 	vec3 cold = mix(vec3(0.03, 0.16, 0.42), vec3(0.03, 0.55, 0.5), smoothstep(0.0, 0.3, value));

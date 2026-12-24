@@ -90,6 +90,7 @@ void fragment() {
 		float ink = texture(symbols, (vec2(7.0, 3.0) + UV) / vec2(8.0, 4.0)).a;
 		s.albedo = mix(COLOR.rgb, vec3(0.02), ink);
 	}
+	s.albedo = step_back(s.albedo);
 	turn_grey(s.albedo, s.emission);
 	if (kind == BELT) {
 		show_heat(s.albedo, s.emission, world);

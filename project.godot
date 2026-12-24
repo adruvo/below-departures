@@ -261,3 +261,7 @@ shown_floor={
 "type": "float",
 "value": 0.0
 }
+overview={
+"type": "float",
+"value": 0.0
+}

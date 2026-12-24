@@ -10,13 +10,17 @@ const EDGE: String = "duct_edge"
 const BAR_EVERY: int = 4
 ## Fields from north to south that one bundle stands for.
 const BUNDLE_EVERY: float = 9.0
-## How much of the ducts is gone while somebody builds below them.
+## How much of the ducts is gone while somebody builds below them, and with the whole hall in sight.
 const THIN: float = 0.88
+const THIN_FROM_AFAR: float = 0.72
 const FADE_SECONDS: float = 0.25
+## From here on they are only in the way.
+const FAR_AWAY: float = 45.0
 
 var _airport: Airport
 var _bundles: Array[MultiMeshInstance3D] = []
 var _is_aside: bool = false
+var _is_far: bool = false
 ## How many ceilings are low: one whose pipes have moved out is not.
 var _count: int = 0
 
@@ -49,10 +53,22 @@ func refresh() -> void:
 
 ## Lets the belts below be seen while a part is in the hand. The bars at the rim stay.
 func step_aside(is_aside: bool) -> void:
-	if is_aside == _is_aside or _bundles.is_empty():
+	if is_aside != _is_aside:
+		_is_aside = is_aside
+		_fade()
+
+
+## `distance` of the camera.
+func follow(distance: float) -> void:
+	if (distance > FAR_AWAY) != _is_far:
+		_is_far = not _is_far
+		_fade()
+
+
+func _fade() -> void:
+	if _bundles.is_empty():
 		return
-	_is_aside = is_aside
-	var goal: float = THIN if is_aside else 0.0
+	var goal: float = THIN if _is_aside else THIN_FROM_AFAR if _is_far else 0.0
 	var fade: Tween = create_tween().set_parallel().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	for bundle: MultiMeshInstance3D in _bundles:
 		fade.tween_property(bundle, "transparency", goal, FADE_SECONDS)

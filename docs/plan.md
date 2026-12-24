@@ -80,7 +80,9 @@ Added since:
 - decoration stands at the edges and sinks while somebody builds; pictograms in the build bar; signs in
   the world keep clear of each other, of panels and of the edge of the picture, tested in all airports
 
-- rails of carts side by side share their bows, so that the belts below them can be seen
+- rails of carts side by side are one thin bundle, whole only around a cart and under the pointer; the bags
+  shine over everything else from afar
+- tips stay at the airport that first needs them
 - no plan is called wrong before a day on which it loses nothing (`quiet.rs`)
 
 ## Milestone 3: a game that lasts

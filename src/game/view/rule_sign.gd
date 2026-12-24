@@ -11,6 +11,8 @@ const MOST_PLATES: int = 3
 const MARGIN: float = 0.06
 const WORD: float = 0.34
 const WORD_PLATE: float = 0.5
+## Words stand on a dark plate: only flights have a color down here.
+const WORD_GROUND: Color = Color(Palette.BACKGROUND_DEEP, 0.86)
 
 
 ## `at` is the middle of the parts it stands for, on their ground.
@@ -24,8 +26,8 @@ static func create(airport: Airport, rule: Dictionary, at: Vector3) -> RuleSign:
 		sign._add_flights(airport, flights, except)
 	else:
 		var text: String = RuleText.short(airport, rule)
-		var color: Color = Palette.TEXT if rule.get("by", "none") != "none" else Palette.TEXT_DIM
-		var width: float = sign.add_word(text, WORD_PLATE, WORD, Palette.ACCENT_TEXT, color)
+		var ink: Color = Palette.TEXT if rule.get("by", "none") != "none" else Palette.TEXT_DIM
+		var width: float = sign.add_word(text, WORD_PLATE, WORD, ink, WORD_GROUND)
 		if except:
 			sign._strike(width)
 	return sign

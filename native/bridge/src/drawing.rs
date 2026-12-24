@@ -136,4 +136,11 @@ impl SimWorld {
     fn cart_buffer(&self) -> PackedFloat32Array {
         PackedFloat32Array::from(self.snapshot.carts.buffer())
     }
+
+    /// Per cart on its way: x and y of its first station, the share of the way that is behind it
+    /// now, and the one at the last snapshot.
+    #[func]
+    fn cart_riders(&self) -> PackedFloat32Array {
+        PackedFloat32Array::from(self.snapshot.riders.as_slice())
+    }
 }

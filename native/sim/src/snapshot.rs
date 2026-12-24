@@ -83,6 +83,9 @@ pub struct Snapshot {
     pub trays: Batch,
     /// Express carts on their rails.
     pub carts: Batch,
+    /// Per cart on its way: x and y of the station it left, and how much of the way is behind it now
+    /// and was at the last snapshot, 0 to 1.
+    pub riders: Vec<f32>,
     /// [`BELT_VALUES`] per line id: how far its belt ran at the last snapshot and now, in tiles,
     /// and how badly it is jammed, 0 to 1.
     pub belts: Vec<f32>,

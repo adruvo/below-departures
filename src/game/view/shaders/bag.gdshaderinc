@@ -19,6 +19,11 @@ const int HURRY = 4096;
 const int TROUBLE = 8192;
 const int SHELF = 16384;
 
+// How much larger a bag is drawn in the overview, and how much of the color of its flight shines.
+// Hardly longer, or one bag would run into the next.
+const vec3 LARGER = vec3(0.06, 0.16, 0.28);
+const float SHINE = 0.42;
+
 // What people travel with. Dull enough that the flights stay the brightest thing on a belt.
 const vec3 COATS[8] = {
 	vec3(0.023, 0.024, 0.026),
@@ -45,6 +50,7 @@ void vertex() {
 	model_facing = NORMAL;
 	// The overlay for late bags makes them stick out from far away.
 	bool sought = (flags & (LATE | HURRY)) != 0;
+	VERTEX *= 1.0 + LARGER * overview;
 	VERTEX *= 1.0 + (sought ? 0.35 : 0.0) * overlay_share * (1.0 - heat_share);
 	if ((flags & TROUBLE) != 0) {
 		// It rattles: something is loose in there, or somebody has had enough.
@@ -92,11 +98,15 @@ void fragment() {
 		vec2 rim = abs(UV - 0.5);
 		float edge = max(rim.x, rim.y);
 		bool is_priority = (flags & PRIORITY) != 0;
-		if (edge > (is_priority ? 0.39 : 0.45)) {
+		if (edge > (is_priority ? 0.39 : 0.45 + overview)) {
 			// A white rim, for priority a wide one in black and white checks.
 			float checks = mod(floor(UV.x * 9.0) + floor(UV.y * 9.0), 2.0);
 			s.albedo = is_priority ? mix(vec3(0.012), vec3(0.92), checks) : vec3(0.86);
 		}
+	}
+	if ((flags & READ) != 0 && (paint == 1 || kind == SYMBOL)) {
+		// The flow is the brightest thing in the hall, from however far one looks.
+		s.emission += s.albedo * SHINE * overview;
 	}
 	// Signals light up the bag itself. Strap and tag keep the color of the flight, except from so far
 	// away that a bag is little more than its lid.

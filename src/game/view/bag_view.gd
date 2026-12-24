@@ -6,9 +6,9 @@ extends Node3D
 const BELT_HEIGHT: float = 0.505
 ## The models from close to far, and the distance where each of them ends.
 const LEVELS: PackedStringArray = ["", "_mid", "_far"]
-const REACH: PackedFloat32Array = [30.0, 140.0, INF]
+const REACH: PackedFloat32Array = [30.0, 58.0, INF]
 ## With this many bags on screen they are plainer sooner.
-const REACH_WHEN_MANY: PackedFloat32Array = [24.0, 60.0, INF]
+const REACH_WHEN_MANY: PackedFloat32Array = [24.0, 50.0, INF]
 const MANY: int = 2500
 
 ## Numbers per bag in a buffer.

@@ -12,6 +12,8 @@ const CONE_WIDTH: float = 3.1
 const CLOSE_UP: float = 40.0
 ## From here a lamp is smaller than a pixel. Its light stays.
 const FAR_AWAY: float = 200.0
+## By day a lamp is one more white spot over the bags, so it comes into the picture at dusk.
+const DUSK: float = 0.6
 const DUST_PER_LAMP: int = 14
 ## What is left while the fuse is out: the lamps themselves, the light in the air, and its color.
 const DARK_POOL: float = 0.12
@@ -19,6 +21,7 @@ const DARK_FILL: float = 0.3
 const EMERGENCY: Color = Color(1.0, 0.32, 0.26)
 const OUT: Color = Color(0.22, 0.2, 0.2)
 
+var _day: float = 0.0
 var _size: Vector2
 var _color: Color
 ## Strength at night and at noon of the light under a lamp and of what all lamps together leave
@@ -60,13 +63,14 @@ func set_up(size: Vector2i, court: Rect2, look: AirportLook) -> void:
 
 
 func follow(distance: float) -> void:
-	_fittings.visible = distance > CLOSE_UP and distance < FAR_AWAY
+	_fittings.visible = _day < DUSK and distance > CLOSE_UP and distance < FAR_AWAY
 
 
 ## `day` is 1 at noon and 0 at night. Without `power` only the emergency lamps are on.
 func show_day(day: float, power: float = 1.0) -> void:
 	_set_light(&"lamp_light", lerpf(_pool.x, _pool.y, day) * lerpf(DARK_POOL, 1.0, power), power)
 	_set_light(&"pit_light", lerpf(_fill.x, _fill.y, day) * lerpf(DARK_FILL, 1.0, power), power)
+	_day = day
 	_beams.visible = power > 0.5
 	for node: GeometryInstance3D in _fittings.get_children():
 		node.material_override = null if power > 0.5 else _out
