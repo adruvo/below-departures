@@ -24,7 +24,8 @@
 - `native/sim/tests/evenings.rs`: the calendars. 500 deals keep the rules, 14 kinds of mistakes are refused, and any way
   a career can go keeps the diary in order (proptest): nothing new after a bad day unless somebody asks, nobody asks three times.
 - `native/prover/tests/wishes`: every wish of `cases.json` in two ways. `machines/` keeps two different machines for each, found by
-  the bot and played again in a second; `plain_machines_miss_the_wishes` builds all plans of the bot with six seeds, and at
+  the bot and played again in a second. For 20 of the 39 both stand beside everybody else who flies by then, for 5 one of them does, for 12 only the
+  airlines of that evening fly and for 2 nobody else: there it is proven that the wish can be done, not that it can be done on the full day. `plain_machines_miss_the_wishes` builds all plans of the bot with six seeds, and at
   least 70 percent of those on target have to miss the wish. When an hour or a rule changes:
   `cargo run --release -p prover --example wishes -- keep [EVENING]` looks for the machines again, `plans` counts, and
   `seconds=20,30` tries other numbers.
