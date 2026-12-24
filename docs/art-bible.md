@@ -40,8 +40,8 @@ equivalent is given so they can be compared with the rest.
 | positive() | 5fd38d, colour-safe 4cc9f0 | boarding status, checks |
 | negative() | ff6b6b, colour-safe f77f00 | lost counts, failures |
 
-Boot splash and clear colour: 0e0f12 (`project.godot`). Main menu shade: 0b0c0f at 94% to 78% to
-0% alpha from left to right (`src/ui/main_menu/main_menu.tscn`).
+Boot splash and clear colour: 0e0f12 (`project.godot`). Main menu shade: 0b0c0f at 78% to 50% to
+0% alpha from left to right (`src/game/menu/main_menu.gd`).
 
 ### Flights (content/airports/*.json, src/airport/flight_colors.gd)
 
@@ -116,7 +116,7 @@ grows for 140 ms and then stands still; a click on it opens the part below.
 
 Pointer ffc72b at 90%, erase ff5245, copy 54d6ff; ghost fits 53d6ff, ghost refused ff5147.
 
-### Overlays (overlay.gdshaderinc, src/ui/hud/overlay_legend.gd)
+### Overlays (overlay.gdshaderinc, src/ui/shell/overlay_legend.gd)
 
 Everything else turns near black (luminance x 0.13 over 0.01) at 94%. Heat ramp: 306fad cold,
 30c4bc, ffc430, ff3f27 hot; the legend uses the same four stops (2f6fb0, 2fc4bb, ffc02f, ff3f24).
@@ -274,7 +274,7 @@ enough and fade later. Floors (`floor_pattern.gdshaderinc`, pattern 0 to 3 per a
 - Celebrations (`celebration_view.gd`): paper in the colour of the flight bursts over a gate whose plane
   left with every bag. When an airport reaches its goal, nine seconds of fireworks in the colours of
   its flights light the picture where the player looks, all gates throw paper, and the name of the
-  airport stands in a band at the bottom (`goal_moment.gd`); the panels are gone meanwhile, any key goes on, the camera never moves.
+  airport falls into place on a board of flaps at the bottom (`goal_moment.gd`); the panels are gone meanwhile, any key goes on, the camera never moves.
   With reduced motion a quarter of it is left. Medals become cups in the terminal (`cup_view.gd`).
 - Build feedback: ghost model in cyan or red, drag path, price label, erase and copy rectangles.
 
@@ -392,23 +392,13 @@ nothing in it looks like a part. Meridian has no yard: it is the one hall that f
 
 ## The departures board
 
-There are two, and both say the same (`src/airport/flight_status.gd`). In the north of every terminal
-stands a real one, five flights high (`hall_board_view.gd`): time, plate, destination, gate and status in
-letters that turn over three at a time. It leans back a little so that it can be read from above. The one
-to work with is a panel on the screen (`src/ui/hud/departures_board.gd`):
+In the north of every terminal stands a real one, five flights high (`hall_board_view.gd`): time, plate, destination, gate and status
+in letters that turn over three at a time. It leans back a little so that it can be read from above. The rail and the long board of the
+interface (`src/ui/shell`) say the same words (`src/airport/flight_status.gd`).
 
-- `BoardPanel`: 0b0c0f at 93%, 2 px 24272e border, radius 8, 16 margin, soft shadow; top left
-  under the purse, folds to its head ("Departures" in TEXT_DIM) with a fold button.
-- Columns: Leaves (time, plain label), Flight (flight plate: colour, symbol, code; 40 px high),
-  To (hidden by day, shown at night), Gate (a button at night that cycles to the next free stand),
-  Status (10 split-flap cells) with a thin progress bar below and a lost count in `negative()`.
-- Split-flap letters (`flap_label.gd`): Overpass Mono 600, cells 0.6 x height (28 px rows, letters at
-  80% of the cell), cell SURFACE_RAISED with a 4.5% white upper half and a dark hinge line, letters
-  run through the alphabet at 42 flaps a second with a click per flap; reduced motion shows the end
-  text at once. The alphabet includes Slovak letters.
-- Status colours: boarding `positive()`, under 15 s to close ALARM, gone and expected TEXT_DIM;
-  gone flights fade to 50% and drop off when more than 9 rows.
-- A trouble line with the warning icon sits under the head the night before and during the day.
+- Letters on flaps (`flap_text.gd`): Overpass Mono 700 at 78% of a cell of 0.64 x its height, two halves with a hinge. Only a letter
+  that is new falls, in at most six steps of 90 ms, each cell 12 ms after the one before it. Reduced motion shows the end at once. The
+  alphabet includes Slovak letters.
 - The terminal also carries a name board per airport (board and letters colours from
   the look, `terminal_view.gd`) and a gate sign when the gate changed.
 
@@ -416,7 +406,7 @@ to work with is a panel on the screen (`src/ui/hud/departures_board.gd`):
 
 Paper decides, flaps report, paint belongs to the floor, and a dark tool case is what the hand holds. Yellow
 (`GO`) is what can be pressed or is chosen, and nothing else; red is only bad. Colours, sizes and times stand in
-`src/ui/theme/tokens.gd`, the styles made of them in `material_styles.gd`; `tools\build_theme.cmd` writes both into the
+`src/ui/theme/tokens.gd`, the styles made of them in `material_styles.gd` and `button_styles.gd`; `tools\build_theme.cmd` writes both into the
 theme. `--styles=C:/shots/styles scale=1.5` takes a picture of all of them on one page (`tools/style_sheet.gd`).
 
 | Material | Styles | Stands for |
@@ -448,27 +438,12 @@ theme. `--styles=C:/shots/styles scale=1.5` takes a picture of all of them on on
 Overpass is a highway-signage typeface (after Highway Gothic), which fits wayfinding. Weights are
 variable instances: regular 400, medium 550, bold 750, mono 600 (`theme_builder.gd`). The OFL texts
 are exported inside the pack, and Credits in the main menu shows them together with the licence of the
-engine and of every library (`credits_screen.gd`, `content/libraries.txt` from `tools/build_credits.py`).
+engine and of every library (`credits_page.gd`, `content/libraries.txt` from `tools/build_credits.py`).
 
 Sizes at the 1920 x 1080 base (stretch mode canvas_items, aspect expand; at 1280 x 800 everything
 is two thirds, before the UI scale setting). The smallest text of the new materials is 18, so 12 px there; in a smaller window the interface keeps to the
 scale that this needs, whatever the setting says (`SettingsData.legible_scale`); their sizes
-stand in `MaterialStyles.LABELS`. The panels that are not rebuilt yet use:
-
-| Style | Font | Size | Colour |
-| --- | --- | --- | --- |
-| TitleLabel | bold | 120 | TEXT |
-| ScoreLabel | bold | 72 | TEXT |
-| HeaderLabel | bold | 60 | TEXT |
-| ClockLabel | mono | 52 | TEXT |
-| MoneyLabel | bold | 38 | TEXT |
-| AccentLabel | medium | 34 | ACCENT |
-| PanelTitle | bold | 34 | TEXT |
-| Button | medium | 32 | TEXT |
-| default, SignLabel | regular, medium | 30 | TEXT, ACCENT_TEXT |
-| SectionLabel, DimLabel, BodyLabel, MonoLabel, SmallButton | | 26 | TEXT_DIM, TEXT |
-| TinyLabel, PlateLabel, KeycapLabel, Tool and Chip buttons | | 24 | |
-| Flap letters | mono | about 22 | status colour |
+stand in `MaterialStyles.LABELS`.
 
 3D text (`Prop.text`, `Label3D`): mishap words on a dark plate, the same reason at the same place only once
 with a count ("x4"), gate sign 0.5, airport name 1.5. They grow with camera distance so that they stay
@@ -476,28 +451,23 @@ readable, up to a largest size, and never cover each other, a panel or the edge 
 
 ## UI style
 
-- Dark, flat, low-chroma panels so the only colours on screen are the flights and the yellow accent.
-  Buttons SURFACE_RAISED with OUTLINE border; hover brightens; pressed fills ACCENT with dark text.
-  Primary buttons are solid ACCENT. Disabled is SURFACE on SURFACE_RAISED.
-- Focus: a 4 px ring outside the control (expand 7, radius 12) in ACCENT; white on primary buttons;
-  switches get a pill ring. Every screen sets a first focus and modals open through `UiOverlay`.
-- HUD (from the screenshots): purse with money, stamps and contract count top left, board below it,
-  clock with day, time and speed buttons top centre, menu button top right, build bar bottom centre
-  with a pictogram for each part (`assets/icons/parts/*.svg`: grey body, light outline, and in ACCENT
-  only what the part does with a bag; no flight colour), price strips as wide as the price and key
-  hints, then tools (erase, copy, blueprints, undo, redo, heat, late), floor switch at Old Harbour.
-- The new interface (`src/ui/shell`, off until it is whole): purse as a paper tag top left, a rail with a tag for each flight,
-  clock and speeds in a dark case top right, one paper note bottom left with the worst thing that goes wrong, the tool case with seven
-  groups bottom centre. Paper decides, flaps report, colour belongs to the floor. Yellow is only what is pressed or chosen,
-  red only what is bad, always with a sign or a number. Below 1600 units of width purse, clock and note get shorter and the note
-  lies over the case. By day it covers less than 12% of the picture at 100% and nothing in the middle 60%; at 150% less than 20%.
-- Night pages and reports: large centred dialog (radius 12, 48 margin, 45% shadow), grey section
-  heads, a big number, yellow tip card ("One thing for tomorrow"), cards with a yellow focus ring
-  for contracts.
+- The shell (`src/ui/shell`): purse as a paper tag top left, a rail with a tag for each flight, clock and speeds in a dark case top
+  right, one paper note bottom left with the worst thing that goes wrong, the tool case with seven groups bottom centre. Yellow is only
+  what is pressed or chosen, red only what is bad, always with a sign or a number. Below 1600 units of width purse, clock and note get
+  shorter and the note lies over the case. By day it covers less than 12% of the picture at 100% and nothing in the middle 60%; at 150%
+  less than 20%.
+- Pages (`src/ui/pages`): one sheet on a clipboard, or loose sheets that tilt a little when there is something to choose from. One yellow
+  button at the lower right is the way on, "Back" stands at the left. What stands at the foot never scrolls away. A question
+  (`ConfirmDialog`) is a luggage tag over the hall; when its yes takes something away, yes is red and the no is yellow and in focus.
+- Buying takes two steps: choose, then press the yellow button that names the price. A landmark can be looked at in its place first,
+  see-through like every plan.
+- The main menu is a departures board under the name of the game, before the airport of the last save at work.
+- Every screen sets a first focus and opens through `UiOverlay`, which gives the focus back. The parts of the pages come 60 ms apart,
+  any key shows them all.
 - The picture stands still in ordinary play: no camera shake, sway or freeze for anything (rule and
   its one exception in gdd.md). Celebrations and warnings move things in the world, never the camera.
 - Motion (`src/core/juice.gd`): pop 0.22 s with back ease from 0.8, punch 0.18 s, fades 0.2 s, slide
-  in 0.28 s cubic out; main menu slides in 0.4 s from 60 px left over an airport at work, seen by a
+  in 0.28 s cubic out; main menu fades in over an airport at work, seen by a
   camera that stands still; scene fades 0.22 s (half with reduced motion); report percentage counts up. Reduced motion makes
   pops and slides jump, keeps fades, stops the sign bounce and the flaps.
 - Controller: radial build menu (`radial_menu.gd`) with ACCENT wedge for the selection and name and
@@ -620,7 +590,7 @@ Take every shot with `tools/autoplay.cmd` at 1920 x 1080 and again at 1280 x 800
 
 - Capsule and the first screenshot sell the three-second clip: cutaway, planes above, a river of
   coloured bags, the goose.
-- Endless and daily screens share the style of the night pages.
+- Endless and daily pages share the style of the other pages.
 - Steam Deck: every screen at 1280 x 800 on the device, with pad glyph pictures.
 - A celebration exists that is worth a GIF (perfect day, goal reached).
 - Trailer frames hold at 1080p without HUD.

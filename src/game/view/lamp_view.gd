@@ -73,7 +73,7 @@ func show_day(day: float, power: float = 1.0) -> void:
 	_day = day
 	_beams.visible = power > 0.5
 	for node: GeometryInstance3D in _fittings.get_children():
-		node.material_override = null if power > 0.5 else _out
+		node.material_override = Materials.prop() if power > 0.5 else _out
 
 
 ## Only the land of the player has power. `is_own` answers that for a field.

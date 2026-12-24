@@ -90,13 +90,13 @@ void fragment() {
 		float ink = texture(symbols, (vec2(7.0, 3.0) + UV) / vec2(8.0, 4.0)).a;
 		s.albedo = mix(COLOR.rgb, vec3(0.02), ink);
 	}
-	s.albedo = step_back(s.albedo);
+	s.albedo = step_back_white(s.albedo);
 	turn_grey(s.albedo, s.emission);
 	if (kind == BELT) {
 		show_heat(s.albedo, s.emission, world);
 	}
 	s.emission = s.emission * shade + hall_shine(s, world, mat3(INV_VIEW_MATRIX) * NORMAL, mat3(INV_VIEW_MATRIX) * VIEW);
-	ALBEDO = s.albedo * shade * daylight(world);
+	ALBEDO = s.albedo * shade * modest_daylight(world, s.albedo);
 	EMISSION = s.emission;
 	ROUGHNESS = s.roughness;
 	METALLIC = s.metallic;

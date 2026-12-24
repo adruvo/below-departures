@@ -85,14 +85,20 @@ func test_a_hint_that_waits_for_nothing_leaves() -> void:
 
 
 func test_a_walker_follows_its_way() -> void:
-	var walker: Walker = Walker.create(0, 0, Vector2.ZERO)
-	walker.way = PackedVector2Array([Vector2(3.0, 0.0), Vector2(3.0, 2.0)])
+	var figures: Figures = auto_free(Figures.inside(AABB(Vector3.ZERO, Vector3.ONE * 9.0)))
+	figures.add_model("passenger_0", 1)
+	var walker: Figure = figures.take("passenger_0")
+	walker.level = -1.0
+	var there: Array[bool] = []
+	var way: PackedVector2Array = PackedVector2Array([Vector2(3.0, 0.0), Vector2(3.0, 2.0)])
+	figures.walk(walker, way, 0.0, func() -> void: there.append(true))
 	var frames: int = 0
-	while not walker.follow(0.05) and frames < 1000:
+	while there.is_empty() and frames < 1000:
+		figures.pass_time(0.05)
 		frames += 1
-	assert_vector(walker.at).is_equal_approx(Vector2(3.0, 2.0), Vector2(0.06, 0.06))
-	assert_float(frames * 0.05).is_equal_approx(5.0 / Walker.SPEED, 0.3)
-	assert_float(walker.pose(-1.0).origin.y).is_greater_equal(-1.0)
+	assert_vector(walker.at(figures.clock)).is_equal_approx(Vector2(3.0, 2.0), Vector2.ONE * 0.01)
+	assert_float(frames * 0.05).is_equal_approx(5.0 / Figure.SPEED, 0.11)
+	assert_float(walker.stand().origin.y).is_equal(-1.0)
 
 
 func test_land_for_sale_becomes_own_land() -> void:

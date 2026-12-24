@@ -9,7 +9,13 @@ shader_type spatial;
 // Unused ones are zero.
 uniform vec4 stands[24];
 uniform int stand_count = 0;
-uniform float taxiway = -17.0;
+uniform float taxiway = -17.3;
+// The middle of the road around the stands: west, north, east, south. See RampRoad.
+uniform vec4 road = vec4(-1.0, -13.3, 40.0, -1.1);
+uniform float road_corner = 2.4;
+const float ROAD_HALF = 0.95;
+// What a puddle shows of the sky.
+const vec3 PUDDLE_SKY = vec3(0.075, 0.095, 0.115);
 // West edge of the concrete and south wall of the terminal.
 uniform vec2 terminal = vec2(-14.0, 0.0);
 uniform float east = 44.0;
@@ -54,6 +60,10 @@ uniform vec3 aurora_high : source_color = vec3(0.6, 0.3, 1.0);
 uniform vec3 hall_low : source_color;
 uniform vec3 hall_high : source_color;
 uniform float hall_planks = 0.0;
+// Rows where lines stand upstairs, the length of the hall, and the color of its band and carpets.
+uniform vec4 openings = vec4(-100.0);
+uniform float hall_long = 20.0;
+uniform vec3 hall_band : source_color = vec3(0.3);
 
 varying vec3 at;
 varying vec3 facing;
@@ -134,43 +144,96 @@ void fragment() {
 		float gap = smoothstep(0.485, 0.495, max(tile.x, tile.y));
 		float check = mix(mod(floor(spot.x) + floor(spot.y), 2.0), hash(floor(plank)), hall_planks);
 		color = mix(hall_high, hall_low, check) * (0.92 + 0.1 * cloud);
+		// Slabs that were not cut from the same stone, and a grain in them.
+		color *= 0.94 + 0.12 * hash(floor(field * vec2(0.5, 0.5)) + 3.0);
 		color *= 1.0 - 0.3 * gap;
 		rough = 0.22 + 0.15 * cloud;
+		// A band runs around the hall, a carpet leads from every door to the desks.
+		vec2 rim = vec2(min(spot.x - terminal.x - 1.0, -spot.x), min(spot.y, hall_long - spot.y));
+		float inward = min(rim.x, rim.y);
+		float band = line(inward - 0.62, 0.09) + 0.6 * line(inward - 0.84, 0.025);
+		color = mix(color, mix(hall_high, hall_band, 0.8), min(band, 1.0) * step(0.0, rim.x));
+		vec4 beside = abs(abs(spot.y - openings) - 1.1);
+		float way = min(min(beside.x, beside.y), min(beside.z, beside.w));
+		float carpet = smoothstep(0.42, 0.4, way) * smoothstep(-12.75, -12.7, spot.x) * smoothstep(-2.3, -2.35, spot.x);
+		vec3 wool = mix(mix(hall_low, hall_high, 0.6), hall_band, 0.42) * 0.8 * (0.85 + 0.25 * noise(spot * 30.0));
+		wool = mix(wool, hall_band * 0.9, line(way - 0.34, 0.025));
+		color = mix(color, wool, carpet);
+		rough = mix(rough, 0.95, carpet);
 	} else {
 		vec2 plate = abs(fract(spot / 3.0) - 0.5) * 3.0;
+		vec2 number = floor(spot / 3.0);
 		float joint = smoothstep(1.46, 1.49, max(plate.x, plate.y));
 		vec3 concrete = mix(slab_low, slab_high, cloud);
-		concrete *= 1.0 - 0.35 * joint;
-		concrete *= 0.96 + 0.08 * hash(floor(spot / 3.0));
+		// Plates of different age. Some were poured again, a few in two halves.
+		float age = even_hash(number + 41.0);
+		float half_joint = step(0.86, age) * line(plate.x * sign(fract(spot.x / 3.0) - 0.5), 0.02);
+		concrete *= 0.87 + 0.2 * age + 0.1 * step(0.86, age);
+		// The rim of a plate is worn, water ran out of the joints.
+		concrete *= 1.0 - 0.13 * smoothstep(1.05, 1.5, max(plate.x, plate.y)) * noise(spot * 1.7);
+		concrete *= 1.0 - 0.42 * max(joint, half_joint);
+		// The road all vehicles take around the stands, and the yard before their garage.
+		vec2 ring_half = (road.zw - road.xy) * 0.5;
+		vec2 corner = abs(spot - road.xy - ring_half) - ring_half + road_corner;
+		float ring = length(max(corner, 0.0)) + min(max(corner.x, corner.y), 0.0) - road_corner;
+		vec2 yard_off = abs(spot - vec2(-5.2, -2.35)) - vec2(4.3, 2.2);
+		float yard_far = max(yard_off.x, yard_off.y);
+		float on_road = smoothstep(ROAD_HALF + 0.04, ROAD_HALF - 0.04, abs(ring) + (noise(spot * 5.0) - 0.5) * 0.06);
+		on_road = max(on_road, smoothstep(0.04, -0.04, yard_far));
+		vec3 asphalt = mix(slab_low, vec3(dot(slab_low, vec3(0.33))), 0.4) * (0.42 + 0.16 * cloud);
+		asphalt *= 0.92 + 0.16 * noise(spot * 23.0);
+		// It is patched here and there.
+		asphalt *= 1.0 - 0.16 * step(0.8, even_hash(floor(spot * vec2(0.45, 0.9)) + 5.0));
+		concrete = mix(concrete, asphalt, on_road * 0.86);
+		float worn = 0.45 + 0.55 * smoothstep(0.25, 0.6, noise(spot * 3.1) * 0.6 + noise(spot * 11.0) * 0.4);
+		// Wheels leave rubber on the taxiway and on the way to every stand.
+		float streak = 0.55 + 0.45 * noise(spot * vec2(1.3, 0.5));
+		float rubber = line(abs(spot.y - taxiway) - 0.55, 0.13) * step(terminal.x, spot.x) * 0.3 * noise(spot * vec2(0.5, 6.0));
 		float paint = 0.0;
 		vec3 paint_color = vec3(0.85, 0.5, 0.02);
 		for (int index = 0; index < stand_count; index++) {
 			vec2 local = spot - stands[index].xy;
-			if (abs(local.x) > 5.0 || stands[index].x == 0.0) {
+			if (abs(local.x) > 6.0 || stands[index].x == 0.0) {
 				continue;
 			}
 			float inside = step(taxiway, spot.y) * step(spot.y, -2.4);
 			paint = max(paint, line(local.x, 0.07) * inside);
 			paint = max(paint, line(length(local - vec2(0.0, -4.2)) - 0.32, 0.05));
-			// Red lines keep vehicles away from the wings.
-			float box = max(abs(local.x) - 3.75, abs(local.y + 6.0) - 4.6);
+			float main_wheels = line(abs(local.x) - 0.5, 0.12) * smoothstep(-6.8, -8.4, local.y);
+			float nose_wheel = line(local.x, 0.1) * smoothstep(-4.4, -5.4, local.y);
+			// They come around a bend from the taxiway.
+			float bend = line(abs(length(local - vec2(-5.0, taxiway + 5.0)) - 5.0) - 0.5, 0.11);
+			bend *= step(-5.0, local.x) * step(local.y, taxiway + 5.0);
+			rubber = max(rubber, max(max(main_wheels, nose_wheel) * step(taxiway + 5.0, spot.y), bend) * 0.34 * streak);
+			// Red lines keep vehicles away from the wings. Neighbours share one.
+			float box = max(abs(local.x) - 3.0, abs(local.y + 7.2) - 4.6);
 			float red = line(box, 0.05) * step(0.4, fract((spot.x + spot.y) * 0.8));
-			concrete = mix(concrete, vec3(0.62, 0.06, 0.04), red * 0.85);
+			concrete = mix(concrete, vec3(0.62, 0.06, 0.04), red * 0.85 * worn);
 			// Oil.
-			concrete *= 1.0 - 0.3 * smoothstep(0.7, 0.0, length(local - vec2(0.3, -5.6))) * cloud;
+			concrete *= 1.0 - 0.35 * smoothstep(0.75, 0.0, length(local - vec2(0.3, -5.6))) * cloud;
+			concrete *= 1.0 - 0.3 * smoothstep(0.5, 0.0, length((local - vec2(-1.5, -4.4)) * vec2(1.0, 1.6)));
 		}
+		concrete *= 1.0 - rubber * (1.0 - 0.5 * on_road);
 		paint = max(paint, line(abs(spot.y - taxiway) - 0.12, 0.05) * step(terminal.x, spot.x));
-		concrete = mix(concrete, paint_color, paint * (0.7 + 0.3 * cloud));
-		float road = line(spot.y + 1.75, 0.04) * step(0.5, fract(spot.x * 0.5));
-		concrete = mix(concrete, vec3(0.75), road * step(0.0, spot.x));
+		concrete = mix(concrete, paint_color, paint * worn * (1.0 - 0.55 * on_road));
+		// White at the rim of the road, dashes in its middle, and bars where people cross.
+		float white = line(abs(ring) - ROAD_HALF + 0.12, 0.03);
+		white = max(white, line(ring, 0.035) * step(0.5, fract((spot.x + spot.y) * 0.5)));
+		white *= step(0.0, yard_far);
+		concrete = mix(concrete, vec3(0.75), white * worn * 0.8);
 		// The wind leaves snow in long drifts, and wheels keep the way to the stands free.
 		float drift = noise(spot * vec2(0.22, 0.75)) * 0.65 + noise(spot * vec2(0.9, 2.6)) * 0.35;
 		if (blowing > 0.0) {
 			drift = even_noise(spot * vec2(0.22, 0.75)) * 0.65 + even_noise(spot * vec2(0.9, 2.6)) * 0.35;
 		}
 		concrete = mix(concrete, cover_color, smoothstep(1.02 - cover, 1.16 - cover, drift + 0.25 * joint));
-		float puddle = smoothstep(1.0 - 0.5 * wet, 1.2 - 0.5 * wet, noise(spot * 0.6 + 3.0)) * step(0.01, wet);
-		concrete *= 1.0 - 0.45 * puddle - 0.15 * wet;
+		// Rain stands where the plates sank: a sharp shore, the sky in the middle, damp ground around it.
+		// Rain stays where a slab has sunk: long and flat along its joints, damp far around, no hard shore.
+		float depth = noise(spot * vec2(0.24, 0.62) + 3.0) * 0.78 + noise(spot * vec2(0.9, 2.1)) * 0.22;
+		depth += 0.07 * joint + 0.36 * wet - 1.0;
+		float puddle = smoothstep(0.02, 0.12, depth) * step(0.01, wet);
+		concrete *= 1.0 - 0.15 * wet - 0.34 * smoothstep(-0.16, 0.05, depth) * step(0.01, wet);
+		concrete = mix(concrete, PUDDLE_SKY, puddle * 0.7);
 		rough = mix(rough - 0.35 * wet, 0.04, puddle);
 		vec3 land = mix(land_low, land_high, cloud);
 		land *= mix(0.95, 0.65, step(0.01, mown)) + mix(0.1, 0.6, step(0.01, mown)) * noise(spot * 26.0);

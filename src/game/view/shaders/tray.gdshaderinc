@@ -24,10 +24,10 @@ void fragment() {
 	}
 #endif
 	Surface s = surface_of(kind, COLOR.rgb, model_at, model_facing, 0.0);
-	s.albedo = step_back(s.albedo);
+	s.albedo = step_back_white(s.albedo);
 	turn_grey(s.albedo, s.emission);
 	s.emission = s.emission * shade_of(world) + hall_shine(s, world, mat3(INV_VIEW_MATRIX) * NORMAL, mat3(INV_VIEW_MATRIX) * VIEW);
-	ALBEDO = s.albedo * shade_of(world) * daylight(world);
+	ALBEDO = s.albedo * shade_of(world) * modest_daylight(world, s.albedo);
 	EMISSION = s.emission;
 	ROUGHNESS = s.roughness;
 	METALLIC = s.metallic;

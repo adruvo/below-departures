@@ -11,10 +11,19 @@ global uniform vec2 floor_size;
 global uniform float overview;
 
 // How much of its light a machine or a floor keeps in the overview. Bags keep all of theirs.
-const float BACKGROUND = 0.7;
+const float BACKGROUND = 0.6;
 
 vec3 step_back(vec3 albedo) {
 	return albedo * mix(1.0, BACKGROUND, overview);
+}
+
+// White rails, frames and lines on the floor keep still less of it: seen from afar white belongs to
+// signs and to the tags on bags.
+const float WHITE_LEFT = 0.6;
+
+vec3 step_back_white(vec3 albedo) {
+	float white = smoothstep(0.35, 0.65, min(albedo.r, min(albedo.g, albedo.b)));
+	return step_back(albedo) * mix(1.0, WHITE_LEFT, white * overview);
 }
 
 vec3 heat_color(float value) {

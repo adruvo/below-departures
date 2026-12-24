@@ -46,6 +46,26 @@ float bag_light(vec3 world) {
 	return mix(1.0, below_bag.x + below_bag.y * roof_sun(world), under_roof(world));
 }
 
+// White steel in the sun would outshine the bags on it. What stands around in the hall gets brighter
+// only as far as this share of a white tag on a bag, and slower the nearer it comes to that.
+const float MODEST = 0.5;
+
+vec3 modest_daylight(vec3 world, vec3 albedo) {
+	vec3 light = daylight(world);
+	float bright = dot(albedo * light, vec3(0.2126, 0.7152, 0.0722));
+	float most = MODEST * below_bag.x;
+	float knee = most * 0.45;
+	float room = most - knee;
+	float over = max(bright - knee, 0.0);
+	float kept = min(bright, knee) + room * (1.0 - exp(-over / room));
+	return light * mix(1.0, kept / max(bright, 0.001), under_roof(world));
+}
+
+vec3 modest_or_sky(vec3 world, vec3 albedo) {
+	float roof = textureLod(hall_map, world.xz / floor_size, 0.0).g;
+	return mix(vec3(1.0), modest_daylight(world, albedo), roof);
+}
+
 // Dark rims around machines and along the walls, on the floor only.
 float contact_shade(vec2 spot) {
 	vec2 at = spot / floor_size;

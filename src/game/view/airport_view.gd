@@ -29,8 +29,6 @@ const START_FARTHEST: float = 90.0
 const SIDE_YAW: float = 64.0
 ## How fast one floor fades and the other comes up, in shares per second.
 const FLOOR_SPEED: float = 4.0
-## In the north of the terminal, over the cups.
-const BOARD_AT: Vector3 = Vector3(-6.4, DayLight.LEVEL + 0.7, 1.05)
 ## Microseconds a frame for the steps of a clock that runs ahead.
 const AHEAD_BUDGET: int = 9000
 ## A new picture of all bags is made in so many frames. From the steps of a beat to the moment it is
@@ -77,9 +75,12 @@ var _layers: Array[ViewLayer] = [
 	TerminalView.new(),
 	ConcourseView.new(),
 	ApronView.new(),
+	RampView.new(),
 	CrowdView.new(),
 	CrewView.new(),
 	WeatherView.new(),
+	CourtView.new(),
+	FindsView.new(),
 	works,
 	TroubleView.new(),
 	TunnelView.new(),
@@ -108,7 +109,7 @@ func set_up(new_airport: Airport) -> void:
 	ground.set_up(airport, stage.look)
 	add_child(marks)
 	marks.set_up(stage.look)
-	marks.refresh(_is_own)
+	marks.refresh(Land.holds.bind(airport))
 	add_child(decor)
 	decor.set_up(airport, stage.look)
 	decor.furnish()
@@ -133,7 +134,7 @@ func set_up(new_airport: Airport) -> void:
 	add_child(keepers)
 	keepers.set_up(airport.floors)
 	add_child(board)
-	board.set_up(airport, BOARD_AT)
+	board.set_up(airport, HallBoardView.AT)
 	add_child(errands)
 	add_child(joy)
 	joy.set_up(airport)
@@ -142,7 +143,7 @@ func set_up(new_airport: Airport) -> void:
 	add_child(overlay)
 	overlay.set_up(airport)
 	_light.set_up(airport, stage.look)
-	_light.light_land(_is_own)
+	_light.light_land(Land.holds.bind(airport))
 	rig.set_limits(airport.size)
 	look_at_machine()
 	rig.cut()
@@ -319,21 +320,14 @@ func _first_view(way: FirstWay) -> Rect2:
 ## The player bought land.
 func refresh_land() -> void:
 	ground.refresh_land()
-	marks.refresh(_is_own)
-	_light.light_land(_is_own)
+	marks.refresh(Land.holds.bind(airport))
+	_light.light_land(Land.holds.bind(airport))
 	for layer: ViewLayer in _layers:
 		layer.refresh_land()
 	var land: Array[Rect2] = Land.owned(airport)
 	if land != _land:
 		_land = land
 		decor.furnish(true)
-
-
-func _is_own(field: Vector2) -> bool:
-	for area: Rect2 in Land.owned(airport):
-		if area.has_point(field):
-			return true
-	return false
 
 
 func rebuild() -> void:

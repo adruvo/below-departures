@@ -165,9 +165,8 @@ func test_trouble_is_on_the_list_the_night_before() -> void:
 		_open("puddleton", days)
 		if not _airport.sim.incidents().is_empty():
 			break
-	assert_str(_board.news().text()).is_equal(
-		TroubleText.sentence(_airport, _airport.sim.incidents()[0])
-	)
+	var incident: Dictionary = _airport.sim.incidents()[0]
+	assert_str(_board.news().text()).is_equal(TroubleText.sentence(_airport, incident))
 	_board.set_folded(true)
 	assert_bool(_board.news().is_visible_in_tree()).is_true()
 

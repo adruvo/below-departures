@@ -15,12 +15,15 @@ const LOW: float = 0.6
 const AT_DUSK: float = 0.9
 ## Bags get this much more light at night, so that dark coats stand out from dark belts.
 const BAGS_AT_NIGHT: float = 1.15
+const NORTH: float = 5.0
 ## Codes of SimWorld.ground: the floor of the hall that belongs to the player.
 const USABLE: int = 2
 
 var _airport: Airport
 var _shade: Vector3
 var _window: Vector3
+## What northern lights send through the windows at night.
+var _north: Vector3 = Vector3.ZERO
 var _bags: Vector2
 ## What is left of the lamps by day, on everything but the bags.
 var _lamps: float
@@ -36,6 +39,8 @@ func set_up(stage: ViewStage) -> void:
 	_shade = _light_of(look.color("shade", "roof"), look.number("dim", "roof", 1.0))
 	_window = _light_of(look.color("window", "roof"), look.number("sun", "roof", 1.0))
 	_bags = Vector2(look.number("bags", "roof", 1.0), look.number("bags_in_sun", "roof", 0.1))
+	if look.number("aurora", "land", 0.0) > 0.0:
+		_north = _light_of(look.color("aurora_low", "land"), NORTH)
 	_lamps = look.number("lamps", "roof", 1.0)
 	_size = Vector2(_pair(roof, "size"))
 	RenderingServer.global_shader_parameter_set(
@@ -57,7 +62,8 @@ func move(moment: ViewMoment) -> void:
 	var day: float = moment.day
 	var sun: float = day * lerpf(1.0, LOW, moment.dusk)
 	RenderingServer.global_shader_parameter_set(&"below_shade", Vector3.ONE.lerp(_shade, day))
-	RenderingServer.global_shader_parameter_set(&"below_window", _window * sun)
+	var windows: Vector3 = _window * sun + _north * (1.0 - day)
+	RenderingServer.global_shader_parameter_set(&"below_window", windows)
 	RenderingServer.global_shader_parameter_set(
 		&"below_bag", Vector2(lerpf(BAGS_AT_NIGHT, _bags.x, day), _bags.y * sun)
 	)

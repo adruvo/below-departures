@@ -1,0 +1,47 @@
+shader_type spatial;
+// People in the halls and at the machine, see people.gdshaderinc.
+
+#include "surface.gdshaderinc"
+#include "overlay.gdshaderinc"
+#include "pit_light.gdshaderinc"
+#include "people.gdshaderinc"
+
+// Seconds that this crowd has lived, Figures.clock.
+uniform float crowd_clock = 0.0;
+// What everybody turns their head to now and then: the board in the hall. Nothing far in the north.
+uniform vec2 board = vec2(0.0, -1000.0);
+
+varying vec3 model_at;
+varying vec3 model_facing;
+varying flat int kind;
+
+void vertex() {
+	kind = int(UV2.y + 0.5);
+	dress(kind, COLOR.rgb, int(UV2.x + 0.5), INSTANCE_ID);
+	model_at = VERTEX;
+	model_facing = NORMAL;
+	vec3 ahead = MODEL_MATRIX[0].xyz;
+	float size = length(ahead);
+	float glance = 0.0;
+	if (board.y > -999.0) {
+		vec2 there = board - MODEL_MATRIX[3].xz;
+		glance = atan(ahead.x * there.y - ahead.z * there.x, dot(ahead.xz, there));
+		glance = abs(glance) < 1.7 ? -clamp(glance, -1.2, 1.2) : 0.0;
+	}
+	figure(VERTEX, NORMAL, int(UV2.x + 0.5), INSTANCE_CUSTOM, max(size, 0.01), glance, crowd_clock);
+}
+
+void fragment() {
+	Surface s = surface_of(kind, COLOR.rgb, model_at, model_facing, 0.0);
+	vec3 world = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	vec2 inside = step(vec2(-0.6), world.xz) * step(world.xz, floor_size + 0.6);
+	s.albedo = mix(s.albedo, step_back(s.albedo), inside.x * inside.y);
+	turn_grey(s.albedo, s.emission);
+	float shade = mix(1.0, shade_of(world), inside.x * inside.y);
+	s.emission = s.emission * shade + hall_shine(s, world, mat3(INV_VIEW_MATRIX) * NORMAL, mat3(INV_VIEW_MATRIX) * VIEW);
+	ALBEDO = s.albedo * shade * daylight_or_sky(world);
+	EMISSION = s.emission;
+	ROUGHNESS = s.roughness;
+	METALLIC = s.metallic;
+	SPECULAR = s.specular;
+}

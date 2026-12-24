@@ -138,16 +138,18 @@ def nave():
 
 
 def lattice():
-    """Dune Gate: large stars and crosses cut into the shade over a palace, one beside the other."""
+    """Dune Gate: stars with eight long points cut into the shade over a palace, a small one between four."""
     roof = Roof(24, 24)
-    for column in range(4):
-        for row in range(4):
-            x, z = roof.around(3 + column * 6, 3 + row * 6)
-            star = np.minimum(np.maximum(abs(x), abs(z)), (abs(x) + abs(z)) * 0.7071)
-            roof.add((star < 1.85) & ~((star > 0.95) & (star < 1.2)))
-            u, v = roof.around(column * 6, row * 6)
-            cross = np.minimum(np.maximum(abs(u), abs(v) * 2.6), np.maximum(abs(u) * 2.6, abs(v)))
-            roof.add(cross < 1.1, 0.9)
+
+    def star(x, z, big):
+        angle = np.abs((np.arctan2(z, x) / (np.pi / 4) + 0.5) % 1.0 - 0.5) * 2.0
+        return np.hypot(x, z) / (big * (1.0 - 0.5 * angle**0.8))
+
+    for column in range(3):
+        for row in range(3):
+            edge = star(*roof.around(4 + column * 8, 4 + row * 8), 3.3)
+            roof.add((edge < 1.0) & ~((edge > 0.52) & (edge < 0.64)))
+            roof.add(star(*roof.around(column * 8, row * 8), 1.35) < 1.0, 0.9)
     roof.save("lattice", soft=0.08, dust=0.08)
 
 

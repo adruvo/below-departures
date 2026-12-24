@@ -20,7 +20,7 @@
     "gloss": 0.55, "emblem": 24, "emblem_color": "a8816c"
   },
   "land": {
-    "slab_low": "7c8894", "slab_high": "98a4af", "land_low": "d3e0ec", "land_high": "f6fafd",
+    "slab_low": "535c66", "slab_high": "656f78", "land_low": "d3e0ec", "land_high": "f6fafd",
     "mown": 0.0, "cover": 0.4, "cover_color": "eef5fb", "hall_low": "97806a", "hall_high": "b59b80", "depth": 48.0,
     "water_from": -23.4, "water_color": "3f86a8", "frozen": 1.0, "blowing": 0.35,
     "aurora": 0.6, "aurora_low": "12ff86", "aurora_high": "7c2cff"
@@ -42,7 +42,7 @@
   "weather": "drift",
   "scenery": [
     {"model": "aurora/station", "from": "west", "at": [-8.4, -14.6], "turn": 0},
-    {"model": "aurora/pole", "from": "west", "at": [-9.0, -6.0], "turn": 0},
+    {"model": "aurora/pole", "from": "west", "at": [-9.0, -6.6], "turn": 0},
     {"model": "aurora/radio_mast", "from": "west", "at": [-13.6, -26.5], "turn": 20},
     {"model": "aurora/icebreaker", "from": "west", "at": [21.0, -30.0], "turn": 11},
     {"model": "aurora/generator", "from": "east", "at": [-21.4, -21.6], "turn": 8},
@@ -55,18 +55,18 @@
     {"model": "aurora/iceberg_flat", "from": "west", "at": [3.0, -33.5], "turn": -15},
     {"model": "aurora/dish", "from": "west", "at": [-3.4, -21.4], "turn": -60},
     {"model": "aurora/husky_team", "from": "west", "at": [6.4, -21.2], "turn": 6},
-    {"model": "aurora/snowcat", "from": "west", "at": [15.5, -21.2], "turn": 172},
+    {"model": "aurora/snowcat", "from": "west", "at": [15.5, -22.0], "turn": 172},
     {"model": "aurora/tent", "from": "west", "at": [11.6, -26.4], "turn": 40},
     {"model": "aurora/tent", "from": "west", "at": [9.6, -27.6], "turn": -30},
     {"model": "aurora/drift", "from": "west", "at": [-4.6, -8.6], "turn": 20},
     {"model": "aurora/drift", "from": "west", "at": [27.0, -21.2], "turn": -8},
-    {"model": "aurora/drift", "from": "east", "at": [-1.8, -15.0], "turn": 80},
+    {"model": "aurora/drift", "from": "east", "at": [6.0, -7.0], "turn": 80},
     {"model": "stairs", "from": "west", "at": [-3.6, -4.6], "turn": 14}
   ],
   "works": {
     "batteries": [{"model": "aurora/batteries", "from": "east", "at": [-17.0, -22.4], "turn": 0, "glow": 2.0}],
     "well": [
-      {"model": "aurora/well", "from": "east", "at": [-17.0, -22.4], "turn": 0, "steam": [1.1, 3.4, 0.0], "glow": 2.5}
+      {"model": "aurora/well", "from": "east", "at": [-17.0, -23.0], "turn": 0, "steam": [1.1, 3.4, 0.0], "glow": 2.5}
     ],
     "greenhouse": [
       {"model": "aurora/greenhouse", "from": "court", "at": [29.4, 19.4], "turn": 300, "size": 1.1, "glow": 4.0},
@@ -207,30 +207,59 @@
     {"model": "aurora/planter", "at": [-1.2, 29.0], "turn": 40, "size": 1.2}
   ],
   "surround": {"low": "d3e0ec", "high": "f6fafd", "ripples": 0.12, "shore": 5.0, "water_color": "4f8fae"},
-  "court": {"low": "d6e2ee", "high": "f4f9fd", "ripples": 0.12, "patch_color": "cfe2f0", "patches": 0.2},
+  "court": {
+    "low": "d6e2ee",
+    "high": "f4f9fd",
+    "ripples": 0.12,
+    "patch_color": "cfe2f0",
+    "patches": 0.2,
+    "ways": [[21.0, 23.0, 62.0, 23.0], [31.5, 23.0, 31.5, 25.4], [41.4, 23.0, 41.4, 20.5], [54.0, 23.0, 54.0, 26.0]],
+    "plazas": [[38.0, 25.4, 1.7]],
+    "path_low": "8fa9c4",
+    "path_high": "b3c8dc",
+    "path_half": 0.85,
+    "slabs": 0.0
+  },
   "court_things": [
-    {"model": "aurora/drift", "from": "court", "at": [22.5, 14.7], "turn": 134},
-    {"model": "aurora/drift", "from": "court", "at": [29.5, 15.3], "turn": 321},
-    {"model": "aurora/drift", "from": "court", "at": [35.5, 15.1], "turn": 321},
-    {"model": "aurora/drift", "from": "court", "at": [41.6, 14.9], "turn": 228},
-    {"model": "aurora/drift", "from": "court", "at": [47.7, 15.0], "turn": 174},
-    {"model": "aurora/drift", "from": "court", "at": [53.4, 15.4], "turn": 187},
+    {"model": "aurora/drift", "from": "court", "at": [22.5, 15.6], "turn": 134},
+    {"model": "aurora/drift", "from": "court", "at": [29.5, 16.2], "turn": 321},
+    {"model": "aurora/drift", "from": "court", "at": [35.5, 16.0], "turn": 321},
+    {"model": "aurora/drift", "from": "court", "at": [41.6, 15.8], "turn": 228},
+    {"model": "aurora/drift", "from": "court", "at": [47.7, 15.9], "turn": 174},
+    {"model": "aurora/drift", "from": "court", "at": [53.4, 16.3], "turn": 187},
     {"model": "aurora/drift", "from": "court", "at": [59.8, 15.7], "turn": 291},
     {"model": "aurora/drift", "from": "court", "at": [23.2, 30.3], "turn": 311},
-    {"model": "aurora/drift", "from": "court", "at": [30.5, 30.3], "turn": 254},
-    {"model": "aurora/drift", "from": "court", "at": [39.4, 29.5], "turn": 254},
     {"model": "aurora/drift", "from": "court", "at": [44.9, 29.7], "turn": 287},
     {"model": "aurora/drift", "from": "court", "at": [53.3, 30.1], "turn": 97},
     {"model": "aurora/drift", "from": "court", "at": [60.4, 30.2], "turn": 347},
-    {"model": "aurora/route_marker", "from": "court", "at": [24.0, 23.0], "turn": 0},
-    {"model": "aurora/route_marker", "from": "court", "at": [31.2, 23.0], "turn": 0},
-    {"model": "aurora/route_marker", "from": "court", "at": [38.4, 23.0], "turn": 0},
-    {"model": "aurora/route_marker", "from": "court", "at": [45.6, 23.0], "turn": 0},
-    {"model": "aurora/route_marker", "from": "court", "at": [52.8, 23.0], "turn": 0},
-    {"model": "aurora/route_marker", "from": "court", "at": [60.0, 23.0], "turn": 0},
+    {"model": "aurora/route_marker", "from": "court", "at": [24.0, 24.3], "turn": 0},
+    {"model": "aurora/route_marker", "from": "court", "at": [31.2, 24.3], "turn": 0},
+    {"model": "aurora/route_marker", "from": "court", "at": [38.4, 24.3], "turn": 0},
+    {"model": "aurora/route_marker", "from": "court", "at": [45.6, 24.3], "turn": 0},
+    {"model": "aurora/route_marker", "from": "court", "at": [52.8, 24.3], "turn": 0},
+    {"model": "aurora/route_marker", "from": "court", "at": [60.0, 24.3], "turn": 0},
     {"model": "aurora/iceberg_flat", "from": "court", "at": [57.4, 27.6], "turn": 30, "size": 0.7},
     {"model": "aurora/drums", "from": "court", "at": [22.6, 17], "turn": 10},
     {"model": "aurora/cases", "from": "court", "at": [22.6, 19], "turn": 60},
-    {"model": "aurora/snowmobile", "from": "court", "at": [25, 28], "turn": 30}
+    {"model": "yards/ice_rink", "from": "court", "at": [31.0, 27.7], "turn": 0},
+    {"model": "yards/cocoa_hut", "from": "court", "at": [39.4, 27.6], "turn": 180},
+    {"model": "yards/light_line", "from": "court", "at": [27.6, 24.9], "turn": 0},
+    {"model": "yards/light_line", "from": "court", "at": [34.6, 24.9], "turn": 0},
+    {"model": "yards/light_line", "from": "court", "at": [46.0, 30.6], "turn": 0},
+    {"model": "aurora/snowmobile", "from": "court", "at": [24.2, 20.8], "turn": 100},
+    {"model": "aurora/hide_bench", "from": "court", "at": [42.0, 28.0], "turn": -80},
+    {"model": "aurora/hide_bench", "from": "court", "at": [37.6, 29.9], "turn": -170},
+    {"model": "yards/snow_family", "from": "court", "at": [26.2, 21.4], "turn": -70, "until": "greenhouse"},
+    {"model": "yards/snow_fort", "from": "court", "at": [30.6, 18.4], "turn": 10, "until": "greenhouse"},
+    {"model": "yards/igloo", "from": "court", "at": [41.4, 17.8], "turn": -90, "until": "husky_yard"},
+    {"model": "aurora/huskies", "from": "court", "at": [45.0, 19.6], "turn": 40, "until": "husky_yard"},
+    {"model": "aurora/dog_sled", "from": "court", "at": [37.6, 20.2], "turn": 160, "until": "husky_yard"},
+    {"model": "yards/ice_goose", "from": "court", "at": [54.0, 19.6], "turn": -70, "size": 1.5, "until": "star_station"},
+    {"model": "yards/fishing_hole", "from": "court", "at": [49.6, 26.2], "turn": 30, "until": "star_station"},
+    {"model": "aurora/tent", "from": "court", "at": [58.6, 19.2], "turn": 150, "size": 1.3, "until": "star_station"},
+    {"model": "yards/light_line", "from": "court", "at": [54.0, 21.6], "turn": 0, "until": "star_station"}
+  ],
+  "finds": [
+    {"find": "sledge"}
   ]
 }
