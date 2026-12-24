@@ -1027,6 +1027,176 @@ NEED_EARLY_BARE,"Bags from {first}, gate open from {gate}. Until then they have 
 HELP_SELL,"Or sell something, everything goes back for its full price: {name}, {count} of them, would bring {money}.","Alebo niečo predaj, všetko sa berie späť za plnú cenu: {name} ({count} ks) by ti vrátili {money}."
 CAUSE_MENDED,{flights} came by before you rebuilt this,{flights}: prišli ešte pred prestavbou
 REPAIR_MENDED,The hall as it stands now takes them to {gate}. Nothing left to do.,"Hala, ako stojí teraz, ich dovedie, kam treba ({gate}). Netreba nič robiť."
+WISH_WINDOW,Past the window,Popri okne
+WISH_WINDOW_SAYS,We would like to see them go by.,Radi by sme ich videli prejsť.
+WISH_WINDOW_RULE,Every bag crosses a window in the floor.,Každý kufor prejde ponad okno v podlahe.
+WISH_WALK,Walking pace,Krokom
+WISH_WALK_SAYS,"No running, please.",Prosíme nebehať.
+WISH_WALK_RULE,"No bag is ever on a fast belt, an express belt or a cart.","Žiaden kufor nejde po rýchlom ani expresnom páse, ani vozíkom."
+WISH_TOGETHER,All or nobody,Všetci alebo nikto
+WISH_TOGETHER_SAYS,We board together or not at all.,Nastupujeme spolu alebo vôbec.
+WISH_TOGETHER_RULE,The last bag is in the plane within {seconds} s of the first.,Posledný kufor je v lietadle do {seconds} s po prvom.
+WISH_NECK_AND_NECK,Neck and neck,Bok po boku
+WISH_NECK_AND_NECK_SAYS,Neither of us wants to be second.,Ani jeden z nás nechce byť druhý.
+WISH_NECK_AND_NECK_RULE,Both planes have {percent}% of their bags within {seconds} s of each other.,Obe lietadlá majú {percent} % kufrov najviac {seconds} s po sebe.
+WISH_NAP,A nap,Zdriemnutie
+WISH_NAP_SAYS,They get cross without it.,Bez neho sú nevrlé.
+WISH_NAP_RULE,{kind}: each of them stands on a warm grate for {seconds} s without a break.,{kind}: každý kus stojí {seconds} s bez prestávky na teplom rošte.
+WISH_PROMPT,From desk to wing,Od pultu ku krídlu
+WISH_PROMPT_SAYS,Is it there yet?,Už je to tam?
+WISH_PROMPT_RULE,Every bag is in its plane within {seconds} s of coming down.,"Každý kufor je v lietadle do {seconds} s, odkedy prišiel z haly."
+WISH_FIRST_IN,Heavy first,Najprv ťažké
+WISH_FIRST_IN_SAYS,The other way round it tips.,Naopak sa to prevráti.
+WISH_FIRST_IN_RULE,{kind}: {percent}% of them are in before anything else is loaded.,{kind}: {percent} % je dnu skôr ako čokoľvek iné.
+WISH_KID_GLOVES,Kid gloves,V rukavičkách
+WISH_KID_GLOVES_SAYS,It is older than you.,Je to staršie ako vy.
+WISH_KID_GLOVES_RULE_NEVER,"No arm pushes a bag, and none drops.",Žiaden kufor neposunie rameno a žiaden nespadne.
+WISH_KID_GLOVES_RULE_ONCE,"No bag is pushed more than once, and none drops.",Žiaden kufor neposunie rameno viac ako raz a žiaden nespadne.
+WISH_LAST_IN,"Last in, first out","Posledné dnu, prvé von"
+WISH_LAST_IN_SAYS,They come off first. So they go on last.,Vykladajú sa prvé. Tak sa nakladajú posledné.
+WISH_LAST_IN_RULE,{kind}: nothing else is among the last {percent}% loaded.,{kind}: medzi poslednými {percent} % v lietadle nie je nič iné.
+WISH_SILENCE,Not a sound,Ani hlások
+WISH_SILENCE_SAYS,You could hear a suitcase drop.,Bolo by počuť spadnúť kufor.
+WISH_SILENCE_RULE,From {from} to {to} the hall draws at most {percent}% of its usual power.,Od {from} do {to} hala odoberá najviac {percent} % bežného prúdu.
+WISH_THRIFTY,Hardly there,Skoro nič
+WISH_THRIFTY_SAYS,We pay by the kilowatt.,Platíme od kilowattu.
+WISH_THRIFTY_RULE,At most {most} units of power for each bag.,Na jeden kufor najviac {most} jednotiek prúdu.
+WISH_OFF_LIMITS,Not on the grass,Nevstupovať na trávnik
+WISH_OFF_LIMITS_SAYS,My sheep use that way.,Tadiaľ chodia moje ovce.
+WISH_OFF_LIMITS_RULE,Nothing stands on the marked floor all day.,Na vyznačenej podlahe celý deň nič nestojí.
+WISH_SPREAD,Never all of them,Nikdy všetky naraz
+WISH_SPREAD_SAYS,Do not ask.,Nepýtajte sa.
+WISH_SPREAD_RULE,No belt between hall and gate carries more than {percent}% of the bags.,Žiaden pás medzi halou a východom nevezie viac ako {percent} % kufrov.
+WISH_UPSTAIRS,Upstairs until it is time,"Hore, kým nepríde čas"
+WISH_UPSTAIRS_SAYS,It is damp down there.,Dole je vlhko.
+WISH_UPSTAIRS_RULE,No bag comes down before its gate opens.,"Žiaden kufor nejde dolu, kým sa neotvorí jeho východ."
+WISH_APART,Not with them,S nimi nie
+WISH_APART_SAYS,We do not share.,My sa nedelíme.
+WISH_APART_RULE,Never on one belt with a bag of {flights}.,"Nikdy na jednom páse s kuframi, ktoré letia tadiaľto: {flights}."
+WISH_APART_RULE_OWN,Bags of the two flights are never on one belt.,Kufre tých dvoch letov nie sú nikdy na jednom páse.
+WISH_LAP,A lap of honour,Čestné kolo
+WISH_LAP_SAYS,Once around. They like it.,Raz dokola. Majú to rady.
+WISH_LAP_RULE,"Every bag rides once around, on a sorter loop or on a circle of belts.","Každý kufor prejde raz dokola, po triediacom okruhu alebo po kruhu z pásov."
+WISH_PAIRS,Left and right,Ľavá a pravá
+WISH_PAIRS_SAYS,One shoe is no use to anybody.,Jedna topánka nie je nikomu na nič.
+WISH_PAIRS_RULE,"{kind} and {other} take turns at the gate, at most {percent}% out of turn.","{kind} a {other} sa pri východe striedajú, mimo poradia najviac {percent} %."
+WISH_RIDE,A ride on the cart,Jazda na vozíku
+WISH_RIDE_SAYS,We were promised a ride.,Sľúbili nám jazdu.
+WISH_RIDE_RULE,Every bag rides {fields} fields on one cart.,Každý kufor prejde na jednom vozíku {fields} polí.
+WISH_NEVER_STILL,Never still,Nikdy nestáť
+WISH_NEVER_STILL_SAYS,It curdles.,Zrazí sa to.
+WISH_NEVER_STILL_RULE,No bag stands for more than {seconds} s at a time.,Žiaden kufor nestojí dlhšie ako {seconds} s v kuse.
+WISH_COUNT,{kept} of {all},{kept} z {all}
+WISH_AMOUNT,"{kept}, at most {all}","{kept}, najviac {all}"
+WISH_KEPT,Just as they wished,Presne podľa želania
+WISH_BROKEN,Not as they wished,Nie podľa želania
+WISH_TOO_FEW,Too many bags stayed below to judge the wish,"Dole ostalo priveľa kufrov, želanie sa nedá posúdiť"
+SLIP_NO_GLASS,{bag} saw no window. No belt runs over one.,{bag}: bez okna. Ponad žiadne nevedie pás.
+SLIP_OFF_GLASS,{bag} took a way without a window.,{bag}: táto cesta nevedie ponad okno.
+SLIP_RAN,{bag} was on a fast belt.,{bag}: odtiaľto ide pás prirýchlo.
+SLIP_CARTED,{bag} rode on a cart.,{bag}: ďalej sa išlo vozíkom.
+SLIP_SCATTERED,{bag} was in {count} s after the first.,{bag}: v lietadle {count} s po prvom.
+SLIP_BEHIND,The second plane had its share {count} s after the first.,Druhé lietadlo malo svoj diel {count} s po prvom.
+SLIP_NEVER_FULL,One of the two planes left with {count}% of its bags.,Jedno z lietadiel odletelo s {count} % kufrov.
+SLIP_NO_NAP,{bag} never stood on a warm grate.,{bag}: ani chvíľa na teplom rošte.
+SLIP_SHORT_NAP,{bag} slept for {count} s only.,{bag}: spánok len {count} s.
+SLIP_HELD_UP,{bag} was under way for {count} s and stood here the longest.,"{bag}: na ceste {count} s, najdlhšie státie bolo tu."
+SLIP_LONG_WAY,"{bag} was under way for {count} s. Nothing held it up, the way is too long.","{bag}: na ceste {count} s. Nič nezdržalo, cesta je pridlhá."
+SLIP_OUT_OF_ORDER,{bag} was loaded when only {count}% of the first were in.,"{bag}: naložené, keď z prvých bolo dnu len {count} %."
+SLIP_NOT_LAST,{bag} was loaded among the last.,{bag}: naložené medzi poslednými.
+SLIP_OUT_OF_TURN,"{bag} was the first out of turn, {count}% were.","{bag}: prvý kus mimo poradia, spolu {count} %."
+SLIP_PUSHED_AGAIN,An arm pushed {bag} once too often.,{bag}: o jedno postrčenie ramenom viac.
+SLIP_DROPPED,{bag} fell.,{bag}: tu to spadlo.
+SLIP_LOUD,"The hall drew {count}% of its usual power, most of it here.","Hala odoberala {count} % bežného prúdu, najviac tu."
+SLIP_HUNGRY,"{count} units of power for each bag, most of them here.","Na jeden kufor {count} jednotiek prúdu, najviac tu."
+SLIP_BUILT_OVER,Something stands on the marked floor here.,Na vyznačenej podlahe tu niečo stojí.
+SLIP_CROWDED,This belt carried {count}% of the bags.,Tento pás viezol {count} % kufrov.
+SLIP_DOWN_EARLY,{bag} came down {count} s before its gate opened.,{bag}: dolu {count} s pred otvorením východu.
+SLIP_SHARED,{bag} was on one belt with one of theirs.,{bag}: na jednom páse s cudzím kufrom.
+SLIP_NO_LOOP,{bag} was never on a loop.,{bag}: ani raz na okruhu.
+SLIP_HALF_ROUND,{bag} left the loop before it was once around.,{bag}: z okruhu von skôr ako po celom kole.
+SLIP_NO_CART,{bag} never rode on a cart.,{bag}: ani raz na vozíku.
+SLIP_SHORT_RIDE,{bag} rode {count} fields at most.,{bag}: najdlhšia jazda mala {count} polí.
+SLIP_STOOD,{bag} stood for {count} s.,{bag}: státie {count} s.
+HEADLINE_OPEN,First evening,Prvý večer
+HEADLINE_CLIENT,A wish,Želanie
+HEADLINE_PART,Something new,Niečo nové
+HEADLINE_CROSSROADS,Crossroads,Rázcestie
+HEADLINE_NEWS,News,Správy
+HEADLINE_STORY,A story,Príbeh
+HEADLINE_GUEST,A guest,Hosť
+HEADLINE_RULE,A new rule,Nové pravidlo
+HEADLINE_BREATHER,A quiet one,Pokojný večer
+HEADLINE_REUNION,Old friends,Starí známi
+HEADLINE_FINALE,The great day,Veľký deň
+EVENING_QUIET,Quiet tomorrow,Zajtra pokoj
+EVENING_QUIET_TEXT,"The same planes again, and nothing new. News can wait until the bags arrive.","Tie isté lietadlá a nič nové. Novinky počkajú, kým budú kufre chodiť načas."
+EVENING_QUIET_ASK,Tell me the news anyway,Aj tak chcem novinky
+EVENING_YELLOW_CIRCLE,The yellow circle,Žltý kruh
+EVENING_YELLOW_CIRCLE_TEXT,"First belt, first rule. Bags with a yellow circle fly with Maud Finch. The others do not.","Prvý pás, prvé pravidlo. Kufre so žltým kruhom letia s Maud Finch. Ostatné nie."
+EVENING_MISS_OKOROS_CLASS,Miss Okoro's class,Trieda slečny Okoro
+EVENING_MISS_OKOROS_CLASS_TEXT,Ninety bags fly to camp. Their owners stand upstairs at the window in the floor and would like to wave.,Deväťdesiat kufrov letí do tábora. Ich majitelia stoja hore pri okne v podlahe a chceli by im zamávať.
+EVENING_THREE_HOURS_EARLY,They are three hours early,Prišli o tri hodiny skôr
+EVENING_THREE_HOURS_EARLY_TEXT,These passengers do not trust the bus. Their bags come down before their gate opens and need a place to wait.,"Títo cestujúci neveria autobusu. Ich kufre prídu skôr, ako sa otvorí východ, a potrebujú kde čakať."
+EVENING_ONE_SLOT_TWO_PEOPLE,"One slot, two people","Jedno miesto, dvaja ľudia"
+EVENING_ONE_SLOT_TWO_PEOPLE_TEXT,"There is room for one more plane at this hour, and two people have asked. The other one flies from somewhere else.",V tejto hodine je miesto pre jedno lietadlo a pýtali sa dvaja. Ten druhý poletí odinakiaľ.
+EVENING_TWO_PLANES_ONE_MINUTE,"Two planes, one minute","Dve lietadlá, jedna minúta"
+EVENING_TWO_PLANES_ONE_MINUTE_TEXT,Two planes want to be full in the same few seconds. A football team checks in on the same day. Nobody has told them.,Dve lietadlá chcú byť plné v tých istých sekundách. V ten istý deň sa odbavuje futbalový tím. Nikto mu to nepovedal.
+EVENING_GOOSE_NOT_FLYING,The goose is not flying,Hus neletí
+EVENING_GOOSE_NOT_FLYING_TEXT,Seventy-six crates go to the goose fair. One goose has changed its mind.,Na husací trh letí sedemdesiatšesť prepraviek. Jedna hus si to rozmyslela.
+EVENING_FLAMINGO,The flamingo,Plameniak
+EVENING_FLAMINGO_TEXT,Everybody flies tomorrow. Somebody's flamingo will inflate itself on the busiest belt and stay there. The bags need another way.,Zajtra letia všetci. Niečí plameniak sa nafúkne na najrušnejšom páse a zostane tam. Kufre potrebujú inú cestu.
+EVENING_WET_PAINT,Wet paint,Čerstvo natreté
+EVENING_WET_PAINT_TEXT,Two strips of floor were painted tonight. Nothing may stand on them tomorrow.,Dva pruhy podlahy dnes natreli. Zajtra na nich nesmie nič stáť.
+EVENING_TWINS,The twins' convention,Zjazd dvojčiat
+EVENING_TWINS_TEXT,"Sixty pairs of twins, one hall, two planes. They have done everything together so far.","Šesťdesiat párov dvojčiat, jedna hala, dve lietadlá. Doteraz robili všetko spolu."
+EVENING_NOBODY_FLIES_UNSEEN,Nobody flies unseen,Nikto neletí bez kontroly
+EVENING_NOBODY_FLIES_UNSEEN_TEXT,"Every bag goes through a scanner here. Those it does not like need a second look, and then the way back to the others.","Tu ide každý kufor cez skener. Tie, čo sa mu nepozdávajú, potrebujú druhú kontrolu a potom cestu späť k ostatným."
+EVENING_FORTY_DOGS,Forty dogs need a nap,Štyridsať psov si chce zdriemnuť
+EVENING_FORTY_DOGS_TEXT,Jonas Rask speaks for the dogs. They ask for a warm grate and some peace before they fly.,Jonas Rask hovorí za psov. Prosia o teplý rošt a trochu pokoja pred letom.
+EVENING_SMOKE_BELOW,Smoke below,Dole sa dymí
+EVENING_SMOKE_BELOW_TEXT,"A motor will stop tomorrow, and the board knows when. A new belt or a way around. Waiting does not help.",Zajtra sa zastaví motor a tabuľa vie kedy. Nový pás alebo cesta okolo. Čakanie nepomôže.
+EVENING_CHEESE_OR_RESCUE,Cheese or rescue,Syr alebo záchranári
+EVENING_CHEESE_OR_RESCUE_TEXT,One slot in the evening. The Fondue Club wants to board as one. Mountain Rescue wants to be gone.,Jedno miesto večer. Klub fondue chce nastúpiť naraz. Horská služba chce byť preč.
+EVENING_SKIS_FIRST,Skis go in first,Lyže idú prvé
+EVENING_SKIS_FIRST_TEXT,"A race team packs its plane by length. Two ways in, one order.","Pretekársky tím si balí lietadlo podľa dĺžky. Dve cesty dnu, jedno poradie."
+EVENING_RED_TAPE,Red tape,Červená páska
+EVENING_RED_TAPE_TEXT,Ms Grey has roped off a piece of your floor for a day. She did not say why.,Pani Greyová dala na deň opáskovať kus tvojej podlahy. Nepovedala prečo.
+EVENING_BEFORE_THE_AVALANCHE,Before the avalanche,Pred lavínou
+EVENING_BEFORE_THE_AVALANCHE_TEXT,The pass closes tomorrow night. Every plane of the evening leaves thirty seconds sooner.,Zajtra v noci zatvoria priesmyk. Každé večerné lietadlo odletí o tridsať sekúnd skôr.
+EVENING_LIFT_IS_STUCK,The lift is stuck,Výťah uviazol
+EVENING_LIFT_IS_STUCK_TEXT,One hall will be empty for a while tomorrow. Then all its people arrive at once.,Jedna hala bude zajtra chvíľu prázdna. Potom prídu všetci naraz.
+EVENING_SUNDAY,Sunday,Nedeľa
+EVENING_SUNDAY_TEXT,"The village sleeps, so no express belt runs tomorrow.","Dedina spí, a tak zajtra nepôjde žiaden expresný pás."
+EVENING_FAREWELL_SOON,"If tomorrow goes well, {airline} leaves in peace.","Ak to zajtra vyjde, {airline} odíde v dobrom."
+EVENING_FAREWELL,{airline} says thank you and takes its planes home tonight. The contract stays counted.,{airline} ďakuje a dnes večer si berie lietadlá domov. Zmluva sa ráta ďalej.
+EVENING_ASKS_AGAIN,{airline} asks again. It will not ask a third time.,{airline} sa pýta znova. Tretíkrát sa nespýta.
+EVENING_ELSEWHERE,We fly from somewhere else now. The belts are slower and the tea is better.,Teraz lietame odinakiaľ. Pásy sú pomalšie a čaj je lepší.
+EVENING_HALF_REWARD,After three good days this contract pays half.,Po troch dobrých dňoch platí táto zmluva polovicu.
+PERSON_PUDDLE_HOPPER,Maud Finch,Maud Finch
+PERSON_PUDDLE_HOPPER_SAYS,"Two gates, one of me. Be gentle.","Dva východy, ja jedna. Buďte jemní."
+PERSON_GREY_GOOSE,Edmund Gander,Edmund Gander
+PERSON_GREY_GOOSE_SAYS,The geese fly free. It is a matter of principle.,Husi lietajú zadarmo. Je to vec zásady.
+PERSON_ROYAL_TEACUP,Lady Philippa Wren,Lady Philippa Wren
+PERSON_ROYAL_TEACUP_SAYS,It rattled once. In 1987.,Raz to zahrkotalo. V roku 1987.
+PERSON_PARCEL_PIGEON,Walter Coombe,Walter Coombe
+PERSON_PARCEL_PIGEON_SAYS,I mention it so that you know.,"Hovorím to, len aby ste vedeli."
+PERSON_LUMEN_LINES,Dr Ada Klein,Dr. Ada Klein
+PERSON_LUMEN_LINES_SAYS,You have two minutes. That is generous.,Máte dve minúty. To je štedré.
+PERSON_EDELWINGS,Reto Aebischer,Reto Aebischer
+PERSON_EDELWINGS_SAYS,Fast is easy. Straight is hard.,Rýchlo je ľahké. Rovno je ťažké.
+PERSON_SNOWSHOE_AIR,Britt Halvorsen,Britt Halvorsen
+PERSON_SNOWSHOE_AIR_SAYS,Snow is just slow water.,Sneh je len pomalá voda.
+PERSON_HUSKY_HOP,Jonas Rask,Jonas Rask
+PERSON_HUSKY_HOP_SAYS,They have discussed it.,Prebrali to medzi sebou.
+PERSON_CHALET_CARGO,Margrit Zumstein,Margrit Zumstein
+PERSON_CHALET_CARGO_SAYS,It is not the smell. It is the cheese.,To nie je zápach. To je syr.
+PERSON_BRUNO,Bruno's Circus,Brunov cirkus
+PERSON_BRUNO_SAYS,"Eleven clowns, one suitcase. You will see.","Jedenásť klaunov, jeden kufor. Uvidíte."
+PERSON_FONDUE_CLUB,The Fondue Club,Klub fondue
+PERSON_FONDUE_CLUB_SAYS,Nobody starts before everybody sits.,"Nikto nezačína, kým nesedia všetci."
+PERSON_MOUNTAIN_RESCUE,Mountain Rescue,Horská služba
+PERSON_MOUNTAIN_RESCUE_SAYS,We hope nobody needs us. Hurry.,"Dúfame, že nás nikto nepotrebuje. Ponáhľajte sa."
 SETTINGS_PART_KEYS,One key for each part,Každý diel má vlastný kláves
 ACTION_SHOW_TROUBLE,Go to the worst trouble,Ísť k najhoršiemu problému
 ACTION_SHOW_BLUEPRINTS,Blueprints,Plány

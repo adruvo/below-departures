@@ -16,6 +16,7 @@ pub mod content;
 mod day;
 mod desks;
 pub mod edit;
+pub mod evening;
 pub mod event;
 pub mod flight;
 pub mod flow;
@@ -46,7 +47,9 @@ pub mod scenario;
 pub mod shape;
 pub mod share;
 pub mod tip;
+pub mod trace;
 pub mod units;
+pub mod wish;
 pub mod world;
 
 pub use command::{Command, CommandError};

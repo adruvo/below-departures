@@ -2,7 +2,7 @@
 //! with the feature `tools`, see `addons/simulation/simulation.gdextension`.
 
 use godot::prelude::*;
-use prover::bot::{self, Mind, Wish};
+use prover::bot::{self, Aim, Mind};
 use prover::stress;
 use serde::Serialize;
 use sim::Command;
@@ -38,16 +38,16 @@ impl SolverBot {
         bot::prepare(sim.bind_mut().world_mut(), None, Mind::Open);
     }
 
-    /// What it would sign and build tonight, and the unlock groups it would take. A `wish` is a
+    /// What it would sign and build tonight, and the unlock groups it would take. An `aim` is a
     /// contract it works towards, "" for none.
     #[func]
-    fn night(sim: Gd<SimWorld>, #[opt(default = "")] wish: GString) -> VarDictionary {
+    fn night(sim: Gd<SimWorld>, #[opt(default = "")] aim: GString) -> VarDictionary {
         let sim = sim.bind();
         let world = sim.world();
         let mut trial = world.clone();
-        let contract = wish.to_string();
-        let wish = Some(Wish { contract: &contract, keeps_room: false });
-        bot::prepare(&mut trial, wish.filter(|_| !contract.is_empty()), Mind::Open);
+        let contract = aim.to_string();
+        let aim = Some(Aim { contract: &contract, keeps_room: false });
+        bot::prepare(&mut trial, aim.filter(|_| !contract.is_empty()), Mind::Open);
         let mut signed = trial.books.signed.iter().map(|signed| signed.contract.clone());
         let contract = signed.find(|contract| !world.books.has_signed(contract));
         let unlocks = trial.books.groups[world.books.groups.len()..].to_vec();
@@ -82,7 +82,7 @@ impl SolverBot {
     fn begin_stress(mut sim: Gd<SimWorld>, blocks: i64) -> Vector2i {
         let mut sim = sim.bind_mut();
         let content = sim.content.clone().expect("call read_content first");
-        let world = stress::world(&content, blocks as i16).expect("the stress machine fits");
+        let world = stress::world(&content, blocks as i16, None).expect("the stress machine fits");
         let (width, height) = world.layout.size();
         sim.world = Some(world);
         Vector2i::new(i32::from(width), i32::from(height))

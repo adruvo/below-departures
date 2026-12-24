@@ -16,6 +16,7 @@
     [28, 10, 1, 1]
   ],
   "most": {"tower": 0, "cart_start": 0},
+  "glass": [[19, 7], [20, 7], [21, 7], [22, 7], [19, 8], [20, 8], [21, 8], [22, 8]],
   "works": [
     {"id": "used_tower", "cost": 3500, "choice": "yard", "gives": {"what": "machine", "part": "tower"}},
     {"id": "milk_cart", "cost": 3500, "choice": "yard", "gives": {"what": "machine", "part": "cart_start"}},

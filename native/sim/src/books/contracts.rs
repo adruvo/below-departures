@@ -50,6 +50,7 @@ impl Books {
                 reward: if signed.met { contract.reward } else { 0 },
                 stamps,
                 days_left: PATIENCE.saturating_sub(signed.missed),
+                wish: None,
             });
         }
         self.money += contracts.iter().map(|contract| contract.reward).sum::<u32>();
