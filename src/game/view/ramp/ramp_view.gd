@@ -143,17 +143,24 @@ func _start_day() -> void:
 			_open[Fields.whole(flight, "stand")] = 1
 	_plan_again()
 	if _clock > DRIFT:
-		_settle()
+		# The day runs already: its planes are there at once, vehicles when their timetable is made.
+		_courses = TaxiPlan.of_copies(_coming).courses
+		_get_ready_to_board()
+		_settle_people()
 
 
 ## The clock has jumped: everything is at once where it would be, and nothing is still to come.
 func _settle() -> void:
 	if _maker.is_started():
 		_take_plan()
-	for boarding: Boarding in _boardings.values():
-		boarding.settle(_clock)
+	_settle_people()
 	_vehicles.follow(_table)
 	_look_who_is_near()
+
+
+func _settle_people() -> void:
+	for boarding: Boarding in _boardings.values():
+		boarding.settle(_clock)
 
 
 func _look_who_is_near() -> void:
@@ -202,21 +209,10 @@ func _plan_again() -> void:
 
 ## Nobody else touches these courses until they are taken.
 func _start_maker(fixed: float, from: float, trips: Array[RampTrip]) -> void:
-	var plan: Callable = _made.bind(_coming, _columns, _road, _crossings, fixed, from, trips)
+	var plan: Callable = RampTimetable.with_planes.bind(
+		_coming, _columns, _road, _crossings, fixed, from, trips
+	)
 	_maker.start(plan, Thread.PRIORITY_LOW)
-
-
-static func _made(
-	courses: Array[PlaneCourse],
-	columns: PackedFloat32Array,
-	road: RampRoad,
-	crossings: Array[Vector2],
-	fixed: float,
-	from: float,
-	trips: Array[RampTrip]
-) -> RampTimetable:
-	var planned: Array[PlaneCourse] = TaxiPlan.of(courses, fixed).courses
-	return RampTimetable.of(planned, columns, road, from, trips, crossings)
 
 
 func _take_plan() -> void:
