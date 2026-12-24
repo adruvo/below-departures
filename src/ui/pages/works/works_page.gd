@@ -20,6 +20,7 @@ var _money: Label
 var _says: Label
 var _colors: HFlowContainer
 var _cards: HBoxContainer
+var _list: VBoxContainer
 var _build_it: Button
 var _see: Button
 var _buttons: Array[Button] = []
@@ -56,7 +57,9 @@ func is_looking() -> bool:
 
 
 func _steps() -> Array[Callable]:
-	return [_build_frame, _fill]
+	var steps: Array[Callable] = [_build_frame]
+	steps.append_array(_filling())
+	return steps
 
 
 func _leave() -> void:
@@ -89,31 +92,58 @@ func _build_frame() -> void:
 
 ## Everything new, with the one that was chosen before.
 func _fill() -> void:
+	for step: Callable in _filling():
+		step.call()
+
+
+## The same in steps, a card in each.
+func _filling() -> Array[Callable]:
 	var last: String = chosen.id if chosen != null else ""
-	chosen = null
-	_buttons.clear()
-	Ui.clear(_cards)
-	Ui.clear(_colors)
-	_money.text = Amounts.money(_port.read.till.money)
 	var rivals: Array[WorkNow] = []
 	var others: Array[WorkNow] = []
 	for work: WorkNow in _port.read.works.all():
 		# The first question gets the big cards, any other one stands in the list.
 		var is_first: bool = rivals.is_empty() or work.choice == rivals[0].choice
 		(rivals if not work.choice.is_empty() and is_first else others).append(work)
-	var is_short: bool = get_viewport_rect().size.x < TIGHT
+	var steps: Array[Callable] = [_empty.bind(rivals)]
 	for work: WorkNow in rivals:
-		var card: WorkCard = WorkCard.large(work, is_short)
-		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		_add(_cards, card, work)
-	if not others.is_empty():
-		var list: VBoxContainer = Ui.column(_cards, 10)
-		list.custom_minimum_size.x = SHORT_LIST if is_short else LIST_WIDTH
-		for work: WorkNow in others:
-			_add(list, WorkCard.line(work), work)
+		steps.append(_add_rival.bind(work))
+	for work: WorkNow in others:
+		steps.append(_add_line.bind(work))
+	steps.append(_add_colors)
+	steps.append(_choose_again.bind(last))
+	return steps
+
+
+func _empty(rivals: Array[WorkNow]) -> void:
+	chosen = null
+	_list = null
+	_buttons.clear()
+	Ui.clear(_cards)
+	Ui.clear(_colors)
+	_money.text = Amounts.money(_port.read.till.money)
+	_say_question(rivals)
+
+
+func _add_rival(work: WorkNow) -> void:
+	var card: WorkCard = WorkCard.large(work, _is_tight())
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_add(_cards, card, work)
+
+
+func _add_line(work: WorkNow) -> void:
+	if _list == null:
+		_list = Ui.column(_cards, 10)
+		_list.custom_minimum_size.x = SHORT_LIST if _is_tight() else LIST_WIDTH
+	_add(_list, WorkCard.line(work), work)
+
+
+func _add_colors() -> void:
 	for work: WorkNow in _port.read.works.liveries():
 		_add(_colors, ColorButton.create(work), work)
-	_say_question(rivals)
+
+
+func _choose_again(last: String) -> void:
 	var start: Button = button_of(last)
 	if start == null or last.is_empty():
 		start = _first_to_build()
@@ -121,6 +151,10 @@ func _fill() -> void:
 	first = start
 	if modulate.a > 0.0:
 		UiOverlay.focus(start)
+
+
+func _is_tight() -> bool:
+	return get_viewport_rect().size.x < TIGHT
 
 
 func _add(parent: Control, button: Button, work: WorkNow) -> void:
