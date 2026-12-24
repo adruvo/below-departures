@@ -91,7 +91,9 @@ in a thread of its own.
   at the last snapshot; `glide.gdshaderinc` moves along it with the global `step_share`, so the
   picture is smooth at any frame rate. Belts move by the distances in the texture `belt_travel`.
 - A snapshot holds only what the camera can see: whole lines are left out by their bounds, then single
-  bags. From 6,000 bags on, six threads share the lines. A `Batch` keeps some free room behind its
+  bags. From 6,000 bags on, six threads share the lines. The rules of a beat
+  run half a beat early, and the picture after them is made in two rounds, one a frame (`build_round`): no
+  frame does all of it, and the old picture stays until the new one is whole. A `Batch` keeps some free room behind its
   rows, so a buffer on the graphics card changes its size rarely, up and down.
 - Every MultiMesh that is filled often has a `custom_aabb`. Without it Godot walks over all instances
   after every upload to find their bounds; that took ten times as long as the upload itself.

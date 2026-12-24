@@ -102,8 +102,8 @@ Added since:
 - Night planning time has not been measured, only the length of the open hours.
 - A real Steam Deck: performance and controls. The Deck numbers of the budget are not measured;
   Low at 1280x800 is, on a desktop card (testing.md).
-- The stress bench with 63,705 bags is above its 8 ms: 8.4 and 9.4 ms at the 99th percentile. The busiest
-  days of Meridian keep the budget at 1440p, 6.6 to 7.6 ms (testing.md).
+- The stress bench with 63,705 bags kept its 8 ms at 1440p in the one round with a quiet graphics card, 7.4 and 7.9 ms
+  at the 99th percentile. More rounds on a quiet machine are missing (testing.md).
 - Steam overlay, achievements and cloud with an own app id; `tools\steam_check.cmd` with this build.
 - Sound has been checked by levels and spectrum only. Nobody has listened to a whole day yet, nor to the trailer.
 - Texts and pictures of the store page have been seen by nobody outside; the Slovak ones need a native reader.

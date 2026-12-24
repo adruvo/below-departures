@@ -36,6 +36,9 @@ const TEAM_STAYS: float = 14.0
 const BOARD_AT: Vector3 = Vector3(-6.4, DayLight.LEVEL + 0.7, 1.05)
 ## Microseconds a frame for the steps of a clock that runs ahead.
 const AHEAD_BUDGET: int = 9000
+## A new picture of all bags is made in so many frames. From the steps of a beat to the moment it is
+## shown there are three of them at 120 frames a second; a slow machine does all of it in the last.
+const ROUNDS: int = 2
 ## No colours of the house: everything stays as it was built.
 const BARE: Color = Color(0.0, 0.0, 0.0, 0.0)
 ## Above everything: the height of a deck that is not there.
@@ -66,6 +69,7 @@ var floating: FloatingSigns = FloatingSigns.new()
 var keepers: KeeperView = KeeperView.new()
 
 var _window: Rect2 = Rect2()
+var _rounds_left: int = 0
 var _lookout: Lookout
 var _floor_share: float = 0.0
 var _weather: WeatherView = WeatherView.new()
@@ -222,10 +226,15 @@ func _run_day(delta: float) -> void:
 	elif steps > 0:
 		airport.run(steps)
 	if steps > 0:
-		_take_snapshot()
+		_window = rig.window()
+		_rounds_left = ROUNDS
+	elif _rounds_left > 0:
+		_go_on_with_snapshot()
 	if not airport.is_day():
 		pace.finish()
 	if pace.is_beat:
+		while _rounds_left > 0:
+			_go_on_with_snapshot()
 		machine.move_belts(airport.sim)
 		var motions: PackedInt32Array = airport.sim.motions()
 		_react(motions)
@@ -358,7 +367,13 @@ func shown_bags() -> int:
 
 func _take_snapshot() -> void:
 	_window = rig.window()
+	_rounds_left = 0
 	airport.sim.take_snapshot(_window)
+
+
+func _go_on_with_snapshot() -> void:
+	airport.sim.take_snapshot_round(_window, ROUNDS - _rounds_left, ROUNDS)
+	_rounds_left -= 1
 
 
 func _show_bags() -> void:

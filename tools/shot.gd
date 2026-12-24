@@ -136,6 +136,7 @@ func _measure(view: AirportView, count: int) -> void:
 	var gpu: PackedFloat32Array = PackedFloat32Array()
 	var script: PackedFloat32Array = PackedFloat32Array()
 	var whole: PackedFloat32Array = PackedFloat32Array()
+	var drawing: float = 0.0
 	# What happened in the airport during each frame.
 	var news: Dictionary[int, PackedStringArray] = {}
 	var current: Array[int] = [0]
@@ -155,6 +156,8 @@ func _measure(view: AirportView, count: int) -> void:
 			gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(viewport))
 			script.append((advanced - start) / 1000.0)
 			whole.append((Time.get_ticks_usec() - start) / 1000.0)
+			drawing += RenderingServer.viewport_get_measured_render_time_cpu(viewport)
+			drawing += RenderingServer.get_frame_setup_time_cpu()
 	for frame: int in count:
 		if whole[frame] > BUDGET:
 			var parts: Array[float] = [whole[frame], script[frame], gpu[frame]]
@@ -188,6 +191,20 @@ func _measure(view: AirportView, count: int) -> void:
 				gpu[int(count * 0.5)],
 				get_viewport().get_render_info(kind, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME),
 				get_viewport().get_render_info(kind, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)
+			]
+		)
+	)
+	print(
+		(
+			"drawing on the processor %.2f ms on average, %d MB on the graphics card"
+			% [
+				drawing / count,
+				(
+					RenderingServer.get_rendering_info(
+						RenderingServer.RENDERING_INFO_VIDEO_MEM_USED
+					)
+					>> 20
+				)
 			]
 		)
 	)

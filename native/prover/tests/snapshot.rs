@@ -3,7 +3,7 @@
 use std::path::Path;
 
 use prover::stress;
-use sim::batch::Batch;
+use sim::batch::{Batch, FLOATS};
 use sim::content::Content;
 use sim::geometry::Window;
 use sim::snapshot::{Look, Snapshot};
@@ -17,6 +17,36 @@ fn content() -> Content {
     let airport = read("airports/puddleton.json");
     Content::parse(&read("parts.json"), &read("bags.json"), &read("airlines.json"), &airport)
         .expect("content is valid")
+}
+
+type Row = [u32; FLOATS];
+
+fn rows(snapshot: &Snapshot) -> Vec<Row> {
+    let all = snapshot.bags.iter().flat_map(Batch::rows);
+    let mut rows: Vec<Row> = all.map(|row| row.map(f32::to_bits)).collect();
+    rows.sort_unstable();
+    rows
+}
+
+#[test]
+fn a_picture_made_in_rounds_is_the_same_picture() {
+    let mut world = stress::world(&content(), BLOCKS).expect("the machine fits");
+    let look = Look::default();
+    let (mut whole, mut shared) = (Snapshot::default(), Snapshot::default());
+    for _ in 0..3 {
+        world.step();
+        whole.build(&world, &look, Window::EVERYTHING);
+        let before = rows(&shared);
+        // Somebody moves the camera, and the picture is started again.
+        shared.build_round(&world, &look, Window::EVERYTHING, 0, 3);
+        for round in 0..2 {
+            shared.build_round(&world, &look, Window::EVERYTHING, round, 3);
+            assert!(rows(&shared) == before, "the old picture stays until the new one is whole");
+        }
+        shared.build_round(&world, &look, Window::EVERYTHING, 2, 3);
+        assert!(rows(&shared) == rows(&whole));
+        assert_eq!(shared.belts, whole.belts);
+    }
 }
 
 #[test]

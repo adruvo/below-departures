@@ -63,10 +63,17 @@ impl SimWorld {
     /// Prepares the buffers below from the present state, for bags on a piece of the ground.
     #[func]
     fn take_snapshot(&mut self, window: Rect2) {
+        self.take_snapshot_round(window, 0, 1);
+    }
+
+    /// The same in several rounds, `round` from 0 to `rounds` - 1. Until the last one the buffers hold the
+    /// picture before.
+    #[func]
+    fn take_snapshot_round(&mut self, window: Rect2, round: i64, rounds: i64) {
         let end = window.end();
         let window = Window { from: (window.position.x, window.position.y), to: (end.x, end.y) };
         let world = self.world.as_ref().expect("call begin or resume first");
-        self.snapshot.build(world, &self.look, window);
+        self.snapshot.build_round(world, &self.look, window, round as usize, rounds as usize);
     }
 
     /// How many bags of a kind are in the last snapshot.
