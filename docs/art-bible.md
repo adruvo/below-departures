@@ -446,7 +446,7 @@ Two for each airport (`finds` in the look), silent, never over a bag, no points.
 apron of Puddleton at noon and every vehicle waits; a duckling follows a guest. A husky in a crate at Alpine looks at
 the pointer, and snow slides from the wings at push back. A guest of Costa wears a flamingo ring every seventh day, and
 the bar has its strings of lamps. The cat of the harbour sleeps on a warm scanner, a guest rolls a cello. The Ministry of
-Fogmoor sends one parcel back a day, and a lamp in the fog is the marshaller. A falcon goes from mast to mast at
+Fogmoor sends one parcel back a day (down the loader after the last bag), and a lamp in the fog is the marshaller. A falcon goes from mast to mast at
 Dune Gate, where the roof draws stars. Somebody pulls a sledge along the yard of Aurora, and at night its machines turn
 green. The planets of the orrery in Meridian stand where the real ones do, and the traveller has another case every
 day. Everywhere: the crew has a coffee together after two minutes without a jam.
