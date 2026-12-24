@@ -34,7 +34,8 @@ func test_nobody_knows_of_a_call_before_it_rings() -> void:
 
 func test_a_call_has_answers_with_a_price() -> void:
 	_run_to(Caller.RINGS_AT + 2)
-	var call: CallNow = _port.read.calls.now
+	var book: CallBook = _port.read.calls
+	var call: CallNow = book.now
 	assert_str(call.id).is_equal(Caller.ID)
 	assert_bool(call.is_page()).is_false()
 	assert_float(call.until).is_equal(Caller.RINGS_AT + 15.0)
