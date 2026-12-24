@@ -150,7 +150,7 @@ func _on_event(event: Dictionary) -> void:
 		"special_bag":
 			var bag: String = tr("BAG_" + str(event["bag"]).to_upper())
 			Audio.play(&"special_bag", _view.rig.seen_at(Fields.cell(event)), {"bag": bag})
-		"trouble":
+		"incident":
 			if event["stage"] == "begins":
 				Audio.play(&"trouble_begins")
 		"day_started":

@@ -54,6 +54,11 @@ pub enum Command {
     },
     /// The till is empty: the town pays, and takes a stamp for it.
     AskForHelp,
+    /// Answers somebody who asks while the airport is open, see [`crate::incident`].
+    Decide {
+        incident: String,
+        choice: String,
+    },
     /// After the goal: the airport stays open and the world grows with it.
     StayOpen,
     OpenDay,
@@ -76,6 +81,7 @@ pub enum OrderKind {
     Pack,
     Take,
     AskForHelp,
+    Decide,
     StayOpen,
     OpenDay,
     Undo,
@@ -96,6 +102,7 @@ impl Command {
             Command::Pack { .. } => OrderKind::Pack,
             Command::Take { .. } => OrderKind::Take,
             Command::AskForHelp => OrderKind::AskForHelp,
+            Command::Decide { .. } => OrderKind::Decide,
             Command::StayOpen => OrderKind::StayOpen,
             Command::OpenDay => OrderKind::OpenDay,
             Command::Undo => OrderKind::Undo,

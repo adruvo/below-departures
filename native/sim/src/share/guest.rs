@@ -12,7 +12,6 @@ use crate::part::{Config, PartSpec};
 use crate::rule::Condition;
 use crate::scenario::GUEST;
 use crate::share::{ShareError, Shared, Tomorrow};
-use crate::trouble::Trouble;
 use crate::world::World;
 
 impl World {
@@ -20,14 +19,10 @@ impl World {
     pub fn share(&self) -> Shared {
         let bought = self.content.airport.parcels.iter().enumerate();
         let bought = bought.filter(|(id, parcel)| parcel.cost > 0 && self.layout.owns_parcel(*id));
-        let gates = self.flights.active().map(|(id, flight)| {
+        let gates = self.flights.active().map(|(id, _)| {
             let code = self.content.airport.flights[usize::from(id)].code.clone();
             // Tomorrow's news will send this one away once more.
-            let stand = match self.trouble {
-                Some(Trouble::GateChange { flight, from, .. }) if flight == id => from,
-                _ => flight.stand,
-            };
-            (code, stand)
+            (code, self.usual_stand(id))
         });
         let tomorrow = Tomorrow {
             seed: self.seed,
@@ -35,7 +30,7 @@ impl World {
             clock: self.clock,
             bags: self.bags.next_serial(),
             growth: self.books.growth,
-            is_calm: self.trouble.is_none(),
+            is_calm: self.incidents.is_empty(),
         };
         Shared::Airport {
             airport: self.content.airport.id.clone(),
@@ -144,7 +139,7 @@ impl World {
         world.take_gates(&gates)?;
         world.prepare_day();
         if tomorrow.is_some_and(|tomorrow| tomorrow.is_calm) {
-            world.call_off_trouble();
+            world.call_off_incidents();
         }
         Ok(world)
     }

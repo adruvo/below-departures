@@ -5,11 +5,11 @@ use std::sync::Arc;
 use crate::table::{at, bare, content, to_flight};
 use proptest::prelude::*;
 use sim::grid::{Area, Cell, Dir, UPSTAIRS};
+use sim::incident::Troubles;
 use sim::part::{Config, PartKind, PartSpec, Side};
 use sim::planner;
 use sim::rule::{Condition, Rule, Status};
 use sim::save::LoadError;
-use sim::trouble::{TroubleKind, Troubles};
 use sim::world::{Time, World};
 use sim::{Command, CommandError};
 
@@ -156,7 +156,7 @@ fn busy(security: bool) -> World {
     let mut content = bare();
     content.airport.security = security;
     content.airport.floors = 2;
-    let kinds = vec![TroubleKind::Motor];
+    let kinds = vec!["motor".to_owned()];
     content.airport.troubles = Some(Troubles { from_day: 1, every: 1, kinds });
     let mut upper = content.airport.parcels[0].clone();
     upper.id = "upstairs".into();

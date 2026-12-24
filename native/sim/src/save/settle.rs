@@ -122,7 +122,6 @@ impl Save {
         }
         self.heat.clear();
         self.passes.clear();
-        self.failing = None;
         self.fuse = Fuse::default();
         self.books.today = Tally::default();
         self.log.clear();
@@ -188,14 +187,11 @@ impl Refs for SavedLine {
 impl Refs for Save {
     fn refs(&mut self, see: &mut impl FnMut(Ref) -> bool) -> bool {
         self.flights.retain(|_, flight| flight.refs(see));
-        if self.failing.is_some_and(|failing| !see(Ref::Cell(failing.cell))) {
-            self.failing = None;
-        }
         self.parts.refs(see)
             && self.lines.refs(see)
             && self.log.refs(see)
             && self.bags.refs(see)
-            && self.trouble.refs(see)
+            && self.effects.refs(see)
             && self.holdups.refs(see)
             && self.books.refs(see)
     }

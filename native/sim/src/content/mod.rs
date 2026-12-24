@@ -11,10 +11,10 @@ use serde_json::Value;
 
 use crate::bag::{BagKind, Nature};
 use crate::grid::{Area, Cell, Dir};
+use crate::incident::{IncidentDef, Troubles};
 use crate::part::{PartKind, PartSpec};
 use crate::scenario::{Play, Scenario};
 use crate::share::checksum;
-use crate::trouble::Troubles;
 use crate::units::seconds;
 use crate::works::{Gift, WorkDef};
 
@@ -230,6 +230,9 @@ pub struct Airport {
     pub built: Vec<PartSpec>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub troubles: Option<Troubles>,
+    /// What only happens here.
+    #[serde(default)]
+    pub incidents: BTreeMap<String, IncidentDef>,
     /// Contracts on target on one day that finish the airport.
     pub goal: u32,
     pub medals: Medals,
@@ -240,6 +243,8 @@ pub struct Content {
     pub parts: BTreeMap<PartKind, PartInfo>,
     pub bags: BTreeMap<BagKind, BagInfo>,
     pub airlines: BTreeMap<String, Airline>,
+    /// What can happen anywhere.
+    pub incidents: BTreeMap<String, IncidentDef>,
     /// Ways to play, see [`crate::scenario`].
     pub scenarios: BTreeMap<String, Scenario>,
     pub airport: Airport,
@@ -268,14 +273,16 @@ impl Content {
             parts: parse("parts.json", text("parts.json"))?,
             bags: parse("bags.json", text("bags.json"))?,
             airlines: parse("airlines.json", text("airlines.json"))?,
+            incidents: parse("incidents.json", text("incidents.json"))?,
             play: Play::career(&scenarios).ok_or("scenarios.json: no career")?,
             scenarios,
             airport: serde_json::from_value(airport).map_err(|error| format!("{file}: {error}"))?,
             revision: 0,
         };
-        let is_all = (&content.parts, &content.bags, &content.airlines, &content.scenarios);
-        let is_all = serde_json::to_vec(&(is_all, &content.airport));
-        content.revision = checksum(&is_all.expect("content holds plain data"));
+        let lists = (&content.parts, &content.bags, &content.airlines);
+        let all = (lists, &content.incidents, &content.scenarios, &content.airport);
+        let all = serde_json::to_vec(&all).expect("content holds plain data");
+        content.revision = checksum(&all);
         for (kind, energy) in &content.airport.energy {
             if let Some(part) = content.parts.get_mut(kind) {
                 part.energy = *energy;
@@ -309,6 +316,10 @@ impl Content {
 
     pub fn contract(&self, id: &str) -> Option<&ContractDef> {
         self.airport.contracts.iter().find(|contract| contract.id == id)
+    }
+
+    pub fn incident(&self, id: &str) -> Option<&IncidentDef> {
+        self.airport.incidents.get(id).or_else(|| self.incidents.get(id))
     }
 
     pub fn flight_id(&self, code: &str) -> Option<u8> {

@@ -104,13 +104,18 @@ impl Digest {
                 at(&name(reason), *cell);
             }
             Event::SpecialBag { bag, cell } => at(&name(bag), *cell),
-            Event::Trouble { what, stage, cell } => {
-                at(&name(what), *cell);
+            Event::Incident { incident, stage, cell, .. } => {
+                at(incident, *cell);
                 at(&name(stage), *cell);
             }
             // The hour of a plane shows in its bags, the rest in the books.
             Event::GateCalled { flight: id, stand: gate } => {
                 at(flight(content, *id), stand(content, *gate));
+            }
+            Event::Rings { incident } => at(incident, Cell::default()),
+            Event::Answered { incident, choice } => {
+                at(incident, Cell::default());
+                at(choice, Cell::default());
             }
             Event::PlaneArrived { .. }
             | Event::ChuteOpened { .. }

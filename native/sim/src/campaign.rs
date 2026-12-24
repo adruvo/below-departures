@@ -81,6 +81,12 @@ pub struct Books {
     /// Stamps the town gets for its help before the player gets any.
     #[serde(default)]
     pub owed: u32,
+    /// What the airport remembers of answers and stories.
+    #[serde(default)]
+    pub flags: BTreeSet<String>,
+    /// Incidents that happen once and have happened.
+    #[serde(default)]
+    pub seen: BTreeSet<String>,
 }
 
 impl Books {
@@ -108,6 +114,8 @@ impl Books {
             record: 0,
             carried: 0,
             owed: 0,
+            flags: BTreeSet::new(),
+            seen: BTreeSet::new(),
         }
     }
 
@@ -147,7 +155,7 @@ impl Books {
     }
 
     /// Stamps go to the town first.
-    fn earn_stamps(&mut self, count: u32) {
+    pub(crate) fn earn_stamps(&mut self, count: u32) {
         let back = count.min(self.owed);
         self.owed -= back;
         self.stamps += count - back;
@@ -289,13 +297,16 @@ impl Books {
         self.offers.extend(waiting.map(|contract| contract.id.clone()));
     }
 
+    /// Whether a contract was on target once.
+    pub fn has_fulfilled(&self, id: &str) -> bool {
+        let signed = self.signed.iter().find(|signed| signed.contract == id);
+        signed.map_or(self.stamped_before.contains(id), |signed| signed.stamped)
+    }
+
     /// Whether the great contract was on target once: the one that needs something built for it.
     pub fn has_star(&self, content: &Content) -> bool {
         let mut great = content.airport.contracts.iter().filter(|c| c.needs.is_some());
-        great.any(|contract| {
-            let signed = self.signed.iter().find(|signed| signed.contract == contract.id);
-            signed.map_or(self.stamped_before.contains(&contract.id), |signed| signed.stamped)
-        })
+        great.any(|contract| self.has_fulfilled(&contract.id))
     }
 
     /// Whether the rule of such a bag can be broken here, with the parts the player has.

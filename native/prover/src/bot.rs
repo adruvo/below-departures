@@ -104,11 +104,11 @@ pub fn run_day(world: &mut World) {
 
 /// What the bot does while the airport is open: it gives a smoking belt a new motor.
 pub fn tend(world: &mut World) {
-    let Some(failing) = world.failing else { return };
-    let belt = world.layout.part_at(failing.cell).map(|part| part.spec.clone());
-    let mended =
-        world.apply(Command::Edit { remove: Vec::new(), place: belt.into_iter().collect() });
-    debug_assert_eq!(mended, Ok(()));
+    let smoking = world.failing().filter_map(|(cell, ..)| world.layout.part_at(cell));
+    let place: Vec<_> = smoking.map(|part| part.spec.clone()).collect();
+    let is_fine = place.is_empty();
+    let mended = is_fine || world.apply(Command::Edit { remove: Vec::new(), place }).is_ok();
+    debug_assert!(mended);
 }
 
 /// A whole night: spends stamps, signs what the airport can carry, buys land and builds.

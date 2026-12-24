@@ -11,7 +11,6 @@ use crate::fuse::Fuse;
 use crate::grid::Cell;
 use crate::node::NodeState;
 use crate::tip::Tip;
-use crate::trouble::Trouble;
 use crate::units::seconds;
 use crate::world::{Time, World};
 
@@ -24,11 +23,9 @@ impl World {
         self.knowledge = None;
         self.flights.now = 0;
         self.flights.list.iter_mut().for_each(Flight::cancel);
-        if let Some(Trouble::GateChange { flight, from, .. }) = self.trouble.take() {
-            self.flights.get_mut(flight).stand = from;
-        }
+        self.forget_incidents();
         self.schedule_all();
-        self.trouble = self.draw_trouble();
+        self.draw_incidents();
         self.schedule_all();
         self.books.draw_offers(&self.content, self.seed);
     }
@@ -45,15 +42,15 @@ impl World {
         self.fuse = Fuse::default();
         self.books.offers.clear();
         self.events.push(Event::DayStarted { day: self.books.day });
-        self.pick_failing_belt();
+        let rung = self.incidents.iter().filter(|incident| self.is_once(&incident.id));
+        self.books.seen.extend(rung.map(|incident| incident.id.clone()).collect::<Vec<_>>());
+        self.pick_belts();
         self.draw_gates();
     }
 
     /// A quiet day after all.
-    pub(crate) fn call_off_trouble(&mut self) {
-        if let Some(Trouble::GateChange { flight, from, .. }) = self.trouble.take() {
-            self.flights.get_mut(flight).stand = from;
-        }
+    pub(crate) fn call_off_incidents(&mut self) {
+        self.forget_incidents();
         self.schedule_all();
     }
 
@@ -86,13 +83,8 @@ impl World {
         last.is_none_or(|last| now > last && (self.bags.is_empty() || now >= last + SWEEP_TICKS))
     }
 
-    /// Fog makes the day longer.
     fn day_ticks(&self) -> u32 {
-        let fog = match self.trouble {
-            Some(Trouble::Fog { delay, .. }) => delay,
-            _ => 0,
-        };
-        self.content.day_ticks() + fog
+        self.content.day_ticks() + self.delay()
     }
 
     /// Everything that is still below when the airport closes.

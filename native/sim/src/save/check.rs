@@ -7,17 +7,19 @@ use crate::campaign::Books;
 use crate::content::Content;
 use crate::endless::MOST_GROWTH;
 use crate::fuse::DARK_TICKS;
+use crate::incident::Effect;
 use crate::layout::Layout;
 use crate::refs::{Ref, Refs};
 use crate::save::{LoadError, Save};
-use crate::trouble::Trouble;
 use crate::units::LONGEST_BAG;
 use crate::world::Time;
 
 /// A day never lasts longer than so many times what the timetable says, whatever goes wrong.
 const LONGEST_DAY: u32 = 4;
-/// No team is bigger.
-const MOST_PLAYERS: u32 = 1000;
+/// Nobody comes with more than so many.
+const LARGEST_CROWD: u32 = 1000;
+/// Nor does more than this happen on one day.
+const MOST_EFFECTS: usize = 100;
 /// Sums of a career stay far from the end of the numbers.
 const MOST: u32 = u32::MAX / 4;
 
@@ -68,18 +70,28 @@ impl Save {
         must(self.clock <= MOST && is_in_day(self.now), "time")?;
         must(self.time == Time::Day || (self.now == 0 && self.bags.is_empty()), "time")?;
         must(self.fuse.dark <= DARK_TICKS, "fuse")?;
-        let is_possible = match self.trouble {
-            None | Some(Trouble::GateChange { .. }) => true,
-            // The day lasts that much longer, and still has to end in time.
-            Some(Trouble::Fog { from, delay }) => {
-                is_in_day(from) && delay <= longest - content.day_ticks()
-            }
-            Some(Trouble::Motor { at: from, until } | Trouble::Strike { from, until, .. }) => {
+        let is_possible = |effect: &Effect| match *effect {
+            Effect::Later { from, delay, .. } => is_in_day(from) && is_in_day(delay),
+            Effect::StopBelt { at: from, until, .. } | Effect::CloseDesks { from, until, .. } => {
                 is_in_day(from) && is_in_day(until)
             }
-            Some(Trouble::Team { at, bags, .. }) => is_in_day(at) && bags <= MOST_PLAYERS,
+            Effect::Crowd { at, bags, .. } => is_in_day(at) && bags <= LARGEST_CROWD,
+            Effect::OtherGate { .. }
+            | Effect::Money { .. }
+            | Effect::Stamps { .. }
+            | Effect::Flag { .. } => true,
         };
-        must(is_possible, "trouble")
+        must(self.effects.len() <= MOST_EFFECTS, "effects")?;
+        must(self.effects.iter().all(|active| is_possible(&active.effect)), "effects")?;
+        let ends: Vec<u32> = self.incidents.iter().filter_map(|one| Some(one.rings?.1)).collect();
+        must(ends.into_iter().all(is_in_day), "incidents")?;
+        // The day lasts that much longer, and still has to end in time.
+        let delay = |active: &crate::incident::Active| match active.effect {
+            Effect::Later { delay, .. } => delay,
+            _ => 0,
+        };
+        let delay: u32 = self.effects.iter().map(delay).sum();
+        must(delay <= longest - content.day_ticks(), "effects")
     }
 
     fn check_bags(&self) -> Checked {

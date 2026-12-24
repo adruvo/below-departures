@@ -44,7 +44,7 @@ fn main() {
         if tells_dreams {
             tell_dreams(&world, mind);
         }
-        let trouble = world.trouble;
+        let trouble = world.effects.clone();
         let peak = watch_day(&mut world);
         let Some(report) = world.report() else { break };
         let met = report.contracts.iter().filter(|contract| contract.met).count();

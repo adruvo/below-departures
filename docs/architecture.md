@@ -42,7 +42,7 @@ and commands give the same day, on every machine.
 | `rule` | rules of diverters and exits |
 | `cause/` | why a bag does not get to its plane: one answer out of a closed list |
 | `flight`, `bag`, `campaign`, `report` | the day, contracts, stamps, money, the night report |
-| `day`, `trouble` | the timetable of tomorrow, and what goes wrong in it |
+| `day`, `incident` | the timetable of tomorrow, and what happens on it that nobody planned |
 | `gates` | which gate a flight gets, and that nobody moves one the player chose |
 | `share` | codes of blueprints and airports, with the gates and the day of the host |
 | `tip` | the one thing worth improving, for the night report |
@@ -172,6 +172,38 @@ one airport: they belong to the run around it.
 
 `Content::edition` is a checksum of all files and of `sim::RULES`. A plan carries it, and the name of a board does. `RULES` is raised
 when the same orders give another day; `judge_again` refuses to write other days without it.
+
+## Incidents
+
+*For whoever writes evenings, telephone calls and people.* An incident is something that happens to an airport: fog, a strike, a
+captain on the line. Those that can come anywhere stand in `content/incidents.json`, those of one airport in its file under
+`incidents`. The key is the `id`, the name of its sentences too (`TROUBLE_FOG`, `TROUBLE_FOG_ANSWER`).
+
+| Field | What it says |
+| --- | --- |
+| `when` | `day` (from this one on), `after` (contracts that were on target once), `flags`, `unless`. All of it has to hold. It comes once in a career, at most two a day, and only where the scenario has `stories`. Without `when` it takes its turn, see `troubles` of the airport |
+| `effects` | on the board the night before |
+| `asks` | `at` and `seconds`: when it rings and for how long. One to three `choices` with an `id` and `effects`, and `silence`, the effects when nobody picks up. Nobody knows of it before it rings |
+
+`Command::Decide { incident, choice }` is an order like any other: checked, in the log, played again by a judge.
+
+Effects are one closed list (`incident::EffectDef`), for incidents, answers and stories. Whoever is not named in it is found by
+`incident::aim`, so that the day can still be won; an incident that finds nobody does not come, and an answer that finds nobody
+changes nothing.
+
+| `do` | Fields | What it does |
+| --- | --- | --- |
+| `later` | `seconds`, `flight` | the flight opens and closes later, those behind it at its gate make room. Without a flight: all that open in the second half of the day |
+| `other_gate` | `flight`, `stand` | leaves from another gate, which the player cannot change |
+| `stop_belt` | `seconds` | a busy belt smokes and stands still |
+| `close_desks` | `seconds`, `hall` | nobody checks in, then everybody who waited |
+| `crowd` | `bags`, `share`, `flight` | so many more bags at once; `share` 4 is a quarter of a big plane when that is more |
+| `money`, `stamps` | `amount` (less than nothing is a price), `count` | the till, the stamps |
+| `flag` | `flag` | the airport remembers it, and a `when` can ask for it |
+
+At night an effect waits on the board as `World.effects`; in the middle of a day the flights are planned again with it and go on where
+they are. Views ask what is done (`Incidents.effects(airport, "close_desks")`), never by whom. A new effect is a variant of `EffectDef`
+and `Effect` and what it does in `effect.rs` or `run.rs`. `tests/world/incidents.rs` has a captain, an ice cart and a choir as examples.
 
 ## Names and numbers
 
@@ -338,7 +370,7 @@ with the update.
 - People are `Walker` figures in a MultiMesh: `CrowdView` in the terminal, `CrewView` in the hall.
   They mean nothing to the rules.
 - `TroubleView` shows where the trouble of the day is: sign at the gate, smoke, pickets. Fog belongs to
-  `DayLight` and `WeatherView`, the football team to `CrowdView`. All of them ask `SimWorld.trouble()` and
+  `DayLight` and `WeatherView`, the football team to `CrowdView`. All of them ask `Incidents` and
   decide nothing. `TroubleText` has the words for the board.
 - `RailView` draws the rails of the carts. The shader gets where each cart is (`SimWorld.cart_riders`).
 - `KeeperView` draws what moves inside towers: cranes, the board with the number of bags, and the rails and

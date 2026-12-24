@@ -1,0 +1,190 @@
+//! The closed list of what can happen to a day. Incidents, answers and stories are made of these; a new
+//! thing somebody wants is a combination, and only a really new one is a variant here.
+
+use serde::{Deserialize, Serialize};
+
+use crate::bag::BagKind;
+use crate::flight::{Arrival, FLAGGED_PERCENT, Flight};
+use crate::grid::Cell;
+use crate::rng::Rng;
+
+/// Between two bags of a flight when the desks open again.
+pub(super) const RUSH_TICKS: u32 = 5;
+/// Between two people of a crowd.
+pub(super) const CROWD_TICKS: u32 = 7;
+
+/// What is wanted. Whoever is not named is chosen so that the day can still be won.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "do", rename_all = "snake_case", deny_unknown_fields)]
+pub enum EffectDef {
+    /// A flight opens and closes later, and those behind it at its gate make room. Without a flight all
+    /// that would open in the second half of the day, or from now on.
+    Later {
+        seconds: u32,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        flight: Option<u8>,
+    },
+    OtherGate {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        flight: Option<u8>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        stand: Option<u8>,
+    },
+    /// One of the belts that most of the bags need stands still.
+    StopBelt {
+        seconds: u32,
+    },
+    /// Nobody checks in at a hall, and then everybody who has waited.
+    CloseDesks {
+        seconds: u32,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        hall: Option<u8>,
+    },
+    /// So many come at once, or in a big plane this part of its passengers.
+    Crowd {
+        bags: u32,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        share: Option<u32>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        flight: Option<u8>,
+    },
+    /// Paid by somebody, or by the player when it is less than nothing.
+    Money {
+        amount: i32,
+    },
+    Stamps {
+        count: u32,
+    },
+    /// Something the airport remembers.
+    Flag {
+        flag: String,
+    },
+}
+
+/// The same with whom and when. Times are ticks of the day.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "do", rename_all = "snake_case")]
+pub enum Effect {
+    /// Every flight that would open after `from`, or this one alone.
+    Later {
+        flight: Option<u8>,
+        from: u32,
+        delay: u32,
+    },
+    OtherGate {
+        flight: u8,
+        from: u8,
+        to: u8,
+    },
+    /// Nobody knows the belt before the morning. None again when it was mended.
+    StopBelt {
+        cell: Option<Cell>,
+        at: u32,
+        until: u32,
+    },
+    CloseDesks {
+        hall: u8,
+        from: u32,
+        until: u32,
+    },
+    Crowd {
+        flight: u8,
+        at: u32,
+        bags: u32,
+    },
+    Money {
+        amount: i32,
+    },
+    Stamps {
+        count: u32,
+    },
+    Flag {
+        flag: String,
+    },
+}
+
+/// An effect on the day that is on the board.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Active {
+    /// The incident it belongs to.
+    pub by: String,
+    /// Its own stream of chance. Counted up over the day, so that one that is gone moves no other.
+    pub number: u32,
+    #[serde(flatten)]
+    pub effect: Effect,
+}
+
+impl EffectDef {
+    /// What the player has to have in the till for it.
+    pub(super) fn price(&self) -> u32 {
+        if let EffectDef::Money { amount } = self { amount.min(&0).unsigned_abs() } else { 0 }
+    }
+}
+
+impl Effect {
+    /// The flight that leaves from another gate than on the days before.
+    pub const fn moved_flight(&self) -> Option<u8> {
+        if let Effect::OtherGate { flight, .. } = self { Some(*flight) } else { None }
+    }
+
+    /// Whether the day of a flight has to be planned again.
+    pub(super) const fn changes_flights(&self) -> bool {
+        match self {
+            Effect::Later { .. }
+            | Effect::OtherGate { .. }
+            | Effect::CloseDesks { .. }
+            | Effect::Crowd { .. } => true,
+            Effect::StopBelt { .. }
+            | Effect::Money { .. }
+            | Effect::Stamps { .. }
+            | Effect::Flag { .. } => false,
+        }
+    }
+
+    /// Changes the day of a flight. `rng` belongs to this flight, day and effect.
+    pub(super) fn change(&self, id: u8, flight: &mut Flight, security: bool, rng: &mut Rng) {
+        match *self {
+            Effect::Later { flight: None, from, delay } if flight.open >= from => {
+                flight.open += delay;
+                flight.close += delay;
+                if flight.announced > 0 {
+                    flight.announced += delay;
+                }
+            }
+            // Its door may be open already.
+            Effect::Later { flight: Some(late), from, delay } if late == id => {
+                flight.close += delay;
+                if flight.open >= from {
+                    flight.open += delay;
+                }
+                if flight.announced > from {
+                    flight.announced += delay;
+                }
+            }
+            Effect::OtherGate { flight: moved, to, .. } if moved == id => flight.stand = to,
+            Effect::CloseDesks { hall, from, until } if hall == flight.source => {
+                let waiting = flight
+                    .arrivals
+                    .iter_mut()
+                    .filter(|bag| bag.source == hall && (from..until).contains(&bag.tick));
+                for (bag, tick) in waiting.zip((until..).step_by(RUSH_TICKS as usize)) {
+                    bag.tick = tick;
+                }
+                flight.arrivals.sort_by_key(|bag| bag.tick);
+            }
+            Effect::Crowd { flight: theirs, at, bags } if theirs == id => {
+                let ticks = (at..).step_by(CROWD_TICKS as usize).take(bags as usize);
+                flight.arrivals.extend(ticks.map(|tick| Arrival {
+                    tick,
+                    kind: BagKind::Duffel,
+                    priority: false,
+                    flagged: security && rng.percent(FLAGGED_PERCENT),
+                    team: true,
+                    source: flight.source,
+                }));
+                flight.arrivals.sort_by_key(|bag| bag.tick);
+            }
+            _ => {}
+        }
+    }
+}

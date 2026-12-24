@@ -2,9 +2,10 @@
   "career": {
     "orders": [
       "edit", "configure", "undo", "redo", "move_flight", "open_day", "sign_contract", "unlock", "buy_parcel", "build",
-      "paint", "take", "pack", "ask_for_help", "stay_open"
+      "paint", "take", "pack", "ask_for_help", "decide", "stay_open"
     ],
-    "sells_by_day": true
+    "sells_by_day": true,
+    "stories": true
   },
   "guest": {
     "orders": [

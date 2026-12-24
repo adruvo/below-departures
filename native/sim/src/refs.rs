@@ -9,12 +9,12 @@ use crate::command::Command;
 use crate::content::Numbers;
 use crate::flight::FlightState;
 use crate::grid::Cell;
+use crate::incident::{Active, Effect};
 use crate::part::{Config, PartKind, PartSpec};
 use crate::replay::Logged;
 use crate::report::{FlightReport, Report};
 use crate::rule::Condition;
 use crate::tip::Tip;
-use crate::trouble::Trouble;
 
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum Ref<'a> {
@@ -196,15 +196,26 @@ impl Refs for Books {
     }
 }
 
-impl Refs for Trouble {
+impl Refs for Active {
     fn refs(&mut self, see: &mut impl FnMut(Ref) -> bool) -> bool {
-        match self {
-            Trouble::GateChange { flight, from, to } => {
+        match &mut self.effect {
+            Effect::OtherGate { flight, from, to } => {
                 see(Ref::Flight(flight)) && see(Ref::Stand(from)) && see(Ref::Stand(to))
             }
-            Trouble::Strike { hall, .. } => see(Ref::Hall(hall)),
-            Trouble::Team { flight, .. } => see(Ref::Flight(flight)),
-            Trouble::Fog { .. } | Trouble::Motor { .. } => true,
+            Effect::CloseDesks { hall, .. } => see(Ref::Hall(hall)),
+            Effect::Crowd { flight, .. } | Effect::Later { flight: Some(flight), .. } => {
+                see(Ref::Flight(flight))
+            }
+            Effect::StopBelt { cell: belt, .. } => {
+                if belt.as_mut().is_some_and(|cell| !see(Ref::Cell(*cell))) {
+                    *belt = None;
+                }
+                true
+            }
+            Effect::Later { flight: None, .. }
+            | Effect::Money { .. }
+            | Effect::Stamps { .. }
+            | Effect::Flag { .. } => true,
         }
     }
 }

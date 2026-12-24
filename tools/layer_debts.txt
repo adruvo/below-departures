@@ -23,7 +23,6 @@ src/ui/hud/build_bar.gd game 12
 src/ui/hud/build_bar.gd simulation 4
 src/ui/hud/cursor_label.gd game 3
 src/ui/hud/cursor_label.gd simulation 1
-src/ui/hud/departures_board.gd simulation 1
 src/ui/hud/gate_list.gd simulation 3
 src/ui/hud/hud.gd game 6
 src/ui/hud/hud.gd simulation 2
@@ -33,7 +32,6 @@ src/ui/hud/part_panel.gd game 3
 src/ui/hud/part_panel.gd simulation 3
 src/ui/hud/radial_items.gd simulation 1
 src/ui/hud/rule_editor.gd simulation 3
-src/ui/hud/trouble_line.gd simulation 2
 src/ui/main_menu/airport_select.gd game 1
 src/ui/main_menu/careers_screen.gd game 1
 src/ui/main_menu/main_menu.gd game 6

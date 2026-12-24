@@ -68,10 +68,12 @@ func refresh_land() -> void:
 
 ## A motor fails: somebody goes there.
 func handle(event: Dictionary) -> void:
-	if event["type"] != "trouble" or event["what"] != "motor" or event["stage"] != "begins":
+	if event["type"] != "incident" or event["stage"] != "begins":
 		return
-	var failing: Dictionary = _airport.sim.failing()
-	var ticks: float = Fields.number(failing, "until") - Fields.number(failing, "at")
+	var effect: Dictionary = event["effect"]
+	if effect["do"] != "stop_belt":
+		return
+	var ticks: float = Fields.number(effect, "until") - Fields.number(effect, "at")
 	_call_to(Fields.cell(event), ticks / Airport.TICKS_PER_SECOND)
 
 
