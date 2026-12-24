@@ -5,7 +5,8 @@ extends RefCounted
 
 signal arrived(board: String, rows: Array[Dictionary])
 
-## Steam.LEADERBOARD_SORT_METHOD_DESCENDING and Steam.LEADERBOARD_DISPLAY_TYPE_NUMERIC
+## Steam.LEADERBOARD_SORT_METHOD_ASCENDING, ..._DESCENDING and Steam.LEADERBOARD_DISPLAY_TYPE_NUMERIC
+const LEAST_FIRST: int = 1
 const MOST_FIRST: int = 2
 const AS_NUMBER: int = 1
 ## Steam.LEADERBOARD_DATA_REQUEST_GLOBAL and Steam.LEADERBOARD_DATA_REQUEST_GLOBAL_AROUND_USER
@@ -62,7 +63,8 @@ func _open(board: String) -> void:
 	if _handles.has(board):
 		_serve(board)
 	else:
-		_steam.call("findOrCreateLeaderboard", board, MOST_FIRST, AS_NUMBER)
+		var order: int = LEAST_FIRST if PlatformBackend.is_least_first(board) else MOST_FIRST
+		_steam.call("findOrCreateLeaderboard", board, order, AS_NUMBER)
 
 
 func _on_found(handle: int, found: int) -> void:

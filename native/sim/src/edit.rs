@@ -31,6 +31,15 @@ impl World {
         if plan.cost > i64::from(self.books.money) {
             return Err(CommandError::TooExpensive);
         }
+        if !self.is_repair() {
+            return Ok(plan);
+        }
+        let mut machine = self.machine();
+        for id in &plan.gone {
+            machine.remove(&self.layout.part(*id).spec.cell);
+        }
+        machine.extend(plan.new.iter().map(|spec| (spec.cell, spec)));
+        self.check_repair(&machine)?;
         Ok(plan)
     }
 
@@ -152,7 +161,13 @@ impl World {
         {
             return Err(CommandError::WrongConfig);
         }
-        Ok(())
+        if !self.is_repair() {
+            return Ok(());
+        }
+        let changed = PartSpec { config: config.clone(), ..part.spec.clone() };
+        let mut machine = self.machine();
+        machine.insert(changed.cell, &changed);
+        self.check_repair(&machine)
     }
 
     pub(crate) fn is_valid_config(&self, spec: &PartSpec, config: &Config) -> bool {

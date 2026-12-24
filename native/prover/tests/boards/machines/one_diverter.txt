@@ -1,0 +1,14 @@
+# all on one belt
+belt belt 1,2 8,2 north
+belt belt 1,4 1,3 north
+put reader 2,2 east
+put diverter 5,2 east left
+rule 5,2 except flights CU
+
+# two lanes
+belt belt 1,2 5,2 north
+belt belt 1,4 1,3 north
+put reader 2,2 east
+put diverter 3,2 east
+rule 3,2 flights CU
+belt belt 3,3 8,3 8,2 north

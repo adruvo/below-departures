@@ -1,0 +1,9 @@
+# read, then say it right
+put reader 6,4 east
+rule 9,4 flights BO
+
+# one reader is enough
+put reader 6,4 east
+take 3,5
+belt belt 3,5 3,5 south
+rule 9,4 flights BO

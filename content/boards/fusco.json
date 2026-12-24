@@ -1,0 +1,46 @@
+{
+  "size": [15, 10],
+  "day_seconds": 80,
+  "parts": ["belt", "fast_belt", "crossing", "splitter", "reader", "diverter"],
+  "built": [
+    {"kind": "reader", "cell": [7, 1], "dir": "south", "mirror": false, "config": "none"},
+    {"kind": "fast_belt", "cell": [3, 4], "dir": "south", "mirror": false, "config": "none"},
+    {"kind": "fast_belt", "cell": [4, 4], "dir": "west", "mirror": false, "config": "none"},
+    {"kind": "fast_belt", "cell": [5, 4], "dir": "west", "mirror": false, "config": "none"},
+    {"kind": "fast_belt", "cell": [6, 4], "dir": "west", "mirror": false, "config": "none"},
+    {"kind": "splitter", "cell": [7, 4], "dir": "south", "mirror": false, "config": "none"},
+    {"kind": "fast_belt", "cell": [8, 4], "dir": "east", "mirror": false, "config": "none"},
+    {"kind": "fast_belt", "cell": [9, 4], "dir": "east", "mirror": false, "config": "none"},
+    {"kind": "fast_belt", "cell": [10, 4], "dir": "east", "mirror": false, "config": "none"},
+    {"kind": "fast_belt", "cell": [11, 4], "dir": "south", "mirror": false, "config": "none"},
+    {"kind": "fast_belt", "cell": [3, 5], "dir": "south", "mirror": false, "config": "none"},
+    {"kind": "fast_belt", "cell": [11, 5], "dir": "south", "mirror": false, "config": "none"},
+    {"kind": "fast_belt", "cell": [1, 6], "dir": "west", "mirror": false, "config": "none"},
+    {"kind": "fast_belt", "cell": [2, 6], "dir": "west", "mirror": false, "config": "none"},
+    {"kind": "diverter", "cell": [3, 6], "dir": "south", "mirror": false, "config": {"rule": {"by": "flight", "flights": ["AN"], "except": false}}},
+    {"kind": "diverter", "cell": [11, 6], "dir": "south", "mirror": true, "config": {"rule": {"by": "flight", "flights": ["DO"], "except": false}}},
+    {"kind": "fast_belt", "cell": [12, 6], "dir": "east", "mirror": false, "config": "none"},
+    {"kind": "fast_belt", "cell": [13, 6], "dir": "east", "mirror": false, "config": "none"},
+    {"kind": "fast_belt", "cell": [3, 7], "dir": "south", "mirror": false, "config": "none"},
+    {"kind": "fast_belt", "cell": [11, 7], "dir": "south", "mirror": false, "config": "none"},
+    {"kind": "fast_belt", "cell": [3, 8], "dir": "south", "mirror": false, "config": "none"},
+    {"kind": "fast_belt", "cell": [11, 8], "dir": "south", "mirror": false, "config": "none"}
+  ],
+  "asks": {"keeps_machine": true},
+  "solid": [[5, 3, 2, 1], [8, 3, 2, 1]],
+  "sources": [
+    {"id": "hall_1", "cell": [7, 0], "dir": "south"}
+  ],
+  "stands": [
+    {"id": "g1", "cell": [0, 6], "dir": "west"},
+    {"id": "g2", "cell": [3, 9], "dir": "south"},
+    {"id": "g3", "cell": [11, 9], "dir": "south"},
+    {"id": "g4", "cell": [14, 6], "dir": "east"}
+  ],
+  "flights": [
+    {"code": "AN", "source": "hall_1", "stand": "g1", "checkin": [1, 20], "open": 8, "close": 60, "bags": 6, "mix": {"cabin": 1}},
+    {"code": "BO", "source": "hall_1", "stand": "g2", "checkin": [1, 20], "open": 8, "close": 60, "bags": 6, "mix": {"cabin": 1}},
+    {"code": "CU", "source": "hall_1", "stand": "g3", "checkin": [1, 20], "open": 8, "close": 60, "bags": 6, "mix": {"cabin": 1}},
+    {"code": "DO", "source": "hall_1", "stand": "g4", "checkin": [1, 20], "open": 8, "close": 60, "bags": 6, "mix": {"cabin": 1}}
+  ]
+}

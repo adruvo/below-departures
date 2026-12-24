@@ -39,7 +39,7 @@ pub fn judge(content: &Content, scenario: &str, deal: u64, plan: &[u8]) -> Optio
         world.apply(logged.command.clone()).ok()?;
     }
     world.run_until(u32::MAX);
-    (world.time == Time::Night && world.is_played_out()).then(|| world.scores())
+    (world.time == Time::Night && world.is_played_out()).then(|| world.scores()).flatten()
 }
 
 /// Before anything is reckoned with its numbers.

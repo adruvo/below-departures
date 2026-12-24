@@ -1,0 +1,26 @@
+# in order
+gate AN 1
+gate CU 3
+gate BO 2
+belt belt 1,1 1,0 7,0
+belt belt 1,3 1,2 7,2
+belt belt 1,5 1,4 7,4
+
+# one gate for two
+gate AN 1
+gate CU 3
+belt belt 1,1 1,0 7,0
+belt belt 1,3 2,3 2,1 north
+belt belt 1,5 1,4 7,4
+
+# one belt for all
+gate AN 1
+gate CU 3
+gate AN 2
+gate BO 2
+belt belt 1,1 1,3 7,3 7,2 east
+belt belt 1,5 1,4 north
+put reader 5,3 east
+put diverter 6,3 east
+rule 6,3 flights CU
+belt belt 6,4 7,4 east

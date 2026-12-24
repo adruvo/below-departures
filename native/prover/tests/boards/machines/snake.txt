@@ -1,0 +1,7 @@
+# down and up
+belt belt 1,3 6,3 6,7 9,7 9,2 north
+put reader 2,3 east
+put diverter 5,3 east left
+rule 5,3 flights BO CU
+belt belt 5,2 5,2 north
+belt belt 1,6 1,4 north
