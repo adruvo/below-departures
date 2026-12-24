@@ -21,6 +21,7 @@ var _next: int = 0
 ## The round that asked for its tune last, and what it was told.
 var _asked: int = -1
 var _is_granted: bool = false
+var _is_rest_due: bool = true
 
 
 func _init(mood: Mood, pieces: Array[StringName], first: int = 0) -> void:
@@ -52,9 +53,12 @@ func has_tune(index: int, heard: MusicLog) -> bool:
 	return _is_granted
 
 
-## The hall is too full for a rest: the band plays this round, and rests in the next one.
-func postpone_rest(index: int) -> void:
-	_rounds.insert(index, Round.BAND)
+## The hall is full, and the next piece comes at once instead of a rest. Only every second rest is
+## given up, and never the first one: a crowded machine alone is worth hearing too.
+func skip_rest(index: int) -> void:
+	_is_rest_due = not _is_rest_due
+	if _is_rest_due:
+		_rounds.resize(index)
 
 
 ## Whether nobody plays in a round, or the piece has had all of them.

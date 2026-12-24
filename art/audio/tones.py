@@ -9,7 +9,7 @@ from collections import namedtuple
 
 import numpy as np
 from strokes import PEAK, loudest, shut, write_bank
-from studio import RATE, Dice, gain, tone
+from studio import RATE, Dice, eq, gain, tone
 from ogg import write_short
 
 # Lowest and highest note, half tones from one to the next, which recording, seconds until it is damped and how slowly, loudness, takes.
@@ -33,6 +33,9 @@ TONES = {
     "vibes_gong": Voice("vibes", 54, 84, 3, 2, 2.0, 0.6, -29, 1),
 }
 
+# Strings and metal that a crowded belt would make shrill lose what is above, 6 dB an octave from here.
+SOFT = {"zither_tone": 1300, "glock_tone": 1600, "chimes": 2200, "harp": 2600}
+
 
 def main():
     entries = {}
@@ -42,7 +45,8 @@ def main():
         sounds = {}
         for note in notes:
             for take in range(1, voice.takes + 1):
-                sound = shut(tone(voice.instrument, note, voice.seconds, dice, voice.velocity, voice.release))
+                sound = tone(voice.instrument, note, voice.seconds, dice, voice.velocity, voice.release)
+                sound = shut(eq(sound, None, SOFT.get(name), 1))
                 # All notes of an instrument are equally loud.
                 sounds[f"{note}_{take}"] = sound * gain(voice.level - loudest(sound))
         peak = max(np.abs(sound).max() for sound in sounds.values())

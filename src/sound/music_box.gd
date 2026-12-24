@@ -134,7 +134,7 @@ func _process(delta: float) -> void:
 	var index: int = clock.rounds() - _first_round
 	_is_rush = layers.share > (RUSH.y if _is_rush else RUSH.x)
 	if _is_rush and index > _round and _plan.round_at(index) == MusicPlan.Round.REST:
-		_plan.postpone_rest(index)
+		_plan.skip_rest(index)
 	_round = index
 	if _plan.is_over(index):
 		_go_on(index)

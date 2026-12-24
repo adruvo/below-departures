@@ -568,7 +568,7 @@ give the same bytes. The recordings stay out of the repository.
 - **Beds.** Three belt beds (empty, busy, full) fade into one another, one for the hall and one for the night.
 - **Music.** A piece is a handful of layers that play as one stream: the calm one always, bass and drums from 6 percent of a
   full hall, more from 35, the tune in one round of three. About a third of a quiet day and more than half of the
-  night are silent. A rush brings the band back and moves its rest to the next round. While the clock stands only the calm
+  night are silent. In a rush every second rest is given up and the next piece follows at once. While the clock stands only the calm
   layer plays; after a day and at a goal the band waits. `MusicLog` remembers when each tune was heard: none comes twice in
   twenty minutes, wherever the player goes.
 - **Every airport has its band**, with two day pieces in four layers, a night, a goal, a gong, a room and instruments for
