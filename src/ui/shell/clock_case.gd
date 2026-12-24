@@ -6,8 +6,6 @@ extends HBoxContainer
 const HEIGHT: float = 58.0
 const FLAP: float = 38.0
 const SPEED: Vector2 = Vector2(42.0, 42.0)
-## The speeds with a button. The last one goes one further when it is pressed again.
-const SHOWN: int = 4
 
 var _port: Port
 var _day: Label
@@ -100,7 +98,7 @@ func ahead_button() -> Button:
 
 
 func speed_button(level: int) -> Button:
-	return _levels[mini(level, SHOWN - 1)]
+	return _levels[level]
 
 
 func time_text() -> String:
@@ -121,7 +119,7 @@ func _build_speeds() -> void:
 	var row: HBoxContainer = Ui.row(_speeds, 4)
 	_pause = _button(row, "pause", _port.stage.pause_wanted.emit)
 	_pause.tooltip_text = "ACTION_TIME_PAUSE"
-	for level: int in SHOWN:
+	for level: int in Stage.SPEEDS.size():
 		var button: Button = _button(row, "", _choose.bind(level))
 		button.text = "%dx" % Stage.SPEEDS[level]
 		_levels.append(button)
@@ -135,8 +133,6 @@ func _choose(level: int) -> void:
 	if _is_short:
 		# The one button there is goes through all of them.
 		stage.speed_wanted.emit((stage.level + 1) % Stage.SPEEDS.size())
-	elif level == SHOWN - 1 and stage.level == level and not stage.is_paused:
-		stage.speed_wanted.emit(level + 1)
 	else:
 		stage.speed_wanted.emit(level)
 
@@ -147,11 +143,14 @@ func _show_speed() -> void:
 	_ahead.set_pressed_no_signal(stage.is_running_ahead and not stage.is_paused)
 	_ahead.visible = not _is_short
 	var runs: bool = not stage.is_paused and not stage.is_running_ahead
-	var mine: int = mini(stage.level, SHOWN - 1)
-	for level: int in SHOWN:
-		_levels[level].visible = not _is_short or level == mine
-		_levels[level].set_pressed_no_signal(runs and level == mine)
-	_levels[-1].text = "%dx" % Stage.SPEEDS[maxi(stage.level, SHOWN - 1)]
+	for level: int in _levels.size():
+		_levels[level].visible = not _is_short or level == stage.level
+		_levels[level].set_pressed_no_signal(runs and level == stage.level)
+	# The highest speed waits while bags stand still. The button says how fast it really is.
+	var speed: int = Stage.SPEEDS[-1]
+	var is_held: bool = stage.is_stuck and stage.level == _levels.size() - 1
+	_levels[-1].text = "%dx" % (Stage.WHEN_STUCK if is_held else speed)
+	_levels[-1].icon = Ui.icon("jam") if is_held else null
 
 
 func _case() -> PanelContainer:

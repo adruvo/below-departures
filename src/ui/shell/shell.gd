@@ -166,8 +166,7 @@ func _set_up_pieces() -> void:
 	wheel.set_up(_port)
 	wheel.visibility_changed.connect(_on_wheel_turned)
 	cursor.set_up(_port)
-	cursor.is_covered = func(at: Vector2) -> bool:
-		return covered().any(func(place: Rect2) -> bool: return place.has_point(at))
+	cursor.panels = covered
 	rail.board_pressed.connect(toggle_board)
 	case.pointed.connect(tip.show_part)
 	case.drawer_moved.connect(_make_stale)

@@ -1074,3 +1074,4 @@ HAND_COUNT,{part} x {count},{part} x {count}
 HAND_PARTS,{count} parts,{count} dielov
 HAND_PARTS_FEW,{count} parts,{count} diely
 HAND_PARTS_ONE,One part,Jeden diel
+BUILD_IN_THE_WAY,In the way: {part},V ceste stojí: {part}

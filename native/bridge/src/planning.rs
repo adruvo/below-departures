@@ -42,7 +42,7 @@ fn hand_over(specs: Vec<PartSpec>) -> Array<Variant> {
 #[godot_api(secondary)]
 impl SimWorld {
     /// Belts of a drag that was seen at these fields: `place`, `stop` and `problem` as an error of
-    /// a command or "", and `turns`. See `sim::planner::drag`.
+    /// a command or "", `turns`, and with a `stop` the field `stop_at`. See `sim::planner::drag`.
     #[func]
     fn plan_drag(
         &self,
@@ -56,12 +56,24 @@ impl SimWorld {
         let dir = Dir::from_index(dir as usize);
         let drag = planner::drag(&self.world().layout, kind_of(kind), &path, dir);
         let turns = drag.turns.iter().map(|at| Vector2i::new(at.x.into(), at.y.into()));
+        let field = |at: Cell| Vector2i::new(at.x.into(), at.y.into());
         vdict! {
             "place" => &hand_over(drag.place),
+            "stop_at" => drag.stop_at.map_or(Vector2i::ZERO, field),
             "stop" => drag.stop.map_or("", CommandError::code),
             "problem" => drag.problem.map_or("", CommandError::code),
             "turns" => &turns.collect::<Array<Vector2i>>(),
         }
+    }
+
+    /// Where something stands that these parts cannot be built over, `otherwise` where nothing does.
+    #[func]
+    fn blocker(&self, command: VarDictionary, otherwise: Vector2i) -> Vector2i {
+        let Ok(Command::Edit { place, .. }) = from_variant::<Command>(&command.to_variant()) else {
+            return otherwise;
+        };
+        let at = self.world().blocker(&place);
+        at.map_or(otherwise, |at| Vector2i::new(at.x.into(), at.y.into()))
     }
 
     /// The new parts of an edit with the rules that are clear from where they lead, see

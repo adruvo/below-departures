@@ -20,20 +20,25 @@ signal flight_wanted(flight: int)
 const HEAT: StringName = &"heat"
 const LATE: StringName = &"late"
 const SPEEDS: PackedInt32Array = [1, 2, 4, 8, 16]
+## As fast as the highest speed runs while bags stand still.
+const WHEN_STUCK: int = 8
 
 var is_paused: bool = false
 ## Place in SPEEDS.
 var level: int = 0
 var is_running_ahead: bool = false
+var is_stuck: bool = false
 var overlay: StringName = &""
 var floor: int = 0
 var floors: int = 1
 
 
 ## Written in every frame, but only a new thing is told.
-func show_pace(paused: bool, new_level: int, is_ahead: bool) -> void:
-	if paused == is_paused and new_level == level and is_ahead == is_running_ahead:
+func show_pace(paused: bool, new_level: int, is_ahead: bool, stuck: bool = false) -> void:
+	var is_same_way: bool = is_ahead == is_running_ahead and stuck == is_stuck
+	if paused == is_paused and new_level == level and is_same_way:
 		return
+	is_stuck = stuck
 	is_paused = paused
 	level = new_level
 	is_running_ahead = is_ahead

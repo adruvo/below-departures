@@ -107,8 +107,10 @@ Machines are graphite, steel, white and black, never a colour. What a machine do
 
 A jam is a place where a queue begins: at least five bags whose first has stood for four seconds,
 racks and stores excluded (`native/sim/src/jam.rs`). Its belts turn red along the edges, stronger the
-longer it stands (full after ten seconds), and a red plate with the number of bags behind it hangs
-over the head of the queue (`jam_view.gd`).
+longer it stands (full after ten seconds), and a pin with the number of bags behind it stands over the
+head of the queue (`jam_view.gd`, `pin.gdshader`). Pins that would touch are one with the sum. Only the
+longest queue has a red one, the others are smaller and dark with a red rim: one alarm at a time. A pin
+grows for 140 ms and then stands still; a click on it opens the part below.
 
 ### Build tools (src/game/build/build_view.gd, ghost_view.gd)
 
@@ -449,7 +451,8 @@ are exported inside the pack, and Credits in the main menu shows them together w
 engine and of every library (`credits_screen.gd`, `content/libraries.txt` from `tools/build_credits.py`).
 
 Sizes at the 1920 x 1080 base (stretch mode canvas_items, aspect expand; at 1280 x 800 everything
-is two thirds, before the UI scale setting). The smallest text of the new materials is 18, so 12 px there; their sizes
+is two thirds, before the UI scale setting). The smallest text of the new materials is 18, so 12 px there; in a smaller window the interface keeps to the
+scale that this needs, whatever the setting says (`SettingsData.legible_scale`); their sizes
 stand in `MaterialStyles.LABELS`. The panels that are not rebuilt yet use:
 
 | Style | Font | Size | Colour |

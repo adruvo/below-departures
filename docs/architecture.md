@@ -364,7 +364,7 @@ with the update.
 - `CupView` puts the medals of the airport into the terminal, `HallBoardView` the departures board. That one
   and the panel on the screen take their words from `FlightStatus`.
 - `GateBoardView` hangs a lit board over every gate: the flight that loads there now or next. `JamView` asks
-  `SimWorld.jams()` where queues begin and hangs a red plate there; the belts turn red in the shader from the
+  `SimWorld.jams()` where queues begin and hangs a pin there, one for all that would touch, red for the longest only; the belts turn red in the shader from the
   third value of a line in `belt_travel` (`sim::jam`). Both and `RuleSign` are put together from `SignParts`.
 - `CelebrationView` throws paper over a gate whose plane left complete and lights the sky at the goal. It never
   moves the camera. `NightFlow` lets it play (`GoalMoment`) before the first page opens.

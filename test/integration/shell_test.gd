@@ -191,11 +191,15 @@ func test_the_clock_shows_and_changes_the_speed() -> void:
 	var clock: ClockCase = _shell.clock
 	assert_str(clock.time_text()).is_equal(_port.read.clock.text())
 	await _click(_shell.speed_button(2))
-	stage.show_pace(false, 3, false)
-	await _click(_shell.speed_button(3))
+	await _click(_shell.speed_button(4))
 	assert_array(wanted).is_equal([2, 4])
+	var fastest: Button = _shell.speed_button(4)
 	stage.show_pace(false, 4, false)
-	assert_str((_shell.speed_button(4) as Button).text).is_equal("16x")
+	assert_str(fastest.text).is_equal("16x")
+	assert_bool(fastest.button_pressed).is_true()
+	stage.show_pace(false, 4, false, true)
+	assert_str(fastest.text).is_equal("8x")
+	assert_object(fastest.icon).is_not_null()
 	stage.show_pace(true, 0, false)
 	assert_bool(_shell.clock.pause_button().button_pressed).is_true()
 	assert_bool(_shell.clock.ahead_button().button_pressed).is_false()
@@ -411,3 +415,42 @@ func test_the_note_makes_room_for_what_is_opened_over_it() -> void:
 	assert_bool(note.visible).is_false()
 	note.set_aside(false)
 	assert_bool(note.visible).is_true()
+
+
+func test_the_note_at_the_pointer_keeps_off_the_panels() -> void:
+	var view: Vector2 = Vector2(1280.0, 800.0)
+	var needed: Vector2 = Vector2(320.0, 90.0)
+	var there: Array[Rect2] = [Rect2(0.0, 0.0, 1280.0, 90.0), Rect2(300.0, 520.0, 700.0, 280.0)]
+	for x: int in range(10, 1280, 90):
+		for y: int in range(100, 510, 40):
+			var at: Vector2 = Vector2(x, y)
+			for is_above: bool in [false, true]:
+				var place: Rect2 = Rect2(
+					CursorNote.place_beside(at, needed, view, there, is_above), needed
+				)
+				assert_bool(Rect2(Vector2.ZERO, view).encloses(place)).is_true()
+				assert_bool(place.has_point(at)).is_false()
+				assert_bool(there.any(place.intersects)).is_false()
+
+
+func test_no_text_is_smaller_than_the_smallest() -> void:
+	_airport.order({"do": "open_day"})
+	_shell.refresh()
+	_shell.toggle_board()
+	_shell.case.drawer.open(
+		_port.read.shop.group_of("belt"), PackedStringArray(["1", "2", "3", "4"]), ""
+	)
+	await _settle()
+	var least: int = int(SettingsData.SMALLEST_TEXT)
+	for node: Node in _shell.find_children("*", "Control", true, false):
+		if node is Label or node is Button:
+			var control: Control = node
+			(
+				assert_int(control.get_theme_font_size(&"font_size"))
+				. override_failure_message("%s" % control.get_path())
+				. is_greater_equal(least)
+			)
+	for size: int in [
+		FlightTag.CODE_SIZE, FlightTag.FOOT_SIZE, ToolTile.KEY_SIZE, ToolTile.NAME_SIZE
+	]:
+		assert_int(size).is_greater_equal(least)

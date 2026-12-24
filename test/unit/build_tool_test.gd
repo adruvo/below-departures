@@ -108,7 +108,7 @@ func test_a_copy_can_be_put_down_elsewhere() -> void:
 
 func test_bounds_of_parts() -> void:
 	var parts: Array = [{"cell": [4, 5]}, {"cell": [6, 9]}, {"cell": [3, 7]}]
-	assert_object(BuildTool.bounds_of(parts)).is_equal(Rect2i(3, 5, 4, 5))
+	assert_object(CopiedParts.bounds_of(parts)).is_equal(Rect2i(3, 5, 4, 5))
 
 
 func test_pointing_without_a_tool_selects_or_offers_land() -> void:

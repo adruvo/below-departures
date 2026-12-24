@@ -22,7 +22,7 @@ var _port: Port
 
 func advance(delta: float) -> void:
 	var pace: Pace = _game.view.pace
-	_port.stage.show_pace(pace.paused, pace.level, pace.is_running_ahead)
+	_port.stage.show_pace(pace.paused, pace.level, pace.is_running_ahead, pace.is_stuck)
 	_shell.advance(delta)
 
 
@@ -162,4 +162,8 @@ func _on_rules_filled(parts: Array) -> void:
 
 
 func _reason(problem: String) -> String:
+	if problem == BuildTool.IN_THE_WAY:
+		var part: Dictionary = _game.airport.sim.part_at(_game.tool.blocked_at)
+		if not part.is_empty():
+			return tr("BUILD_IN_THE_WAY").format({"part": tr(PartCatalog.title(str(part["kind"])))})
 	return tr("ERROR_" + problem.to_upper())

@@ -6,7 +6,7 @@ extends Control
 
 signal board_pressed
 
-const STEP: float = 132.0
+const STEP: float = 138.0
 ## From the end of the rail to the first tag.
 const LEAD: float = 14.0
 const TOP: float = 12.0

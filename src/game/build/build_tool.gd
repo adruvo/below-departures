@@ -28,6 +28,7 @@ const WITH_SIDE: PackedStringArray = [
 ]
 
 const NOWHERE: Vector2i = Vector2i(-1000, -1000)
+const IN_THE_WAY: String = "in_the_way"
 
 var mode: Mode = Mode.SELECT
 ## Name of the part in the hand, "" for the other tools.
@@ -46,6 +47,8 @@ var area: Rect2i = Rect2i()
 var problem: String = ""
 ## What the belt meets where it was to go on. It ends in front of it.
 var stop: String = ""
+## The field that stops the belt or on which a machine cannot stand, NOWHERE when it is all fine.
+var blocked_at: Vector2i = NOWHERE
 ## Old belts that would lead somewhere else afterwards.
 var turns: Array[Vector2i] = []
 var cost: int = 0
@@ -103,8 +106,8 @@ func take_stamp(parts: Array) -> void:
 		return
 	_take(Mode.PASTE)
 	_stamp = parts
-	var bounds: Rect2i = bounds_of(parts)
-	_stamp_anchor = Floors.on(home_floor(parts), bounds.position + bounds.size / 2)
+	var bounds: Rect2i = CopiedParts.bounds_of(parts)
+	_stamp_anchor = Floors.on(CopiedParts.home_floor(parts), bounds.position + bounds.size / 2)
 	_plan()
 
 
@@ -242,25 +245,6 @@ func configure(at: Vector2i, config: Variant) -> bool:
 	return _order({"do": "configure", "cell": [at.x, at.y], "config": config})
 
 
-## The fields around some parts, seen from above.
-static func bounds_of(parts: Array) -> Rect2i:
-	var first: Dictionary = parts[0]
-	var bounds: Rect2i = Rect2i(Floors.flat(Fields.cell(first)), Vector2i.ONE)
-	for part: Dictionary in parts:
-		var cell: Vector2i = Floors.flat(Fields.cell(part))
-		bounds = bounds.expand(cell).expand(cell + Vector2i.ONE)
-	return bounds
-
-
-## The floor that copied parts were on: of the first one that stands on one floor only.
-static func home_floor(parts: Array) -> int:
-	for part: Dictionary in parts:
-		if not PartCatalog.JOINS_FLOORS.has(str(part["kind"])):
-			return Floors.of(Fields.cell(part))
-	var first: Dictionary = parts[0]
-	return Floors.of(Fields.cell(first))
-
-
 func _take(new_mode: Mode) -> void:
 	mode = new_mode
 	kind = ""
@@ -277,7 +261,7 @@ func _place() -> void:
 		return
 	if plan.is_empty():
 		if cell != NOWHERE:
-			refused.emit("in_the_way" if stop.is_empty() else stop)
+			refused.emit(IN_THE_WAY if stop.is_empty() else stop)
 		return
 	var command: Dictionary = _command()
 	var money: int = cost
@@ -321,6 +305,7 @@ func _plan() -> void:
 	area = Rect2i()
 	problem = ""
 	stop = ""
+	blocked_at = NOWHERE
 	turns = []
 	cost = 0
 	if cell != NOWHERE:
@@ -337,6 +322,8 @@ func _plan() -> void:
 		var command: Dictionary = _command()
 		if problem.is_empty():
 			problem = _airport.sim.check(command)
+			if problem == IN_THE_WAY:
+				blocked_at = _airport.sim.blocker(command, NOWHERE)
 		if kind == "cart_start" and not is_dragging and problem == "no_partner":
 			# The way of a cart begins with the first press.
 			problem = ""
@@ -352,6 +339,8 @@ func _part_plan() -> Array:
 			var fields: Array[Vector2i] = _trail if is_dragging else ([cell] as Array[Vector2i])
 			var drag: Dictionary = _airport.sim.plan_drag(index, fields, _is_bend_turned, dir)
 			stop = drag["stop"]
+			if not stop.is_empty():
+				blocked_at = drag["stop_at"]
 			problem = drag["problem"]
 			turns.assign(Fields.list(drag, "turns"))
 			return Fields.list(drag, "place")

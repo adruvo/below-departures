@@ -14,6 +14,10 @@ const SECTION_GAME: String = "game"
 const SECTION_INPUT: String = "input"
 const UI_SCALE_MIN: float = 0.8
 const UI_SCALE_MAX: float = 1.5
+## The smallest text of the interface, and how many pixels of the screen it needs at least.
+const SMALLEST_TEXT: float = 18.0
+const LEAST_PIXELS: float = 12.0
+const CANVAS: Vector2 = Vector2(1920.0, 1080.0)
 
 var master_volume: float = 1.0
 var music_volume: float = 0.8
@@ -204,3 +208,10 @@ static func _bool(value: Variant, fallback: bool) -> bool:
 		var flag: bool = value
 		return flag
 	return fallback
+
+
+## The wanted scale, or the smallest one at which a window of this size still shows every text.
+static func legible_scale(wanted: float, window: Vector2) -> float:
+	var stretch: float = minf(window.x / CANVAS.x, window.y / CANVAS.y)
+	# In windows below 1280x720 a page has more to say than fits, larger letters do not help.
+	return maxf(wanted, minf(LEAST_PIXELS / SMALLEST_TEXT / stretch, 1.0))

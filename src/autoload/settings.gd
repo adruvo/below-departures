@@ -46,6 +46,7 @@ func _ready() -> void:
 			_default_bindings[action] = InputMap.action_get_events(action)
 	data.load_from(_path)
 	apply_all()
+	get_tree().root.size_changed.connect(_apply_ui_scale)
 
 
 func _notification(what: int) -> void:
@@ -271,7 +272,10 @@ func _window_is_embedded() -> bool:
 
 
 func _apply_ui_scale() -> void:
-	get_tree().root.content_scale_factor = data.ui_scale
+	var window: Window = get_tree().root
+	var scale: float = SettingsData.legible_scale(data.ui_scale, window.size)
+	if window.content_scale_factor != scale:
+		window.content_scale_factor = scale
 
 
 func _apply_language() -> void:

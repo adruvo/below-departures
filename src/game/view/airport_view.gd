@@ -201,18 +201,14 @@ func advance(delta: float) -> void:
 		layer.move(_moment)
 
 
-## The machine that a sign on the screen speaks about, `BuildTool.NOWHERE` where there is none.
-func cell_of_sign(at: Vector2) -> Vector2i:
-	return floating.cell_at(at, rig.camera, rig.current_distance(), _floating_groups())
-
-
-## The sign itself, null where there is none.
+## The sign at a point of the screen that speaks about a machine, null where there is none.
 func sign_at(at: Vector2) -> FloatingSign:
 	return floating.sign_at(at, rig.camera, rig.current_distance(), _floating_groups())
 
 
 func _floating_groups() -> Array[Array]:
-	return [jams.shown(floor), mishaps.shown(), faults.shown(floor), signs.shown()]
+	var queues: Array[FloatingSign] = jams.shown(floor, rig.current_distance())
+	return [queues, mishaps.shown(), faults.shown(floor), signs.shown()]
 
 
 func _run_day(delta: float) -> void:

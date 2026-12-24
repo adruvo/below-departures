@@ -3,7 +3,11 @@ extends Node
 ## assets/textures/works/, and one bag for the app icon and the start picture in assets/icon/.
 ## Run: tools\build_thumbnails.cmd (needs a window, the pictures come from the renderer)
 
+const PartScene = preload("res://tools/part_scene.gd")
 const SIZE: int = 256
+## Parts are taken twice as large, then only what is seen of them is kept.
+const PART_SIZE: int = 768
+const RIM: int = 6
 const LENS: float = 24.0
 const SETTLE_FRAMES: int = 6
 const WORK_LIGHT: float = 0.5
@@ -14,16 +18,6 @@ const ICON_GROUND: Color = Color("ffc72c")
 const ICON_FLIGHT: Color = Color("2f7de1")
 ## Symbol of the flight on the bag of the icon: a triangle that points the way.
 const ICON_SYMBOL: int = 2
-## Model for parts whose name is not the name of a model.
-const MODELS: Dictionary[String, String] = {
-	"lift": "lift_up",
-	"goods_lift": "goods_lift_up",
-	"belt": "belt_straight",
-	"fast_belt": "fast_belt_straight",
-	"express_belt": "express_belt_straight",
-	"sorter_track": "sorter_track_left",
-}
-
 ## A new gate has no model of its own: this is what stands at every gate.
 const GATE: Array[Dictionary] = [
 	{"model": "loader", "from": "west", "at": [0.0, 0.0], "turn": 20},
@@ -87,17 +81,26 @@ func _dim_lamps() -> void:
 
 
 func _photograph(kind: String) -> void:
-	var name_of_model: String = MODELS.get(kind, kind)
-	_model.mesh = ModelLibrary.mesh(ModelLibrary.MACHINES, name_of_model)
-	var bounds: AABB = _model.mesh.get_aabb()
-	var middle: Vector3 = bounds.get_center()
-	var away: Vector3 = Vector3(0.75, 0.85, 1.0).normalized()
-	_camera.look_at_from_position(middle + away * bounds.size.length() * 2.1, middle)
+	_viewport.size = Vector2i.ONE * PART_SIZE
+	_model.visible = false
+	var scene: PartScene = PartScene.new()
+	_viewport.add_child(scene)
+	scene.build(kind)
+	var middle: Vector3 = scene.bounds.get_center()
+	var way: Vector3 = PartScene.way_to(kind)
+	_camera.look_at_from_position(middle + way * scene.bounds.size.length() * 2.3, middle)
 	for frame: int in SETTLE_FRAMES:
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	var picture: Image = _viewport.get_texture().get_image()
+	picture.convert(Image.FORMAT_RGBA8)
+	picture = picture.get_region(picture.get_used_rect().grow(RIM))
+	var share: float = float(SIZE) / maxi(picture.get_width(), picture.get_height())
+	var kept: Vector2i = Vector2i((Vector2(picture.get_size()) * share).round())
+	picture.resize(kept.x, kept.y, Image.INTERPOLATE_LANCZOS)
 	picture.save_png(PartCatalog.THUMBNAILS.path_join(kind + ".png"))
+	scene.queue_free()
+	_viewport.size = Vector2i(SIZE, SIZE)
 
 
 ## Every work with things of its own, once. Returns how many there are.

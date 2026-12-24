@@ -28,6 +28,7 @@ func open(new_group: PartGroup, keys: PackedStringArray, chosen: String) -> void
 		tile.mouse_entered.connect(pointed.emit.bind(tile))
 		tile.mouse_exited.connect(pointed.emit.bind(null))
 		_row.add_child(tile)
+	_fit()
 	choose(chosen)
 	reset_size()
 	var is_new: bool = not visible
@@ -55,6 +56,15 @@ func choose(kind: String) -> void:
 func refresh() -> void:
 	for tile: ToolTile in _row.get_children():
 		tile.show_part(tile.part)
+	_fit()
+
+
+func _fit() -> void:
+	var height: float = 0.0
+	for tile: ToolTile in _row.get_children():
+		height = maxf(height, tile.name_height())
+	for tile: ToolTile in _row.get_children():
+		tile.make_room_for(height)
 
 
 func tile_of(kind: String) -> ToolTile:

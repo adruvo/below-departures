@@ -9,8 +9,8 @@ const SAY_SECONDS: float = 2.0
 const OFFSET: Vector2 = Vector2(28.0, 24.0)
 const MOST_WIDTH: float = 460.0
 
-## Whether a panel lies at this place.
-var is_covered: Callable = func(_at: Vector2) -> bool: return false
+## The panels that are there, as `Array[Rect2]`. The note says nothing over them and keeps off them.
+var panels: Callable = func() -> Array[Rect2]: return [] as Array[Rect2]
 
 var _hand: Hand
 var _words: Label
@@ -109,9 +109,31 @@ func _process(delta: float) -> void:
 	var at: Vector2 = view * 0.5
 	if InputHints.device == InputGlyphs.Device.KEYBOARD:
 		at = InputHints.pointer
-	var is_hidden: bool = is_covered.call(at)
+	var there: Array[Rect2] = panels.call()
+	var is_hidden: bool = there.any(func(place: Rect2) -> bool: return place.has_point(at))
 	modulate.a = 0.0 if is_hidden else 1.0
-	var away: Vector2 = OFFSET
-	if _hand.is_above:
-		away.y = -OFFSET.y - size.y
-	position = (at + away).clamp(Vector2.ZERO, view - size)
+	if not is_hidden:
+		position = place_beside(at, size, view, there, _hand.is_above)
+
+
+## A place beside the pointer that no panel needs: below it at the right, or the other sides one
+## after the other. Where nothing is free, the one that hides least.
+static func place_beside(
+	at: Vector2, needed: Vector2, view: Vector2, there: Array[Rect2], starts_above: bool
+) -> Vector2:
+	var best: Vector2 = at
+	var least: float = INF
+	for side: int in 4:
+		var place: Vector2 = at + OFFSET
+		if side >= 2:
+			place.x = at.x - OFFSET.x - needed.x
+		if (side % 2 == 1) != starts_above:
+			place.y = at.y - OFFSET.y - needed.y
+		var wanted: Rect2 = Rect2(place.clamp(Vector2.ZERO, view - needed), needed)
+		var hidden: float = 1.0e6 if wanted.has_point(at) else 0.0
+		for panel: Rect2 in there:
+			hidden += wanted.intersection(panel).get_area()
+		if hidden < least:
+			least = hidden
+			best = wanted.position
+	return best

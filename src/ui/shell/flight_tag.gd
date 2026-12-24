@@ -4,16 +4,17 @@ extends BaseButton
 ## how full the plane is. In its last two minutes it counts down. It is only drawn again when
 ## something on it is another thing.
 
-const WIDTH: float = 124.0
+const WIDTH: float = 130.0
 const HEAD: float = 40.0
 const FOOT: float = 33.0
-const STRAP: Rect2 = Rect2(52.0, -9.0, 20.0, 16.0)
+const STRAP: Rect2 = Rect2(55.0, -9.0, 20.0, 16.0)
 const SYMBOL: float = 24.0
-const PLANE: float = 20.0
+const PLANE: float = 19.0
 ## From this many seconds on the time counts more than the share.
 const LAST_SECONDS: float = 120.0
 const CODE_SIZE: int = 25
-const FOOT_SIZE: int = 20
+## The number that is asked for most: its figures are 12 pixels high at 1920x1080 and 80 percent.
+const FOOT_SIZE: int = 23
 
 var flight: FlightNow
 
@@ -121,14 +122,14 @@ func _draw_foot() -> void:
 		draw_style_box(_filled, Rect2(0.0, HEAD, filled, FOOT))
 	var is_waiting: bool = flight.phase < FlightNow.Phase.OPEN
 	var ink: Color = Tokens.INK_SOFT if is_waiting else Tokens.INK
-	draw_texture_rect(Ui.icon("plane"), Rect2(8.0, HEAD + 6.0, PLANE, PLANE), false, ink)
+	draw_texture_rect(Ui.icon("plane"), Rect2(7.0, HEAD + 7.0, PLANE, PLANE), false, ink)
 	var font: Font = get_theme_font(&"font", &"TagFoot")
-	var line: float = HEAD + 24.0
+	var line: float = HEAD + 25.0
 	draw_string(
-		font, Vector2(32.0, line), flight.gate_text(), HORIZONTAL_ALIGNMENT_LEFT, -1, FOOT_SIZE, ink
+		font, Vector2(29.0, line), flight.gate_text(), HORIZONTAL_ALIGNMENT_LEFT, -1, FOOT_SIZE, ink
 	)
 	draw_string(
-		font, Vector2(0.0, line), _right, HORIZONTAL_ALIGNMENT_RIGHT, WIDTH - 9.0, FOOT_SIZE, ink
+		font, Vector2(0.0, line), _right, HORIZONTAL_ALIGNMENT_RIGHT, WIDTH - 7.0, FOOT_SIZE, ink
 	)
 
 

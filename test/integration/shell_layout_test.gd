@@ -85,8 +85,8 @@ func _open(id: String, size: Vector2i) -> void:
 ## Everything there is to buy, more money than anybody will have, and trouble with many bags.
 func _fill() -> void:
 	var open: Array = Fields.list(_airport.map, "parts").duplicate()
-	for group: Array in Fields.list(_airport.map, "unlocks"):
-		open.append_array(group)
+	for group: Dictionary in Fields.list(_airport.map, "unlocks"):
+		open.append_array(Fields.list(group, "parts"))
 	_port.read.shop.offer(open)
 	_port.read.changed.emit(AirportReader.SHOP)
 	_port.read.till.money = 1234567

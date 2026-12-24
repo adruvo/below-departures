@@ -120,11 +120,11 @@ func _left(button: InputEventMouseButton) -> void:
 
 ## A sign stands for the machine it speaks about.
 func _look(at: Vector2) -> void:
-	var cell: Vector2i = _view.cell_of_sign(at)
-	if cell == FloatingSign.NOTHING:
+	var sign: FloatingSign = _view.sign_at(at)
+	if sign == null:
 		_tool.press()
 	else:
-		_tool.look_at_part(cell)
+		_tool.look_at_part(sign.stands_for)
 
 
 ## A short click cancels, holding and moving turns the camera.
