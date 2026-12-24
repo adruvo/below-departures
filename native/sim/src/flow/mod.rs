@@ -14,6 +14,7 @@ use crate::line::{Item, LineEnd, LineId};
 use crate::network::{Network, targets};
 
 use crate::part::{IN_BACK, IN_LEFT, IN_RIGHT, PartId, PartKind, Slot};
+use crate::preview::Passers;
 use crate::ring::TRAY_TICKS;
 use crate::units::{HALF, LONGEST_BAG};
 
@@ -41,6 +42,7 @@ pub struct Flow<'a> {
     /// Energy used, in units of one tick.
     pub energy: &'a mut u64,
     pub heat: &'a mut Heat,
+    pub passers: &'a mut Passers,
     /// The line with the broken motor, or [`NO_LINE`](crate::line::NO_LINE).
     pub stopped: LineId,
 }
