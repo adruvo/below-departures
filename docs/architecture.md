@@ -48,6 +48,7 @@ and commands give the same day, on every machine.
 | `tip` | the one thing worth improving, for the night report |
 | `rates` | bags a minute of every part, what tomorrow asks of every hall and gate |
 | `works` | extensions, one-off machines, liveries: what money buys beside parts |
+| `desks`, `animals` | how bags come down and what the board announces; who freezes in a crate |
 | `heat`, `audit` | where bags stand; proof that none is lost or doubled |
 | `snapshot`, `batch`, `models` | buffers for MultiMesh: bags, trays, belts, parts |
 | `save/` | what a save holds, whether it can be played, what becomes of it in a changed game |

@@ -18,8 +18,8 @@ var _cancel: Button
 var _done: bool = false
 
 
-## All texts are translation keys or plain text. Without a `cancel_text` there is nothing to decide, only
-## something to read.
+## All texts are translation keys or plain text. Without a `cancel_text` there is nothing
+## to decide, only something to read.
 static func create(
 	title: String, message: String, confirm_text: String, cancel_text: String = "COMMON_CANCEL"
 ) -> ConfirmDialog:

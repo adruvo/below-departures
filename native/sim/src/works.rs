@@ -17,11 +17,11 @@ pub struct WorkDef {
     pub id: String,
     pub cost: u32,
     /// Another one that has to stand first.
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub after: Option<String>,
     /// Of all works with the same word here money buys only one. Any other one takes
     /// [`RIVAL_STAMPS`] besides its price.
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub choice: Option<String>,
     pub gives: Gives,
 }

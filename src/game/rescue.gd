@@ -1,8 +1,8 @@
 class_name Rescue
 extends RefCounted
 ## What the player is asked when an airport cannot go on: its save is not readable, or a bug has
-## stopped it. In both cases nothing is written before there is an answer. And what they are told when
-## an update has changed the building around their machine.
+## stopped it. In both cases nothing is written before there is an answer. And what they are told
+## when an update has changed the building around their machine.
 
 
 ## The save stays as it is until the player has said what is to become of it.

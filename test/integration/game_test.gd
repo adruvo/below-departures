@@ -195,10 +195,10 @@ func test_an_update_that_took_something_away_is_told() -> void:
 	Save.save_game()
 	Save.finish()
 	var path: String = Save.store.worlds.path_of(WorldFiles.name_of(0, "puddleton"))
-	var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
-	saved["revision"] = 1
-	saved["land"] = {"the_old_yard": 500}
-	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(saved))
+	var saved: String = FileAccess.get_file_as_string(path)
+	saved = RegEx.create_from_string('"revision":\\d+').sub(saved, '"revision":1')
+	saved = saved.replace('"land":{', '"land":{"the_old_yard":500,')
+	FileAccess.open(path, FileAccess.WRITE).store_string(saved.replace("500,}", "500}"))
 	var game: Game = await _open()
 	await _runner.simulate_frames(4)
 	assert_int(game.airport.sim.money()).is_equal(Fields.whole(game.airport.map, "money") + 500)

@@ -1,7 +1,7 @@
 class_name ContentFiles
 extends RefCounted
-## Reads the files in content/. The simulation gets their text. Whoever wants to know about an airport asks
-## `Airport.map`, which has numbers where the file has names.
+## Reads the files in content/. The simulation gets their text. Whoever wants to know about an
+## airport asks `Airport.map`, which has numbers where the file has names.
 
 const ROOT: String = "res://content"
 
