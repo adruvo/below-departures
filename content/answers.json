@@ -1,0 +1,472 @@
+{
+  "dog_hotel": [
+    {
+      "price": 448,
+      "room": 29,
+      "time": 938,
+      "code": "BELOW3-uyvfia3VwW6DMAwA0H_xOYeVQsv4lQlNGbg0akgqJwxNiH-fiyrGDt1a6ltwzMM2QQxgAhSgDZ09RVDzqoDaN-9HH9Fy1OkWOW-AELWrefUGzYbjTQLlqOCsqUJ7CZcKek-n69KaT6QvKF4UVN5F0lWc7tXWQjndNl0PcDKu5kd-oL3UwJblcKY2nFQb4h3HNR15qzVEngMHbQNO6sE0075DGNUNabeQegxxNbSXgnI5KBEa0quYtFHbWQq-e0LKF9Kz3a2XCHWNtOwvFesvFesvFXt72SyhfuhohugJf6TkthSpW0ADWB4xFPn4x5e3uqqKfAjGNcux31nYv0PPxIa-W9vebyiRgrZSUCoFZVLQTgraS0H5ArrvIHF6oyNef7TRt56zeyhcZ-34DQ"
+    },
+    {
+      "price": 800,
+      "room": 31,
+      "time": 921,
+      "code": "BELOW3-m2-bPq2W3W6DMAyF38XXuRi0_JRXmaoqA5dGTZPKSVdNiHefiyrKVtYVmjtjOx_H5oBoQDkoQCo6WvIg-qiAytabnfWoOWvkAbmvAeelqTh6hzrifB3DuhVwlFSivqTXAs6W9tdQq0-kLyjeBJTWeJKl785KrWHdHeuuG9grU_Ett9L5zQfqixAGaq4lIuLOShGXDQvbcemgiCwntlI77NBbVXd1g9CKHvebFAcipQPSGZ2fDcpCgfL5oJKsc8rUN9jqwaI8nZ5XFYlFD3L2NGnj97LyAW2irBFfrR7Q_tNGKCuk4ZzL2XOOSMsHuKnSRicNiotE0uNQTrKa85bwRoqfJjWgeeVQJO2Dp5DNFzZmtj9hk16B1YDz2kcnEmlYk6XBhGVz9_4TFIcCLUKBlqFAyXzQvTfTUKqyUKB8AHrOTNxeS4_X_wRvD5a7z1CYk9btNw"
+    },
+    {
+      "price": 1016,
+      "room": 26,
+      "time": 928,
+      "code": "BELOW3-T0w2MK2U3W6DMAyF38XXuRjt-serTFWVgkujpglywroJ8e4zrKJhLWWgXpHEzsfxcZISlIMYpKLckgfRjmJIbbY7Wo-aV408I-eV4Lw0KY8-IIt4PZvBthKQS0pQ18tbARdLp-tQq0-kb4jfBCTWeJKJb_ZKrWHbbGvmJZyUSfmXCVnnlMmYzDzNoYWIODFVxFGUrlZ4VkSW554KbLgHlXHUWINQiZZ14OzdHrUPYbMWZrjIY0A7SO2e4e6lLQOas8UoWlob45FutFVAu2Cn0CGYy7XyHdi6Hzbg2r2wzRPTurASqNBYf_fc81-iaP2Te2V4il8J5v5aVFU9b1gk5pMtfoDbBLix_SeUaWhLJN57pY0_mZuANlbZQ98Wfbdm8DB5S3gjzf5NKkGzRRDPw552Za2my7q_fut-2BT_F6_1f_ky_yeT_nq_HFkhp2fS4_Up9_ZsOfsCsSm0rn4A"
+    }
+  ],
+  "fusco": [
+    {
+      "price": 1114,
+      "room": 42,
+      "time": 855,
+      "code": "BELOW3-I3eUgK2XTW_CMAyG_4vPOfSLwbhN23k77TShKbRpiQgNStMxhPrf53RohPHZ1peQxuaJ4_qt2x3ICqbApVlrY4H9zaaQ11WqcaXkK4E-O8iVLBYWpx_w_I6Glzccnl5hxqCyvMxaSxHiYhG5IXZDArOGwZqbVCjngM4bbZb7qZJfwmxhGjBIdWkNT3_5XCmHxb-11ztYyjLDmOZCuSCRpXA5DFmAXpk0aBK8cqaVNEbjdc5VJVpqLgs0l7oU0LBLpIiMFJOREo9U6douOqCM4JkwB9iYhb1ZJ0k_oEoslcWQrJNFFXuojRiW9t6kzJWzPc57dPGE1tQebAemVsL9zrdOfa3Y0PuguqANTHynYm33sTTNxXNMvJ0H1eFjf9BpPsLgbtodCemQDizbiK5sI6KyHbOYSgABHSryUEMfhv2DynHnz2NezBJKXOLhOir9DG1ESnvoT6vWStp_T6G784ZtXprK9X_T6q25HubEI3cslTO0R1IaSoIUFw6ovhNdJLS6GFHi8KQjupPShsYeCEUW9aedtrbYg90U2a3WFl1tbWf6anhl964vGtdfM87dFT-RBEqLSXExGxOrY0wr3glxeF156F5wK_bfZFavNHpvYFrWSjU_"
+    },
+    {
+      "price": 1156,
+      "room": 41,
+      "time": 851,
+      "code": "BELOW3-nIkADK2XQXOrIBDHvwtnDippk-b25r3z66mnTqdDdTVMCWQAm3YyfvcuNtPYmKRR94II688_6-6CO6Y8WzKp3Ma6wPh3b8nK2ucWR4xcA9rsWKlVtQrYfWR_H3Di3z02f_6zJ858kKZoZ6oUB6ssNiI2M_bUcLaRLgcdDdB4a93rvqvVG7gPtkw4y60JTuZffKl1xOJj7f2OvSpToKYX0FEksjQOpylP0KpQDqdA-ji1Vs5ZvC-l9tBSS1XhtLEGWMPPkTIykiAjzTokb-uwGoByIAtwB9icp6NZPacfUAZDZTVlheNVFTF0ws81ZmdpwdUd2I65WkO8vnzESG8DG60PEZ60yuA9h03Ya2maswtZdN488JvnznqvTHWA3Z2H_VzFFS5Jk6uVHfkkqDU8ayjjEx7QKKa3SK73CcZJRhcnGVH0zrkYTSrRf89HypIJvF4JIkOJDmoL02rQaNIJdwk-o_T-rIObLu6GlHY7nuY3WoWjyna133CbVs7H_du1Ra25LHPRIQ-sXCdod6Q0TC5SXDoh-nq5ShrIgt-QVqV0Aq-3Ulpp_JYwybLxtP5eKTqwX5Pst_NDdvH0cGKjTi-8fejh5fLR5dRX6TqSINMEKU7wOXF2zGmTd0EsbygPzSsZYP9PFezaovWWLU2tdfMJ"
+    },
+    {
+      "price": 1218,
+      "room": 38,
+      "time": 855,
+      "code": "BELOW3-8Tk6La2WTXODIBCG_8ueOfiRT2-d9tyeeupkOkTRMCGSAWyayfjfu9hMo40xarggsuvDsvsCnoBriIBytZfKAPnrRZAWOpY4ktMdQ58TpIJnG4PdD3h-R8PLGzZPr7AioA3Nk8qS-TiYBbYJbTOBVUlgT1XMhHVA54NU23NX8C-mjhB5BGKZG0XjXz4VwmLxs-r9BFueJxjTmgkbJLIEDvs-8dAr4QpNjGpr2nGlJL6nVGhWUVOeoTmXOYOS3CIFzkhhjaRlYTYDUIrRhKkLbE780ayrVF1QORZ4CEobqVhjib3DOoHANUG0KGu8xFbdNBca3CQaVTSAqhDMPtdHK9JKk-h9EadXRce-Y7Y353jK8mZiFrWZHyr8cjzoOh--15vWIyED0oE6CUbrpImak9CVeL0HUClm77PJC8nEJW5Swx3YoMq30KZOabPxNL0X3PzbpZP--z7lSttrRFV6LLvDXNTIAzdPC23plIbqc4rz3aovJFOXOAzPLY_MHMo5GE-7PmTDGuyunO8dskHnIdtywvsdsw-98rovvLaq1BPpQNOhU1xI5o4lPXe74xaOwxvKQ_eMGnb-iTZyJ9H7AFFeCFH-AA"
+    },
+    {
+      "price": 1224,
+      "room": 37,
+      "time": 851,
+      "code": "BELOW3-JhaFG62WTW_CMAyG_4vPOfQDBvQ2befttNOEUGjdEhEalKRjCPW_z-nQKN-0yyWkifvUdl7H7EAYSIALvVbaAvubJZBXJlW0UvIVks0OcimKhaXpJ7x80MbrOw3PbzBlYCwvs2anCGmxiNwQu2EA05rBmusUpTMg443Sy_1Uii_UW0gCBqkqrebpL59L6bD0WvO8g6UoM_JpjtI5SSxJy2HIArLKhKYt5MZtrYTWip5zLg021FwUtF2qEqFm10hRi2RUZRcdUBp5hvoAG7GwN-sswAOqpGPpgjJWaTwK8bpbVlct1A4khQRJXLdwmTsqexxn9DBQVxLd73zrlNUIiawPigoa5_A7xbXdh1bXV_Mybn35X-c-6Q86z0cYPEw7SYgVK5xJzN0bBsnI1VI0fDwhJJSot1COUSMW91ZvTkHPTjwL_PJiNvCJG7RwG-wkgAu0oVfaU3-aWUthT4r14bzRTS-0cS1AN3Va33Zz3CJ3rKELtIlXGqnPKy70q76YDb3WWuiZx548yjnqTzu_a-MW7K6c7zWf6GbruXDRhze-3rXz3e57l06lnUgPmo694mI28izpkd-KG3t2ryuPzAtucf8H2KqVIusNJGUlZf0D"
+    },
+    {
+      "price": 1362,
+      "room": 37,
+      "time": 802,
+      "code": "BELOW3-_M2pVq2WTW-jMBCG_8ucfeAjTVJuq93z9tRTVVUuGGrVsaOxaVpF_PeOadSASAlQX4xhhscznpcxR5AWMuAS9wYdsO9ZBmVtc0NPNN8J8jlCqWT14mj6AH_vyfDvjoY__-GRgXVcF62liulhlfgh9cMKHhsGe465UN6BnA8GX09TJd8EfkAWMciNdsjzLz5XymPptfb-CK9SFz4mbt3Ts1A-UgIqssUxi8i1kEh2QXYy7SSiofuSKytadCkrMmujBTRsFJd0cNbU7mUGDwUvBJ5hGxYvZg2yPKM0FWgOyjqDopfi5LCOoCgnyLZNh1f4qrl-osmPRId1D4i1Ev76_OEr0GqKvM_iitroxHsu9u4UT9NdPUdjrdTVefVtZ_WZCrB7JV0vldufYf1MBqzhtsTR5Mgm7MvorgzkkiyXy2BPNiydWN5rMo5GSAu-1pStQuJWHdxB_LaV3ASlrZfTLhV0Nb0DlBKtPxCwlWQzHua2Q_59N74NSiP1BcXFYdWXspuQOAovLI-tA8o5WU4b9tm0A7sq52t9NhntsxeafDyy-tzDb_zou_y_sg6p6TQoLmWbwJLehP3itoHDm8sj94o7cfoddmZnyPsAma6Vaj4B"
+    }
+  ],
+  "glass_box": [
+    {
+      "price": 124,
+      "room": 22,
+      "time": 242,
+      "code": "BELOW3-wxHxG62VwW7DIAyG38VnDoOQHPIqUzTRhDJUApWhy6Yo7z4TVVMuO7T1BRn758O2LFjBZ-jBeLwmLCD-rB5cMDl_nNI3eaOZLelWyMXEiax3cJL8TtWlqYuGYRNwNTjaUAWDgCXh5W4G_2XxB_o3AWOKBc1YdooJAYb92L5f4eLjRJefbKjZECuQWwpJoskjRazJNTJ7xET7swnZ7tCzdxSOKVrYxD8gdQDldCufT5M0V0otF6hjq00K9WxKI6acfXTHliue-houkOYCdQfQax1XomEidWwkKTRbdZprBDTXCGiuEdBs7W653riW7Y3jIrUH0mJf6veDIFI7U-z9GyppTqReoI-3ELZf"
+    },
+    {
+      "price": 156,
+      "room": 21,
+      "time": 242,
+      "code": "BELOW3-20nPaK2VwW6DMAyG38XnHAaEHniVCU0BQhYRksoJYxPi3eegauKySm19iRzbfNi_nGQDG6EBZfEaMIH4sxowTsX40YVv8no1a8rbICblB7LewRTkN2VeqrxIaHcBV4W9djmhFbAGnG6ms18af6B5E9AHn1D16aAo56A9Pjv2G0zWD_TzTrtcDbEcuQtRUNJgkSJaxRyZLWKg_ahc1Ad0tIbCPngNu_gHVJ5AMSzp82mS5Cqp5gJd2HorRPlsST2GGK03Z8lLnv4qLpDkAl1OoNcUL0XFNpdcpPpEWvVLMjGBCiHZ9JZcQyn5joq801_C5QTbYLQY8y3dqX6C_Y5kNdfNWbNN6KMkSjcq6dtTksIcKHuFxi_O7b8"
+    },
+    {
+      "price": 172,
+      "room": 16,
+      "time": 234,
+      "code": "BELOW3-ToLSla2UwW7DIAyG38VnDoPQS15liiaaUIZKcGXouinKu89E1ZTLDm19Qcb--bCxxQKxQA8u0gWpgvqzegjJlfJxxG_2Zjd71i1QqssTW-8QNPuDaUvXFgvDquDiaPSpCQYFN6Tz3Uzxy9MP9G8KRsyV3Fg3iksJhu3Ytl_gHPPElx99atkwK7FbK82iKRJHvCstMkci5P3JpeI36CkGDmfMHlb1D8jsQAWv9fNpkhUjaWWeLW4kLCXmsC_QyLxUJ5mVlcrKqE6sf51Y_6wQyexILzbPSjZPKCutDlJTcBCbgkdJLA-u-vu3VnFGVt-gz9eU1l8"
+    },
+    {
+      "price": 258,
+      "room": 16,
+      "time": 218,
+      "code": "BELOW3-I6n3Fa2U3W6DMAyF38XXuRiQ3vAqE6pSCFnUEFdOWDch3n0OqvbTtZUa5SZy7MPHMSZZwAZoQVk6IUUQ31ELxqkQ9gf84KxXk2bdAiEqP3D0CqbivKnT0qRFQrcKOCnqtUuCTsAZ6XgJnX3X9Anti4AefSTVx42inINue2zbL3C0fuCXH7RLbpjlOF2JikWDJa5oFVJlskTI-1G5oDfoaA2XPXoNq7gDqn-BAs7x7QlSTxiC9eaHJh_QIs2PYCN3sb9uss5t8r-1Oh92w1pT0posaq0WTfZE_5JkMVIlZDbpZouy6CxlyVnK3BNw_cl2pU74rtj_8CyJ5UZFfbnyIk7I6jO0fnZu_QI"
+    },
+    {
+      "price": 370,
+      "room": 16,
+      "time": 198,
+      "code": "BELOW3-TJ59f62UwW6DMAyG38XnHAakF15lQlUKIYsaEuSYdRPi3WdQNdGJVSLlEjn5fz5sbDKCjVCCstgHJBC_UQnGqRjPl_DFp151mn0jRFK-4egdTMbnJp-XYl4kVJOAXmGt3WyoBNwCXu-hs58av6F8E1AHT6hqWijKOaiWx5b9CFfrG355qyKdL9rNKTHQsZaJjJ2NRZY1y6x0FjHwvlUu6oXcWsOyD17DJJ7R8hUthoE-duAeSfIF0maZeWqZNYYYrTfrKpNhj1kVR2Yl02Gxd5ZI47rE4t_PTzjsg8l02N8uyiOHIl_hXp_9Ip221Ux5zIhl4nTo_31KbsDWXOylsd0o0vfrj0IX2H2D0g_OTT8"
+    }
+  ],
+  "glass_lift": [
+    {
+      "price": 552,
+      "room": 26,
+      "time": 1302,
+      "code": "BELOW3-ecQjg63VW26FIBAA0L3MNx--63UrjWlQ0ZKLYAB72xj33tFaa5s0fTg_ijzODEJgAumgAC7tYKwHtpcK6BR37kHJdqnWvBfYcQLnuW6wdA9diPVdtDxiKGcGA7e1UEtbyeBm7HUrKvkk7AsUAYPaaG957VeAKwXlOmz9nuAqdYOBK6GWkGgprL6wCDs10mKLxswesamX1hqsaLlyYlVb2a3tWsDMdqlZInthP7ScxbsmuPPfYxPYUYnlXWHubyJ7h2teSY2f4rkWg9_GzvMh9NdJxP-exGcpZMkvJ_ADFFFBMRWUUEEpFZQdIGfGE8uWk0lhcKDO7aWMpXRJpWRJZTSLd0cF5VTQhQrC352RnSdhEMRURwqdFRNaCaGVElrZKWu7mffd_ncLe3fci-2a9qY32PsGhR6Vml8B"
+    },
+    {
+      "price": 568,
+      "room": 21,
+      "time": 1302,
+      "code": "BELOW3-JQnNUK3V226DMAwA0H_xcx64tVv5lQlNAQKLGhLkhHUT4t_nMEbppGm95AVycY5jyVJGkBZy4BJ7gw7YOsqhVdzaVyUbv6x5JyhwBOu4rmn0Am1M623iPykUE4OeYyWU3ysYnAwel6GS7wI_IY8YVEY75JWbAa4UFPOxeT7CUeqaEpdC-ZRkKVo-sISCaom0o-lmb7TVSURDCw1XVsxqI9t5XwuY2CrVPrMTeNaeWbpqglv3NzYCDkr4f0l3_xbZD1zxUmqaio9K9G45O02b1L-LSO8u4lKKWXZlAf9ASSgoDQVloaBdKGgfCnq6H6rQWCt1u-3hM2bNcNFMDofrb3UIVV4cbaRH-zuOojRUi4ez0oBWFtDaBbT2D1nLS7F2_O0WRbfcieXZcKYzFH2CXA9KTV8"
+    },
+    {
+      "price": 836,
+      "room": 21,
+      "time": 1294,
+      "code": "BELOW3-vQTmt62V4XKCMAzH3yWf-wFEnfIqO8-rEFjP2nppmdtxvPsCY4i67VT6BdIk_SXp_a-tQTlIQSo6WvIgBiuFUkvntloVrdvIA3JiDc5Lk7P1CmXM_nLWfhLYNAKOkjLUbWwj4GRp35tavSN9QhoJyKzxJDPfAaTWsOm2desa9srkXLiQzm93qNu6DNQcW4sZZ-aKOGy4vTcOHRSRZUchtcMOXaiyixuERgy4vC3vkc60lUgGGnKxv2E1UKWx_e94gG-i-AFncqcML_Ejw6Pv9zbNqPT1EMnTQ2RknVOmPNNiMb9ziBvYZVuzUKAkFGgeCrQIBVqGAr08D7qVwGoEc7a6EJSn6v6u1qHGi6MR6VGNX6FEHEVJKIlPYd0efDKJ98v9Np8EJJT5-H5b_Et7SBnLSY31j8eg_cdZnF1Kj_1L4u3BcvYJUlNp3XwB"
+    },
+    {
+      "price": 932,
+      "room": 27,
+      "time": 1239,
+      "code": "BELOW3-tYR9FK2V3W6DMAyF38XXuYDSdi2vMlVVCoZFTRPkhHUT4t1nGGJU_VkL3ECInS8-HEMqUA5ikIoKSx5EP4oh19K5vVZZM23kCTmxAuelSXn0DnnI8_miuUSwqwUUkhLUTWwn4Gzp2A21-kT6hjgQkFjjSSa-BUitYdcua58rOCqT8sYJWeeUyZnMPM2hrVhwYqqIo4ar--DQSRFZnsikdtiSM5W3cYNQi56WNrt7pD_aRkQ9DaXz92EVUKmxuR-4_l-i6MuUB2X4Eb8SLHy3tq4HW2cM3x9Q-6GSaLSSS1Iolj3J2fIl0vUb3kyg3ZS5HC3zurgwGODO-MixZ2hidVeqp_IFB4IBaaqZ6ydb8h_QYi5QNBdoOR507d3qPuwl69ZzqXsbD7rx2WzmKms7F4h7fD26x12hlb_49YYiDIJopIXOW8Jhq09gdcda7-Ij1G2ZnJ1Lj90Z5-3JcvYZYlNqXf8A"
+    }
+  ],
+  "high_noon": [
+    {
+      "price": 540,
+      "room": 48,
+      "time": 1044,
+      "code": "BELOW3-8spLl62XTW7CMBCF7zJrL5qYmJ9le4CuuqpQZRITLIyNHFNaody9E0AlXdBS8jZgZoZPz2bmmRzINjQjbeM2xETiezWjla1Xbz4Ez1GvN4brDrR0HE28fKXHZ048vdBcUJO0r47BOuNgnXcvkuatoK2OpXFdjuv2Ia7PS2ffTfyk2YOgMvgUdXmiauc6In_t-PlAa-srVrMwrpPHLMdhJTIuqmzkjGe5K05tbIyBA0vtGnOkLm19zHtDrbhCGvdIRjfpbtAEBZqiQNlDj9SE3YBTUiKHnTeKxNvLQdvL5ABVZQxNY33dwwl57RdMcXe7rPw65y9R0ejKxAtK3o_6qWmEAhX3g6rOO1J_e-rWEz9Q3DnTvS_YfM52xtUXXzsNjfkozTadpbTtL-0sce0MOtksg5H6HTh4xCTMQkYgUZMeaW8GeTYIxF2AImUwUg4jyR5paBMUqHu7QN3bBezeLmBOUMCcAEWSPdJAyxQKoylHgSQKNEKBChRIoUBjFGiCAk1RIJ5cBZtcBZtcBZtchfs3MP4nistrncz58TGFTeDqPc38zrn2Cw"
+    },
+    {
+      "price": 642,
+      "room": 48,
+      "time": 1041,
+      "code": "BELOW3-zhaFY62XwXKCMBCG32XPOQhRUa99hp46jhMhYsaYMCHUdhjevQtlarRlpsBeICTLx7_Z5M9QgyphB0K5wjoP7Ke1g7PKzwdjrcFeI64S42o4aez12HyDl1fYMyi9MFn3nEcYmMfthcO-YVAIl0rdjmHczbpL39TqXbpP2C0YpNZ4J9JvoNC6JeJr3XMNF2UyFHKUulWGLI3daxZhUKYcjhhUesahq3LOYsdJ6FJ21JPKu3EjoWEDpCQgSVH6yaANFWhLBYoWZKSIjBQHpNJWMyq3ZjHZGqAibQLS2OxSZ8tSmTxcCXfaTT7MunfVqIUwCBq9EKhIMRmJzyjf70mPGB8s4ahZjwPQyD3jpMiku6P4MGqUpOV0SY-g1XRQ1hq_D7Nb_ze7GlylZXs_4snRH0MYfT-PFgiSH6ksfC-kaYJPnxB-eN76nGzrcyr_52T-z8n8n5P5Pyfy_4iT1Q7zW1KpigPUXF9b0uW3IqsfFYkHpJnpsTVV9VhCk11MBeJUoCUVaDUdVBZa-SfvJ1KVUIE200F_nC9bKllo5gmZmSdkZpCQmUEycgtjeC687H8nvb1ajL7BzlRaN18"
+    },
+    {
+      "price": 664,
+      "room": 40,
+      "time": 1043,
+      "code": "BELOW3-K6P1r62WXW7DIAyA7-JnHvKfLW-7wC4wTRNNaIpKoQKybopy9zlp1bJJndrilwRs88U2NmEE6aABLu3eWA_sPGpgI_vNhzZGo1TznUC7EdYKpR6Hb_DyCu8MnOe6W-Z9ioZ9Nj9yeJ8Y7LlthZp1aHcwdnsaKvkp7Dc0CYPWaG95ewRypWYiLlvmI2yl7tCRlVCzZ8hSKK5YikadtKjR6OkGVTtprUHBmisnFupa9oteC5jYVVJGRErzCFRrjXNS9wGO5Wea4M5HwbIAdq9rVvBO2Asrv-6Yt8Pt-SoeD_A3qHwc1M1V6MPoqlujG8EOSszvFZbxqSfQ-tIcCYLEVyv2_rh2mq6GUAdfdWaIqcKMKq1pHlE0f3eoIAqvCkgHERFdTQXChBdkaSpptq56HOS8sSJMU3lrOyg8J6DJkum_VJVUhy2raFKVUYFyKlARgOKapaZy6YkK9EwFShMyElkppWS1lOZkNVCwmuovW1MdTkSgOgBFX93qO_ON5j334nSb9WZn0PoAjR6Umn4A"
+    },
+    {
+      "price": 1572,
+      "room": 38,
+      "time": 1034,
+      "code": "BELOW3-oBWE362WTW6DMBCF7zJrL8JPSMW2Z-iqiiIHDLHi2Mg2TSvE3TtQlBAoCXHYgPEMH-95xhYVcAMxUK4LpS2QyyiGA88PO6mUxFlJTwzzKsgEzlocfsL7B2wJGEtl2j7nHibmfnMJYFsTKKhOmGhimHdW-tgNBf9i-gfiFYFESatp8gekQjREfK19ruDIZYpCNKMp08hFmsBARDxMS7nGmEStBwyduNYKJ6wuWYvNeN6GJYOaXFB7JuwVFBL_AjKqvAFlVJh7pLQxYfuy1j3amRk7X1WilTFc5n2L_jIWN9OiHjkcq_KCHo3R1yx6JFiM5U-zHrkcNlewoKzQXZYpBLeD9nKGjXs1muuyAl0K1tz3uGO77Y_Z13NghSD2nbDCdkLquvfpDOG7YUsGk73t1JOuBftHW0hC10UeS1v3YM8aHdc_cpdmrNKsX4C5pAoEbg-I_VV9vwj-C1ZvK4D1XAxFIufjfUjaLNcW_jTsQcMO6hgsBXpzBo1qt3lyxTE9p5Z1fwZWnRRmnyGWpRD1Lw"
+    },
+    {
+      "price": 2068,
+      "room": 40,
+      "time": 888,
+      "code": "BELOW3-WRfnx62W3W7CMAyF38XXuaBNu0l9lQmhrDUlWkgqJ4xNVd99boVYgZafqDcQEvNxHB-btqA9FKA0NY4CiPOqgJ2udxvrnOVdq_bIcS34oGzFqw-oE96v0_5FwroT0Cgq0fRnawFHR1-npdHfSL9QrASUzgZSZRgAyhhYD18bPrfwpW3Fv1v18QGJycwzfPQmEg6sNPGpZXE7PtprIscbgQ44gLe6Ho4tQifOsE804R-UifQM8u5wAdoq4--RfGN0uJCVj2hH9OF5VSU577Wtxymmy6T4Pi_qUYa3F5_IeFm3OSZCnmGoXpJ2C0vjYYSqGmcpl9SVPQ1rYavJ951mcBuge-C1aI1T_TQLuyxqC3Qw2L9_cgND0HvcDGIFeOSgfhKkuQD8KbEJJyndOBP8aQi931ybVM7aKsqlcjmXZiKbnRGvW16OaC9Km766TOTLmTWfh0VMsGhhPjjCsTvyp1vIcC9DIVfd_TKk0YlOV4Hrmkc7eGoyvi0qLx3xXv2fmyO-L2c7uSQsm4c9uLsr2-XRoImRtIqGTbgjib-vGfumixPHNX3Ochxeq4Cnp8Tg9o6jj1DYgzHdHw"
+    }
+  ],
+  "islands": [
+    {
+      "price": 1360,
+      "room": 32,
+      "time": 1247,
+      "code": "BELOW3-gYRlTK2WwW7CMAyG38XnHEgKFDhuD7DTThOaQmtKREhRmo5NVd99TldBpKlboblAajtf_f9xqzagKtiAVPZcWgfsutpQQkuTVxQz8oRU1cBeq-LgaPkGz6-UeHqBLYPKdXUULDgFC-F_Eti2DM7SZqh9juoupT32S60-0H7BZsYgK42zMvuhSq09kbZ11w0clcmplx1q3xyxNIUFZ4KqcmUpZajbA-VOytqSAnupK-ywe1V0eYPQsgEUZ8mVhLJyd4Asyhxt0NXjqIz0vpONNugsGY1rOr8M9UJ6Fmy-bQflilDvVOfmD5M6vUjLG20R4MbL9SaFanM_Vy48FZ7eAba1Rv-_o9Hsh53Kb1M_IxJ-Znh2_eZ22Gq-Gn3j_5xexyKJ2eOk39YKPkxztr7PWcYDb_3uP6wVIpq1bBHrcVgGqKqsp6DSAHXBSfKW8eQtI1meBqRpRtEcREMlAWqa5ylL4zWVxjq_lK0ind8qGmkdi0TvtVgkHo0kopGSgDRuDKi8kA77ry1XnkqqvsDG1Fq33w"
+    },
+    {
+      "price": 1376,
+      "room": 36,
+      "time": 1244,
+      "code": "BELOW3-gJFUYK2WTW-DMAyG_0vOOZS0fIzbtPtuO03VlIJLo6ahCmHdhPjvcxhqI01opfgCwTYPr984Eh1TDcuZVPZcW8f4dZVjQktTNhgz8gRY1bG9VtXB4fKdvbxh4vmVbTlr3FCHwSrCYCX8Zc22PWdnaQvQPod1l9oex6VWn2C_Wb7irKiNs7L4pUqtPRFfG547dlSmRC070F4csjSGRcQFVpXKYsqg2gPmTsraGgN7qRsYsHtVDXkDrOcTqIivrySQjZsBsiBLsIGqx1EF9vuBNtpA2fpuXDf4ZVAL9hPzzbafbFeE_S51bvMwaegXcHmjxQHu_na9SWG3pZ8rF-5KlM4A21aDv-9wNMdhx_Lb1K-QBF8FnN34cj9tdZTd_eH_nH6iIonV46S_1opomuZsO8vZaIazQpA5y2Oq05AEqKZul6DSAHWBJe1lAWnpCMZkI0hmFE_odi-hEpWRqUKrqFSJ0Ktl-yforEp4Sud6Sud6Sud6SjehGdFRTslIWUBabDqRKPR8rigsr6SD8dfU1acaqy8sN63W_Q8"
+    },
+    {
+      "price": 1396,
+      "room": 32,
+      "time": 1244,
+      "code": "BELOW3-GakLV62WsW6DMBCG38Wzh9g0kLBV3bt1qqLKAYdYcezobJpWiHfvQVFitaIlwQuYu-Pj_t8ni4YoR3IiFJwseEIvqxwTWpjSYcyIo8Sqhuy0qvYel6_k6QUTj89kQ4nzfR0GK4bBineXhGxaSk4CCqm7HNadLRyGpVbvEj5JvqCksMaDKL6pQuuOiK_1zw05KFNiL1upu-aQpTHMGeVYVSrAlMFu95g7KgCLgZ3QTvbYnar6vJGkpSMoRpMLSQrnbwCBFKWEoKv7UQXqfUMbIegsmYxrer8M9oJ6lvRh047K5aHeuc493E3q9UpcXmnLADddbmdSqLbs5sqHu8KyG8BQa9ndtziaw7Bj-XXqF0iSH4U8-eHldtxqtpr84f-cXsci8cX9pN_WcjZO81Df5Cz709kCrHPKVMG3-Yzx-znIy1ikNEA5W89BZQHqLOdMD03jyUsjycPti4ZKAtQ8p1KaxWsqi-f6KtI5kkUjraKR1rFIeLbFIrFoJB6NlASkaQOF5ZXwcvjj8vZosfpMclNr3X4B"
+    },
+    {
+      "price": 1456,
+      "room": 26,
+      "time": 1266,
+      "code": "BELOW3-rFFurq2VwW6DMAyG38XnHEra0o3btPtuO03VlIJLo6ZJZcK6CfHuMwy1mSY0oFzA2ObD_48RFegCElCazo48iGuUcMEomxWcs-qE3FXB3uj84Dl8g-dXLjy9wFZA4ds-TuYRJ3PZHJawrQWcFaVomhr3XRwdu9DoD6QvSBYCUmc9qfSHqoxpiHxbe13BUduMZ9mhaYZjluG0jITkrkwTlyxPe-DaSRM5TuyVKbDF7nXe1i1CLXpQkVheSagKPwJEqDKkYKrpqJT1vrONFEy2HIyrWr8sz8J61mK1rXvlylDvvc6tJpNavcjhjbYOcMPlNiaFarNmr3z4VqLNCDCVBpvzjlezW3Zuv239gkn4meLZdzfX_VZHD4Mf_J_Tj3OR5GI66a-1MuqneSpHORuNcFbK2ZwV67m-hjhAFa68B7UJUBe8S148n7x4quWFd4S_5MUzbbMMSMM85_Zceez-Qt6dHHdfILGlMfU3"
+    },
+    {
+      "price": 1558,
+      "room": 26,
+      "time": 1182,
+      "code": "BELOW3-pVgNf62VQW_CMAyF_4vPOdAyytbbtPtuO00IhdaUiJAgJ4xNVf_73K6CjFFoYRcItvvh9_IEJSgHKUhFW0sexOGUckNLkzuuGblBniphqVWx8nx8h5c3bjy_wkyA880cF4uIi0Vcv4xhVgnYSspQ1z2e21tat0etPpC-IB0JyKzxJLMfqtS6JvJjzecS1srkvMsCdb0cszSX40jEPJUr4pbhbVfc2ygiy4Wl1A4b7FIVTd8gVKIDFYnxgYTS-QEgQpkjBVt1ozztLpEyljtnFylYbNx7sbKxy_AqLGciHmZVp9o4lHuvcQ83kxq9yMcjbRLg-sutTQrV5nWsfHgp0XQAmHYa6_cFJ7PNOo8fQz9iEn5muPXtw1W31dFj7y--5vTT7aSMrHPKFEEERt20KzH9624c9YX1MFdEF-09IyW-I4OnaZ78FykJUM7u7kFNA9QeB138ki9jfqoxuVnjOVwS8AbG0nlL-Eto0jdGmn91IZ1Ul5fjaCQDb4HHC-mx_YPydmN5eg-p2WldfQM"
+    }
+  ],
+  "kettle_line": [
+    {
+      "price": 468,
+      "room": 14,
+      "time": 293,
+      "code": "BELOW3-j3oG462UUW6DMAyG7-LnPLSUdStvu8AuMFVVCoZGmASZsK5C3H2GIdpNW1UQTzj2z6cvkpUGTAURaMOlYw9qrCLI0XvCAxmL0re6QEk2kJLJTl7Kd3h9g72Cymub9OdsLcEsgH2roNQcI3VtiZwd50NJ5gP5AtFKQeysZx1_szRRB5Pf-nMDubGJWKS68ocjUucmQJJZqAJJJoZlbMX1JKPCMDtppJoq7NGpyfq52LfqHm63LC5Um2XtFsWtVTjiUMYTaIw6Qb6igv9RnuuJXpv5Xkm3Uf7WLHzUrAGuCbvv8dJ59ast6euOrwSEnzGWfhBp2_sXeZp_kZ-g7XzQH1rPi9JeFqXtbmhTV_w3aTuSKlc_QJJ4pj0Oj5N3hZP0GSJbE7Vf"
+    },
+    {
+      "price": 508,
+      "room": 15,
+      "time": 290,
+      "code": "BELOW3-DyDAK63UXW6DMAwH8Lv4OQ_93srbLrALTFWVgqERJkFOWFch7j7DEKBpm9TBEyE2P_5BFjUYDxFow6XjAGpYRZBjCIRnMhZl3-oCpbOGlEx2DbJ8g5dXOCnwQduku8_W0pht4NQoKDXHSO22tNwc5_2SzDvyHaKVgtjZwDr-sjRRi8lj3X0NubGJpEi1D-cLUptNQJLaTm2kMzEsZStZr1IqDLOTjVSTx45OTdbVJX2jBi5m572x2agdZ2g_htsuyR1ncIw6QR6ttdoNFsqr5iXbLKpt_68l7USF6UF3v2OBq4lVA1eE7fVyb3N1oy3d44yvBMKPGMvQB2mavw-yX_SzHBbVnhbVnhfVjhPt0UH_Lu0HybtqlnR4UJL2TAfs_3XBFU66bxDZiqj5BA"
+    },
+    {
+      "price": 640,
+      "room": 13,
+      "time": 290,
+      "code": "BELOW3-BZRrgK2UTW6DMBCF7zJrLxJCf8KuF-gFqihyYCAWg40G0zRC3L1jihIWbdREXnk87_nTszXyAKaDDLTh1rEHdakyqNF7wj0Zi9K3ukFxDlCSqY5eyg94e4edgs5rW0z7ai3GKoHdqKDVnCOFtlhOjuu5JPOJfIZspSB31rPOf1iaKMDk2LQfoDa2kBSl7vz-gBSyCZBES1UizsKwyFayHkVqDLOTRqmpwwldmmrSJf2obuG2cXGp2sRNFxW3VukFhyLfQWPUBfIVlTyO-iXY5nFaEUbKL6Olf8M89wvWANwThvVwDrmm2Rb3dchXAsKvHFs_BxnH2xd5ivfCz1Ff-CUq7TUqbbug_W_KxV5pj_Ov4l3jxH2CzPZE4zc"
+    }
+  ],
+  "knot": [
+    {
+      "price": 68,
+      "room": 17,
+      "time": 642,
+      "code": "BELOW3-fzde1a2UsU7DMBCG3-Wfb2jSxkjZgB0mpiiDSdxgxbEr26VCUd6dS1RlYwBuO_93_m75dDNsQg1t4yXEDNqrGqMPa-D1ZHhkRsra91w1GErOhxPahXDRsTNujVvCLcTxXjr7aeIX6gOhCz5H3eXtr3YO7fZte88Yre9527tx6zZmOY4LKniot5E7KVzzB7cmG2Pg4KxdMhv1bAfu--ANFvqRVO4ko1P-M6iUAh2lQCcpUCUFUlKgBylQQccd5Nnr_4hUSYlUCbldkpJSUkkpqaSUVFJKKiklfwni6UHn9XY2DR5fQIeWGjy93ovnN_CR46EcpsCcG2p_dW75Bg"
+    },
+    {
+      "price": 72,
+      "room": 18,
+      "time": 640,
+      "code": "BELOW3-1ihxU62UvW7DMAyE3-VmDvFPVMBj-wCdOhkeVFtxBctSICkNCsPvXtoogi4dmnCj7shPHA5cYBMaaBvPIWbQrWow-bAJXs-GWxakrP3AVYuxYn2s0a2Es469cZvcEa4hTj-ls58mfqE5EPrgc9R93me1c-j2sf29YLJ-4N_ejdt-Y5ZjuaCCmwYb2Unhkj_Ymm2MgYWTdsns1JMd2ffBG6z0J6kUI1U3ktEp3w0qf4EeW6mkWmalSgpUS4GOUiAlBXqSAhV0FIukkoqkkgqSkgqSkgqSkgqSkgrSP0HcPeq8XeG2xfMr6NBRi5c38JVkL4c58PgVjb84t34D"
+    },
+    {
+      "price": 156,
+      "room": 19,
+      "time": 599,
+      "code": "BELOW3-v6OMfK3UTWvDMAwG4P_ynnVovlrIbdt9O-0UwvAaJzVx7OK4KyPkv08JpZSxwVZ0k2X5UQK2JpgRJZQJRx8i6BqV6J1fEk4NmksmjFG5hqMKXcr5LkM9E44q7LVd0jXh7EN_Ca350OET5Yaw9y4GtY_rWWUt6vXYup7QG9dwt3dtl25sWU4nlHBRYwLvaDUuO4MJwfO6VXbUK9qajreddxoz_QKlUlB2A43-FA__kFpu_Pb9B9N7v-sHLRXVMlEtF9UKUW0rqu1EtYSyq-b4RR7uvro55TJvoJCCtlLQTgpKqJAaOIXUwBGC8hvobxeJyzsVl6lfVXh4Bm1qqvD4cgmeXsHDkIuiHzw7Z5TuZO38BQ"
+    },
+    {
+      "price": 368,
+      "room": 14,
+      "time": 640,
+      "code": "BELOW3-6s9za62UPW-EMAyG_4vnDAfch8TWdm-nTuiGHBguIiTIhF4rxH-vQ1FhadUemeLYbx4niu0BVAcpSEWtJQfi20qhNtY7jGyQJQOUWlVXx2YGT69wFtA5aYppX8UsrBI4jwJaSTlq72bJzVI9m1q9IX1AuhOQW-NI5l8sqbWH8bFpP0CtTMHpL6h9emZpdkciYlGhiCOd7d2VQ40isuwope5wopaq4rixBmEUP5LiQKTTioSycxuulIQBxaFASSjQ_n4QoSyQFtThflTha8-tYcc_wwagXqNfL1y9cxewfGmHHZPwPcfWzYfH8ZeaWfIa7rMtdbwPRDquSJs--xQKFInDP9_G8ko6P6iyDB6eQfCnZPD4Mhs8sHiAsMjZxjLnBqnptR4_AQ"
+    }
+  ],
+  "leftovers": [
+    {
+      "price": 1052,
+      "room": 33,
+      "time": 669,
+      "code": "BELOW3-cA-9iq2WzXKCQAyA3yVnDlX-LMe2d089dZzOCgF3XMFZlqrD8O7NoqNox4FCLsuShC_JEhJqkCVEIKTeF9qAc91FoDA1xQ_qkqS52CHZ1ZAqmW0Mbb_gbUmK909aPpawcqA0Ik9aTTYjYTa3i2sXD1aNA3uhY1TWgIwPhd5etkqSkxNELw7ERW60iM98oZTF0mPtfQ1bmScU1xqVDZRYisSeMyOjRGrS5BT4hlQ7qXVBglSoEltqKrNWnyM0zhOS3yEdsDSjQQFbSGGHhGJCSAvGU5ozkQI2UshG8h2XLTuXLTuXLTuPLTuPLTuPLTufLTufLbvxpJLsUX_bhrjt9rvgSiyLagwRj_Lu2IKBba8GXSm01_XJ0owwlR0Ol41tUVqdSIDHGPc0QoyusGn6AgjGBnCeRWR-G0ovq5v39uF-9yGj-9kQ9w8vdDHYf0-tzZxw7LDQKBLUN9R8POo-Jnc86Fn5h1PL_8_5h-yf6II3aX8y8PGLG8rrL_n5iJIPuQ9o0QFObf2v_6wvMs-EwcvPrCl2BVkfIMorpZpf"
+    },
+    {
+      "price": 1280,
+      "room": 30,
+      "time": 627,
+      "code": "BELOW3-NNkgRK2WTXOCMBCG_8ueOSjfcmx799RTx-lEWDBjJE4IVYfhv3eDjtQ6jgi5xLi7PLzvsnw0wCtIgHG1l0qDc90lIDDX8gdVRdGS7ZDqGsgFLzaatl_wtqTE-yctH0tYOVBpVmZdpphTsHDN4pnFh1XrwJ6pFIUpoOKDVNvLVnA6yQmSmQOpLLVi6ZnPhDBYOqz738CWlxnpWqMwQoklKOw7cyrKuKJMScI3lNpxpSQFciYq7Kg5L7p8idA6D0ihNVI8gVRRPapv04ZtT_Qc90qsZD2GiEd-07YeeMBKP-Y1oGqB5nd9MjTNdG1G4rJJAJkSJwrgMcU9DY5WNbbtU0vBYAXDHIVjHZ1Hmsr72Z6tejvdwQP8RJb9xBb9zEf4WUz2czfD3tQZvpPoWb_PfOsafesaA-saA-saQ-saw9EaFbIMVc-aO9GVheyl0b590LvjQY_6FlnvW2T92sZ2Tfu2gcFk4P9Xy1De80exO-rVYrlBsW3g4g9w6lfY4sU7gMoLpvHyNanlTlL1AZKyFqL9BQ"
+    },
+    {
+      "price": 1678,
+      "room": 39,
+      "time": 613,
+      "code": "BELOW3-SmOAba2XTW_iMBCG_8ucfYB8b467e-9pT6uqcsMktTAxsp1ShPLfOwkUoqBAML4YY08e5p0PmxxAGMiBC71V2gI7z3KQWFr1idrQas03SHYHKKWoPixN_8PvF9r484-Gvy_wysBYXq_6nWpJi1XQDWE3RPDaMthyXaDsDMh4p_T6NJWCfmQP-YJBoWqreXHkcyk7LD3Wfz_AWtQr8qvQyhhRV0QmnqStiC3JcCU07dbk_AdtbYTWihZKLg325FJU_X6N0LIzTSNfob6wkhssq5tbqGvHsiccM2SP-q2Lx_pCDFlwJhrVuBDxS9hh7C7AHRo7zTuAbiR2n-_7jma5bbraOE1yQK7lnhbwq8CtPYarbe9Kimd7ME9R4qroWNtkfinyRZ_AH0H94zMUpZ4VZR4VuegJWfhs0Y2I2YD4YJe9oxyEJmDRGYTcJdRXWiPvWiPnQ-D6SAlY7P1Iib0rjl2zW1IO38YpTrwrTiYVP3zGpwPYqALvsKaCl3i7zJYsde2OcQ5S7zlIvVdd6rXPMtcanhKc-T2pommgk4Px0w6O7-G5vPu3VuB0C3sOeHajJB5tp19--jL0BYp8geIB6NG-vu7CxF-glgvX_2RjgQPSLJ_IuuIWT687Vm0UWe8grxsp228"
+    },
+    {
+      "price": 2086,
+      "room": 35,
+      "time": 625,
+      "code": "BELOW3-5Px8Qa2WQXOqMBDHv0vOOVRA4Hl7b16v7aHHjtNJcaEZI3GSUOs4fPdu0BEUUQhcYkzW3_43u5t4IFyTBWFcbaUyhJ5nCyIgNfIblMbVnG0A7Q4kFTz7Mjh9J_9ecePvCw7Pbzj8fyVLSrRh-arazma4mHl28O0QkGVJyZapBIQ1QOOdVOvTVHD0tCeLJ0oSmRvFkqMTJoTF4s-q7wey5vkKxSVKas3zDMnIE7gV0BkarrjC3Rwj-MKtDVdK4oJRBVTglGfVdg6kpGeYArYCVaPCO6iUCX2P9QnC1KR4BOlWiJ4zrR2j53pcbWFxA7YDbUZF6VH_DAN2ARssLGiwxp9_eIc2sMTiSYUFNJg0zGDK0ggcs5mi9cdlOwV07hznDdy8gRtdtmEDNizQS1FRN2fo3TPpYfk0dNWl0TuoD3urr5vJrIFaFkPK7ASEH36RzbBnNg9EFQLs5-fe0gwzhX3lThMbnxJ7XICfBLbmKKcsHwkIXQUcH1U0r1_Xp2XtvfrxY_fRlO7prLrSHx3AVUrj3hJ6NNSMRo4NdX3Zes6ktiq_wRraVV19EI3sg1YWItf7u0thPG3rz7uBLp0f9tb3uPL9Po13FU40NpxWAuPpHuCQ_uksr9vZQ_OMGTj9MzdyI9F6RxZ5IUT5Cw"
+    }
+  ],
+  "narrow_door": [
+    {
+      "price": 194,
+      "room": 28,
+      "time": 284,
+      "code": "BELOW3-AvTjeK3WzY6DIBAA4HeZMwe1tT_edh9g9wGM2VClLimFZqDbbIzvvoPZtFx6qM7FIODnMA6GAbSHCqTGi8MA4t6qwEpEd_vqnEPqt_KsaOYAPkjbUauGvqD-Po-XFTSjgIvEVpk41gi4OTz9N43-UfgLVSagdTagbMMESGOgmR6b7gc4advRmw_KxFDIMtSdi5wmdRppxLtr-Kahs6bYqOMojVeTetR9jNlZBaN4KhV3SUkfZkNFAi0LaZNIlvI-X9qzSYVY8aRpxQWtuaByPtSi817bPv12T7GA18Qa4KjRxz11kO0JxkT1F6NDUPhQt1xr3XFB-wRaVll5llBL9_Kaay-vmVa3YZO2XIvbJdDCfGd8lCjZMl7yVWbJ9kvfsJXBQ7qpRWXABO25IMr3ixLN7mWIZ5C6hrcPEFkjanj_BDoe0FhwZxfPK1DZqzHjHw"
+    },
+    {
+      "price": 432,
+      "room": 21,
+      "time": 256,
+      "code": "BELOW3-zsiTQK2VzW7CMAyA38XnHFr-6W3bfTvthKoptKZEhAQ56diE-u5zCoJeYFByaVPb_WQ7_jmAcpCBVLSz5EGcTxkYSWT3X6W1xHIjt8iWB1hpVa09Hxfw-sGKt0_IBTgvTdkKqwELqzQ8hpA3AnaSCtRBx3Z7S5vTUatvpF_IEgGFNZ5kcaRKrQORf2u_D7BRpmR_lqiDg8zSLE5FykalItY4W_s1q7aKPWbBSmqHLXWlqhCJNQiNuEoaRCJNOiTDSexPmnZIe3S-N2jWH1SQdU6Z6gKb34jPU_1AypNY8aVieAahvAXiylXkQmFTKGBorjIHdzP_cW4YCzTqDyKUJdIFNY7l06Q_qAyd77teTR-4Rqo1hveSZ8dpGrH5ZSwl7WTAnwJ3_liXTXOjPyKlY94BPdf73BzRUGIUbSCN4uRp1gE9O7fHDwbH5pX0YY0tFvDyDiLJxXGLpTnrvN3asPIgM7XWzR8"
+    },
+    {
+      "price": 716,
+      "room": 28,
+      "time": 227,
+      "code": "BELOW3-mM-jqK2WUW6DMAxA7-LvfJSW0pa_7QDbARCqUggsappUTrpqQtx9Bk1tSrdO0PygYJuH7diJG5AWUuASjwYdsMsqBc0RzXlbGoMk1_wgyLIB67guaZVBPSd5HXWPBeQtgyPHQqhOlzM4G9z_LJX8FPgF6YxBYbRDXrgewJWCvP-sf29gL3VJf94J1blCLEXiiEVkVEokjTUn90GqgyTfSFBxZUVPrWTd-Wy0gJZdSBW3bjvEzS84QernaHOPNtY5e1TSOYFXWuLRNO2CT3N4egQr0FgrdX2FbabDhjEuAmZsEZQWB6Utp9Pu85_8DbtNfwOVRNu13I4Xe2gflsgqpItrDzas3lElsvFAw1qb0qOzB479xxu2exy03eOQcSZP4G5Jq-lh3oLWHmhs5lHw0q9V2sY4TH1FbBk279Nx911EYS5D3lAJS0IGu_JwZ_H0iREQtpkO-_3QGIkj65q7bqzJMnh5AzbLWQav70ATB-mcOZhuBIJUn5RqvwE"
+    },
+    {
+      "price": 956,
+      "room": 21,
+      "time": 193,
+      "code": "BELOW3-kBtPaK2VXW6DMAzH7-LnPJR-l7ftANsBqqpKIdCoaYKcsK5C3H0OqyidKBqUF0hi54dj4r8LkBZC4BIzgw5YPQpBc0Rz2cfGIK1rfhbkWUCiZHp0NNzC2wfsGFjHdVzN0yk5poF_zGBXMsg4RkJ5G_ldDJ5uQyW_BF4hnDCIjHbIo18gV8oTaVs1L-AkdUyhHITysRFL0XLAAnKKJZLFmtwdyXSWFCwtJFxZUVETmfpDGC2gZDXJZko6J7BJmz6lOcy7YAm3bv8Y27JB05THPrG14FYN3EVY9xptPZwWobFW6vQO23SctH_egsmoJw3YrKYJ_iptOiptNiptPpyGgsfNSlgMR8W-oB_KajkmbPVvWAGYK-Hfh6tPWCVW5H5XrQmRxHckMnfbXJYdOVk__3L_S75pwEYQB6qZ4bw2IZyPWNCrBq3n__8rWvPBat-qDIueOSP3lDvf_LZVy2N0g7bw_gnUhsjmzNn4RgmhzpUqfwA"
+    }
+  ],
+  "one_diverter": [
+    {
+      "price": 384,
+      "room": 18,
+      "time": 516,
+      "code": "BELOW3-0sNMA63UwW6DMAwA0H_xOYeWwrZy3TfsNFVTCoZGDQkyYWxC_Pscirrs0EmlOZHEzlOCDSOoDnKQilpLDsR1lIM1-FGqTySHxAEjG-TUESqt6pPj4Tu8vsFBQOekKed5veXEOoHDJKCVVKD2y5wyWDovQ-3Jb8g3AgprHMniYkmtPcbb5vkIZ2VKPsYRtT8XW5qXU5FwUqmIIyg7H2kUkeV5JXWHM1qpmsOGLwCTuAFlAWT4wqfV0j6atBW7tZcjlOVcpoVK1lN_z7RbDwXNc63eTcxRH1gjUK_RP4_cKkvLcfZv720Ywq8CW3fZO03_lDrSu3iKBT3Hgl5iQfsAerSJ02hSFklKAmnAh76GSFAaC8ruhTi7lg6Xv7GzjeXsAXLTaz39AA"
+    },
+    {
+      "price": 434,
+      "room": 14,
+      "time": 453,
+      "code": "BELOW3-14y6uq2UzW6DMAzH38XnHPq5rVz3DDtNVZWCoVFDgpywrkK8-xyKWJA2bSBO2PE_v9ixSQPKQQJSUWXJgxisBKzBU6Y-kDwSB4wskaUN5FoVF8_mO7y-wVGA89JknV-sWVhs4NgKqCSlqMMyS26Wrr2pA_IOyUpAao0nmT5YUusA422d38BVmYzTOKMOeTFL8_JObFiUKeIIShcipSKy7OdSO-yguSo4bLgAaMUAyll-GtP2Ec1w1ZcJuDHpsBhpLbZzKySUWderHrWZjxrntJ0PiiZoaOGvME91xGqAao3he76H_nVzx-rvAVwxCD9TrPxjb9tGJ6dknVOmiNv9z5P_uI6npe71eSnQy1KgQwSaOsc__mC7ZXH7iTiWF9Jj__Z4W1pW3yAxtdbtFw"
+    },
+    {
+      "price": 526,
+      "room": 14,
+      "time": 452,
+      "code": "BELOW3-lgbc-K2US26DMBCG7zJrL_JsG3btAdoDVFHkwECsODYaO00jxN07poiAlKSFsGI88_NpXnYBykEEUlFuyYNorAiswU2ivpA8EgeMPCBLC0i1ynaezU94fefA2wesBTgvTVI5syk7sxmsSwG5pBh1cLPkZGlfmzpwzxBNBMTWeJLxL1BqHWD8W3UuYK9MwrlsUYfkmKXZvRAzFiWKOILShchBEVk-p1I7rKCpyjhsuAooRQNKWb7p0pYtmuHSdz1wXdLqAVJM1jllsgttKua3qvR0vMcilEk1s5o0G0xyuVbet1nz26y_SmwtUzPIfyZWAB01hu_2HKZYrSCrL7s4EVNG4XeMua9TKcu7_V0O7sqVJXoa3pYu6Hks0MtYoFUL1Herr163xbi4ZU8cyzPpsX6JvD1YVp8gMketyx8"
+    }
+  ],
+  "paper_hats": [
+    {
+      "price": 712,
+      "room": 23,
+      "time": 499,
+      "code": "BELOW3-j-fSxa2VzW6DMAyA38XnHAaUVuK2n_N22glVUwopRE0T5IR1E-Ld53RVm07rAZpLSGzn84-MM4C0UACX2Bl0wM67AjreCfxoubMk1nwvyHCArZJNS6KihMdXUjy_0_L0BmsG1nFdHzVNQsJm4ZfMLymsR0ZArITyBmR8MLg7bZX8FPgNxQODymiHvPrlc6U8lq4dzwPspK4psI1QPlJiKRInLCGjWiJpBLdes5eIhs5brqw4QreyIbU2WsDIzqDaO3YCL7D0NsxhH7AGwF4J_91Q5KeqkPWlPA8EEl-V6NwpkHEMXF_nkM3P4Rq0iAXKY1Z1Ga-qyYSqrgK31vSunZAECl6HKSQsPbM0_R_t7MquAtLUqP52fhYppjQgHcQdbZPFAi1igfJYoOV8UIXGWqmbsAmySE2wYotIpJTlkUhZQLqzC_JYXTAb9N84uwmbOs7SSeNsYg5k3XDnn-2y9E-0H4clvNAmW5POmb2h6wcodK_U-AM"
+    },
+    {
+      "price": 736,
+      "room": 19,
+      "time": 345,
+      "code": "BELOW3-lGvA762VyW7CMBCG32XOPpAFKuXW5dyeeopQZRITLIwdjZ3SKsq7d5wicFsBBXxxnJnxl3-WJD1ICwVwia1BB2y_K6DlrcC3FXeWzJpvBAX2sFSyWZGpKOH-mRyPrzBnYB3X9WhsEjI2uV8yv6QwHxixsBLKB1Dw1uB6t1XyXeAnFBMGldEOefWN5kp5LB0b73tYS12TpoVQXiSxFJlTllBQLZE8mkSvyLWRiIYMS66sGKlL2Yx-LWBgR0izaKSUpdE0XU9CwWuBB1bCsj1LcOsuQNW-RS6EpcdhDruA1QN2Svjrgnq8Gx2KPszQhEDioxKt2wkZhqP1yK7P4ScoD0DWdDe0aHoD6W9dZwFtK04leL6wycnC_h6Pu38_-ez055FKmwWkCyVVaKyVugk7nkfreB6rUtNIkvKAdNN7MY0Fml2cG4U33Pk_TFnCwwv4z3EJT7TJ5uRzZmPo-BYK3Sk1fAE"
+    },
+    {
+      "price": 1042,
+      "room": 19,
+      "time": 305,
+      "code": "BELOW3-NZgybK2VTW-DMAyG_4vPOaxAmcRtH-fttBOqqhQCjZomyAnrJsR_n8OqlXYt_eICie08dt440IC0kACXWBl0wP5GCVS8EjhfcmfJrPlaUGADhZLlkkxJCk9v5Hj5gBkD67jOO2M5IWMZ-UfoHwHMWkYszITyARS8MbjaDpX8FPgNyQODzGiHPPtFc6U8lpZ18wZWUudUU4bGWqlLIhNPkStgEwrMJZJXcOu3sJaIhuYOa9FxC1mSVxstoGUDrLjH0iTC8h5YwILxYPHtMBQ8F7hDTVh4o2C5PyzXZwWXshrAWgn_XtBpb5uIonfd9EAg8ZWJilqv4MqKtu2ltpWSbi91eHnqQqL1DV0gtRj0sQUtnC-Ecjtu1ONaU-8p3dU1INAR3PQO3H-94x5tI_Y2fQA7L_hkUPDDrnk8nflM1xwRJWDRmBqHPdywKhfctGjc2qa313ZUuOmYxUU93MEdul646WnY9R0SX71RCi-58_-oNIXnd_Cf8hReaRDOyOfM2tDyDSS6Vqr9AQ"
+    }
+  ],
+  "red_lamp": [
+    {
+      "price": 1554,
+      "room": 30,
+      "time": 696,
+      "code": "BELOW3-iY_uca2VwW6DMAyG38XnHAhdactxL7AHmKopBZdGDQlKwtiEePcZhtrsUGmFnHDsP59syyY9SAc5CGkbYz2wm5WDxfJDibohpxY1kqyHs5LVxZP5Dq9vcGTgvNDldK44CasUjgODRtgC1egmSWfsdTaV_ET7DXnCoDDaW1H8soRSI4yuTecerlKXlMIJ1ZgTsRS5d2xDolJaijjT-guFammtIcdZKIcT9SwrimujEQb2gMTTAKWp3BUo9nIjoXD-CZArhNZo76x0OetvUtvlIIuiDHPKYuW0iwXaLweV4_z5sLzDv2E92Fbh-D3RBM-bQPL7SiREwq8CGz9fHobHY5PEagfn0Ujh_K3dim0k0iYgrVv6QzQSZ9ni6hxSiH6sxlzDIrNoRWaRhiGJRuLRSGm0PnG2izbq-0ikNCB1uKJPm2dBpK6Ex_mV9qY2pO4g161Sww8"
+    },
+    {
+      "price": 1726,
+      "room": 29,
+      "time": 696,
+      "code": "BELOW3-gPc2zq2VQW6DMBBF7zJrLzBpSMKyF-gBqqhyYEKsGBuNnaYV4u4dKEpopUgJ8Qp75vvpj_WBFrSHHJSmxlEAcVnlQFh-GFU3XLSqRpa1sDe6OgRevsPrG2wF-KBsOewrycIqhW0noFFUoOnLLDk7Oo5Loz-RviFPBBTOBlLFL0sZ08P42LBv4ahtyRZ2aHpPzDJclqlYsKrUxC3LJg_cqzWR48JeGY8Ddq-roW8ROnELJV4uJFQ-PADyhbIW6cpK57P-mlrOBxGqcuopi-VpFQu0ng8q-9SE6Xibu2Et0Mlg_9xx7sb8svwa5IRJ-FVgE8bDXXc7Nkms65AyGmmav2ffiuVs0v8ELiYs705PuNpEI0mRzZ7PI7f4g-jccTpkFm3ILFIckmgkGY2URrsnKVbRwr6OREonpDM-cU-LR0GsrlTA8e8aXO1YfYbcnozpfgA"
+    },
+    {
+      "price": 1740,
+      "room": 30,
+      "time": 642,
+      "code": "BELOW3--N2vjK2VUW7CMAyG7-LnPDRlFOjjLrADTAiF1i0RaVIlYQxVvfvcDkGGhLSWPDWx_3yyo99NB9JBDkLa1lgP7LbKwWK5U6JpKahFgyTroFKyPnhafsL7B2wZOC90Oe5rTsI6hW3PoBW2QDWESXI29nhdKvmF9gJ5wqAw2ltR_LKEUgOMjo37Do5Sl1TCHtVQE7EUhVdsQaJSWso4c_IHSjXSWkOBSiiHI7WSNeW10Qg9e0LiaYDS1O4UVCWc3z3w2NsNh5SeQHOF0BrtnZXOZ_0tajkfZFGUYU1ZrJpWsUDr-aByMKEP29v8G9aBPSkcvvvLYIVxHEh-n4uESPhdYOuvh_v-uQ2TWNfBeTRS6L-po_E4FcvZpEcHLgLWa7O_iUbiLJvdn0NK0f_VmGPYZBatySySHZJoJB6NlEa7J85W0cy-jkRKA9IZX7inxVQQqWvh8fpYe9MYUp8h1yel-h8"
+    }
+  ],
+  "second_opinion": [
+    {
+      "price": 1586,
+      "room": 38,
+      "time": 1061,
+      "code": "BELOW3-kwrTG62WTW6DMBCF7zJrL1LC_7IX6AGqqHJgQqw4NjJO0wpx9w4EEVKpUgOzwvaMP57tZ4YWVAM5SOVq6zyIqZVDg4U15YetlVHWUMjIM1JyCwetqqOn5ju8vsFOQOOlKYd-9UKJVQC7TkAtXYG6H6aUq3WnsanVJ7pvyDcC6A3eyeLGklr3MJo29Fs4KVOSkD3qXhmxNA2_bERAWaVyFDIk9Uixs3LO0sBB6gYH7EFVQ9wgdGJCNYU0Bt2MJrYTDGXjn2A9ygqXgxzKcq4p4tIUc4ESLlC6HFT2rvHzfcr-DWvBXTT2zz35bvQvpd-NvCESfhVY-3Fy1_25CHLgdrkDb7dKW3u6EwMRTsDGXp4C_rZhuFjaIymbkVadOW0X3-oiptVFM9I6TfGMdMVVl4wJlHKBMi4QWYCJFIiYx5VbLlA4A631ZMzkyUgkXBUk4aogCVcFYQJlXCAyd8J0bplImUgkKuX6CGRPaqL0Snoc__a8PVvKvkJuLlp3Pw"
+    },
+    {
+      "price": 1658,
+      "room": 26,
+      "time": 1061,
+      "code": "BELOW3-mzGwTK2UQW6DMBBF7zJrL1IgacOyF-gBqqhyYEKsTGw0Nk0rxN07EERIpVQJZYU98_34Y32owXhIQRsuHQdQwyoFj5mz-YcrjTXOSsvqI4q4hh2ZYh9k-Q6vb7BR4IO2ebcvnkRYRLBpFJSaM6S2LJKT40O_JPOJ_A3pQoG8IbDOzixN1MLkWLev4WBsLka2SK0zYZGUnxYqElVuWFpWrO6ldzTMTgo7TR477M4UXd8iNGpA-UxbizyiqXiAofbhAda1rWQ6iFHnY0_L26jA1f2WVnPN9jwX6GU6KG9DE8bXtL4bVgNXhO1zK7Hr4yvyS44XQsKvDMvQH26am0NIAOPpATx_VOTc4UKMVDIAvaseAv5OYTLdWnCM4-u9beo6hjWQJBjSuPnD13Kyr2tSpFbzZDGeC5SMQP-bba3WD-ZA5IUO2P9Ygzs6UZ8gtRVR8wM"
+    },
+    {
+      "price": 1780,
+      "room": 31,
+      "time": 1017,
+      "code": "BELOW3-u4Bt2K2VUXKDIBCG77LPPBhjYuNjL9ADdDIZomiYEHAWbJpxvHtX60TTTtJoeRLcn48fdoEapIUEuMTSoAN2bSVgRWp0tjOl1NJoCml-EiSuIVeyODhqvsPrG2wZWMd11vWLBQmLELYNg5JjKlT7myRng8e-qeSHwAskAQOawSFPv1lcqRZGw7p-DUepMzKSorFW6oLIxFMUWgQsJGUmkcKC29b4SSIa6jusRAfOZUFRbbSAhl1hNuVaCxyx2PIeKufKPmLthXIDKJoPykm-u6WtvNLWXmnxfBoKno13_2U-KmvLyI1hm6dhNWClRPvdX9o1dgVN8qGyAyKJz1SUrh_cNHczT-U4TKzp9BwmLKM_ZsqY40AMWXQFWlPdAP8o8J-piuY7cwbFeHef9VSDojRDsgyaB8ZWs43dkkK2vutrGikekf7rKfZzqSx9gSJfoJUv0NoXKB6Bpqbt99uyYZtpR4_UBXeif9ycORkSnyHRlVLNFw"
+    }
+  ],
+  "shampoo": [
+    {
+      "price": 1230,
+      "room": 27,
+      "time": 1868,
+      "code": "BELOW3-suM_VK2VTW6DMBCF7zJrL2JMSspVKlS54ICF8SDbNKoQd--AopQuskgyu_n9_GQ9yzPYCCVoG0YMCcQtKiF2ehgRqeb1YGhqhpi0byj6gFZSvc2gWgSMOtTGreVKwAVDfw2d_TbhB8qDgBp9CrpO2652Dqptbctn6K1v6MAv41YFxHJULoSkocYG6hgd185gQ0DKz9pFs0HPtqW2R29gETdQNNRqPh1i_8c7Pc_7L0wedqSIU-qeRmUi49GkuEA5F-jIBXrjAhU7kCeLd684gEmTlC-IirX23oQdTah7slKYHjGB4jKB4jKB4jKBYnq7hch5JJ24QO9cIPJ3zubvnOm-CXV8EEXjrU7m-h0lHJCmL1D6ybnlFw"
+    },
+    {
+      "price": 1372,
+      "room": 27,
+      "time": 1844,
+      "code": "BELOW3-cMl4Z62V0W6DMAxF_8XPeSiFbh2_MqEqgwARIUZOWDUh_n0uqjrWdZMW8ub4OoeLuBYTaAc5SE0Dkgdxq3JwrewHRO5Z2SuemsB5aSuuXqFJuN_soZgFDJJKZS7tQsAZqbuWRr8r-oB8J6BE60mWfrkrjYFiubacJ-i0rfiBtXT-9KbMxQYDDWupSHiy0sSyYpmVXhMhn2tpnFrItW5YtmgVzOJG-w7KYoEOsUBPsUDP4SCnWKpOBrH74h3DeQ--YLJb4RyOvt3G24t9RHfpimY59u3ml43pLkk22HOltFbRiibS37x5Gv9ClYTOadus1ykNNna_T2lwPO5JWazNzGJtZiTQMRboJRz0OO6RfHHSs-AY_Iwn4w7_xPF4I726_ro89sjTZ8jtaMz8CQ"
+    },
+    {
+      "price": 1518,
+      "room": 25,
+      "time": 1803,
+      "code": "BELOW3-u5spVa2V0W6DMAxF_8XPeSgU2o5fmVCVQaARIUZJWDUh_n0uqlpYYRURb46vc7DNldKBtJAAl6ZB44A9ogTshdcNIuU0rwVVdWAd1zlFn1AGlC9DSHsGDTeZULd0yuCKprqHSn4L8wPJjkGG2hmeueEuVwrS4dpw7qCSOqcPFty685dQtzYIqEgLWUiVuTQkC5JJqaUxSOeCKysGciFLkjVqAT170KagvT8oM2it1OUTFi3DnGn_Y82MGPt3NkM7bDnn0XtOK0jKzwqxeuJOm04a7LbyRhCMSJrMf1mBshnXWpgRje09lzbtKhpxLLarmvpLirbzROwPs42Szo13dViGvTPYC-vo39h0XaetQB_-oHm_b4oLRri1_nq1BeHiRdzsv6Tqkjtxfysc1kjFV0h0q1T_Cw"
+    },
+    {
+      "price": 1702,
+      "room": 27,
+      "time": 1779,
+      "code": "BELOW3-l9O_hq2V3W6DMAyF38XXuWj6P15lQlUGgUaEGDlh1YR497moKkxjk6C5c3ycjxPsKB0YDwkoQw1SAPGMEvBXVTeInHOq1lzVgQ_K5Ry9Qyk5X24h7QU0ijJt7-lUwA2peoTWfGr6gmQjIEMXSGVh2KushXTYNqw7qIzL-YOF8uHyoe3dBgMtazshuTI3xLJmmZXaECGvC2W9HsiFKVl26DT04knLCL03rhxh-_Uw0irXNKIOMX0dY8JO62Fes5RfLGI18s5_8wK1_-Fm2ik3E5rHNlwX2JvhbcV27WFnh22kOb4DL5rjw8Z0J-UL9nymnJsOsBS7lW2du1fxWIfVrJlfdpzAIkzbUezX9vMn6BQLdI4FeosF4qGPRZIT0tLu_R4sxh0W4ri8VEE_XrOANXL1DRLXWtt_Aw"
+    }
+  ],
+  "short_belts": [
+    {
+      "price": 60,
+      "room": 15,
+      "time": 181,
+      "code": "BELOW3-BGA07q2UzY7CIBDH3-V_5iDFdZPedh9g9wGaZsO22BIpGECNafruDo0xvXjQcmKYj9_MAMMIHVBCan90PoI9pBKhp_XvX5kYSG_loMhzRIjStiRV6ArSdxz1xHCUvlEmqWuGi_OHu2j0Wfkryg1D42z0solzrDQG9Rw270cctG0paUpHVGIZUnO2IadWe7IoGZJl0N472u-lCWqG7nVHZuuswsSegIpcIJELtM0F-liAgjvF_m0SZ_xBsnT3_YqaeJ7mdgvQuua2rMjU3G5BWtXcZ7aSOBO55kTkmhORa07Ei4dE7p2M6bOqKnz9IM1Hhe9f0FsiW3SDo_ALSnsyZroB"
+    },
+    {
+      "price": 84,
+      "room": 12,
+      "time": 170,
+      "code": "BELOW3-QHxbKK2TwW6DMAyG3-U_51Cg2yRu2wNsD4DQlEKgESGpnLBqQrz7HDR1XJCmNqc4v-0vTmLP0B4lpKaLowBxs0r4M6-fJ2WCZ93KUXHkDB-kbdmq0Oes9xnqReAiqVEmyrXA1dHwaxr9pegb5UGgcTaQbMKaK41Bvaat-xmDti0fGo9jKrMMy5nIOKjVFMtxUziza9REjoVOGq9Waqd79ltnFRaxS8pvJCV9uBuUpwIV94Mact5r2__BjvuwQNOGNaPT5OP3nmQzYNkt7ynVPZ9TgV42IMut-UgzFKmaoUjVDIlAxw3of4_E4b0McbarCq_vEIdaVHj7AM8e-4IbHadfUdrJmOUH"
+    },
+    {
+      "price": 184,
+      "room": 14,
+      "time": 154,
+      "code": "BELOW3-pNB8va2UUW6DMAyG7-LnPBSabRJv2wG2AyBUZRBC1JBUjlk1Ie4-g6aOTavUAk-Y3_bnX4mVHmyEDJTFU0ACcYkyiA1_D-_aUWTdq1ZzZQ-RlK84ysGkrJsEikHASWGp3SgXAs4Bj9-hsx8aPyHbCSiDJ1QlTb3KOSimtum_h6P1FQ8dxzGVWY7lRCRcVFkc7YSOGk61FjGwUCsX9UStreG8D17DIK6S0gtJq0iLQelWoP1yUIkhRuvND0zOYJ6vrVlFe7hujbC7j_W4wlnNsw-_T-1pBe7vRuwX79Y_xuQMt9aY3GpV5VaruhFIzkC3HRKXG0Xjy5Pn8PwKYleIHF7egF8GzlFoA7efIfOdc8MX"
+    },
+    {
+      "price": 252,
+      "room": 12,
+      "time": 128,
+      "code": "BELOW3-Rw7Cea2TS26DMBCG7_KvvQiQthK79gDtARCqXDCOFWNHY9OoQty9A61SGvVJWHk8_8xnax49TEAOaejgKUKcrBxhx-fjk7IxsN_JVnFkjxClq9kqoFP26wTlIHCQVCk7ukuBo6f9u2nNs6IX5BuByrtIsopTrrQW5ZQ23Xvsjav50UaGtzcZzUDLWiISjqwNjX_yXdyx1Boiz45G2qAmdGM06847hUH8jEtPOMXyZbR0VVq2nFaRD8E4_QHbfg-L1P2PdbUi63ox64uK3cxgjuf14uHIljbgfC6y9TqZzWDnG_BLyT7_ajsD_a1aHK5lHDe_KHB7D7EpRYG7B_BSshZ96zn9iNx11g6v"
+    }
+  ],
+  "skis": [
+    {
+      "price": 190,
+      "room": 26,
+      "time": 340,
+      "code": "BELOW3-4vbMF63VzYqDMBAA4HeZcw7-1VpfZZElq9ENxqQkcWUR372jFLHQHtS5xZnJl0FGM4J0kAOX9m6sB7aucnAtphho3gksGcF5ritcfUETYryJoJgY3LkthZrDBYPB2Pa5VPJP2H_IAwal0d7y0i97uVJQLNuW5xFaqSs87Ueo-Xi0FIYzFmBRJe3ch-n9L6Y6aa3BQM2VE4taywbz2mgBE_sg3TbSIJw_AYUrpPENHW8pZNEqCX6ipYgKiqmghAq6HIdqLP9-1VJS7UqqZce10hrnpG62Q_oR87bf2VkYbLS9I__OYzHRFxRtpJODH1MNfkw1-ERQSgVdqaCMCrqRDVLIEqpfcULW0oVMSndKWN5wL55XuDedweoBct0rNT0A"
+    },
+    {
+      "price": 238,
+      "room": 24,
+      "time": 327,
+      "code": "BELOW3-20y3K63VzW6EIBAA4HeZM4f1f-urNKahipaIsBmwm8b47h3NZmPT3cPq3IAZPmQUnEB7KEFqvDgMIO6tEnxPIQFWDopSJvBB2oZa79BFNN7FUM0CLhJrZZbhSsDVYX9rGv2t8AfKk4Da2YCyDutcaQxU67S1P0GvbUOrfSqzLE-WoeFCnCip0UgRJf0SGTSio34rjVcr2uqOwtZZBbN4Ap03kHdj-NotFSK6S5YqdESKd0stFePjLxedDng1Ou-17TacSHhKH3NByX7oQblSVi1j1fL92v8XWTzHAo4vPtmZdZ9vrBodgITtaKZMUiIynq8_5YIyLijngooNdKzakci5Lq2c69LKX9wbpXcyqNv_M7jBUfYVSjsaM_8C"
+    },
+    {
+      "price": 372,
+      "room": 24,
+      "time": 314,
+      "code": "BELOW3-clS0A62V227DIAyG38XXXOTUtMurTNHEEpKhEIiArJuivPucqKqyrJVW6jtjmw__gGEC6aAALu1grAd2tQpwHYYYaN4LTJnAea5rtF6hjdHfJlDODAZuK6EWd8ngbGx3MZX8FPYbiohBZbS3vPLrXK4UlOu0dTxBJ3WNq70LtSyPLIXulEWYVEuLEcHdEumltQbHDVdOrNBGthjWRguY2R1QRgU6UIFyKtCRCnTagJwZ_UcwKWXxlaTxFj1CalDC2x6XBON-k-LoCZT4GqxwbldczNLQ7b8hNQmnVdY4J3W73be7MG_Hx6Vm4cXtm4hQZU56AEfK0k7BB_CX9RLMuqES-yAlaqmUZWSkA-WrEbOctDFzmrufbkD_U4npLffi8qF60xvMPkOhR6XmHw"
+    },
+    {
+      "price": 908,
+      "room": 24,
+      "time": 239,
+      "code": "BELOW3-Yf2wYq2V3W6DMAyF38XXuWj5aTteZUJTBoFFhAQ5Yd2EePcZVE2oG6qgvnPiky8nVuIMoD1kIDV2DgOI3ygD31BKgJWtIskAPkhbUvQK9ZHm6wjyUUAnsVBmms4FXB02t9DoT4XfkB0EFM4GlEWY10pjIJ-XzeMBGm1L2k19dai8f3tXZrJBTEPpVBxIXGqcFNJPmVYjOhpX0ng1wytdU9o6q2AUD4AnbuB5P7Ai-R3tsqB514ePp_1F4sh74JgbmHAD0wXQ0l1-vohHEfFajBbArRYLdN5rWy_sHXhxImakRQvaXe0C9ttYMSMrYWSl66y9bWo38K-7Myfswli2l_3G_umd9Api1leQsNLSVdqDuq21pNNGeySvZVC3_zm41pH6CpntjRl_AA"
+    }
+  ],
+  "snake": [
+    {
+      "price": 276,
+      "room": 35,
+      "time": 895,
+      "code": "BELOW3-Ny0iza3WwXKDIBAA0H_ZM4ckJhi9tR_QfoCTA9GNZUIgg9i04_jvXWya4eKhcS8KLD5lBYYBdAclKO2vzgcQj1IJnVVnpBarLkh9BuiCsg2VKmg31N6u4yWDwyjgqnyNJsYOAm7On-9Foz_Rf0O5ElA7G7yqwwQoY-AwPTbVBzhr29A7j2jiR5BlqHkvVtSp0Z4iN-xi5KK9d1Q_KdPhhJ50S2HrLMIoZqCCC1qvGKX1Q7KU8Y-nqZ3YMEkFm0TDY6NE9pBQLUj5hgvKuKDt81ATV1ZAn06DWSz4PrEG8L3BeD_S0vwFxZ9bq6O2VMWvGq_h_h3jODsEmby1c_2C_5xzZXXPBRUJtHg5ZGyrfcuUcJlIi_ayPIEW52nLlqcdzyyQXFCeQIvTxEYJybW7Sq7dVXLtrkzQjguSXFDOBe25oIILorkt_zm3qXurQjykVhW8vEE8o1Xw-g50xKJYcBdHj9-gtL0x4w8"
+    },
+    {
+      "price": 292,
+      "room": 30,
+      "time": 923,
+      "code": "BELOW3-szMyoK2WwW7DIAxA_8VnDm3TkC637QO2D4h6oAnNUClUQNZNUf59JusqLlGrxJcEbPMAY1vuQXkoQSh3sS4Au49K8EacJEqMOEu06cEHYRocVdBuUN6u4yeD_cDgIlwtddTtGVytO92GWn1J9wPlikFtTXCiDiNAaA37cdk47-GkTIN7HqSOh0CWRvGOrdCoUQ41V-mj5qycszg_Cu3lCD2qFtXGGgkDmwSt7yCDt_ucTcrZhoi0IyO9kJHWLLuTpFjg8A0VKKMCbeeDmhjEQbo0CiZhwXUJqwfXaRn_B8yCPyD759bioAxO5XctL-F2jmGYvAJPdvW2W_DOxXxn1M56r0ybBvKTzngYxhlZkm6JHMUT0qIKVCSgpXVjS-amnCa3OBWoSEBLvZST1UROVRM5VU3kVDWRCJRTgTgVqKAC7RLQc4GE5q0IsWWqKnh9h9jEVPD2AdiEoC7Ys8XlVyhNp_XwCw"
+    },
+    {
+      "price": 1176,
+      "room": 38,
+      "time": 854,
+      "code": "BELOW3-P3FCHa2WUXLCIBCG77LPPJjExNS39gDtARynQ5M1ZURwAGs7Tu7exXEUNdYm8pIQFr7sLv8COxAWpsCFWWvjgB1bU7CKL5F6FF8hjdmBdVzV1JpBk1J_k_hHBvOWwZqbCqW3zRlstVkemlJ8ofmB6YhBpZUzvHJ7AJcS5vtp--8dLIWq6Z8fKL0TxJLUXbIRDaqFIcsWrbeshDGavhdcWtxDF6Ihs9IKoWU3QckRpCi6zx6k2ofg0JxoOUsH0y79Gk6qjLZWqOZEe4pKS1h2pCE_S74zm36sNGBZvTnz7A7MIK_D5GcR3RoPZnWJ4p-sHZiNRP_-oMIAJ1b4LnHhJ1ikQb7C0pwBfle4doeVa9vg5wvCv58LqfgjwX0lmQ0WUYdjT3FxySjg9dwSrte_YONbsN7rXwasCMU3egDXqY_8ljoH0CbDadehlgEsiuDywZXQuQ63vbujkQvlsiJShWYBqWf2z0HjWKA8FqiIlqQyIMU4WYuh51enpopI94eETeIkPo0FygLQY7EVsVyaxAKVD8TWuVNNIu7JpKq-3tHwhjt_t5_N4PkV_G17Bi9vQLdlsjm90jR9C1O1kbL9BQ"
+    }
+  ],
+  "yesterday": [
+    {
+      "price": 880,
+      "room": 44,
+      "time": 673,
+      "code": "BELOW3-tpN7la2WPW-DMBCG_8vNHgBD0rC13dupE2Jw4UJRHDsypmmE-O89oyhJh0QNuQX8xePX9vnlBmg7yEG1bmedB3Eq5XDAzqOr1YFajdoijRug88rUVCqgkdTeJOERQzkK2ClXoQ59pYC9dZtjUbff6A6QRwIqa7xTlZ8ASmsop8-m-gCb1tQ07yfqIIRYmppXIqZBdeuoB1UXeratc5bqa6U7nKDrtqFuYw3CKK6A4oiNFLOREjaSZCOlbKSMjbRgIy25SKlITiBDN-ZrNmnFRqIYP6P2-FiMc5ESNpJkI6VspIyNtGAjLblIqZBsMS7ZbFyy2bhks3HJZuOSzcYlm41LNhuXbDbOFZmxSOdqcqhqdGdUMh_1V5OcD6pDtuUvVaXXYd71F6wBXK8xvD8pXYNGeQzZHb1CfhYsBX8q3PmjiHG8qj_j1L_4N-z2AqI7FrDkOsknzp1Y8ZxkfHMjOm8dXu5-dpqzs_0DF41yuOhOVHkWXcDzGwgCFPDyDiGJK-D1A-hPR4O83Vri7CE3vdbjLw"
+    },
+    {
+      "price": 1076,
+      "room": 63,
+      "time": 627,
+      "code": "BELOW3-hou3AK3YzXKyMBQG4Hs56yyAExTdfV_37aorx-mkEi3TCE6ItY7DvffE6VQ6rZ1C3w2_4fEA4TVwoqqlOZnK7xofSH0szelo22B9aY6ytTZbK-1O1AZTl7K0oI2W7ZssTtI4YVp2inbGr6yLDZaKDo1_fl901Yv1R5onilZNHbxZhbNinKPl-bDz-omeq7qUH3-0LlYjlpPNM5VKo7LysseaNu7ZVt43sr42rrVndF1tZHfd1JY6dQVKE5iUwqQMJjFM0jAph0kTmDRFSVplH1Atj83TaGkGk6SPX6iD_VsfR0kZTGKYpGFSDpMmMGmKkrRiWB9nWIwzLMYZFuMMi3GGxTjDYpxhMc6wGEf1zFTpsTV5a0rrL1Q2nvpcE4-HyjjaCv2q9HUs-H3POpHfOxvnjzJco40JNo7uZBbHZzFS7OvK7sJ7EV13tf4cWf_k19jPJ8ADTmCKupMF8krMMHcyHXAhJG5Hn8Bamj98yVwol2E5xnIay_WfqrbZD8q8770c6iVqAvXSnjdwGPN9X4FyjOU0lsuxXKKm4K5SYFOlwKZKgU2VApsqBTZVCnCqzKCefCJJoCD3QciTi_Xywd7y8t--oH-3pOT4Bf2_o_itY0E39yQvhNIoNNtGnAPN671z3Rs"
+    },
+    {
+      "price": 1112,
+      "room": 42,
+      "time": 673,
+      "code": "BELOW3-yTWC3a2WPW-DMBCG_8vNHjAfKWGrunfrFKHKgQtFcXBkTNMI8d97RlFCqqYq6BZs7uyH1z77FT3ULWSgans01oG49jI4Y-vQlupM0UYdkMb10DrVlNTbQBVRvJL-EUI-CDgqW6D2uVzAydj9pavrT7RnyAIBhWmcVYUbAUpryMdp43sP-7op6btb1F4IsTSFYxHSoLK2lGlI2AelDrW1hgI7pVscqbu6GvMNwiAekiImkhTxlYSqdTNAFlWJ9oYKl6PuNUXLQaUvkJuqih_DnO0mrB5sp9G3W6owVMqhPxDU-JJKguBXgUd3ETEMD_UnnPpX_4b9vYBgxgKeuCqZcu7EmqeS4YyNkMHyBexo-PsPnOTFhby4iBcX8-Kmt6o13SzPa52xOL1TyWLU79J4eYFYsfLkhHdChmPHiot4cTEvLuHFBeKJ-aikvAaV8hpUymtQKa9BpbwGlTK7ynox7x61EjJglRZyA6MpkMUEeHnJbF5---PYwPMrCJq_gZc3EDKnnDMHQ9NPkDWd1sM3"
+    }
+  ]
+}

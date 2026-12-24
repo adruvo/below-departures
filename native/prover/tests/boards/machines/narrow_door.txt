@@ -11,3 +11,10 @@ belt belt 7,4 8,4 south
 belt belt 1,1 1,3 9,3 9,2 north
 belt belt 1,5 1,4 north
 belt belt 10,3 10,2 6,2 north
+
+# take turns
+belt belt 1,1 1,2 2,2 2,3 9,3 9,2 north
+belt belt 1,5 1,4 2,4 north
+belt belt 10,3 10,6 6,6 6,2 north
+put splitter 7,3 east
+belt belt 7,4 8,4 south

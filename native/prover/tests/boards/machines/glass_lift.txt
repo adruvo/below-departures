@@ -1,14 +1,26 @@
-# a slide for the rest
+# all in the lift
 belt belt 1,1003 6,1003 east
-put diverter 3,1003 east
-rule 3,1003 kind cabin
-belt belt 3,1004 3,1005 east
-put spiral 4,1005 east
-belt belt 6,5 6,4 9,4 south
 put lift 7,1003 east
 belt belt 8,3 9,3 9,2 north
+put diverter 8,3 east
+rule 8,3 kind cabin
+belt belt 8,4 8,4 south
+belt belt 1,4 6,4 6,6 10,6 10,4 north
+
+# all in the lift, the others through
+belt belt 1,1003 6,1003 east
+put lift 7,1003 east
+belt belt 8,3 9,3 9,2 north
+put diverter 8,3 east
+rule 8,3 kind cabin
+belt belt 8,4 8,4 south
+belt belt 1,4 10,4 north
 
 # not down the slide
-belt belt 1,1003 3,1003 3,1005 east
-put spiral 4,1005 east
-belt belt 6,5 6,4 9,4 south
+belt belt 1,1003 2,1003 2,1001 3,1001 east
+put spiral 4,1001 east
+belt belt 6,1 6,3 9,3 9,2 north
+put diverter 8,3 east
+rule 8,3 kind cabin
+belt belt 8,4 8,4 south
+belt belt 1,4 6,4 6,6 10,6 10,4 north

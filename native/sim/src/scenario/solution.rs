@@ -11,7 +11,8 @@ use crate::world::World;
 impl World {
     /// The machine alone, the same code whether the day is over or not.
     pub fn solution(&self) -> Shared {
-        let mut shared = self.share();
+        // With the numbers of this airport, not with those of its own names.
+        let mut shared = self.share().at_home(&self.content);
         if let Shared::Airport { gates, tomorrow, .. } = &mut shared {
             *tomorrow = None;
             gates.retain(|(code, stand)| {
@@ -19,7 +20,7 @@ impl World {
                 flights.iter().any(|def| def.code == *code && def.stand != *stand)
             });
         }
-        shared
+        shared.with_names_used()
     }
 
     /// Puts the machine of a code in the place of what stands here, with the orders a player would give.
@@ -28,6 +29,7 @@ impl World {
         if solution.airport() != self.content.airport.id {
             return Err(CommandError::NotOffered);
         }
+        let solution = solution.at_home(&self.content);
         let Shared::Airport { gates, .. } = &solution else { return Err(CommandError::NotOffered) };
         let moves =
             gates.iter().filter_map(|(code, stand)| Some((self.content.flight_id(code)?, *stand)));

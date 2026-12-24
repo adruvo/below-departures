@@ -8,11 +8,12 @@
   ],
   "stands": [
     {"id": "g1", "cell": [5, 1], "dir": "north"},
-    {"id": "g2", "cell": [9, 1], "dir": "north"}
+    {"id": "g2", "cell": [9, 1], "dir": "north"},
+    {"id": "g3", "cell": [7, 0], "dir": "west"}
   ],
   "flights": [
     {"code": "AN", "source": "hall_1", "stand": "g2", "checkin": [1, 10], "open": 40, "close": 70, "bags": 14, "mix": {"duffel": 1}},
     {"code": "BO", "source": "hall_1", "stand": "g1", "checkin": [8, 20], "open": 10, "close": 38, "bags": 8, "mix": {"cabin": 1}},
-    {"code": "CU", "source": "hall_2", "stand": "g1", "checkin": [37, 46], "open": 40, "close": 70, "bags": 5, "mix": {"cabin": 1}}
+    {"code": "CU", "source": "hall_2", "stand": "g3", "checkin": [4, 30], "open": 8, "close": 60, "bags": 6, "mix": {"cabin": 1}}
   ]
 }

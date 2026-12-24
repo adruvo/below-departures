@@ -131,6 +131,22 @@ fn a_solution_is_a_code_that_lays_the_same_machine() {
     assert_eq!(elsewhere.solution(), before);
 }
 
+/// Two of the flights change places, which takes a third gate for a moment.
+#[test]
+fn a_code_remembers_the_gates() {
+    let mut world = open("knot");
+    for (flight, stand) in [(0, 3), (2, 2), (0, 1), (1, 1)] {
+        world.apply(Command::MoveFlight { flight, stand }).unwrap();
+    }
+    let gates = |world: &World| world.flights.list.iter().map(|one| one.stand).collect::<Vec<_>>();
+    assert_eq!(gates(&world), [1, 1, 2]);
+    let code = world.solution().encode();
+    let mut again = open("knot");
+    again.lay(Shared::decode(&code).unwrap()).unwrap();
+    assert_eq!(gates(&again), [1, 1, 2]);
+    assert_eq!(again.solution().encode(), code);
+}
+
 /// A code brings no more than a player could have laid.
 #[test]
 fn a_code_with_too_many_changes_lays_nothing() {
