@@ -8,11 +8,15 @@ signal wanted
 const SYMBOL: float = 42.0
 ## Two lines, so that the tables of all letters begin at the same height.
 const STORY_HEIGHT: float = 62.0
+const FACE: float = 84.0
 const NAMES_WIDTH: float = 108.0
 
 var letter: Letter
+## Signed, or somebody else got the slot.
+var is_answered: bool = false
 
 var _sign: Button
+var _story: Label
 var _terms: HBoxContainer
 
 
@@ -29,8 +33,16 @@ func sign_button() -> Button:
 	return _sign
 
 
+## Somebody else got the slot. What they write from there.
+func show_postcard() -> void:
+	is_answered = true
+	_sign.disabled = true
+	_story.text = tr("EVENING_ELSEWHERE")
+
+
 ## The stamp comes down where the button was.
 func show_signed() -> void:
+	is_answered = true
 	_sign.queue_free()
 	var stamp: StampMark = StampMark.create(tr("LETTER_SIGNED"), Tokens.STAMP_BLUE, 34)
 	stamp.size_flags_vertical = Control.SIZE_SHRINK_END
@@ -65,25 +77,63 @@ func _build_head() -> void:
 func _build_story() -> void:
 	var words: VBoxContainer = block(14, 18)
 	(words.get_parent() as Control).size_flags_vertical = Control.SIZE_EXPAND_FILL
-	var story: Label = Ui.paragraph(words, letter.story, &"PaperStory", 200.0)
-	story.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	story.custom_minimum_size.y = STORY_HEIGHT
+	_introduce(words)
 	var table: VBoxContainer = Ui.column(words, 6)
 	_line(table, "LETTER_BAGS", Amounts.number(letter.bags), PlateRow.create(letter.flights))
 	_line(table, "LETTER_LEAVES", letter.leaves)
 	_line(table, "LETTER_HALLS", letter.halls)
-	if letter.catches.is_empty():
-		return
-	var slip: PanelContainer = Ui.panel(words, &"CatchSlip")
+	if not letter.wish.is_empty():
+		_add_wish(words)
+	_add_slip(words, &"CatchSlip", letter.catches, "warning", Tokens.bad())
+	_add_slip(words, &"PaperInset", letter.notes, "plane", Tokens.INK_SOFT)
+
+
+## Who speaks, with a face when there is one, and what is said.
+func _introduce(parent: Control) -> void:
+	var row: HBoxContainer = Ui.row(parent, 16)
+	row.custom_minimum_size.y = STORY_HEIGHT
+	if letter.picture != null:
+		Ui.picture(row, letter.picture, FACE)
+	var words: VBoxContainer = Ui.column(row, 2)
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	if not letter.person.is_empty():
+		Ui.label(words, letter.person, &"PaperNote", false)
+	var said: String = letter.says if letter.story.is_empty() else letter.story
+	_story = Ui.paragraph(words, said, &"PaperStory", 200.0)
+	_story.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+
+
+## What is wished beside the bags. It is a favour: nothing depends on it.
+func _add_wish(parent: Control) -> void:
+	var slip: PanelContainer = Ui.panel(parent, &"PaperInset")
 	slip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var lines: VBoxContainer = Ui.column(slip, 6)
-	for need: String in letter.catches:
-		var row: HBoxContainer = Ui.row(lines, 12)
-		Ui.picture(row, Ui.icon("warning"), 26.0).modulate = Tokens.bad()
-		var text: Label = Ui.paragraph(row, need, &"PaperSmall", 160.0)
+	var row: HBoxContainer = Ui.row(slip, 12)
+	Ui.picture(row, Ui.icon("wish"), 30.0).size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	var words: VBoxContainer = Ui.column(row, 2)
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for line: Label in [
+		Ui.paragraph(words, tr("LETTER_WISH").format({"wish": letter.wish}), &"PaperStrong", 160.0),
+		Ui.paragraph(words, letter.wish_rule, &"PaperSmall", 160.0)
+	]:
+		line.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+
+
+func _add_slip(
+	parent: Control, look: StringName, lines: PackedStringArray, picture: String, ink: Color
+) -> void:
+	if lines.is_empty():
+		return
+	var slip: PanelContainer = Ui.panel(parent, look)
+	slip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var column: VBoxContainer = Ui.column(slip, 6)
+	for line: String in lines:
+		var row: HBoxContainer = Ui.row(column, 12)
+		Ui.picture(row, Ui.icon(picture), 26.0).modulate = ink
+		var text: Label = Ui.paragraph(row, line, &"PaperSmall", 160.0)
 		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		text.add_theme_color_override("font_color", Tokens.bad())
+		text.add_theme_color_override("font_color", ink)
 
 
 func _line(parent: Control, name_key: String, value: String, beside: Control = null) -> void:
@@ -109,6 +159,9 @@ func _build_terms() -> void:
 		Ui.picture(line, Ui.icon("stamp"), 32.0)
 	var target: String = tr("CONTRACTS_TARGET").format({"percent": letter.target})
 	Ui.label(pay, target, &"PaperNote", false)
+	if letter.full_days > 0:
+		var half: String = Counted.text("LETTER_HALF", letter.full_days)
+		Ui.label(pay, half.format({"count": letter.full_days}), &"PaperTiny", false)
 	_sign = Ui.button(_terms, "LETTER_SIGN", &"GoButton", wanted.emit)
 	_sign.size_flags_vertical = Control.SIZE_SHRINK_END
 	_sign.set_meta(&"contract", letter.id)

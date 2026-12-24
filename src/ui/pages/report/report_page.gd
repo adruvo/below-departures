@@ -26,6 +26,8 @@ var _flaps: FlapText
 var _count: Label
 var _columns: HBoxContainer
 var _rows: Array[LossRow] = []
+## What became of the wishes, each with a way to the place.
+var _verdicts: Array[WishVerdict] = []
 var _pin: PlacePin
 var _note: TipNote
 var _items: Array[CanvasItem] = []
@@ -45,6 +47,10 @@ static func create(port: Port, is_ending: bool = false) -> ReportPage:
 
 func rows() -> Array[LossRow]:
 	return _rows
+
+
+func verdicts() -> Array[WishVerdict]:
+	return _verdicts
 
 
 func note() -> TipNote:
@@ -136,6 +142,12 @@ func _add_contracts(parent: Control) -> void:
 		Ui.label(row, "%d%%" % contract.percent, &"PaperNumber", false)
 		var target: String = tr("REPORT_OF").format({"percent": contract.target})
 		Ui.label(row, target, &"PaperNote", false).size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		if contract.wish != null:
+			var verdict: WishVerdict = WishVerdict.create(contract.wish)
+			verdict.wanted.connect(_show_verdict.bind(verdict))
+			parent.add_child(verdict)
+			_verdicts.append(verdict)
+			_items.append(verdict)
 		if not contract.warning.is_empty():
 			var warning: Label = Ui.paragraph(parent, contract.warning, &"PaperSmall", 200.0)
 			warning.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
@@ -236,7 +248,17 @@ func _on_shown() -> void:
 
 
 func _show_place(row: LossRow) -> void:
-	for other: LossRow in _rows:
-		other.is_chosen = other == row
-	_pin.show_over(row.loss.cell, row.loss.bags)
-	_port.stage.place_wanted.emit(row.loss.cell)
+	_go_to(row, row.loss.cell, row.loss.bags)
+
+
+func _show_verdict(verdict: WishVerdict) -> void:
+	_go_to(verdict, verdict.wish.cell, 1)
+
+
+func _go_to(chosen: Control, cell: Vector2i, bags: int) -> void:
+	for row: LossRow in _rows:
+		row.is_chosen = row == chosen
+	for verdict: WishVerdict in _verdicts:
+		verdict.is_chosen = verdict == chosen
+	_pin.show_over(cell, bags)
+	_port.stage.place_wanted.emit(cell)

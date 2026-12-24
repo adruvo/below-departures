@@ -1,17 +1,17 @@
 //! What comes tonight. A career keeps a diary: which cards were played, who has signed, who was refused,
 //! and how each day went. From that and the hand of the airport follows everything else.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
 
 use crate::evening::deal::{Dealt, ROOM};
-use crate::evening::{Calendar, Person};
+use crate::evening::{Calendar, Letter, Person};
 
 /// Below so many percent of all bags nobody wants to hear news.
 pub const GOOD_DAY: u32 = 80;
 /// The reward of a contract is paid in full on so many good days, then half of it.
-const FULL_DAYS: u32 = 3;
+pub const FULL_DAYS: u32 = 3;
 /// A refused airline asks again after so many cards.
 const LATER: usize = 2;
 
@@ -28,23 +28,30 @@ pub struct Diary {
     /// Contracts that were fulfilled once and left after bad days. They help to fill the last day.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub friends: Vec<String>,
-    /// People who signed at a crossroads in an earlier career.
+    /// The card on the table, from the evening until its day is over. Nothing on a quiet evening.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tonight: Option<Played>,
+    /// Nobody brings news tonight, see [`Tonight::Quiet`].
     #[serde(default)]
-    pub known: BTreeSet<String>,
+    pub is_quiet: bool,
+    /// Airlines that took their planes home tonight, content.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub left: Vec<String>,
+    /// Who got the slot at a crossroads, by contract.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub people: BTreeMap<String, String>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Played {
+    /// Empty when all cards were played before.
     pub card: String,
     /// Contracts that were signed.
     pub signed: Vec<String>,
     /// Contracts that got a no, for the first time or for the second.
     #[serde(default)]
     pub refused: Vec<String>,
-    /// Who got the slot, where two people asked.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub person: Option<String>,
 }
 
 #[derive(Clone, Debug)]
@@ -56,7 +63,8 @@ pub enum Tonight<'a> {
         /// Contracts of the letter, those that ask for the second time, and those that waited.
         asks: Vec<&'a str>,
     },
-    /// All cards are played. Whoever still waits may ask.
+    /// All cards are played. Whoever was never on target asks until it is, so that no goal gets out of
+    /// reach.
     Done { asks: Vec<&'a str> },
 }
 
@@ -70,8 +78,14 @@ pub struct Flying<'a> {
 }
 
 impl Diary {
-    /// `wants_news`: the player asked for the next card in spite of a bad day.
-    pub fn tonight<'a>(&self, hand: &[Dealt<'a>], wants_news: bool) -> Tonight<'a> {
+    /// `wants_news`: the player asked for the next card in spite of a bad day. `is_open` says of a contract
+    /// that it was never on target.
+    pub fn tonight<'a>(
+        &self,
+        hand: &[Dealt<'a>],
+        wants_news: bool,
+        is_open: impl Fn(&str) -> bool,
+    ) -> Tonight<'a> {
         if self.last_day.is_some_and(|percent| percent < GOOD_DAY) && !wants_news {
             return Tonight::Quiet;
         }
@@ -86,7 +100,7 @@ impl Diary {
         let back = all.clone().filter(|id| self.asks_again(id));
         let back = back.chain(waiting.chain(friends).filter_map(known));
         let Some(dealt) = hand.get(self.played.len()) else {
-            return Tonight::Done { asks: back.collect() };
+            return Tonight::Done { asks: all.clone().filter(|id| is_open(id)).collect() };
         };
         let tonight = dealt.letter.contracts.iter().map(String::as_str);
         Tonight::Card { dealt: *dealt, asks: tonight.chain(back).collect() }
@@ -124,11 +138,29 @@ impl Diary {
         refusals == 1 && !has_signed && is_time
     }
 
-    /// The two at a crossroads. Whoever flew elsewhere the last time comes first now.
-    pub fn people<'a>(&self, dealt: &Dealt<'a>) -> Vec<&'a Person> {
-        let mut people: Vec<&Person> = dealt.letter.people.iter().collect();
-        people.sort_by_key(|person| self.known.contains(&person.id));
+    /// The two at a crossroads. Whoever flew elsewhere the last time comes first now: `flags` is what the
+    /// player remembers.
+    pub fn people<'a>(letter: &'a Letter, flags: &BTreeSet<String>) -> Vec<&'a Person> {
+        let mut people: Vec<&Person> = letter.people.iter().collect();
+        people.sort_by_key(|person| flags.contains(&Self::flag_of(&person.id)));
         people
+    }
+
+    /// How it is remembered that somebody got a slot.
+    pub fn flag_of(person: &str) -> String {
+        format!("flew_{person}")
+    }
+
+    /// Whether tonight was planned already.
+    pub(crate) fn is_open(&self) -> bool {
+        self.is_quiet || self.tonight.is_some()
+    }
+
+    /// The answer to a contract that asks tonight.
+    pub(crate) fn write_down(&mut self, contract: &str, is_signed: bool) {
+        let Some(tonight) = &mut self.tonight else { return };
+        let list = if is_signed { &mut tonight.signed } else { &mut tonight.refused };
+        list.push(contract.to_owned());
     }
 }
 
@@ -140,6 +172,13 @@ pub struct Night<'a> {
     pub coming: Vec<&'a str>,
     /// No room tonight, see [`Diary::waiting`].
     pub waiting: Vec<&'a str>,
+}
+
+impl Night<'_> {
+    /// Those who leave, to be told of when the night is over.
+    pub fn leaving(&self) -> Vec<String> {
+        self.leaving.iter().map(|id| (*id).to_owned()).collect()
+    }
 }
 
 impl Calendar {

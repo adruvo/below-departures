@@ -1,14 +1,25 @@
 class_name ContractPage
 extends CardsPage
-## One new contract a night, out of three.
+## The letters of the evening. By a calendar everybody who writes may get a yes, and one card says
+## what tonight is about; elsewhere it is one new contract a night, out of three.
 
 signal signed(contract: String)
+## The player does not want to wait for the next card, and it lies on the table now.
+signal news_heard
 
 ## So long the stamp is to be seen, unless a press is quicker.
 const STAMP_SECONDS: float = 0.75
 const OTHERS_FADE: float = 0.45
+## More letters than this would be too small to read. The others lie below.
+const MOST: int = 3
 
 var _port: Port
+## Null where no calendar tells what comes tonight.
+var _evening: EveningNow
+## Letters that lie below the others.
+var _pile: Array[Letter] = []
+var _skip: Button
+var _news: Button
 var _left: float = 0.0
 
 
@@ -16,30 +27,69 @@ static func create(port: Port) -> ContractPage:
 	var page: ContractPage = ContractPage.new()
 	page.name = "ContractPage"
 	page._port = port
+	page._evening = port.read.evening.tonight()
 	return page
 
 
-func letter_of(id: String) -> ContractLetter:
+## The letter for a contract, of the first person who wants it unless another one is named.
+func letter_of(id: String, person: String = "") -> ContractLetter:
 	for sheet: ContractLetter in sheets:
-		if sheet.letter.id == id:
+		if sheet.letter.id == id and (person.is_empty() or sheet.letter.person_id == person):
 			return sheet
 	return null
 
 
+## The way to the next card on a quiet evening, null on every other one.
+func news_button() -> Button:
+	return _news
+
+
+func skip_button() -> Button:
+	return _skip
+
+
 func _steps() -> Array[Callable]:
+	_pile = _port.read.contracts.offers()
 	var steps: Array[Callable] = [_build]
-	for letter: Letter in _port.read.contracts.offers():
-		steps.append(_add_letter.bind(letter))
+	for place: int in mini(_pile.size(), MOST):
+		steps.append(_turn_over)
 	return steps
 
 
 func _build() -> void:
 	set_process(false)
-	_title("CONTRACTS_TITLE", "CONTRACTS_TEXT")
-	first = Ui.button(foot, "CONTRACTS_SKIP", &"LooseButton", finish)
+	if _evening == null:
+		_title("CONTRACTS_TITLE", "CONTRACTS_TEXT")
+	else:
+		_write_card()
+	_skip = Ui.button(foot, "", &"LooseButton", _put_aside)
+	_name_way_on()
+	first = _skip
+	if _evening != null and _evening.is_quiet:
+		_news = Ui.button(foot, "EVENING_QUIET_ASK", &"LooseButton", _hear_news)
 
 
-func _add_letter(letter: Letter) -> void:
+## What tonight is about, on the plate above the letters.
+func _write_card() -> void:
+	if not _evening.headline.is_empty():
+		_line(_evening.headline, &"CaseNote")
+	_line(_evening.title, &"CaseTitle")
+	_line(_evening.story, &"CaseSmall")
+	for contract: String in _evening.left:
+		_line(tr("EVENING_FAREWELL").format({"contract": contract}), &"CaseNote")
+	for part: String in _evening.parts:
+		var words: Dictionary = {"part": tr(PartCatalog.title(part))}
+		_line(tr("EVENING_BRINGS").format(words), &"CaseNote")
+
+
+func _line(text: String, look: StringName) -> void:
+	var line: Label = Ui.label(_words, text, look, false)
+	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+
+## The next letter of the pile lies on the table.
+func _turn_over() -> void:
+	var letter: Letter = _pile.pop_front()
 	var sheet: ContractLetter = ContractLetter.create(letter)
 	sheet.wanted.connect(_sign.bind(sheet))
 	if sheets.is_empty():
@@ -47,31 +97,95 @@ func _add_letter(letter: Letter) -> void:
 	_add_sheet(sheet)
 
 
+func _name_way_on() -> void:
+	if not _pile.is_empty():
+		_skip.text = Counted.text("LETTERS_BELOW", _pile.size()).format({"count": _pile.size()})
+	elif _evening != null and (sheets.is_empty() or _is_all_said()):
+		_skip.text = "EVENING_GO_ON"
+	else:
+		_skip.text = "CONTRACTS_SKIP"
+
+
 func _sign(sheet: ContractLetter) -> void:
-	if not _port.orders.sign_contract(sheet.letter.id).is_empty():
+	var letter: Letter = sheet.letter
+	var refusal: StringName = (
+		_port.orders.sign_contract(letter.id)
+		if letter.person_id.is_empty()
+		else _port.orders.sign_for(letter.id, letter.person_id)
+	)
+	if not refusal.is_empty():
 		Audio.play(&"ui_error")
 		return
 	Audio.play(&"stamp")
 	sheet.show_signed()
 	for other: ContractLetter in sheets:
-		if other != sheet:
+		if other == sheet or other.is_answered:
+			continue
+		if _evening == null:
 			other.modulate.a = OTHERS_FADE
 			other.sign_button().disabled = true
+		elif other.letter.id == letter.id:
+			other.modulate.a = OTHERS_FADE
+			other.show_postcard()
+	signed.emit(letter.id)
+	if _evening != null and not _is_all_said():
+		_name_way_on()
+		UiOverlay.focus(_next_button())
+		return
 	foot.modulate.a = 0.0
 	foot.process_mode = Node.PROCESS_MODE_DISABLED
-	signed.emit(sheet.letter.id)
 	_left = STAMP_SECONDS
 	set_process(true)
+
+
+## Whether every letter on the table has its answer.
+func _is_all_said() -> bool:
+	return sheets.all(func(sheet: ContractLetter) -> bool: return sheet.is_answered)
+
+
+func _next_button() -> Button:
+	for sheet: ContractLetter in sheets:
+		if not sheet.is_answered:
+			return sheet.sign_button()
+	return _skip
+
+
+## These letters can wait. Below them lie the others.
+func _put_aside() -> void:
+	if _pile.is_empty():
+		finish()
+		return
+	_clear_sheets()
+	for place: int in mini(_pile.size(), MOST):
+		_turn_over()
+	foot.modulate.a = 1.0
+	foot.process_mode = Node.PROCESS_MODE_INHERIT
+	_name_way_on()
+	_fit.call_deferred()
+	UiOverlay.focus(_next_button())
+
+
+func _hear_news() -> void:
+	if _port.orders.hear_news().is_empty():
+		Audio.play(&"ui_confirm")
+		UiOverlay.close(self)
+		news_heard.emit()
 
 
 func _process(delta: float) -> void:
 	_left -= delta
 	if _left <= 0.0:
-		finish()
+		_go_on()
+
+
+func _go_on() -> void:
+	set_process(false)
+	_left = 0.0
+	_put_aside()
 
 
 func _input(event: InputEvent) -> void:
 	super(event)
 	if _left > 0.0 and event.is_pressed() and not event.is_echo():
 		get_viewport().set_input_as_handled()
-		finish()
+		_go_on()

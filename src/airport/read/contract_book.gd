@@ -15,10 +15,19 @@ func has_offers() -> bool:
 	return not Fields.list(_airport.sim.books(), "offers").is_empty()
 
 
+## One letter for each contract, or two where two people want it.
 func offers() -> Array[Letter]:
 	var letters: Array[Letter] = []
 	for id: String in Fields.list(_airport.sim.books(), "offers"):
-		letters.append(_letter(id))
+		var offer: Dictionary = _airport.sim.offer(id)
+		var people: Array = Fields.list(offer, "people")
+		if people.is_empty():
+			letters.append(_letter(id))
+		for person: Dictionary in people:
+			letters.append(_letter_of(id, person))
+		for letter: Letter in letters:
+			if letter.id == id:
+				_note(letter, offer)
 	return letters
 
 
@@ -32,6 +41,8 @@ func signed() -> Array[Letter]:
 		var letter: Letter = _letter(str(fields["contract"]))
 		letter.is_new = not judged.has(letter.id)
 		letter.is_met = Fields.flag(fields, "met")
+		if letter.full_days > 0:
+			letter.full_days = maxi(letter.full_days - Fields.whole(fields, "good"), 0)
 		letters.append(letter)
 	return letters
 
@@ -63,9 +74,41 @@ func growth() -> Vector2i:
 	return Vector2i(Fields.whole(books, "growth"), Fields.whole(books, "record"))
 
 
-func _letter(id: String) -> Letter:
+## The letter of one of two people who want the slot, with their wish and their hours.
+func _letter_of(id: String, person: Dictionary) -> Letter:
+	var letter: Letter = _letter(id, Fields.list(person, "flights"))
+	letter.person_id = person["id"]
+	_introduce(letter, letter.person_id)
+	letter.story = ""
+	_add_wish(letter, Fields.group(person, "wish"))
+	return letter
+
+
+func _introduce(letter: Letter, person: String) -> void:
+	letter.person = PeopleText.title(person)
+	if not letter.person.is_empty():
+		letter.says = PeopleText.says(person)
+		letter.picture = PeopleText.picture(_airport, person)
+
+
+func _add_wish(letter: Letter, wish: Dictionary) -> void:
+	letter.wish = WishText.title(wish)
+	letter.wish_rule = WishText.rule(_airport, letter.id, wish)
+
+
+func _note(letter: Letter, offer: Dictionary) -> void:
+	if Fields.flag(offer, "asks_again"):
+		letter.notes.append(_tr("EVENING_ASKS_AGAIN"))
+	for other: String in Fields.list(offer, "leaving"):
+		var words: Dictionary = {"contract": _tr(ContractText.title(other))}
+		letter.notes.append(_tr("EVENING_MAKES_ROOM").format(words))
+
+
+## `flights` as they fly for this letter, or as they are known.
+func _letter(id: String, hours: Array = []) -> Letter:
 	var contract: Dictionary = _airport.contract(id)
 	var airline: Dictionary = _airport.airlines[contract["airline"]]
+	var flights: Array = _airport.flights_of(contract) if hours.is_empty() else hours
 	var letter: Letter = Letter.new()
 	letter.id = id
 	letter.title = _tr(ContractText.title(id))
@@ -73,17 +116,21 @@ func _letter(id: String) -> Letter:
 	letter.airline = airline["name"]
 	letter.color = Color(str(airline["color"]))
 	letter.ink = FlightColors.ink_on(letter.color)
-	letter.catches = ContractText.needs(_airport, contract)
+	letter.catches = ContractText.needs(_airport, flights)
+	_introduce(letter, str(contract["airline"]))
+	if contract.has("wish"):
+		_add_wish(letter, Fields.group(contract, "wish"))
+	var evening: Dictionary = _airport.sim.evening()
+	letter.full_days = Fields.whole(evening, "full_days") if evening.has("full_days") else 0
 	letter.reward = Fields.whole(contract, "reward")
 	letter.target = Fields.whole(contract, "target")
 	letter.stamps = Fields.whole(contract, "stamps")
 	var times: PackedStringArray = []
 	var halls: PackedStringArray = []
-	for code: String in Fields.list(contract, "flights"):
-		var index: int = _airport.flight_index(code)
-		var definition: Dictionary = _airport.flight_defs[index]
+	for definition: Dictionary in flights:
+		var index: int = _airport.flight_index(str(definition["code"]))
 		letter.flights.append(_board.any_flight(index))
-		letter.bags += Halls.bags_of(_airport, index)
+		letter.bags += Halls.bags_in(definition)
 		times.append(_airport.clock_text(Fields.number(definition, "close")))
 		var hall: String = Halls.of_flight(_airport, index)
 		if not halls.has(hall):

@@ -22,7 +22,16 @@ func begin() -> void:
 	if Edition.is_over(game.airport):
 		_flow.open_demo_end.call_deferred()
 	else:
-		Unpacking.offer.call_deferred(game.airport, game.desk, _on_unpacked)
+		_unpack.call_deferred()
+
+
+## What was brought along, and then what the first evening of an airport is about. On the first
+## airport of all somebody else leads.
+func _unpack() -> void:
+	Unpacking.offer(game.airport, game.desk, _on_unpacked)
+	var is_first: bool = Fields.whole(game.airport.sim.books(), "day") == 1
+	if game.desk.is_empty() and is_first and Session.is_career() and not game.guide.is_leading():
+		_flow.open_contracts()
 
 
 ## The contracts of the evening, or the ones that are signed when there is nothing to sign.
@@ -30,7 +39,9 @@ func open_contracts() -> void:
 	if _flow.can_sign() or _flow.can_unlock():
 		_flow.open_contracts()
 	else:
-		game.desk.open(SignedPage.create(game.port))
+		var page: SignedPage = SignedPage.create(game.port)
+		page.news_heard.connect(_flow.open_contracts)
+		game.desk.open(page)
 
 
 func back_to_building() -> void:
@@ -54,6 +65,7 @@ func _on_event(event: Dictionary) -> void:
 func _on_unpacked() -> void:
 	game.view.refresh_land()
 	game.pages.on_work_built()
+	_flow.open_contracts()
 
 
 func _on_day_again(with_machine: bool) -> void:

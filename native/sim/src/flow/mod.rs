@@ -72,8 +72,12 @@ impl Flow<'_> {
             }
         }
         if self.clock.is_multiple_of(TRAY_TICKS) {
+            let is_running = self.layout.is_all_running();
             for index in 0..self.network.rings.len() {
-                self.step_ring(index);
+                let mut tiles = self.network.rings[index].tiles.iter();
+                if is_running || !tiles.any(|tile| self.layout.is_still(tile.cell)) {
+                    self.step_ring(index);
+                }
             }
         }
         let tile = self.content.part(PartKind::SorterTrack).energy;

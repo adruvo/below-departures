@@ -37,7 +37,11 @@ pub enum Time {
 
 #[derive(Clone, Debug)]
 pub struct World {
+    /// The airport as it is today.
     pub content: Arc<Content>,
+    /// As it was read. A calendar changes `content` from one evening to the next, see
+    /// [`crate::evening::night`].
+    pub(crate) base: Arc<Content>,
     pub seed: u64,
     /// Ticks since the run started. The tick of the day is `flights.now`.
     pub clock: u32,
@@ -123,6 +127,7 @@ impl World {
             refused: Vec::new(),
             motions: Vec::new(),
             layout,
+            base: Arc::clone(&content),
             content,
         }
     }
@@ -157,6 +162,17 @@ impl World {
                 night_only(night)?;
                 self.books.clone().sign(contract)
             }
+            Command::SignFor { contract, person } => {
+                night_only(night)?;
+                self.books.clone().sign(contract)?;
+                self.check_person(contract, person)
+            }
+            Command::Refuse { contract } => {
+                night_only(night)?;
+                let is_asked = self.books.diary.is_some() && self.books.offers.contains(contract);
+                if is_asked { Ok(()) } else { Err(CommandError::NotOffered) }
+            }
+            Command::HearNews => self.check_news(),
             Command::Unlock { group } => {
                 self.books.clone().unlock(&self.content, self.seed, *group)
             }
@@ -203,13 +219,10 @@ impl World {
                     self.change_plan(&step, direction);
                 }
             }
-            Command::SignContract { contract } => {
-                if self.books.sign(contract).is_ok() {
-                    self.schedule(contract);
-                    self.deal_gates();
-                    self.events.push(Event::ContractSigned { contract: contract.clone() });
-                }
-            }
+            Command::SignContract { contract } => self.sign(contract, None),
+            Command::SignFor { contract, person } => self.sign(contract, Some(person)),
+            Command::Refuse { contract } => self.refuse(contract),
+            Command::HearNews => self.hear_news(),
             Command::Unlock { group } => {
                 // Checked before; an error here would only mean the stamp was not spent.
                 let _ = self.books.unlock(&self.content, self.seed, *group);

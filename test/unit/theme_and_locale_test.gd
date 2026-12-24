@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 const MIN_FONT_SIZE: int = 18
 const READABLE: float = 4.5
 ## Beginnings of keys that no page reads yet.
-const WAITING: Array[String] = ["WISH_", "SLIP_", "HEADLINE_", "EVENING_", "PERSON_"]
+const WAITING: Array[String] = []
 
 
 func after_test() -> void:

@@ -1,0 +1,86 @@
+class_name EveningBook
+extends RefCounted
+## The card of tonight and the wishes of today. An airport without a calendar has neither.
+
+var wishes: Array[WishNow] = []
+
+var _airport: Airport
+var _board: FlightBoard
+
+
+func _init(airport: Airport, board: FlightBoard) -> void:
+	_airport = airport
+	_board = board
+
+
+## Null where no calendar tells what comes tonight.
+func tonight() -> EveningNow:
+	var fields: Dictionary = _airport.sim.evening()
+	if fields.is_empty():
+		return null
+	var evening: EveningNow = EveningNow.new()
+	evening.is_quiet = Fields.flag(fields, "is_quiet")
+	for contract: String in Fields.list(fields, "left"):
+		evening.left.append(_tr(ContractText.title(contract)))
+	evening.parts = PackedStringArray(Fields.list(fields, "parts"))
+	var card: String = fields["card"]
+	if evening.is_quiet:
+		card = "quiet"
+	elif card.is_empty():
+		card = "last_letters"
+	else:
+		evening.headline = _tr("HEADLINE_" + str(fields["headline"]).to_upper())
+	evening.title = _tr("EVENING_" + card.to_upper())
+	evening.story = _tr("EVENING_%s_TEXT" % card.to_upper())
+	return evening
+
+
+## Reads the wishes of the day again. True when something else is to be shown.
+func look() -> bool:
+	var found: Array[WishNow] = []
+	if _airport.is_day():
+		for fields: Dictionary in _airport.sim.wishes():
+			found.append(_wish(fields))
+	var is_same: bool = found.size() == wishes.size()
+	for place: int in found.size():
+		is_same = is_same and found[place].reads_like(wishes[place])
+	wishes = found
+	return not is_same
+
+
+## What became of the wish of a contract, null when it had none. `verdict` is a sim::wish::WishReport.
+func verdict_on(contract: String, verdict: Dictionary) -> WishNow:
+	var definition: Dictionary = _airport.contract(contract)
+	if verdict.is_empty() or not definition.has("wish"):
+		return null
+	var fields: Dictionary = verdict.duplicate()
+	fields["contract"] = contract
+	fields["wish"] = definition["wish"]
+	return _wish(fields)
+
+
+func _wish(fields: Dictionary) -> WishNow:
+	var contract: String = fields["contract"]
+	var wish: Dictionary = Fields.group(fields, "wish")
+	var made: WishNow = WishNow.new()
+	made.title = WishText.title(wish)
+	made.rule = WishText.rule(_airport, contract, wish)
+	made.count = WishText.count(wish, Fields.whole(fields, "kept"), Fields.whole(fields, "of"))
+	for code: String in Fields.list(_airport.contract(contract), "flights"):
+		made.flights.append(_board.any_flight(_airport.flight_index(code)))
+	match str(fields.get("outcome", "")):
+		"kept":
+			made.state = WishNow.State.KEPT
+		"too_few":
+			made.state = WishNow.State.TOO_FEW
+	var first: Variant = fields.get("first")
+	if first is Dictionary:
+		var breach: Dictionary = first
+		made.state = WishNow.State.BROKEN
+		made.slip = WishText.slip(_airport, breach)
+		made.cell = Fields.cell(breach)
+	return made
+
+
+static func _tr(key: String) -> String:
+	return TranslationServer.translate(key)

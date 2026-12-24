@@ -149,6 +149,13 @@ impl World {
         after.iter().chain(before).cloned().collect()
     }
 
+    /// Somebody it was meant for is gone. It looks for others.
+    pub(crate) fn announce_again(&mut self, id: &str) {
+        self.effects.retain(|active| active.by != id);
+        self.incidents.retain(|incident| incident.id != id);
+        self.announce_incident(id, &mut Rng::stream(self.seed, &[4, u64::from(self.books.day), 1]));
+    }
+
     /// Puts an incident on the board. False when it finds nobody.
     fn announce_incident(&mut self, id: &str, rng: &mut Rng) -> bool {
         let Some(def) = self.content.incident(id).cloned() else { return false };

@@ -18,6 +18,8 @@ pub(super) struct Map<'a> {
     /// Per place, the ones that lead to it.
     pub(super) before: Vec<Vec<usize>>,
     pub(super) ring_of: HashMap<PartId, usize>,
+    /// Places where nothing moves today, and why there.
+    still: HashMap<usize, Cell>,
 }
 
 impl<'a> Map<'a> {
@@ -28,7 +30,13 @@ impl<'a> Map<'a> {
         for (index, ring) in rings.iter().enumerate() {
             ring_of.extend(ring.tiles.iter().map(|tile| (tile.part, lines + index)));
         }
-        let mut map = Self { world, lines, before: vec![Vec::new(); lines + rings.len()], ring_of };
+        let mut still: HashMap<usize, Cell> =
+            world.still_lines().into_iter().map(|(line, cell)| (line as usize, cell)).collect();
+        for (index, ring) in rings.iter().enumerate() {
+            let cell = ring.tiles.iter().find(|tile| world.layout.is_still(tile.cell));
+            still.extend(cell.map(|tile| (lines + index, tile.cell)));
+        }
+        let mut map = Self { world, lines, before: vec![Vec::new(); lines + rings.len()], ring_of, still };
         for spot in 0..lines + rings.len() {
             for (next, _) in map.ways(spot) {
                 map.before[next].push(spot);
@@ -111,6 +119,9 @@ impl<'a> Map<'a> {
         if state.phase < Phase::Open {
             let later = if state.phase == Phase::Unknown { Phase::Early } else { Phase::Open };
             next.push((State { phase: later, ..state }, None));
+        }
+        if let Some(cell) = self.still.get(&state.spot) {
+            return (next, Some(End::Still(*cell)));
         }
         if state.spot >= self.lines {
             for (line, part) in self.ways(state.spot) {

@@ -234,6 +234,6 @@ impl World {
     /// Whether the ground below a stand belongs to the player.
     pub(crate) fn is_reachable(&self, stand: u8) -> bool {
         let opening = &self.content.airport.stands[usize::from(stand)];
-        self.is_stand_built(stand) && self.layout.is_usable(opening.cell.step(opening.dir.back()))
+        self.is_stand_built(stand) && self.layout.is_ground(opening.cell.step(opening.dir.back()))
     }
 }

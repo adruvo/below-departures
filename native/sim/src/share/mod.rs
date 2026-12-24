@@ -15,6 +15,7 @@ use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 
 use crate::content::{Content, Names};
+use crate::evening::night::Eve;
 use crate::grid::{Cell, UPSTAIRS};
 use crate::part::PartSpec;
 use crate::refs::{Ref, Refs};
@@ -64,6 +65,9 @@ pub enum Shared {
         /// What tomorrow brings hangs on these.
         #[serde(default)]
         tomorrow: Option<Tomorrow>,
+        /// Where the airport goes by a calendar.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        eve: Option<Eve>,
     },
 }
 

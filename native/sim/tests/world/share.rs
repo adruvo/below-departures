@@ -261,6 +261,7 @@ proptest! {
             parts,
             gates,
             tomorrow,
+            eve: None,
         };
         let Ok(shared) = Shared::decode(&shared.encode()) else { return Ok(()) };
         let here = Table::new(bare()).world;

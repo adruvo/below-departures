@@ -39,10 +39,9 @@ fn main() {
                 while let Some((id, seed, choice)) =
                     next.lock().ok().and_then(|mut next| next.next())
                 {
-                    let content = Content::read(id, read).expect("content is valid");
-                    let text = read(&format!("evenings/{id}.json"));
-                    let calendar = Calendar::read(&text, &content).expect("the calendar is valid");
-                    let career = calendar::play(&calendar, &content, seed, choice, mind, MOST);
+                    let content = Arc::new(Content::read(id, read).expect("content is valid"));
+                    let calendar = content.calendar.clone().expect("it has a calendar");
+                    let career = calendar::play(content, seed, choice, mind, MOST);
                     println!("{}", tell(id, seed, choice, &calendar, &career));
                 }
             });
@@ -52,8 +51,7 @@ fn main() {
 
 fn stay(id: &str) {
     let content = Content::read(id, read).expect("content is valid");
-    let calendar = Calendar::read(&read(&format!("evenings/{id}.json")), &content);
-    let calendar = calendar.expect("the calendar is valid");
+    let calendar = content.calendar.clone().expect("it has a calendar");
     let mut content = calendar.content(&content, |evening| {
         evening.letter.people.first().map(|person| person.id.as_str())
     });

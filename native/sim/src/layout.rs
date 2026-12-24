@@ -38,6 +38,9 @@ pub struct Layout {
     warm: Vec<bool>,
     low: Vec<bool>,
     tunnel: Vec<bool>,
+    /// Ground behind tape and machines with a day off, see [`Layout::is_still`].
+    taped: Vec<bool>,
+    rests: Vec<PartKind>,
     cells: Vec<Option<PartId>>,
     parts: Vec<Option<Part>>,
     free: Vec<PartId>,
@@ -56,6 +59,8 @@ impl Layout {
             warm: vec![false; size],
             low: vec![false; size],
             tunnel: vec![false; size],
+            taped: Vec::new(),
+            rests: Vec::new(),
             cells: vec![None; size],
             parts: Vec::new(),
             free: Vec::new(),
@@ -87,7 +92,19 @@ impl Layout {
                 layout.warm[index] = true;
             }
         }
+        layout.take_a_day_off(airport);
         layout
+    }
+
+    /// Puts up the tape of tomorrow and takes down that of today.
+    pub(crate) fn take_a_day_off(&mut self, airport: &Airport) {
+        self.taped = vec![false; if airport.tape.is_empty() { 0 } else { self.ground.len() }];
+        for cell in airport.tape.iter().flat_map(|area| area.cells()) {
+            if let Some(index) = self.index(cell) {
+                self.taped[index] = true;
+            }
+        }
+        self.rests.clone_from(&airport.rests);
     }
 
     /// The road at `index` goes below the floor: its fields belong to the land around them.
@@ -139,8 +156,34 @@ impl Layout {
         self.cells.len()
     }
 
-    /// The player owns the ground here and it is not solid.
+    /// The player owns the ground here, it is not solid, and nobody has taped it off.
     pub fn is_usable(&self, cell: Cell) -> bool {
+        self.is_ground(cell) && !self.is_taped(cell)
+    }
+
+    /// Nothing new is built here today. What stands here stands still.
+    pub fn is_taped(&self, cell: Cell) -> bool {
+        !self.taped.is_empty() && self.index(cell).is_some_and(|index| self.taped[index])
+    }
+
+    /// Whether every machine runs today.
+    pub(crate) fn is_all_running(&self) -> bool {
+        self.taped.is_empty() && self.rests.is_empty()
+    }
+
+    /// Whether the part on a cell stands still for the whole day.
+    pub fn is_still(&self, cell: Cell) -> bool {
+        if self.is_all_running() {
+            return false;
+        }
+        let rests = |part: &Part| {
+            self.rests.contains(&part.spec.kind) || part.spec.cells().any(|cell| self.is_taped(cell))
+        };
+        self.part_at(cell).is_some_and(rests)
+    }
+
+    /// The player owns the ground here and it is not solid.
+    pub fn is_ground(&self, cell: Cell) -> bool {
         self.index(cell).is_some_and(|index| match self.ground[index] {
             Ground::Solid => false,
             Ground::Parcel(id) => self.owned[id as usize],

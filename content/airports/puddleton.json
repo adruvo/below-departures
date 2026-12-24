@@ -111,6 +111,7 @@
     {"kind": "belt", "cell": [8, 1], "dir": "north"}
   ],
   "troubles": {"from_day": 5, "every": 3, "kinds": ["team", "fog"]},
+  "evenings": true,
   "goal": 8,
   "medals": {"on_time": [920, 960, 990], "compact": [300, 380, 450], "energy": [175, 130, 85]}
 }

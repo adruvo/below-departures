@@ -52,6 +52,8 @@ fn barrier(layout: &Layout, cell: Cell) -> Option<CommandError> {
         Some(CommandError::Tunnel)
     } else if layout.is_solid(cell) {
         Some(CommandError::Pillar)
+    } else if layout.is_taped(cell) {
+        Some(CommandError::Taped)
     } else {
         (!layout.is_usable(cell)).then_some(CommandError::NoGround)
     }

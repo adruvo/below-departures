@@ -28,7 +28,10 @@ static func of_flight(airport: Airport, flight: int, is_short: bool = false) -> 
 
 ## Bags of a usual day, with those of passengers who change planes.
 static func bags_of(airport: Airport, flight: int) -> int:
-	var definition: Dictionary = airport.flight_defs[flight]
+	return bags_in(airport.flight_defs[flight])
+
+
+static func bags_in(definition: Dictionary) -> int:
 	var bags: int = Fields.whole(definition, "bags")
 	for transfer: Dictionary in _transfers(definition):
 		bags += Fields.whole(transfer, "bags")

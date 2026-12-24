@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 use crate::books::{Books, OFFERS};
 use crate::command::CommandError;
 use crate::content::{Content, ContractDef};
+use crate::evening::diary;
 use crate::incident::EffectDef;
 use crate::report::{ContractReport, FlightReport};
 use crate::rng::Rng;
@@ -25,6 +26,9 @@ pub struct Signed {
     pub stamped: bool,
     /// Days in a row below the target.
     pub missed: u8,
+    /// Days on target so far. After a few a calendar pays less, see [`diary::reward`].
+    #[serde(default)]
+    pub good: u8,
 }
 
 impl Books {
@@ -35,11 +39,15 @@ impl Books {
         flights: &[FlightReport],
     ) -> Vec<ContractReport> {
         let mut contracts = Vec::new();
+        let has_diary = self.diary.is_some();
         for signed in &mut self.signed {
             let Some(contract) = content.contract(&signed.contract) else { continue };
             let percent = percent_of(content, contract, flights);
             signed.met = percent >= contract.target;
             signed.missed = if signed.met { 0 } else { signed.missed + 1 };
+            let full = contract.reward;
+            let reward = if has_diary { diary::reward(full, signed.good.into()) } else { full };
+            signed.good = signed.good.saturating_add(signed.met.into());
             let stamps = if signed.met && !signed.stamped { contract.stamps } else { 0 };
             signed.stamped |= signed.met;
             contracts.push(ContractReport {
@@ -47,7 +55,7 @@ impl Books {
                 percent,
                 target: contract.target,
                 met: signed.met,
-                reward: if signed.met { contract.reward } else { 0 },
+                reward: if signed.met { reward } else { 0 },
                 stamps,
                 days_left: PATIENCE.saturating_sub(signed.missed),
                 wish: None,
@@ -109,7 +117,11 @@ impl Books {
         if !self.offers.iter().any(|offer| offer == id) {
             return Err(CommandError::NotOffered);
         }
-        self.offers.clear();
+        if self.diary.is_some() {
+            self.offers.retain(|offer| offer != id);
+        } else {
+            self.offers.clear();
+        }
         let stamped = self.stamped_before.remove(id);
         self.signed.push(Signed::new(id, stamped));
         Ok(())
@@ -133,7 +145,7 @@ impl World {
 
 impl Signed {
     pub(crate) fn new(id: &str, stamped: bool) -> Self {
-        Self { contract: id.to_owned(), met: false, stamped, missed: 0 }
+        Self { contract: id.to_owned(), met: false, stamped, missed: 0, good: 0 }
     }
 }
 

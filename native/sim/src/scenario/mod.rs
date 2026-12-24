@@ -80,6 +80,7 @@ impl Content {
         for change in &changes {
             change.make(&mut content, &mut rng);
         }
+        content.calendar = None;
         content.play = Play { scenario: scenario.to_owned(), deal, rules };
         Some(content)
     }

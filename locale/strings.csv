@@ -7,6 +7,7 @@ MENU_AIRPORTS,Airports,Letiská
 MENU_WHERE,"{airport}, day {day}","{airport}, deň {day}"
 MENU_ON_TIME,"{airport}, {percent}% on time yesterday","{airport}, včera načas {percent}%"
 SIGNED_NEW,new,nová
+SIGNED_HALF,pays half now,už platí polovicu
 NEW_GAME_TITLE,Start this career over?,Začať túto kariéru odznova?
 NEW_GAME_TEXT,All your airports start again from day one. Your blueprints stay.,Všetky letiská začnú znova od prvého dňa. Plány ostanú.
 NEW_GAME_CONFIRM,Start over,Začať odznova
@@ -159,6 +160,13 @@ CONTRACTS_TITLE,Who flies from here tomorrow?,Kto odtiaľto zajtra poletí?
 CONTRACTS_TEXT,"One a night. It pays every day it is on target, the stamp comes once.","Jedna za noc. Platí každý deň, keď ju splníš, pečiatku dostaneš raz."
 CONTRACTS_TARGET,{percent}% on time,{percent}% včas
 CONTRACTS_SKIP,Not tonight,Dnes nie
+LETTER_WISH,A wish: {wish},Želanie: {wish}
+LETTER_HALF,"{count} good days, then half","{count} dobrých dní, potom polovica"
+LETTER_HALF_ONE,"{count} good day, then half","{count} dobrý deň, potom polovica"
+LETTER_HALF_FEW,"{count} good days, then half","{count} dobré dni, potom polovica"
+LETTERS_BELOW,{count} more letters,Ešte {count} listov
+LETTERS_BELOW_ONE,{count} more letter,Ešte {count} list
+LETTERS_BELOW_FEW,{count} more letters,Ešte {count} listy
 UNLOCK_TITLE,Spend a stamp,Minúť pečiatku
 UNLOCK_TEXT,Pick one. The others come back another night.,Vyber jedno. Ostatné sa vrátia inokedy.
 UNLOCK_LATER,Later,Neskôr
@@ -834,6 +842,8 @@ CAUSE_HALL_CUT,{hall}: no belt takes its bags,{hall}: kufre nemá kto zobrať
 REPAIR_HALL_CUT,Start a belt right at its opening.,Začni pás hneď pri jej otvore.
 CAUSE_GATE_CLOSED,{gate} is on land you do not own,{gate}: pozemok ešte nie je tvoj
 REPAIR_GATE_CLOSED,"Buy the land, or click the gate of {flights} on the board and pick an open one.","Kúp pozemok, alebo na tabuli klikni na východ letu {flights} a vyber otvorený."
+CAUSE_TAPED,{part} stands behind tape,{part}: stojí za páskou
+REPAIR_TAPED,What stands there stands still for a day. Lead the bags around the tape.,"Čo tam stojí, to deň stojí. Kufre veď okolo pásky."
 CAUSE_GATE_CUT,No belt leads from {hall} to {gate},"{hall}: nevedie odtiaľ pás, kam treba ({gate})"
 REPAIR_GATE_CUT,Lead a belt from there up to its door.,Natiahni odtiaľ pás až k dverám.
 CAUSE_DEAD_END,The belt just ends,Pás sa tu len tak skončí
@@ -1019,6 +1029,8 @@ ERROR_NO_JOIN,Nothing comes out on this side,Na tejto strane nič nevychádza
 ERROR_CUTS_EXIT,That would tear off an exit with its rule. Take the exit out first,To by odtrhlo výstup aj s pravidlom. Najprv ho vyber
 ERROR_TOO_SMALL,"Drag a rectangle, at least two fields each way","Potiahni obdĺžnik, aspoň dve políčka na každú stranu"
 ERROR_HOUSE,This belongs to the house and stays,Toto patrí k budove a zostane tu
+ERROR_TAPED,Behind the tape nothing is built today,Za páskou sa dnes nestavia
+ERROR_DAY_OFF,It has a day off tomorrow,Zajtra má voľno
 BUILD_TURNS,Turns {count} of your belts,Otočí tvoje pásy: {count}
 TIP_GATE_RULE,"From here on a diverter can name a gate instead of a flight. New ones do so by themselves: whoever leaves from that gate finds the way, also tomorrow.","Odteraz môže výhybka poznať východ, nie iba let. Nové to robia samy: kto z toho východu letí, trafí aj zajtra."
 CLOCK_FASTEST,"16x while all bags are moving, 8x while some are stuck","16x, kým sa všetky kufre hýbu. Keď niekde stoja, 8x"
@@ -1147,7 +1159,7 @@ EVENING_GOOSE_NOT_FLYING_TEXT,Seventy-six crates go to the goose fair. One goose
 EVENING_FLAMINGO,The flamingo,Plameniak
 EVENING_FLAMINGO_TEXT,Everybody flies tomorrow. Somebody's flamingo will inflate itself on the busiest belt and stay there. The bags need another way.,Zajtra letia všetci. Niečí plameniak sa nafúkne na najrušnejšom páse a zostane tam. Kufre potrebujú inú cestu.
 EVENING_WET_PAINT,Wet paint,Čerstvo natreté
-EVENING_WET_PAINT_TEXT,Two strips of floor were painted tonight. Nothing may stand on them tomorrow.,Dva pruhy podlahy dnes natreli. Zajtra na nich nesmie nič stáť.
+EVENING_WET_PAINT_TEXT,"Two strips of floor were painted tonight. Until tomorrow night nothing new goes up there, and what stands there stands still.","Dva pruhy podlahy dnes natreli. Do zajtra večera tam nič nové nepostavíš a čo tam stojí, to stojí."
 EVENING_TWINS,The twins' convention,Zjazd dvojčiat
 EVENING_TWINS_TEXT,"Sixty pairs of twins, one hall, two planes. They have done everything together so far.","Šesťdesiat párov dvojčiat, jedna hala, dve lietadlá. Doteraz robili všetko spolu."
 EVENING_NOBODY_FLIES_UNSEEN,Nobody flies unseen,Nikto neletí bez kontroly
@@ -1168,11 +1180,14 @@ EVENING_LIFT_IS_STUCK,The lift is stuck,Výťah uviazol
 EVENING_LIFT_IS_STUCK_TEXT,One hall will be empty for a while tomorrow. Then all its people arrive at once.,Jedna hala bude zajtra chvíľu prázdna. Potom prídu všetci naraz.
 EVENING_SUNDAY,Sunday,Nedeľa
 EVENING_SUNDAY_TEXT,"The village sleeps, so no express belt runs tomorrow.","Dedina spí, a tak zajtra nepôjde žiaden expresný pás."
-EVENING_FAREWELL_SOON,"If tomorrow goes well, {airline} leaves in peace.","Ak to zajtra vyjde, {airline} odíde v dobrom."
-EVENING_FAREWELL,{airline} says thank you and takes its planes home tonight. The contract stays counted.,{airline} ďakuje a dnes večer si berie lietadlá domov. Zmluva sa ráta ďalej.
-EVENING_ASKS_AGAIN,{airline} asks again. It will not ask a third time.,{airline} sa pýta znova. Tretíkrát sa nespýta.
+EVENING_FAREWELL,"{contract}: they take their planes home tonight, content. The contract stays counted.","{contract}: dnes večer si berú lietadlá domov, spokojní. Zmluva sa ráta ďalej."
+EVENING_MAKES_ROOM,{contract} makes room and leaves content. It stays counted.,{contract} uvoľní miesto a odíde v dobrom. Ráta sa ďalej.
+EVENING_BRINGS,They bring something along: {part},Niečo so sebou prinesú: {part}
+EVENING_GO_ON,To the floor,Na podlahu
+EVENING_LAST_LETTERS,Nobody new,Nikto nový
+EVENING_LAST_LETTERS_TEXT,Everybody has written by now. Whoever was never on target asks until it works.,"Napísali už všetci. Komu to ešte nevyšlo, ten sa pýta, kým to nevyjde."
+EVENING_ASKS_AGAIN,They heard a no once. They ask again.,Raz už počuli nie. Pýtajú sa znova.
 EVENING_ELSEWHERE,We fly from somewhere else now. The belts are slower and the tea is better.,Teraz lietame odinakiaľ. Pásy sú pomalšie a čaj je lepší.
-EVENING_HALF_REWARD,After three good days this contract pays half.,Po troch dobrých dňoch platí táto zmluva polovicu.
 PERSON_PUDDLE_HOPPER,Maud Finch,Maud Finch
 PERSON_PUDDLE_HOPPER_SAYS,"Two gates, one of me. Be gentle.","Dva východy, ja jedna. Buďte jemní."
 PERSON_GREY_GOOSE,Edmund Gander,Edmund Gander

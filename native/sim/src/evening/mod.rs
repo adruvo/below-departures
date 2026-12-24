@@ -1,8 +1,8 @@
 //! Evenings as content: `content/evenings/<airport>.json` has the hand of an airport, one card for each
 //! evening. A card has a headline, what the hands will do, and a letter with the contracts that are
 //! signed. [`check`] finds what is wrong with a hand, [`deal`] puts it in an order for one career,
-//! [`diary`] says what comes tonight. Nothing here touches a world: whoever plays a calendar takes the
-//! [`Calendar::content`] of an evening and signs what the letter says.
+//! [`diary`] says what comes tonight. None of these touches a world: whoever plays a calendar takes the
+//! [`Calendar::content`] of an evening and signs what the letter says. [`night`] does that for a [`crate::World`].
 
 use std::collections::BTreeMap;
 
@@ -17,7 +17,7 @@ use crate::wish::Wish;
 pub mod check;
 pub mod deal;
 pub mod diary;
-mod turn;
+pub mod night;
 
 /// What kind of evening it is, in one word above the card.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
@@ -118,9 +118,9 @@ pub struct Letter {
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct DayRules {
-    /// Ground that is roped off: nothing may stand there.
+    /// Ground that is taped off: nothing new is built there, and what stands there stands still.
     #[serde(default)]
-    pub ropes: Vec<Area>,
+    pub tape: Vec<Area>,
     /// Parts that do not run.
     #[serde(default)]
     pub rests: Vec<PartKind>,
@@ -202,6 +202,13 @@ impl Calendar {
     }
 }
 
+impl Evening {
+    /// Bags of the planes that come for one day.
+    pub fn guest_bags(&self) -> u32 {
+        self.guests.iter().map(FlightDef::all_bags).sum()
+    }
+}
+
 /// Seconds that the last bag has at least where a plane leaves sooner.
 const WAY: u32 = 20;
 /// So many contracts may stay open.
@@ -232,14 +239,11 @@ impl Letter {
 }
 
 impl DayRules {
-    /// Writes them into the airport of this one day. Whoever has parts on roped ground has to move them.
+    /// Writes them into the airport of this one day.
     pub fn write_into(&self, content: &mut Content) {
         let airport = &mut content.airport;
-        airport.solid.extend(&self.ropes);
-        airport.parts.retain(|part| !self.rests.contains(part));
-        airport.unlocks.iter_mut().for_each(|unlock| {
-            unlock.parts.retain(|part| !self.rests.contains(part));
-        });
+        airport.tape.extend(&self.tape);
+        airport.rests.extend(&self.rests);
         let Some(sooner) = self.sooner else { return };
         for flight in airport.flights.iter_mut().filter(|flight| flight.open > sooner.after) {
             flight.open -= sooner.seconds;

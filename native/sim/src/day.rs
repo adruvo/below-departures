@@ -21,14 +21,22 @@ const SWEEP_TICKS: u32 = seconds(12);
 impl World {
     /// Puts tomorrow's flights on the board and draws new contracts.
     pub(crate) fn prepare_day(&mut self) {
+        self.plan_day(false);
+    }
+
+    /// `wants_news`: see [`crate::evening::diary::Diary::tonight`].
+    pub(crate) fn plan_day(&mut self, wants_news: bool) {
         self.knowledge = None;
         self.flights.now = 0;
         self.flights.list.iter_mut().for_each(Flight::cancel);
         self.forget_incidents();
+        self.turn_page(wants_news);
         self.schedule_all();
         self.draw_incidents();
         self.schedule_all();
-        self.books.draw_offers(&self.content, self.seed);
+        if self.books.diary.is_none() {
+            self.books.draw_offers(&self.content, self.seed);
+        }
     }
 
     pub(crate) fn begin_day(&mut self) {
@@ -43,7 +51,7 @@ impl World {
         self.heat.reset();
         self.fuse = Fuse::default();
         self.wishes = Wishes::of(&self.content, &self.books.signed);
-        self.books.offers.clear();
+        self.close_letters();
         self.events.push(Event::DayStarted { day: self.books.day });
         self.pick_belts();
         self.draw_gates();
@@ -60,19 +68,24 @@ impl World {
         for signed in self.books.signed.clone() {
             self.schedule(&signed.contract);
         }
+        for guest in self.content.airport.guests.clone() {
+            self.schedule_flight(&guest);
+        }
         self.deal_gates();
     }
 
     pub(crate) fn schedule(&mut self, contract: &str) {
         let content = Arc::clone(&self.content);
         let Some(contract) = content.contract(contract) else { return };
-        for code in &contract.flights {
-            if let Some(id) = content.flight_id(code) {
-                self.flights.schedule(&content, id, self.seed, &self.books);
-                self.help_flight(id);
-                self.trouble_flight(id);
-            }
-        }
+        contract.flights.iter().for_each(|code| self.schedule_flight(code));
+    }
+
+    pub(crate) fn schedule_flight(&mut self, code: &str) {
+        let content = Arc::clone(&self.content);
+        let Some(id) = content.flight_id(code) else { return };
+        self.flights.schedule(&content, id, self.seed, &self.books);
+        self.help_flight(id);
+        self.trouble_flight(id);
     }
 
     pub(crate) fn is_day_over(&self) -> bool {
@@ -148,6 +161,7 @@ impl World {
             self.please(contract);
         }
         self.grow(&report);
+        self.write_diary(&report);
         self.time = Time::Night;
         self.events.push(Event::DayEnded { day });
         if report.goal_reached {

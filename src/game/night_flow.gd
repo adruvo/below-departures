@@ -57,10 +57,20 @@ func _open_report() -> void:
 
 
 func open_contracts() -> void:
-	if can_sign():
-		_open(ContractPage.create(_port), _after_contract)
+	if can_sign() or has_card():
+		var page: ContractPage = ContractPage.create(_port)
+		page.news_heard.connect(open_contracts)
+		_open(page, _after_contract)
 	else:
 		_after_contract()
+
+
+## Whether the calendar has something to say tonight, even when nobody wants to sign.
+func has_card() -> bool:
+	var evening: Dictionary = _airport.sim.evening()
+	if _airport.is_day() or evening.is_empty():
+		return false
+	return Fields.flag(evening, "is_quiet") or not str(evening["card"]).is_empty()
 
 
 func can_sign() -> bool:

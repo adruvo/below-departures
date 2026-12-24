@@ -4,7 +4,7 @@ extends RefCounted
 ## a few times a second and at one thing in a frame, so that a big airport never pays for all at
 ## once. Whoever shows something listens to [signal changed] and asks no more than that.
 
-## One of FLIGHTS, TILL, SHOP, POWER, WORRIES, MACHINE, CALLS is out of date on every screen.
+## One of FLIGHTS, TILL, SHOP, POWER, WORRIES, MACHINE, CALLS, WISHES is out of date on every screen.
 signal changed(what: StringName)
 
 const FLIGHTS: StringName = &"flights"
@@ -14,10 +14,18 @@ const POWER: StringName = &"power"
 const WORRIES: StringName = &"worries"
 const MACHINE: StringName = &"machine"
 const CALLS: StringName = &"calls"
+const WISHES: StringName = &"wishes"
 
 ## Seconds between two looks.
 const EVERY: Dictionary[StringName, float] = {
-	FLIGHTS: 0.25, TILL: 0.2, POWER: 0.25, WORRIES: 0.5, SHOP: INF, MACHINE: INF, CALLS: 0.25
+	FLIGHTS: 0.25,
+	TILL: 0.2,
+	POWER: 0.25,
+	WORRIES: 0.5,
+	SHOP: INF,
+	MACHINE: INF,
+	CALLS: 0.25,
+	WISHES: 0.5
 }
 
 var clock: ClockNow = ClockNow.new()
@@ -31,6 +39,7 @@ var parts: PartBook
 var worries: Worries
 var reports: ReportBook
 var contracts: ContractBook
+var evening: EveningBook
 var works: WorksBook
 var plans: PlanBook
 var calls: CallBook
@@ -49,6 +58,7 @@ var _looks: Dictionary[StringName, Callable] = {
 	WORRIES: _look_at_worries,
 	MACHINE: _look_at_machine,
 	CALLS: _look_at_calls,
+	WISHES: _look_at_wishes,
 }
 
 
@@ -59,7 +69,8 @@ func _init(airport: Airport) -> void:
 	gates = GateBook.new(airport)
 	parts = PartBook.new(airport, board)
 	worries = Worries.new(airport)
-	reports = ReportBook.new(airport, board)
+	evening = EveningBook.new(airport, board)
+	reports = ReportBook.new(airport, board, evening)
 	contracts = ContractBook.new(airport, board)
 	works = WorksBook.new(airport)
 	plans = PlanBook.new(airport)
@@ -101,7 +112,7 @@ func look_at_all() -> void:
 	worries.forget()
 	calls.now = null
 	_look_at_clock()
-	for what: StringName in [TILL, SHOP, POWER, FLIGHTS, WORRIES, MACHINE, CALLS]:
+	for what: StringName in _looks:
 		_left[what] = EVERY[what]
 		_looks[what].call()
 		changed.emit(what)
@@ -166,6 +177,11 @@ func _look_at_machine() -> void:
 func _look_at_calls() -> void:
 	if calls.look(till.money):
 		changed.emit(CALLS)
+
+
+func _look_at_wishes() -> void:
+	if evening.look():
+		changed.emit(WISHES)
 
 
 ## An order may change anything. The next frames look, one after another.

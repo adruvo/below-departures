@@ -10,10 +10,9 @@ const DEMANDING: PackedStringArray = ["instrument", "pram", "skis", "pet_crate",
 
 ## What the bags of a contract cannot stand, and the land its hall is on when that is not bought
 ## yet. Known before anybody signs.
-static func needs(airport: Airport, contract: Dictionary) -> PackedStringArray:
+static func needs(airport: Airport, flights: Array) -> PackedStringArray:
 	var lines: PackedStringArray = PackedStringArray()
-	for code: String in Fields.list(contract, "flights"):
-		var flight: Dictionary = airport.flight_defs[airport.flight_index(code)]
+	for flight: Dictionary in flights:
 		var hall: int = Fields.whole(flight, "source")
 		var parcel: int = Land.for_sale(airport, airport.source_cell(hall))
 		if parcel >= 0:

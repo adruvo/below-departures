@@ -133,6 +133,13 @@ impl Map<'_> {
         lost: &[(State, Option<End>)],
         gate: Cell,
     ) -> (Cause, Cell) {
+        let still = lost.iter().find_map(|(_, end)| match end {
+            Some(End::Still(cell)) => Some((Cause::Taped, *cell)),
+            _ => None,
+        });
+        if let Some(still) = still {
+            return still;
+        }
         let near = self.leading_to(who, gate);
         let states = || lost.iter().map(|(state, _)| *state);
         // Somebody who names the flight on a sign means it.

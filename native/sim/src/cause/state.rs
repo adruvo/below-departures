@@ -73,6 +73,8 @@ pub(super) enum End {
     Dead(Cell),
     /// Track that leads nowhere, at its open end.
     OpenRing(Cell),
+    /// Nothing moves here today.
+    Still(Cell),
     Found,
     Rides,
 }

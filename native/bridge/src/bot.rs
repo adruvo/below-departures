@@ -21,7 +21,7 @@ struct Plan {
 /// What it would do with the pages of the night. No contract means "not tonight".
 #[derive(Serialize)]
 struct Night {
-    contract: Option<String>,
+    contracts: Vec<String>,
     unlocks: Vec<usize>,
     works: Vec<String>,
 }
@@ -48,11 +48,11 @@ impl SolverBot {
         let contract = aim.to_string();
         let aim = Some(Aim { contract: &contract, keeps_room: false });
         bot::prepare(&mut trial, aim.filter(|_| !contract.is_empty()), Mind::Open);
-        let mut signed = trial.books.signed.iter().map(|signed| signed.contract.clone());
-        let contract = signed.find(|contract| !world.books.has_signed(contract));
+        let signed = trial.books.signed.iter().map(|signed| signed.contract.clone());
+        let contracts = signed.filter(|contract| !world.books.has_signed(contract)).collect();
         let unlocks = trial.books.groups[world.books.groups.len()..].to_vec();
         let works = trial.books.works[world.books.works.len()..].to_vec();
-        to_dictionary(&Night { contract, unlocks, works })
+        to_dictionary(&Night { contracts, unlocks, works })
     }
 
     /// Its plan for the coming day: `parcels` to buy, `stands` as pairs of flight and

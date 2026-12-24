@@ -42,6 +42,7 @@ impl World {
             parts: own_parts(&self.layout),
             gates: gates.collect(),
             tomorrow: Some(tomorrow),
+            eve: self.calendar().and_then(|calendar| self.books.eve(&calendar)),
         }
         .with_names_used()
     }
@@ -90,11 +91,17 @@ impl World {
             return Err(ShareError::Impossible);
         }
         let shared = shared.at_home(&content);
-        let Shared::Airport { parcels, works, livery, contracts, parts, gates, tomorrow, .. } =
+        let Shared::Airport { parcels, works, livery, contracts, parts, gates, tomorrow, eve, .. } =
             shared
         else {
             return Err(ShareError::Impossible);
         };
+        let calendar = content.calendar.as_ref().zip(eve);
+        let day = tomorrow.map_or(1, |tomorrow| tomorrow.day);
+        let content = calendar.map_or_else(
+            || Content::clone(&content),
+            |(calendar, eve)| calendar.turn(&content, &eve, day),
+        );
         let content = content.dealt(GUEST, 0).expect("the content was checked");
         let seed = tomorrow.map_or(seed, |tomorrow| tomorrow.seed);
         let mut world = Self::bare(Arc::new(content), seed);

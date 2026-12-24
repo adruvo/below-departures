@@ -7,6 +7,7 @@ mod bot;
 mod building;
 mod convert;
 mod drawing;
+mod evenings;
 mod guard;
 mod jury;
 mod planning;
@@ -108,10 +109,12 @@ impl SimWorld {
     }
 
     /// The airport as the rules know it: the content file with numbers for names, see
-    /// `sim::content::Names`. After `deal` or `visit` as it is played then.
+    /// `sim::content::Names`. After `deal` or `visit` as it is played then, and in a career as it is
+    /// tonight: a calendar changes hours, wishes and the floor.
     #[func]
     fn map(&self) -> VarDictionary {
-        to_dictionary(&self.content.as_ref().expect("call read_content first").airport)
+        let tonight = self.world.as_ref().map(|world| &world.content).or(self.content.as_ref());
+        to_dictionary(&tonight.expect("call read_content first").airport)
     }
 
     /// What came back when a save was opened that was made with other content: `parts`, `money`,
@@ -124,7 +127,7 @@ impl SimWorld {
     #[func]
     fn begin(&mut self, seed: i64) {
         let content = self.content.clone().expect("call read_content first");
-        self.world = Some(World::new(content, seed as u64));
+        self.world = Some(World::career(content, seed as u64));
         self.failure = None;
         self.snapshot.cut();
     }

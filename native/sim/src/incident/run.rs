@@ -4,7 +4,7 @@ use crate::books::Books;
 use crate::event::{Event, Stage};
 use crate::grid::Cell;
 use crate::incident::effect::{Active, CROWD_TICKS, Effect};
-use crate::line::{LineId, NO_LINE};
+use crate::line::{Line, LineEnd, LineId, NO_LINE};
 use crate::rng::Rng;
 use crate::units::seconds;
 use crate::world::{Time, World};
@@ -205,10 +205,26 @@ impl World {
         self.failing().any(|(failing, ..)| failing == cell)
     }
 
-    /// The lines that stand still because a motor is broken, and where that is.
+    /// The lines that stand still because a motor is broken or has a day off, and where that is.
     pub(crate) fn stopped_lines(&self) -> Vec<(LineId, Cell)> {
         let broken = self.failing().filter(|(_, at, _)| *at <= self.flights.now);
-        broken.filter_map(|(cell, ..)| Some((self.line_at(cell)?, cell))).collect()
+        let broken = broken.filter_map(|(cell, ..)| Some((self.line_at(cell)?, cell)));
+        broken.chain(self.still_lines()).collect()
+    }
+
+    /// The lines over a part that stands still all day, and those that end at one.
+    pub(crate) fn still_lines(&self) -> Vec<(LineId, Cell)> {
+        if self.layout.is_all_running() {
+            return Vec::new();
+        }
+        let still = |line: &Line| {
+            let end = match line.end {
+                LineEnd::Node(part) => Some(self.layout.part(part).spec.cell),
+                _ => None,
+            };
+            line.lanes.iter().map(|lane| lane.cell).chain(end).find(|cell| self.layout.is_still(*cell))
+        };
+        self.network.iter().filter_map(|(id, line)| Some((id, still(line)?))).collect()
     }
 
     pub(super) fn line_at(&self, cell: Cell) -> Option<LineId> {

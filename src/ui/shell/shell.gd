@@ -32,6 +32,8 @@ var hint: HintCard = HintCard.new()
 ## Somebody waits for an answer.
 var call: CallCard = CallCard.new()
 var legend: OverlayLegend = OverlayLegend.new()
+## What the airlines of today wish, and how far it is.
+var wishes: WishBoard = WishBoard.new()
 
 var _port: Port
 var _right: FitBox = FitBox.new()
@@ -49,7 +51,7 @@ func set_up(port: Port) -> void:
 	add_child(_right)
 	_right.align = Vector2(1.0, 0.0)
 	var panels_there: VBoxContainer = Ui.column(_right, 12)
-	for panel: Control in [call, legend, blueprints]:
+	for panel: Control in [call, wishes, legend, blueprints]:
 		panel.size_flags_horizontal = Control.SIZE_SHRINK_END
 		panels_there.add_child(panel)
 	plan = PlanBoard.new(port)
@@ -207,6 +209,7 @@ func panels() -> Array[Control]:
 		plan,
 		plan.chooser,
 		call,
+		wishes,
 		legend,
 		part,
 		blueprints,
@@ -231,6 +234,7 @@ func _set_up_pieces() -> void:
 	wheel.visibility_changed.connect(_on_wheel_turned)
 	call.set_up(_port)
 	legend.set_up(_port)
+	wishes.set_up(_port)
 	blueprints.set_up(_port.read.plans)
 	cursor.set_up(_port)
 	cursor.panels = covered

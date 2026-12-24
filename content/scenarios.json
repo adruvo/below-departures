@@ -1,7 +1,7 @@
 {
   "career": {
     "orders": [
-      "edit", "configure", "undo", "redo", "move_flight", "open_day", "sign_contract", "unlock", "buy_parcel", "build",
+      "edit", "configure", "undo", "redo", "move_flight", "open_day", "sign_contract", "sign_for", "refuse", "hear_news", "unlock", "buy_parcel", "build",
       "paint", "take", "pack", "ask_for_help", "decide", "remember", "stay_open"
     ],
     "sells_by_day": true,
@@ -9,7 +9,7 @@
   },
   "guest": {
     "orders": [
-      "edit", "configure", "undo", "redo", "move_flight", "open_day", "sign_contract", "unlock", "buy_parcel", "build",
+      "edit", "configure", "undo", "redo", "move_flight", "open_day", "sign_contract", "sign_for", "refuse", "hear_news", "unlock", "buy_parcel", "build",
       "paint", "stay_open"
     ],
     "sells_by_day": true,

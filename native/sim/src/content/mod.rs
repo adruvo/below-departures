@@ -7,6 +7,7 @@ mod names;
 mod stories;
 
 use std::collections::BTreeMap;
+use std::sync::Arc;
 
 use serde::de::IgnoredAny;
 use serde::{Deserialize, Serialize};
@@ -15,6 +16,7 @@ use serde_json::Value;
 use crate::bag::{BagKind, Nature};
 use crate::books::{Gift, works::WorkDef};
 use crate::content::stories::{Stories, steps_at};
+use crate::evening::Calendar;
 use crate::grid::{Area, Cell, Dir};
 use crate::incident::{EffectDef, IncidentDef, Troubles};
 use crate::part::{PartKind, PartSpec};
@@ -55,6 +57,9 @@ pub struct BagInfo {
 pub struct Airline {
     pub name: String,
     pub color: String,
+    /// Who speaks for it, by the name of the picture.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub person: Option<String>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -226,6 +231,12 @@ pub struct Airport {
     /// Heated grates in the floor. A belt on top of one is a warm belt.
     #[serde(default)]
     pub warm: Vec<Area>,
+    /// Ground that is taped off. Nothing new is built there, and what stands there stands still.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tape: Vec<Area>,
+    /// Parts that stand still everywhere.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub rests: Vec<PartKind>,
     /// Windows in the floor. Whoever is below sees the bags go by.
     #[serde(default)]
     pub glass: Vec<Cell>,
@@ -241,6 +252,12 @@ pub struct Airport {
     pub unlocks: Vec<Unlock>,
     pub flights: Vec<FlightDef>,
     pub contracts: Vec<ContractDef>,
+    /// Flights that come today without a contract.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub guests: Vec<String>,
+    /// Whether its evenings are written down in `content/evenings`.
+    #[serde(default)]
+    pub evenings: bool,
     /// Contracts signed before the first morning, and what the last engineer left behind.
     pub signed: Vec<String>,
     #[serde(default)]
@@ -266,6 +283,8 @@ pub struct Content {
     pub scenarios: BTreeMap<String, Scenario>,
     pub airport: Airport,
     pub play: Play,
+    /// The evenings of a career, where they are written down.
+    pub calendar: Option<Arc<Calendar>>,
     revision: u32,
 }
 
@@ -295,6 +314,7 @@ impl Content {
             play: Play::career(&scenarios).ok_or("scenarios.json: no career")?,
             scenarios,
             airport: serde_json::from_value(airport).map_err(|error| format!("{file}: {error}"))?,
+            calendar: None,
             revision: 0,
         };
         let stories: Stories = parse("stories.json", text("stories.json"))?;
@@ -309,7 +329,25 @@ impl Content {
             }
         }
         let problems = content.check();
-        if problems.is_empty() { Ok(content) } else { Err(problems.join("\n")) }
+        if !problems.is_empty() {
+            return Err(problems.join("\n"));
+        }
+        if content.airport.evenings {
+            let text = text(&format!("evenings/{airport_id}.json"));
+            content.take_calendar(text.as_ref())?;
+        }
+        Ok(content)
+    }
+
+    /// Guests have their numbers from the first day on, so that no other flight ever changes its own.
+    fn take_calendar(&mut self, text: &str) -> Result<(), String> {
+        let calendar = Calendar::read(text, self)?;
+        let cards = calendar.evenings.iter().chain(&calendar.reserve);
+        self.airport.flights.extend(cards.flat_map(|card| card.guests.iter().cloned()));
+        let both = [self.revision.to_le_bytes(), checksum(text.as_bytes()).to_le_bytes()];
+        self.revision = checksum(&both.concat());
+        self.calendar = Some(Arc::new(calendar));
+        Ok(())
     }
 
     pub fn part(&self, kind: PartKind) -> &PartInfo {

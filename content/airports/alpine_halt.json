@@ -79,6 +79,7 @@
   "signed": ["first_snow"],
   "built": [],
   "troubles": {"from_day": 4, "every": 2, "kinds": ["motor", "fog", "team"]},
+  "evenings": true,
   "goal": 10,
   "medals": {"on_time": [920, 960, 990], "compact": [280, 330, 380], "energy": [175, 152, 135]}
 }

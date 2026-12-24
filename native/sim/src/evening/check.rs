@@ -128,7 +128,8 @@ impl Calendar {
             problems.extend(airport.check());
             for evening in self.evenings.iter().chain(&self.reserve) {
                 let mut there = airport.clone();
-                there.airport.flights.extend(evening.guests.iter().cloned());
+                let is_new = |guest: &&FlightDef| content.flight_id(&guest.code).is_none();
+                there.airport.flights.extend(evening.guests.iter().filter(is_new).cloned());
                 evening.day.write_into(&mut there);
                 problems.extend(there.check().iter().map(|why| format!("{}: {why}", evening.id)));
             }
@@ -208,7 +209,7 @@ impl Calendar {
                 .iter()
                 .map(|id| Flying { contract: id, bags: bags_of(content, id), fulfilled: true })
                 .collect();
-            let guests: u32 = dealt.card.guests.iter().map(|flight| flight.all_bags()).sum();
+            let guests = dealt.card.guest_bags();
             let night = self.night(place, &flying, guests, &new);
             flying.retain(|one| !night.leaving.contains(&one.contract));
             flying.extend(new);

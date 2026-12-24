@@ -117,6 +117,17 @@ pub struct Active {
     pub effect: Effect,
 }
 
+impl Effect {
+    /// The one flight it is about, if it is about one.
+    pub(crate) fn flight(&self) -> Option<u8> {
+        match self {
+            Effect::OtherGate { flight, .. } | Effect::Crowd { flight, .. } => Some(*flight),
+            Effect::Later { flight, .. } => *flight,
+            _ => None,
+        }
+    }
+}
+
 impl EffectDef {
     /// Whoever it does not name itself is the one the player points at.
     pub(super) fn on(mut self, target: Target) -> Self {

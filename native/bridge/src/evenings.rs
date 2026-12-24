@@ -1,0 +1,120 @@
+//! The evening of a calendar and the wishes of the day.
+
+use godot::prelude::*;
+use serde::Serialize;
+use sim::content::FlightDef;
+use sim::evening::diary::FULL_DAYS;
+use sim::evening::{Hands, Headline};
+use sim::part::PartKind;
+use sim::wish::{Progress, Wish};
+
+use crate::SimWorld;
+use crate::convert::{to_dictionary, to_variant};
+
+/// The card on the table.
+#[derive(Serialize)]
+struct Tonight<'a> {
+    /// Empty on a quiet evening and when all cards are played.
+    card: &'a str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    headline: Option<Headline>,
+    hands: &'a [Hands],
+    /// What the airlines bring along to build with.
+    parts: &'a [PartKind],
+    /// The player may ask for the next card all the same.
+    is_quiet: bool,
+    /// Which one of how many, from 1.
+    place: usize,
+    cards: usize,
+    /// Contracts that were on target once, and how many the goal needs.
+    fulfilled: usize,
+    goal: usize,
+    /// Contracts whose airlines went home content tonight.
+    left: &'a [String],
+    /// So many good days a contract pays in full.
+    full_days: u32,
+}
+
+/// Somebody who would like the slot.
+#[derive(Serialize)]
+struct Person<'a> {
+    id: &'a str,
+    wish: &'a Wish,
+    /// The planes with the hours this one would like.
+    flights: Vec<FlightDef>,
+}
+
+/// What signing a contract would mean tonight.
+#[derive(Serialize)]
+struct Offer<'a> {
+    people: Vec<Person<'a>>,
+    /// Contracts whose airlines would go home content to make room.
+    leaving: Vec<String>,
+    /// It has heard a no before.
+    asks_again: bool,
+}
+
+#[derive(Serialize)]
+struct WishNow<'a> {
+    wish: &'a Wish,
+    #[serde(flatten)]
+    progress: Progress,
+}
+
+#[godot_api(secondary)]
+impl SimWorld {
+    /// Empty in a career without a calendar.
+    #[func]
+    fn evening(&self) -> VarDictionary {
+        let world = self.world();
+        let calendar = world.calendar();
+        let Some((calendar, diary)) = calendar.as_ref().zip(world.books.diary.as_ref()) else {
+            return VarDictionary::new();
+        };
+        let id = diary.tonight.as_ref().map_or("", |played| played.card.as_str());
+        let card = calendar.card(id);
+        let dealt = calendar.deal(world.seed);
+        let letter = dealt.iter().find(|dealt| dealt.card.id == id).map(|dealt| dealt.letter);
+        let cards = calendar.evenings.len();
+        to_dictionary(&Tonight {
+            card: id,
+            headline: card.map(|card| card.headline),
+            hands: card.map(|card| card.hands.as_slice()).unwrap_or_default(),
+            parts: letter.map(|letter| letter.parts.as_slice()).unwrap_or_default(),
+            is_quiet: diary.is_quiet,
+            place: (diary.played.len() + 1).min(cards),
+            cards,
+            fulfilled: calendar.fulfilled(|id| world.books.has_fulfilled(id)),
+            goal: calendar.goal(),
+            left: &diary.left,
+            full_days: FULL_DAYS,
+        })
+    }
+
+    /// Who wants a contract that is on offer, and who would leave for it.
+    #[func]
+    fn offer(&self, contract: GString) -> VarDictionary {
+        let (world, contract) = (self.world(), contract.to_string());
+        let people = world.people_for(&contract).into_iter().map(|one| Person {
+            id: &one.id,
+            wish: &one.wish,
+            flights: world.hours_for(&contract, &one.id),
+        });
+        let was_refused = world.books.diary.as_ref().is_some_and(|diary| {
+            diary.played.iter().any(|played| played.refused.contains(&contract))
+        });
+        to_dictionary(&Offer {
+            people: people.collect(),
+            leaving: world.farewells_for(&contract),
+            asks_again: was_refused,
+        })
+    }
+
+    /// The wishes of all who fly today and how far each of them is: see `sim::wish::Progress`.
+    #[func]
+    fn wishes(&self) -> Array<Variant> {
+        let world = self.world();
+        let all = world.wishes.iter().zip(world.wish_progress());
+        all.map(|(watched, progress)| to_variant(&WishNow { wish: &watched.wish, progress })).collect()
+    }
+}

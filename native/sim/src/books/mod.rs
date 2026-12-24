@@ -6,6 +6,7 @@ use std::collections::BTreeSet;
 use serde::{Deserialize, Serialize};
 
 use crate::content::Content;
+use crate::evening::diary::Diary;
 use crate::part::PartKind;
 use crate::report::{Report, Tally};
 
@@ -71,6 +72,9 @@ pub struct Books {
     pub owed: u32,
     #[serde(flatten)]
     pub memory: Memory,
+    /// Only in a career that goes by a calendar, see [`crate::evening`].
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub diary: Option<Diary>,
 }
 
 impl Books {
@@ -98,6 +102,7 @@ impl Books {
             carried: 0,
             owed: 0,
             memory: Memory::default(),
+            diary: None,
         }
     }
 }

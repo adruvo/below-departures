@@ -3,11 +3,23 @@
 use crate::books::Books;
 use crate::books::medals::medals;
 use crate::content::Content;
+use crate::evening::Calendar;
+use crate::evening::diary::Diary;
 use crate::flight::Flights;
 use crate::grid::Cell;
 use crate::report::{Report, flight_reports};
 
+/// Percent of the bags of the finale that a day needs for a medal.
+const FULL: u32 = 90;
+
 impl Books {
+    /// The last card is on the table or played, and enough contracts were on target once.
+    fn is_calendar_won(&self, calendar: &Calendar, diary: &Diary) -> bool {
+        let cards = diary.played.len() + usize::from(diary.tonight.is_some());
+        cards >= calendar.evenings.len()
+            && calendar.fulfilled(|id| self.has_fulfilled(id)) >= calendar.goal()
+    }
+
     /// Closes the day: judges the contracts, pays rewards, writes the report.
     pub fn close_day(
         &mut self,
@@ -26,7 +38,13 @@ impl Books {
         let ticks = u64::from(crate::units::TICKS_PER_SECOND);
         let energy = (today.energy / ticks / u64::from(today.delivered.max(1))) as u32;
         let met = contracts.iter().filter(|contract| contract.met).count() as u32;
-        let goal_reached = met >= content.airport.goal;
+        let goal_reached = match content.calendar.as_ref().zip(self.diary.as_ref()) {
+            Some((calendar, diary)) => {
+                let is_full = planned * 100 >= calendar.load * FULL;
+                self.is_calendar_won(calendar, diary) && (is_full || !self.finished)
+            }
+            None => met >= content.airport.goal,
+        };
         let is_working = today.delivered * 10 >= planned * 9;
         let levels = medals(&content.airport.medals, on_time, compact, energy, is_working);
         // Medals are for the timetable as it is.

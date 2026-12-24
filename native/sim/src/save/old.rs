@@ -177,6 +177,7 @@ fn empty_hall(content: &Content, old: OldSave) -> Save {
         met,
         stamped,
         missed: 0,
+        good: 0,
     });
     let books = Books {
         day: old.books.day,

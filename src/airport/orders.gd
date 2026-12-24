@@ -64,6 +64,24 @@ func sign_contract(id: String) -> StringName:
 	return _give({"do": "sign_contract", "contract": id})
 
 
+## Signs a contract that two people want, for one of them.
+func sign_for(id: String, person: String) -> StringName:
+	return _give({"do": "sign_for", "contract": id, "person": person})
+
+
+func refuse(id: String) -> StringName:
+	return _give({"do": "refuse", "contract": id})
+
+
+## The next card of the calendar in spite of a bad day.
+func hear_news() -> StringName:
+	return _give({"do": "hear_news"})
+
+
+func can_hear_news() -> StringName:
+	return _ask({"do": "hear_news"})
+
+
 ## A stamp buys a group of parts, by its place in the airport file.
 func unlock(group: int) -> StringName:
 	return _give({"do": "unlock", "group": group})

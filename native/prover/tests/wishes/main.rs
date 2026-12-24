@@ -16,7 +16,7 @@ use std::thread;
 use miniz_oxide::inflate::decompress_to_vec;
 use prover::wished::{Case, Kept};
 use sim::content::Content;
-use sim::evening::{Calendar, Letter};
+use sim::evening::Letter;
 
 /// Seeds that take other parts for their stamps.
 const SEEDS: u64 = 6;
@@ -105,8 +105,7 @@ fn plain_machines_miss_the_wishes() {
 fn the_calendars_ask_for_what_was_tried() {
     let cases = cases();
     for airport in ["puddleton", "alpine_halt"] {
-        let text = file(&format!("evenings/{airport}.json"));
-        let calendar = Calendar::read(&text, &content(airport)).expect("the calendar is valid");
+        let calendar = content(airport).calendar.expect("it has a calendar");
         let mut wishes = 0;
         for letter in calendar.evenings.iter().map(|evening| &evening.letter) {
             for (contract, wish, hours) in asked(letter) {

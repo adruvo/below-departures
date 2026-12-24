@@ -1,7 +1,7 @@
 //! The calendars of `content/evenings` can be won, whoever gets the slot at the crossroads, and the day of the
 //! goal carries what the table of docs/depth.md was measured with.
 
-use std::path::Path;
+use std::sync::Arc;
 use std::thread;
 
 use prover::bot::Mind;
@@ -14,19 +14,16 @@ use crate::content;
 const MOST: usize = 14;
 const SEEDS: [u64; 2] = [1, 3];
 
-fn careers(airport: &str) -> (Calendar, Vec<Career>) {
-    let path = format!("../../content/evenings/{airport}.json");
-    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join(path);
-    let text = std::fs::read_to_string(path).expect("the calendar is there");
+fn careers(airport: &str) -> (Arc<Calendar>, Vec<Career>) {
     let there = content(airport);
-    let calendar = Calendar::read(&text, &there).expect("the calendar is valid");
+    let calendar = there.calendar.clone().expect("it has a calendar");
     let careers = thread::scope(|scope| {
         let careers: Vec<_> = SEEDS
             .into_iter()
             .flat_map(|seed| [(seed, 0), (seed, 1)])
             .map(|(seed, choice)| {
-                let (calendar, there) = (&calendar, &there);
-                scope.spawn(move || calendar::play(calendar, there, seed, choice, Mind::Open, MOST))
+                let there = Arc::clone(&there);
+                scope.spawn(move || calendar::play(there, seed, choice, Mind::Open, MOST))
             })
             .collect();
         careers.into_iter().map(|career| career.join().expect("the bot plays on")).collect()

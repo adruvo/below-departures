@@ -36,6 +36,8 @@ pub enum Cause {
     HallCut,
     /// The land below the gate is not bought, or its bridge is not built.
     GateClosed,
+    /// The way leads over ground that is taped off, or over a machine with a day off.
+    Taped,
     /// No belt leads to the gate from where the bags come down.
     GateCut,
     /// The belt turns off or passes by, and the one that goes on to the gate begins beside it.
@@ -105,9 +107,10 @@ pub enum Cause {
 }
 
 impl Cause {
-    pub const ALL: [Cause; 37] = [
+    pub const ALL: [Cause; 38] = [
         Cause::HallCut,
         Cause::GateClosed,
+        Cause::Taped,
         Cause::GateCut,
         Cause::TurnedAway,
         Cause::NoCrossing,

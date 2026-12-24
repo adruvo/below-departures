@@ -7,6 +7,7 @@ extends GdUnitTestSuite
 const CAUSES: PackedStringArray = [
 	"hall_cut",
 	"gate_closed",
+	"taped",
 	"gate_cut",
 	"turned_away",
 	"no_crossing",

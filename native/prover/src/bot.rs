@@ -11,7 +11,7 @@ use sim::part::{PartKind, PartSpec};
 use sim::report::Report;
 use sim::world::{Time, World};
 
-use crate::drafts;
+use crate::{calendar, drafts};
 use crate::machine::Idea;
 
 /// What a player has in mind when they build.
@@ -111,6 +111,11 @@ pub fn tend(world: &mut World) {
 
 /// A whole night: spends stamps, signs what the airport can carry, buys land and builds.
 pub fn prepare(world: &mut World, aim: Option<Aim>, mind: Mind) {
+    if world.calendar().is_some() {
+        // Of two letters nobody has to choose one, and whoever is refused asks again.
+        calendar::sign_all(world, 0);
+        return settle_in(world, mind);
+    }
     spend_stamps(world);
     let mut best = world.clone();
     let mut most = prepare_for(&mut best, None, mind).len();

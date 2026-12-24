@@ -57,6 +57,9 @@ impl World {
             if spec.kind.is_fixed() || !self.books.parts.contains(&spec.kind) {
                 return Err(CommandError::Locked);
             }
+            if self.content.airport.rests.contains(&spec.kind) {
+                return Err(CommandError::DayOff);
+            }
             if !self.is_valid_config(spec, &spec.config) {
                 return Err(CommandError::WrongConfig);
             }
@@ -116,6 +119,9 @@ impl World {
             }
             if self.layout.is_solid(cell) {
                 return Err(CommandError::Pillar);
+            }
+            if self.layout.is_taped(cell) {
+                return Err(CommandError::Taped);
             }
             if !self.layout.is_usable(cell) {
                 return Err(CommandError::NoGround);

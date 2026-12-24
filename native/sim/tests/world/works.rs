@@ -166,7 +166,7 @@ fn a_new_gate_brings_the_airline_that_waited_for_it() {
         dir: Dir::North,
         hatch: false,
     });
-    let code = content.airport.flights.last().unwrap().code.clone();
+    let code = "AS".to_owned();
     flight(&mut content, &code).stand = 5;
     let mut great = content.airport.contracts[0].clone();
     (great.id, great.flights) = ("great".into(), vec![code.clone()]);

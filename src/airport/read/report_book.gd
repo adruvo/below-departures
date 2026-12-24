@@ -11,11 +11,13 @@ const GOLD: int = 3
 
 var _airport: Airport
 var _board: FlightBoard
+var _evening: EveningBook
 
 
-func _init(airport: Airport, board: FlightBoard) -> void:
+func _init(airport: Airport, board: FlightBoard, evening: EveningBook) -> void:
 	_airport = airport
 	_board = board
+	_evening = evening
 
 
 func last_day() -> DayReport:
@@ -56,7 +58,7 @@ func _add_losses(report: DayReport, damages: Array) -> void:
 		report.other_bags += Fields.whole(damage, "bags")
 
 
-## Failed ones first, then those that gave a stamp today, then the usual.
+## Failed ones first, then those with a wish or a stamp today, then the usual.
 func _add_contracts(report: DayReport, contracts: Array, signed: Array) -> void:
 	var found: Array[ContractDay] = []
 	var failed: int = 0
@@ -68,6 +70,8 @@ func _add_contracts(report: DayReport, contracts: Array, signed: Array) -> void:
 		contract.target = Fields.whole(fields, "target")
 		contract.is_met = Fields.flag(fields, "met")
 		contract.stamps = Fields.whole(fields, "stamps")
+		if fields.get("wish") is Dictionary:
+			contract.wish = _evening.verdict_on(id, Fields.group(fields, "wish"))
 		var days_left: int = Fields.whole(fields, "days_left")
 		if not contract.is_met:
 			failed += 1
@@ -88,7 +92,7 @@ func _add_contracts(report: DayReport, contracts: Array, signed: Array) -> void:
 static func _rank(contract: ContractDay) -> int:
 	if not contract.is_met:
 		return 0
-	return 1 if contract.stamps > 0 else 2
+	return 1 if contract.stamps > 0 or contract.wish != null else 2
 
 
 func _add_medals(report: DayReport, fields: Dictionary) -> void:

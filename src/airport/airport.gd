@@ -7,6 +7,8 @@ extends RefCounted
 signal machine_changed
 ## Money, stamps, contracts or the day changed.
 signal books_changed
+## Contracts, hours or the floor are others tonight, see [method _read_tonight].
+signal turned
 ## One event of the simulation, see native/sim/src/event.rs.
 signal happened(event: Dictionary)
 ## A bug has stopped the simulation for good, see `has_broken_down`.
@@ -19,6 +21,8 @@ const FAULT_TICKS: int = 10
 const FLIGHT_TICKS: int = 5
 ## Commands that change the machine; undo and redo may do either.
 const MACHINE_ORDERS: PackedStringArray = ["edit", "configure", "undo", "redo"]
+## Commands that turn a career by a calendar to other hours, wishes or rules.
+const CARD_ORDERS: PackedStringArray = ["sign_contract", "sign_for", "refuse", "hear_news"]
 
 ## Where an opening leads, by the way its bags go.
 const OUTWARDS: Dictionary[String, Vector2] = {
@@ -116,10 +120,12 @@ static func _bare(airport_id: String) -> Airport:
 
 ## Starts from a save, or from the seed when there is none.
 func _begin(sim_seed: int, saved: String) -> bool:
+	refusal = ""
 	if saved.is_empty():
 		sim.begin(sim_seed)
-		return true
-	refusal = sim.resume(saved)
+	else:
+		refusal = sim.resume(saved)
+	_read_tonight()
 	return refusal.is_empty()
 
 
@@ -129,6 +135,8 @@ func order(command: Dictionary) -> String:
 	if not _is_well() or not problem.is_empty():
 		return problem
 	_changes += 1
+	if CARD_ORDERS.has(str(command["do"])):
+		_read_tonight()
 	if MACHINE_ORDERS.has(str(command["do"])):
 		machine_changed.emit()
 	books_changed.emit()
@@ -188,6 +196,13 @@ func contract(contract_id: String) -> Dictionary:
 		if entry["id"] == contract_id:
 			return entry
 	return {}
+
+
+func flights_of(of_contract: Dictionary) -> Array[Dictionary]:
+	var codes: Array = Fields.list(of_contract, "flights")
+	return flight_defs.filter(
+		func(flight: Dictionary) -> bool: return codes.has(flight["code"])
+	)
 
 
 func flight_index(code: String) -> int:
@@ -310,7 +325,16 @@ func _minutes_at(seconds: float) -> int:
 
 func _pass_on_events() -> void:
 	for event: Dictionary in sim.events():
+		if event["type"] == "day_ended":
+			_read_tonight()
 		happened.emit(event)
+
+
+## By a calendar the airport is another one every evening, see sim::evening::night.
+func _read_tonight() -> void:
+	if map.has("evenings"):
+		_read_map()
+		turned.emit()
 
 
 func _read_map() -> void:
@@ -319,6 +343,4 @@ func _read_map() -> void:
 	size = Fields.cell(map, "size")
 	if map.has("floors"):
 		floors = Fields.whole(map, "floors")
-	var flights: Array = map["flights"]
-	for flight: Dictionary in flights:
-		flight_defs.append(flight)
+	flight_defs.assign(Fields.list(map, "flights"))

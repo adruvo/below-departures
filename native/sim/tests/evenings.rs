@@ -117,13 +117,12 @@ fn a_calendar_with_a_mistake_is_refused() {
 fn whoever_flew_elsewhere_comes_first_the_next_time() {
     let calendar = calendar("puddleton");
     let hand = calendar.deal(1);
-    let slot = &hand[3];
-    let names = |diary: &Diary| -> Vec<String> {
-        diary.people(slot).iter().map(|person| person.id.clone()).collect()
+    let names = |flags: &BTreeSet<String>| -> Vec<String> {
+        Diary::people(hand[3].letter, flags).iter().map(|person| person.id.clone()).collect()
     };
-    assert_eq!(names(&Diary::default()), ["royal_teacup", "bruno"]);
-    let known = BTreeSet::from(["royal_teacup".to_owned()]);
-    assert_eq!(names(&Diary { known, ..Diary::default() }), ["bruno", "royal_teacup"]);
+    assert_eq!(names(&BTreeSet::new()), ["royal_teacup", "bruno"]);
+    let flags = BTreeSet::from([Diary::flag_of("royal_teacup")]);
+    assert_eq!(names(&flags), ["bruno", "royal_teacup"]);
 }
 
 #[test]
@@ -158,7 +157,7 @@ proptest! {
         for turn in turns {
             let was_bad = diary.last_day.is_some_and(|percent| percent < GOOD_DAY);
             let at = diary.played.len();
-            match diary.tonight(&hand, turn.wants_news) {
+            match diary.tonight(&hand, turn.wants_news, |_| false) {
                 Tonight::Quiet => prop_assert!(was_bad && !turn.wants_news),
                 Tonight::Done { .. } => prop_assert_eq!(at, hand.len()),
                 Tonight::Card { dealt, asks } => {
@@ -175,7 +174,7 @@ proptest! {
                         list.push(contract.to_owned());
                     }
                     let card = dealt.card.id.clone();
-                    diary.played.push(Played { card, signed, refused, person: None });
+                    diary.played.push(Played { card, signed, refused });
                 }
             }
             diary.last_day = Some(turn.percent);

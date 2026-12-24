@@ -8,5 +8,7 @@ var target: int = 0
 var is_met: bool = false
 ## Stamps it gave today.
 var stamps: int = 0
+## What became of its wish, null when it had none.
+var wish: WishNow
 ## What the airline says after days without luck, "" while it says nothing.
 var warning: String = ""

@@ -43,9 +43,11 @@ impl World {
     }
 
     /// Opens an airport exactly as it was saved, with the content it was saved with.
-    pub(super) fn build(content: Arc<Content>, mut save: Save) -> Result<Self, LoadError> {
+    pub(super) fn build(base: Arc<Content>, mut save: Save) -> Result<Self, LoadError> {
+        let content = save.books.content_of(&base);
         save.check(&content)?;
         let mut world = Self::bare(content, save.seed);
+        world.base = base;
         world.clock = save.clock;
         world.time = save.time;
         world.books = save.books;
@@ -114,7 +116,7 @@ impl World {
                 None => {
                     let free = spec
                         .cells()
-                        .all(|cell| self.layout.is_usable(cell) && self.layout.at(cell).is_none());
+                        .all(|cell| self.layout.is_ground(cell) && self.layout.at(cell).is_none());
                     if !free {
                         return Err(LoadError::Damaged("parts overlap"));
                     }
@@ -129,6 +131,9 @@ impl World {
     pub(super) fn load_flights(&mut self, now: u32, saved: &BTreeMap<String, FlightState>) {
         for signed in self.books.signed.clone() {
             self.schedule(&signed.contract);
+        }
+        for guest in self.content.airport.guests.clone() {
+            self.schedule_flight(&guest);
         }
         self.flights.now = now;
         let content = Arc::clone(&self.content);

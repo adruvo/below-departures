@@ -5,6 +5,8 @@ extends BoardPage
 const WIDTH: float = 940.0
 const MARK: float = 26.0
 
+signal news_heard
+
 var _port: Port
 var _stay: Button
 
@@ -27,6 +29,7 @@ func _build() -> void:
 	for letter: Letter in _port.read.contracts.signed():
 		_add_line(list, letter)
 	_add_growth()
+	_add_news()
 	_push()
 	_way_on("COMMON_BACK")
 
@@ -43,6 +46,8 @@ func _add_line(parent: Control, letter: Letter) -> void:
 	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	if letter.is_new:
 		Ui.label(row, "SIGNED_NEW", &"PaperNote").size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	if letter.full_days == 0 and _port.read.evening.tonight() != null:
+		Ui.label(row, "SIGNED_HALF", &"PaperNote").size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(PlateRow.create(letter.flights))
 	var target: String = tr("CONTRACTS_TARGET").format({"percent": letter.target})
 	var words: Label = Ui.label(row, target, &"PaperNote", false)
@@ -61,6 +66,20 @@ func _add_growth() -> void:
 		Ui.paragraph(body, line, &"PaperBody", 200.0).auto_translate_mode = (
 			Node.AUTO_TRANSLATE_MODE_DISABLED
 		)
+
+
+## After a bad day nobody writes, unless they are asked to.
+func _add_news() -> void:
+	if _port.orders.can_hear_news().is_empty():
+		Ui.paragraph(body, "EVENING_QUIET_TEXT", &"PaperBody", 200.0)
+		Ui.button(foot, "EVENING_QUIET_ASK", &"PlainButton", _hear_news)
+
+
+func _hear_news() -> void:
+	if _port.orders.hear_news().is_empty():
+		Audio.play(&"ui_confirm")
+		UiOverlay.close(self)
+		news_heard.emit()
 
 
 func _stay_open() -> void:

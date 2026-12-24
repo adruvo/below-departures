@@ -30,6 +30,17 @@ pub enum Command {
     SignContract {
         contract: String,
     },
+    /// The same where two people ask for one slot: this one gets it.
+    SignFor {
+        contract: String,
+        person: String,
+    },
+    /// No, thank you. Whoever hears that for the first time asks once more.
+    Refuse {
+        contract: String,
+    },
+    /// After a bad day nobody brings news, unless somebody asks for them.
+    HearNews,
     /// Spends a stamp on one of the offered groups of parts.
     Unlock {
         group: usize,
@@ -82,6 +93,9 @@ pub enum OrderKind {
     Configure,
     MoveFlight,
     SignContract,
+    SignFor,
+    Refuse,
+    HearNews,
     Unlock,
     BuyParcel,
     Build,
@@ -104,6 +118,9 @@ impl Command {
             Command::Configure { .. } => OrderKind::Configure,
             Command::MoveFlight { .. } => OrderKind::MoveFlight,
             Command::SignContract { .. } => OrderKind::SignContract,
+            Command::SignFor { .. } => OrderKind::SignFor,
+            Command::Refuse { .. } => OrderKind::Refuse,
+            Command::HearNews => OrderKind::HearNews,
             Command::Unlock { .. } => OrderKind::Unlock,
             Command::BuyParcel { .. } => OrderKind::BuyParcel,
             Command::Build { .. } => OrderKind::Build,
@@ -128,6 +145,10 @@ pub enum CommandError {
     NoGround,
     /// A pillar or a wall.
     Pillar,
+    /// Behind tape for a day.
+    Taped,
+    /// Machines of this kind do not run today.
+    DayOff,
     /// Nothing leaves the part on the side where a belt was to begin.
     NoJoin,
     /// It would tear off an exit that has its rule already.
@@ -170,6 +191,8 @@ impl CommandError {
         match self {
             CommandError::NoGround => "no_ground",
             CommandError::Pillar => "pillar",
+            CommandError::Taped => "taped",
+            CommandError::DayOff => "day_off",
             CommandError::NoJoin => "no_join",
             CommandError::CutsExit => "cuts_exit",
             CommandError::TooSmall => "too_small",

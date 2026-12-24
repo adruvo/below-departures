@@ -1,5 +1,6 @@
 //! Tests of the whole simulation from outside.
 
+mod calendar;
 mod care;
 mod career;
 mod causes;
