@@ -68,6 +68,22 @@ func test_the_cat_sleeps_on_a_scanner() -> void:
 	assert_bool(cat.is_there()).is_true()
 
 
+func test_a_ring_comes_along_every_seventh_day_and_only_once() -> void:
+	var look: AirportLook = AirportLook.of("costa_mirage")
+	for day: int in [7, 8]:
+		var figures: Figures = auto_free(Figures.inside(AABB(Vector3.ZERO, Vector3.ONE)))
+		add_child(figures)
+		var companions: Companions = Companions.of(figures, look, day)
+		companions.make_room(6)
+		figures.add_model("passenger_0", 6)
+		var close: int = 0
+		for number: int in 6:
+			var guest: Figure = figures.take("passenger_0")
+			companions.join(guest)
+			close += int(guest.friend != null and guest.friend_away == Vector2.ZERO)
+		assert_int(close).is_equal(1 if day == 7 else 0)
+
+
 func test_planets_stand_where_the_real_ones_are() -> void:
 	# On the 21st of December 2020 the Earth was at about 90 degrees, at every solstice.
 	var solstice: float = 1_608_544_800.0

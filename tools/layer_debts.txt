@@ -14,10 +14,8 @@ src/airport/flight_status.gd ui 4
 src/airport/part_catalog.gd ui 1
 src/data/edition.gd airport 2
 src/game/build/build_tool.gd lines 373
-src/game/game.gd lines 390
-src/game/view/airport_view.gd lines 464
-src/game/view/apron_view.gd lines 358
-src/game/view/ground_view.gd lines 376
+src/game/game.gd lines 387
+src/game/view/airport_view.gd lines 395
 src/platform/null_backend.gd airport 1
 src/platform/steam_boards.gd airport 1
 src/ui/hud/blueprint_panel.gd simulation 1

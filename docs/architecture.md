@@ -224,6 +224,7 @@ with the update.
   plot of a landmark and goes when that one is built, like everything else on its ground. `court.gdshader` lays paths and
   small squares (`ways`, `plazas`) on the ground of the country (`land.gdshaderinc`). `LandForSaleView` fences the
   land that can still be bought, writes its price on it and stacks leftovers along its rim.
+- `HallWalls` builds the walls in the north and west with their lamps.
 - `SolidsView` puts pillars and the blocks of ground that were never dug away. A block gets the walls of
   the airport on every side that is seen.
 - `ConcourseView` is for an airport whose people check in along the south edge: `concourse` in the look says
@@ -259,7 +260,7 @@ with the update.
     corners, never the same as its neighbor. The loadmaster is a `Figure`: he goes to the loader before a plane
     comes, waves when it leaves with every bag, and goes back to his coffee.
 - `FindsView` holds the small things to find, each a `ViewLayer` of its own in `src/game/view/finds`, listed as `finds`
-  in the look. Two kinds belong to others: `companion` to `CrowdView`, `returned` to `RampView`. The goose books the
+  in the look. Two kinds belong to others: `companion` to `Companions` of the `CrowdView`, `returned` to `RampView`. The goose books the
   road in the `RoadBook` like a vehicle, so nothing has to brake for her.
 - `WorksView` shows what `SimWorld.has_work` says was bought. `works` in the look has a list of things for
   every id, in the format of the scenery, with two more keys: `glow` hangs a lamp over the thing for the

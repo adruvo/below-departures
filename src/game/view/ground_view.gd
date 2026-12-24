@@ -10,7 +10,6 @@ const DEPTH: float = 1.3
 const APRON: float = 26.0
 ## How far the ground upstairs goes west of the pit: the terminal and a strip of land.
 const WEST: float = 18.0
-const WALL: float = 4.0
 ## Size of the sign painted on the floor, in fields.
 const EMBLEM: float = 7.0
 ## The beam around the open sides.
@@ -45,7 +44,10 @@ func set_up(airport: Airport, look: AirportLook) -> void:
 	add_child(_for_sale)
 	_build_floor(size)
 	_build_plateau(size)
-	_build_walls(airport)
+	var walls: HallWalls = HallWalls.new()
+	add_child(walls)
+	walls.set_up(airport, look, yard())
+	_build_kerb(size)
 	var solids: SolidsView = SolidsView.new()
 	add_child(solids)
 	solids.set_up(airport, look, _apron_material(size))
@@ -314,67 +316,12 @@ func _apron_material(size: Vector2) -> ShaderMaterial:
 	return material
 
 
-func _build_walls(airport: Airport) -> void:
-	var size: Vector2 = Vector2(airport.size)
-	var places: Dictionary[String, Array] = {}
-	for model: String in _look.walls + PackedStringArray([_look.word("wall_plain")]):
-		var empty: Array[Transform3D] = []
-		places[model] = empty
-	var gates: Array[float] = []
-	for stand: int in airport.stand_count():
-		gates.append(airport.chute_cell(stand).x + 0.5)
-	var openings: Array[float] = []
-	for source: int in airport.source_count():
-		if airport.is_hatch(source):
-			gates.append(airport.source_cell(source).x + 0.5)
-		elif airport.outwards(source) == Vector2.LEFT:
-			openings.append(Floors.flat(airport.source_cell(source)).y + 0.5)
-	var north: int = roundi(size.x / WALL)
-	var stretch: float = size.x / (north * WALL)
-	for index: int in north:
-		var basis: Basis = Basis(Vector3.UP, -PI * 0.5) * Basis.from_scale(Vector3(1, 1, stretch))
-		var at: Vector3 = Vector3((index + 0.5) * WALL * stretch, 0.0, 0.0)
-		places[_wall(index, at.x, gates)].append(Transform3D(basis, at))
-	var west: int = roundi(size.y / WALL)
-	# A look with walls for every pier starts with those of the first one, and the west side is hers.
-	var walls_of_it: int = mini(_look.walls.size(), roundi(_look.number("pier", "", 4000.0) / WALL))
-	var first_in_west: int = 0 if walls_of_it < _look.walls.size() else 3
-	stretch = size.y / (west * WALL)
-	for index: int in west:
-		var basis: Basis = Basis.from_scale(Vector3(1.0, 1.0, stretch))
-		var at: Vector3 = Vector3(0.0, 0.0, (index + 0.5) * WALL * stretch)
-		places[_wall(first_in_west + index % walls_of_it, at.z, openings)].append(
-			Transform3D(basis, at)
-		)
-	var beside: int = roundi(yard() / WALL)
-	for index: int in beside:
-		var at: Vector3 = Vector3(size.x + (index + 0.5) * yard() / beside, 0.0, 0.0)
-		places[_wall(north + index, at.x, gates)].append(Prop.turned(at, -90.0))
-	for model: String in places:
-		var list: Array[Transform3D] = places[model]
-		Prop.many(self, model, list)
-	var lamps: Array[Transform3D] = []
-	for index: int in int(size.x / 8.0):
-		lamps.append(Prop.turned(Vector3(4.5 + index * 8.0, 3.3, 0.05), -90.0))
-	for index: int in int(size.y / 8.0):
-		lamps.append(Prop.turned(Vector3(0.05, 3.3, 2.6 + index * 8.0), 0.0))
-	if not _look.word("wall_lamp").is_empty():
-		Prop.many(self, _look.word("wall_lamp"), lamps)
-	# A kerb and a railing keep people from falling into the picture.
+## A kerb and a railing keep people from falling into the picture.
+func _build_kerb(size: Vector2) -> void:
 	_kerb.albedo_color = _look.color("kerb")
 	_kerb.roughness = 0.6
 	_block(Vector3(-0.22, LEVEL, -0.22), Vector3(width(), LEVEL + 0.12, 0.0), _kerb)
 	_block(Vector3(-0.22, LEVEL, 0.0), Vector3(0.0, LEVEL + 0.12, size.y), _kerb)
-
-
-## Walls take turns. Only one with nothing in the way may stand behind a gate, `openings` says
-## where those are along the wall.
-func _wall(index: int, middle: float, openings: Array[float]) -> String:
-	var wanted: String = _look.walls[index % _look.walls.size()]
-	for opening: float in openings:
-		if _look.walls_with_furniture.has(wanted) and absf(opening - middle) < WALL * 0.5 + 0.4:
-			return _look.word("wall_plain")
-	return wanted
 
 
 func _block(from: Vector3, to: Vector3, material: Material) -> void:

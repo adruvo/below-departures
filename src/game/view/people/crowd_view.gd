@@ -1,15 +1,13 @@
 class_name CrowdView
 extends ViewLayer
 ## Passengers in the halls: they walk in, stand at a desk until the belt takes their bag and walk on
-## to the gates (`DeskLine`). How many there are follows the bags the simulation checks in.
-## Others are
-## early and sit or stand around (`HallPeople`).
+## to the gates (`DeskLine`). How many there are follows the bags the simulation checks in. Others
+## are early and sit or stand around (`HallPeople`), some with `Companions`.
 
 const LEVEL: float = DayLight.LEVEL
 ## Ticks of the airport from one look at the flights to the next.
 const LEAD_EVERY: int = 8
 const LOOKS: int = 6
-const CHILDREN: int = 3
 ## A football team, all in the same shirt.
 const PLAYERS: int = 22
 ## Where things of a hall are, counted from the edge of the pit: the door, the desk, and from
@@ -34,10 +32,6 @@ const DESK_ROOM: int = 3
 ## Seconds that a football team is there before its first bag, and after it.
 const TEAM_EARLY: float = 9.0
 const TEAM_STAYS: float = 14.0
-## Every so many of those who stand around have a child or a dog with them.
-const COMPANION: int = 3
-const FAMILY: int = 6
-const SMALL: float = 0.68
 ## What people hold, and how many of each there are.
 const THINGS: Dictionary[String, int] = {
 	"people/newspaper": 14,
@@ -45,7 +39,6 @@ const THINGS: Dictionary[String, int] = {
 	"people/phone": 24,
 	"people/knitting": 12,
 	"people/coffee": 24,
-	"people/dog": 6,
 }
 
 var lines: Array[DeskLine] = []
@@ -59,8 +52,7 @@ var _book: FloorBook = FloorBook.new()
 ## The hall where the team checks in now, -1 without one.
 var _team_hall: int = -1
 var _takes: int = 0
-var _families: int = 0
-var _companion: Dictionary = {}
+var _companions: Companions
 ## How far from the pit the doors of the south side are.
 var _south_door: float = DOOR_AWAY
 ## Size of the pit. Whoever is east or south of it stands at the level of the machine.
@@ -84,6 +76,7 @@ func set_up(shown: ViewStage) -> void:
 		AABB(Vector3(-15.0, -0.5, -1.0), Vector3(_pit.x + 30.0, 9.0, _pit.y + 18.0))
 	)
 	add_child(figures)
+	_companions = Companions.of(figures, look, Fields.whole(_airport.sim.books(), "day"))
 	figures.look_at_board(Vector2(HallBoardView.AT.x, HallBoardView.AT.z))
 	var stairs: Array[Transform3D] = []
 	var ropes: Array[Transform3D] = []
@@ -149,21 +142,9 @@ func _make_room_for(standing: Array[int]) -> void:
 	var families: int = 0
 	for count: int in standing:
 		families += count
-	for index: int in CHILDREN:
-		figures.add_model("people/child_%d" % index, ceili(families / float(FAMILY)))
+	_companions.make_room(families)
 	for thing: String in THINGS:
 		figures.add_model(thing, THINGS[thing])
-	for find: Dictionary in stage.look.finds():
-		if str(find["find"]) != "companion" or not _comes_today(find):
-			continue
-		_companion = find
-		figures.add_model(str(find["model"]), 1)
-
-
-## `every` so many days, 1 is always.
-func _comes_today(find: Dictionary) -> bool:
-	var every: int = Fields.whole(find, "every") if find.has("every") else 1
-	return Fields.whole(_airport.sim.books(), "day") % every == 0
 
 
 ## Desks and lines of one opening.
@@ -315,38 +296,12 @@ func _next_player() -> Figure:
 	return figures.take("player")
 
 
-## Somebody who is early. Now and then a child or a dog comes along.
+## Somebody who is early.
 func _next_guest(is_alone: bool) -> Figure:
 	var guest: Figure = _next_passenger()
-	if guest == null or not is_alone:
-		return guest
-	_families += 1
-	if _families == COMPANION and not _companion.is_empty():
-		_bring_companion(guest)
-		return guest
-	if _families % FAMILY == 1:
-		guest.friend = figures.take("people/dog")
-	elif _families % FAMILY == 4:
-		guest.friend = figures.take("people/child_%d" % (_families % CHILDREN))
-	if guest.friend != null:
-		var is_dog: bool = _families % FAMILY == 1
-		guest.friend.pose = Figure.Pose.DOG if is_dog else Figure.Pose.STAND
-		guest.friend.size = 1.0 if is_dog else SMALL
-		guest.friend_away = Vector2(0.05, -0.42)
+	if guest != null and is_alone:
+		_companions.join(guest)
 	return guest
-
-
-## One guest of the day has something with them that only this airport knows.
-func _bring_companion(guest: Figure) -> void:
-	guest.friend = figures.take(str(_companion["model"]))
-	if guest.friend == null:
-		return
-	var away: Array = Fields.list(_companion, "away")
-	var ahead: float = away[0]
-	var aside: float = away[1]
-	guest.friend_away = Vector2(ahead, aside)
-	guest.friend.pose = Figure.Pose.DOG if _companion.has("walks") else Figure.Pose.STAND
-	guest.friend.size = Fields.number(_companion, "size") if _companion.has("size") else 1.0
 
 
 ## All over an area, `apart` fields from each other, but not in rows.
