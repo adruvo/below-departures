@@ -3,11 +3,15 @@ extends RefCounted
 ## Where the music is, in seconds since the piece began. It counts on over the end of a round, never
 ## runs backwards, and knows nothing of players: whoever has one says what it shows.
 
+## Further ahead than this after one frame is a wrong reading, unless the next one says it too.
+const LEAP: float = 0.02
+
 var seconds: float = 0.0
 
 var _round_seconds: float = 0.0
 var _rounds: int = 0
 var _shown: float = 0.0
+var _has_leapt: bool = false
 
 
 ## A piece begins, one round of which lasts so long.
@@ -19,13 +23,16 @@ func start(round_seconds: float) -> void:
 
 
 ## `position` is what the player shows, which changes only when the engine has mixed a new piece of
-## sound; `since_mix` is how long ago that was.
-func follow(position: float, since_mix: float) -> void:
+## sound; `since_mix` is how long ago that was, `delta` how long the last call.
+func follow(position: float, since_mix: float, delta: float) -> void:
 	if position < _shown - _round_seconds * 0.5:
 		_rounds += 1
 	_shown = position
-	# The two numbers are not read in the same moment: a small step back is thrown away.
-	seconds = maxf(seconds, _rounds * _round_seconds + position + since_mix)
+	var now: float = _rounds * _round_seconds + position + since_mix
+	# The two numbers do not change in the same moment. While the engine mixes, one of them is old and
+	# the sum is off by a whole piece of sound: a step back is thrown away, a leap has to come twice.
+	_has_leapt = now > seconds + delta + LEAP and not _has_leapt
+	seconds = maxf(seconds, seconds + delta if _has_leapt else now)
 
 
 ## Rounds that are over.

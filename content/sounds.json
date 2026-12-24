@@ -64,7 +64,7 @@
       "day": ["first_shift", "rush_hour"],
       "night": ["night_mail", "lounge"],
       "gong": "tubular_gong",
-      "room": {"size": 0.22, "damping": 0.45, "wet": 0.2},
+      "room": {"size": 0.22, "damping": 0.45, "wet": 0.5},
       "voices": {"tone": ["marimba", 72], "low": ["marimba", 57], "bass": ["slit", 45], "up": ["vibes", 74]}
     },
     "puddleton": {"full": 380},
@@ -77,7 +77,7 @@
       "full": 380,
       "day": ["lights_under_the_ice"],
       "gong": "chimes_gong",
-      "room": {"size": 0.68, "damping": 0.35, "wet": 0.2},
+      "room": {"size": 0.68, "damping": 0.35, "wet": 0.5},
       "voices": {"tone": ["harp", 76], "low": ["harp", 57], "bass": ["marimba", 45], "up": ["chimes", 76]}
     },
     "meridian": {"full": 1000}

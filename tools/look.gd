@@ -12,6 +12,7 @@ extends "res://tools/playtest.gd"
 ##   floor:n      shows a floor                gates:n      opens the gates of flight n
 ##   take:kind    takes a part in hand         near:x,y,d   looks at a tile from a distance
 ##   drag:x,y,a,b draws with it from x,y to a,b
+##   say:NAME     plays a sound left of the picture, for its caption (with captions=1)
 ##   key:NAME     presses a key                press:TEXT   presses the button with this text or key
 ##   wait:s       waits                        shot:name    takes a picture
 ##   prepare      lets the bot build again     list         prints all parts and mistakes
@@ -44,6 +45,7 @@ func _run() -> void:
 	Settings.use_path("user://look_settings.cfg")
 	Settings.reset_to_defaults()
 	Settings.set_language(_options["language"])
+	Settings.set_captions(_options.has("captions"))
 	Settings.set_ui_scale(_options["scale"].to_float())
 	Save.use_path(SAVE_PATH)
 	Save.data = SaveMigrations.defaults()
@@ -120,6 +122,8 @@ func _do(verb: String, object: String) -> void:
 			game.hud().refresh()
 		"list":
 			_list(game.airport)
+		"say":
+			Audio.play(StringName(object), Vector2(-2.0, 0.0), {"gate": 3, "flight": "BB"})
 		"key":
 			await _driver.key(OS.find_keycode_from_string(object))
 		"press":

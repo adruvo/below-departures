@@ -40,7 +40,7 @@ LOUDNESS, PEAK = -16.0, -1.5
 THREADS = 4
 WORD_FADE = 0.12
 # Sound of the game and music beside each other, and how long a cut rings on under the next one.
-GAME, MUSIC, TAIL = 0.9, 0.75, 0.12
+GAME, MUSIC, TAIL = 0.9, 0.98, 0.12
 
 
 def run(*words, **options):

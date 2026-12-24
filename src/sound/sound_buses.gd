@@ -28,7 +28,7 @@ const SIGNAL_PLACES: Dictionary[float, StringName] = {
 }
 ## Decibels at a slider of 100 percent.
 const LEVELS: Dictionary[StringName, float] = {
-	MASTER: 0.0, MUSIC: -1.0, MACHINE: -1.5, SIGNALS: 0.0, INTERFACE: 0.0
+	MASTER: 0.0, MUSIC: -1.0, MACHINE: 1.0, SIGNALS: 1.5, INTERFACE: 0.0
 }
 ## Effects of the master, in their order.
 const MONO: int = 0

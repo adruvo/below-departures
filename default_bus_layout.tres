@@ -20,7 +20,7 @@ predelay_feedback = 0.0
 room_size = 0.22
 damping = 0.45
 hipass = 0.1
-wet = 0.2
+wet = 0.5
 
 [sub_resource type="AudioEffectPanner" id="SignalsLeft"]
 pan = -0.282
@@ -36,7 +36,7 @@ predelay_feedback = 0.0
 room_size = 0.22
 damping = 0.45
 hipass = 0.1
-wet = 0.2
+wet = 0.5
 
 [sub_resource type="AudioEffectPanner" id="MachineFarLeft"]
 pan = -0.6128

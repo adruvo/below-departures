@@ -18,12 +18,12 @@ const PLANNED_WITH: String = "costa_mirage"
 const DRIVEN: PackedStringArray = ["fast_belt", "express_belt", "belt"]
 
 
-## The band never rests and always has the tune.
+## The band never rests, and has the tune in every round but the first.
 class Untiring:
 	extends MusicPlan
 
-	func round_at(_index: int) -> Round:
-		return Round.TUNE
+	func round_at(index: int) -> Round:
+		return Round.BAND if index == 0 else Round.TUNE
 
 	func is_over(_index: int) -> bool:
 		return false
