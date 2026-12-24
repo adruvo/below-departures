@@ -138,9 +138,11 @@ impl Snapshot {
                 self.beat = self.beat.wrapping_add(1);
             }
             self.is_unfinished = true;
-            self.seen.resize(world.bags.capacity(), None);
             self.hands.iter_mut().for_each(Hand::clear);
         }
+        // In every round: a picture that was cut, or a day that went on meanwhile, looks wrong for
+        // a moment. It must not stop the airport.
+        self.seen.resize(world.bags.capacity(), None);
         let scene = Scene { world, look, window, seen: &self.seen, beat: self.beat };
         let lines: Vec<&Line> = world
             .network

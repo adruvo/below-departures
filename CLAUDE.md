@@ -35,12 +35,15 @@ Godot 4.7.2 (standard build, not .NET) with GDScript. Read `docs/architecture.md
 ```
 tools\build_native.cmd              build the simulation, after every change in native\
 cargo fmt / clippy / test           in native\, clippy with --all-targets -- -D warnings
+cargo test --release -p prover --test recorded
+                                    kept runs end as they did; new hashes: docs/testing.md
 cargo bench -p prover               one step of the rules with 60 000 bags
-tools\lint.cmd [--fix]              gdformat, gdlint, compile all scripts
+tools\lint.cmd [--fix]              gdformat, gdlint, layers, compile all scripts
 tools\run_tests.cmd --headless      all Godot tests, exit code 0 = green
 tools\coverage_report.cmd           every class that is not a view is named in a test
 tools\autoplay.cmd [WxH] [career]   scripted player, screenshots in out\autoplay
 tools\bench.cmd [blocks]            frame times of the picture
+tools\moments.cmd NIGHT AIRPORT     the single long frames: saving, start and end of a day
 tools\build_theme.cmd               src\ui\theme\main_theme.tres from ThemeBuilder
 tools\build_symbols.cmd             flight symbols from art\symbols
 tools\build_thumbnails.cmd          pictures of the parts and the app icon

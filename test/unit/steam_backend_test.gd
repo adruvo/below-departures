@@ -46,10 +46,16 @@ func test_calls_before_init_are_safe() -> void:
 	assert_int(_steam.callbacks_run).is_equal(0)
 
 
-func test_achievements_are_sent_at_once() -> void:
+func test_achievements_of_one_moment_are_sent_together_in_the_next_frame() -> void:
 	var backend: SteamBackend = _ready_backend()
 	assert_str(backend.backend_name()).is_equal("steam")
 	assert_bool(backend.unlock_achievement("ACH")).is_true()
+	assert_bool(backend.unlock_achievement("ACH_2")).is_true()
+	assert_int(_steam.calls.count("storeStats")).is_equal(0)
+	backend.tick()
+	assert_int(_steam.calls.count("storeStats")).is_equal(1)
+	assert_bool(backend.unlock_achievement("ACH")).is_true()
+	backend.tick()
 	assert_int(_steam.calls.count("storeStats")).is_equal(1)
 	assert_bool(backend.is_achievement_unlocked("ACH")).is_true()
 	assert_bool(backend.is_achievement_unlocked("OTHER")).is_false()

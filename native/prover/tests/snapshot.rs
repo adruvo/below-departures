@@ -49,6 +49,20 @@ fn a_picture_made_in_rounds_is_the_same_picture() {
     }
 }
 
+/// The airport goes on, or another one is opened, before the picture is whole.
+#[test]
+fn a_picture_that_was_disturbed_does_not_stop_the_airport() {
+    let mut world = stress::world(&content(), BLOCKS).expect("the machine fits");
+    let look = Look::default();
+    let mut snapshot = Snapshot::default();
+    snapshot.build_round(&world, &look, Window::EVERYTHING, 0, 3);
+    snapshot.cut();
+    world.step();
+    snapshot.build_round(&world, &look, Window::EVERYTHING, 1, 3);
+    snapshot.build_round(&world, &look, Window::EVERYTHING, 2, 3);
+    assert!(!rows(&snapshot).is_empty());
+}
+
 #[test]
 fn threads_leave_no_bag_out_and_show_none_twice() {
     let mut world = stress::world(&content(), BLOCKS).expect("the machine fits");

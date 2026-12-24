@@ -8,7 +8,7 @@ use crate::world::{Time, World};
 /// Percent of bags more after a good day, or less after a bad one.
 const STEP: u32 = 5;
 /// Three times the timetable. No gate takes more bags than that.
-const MOST_GROWTH: u32 = 200;
+pub(crate) const MOST_GROWTH: u32 = 200;
 /// Thousandths of bags on time that make a day good, and those that make it bad.
 pub const GOOD: u32 = 950;
 const BAD: u32 = 900;

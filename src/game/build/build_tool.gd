@@ -170,7 +170,7 @@ func press() -> void:
 	match mode:
 		Mode.SELECT:
 			_sign_cell = NOWHERE
-			var parcel: int = _airport.parcel_for_sale(cell)
+			var parcel: int = Land.for_sale(_airport, cell)
 			var part: Dictionary = _airport.sim.part_at(cell)
 			selected.emit(_beside(cell) if part.is_empty() else part)
 			if parcel >= 0:

@@ -4,8 +4,10 @@
 mod building;
 mod convert;
 mod drawing;
+mod guard;
 mod jury;
 mod planning;
+mod scribe;
 mod sharing;
 
 use std::sync::Arc;
@@ -38,6 +40,8 @@ struct SimWorld {
     snapshot: Snapshot,
     look: Look,
     models: Vec<Group>,
+    /// Why nothing moves any more, see `guard`.
+    failure: Option<String>,
 }
 
 #[derive(serde::Serialize)]
@@ -132,20 +136,23 @@ impl SimWorld {
     fn begin(&mut self, seed: i64) {
         let content = self.content.clone().expect("call read_content first");
         self.world = Some(World::new(content, seed as u64));
+        self.failure = None;
         self.snapshot.cut();
     }
 
-    /// Continues a saved game. Returns what is wrong with the save, or "".
+    /// Continues a saved game. Returns what is wrong with the save, see `sim::save::LoadError`,
+    /// or "".
     #[func]
     fn resume(&mut self, save: GString) -> GString {
         let content = self.content.clone().expect("call read_content first");
         match World::from_json(content, &save.to_string()) {
             Ok(world) => {
                 self.world = Some(world);
+                self.failure = None;
                 self.snapshot.cut();
                 GString::new()
             }
-            Err(error) => GString::from(format!("{error:?}").as_str()),
+            Err(error) => GString::from(error.to_string().as_str()),
         }
     }
 
@@ -154,19 +161,16 @@ impl SimWorld {
         GString::from(self.world().to_json().as_str())
     }
 
-    #[func]
-    fn replay_text(&self) -> GString {
-        let text = serde_json::to_string(&self.world().replay()).unwrap_or_default();
-        GString::from(text.as_str())
-    }
-
     // Play
 
     /// Applies a command. Returns the reason when it is refused, or "".
     #[func]
     fn apply(&mut self, command: VarDictionary) -> GString {
         match from_variant::<Command>(&command.to_variant()) {
-            Ok(command) => code(self.world_mut().apply(command)),
+            Ok(command) => match self.guarded(|world| world.apply(command)) {
+                Some(answer) => code(answer),
+                None => GString::from("broken"),
+            },
             Err(problem) => GString::from(problem.as_str()),
         }
     }
@@ -182,8 +186,7 @@ impl SimWorld {
 
     #[func]
     fn step(&mut self, count: i64) {
-        let world = self.world_mut();
-        (0..count).for_each(|_| world.step());
+        self.guarded(|world| (0..count).for_each(|_| world.step()));
     }
 
     // What happened

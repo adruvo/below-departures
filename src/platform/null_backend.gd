@@ -13,6 +13,8 @@ var _achievements: Dictionary[String, bool] = {}
 ## Own tries of each board as {score, plan}, the best first. The plan is in base64.
 var _boards: Dictionary[String, Array] = {}
 var _rich_presence: Dictionary[String, String] = {}
+## Something was earned since the file was written.
+var _is_changed: bool = false
 
 
 ## Empty path keeps everything in memory only.
@@ -33,9 +35,17 @@ func shutdown() -> void:
 	_save()
 
 
+## A good day earns several achievements in one moment, and the file is written once for all.
+func tick() -> void:
+	if _is_changed:
+		_save()
+
+
 func unlock_achievement(id: String) -> bool:
-	_achievements[id] = true
-	return _save()
+	if not is_achievement_unlocked(id):
+		_achievements[id] = true
+		_is_changed = true
+	return true
 
 
 func is_achievement_unlocked(id: String) -> bool:
@@ -90,6 +100,7 @@ func rich_presence() -> Dictionary[String, String]:
 
 
 func _save() -> bool:
+	_is_changed = false
 	if _path.is_empty():
 		return true
 	DirAccess.make_dir_recursive_absolute(_path.get_base_dir())

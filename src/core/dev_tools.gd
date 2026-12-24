@@ -6,6 +6,7 @@ extends RefCounted
 ##   --look=out         the whole game with its panels in any state (tools/look.gd)
 ##   --thumbnails       pictures of the parts for the build bar (tools/thumbnails.gd)
 ##   --bench=155        frame times of a machine with N blocks (tools/bench.gd)
+##   --moments=FILE     the single long frames of a kept night (tools/moments.gd)
 ##   --feats=FOLDER     which achievements the days of kept nights earn (tools/feats.gd)
 ##   --film=TAKE        short scenes for the store (tools/film.gd)
 ##   --sound-film=DAY   whole days for the ear (tools/sound_film.gd)
@@ -19,6 +20,7 @@ const TOOLS: Dictionary[String, String] = {
 	"--look": "res://tools/look.gd",
 	"--thumbnails": "res://tools/thumbnails.gd",
 	"--bench": "res://tools/bench.gd",
+	"--moments": "res://tools/moments.gd",
 	"--feats": "res://tools/feats.gd",
 	"--film": "res://tools/film.gd",
 	"--sound-film": "res://tools/sound_film.gd",

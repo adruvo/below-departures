@@ -48,7 +48,7 @@ func set_up(stage: ViewStage) -> void:
 
 ## Builds the roads anew when one of them was sent below the floor.
 func refresh_books() -> void:
-	var areas: Array = _airport.tunnels()
+	var areas: Array = Land.tunnels(_airport)
 	if areas.size() == _count:
 		return
 	_count = areas.size()

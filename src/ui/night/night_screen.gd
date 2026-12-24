@@ -19,9 +19,11 @@ func _ready() -> void:
 	_panel = PanelContainer.new()
 	holder.add_child(_panel)
 	_page = Ui.column(_panel, 18)
-	_build()
+	modulate.a = 0.0
+	for step: Callable in _steps():
+		step.call()
+		await get_tree().process_frame
 	Juice.fade_in(self, 0.18)
-	await get_tree().process_frame
 	_panel.pivot_offset = _panel.size * 0.5
 	Juice.pop(_panel, 0.22, 0.95)
 
@@ -36,6 +38,11 @@ func _unhandled_input(event: InputEvent) -> void:
 ## What Escape means: the page can wait.
 func _leave() -> void:
 	finish()
+
+
+## What fills the page, one step per frame, before anybody sees it. A long page has several.
+func _steps() -> Array[Callable]:
+	return [_build]
 
 
 ## Fills the page. Each screen does this its own way.

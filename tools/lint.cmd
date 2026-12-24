@@ -8,6 +8,7 @@ set PYTHONUTF8=1
 if /i "%~1"=="--fix" gdformat src test tools
 gdformat --check src test tools || exit /b 1
 gdlint src test tools || exit /b 1
+python tools\check_layers.py || exit /b 1
 call "%~dp0_godot.cmd" || exit /b 1
 "%GODOT_BIN%" --headless --path . --import >nul 2>&1
 rem Compiles every script; untyped and unsafe code are errors (see project.godot).

@@ -16,7 +16,7 @@ func after() -> void:
 
 func test_every_card_holds_its_words() -> void:
 	# The first two are open, the others are locked.
-	SaveProfile.store_world(Save.data, "puddleton", "", 14, true, [3, 2, 1])
+	SaveProfile.store_airport(Save.data, "puddleton", 14, true, [3, 2, 1])
 	for locale: String in ["en", "sk"]:
 		TranslationServer.set_locale(locale)
 		var screen: AirportSelect = AirportSelect.new()

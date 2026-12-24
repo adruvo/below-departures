@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 use super::Cause;
 use crate::bag::BagId;
 use crate::grid::Cell;
+use crate::refs::{Ref, Refs};
 
 /// So many different things are remembered per bag, the longest ones.
 const MOST: usize = 4;
@@ -164,5 +165,19 @@ impl Queue {
             sum += ticks;
             (sum > waited).then_some(*spot)
         })
+    }
+}
+
+impl Refs for Waits {
+    fn refs(&self, see: &mut impl FnMut(Ref)) {
+        self.all.iter().for_each(|wait| wait.spot.refs(see));
+    }
+}
+
+impl Refs for Holdups {
+    fn refs(&self, see: &mut impl FnMut(Ref)) {
+        let stops = self.halls.iter().flat_map(|queue| &queue.stops);
+        stops.for_each(|(spot, _)| spot.refs(see));
+        self.crowds.iter().for_each(|flight| see(Ref::Flight(*flight)));
     }
 }

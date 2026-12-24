@@ -18,7 +18,7 @@ func before_test() -> void:
 
 ## Middle of the piece of land in the west, where no road runs.
 func _spot() -> Vector2i:
-	return Vector2i(_airport.own_land()[-1].get_center()) + Vector2i.UP
+	return Vector2i(Land.owned(_airport)[-1].get_center()) + Vector2i.UP
 
 
 func _put(kind: String, from: Vector2i, to: Vector2i) -> void:
@@ -84,7 +84,7 @@ func test_a_tower_has_a_crane_and_counts_its_bags() -> void:
 
 
 func test_nothing_tall_stands_under_the_ducts() -> void:
-	var numbers: Array = _airport.low_ground()[0]
+	var numbers: Array = Land.low(_airport)[0]
 	var low: Rect2 = Fields.area(numbers)
 	var ducts: DuctView = DuctView.new()
 	add_child(ducts)

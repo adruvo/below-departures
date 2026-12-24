@@ -1,0 +1,135 @@
+extends Node
+## What the single long frames of a large airport cost: a save in the middle of the day, the start
+## and the end of a day, the way back to the building after the night. A game that runs smoothly
+## but stops for a moment feels broken, and no average shows it.
+##
+## Run: godot --path . -- --moments=out/nights/meridian_24.json airport=meridian
+## The night comes from the example `career` of the prover, see docs/testing.md. Needs a window.
+
+const SAVE_PATH: String = "user://moments_save.json"
+## Milliseconds the main thread may take for each, in the frame itself and in those that follow.
+const LIMITS: Dictionary[String, float] = {
+	"day start": 33.0,
+	"day end": 33.0,
+	"back to the building": 33.0,
+	"new land": 33.0,
+}
+## The same for what happens in the middle of a day, without its frame.
+const OWN_LIMITS: Dictionary[String, float] = {"autosave": 3.0}
+const TIMES: int = 5
+const FRAMES_AFTER: int = 120
+const TICKS_AT_ONCE: int = 8
+
+## A save of a night, from --moments=FILE.
+var argument: String = ""
+
+var _worst: Dictionary[String, float] = {}
+
+
+func _ready() -> void:
+	var id: String = DevTools.argument(OS.get_cmdline_user_args(), "airport")
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	Settings.use_path("user://moments_settings.cfg")
+	Settings.reset_to_defaults()
+	Save.use_path(SAVE_PATH)
+	Save.data = SaveMigrations.defaults()
+	Career.keep(Airport.open(id, 1, FileAccess.get_file_as_string(argument)))
+	SceneRouter.go_to_game()
+	_run()
+
+
+func _run() -> void:
+	while not get_tree().current_scene is Game or SceneRouter.is_transitioning:
+		await get_tree().process_frame
+	var game: Game = get_tree().current_scene
+	var day: float = Fields.number(game.airport.map, "day_seconds")
+	await _quiet()
+	for time: int in TIMES:
+		await _measure("day start", game._begin_day)
+		await _run_until(game, day * 0.5)
+		print("  %d bags" % game.airport.sim.bag_count())
+		await _measure("autosave", game.store)
+		await _measure("board refresh", game.hud().board.refresh)
+		await _measure("whole picture", game.view.rebuild)
+		await _run_until(game, _last_close(game.airport))
+		await _end_day(game)
+		_close_pages(game)
+		await _measure("back to the building", game._on_night_ready)
+		_close_pages(game)
+		await _measure("new land", game.view.refresh_land)
+	var is_ok: bool = true
+	for moment: String in _worst:
+		is_ok = _judge(moment) and is_ok
+	Save.finish()
+	Save.store.delete_all()
+	get_tree().quit(0 if is_ok else 1)
+
+
+func _judge(moment: String) -> bool:
+	var limit: float = OWN_LIMITS.get(moment, LIMITS.get(moment, INF))
+	var is_ok: bool = _worst[moment] <= limit
+	var verdict: String = "OK" if is_ok else "TOO LONG, %.0f allowed" % limit
+	print("%-22s %7.2f ms at worst, %s" % [moment, _worst[moment], verdict])
+	return is_ok
+
+
+## How long it takes itself, and the longest frame from then on. The first of them is the one in
+## which it happens.
+func _measure(moment: String, call: Callable) -> void:
+	var start: int = Time.get_ticks_usec()
+	call.call()
+	await _note(moment, float(Time.get_ticks_usec() - start) / 1000.0)
+
+
+func _note(moment: String, own: float) -> void:
+	var longest: float = await _quiet(own)
+	print("%-22s %7.2f ms, the longest frame with it %6.2f ms" % [moment, own, longest])
+	var counts: float = longest if LIMITS.has(moment) else own
+	if _worst.get(moment, 0.0) < counts:
+		_worst[moment] = counts
+
+
+## Lets some frames go by and gives the milliseconds of the longest. The first has begun already.
+func _quiet(begun: float = 0.0) -> float:
+	var longest: float = 0.0
+	for frame: int in FRAMES_AFTER:
+		var before: int = Time.get_ticks_usec()
+		await get_tree().process_frame
+		longest = maxf(longest, begun + float(Time.get_ticks_usec() - before) / 1000.0)
+		begun = 0.0
+	return longest
+
+
+## Ahead to a second of the day, without drawing it, and then the frames until all has settled.
+func _run_until(game: Game, seconds: float) -> void:
+	while game.airport.is_day() and game.airport.now() < seconds:
+		game.airport.run(TICKS_AT_ONCE)
+	# Nobody watched what the machines did meanwhile.
+	game.airport.sim.motions()
+	game.view.rebuild()
+	await _quiet()
+
+
+## The day ends within one tick. Nobody knows before which one it is.
+func _end_day(game: Game) -> void:
+	var longest: float = 0.0
+	while game.airport.is_day():
+		var start: int = Time.get_ticks_usec()
+		game.airport.run(1)
+		longest = maxf(longest, float(Time.get_ticks_usec() - start) / 1000.0)
+	game.airport.sim.motions()
+	await _note("day end", longest)
+
+
+func _last_close(airport: Airport) -> float:
+	var last: float = 0.0
+	for flight: Dictionary in airport.flights():
+		last = maxf(last, Fields.number(flight, "close"))
+	return last / Airport.TICKS_PER_SECOND
+
+
+func _close_pages(game: Game) -> void:
+	for page: Node in game.get_node("Layer").get_children():
+		if page is NightScreen or page is ConfirmDialog:
+			UiOverlay.close(page as Control)
+	get_tree().paused = false
