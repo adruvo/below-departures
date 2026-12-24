@@ -32,7 +32,7 @@ Limit: "a few hundred characters", plain text, no links
 No prices, no other games, no links out, no buttons that look like Steam's (same page). `[img]` lines
 name the loops of `store/trailer.py` and one screenshot; upload them in the "About this game" editor
 with an alt text. For the loops: "Hundreds of suitcases move up in their racks below an airport" and
-"Suitcases push off a belt to the side, each at its own diverter".
+"A mixed belt passes a diverter, and only the bags of flight EB turn off to their rack".
 
 ### English
 
