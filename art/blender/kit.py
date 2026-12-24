@@ -323,14 +323,14 @@ def write_paints(paints):
     target.write_text(text, encoding="utf-8", newline="\n")
 
 
-def export(name, models):
-    """Writes the models into assets/models/<name>.glb, one node per model."""
+def export(name, models, folder="assets/models"):
+    """Writes the models into <folder>/<name>.glb, one node per model."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     count = 0
     for model in models:
         thing = model.finish()
         count += len(thing.data.polygons)
-    target = Path(__file__).resolve().parents[2] / "assets" / "models" / f"{name}.glb"
+    target = Path(__file__).resolve().parents[2] / folder / f"{name}.glb"
     target.parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.export_scene.gltf(
         filepath=str(target),
