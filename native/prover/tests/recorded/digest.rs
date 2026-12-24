@@ -108,6 +108,10 @@ impl Digest {
                 at(incident, *cell);
                 at(&name(stage), *cell);
             }
+            Event::Marked { flight: id, end, cell } => {
+                at(flight(content, *id), *cell);
+                at(&name(end), *cell);
+            }
             // The hour of a plane shows in its bags, the rest in the books.
             Event::GateCalled { flight: id, stand: gate } => {
                 at(flight(content, *id), stand(content, *gate));
@@ -117,7 +121,8 @@ impl Digest {
                 at(incident, Cell::default());
                 at(choice, Cell::default());
             }
-            Event::PlaneArrived { .. }
+            Event::Opened { .. }
+            | Event::PlaneArrived { .. }
             | Event::ChuteOpened { .. }
             | Event::ChuteClosed { .. }
             | Event::PlaneLeft { .. }
@@ -207,10 +212,15 @@ impl Digest {
             sum.number(line.open);
             sum.number(line.close);
             sum.number(line.announced);
-            for Arrival { tick, kind, priority, flagged, team, source } in &line.arrivals {
+            for Arrival { tick, kind, priority, flagged, team, marked, source } in &line.arrivals {
                 sum.number(*tick);
                 sum.word(&name(kind));
-                sum.number(u8::from(*priority) | u8::from(*flagged) << 1 | u8::from(*team) << 2);
+                sum.number(
+                    u8::from(*priority)
+                        | u8::from(*flagged) << 1
+                        | u8::from(*team) << 2
+                        | u8::from(*marked) << 3,
+                );
                 sum.cell(content.airport.sources[usize::from(*source)].cell);
             }
         }

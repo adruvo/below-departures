@@ -93,6 +93,9 @@ pub struct Bag {
     /// One of a football team, which all look the same.
     #[serde(default, skip_serializing_if = "is_false")]
     pub team: bool,
+    /// Has a ribbon: somebody asks for this one, see [`crate::incident::Effect::Bring`].
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub marked: bool,
     /// How often an arm pushed it. Only soft bags mind.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub pushes: u8,
@@ -155,6 +158,7 @@ impl Bag {
             born: 0,
             length,
             team: false,
+            marked: false,
             pushes: 0,
             cold: 0,
             harm: None,

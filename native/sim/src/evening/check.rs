@@ -89,7 +89,10 @@ impl Calendar {
             let is_mine = |code: &String| known.iter().any(|one| one.flights.contains(code));
             must(letter.hours.keys().chain(hours).all(is_mine), "hours of somebody else");
             let is_known = |code: &&String| {
-                signed.iter().filter_map(|id| content.contract(id)).any(|one| one.flights.contains(*code))
+                signed
+                    .iter()
+                    .filter_map(|id| content.contract(id))
+                    .any(|one| one.flights.contains(*code))
             };
             must(letter.grown.keys().all(|code| is_known(&code)), "a flight grows before it flies");
             match people.as_slice() {

@@ -135,7 +135,11 @@ impl World {
         let asks = asks.iter().copied().chain(called.map(|contract| contract.id.as_str()));
         let asks: Vec<Flying> = asks
             .filter(|id| !self.books.has_signed(id))
-            .map(|contract| Flying { contract, bags: bags_of(&content, contract), fulfilled: false })
+            .map(|contract| Flying {
+                contract,
+                bags: bags_of(&content, contract),
+                fulfilled: false,
+            })
             .collect();
         let place = diary.played.len();
         let flying = self.flying(&content);
@@ -184,7 +188,8 @@ impl World {
             return Vec::new();
         }
         let mut letters = calendar.evenings.iter().map(|evening| &evening.letter);
-        let letter = letters.find(|letter| letter.contracts.first().is_some_and(|id| id == contract));
+        let letter =
+            letters.find(|letter| letter.contracts.first().is_some_and(|id| id == contract));
         letter.map(|letter| Diary::people(letter, &self.books.memory.flags)).unwrap_or_default()
     }
 
@@ -222,6 +227,7 @@ impl World {
             diary.write_down(contract, true);
         }
         self.schedule(contract);
+        self.go_on_with_stories();
         self.deal_gates();
         self.events.push(Event::ContractSigned { contract: contract.to_owned() });
     }

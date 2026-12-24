@@ -78,6 +78,11 @@ pub struct Flying<'a> {
 }
 
 impl Diary {
+    /// Whether this card is on the table or was.
+    pub fn has_seen(&self, card: &str) -> bool {
+        self.played.iter().chain(&self.tonight).any(|played| played.card == card)
+    }
+
     /// `wants_news`: the player asked for the next card in spite of a bad day. `is_open` says of a contract
     /// that it was never on target.
     pub fn tonight<'a>(

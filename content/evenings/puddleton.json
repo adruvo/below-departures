@@ -52,11 +52,11 @@
   ],
   "reserve": [
     {
-      "id": "wet_paint", "headline": "rule", "hands": ["reroute"], "minutes": 14,
+      "id": "wet_paint", "headline": "rule", "hands": ["reroute"], "beside": ["miss_okoros_class"], "minutes": 14,
       "day": {"tape": [[10, 3, 2, 3], [30, 3, 2, 3]]}
     },
     {
-      "id": "twins", "headline": "guest", "hands": ["pairs"], "minutes": 15,
+      "id": "twins", "headline": "guest", "hands": ["pairs"], "beside": ["miss_okoros_class"], "minutes": 15,
       "guests": [
         {
           "code": "TI", "number": "TI 2", "to": "Twin Peaks", "color": "2fb36b", "symbol": 9, "airline": "grey_goose",

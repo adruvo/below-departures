@@ -77,6 +77,7 @@ impl Save {
             }
             Effect::Crowd { at, bags, .. } => is_in_day(at) && bags <= LARGEST_CROWD,
             Effect::OtherGate { .. }
+            | Effect::Bring { .. }
             | Effect::Money { .. }
             | Effect::Stamps { .. }
             | Effect::Flag { .. } => true,

@@ -18,6 +18,7 @@ mod previews;
 mod scenarios;
 mod share;
 mod signals;
+mod stories;
 mod table;
 mod trouble;
 mod wishes;

@@ -11,8 +11,8 @@ use sim::part::{PartKind, PartSpec};
 use sim::report::Report;
 use sim::world::{Time, World};
 
-use crate::{calendar, drafts};
 use crate::machine::Idea;
+use crate::{calendar, drafts};
 
 /// What a player has in mind when they build.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

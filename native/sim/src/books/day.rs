@@ -76,6 +76,9 @@ impl Books {
             goal_is_new,
             damages: today.damages,
             tip: None,
+            opened: today.opened,
+            ribbons: today.ribbons,
+            found: Vec::new(),
         };
         self.report = Some(report.clone());
         self.day += 1;

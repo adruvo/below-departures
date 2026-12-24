@@ -91,8 +91,9 @@ impl World {
             return Err(ShareError::Impossible);
         }
         let shared = shared.at_home(&content);
-        let Shared::Airport { parcels, works, livery, contracts, parts, gates, tomorrow, eve, .. } =
-            shared
+        let Shared::Airport {
+            parcels, works, livery, contracts, parts, gates, tomorrow, eve, ..
+        } = shared
         else {
             return Err(ShareError::Impossible);
         };

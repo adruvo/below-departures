@@ -155,6 +155,9 @@ pub struct Evening {
     /// Planes that come for this one day.
     #[serde(default)]
     pub guests: Vec<FlightDef>,
+    /// Cards with a wish that was tried on a day like this one. For the reserve, see [`Calendar::deal`].
+    #[serde(default)]
+    pub beside: Vec<String>,
     /// What happens on the day after it, by the names of `content/incidents.json`.
     #[serde(default)]
     pub incidents: Vec<String>,

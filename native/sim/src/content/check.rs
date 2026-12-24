@@ -159,6 +159,11 @@ impl Content {
 
     fn check_contracts(&self, problems: &mut Vec<String>) {
         let mut taken = BTreeSet::new();
+        for (id, keepsake) in
+            self.keepsakes.iter().filter(|(_, one)| one.airport == self.airport.id)
+        {
+            problems.extend(keepsake.deed.problem(self).map(|why| format!("keepsake {id}: {why}")));
+        }
         for contract in &self.airport.contracts {
             for code in &contract.flights {
                 if self.flight_id(code).is_none() || !taken.insert(code) {

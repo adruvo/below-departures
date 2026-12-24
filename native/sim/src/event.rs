@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use crate::bag::BagKind;
 use crate::cause::Verdict;
 use crate::grid::Cell;
-use crate::incident::Effect;
+use crate::incident::{Effect, End};
 
 /// Why a bag did not reach its plane.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
@@ -76,6 +76,16 @@ pub enum Event {
         serial: u32,
         cell: Cell,
         ticks: u32,
+    },
+    /// The second look opens a bag.
+    Opened {
+        cell: Cell,
+    },
+    /// The bag with the ribbon has left the hall.
+    Marked {
+        flight: u8,
+        end: End,
+        cell: Cell,
     },
     Lost {
         flight: u8,

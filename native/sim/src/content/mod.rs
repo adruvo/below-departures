@@ -19,6 +19,7 @@ use crate::content::stories::{Stories, steps_at};
 use crate::evening::Calendar;
 use crate::grid::{Area, Cell, Dir};
 use crate::incident::{EffectDef, IncidentDef, Troubles};
+use crate::keepsake::Keepsakes;
 use crate::part::{PartKind, PartSpec};
 use crate::scenario::{Play, Scenario};
 use crate::share::checksum;
@@ -285,6 +286,7 @@ pub struct Content {
     pub play: Play,
     /// The evenings of a career, where they are written down.
     pub calendar: Option<Arc<Calendar>>,
+    pub keepsakes: Arc<Keepsakes>,
     revision: u32,
 }
 
@@ -315,6 +317,7 @@ impl Content {
             scenarios,
             airport: serde_json::from_value(airport).map_err(|error| format!("{file}: {error}"))?,
             calendar: None,
+            keepsakes: Arc::new(parse("keepsakes.json", text("keepsakes.json"))?),
             revision: 0,
         };
         let stories: Stories = parse("stories.json", text("stories.json"))?;

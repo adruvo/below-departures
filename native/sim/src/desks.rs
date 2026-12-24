@@ -56,6 +56,7 @@ impl World {
                     priority: arrival.priority,
                     flagged: arrival.flagged,
                     team: arrival.team,
+                    marked: arrival.marked,
                     born: now,
                     screening: if is_transfer { Screening::Cleared } else { Screening::Unscreened },
                     trace: self.wishes.trace(id as u8),

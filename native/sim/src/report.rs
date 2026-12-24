@@ -9,6 +9,7 @@ use crate::cause::Damage;
 use crate::event::Loss;
 use crate::flight::Flights;
 use crate::grid::Cell;
+use crate::incident::End;
 use crate::tip::Tip;
 use crate::wish::WishReport;
 
@@ -32,6 +33,11 @@ pub struct Tally {
     /// When the player last changed the hall today.
     #[serde(default)]
     pub changed: Option<u32>,
+    /// Bags the second look has opened.
+    #[serde(default)]
+    pub opened: u32,
+    #[serde(default)]
+    pub ribbons: Vec<Ribbon>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -92,6 +98,23 @@ pub struct Report {
     /// The one thing worth improving, see [`Tip`].
     #[serde(default)]
     pub tip: Option<Tip>,
+    /// Bags the second look has opened.
+    #[serde(default)]
+    pub opened: u32,
+    /// Bags with a ribbon and where they ended.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub ribbons: Vec<Ribbon>,
+    /// What came to light on this day, see [`crate::keepsake`].
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub found: Vec<String>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Ribbon {
+    /// The incident that brought it.
+    pub by: String,
+    pub end: End,
 }
 
 pub fn flight_reports(flights: &Flights) -> Vec<FlightReport> {

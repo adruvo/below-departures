@@ -20,6 +20,9 @@ pub struct When {
     /// Incidents and steps of stories that have happened, here or at an airport before.
     #[serde(default)]
     pub seen: Vec<String>,
+    /// This card of the calendar is on the table or was, see [`crate::evening::Calendar`].
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub card: Option<String>,
     #[serde(default)]
     pub flags: Vec<String>,
     /// Not when one of these is set.
@@ -34,6 +37,10 @@ impl When {
             && self.after.iter().all(|contract| books.has_fulfilled(contract))
             && self.pleased.iter().all(|contract| books.pleased.contains(contract))
             && self.seen.iter().all(|id| memory.seen.contains(id))
+            && self
+                .card
+                .as_ref()
+                .is_none_or(|card| books.diary.as_ref().is_some_and(|diary| diary.has_seen(card)))
             && self.flags.iter().all(|flag| memory.flags.contains(flag))
             && !self.unless.iter().any(|flag| memory.flags.contains(flag))
     }

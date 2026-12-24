@@ -1,1 +1,193 @@
-{}
+{
+  "quill": {
+    "first": {
+      "airport": "puddleton",
+      "when": {
+        "card": "yellow_circle"
+      },
+      "effects": [
+        {
+          "do": "bring",
+          "flight": "GG",
+          "bag": "trolley"
+        }
+      ]
+    },
+    "postcard": {
+      "airport": "puddleton",
+      "when": {
+        "card": "flamingo",
+        "flags": [
+          "quill_first_home"
+        ]
+      },
+      "asks": {
+        "choices": [
+          {
+            "id": "keep"
+          }
+        ]
+      }
+    },
+    "postcard_late": {
+      "airport": "puddleton",
+      "when": {
+        "card": "flamingo",
+        "flags": [
+          "quill_first_missed"
+        ]
+      },
+      "asks": {
+        "choices": [
+          {
+            "id": "keep"
+          }
+        ]
+      }
+    },
+    "again": {
+      "airport": "alpine_halt",
+      "when": {
+        "card": "nobody_flies_unseen"
+      },
+      "effects": [
+        {
+          "do": "bring",
+          "flight": "CH",
+          "bag": "trolley"
+        }
+      ]
+    }
+  },
+  "violin": {
+    "left": {
+      "airport": "puddleton",
+      "when": {
+        "after": [
+          "brass_band"
+        ]
+      },
+      "asks": {
+        "choices": [
+          {
+            "id": "shelf",
+            "effects": [
+              {
+                "do": "flag",
+                "flag": "violin_on_shelf"
+              }
+            ]
+          },
+          {
+            "id": "band",
+            "effects": [
+              {
+                "do": "flag",
+                "flag": "violin_on_shelf"
+              },
+              {
+                "do": "flag",
+                "flag": "violin_asked"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "class": {
+    "card": {
+      "airport": "alpine_halt",
+      "when": {
+        "card": "skis_first",
+        "flags": [
+          "class_saw_the_bags"
+        ]
+      },
+      "asks": {
+        "choices": [
+          {
+            "id": "hang"
+          }
+        ]
+      }
+    },
+    "card_blind": {
+      "airport": "alpine_halt",
+      "when": {
+        "card": "skis_first",
+        "unless": [
+          "class_saw_the_bags"
+        ]
+      },
+      "asks": {
+        "choices": [
+          {
+            "id": "hang"
+          }
+        ]
+      }
+    }
+  },
+  "harold": {
+    "stays": {
+      "airport": "puddleton",
+      "when": {
+        "card": "goose_not_flying"
+      },
+      "effects": [
+        {
+          "do": "bring",
+          "flight": "GF",
+          "bag": "pet_crate"
+        }
+      ]
+    },
+    "works": {
+      "airport": "alpine_halt",
+      "when": {
+        "card": "forty_dogs"
+      },
+      "asks": {
+        "choices": [
+          {
+            "id": "stamps",
+            "effects": [
+              {
+                "do": "stamps",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "id": "till",
+            "effects": [
+              {
+                "do": "money",
+                "amount": 150
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "grey": {
+    "kept": {
+      "airport": "alpine_halt",
+      "when": {
+        "card": "before_the_avalanche",
+        "after": [
+          "last_lift"
+        ]
+      },
+      "asks": {
+        "choices": [
+          {
+            "id": "sign"
+          }
+        ]
+      }
+    }
+  }
+}

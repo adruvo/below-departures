@@ -177,7 +177,8 @@ impl Layout {
             return false;
         }
         let rests = |part: &Part| {
-            self.rests.contains(&part.spec.kind) || part.spec.cells().any(|cell| self.is_taped(cell))
+            self.rests.contains(&part.spec.kind)
+                || part.spec.cells().any(|cell| self.is_taped(cell))
         };
         self.part_at(cell).is_some_and(rests)
     }

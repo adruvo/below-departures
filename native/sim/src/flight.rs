@@ -21,6 +21,8 @@ pub struct Arrival {
     pub flagged: bool,
     /// Belongs to a football team.
     pub team: bool,
+    /// The one bag with a ribbon.
+    pub marked: bool,
     /// The opening it comes down at: the hall of its flight, or a hatch of the apron.
     pub source: u8,
 }
@@ -254,6 +256,7 @@ fn arrivals(content: &Content, id: u8, seed: u64, books: &Books) -> Vec<Arrival>
                 priority: rng.percent(def.priority),
                 flagged: security && (rng.percent(FLAGGED_PERCENT) || nature == Nature::Sealed),
                 team: false,
+                marked: false,
                 source: def.source,
             }
         })
@@ -266,6 +269,7 @@ fn arrivals(content: &Content, id: u8, seed: u64, books: &Books) -> Vec<Arrival>
             priority: true,
             flagged: false,
             team: false,
+            marked: false,
             source: transfer.source,
         }));
     }

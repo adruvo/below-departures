@@ -107,13 +107,18 @@ fn the_calendars_ask_for_what_was_tried() {
     for airport in ["puddleton", "alpine_halt"] {
         let calendar = content(airport).calendar.expect("it has a calendar");
         let mut wishes = 0;
-        for letter in calendar.evenings.iter().map(|evening| &evening.letter) {
+        let plain = calendar.evenings.iter().map(|evening| (&evening.letter, None));
+        let surprises = calendar.reserve.iter().flat_map(|card| {
+            let letters = card.beside.iter().filter_map(|id| calendar.card(id));
+            letters.map(|evening| (&evening.letter, Some(&card.id)))
+        });
+        for (letter, surprise) in plain.chain(surprises) {
             for (contract, wish, hours) in asked(letter) {
                 wishes += 1;
                 let same = |case: &&Case| {
                     let is_it = (&case.airport[..], &case.contract, &case.wish)
                         == (airport, contract, wish);
-                    is_it && case.hours == hours
+                    is_it && case.hours == hours && case.surprise.as_ref() == surprise
                 };
                 assert!(cases.iter().find(same).is_some(), "{contract}: {wish:?} was never tried");
             }

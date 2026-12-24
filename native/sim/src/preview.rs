@@ -20,6 +20,7 @@ pub struct Passer {
     pub flight: u8,
     pub read: bool,
     priority: bool,
+    marked: bool,
     screening: Screening,
     is_early: bool,
     is_late: bool,
@@ -33,6 +34,7 @@ impl Passer {
             flight: bag.flight,
             read: bag.read,
             priority: bag.priority,
+            marked: bag.marked,
             screening: bag.screening,
             is_early: flights.is_early(bag.flight),
             is_late: flights.is_late(bag.flight),
@@ -60,6 +62,10 @@ impl Traits for Passer {
 
     fn screening(&self) -> Screening {
         self.screening
+    }
+
+    fn is_marked(&self) -> bool {
+        self.marked
     }
 
     fn is_early(&self, _flights: &Flights) -> bool {
@@ -133,6 +139,7 @@ impl World {
                     flight: id,
                     read: true,
                     priority: arrival.priority,
+                    marked: arrival.marked,
                     screening: Screening::Unscreened,
                     is_early: false,
                     is_late: false,

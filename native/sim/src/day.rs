@@ -117,9 +117,7 @@ impl World {
         }
         let first_new = self.events.len();
         self.report_gone();
-        for event in &self.events[first_new..] {
-            self.books.digest(&self.content, event, self.flights.now);
-        }
+        self.digest_events(first_new);
     }
 
     /// Where every bag is right now.
@@ -159,6 +157,10 @@ impl World {
         }
         for (contract, _) in wishes.iter().filter(|(_, wish)| wish.outcome == Outcome::Kept) {
             self.please(contract);
+        }
+        let found = self.find_keepsakes(&report, &wishes);
+        if let Some(report) = &mut self.books.report {
+            report.found = found;
         }
         self.grow(&report);
         self.write_diary(&report);

@@ -28,6 +28,7 @@ pub mod heat;
 pub mod history;
 pub mod incident;
 pub mod jam;
+pub mod keepsake;
 pub mod layout;
 pub mod line;
 pub mod network;

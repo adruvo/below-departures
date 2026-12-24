@@ -212,9 +212,9 @@ impl Refs for Active {
                 see(Ref::Flight(flight)) && see(Ref::Stand(from)) && see(Ref::Stand(to))
             }
             Effect::CloseDesks { hall, .. } => see(Ref::Hall(hall)),
-            Effect::Crowd { flight, .. } | Effect::Later { flight: Some(flight), .. } => {
-                see(Ref::Flight(flight))
-            }
+            Effect::Crowd { flight, .. }
+            | Effect::Bring { flight, .. }
+            | Effect::Later { flight: Some(flight), .. } => see(Ref::Flight(flight)),
             Effect::StopBelt { cell: belt, .. } => {
                 if belt.as_mut().is_some_and(|cell| !see(Ref::Cell(*cell))) {
                     *belt = None;

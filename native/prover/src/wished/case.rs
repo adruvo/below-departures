@@ -28,6 +28,9 @@ pub struct Case {
     pub before: Vec<String>,
     #[serde(default)]
     pub hours: BTreeMap<String, Hours>,
+    /// The card of the reserve that is on the table instead of its own.
+    #[serde(default)]
+    pub surprise: Option<String>,
 }
 
 /// Plans of the bots that bring a contract to its target, and those of them that miss its wish.
@@ -52,7 +55,9 @@ impl Case {
     /// The name of this wish among all of them, for a file.
     pub fn name(&self) -> String {
         let wish = serde_json::to_value(&self.wish).unwrap_or_default();
-        format!("{}_{}_{}", self.evening, self.contract, wish["kind"].as_str().unwrap_or_default())
+        let wish = wish["kind"].as_str().unwrap_or_default();
+        let surprise = self.surprise.iter().map(|card| format!("_{card}")).collect::<String>();
+        format!("{}_{}_{wish}{surprise}", self.evening, self.contract)
     }
 
     /// Reads a file of cases. `content` gives an airport by its name.
@@ -95,6 +100,12 @@ impl Case {
         let flights =
             airport.flights.iter_mut().filter(|flight| mine.flights.contains(&flight.code));
         flights.for_each(|flight| flight.announce = None);
+        if let Some(id) = &self.surprise {
+            let calendar = content.calendar.clone().ok_or("no calendar")?;
+            let card = calendar.card(id).ok_or_else(|| format!("no card is called {id}"))?;
+            card.day.write_into(&mut content);
+            content.airport.guests = card.guests.iter().map(|one| one.code.clone()).collect();
+        }
         let problems = content.check_evening(&content.airport.signed);
         if problems.is_empty() { Ok(content) } else { Err(problems.join("\n")) }
     }

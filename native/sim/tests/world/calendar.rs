@@ -20,7 +20,7 @@ fn career(airport: &str) -> (Arc<Content>, World) {
     (content, world)
 }
 
-fn day(world: &mut World) {
+pub fn day(world: &mut World) {
     world.apply(Command::OpenDay).unwrap();
     while world.time == Time::Day {
         world.step();
@@ -34,7 +34,7 @@ fn card(world: &World) -> String {
 
 /// The evening on which `card` is on the table, for somebody who has played those before it in the order of
 /// the file.
-fn evening_of(airport: &str, wanted: &str) -> (Arc<Content>, World) {
+pub fn evening_of(airport: &str, wanted: &str) -> (Arc<Content>, World) {
     let content = Arc::new(content(airport));
     let calendar = content.calendar.clone().unwrap();
     for seed in 0..400 {
@@ -103,7 +103,8 @@ fn one_of_two_people_gets_the_slot() {
     let (content, mut world) = evening_of("puddleton", "one_slot_two_people");
     let people = world.people_for("tea_time").iter().map(|one| one.id.clone()).collect::<Vec<_>>();
     assert_eq!(people, ["royal_teacup", "bruno"]);
-    let sign = |person: &str| Command::SignFor { contract: "tea_time".into(), person: person.into() };
+    let sign =
+        |person: &str| Command::SignFor { contract: "tea_time".into(), person: person.into() };
     assert_eq!(world.apply(sign("nobody")), Err(CommandError::NotOffered));
     world.apply(sign("bruno")).unwrap();
     let wish = |world: &World| world.content.contract("tea_time").unwrap().wish.clone();

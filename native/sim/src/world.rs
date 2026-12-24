@@ -10,20 +10,21 @@ use crate::books::Books;
 use crate::cause::{Gone, Holdups, Knowledge};
 use crate::command::{Command, CommandError};
 use crate::content::Content;
-use crate::event::{Event, Motion};
+use crate::event::{Event, Loss, Motion};
 use crate::flight::{Flights, Phase};
 use crate::flow::Flow;
 use crate::fuse::Fuse;
 use crate::heat::Heat;
 use crate::history::{Direction, History};
-use crate::incident::{Active, Incident};
+use crate::incident::{Active, Effect, End, Incident};
+use crate::keepsake;
 use crate::layout::Layout;
 use crate::line::LineId;
 use crate::network::{Loose, Network};
 use crate::part::{Config, PartId, PartKind, PartSpec};
 use crate::preview::Passers;
 use crate::replay::Logged;
-use crate::report::Report;
+use crate::report::{Report, Ribbon};
 use crate::save::Settled;
 use crate::wish::Wishes;
 
@@ -173,6 +174,7 @@ impl World {
                 if is_asked { Ok(()) } else { Err(CommandError::NotOffered) }
             }
             Command::HearNews => self.check_news(),
+            Command::GiveBack { keepsake } => self.check_give_back(keepsake),
             Command::Unlock { group } => {
                 self.books.clone().unlock(&self.content, self.seed, *group)
             }
@@ -223,6 +225,9 @@ impl World {
             Command::SignFor { contract, person } => self.sign(contract, Some(person)),
             Command::Refuse { contract } => self.refuse(contract),
             Command::HearNews => self.hear_news(),
+            Command::GiveBack { keepsake } => {
+                self.books.memory.flags.insert(keepsake::returned(keepsake));
+            }
             Command::Unlock { group } => {
                 // Checked before; an error here would only mean the stamp was not spent.
                 let _ = self.books.unlock(&self.content, self.seed, *group);
@@ -308,13 +313,24 @@ impl World {
         if self.content.airport.cold {
             self.watch_animals();
         }
-        for event in &self.events[first_new..] {
-            self.books.digest(&self.content, event, self.flights.now);
-        }
+        self.digest_events(first_new);
         self.clock += 1;
         self.flights.now += 1;
         if self.is_day_over() {
             self.close_day();
+        }
+    }
+
+    /// What happened goes into the books, from the event at this place on.
+    pub(crate) fn digest_events(&mut self, first_new: usize) {
+        for event in &self.events[first_new..] {
+            self.books.digest(&self.content, event, self.flights.now);
+            let Event::Marked { flight, end, .. } = *event else { continue };
+            let brought = |active: &&Active| matches!(active.effect, Effect::Bring { flight: theirs, .. } if theirs == flight);
+            if let Some(active) = self.effects.iter().find(brought) {
+                self.books.memory.flags.insert(end.flag(&active.by));
+                self.books.today.ribbons.push(Ribbon { by: active.by.clone(), end });
+            }
         }
     }
 
@@ -324,6 +340,10 @@ impl World {
             let why = self.judge_loss(&gone);
             self.wishes.lose(&gone.bag, &self.flights);
             let Gone { bag, reason, cell } = gone;
+            if bag.marked {
+                let end = if reason == Loss::GivenUp { End::Kept } else { End::Missed };
+                self.events.push(Event::Marked { flight: bag.flight, end, cell });
+            }
             self.events.push(Event::Lost { flight: bag.flight, reason, cell, why });
         }
     }

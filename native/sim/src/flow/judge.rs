@@ -2,7 +2,7 @@
 
 use super::{Flow, Verdict, WAYS_IN};
 use crate::bag::{Bag, BagId, Nature, Screening};
-use crate::event::{Loss, Motion, MotionKind};
+use crate::event::{Event, Loss, Motion, MotionKind};
 use crate::line::{LineEnd, LineId, NO_LINE};
 use crate::node::{
     CARRY_OFF_TICKS, LIFT_TICKS, OPENING_TICKS, SCAN_TICKS, SECOND_LOOK_TICKS, SOFT_PUSHES,
@@ -301,6 +301,7 @@ impl Flow<'_> {
             self.note(part, MotionKind::SecondLook);
         } else if opened && wait == SECOND_LOOK_TICKS {
             self.note(part, MotionKind::Opened);
+            self.events.push(Event::Opened { cell: self.layout.part(part).spec.cell });
         }
         let needed = SECOND_LOOK_TICKS + if opened { OPENING_TICKS } else { 0 };
         if !self.works(part, needed) || !self.is_clear(part) {

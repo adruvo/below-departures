@@ -41,6 +41,10 @@ pub enum Command {
     },
     /// After a bad day nobody brings news, unless somebody asks for them.
     HearNews,
+    /// Somebody gets back what lay on the shelf, see [`crate::keepsake`].
+    GiveBack {
+        keepsake: String,
+    },
     /// Spends a stamp on one of the offered groups of parts.
     Unlock {
         group: usize,
@@ -96,6 +100,7 @@ pub enum OrderKind {
     SignFor,
     Refuse,
     HearNews,
+    GiveBack,
     Unlock,
     BuyParcel,
     Build,
@@ -121,6 +126,7 @@ impl Command {
             Command::SignFor { .. } => OrderKind::SignFor,
             Command::Refuse { .. } => OrderKind::Refuse,
             Command::HearNews => OrderKind::HearNews,
+            Command::GiveBack { .. } => OrderKind::GiveBack,
             Command::Unlock { .. } => OrderKind::Unlock,
             Command::BuyParcel { .. } => OrderKind::BuyParcel,
             Command::Build { .. } => OrderKind::Build,

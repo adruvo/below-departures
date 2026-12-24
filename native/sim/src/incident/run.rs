@@ -160,7 +160,9 @@ impl World {
             Effect::OtherGate { to, .. } => Some(airport.stands[usize::from(*to)].cell),
             Effect::StopBelt { cell, .. } => *cell,
             Effect::CloseDesks { hall: closed, .. } => Some(hall(*closed)),
-            Effect::Crowd { flight, .. } => Some(hall(self.flights.get(*flight).source)),
+            Effect::Crowd { flight, .. } | Effect::Bring { flight, .. } => {
+                Some(hall(self.flights.get(*flight).source))
+            }
             _ => None,
         }
     }
@@ -170,9 +172,9 @@ impl World {
         match effect {
             // Planes stay late for the whole day.
             Effect::Later { flight: None, .. } => false,
-            Effect::Later { flight: Some(flight), .. } | Effect::OtherGate { flight, .. } => {
-                now >= self.flights.get(*flight).close
-            }
+            Effect::Later { flight: Some(flight), .. }
+            | Effect::OtherGate { flight, .. }
+            | Effect::Bring { flight, .. } => now >= self.flights.get(*flight).close,
             // The night before nobody knows yet which belt it will be.
             Effect::StopBelt { cell, .. } => now > 0 && cell.is_none(),
             Effect::CloseDesks { until, .. } => now >= *until,
@@ -222,7 +224,11 @@ impl World {
                 LineEnd::Node(part) => Some(self.layout.part(part).spec.cell),
                 _ => None,
             };
-            line.lanes.iter().map(|lane| lane.cell).chain(end).find(|cell| self.layout.is_still(*cell))
+            line.lanes
+                .iter()
+                .map(|lane| lane.cell)
+                .chain(end)
+                .find(|cell| self.layout.is_still(*cell))
         };
         self.network.iter().filter_map(|(id, line)| Some((id, still(line)?))).collect()
     }

@@ -115,6 +115,7 @@ impl SimWorld {
     fn wishes(&self) -> Array<Variant> {
         let world = self.world();
         let all = world.wishes.iter().zip(world.wish_progress());
-        all.map(|(watched, progress)| to_variant(&WishNow { wish: &watched.wish, progress })).collect()
+        all.map(|(watched, progress)| to_variant(&WishNow { wish: &watched.wish, progress }))
+            .collect()
     }
 }

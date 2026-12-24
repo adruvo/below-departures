@@ -9,6 +9,7 @@ use crate::event::{Event, Loss, Motion, MotionKind};
 use crate::flight::Flights;
 use crate::grid::Cell;
 use crate::heat::Heat;
+use crate::incident::End;
 use crate::layout::Layout;
 use crate::line::{Item, LineEnd, LineId};
 use crate::network::{Network, targets};
@@ -235,6 +236,9 @@ impl Flow<'_> {
                 let (flight, kind, serial) = (bag.flight, bag.kind, bag.serial);
                 self.events.push(Event::Delivered { flight, bag: kind, serial, cell, ticks });
                 self.motions.push(Motion { cell, what: MotionKind::Loaded });
+                if bag.marked {
+                    self.events.push(Event::Marked { flight, end: End::Home, cell });
+                }
                 self.saw_boarding(&bag, cell);
             }
             Err(reason) => {

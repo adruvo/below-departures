@@ -34,6 +34,8 @@ pub enum Condition {
     Status {
         status: Status,
     },
+    /// The one with the ribbon.
+    Marked,
     /// The door of its flight closes in less than this many seconds.
     TimeLeft {
         seconds: u32,
@@ -79,6 +81,7 @@ pub trait Traits {
     fn is_read(&self) -> bool;
     fn has_priority(&self) -> bool;
     fn screening(&self) -> Screening;
+    fn is_marked(&self) -> bool;
 
     fn is_early(&self, flights: &Flights) -> bool {
         flights.is_early(self.flight())
@@ -113,6 +116,10 @@ impl Traits for Bag {
     fn screening(&self) -> Screening {
         self.screening
     }
+
+    fn is_marked(&self) -> bool {
+        self.marked
+    }
 }
 
 impl Rule {
@@ -145,6 +152,7 @@ impl Rule {
             Condition::None => return false,
             Condition::Kind { kind } => bag.kind() == *kind,
             Condition::Status { status } => status_of(*status, bag, flights),
+            Condition::Marked => bag.is_marked(),
             // An unread bag has no known flight: it neither matches nor counts as an exception.
             _ if !bag.is_read() => return false,
             // A bag that missed its plane has no business at the gate any more.

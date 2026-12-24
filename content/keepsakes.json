@@ -1,0 +1,14 @@
+{
+  "sandwich": {"airport": "puddleton", "card": "miss_okoros_class", "deed": {"do": "clean_day", "contract": "school_trip"}},
+  "left_shoe": {"airport": "puddleton", "card": "three_hours_early", "deed": {"do": "lay", "area": [13, 9, 1, 3]}, "owner": "dune_gate"},
+  "second_trophy": {"airport": "puddleton", "card": "two_planes_one_minute", "deed": {"do": "meet", "contract": "swim_club"}, "owner": "puddleton"},
+  "santa_letter": {"airport": "puddleton", "card": "goose_not_flying", "deed": {"do": "lose_none", "contract": "evening_mail"}, "owner": "aurora_north"},
+  "page_one": {"airport": "puddleton", "card": "one_slot_two_people", "deed": {"do": "lay", "area": [27, 9, 1, 3]}},
+  "flamingo_tired": {"airport": "puddleton", "card": "flamingo", "deed": {"do": "goal"}},
+  "jar_of_snow": {"airport": "alpine_halt", "card": "nobody_flies_unseen", "deed": {"do": "clean_day", "contract": "first_snow"}},
+  "single_ski": {"airport": "alpine_halt", "card": "smoke_below", "deed": {"do": "meet", "contract": "ski_school"}, "owner": "alpine_halt"},
+  "cow_bell": {"airport": "alpine_halt", "card": "cheese_or_rescue", "deed": {"do": "open", "bags": 10}},
+  "slope_map": {"airport": "alpine_halt", "card": "red_tape", "deed": {"do": "clear_tape"}},
+  "forty_mittens": {"airport": "alpine_halt", "card": "forty_dogs", "deed": {"do": "please", "contract": "husky_express"}},
+  "page_two": {"airport": "alpine_halt", "card": "skis_first", "deed": {"do": "lay", "area": [32, 1, 2, 2]}}
+}

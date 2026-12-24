@@ -58,6 +58,7 @@ impl Books {
                 self.today.fines += paid;
                 self.money -= paid;
             }
+            Event::Opened { .. } => self.today.opened += 1,
             _ => {}
         }
     }

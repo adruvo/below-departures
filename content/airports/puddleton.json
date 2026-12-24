@@ -69,7 +69,7 @@
   "contracts": [
     {"id": "first_light", "airline": "puddle_hopper", "flights": ["PH", "GG"], "day": 1, "target": 85, "reward": 150, "stamps": 1},
     {"id": "mail_run", "airline": "parcel_pigeon", "flights": ["PP"], "day": 2, "target": 88, "reward": 140, "stamps": 1},
-    {"id": "school_trip", "airline": "puddle_hopper", "flights": ["ST"], "day": 2, "target": 88, "reward": 180, "stamps": 1},
+    {"id": "school_trip", "thanks": [{"do": "flag", "flag": "class_saw_the_bags"}], "airline": "puddle_hopper", "flights": ["ST"], "day": 2, "target": 88, "reward": 180, "stamps": 1},
     {"id": "tea_time", "airline": "royal_teacup", "flights": ["RT"], "day": 4, "target": 92, "reward": 180, "stamps": 1},
     {"id": "brass_band", "airline": "grey_goose", "flights": ["BB"], "day": 2, "target": 88, "reward": 200, "stamps": 1},
     {"id": "early_birds", "airline": "lumen_lines", "flights": ["EB"], "day": 4, "target": 90, "reward": 220, "stamps": 1},

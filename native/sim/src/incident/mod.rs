@@ -24,7 +24,7 @@ use serde::{Deserialize, Serialize};
 use crate::rng::Rng;
 use crate::world::{Time, World};
 
-pub use effect::{Active, Effect, EffectDef};
+pub use effect::{Active, Effect, EffectDef, End};
 pub use question::{Choice, Question, Ring, SILENCE, Target};
 pub use when::When;
 
@@ -111,6 +111,18 @@ impl World {
         for (at, (id, _)) in due.enumerate() {
             let parts = [10, u64::from(self.books.day), at as u64];
             self.announce_incident(&id, &mut Rng::stream(self.seed, &parts));
+        }
+    }
+
+    /// Somebody has signed: a step of a story that waited for one of these flights happens after all.
+    pub(crate) fn go_on_with_stories(&mut self) {
+        let has_stories = self.content.play.rules.stories && self.books.diary.is_some();
+        for (id, _) in if has_stories { self.due() } else { Vec::new() } {
+            let is_new = self.incident(&id).is_none();
+            let parts = [10, u64::from(self.books.day), MOST_A_DAY as u64];
+            if is_new && self.announce_incident(&id, &mut Rng::stream(self.seed, &parts)) {
+                self.schedule_all();
+            }
         }
     }
 

@@ -45,11 +45,16 @@ impl Calendar {
                 (0..hand.len()).filter(|at| !hand[*at].card.pinned).collect();
             rng.shuffle(&mut reserve);
             rng.shuffle(&mut free);
-            // Nobody has tried a wish on a day with a surprise of its own.
-            let plain = free.iter().filter(|at| hand[**at].letter.wishes.is_empty());
-            let places: Vec<usize> = plain.copied().collect();
-            for (card, at) in reserve.iter().zip(&places).take(guests) {
-                hand[*at].card = card;
+            let mut places = free.clone();
+            for card in reserve.iter().take(guests) {
+                // A wish that nobody has tried on such a day may be out of reach.
+                let is_tried = |at: &usize| {
+                    let Dealt { card: other, letter } = hand[*at];
+                    letter.wishes.is_empty() || card.beside.contains(&other.id)
+                };
+                if let Some(at) = places.iter().position(is_tried) {
+                    hand[places.remove(at)].card = card;
+                }
             }
             let mut loose: Vec<Dealt> = free.iter().map(|at| hand[*at]).collect();
             rng.shuffle(&mut loose);

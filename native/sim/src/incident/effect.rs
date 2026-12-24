@@ -51,6 +51,11 @@ pub enum EffectDef {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         flight: Option<u8>,
     },
+    /// The last bag of a flight has a ribbon. What becomes of it is remembered, see [`End`].
+    Bring {
+        flight: u8,
+        bag: BagKind,
+    },
     /// Paid by somebody, or by the player when it is less than nothing.
     Money {
         amount: i32,
@@ -62,6 +67,31 @@ pub enum EffectDef {
     Flag {
         flag: String,
     },
+}
+
+/// Where the bag with the ribbon ended. The airport remembers it as the name of the incident and this.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum End {
+    /// In its plane.
+    Home,
+    /// In the lost and found before the door closed.
+    Kept,
+    Missed,
+}
+
+impl End {
+    pub const ALL: [Self; 3] = [End::Home, End::Kept, End::Missed];
+
+    /// The flag for a bag that `incident` brought.
+    pub fn flag(self, incident: &str) -> String {
+        let end = match self {
+            End::Home => "home",
+            End::Kept => "kept",
+            End::Missed => "missed",
+        };
+        format!("{incident}_{end}")
+    }
 }
 
 /// The same with whom and when. Times are ticks of the day.
@@ -95,6 +125,10 @@ pub enum Effect {
         at: u32,
         bags: u32,
     },
+    Bring {
+        flight: u8,
+        bag: BagKind,
+    },
     Money {
         amount: i32,
     },
@@ -121,7 +155,9 @@ impl Effect {
     /// The one flight it is about, if it is about one.
     pub(crate) fn flight(&self) -> Option<u8> {
         match self {
-            Effect::OtherGate { flight, .. } | Effect::Crowd { flight, .. } => Some(*flight),
+            Effect::OtherGate { flight, .. }
+            | Effect::Crowd { flight, .. }
+            | Effect::Bring { flight, .. } => Some(*flight),
             Effect::Later { flight, .. } => *flight,
             _ => None,
         }
@@ -137,7 +173,10 @@ impl EffectDef {
             | EffectDef::Crowd { flight, .. } => *flight = flight.or(target.flight),
             EffectDef::CloseDesks { hall, .. } => *hall = hall.or(target.hall),
             EffectDef::StopBelt { cell, .. } => *cell = cell.or(target.cell),
-            EffectDef::Money { .. } | EffectDef::Stamps { .. } | EffectDef::Flag { .. } => {}
+            EffectDef::Bring { .. }
+            | EffectDef::Money { .. }
+            | EffectDef::Stamps { .. }
+            | EffectDef::Flag { .. } => {}
         }
         self
     }
@@ -170,7 +209,8 @@ impl Effect {
             Effect::Later { .. }
             | Effect::OtherGate { .. }
             | Effect::CloseDesks { .. }
-            | Effect::Crowd { .. } => true,
+            | Effect::Crowd { .. }
+            | Effect::Bring { .. } => true,
             Effect::StopBelt { .. }
             | Effect::Money { .. }
             | Effect::Stamps { .. }
@@ -217,9 +257,22 @@ impl Effect {
                     priority: false,
                     flagged: security && rng.percent(FLAGGED_PERCENT),
                     team: true,
+                    marked: false,
                     source: flight.source,
                 }));
                 flight.arrivals.sort_by_key(|bag| bag.tick);
+            }
+            Effect::Bring { flight: theirs, bag } if theirs == id => {
+                let last = flight.arrivals.last().map_or(0, |last| last.tick);
+                flight.arrivals.push(Arrival {
+                    tick: last + CROWD_TICKS,
+                    kind: bag,
+                    priority: false,
+                    flagged: false,
+                    team: false,
+                    marked: true,
+                    source: flight.source,
+                });
             }
             _ => {}
         }

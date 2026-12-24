@@ -46,6 +46,10 @@ impl World {
                 self.closed_desks(at, seconds(*length), *hall)
             }
             EffectDef::Crowd { bags, share, flight } => self.crowds(at, *bags, *share, *flight),
+            EffectDef::Bring { flight, bag } => {
+                let effect = Effect::Bring { flight: *flight, bag: *bag };
+                self.flights.get(*flight).active.then_some(effect).into_iter().collect()
+            }
             EffectDef::Money { .. } | EffectDef::Stamps { .. } | EffectDef::Flag { .. } => {
                 wanted.at_once().into_iter().collect()
             }
