@@ -18,6 +18,8 @@ var _clock: float = 0.0
 var _courses: Array[PlaneCourse] = []
 ## Those of them that matter now.
 var _near: Array[PlaneCourse] = []
+## Those of a new day, while the maker still works at their times.
+var _coming: Array[PlaneCourse] = []
 var _planes: Dictionary[int, PlaneView] = {}
 var _boardings: Dictionary[int, Boarding] = {}
 var _paths: Dictionary[String, GatePath] = {}
@@ -36,7 +38,7 @@ var _crossings: Array[Vector2] = []
 ## Kind of bag that a ministry sends back when it is on board, -1 for none, and whether it did so.
 var _returned: int = -1
 var _has_returned: bool = false
-## Makes a timetable while the picture goes on.
+## Makes a timetable while the picture goes on, for a new day the courses of the planes as well.
 var _maker: Thread = Thread.new()
 var _vehicles: TrafficView = TrafficView.new()
 var _stands: StandsView = StandsView.new()
@@ -130,6 +132,7 @@ func _start_day() -> void:
 	_planned = 0
 	if _maker.is_started():
 		_maker.wait_to_finish()
+	_coming = []
 	_table = null
 	_look_at = 0.0
 	_clock = _airport.now() if _airport.is_day() else 0.0
@@ -146,10 +149,10 @@ func _start_day() -> void:
 
 ## The clock has jumped: everything is at once where it would be, and nothing is still to come.
 func _settle() -> void:
+	if _maker.is_started():
+		_take_plan()
 	for boarding: Boarding in _boardings.values():
 		boarding.settle(_clock)
-	if _maker.is_started():
-		_table = _maker.wait_to_finish()
 	_vehicles.follow(_table)
 
 
@@ -176,12 +179,39 @@ func _plan_again() -> void:
 	_planned = planned
 	# Nobody else reads the courses while they change.
 	if _maker.is_started():
-		_table = _maker.wait_to_finish()
+		_take_plan()
 	for flight: Dictionary in flights:
 		if str(flight["phase"]) != "off":
 			kept.append(_course_of(flight))
-	_courses = TaxiPlan.of(kept, _clock if not _courses.is_empty() else -INF).courses
+	if _courses.is_empty():
+		_coming = kept
+		var plan: Callable = _whole_day.bind(kept, _columns, _road, _crossings)
+		_maker.start(plan, Thread.PRIORITY_LOW)
+		return
+	_courses = TaxiPlan.of(kept, _clock).courses
 	_make_table()
+	_get_ready_to_board()
+
+
+## Nothing of it is on show yet, so all of it can be made beside the picture.
+static func _whole_day(
+	courses: Array[PlaneCourse],
+	columns: PackedFloat32Array,
+	road: RampRoad,
+	crossings: Array[Vector2]
+) -> RampTimetable:
+	return RampTimetable.of(TaxiPlan.of(courses).courses, columns, road, 0.0, [], crossings)
+
+
+func _take_plan() -> void:
+	_table = _maker.wait_to_finish()
+	if not _coming.is_empty():
+		_courses = _coming
+		_coming = []
+		_get_ready_to_board()
+
+
+func _get_ready_to_board() -> void:
 	for course: PlaneCourse in _courses:
 		if not _boardings.has(course.flight):
 			var path: GatePath = _path_to(course.model)
@@ -288,7 +318,7 @@ func _make_table() -> void:
 
 func _take_table() -> void:
 	if _maker.is_started() and not _maker.is_alive():
-		_table = _maker.wait_to_finish()
+		_take_plan()
 		_vehicles.follow(_table)
 
 

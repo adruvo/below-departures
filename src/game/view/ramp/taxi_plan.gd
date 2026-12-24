@@ -20,6 +20,8 @@ const MUCH_EARLIER: int = 50
 const APART: float = 10.2
 ## Two ways are compared this often.
 const LOOK: float = 0.35
+## They come no closer to each other between two looks than this, twice their speed.
+const CLOSER: float = 2.0 * PlaneCourse.SPEED * LOOK
 
 
 ## One plane on the taxiway, on its way in or out.
@@ -165,5 +167,7 @@ static func _meet(a: Move, b: Move) -> bool:
 		if a.course.is_steady(from, until) and b.course.is_steady(from, until):
 			# From here on both roll at the same speed.
 			return false
-		from += LOOK
+		# Whoever is far away is not asked again before the two can have met.
+		var spare: float = absf(apart) - APART - PlaneCourse.TRACTOR_ROOM
+		from += LOOK * maxf(1.0, floorf(spare / CLOSER))
 	return false

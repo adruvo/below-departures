@@ -134,6 +134,7 @@ func rebuild() -> void:
 	_news.clear()
 	var moved: Array[Dictionary] = Incidents.effects(_airport, "other_gate")
 	var gone: Dictionary[int, FlightRow] = _lines.duplicate()
+	var place: int = 0
 	for state: Dictionary in _airport.flights():
 		var flight: int = Fields.whole(state, "id")
 		if not _lines.has(flight) or not _lines[flight].is_in_its_color():
@@ -142,7 +143,10 @@ func rebuild() -> void:
 			gone.erase(flight)
 		_lines[flight].mark_moved(moved)
 		_lines[flight].refresh(state)
-		_rows.move_child(_lines[flight], -1)
+		# Every move lays out the whole board again, and hardly any line has another place.
+		if _lines[flight].get_index() != place:
+			_rows.move_child(_lines[flight], place)
+		place += 1
 	for flight: int in gone:
 		if _lines[flight] == gone[flight]:
 			_lines.erase(flight)

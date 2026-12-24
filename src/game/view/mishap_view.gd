@@ -49,6 +49,8 @@ var _shown: Array[FloatingSign] = []
 
 
 func handle(event: Dictionary) -> void:
+	if event["type"] == "day_started":
+		_clear()
 	if event["type"] == "fuse_blown":
 		_say(FUSE, Fields.cell(event))
 	if str(event["type"]) not in ["harmed", "lost"]:
@@ -74,7 +76,7 @@ func shown() -> Array[FloatingSign]:
 	return _shown
 
 
-func clear() -> void:
+func _clear() -> void:
 	for words: Words in _shown:
 		words.queue_free()
 	_shown.clear()
