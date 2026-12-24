@@ -276,7 +276,7 @@ func test_a_game_that_stopped_offers_a_report_once() -> void:
 	assert_int(folders.size()).is_equal(1)
 	assert_bool(DirAccess.dir_exists_absolute(folders[0])).is_true()
 	assert_object(menu.board.row_of(&"report")).is_null()
-	HandIn.opener = ProblemReport.show
+	HandIn.opener = HandIn.open_folder
 
 
 func test_the_settings_and_the_pause_report_a_problem() -> void:

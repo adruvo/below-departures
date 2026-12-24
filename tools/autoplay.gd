@@ -190,6 +190,7 @@ func _walk_pause() -> void:
 	await _driver.key(KEY_DOWN)
 	await _driver.key(KEY_DOWN)
 	await _driver.key(KEY_DOWN)
+	await _driver.key(KEY_DOWN)
 	await _driver.key(KEY_ENTER)
 	await _driver.wait(2.5)
 	_expect_scene("MainMenu")
