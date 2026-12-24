@@ -88,10 +88,14 @@ fn bags_that_a_tower_kept_too_long_point_at_the_tower() {
     let Some(Tip::Loss { damage }) = tip(None) else { panic!("{:?}", tip(None)) };
     assert_eq!((damage.why.cause, damage.why.place), (Cause::HeldTooLong, Cell::new(3, 8)));
     assert!(damage.bags > 10, "{damage:?}");
-    // Nobody can be told to do what was done already.
-    let later = tip(Some(30));
-    let Some(Tip::Loss { damage }) = &later else { return };
-    assert_ne!(damage.why.cause, Cause::HeldTooLong);
+    // Whoever does what the page says loses fewer bags every time, until it says something else.
+    let (mut before, mut why) = (damage.bags, damage.why);
+    while why.cause == Cause::HeldTooLong {
+        let seconds = why.seconds.expect("it says how many seconds");
+        let Some(Tip::Loss { damage }) = tip(Some(seconds)) else { return };
+        assert!(damage.bags < before, "{before} before, then {damage:?}");
+        (before, why) = (damage.bags, damage.why);
+    }
 }
 
 #[test]

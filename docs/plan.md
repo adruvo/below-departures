@@ -49,7 +49,7 @@ Open:
 - the lead of a tower decides Costa Mirage: with towers that wait for the gate the same machine loses 5% of
   the bags every day and never reaches the goal. The night report names the tower since then; whether people
   understand it is not known
-- from Costa Mirage on some works exclude each other, and at Meridian the late money goes into the dome and
+- in every airport some works exclude each other until stamps are paid, and at Meridian the late money goes into the dome and
   one of three sites. Whether people want those things is not known (gdd.md, "What is left to want")
 - the solver bot draws no way from a hall to a gate straight above it when nothing else goes there
   (Meridian, hall 11 to gate 18); no contract needs that now

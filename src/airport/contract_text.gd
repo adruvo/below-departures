@@ -17,7 +17,7 @@ static func needs(airport: Airport, contract: Dictionary) -> PackedStringArray:
 		if parcel >= 0:
 			var land: Dictionary = Fields.list(airport.map, "parcels")[parcel]
 			var words: Dictionary = {
-				"hall": airport.hall_name(hall), "cost": Ui.money(Fields.whole(land, "cost"))
+				"hall": Halls.title(airport, hall), "cost": Ui.money(Fields.whole(land, "cost"))
 			}
 			_add(lines, TranslationServer.translate("NEED_LAND").format(words))
 		for kind: String in Fields.group(flight, "mix"):

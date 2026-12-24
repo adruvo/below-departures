@@ -294,7 +294,9 @@ fn bags_that_come_before_their_gate_opens_block_the_others() {
         table.world.flights.get_mut(0).open = 90 * 20;
         table
     });
-    assert_eq!((damage.why.cause, damage.why.place), (Cause::TooEarly, Cell::new(8, 0)));
+    assert_eq!((damage.why.cause, damage.why.place), (Cause::ShutGate, Cell::new(8, 0)));
+    // The bags that stand in the way are named, not those that stand behind them.
+    assert_eq!((damage.why.flights, damage.why.gate), (vec![0], Some(0)));
 }
 
 /// The same machine is right for a gate that is known before the first bag comes, and only too early
@@ -427,10 +429,5 @@ fn belts_that_wait_for_each_other_in_a_circle() {
         at(PartKind::Crossing, 6, 5, Dir::East).mirrored(true),
         at(PartKind::Diverter, 8, 3, Dir::East).mirrored(true).with_rule(ph),
     ]);
-    table.open();
-    table.run_day();
-    let report = table.world.report().expect("the day is over");
-    let place = Cell::new(6, 5);
-    let mut named = report.damages.iter().map(|damage| (damage.why.cause, damage.why.place));
-    assert!(named.any(|told| told == (Cause::Circle, place)), "{:?}", report.damages);
+    assert_worst(table, Cause::CrossesItself, (6, 5), &["PH", "GG"]);
 }

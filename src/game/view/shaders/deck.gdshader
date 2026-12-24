@@ -44,8 +44,8 @@ void fragment() {
 	color = mix(color, vec3(0.75, 0.8, 0.85), frame * grid * usable * 0.6);
 	Surface s = Surface(color, vec3(0.0), 0.5 + 0.2 * cloud, 0.35, 0.5);
 	turn_grey(s.albedo, s.emission);
-	EMISSION = s.emission + pit_shine(s, at, vec3(0.0, 1.0, 0.0), mat3(INV_VIEW_MATRIX) * VIEW);
-	ALBEDO = s.albedo;
+	EMISSION = s.emission + hall_shine(s, at, vec3(0.0, 1.0, 0.0), mat3(INV_VIEW_MATRIX) * VIEW);
+	ALBEDO = s.albedo * daylight(at);
 	ROUGHNESS = s.roughness;
 	METALLIC = s.metallic;
 	SPECULAR = s.specular;

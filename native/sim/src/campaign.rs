@@ -219,7 +219,7 @@ impl Books {
         let energy = (today.energy / ticks / u64::from(today.delivered.max(1))) as u32;
         let met = contracts.iter().filter(|contract| contract.met).count() as u32;
         let goal_reached = met >= content.airport.goal;
-        let is_working = today.delivered * 2 >= planned;
+        let is_working = today.delivered * 10 >= planned * 9;
         let levels = medals(&content.airport.medals, on_time, compact, energy, is_working);
         // Medals are for the timetable as it is.
         let earned = if goal_reached && self.growth == 0 { levels } else { [0; 3] };

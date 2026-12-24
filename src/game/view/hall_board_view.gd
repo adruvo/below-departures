@@ -86,7 +86,8 @@ func set_up(airport: Airport, at: Vector3) -> void:
 	var height: float = ROWS * ROW + HEAD
 	var size: Vector2 = Vector2(WIDTH, height)
 	_box(size + Vector2.ONE * RIM * 2.0, height * 0.5)
-	var title: Label3D = _text(tr("BOARD_TODAY"), TIME_AT, height - HEAD * 0.52, 0.52)
+	var title: Label3D = _text("BOARD_TODAY", TIME_AT, height - HEAD * 0.52, 0.52)
+	title.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_ALWAYS
 	title.modulate = Palette.TEXT
 	title.font = Prop.get_font()
 	for index: int in ROWS:

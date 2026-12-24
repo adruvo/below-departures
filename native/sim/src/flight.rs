@@ -6,6 +6,7 @@ use crate::bag::{BagKind, Nature};
 use crate::campaign::Books;
 use crate::content::{Content, FlightDef};
 use crate::endless::grown;
+use crate::gates::Berth;
 use crate::rng::Rng;
 use crate::units::seconds;
 
@@ -42,6 +43,7 @@ pub struct Flight {
     pub lost: u32,
     /// Ticks its delivered bags spent below, summed.
     pub travel: u64,
+    pub berth: Berth,
 }
 
 /// What a save keeps of a flight; the arrivals come from the seed.
@@ -52,6 +54,8 @@ pub struct FlightState {
     pub loaded: u32,
     pub lost: u32,
     pub travel: u64,
+    #[serde(default)]
+    pub berth: Berth,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -77,7 +81,10 @@ pub struct Flights {
 }
 
 impl Flights {
+    /// An airport opens with the timetable as it is printed.
     pub fn new(content: &Content) -> Self {
+        let first = content.airport.signed.iter().filter_map(|id| content.contract(id));
+        let first: Vec<&String> = first.flat_map(|contract| &contract.flights).collect();
         let list = content
             .airport
             .flights
@@ -95,6 +102,7 @@ impl Flights {
                 loaded: 0,
                 lost: 0,
                 travel: 0,
+                berth: if first.contains(&&def.code) { Berth::Dealt } else { Berth::New },
             })
             .collect();
         Self { list, now: 0 }
@@ -207,14 +215,15 @@ impl Flights {
 
     /// Whether `id` could load at `stand` without meeting another flight there.
     pub fn fits(&self, id: u8, stand: u8) -> bool {
-        let flight = self.get(id);
-        self.list.iter().enumerate().all(|(other_id, other)| {
-            other_id == id as usize
-                || !other.active
-                || other.stand != stand
-                || other.close <= flight.open
-                || flight.close <= other.open
-        })
+        let mut others =
+            self.active().filter(|(other, flight)| *other != id && flight.stand == stand);
+        others.all(|(other, _)| self.fits_beside(id, other))
+    }
+
+    /// Whether two flights could leave from the same gate, one after the other.
+    pub fn fits_beside(&self, id: u8, other: u8) -> bool {
+        let (one, two) = (self.get(id), self.get(other));
+        two.close <= one.open || one.close <= two.open
     }
 }
 

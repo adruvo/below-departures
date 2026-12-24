@@ -97,7 +97,7 @@ func _add_left(tool: BuildTool) -> void:
 	lists.add_child(board)
 	board.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	board.set_up(_airport)
-	tool.changed.connect(func() -> void: board.set_narrow(tool.mode != BuildTool.Mode.SELECT))
+	tool.changed.connect(func() -> void: board.set_building(tool.mode != BuildTool.Mode.SELECT))
 	lists.add_child(gates)
 	gates.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	gates.set_up(_airport)

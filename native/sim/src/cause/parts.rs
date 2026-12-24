@@ -1,11 +1,15 @@
 //! What is wrong with a part as it stands, whoever uses it.
 
-use std::collections::HashSet;
+use std::collections::{BTreeSet, HashSet};
 
+use super::map::Map;
 use super::naming::is_blank;
+use super::state::Who;
+use super::walk::Walk;
 use super::{Cause, Fault};
 use crate::grid::Cell;
 use crate::layout::{Layout, Part};
+use crate::line::{LineEnd, LineId};
 use crate::part::{OUT_FRONT, PartKind, PartSpec, Port};
 use crate::world::World;
 
@@ -28,6 +32,41 @@ pub const fn has_side_exit(kind: PartKind) -> bool {
     )
 }
 
+impl Map<'_> {
+    /// Stores and towers that these bags get to although nobody has read them.
+    pub(super) fn blind_stores(&self, who: Who) -> Vec<Fault> {
+        let layout = &self.world.layout;
+        if !layout.iter().any(|(_, part)| part.spec.kind.is_store()) {
+            return Vec::new();
+        }
+        let walk = Walk::new(self, who, self.start(who));
+        let unread = walk.states.iter().filter(|(state, _)| !state.read && state.spot < self.lines);
+        let stores = unread.filter_map(|(state, _)| {
+            let line = self.world.network.line(state.spot as LineId);
+            let rack = || line.rack.map(|at| line.lane_at(at).part);
+            let tower = match line.end {
+                LineEnd::Node(part) if self.spec(part).kind == PartKind::Tower => Some(part),
+                _ => None,
+            };
+            rack().or(tower)
+        });
+        let cells: BTreeSet<Cell> = stores.map(|part| self.spec(part).cell).collect();
+        cells
+            .into_iter()
+            .map(|cell| Fault {
+                cause: Cause::NotRead,
+                cell,
+                flights: vec![who.flight],
+                halls: vec![who.source],
+                gate: None,
+                other: None,
+                also: Vec::new(),
+                partial: true,
+            })
+            .collect()
+    }
+}
+
 impl World {
     /// Everything that is wrong with the plan, one mistake per cell: what keeps a flight from its
     /// gate, and parts that cannot do their job. Signs over the machine are made of this.
@@ -36,7 +75,7 @@ impl World {
         let is_over = |fault: &Fault| {
             !fault.flights.is_empty() && fault.flights.iter().all(|id| self.flights.is_late(*id))
         };
-        let known = self.known().into_iter().flat_map(|known| &known.faults);
+        let known = self.known().into_iter().flat_map(|known| known.told());
         let mut seen: HashSet<Cell> = HashSet::new();
         // Nobody is helped by a mistake that only bothers planes that are gone.
         let mut faults: Vec<Fault> =
@@ -50,7 +89,16 @@ impl World {
             if seen.insert(spec.cell) {
                 let (flights, halls) = (Vec::new(), Vec::new());
                 let cell = spec.cell;
-                faults.push(Fault { cause, cell, flights, halls, gate: None, partial: false });
+                faults.push(Fault {
+                    cause,
+                    cell,
+                    flights,
+                    halls,
+                    gate: None,
+                    other: None,
+                    also: Vec::new(),
+                    partial: false,
+                });
             }
         }
         faults

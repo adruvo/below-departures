@@ -180,6 +180,13 @@ func set_click_to_drag(enabled: bool) -> void:
 	_changed(&"click_to_drag")
 
 
+## How the list of departures was left.
+func set_board(is_folded: bool, is_wide: bool) -> void:
+	data.board_folded = is_folded
+	data.board_wide = is_wide
+	_changed(&"board")
+
+
 func _apply_motion() -> void:
 	Juice.reduced_motion = data.reduced_motion
 	RenderingServer.global_shader_parameter_set(&"calm", 1.0 if data.reduced_motion else 0.0)

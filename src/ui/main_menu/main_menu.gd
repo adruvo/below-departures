@@ -118,8 +118,8 @@ func _on_daily() -> void:
 	UiOverlay.open(_content, page, $Layer)
 
 
-func _on_play_daily() -> void:
-	Session.play_daily(Session.today())
+func _on_play_daily(with_machine: bool) -> void:
+	Session.play_daily(Session.today(), with_machine)
 	SceneRouter.go_to_game()
 
 

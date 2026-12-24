@@ -48,6 +48,8 @@ struct FlightView {
     hall: u8,
     /// Whether the gate is on the board. Else `stand` is only what the player planned.
     is_known: bool,
+    /// Gates it may leave from while nobody knows which one it will be.
+    maybe: Vec<u8>,
     /// Its bags come from planes that have just landed.
     is_transfer: bool,
     phase: Phase,
@@ -266,6 +268,7 @@ impl SimWorld {
                 stand: flight.stand,
                 hall: flight.source,
                 is_known: flights.known_gate(id).is_some(),
+                maybe: self.world().maybe_gates(id),
                 is_transfer: self.is_transfer(flight.source),
                 phase: flights.phase(id),
                 open: flight.open,
@@ -276,7 +279,7 @@ impl SimWorld {
                 lost: flight.lost,
             })
             .collect();
-        views.sort_by_key(|view| (view.open, view.id));
+        views.sort_by_key(|view| (view.close, view.id));
         views.iter().map(to_variant).collect()
     }
 

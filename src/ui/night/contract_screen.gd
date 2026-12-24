@@ -72,8 +72,8 @@ func _add_flight(parent: Control, flight: int) -> void:
 		tr("CONTRACTS_FLIGHT")
 		. format(
 			{
-				"bags": Fields.whole(definition, "bags"),
-				"hall": _airport.hall_name(Fields.whole(definition, "source")),
+				"bags": Halls.bags_of(_airport, flight),
+				"hall": Halls.of_flight(_airport, flight),
 				"open": _airport.clock_text(Fields.number(definition, "open")),
 				"close": _airport.clock_text(Fields.number(definition, "close")),
 			}

@@ -1,5 +1,6 @@
 //! A player who makes one mistake in a machine that works. Whatever it is, the page at night has to
-//! name it: the cause and the place, not the jam that came of it.
+//! name it: the cause and the place, not the jam that came of it. And whoever does literally what the
+//! page says must have more bags on time.
 
 use std::collections::BTreeMap;
 use std::thread;
@@ -16,6 +17,7 @@ use sim::tip::Tip;
 use sim::world::World;
 
 use crate::content;
+use crate::mender::mend;
 
 /// What went wrong in the hand of the player, and what the report may call it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -350,7 +352,8 @@ impl Hand<'_> {
                     return None;
                 }
                 // Everybody rides at once now, or stands before a gate that is shut.
-                let mut causes = vec![Cause::TooEarly, Cause::RingFull, Cause::TooSlow];
+                let mut causes =
+                    vec![Cause::TooEarly, Cause::ShutGate, Cause::RingFull, Cause::TooSlow];
                 if self.world.power_limit().is_some() {
                     causes.push(Cause::FuseBlown);
                 }
@@ -476,11 +479,17 @@ impl Truth {
     }
 
     fn fits(&self, damage: &Damage) -> bool {
-        let is_close = |cell: &Cell| {
+        let far = |cell: Cell| {
             let place = damage.why.place;
-            place.x.abs_diff(cell.x) + place.y.abs_diff(cell.y) <= CLOSE
+            place.x.abs_diff(cell.x) + place.y.abs_diff(cell.y)
         };
-        if damage.why.cause == Cause::TooSlow && self.crowd.as_ref().is_some_and(is_close) {
+        let is_jam = |crowd: Cell| match damage.why.cause {
+            Cause::TooSlow => far(crowd) <= CLOSE,
+            // A loop of belts that is full has a sign where two belts meet, maybe at its other end.
+            Cause::Circle => far(crowd) <= 2 * CLOSE,
+            _ => false,
+        };
+        if self.crowd.is_some_and(is_jam) {
             return true;
         }
         self.causes.contains(&damage.why.cause)
@@ -552,6 +561,12 @@ fn the_report_names_the_real_mistake() {
     assert!(missing.is_empty(), "never made: {missing:?}");
 }
 
+/// What the page says on the evening after a repair that did not help.
+fn retold(world: &World) -> String {
+    let damages = world.report().map(|report| report.damages.as_slice()).unwrap_or_default();
+    format!("{} through {:?}", lost(world), damages.iter().take(3).collect::<Vec<_>>())
+}
+
 /// Mistakes that are in the way of somebody who flies today.
 fn harmful(world: &mut World) -> Vec<Fault> {
     world.faults().into_iter().filter(|fault| !fault.flights.is_empty()).collect()
@@ -578,6 +593,7 @@ fn confuse(airport: &'static str, days: u32, idea: Idea) -> Vec<(Slip, bool, Str
                 continue;
             }
             let warnings = world.faults();
+            let mut mended = world.clone();
             bot::run_day(&mut world);
             // Some mistakes do no harm on a quiet day.
             if lost(&world) < usual + 12 {
@@ -603,14 +619,22 @@ fn confuse(airport: &'static str, days: u32, idea: Idea) -> Vec<(Slip, bool, Str
                 && warnings.iter().any(|fault| truth.causes.contains(&fault.cause));
             let is_named = matches!(&tip, Some(Tip::Loss { damage })
                 if truth.fits(damage) || is_warned && damage.why.cause == Cause::Circle);
+            let helps = match &tip {
+                Some(Tip::Loss { damage }) if mend(&mut mended, &machine, &damage.why) => {
+                    bot::run_day(&mut mended);
+                    lost(&mended) < lost(&world)
+                }
+                _ => true,
+            };
             let there = tip.as_ref().and_then(|tip| match tip {
                 Tip::Loss { damage } => world.layout.part_at(damage.why.place).map(|p| &p.spec),
                 Tip::Medal { .. } => None,
             });
             let story = format!(
-                "{airport} {idea:?} {slip:?} {turn}: lost {} (usually {usual}), expected {:?} at \
-                 {:?} or a crowd at {:?}, told {tip:?} {there:?}, all {:?}",
+                "{airport} {idea:?} {slip:?} {turn}: lost {} (usually {usual}, mended {}), expected \
+                 {:?} at {:?} or a crowd at {:?}, told {tip:?} {there:?}, all {:?}",
                 lost(&world),
+                if helps { "less".to_owned() } else { retold(&mended) },
                 truth.causes,
                 truth.places.iter().take(4).collect::<Vec<_>>(),
                 truth.crowd,
@@ -619,7 +643,7 @@ fn confuse(airport: &'static str, days: u32, idea: Idea) -> Vec<(Slip, bool, Str
                     told.map(|d| (d.bags, d.why.cause, d.why.place)).collect::<Vec<_>>()
                 }),
             );
-            results.push((slip, is_named, story));
+            results.push((slip, is_named && helps, story));
         }
     }
     results

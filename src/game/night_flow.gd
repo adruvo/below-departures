@@ -7,8 +7,8 @@ signal finished
 ## The airport has just reached its goal, before any page opens.
 signal goal_celebrated
 signal next_airport_pressed
-## The schedule of the day once more, from the empty hall.
-signal day_again_pressed
+## The schedule of the day once more, from the empty hall or with the same machine.
+signal day_again_pressed(with_machine: bool)
 signal menu_pressed
 
 var _airport: Airport
@@ -95,6 +95,7 @@ func open_demo_end() -> void:
 ## The day is all there is: what is in the till now is the score.
 func _open_daily() -> void:
 	var till: int = Fields.whole(_airport.sim.books(), "money")
+	Session.keep(_airport)
 	var page: DailyScreen = DailyScreen.create(Session.date, till, _airport.sim.plan_of_day())
 	page.play_pressed.connect(day_again_pressed.emit)
 	_open(page, menu_pressed.emit)
@@ -109,6 +110,8 @@ func _is_goal_new() -> bool:
 
 
 func _after_contract() -> void:
+	if can_sign():
+		Events.toast_requested.emit("TOAST_CONTRACTS_WAIT")
 	if can_unlock():
 		_open(UnlockScreen.create(_airport), finished.emit)
 	else:

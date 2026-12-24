@@ -170,12 +170,15 @@ are built at night, once, and nobody gives the money back. There is no "+10% spe
 | landmark | stands in the hall or outside for everybody to see, changes no number | the pool with a slide, the stages of the dome |
 | colours of the house | paint belts, rails, machines, vehicles and the edge of the roof; two for each airport | Lagoon and Coral at Costa Mirage |
 
-**One of these.** From Costa Mirage on some works exclude each other, and only one of them is ever built. The night screen
+**One of these.** In every airport some works share one site, and money buys only one of them. Another one takes two
+stamps besides its price, so stamps are worth something until the end. The night screen
 shows them side by side with what each allows, names what is given away before it is paid, and the losers
 are gone for this career. All of them stand in the world afterwards.
 
 | Airport | There is only one ... | One of |
 | --- | --- | --- |
+| Puddleton Regional | lorry from the scrap yard | a second-hand tower, or an old milk cart |
+| Alpine Halt | ride of the big cabin | the Big Eye, or a tower that was a ski depot |
 | Costa Mirage | summer for the builders | one more gate, or an express cart |
 | Old Harbour City | heavy thing that fits down the harbour stairs | a goods lift, or a big scanner |
 | Fogmoor International | dry hill on the moor | a radar that hears the gates 6 seconds sooner, or one more gate |
@@ -346,8 +349,10 @@ once. After it Meridian stays open. The bot needs 25 days for it.
   are handed in with it, and every game that shows the board plays that day again before it shows the line.
   The first draft had usual pay: a machine costs more than a day brings, so
   an empty hall won every date. The bot plays 24 dates as a test: at least 70% of the bags arrive, and it
-  ends far ahead of an empty hall.
-- **Codes.** A blueprint or a whole airport as text (`BELOW1-...`) for a chat. A visitor may build with
+  ends far ahead of an empty hall. The next try begins in an empty hall or with the machine of the last one,
+  as much of it as the purse pays.
+- **Codes.** A blueprint or a whole airport as text (`BELOW2-...`) for a chat. It carries
+  the gates of all flights and the day, so a guest has the very evening of the host. A visitor may build with
   50,000 and all parts; nothing of a visit or a schedule reaches the career or unlocks an achievement.
 
 ## Accessibility

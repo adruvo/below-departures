@@ -3,15 +3,15 @@ extends Node
 ## Hints for new players. The first airport starts with a machine that is almost right; five
 ## short steps lead to the repair. Later tips come once, when they are useful.
 
-enum Step { WATCH, TAKE, PLACE, RULE, RUN, DONE, OFF }
+enum Step { WAIT, WATCH, TAKE, PLACE, RULE, RUN, DONE, OFF }
 
 const CHECK_SECONDS: float = 0.2
 const FIRST_AIRPORT: String = "puddleton"
 const REPAIR: String = "repair"
 const REPAIR_CELL: Vector2i = Vector2i(8, 5)
 const REPAIR_FLIGHT: int = 0
-## Long enough to see the first bag ride past its gate.
-const WATCH_SECONDS: float = 15.0
+## Long enough to see the first bag come down and ride past its gate.
+const WATCH_SECONDS: float = 9.0
 const DONE_SECONDS: float = 6.0
 const JAM: int = 6
 ## Bags without a plane that ride round a loop, before somebody says how to get rid of them.
@@ -27,6 +27,8 @@ var _pace: Pace
 var _marker: Marker = Marker.new()
 var _until_check: float = 0.0
 var _done_at: float = 0.0
+## When the first bag of the lesson came down.
+var _seen_at: float = 0.0
 var _tip: String = ""
 ## Kinds of bags that came down today, need care and were never explained, with their hall.
 var _lessons: Dictionary[String, Vector2i] = {}
@@ -46,7 +48,7 @@ func set_up(view: AirportView, hud: Hud, tool: BuildTool) -> void:
 	if is_new and not SaveProfile.has_seen_hint(Save.data, REPAIR):
 		view.rig.look_at_cell(Vector2(9.0, 4.5), 27.0, 30.0)
 		view.rig.cut()
-		_go(Step.WATCH)
+		_go(Step.WAIT)
 
 
 func is_leading() -> bool:
@@ -69,9 +71,16 @@ func _lead() -> void:
 		# Whatever became of the repair, the day is over.
 		_finish()
 		return
+	if step < Step.RUN and _is_mended():
+		_go(Step.RUN)
+		return
 	match step:
+		Step.WAIT:
+			if _has_come_down():
+				_seen_at = _airport.now()
+				_go(Step.WATCH)
 		Step.WATCH:
-			if _airport.now() >= WATCH_SECONDS:
+			if _airport.now() >= _seen_at + WATCH_SECONDS:
 				_pace.paused = true
 				_go(Step.TAKE)
 		Step.TAKE:
@@ -102,10 +111,6 @@ func _lead_to_rule() -> void:
 	if not _has_diverter():
 		_go(Step.TAKE)
 		return
-	var rule: Dictionary = RuleText.rule_of(_airport.sim.part_at(REPAIR_CELL))
-	if rule.get("by", "none") == "flight" and _has_flight(rule):
-		_go(Step.RUN)
-		return
 	var editor: RuleEditor = _hud.part.rule_editor()
 	_marker.visible = editor == null
 	if editor != null:
@@ -116,6 +121,8 @@ func _go(next: Step) -> void:
 	step = next
 	_marker.visible = false
 	match step:
+		Step.WAIT:
+			_hud.hint.show_hint("HINT_SOON")
 		Step.WATCH:
 			_hud.hint.show_hint("HINT_WATCH")
 		Step.TAKE:
@@ -136,11 +143,21 @@ func _has_diverter() -> bool:
 	return _airport.sim.part_at(REPAIR_CELL).get("kind", "") == "diverter"
 
 
-func _has_flight(rule: Dictionary) -> bool:
-	for flight: int in Fields.list(rule, "flights"):
-		if flight == REPAIR_FLIGHT:
-			return true
-	return false
+## The lesson is about one flight. Whichever way the player found to its gate, it is over then.
+func _is_mended() -> bool:
+	return not _airport.faults().any(
+		func(fault: Dictionary) -> bool: return Fields.list(fault, "flights").has(REPAIR_FLIGHT)
+	)
+
+
+func _has_come_down() -> bool:
+	return _airport.flights().any(
+		func(flight: Dictionary) -> bool:
+			return (
+				Fields.whole(flight, "id") == REPAIR_FLIGHT
+				and Fields.whole(flight, "checked_in") > 0
+			)
+	)
 
 
 func _finish() -> void:

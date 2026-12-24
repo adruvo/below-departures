@@ -5,6 +5,10 @@ extends RefCounted
 
 ## More flights than this are only counted.
 const MOST_FLIGHTS: int = 3
+const BELTS: PackedStringArray = ["express_belt", "fast_belt", "belt"]
+const STORES: PackedStringArray = ["store", "tower"]
+const RULE_CAUSES: PackedStringArray = ["no_rule", "no_exit", "sent_away"]
+const SCANNERS: PackedStringArray = ["scanner", "second_look", "big_scanner"]
 
 
 ## What is wrong, in a few words.
@@ -14,7 +18,16 @@ static func title(airport: Airport, why: Dictionary) -> String:
 
 ## What to do about it.
 static func repair(airport: Airport, why: Dictionary) -> String:
-	return _say("REPAIR_%s" % _key(why), airport, why)
+	var text: String = _say("REPAIR_" + _key(why), airport, why)
+	if not why.has("also"):
+		return text
+	return text + " " + _say("REPAIR_ALSO", airport, why)
+
+
+## Advice that only names what is sold here: the text with BARE behind it knows no stores.
+static func for_sale(airport: Airport, key: String) -> String:
+	var parts: Array = Fields.list(airport.sim.books(), "parts")
+	return key if parts.has(STORES[0]) or parts.has(STORES[1]) else _first([key + "_BARE", key])
 
 
 ## One line of the report: what, since when, and for whom.
@@ -36,6 +49,26 @@ static func advice(airport: Airport, damage: Dictionary) -> String:
 	return Counted.text("CAUSE_ADVICE", bags).format(words)
 
 
+## Damages that read the same are one: the first keeps its place and time, the bags add up.
+static func grouped(airport: Airport, damages: Array) -> Array[Dictionary]:
+	var groups: Dictionary[String, Dictionary] = {}
+	for damage: Dictionary in damages:
+		var name: String = title(airport, damage)
+		if not groups.has(name):
+			groups[name] = damage.duplicate(true)
+			continue
+		var group: Dictionary = groups[name]
+		group["bags"] = Fields.whole(group, "bags") + Fields.whole(damage, "bags")
+		group["since"] = mini(Fields.whole(group, "since"), Fields.whole(damage, "since"))
+		var known: Array = Fields.list(group, "flights")
+		for flight: int in Fields.list(damage, "flights"):
+			if not known.has(flight):
+				known.append(flight)
+	var all: Array[Dictionary] = []
+	all.assign(groups.values())
+	return all
+
+
 ## Where the mistake is: a fault has a cell, a damage has a place.
 static func place(why: Dictionary) -> Vector2i:
 	return Fields.cell(why, "place" if why.has("place") else "cell")
@@ -55,7 +88,7 @@ static func flights(airport: Airport, why: Dictionary) -> String:
 static func _halls(airport: Airport, why: Dictionary) -> String:
 	var names: PackedStringArray = PackedStringArray()
 	for hall: int in Fields.list(why, "halls"):
-		names.append(airport.hall_name(hall))
+		names.append(Halls.title(airport, hall))
 	return ", ".join(names)
 
 
@@ -71,16 +104,98 @@ static func _key(why: Dictionary) -> String:
 	return str(why["cause"]).to_upper()
 
 
-static func _say(key: String, airport: Airport, why: Dictionary) -> String:
+## The most exact text there is about a cause at this place.
+static func _exact(key: String, airport: Airport, why: Dictionary) -> String:
+	if why.get("other") != null:
+		return _first([key + "_OTHER", key])
+	var keys: PackedStringArray = PackedStringArray()
+	if RULE_CAUSES.has(str(why["cause"])):
+		keys.append(key + _rule_ending(airport, why))
+	for ending: String in _place_endings(airport, why):
+		keys.append(key + ending)
+	keys.append(key)
+	return for_sale(airport, _first(keys))
+
+
+## Whether a sign has to be told gates instead of flights: it is one for gates already, or nobody
+## knows yet where these flights leave from.
+static func _rule_ending(airport: Airport, why: Dictionary) -> String:
+	var rule: Dictionary = RuleText.rule_of(airport.sim.part_at(place(why)))
+	if rule.get("except", false):
+		return "_EXCEPT"
+	var is_late: Callable = func(flight: Dictionary) -> bool:
+		return Fields.list(why, "flights").has(flight["id"]) and not Fields.flag(flight, "is_known")
+	var by_gate: bool = rule.get("by", "none") == "gate" or airport.flights().any(is_late)
+	return "_GATE" if by_gate and why.get("gate") != null else ""
+
+
+## What stands at the place, as far as the texts tell it apart, the most exact ending first.
+static func _place_endings(airport: Airport, why: Dictionary) -> PackedStringArray:
+	var kind: String = _kind(airport, why)
+	if BELTS.has(kind) or kind == "source":
+		var endings: PackedStringArray = ["_HALL"] if kind == "source" else []
+		if _belt_at(airport, why) == _best_belt(airport):
+			endings.append("_BEST")
+		endings.append("_BELT")
+		return endings
+	if STORES.has(kind):
+		return ["_STORE"]
+	if SCANNERS.has(kind):
+		return ["_SCANNER"]
+	return ["_CROSSING"] if kind == "crossing" else []
+
+
+static func _best_belt(airport: Airport) -> String:
+	var sold: Array = Fields.list(airport.sim.books(), "parts")
+	for belt: String in BELTS:
+		if sold.has(belt):
+			return belt
+	return ""
+
+
+## The belt in question. Of a hall it is the first one.
+static func _belt_at(airport: Airport, why: Dictionary) -> String:
+	var kind: String = _kind(airport, why)
+	if kind != "source":
+		return kind
+	var hall: int = Fields.list(why, "halls")[0]
+	var first: Vector2i = place(why) - Vector2i(airport.outwards(hall))
+	return str(airport.sim.part_at(first).get("kind", ""))
+
+
+static func _kind(airport: Airport, why: Dictionary) -> String:
+	return str(airport.sim.part_at(place(why)).get("kind", ""))
+
+
+static func _first(keys: PackedStringArray) -> String:
+	for key: String in keys:
+		if _tr(key) != key:
+			return key
+	return keys[-1]
+
+
+static func _gate(why: Dictionary, field: String) -> String:
+	if why.get(field) == null:
+		return _tr("CAUSE_THEIR_GATE")
+	return _tr("CAUSE_GATE").format({"gate": Fields.whole(why, field) + 1})
+
+
+static func _say(plain: String, airport: Airport, why: Dictionary) -> String:
+	var key: String = _exact(plain, airport, why)
 	# A mistake that touches nobody today still has a name.
 	var who: String = flights(airport, why)
-	var gate: String = _tr("CAUSE_THEIR_GATE")
-	if why.get("gate") != null:
-		gate = _tr("CAUSE_GATE").format({"gate": Fields.whole(why, "gate") + 1})
+	var seconds: int = Fields.whole(why, "seconds") if why.get("seconds") != null else 0
+	if why["cause"] == "held_too_long":
+		seconds = PartPanel.lead_for(seconds)
+	var index: int = PartCatalog.index_of(_belt_at(airport, why))
+	var rate: int = airport.sim.rate_of(index) if index >= 0 else 0
 	var words: Dictionary = {
 		"flights": who if not who.is_empty() else _tr("CAUSE_SOME_FLIGHTS"),
 		"hall": _halls(airport, why),
-		"gate": gate,
+		"gate": _gate(why, "gate"),
+		"other": _gate(why, "other"),
+		"seconds": seconds,
+		"rate": rate,
 		"part": _part(airport, why),
 	}
 	var text: String = _tr(key).format(words)

@@ -39,6 +39,8 @@ and commands give the same day, on every machine.
 | `cause/` | why a bag does not get to its plane: one answer out of a closed list |
 | `flight`, `bag`, `campaign`, `report` | the day, contracts, stamps, money, the night report |
 | `day`, `trouble` | the timetable of tomorrow, and what goes wrong in it |
+| `gates` | which gate a flight gets, and that nobody moves one the player chose |
+| `share` | codes of blueprints and airports, with the gates and the day of the host |
 | `tip` | the one thing worth improving, for the night report |
 | `rates` | bags a minute of every part, what tomorrow asks of every hall and gate |
 | `works` | extensions, one-off machines, liveries: what money buys beside parts |
@@ -57,9 +59,18 @@ removals and placements that happens as a whole, so one drag is one step of undo
 **Causes.** `Cause` is a closed list. `cause/route` follows the bags of every flight through the machine
 without moving anything and finds mistakes in the plan (`Fault`: hall not connected, exit missing, side belt
 on the wrong side, ...) before a bag is lost. `cause/blame` looks at belts that stand still and names what
-holds them up, `cause/verdict` puts both together for a bag that is lost and says since when. The "!" over a
+holds them up, `cause/verdict` puts both together for a bag that is lost and says since when. A lost bag is
+followed back to the place where it first stood still: `cause/wait` remembers where each bag had to wait,
+`cause/way` knows how much every stretch had to carry, `cause/naming` picks the sign, the belt or the
+machine that is named, and `cause/mend` looks for the smallest change that helps: another gate that a belt
+leads to already, the free side of a diverter, further signs that need the same flight. What the game is
+not sure of it does not say. The "!" over a
 part (`FaultView`), its panel, the late view and the report all show this one answer; `CauseText` has the
 words and the repair that fits.
+
+**Gates.** A flight keeps the gate it once had (`Berth::Dealt`), and one that the player sent somewhere
+(`Berth::Chosen`) is only moved when its gate is gone. A new flight takes a free gate that a belt from its
+hall leads to, else the one of the timetable, else the nearest free one.
 
 **Events and motions.** Events matter to the books (delivered, lost, plane left, day ended). Motions
 matter only to eyes and ears (a bag was read, an arm pushed) and carry a cell and a kind.
@@ -128,9 +139,13 @@ in a thread of its own.
   in saturation, because the bags are the color there. Strong color goes high up, outside or into small
   things.
 - `FloorMarksView` lays on that floor what years left there, from `marks` in the look: worn `ways`, painted
-  `zones` with a word from the string table (sorting, storage, early bags) and `skylights`. One MultiMesh
+  `zones` with a word from the string table (sorting, storage, early bags). One MultiMesh
   with a shader that multiplies, so that lamps and shadows work below it; only on land of the player,
   and gone in the overlays.
+- `RoofLight` is the daylight of the hall: a share of the open light, and sun through the windows of a roof that
+  is not drawn. It sets global shader values once a frame, the include `roof_light.gdshaderinc` does the rest
+  with one look into a picture that repeats. `hall_of` is a map of the hall, one texel a field: where something
+  stands, and where there is a roof.
 - `CourtView` is the yard some halls go around (`court` in the content of the airport: fields that are never
   for sale). It has a ground of its own one step lower, things that stand there from the first day
   (`court_things` in the look), guests who stroll, and room for the landmarks. `LandForSaleView` fences the

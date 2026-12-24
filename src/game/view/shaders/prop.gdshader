@@ -35,8 +35,8 @@ void fragment() {
 	s.albedo = mix(s.albedo, step_back(s.albedo), inside.x * inside.y);
 	turn_grey(s.albedo, s.emission);
 	float shade = mix(1.0, shade_of(world), inside.x * inside.y);
-	s.emission = s.emission * shade + pit_shine(s, world, mat3(INV_VIEW_MATRIX) * NORMAL, mat3(INV_VIEW_MATRIX) * VIEW);
-	ALBEDO = s.albedo * shade;
+	s.emission = s.emission * shade + hall_shine(s, world, mat3(INV_VIEW_MATRIX) * NORMAL, mat3(INV_VIEW_MATRIX) * VIEW);
+	ALBEDO = s.albedo * shade * daylight_or_sky(world);
 	EMISSION = s.emission;
 	ROUGHNESS = s.roughness;
 	METALLIC = s.metallic;

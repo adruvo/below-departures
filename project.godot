@@ -237,6 +237,38 @@ heat_map={
 "type": "sampler2D",
 "value": ""
 }
+below_shade={
+"type": "vec3",
+"value": Vector3(1, 1, 1)
+}
+below_window={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+below_bag={
+"type": "vec2",
+"value": Vector2(1, 0)
+}
+roof_way={
+"type": "vec4",
+"value": Vector4(0.04, 0.04, 0, 0)
+}
+roof_windows={
+"type": "sampler2D",
+"value": ""
+}
+hall_map={
+"type": "sampler2D",
+"value": ""
+}
+below_lamps={
+"type": "float",
+"value": 1.0
+}
+contact={
+"type": "float",
+"value": 0.0
+}
 lamp_light={
 "type": "vec3",
 "value": Vector3(0, 0, 0)

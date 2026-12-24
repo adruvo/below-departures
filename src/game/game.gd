@@ -38,7 +38,7 @@ func _ready() -> void:
 	_night.finished.connect(_on_night_ready)
 	_night.goal_celebrated.connect(view.joy.show_goal)
 	_night.next_airport_pressed.connect(_on_next_airport)
-	_night.day_again_pressed.connect(SceneRouter.go_to_game)
+	_night.day_again_pressed.connect(_on_day_again)
 	_night.menu_pressed.connect(SceneRouter.go_to_menu)
 	add_child(_onboarding)
 	_onboarding.set_up(view, _hud, tool)
@@ -146,10 +146,14 @@ func open_day() -> void:
 
 func _show_worry(fault: Dictionary) -> void:
 	var cell: Vector2i = Fields.cell(fault)
-	view.show_floor(Floors.of(cell))
-	view.rig.look_at_cell(Vector2(Floors.flat(cell)), Improvement.DISTANCE, AirportView.START_YAW)
+	_fly_to(cell)
 	tool.put_away()
 	tool.look_at_part(cell)
+
+
+func _fly_to(cell: Vector2i) -> void:
+	view.show_floor(Floors.of(cell))
+	view.rig.look_at_cell(Vector2(Floors.flat(cell)), Improvement.DISTANCE, AirportView.START_YAW)
 
 
 func _begin_day() -> void:
@@ -190,6 +194,7 @@ func _connect_hud() -> void:
 	_hud.menu_button.pressed.connect(_open_pause)
 	_hud.radial.chosen.connect(_on_radial)
 	_hud.board.flapped.connect(_on_flapped)
+	_hud.board.trouble_line().place_wanted.connect(_fly_to)
 	_hud.board.flight_pointed.connect(view.flight_marks.point_out)
 
 
@@ -230,6 +235,13 @@ func _offer_help() -> void:
 				Audio.play(&"stamp")
 				store()
 	)
+
+
+func _on_day_again(with_machine: bool) -> void:
+	store()
+	_is_closing = true
+	Session.play_daily(Session.date, with_machine)
+	SceneRouter.go_to_game()
 
 
 func _on_next_airport() -> void:

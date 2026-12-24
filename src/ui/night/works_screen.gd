@@ -62,13 +62,14 @@ func _build() -> void:
 		UiOverlay.focus(focus)
 
 
-## Why only one of them is ever built, or that one is. What money can do where nothing competes.
+## Why money buys only one of them, or how to get another. What money can do where nothing competes.
 func _choice_text(rivals: Array[Dictionary]) -> String:
 	if rivals.is_empty():
 		return "WORKS_TEXT"
 	for work: Dictionary in rivals:
-		if _airport.sim.has_work(str(work["id"])):
-			return "WORKS_CHOSEN"
+		var stamps: int = _airport.sim.stamps_for(str(work["id"]))
+		if stamps > 0:
+			return tr("WORKS_CHOSEN").format({"stamps": stamps})
 	return "WORKS_CHOICE_" + str(rivals[0]["choice"]).to_upper()
 
 
@@ -114,7 +115,8 @@ func _add_line(parent: Control, work: Dictionary) -> ChoiceCard:
 ## What is given away with this one.
 func _rivals_of(work: Dictionary) -> String:
 	var names: PackedStringArray = WorkCatalog.rivals(_airport, work)
-	if names.is_empty() or _airport.sim.has_work(str(work["id"])):
+	var id: String = work["id"]
+	if names.is_empty() or _airport.sim.has_work(id) or _airport.sim.stamps_for(id) > 0:
 		return ""
 	return " " + tr("WORKS_OR").format({"others": ", ".join(names)})
 
@@ -162,6 +164,9 @@ func _add_state(parent: HBoxContainer, work: Dictionary) -> void:
 		return
 	parent.alignment = BoxContainer.ALIGNMENT_END
 	var cost: int = Fields.whole(work, "cost")
+	var stamps: int = _airport.sim.stamps_for(str(work["id"]))
+	if stamps > 0:
+		Ui.label(parent, tr("WORKS_STAMPS").format({"stamps": stamps}), &"DimLabel")
 	var price: Label = Ui.label(parent, Ui.money(cost), &"PlateLabel", false)
 	if cost > _money():
 		price.add_theme_color_override("font_color", Palette.TEXT_DIM)
@@ -215,8 +220,11 @@ func _ask(work: Dictionary) -> void:
 		return
 	var cost: Dictionary = {"cost": Ui.money(Fields.whole(work, "cost"))}
 	var question: String = tr("WORKS_ASK").format(cost)
+	var stamps: int = _airport.sim.stamps_for(id)
 	var rivals: PackedStringArray = WorkCatalog.rivals(_airport, work)
-	if not rivals.is_empty():
+	if stamps > 0:
+		question += " " + tr("WORKS_ASK_STAMPS").format({"stamps": stamps})
+	elif not rivals.is_empty():
 		question += " " + tr("WORKS_ASK_CHOICE").format({"others": ", ".join(rivals)})
 	var dialog: ConfirmDialog = ConfirmDialog.create(WorkCatalog.title(id), question, "WORKS_BUILD")
 	UiOverlay.open(self, dialog, get_parent())

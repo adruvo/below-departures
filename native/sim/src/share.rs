@@ -2,7 +2,8 @@
 //! nothing in it is believed: it is short, it is whole, and every part of it is checked like an
 //! order of the player before it stands anywhere.
 //!
-//! `BELOW1-` and base64url of a checksum and packed JSON. The number is the version of the format.
+//! `BELOW2-` and base64url of a checksum and packed JSON. The number is the version of the format.
+//! Codes of version 1 know nothing of gates and of the day: a guest gets a day of their own.
 
 use std::sync::Arc;
 
@@ -11,15 +12,19 @@ use miniz_oxide::inflate::decompress_to_vec_with_limit;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 
+use crate::bag::Bags;
 use crate::campaign::{Mode, Signed};
+use crate::command::Command;
 use crate::content::Content;
+use crate::gates::Berth;
 use crate::grid::{Cell, UPSTAIRS};
 use crate::layout::Layout;
 use crate::part::{Config, PartSpec};
 use crate::rule::Condition;
+use crate::trouble::Trouble;
 use crate::world::World;
 
-pub const VERSION: u32 = 1;
+pub const VERSION: u32 = 2;
 const MARK: &str = "BELOW";
 /// No code of the game comes near these.
 const LONGEST_CODE: usize = 100_000;
@@ -29,6 +34,8 @@ pub const MOST_PARTS: usize = 6000;
 const FARTHEST: i16 = 400;
 /// Packs well enough; more takes longer than it saves.
 const EFFORT: u8 = 8;
+/// No airport is open for longer than this, or has grown by more percent.
+const LONGEST_CAREER: u32 = 100_000;
 /// A guest may build on with this.
 const GUEST_MONEY: u32 = 50_000;
 
@@ -48,7 +55,29 @@ pub enum Shared {
         livery: u8,
         contracts: Vec<String>,
         parts: Vec<PartSpec>,
+        /// Codes of flights with the number of the stand they leave from.
+        #[serde(default)]
+        gates: Vec<(String, u8)>,
+        /// What tomorrow brings hangs on these.
+        #[serde(default)]
+        tomorrow: Option<Tomorrow>,
     },
+}
+
+/// Everything that makes a day the same for a guest as for the host.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Tomorrow {
+    pub seed: u64,
+    pub day: u32,
+    /// Ticks since the airport opened: trays go on every few of them.
+    pub clock: u32,
+    /// Bags that came down so far. The second look opens every third one of those with an alarm.
+    pub bags: u32,
+    /// Percent of bags more than in the timetable, see [`crate::endless`].
+    pub growth: u32,
+    /// The trouble of the day was called off.
+    pub is_calm: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -118,7 +147,17 @@ impl Shared {
     /// Before anything is reckoned with its numbers.
     fn is_sane(&self) -> bool {
         let parts = self.parts();
-        parts.len() <= MOST_PARTS
+        let is_sane_day = |tomorrow: &Tomorrow| {
+            (1..=LONGEST_CAREER).contains(&tomorrow.day)
+                && tomorrow.growth <= LONGEST_CAREER
+                && tomorrow.clock.max(tomorrow.bags) <= u32::MAX / 2
+        };
+        let is_sane_day = match self {
+            Shared::Airport { tomorrow, .. } => tomorrow.as_ref().is_none_or(is_sane_day),
+            Shared::Blueprint { .. } => true,
+        };
+        is_sane_day
+            && parts.len() <= MOST_PARTS
             && (matches!(self, Shared::Airport { .. }) || !parts.is_empty())
             && parts.iter().all(is_sane_part)
     }
@@ -155,6 +194,23 @@ impl World {
     pub fn share(&self) -> Shared {
         let bought = self.content.airport.parcels.iter().enumerate();
         let bought = bought.filter(|(id, parcel)| parcel.cost > 0 && self.layout.owns_parcel(*id));
+        let gates = self.flights.active().map(|(id, flight)| {
+            let code = self.content.airport.flights[usize::from(id)].code.clone();
+            // Tomorrow's news will send this one away once more.
+            let stand = match self.trouble {
+                Some(Trouble::GateChange { flight, from, .. }) if flight == id => from,
+                _ => flight.stand,
+            };
+            (code, stand)
+        });
+        let tomorrow = Tomorrow {
+            seed: self.seed,
+            day: self.books.day,
+            clock: self.clock,
+            bags: self.bags.next_serial(),
+            growth: self.books.growth,
+            is_calm: self.trouble.is_none(),
+        };
         Shared::Airport {
             airport: self.content.airport.id.clone(),
             parcels: bought.map(|(id, _)| id).collect(),
@@ -162,6 +218,8 @@ impl World {
             livery: self.books.livery,
             contracts: self.books.signed.iter().map(|signed| signed.contract.clone()).collect(),
             parts: own_parts(&self.layout),
+            gates: gates.collect(),
+            tomorrow: Some(tomorrow),
         }
     }
 
@@ -181,13 +239,15 @@ impl World {
 
     /// Opens somebody's airport as a guest. Nothing of it reaches the career.
     pub fn visit(content: Arc<Content>, shared: Shared, seed: u64) -> Result<Self, ShareError> {
-        let Shared::Airport { airport, parcels, works, livery, contracts, parts } = shared else {
+        let Shared::Airport { airport, parcels, works, livery, contracts, parts, gates, tomorrow } =
+            shared
+        else {
             return Err(ShareError::Impossible);
         };
         if airport != content.airport.id {
             return Err(ShareError::Impossible);
         }
-        let mut world = Self::bare(content, seed);
+        let mut world = Self::bare(content, tomorrow.map_or(seed, |tomorrow| tomorrow.seed));
         world.books.mode = Mode::Guest;
         world.books.parts.extend(world.content.airport.unlocks.iter().flatten());
         world.books.groups = (0..world.content.airport.unlocks.len()).collect();
@@ -199,9 +259,7 @@ impl World {
         }
         for id in works {
             let gives = world.content.work(&id).map(|work| work.gives);
-            let gives = gives
-                .filter(|_| !world.has_work(&id) && world.chosen_instead(&id).is_none())
-                .ok_or(ShareError::Impossible)?;
+            let gives = gives.filter(|_| !world.has_work(&id)).ok_or(ShareError::Impossible)?;
             world.finish_work(&id, gives);
         }
         world.check_paint(livery).map_err(|_| ShareError::Impossible)?;
@@ -225,8 +283,48 @@ impl World {
         }
         world.books.money = GUEST_MONEY;
         world.assemble_all();
+        if let Some(Tomorrow { day, clock, bags, growth, .. }) = tomorrow {
+            world.clock = clock;
+            world.bags = Bags::with_next_serial(bags);
+            world.books.day = day;
+            world.books.growth = growth;
+        }
+        world.take_gates(&gates)?;
         world.prepare_day();
+        if tomorrow.is_some_and(|tomorrow| tomorrow.is_calm) {
+            world.call_off_trouble();
+        }
         Ok(world)
+    }
+}
+
+impl World {
+    /// Sends flights where they leave from in the airport of the host. The others look for a gate.
+    fn take_gates(&mut self, gates: &[(String, u8)]) -> Result<(), ShareError> {
+        self.flights.list.iter_mut().for_each(|flight| flight.berth = Berth::New);
+        for (code, stand) in gates {
+            let flight = self.content.flight_id(code).filter(|_| {
+                usize::from(*stand) < self.content.airport.stands.len()
+                    && self.is_stand_built(*stand)
+            });
+            let flight = self.flights.get_mut(flight.ok_or(ShareError::Impossible)?);
+            flight.stand = *stand;
+            flight.berth = Berth::Chosen;
+        }
+        Ok(())
+    }
+}
+
+impl World {
+    /// The longest start of a list of parts that can stand here and be paid.
+    pub fn affordable(&self, mut parts: Vec<PartSpec>) -> Vec<PartSpec> {
+        let can_stand = |parts: &Vec<PartSpec>| {
+            self.check(&Command::Edit { remove: Vec::new(), place: parts.clone() }).is_ok()
+        };
+        while !parts.is_empty() && !can_stand(&parts) {
+            parts.truncate(parts.len() - (parts.len() / 32).max(1));
+        }
+        parts
     }
 }
 

@@ -33,8 +33,24 @@ static func sentence(airport: Airport, trouble: Dictionary) -> String:
 
 
 ## Key of the sentence that says what helps.
-static func answer_key(trouble: Dictionary) -> String:
-	return "TROUBLE_%s_ANSWER" % str(trouble["what"]).to_upper()
+static func answer_key(airport: Airport, trouble: Dictionary) -> String:
+	return CauseText.for_sale(airport, "TROUBLE_%s_ANSWER" % str(trouble["what"]).to_upper())
+
+
+## The field where it happens, [constant Floors.NOWHERE] when that is everywhere or not known yet.
+static func place(airport: Airport, trouble: Dictionary) -> Vector2i:
+	match str(trouble.get("what", "")):
+		"motor":
+			var failing: Dictionary = airport.sim.failing()
+			return Fields.cell(failing) if not failing.is_empty() else Floors.NOWHERE
+		"gate_change":
+			return airport.chute_cell(Fields.whole(trouble, "to"))
+		"strike":
+			return airport.source_cell(Fields.whole(trouble, "hall"))
+		"team":
+			var flight: Dictionary = airport.flight_defs[Fields.whole(trouble, "flight")]
+			return airport.source_cell(Fields.whole(flight, "source"))
+	return Floors.NOWHERE
 
 
 static func _flight(airport: Airport, trouble: Dictionary) -> String:

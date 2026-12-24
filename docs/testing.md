@@ -16,12 +16,15 @@
 - `native/sim/src/*`: unit tests next to the code.
 - `native/sim/tests/world`: whole worlds. `table.rs` draws small machines as text, `parts.rs` checks each
   part, `causes.rs` builds a small broken machine for every cause, `planning.rs` the gestures, `care.rs` the
-  bags that need care, `career.rs` the nights between the days, `works.rs` what buildings change, `modes.rs`
+  bags that need care, `gates.rs` who leaves from where, `career.rs` the nights between the days, `works.rs` what buildings change, `modes.rs`
   schedules and their judge, `invariants.rs` holds the properties (proptest): no bag is lost or doubled, the same commands give the same day, a save goes
   on exactly like the original, undo restores the layout.
 - `native/prover/tests/snapshot.rs`: threads that share a big picture leave no bag out.
 - `native/prover/tests/campaign`: `confused.rs` is a player who breaks a winning machine in 26 usual
-  ways, and the report has to name the real break every time; `contracts.rs` proves every contract with one or
+  ways: the report has to name the real break every time, and `mender.rs` then does literally what the report
+  says, after which fewer bags may be lost; `evenings.rs` holds evenings of real careers as saves
+  (`tests/cases`, with the airports of that time beside them, cut out with the example `evenings`): what the
+  page has to say, that its advice helps, and that a visitor with a code has the same evening; `contracts.rs` proves every contract with one or
   another of the works that exclude each other; `daily.rs` plays 24 schedules and has each score judged by its
   plan; `ideas.rs` holds the hard conditions of [depth.md](depth.md): which machines win where and which do not,
   that no copied layout and no building work wins with an old machine, and that every medal is in reach;
@@ -86,7 +89,9 @@ floor of the last day. With `KEEP=<folder>` in the environment `career` writes e
 example `airport=alpine_halt day=4 seconds=trouble+8`, eight seconds into the trouble of that day. All
 options are in `tools/shot.gd`. `day=0` is the first look before anything is built; `frames=600` also
 prints the times of script, frame and GPU, triangles and draw calls of that view, to compare two states of
-the code; `pixels=3686400` measures them with as many pixels as a 2560x1440 screen has. Days end when the
+the code; `pixels=3686400` measures them with as many pixels as a 2560x1440 screen has. `mask=FILE`
+takes the same moment again with every bag in one plain colour, and `python tools/bag_light.py MASK BEFORE
+AFTER` says how bright the bags are in two pictures of it. Days end when the
 last plane has left, so `seconds` has to lie before that.
 
 ## Picture, speed

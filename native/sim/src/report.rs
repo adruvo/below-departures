@@ -107,7 +107,7 @@ pub fn contract_percent(content: &Content, flights: &[FlightReport], id: &str) -
     (loaded * 100).checked_div(planned).unwrap_or(0)
 }
 
-/// `is_working` is false on a day when most bags stayed below: saving power is no merit then.
+/// `is_working` is false on a day when many bags stayed below: saving power is no merit then.
 pub fn medals(
     limits: &Medals,
     on_time: u32,
