@@ -1,24 +1,27 @@
-"""Writes the music of the game: quiet lounge jazz for long evenings of building.
+"""The computed pieces: quiet lounge jazz for the menu, the nights, and the airports without a piece of their own.
 
-Every piece has two layers of the same length that play together: *_calm.ogg (electric piano, bass)
-is always there, *_drive.ogg (brushes, shaker, vibraphone) comes in when the belts are full.
-Run: python art/audio/music.py
+    python art/audio/music.py
+
+Every piece has two layers of the same length that play together: electric piano and bass are always there,
+brushes, shaker and vibraphone come in when the belts are full.
 """
 
 from dataclasses import dataclass
 
 import numpy as np
-from effects import write
+from measure import loudness
+from mixdown import Piece, write_chart
+from ogg import write_layers
+from studio import gain
 from synth import RATE, band, bell, decay, noise, random, room, seconds, sine
 
 
 @dataclass
-class Piece:
-    """`chords` are MIDI notes, bass first. `strokes` are (beat, length) of the piano in a bar,
+class Style:
+    """How a piece is played: `chords` are MIDI notes, bass first. `strokes` are (beat, length) of the piano in a bar,
     `walk` is (beat, step over the root, length) of the bass, `shakes` the beats of the shaker."""
 
-    tempo: float
-    beats: int
+    piece: Piece
     chords: list
     scale: list
     rounds: int
@@ -28,12 +31,21 @@ class Piece:
     brushes: tuple
 
 
+# As loud as the pieces that are played on instruments.
+LUFS = -20.0
 BOSSA = ((0, 1.4), (1.5, 1.0), (2.5, 1.4))
-PIECES = {
+STYLES = [
     # A slow bossa in F.
-    "lounge": Piece(
-        84,
-        4,
+    Style(
+        Piece(
+            "lounge",
+            "Lounge",
+            tempo=84,
+            beats=4,
+            steps=4,
+            masks=("x.....x...x.....", "x..x..x...x.....", "x..x..x...x..x.."),
+            gong=(74, 72, 79, 77),
+        ),
         [
             [41, 57, 60, 64, 67],  # Fmaj9
             [38, 57, 60, 65, 69],  # Dm7
@@ -52,9 +64,16 @@ PIECES = {
         (0, 1.5, 3),
     ),
     # A waltz in E flat for the first bags of the morning.
-    "first_shift": Piece(
-        104,
-        3,
+    Style(
+        Piece(
+            "first_shift",
+            "First Shift",
+            tempo=104,
+            beats=3,
+            steps=2,
+            masks=("x.....", "x..x..", "x..x.x"),
+            gong=(72, 70, 77, 75),
+        ),
         [
             [39, 58, 62, 65, 67],  # Ebmaj9
             [36, 58, 62, 63, 67],  # Cm9
@@ -77,9 +96,16 @@ PIECES = {
         (1, 2),
     ),
     # Late, slow and minor: the long quiet hours.
-    "night_mail": Piece(
-        66,
-        4,
+    Style(
+        Piece(
+            "night_mail",
+            "Night Mail",
+            tempo=66,
+            beats=4,
+            steps=4,
+            masks=("x.........x.....", "x.....x...x.....", "x..x..x...x..x.."),
+            gong=(69, 67, 74, 72),
+        ),
         [
             [45, 55, 60, 64, 71],  # Am9
             [38, 57, 60, 64, 65],  # Dm9
@@ -98,9 +124,16 @@ PIECES = {
         (1, 3),
     ),
     # A light swing in G when everybody wants to fly at once.
-    "rush_hour": Piece(
-        112,
-        4,
+    Style(
+        Piece(
+            "rush_hour",
+            "Rush Hour",
+            tempo=112,
+            beats=4,
+            steps=3,
+            masks=("x....x......", "x....x..x...", "x....x..x..x"),
+            gong=(76, 74, 81, 79),
+        ),
         [
             [43, 59, 62, 66, 69],  # Gmaj9
             [40, 59, 62, 66, 67],  # Em9
@@ -122,7 +155,7 @@ PIECES = {
         (0, 1, 1.66, 2, 3, 3.66),
         (1, 3),
     ),
-}
+]
 
 
 def freq(note):
@@ -153,45 +186,46 @@ def shaker():
     return decay(band(noise(0.07), 6000, 12000), 0.012, 0.012)
 
 
-def compose(piece):
+def compose(style):
     """Both layers of a piece, seamless loops of the same length."""
+    piece = style.piece
     beat = 60 / piece.tempo
     bar = beat * piece.beats
-    size = int(bar * len(piece.chords) * piece.rounds * RATE)
+    size = int(bar * len(style.chords) * style.rounds * RATE)
     tracks = {name: np.zeros(size + RATE * 4) for name in ("piano", "bass", "drums", "vibes")}
 
     def play(track, at, sound, level):
         start = int(at * RATE)
         tracks[track][start : start + len(sound)] += sound * level
 
-    for turn in range(piece.rounds):
-        for index, chord in enumerate(piece.chords):
-            start = (turn * len(piece.chords) + index) * bar
-            for stroke, (at, length) in enumerate(piece.strokes):
+    for turn in range(style.rounds):
+        for index, chord in enumerate(style.chords):
+            start = (turn * len(style.chords) + index) * bar
+            for stroke, (at, length) in enumerate(style.strokes):
                 if turn == 0 and stroke == 1:
                     continue
                 # Never all notes at once.
                 for voice, note in enumerate(chord[1:]):
                     late = voice * 0.009 + random.uniform(0, 0.008)
                     play("piano", start + at * beat + late, piano(note, length * beat), random.uniform(0.09, 0.13))
-            for at, step, length in piece.walk:
+            for at, step, length in style.walk:
                 play("bass", start + at * beat, bass(chord[0] + step, length * beat), 0.3)
-            for at in piece.shakes:
+            for at in style.shakes:
                 play("drums", start + at * beat, shaker(), 0.16 if at % 1 else 0.09)
-            for at in piece.brushes:
+            for at in style.brushes:
                 play("drums", start + at * beat, brush(), 0.13)
             if turn % 2 == 1:
                 spot = random.choice(4)
                 for half in sorted(random.choice(piece.beats * 2, size=3, replace=False)):
-                    spot = int(np.clip(spot + random.integers(-2, 3), 0, len(piece.scale) - 1))
-                    tone = bell(freq(piece.scale[spot]), 1.6, 0.5, ((1, 1.0), (3.98, 0.18), (9.9, 0.03)))
+                    spot = int(np.clip(spot + random.integers(-2, 3), 0, len(style.scale) - 1))
+                    tone = bell(freq(style.scale[spot]), 1.6, 0.5, ((1, 1.0), (3.98, 0.18), (9.9, 0.03)))
                     play("vibes", start + half * beat / 2, tone, 0.085)
     calm = room(tracks["piano"] + tracks["bass"], 1.2, 0.22, 4200)
     drums, vibes = room(tracks["drums"], 1.2, 0.22, 4200), room(tracks["vibes"], 2.2, 0.8, 5200)
-    drive = np.zeros((max(len(drums), len(vibes)), *drums.shape[1:]))
-    drive[: len(drums)] += drums
-    drive[: len(vibes)] += vibes
-    return looped(calm, size), looped(drive, size)
+    run = np.zeros((max(len(drums), len(vibes)), *drums.shape[1:]))
+    run[: len(drums)] += drums
+    run[: len(vibes)] += vibes
+    return {"calm": looped(calm, size), "run": looped(run, size)}
 
 
 def looped(sound, size):
@@ -201,11 +235,14 @@ def looped(sound, size):
     return loop
 
 
+def main():
+    for style in STYLES:
+        layers = compose(style)
+        level = gain(LUFS - loudness(sum(layers.values()), RATE))
+        write_layers(style.piece.name, {name: sound * level for name, sound in layers.items()})
+        chords = [("", chord[0], [note % 12 for note in chord[:0:-1]]) for chord in style.chords]
+        write_chart(style.piece, layers, chords * style.rounds)
+
+
 if __name__ == "__main__":
-    for name, piece in PIECES.items():
-        calm, drive = compose(piece)
-        # The same factor for both, so that they fit together.
-        level = 0.6 / np.max(np.abs(calm + drive))
-        for layer, sound in (("calm", calm), ("drive", drive)):
-            write(f"{name}_{layer}", sound * level, 1.0)
-    print("music written")
+    main()
