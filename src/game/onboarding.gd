@@ -210,6 +210,7 @@ func _look_for_tip() -> void:
 		"first_" + _airport.id,
 		"drag",
 		"security",
+		"gate_rule",
 		"speed",
 		"missed",
 		"jam",
@@ -256,6 +257,8 @@ func _is_useful_at_night(tip: String, day: int) -> bool:
 			return _airport.floors > 1
 		"drag":
 			return SaveProfile.has_seen_hint(Save.data, "night")
+		"gate_rule":
+			return _airport.has_gate_rules()
 		"security":
 			return Fields.flag(_airport.map, "security")
 	return false

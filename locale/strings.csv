@@ -609,7 +609,7 @@ PART_HATCH,Transfer hatch,Prestupný otvor
 PART_HATCH_TEXT,"Bags from a plane that has just landed. They were screened where they came from, and they are in a hurry.","Kufre z lietadla, ktoré práve pristálo. Kontrolu majú za sebou a ponáhľajú sa."
 ERROR_TOO_LOW,The ceiling is too low here,Je tu príliš nízky strop
 ERROR_ONLY_ONE,There is no second one,Druhý už nie je
-ERROR_NO_PARTNER,The cart needs a longer way,Vozík potrebuje dlhšiu cestu
+ERROR_NO_PARTNER,"Drag to where they get off, at least four fields away","Potiahni až tam, kde majú vystúpiť, aspoň štyri políčka"
 RULE_BY_GATE,Gate,Východ
 RULE_GATES,gate {gates},východ {gates}
 LEAD_TITLE,Let bags go early,Púšťať skôr
@@ -994,3 +994,10 @@ GATE_KEPT,"kept for {flight}, {from} to {to}","drží sa pre {flight}, {from} a�
 DAILY_YOU_BEFORE,"You, an earlier try","Ty, skorší pokus"
 DAILY_REBUILD,Once more with my machine,Ešte raz s mojím strojom
 TOAST_CONTRACTS_WAIT,The offers stay on your desk until the doors open,"Ponuky ti nechávame na stole, kým sa neotvoria dvere"
+ERROR_PILLAR,A pillar stands here,Stojí tu stĺp
+ERROR_NO_JOIN,Nothing comes out on this side,Na tejto strane nič nevychádza
+ERROR_CUTS_EXIT,That would tear off an exit with its rule. Take the exit out first,To by odtrhlo výstup aj s pravidlom. Najprv ho vyber
+ERROR_TOO_SMALL,"Drag a rectangle, at least two fields each way","Potiahni obdĺžnik, aspoň dve políčka na každú stranu"
+ERROR_HOUSE,This belongs to the house and stays,Toto patrí k budove a zostane tu
+BUILD_TURNS,Turns {count} of your belts,Otočí tvoje pásy: {count}
+TIP_GATE_RULE,"From here on a diverter can name a gate instead of a flight. New ones do so by themselves: whoever leaves from that gate finds the way, also tomorrow.","Odteraz môže výhybka poznať východ, nie iba let. Nové to robia samy: kto z toho východu letí, trafí aj zajtra."

@@ -62,8 +62,8 @@ and airport share codes.
 Two of these were added while building. The **crossing** is there because on one floor any second
 stream would otherwise need a detour round the whole hall. **Several flights in one rule** and the
 **kind of bag** came with it: two gates on one branch are normal, and long bags need their own way
-from the second airport on. Dragging a belt out of the side of another one puts a diverter there by
-itself, because that is what the player means.
+from the second airport on. Dragging a belt out of the side of another one, or straight on from a bend, puts a
+diverter there by itself, and out of a loop an exit, because that is what the player means.
 
 Racks and towers have one setting, the **lead**: let go 4, 8, 12, 20 or 30 seconds before the gate opens. A rule can
 also name a **gate** instead of flights, then it follows the board. Where the tower calls gates late the
@@ -208,6 +208,14 @@ stamp, a piece of land, or a machine that already stands there on the first morn
 - **Long loops are drawn tooth by tooth.** A rectangle is a loop, and a second rectangle over a straight
   piece of its edge leads the loop around, outwards or inwards. So everything the solver bot builds can be
   drawn by hand (`ring_drags_test.gd`). A larger rectangle still takes the place of the old loop.
+- **A drag follows the hand.** Every straight stretch of three fields is a leg of its own, so a snake is one drag;
+  a slanting drag has one bend, and R turns it. Belts that would turn are red before the button is let go. In front of
+  a pillar or foreign land the belt ends and the pointer says why.
+- **What the game knows it fills in.** A new diverter or exit whose side leads to gates gets the rule for them, by
+  flight in Puddleton, by gate from the second airport on. The pointer reads it out, a click changes it. The
+  first lesson leaves it to the player.
+- **Every click has an answer** (`tool_answers_test.gd`): something is built, or a sentence says why not.
+- **Fast and express belts wear coloured corners** while a belt is in the hand.
 - **Carts look for their belts.** One drag builds both stations: the first one turns to the belt that leads
   to it, the second one to the belt or gate that waits for it, and R turns that one.
 - **A sign does not hide a machine.** A click on a sign shows the machine it speaks about, a second click the

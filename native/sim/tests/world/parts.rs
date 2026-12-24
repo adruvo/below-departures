@@ -386,7 +386,7 @@ fn commands_are_refused_for_the_right_reason() {
         (edit(at(PartKind::Store, 4, 9, Dir::East)), CommandError::Locked),
         (edit(at(PartKind::Chute, 4, 9, Dir::East)), CommandError::Locked),
         (edit(at(BELT, 30, 9, Dir::East)), CommandError::NoGround),
-        (edit(at(BELT, 12, 10, Dir::East)), CommandError::NoGround),
+        (edit(at(BELT, 12, 10, Dir::East)), CommandError::Pillar),
         (edit(at(BELT, -1, 10, Dir::East)), CommandError::NoGround),
         (edit(at(BELT, 0, 5, Dir::East)), CommandError::InTheWay),
         (

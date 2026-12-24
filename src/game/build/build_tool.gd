@@ -8,6 +8,8 @@ signal changed
 signal built(parts: Array, money: int)
 signal removed(count: int, money: int)
 signal refused(problem: String)
+## Diverters that were just built know already who leaves there.
+signal rules_filled(parts: Array)
 ## The part in the hand has no other side.
 signal flip_refused
 ## The player pointed at something to look at it. An empty part closes the panel.
@@ -42,12 +44,22 @@ var gone: Array = []
 ## Fields that would be cleared or copied now.
 var area: Rect2i = Rect2i()
 var problem: String = ""
+## What the belt meets where it was to go on. It ends in front of it.
+var stop: String = ""
+## Old belts that would lead somewhere else afterwards.
+var turns: Array[Vector2i] = []
 var cost: int = 0
+## Whether a new diverter gets the rule that follows from where it leads.
+var fills_rules: bool = true
 
 var _airport: Airport
 var _start: Vector2i = NOWHERE
-var _across_first: bool = true
-var _bend_is_set: bool = false
+## The fields the pointer was on since the press.
+var _trail: Array[Vector2i] = []
+## The last bend of a drag goes the other way round.
+var _is_bend_turned: bool = false
+## The player chose the side of the part in the hand, so it does not look for one on its own.
+var _is_side_chosen: bool = false
 var _stamp: Array = []
 ## The part of the sign that was clicked last.
 var _sign_cell: Vector2i = NOWHERE
@@ -114,8 +126,7 @@ func cancel() -> void:
 func rotate(by: int = 1) -> void:
 	dir = posmod(dir + by, 4)
 	_turns = posmod(_turns + by, 4)
-	_across_first = not _across_first
-	_bend_is_set = is_dragging
+	_is_bend_turned = not _is_bend_turned
 	_plan()
 
 
@@ -123,6 +134,11 @@ func flip() -> void:
 	if mode == Mode.PART and not WITH_SIDE.has(kind):
 		flip_refused.emit()
 		return
+	if mode == Mode.PART and PartCatalog.LAY[kind] == PartCatalog.Lay.CLICK and not plan.is_empty():
+		# The other side of what is there to be seen.
+		var part: Dictionary = plan[0]
+		mirror = part.get("mirror", false)
+		_is_side_chosen = true
 	mirror = not mirror
 	_plan()
 
@@ -131,10 +147,8 @@ func point_at(new_cell: Vector2i) -> void:
 	if new_cell == cell:
 		return
 	cell = new_cell
-	if is_dragging and not _bend_is_set and cell != _start:
-		# The first step of a drag decides which leg comes first.
-		_across_first = cell.x != _start.x
-		_bend_is_set = true
+	if is_dragging:
+		_trail.append(cell)
 	_plan()
 
 
@@ -153,7 +167,8 @@ func press() -> void:
 			_place()
 		_:
 			_start = cell
-			_bend_is_set = false
+			_trail = [cell]
+			_is_bend_turned = false
 			is_dragging = true
 			_plan()
 
@@ -188,7 +203,9 @@ func release() -> void:
 			_erase(area)
 		Mode.COPY:
 			var parts: Array = _airport.sim.parts_in(area)
-			if not parts.is_empty():
+			if parts.is_empty():
+				refused.emit("nothing_there")
+			else:
 				take_stamp(parts)
 				copied.emit(parts)
 	_plan()
@@ -235,17 +252,30 @@ func _take(new_mode: Mode) -> void:
 	kind = ""
 	is_dragging = false
 	_turns = 0
+	_is_side_chosen = false
 	_stamp = []
 	selected.emit({})
 
 
 func _place() -> void:
-	if plan.is_empty():
+	if not problem.is_empty():
+		refused.emit(problem)
 		return
-	var parts: Array = plan
+	if plan.is_empty():
+		if cell != NOWHERE:
+			refused.emit("in_the_way" if stop.is_empty() else stop)
+		return
+	var command: Dictionary = _command()
 	var money: int = cost
-	if _order(_command()):
+	var parts: Array = plan
+	if fills_rules and mode == Mode.PART:
+		parts = _airport.sim.with_rules(command, _airport.has_gate_rules())
+		command["place"] = parts
+	var is_filled: bool = parts != plan
+	if _order(command):
 		built.emit(parts, money)
+		if is_filled:
+			rules_filled.emit(parts)
 
 
 func _command() -> Dictionary:
@@ -255,6 +285,7 @@ func _command() -> Dictionary:
 func _erase(where: Rect2i) -> void:
 	var cells: Array = _cells_of(_airport.sim.parts_in(where))
 	if cells.is_empty():
+		refused.emit("nothing_there" if _airport.sim.part_at(cell).is_empty() else "house")
 		return
 	var command: Dictionary = {"do": "edit", "remove": cells}
 	var money: int = _airport.sim.cost_of(command)
@@ -275,6 +306,8 @@ func _plan() -> void:
 	gone = []
 	area = Rect2i()
 	problem = ""
+	stop = ""
+	turns = []
 	cost = 0
 	if cell != NOWHERE:
 		match mode:
@@ -288,7 +321,8 @@ func _plan() -> void:
 				area.size += Vector2i.ONE
 	if not plan.is_empty():
 		var command: Dictionary = _command()
-		problem = _airport.sim.check(command)
+		if problem.is_empty():
+			problem = _airport.sim.check(command)
 		if kind == "cart_start" and not is_dragging and problem == "no_partner":
 			# The way of a cart begins with the first press.
 			problem = ""
@@ -301,14 +335,20 @@ func _part_plan() -> Array:
 	var from: Vector2i = _start if is_dragging else cell
 	match PartCatalog.LAY[kind]:
 		PartCatalog.Lay.DRAG:
-			return _airport.sim.plan_belts(index, from, cell, _across_first, dir)
+			var fields: Array[Vector2i] = _trail if is_dragging else ([cell] as Array[Vector2i])
+			var drag: Dictionary = _airport.sim.plan_drag(index, fields, _is_bend_turned, dir)
+			stop = drag["stop"]
+			problem = drag["problem"]
+			turns.assign(Fields.list(drag, "turns"))
+			return Fields.list(drag, "place")
 		PartCatalog.Lay.RING:
 			var ring: Dictionary = _airport.sim.plan_ring(from, cell, not mirror)
 			gone = Fields.list(ring, "remove")
+			problem = ring["problem"] if is_dragging else ""
 			return Fields.list(ring, "place")
 		PartCatalog.Lay.CART:
 			return _airport.sim.plan_cart(from, cell, _turns)
-	return _airport.sim.plan_machine(index, cell, dir, mirror)
+	return _airport.sim.plan_machine(index, cell, dir, mirror, _is_side_chosen)
 
 
 static func _cells_of(parts: Array) -> Array:

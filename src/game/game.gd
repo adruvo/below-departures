@@ -79,6 +79,7 @@ func _process(delta: float) -> void:
 	_input.enabled = _input.enabled and not _hud.radial.visible
 	_hud.clock.show_time(airport, view.pace, Fields.whole(airport.sim.books(), "day"))
 	_hud.show_now()
+	tool.fills_rules = not _onboarding.is_leading()
 	_until_save -= delta
 	if _until_save <= 0.0:
 		store()
@@ -257,9 +258,10 @@ func _on_built(parts: Array, _money: int) -> void:
 	var is_machine: bool = false
 	for part: Dictionary in parts:
 		is_machine = is_machine or not PartPanel.WITH_SIDES.has(str(part["kind"]))
-		if PartCatalog.WITH_RULE.has(str(part["kind"])) and tool.mode == BuildTool.Mode.PART:
-			# A diverter without a rule does nothing, so it asks for one at once.
-			tool.put_away()
+		var is_blank: bool = str(RuleText.rule_of(part).get("by", "none")) == "none"
+		if PartCatalog.WITH_RULE.has(str(part["kind"])) and is_blank:
+			# A diverter without a rule does nothing, so it asks for one at once. The tool stays in
+			# the hand for the next one.
 			tool.selected.emit(airport.sim.part_at(Fields.cell(part)))
 	Audio.play_sfx(&"place_machine" if is_machine else &"place", 0.06, -3.0)
 
