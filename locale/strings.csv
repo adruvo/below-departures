@@ -9,7 +9,7 @@ NEW_GAME_TITLE,Start this career over?,Začať túto kariéru odznova?
 NEW_GAME_TEXT,All your airports start again from day one. Your blueprints stay.,Všetky letiská začnú znova od prvého dňa. Plány ostanú.
 NEW_GAME_CONFIRM,Start over,Začať odznova
 SELECT_TITLE,Airports,Letiská
-SELECT_LOCKED,Finish the airport before it first.,Najprv dokonči predošlé letisko.
+SELECT_LOCKED,Finish {airport} first.,Najprv dokonči letisko {airport}.
 SELECT_DAY,Day {day},Deň {day}
 AIRPORT_PUDDLETON,Puddleton Regional,Puddleton Regional
 AIRPORT_PUDDLETON_TEXT,"Three check-in halls, five gates, one confused belt.","Tri haly, päť východov a jeden popletený pás."
@@ -368,7 +368,34 @@ SETTINGS_TITLE,Settings,Nastavenia
 SETTINGS_AUDIO,Audio,Zvuk
 SETTINGS_MASTER,Master volume,Celková hlasitosť
 SETTINGS_MUSIC,Music,Hudba
-SETTINGS_SFX,Sound effects,Zvukové efekty
+SETTINGS_MACHINE,Machine,Stroj
+SETTINGS_SIGNALS,Signals and announcements,Signály a hlásenia
+SETTINGS_INTERFACE,Interface,Rozhranie
+SETTINGS_MACHINE_SOUND,The machine sounds like,Stroj znie ako
+SETTINGS_MACHINE_TONES,Part of the band,Člen kapely
+SETTINGS_MACHINE_WORKSHOP,A workshop,Dielňa
+SETTINGS_QUIET_NIGHTS,Quiet nights: no loud moments,Tiché noci: nič nezaznie nahlas
+SETTINGS_MONO,Same sound in both ears,Rovnaký zvuk do oboch uší
+SETTINGS_CAPTIONS,Captions for sounds,Titulky k zvukom
+CAPTION_ALARM,Scanner alarm: something is in that bag,Poplach skenera: niečo je v tej taške
+CAPTION_HARMED,Crack: a bag is damaged,Prasklo to: batožina je poškodená
+CAPTION_LOST,Two low taps: a bag is lost,Dve hlboké ťuknutia: stratená batožina
+CAPTION_JAM,Knocking: bags are stuck,Klopanie: batožina uviazla
+CAPTION_JAM_OVER,Notes going up: the belts move again,Tóny nahor: pásy sa zase hýbu
+CAPTION_TIME_STOPS,The hall clock stops: you are needed,Hodiny zastali: niekto ťa potrebuje
+CAPTION_FUSE,Bang: a fuse has blown,Rana: vyhodilo poistku
+CAPTION_POWER_BACK,Motors start: the power is back,Motory nabiehajú: prúd je späť
+CAPTION_TROUBLE,Three slow strokes: the trouble begins,Tri pomalé údery: problém sa začína
+CAPTION_GATE_OPENS,Gong: gate {gate} loads {flight},Gong: východ {gate} nakladá {flight}
+CAPTION_ALL_ABOARD,Full gong: {flight} has every bag,Celý gong: {flight} má všetku batožinu
+CAPTION_GATE_CLOSES,Gong breaks off: {flight} is short of bags,Gong sa preruší: letu {flight} chýba batožina
+CAPTION_GATE_CALLED,Two bells: {flight} leaves from gate {gate},Dva zvonce: {flight} odletí z východu {gate}
+CAPTION_SPECIAL_BAG,Light bells: handle with care ({bag}),Ľahké zvonce: zaobchádzaj opatrne ({bag})
+CAPTION_DAY_STARTS,Four strokes going up: the airport opens,Štyri údery nahor: letisko otvára
+CAPTION_DAY_ENDS,Four strokes going down: the airport closes,Štyri údery nadol: letisko zatvára
+CAPTION_TAKEOFF,Engines: {flight} takes off,Motory: {flight} vzlieta
+CAPTION_LANDING,Engines: {flight} has landed,Motory: {flight} pristál
+CAPTION_GOAL,The whole band plays: goal reached,Hrá celá kapela: cieľ je dosiahnutý
 SETTINGS_DISPLAY,Display,Obraz
 SETTINGS_WINDOW_MODE,Window mode,Režim okna
 SETTINGS_WINDOW_WINDOWED,Windowed,V okne
@@ -624,7 +651,8 @@ GOAL_TEXT_MERIDIAN,"You began with three belts under a terminal nobody could spe
 MENU_CREDITS,Credits,Tvorcovia
 CREDITS_SMALL,Credits and licences,Tvorcovia a licencie
 CREDITS_MADE,The game,Hra
-CREDITS_MADE_TEXT,"Made by Adruvo. Every model, picture, sound and piece of music was made for this game.","Vytvorilo Adruvo. Všetky modely, obrázky, zvuky aj hudba vznikli pre túto hru."
+CREDITS_MADE_TEXT,"Made by Adruvo. Every model, picture, sound and piece of music was made for this game. The instruments are played from recordings that their makers gave to everybody.","Vytvorilo Adruvo. Všetky modely, obrázky, zvuky aj hudba vznikli pre túto hru. Nástroje znejú z nahrávok, ktoré ich autori darovali všetkým."
+CREDITS_RECORDINGS,Recordings of the instruments,Nahrávky nástrojov
 CREDITS_FONT,The letters: Overpass,Písmo: Overpass
 CREDITS_ENGINE,The engine: Godot,Herný engine: Godot
 CREDITS_LIBRARIES,Libraries,Knižnice
@@ -1002,6 +1030,8 @@ ERROR_HOUSE,This belongs to the house and stays,Toto patrí k budove a zostane t
 BUILD_TURNS,Turns {count} of your belts,Otočí tvoje pásy: {count}
 TIP_GATE_RULE,"From here on a diverter can name a gate instead of a flight. New ones do so by themselves: whoever leaves from that gate finds the way, also tomorrow.","Odteraz môže výhybka poznať východ, nie iba let. Nové to robia samy: kto z toho východu letí, trafí aj zajtra."
 CLOCK_FASTEST,"16x while all bags are moving, 8x while some are stuck","16x, kým sa všetky kufre hýbu. Keď niekde stoja, 8x"
-NEED_EARLY,"The first bags come at {first}, their gate opens at {gate}. Too early they block the belt or leave with the plane that stands there: let them wait in a store","Prvé kufre prídu o {first}, ich východ sa otvorí o {gate}. Priskoro zablokujú pás alebo odletia lietadlom, ktoré tam práve stojí: nech počkajú v sklade"
-NEED_EARLY_BARE,"The first bags come at {first}, their gate opens at {gate}. Too early they block the belt or leave with the plane that stands there: keep them going round until then","Prvé kufre prídu o {first}, ich východ sa otvorí o {gate}. Priskoro zablokujú pás alebo odletia lietadlom, ktoré tam práve stojí: nech dovtedy krúžia"
+NEED_EARLY,"Bags from {first}, gate open from {gate}. Until then a store has to hold them, or they block the belt or board the wrong plane","Kufre od {first}, východ až od {gate}. Dovtedy ich musí podržať sklad, inak zablokujú pás alebo odletia zlým lietadlom"
+NEED_EARLY_BARE,"Bags from {first}, gate open from {gate}. Until then they have to go round, or they block the belt or board the wrong plane","Kufre od {first}, východ až od {gate}. Dovtedy musia krúžiť, inak zablokujú pás alebo odletia zlým lietadlom"
 HELP_SELL,"Or sell something, everything goes back for its full price: {name}, {count} of them, would bring {money}.","Alebo niečo predaj, všetko sa berie späť za plnú cenu: {name} ({count} ks) by ti vrátili {money}."
+CAUSE_MENDED,{flights} came by before you rebuilt this,{flights}: prišli ešte pred prestavbou
+REPAIR_MENDED,The hall as it stands now takes them to {gate}. Nothing left to do.,"Hala, ako stojí teraz, ich dovedie, kam treba ({gate}). Netreba nič robiť."

@@ -199,20 +199,21 @@ mode without money in the career). The exact names have to be checked in the wiz
 
 - Single-player. Full controller support. Steam Achievements (35). Steam Cloud. Steam Leaderboards.
   Family Sharing is on by default.
-- Not: Workshop (codes go through a chat), Trading Cards, Remote Play Together, captions, commentary.
+- Not: Workshop (codes go through a chat), Trading Cards, Remote Play Together, commentary. **Captions** exist for the
+  sounds that matter, off by default; read the definition in the wizard before ticking it.
 - Languages, interface only: English, Slovak. Subtitles and full audio stay empty: there is no speech.
 - Accessibility ([list](https://partner.steamgames.com/doc/store/accessibility_features)):
 
 | Feature | Answer | What it stands on |
 |---|---|---|
 | Save Anytime | yes | saved every 45 seconds and on exit, in the middle of a day too |
-| Custom Volume Controls | yes | all, music, effects |
+| Custom Volume Controls | yes | all, music, machine, signals, interface |
 | Adjustable Text Size | yes | size of the interface |
 | Color Alternatives | yes | symbol and letters on every flight, a second palette |
 | Camera Comfort | yes | the camera moves only when the player moves it, reduced motion |
 | Playable without Quick Time Events | yes | pause at any time, build while paused |
 | Playable at Your Own Pace | yes | nights have no clock, days can be paused |
-| Stereo Sound | yes | |
+| Stereo Sound | yes | a switch gives both ears the same |
 | Keyboard Only, Mouse Only | **not claimed** | nobody has tried either |
 | Adjustable Difficulty, Narrated Menus, Surround, Contrast, Touch Only, Playable without Vision | no | not in the build |
 
@@ -228,7 +229,7 @@ screen.
 | Processor | 4 cores, Intel Core i5-6500 or Ryzen 3 1200 (guess) | 6 cores, Ryzen 5 3600 or Core i5-10400 (guess from 2 to 3 ms a frame on the 3700X) |
 | Memory | 8 GB (measured: the game takes up to 1.4 GB on the busiest day) | 16 GB |
 | Graphics | 2 GB, Vulkan 1.2, GeForce GTX 1050 Ti or Radeon RX 560, quality Low at 1280x800 (guess; 227 MB of its memory measured) | GeForce RTX 2060 or Radeon RX 6600, quality High at 1920x1080 (guess from 4 ms a frame on the RTX 3070 Ti; 525 MB measured) |
-| Storage | 500 MB (measured: 122 MB on Windows, 83 MB on Linux; leaves room for updates) | 500 MB |
+| Storage | 500 MB (measured: 165 MB on Windows, 132 MB on Linux; leaves room for updates) | 500 MB |
 
 Linux: Ubuntu 22.04 or SteamOS 3, 64 bit, a Vulkan 1.2 driver, the rest as above.
 
@@ -264,25 +265,26 @@ Text for the field that customers read:
 
 > **English.** Below Departures was made by one person together with an AI language model. The model
 > wrote the program, and it wrote the scripts from which the 3D models, the symbols, the sounds and the
-> music are computed. No image, sound or voice generator was used, and no recordings or pictures by
-> others. The texts were written with the same model and translated by it. The pictures and films on this
+> music are computed. No image, sound or voice generator was used. The instruments are played from
+> recordings by others that are free for everybody (CC0) and named in the credits; no pictures by others were used. The texts were written with the same model and translated by it. The pictures and films on this
 > page come from the game and from the same scripts. Nothing is generated while you play.
 
 > **Slovak.** Below Departures vytvoril jeden človek spolu s jazykovým modelom AI. Model písal program aj
 > skripty, z ktorých sa počítajú 3D modely, symboly, zvuky a hudba. Generátor obrázkov, zvuku ani hlasu
-> sa nepoužil, ani cudzie nahrávky či obrázky. Texty vznikli s tým istým modelom a on ich aj preložil.
+> sa nepoužil. Nástroje znejú z cudzích nahrávok, ktoré sú voľné pre každého (CC0) a uvedené v titulkoch hry;
+> cudzie obrázky sa nepoužili. Texty vznikli s tým istým modelom a on ich aj preložil.
 > Obrázky a filmy na tejto stránke pochádzajú z hry a z tých istých skriptov. Počas hrania sa nič
 > negeneruje.
 
 The owner has to say whether "one person" is true and what part a person had in the texts before this
 is sent. The typeface is by others under the Open Font License, the engine, godot-rust and GodotSteam
-under their own; the licences are in the build.
+under their own, the recordings of the instruments are CC0; the licences are in the build.
 
 | Content | How it is made |
 | --- | --- |
 | Models (machines, bags, planes, people, airports) | Blender scripts in `art/blender/` |
 | Symbols and icons | drawn as SVG by hand of the model, `art/symbols/` |
-| Sounds and music | numpy scripts in `art/audio/`, no samples |
+| Sounds and music | scripts in `art/audio/` that play free recordings (CC0, `art/audio/LICENCES.md`) and compute the rest |
 | Texts, English and Slovak | written with an AI model, `locale/strings.csv` |
 | Code and shaders | written with an AI model |
 | Capsules, logo, trailer | scripts in `store/` from the game and the same models |

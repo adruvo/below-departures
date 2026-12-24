@@ -213,7 +213,7 @@ func _ask(work: Dictionary) -> void:
 	_last = id
 	var problem: String = _airport.sim.check({"do": "build", "work": id})
 	if _airport.sim.has_work(id) or not problem.is_empty():
-		Audio.play_ui(&"ui_error")
+		Audio.play(&"ui_error")
 		if not _airport.sim.has_work(id):
 			Events.toast_requested.emit("ERROR_" + problem.to_upper())
 		_draw_again()
@@ -244,7 +244,7 @@ func _paint(livery: int) -> void:
 func _order(command: Dictionary) -> void:
 	var problem: String = _airport.order(command)
 	if problem.is_empty():
-		Audio.play_sfx(&"stamp")
+		Audio.play(&"stamp")
 		built.emit()
 		if not WorkCatalog.waiting_airline(_airport, str(command.get("work", ""))).is_empty():
 			Events.toast_requested.emit("WORKS_CALLED")

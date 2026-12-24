@@ -37,7 +37,7 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
-		Audio.play_ui(&"ui_back")
+		Audio.play(&"ui_back")
 		_close()
 
 
@@ -51,8 +51,11 @@ func _add_card(parent: Control, id: String) -> void:
 	title.add_theme_font_size_override("font_size", TITLE_SIZE)
 	Ui.paragraph(card.body, "AIRPORT_%s_TEXT" % id.to_upper(), &"DimLabel", CARD.x - 60.0)
 	if not is_open:
-		var is_here: bool = Edition.airports().has(id)
-		Ui.label(card.body, "SELECT_LOCKED" if is_here else "SELECT_FULL_GAME", &"DimLabel")
+		var reason: String = "SELECT_FULL_GAME"
+		if Edition.airports().has(id):
+			var opener: String = tr("AIRPORT_" + SaveProfile.opener(id).to_upper())
+			reason = tr("SELECT_LOCKED").format({"airport": opener})
+		Ui.paragraph(card.body, reason, &"DimLabel", CARD.x - 60.0)
 		return
 	var day: Dictionary = {"day": SaveProfile.day(Save.data, id)}
 	var foot: HBoxContainer = Ui.row(card.body)

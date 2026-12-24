@@ -40,7 +40,7 @@ LOUDNESS, PEAK = -16.0, -1.5
 THREADS = 4
 WORD_FADE = 0.12
 # Sound of the game and music beside each other, and how long a cut rings on under the next one.
-GAME, MUSIC, TAIL = 0.9, 0.75, 0.12
+GAME, MUSIC, TAIL = 0.9, 0.98, 0.12
 
 
 def run(*words, **options):
@@ -70,7 +70,7 @@ def music(film):
     track = np.zeros((round(film.seconds * RATE), 2), np.float32)
     time = np.arange(len(track)) / RATE
     for layer, points in film.music.items():
-        piece = sound_of(os.path.join(ROOT, "assets", "audio", layer + ".ogg"), film.music_from * cuts.BAR)
+        piece = sound_of(os.path.join(ROOT, "assets", "audio", "music", layer + ".ogg"), film.music_from * cuts.BAR)
         whole = np.resize(piece, (len(track), 2)) if len(piece) < len(track) else piece[: len(track)]
         level = np.interp(time, [p[0] for p in points], [p[1] for p in points])
         track += whole * level[:, None].astype(np.float32)

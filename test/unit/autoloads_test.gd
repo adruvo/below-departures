@@ -40,9 +40,9 @@ func _bus_db(bus: StringName) -> float:
 
 
 func test_audio_bus_layout() -> void:
-	for bus: StringName in [&"Master", &"Music", &"SFX", &"UI"]:
+	for bus: StringName in [&"Master", &"Music", &"Machine", &"Signals"]:
 		assert_int(AudioServer.get_bus_index(bus)).is_greater_equal(0)
-	assert_str(String(AudioServer.get_bus_send(AudioServer.get_bus_index(&"UI")))).is_equal(
+	assert_str(String(AudioServer.get_bus_send(AudioServer.get_bus_index(&"Signals")))).is_equal(
 		"Master"
 	)
 
@@ -50,13 +50,27 @@ func test_audio_bus_layout() -> void:
 func test_volume_settings_reach_the_buses() -> void:
 	Settings.set_master_volume(0.5)
 	Settings.set_music_volume(0.25)
-	Settings.set_sfx_volume(0.0)
+	Settings.set_machine_volume(0.0)
+	Settings.set_signal_volume(0.0)
+	Settings.set_interface_volume(0.5)
 	assert_float(_bus_db(&"Master")).is_equal_approx(linear_to_db(0.5), 0.01)
-	assert_float(_bus_db(&"Music")).is_equal_approx(linear_to_db(0.25), 0.01)
-	assert_bool(AudioServer.is_bus_mute(AudioServer.get_bus_index(&"SFX"))).is_true()
-	assert_bool(AudioServer.is_bus_mute(AudioServer.get_bus_index(&"UI"))).is_true()
-	Settings.set_sfx_volume(1.0)
-	assert_bool(AudioServer.is_bus_mute(AudioServer.get_bus_index(&"SFX"))).is_false()
+	assert_float(_bus_db(&"Music")).is_equal_approx(
+		linear_to_db(0.25) + SoundBuses.LEVELS[SoundBuses.MUSIC], 0.01
+	)
+	assert_bool(AudioServer.is_bus_mute(AudioServer.get_bus_index(&"Machine"))).is_true()
+	assert_bool(AudioServer.is_bus_mute(AudioServer.get_bus_index(&"Signals"))).is_true()
+	assert_bool(AudioServer.is_bus_mute(AudioServer.get_bus_index(&"Interface"))).is_false()
+	Settings.set_machine_volume(1.0)
+	assert_bool(AudioServer.is_bus_mute(AudioServer.get_bus_index(&"Machine"))).is_false()
+	for enabled: bool in [true, false]:
+		Settings.set_mono(enabled)
+		Settings.set_quiet_nights(enabled)
+		assert_bool(AudioServer.is_bus_effect_enabled(0, SoundBuses.MONO)).is_equal(enabled)
+		assert_bool(AudioServer.is_bus_effect_enabled(0, SoundBuses.QUIET)).is_equal(enabled)
+	Settings.set_machine_sound(SettingsData.MachineSound.WORKSHOP)
+	assert_bool(Audio.desk.has_tones).is_false()
+	Settings.set_machine_sound(SettingsData.MachineSound.TONES)
+	assert_bool(Audio.desk.has_tones).is_true()
 	Settings.set_master_volume(9.0)
 	assert_float(Settings.data.master_volume).is_equal(1.0)
 
@@ -158,45 +172,48 @@ func test_save_autoload_reports_recovery_with_a_toast() -> void:
 	assert_str(SaveProfile.current(Save.data)).is_equal("")
 
 
-func test_every_sound_is_there_and_plays() -> void:
-	for sound: StringName in Audio.SOUNDS:
-		assert_bool(Audio.has_sound(sound)).is_true()
-		assert_float(Audio.stream(sound).get_length()).is_greater(0.01)
-	Audio.play_ui(&"ui_click")
-	Audio.play_sfx(&"stamp", 0.1)
-	Audio.quiet_ui(0.01)
-	Audio.play_ui(&"ui_hover")
+func test_sounds_reach_a_player_and_captions_their_reader() -> void:
+	Audio.bank.finish()
+	var lines: Array[String] = []
+	var listen: Callable = func(line: String, _where: Vector2) -> void: lines.append(line)
+	Audio.captioned.connect(listen)
+	Audio.play(&"stamp")
+	Audio.play(&"fuse", Vector2(3.0, 0.0))
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_int(Audio.voices()).is_greater_equal(2)
+	Audio.captioned.disconnect(listen)
+	assert_array(lines).contains_exactly([tr("CAPTION_FUSE")])
 
 
-func test_every_piece_of_music_has_two_layers_of_the_same_length() -> void:
-	var box: MusicBox = auto_free(MusicBox.new())
-	add_child(box)
-	for mood: MusicBox.Mood in MusicBox.PIECES:
-		box.play(mood)
-		assert_array(MusicBox.PIECES[mood]).contains([box.piece()])
-		for title: StringName in MusicBox.PIECES[mood]:
-			var calm: float = Audio.stream(title + "_calm").get_length()
-			var drive: float = Audio.stream(title + "_drive").get_length()
-			assert_float(calm).is_greater(60.0)
-			assert_float(drive).is_equal_approx(calm, 0.01)
+func test_focus_that_a_screen_sets_itself_is_not_heard() -> void:
+	Audio.quiet_ui(5.0)
+	Audio.play(&"hint")
+	assert_array(Audio.desk.advance(0.01)).is_empty()
+	Audio.quiet_ui(0.0)
 
 
-func test_the_band_follows_the_belts_slowly() -> void:
-	var box: MusicBox = auto_free(MusicBox.new())
-	add_child(box)
-	box.play(MusicBox.Mood.DAY)
-	box.set_drive(3.0)
-	box._process(1.0)
-	assert_float(box.drive()).is_between(0.01, 0.5)
-	for second: int in 20:
-		box._process(1.0)
-	assert_float(box.drive()).is_equal(1.0)
+func test_captions_are_shown_only_to_those_who_want_them() -> void:
+	var bar: CaptionBar = auto_free(CaptionBar.new())
+	add_child(bar)
+	bar.show_line("one", Vector2.ZERO)
+	assert_int(bar.texts().size()).is_equal(0)
+	Settings.set_captions(true)
+	for line: String in ["one", "two", "two", "three", "four"]:
+		bar.show_line(line, Vector2(0.2, 0.2))
+	assert_array(Array(bar.texts())).contains_exactly(["two", "three", "four"])
+	assert_str(CaptionBar.arrow_to(Vector2(0.9, -0.9))).is_equal("")
+	assert_str(CaptionBar.arrow_to(Vector2(-2.0, 0.1))).is_equal("←")
+	assert_str(CaptionBar.arrow_to(Vector2(0.0, 3.0))).is_equal("↓")
+	bar._process(CaptionBar.SECONDS + 0.1)
+	assert_int(bar.texts().size()).is_equal(0)
 
 
 func test_buttons_get_ui_sounds_automatically() -> void:
 	var button: Button = auto_free(Button.new())
 	add_child(button)
-	assert_bool(button.pressed.is_connected(Audio.play_ui)).is_true()
+	assert_int(button.pressed.get_connections().size()).is_equal(1)
+	assert_int(button.focus_entered.get_connections().size()).is_equal(1)
 
 
 func test_input_hints_follow_last_device() -> void:

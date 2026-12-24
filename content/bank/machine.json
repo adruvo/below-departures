@@ -1,0 +1,14 @@
+{
+  "bag_drop": {"takes": 6, "gain": -8.37, "seconds": 0.28},
+  "read": {"takes": 6, "gain": -18.23, "seconds": 0.04},
+  "push": {"takes": 6, "gain": -12.7, "seconds": 0.18},
+  "scan_in": {"takes": 6, "gain": -24.04, "seconds": 1.0},
+  "store": {"takes": 5, "gain": -17.76, "seconds": 0.22},
+  "release": {"takes": 5, "gain": -18.23, "seconds": 0.2},
+  "second_look": {"takes": 4, "gain": -15.35, "seconds": 0.34},
+  "opened": {"takes": 4, "gain": -12.72, "seconds": 0.21},
+  "load": {"takes": 6, "gain": -6.69, "seconds": 0.3},
+  "lift": {"takes": 3, "gain": -18.63, "seconds": 1.14},
+  "cart_go": {"takes": 3, "gain": -17.12, "seconds": 0.93},
+  "cart_stop": {"takes": 3, "gain": -11.73, "seconds": 0.82}
+}

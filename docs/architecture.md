@@ -13,6 +13,7 @@ native/bridge                  GDExtension class SimWorld: translates, decides n
       |
 src/airport                    Airport: one SimWorld plus the content that views need, signals
       |
+src/sound                      what is heard and when: desk, voices, music
 src/game                       the airport on screen: picture, tools of the player, sound, night
 src/ui                         panels, pages, menus, theme
       |
@@ -64,13 +65,14 @@ followed back to the place where it first stood still: `cause/wait` remembers wh
 `cause/way` knows how much every stretch had to carry, `cause/naming` picks the sign, the belt or the
 machine that is named, and `cause/mend` looks for the smallest change that helps: another gate that a belt
 leads to already, the free side of a diverter, further signs that need the same flight. What the game is
-not sure of it does not say. The "!" over a
+not sure of it does not say. Bags that went astray before the player mended the hall today are
+`Cause::Mended`: the report counts them and sends nobody to look for a mistake that is gone. The "!" over a
 part (`FaultView`), its panel, the late view and the report all show this one answer; `CauseText` has the
 words and the repair that fits.
 
 **Gates.** A flight keeps the gate it once had (`Berth::Dealt`), and one that the player sent somewhere
 (`Berth::Chosen`) is only moved when its gate is gone. A new flight takes a free gate that a belt from its
-hall leads to, else the one of the timetable, else the nearest free one.
+hall leads to, as long as it lies in the same pier, else the one of the timetable, else the nearest free one.
 
 **Events and motions.** Events matter to the books (delivered, lost, plane left, day ended). Motions
 matter only to eyes and ears (a bag was read, an arm pushed) and carry a cell and a kind.
@@ -291,9 +293,25 @@ Order in `project.godot` matters.
 | `Settings` | loads `user://settings.cfg` into `SettingsData`, applies it |
 | `Platform` | the platform backend: Steam or a local file |
 | `Save` | the loaded profile; files are handled by `SaveStore` |
-| `Audio` | pooled players, music, sounds of buttons |
+| `Audio` | the door to `src/sound`: `play` a sound by name, `enter` an airport, captions, sounds of buttons |
 | `InputHints` | last used device, last mouse position, glyphs |
 | `SceneRouter` | scene changes with a fade, toast, dev tools |
+
+## The sound
+
+`FlowSound` only reports: what moved where, what the simulation said, how full the airport is, how close the camera.
+`SoundDesk` decides what is heard and hands out cues that are due; it knows no player and no bus, so its rules are tested
+with recorded days and without a sound card. It asks `MachineBodies` (what moves), `MachineVoices` (the tones that go with
+it), `SignalDesk` (distances, one gong at a time) and `SoundBook`, which reads the rules from `content/sounds.json`.
+
+- `SoundBank` knows the files and their levels from `content/bank`, which the scripts write. It unpacks all short sounds
+  once in a thread of its own: starting an ogg costs the main thread 0.6 ms, starting an unpacked one 0.03 ms.
+- `VoicePool` has the players, a group for every rank. `SoundBuses` is the only place that names buses and effects.
+- `MusicBox` plays a piece as one `AudioStreamSynchronized`, so its layers cannot drift. `MusicPlan` says which round
+  is silent, `MusicLayers` how loud each layer is, `MusicChart` holds bars, chords and masks, and `MusicClock` turns the
+  jumping position of the player into a time that never runs backwards. Pieces are read in a thread.
+- A new sound: a script in `art/audio`, a rule in `content/sounds.json`, a call `Audio.play(&"name")`. A test fails when
+  one of the three is missing.
 
 ## Profile and settings
 
@@ -313,7 +331,7 @@ played and says which `Achievement` it earned; it asks the rules and decides non
 ## Tools in the game
 
 `DevTools` attaches a script from `tools/` when the game starts with `-- --autoplay`, `--shot`,
-`--thumbnails`, `--film` or `--bench`. Exports do not contain the folder.
+`--thumbnails`, `--film`, `--sound-film`, `--sound-cost` or `--bench`. Exports do not contain the folder.
 
 ## Models from scripts
 

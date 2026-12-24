@@ -97,12 +97,14 @@ pub enum Cause {
     FuseBlown,
     /// Nothing held the bag up. It came down too late for a way this long.
     LongWay,
+    /// It went astray before the player changed the hall. As that stands now, it would get there.
+    Mended,
     /// It ended somewhere else, and nobody saw why. The report says no more than that.
     Strayed,
 }
 
 impl Cause {
-    pub const ALL: [Cause; 36] = [
+    pub const ALL: [Cause; 37] = [
         Cause::HallCut,
         Cause::GateClosed,
         Cause::GateCut,
@@ -138,6 +140,7 @@ impl Cause {
         Cause::Motor,
         Cause::FuseBlown,
         Cause::LongWay,
+        Cause::Mended,
         Cause::Strayed,
     ];
 
@@ -155,6 +158,7 @@ impl Cause {
                 | Cause::ExitFull
                 | Cause::HeldTooLong
                 | Cause::LongWay
+                | Cause::Mended
                 | Cause::Strayed
         )
     }

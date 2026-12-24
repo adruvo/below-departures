@@ -42,6 +42,8 @@ Done so far:
 
 Open:
 
+- Puddleton's shorter way was measured with the bot only (goal on day 9). That a person needs 8 to 12 days is a guess
+  from the days one reviewer lost to wrong advice
 - the depth rules of [depth.md](depth.md) are in: no machine wins more than half of the airports from the
   third on, and none can be copied from one to the next. Bots prove that; nobody but bots has tried it, so
   whether each rule is found, understood and enjoyed is not known
@@ -56,7 +58,7 @@ Open:
 - twice in about ten thousand placed parts a click of the scripted player put nothing down (an express belt at
   Alpine Halt and one at Meridian). The same nights played again are complete, so the cause is not known. The
   player's hand draws such a part again and says so
-- the whole campaign has not been timed with a person. The bot needs 113 days and 12 open hours at 1x to all
+- the whole campaign has not been timed with a person. The bot needs 111 days and 12 open hours at 1x to all
   eight goals; about 20 hours is an estimate that rests on eight minutes of planning a night (gdd.md)
 
 Added since:
@@ -84,6 +86,9 @@ Added since:
   shine over everything else from afar
 - tips stay at the airport that first needs them
 - no plan is called wrong before a day on which it loses nothing (`quiet.rs`)
+- no gate that the player chose is ever dealt again, share codes carry gates and works, a drag follows the hand and
+  every click has an answer, a new diverter knows its rule
+- Puddleton asks for eight contracts, every finished airport opens two, a day that goes well runs at 16x
 - 35 achievements, none that can be missed for good (`src/game/feats.gd`)
 - the Steam page: texts, survey, capsules, badges, screenshots, trailer, short cut, film of the demo and loops, all
   made by scripts (`store/README.md`); the steps of the owner (`release.md`)
@@ -105,7 +110,11 @@ Added since:
 - The stress bench with 63,705 bags at 1440p, 99th percentile on a quiet card: 7.4 to 7.6 ms in the working view, 7.7 to
   8.2 ms for the whole floor, where 8 is the limit. One round of four misses it (testing.md).
 - Steam overlay, achievements and cloud with an own app id; `tools\steam_check.cmd` with this build.
-- Sound has been checked by levels and spectrum only. Nobody has listened to a whole day yet, nor to the trailer.
+- Sound has been checked by levels and spectrum only. Nobody has listened to a whole day yet, nor to the trailer. Until
+  a person has, the tones of the machine are a guess; `Settings > The machine sounds like` has both designs.
+- Six airports still share two day pieces in two layers, and all share the night pieces. Costa Mirage and Aurora North
+  show the pattern (`art/audio/costa.py`, `aurora.py`). Announcements in a voice and an ending with every airport's
+  instrument are planned and not begun.
 - Texts and pictures of the store page have been seen by nobody outside; the Slovak ones need a native reader.
 
 ## Needs the owner

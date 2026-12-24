@@ -49,7 +49,8 @@ tools\build_showcase.cmd            the airport behind the menu, after content o
 tools\export.cmd                    release builds in build\
 tools\steam_check.cmd               the Steam adapter against the running Steam client
 blender -b --factory-startup --python art\blender\<bags|machines|airport|people|yards|...>.py
-python art\audio\<effects|music>.py
+python art\audio\build.py           every sound again, from the recordings (once pip install -r requirements.txt)
+tools\sound_film.cmd                whole days of the game as sound files, then art\audio\scenes.py
 ```
 
 `GODOT_BIN` overrides the Godot executable, `CARGO_TARGET_DIR` is respected.
@@ -82,6 +83,8 @@ python art\audio\<effects|music>.py
 
 - Save format of the profile: bump `SaveMigrations.CURRENT_VERSION`, add a step, a fixture, a test.
   The airport inside has its own version in `native/sim/src/save.rs`.
+- New sound: a script in `art/audio`, a rule in `content/sounds.json`, `Audio.play(&"name")`. Trouble and the
+  airport also need a caption key.
 - New setting: `SettingsData` (default, read, write, reset), setter in `Settings`, a row in
   `settings_screen.gd`, keys, tests.
 - Steam: read `docs/steam-integration.md`. Tools run with `NO_STEAM=1`. Keep `FakeSteam` equal to

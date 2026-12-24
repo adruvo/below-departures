@@ -78,7 +78,7 @@ func read(text: String) -> void:
 		return
 	_says.text = tr("CODE_PROBLEM_" + problem.to_upper())
 	_says.add_theme_color_override("font_color", Palette.negative())
-	Audio.play_ui(&"ui_error")
+	Audio.play(&"ui_error")
 
 
 func _accept() -> void:

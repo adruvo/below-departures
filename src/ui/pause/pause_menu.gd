@@ -70,7 +70,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"pause"):
 		get_viewport().set_input_as_handled()
-		Audio.play_ui(&"ui_back")
+		Audio.play(&"ui_back")
 		resume()
 
 

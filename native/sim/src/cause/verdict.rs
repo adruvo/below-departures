@@ -1,7 +1,7 @@
 //! The cause of a lost bag, and all of the day added up.
 
 use std::cmp::Reverse;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
 
@@ -120,6 +120,24 @@ impl World {
         damages
     }
 
+    /// The player has just changed the hall. Mistakes that cost bags today and are gone now need no
+    /// advice any more. About flights that have left nothing can be said.
+    pub(crate) fn note_mended(&mut self) {
+        self.books.today.changed = Some(self.flights.now);
+        self.know();
+        let told = self.known().into_iter().flat_map(|known| known.told());
+        let wrong: BTreeSet<u8> = told.flat_map(|fault| fault.flights.iter().copied()).collect();
+        // Another mistake may wait for them behind the one that is gone.
+        let is_open = |id: &u8| self.flights.is_late(*id) || wrong.contains(id);
+        let mut damages = std::mem::take(&mut self.books.today.damages);
+        for damage in damages.iter_mut().filter(|damage| damage.why.cause.is_plan()) {
+            if !damage.why.flights.iter().any(is_open) {
+                damage.why.cause = Cause::Mended;
+            }
+        }
+        self.books.today.damages = damages;
+    }
+
     /// Says why a bag was lost.
     pub(crate) fn judge_loss(&mut self, gone: &Gone) -> Verdict {
         self.know();
@@ -167,7 +185,9 @@ impl World {
                     Config::Fixed(stand) => Some(stand),
                     _ => None,
                 });
-                let seen = self.verdict(bag, Spot::new(Cause::Strayed, *cell), bag.born);
+                let is_mended = self.books.today.changed.is_some_and(|at| at >= bag.born);
+                let cause = if is_mended { Cause::Mended } else { Cause::Strayed };
+                let seen = self.verdict(bag, Spot::new(cause, *cell), bag.born);
                 Verdict { other, ..seen }
             }
             Loss::Unscreened => self.verdict(bag, Spot::new(Cause::NotScreened, *cell), bag.born),
