@@ -18,6 +18,8 @@ var smallest: float = 0.75
 var largest: float = 2.1
 ## Grows to 1 when the sign appears and falls to 0 when it leaves.
 var share: float = 1.0
+## Whether `share` and `extent` change while it is there. Other signs stay as they were made.
+var comes_and_goes: bool = false
 
 ## Where it would like to be.
 var _home: Vector3
@@ -69,10 +71,11 @@ func make_room(shift: Vector2) -> void:
 	_is_placed = true
 
 
-func face(camera: Camera3D, distance: float, delta: float) -> void:
+## Looks at the camera and slides to its place. Returns whether it is still on its way.
+func face(camera: Camera3D, distance: float, delta: float) -> bool:
 	var is_there: bool = _shift.distance_to(_wanted) < THERE and share == _seen_share
 	if not visible or (is_there and camera.global_transform == _seen_from):
-		return
+		return false
 	_seen_from = camera.global_transform
 	_seen_share = share
 	_shift = _shift.lerp(_wanted, 1.0 - exp(-SLIDE_SPEED * delta))
@@ -80,6 +83,7 @@ func face(camera: Camera3D, distance: float, delta: float) -> void:
 	var way: Vector3 = camera.global_basis.x * _shift.x - camera.global_basis.y * _shift.y
 	basis = camera.global_basis.scaled(Vector3.ONE * size * maxf(share, 0.001))
 	position = _home + way * extent.y * size
+	return true
 
 
 ## A dark or colored plate that is as wide as its words. Returns its width.

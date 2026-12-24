@@ -66,6 +66,22 @@ func test_a_new_sign_gets_a_place_although_the_camera_stands_still() -> void:
 	assert_bool(_place_of(plates[0]).intersects(_place_of(plates[1]))).is_false()
 
 
+func test_a_sign_that_grows_gets_a_place_again() -> void:
+	var middle: Vector2i = Airport.open("puddleton", 1).size / 2
+	_look(CANVASES[0], middle, 40.0)
+	var mishaps: MishapView = MishapView.new()
+	_canvas.add_child(mishaps)
+	var jam: FloatingSign = JamView.Plate.new(middle + Vector2i(3, 0))
+	_canvas.add_child(jam)
+	var floating: FloatingSigns = FloatingSigns.new()
+	for step: int in 3:
+		mishaps.handle({"type": "harmed", "reason": "upset", "cell": [middle.x, middle.y]})
+		mishaps.age(MishapView.TURN_SECONDS)
+		for frame: int in 40:
+			floating.follow(_camera, 40.0, [mishaps.shown(), [jam]], 0.1)
+		assert_bool(_place_of(mishaps.shown()[0]).intersects(_place_of(jam))).is_false()
+
+
 func _check(id: String) -> void:
 	var picture: Rect2 = Rect2(Vector2.ZERO, _canvas.size)
 	var taken: Array[Rect2] = PANELS.duplicate()

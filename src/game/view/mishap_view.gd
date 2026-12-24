@@ -30,6 +30,7 @@ class Words:
 		reason = what
 		cell = at
 		reading_distance = READING_DISTANCE
+		comes_and_goes = true
 		_home = Floors.spot(at, HEIGHT)
 
 	## Once more, at about the same place.

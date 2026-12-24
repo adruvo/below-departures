@@ -11,19 +11,38 @@ var panels: Array[Rect2] = []
 
 ## All that decides where the signs go, from the last time.
 var _arranged_for: int = 0
+## Whether signs still slide to their places.
+var _is_sliding: bool = false
 
 
 ## `groups` are lists of signs, the most important ones first.
 func follow(camera: Camera3D, distance: float, groups: Array[Array], delta: float) -> void:
-	# A sign never changes its size or its home, so nothing moves while the same ones are shown.
+	# Nothing moves while the same signs of the same size are shown.
 	var room: Vector2 = camera.get_viewport().get_visible_rect().size
-	var wanted: int = [camera.global_transform, distance, room, panels, groups].hash()
+	var sizes: PackedVector2Array = PackedVector2Array()
+	for group: Array in groups:
+		if _comes_and_goes(group):
+			for sign: FloatingSign in group:
+				sizes.append(sign.extent)
+	var wanted: int = [camera.global_transform, distance, room, panels, groups, sizes].hash()
 	if wanted != _arranged_for:
 		_arranged_for = wanted
 		arrange(camera, distance, groups)
+		_is_sliding = true
+	var is_sliding: bool = false
 	for group: Array in groups:
+		if not _is_sliding and not _comes_and_goes(group):
+			continue
 		for sign: FloatingSign in group:
-			sign.face(camera, distance, delta)
+			is_sliding = sign.face(camera, distance, delta) or is_sliding
+	_is_sliding = is_sliding
+
+
+func _comes_and_goes(group: Array) -> bool:
+	if group.is_empty():
+		return false
+	var first: FloatingSign = group[0]
+	return first.comes_and_goes
 
 
 ## The part that the sign at a point of the screen stands for. Alarms are asked first.
