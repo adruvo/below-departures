@@ -1,6 +1,7 @@
 //! The Godot side of the simulation. Every method translates its arguments, calls `sim` and
 //! translates the result. A rule that turns up in here is in the wrong crate.
 
+mod board;
 mod building;
 mod convert;
 mod drawing;
@@ -17,7 +18,6 @@ use sim::Command;
 use sim::bag::BagKind;
 use sim::campaign::Books;
 use sim::content::Content;
-use sim::flight::Phase;
 use sim::models::Group;
 use sim::part::{PartId, PartKind, PartSpec};
 use sim::rates::{self, PartUse};
@@ -42,27 +42,6 @@ struct SimWorld {
     models: Vec<Group>,
     /// Why nothing moves any more, see `guard`.
     failure: Option<String>,
-}
-
-#[derive(serde::Serialize)]
-struct FlightView {
-    id: u8,
-    stand: u8,
-    /// Opening its bags come from.
-    hall: u8,
-    /// Whether the gate is on the board. Else `stand` is only what the player planned.
-    is_known: bool,
-    /// Gates it may leave from while nobody knows which one it will be.
-    maybe: Vec<u8>,
-    /// Its bags come from planes that have just landed.
-    is_transfer: bool,
-    phase: Phase,
-    open: u32,
-    close: u32,
-    planned: u32,
-    checked_in: u32,
-    loaded: u32,
-    lost: u32,
 }
 
 #[derive(serde::Serialize)]
@@ -258,32 +237,6 @@ impl SimWorld {
         let world = self.world();
         let choices = world.books.choices(&world.content, world.seed);
         choices.into_iter().map(|group| group as i32).collect()
-    }
-
-    /// Flights of the day, sorted by the time their chutes open.
-    #[func]
-    fn flights(&self) -> Array<Variant> {
-        let flights = &self.world().flights;
-        let mut views: Vec<FlightView> = flights
-            .active()
-            .map(|(id, flight)| FlightView {
-                id,
-                stand: flight.stand,
-                hall: flight.source,
-                is_known: flights.known_gate(id).is_some(),
-                maybe: self.world().maybe_gates(id),
-                is_transfer: self.is_transfer(flight.source),
-                phase: flights.phase(id),
-                open: flight.open,
-                close: flight.close,
-                planned: flight.arrivals.len() as u32,
-                checked_in: flight.next as u32,
-                loaded: flight.loaded,
-                lost: flight.lost,
-            })
-            .collect();
-        views.sort_by_key(|view| (view.close, view.id));
-        views.iter().map(to_variant).collect()
     }
 
     /// What the board announces for the day, empty on a quiet one: see `sim::trouble::Trouble`.
