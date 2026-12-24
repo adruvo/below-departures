@@ -99,7 +99,7 @@
     "mast": "ffd9a0", "pool": [2.3, 1.5], "fill": [1.05, 0.95], "hall": 3.2
   },
   "roof": {
-    "windows": "lattice", "size": [24, 24], "shade": "e4e2f4", "dim": 0.5, "window": "ffeccb", "sun": 1.5,
+    "windows": "lattice", "size": [24, 24], "shade": "e4e2f4", "dim": 0.5, "window": "ffeccb", "sun": 1.8,
     "bags": 1.62, "bags_in_sun": 0.12, "lamps": 0.35, "contact": 0.5
   },
   "weather": "sand",

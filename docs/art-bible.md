@@ -208,6 +208,10 @@ Owned by `src/game/view/day_light.gd`; one `WorldEnvironment` built in code, no 
   be told by the light on its floor alone. With `lamps` the lamps go down by day. The light wanders with the
   sun, it fades out from 2.4 up to the eaves at 4.6, and yards in the open have none of it. At night
   nothing of this is there.
+- The light on the floor has to be the figure, not the shade between: about a third of the floor in the sun, shapes of 5
+  fields and more that stand apart. Whoever knows the airports should tell them by the light alone: bands Puddleton,
+  small pairs Alpine, stripes Costa, round windows Harbour, one wide band Fogmoor, stars Dune, long slanting panes
+  Aurora, great arches Meridian.
 - Bags are never darker than they would be in the open: they keep all of the lamps and get `bags` times the
   light, never less than 1 (`roof_light_test.gd`). `tools/bag_light.py` measures it on the bags of a picture.
   Darker floors are a means to let bags stand out, not a style: sunny airports reach it with pale stone, cool
