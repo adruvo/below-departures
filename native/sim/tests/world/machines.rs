@@ -236,6 +236,7 @@ fn a_goods_lift_takes_four_bags_at_once() {
         let mut content = bare();
         content.airport.floors = 2;
         let mut upper = content.airport.parcels[0].clone();
+        upper.id = "upstairs".into();
         upper.area = Area { y: sim::grid::UPSTAIRS, ..upper.area };
         content.airport.parcels.push(upper);
         let busy = flight(&mut content, "PH");
@@ -390,7 +391,12 @@ fn a_flight_with_a_late_call_cannot_be_moved() {
 fn connecting_bags_come_in_at_the_hatch_and_were_screened_before() {
     let mut content = bare();
     content.airport.security = true;
-    content.airport.sources.push(Opening { cell: Cell::new(12, 0), dir: Dir::South, hatch: true });
+    content.airport.sources.push(Opening {
+        id: "hatch".into(),
+        cell: Cell::new(12, 0),
+        dir: Dir::South,
+        hatch: true,
+    });
     let hatch = content.airport.sources.len() as u8 - 1;
     let ph = flight(&mut content, "PH");
     ph.transfers = vec![Transfer { source: hatch, at: 50, bags: 12 }];

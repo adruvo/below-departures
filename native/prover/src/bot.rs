@@ -228,7 +228,7 @@ fn spend_stamps(world: &mut World) {
     while world.books.stamps > 0 {
         let choices = world.books.choices(&world.content, world.seed);
         let rank = |group: &usize| {
-            let parts = &world.content.airport.unlocks[*group];
+            let parts = &world.content.airport.unlocks[*group].parts;
             WISHES.iter().position(|part| parts.contains(part)).unwrap_or(WISHES.len())
         };
         let Some(group) = choices.into_iter().min_by_key(rank) else { break };

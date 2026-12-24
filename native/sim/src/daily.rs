@@ -57,7 +57,7 @@ pub fn schedule(content: &Content, date: u32) -> Content {
     for parcel in &mut airport.parcels {
         parcel.cost = 0;
     }
-    airport.parts.extend(std::mem::take(&mut airport.unlocks).into_iter().flatten());
+    airport.parts.extend(airport.unlocks.drain(..).flat_map(|unlock| unlock.parts));
     airport.parts.sort_unstable();
     airport.parts.dedup();
     airport.built.clear();

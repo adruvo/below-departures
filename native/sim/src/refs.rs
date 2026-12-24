@@ -1,187 +1,271 @@
-//! Flights, stands and halls are numbers while an airport is open. This is the one place that knows
-//! where such numbers are kept, so that a save can be checked against the airport it belongs to.
+//! Flights, stands, halls, land and unlocks are numbers while an airport is open. This is the one place
+//! that knows where such numbers are kept, so that a save can be checked against the airport it
+//! belongs to, and get other numbers when the airport has changed.
 
 use crate::bag::Bag;
 use crate::campaign::Books;
 use crate::cause::{Damage, Fault, Spot, Verdict};
 use crate::command::Command;
+use crate::content::Numbers;
+use crate::flight::FlightState;
 use crate::grid::Cell;
-use crate::part::{Config, PartSpec};
-use crate::report::Report;
+use crate::part::{Config, PartKind, PartSpec};
+use crate::replay::Logged;
+use crate::report::{FlightReport, Report};
 use crate::rule::Condition;
 use crate::tip::Tip;
 use crate::trouble::Trouble;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum Ref {
-    Flight(u8),
-    Stand(u8),
-    Hall(u8),
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) enum Ref<'a> {
+    Flight(&'a mut u8),
+    Stand(&'a mut u8),
+    Hall(&'a mut u8),
+    Parcel(&'a mut usize),
+    Unlock(&'a mut usize),
     Cell(Cell),
 }
 
 /// Something that points to flights, stands, halls or cells of its airport.
 pub(crate) trait Refs {
-    /// Shows every one of them, whatever it is good for.
-    fn refs(&self, see: &mut impl FnMut(Ref));
+    /// Shows every one of them, whatever it is good for. `see` may write another number, and says
+    /// whether the thing still exists. Lists drop what does not. The answer is false when nothing
+    /// is left that means anything.
+    fn refs(&mut self, see: &mut impl FnMut(Ref) -> bool) -> bool;
 }
 
 impl<T: Refs> Refs for Vec<T> {
-    fn refs(&self, see: &mut impl FnMut(Ref)) {
-        self.iter().for_each(|one| one.refs(see));
+    fn refs(&mut self, see: &mut impl FnMut(Ref) -> bool) -> bool {
+        self.retain_mut(|one| one.refs(see));
+        true
     }
 }
 
 impl<T: Refs> Refs for Option<T> {
-    fn refs(&self, see: &mut impl FnMut(Ref)) {
-        self.iter().for_each(|one| one.refs(see));
+    fn refs(&mut self, see: &mut impl FnMut(Ref) -> bool) -> bool {
+        if self.as_mut().is_some_and(|one| !one.refs(see)) {
+            *self = None;
+        }
+        true
     }
 }
 
 impl<T: Refs> Refs for Box<T> {
-    fn refs(&self, see: &mut impl FnMut(Ref)) {
-        (**self).refs(see);
+    fn refs(&mut self, see: &mut impl FnMut(Ref) -> bool) -> bool {
+        (**self).refs(see)
     }
 }
 
 impl Refs for Cell {
-    fn refs(&self, see: &mut impl FnMut(Ref)) {
-        see(Ref::Cell(*self));
+    fn refs(&mut self, see: &mut impl FnMut(Ref) -> bool) -> bool {
+        see(Ref::Cell(*self))
     }
 }
 
 impl Refs for PartSpec {
-    fn refs(&self, see: &mut impl FnMut(Ref)) {
-        self.cell.refs(see);
-        self.config.refs(see);
+    fn refs(&mut self, see: &mut impl FnMut(Ref) -> bool) -> bool {
+        let is_there = self.cell.refs(see);
+        let has_its_opening = match &mut self.config {
+            Config::Fixed(stand) if self.kind == PartKind::Chute => see(Ref::Stand(stand)),
+            Config::Fixed(hall) => see(Ref::Hall(hall)),
+            config => config.refs(see),
+        };
+        is_there && has_its_opening
     }
 }
 
 impl Refs for Config {
-    fn refs(&self, see: &mut impl FnMut(Ref)) {
-        match self {
-            Config::Rule(rule) => match &rule.condition {
-                Condition::Flight { flights } => see_flights(flights, see),
-                Condition::Gate { gates } => gates.iter().for_each(|gate| see(Ref::Stand(*gate))),
-                _ => {}
+    /// A rule about nobody is no rule.
+    fn refs(&mut self, see: &mut impl FnMut(Ref) -> bool) -> bool {
+        let means_something = match self {
+            Config::Rule(rule) => match &mut rule.condition {
+                Condition::Flight { flights } => see_all(flights, flight, see),
+                Condition::Gate { gates } => see_all(gates, stand, see),
+                _ => true,
             },
-            Config::Partner(cell) => cell.refs(see),
-            Config::None | Config::First(_) | Config::Fixed(_) | Config::Lead(_) => {}
+            Config::Partner(cell) => return cell.refs(see),
+            Config::None | Config::First(_) | Config::Fixed(_) | Config::Lead(_) => true,
+        };
+        if !means_something {
+            *self = Config::None;
         }
+        true
     }
 }
 
 impl Refs for Command {
-    fn refs(&self, see: &mut impl FnMut(Ref)) {
+    fn refs(&mut self, see: &mut impl FnMut(Ref) -> bool) -> bool {
         match self {
-            Command::Edit { remove, place } => {
-                remove.refs(see);
-                place.refs(see);
-            }
-            Command::Configure { cell, config } => {
-                cell.refs(see);
-                config.refs(see);
-            }
+            Command::Edit { remove, place } => remove.refs(see) && place.refs(see),
+            Command::Configure { cell, config } => cell.refs(see) && config.refs(see),
             Command::MoveFlight { flight, stand } => {
-                see(Ref::Flight(*flight));
-                see(Ref::Stand(*stand));
+                see(Ref::Flight(flight)) && see(Ref::Stand(stand))
             }
-            _ => {}
+            Command::BuyParcel { parcel } => see(Ref::Parcel(parcel)),
+            Command::Unlock { group } => see(Ref::Unlock(group)),
+            _ => true,
         }
+    }
+}
+
+impl Refs for Logged {
+    fn refs(&mut self, see: &mut impl FnMut(Ref) -> bool) -> bool {
+        self.command.refs(see)
+    }
+}
+
+impl Refs for FlightState {
+    fn refs(&mut self, see: &mut impl FnMut(Ref) -> bool) -> bool {
+        see(Ref::Stand(&mut self.stand))
     }
 }
 
 impl Refs for Bag {
-    fn refs(&self, see: &mut impl FnMut(Ref)) {
-        see(Ref::Flight(self.flight));
-        see(Ref::Hall(self.source));
-        self.harm.map(|harm| harm.cell).refs(see);
-        self.held.map(|held| held.cell).refs(see);
+    fn refs(&mut self, see: &mut impl FnMut(Ref) -> bool) -> bool {
+        let cells = [self.harm.map(|harm| harm.cell), self.held.map(|held| held.cell)];
+        cells.into_iter().flatten().for_each(|cell| {
+            see(Ref::Cell(cell));
+        });
         self.waits.refs(see);
         self.mistake.refs(see);
+        see(Ref::Flight(&mut self.flight)) && see(Ref::Hall(&mut self.source))
     }
 }
 
 impl Refs for Spot {
-    fn refs(&self, see: &mut impl FnMut(Ref)) {
-        self.cell.refs(see);
-        self.flight.iter().for_each(|flight| see(Ref::Flight(*flight)));
+    fn refs(&mut self, see: &mut impl FnMut(Ref) -> bool) -> bool {
+        see_one(&mut self.flight, flight, see);
+        self.cell.refs(see)
     }
 }
 
 impl Refs for Fault {
-    fn refs(&self, see: &mut impl FnMut(Ref)) {
-        self.cell.refs(see);
-        see_flights(&self.flights, see);
-        self.halls.iter().for_each(|hall| see(Ref::Hall(*hall)));
-        self.gate.iter().chain(&self.other).for_each(|gate| see(Ref::Stand(*gate)));
-        see_signs(&self.also, see);
+    fn refs(&mut self, see: &mut impl FnMut(Ref) -> bool) -> bool {
+        see_all(&mut self.halls, hall, see);
+        see_one(&mut self.gate, stand, see);
+        see_one(&mut self.other, stand, see);
+        see_signs(&mut self.also, see);
+        self.cell.refs(see) && see_all(&mut self.flights, flight, see)
     }
 }
 
 impl Refs for Verdict {
-    fn refs(&self, see: &mut impl FnMut(Ref)) {
-        self.place.refs(see);
-        see_flights(&self.flights, see);
-        self.halls.iter().for_each(|hall| see(Ref::Hall(*hall)));
-        self.gate.iter().chain(&self.other).for_each(|gate| see(Ref::Stand(*gate)));
-        see_signs(&self.also, see);
+    fn refs(&mut self, see: &mut impl FnMut(Ref) -> bool) -> bool {
+        see_all(&mut self.halls, hall, see);
+        see_one(&mut self.gate, stand, see);
+        see_one(&mut self.other, stand, see);
+        see_signs(&mut self.also, see);
+        self.place.refs(see) && see_all(&mut self.flights, flight, see)
     }
 }
 
 impl Refs for Damage {
-    fn refs(&self, see: &mut impl FnMut(Ref)) {
-        self.why.refs(see);
+    fn refs(&mut self, see: &mut impl FnMut(Ref) -> bool) -> bool {
+        self.why.refs(see)
     }
 }
 
 impl Refs for Tip {
-    fn refs(&self, see: &mut impl FnMut(Ref)) {
+    fn refs(&mut self, see: &mut impl FnMut(Ref) -> bool) -> bool {
         match self {
             Tip::Loss { damage } => damage.refs(see),
-            Tip::Medal { quiet, .. } => quiet.map(|quiet| quiet.cell).refs(see),
+            Tip::Medal { quiet, .. } => quiet.is_none_or(|quiet| see(Ref::Cell(quiet.cell))),
         }
+    }
+}
+
+impl Refs for FlightReport {
+    fn refs(&mut self, see: &mut impl FnMut(Ref) -> bool) -> bool {
+        see(Ref::Flight(&mut self.flight))
     }
 }
 
 impl Refs for Report {
-    fn refs(&self, see: &mut impl FnMut(Ref)) {
-        self.flights.iter().for_each(|report| see(Ref::Flight(report.flight)));
-        self.slowest.map(|(cell, _)| cell).refs(see);
-        self.damages.refs(see);
-        self.tip.refs(see);
+    fn refs(&mut self, see: &mut impl FnMut(Ref) -> bool) -> bool {
+        if self.slowest.is_some_and(|(cell, _)| !see(Ref::Cell(cell))) {
+            self.slowest = None;
+        }
+        self.flights.refs(see) && self.damages.refs(see) && self.tip.refs(see)
     }
 }
 
 impl Refs for Books {
-    fn refs(&self, see: &mut impl FnMut(Ref)) {
-        self.today.damages.refs(see);
-        self.report.refs(see);
+    fn refs(&mut self, see: &mut impl FnMut(Ref) -> bool) -> bool {
+        self.groups.retain_mut(|group| see(Ref::Unlock(group)));
+        self.today.damages.refs(see) && self.report.refs(see)
     }
 }
 
 impl Refs for Trouble {
-    fn refs(&self, see: &mut impl FnMut(Ref)) {
+    fn refs(&mut self, see: &mut impl FnMut(Ref) -> bool) -> bool {
         match self {
             Trouble::GateChange { flight, from, to } => {
-                see(Ref::Flight(*flight));
-                see(Ref::Stand(*from));
-                see(Ref::Stand(*to));
+                see(Ref::Flight(flight)) && see(Ref::Stand(from)) && see(Ref::Stand(to))
             }
-            Trouble::Strike { hall, .. } => see(Ref::Hall(*hall)),
-            Trouble::Team { flight, .. } => see(Ref::Flight(*flight)),
-            Trouble::Fog { .. } | Trouble::Motor { .. } => {}
+            Trouble::Strike { hall, .. } => see(Ref::Hall(hall)),
+            Trouble::Team { flight, .. } => see(Ref::Flight(flight)),
+            Trouble::Fog { .. } | Trouble::Motor { .. } => true,
         }
     }
 }
 
-fn see_flights(flights: &[u8], see: &mut impl FnMut(Ref)) {
-    flights.iter().for_each(|flight| see(Ref::Flight(*flight)));
+impl Numbers {
+    /// Gives a thing its number of today. False when it is gone.
+    pub(crate) fn give(&self, one: Ref) -> bool {
+        match one {
+            Ref::Flight(number) => renumber(number, &self.flights),
+            Ref::Stand(number) => renumber(number, &self.stands),
+            Ref::Hall(number) => renumber(number, &self.halls),
+            Ref::Parcel(number) => renumber(number, &self.parcels),
+            Ref::Unlock(number) => renumber(number, &self.unlocks),
+            Ref::Cell(_) => true,
+        }
+    }
 }
 
-fn see_signs(signs: &[(u8, Cell)], see: &mut impl FnMut(Ref)) {
-    for (flight, cell) in signs {
-        see(Ref::Flight(*flight));
-        cell.refs(see);
+fn renumber<T: Copy>(number: &mut T, today: &[Option<T>]) -> bool
+where
+    usize: TryFrom<T>,
+{
+    let place = usize::try_from(*number).ok();
+    let now = place.and_then(|place| today.get(place).copied().flatten());
+    if let Some(now) = now {
+        *number = now;
     }
+    now.is_some()
+}
+
+type Pointer = fn(&mut u8) -> Ref<'_>;
+
+fn flight(number: &mut u8) -> Ref<'_> {
+    Ref::Flight(number)
+}
+
+fn stand(number: &mut u8) -> Ref<'_> {
+    Ref::Stand(number)
+}
+
+fn hall(number: &mut u8) -> Ref<'_> {
+    Ref::Hall(number)
+}
+
+/// Lists of numbers are sorted, before and after. False when all of them are gone.
+fn see_all(list: &mut Vec<u8>, what: Pointer, see: &mut impl FnMut(Ref) -> bool) -> bool {
+    let was_empty = list.is_empty();
+    let was_sorted = list.is_sorted();
+    list.retain_mut(|one| see(what(one)));
+    if was_sorted {
+        list.sort_unstable();
+    }
+    was_empty || !list.is_empty()
+}
+
+fn see_one(one: &mut Option<u8>, what: Pointer, see: &mut impl FnMut(Ref) -> bool) {
+    if one.as_mut().is_some_and(|one| !see(what(one))) {
+        *one = None;
+    }
+}
+
+fn see_signs(signs: &mut Vec<(u8, Cell)>, see: &mut impl FnMut(Ref) -> bool) {
+    signs.retain_mut(|(flight, cell)| see(Ref::Flight(flight)) && see(Ref::Cell(*cell)));
 }

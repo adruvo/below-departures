@@ -61,15 +61,15 @@ func _rebuild() -> void:
 	if not _fresh.is_empty() and saved.size() < MOST:
 		Ui.button(_list, "BLUEPRINTS_KEEP", &"PrimaryButton", _keep)
 	for index: int in saved.size():
-		_add_line(saved[index], index)
+		_add_line(str(saved[index]["code"]), index)
 	if saved.size() < MOST:
 		Ui.button(_list, "BLUEPRINTS_PASTE", &"SmallButton", _ask_for_code)
 
 
-func _add_line(blueprint: Dictionary, index: int) -> void:
+func _add_line(code: String, index: int) -> void:
 	var row: HBoxContainer = Ui.row(_list, 8)
-	var parts: Array = Fields.list(blueprint, "parts")
-	var take: Button = Ui.button(row, "", &"ChipButton", _take.bind(blueprint))
+	var parts: Array = ShareCode.read(code, "blueprint").get("parts", [])
+	var take: Button = Ui.button(row, "", &"ChipButton", _take.bind(code))
 	take.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	take.custom_minimum_size = Vector2(0.0, 84.0)
 	take.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -80,7 +80,7 @@ func _add_line(blueprint: Dictionary, index: int) -> void:
 	var plan: PlanPicture = PlanPicture.create(parts, Vector2(110.0, 68.0))
 	plan.position = Vector2(10.0, 8.0)
 	take.add_child(plan)
-	var share: Button = _tool_button(row, "share", _share.bind(blueprint))
+	var share: Button = _tool_button(row, "share", _share.bind(code))
 	share.tooltip_text = "BLUEPRINTS_SHARE"
 	var drop: Button = _tool_button(row, "erase", _drop.bind(index))
 	drop.tooltip_text = "BLUEPRINTS_DROP"
@@ -96,20 +96,14 @@ func _tool_button(row: Control, icon: String, pressed: Callable) -> Button:
 
 
 ## Rules about flights and gates of another airport mean nothing here and stay behind.
-func _take(blueprint: Dictionary) -> void:
+func _take(code: String) -> void:
 	toggle()
-	taken.emit(_airport.sim.fit_parts(_home_of(blueprint), Fields.list(blueprint, "parts")))
+	taken.emit(_airport.sim.parts_for_here(code))
 
 
-func _share(blueprint: Dictionary) -> void:
-	var code: String = ShareCode.of_blueprint(_home_of(blueprint), Fields.list(blueprint, "parts"))
+func _share(code: String) -> void:
 	DisplayServer.clipboard_set(code)
 	Events.toast_requested.emit("CODE_COPIED")
-
-
-## Where a blueprint was copied. Those of the first version do not say it.
-func _home_of(blueprint: Dictionary) -> String:
-	return str(blueprint.get("airport", _airport.id))
 
 
 func _ask_for_code() -> void:
@@ -119,17 +113,20 @@ func _ask_for_code() -> void:
 	code_wanted.emit(dialog)
 
 
-func _on_code(_code: String, content: Dictionary) -> void:
-	var saved: Array[Dictionary] = SaveProfile.blueprints(Save.data)
-	saved.append({"airport": content["airport"], "parts": content["parts"]})
-	_store(saved)
+func _on_code(code: String, _content: Dictionary) -> void:
+	_add(code)
 	toggle()
 
 
 func _keep() -> void:
-	var saved: Array[Dictionary] = SaveProfile.blueprints(Save.data)
-	saved.append({"airport": _airport.id, "parts": _fresh})
+	var code: String = ShareCode.of_blueprint(_airport, _fresh)
 	_fresh = []
+	_add(code)
+
+
+func _add(code: String) -> void:
+	var saved: Array[Dictionary] = SaveProfile.blueprints(Save.data)
+	saved.append({"code": code})
 	_store(saved)
 
 

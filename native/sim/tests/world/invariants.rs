@@ -159,6 +159,7 @@ fn busy(security: bool) -> World {
     let kinds = vec![TroubleKind::Motor];
     content.airport.troubles = Some(Troubles { from_day: 1, every: 1, kinds });
     let mut upper = content.airport.parcels[0].clone();
+    upper.id = "upstairs".into();
     upper.area = Area { y: UPSTAIRS, ..upper.area };
     content.airport.parcels.push(upper);
     for (code, source) in [("PH", 0), ("GG", 1)] {
@@ -388,9 +389,18 @@ fn a_save_of_a_floor_with_new_tunnels_keeps_the_career_and_pays_for_the_machine(
     let mut world = World::new(Arc::clone(&content), 3);
     let tower = at(PartKind::Tower, 4, 8, Dir::East);
     world.apply(Command::Edit { remove: vec![], place: vec![tower.clone()] }).unwrap();
-    let version = format!("\"version\":{}", sim::save::VERSION);
-    let before = |json: String| json.replacen(&version, "\"version\":3", 1);
-    let old = World::from_json(Arc::clone(&content), &before(world.to_json())).unwrap();
+    let before = |world: &World| {
+        let mut file: serde_json::Value = serde_json::from_str(&world.to_json()).unwrap();
+        let table = file.as_object_mut().unwrap();
+        ["names", "revision", "land", "works"].iter().for_each(|new| {
+            table.remove(*new);
+        });
+        table.insert("version".into(), 3.into());
+        table.insert("parcels".into(), world.layout.owned_parcels().into());
+        file.to_string()
+    };
+    let old = World::from_json(Arc::clone(&content), &before(&world)).unwrap();
+    assert_eq!(old.settled.map(|settled| settled.parts), Some(1));
     assert_eq!(old.books.money, content.airport.money);
     assert!(old.layout.part_at(tower.cell).is_none());
 
@@ -398,6 +408,7 @@ fn a_save_of_a_floor_with_new_tunnels_keeps_the_career_and_pays_for_the_machine(
     let content = Arc::new(crate::table::content("aurora_north"));
     let mut world = World::new(Arc::clone(&content), 3);
     world.apply(Command::Edit { remove: vec![], place: vec![tower.clone()] }).unwrap();
-    let old = World::from_json(content, &before(world.to_json())).unwrap();
+    let old = World::from_json(content, &before(&world)).unwrap();
+    assert_eq!(old.settled, None);
     assert!(old.layout.part_at(tower.cell).is_some());
 }

@@ -61,10 +61,6 @@ impl SimWorld {
         self.world.as_ref().expect("call begin or resume first")
     }
 
-    fn is_transfer(&self, source: u8) -> bool {
-        self.world().content.airport.sources[usize::from(source)].hatch
-    }
-
     fn world_mut(&mut self) -> &mut World {
         self.world.as_mut().expect("call begin or resume first")
     }
@@ -109,6 +105,20 @@ impl SimWorld {
             }
             Err(problem) => GString::from(problem.as_str()),
         }
+    }
+
+    /// The airport as the rules know it: the content file with numbers for names, see
+    /// `sim::content::Names`. After `plan_daily` the one of that day.
+    #[func]
+    fn map(&self) -> VarDictionary {
+        to_dictionary(&self.content.as_ref().expect("call read_content first").airport)
+    }
+
+    /// What came back when a save was opened that was made with other content: `parts`, `money`,
+    /// `stamps`, `day_again`. Empty when nothing had to be settled.
+    #[func]
+    fn settled(&self) -> VarDictionary {
+        self.world().settled.as_ref().map(to_dictionary).unwrap_or_default()
     }
 
     #[func]
@@ -239,24 +249,6 @@ impl SimWorld {
         choices.into_iter().map(|group| group as i32).collect()
     }
 
-    /// What the board announces for the day, empty on a quiet one: see `sim::trouble::Trouble`.
-    #[func]
-    fn trouble(&self) -> VarDictionary {
-        self.world().trouble.as_ref().map(to_dictionary).unwrap_or_default()
-    }
-
-    /// Whether the trouble of today is behind us, see `World::is_trouble_over`.
-    #[func]
-    fn is_trouble_over(&self) -> bool {
-        self.world().is_trouble_over()
-    }
-
-    /// The belt whose motor smokes or stands still, empty when all are fine.
-    #[func]
-    fn failing(&self) -> VarDictionary {
-        self.world().failing.as_ref().map(to_dictionary).unwrap_or_default()
-    }
-
     /// Diverters and sorter exits with their rules, for the signs above them.
     #[func]
     fn signs(&self) -> Array<Variant> {
@@ -282,13 +274,6 @@ impl SimWorld {
     fn rate_of(&self, kind: i64) -> i64 {
         let kind = PartKind::ALL[kind as usize];
         rates::of(&self.world().content, kind).map_or(-1, i64::from)
-    }
-
-    /// Bags and the busiest minute of the coming day, per opening and per gate: see
-    /// `sim::rates::Forecast`.
-    #[func]
-    fn forecast(&self) -> VarDictionary {
-        to_dictionary(&self.world().forecast())
     }
 
     /// What the town pays when the till is empty, 0 while nobody needs to ask.

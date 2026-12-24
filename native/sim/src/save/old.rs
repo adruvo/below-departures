@@ -1,0 +1,174 @@
+//! Saves and codes from before things had names. Their numbers mean places in the airport files of that
+//! time, and `numbers.json` keeps those. It never changes again.
+//!
+//! Some floors were redrawn before that: what was built on them fits nowhere. The career goes on from
+//! the night before the saved day, with an empty floor and the full price of the old machine in the
+//! till. The shop may sell other parts now, so all stamps come back as well.
+
+use std::collections::BTreeMap;
+
+use serde::Deserialize;
+use serde_json::Value;
+
+use crate::campaign::{Books, Signed};
+use crate::content::{Content, Names};
+use crate::layout::Layout;
+use crate::part::PartKind;
+use crate::save::{Save, Settled, VERSION};
+use crate::world::Time;
+
+#[derive(Deserialize)]
+struct Numbered {
+    /// Saves of an older version stood on another floor.
+    since: u32,
+    #[serde(flatten)]
+    names: Names,
+}
+
+fn numbered(airport: &str) -> Option<Numbered> {
+    let all: BTreeMap<String, Numbered> =
+        serde_json::from_str(include_str!("numbers.json")).expect("a test reads it");
+    all.into_iter().find_map(|(id, numbered)| (id == airport).then_some(numbered))
+}
+
+/// What the numbers of an airport meant when nothing had a name.
+pub(crate) fn names_of(airport: &str) -> Names {
+    numbered(airport).map(|numbered| numbered.names).unwrap_or_default()
+}
+
+pub(super) fn read(content: &Content, version: u32, text: &str) -> Result<Save, serde_json::Error> {
+    match numbered(&content.airport.id).filter(|numbered| version >= numbered.since) {
+        Some(Numbered { names, .. }) => {
+            let mut file: Value = serde_json::from_str(text)?;
+            give_names(content, names, &mut file);
+            serde_json::from_value(file)
+        }
+        None => Ok(empty_hall(content, serde_json::from_str(text)?)),
+    }
+}
+
+/// Everything version 5 has and those before it had not. Older ones lack more, and all of that is
+/// optional.
+fn give_names(content: &Content, names: Names, file: &mut Value) {
+    let land = owned(&file["parcels"], &names, content);
+    let works = file["books"]["works"].as_array().into_iter().flatten();
+    let works = works.filter_map(|id| content.work(id.as_str()?));
+    let works: BTreeMap<&str, u32> = works.map(|work| (work.id.as_str(), work.cost)).collect();
+    let layout = Layout::new(&content.airport);
+    let by_cell = |counts: &Value| -> Value {
+        let counts: Vec<(usize, u32)> = Vec::deserialize(counts).unwrap_or_default();
+        let cells = counts.into_iter().filter(|(index, _)| *index < layout.cell_count());
+        cells.map(|(index, count)| serde_json::json!([layout.cell_at(index), count])).collect()
+    };
+    let (heat, passes) = (by_cell(&file["heat"]), by_cell(&file["passes"]));
+    let Some(file) = file.as_object_mut() else { return };
+    file.remove("parcels");
+    let new = serde_json::json!({
+        "version": VERSION, "revision": 0, "names": names, "land": land, "works": works,
+        "heat": heat, "passes": passes,
+    });
+    if let Value::Object(new) = new {
+        file.extend(new);
+    }
+}
+
+/// Land by name with the price of today.
+fn owned(parcels: &Value, names: &Names, content: &Content) -> BTreeMap<String, u32> {
+    let parcels = parcels.as_array().into_iter().flatten();
+    let owned = parcels.zip(&names.parcels).filter(|(owned, _)| **owned == Value::Bool(true));
+    let price = |name: &String| {
+        let land = content.airport.parcels.iter().find(|parcel| parcel.id == *name);
+        land.map_or(0, |parcel| parcel.cost)
+    };
+    let priced = owned.map(|(_, name)| (name.clone(), price(name)));
+    // Nobody paid for the ground an airport starts on.
+    priced.filter(|(_, cost)| *cost > 0).collect()
+}
+
+/// What of a save from another floor still means something.
+#[derive(Deserialize)]
+struct OldSave {
+    seed: u64,
+    clock: u32,
+    books: OldBooks,
+    parcels: Value,
+    parts: Vec<OldPart>,
+}
+
+#[derive(Deserialize)]
+struct OldBooks {
+    day: u32,
+    money: u32,
+    stamps: u32,
+    groups: Vec<usize>,
+    signed: Vec<OldSigned>,
+    finished: bool,
+    medals: [u8; 3],
+}
+
+#[derive(Deserialize)]
+struct OldSigned {
+    contract: String,
+    met: bool,
+    stamped: bool,
+}
+
+#[derive(Deserialize)]
+struct OldPart {
+    kind: PartKind,
+}
+
+fn empty_hall(content: &Content, old: OldSave) -> Save {
+    let parts = old.parts.iter().map(|part| content.part(part.kind).cost);
+    let settled = Settled {
+        parts: old.parts.iter().filter(|part| !part.kind.is_fixed()).count() as u32,
+        money: parts.sum(),
+        stamps: old.books.groups.len() as u32,
+        day_again: true,
+    };
+    let signed = old.books.signed.into_iter();
+    let signed = signed.map(|OldSigned { contract, met, stamped }| Signed {
+        contract,
+        met,
+        stamped,
+        missed: 0,
+    });
+    let books = Books {
+        day: old.books.day,
+        money: old.books.money.saturating_add(settled.money),
+        stamps: old.books.stamps.saturating_add(settled.stamps),
+        finished: old.books.finished,
+        medals: old.books.medals,
+        signed: signed.collect(),
+        ..Books::new(content)
+    };
+    let names = Names::of(&content.airport);
+    Save {
+        version: VERSION,
+        airport: content.airport.id.clone(),
+        revision: 0,
+        land: owned(&old.parcels, &names, content),
+        works: BTreeMap::new(),
+        names,
+        seed: old.seed,
+        clock: old.clock,
+        now: 0,
+        time: Time::Night,
+        books,
+        parts: Vec::new(),
+        bags: Vec::new(),
+        next_serial: 0,
+        lines: Vec::new(),
+        trays: Vec::new(),
+        queues: Vec::new(),
+        holdups: Default::default(),
+        flights: BTreeMap::new(),
+        heat: Vec::new(),
+        passes: Vec::new(),
+        trouble: None,
+        failing: None,
+        fuse: Default::default(),
+        log: Vec::new(),
+        settled,
+    }
+}

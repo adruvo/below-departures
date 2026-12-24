@@ -1,10 +1,10 @@
-//! What the boards ask for again and again: flights, queues, bags at risk.
+//! What the boards ask for: flights, queues, what goes wrong and how much is coming.
 
 use godot::prelude::*;
 use sim::flight::Phase;
 
 use crate::SimWorld;
-use crate::convert::to_variant;
+use crate::convert::{to_dictionary, to_variant};
 
 /// Numbers in one row of [`SimWorld::board`].
 const ROW: i64 = 13;
@@ -28,6 +28,12 @@ struct FlightView {
     checked_in: u32,
     loaded: u32,
     lost: u32,
+}
+
+impl SimWorld {
+    fn is_transfer(&self, source: u8) -> bool {
+        self.world().content.airport.sources[usize::from(source)].hatch
+    }
 }
 
 #[godot_api(secondary)]
@@ -120,5 +126,30 @@ impl SimWorld {
     #[func]
     fn holdups(&mut self) -> Array<Variant> {
         self.world_mut().holdups_now().iter().map(to_variant).collect()
+    }
+
+    /// What the board announces for the day, empty on a quiet one: see `sim::trouble::Trouble`.
+    #[func]
+    fn trouble(&self) -> VarDictionary {
+        self.world().trouble.as_ref().map(to_dictionary).unwrap_or_default()
+    }
+
+    /// Whether the trouble of today is behind us, see `World::is_trouble_over`.
+    #[func]
+    fn is_trouble_over(&self) -> bool {
+        self.world().is_trouble_over()
+    }
+
+    /// The belt whose motor smokes or stands still, empty when all are fine.
+    #[func]
+    fn failing(&self) -> VarDictionary {
+        self.world().failing.as_ref().map(to_dictionary).unwrap_or_default()
+    }
+
+    /// Bags and the busiest minute of the coming day, per opening and per gate: see
+    /// `sim::rates::Forecast`.
+    #[func]
+    fn forecast(&self) -> VarDictionary {
+        to_dictionary(&self.world().forecast())
     }
 }

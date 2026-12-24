@@ -1,0 +1,101 @@
+//! Where bags come from and where planes stand: the desks upstairs and what the board announces.
+
+use crate::bag::{Bag, BagId, Screening};
+use crate::event::{Event, Motion, MotionKind};
+use crate::flight::GROUND_TICKS;
+use crate::line::{LineId, NO_LINE};
+use crate::part::OUT_FRONT;
+use crate::world::World;
+
+impl World {
+    pub(crate) fn announce(&mut self) {
+        let now = self.flights.now;
+        // From now on it is the only gate of that flight that counts.
+        if self.flights.active().any(|(_, flight)| flight.announced > 0 && now == flight.announced)
+        {
+            self.knowledge = None;
+        }
+        for (id, flight) in self.flights.active() {
+            let stand = flight.stand;
+            if flight.announced > 0 && now == flight.announced {
+                self.events.push(Event::GateCalled { flight: id, stand });
+            }
+            if now == flight.open.saturating_sub(GROUND_TICKS) {
+                self.events.push(Event::PlaneArrived { flight: id, stand });
+            }
+            if now == flight.open {
+                self.events.push(Event::ChuteOpened { flight: id, stand });
+            }
+            if now == flight.close {
+                self.events.push(Event::ChuteClosed {
+                    flight: id,
+                    stand,
+                    loaded: flight.loaded,
+                    planned: flight.arrivals.len() as u32,
+                });
+            }
+            if now == flight.close + GROUND_TICKS {
+                self.events.push(Event::PlaneLeft { flight: id, stand });
+            }
+        }
+    }
+
+    /// New bags join the queue of their hall, and each hall sends one down when it has room.
+    pub(crate) fn check_in(&mut self) {
+        let now = self.flights.now;
+        for id in 0..self.flights.list.len() {
+            let flight = &mut self.flights.list[id];
+            while flight.active
+                && let Some(arrival) = flight.arrivals.get(flight.next)
+                && arrival.tick <= now
+            {
+                let length = self.content.bag(arrival.kind).length;
+                let source = arrival.source;
+                let is_transfer = self.content.airport.sources[usize::from(source)].hatch;
+                let bag = Bag {
+                    priority: arrival.priority,
+                    flagged: arrival.flagged,
+                    team: arrival.team,
+                    born: now,
+                    screening: if is_transfer { Screening::Cleared } else { Screening::Unscreened },
+                    ..Bag::new(arrival.kind, id as u8, source, length)
+                };
+                flight.next += 1;
+                self.queues[usize::from(source)].push_back(self.bags.check_in(bag));
+            }
+        }
+        for (source, queue) in self.queues.iter_mut().enumerate() {
+            let part = self.layout.part(self.sources[source]);
+            let line = part.lines[OUT_FRONT];
+            let Some(first) = queue.front().copied().filter(|_| line != NO_LINE) else { continue };
+            let line = self.network.line_mut(line);
+            if line.tail() >= 0 {
+                queue.pop_front();
+                let bag = self.bags.get(first);
+                let nature = self.content.bag(bag.kind).nature;
+                line.push(first, bag.length, 0, nature);
+                self.heat.count(&self.layout, line);
+                let cell = part.spec.cell;
+                self.motions.push(Motion { cell, what: MotionKind::CheckedIn });
+                let can_go_wrong = self.books.can_go_wrong(&self.content, nature);
+                if can_go_wrong && self.books.today.special.insert(bag.kind) {
+                    self.events.push(Event::SpecialBag { bag: bag.kind, cell });
+                }
+            }
+        }
+    }
+
+    /// Bags that lost their belt start again at their check-in hall, first in the queue.
+    pub(crate) fn send_back(&mut self, mut bags: Vec<BagId>) {
+        bags.sort_unstable_by_key(|id| std::cmp::Reverse(self.bags.get(*id).serial));
+        for id in bags {
+            let source = self.bags.get(id).source as usize;
+            self.queues[source].push_front(id);
+        }
+    }
+
+    /// Line that starts at a check-in opening.
+    pub fn source_line(&self, source: usize) -> LineId {
+        self.layout.part(self.sources[source]).lines[OUT_FRONT]
+    }
+}

@@ -190,7 +190,7 @@ static func is_open(data: Dictionary, airport: String) -> bool:
 	return Array(earlier).any(func(id: String) -> bool: return is_finished(data, id))
 
 
-## Each one {name, parts}; parts as the simulation describes them.
+## Each one {code}, a share code.
 static func blueprints(data: Dictionary) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var stored: Variant = data.get("blueprints")
@@ -199,7 +199,8 @@ static func blueprints(data: Dictionary) -> Array[Dictionary]:
 		for item: Variant in items:
 			if item is Dictionary:
 				var blueprint: Dictionary = item
-				result.append(blueprint)
+				if blueprint.has("code"):
+					result.append(blueprint)
 	return result
 
 

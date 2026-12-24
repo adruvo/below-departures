@@ -103,7 +103,7 @@ fn an_unlock_costs_a_stamp_and_opens_its_parts() {
     table.world.books.stamps = 1;
     table.world.apply(unlock).unwrap();
     assert_eq!(table.world.books.stamps, 0);
-    let group = &table.world.content.airport.unlocks[choices[0]];
+    let group = &table.world.content.airport.unlocks[choices[0]].parts;
     assert!(group.iter().all(|part| table.world.books.parts.contains(part)));
 }
 

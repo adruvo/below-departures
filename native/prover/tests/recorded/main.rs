@@ -10,6 +10,7 @@
 //! cargo test --release -p prover --test recorded -- --ignored play_again    new orders too
 //! ```
 
+mod changed;
 mod damage;
 mod digest;
 mod hands;
