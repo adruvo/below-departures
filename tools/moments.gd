@@ -26,6 +26,7 @@ const EARLY: float = 0.15
 ## A save of a night, from --moments=FILE.
 var argument: String = ""
 
+var _has_bags: bool = true
 var _worst: Dictionary[String, float] = {}
 
 
@@ -36,7 +37,14 @@ func _ready() -> void:
 	Settings.reset_to_defaults()
 	Save.use_path(SAVE_PATH)
 	Save.data = SaveMigrations.defaults()
-	Career.keep(Airport.open(id, 1, FileAccess.get_file_as_string(argument)))
+	# An empty hall is fast and proves nothing.
+	var night: String = FileAccess.get_file_as_string(argument)
+	var airport: Airport = Airport.open(id, 1, night) if not night.is_empty() else null
+	if airport == null:
+		push_error("no night of %s in %s" % [id, argument])
+		get_tree().quit(1)
+		return
+	Career.keep(airport)
 	SceneRouter.go_to_game()
 	_run()
 
@@ -52,7 +60,9 @@ func _run() -> void:
 		await _run_until(game, day * EARLY)
 		await _measure("another gate", _move_a_flight.bind(game.airport))
 		await _run_until(game, day * 0.5)
-		print("  %d bags" % game.airport.sim.bag_count())
+		var bags: int = game.airport.sim.bag_count()
+		print("  %d bags" % bags)
+		_has_bags = _has_bags and bags > 0
 		await _measure("autosave", game.keeper.store)
 		await _measure("board refresh", game.ui().refresh)
 		await _measure("whole picture", game.view.rebuild)
@@ -62,7 +72,9 @@ func _run() -> void:
 		await _measure("back to the building", game.night.back_to_building)
 		_close_pages(game)
 		await _measure("new land", game.view.refresh_land)
-	var is_ok: bool = true
+	var is_ok: bool = _has_bags
+	if not is_ok:
+		push_error("a day without bags was measured")
 	for moment: String in _worst:
 		is_ok = _judge(moment) and is_ok
 	Save.finish()

@@ -36,7 +36,6 @@ static func create(port: Port, is_ending: bool = false) -> ReportPage:
 	page.name = "ReportPage"
 	page._port = port
 	page._is_ending = is_ending
-	page.report = port.read.reports.last_day()
 	page.width = WIDTH
 	page.align = Vector2(0.0, 0.0)
 	page.shade = 0.0
@@ -56,7 +55,14 @@ func _exit_tree() -> void:
 
 
 func _steps() -> Array[Callable]:
-	return [_build_head, _build_losses, _build_contracts, _build_till, _build_medals, _build_tip]
+	return [
+		_read, _build_head, _build_losses, _build_contracts, _build_till, _build_medals, _build_tip
+	]
+
+
+func _read() -> void:
+	if report == null:
+		report = _port.read.reports.last_day()
 
 
 ## The day that ends the game or an airport is a good day, whatever else went wrong.

@@ -4,6 +4,7 @@ extends BoardPage
 
 signal menu_requested
 signal code_wanted
+signal report_wanted
 
 const WIDTH: float = 520.0
 
@@ -31,6 +32,7 @@ func _build() -> void:
 	first = _add("PAUSE_RESUME", &"GoButton", finish)
 	_add("MENU_SETTINGS", &"PlainButton", _on_settings)
 	_add("PAUSE_SHARE", &"PlainButton", code_wanted.emit)
+	_add("PROBLEM_REPORT", &"PlainButton", report_wanted.emit)
 	_add("PAUSE_TO_MENU", &"PlainButton", _on_menu)
 	Ui.paragraph(foot, "PAUSE_TO_MENU_TEXT", &"PaperNote", 200.0).size_flags_horizontal = (
 		Control.SIZE_EXPAND_FILL
@@ -44,7 +46,7 @@ func _add(text: String, look: StringName, action: Callable) -> Button:
 
 
 func _on_settings() -> void:
-	UiOverlay.open(self, SettingsPage.create(), get_parent())
+	UiOverlay.open(self, SettingsPage.create(report_wanted.emit), get_parent())
 
 
 ## Nothing is lost, so nobody asks.

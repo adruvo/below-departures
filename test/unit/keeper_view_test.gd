@@ -89,7 +89,7 @@ func test_nothing_tall_stands_under_the_ducts() -> void:
 	var ducts: DuctView = DuctView.new()
 	add_child(ducts)
 	auto_free(ducts)
-	ducts.set_up(_airport)
+	ducts.set_up(ViewStage.of(_airport))
 	assert_int(ducts.get_child_count()).is_greater(1)
 	_tool.take_part("tower")
 	_tool.point_at(Vector2i(low.position) + Vector2i(0, -1) + Vector2i(2, 2))

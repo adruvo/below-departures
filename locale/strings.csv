@@ -1342,3 +1342,7 @@ MODEL_NINE_QUIET_MINUTES,Nine quiet minutes,Deväť tichých minút
 MODEL_NINE_QUIET_MINUTES_ASK,From second 30 to 45 the cellar may hardly draw any power. The bags stay where they are.,"Od 30. do 45. sekundy nesmie pivnica brať skoro žiadny prúd. Kufre zostanú, kde sú."
 MODEL_LEFT_AND_RIGHT,Left and right,Ľavá a pravá
 MODEL_LEFT_AND_RIGHT_ASK,Cabin cases and boxes from one hall. At the gate they take turns.,Príručné kufre a krabice z jednej haly. Pri východe sa striedajú.
+PROBLEM_REPORT,Report a problem,Nahlásiť problém
+PROBLEM_READY,Everything is in this folder. The game has sent nothing.,Všetko je v tomto priečinku. Hra nič neodoslala.
+PROBLEM_FAILED,The folder could not be written,Priečinok sa nepodarilo zapísať
+MENU_STOPPED,Stopped,Spadla

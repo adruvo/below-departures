@@ -215,7 +215,7 @@ func _is_under_the_bar() -> bool:
 func _reach(cell: Vector2i) -> Vector2:
 	if _is_covered(screen(cell)):
 		await _look_at(cell, PLANNING_DISTANCE)
-	var sign: FloatingSign = _game.view.sign_at(screen(cell))
+	var sign: FloatingSign = _game.view.signs.sign_at(screen(cell))
 	var is_far: bool = _game.view.rig.distance > MENDING_DISTANCE
 	var looks: bool = _game.tool.mode == BuildTool.Mode.SELECT
 	if is_far and looks and sign != null and sign.stands_for != cell:

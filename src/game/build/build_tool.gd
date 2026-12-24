@@ -49,8 +49,9 @@ var turns: Array[Vector2i] = []
 var cost: int = 0
 ## The sign under the pointer, null when there is none or something is in the hand.
 var sign: FloatingSign
-## Whether a new diverter gets the rule that follows from where it leads.
+## A key or a pad chose the part, so its label takes the focus.
 var is_by_key: bool = false
+## Whether a new diverter gets the rule that follows from where it leads.
 var fills_rules: bool = true
 
 var _airport: Airport
@@ -70,7 +71,7 @@ var _turns: int = 0
 
 func _init(airport: Airport) -> void:
 	_airport = airport
-	airport.books_changed.connect(_plan)
+	airport.books_changed.connect(_plan.bind(false))
 
 
 func take_part(new_kind: String) -> void:
@@ -171,7 +172,7 @@ func press() -> void:
 			_sign_cell = NOWHERE
 			var parcel: int = Land.for_sale(_airport, cell)
 			var part: Dictionary = _airport.sim.part_at(cell)
-			selected.emit(_beside(cell) if part.is_empty() else part)
+			selected.emit(PartCatalog.box_owner(_airport, cell) if part.is_empty() else part)
 			if parcel >= 0:
 				land_pressed.emit(parcel)
 		Mode.PASTE:
@@ -201,15 +202,6 @@ func look_at_part(at: Vector2i) -> void:
 		press()
 	else:
 		selected.emit(_airport.sim.part_at(at))
-
-
-## The box of a diverter or exit stands on the field next to it: a click there means the machine.
-func _beside(at: Vector2i) -> Dictionary:
-	for way: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
-		var part: Dictionary = _airport.sim.part_at(at + way)
-		if PartCatalog.has_trait(str(part.get("kind", "")), PartCatalog.RULE):
-			return part
-	return {}
 
 
 func release() -> void:
@@ -300,8 +292,10 @@ func _order(command: Dictionary) -> bool:
 	return answer.is_empty()
 
 
-## Works out what a click or the end of the drag would do.
-func _plan() -> void:
+## Works out what a click or the end of the drag would do. An empty hand has no plan to renew.
+func _plan(is_new_hand: bool = true) -> void:
+	if mode == Mode.SELECT and not is_new_hand:
+		return
 	plan = []
 	gone = []
 	area = Rect2i()

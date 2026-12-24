@@ -11,6 +11,8 @@ const TITLES: PackedStringArray = [
 const LEAST: PackedFloat32Array = [70.0, 82.0, 120.0, 38.0, 54.0]
 const GAP: float = 16.0
 const EDGE: float = 4.0
+## Between the gates a flight may get and the box around them, both sides together.
+const BESIDE_GATE: float = 14.0
 const MOST_TO: float = 200.0
 ## Room for the sign of a flight whose bags do not get there.
 const SIGN: float = 28.0
@@ -41,6 +43,9 @@ func fit(flights: Array[FlightNow], control: Control, narrow: bool) -> void:
 				width = maxf(width, minf(words, MOST_TO))
 			elif column == HALL:
 				width = maxf(width, _width(mono, flight.halls, Tokens.TEXT))
+			elif column == GATE and flight.gate < 0:
+				var range_width: float = _width(mono, flight.gate_text(), Tokens.TEXT_SMALL)
+				width = maxf(width, range_width + BESIDE_GATE)
 		starts[column] = at
 		widths[column] = ceilf(width)
 		at += widths[column] + GAP

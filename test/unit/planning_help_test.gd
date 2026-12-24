@@ -44,7 +44,7 @@ func test_words_follow_their_number() -> void:
 func test_halls_say_their_name_and_what_they_send_tomorrow() -> void:
 	var plates: HallPlateView = auto_free(HallPlateView.new())
 	add_child(plates)
-	plates.set_up(_airport)
+	plates.set_up(ViewStage.of(_airport))
 	assert_int(plates.get_child_count()).is_equal(_airport.source_count())
 	assert_str(plates.words_of(0)).is_not_empty()
 	assert_str(_airport.order({"do": "open_day"})).is_empty()

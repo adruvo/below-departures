@@ -28,6 +28,7 @@ func open_pause() -> void:
 	page.done.connect(func() -> void: get_tree().paused = false)
 	page.menu_requested.connect(SceneRouter.go_to_menu)
 	page.code_wanted.connect(_copy_code)
+	page.report_wanted.connect(HandIn.report.bind(game.airport.sim))
 	game.desk.open(page)
 
 
