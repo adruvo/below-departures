@@ -160,6 +160,35 @@ func test_the_lines_shrink_before_the_list_is_scrolled() -> void:
 	assert_float(_board.get_combined_minimum_size().y).is_less_equal(480.0)
 
 
+## Words that wrap say how high they are only when they know how wide they may be.
+func test_long_news_leaves_the_rest_of_the_board_to_the_flights() -> void:
+	_open("meridian", 0)
+	_board.room = 860.0
+	var worry: WorryNow = WorryNow.new()
+	worry.title = "Fog: every plane from 11:24 leaves 30 minutes later"
+	worry.detail = "The bags come down on time all the same. Give them a rack to wait in."
+	_board.news().show_worry(worry)
+	_board._fit_lines()
+	for frame: int in 4:
+		await get_tree().process_frame
+	var least: float = minf(_board.room, PlanLine.LEAST_HEIGHT * _port.read.flights().size())
+	assert_float(_board.size.y).is_between(least * 0.95, _board.room)
+	assert_float(_board._scroll.size.y).is_greater(least * 0.5)
+
+
+func test_the_gates_a_flight_may_get_fit_into_their_box() -> void:
+	_open("fogmoor")
+	var columns: PlanColumns = PlanColumns.new()
+	var unknown: Array[FlightNow] = _port.read.flights().filter(
+		func(one: FlightNow) -> bool: return one.gate < 0
+	)
+	var flight: FlightNow = unknown[0]
+	columns.fit([flight] as Array[FlightNow], _board, false)
+	var font: Font = _board.get_theme_font(&"font", &"PaperNumber")
+	var text: float = PlanColumns._width(font, flight.gate_text(), Tokens.TEXT_SMALL)
+	assert_float(columns.widths[PlanColumns.GATE]).is_greater_equal(text + 8.0)
+
+
 func test_trouble_is_on_the_list_the_night_before() -> void:
 	for days: int in range(4, 16, 2):
 		_open("puddleton", days)

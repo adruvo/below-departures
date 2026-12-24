@@ -25,6 +25,7 @@ var _title: Label
 var _plan: Button
 var _fold: Button
 var _news: NewsSlip = NewsSlip.new()
+var _news_height: float = 0.0
 var _body: VBoxContainer
 var _head: Control
 var _scroll: ScrollContainer = ScrollContainer.new()
@@ -48,6 +49,8 @@ func _init(port: Port) -> void:
 	_fold = Ui.tool(head, "fold", "BOARD_FOLD", toggle_fold)
 	page.add_child(_news)
 	_news.place_wanted.connect(_port.stage.place_wanted.emit)
+	# Its words wrap, so how high it is comes out only when it knows how wide it is.
+	_news.minimum_size_changed.connect(_fit_again, CONNECT_DEFERRED)
 	_body = Ui.column(page, 0)
 	_head = Control.new()
 	_head.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -204,6 +207,13 @@ func _fit_lines() -> void:
 	_head.queue_redraw()
 	reset_size()
 	changed_size.emit()
+
+
+func _fit_again() -> void:
+	var height: float = _news.get_combined_minimum_size().y
+	if height != _news_height:
+		_news_height = height
+		_fit_lines()
 
 
 func _draw_titles() -> void:

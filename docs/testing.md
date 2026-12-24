@@ -234,6 +234,10 @@ next two seconds stays as it is. There is little room left at the
 start of a day: the longest frame is the one in which the board lists its flights, and with other programs at work single runs
 go over the limit.
 
+Opening a day that runs already, as the menu and a loaded game do: `AirportView.set_up` took 4.4 s in Meridian on day
+24, 3.0 s of them waiting for the timetable of the apron. Now the planes are placed at once and the vehicles come when
+their timetable is made: 0.7 to 0.9 s.
+
 ### What made single frames of the script long
 
 Day 24 at Meridian from second 437, 600 frames, every call of the views timed (2026-12-24). The run is the same every
