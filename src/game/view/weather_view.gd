@@ -7,7 +7,7 @@ const ABOVE: float = 11.0
 const KINDS: Dictionary[String, Dictionary] = {
 	"snow":
 	{
-		"size": Vector2(0.14, 0.14),
+		"size": Vector2(0.2, 0.2),
 		"per_field": 2.6,
 		"speed": 1.25,
 		"drift": 0.25,
@@ -59,7 +59,7 @@ const HAZE_HEIGHT: float = 2.4
 const FLURRIES: Dictionary[String, Dictionary] = {
 	"drift":
 	{
-		"size": Vector2(0.052, 0.052),
+		"size": Vector2(0.085, 0.085),
 		"per_field": 5.0,
 		"speed": 2.6,
 		"seconds": 4.0,
@@ -276,6 +276,10 @@ func _flake(kind: Dictionary) -> QuadMesh:
 	paint.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
 	paint.vertex_color_use_as_albedo = DRIFTS.values().has(kind)
 	paint.albedo_color = kind["color"]
+	if flake.size.x == flake.size.y:
+		# Snow is round and soft from every side. A drop of rain is a line that stands.
+		paint.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		paint.albedo_texture = SoftPuff.picture()
 	flake.material = paint
 	return flake
 
