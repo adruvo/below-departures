@@ -28,6 +28,15 @@ func test_an_airport_that_was_begun_stays_open() -> void:
 	assert_bool(SaveProfile.is_open(data, "atlantis")).is_false()
 
 
+func test_nobody_can_change_the_catalog_by_its_lists() -> void:
+	var kinds: PackedStringArray = PartCatalog.kinds()
+	kinds.append("cart_end")
+	assert_bool(PartCatalog.kinds().has("cart_end")).is_false()
+	var airports: PackedStringArray = Catalog.airports()
+	airports.append("atlantis")
+	assert_bool(Catalog.airports().has("atlantis")).is_false()
+
+
 func test_every_part_of_the_build_bar_can_be_laid_and_bought() -> void:
 	for kind: String in PartCatalog.kinds():
 		assert_int(PartCatalog.index_of(kind)).is_greater_equal(0)

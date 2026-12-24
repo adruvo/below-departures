@@ -25,12 +25,13 @@ static var _parts: Dictionary = {}
 static var _kinds: PackedStringArray = []
 
 
+## A copy: whoever adds something to the list must not change the build bar.
 static func kinds() -> PackedStringArray:
 	if _kinds.is_empty():
 		for kind: String in _all():
 			if not _bar(kind).is_empty():
 				_kinds.append(kind)
-	return _kinds
+	return _kinds.duplicate()
 
 
 ## The empty hand clicks as well.

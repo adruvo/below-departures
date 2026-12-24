@@ -9,13 +9,13 @@ static var _entries: Dictionary[String, Dictionary] = {}
 static var _airports: PackedStringArray = []
 
 
-## In the order a career visits them.
+## In the order a career visits them. A copy, like every list that is handed out.
 static func airports() -> PackedStringArray:
 	if _airports.is_empty():
 		for entry: Dictionary in ContentFiles.parsed(FILE)["airports"]:
 			_airports.append(str(entry["id"]))
 			_entries[str(entry["id"])] = entry
-	return _airports
+	return _airports.duplicate()
 
 
 ## Those that are in the demo.
