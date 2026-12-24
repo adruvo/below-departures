@@ -29,6 +29,8 @@ func set_up(stage: ViewStage) -> void:
 		var places: Array[Transform3D] = []
 		places.resize(int(PICKETS / float(PICKET_LOOKS)))
 		_pickets.append(Prop.many(_picket_hall, "picket_%d" % look, places))
+	# One is ready from the start: making it takes longer than a frame has.
+	_add_smoke()
 	rebuild()
 
 
@@ -40,8 +42,7 @@ func rebuild() -> void:
 		_hang_gate_sign(change)
 	var failing: Array = _airport.sim.failing()
 	while _smokes.size() < failing.size():
-		_smokes.append(MotorSmoke.new())
-		add_child(_smokes[-1])
+		_add_smoke()
 	for index: int in _smokes.size():
 		if index < failing.size():
 			var belt: Dictionary = failing[index]
@@ -50,6 +51,11 @@ func rebuild() -> void:
 			_smokes[index].put_out()
 	_closed = closed_desks(_airport)
 	_picket_hall.visible = not _closed.is_empty()
+
+
+func _add_smoke() -> void:
+	_smokes.append(MotorSmoke.new())
+	add_child(_smokes[-1])
 
 
 func handle(event: Dictionary) -> void:
