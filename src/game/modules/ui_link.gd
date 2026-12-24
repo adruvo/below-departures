@@ -64,7 +64,7 @@ func _join_panels() -> void:
 	var tool: BuildTool = _game.tool
 	set_up_panels(ui, _game.airport, tool, _game.view.overlay)
 	ui.board.flapped.connect(func() -> void: Audio.play(&"flap"))
-	ui.board.trouble_line().place_wanted.connect(_game.fly_to)
+	ui.board.trouble_list().place_wanted.connect(_game.fly_to)
 	ui.board.flight_pointed.connect(_game.view.flight_marks.point_out)
 	ui.gates.chosen.connect(_on_gate_chosen)
 	ui.blueprints.taken.connect(tool.take_stamp)
