@@ -249,3 +249,16 @@ func _walk_to_text(runner: GdUnitSceneRunner, text: String) -> void:
 		if button != null and button.text == text:
 			return
 		await _key(runner, KEY_DOWN)
+
+
+func test_the_board_is_away_while_the_tickets_lie_there() -> void:
+	SaveProfile.open_airport(Save.data, "puddleton")
+	var runner: GdUnitSceneRunner = scene_runner(MENU)
+	await runner.simulate_frames(30)
+	var menu: MainMenu = runner.scene() as MainMenu
+	menu._on_chosen(&"airports")
+	await runner.simulate_frames(12)
+	assert_float(menu.board.modulate.a).is_equal(0.0)
+	await _key(runner, KEY_ESCAPE)
+	assert_float(menu.board.modulate.a).is_equal(1.0)
+	assert_bool(menu.board.is_ancestor_of(get_viewport().gui_get_focus_owner())).is_true()

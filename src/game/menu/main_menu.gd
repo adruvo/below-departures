@@ -180,6 +180,9 @@ func _on_chosen(id: StringName) -> void:
 			var airports: AirportsPage = AirportsPage.create()
 			airports.airport_chosen.connect(_play_airport)
 			_open(airports)
+			# The tickets lie on the picture without a sheet below them. Hidden would lose the focus.
+			board.modulate.a = 0.0
+			airports.done.connect(func() -> void: board.modulate.a = 1.0)
 		&"daily":
 			var daily: DailyPage = DailyDesk.open_page(Session.today())
 			daily.play_pressed.connect(_play_daily)
