@@ -54,7 +54,7 @@ func test_halls_say_their_name_and_what_they_send_tomorrow() -> void:
 
 func test_a_contract_says_what_its_bags_cannot_stand() -> void:
 	var said: Dictionary[String, bool] = {}
-	for id: String in GameConfig.AIRPORTS:
+	for id: String in Catalog.airports():
 		var airport: Airport = Airport.open(id, 1)
 		for contract: Dictionary in Fields.list(airport.map, "contracts"):
 			for line: String in ContractText.needs(airport, contract):

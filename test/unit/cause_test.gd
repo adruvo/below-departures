@@ -85,7 +85,7 @@ func test_advice_names_only_what_is_sold() -> void:
 		var words: String = CauseText.repair(fogmoor, why).to_lower()
 		for part: String in ["store", "rack", "tower"]:
 			assert_str(words).not_contains(part)
-	assert_str(TroubleText.answer_key(fogmoor, {"what": "fog"})).ends_with("_BARE")
+	assert_str(TroubleText.answer_key(fogmoor, {"id": "fog"})).ends_with("_BARE")
 
 
 func test_the_same_words_are_said_once() -> void:

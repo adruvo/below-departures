@@ -374,7 +374,7 @@ func _show_bags() -> void:
 
 
 func _is_foggy() -> bool:
-	return airport.is_day() and airport.sim.trouble().get("what") == "fog"
+	return Incidents.is_foggy(airport)
 
 
 func _on_event(event: Dictionary) -> void:

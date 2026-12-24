@@ -6,15 +6,3 @@ extends RefCounted
 const STEAM_APP_ID: int = 480
 
 const SUPPORTED_LOCALES: PackedStringArray = ["en", "sk"]
-
-## Airports in the order a career visits them.
-const AIRPORTS: PackedStringArray = [
-	"puddleton",
-	"alpine_halt",
-	"costa_mirage",
-	"old_harbour",
-	"fogmoor",
-	"dune_gate",
-	"aurora_north",
-	"meridian",
-]

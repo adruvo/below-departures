@@ -1,0 +1,15 @@
+{
+  "airports": [
+    {"id": "puddleton", "needs": [], "achievement": "ACH_PUDDLETON", "demo": true, "tips": ["night", "drag", "speed", "jam", "leftovers", "trouble_fog", "trouble_team"]},
+    {"id": "alpine_halt", "needs": ["puddleton"], "achievement": "ACH_SECURITY", "demo": true, "tips": ["security", "gate_rule", "trouble_motor", "bag_skis", "bag_pet_crate"]},
+    {"id": "costa_mirage", "needs": ["puddleton", "alpine_halt"], "achievement": "ACH_HIGH_SEASON", "tips": ["missed", "trouble_strike", "bag_pram"]},
+    {"id": "old_harbour", "needs": ["alpine_halt", "costa_mirage"], "achievement": "ACH_TWO_FLOORS", "tips": ["floors", "trouble_gate_change", "bag_instrument", "bag_pouch", "bag_wet_box"]},
+    {"id": "fogmoor", "needs": ["costa_mirage", "old_harbour"], "achievement": "ACH_FOG"},
+    {"id": "dune_gate", "needs": ["old_harbour", "fogmoor"], "achievement": "ACH_CONNECTIONS"},
+    {"id": "aurora_north", "needs": ["fogmoor", "dune_gate"], "achievement": "ACH_COLD"},
+    {"id": "meridian", "needs": ["dune_gate", "aurora_north"], "achievement": "ACH_MERIDIAN"}
+  ],
+  "daily": [
+    {"from": 0, "airports": ["puddleton", "alpine_halt", "costa_mirage", "old_harbour", "fogmoor", "dune_gate", "aurora_north", "meridian"]}
+  ]
+}

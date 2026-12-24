@@ -90,18 +90,18 @@ func _build(kind: String) -> void:
 	_numbers.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_show_numbers(_part)
 	_fault_lines = Ui.column(_content, 0)
-	if PartCatalog.WITH_RULE.has(kind):
+	if PartCatalog.has_trait(kind, PartCatalog.RULE):
 		_editor = RuleEditor.new()
 		_content.add_child(_editor)
 		_editor.set_up(_airport, RuleText.rule_of(_part))
 		_editor.changed.connect(_on_rule_changed)
 	else:
 		Ui.paragraph(_content, PartCatalog.explanation(kind), &"DimLabel", RuleEditor.WIDTH)
-	if WITH_SIDES.has(kind) and _entry_count() > 1:
+	if PartCatalog.has_trait(kind, PartCatalog.MERGES) and _entry_count() > 1:
 		_add_sides("SIDE_MERGE_TITLE", MERGE_SIDES)
 	elif kind == "splitter":
 		_add_sides("SIDE_SPLIT_TITLE", SPLIT_SIDES)
-	elif WITH_LEAD.has(kind):
+	elif PartCatalog.has_trait(kind, PartCatalog.LEAD):
 		_add_leads()
 	if not sold_as.is_empty():
 		_add_actions(kind)
@@ -190,7 +190,7 @@ func lead_button(seconds: int) -> Button:
 
 func _add_actions(kind: String) -> void:
 	var row: HBoxContainer = Ui.row(_content, 10)
-	if BuildTool.WITH_SIDE.has(kind) and kind != "sorter_track":
+	if PartCatalog.has_trait(kind, PartCatalog.MIRROR) and kind != "sorter_track":
 		_mirror = Ui.button(row, "PANEL_MIRROR", &"ChipButton", _on_mirror)
 	Ui.button(row, "PANEL_REMOVE", &"ChipButton", _on_remove)
 

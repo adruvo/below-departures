@@ -121,9 +121,9 @@ fn whoever_flew_elsewhere_comes_first_the_next_time() {
     let names = |diary: &Diary| -> Vec<String> {
         diary.people(slot).iter().map(|person| person.id.clone()).collect()
     };
-    assert_eq!(names(&Diary::default()), ["lady_wren", "bruno"]);
-    let known = BTreeSet::from(["lady_wren".to_owned()]);
-    assert_eq!(names(&Diary { known, ..Diary::default() }), ["bruno", "lady_wren"]);
+    assert_eq!(names(&Diary::default()), ["royal_teacup", "bruno"]);
+    let known = BTreeSet::from(["royal_teacup".to_owned()]);
+    assert_eq!(names(&Diary { known, ..Diary::default() }), ["bruno", "royal_teacup"]);
 }
 
 #[test]

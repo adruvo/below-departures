@@ -37,7 +37,7 @@ func _say(text: String, color: Color) -> void:
 
 func _on_rules_filled(parts: Array) -> void:
 	for part: Dictionary in parts:
-		if PartCatalog.WITH_RULE.has(str(part["kind"])):
+		if PartCatalog.has_trait(str(part["kind"]), PartCatalog.RULE):
 			_say(RuleText.sentence(_airport, RuleText.rule_of(part)), Palette.ACCENT)
 
 

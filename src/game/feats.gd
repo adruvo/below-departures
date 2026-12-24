@@ -42,7 +42,7 @@ var _airport: Airport
 var _given: Dictionary[String, bool] = {}
 ## Bags that were lost on the day before this one.
 var _lost_before: int = 0
-var _trouble_today: String = ""
+var _troubles_today: PackedStringArray = []
 
 
 func set_up(airport: Airport) -> void:
@@ -60,7 +60,7 @@ func _on_event(event: Dictionary) -> void:
 		return
 	match str(event["type"]):
 		"day_started":
-			_trouble_today = str(_airport.sim.trouble().get("what", ""))
+			_troubles_today = Incidents.names(_airport)
 		"delivered":
 			_on_delivered(event)
 		"power_back":
@@ -68,7 +68,7 @@ func _on_event(event: Dictionary) -> void:
 		"day_ended":
 			_on_day_ended()
 		"goal_reached":
-			_give(Achievement.AIRPORTS[_airport.id])
+			_give(Catalog.achievement(_airport.id))
 
 
 func _on_delivered(event: Dictionary) -> void:
@@ -96,7 +96,7 @@ func _on_day_ended() -> void:
 			if not _airport.sim.parts_of(PartCatalog.index_of(kind)).is_empty():
 				_give(MACHINES[kind])
 	if _airport.sim.has_star():
-		var is_last: bool = _airport.id == GameConfig.AIRPORTS[-1]
+		var is_last: bool = _airport.id == Catalog.airports()[-1]
 		_give(Achievement.HOMECOMING if is_last else Achievement.STAR)
 	if _has_beauty():
 		_give(Achievement.BEAUTY)
@@ -108,10 +108,10 @@ func _on_clean_day() -> void:
 	_give(Achievement.CLEAN_DAY)
 	if _lost_before >= MANY_LOST:
 		_give(Achievement.FOUND_IT)
-	if not _trouble_today.is_empty():
+	for id: String in _troubles_today:
 		_give(Achievement.TROUBLE)
-	if TROUBLES.has(_trouble_today):
-		_give(TROUBLES[_trouble_today])
+		if TROUBLES.has(id):
+			_give(TROUBLES[id])
 
 
 func _look_at_medals() -> void:
@@ -128,7 +128,7 @@ func _count_career() -> void:
 	var books: Dictionary = _airport.sim.books()
 	var carried: int = 0
 	var golds: int = 0
-	for id: String in GameConfig.AIRPORTS:
+	for id: String in Catalog.airports():
 		var is_here: bool = id == _airport.id
 		var medals: Array = Array(SaveProfile.medals(Save.data, id))
 		if is_here:
@@ -139,7 +139,7 @@ func _count_career() -> void:
 		golds += 1 if medals.max() >= GOLD else 0
 	if carried >= CARRIED:
 		_give(Achievement.CARRIED)
-	if golds == GameConfig.AIRPORTS.size():
+	if golds == Catalog.airports().size():
 		_give(Achievement.EIGHT_GOLD)
 
 

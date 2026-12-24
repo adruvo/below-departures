@@ -129,7 +129,13 @@ impl Evening {
         }
         for recipe in recipe::recipes(&self.world, &self.wish, &self.flights) {
             if found.len() < enough {
-                found.extend(self.build(&recipe));
+                let new = if recipe.detour.is_empty() {
+                    self.build(&recipe)
+                } else {
+                    self.build_detour(&recipe)
+                };
+                // On one floor there is no lift, and two recipes are the same machine.
+                found.extend(new.filter(|new| found.iter().all(|old| old.place != new.place)));
             }
         }
         found
@@ -195,18 +201,52 @@ impl Evening {
         None
     }
 
+    /// The machine of everybody, with a detour behind the halls of the wishful.
+    fn build_detour(&self, recipe: &Recipe) -> Option<Found> {
+        let mut content = (*self.world.content).clone();
+        let mut halls: Vec<usize> =
+            self.flights.iter().map(|flight| self.hall_of(*flight)).collect();
+        halls.sort_unstable();
+        halls.dedup();
+        let sources = &self.world.content.airport.sources;
+        let strip = Strip::before(halls.iter().map(|hall| &sources[*hall]));
+        strip.cut(&mut content);
+        let mut there = World::new(Arc::new(content), self.world.seed);
+        there.books = self.world.books.clone();
+        bot::prepare_ground(&mut there);
+        let mut world = self.world.clone();
+        follow_gates(&mut world, &there);
+        for (_, place) in bot::named_plans(&there, Mind::Open) {
+            for skip in 0..SKIPS {
+                let taste = line::Taste { skip, ..Default::default() };
+                let all = (strip, &place[..]);
+                let place = line::detour(&world, all, &halls, &recipe.detour, taste);
+                let trial = place.clone().and_then(|place| self.play_in(world.clone(), place));
+                if let Some((trial, place)) = trial.filter(Trial::is_kept).zip(place) {
+                    return Some(Found { name: recipe.name, place, trial });
+                }
+            }
+        }
+        None
+    }
+
+    fn hall_of(&self, flight: u8) -> usize {
+        usize::from(self.world.flights.get(flight).source)
+    }
+
     /// Worlds in which the wishful have gates of their own, each with a machine for all others.
     fn grounds(&self) -> Vec<Ground> {
         let mut content = (*self.world.content).clone();
         content.airport.signed.retain(|id| *id != self.contract);
-        let halls = |flight: &u8| usize::from(self.world.flights.get(*flight).source);
-        let mine: Vec<usize> = self.flights.iter().map(halls).collect();
+        let mine: Vec<usize> = self.flights.iter().map(|flight| self.hall_of(*flight)).collect();
         let others = self.world.flights.active().filter(|(id, _)| !self.flights.contains(id));
         let theirs: Vec<usize> = others.map(|(_, flight)| usize::from(flight.source)).collect();
         let shared = mine.iter().filter(|hall| theirs.contains(hall));
         let strip = Strip::before(shared.map(|hall| &self.world.content.airport.sources[*hall]));
         strip.cut(&mut content);
         let mut quiet = World::new(Arc::new(content), self.world.seed);
+        quiet.books.parts = self.world.books.parts.clone();
+        quiet.books.groups = self.world.books.groups.clone();
         bot::prepare_ground(&mut quiet);
         let mut bases: Vec<(usize, Vec<PartSpec>)> = Vec::new();
         for (_, place) in bot::named_plans(&quiet, Mind::Open) {
@@ -249,17 +289,20 @@ impl Evening {
             let stand = order.into_iter().find(|stand| move_to(&mut world, *stand))?;
             free.retain(|other| *other != stand);
         }
-        // Whoever stood in the way has gone, so the others can go where they are expected.
-        for _ in 0..2 {
-            for (flight, there) in quiet.flights.active() {
-                let _ = world.apply(Command::MoveFlight { flight, stand: there.stand });
-            }
-        }
-        let is_there = |(flight, there): (u8, &sim::flight::Flight)| {
-            world.flights.get(flight).stand == there.stand
-        };
-        quiet.flights.active().all(is_there).then_some(world)
+        follow_gates(&mut world, quiet).then_some(world)
     }
+}
+
+/// Everybody leaves from the gate they have `there`. Says whether that worked for all.
+fn follow_gates(world: &mut World, there: &World) -> bool {
+    // Whoever stood in the way has gone after the first round.
+    for _ in 0..2 {
+        for (flight, there) in there.flights.active() {
+            let _ = world.apply(Command::MoveFlight { flight, stand: there.stand });
+        }
+    }
+    let mut all = there.flights.active();
+    all.all(|(flight, there)| world.flights.get(flight).stand == there.stand)
 }
 
 /// Nobody knows which of the parts on offer a player has taken by then.

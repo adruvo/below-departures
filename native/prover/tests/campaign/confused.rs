@@ -516,7 +516,7 @@ fn lost(world: &World) -> u32 {
 /// Winning machines of one airport, on a day of its second half.
 fn machines(airport: &'static str, days: u32, idea: Idea) -> World {
     let mut career = bot::play(content(airport), 1, None, Mind::Only(idea), days);
-    career.world.trouble = None;
+    career.world.effects.clear();
     bot::prepare(&mut career.world, None, Mind::Only(idea));
     career.world
 }

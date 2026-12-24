@@ -222,7 +222,7 @@ func _connect_hud() -> void:
 	_hud.menu_button.pressed.connect(_open_pause)
 	_hud.radial.chosen.connect(_on_radial)
 	_hud.board.flapped.connect(_on_flapped)
-	_hud.board.trouble_line().place_wanted.connect(_fly_to)
+	_hud.board.trouble_list().place_wanted.connect(_fly_to)
 	_hud.board.flight_pointed.connect(view.flight_marks.point_out)
 
 
@@ -256,9 +256,9 @@ func _on_day_again(with_machine: bool) -> void:
 
 func _on_next_airport() -> void:
 	store()
-	var next: int = GameConfig.AIRPORTS.find(airport.id) + 1
+	var next: int = Catalog.airports().find(airport.id) + 1
 	_is_closing = true
-	SaveProfile.open_airport(Save.data, GameConfig.AIRPORTS[next])
+	SaveProfile.open_airport(Save.data, Catalog.airports()[next])
 	Save.save_game()
 	SceneRouter.go_to_game()
 
@@ -266,9 +266,9 @@ func _on_next_airport() -> void:
 func _on_built(parts: Array, _money: int) -> void:
 	var is_machine: bool = false
 	for part: Dictionary in parts:
-		is_machine = is_machine or not PartPanel.WITH_SIDES.has(str(part["kind"]))
+		is_machine = is_machine or not PartCatalog.has_trait(str(part["kind"]), PartCatalog.MERGES)
 		var is_blank: bool = str(RuleText.rule_of(part).get("by", "none")) == "none"
-		if PartCatalog.WITH_RULE.has(str(part["kind"])) and is_blank:
+		if PartCatalog.has_trait(str(part["kind"]), PartCatalog.RULE) and is_blank:
 			# A diverter without a rule does nothing, so it asks for one at once. The tool stays in
 			# the hand for the next one.
 			tool.selected.emit(airport.sim.part_at(Fields.cell(part)))

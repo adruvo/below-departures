@@ -137,6 +137,7 @@ impl Wish {
                 must((1..=LARGEST_STRIP).contains(&strip.cells().count()), "no such strip");
                 must(ends && !strip.cells().any(is_opening), "the strip is in the way");
             }
+            Wish::KidGloves { pushes } => must(*pushes <= 1, "no gloves at all"),
             Wish::Spread { percent } => must(is_share(*percent), "not a percent"),
             Wish::Upstairs {} => {
                 let halls = flights().map(|flight| &airport.sources[usize::from(flight.source)]);
@@ -150,7 +151,6 @@ impl Wish {
             Wish::Walk {}
             | Wish::Together { .. }
             | Wish::Prompt { .. }
-            | Wish::KidGloves { .. }
             | Wish::Thrifty { .. }
             | Wish::Lap {}
             | Wish::Ride { .. }

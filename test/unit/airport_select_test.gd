@@ -24,7 +24,7 @@ func test_every_card_holds_its_words() -> void:
 		for frame: int in 3:
 			await get_tree().process_frame
 		var cards: Array[Node] = screen.find_children("*", "ChoiceCard", true, false)
-		assert_int(cards.size()).is_equal(GameConfig.AIRPORTS.size())
+		assert_int(cards.size()).is_equal(Catalog.airports().size())
 		for card: ChoiceCard in cards:
 			var frame_box: Control = card.body.get_parent()
 			assert_float(frame_box.get_combined_minimum_size().y).is_less_equal(card.size.y)

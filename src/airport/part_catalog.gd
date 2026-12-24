@@ -1,42 +1,46 @@
 class_name PartCatalog
 extends RefCounted
-## The parts a player builds, in the order of the build bar, with how each one is laid.
+## The parts a player builds, in the order of the build bar, with how each one is laid. All of it
+## stands in content/parts.json; what has no "bar" there is not for sale.
 
 enum Lay { DRAG, RING, CART, CLICK }
 
-const LAY: Dictionary[String, Lay] = {
-	"belt": Lay.DRAG,
-	"fast_belt": Lay.DRAG,
-	"express_belt": Lay.DRAG,
-	"crossing": Lay.CLICK,
-	"splitter": Lay.CLICK,
-	"reader": Lay.CLICK,
-	"diverter": Lay.CLICK,
-	"scanner": Lay.CLICK,
-	"second_look": Lay.CLICK,
-	"big_scanner": Lay.CLICK,
-	"store": Lay.CLICK,
-	"tower": Lay.CLICK,
-	"sorter_track": Lay.RING,
-	"sorter_exit": Lay.CLICK,
-	"cart_start": Lay.CART,
-	"lost_found": Lay.CLICK,
-	"lift": Lay.CLICK,
-	"spiral": Lay.CLICK,
-	"goods_lift": Lay.CLICK,
+const LAYS: Dictionary[String, Lay] = {
+	"drag": Lay.DRAG, "ring": Lay.RING, "cart": Lay.CART, "click": Lay.CLICK
 }
-const WITH_RULE: PackedStringArray = ["diverter", "sorter_exit"]
-const JOINS_FLOORS: PackedStringArray = ["lift", "spiral", "goods_lift"]
-## A cart is one thing to buy and two stations on the floor.
-const STATIONS: PackedStringArray = ["cart_start", "cart_end"]
+## Words for the list "traits" of a part. This one asks which bags it is for.
+const RULE: String = "rule"
+## It has a left and a right form.
+const MIRROR: String = "mirror"
+## Belts from the side can have the right of way.
+const MERGES: String = "merges"
+## It lets bags go some time before their gate opens.
+const LEAD: String = "lead"
+## Its other end is on the other floor.
+const JOINS_FLOORS: String = "joins_floors"
 const THUMBNAILS: String = "res://assets/textures/parts"
 const SIGNS: String = "res://assets/icons/parts"
 
-static var _costs: Dictionary = {}
+static var _parts: Dictionary = {}
+static var _kinds: PackedStringArray = []
 
 
 static func kinds() -> PackedStringArray:
-	return PackedStringArray(LAY.keys())
+	if _kinds.is_empty():
+		for kind: String in _all():
+			if not _bar(kind).is_empty():
+				_kinds.append(kind)
+	return _kinds
+
+
+## The empty hand clicks as well.
+static func lay_of(kind: String) -> Lay:
+	return LAYS[_bar(kind).get("lay", "click")]
+
+
+static func has_trait(kind: String, wanted: String) -> bool:
+	var traits: Array = _bar(kind).get("traits", [])
+	return traits.has(wanted)
 
 
 ## Number of the kind in the simulation.
@@ -46,9 +50,10 @@ static func index_of(kind: String) -> int:
 
 ## The kind in the build bar that a part on the floor belongs to, "" for what is not for sale.
 static func sold_as(kind: String) -> String:
-	if STATIONS.has(kind):
-		return STATIONS[0]
-	return kind if LAY.has(kind) else ""
+	for sold: String in kinds():
+		if _pieces(sold).has(kind):
+			return sold
+	return ""
 
 
 static func title(kind: String) -> String:
@@ -78,9 +83,24 @@ static func price(airport: Airport, kind: String) -> int:
 	return sum
 
 
-## Both ends of a cart are one tool.
+## A cart is one thing to buy and two stations on the floor.
 static func _pieces(kind: String) -> PackedStringArray:
-	return STATIONS if STATIONS.has(kind) else PackedStringArray([kind])
+	var pieces: PackedStringArray = [kind]
+	if _bar(kind).has("other_end"):
+		pieces.append(str(_bar(kind)["other_end"]))
+	return pieces
+
+
+static func _all() -> Dictionary:
+	if _parts.is_empty():
+		_parts = ContentFiles.parsed("parts.json")
+	return _parts
+
+
+## How it stands in the build bar, {} for what is not for sale.
+static func _bar(kind: String) -> Dictionary:
+	var part: Dictionary = _all().get(kind, {})
+	return part.get("bar", {})
 
 
 ## The machines of one kind that would bring the most when they are sold: name, count and money.
@@ -91,7 +111,7 @@ static func dearest(airport: Airport) -> Dictionary:
 	for kind: String in kinds():
 		var count: int = airport.sim.parts_of(index_of(kind)).size()
 		var money: int = count * cost(kind)
-		if LAY[kind] != Lay.DRAG and price(airport, kind) > 0 and money > most:
+		if lay_of(kind) != Lay.DRAG and price(airport, kind) > 0 and money > most:
 			most = money
 			var name: String = TranslationServer.translate(title(kind))
 			best = {"name": name, "count": count, "money": Ui.money(money)}
@@ -99,9 +119,7 @@ static func dearest(airport: Airport) -> Dictionary:
 
 
 static func cost(kind: String) -> int:
-	if _costs.is_empty():
-		_costs = ContentFiles.parsed("parts.json")
 	var sum: int = 0
 	for one: String in _pieces(kind):
-		sum += Fields.whole(Fields.group(_costs, one), "cost")
+		sum += Fields.whole(Fields.group(_all(), one), "cost")
 	return sum

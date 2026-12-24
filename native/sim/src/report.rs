@@ -6,7 +6,6 @@ use serde::{Deserialize, Serialize};
 
 use crate::bag::BagKind;
 use crate::cause::Damage;
-use crate::content::{Content, Medals};
 use crate::event::Loss;
 use crate::flight::Flights;
 use crate::grid::Cell;
@@ -106,33 +105,4 @@ pub fn flight_reports(flights: &Flights) -> Vec<FlightReport> {
                 / crate::units::TICKS_PER_SECOND,
         })
         .collect()
-}
-
-/// Share of the bags of a contract that made it, rounded down: 89.9 is not 90.
-pub fn contract_percent(content: &Content, flights: &[FlightReport], id: &str) -> u32 {
-    let Some(contract) = content.contract(id) else { return 0 };
-    let mine = flights.iter().filter(|report| {
-        contract.flights.contains(&content.airport.flights[report.flight as usize].code)
-    });
-    let (planned, loaded) = mine.fold((0, 0), |(planned, loaded), report| {
-        (planned + report.planned, loaded + report.loaded)
-    });
-    (loaded * 100).checked_div(planned).unwrap_or(0)
-}
-
-/// `is_working` is false on a day when many bags stayed below: saving power is no merit then.
-pub fn medals(
-    limits: &Medals,
-    on_time: u32,
-    compact: u32,
-    energy: u32,
-    is_working: bool,
-) -> [u8; 3] {
-    let rising = |value: u32, steps: [u32; 3]| steps.iter().filter(|step| value >= **step).count();
-    let falling = |value: u32, steps: [u32; 3]| steps.iter().filter(|step| value <= **step).count();
-    [
-        rising(on_time, limits.on_time) as u8,
-        rising(compact, limits.compact) as u8,
-        if is_working { falling(energy, limits.energy) as u8 } else { 0 },
-    ]
 }

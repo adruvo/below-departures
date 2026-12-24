@@ -6,7 +6,7 @@ extends RefCounted
 ## The airport "Continue" leads to.
 static func current_id() -> String:
 	var id: String = SaveProfile.current(Save.data)
-	return id if Edition.airports().has(id) else GameConfig.AIRPORTS[0]
+	return id if Edition.airports().has(id) else Catalog.airports()[0]
 
 
 ## Opens the airport "Continue" leads to. Null when it was played and no text of it can be read:
@@ -18,8 +18,8 @@ static func open_current() -> Airport:
 ## The last finished airport before `airport`, as it was left, or null when there is none to come
 ## from.
 static func before(airport: Airport) -> Airport:
-	for index: int in range(GameConfig.AIRPORTS.find(airport.id) - 1, -1, -1):
-		var id: String = GameConfig.AIRPORTS[index]
+	for index: int in range(Catalog.airports().find(airport.id) - 1, -1, -1):
+		var id: String = Catalog.airports()[index]
 		if SaveProfile.is_finished(Save.data, id):
 			return _open(id)
 	return null
@@ -29,7 +29,7 @@ static func before(airport: Airport) -> Airport:
 ## reached there stays reached.
 static func start_again(id: String) -> void:
 	Save.put_world_aside(_file_of(id))
-	keep(Airport.open(id, randi()))
+	keep(_begin(id))
 	Save.save_game()
 
 
@@ -46,6 +46,7 @@ static func keep(airport: Airport, is_morning: bool = false) -> void:
 		airport.sim.has_star(),
 		Fields.whole(books, "carried")
 	)
+	SaveProfile.store_memory(Save.data, books)
 
 
 static func _file_of(id: String) -> String:
@@ -54,8 +55,17 @@ static func _file_of(id: String) -> String:
 
 static func _open(id: String) -> Airport:
 	if not SaveProfile.has_begun(Save.data, id):
-		return Airport.open(id, randi())
+		return _begin(id)
 	return open_first(_file_of(id), func(text: String) -> Airport: return Airport.open(id, 0, text))
+
+
+## The first evening of an airport. Who comes there may know what happened at the others.
+static func _begin(id: String) -> Airport:
+	var airport: Airport = Airport.open(id, randi())
+	var memory: Dictionary = SaveProfile.memory(Save.data)
+	if memory.values().any(func(list: Array) -> bool: return not list.is_empty()):
+		airport.order(memory.merged({"do": "remember"}))
+	return airport
 
 
 ## Opens the newest text of an airport that can be read. One of a newer version of the game is not

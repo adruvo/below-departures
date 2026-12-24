@@ -64,8 +64,9 @@ func _open(night: String) -> void:
 	var last: Node = get_tree().current_scene
 	Save.data = SaveMigrations.defaults()
 	var id: String = night.left(night.rfind("_"))
-	for tip: String in TipHome.HOMES:
-		SaveProfile.mark_hint(Save.data, tip)
+	for airport: String in Catalog.airports():
+		for tip: String in Catalog.tips(airport):
+			SaveProfile.mark_hint(Save.data, tip)
 	SaveProfile.mark_hint(Save.data, TipHome.FIRST_WORDS + id)
 	SaveProfile.mark_hint(Save.data, Onboarding.REPAIR)
 	var kept: String = FileAccess.get_file_as_string("%s/%s.json" % [saves, night])

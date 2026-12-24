@@ -24,7 +24,7 @@
       "letter": {
         "contracts": ["tea_time"],
         "people": [
-          {"id": "lady_wren", "wish": {"kind": "walk"}},
+          {"id": "royal_teacup", "wish": {"kind": "walk"}},
           {"id": "bruno", "wish": {"kind": "together", "seconds": 32}, "hours": {"RT": {"open": 92, "close": 160}}}
         ]
       }

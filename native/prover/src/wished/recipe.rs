@@ -60,7 +60,10 @@ pub(super) struct Line {
 #[derive(Clone, Debug)]
 pub struct Recipe {
     pub name: &'static str,
+    /// Ways of their own for the flights of the contract.
     pub(super) lines: Vec<Line>,
+    /// Or what the whole halls of these flights go through, in front of the machine of everybody.
+    pub(super) detour: Vec<Stage>,
 }
 
 /// A flight as a recipe sees it.
@@ -167,6 +170,7 @@ pub(super) fn recipes(world: &World, wish: &Wish, flights: &[u8]) -> Vec<Recipe>
     let all = |name: &'static str, belt: PartKind, stages: &dyn Fn(&Guest) -> Vec<Stage>| Recipe {
         name,
         lines: guests.iter().map(|guest| guest.line(belt, stages(guest))).collect(),
+        detour: Vec::new(),
     };
     let through = |piece: Piece| vec![Stage::Through(piece)];
     match wish {
@@ -175,6 +179,11 @@ pub(super) fn recipes(world: &World, wish: &Wish, flights: &[u8]) -> Vec<Recipe>
             all("a loop over the glass", best, &|_| {
                 vec![Stage::OverIn(Piece::Loop { bends: 1, when: When::Open })]
             }),
+            Recipe {
+                name: "everybody over the glass",
+                lines: Vec::new(),
+                detour: vec![Stage::Over],
+            },
         ],
         Wish::Walk {} => vec![
             all("slow belts", PartKind::Belt, &|_| Vec::new()),
@@ -258,6 +267,7 @@ pub(super) fn recipes(world: &World, wish: &Wish, flights: &[u8]) -> Vec<Recipe>
                     .iter()
                     .map(|guest| guest.line_down(best, stages(), Stage::Through(lift)))
                     .collect(),
+                detour: Vec::new(),
             };
             vec![
                 down("nobody pushes", &Vec::new, Piece::Lifts),
@@ -289,6 +299,7 @@ pub(super) fn recipes(world: &World, wish: &Wish, flights: &[u8]) -> Vec<Recipe>
                         line
                     })
                     .collect(),
+                detour: Vec::new(),
             };
             vec![
                 two_ways("two ways by turns", &|_| None),

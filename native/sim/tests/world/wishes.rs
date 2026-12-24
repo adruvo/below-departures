@@ -151,6 +151,27 @@ fn all_or_nobody() {
     assert!((31..50).contains(&count), "{count} s");
 }
 
+/// Two planes of one airline that leave at different hours: each of them is all or nobody.
+#[test]
+fn all_or_nobody_is_said_of_a_plane() {
+    let mut content = two_airlines(Wish::Together { seconds: 30 });
+    content.airport.contracts.truncate(1);
+    content.airport.contracts[0].flights.push("GG".into());
+    content.airport.signed.truncate(1);
+    early(&mut content);
+    flight(&mut content, "PH").bags = 12;
+    let gg = flight(&mut content, "GG");
+    (gg.source, gg.checkin, gg.open, gg.close) = (1, (1, 20), 130, 180);
+    gg.bags = 12;
+    let build = |table: &mut Table| {
+        with_rack(table);
+        table.belts(Belt, &[(1, 12), (16, 12), (16, 7)]);
+        table.place(vec![at(Store, 16, 6, Dir::North), at(Reader, 4, 12, Dir::East)]);
+        table.place(vec![at(Belt, 16, 1, Dir::North)]);
+    };
+    assert_eq!(judge(content, build), (Outcome::Kept, None));
+}
+
 #[test]
 fn a_nap() {
     let nap = |open: u32| {
@@ -565,6 +586,26 @@ fn a_missed_wish_costs_nothing() {
 }
 
 #[test]
+fn a_fulfilled_wish_is_written_into_the_books_once() {
+    let mut content = wished(Wish::Walk {});
+    let contract = content.airport.contracts[0].id.clone();
+    let thanks = r#"[{"do": "flag", "flag": "tea"}, {"do": "stamps", "count": 2}]"#;
+    content.airport.contracts[0].thanks = serde_json::from_str(thanks).unwrap();
+    let mut table = Table::new(content);
+    direct(FastBelt)(&mut table);
+    assert_eq!(run(&mut table).outcome, Outcome::Broken);
+    assert!(table.world.books.pleased.is_empty() && table.world.books.memory.flags.is_empty());
+    let stamps = table.world.books.stamps;
+    direct(Belt)(&mut table);
+    for _ in 0..2 {
+        assert_eq!(run(&mut table).outcome, Outcome::Kept);
+        assert!(table.world.books.pleased.contains(&contract));
+        assert!(table.world.books.memory.flags.contains("tea"));
+        assert_eq!(table.world.books.stamps, stamps + 2, "thanks are said once");
+    }
+}
+
+#[test]
 fn a_save_in_the_middle_of_the_day_knows_every_record() {
     let all = [
         Wish::Window {},
@@ -615,6 +656,7 @@ fn a_wish_nobody_could_fulfil_is_a_mistake_in_the_data() {
         Wish::Upstairs {},
         Wish::Apart { contract: "nobody".into() },
         Wish::Pairs { bags: [BagKind::Box; 2], percent: 5 },
+        Wish::KidGloves { pushes: 2 },
     ];
     for wish in impossible {
         assert!(check(wish.clone()) > 0, "{wish:?}");

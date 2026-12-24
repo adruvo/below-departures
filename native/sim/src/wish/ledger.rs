@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 use super::judge::{self, Boarding, State};
 use super::{Breach, Outcome, Slip, Who, Wish, WishReport};
 use crate::bag::{Bag, BagKind, Bags};
-use crate::campaign::Signed;
+use crate::books::Signed;
 use crate::content::Content;
 use crate::flight::Flights;
 use crate::grid::Cell;

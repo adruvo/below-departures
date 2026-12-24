@@ -7,7 +7,7 @@ use crate::evening::{Calendar, Evening, Hands, Headline, Letter};
 use crate::rng::Rng;
 
 /// The number of this deal among the streams of chance.
-const STREAM: u64 = 10;
+const STREAM: u64 = 12;
 /// Cards of the reserve that come at most.
 const MOST_GUESTS: usize = 2;
 /// In so many evenings in a row there are so many different headlines at least.

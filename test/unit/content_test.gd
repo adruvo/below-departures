@@ -41,7 +41,7 @@ func test_parts_have_prices_pictures_and_words() -> void:
 
 
 func test_airports_have_names_and_contracts_have_words() -> void:
-	for id: String in GameConfig.AIRPORTS:
+	for id: String in Catalog.airports():
 		var airport: Airport = Airport.open(id, 1)
 		_translated("AIRPORT_" + id.to_upper())
 		for contract: Dictionary in Fields.list(airport.map, "contracts"):
@@ -57,7 +57,7 @@ func test_every_bag_kind_can_be_named_in_a_rule() -> void:
 
 
 func test_flights_have_their_own_symbol_and_no_color_twice_at_the_same_time() -> void:
-	for id: String in GameConfig.AIRPORTS:
+	for id: String in Catalog.airports():
 		for safe: bool in [false, true]:
 			Palette.color_safe = safe
 			var airport: Airport = Airport.open(id, 1)

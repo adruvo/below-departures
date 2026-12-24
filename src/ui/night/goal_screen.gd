@@ -16,7 +16,7 @@ static func create(airport: Airport) -> GoalScreen:
 
 func _build() -> void:
 	_title("AIRPORT_" + _airport.id.to_upper(), "GOAL_SMALL")
-	var is_last: bool = _airport.id == GameConfig.AIRPORTS[-1]
+	var is_last: bool = _airport.id == Catalog.airports()[-1]
 	Ui.paragraph(_page, "GOAL_TEXT_" + _airport.id.to_upper(), &"BodyLabel", 720.0)
 	Ui.paragraph(_page, "ENDLESS_TEXT", &"DimLabel", 720.0)
 	var row: HBoxContainer = Ui.row(_page, 20)

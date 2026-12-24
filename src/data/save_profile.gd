@@ -3,7 +3,9 @@ extends RefCounted
 ## Typed access to the save data, so views never touch raw keys.
 
 const CAREERS: int = SaveMigrations.CAREERS
-const CAREER_KEYS: PackedStringArray = ["airports", "current", "hints"]
+const CAREER_KEYS: PackedStringArray = ["airports", "current", "hints", "memory"]
+## What the books of an airport say about what was said and what happens only once.
+const MEMORY: PackedStringArray = ["flags", "seen"]
 
 
 ## Whether the airport was opened before, so that there has to be a file of it.
@@ -61,6 +63,27 @@ static func remember(data: Dictionary, world: String, saved: Dictionary) -> void
 		false,
 		_int_of(books.get("carried"))
 	)
+	store_memory(home, books)
+
+
+## Adds what an airport remembers to what its career knows. Nothing is ever forgotten there.
+static func store_memory(data: Dictionary, books: Dictionary) -> void:
+	var known: Dictionary = memory(data)
+	for key: String in MEMORY:
+		var list: Array = known[key]
+		for thing: Variant in _list(books, key):
+			if not list.has(thing):
+				list.append(thing)
+	data["memory"] = known
+
+
+## {flags, seen}: what the next airport of this career begins with.
+static func memory(data: Dictionary) -> Dictionary:
+	var stored: Dictionary = _part(data, "memory")
+	var known: Dictionary = {}
+	for key: String in MEMORY:
+		known[key] = _list(stored, key).duplicate()
+	return known
 
 
 ## Makes an airport the one "Continue" opens.
@@ -137,6 +160,7 @@ static func _shelf(data: Dictionary) -> Array:
 static func start_over(data: Dictionary) -> void:
 	data["airports"] = {}
 	data["hints"] = []
+	data["memory"] = {}
 	data["current"] = ""
 
 
@@ -174,20 +198,15 @@ static func carried(data: Dictionary, airport: String) -> int:
 	return _int_of(_airport(data, airport).get("carried", 0))
 
 
-## The first of the airports that open this one.
-static func opener(airport: String) -> String:
-	return GameConfig.AIRPORTS[maxi(GameConfig.AIRPORTS.find(airport) - 2, 0)]
-
-
-## The first airport is always open. Every finished one opens the next two, so that whoever is stuck
-## at one can go to another.
+## The first airport is always open. Every other one has more than one that opens it, so that
+## whoever is stuck at one can go to another.
 static func is_open(data: Dictionary, airport: String) -> bool:
-	var index: int = Edition.airports().find(airport)
-	if index <= 0:
-		return index == 0
-	var first: int = GameConfig.AIRPORTS.find(opener(airport))
-	var earlier: PackedStringArray = GameConfig.AIRPORTS.slice(first, index)
-	return Array(earlier).any(func(id: String) -> bool: return is_finished(data, id))
+	if not Edition.airports().has(airport):
+		return false
+	# Whoever is there already stays, also when an update puts another airport before it.
+	var needs: Array = Array(Catalog.needs(airport))
+	var is_known: bool = needs.is_empty() or has_begun(data, airport)
+	return is_known or needs.any(func(id: String) -> bool: return is_finished(data, id))
 
 
 ## Each one {code}, a share code.
@@ -237,10 +256,14 @@ static func mark_hint(data: Dictionary, hint: String) -> void:
 
 
 static func _hints(data: Dictionary) -> Array:
-	var stored: Variant = data.get("hints")
+	return _list(data, "hints")
+
+
+static func _list(data: Dictionary, key: String) -> Array:
+	var stored: Variant = data.get(key)
 	if stored is Array:
-		var hints: Array = stored
-		return hints
+		var list: Array = stored
+		return list
 	return []
 
 

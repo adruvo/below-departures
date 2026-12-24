@@ -11,9 +11,8 @@ use crate::fuse::Fuse;
 use crate::grid::Cell;
 use crate::node::NodeState;
 use crate::tip::Tip;
-use crate::trouble::Trouble;
 use crate::units::seconds;
-use crate::wish::Wishes;
+use crate::wish::{Outcome, Wishes};
 use crate::world::{Time, World};
 
 /// After the last plane left, bags that are still below get this long to reach lost and found.
@@ -25,11 +24,9 @@ impl World {
         self.knowledge = None;
         self.flights.now = 0;
         self.flights.list.iter_mut().for_each(Flight::cancel);
-        if let Some(Trouble::GateChange { flight, from, .. }) = self.trouble.take() {
-            self.flights.get_mut(flight).stand = from;
-        }
+        self.forget_incidents();
         self.schedule_all();
-        self.trouble = self.draw_trouble();
+        self.draw_incidents();
         self.schedule_all();
         self.books.draw_offers(&self.content, self.seed);
     }
@@ -40,6 +37,7 @@ impl World {
         if self.books.day > 1 {
             self.log.clear();
         }
+        self.begin_incidents();
         self.time = Time::Day;
         self.holdups = Holdups::default();
         self.heat.reset();
@@ -47,15 +45,13 @@ impl World {
         self.wishes = Wishes::of(&self.content, &self.books.signed);
         self.books.offers.clear();
         self.events.push(Event::DayStarted { day: self.books.day });
-        self.pick_failing_belt();
+        self.pick_belts();
         self.draw_gates();
     }
 
     /// A quiet day after all.
-    pub(crate) fn call_off_trouble(&mut self) {
-        if let Some(Trouble::GateChange { flight, from, .. }) = self.trouble.take() {
-            self.flights.get_mut(flight).stand = from;
-        }
+    pub(crate) fn call_off_incidents(&mut self) {
+        self.forget_incidents();
         self.schedule_all();
     }
 
@@ -88,13 +84,8 @@ impl World {
         last.is_none_or(|last| now > last && (self.bags.is_empty() || now >= last + SWEEP_TICKS))
     }
 
-    /// Fog makes the day longer.
     fn day_ticks(&self) -> u32 {
-        let fog = match self.trouble {
-            Some(Trouble::Fog { delay, .. }) => delay,
-            _ => 0,
-        };
-        self.content.day_ticks() + fog
+        self.content.day_ticks() + self.delay()
     }
 
     /// Everything that is still below when the airport closes.
@@ -148,10 +139,13 @@ impl World {
         let wishes = self.close_wishes(&report);
         if let Some(report) = &mut self.books.report {
             report.tip = tip;
-            for (contract, wish) in wishes {
-                let line = report.contracts.iter_mut().find(|line| line.contract == contract);
-                line.into_iter().for_each(|line| line.wish = Some(wish));
+            for (contract, wish) in &wishes {
+                let line = report.contracts.iter_mut().find(|line| line.contract == *contract);
+                line.into_iter().for_each(|line| line.wish = Some(*wish));
             }
+        }
+        for (contract, _) in wishes.iter().filter(|(_, wish)| wish.outcome == Outcome::Kept) {
+            self.please(contract);
         }
         self.grow(&report);
         self.time = Time::Night;

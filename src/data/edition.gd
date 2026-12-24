@@ -5,7 +5,6 @@ extends RefCounted
 ## save, so whoever buys the game goes on where the demo ended.
 
 const DEMO_FEATURE: String = "demo"
-const DEMO_AIRPORTS: int = 2
 
 ## Tests play the demo without exporting it.
 static var is_demo_forced: bool = false
@@ -18,8 +17,8 @@ static func is_demo() -> bool:
 ## The airports that can be played.
 static func airports() -> PackedStringArray:
 	if is_demo():
-		return GameConfig.AIRPORTS.slice(0, DEMO_AIRPORTS)
-	return GameConfig.AIRPORTS
+		return Catalog.demo()
+	return Catalog.airports()
 
 
 ## Whether the demo ends here: the first day of its last airport was played.

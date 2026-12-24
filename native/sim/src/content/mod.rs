@@ -2,22 +2,26 @@
 //! flights and contracts. The files speak of names, everything in here of numbers, see [`Names`].
 
 mod check;
+pub mod index;
 mod names;
+mod stories;
 
 use std::collections::BTreeMap;
 
+use serde::de::IgnoredAny;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::bag::{BagKind, Nature};
+use crate::books::{Gift, works::WorkDef};
+use crate::content::stories::{Stories, steps_at};
 use crate::grid::{Area, Cell, Dir};
+use crate::incident::{EffectDef, IncidentDef, Troubles};
 use crate::part::{PartKind, PartSpec};
 use crate::scenario::{Play, Scenario};
 use crate::share::checksum;
-use crate::trouble::Troubles;
 use crate::units::seconds;
 use crate::wish::Wish;
-use crate::works::{Gift, WorkDef};
 
 pub use names::Names;
 pub(crate) use names::Numbers;
@@ -32,6 +36,9 @@ pub struct PartInfo {
     pub cost: u32,
     /// Energy per second while it works, in watts of a small kettle. Only medals use it.
     pub energy: u32,
+    /// How it is laid and sold. That is up to the build bar of the game.
+    #[serde(default, skip_serializing)]
+    pub bar: IgnoredAny,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -145,6 +152,9 @@ pub struct ContractDef {
     /// What the airline would like to see beyond its percent. Never needed for the goal.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub wish: Option<Wish>,
+    /// What comes of it when its wish is fulfilled for the first time: money, stamps, a flag.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub thanks: Vec<EffectDef>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -237,6 +247,9 @@ pub struct Airport {
     pub built: Vec<PartSpec>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub troubles: Option<Troubles>,
+    /// What only happens here.
+    #[serde(default)]
+    pub incidents: BTreeMap<String, IncidentDef>,
     /// Contracts on target on one day that finish the airport.
     pub goal: u32,
     pub medals: Medals,
@@ -247,6 +260,8 @@ pub struct Content {
     pub parts: BTreeMap<PartKind, PartInfo>,
     pub bags: BTreeMap<BagKind, BagInfo>,
     pub airlines: BTreeMap<String, Airline>,
+    /// What can happen anywhere.
+    pub incidents: BTreeMap<String, IncidentDef>,
     /// Ways to play, see [`crate::scenario`].
     pub scenarios: BTreeMap<String, Scenario>,
     pub airport: Airport,
@@ -258,7 +273,7 @@ impl Content {
     /// One airport with everything that is the same everywhere. `text` gives the text of a file in
     /// `content/`.
     pub fn read<Text: AsRef<str>>(
-        airport: &str,
+        airport_id: &str,
         text: impl Fn(&str) -> Text,
     ) -> Result<Self, String> {
         fn parse<T: serde::de::DeserializeOwned>(
@@ -267,22 +282,27 @@ impl Content {
         ) -> Result<T, String> {
             serde_json::from_str(text.as_ref()).map_err(|error| format!("{path}: {error}"))
         }
-        let file = format!("airports/{airport}.json");
+        let file = format!("airports/{airport_id}.json");
         let mut airport: Value = parse(&file, text(&file))?;
-        Names::declared(&airport)?.number(&mut airport)?;
+        let names = Names::declared(&airport)?;
+        names.number(&mut airport)?;
         let scenarios = parse("scenarios.json", text("scenarios.json"))?;
         let mut content = Self {
             parts: parse("parts.json", text("parts.json"))?,
             bags: parse("bags.json", text("bags.json"))?,
             airlines: parse("airlines.json", text("airlines.json"))?,
+            incidents: parse("incidents.json", text("incidents.json"))?,
             play: Play::career(&scenarios).ok_or("scenarios.json: no career")?,
             scenarios,
             airport: serde_json::from_value(airport).map_err(|error| format!("{file}: {error}"))?,
             revision: 0,
         };
-        let is_all = (&content.parts, &content.bags, &content.airlines, &content.scenarios);
-        let is_all = serde_json::to_vec(&(is_all, &content.airport));
-        content.revision = checksum(&is_all.expect("content holds plain data"));
+        let stories: Stories = parse("stories.json", text("stories.json"))?;
+        content.airport.incidents.extend(steps_at(airport_id, stories, &names)?);
+        let lists = (&content.parts, &content.bags, &content.airlines);
+        let all = (lists, &content.incidents, &content.scenarios, &content.airport);
+        let all = serde_json::to_vec(&all).expect("content holds plain data");
+        content.revision = checksum(&all);
         for (kind, energy) in &content.airport.energy {
             if let Some(part) = content.parts.get_mut(kind) {
                 part.energy = *energy;
@@ -316,6 +336,10 @@ impl Content {
 
     pub fn contract(&self, id: &str) -> Option<&ContractDef> {
         self.airport.contracts.iter().find(|contract| contract.id == id)
+    }
+
+    pub fn incident(&self, id: &str) -> Option<&IncidentDef> {
+        self.airport.incidents.get(id).or_else(|| self.incidents.get(id))
     }
 
     pub fn flight_id(&self, code: &str) -> Option<u8> {

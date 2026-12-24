@@ -42,7 +42,7 @@ pub struct Flow<'a> {
     pub energy: &'a mut u64,
     pub heat: &'a mut Heat,
     /// The line with the broken motor, or [`NO_LINE`](crate::line::NO_LINE).
-    pub stopped: LineId,
+    pub stopped: Vec<(LineId, Cell)>,
     pub wishes: &'a mut Wishes,
 }
 
@@ -77,7 +77,7 @@ impl Flow<'_> {
     fn step_line(&mut self, id: LineId) {
         let line = self.network.line_mut(id);
         line.stepped = self.clock;
-        if id == self.stopped {
+        if self.stopped.iter().any(|(line, _)| *line == id) {
             line.halt();
             line.watch();
             return;
