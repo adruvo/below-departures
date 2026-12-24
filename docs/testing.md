@@ -217,6 +217,10 @@ RTX 3070 Ti, Ryzen 7 3700X, 1600x900, the worst of five days in each of three ru
 | back to the building after the night | 461 to 534 ms, only the land | 23, 28, 29 ms, the longest frame |
 | new land | 461 to 534 ms | 18, 19, 25 ms, the longest frame |
 
+With the board of flaps gone and the rail in its place, one run of the same five days on a quiet machine: start of a day 19 ms at
+worst and 11 to 13 ms in the other four, end of a day 7 ms, back to the building 27 ms, new land 20 ms, a save 0.5 ms. While
+another program was building, the end of a day went up to 36 ms.
+
 What took so long: the save was written again for all airports, the letters on the floor were cut out again, the
 furniture searched for its places in one go, all lines of the board were built again, hundreds of lost bags played the
 same sound, the band read its next piece from the disk, every achievement wrote the whole local file. What is left is
