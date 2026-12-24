@@ -95,7 +95,7 @@ of a working view and of the whole floor, both with 2560x1440 pixels. "Undisturb
 percentile of the GPU time: other programs on the graphics card make frames longer, never shorter.
 Look at the pictures in `out/bench` too; a camera that misses the airport is very fast.
 
-It fails when the 99th percentile of a view is above 8 ms. RTX 3070 Ti,
+It fails when the 99th percentile of a view is above 8 ms, about once in four runs. RTX 3070 Ti,
 high quality, 63,705 bags, almost 23,000 parts, 625 marks for jams and mistakes (the blocks end in nothing on
 purpose). 99th percentile of the frame, and of the script in it:
 
@@ -104,14 +104,13 @@ purpose). 99th percentile of the frame, and of the script in it:
 | before the marks were made cheaper | 11.1 ms, script 8.9 | 38.6 ms, script 34.1 | 4% |
 | marks asked for without words, arranged only on a change | 8.4 ms, script 3.9 | 9.4 ms, script 5.9 | 2% |
 | signs that stand still are left alone | 9.1 ms, script 3.1 | 10.1 ms, script 5.3 | 27% |
-| the picture of the bags is made in two frames | 7.4 ms, script 3.0 | 7.9 ms, script 4.0 | 2% |
+| the picture of the bags is made in two frames, four rounds | 7.4, 7.6, 7.4, 7.5 ms, script 2.6 to 3.0 | 7.9, 8.2, 7.7, 7.9 ms, script 3.4 to 4.0 | 2 to 3% |
 
-The third round was disturbed: the card itself took 1 to 2 ms longer than in the one before. The fourth had a quiet
-card: 5.90 and 5.74 ms of GPU time in the median against 5.80 and 5.53 undisturbed. It is **one** round; two others on
-the same day, while other programs used up to 100% of the card, had 10.5 to 20.7 ms at the 99th percentile, 9.6 to
-17.1 of them on the card alone, and no more quiet minute came.
+The third round was disturbed: the card itself took 1 to 2 ms longer than in the one before. The last four had a quiet
+card: 5.5 to 5.9 ms of GPU time in the median, 0.1 ms above undisturbed. The working view keeps the budget with a
+little room, the whole floor lies on its edge and missed it once by 0.2 ms.
 
-What went away with it: the rules (0.9 ms) and the picture of all 63,705 bags (3.2 ms with six threads) fell into the same
+What went away: the rules (0.9 ms) and the picture of all 63,705 bags (3.2 ms with six threads) fell into the same
 frame, 20 times a second. Now the picture is made in two rounds in the frames after the rules. No airport comes near that
 number: Meridian has 1,640 bags below on its busiest day.
 

@@ -4,9 +4,9 @@ Everything on the Steam pages, made by scripts from the running game and from it
 for and by which rule: [docs/store-page.md](../docs/store-page.md).
 
 ```
-python store/make.py --plates     plates, films and stills first, then every picture and screenshot, about 40 minutes
+python store/make.py --plates     plates, films and stills first, then every picture and screenshot, about 25 minutes
 python store/make.py                 only draw again from what is there, 1 minute
-python store/plates.py game          only the films and stills of the game, 15 minutes
+python store/plates.py game          only the films and stills of the game, 10 minutes
 python store/trailer.py              trailer, short cut, film of the demo and loops, 10 minutes
 ```
 
@@ -57,6 +57,8 @@ Known weak points: the smallest capsule has room for one floor, so it is less co
 One frame in every second and both sides of every cut were looked at. Loudness by measurement (EBU R128): trailer
 -15.9 LUFS with a peak of -1.5 dBTP, short cut -16.1, film of the demo -16.0. Nothing flashes over a large part of
 the picture; while the camera flies back over the racks, fine patterns flicker in up to an eighth of it.
+
+All takes were filmed twice: every mark lies on the same frame again, so the cuts stay right.
 
 **Nobody has listened to them.** The mix was made by numbers. The camera of the films is led by a script and
 goes nearer and further than a player's; the first suitcase is filmed at 40% of its speed.
