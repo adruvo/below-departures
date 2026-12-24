@@ -175,17 +175,17 @@ def skis():
     return m
 
 
-def pet_crate():
-    m = Model("pet_crate", PAINTS)
-    m.box((0, 0, 0.11), (0.82, 0.58, 0.18), COAT, "shell", 0.045, 2)
-    m.box((-0.09, 0, 0.47), (0.6, 0.56, 0.08), COAT, "shell", 0.035, 2)
+def pet_crate(name="pet_crate", paints=PAINTS, coat=COAT, strap=FLIGHT, has_tag=True):
+    m = Model(name, paints)
+    m.box((0, 0, 0.11), (0.82, 0.58, 0.18), coat, "shell", 0.045, 2)
+    m.box((-0.09, 0, 0.47), (0.6, 0.56, 0.08), coat, "shell", 0.035, 2)
     for x in (-0.36, -0.24, -0.12, 0.0, 0.12, 0.2):
         for y in (-0.26, 0.26):
             m.box((x, y, 0.32), (0.026, 0.026, 0.26), WHITE, "paint", 0.005)
     for y in (-0.17, -0.06, 0.06, 0.17):
         m.box((-0.37, y, 0.32), (0.026, 0.026, 0.26), WHITE, "paint", 0.005)
-    band(m, -0.09, 0.1, 0.58, 0.02, 0.2)
-    m.box((-0.09, 0, 0.47), (0.1, 0.57, 0.09), FLIGHT, "strap", 0.008)
+    band(m, -0.09, 0.1, 0.58, 0.02, 0.2, strap)
+    m.box((-0.09, 0, 0.47), (0.1, 0.57, 0.09), strap, "strap", 0.008)
     # The goose: body inside, neck out in front, never impressed.
     m.ball((0.06, 0, 0.3), (0.56, 0.36, 0.3), FEATHER, "cloth", 14)
     m.tube((0.29, 0, 0.32), (0.36, 0, 0.68), 0.066, FEATHER, "cloth", 10, 0.05)
@@ -193,7 +193,8 @@ def pet_crate():
     m.tube((0.45, 0, 0.71), (0.56, 0, 0.68), 0.045, BEAK, "paint", 8, 0.016)
     for y in (-0.06, 0.06):
         m.ball((0.415, y, 0.75), (0.028, 0.02, 0.028), DARK, "glass", 6)
-    m.plate((-0.12, 0, 0.516), (0.27, 0.27))
+    if has_tag:
+        m.plate((-0.12, 0, 0.516), (0.27, 0.27))
     return m
 
 
