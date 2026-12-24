@@ -40,13 +40,13 @@ impl Jury {
         });
     }
 
-    /// The first score of the scenario, REFUSED or THINKING.
+    /// A score of the scenario by its place in the list, REFUSED or THINKING. Said once.
     #[func]
-    fn verdict(&mut self) -> i64 {
+    fn verdict(&mut self, #[opt(default = 0)] score: i64) -> i64 {
         match self.answer.as_ref().map(Receiver::try_recv) {
             Some(Ok(scores)) => {
-                let first = scores.and_then(|scores| scores.first().copied());
-                first.map_or(REFUSED, i64::from)
+                let wanted = scores.and_then(|scores| scores.get(score as usize).copied());
+                wanted.map_or(REFUSED, i64::from)
             }
             Some(Err(TryRecvError::Empty)) => THINKING,
             Some(Err(TryRecvError::Disconnected)) | None => REFUSED,

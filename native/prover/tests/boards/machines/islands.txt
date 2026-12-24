@@ -1,0 +1,34 @@
+# a rack behind the cart
+belt belt 1,3 2,3 east
+put reader 2,3 east
+belt belt 1,6 1,4 north
+cart 3,3 15,4 east
+belt belt 17,4 22,4 east
+put diverter 21,4 east left
+rule 21,4 flights AN
+belt belt 21,3 21,2 north
+put diverter 17,4 east
+rule 17,4 flights CU
+belt belt 17,5 16,5 16,6 east
+put store 17,6 east
+belt belt 22,6 22,6 south
+
+# a long belt behind the cart
+belt belt 1,3 2,3 east
+put reader 2,3 east
+belt belt 1,6 1,4 north
+cart 3,3 15,4 east
+belt belt 17,4 22,4 east
+put diverter 21,4 east left
+rule 21,4 flights AN
+belt belt 21,3 21,2 north
+put diverter 17,4 east
+rule 17,4 flights CU
+belt belt 17,5 16,5 16,8 18,8 18,5 20,5 20,8 21,8 21,6 22,6 south
+
+# not all to one gate
+belt belt 1,3 2,3 east
+put reader 2,3 east
+belt belt 1,6 1,4 north
+cart 3,3 15,4 east
+belt belt 17,4 22,4 east

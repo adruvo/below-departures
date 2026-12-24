@@ -1,0 +1,15 @@
+{
+  "size": [12, 9],
+  "day_seconds": 80,
+  "parts": ["belt", "fast_belt", "crossing", "splitter", "reader", "diverter", "express_belt", "store"],
+  "contract": {"wish": {"kind": "pairs", "bags": ["cabin", "box"], "percent": 8}},
+  "sources": [
+    {"id": "hall_1", "cell": [0, 4], "dir": "east"}
+  ],
+  "stands": [
+    {"id": "g1", "cell": [10, 1], "dir": "north"}
+  ],
+  "flights": [
+    {"code": "AN", "source": "hall_1", "stand": "g1", "checkin": [1, 24], "open": 36, "close": 66, "bags": 40, "mix": {"cabin": 1, "box": 1}}
+  ]
+}

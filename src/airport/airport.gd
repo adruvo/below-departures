@@ -69,6 +69,16 @@ static func content_of(airport_id: String) -> SimWorld:
 	return _bare(airport_id).sim
 
 
+## An airport around a simulation that has begun already.
+static func around(world: SimWorld, airport_id: String) -> Airport:
+	var airport: Airport = Airport.new()
+	airport.id = airport_id
+	airport.sim = world
+	airport._read_map()
+	airport.refresh_look()
+	return airport
+
+
 ## Where the schedule of a day is played.
 static func daily_id(date: int) -> String:
 	return SimWorld.daily_airport(date, ContentFiles.text(Catalog.FILE))

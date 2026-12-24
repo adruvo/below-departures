@@ -1,0 +1,22 @@
+{
+  "size": [12, 11],
+  "day_seconds": 80,
+  "most": {"sorter_track": 26, "sorter_exit": 4},
+  "parts": ["belt", "fast_belt", "reader", "crossing", "sorter_track", "sorter_exit"],
+  "sources": [
+    {"id": "hall_1", "cell": [0, 7], "dir": "east"}
+  ],
+  "stands": [
+    {"id": "g1", "cell": [4, 0], "dir": "north"},
+    {"id": "g2", "cell": [6, 0], "dir": "north"},
+    {"id": "g3", "cell": [8, 0], "dir": "north"},
+    {"id": "g4", "cell": [6, 10], "dir": "south"}
+  ],
+  "flights": [
+    {"code": "AN", "source": "hall_1", "stand": "g1", "checkin": [1, 10], "open": 3, "close": 24, "bags": 5, "mix": {"cabin": 1}},
+    {"code": "BO", "source": "hall_1", "stand": "g2", "checkin": [1, 14], "open": 3, "close": 50, "bags": 5, "mix": {"cabin": 1}},
+    {"code": "CU", "source": "hall_1", "stand": "g3", "checkin": [1, 14], "open": 3, "close": 50, "bags": 5, "mix": {"cabin": 1}},
+    {"code": "DO", "source": "hall_1", "stand": "g4", "checkin": [1, 14], "open": 3, "close": 50, "bags": 5, "mix": {"cabin": 1}},
+    {"code": "ES", "source": "hall_1", "stand": "g1", "checkin": [2, 14], "open": 28, "close": 60, "bags": 5, "mix": {"cabin": 1}}
+  ]
+}

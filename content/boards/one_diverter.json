@@ -1,0 +1,19 @@
+{
+  "size": [12, 7],
+  "day_seconds": 60,
+  "parts": ["belt", "fast_belt", "crossing", "splitter", "reader", "diverter"],
+  "most": {"diverter": 1},
+  "sources": [
+    {"id": "hall_1", "cell": [0, 3], "dir": "east"},
+    {"id": "hall_2", "cell": [5, 6], "dir": "north"}
+  ],
+  "stands": [
+    {"id": "g1", "cell": [5, 1], "dir": "north"},
+    {"id": "g2", "cell": [9, 1], "dir": "north"}
+  ],
+  "flights": [
+    {"code": "AN", "source": "hall_1", "stand": "g1", "checkin": [1, 7], "open": 4, "close": 14, "bags": 5, "mix": {"cabin": 1}},
+    {"code": "BO", "source": "hall_2", "stand": "g1", "checkin": [13, 20], "open": 22, "close": 50, "bags": 5, "mix": {"cabin": 1}},
+    {"code": "CU", "source": "hall_1", "stand": "g2", "checkin": [1, 10], "open": 4, "close": 50, "bags": 5, "mix": {"cabin": 1}}
+  ]
+}
