@@ -20,6 +20,8 @@ const COUNT_SECONDS: float = 0.9
 
 var _airport: Airport
 var _report: Dictionary
+var _left: VBoxContainer
+var _right: VBoxContainer
 
 
 static func create(airport: Airport) -> ReportScreen:
@@ -39,25 +41,41 @@ func _headline() -> String:
 	return "REPORT_TITLE_GOOD" if _all_met() else "REPORT_TITLE_BAD"
 
 
+func _steps() -> Array[Callable]:
+	return [_build, _build_bags, _build_flights, _build_contracts, _build_gains]
+
+
 func _build() -> void:
 	var day: int = Fields.whole(_report, "day")
 	_title(_headline(), tr("REPORT_DAY").format({"day": day}))
 	var clear: MarginContainer = MarginContainer.new()
 	clear.add_theme_constant_override("margin_right", BAR_GAP)
-	_scroll().add_child(clear)
+	_scroll(clear)
 	var columns: HBoxContainer = Ui.row(clear, 48)
-	var left: VBoxContainer = Ui.column(columns, 12)
-	left.custom_minimum_size.x = COLUMN
-	var right: VBoxContainer = Ui.column(columns, 12)
-	right.custom_minimum_size.x = COLUMN
-	_add_result(left)
-	_add_losses(left)
-	_add_flights(left)
-	_add_contracts(right)
-	_add_money(right)
-	_add_medals(right)
+	_left = Ui.column(columns, 12)
+	_left.custom_minimum_size.x = COLUMN
+	_right = Ui.column(columns, 12)
+	_right.custom_minimum_size.x = COLUMN
 	_add_tip()
 	_way_on("REPORT_NEXT")
+
+
+func _build_bags() -> void:
+	_add_result(_left)
+	_add_losses(_left)
+
+
+func _build_flights() -> void:
+	_add_flights(_left)
+
+
+func _build_contracts() -> void:
+	_add_contracts(_right)
+
+
+func _build_gains() -> void:
+	_add_money(_right)
+	_add_medals(_right)
 
 
 func _all_met() -> bool:
@@ -68,13 +86,13 @@ func _all_met() -> bool:
 
 
 ## The numbers of a very bad day with large letters may not fit. The button below always does.
-func _scroll() -> ScrollContainer:
+func _scroll(content: Control) -> void:
 	var scroll: ScrollContainer = ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.add_child(content)
 	_page.add_child(scroll)
 	scroll.resized.connect(_fit.bind(scroll), CONNECT_DEFERRED)
-	_fit.call_deferred(scroll)
-	return scroll
+	content.minimum_size_changed.connect(_fit.bind(scroll), CONNECT_DEFERRED)
 
 
 func _fit(scroll: ScrollContainer) -> void:

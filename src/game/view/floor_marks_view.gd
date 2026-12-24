@@ -18,6 +18,8 @@ const MARGIN: float = 0.7
 var _marks: Dictionary = {}
 ## Names of zones, with the key of the text and the room there is.
 var _names: Dictionary[MeshInstance3D, Dictionary] = {}
+## Letters by what they say and how high they are. Cutting them out takes long.
+var _letters: Dictionary[String, TextMesh] = {}
 var _material: ShaderMaterial
 var _paint: ShaderMaterial
 
@@ -114,27 +116,33 @@ func _name(area: Rect2, zone: Dictionary) -> void:
 ## Writes a name in the language of today, smaller when there is no room for it.
 func _spell(words: MeshInstance3D) -> void:
 	var line: Dictionary = _names[words]
-	var mesh: TextMesh = words.mesh
-	mesh.text = tr(str(line["key"])).to_upper()
-	var share: float = minf(1.0, Fields.number(line, "most") / mesh.get_aabb().size.x)
+	words.mesh = _cut_out(tr(str(line["key"])).to_upper(), NAME_HEIGHT)
+	var share: float = minf(1.0, Fields.number(line, "most") / words.mesh.get_aabb().size.x)
 	var corner: Vector2 = line["corner"]
 	words.scale = Vector3(share, share, 1.0)
 	words.position = Vector3(corner.x, WORDS_ABOVE, corner.y + NAME_HEIGHT * share * 0.5)
 
 
 func _write(words: String, height: float) -> MeshInstance3D:
-	var mesh: TextMesh = TextMesh.new()
-	mesh.text = words
-	mesh.font = Prop.get_font()
-	mesh.font_size = 128
-	# Capital letters are seven tenths of the size of a font.
-	mesh.pixel_size = height / 128.0 / 0.7
-	mesh.depth = 0.0
-	mesh.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	var node: MeshInstance3D = MeshInstance3D.new()
-	node.mesh = mesh
+	node.mesh = _cut_out(words, height)
 	node.material_override = _paint
 	node.rotation_degrees.x = -90.0
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(node)
 	return node
+
+
+func _cut_out(words: String, height: float) -> TextMesh:
+	var key: String = "%s %.2f" % [words, height]
+	if not _letters.has(key):
+		var mesh: TextMesh = TextMesh.new()
+		mesh.text = words
+		mesh.font = Prop.get_font()
+		mesh.font_size = 128
+		# Capital letters are seven tenths of the size of a font.
+		mesh.pixel_size = height / 128.0 / 0.7
+		mesh.depth = 0.0
+		mesh.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		_letters[key] = mesh
+	return _letters[key]

@@ -36,6 +36,11 @@ func _ready() -> void:
 		player.volume_db = SILENT
 		add_child(player)
 		_players.append(player)
+	# Read while nobody waits: the band changes in the very frame in which a day begins or ends.
+	for titles: Array in PIECES.values():
+		for title: StringName in titles:
+			for layer: String in ["calm", "drive"]:
+				ResourceLoader.load_threaded_request(Audio.path_of("%s_%s" % [title, layer]))
 
 
 func _process(delta: float) -> void:

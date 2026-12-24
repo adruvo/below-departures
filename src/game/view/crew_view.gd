@@ -26,6 +26,7 @@ func set_up(stage: ViewStage) -> void:
 	var airport: Airport = stage.airport
 	_airport = airport
 	_decor = stage.decor
+	_decor.furnished.connect(rebuild)
 	_grid.region = Rect2i(Vector2i.ZERO, airport.size)
 	_grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
 	_grid.update()

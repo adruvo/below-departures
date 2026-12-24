@@ -16,6 +16,8 @@ enum Form { HAND, NIGHT, DAY, WIDE }
 
 const REFRESH_SECONDS: float = 0.2
 const MOST_ROWS: int = 9
+## So many lines are brought up to date in one frame. At the start of a day all of them change.
+const LINES_AT_ONCE: int = 6
 ## A list that is longer than the room for it can be scrolled, but this much is always there.
 const LEAST_LIST: float = 180.0
 
@@ -27,6 +29,8 @@ var room: float = 1080.0:
 
 var _airport: Airport
 var _rows: VBoxContainer
+## The line of every flight that is listed.
+var _lines: Dictionary[int, FlightRow] = {}
 var _body: VBoxContainer
 var _scroll: ScrollContainer = ScrollContainer.new()
 var _is_building: bool = false
@@ -38,6 +42,8 @@ var _title: Label
 var _fold: Button
 var _trouble: TroubleLine = TroubleLine.new()
 var _until_refresh: float = 0.0
+## The flights whose lines are still to be brought up to date.
+var _news: Array = []
 
 
 func set_up(airport: Airport) -> void:
@@ -111,10 +117,7 @@ func is_folded() -> bool:
 
 ## The button with the gate of a flight.
 func stand_button(flight: int) -> Button:
-	for row: FlightRow in _rows.get_children():
-		if row.flight == flight:
-			return row.stand_button()
-	return null
+	return _lines[flight].stand_button() if _lines.has(flight) else null
 
 
 func fold_button() -> Button:
@@ -125,22 +128,38 @@ func trouble_line() -> TroubleLine:
 	return _trouble
 
 
-## Lists the flights again: a new day, a new contract.
+## Lists the flights again: a new day, a new contract. Only a flight without a line gets a new one.
 func rebuild() -> void:
-	Ui.clear(_rows)
 	_title.text = "BOARD_TODAY" if _airport.is_day() else "BOARD_TOMORROW"
+	_news.clear()
+	var trouble: Dictionary = _airport.sim.trouble()
+	var gone: Dictionary[int, FlightRow] = _lines.duplicate()
 	for state: Dictionary in _airport.flights():
-		var row: FlightRow = FlightRow.create(_airport, state)
-		row.stand_pressed.connect(gate_wanted.emit)
-		row.mouse_entered.connect(flight_pointed.emit.bind(row.flight))
-		row.mouse_exited.connect(flight_pointed.emit.bind(-1))
-		row.mark_moved(_airport.sim.trouble())
-		_rows.add_child(row)
-		for child: Node in row.find_children("*", "FlapLabel", true, false):
-			var flaps: FlapLabel = child
-			flaps.flapped.connect(flapped.emit)
+		var flight: int = Fields.whole(state, "id")
+		if not _lines.has(flight) or not _lines[flight].is_in_its_color():
+			_lines[flight] = _add_line(state)
+		else:
+			gone.erase(flight)
+		_lines[flight].mark_moved(trouble)
+		_lines[flight].refresh(state)
+		_rows.move_child(_lines[flight], -1)
+	for flight: int in gone:
+		if _lines[flight] == gone[flight]:
+			_lines.erase(flight)
+		_rows.remove_child(gone[flight])
+		gone[flight].queue_free()
 	_limit()
 	_show_form()
+
+
+func _add_line(state: Dictionary) -> FlightRow:
+	var row: FlightRow = FlightRow.create(_airport, state)
+	row.stand_pressed.connect(gate_wanted.emit)
+	row.mouse_entered.connect(flight_pointed.emit.bind(row.flight))
+	row.mouse_exited.connect(flight_pointed.emit.bind(-1))
+	row.flapped.connect(flapped.emit)
+	_rows.add_child(row)
+	return row
 
 
 func _show_form() -> void:
@@ -173,11 +192,18 @@ func _fit() -> void:
 
 
 func refresh() -> void:
-	for state: Dictionary in _airport.flights():
-		for row: FlightRow in _rows.get_children():
-			if row.flight == Fields.whole(state, "id"):
-				row.refresh(state)
-	_limit()
+	_news = _airport.flights().duplicate()
+	_show_news(_news.size())
+
+
+func _show_news(most: int) -> void:
+	for line: int in mini(most, _news.size()):
+		var state: Dictionary = _news.pop_back()
+		var row: FlightRow = _lines.get(Fields.whole(state, "id"))
+		if row != null:
+			row.refresh(state)
+	if _news.is_empty():
+		_limit()
 
 
 ## Puts the focus on the first gate that can be changed. For keyboard and pad.
@@ -191,11 +217,13 @@ func focus_first() -> bool:
 
 func _process(delta: float) -> void:
 	_until_refresh -= delta
-	if _until_refresh <= 0.0 and is_visible_in_tree():
+	if not _news.is_empty():
+		_show_news(LINES_AT_ONCE)
+	elif _until_refresh <= 0.0 and is_visible_in_tree():
 		_until_refresh = REFRESH_SECONDS
 		_show_trouble()
 		if not is_folded():
-			refresh()
+			_news = _airport.flights().duplicate()
 
 
 func _build_columns() -> void:

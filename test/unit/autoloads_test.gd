@@ -169,6 +169,16 @@ func test_every_sound_is_there_and_plays() -> void:
 	Audio.play_ui(&"ui_hover")
 
 
+## Four hundred bags can be lost in one moment.
+func test_the_same_sound_begins_once_in_a_picture() -> void:
+	await get_tree().process_frame
+	var before: int = Audio._next_sfx
+	for bag: int in 400:
+		Audio.play_sfx(&"lost")
+	Audio.play_sfx(&"jet")
+	assert_int(Audio._next_sfx).is_equal((before + 2) % Audio.SFX_PLAYERS)
+
+
 func test_every_piece_of_music_has_two_layers_of_the_same_length() -> void:
 	var box: MusicBox = auto_free(MusicBox.new())
 	add_child(box)

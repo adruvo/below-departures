@@ -61,8 +61,12 @@ var board: HallBoardView = HallBoardView.new()
 var joy: CelebrationView = CelebrationView.new()
 var floating: FloatingSigns = FloatingSigns.new()
 var keepers: KeeperView = KeeperView.new()
+## What the start and the end of a day leave to the next pictures.
+var errands: Errands = Errands.new()
 
 var _window: Rect2 = Rect2()
+## What belonged to the player when the hall was furnished.
+var _land: Array[Rect2] = []
 var _rounds_left: int = 0
 var _lookout: Lookout
 var _floor_share: float = 0.0
@@ -107,6 +111,7 @@ func set_up(new_airport: Airport) -> void:
 	add_child(decor)
 	decor.set_up(airport, stage.look)
 	decor.furnish()
+	_land = Land.owned(airport)
 	signs.set_up(airport)
 	for layer: ViewLayer in _layers:
 		add_child(layer)
@@ -128,6 +133,7 @@ func set_up(new_airport: Airport) -> void:
 	keepers.set_up(airport.floors)
 	add_child(board)
 	board.set_up(airport, BOARD_AT)
+	add_child(errands)
 	add_child(joy)
 	joy.set_up(airport)
 	_lookout = Lookout.over(airport)
@@ -310,10 +316,13 @@ func _first_view(way: FirstWay) -> Rect2:
 func refresh_land() -> void:
 	ground.refresh_land()
 	marks.refresh(_is_own)
-	decor.furnish()
 	_light.light_land(_is_own)
 	for layer: ViewLayer in _layers:
 		layer.refresh_land()
+	var land: Array[Rect2] = Land.owned(airport)
+	if land != _land:
+		_land = land
+		decor.furnish(true)
 
 
 func _is_own(field: Vector2) -> bool:
@@ -371,10 +380,10 @@ func _on_event(event: Dictionary) -> void:
 					joy.wave_off(Fields.whole(event, "stand"), Fields.whole(flight, "id"))
 		"day_started":
 			mishaps.clear()
-			rebuild()
+			errands.add(rebuild)
 		"day_ended":
-			decor.furnish()
-			rebuild()
+			errands.add(rebuild)
+			errands.add(decor.furnish.bind(true))
 
 
 func _on_setting_changed(key: StringName) -> void:

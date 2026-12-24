@@ -174,7 +174,7 @@ func _begin_day() -> void:
 		return
 	view.pace.paused = false
 	_improvement.put_away()
-	_hud.board.rebuild()
+	view.errands.add(_hud.board.rebuild)
 	store(true)
 
 
@@ -233,7 +233,7 @@ func _on_day_ended() -> void:
 	view.pace.level = 0
 	tool.put_away()
 	_hud.refresh()
-	_night.begin.call_deferred()
+	view.errands.add(_night.begin)
 
 
 func _on_night_ready() -> void:

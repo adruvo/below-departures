@@ -59,6 +59,24 @@ func test_every_airport_shows_furniture_on_the_first_day() -> void:
 		assert_int(decor.get_child_count()).is_greater(5)
 
 
+## Spread over pictures the search finds the same places, and a newer one takes over.
+func test_furniture_that_comes_bit_by_bit_stands_where_it_would_at_once() -> void:
+	var places: Array[Array] = []
+	for is_on_show: bool in [false, true]:
+		var decor: DecorView = auto_free(DecorView.new())
+		add_child(decor)
+		decor.set_up(Airport.open("meridian", SEED), AirportLook.of("meridian"))
+		if is_on_show:
+			decor.furnish(true)
+			decor.furnish(true)
+			await decor.furnished
+		else:
+			decor.furnish()
+		places.append(decor._taken.keys())
+	assert_array(places[1]).is_equal(places[0])
+	assert_array(places[0]).is_not_empty()
+
+
 func test_furniture_sinks_out_of_the_way_while_somebody_builds() -> void:
 	Settings.use_path(create_temp_dir("first_day").path_join("settings.cfg"))
 	Settings.set_reduced_motion(true)

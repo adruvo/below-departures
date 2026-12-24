@@ -10,6 +10,7 @@
 | Coverage | `tools\coverage_report.cmd` | every class that is not a view is named in a test |
 | Playing | `tools\autoplay.cmd` | a scripted player gets through every screen; pictures |
 | Picture, speed | `tools\bench.cmd` | frame times of the design budget |
+| Picture, long frames | `tools\moments.cmd NIGHT AIRPORT` | saving, the start and the end of a day do not stop the game |
 
 ## Rules (Rust)
 
@@ -162,6 +163,29 @@ did: several boards asked the rules for all fifty flights in the same frame (now
 `Airport.flights`, and a gate board writes only what changed), and hits of about 2 ms at any place in the script,
 where the system gave the core to another program. The second kind is left, and it is rare on a
 quiet machine.
+
+### Single long frames
+
+An average says nothing about the one frame in which the game stands still. `tools\moments.cmd
+out\nights\meridian_24.json meridian` plays five days from the kept night 24 at Meridian (62 flights, up to 1,750
+bags) and measures the calls that used to stop the game and the longest of the 120 frames from then on, the one with
+the call included. It fails above 33 ms, and above 3 ms for a save in the middle of a day. The night comes from
+`KEEP=out/nights` and `cargo run --release -p prover --example career -- meridian 1 24`; the tool needs a window.
+RTX 3070 Ti, Ryzen 7 3700X, 1600x900, the worst of five days, two runs while other programs were busy (2026-12-24):
+
+| Moment | Before | Now |
+| --- | --- | --- |
+| save in the middle of a day | 57 ms, up to 128 | 1.4 and 1.9 ms |
+| start of a day | 111 to 121 ms, only the call | 24 and 32 ms, the longest frame |
+| end of a day | 364 ms, only the call | 33 and 37 ms, the longest frame |
+| back to the building after the night | 461 to 534 ms | 20 and 29 ms, the longest frame |
+| new land | 461 to 534 ms | 17 and 18 ms, the longest frame |
+
+What took so long: the save was written again for all airports, the letters on the floor were cut out again, the
+furniture searched for its places in one go, all lines of the board were built again, hundreds of lost bags played the
+same sound, the band read its next piece from the disk. What is left is done one thing per frame (`Errands`), and the
+board brings six lines up to date in a frame. The end of a day has no room to spare: it went over the limit once in the
+two runs.
 
 ### Low, as a stand-in for the Steam Deck
 

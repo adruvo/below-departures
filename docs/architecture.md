@@ -184,6 +184,10 @@ with the update.
   machines in view, the crowd is counted once per step.
 - Models carry their material number in UV2, so all machines share one material and all bags another
   (`surface.gdshaderinc`, list in `art/blender/kit.py`).
+- `Errands` (`AirportView.errands`) runs what the start and the end of a day leave to do, one errand per frame:
+  the picture of the machine, the furniture, the board, the first page of the night. A page builds itself in `_steps`,
+  one per frame, before it fades in. Whatever is new at these two moments goes there as well, not into the frame of the
+  event.
 - `AirportLook` reads `content/looks/<airport>.json`: walls, pillars, lamps, what stands around, the
   landscape, colours and values for the shaders of floor, ground and sky, light and weather. No view
   names a wall or a lamp itself. A model `alpine/lamp` is `lamp` in `alpine.glb`, so that an airport
@@ -193,6 +197,8 @@ with the update.
   one comes twice and never near its twin, then small groups of `decor`, only along walls, open edges and
   beside pillars. While a tool is in the hand all of it sinks into the floor (`step_aside`, called by
   `BuildView`) and the floor puts a striped rim around pillars: what still stands is really in the way.
+  After the first picture the search is spread over frames (`furnish(true)`), and `furnished` tells `CrewView`
+  where people can walk.
   An island with a place of its own (`at`) goes there first: that composes the picture of the first day. Zones on the
   floor, warm grates and, until something is built, the way of the first belt (`FirstWay`) stay free. They
   mean nothing to the rules. A thing goes when a part needs its fields, new ones come between days.
@@ -342,7 +348,7 @@ played and says which `Achievement` it earned; it asks the rules and decides non
 ## Tools in the game
 
 `DevTools` attaches a script from `tools/` when the game starts with `-- --autoplay`, `--shot`,
-`--thumbnails`, `--film` or `--bench`. Exports do not contain the folder.
+`--thumbnails`, `--film`, `--bench` or `--moments`. Exports do not contain the folder.
 
 ## Models from scripts
 
