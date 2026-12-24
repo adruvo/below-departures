@@ -11,6 +11,7 @@ const HOMES: Dictionary[String, String] = {
 	"trouble_fog": "puddleton",
 	"trouble_team": "puddleton",
 	"security": "alpine_halt",
+	"gate_rule": "alpine_halt",
 	"trouble_motor": "alpine_halt",
 	"bag_skis": "alpine_halt",
 	"bag_pet_crate": "alpine_halt",

@@ -138,6 +138,11 @@ func is_day() -> bool:
 	return sim.is_day()
 
 
+## Whether rules here can name a gate. On the first airport one kind of rule is enough.
+func has_gate_rules() -> bool:
+	return id != GameConfig.AIRPORTS[0]
+
+
 ## The parcels that belong to the player.
 func own_land() -> Array[Rect2]:
 	var land: Array[Rect2] = []

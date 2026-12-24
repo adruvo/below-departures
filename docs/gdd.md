@@ -27,11 +27,11 @@ Steam only (Windows, Linux, Steam Deck). Single player. Target price 14.99 USD, 
 ## Loop
 
 - Minute: watch the flow, find the pinch, change a junction, see it clear.
-- Day (4 to 6 min at 1x; pause, 2x, 4x, 8x): the departures board shows today's flights with their
+- Day (4 to 6 min at 1x; pause, 2x, 4x, 8x, 16x): the departures board shows today's flights with their
   open and close times. Bags arrive, get read, screened, sorted, stored, loaded.
 - Night: report (delivered, missed, slowest path as a heat map), earnings, choose tomorrow's new
   airline contract from three, buy land or machines, plan with time stopped.
-- Airport (2 to 4 h): grows through contracts to its target rating, then the next airport opens.
+- Airport (2 to 4 h): grows through contracts to its target rating, then the next two airports open, so that whoever is stuck at one can go to the other.
   Each one stays playable.
 
 Length: 8 airports, about 20 h; then endless mode, daily schedule with leaderboard, blueprints
@@ -62,8 +62,8 @@ and airport share codes.
 Two of these were added while building. The **crossing** is there because on one floor any second
 stream would otherwise need a detour round the whole hall. **Several flights in one rule** and the
 **kind of bag** came with it: two gates on one branch are normal, and long bags need their own way
-from the second airport on. Dragging a belt out of the side of another one puts a diverter there by
-itself, because that is what the player means.
+from the second airport on. Dragging a belt out of the side of another one, or straight on from a bend, puts a
+diverter there by itself, and out of a loop an exit, because that is what the player means.
 
 Racks and towers have one setting, the **lead**: let go 4, 8, 12, 20 or 30 seconds before the gate opens. A rule can
 also name a **gate** instead of flights, then it follows the board. Where the tower calls gates late the
@@ -134,6 +134,12 @@ superfluous. Which rules ask for it and which tests keep it: [depth.md](depth.md
 - **Dune Gate Hub: a ferry.** Small islands, and carts between them.
 - **Aurora North: one fuse.** What runs when is the puzzle.
 - **Meridian Intercontinental: a city.** Every pier is a quarter with a machine of its own.
+
+**An airport asks its question by the second evening.** At Dune Gate a road lies between every hall and every
+gate from the first bag on. Aurora North begins with 200 units, which a small loop takes alone, and
+every contract brings a share of the 1,200. At Meridian the second pier calls on the second evening, and
+the first one alone has work for four or five. Puddleton says on the contract card that bags come before their
+gate opens, until a day with such bags went well.
 
 ## Progress and rewards
 
@@ -208,6 +214,14 @@ stamp, a piece of land, or a machine that already stands there on the first morn
 - **Long loops are drawn tooth by tooth.** A rectangle is a loop, and a second rectangle over a straight
   piece of its edge leads the loop around, outwards or inwards. So everything the solver bot builds can be
   drawn by hand (`ring_drags_test.gd`). A larger rectangle still takes the place of the old loop.
+- **A drag follows the hand.** Every straight stretch of three fields is a leg of its own, so a snake is one drag;
+  a slanting drag has one bend, and R turns it. Belts that would turn are red before the button is let go. In front of
+  a pillar or foreign land the belt ends and the pointer says why.
+- **What the game knows it fills in.** A new diverter or exit whose side leads to gates gets the rule for them, by
+  flight in Puddleton, by gate from the second airport on. The pointer reads it out, a click changes it. The
+  first lesson leaves it to the player.
+- **Every click has an answer** (`tool_answers_test.gd`): something is built, or a sentence says why not.
+- **Fast and express belts wear coloured corners** while a belt is in the hand.
 - **Carts look for their belts.** One drag builds both stations: the first one turns to the belt that leads
   to it, the second one to the belt or gate that waits for it, and R turns that one.
 - **A sign does not hide a machine.** A click on a sign shows the machine it speaks about, a second click the
@@ -219,10 +233,10 @@ stamp, a piece of land, or a machine that already stands there on the first morn
 
 ### Time runs ahead
 
-The clock has 1x, 2x, 4x, 8x and "to the next thing that needs you". That one runs until a queue forms, a
+The clock has 1x, 2x, 4x, 8x, 16x and "to the next thing that needs you". That one runs until a queue forms, a
 bag is lost or harmed, a bag of a new kind comes or trouble begins, then goes on at 1x. The same thing at
 the same place stops it once a day. So a day that runs well is over in seconds, and one with a fault
-lasts as long as the fault.
+lasts as long as the fault. At 16x the clock goes back to 8x while a queue stands somewhere.
 
 ### Money and pacing, measured with the solver bot
 
@@ -231,7 +245,7 @@ contract only when the plan for tomorrow can carry it.
 
 | Airport, seed 1, with a machine that suits it | Days to the goal | Open minutes at 1x | Most bags below on the last day | On time on that day |
 | --- | --- | --- | --- | --- |
-| Puddleton, comb | 11 | 36 | 366 | 99.2% |
+| Puddleton, comb | 9 | 28 | 435 | 99.8% |
 | Alpine Halt, comb | 10 | 52 | 948 | 99.7% |
 | Costa Mirage, loop with towers | 15 | 89 | 1,008 | 100% |
 | Old Harbour City, comb | 14 | 84 | 534 | 99.9% |
@@ -247,7 +261,8 @@ These careers have trouble in them.
 `cargo run --release -p prover --example ledger -- fogmoor 1 16` prints the till at a quarter, half, three
 quarters and the end of a career, what was for sale and what was bought, and draws the floor of the last day.
 The bot picks the machine itself, buys works that help as soon as twice their price is there, and a landmark
-when it could still pay for all of those. After the goal it saves for nothing. Seed 1:
+when it could still pay for all of those. After the goal it saves for nothing. Seed 1, measured while Puddleton
+still asked for ten contracts and not for eight:
 
 | Airport | Money at 25 / 50 / 75 / 100% | Bought on the way | Own floor in use |
 | --- | --- | --- | --- |
@@ -267,7 +282,7 @@ site, two wings and both paints cost 364,000. The bot finishes the dome, wins Ho
 100,000. Puddleton and Alpine Halt are the easy ones, and what is left there goes along to the next airport
 as packing. A bot has no taste, so this shows only that there is something to choose, not that people want it.
 
-**How long the campaign is.** 113 days to all eight goals and 12 open hours if nobody ever touches the clock,
+**How long the campaign is.** 111 days to all eight goals and 12 open hours if nobody ever touches the clock,
 9 days more to Homecoming.
 With the clock running ahead a day took 45 to 80 seconds at the first five airports, with five to nine
 stops of eight seconds each: the whole campaign can be watched in about two and a half hours. The rest is

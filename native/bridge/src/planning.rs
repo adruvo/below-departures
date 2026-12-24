@@ -4,10 +4,10 @@ use godot::prelude::*;
 use prover::bot::{self, Mind, Wish};
 use prover::stress;
 use serde::Serialize;
-use sim::Command;
 use sim::grid::{Cell, Dir};
 use sim::part::{PartKind, PartSpec};
 use sim::planner;
+use sim::{Command, CommandError};
 
 use crate::SimWorld;
 use crate::convert::{from_variant, to_dictionary, to_variant};
@@ -41,28 +41,50 @@ fn hand_over(specs: Vec<PartSpec>) -> Array<Variant> {
 
 #[godot_api(secondary)]
 impl SimWorld {
-    /// Belts of a drag, see `sim::planner::belts`.
+    /// Belts of a drag that was seen at these fields: `place`, `stop` and `problem` as an error of
+    /// a command or "", and `turns`. See `sim::planner::drag`.
     #[func]
-    fn plan_belts(
+    fn plan_drag(
         &self,
         kind: i64,
-        from: Vector2i,
-        to: Vector2i,
-        across_first: bool,
+        samples: Array<Vector2i>,
+        turned: bool,
         dir: i64,
-    ) -> Array<Variant> {
-        let path = planner::route(cell(from), cell(to), across_first);
+    ) -> VarDictionary {
+        let samples: Vec<Cell> = samples.iter_shared().map(cell).collect();
+        let path = planner::follow(&samples, turned);
         let dir = Dir::from_index(dir as usize);
-        hand_over(planner::belts(&self.world().layout, kind_of(kind), &path, dir))
+        let drag = planner::drag(&self.world().layout, kind_of(kind), &path, dir);
+        let turns = drag.turns.iter().map(|at| Vector2i::new(at.x.into(), at.y.into()));
+        vdict! {
+            "place" => &hand_over(drag.place),
+            "stop" => drag.stop.map_or("", CommandError::code),
+            "problem" => drag.problem.map_or("", CommandError::code),
+            "turns" => &turns.collect::<Array<Vector2i>>(),
+        }
     }
 
-    /// A sorter loop between two corners as an edit command. One that is drawn over an old loop
-    /// takes its place and keeps its exits.
+    /// The new parts of an edit with the rules that are clear from where they lead, see
+    /// `World::with_rules`.
+    #[func]
+    fn with_rules(&self, command: VarDictionary, by_gate: bool) -> Array<Variant> {
+        match from_variant::<Command>(&command.to_variant()) {
+            Ok(Command::Edit { remove, place }) => {
+                hand_over(self.world().with_rules(&remove, place, by_gate))
+            }
+            _ => Array::new(),
+        }
+    }
+
+    /// A sorter loop between two corners as `remove`, `place` and `problem`. One that is drawn over
+    /// an old loop takes its place and keeps its exits.
     #[func]
     fn plan_ring(&self, from: Vector2i, to: Vector2i, clockwise: bool) -> VarDictionary {
         let layout = &self.world().layout;
         let plan = planner::ring_over(layout, cell(from), cell(to), clockwise);
-        to_dictionary(&Command::Edit { remove: plan.remove, place: plan.place })
+        let mut answer = to_dictionary(&Command::Edit { remove: plan.remove, place: plan.place });
+        answer.set("problem", plan.problem.map_or("", CommandError::code));
+        answer
     }
 
     /// Both stations of an express cart.
@@ -94,10 +116,20 @@ impl SimWorld {
         .collect()
     }
 
+    /// A machine under the pointer. Its side turns to a belt that waits there, unless the player
+    /// chose the side.
     #[func]
-    fn plan_machine(&self, kind: i64, at: Vector2i, dir: i64, mirror: bool) -> Array<Variant> {
+    fn plan_machine(
+        &self,
+        kind: i64,
+        at: Vector2i,
+        dir: i64,
+        mirror: bool,
+        is_chosen: bool,
+    ) -> Array<Variant> {
         let dir = Dir::from_index(dir as usize);
         let spec = planner::machine(&self.world().layout, kind_of(kind), cell(at), dir, mirror);
+        let spec = if is_chosen { spec.mirrored(mirror) } else { spec };
         hand_over(vec![spec])
     }
 

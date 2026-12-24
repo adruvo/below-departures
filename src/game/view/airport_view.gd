@@ -200,6 +200,11 @@ func cell_of_sign(at: Vector2) -> Vector2i:
 	return floating.cell_at(at, rig.camera, rig.current_distance(), _floating_groups())
 
 
+## The sign itself, null where there is none.
+func sign_at(at: Vector2) -> FloatingSign:
+	return floating.sign_at(at, rig.camera, rig.current_distance(), _floating_groups())
+
+
 func _floating_groups() -> Array[Array]:
 	return [jams.shown(floor), mishaps.shown(), faults.shown(floor), signs.shown()]
 
@@ -218,6 +223,7 @@ func _run_day(delta: float) -> void:
 	if not airport.is_day():
 		pace.finish()
 	if pace.is_beat:
+		pace.is_stuck = not airport.sim.jams().is_empty()
 		while _rounds_left > 0:
 			_go_on_with_snapshot()
 		machine.move_belts(airport.sim)

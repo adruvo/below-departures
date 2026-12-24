@@ -8,6 +8,7 @@
   "money": 20000,
   "fee": 1,
   "power": 1200,
+  "first_power": 200,
   "energy": {"store": 24, "sorter_track": 30, "sorter_exit": 32},
   "parcels": [
     { "area": [0, 0, 62, 13], "cost": 0 },

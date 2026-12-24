@@ -79,6 +79,7 @@ func _process(delta: float) -> void:
 	_input.enabled = _input.enabled and not _hud.radial.visible
 	_hud.clock.show_time(airport, view.pace, Fields.whole(airport.sim.books(), "day"))
 	_hud.show_now()
+	tool.fills_rules = not _onboarding.is_leading()
 	_until_save -= delta
 	if _until_save <= 0.0:
 		store()
@@ -226,7 +227,7 @@ func _offer_help() -> void:
 	var is_working: bool = Fields.whole(report, "delivered") * 2 >= Fields.whole(report, "planned")
 	if help == 0 or is_working:
 		return
-	var text: String = tr("HELP_TEXT").format({"money": Ui.money(help)})
+	var text: String = tr("HELP_TEXT").format({"money": Ui.money(help)}) + _worth_selling()
 	var dialog: ConfirmDialog = ConfirmDialog.create("HELP_TITLE", text, "HELP_TAKE", "HELP_LATER")
 	UiOverlay.open(_hud, dialog, _layer)
 	dialog.finished.connect(
@@ -235,6 +236,14 @@ func _offer_help() -> void:
 				Audio.play(&"stamp")
 				store()
 	)
+
+
+## What stands in the hall may be worth more than the town can lend.
+func _worth_selling() -> String:
+	var best: Dictionary = PartCatalog.dearest(airport)
+	if best.is_empty():
+		return ""
+	return "\n\n" + tr("HELP_SELL").format(best)
 
 
 func _on_day_again(with_machine: bool) -> void:
@@ -257,9 +266,10 @@ func _on_built(parts: Array, _money: int) -> void:
 	var is_machine: bool = false
 	for part: Dictionary in parts:
 		is_machine = is_machine or not PartPanel.WITH_SIDES.has(str(part["kind"]))
-		if PartCatalog.WITH_RULE.has(str(part["kind"])) and tool.mode == BuildTool.Mode.PART:
-			# A diverter without a rule does nothing, so it asks for one at once.
-			tool.put_away()
+		var is_blank: bool = str(RuleText.rule_of(part).get("by", "none")) == "none"
+		if PartCatalog.WITH_RULE.has(str(part["kind"])) and is_blank:
+			# A diverter without a rule does nothing, so it asks for one at once. The tool stays in
+			# the hand for the next one.
 			tool.selected.emit(airport.sim.part_at(Fields.cell(part)))
 	if is_machine:
 		Audio.play(&"place_machine")

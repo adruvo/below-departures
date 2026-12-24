@@ -35,6 +35,7 @@ and commands give the same day, on every machine.
 | `command`, `edit`, `history` | what the player may do, checks with reasons, undo as inverse edits |
 | `layout`, `part`, `grid`, `geometry`, `shape` | which part stands where, its lanes and curves |
 | `network`, `line`, `node`, `ring`, `flow/` | belts joined into lines, machines between them, sorter loops |
+| `planner/` | what a gesture turns into: the way of a drag, belts, loops, carts, the rule of a new diverter |
 | `rule` | rules of diverters and exits |
 | `cause/` | why a bag does not get to its plane: one answer out of a closed list |
 | `flight`, `bag`, `campaign`, `report` | the day, contracts, stamps, money, the night report |
@@ -228,7 +229,8 @@ in a thread of its own.
   are not on it. All signs that float over the machine (rules, queues, mishaps) are a `FloatingSign`.
   `FloatingSigns` gives them their places once a frame: queues first, then mishaps, then rules. `SignLayout`
   moves one up on the screen until it covers no other, lies under no panel (`Hud.covered`) and is not cut
-  by the edge of the picture; what finds no room comes back when the camera is closer.
+  by the edge of the picture; what finds no room comes back when the camera is closer. Under the pointer a sign
+  says all its flights (`CursorLabel`), and `SignLine` leads from it to its machine.
 - `BagView` has three models for each kind: close, `_mid` (outline, straps, wheels; the distance where
   people play) and `_far`.
 - `AirportView.look_at_machine` is the first look: `CameraRig.frame` fills the screen with what is

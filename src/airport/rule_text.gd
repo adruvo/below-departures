@@ -14,6 +14,8 @@ const KIND_KEYS: Dictionary[String, String] = {
 	"pouch": "BAG_POUCH",
 	"wet_box": "BAG_WET_BOX",
 }
+## Flights in a line of the label at the pointer.
+const A_LINE: int = 6
 ## Why a bag did not make it, from sim::event::Loss.
 const LOSS_KEYS: Dictionary[String, String] = {
 	"wrong_plane": "LOSS_WRONG_PLANE",
@@ -79,6 +81,15 @@ static func sentence(airport: Airport, rule: Dictionary) -> String:
 	var except: bool = rule.get("except", false)
 	var pattern: String = _tr("RULE_SENTENCE_EXCEPT" if except else "RULE_SENTENCE")
 	return pattern.format({"what": short(airport, rule)})
+
+
+## The same for the pointer: a long list of flights in lines that the eye can follow.
+static func in_lines(airport: Airport, rule: Dictionary) -> String:
+	var words: PackedStringArray = sentence(airport, rule).split(", ")
+	var lines: PackedStringArray = PackedStringArray()
+	for first: int in range(0, words.size(), A_LINE):
+		lines.append(", ".join(words.slice(first, first + A_LINE)))
+	return ",\n".join(lines)
 
 
 ## Whether a rule that lists things lists none.

@@ -29,6 +29,7 @@ func _init() -> void:
 	for level: int in Pace.SPEEDS.size():
 		var text: String = "%dx" % Pace.SPEEDS[level]
 		_buttons.append(_speed_button(text, func() -> void: speed_pressed.emit(level)))
+	_buttons[-1].tooltip_text = "CLOCK_FASTEST"
 	_ahead = _speed_button("", func() -> void: ahead_pressed.emit())
 	_ahead.icon = Ui.icon("ahead")
 	_ahead.tooltip_text = "CLOCK_AHEAD"

@@ -15,14 +15,14 @@ static func open_current() -> Airport:
 	return opened
 
 
-## The airport before `airport`, as it was left, or null when there is none to come from.
+## The last finished airport before `airport`, as it was left, or null when there is none to come
+## from.
 static func before(airport: Airport) -> Airport:
-	var index: int = GameConfig.AIRPORTS.find(airport.id) - 1
-	if index < 0:
-		return null
-	var id: String = GameConfig.AIRPORTS[index]
-	var saved: String = SaveProfile.world(Save.data, id)
-	return null if saved.is_empty() else Airport.open(id, 0, saved)
+	for index: int in range(GameConfig.AIRPORTS.find(airport.id) - 1, -1, -1):
+		var id: String = GameConfig.AIRPORTS[index]
+		if SaveProfile.is_finished(Save.data, id):
+			return Airport.open(id, 0, SaveProfile.world(Save.data, id))
+	return null
 
 
 ## Puts the state of an airport into the save and makes it the one that is played.

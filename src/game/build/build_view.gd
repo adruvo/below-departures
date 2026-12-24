@@ -10,6 +10,10 @@ var _tool: BuildTool
 var _view: AirportView
 var _pointer: Marker = Marker.new()
 var _selection: Marker = Marker.new()
+## Over old belts that would lead somewhere else.
+var _turned: Array[Marker] = []
+var _speeds: SpeedFrames = SpeedFrames.new()
+var _line: SignLine = SignLine.new()
 
 
 func set_up(tool: BuildTool, view: AirportView) -> void:
@@ -17,7 +21,11 @@ func set_up(tool: BuildTool, view: AirportView) -> void:
 	_view = view
 	add_child(_pointer)
 	add_child(_selection)
+	add_child(_speeds)
+	add_child(_line)
 	tool.changed.connect(_refresh)
+	view.airport.machine_changed.connect(_show_speeds)
+	view.floor_changed.connect(func(_floor: int) -> void: _show_speeds())
 	tool.selected.connect(_on_selected)
 
 
@@ -37,6 +45,31 @@ func _refresh() -> void:
 		_pointer.show_over(_tool.area, CLEAR if erases else COPY)
 	else:
 		_pointer.show_over(Rect2i(_tool.cell, Vector2i.ONE), POINTER)
+	_show_turned()
+	_line.lead(_tool.sign)
+	if _speeds.visible != _lays_belts():
+		_show_speeds()
+
+
+func _lays_belts() -> bool:
+	return PartCatalog.LAY.get(_tool.kind) == PartCatalog.Lay.DRAG
+
+
+func _show_speeds() -> void:
+	_speeds.visible = _lays_belts()
+	if _speeds.visible:
+		_speeds.show_belts(_view.airport.sim, _view.floor)
+
+
+func _show_turned() -> void:
+	while _turned.size() < _tool.turns.size():
+		var marker: Marker = Marker.new()
+		add_child(marker)
+		_turned.append(marker)
+	for index: int in _turned.size():
+		_turned[index].visible = index < _tool.turns.size()
+		if _turned[index].visible:
+			_turned[index].show_over(Rect2i(_tool.turns[index], Vector2i.ONE), CLEAR)
 
 
 func _on_selected(part: Dictionary) -> void:

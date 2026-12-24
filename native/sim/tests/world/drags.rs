@@ -1,0 +1,153 @@
+//! What a drag does on every kind of field: it joins what it began on, stops in front of what is in
+//! the way, and says why.
+
+use crate::table::{Table, at, bare, content};
+use sim::CommandError;
+use sim::command::Command;
+use sim::grid::{Cell, Dir};
+use sim::part::{PartKind, PartSpec};
+use sim::planner::{self, Drag};
+use sim::rule::{Condition, Rule};
+use sim::world::World;
+
+const BELT: PartKind = PartKind::Belt;
+
+fn drag(world: &World, samples: &[(i16, i16)]) -> Drag {
+    let samples: Vec<Cell> = samples.iter().map(|(x, y)| Cell::new(*x, *y)).collect();
+    planner::drag(&world.layout, BELT, &planner::follow(&samples, false), Dir::East)
+}
+
+fn build(table: &mut Table, drag: Drag) {
+    assert_eq!(drag.problem, None);
+    table.place(drag.place);
+}
+
+fn spec(table: &Table, x: i16, y: i16) -> PartSpec {
+    table.world.layout.part_at(Cell::new(x, y)).expect("something stands here").spec.clone()
+}
+
+/// The most common move of all: the trunk ends in a bend up to a gate and has to go on.
+#[test]
+fn a_belt_pulled_on_from_a_bend_makes_a_diverter() {
+    let mut table = Table::new(bare());
+    table.belts(BELT, &[(1, 5), (8, 5), (8, 1)]);
+    let onward = drag(&table.world, &[(8, 5), (16, 5), (16, 1)]);
+    assert_eq!(onward.turns, []);
+    build(&mut table, onward);
+    let corner = spec(&table, 8, 5);
+    assert_eq!((corner.kind, corner.dir), (PartKind::Diverter, Dir::East));
+    assert_eq!(corner.exit_side().1, Dir::North, "the old way is the side now");
+    // Both ways get their bags.
+    let ways = corner.exits().into_iter();
+    assert!(ways.clone().all(|way| table.world.layout.taker(way).is_some()));
+    assert_eq!(ways.count(), 2);
+}
+
+#[test]
+fn a_belt_pulled_from_a_loop_makes_an_exit() {
+    let mut table = Table::new(bare());
+    table.place(planner::ring(Cell::new(6, 4), Cell::new(18, 8), true));
+    let outward = drag(&table.world, &[(12, 4), (12, 1)]);
+    build(&mut table, outward);
+    let exit = spec(&table, 12, 4);
+    assert_eq!((exit.kind, exit.exit_side().1), (PartKind::SorterExit, Dir::North));
+    assert_eq!(table.world.network.rings.len(), 1);
+}
+
+/// A machine that only gives something on one side cannot be asked for it on another.
+#[test]
+fn a_belt_from_the_wrong_side_of_a_machine_says_so() {
+    let mut table = Table::new(bare());
+    table.place(vec![at(PartKind::Diverter, 6, 5, Dir::East).mirrored(true)]);
+    let wrong = drag(&table.world, &[(6, 5), (6, 9)]);
+    assert_eq!(wrong.problem, Some(CommandError::NoJoin));
+    let right = drag(&table.world, &[(6, 5), (6, 2)]);
+    assert_eq!(right.problem, None);
+}
+
+#[test]
+fn a_belt_ends_in_front_of_a_pillar_and_of_foreign_ground() {
+    let mut table = Table::new(content("puddleton"));
+    table.world.books.money = 1_000_000;
+    let pillar = drag(&table.world, &[(6, 10), (20, 10)]);
+    assert_eq!(pillar.stop, Some(CommandError::Pillar));
+    assert_eq!(pillar.place.len(), 6, "up to the field before it");
+    build(&mut table, pillar);
+    let land = drag(&table.world, &[(24, 8), (34, 8)]);
+    assert_eq!(land.stop, Some(CommandError::NoGround));
+    assert_eq!(land.place.last().map(|spec| spec.cell), Some(Cell::new(27, 8)));
+}
+
+#[test]
+fn belts_that_would_turn_are_known_before_they_do() {
+    let mut table = Table::new(bare());
+    table.belts(BELT, &[(1, 5), (12, 5)]);
+    let across = drag(&table.world, &[(6, 2), (6, 9)]);
+    assert_eq!(across.turns, [], "it crosses");
+    let along = drag(&table.world, &[(4, 8), (4, 5), (1, 5)]);
+    assert!(along.turns.contains(&Cell::new(3, 5)), "{:?}", along.turns);
+}
+
+#[test]
+fn a_snake_is_one_drag() {
+    let mut table = Table::new(bare());
+    let snake = [(2, 3), (20, 3), (20, 6), (4, 6), (4, 9), (20, 9), (20, 12), (6, 12)];
+    let long = drag(&table.world, &snake);
+    build(&mut table, long);
+    assert_eq!(table.world.layout.count(BELT), 18 + 3 + 16 + 3 + 16 + 3 + 14 + 1);
+    let belts = table.world.layout.iter().filter(|(_, part)| part.spec.kind == BELT);
+    let ends = belts.filter(|(_, part)| {
+        part.spec.exits().iter().all(|way| table.world.layout.taker(*way).is_none())
+    });
+    assert_eq!(ends.count(), 1, "one belt from end to end");
+}
+
+#[test]
+fn a_loop_says_why_it_cannot_be_drawn() {
+    let mut table = Table::new(bare());
+    let plan = |table: &Table, a: (i16, i16), b: (i16, i16)| {
+        let (a, b) = (Cell::new(a.0, a.1), Cell::new(b.0, b.1));
+        planner::ring_over(&table.world.layout, a, b, true).problem
+    };
+    assert_eq!(plan(&table, (6, 4), (14, 4)), Some(CommandError::TooSmall));
+    table.place(planner::ring(Cell::new(6, 4), Cell::new(18, 8), true));
+    let rule = Rule::gates(vec![1]);
+    table.place(vec![at(PartKind::SorterExit, 12, 8, Dir::West).mirrored(true)]);
+    assert_eq!(plan(&table, (6, 4), (24, 11)), None, "an exit without a rule may go");
+    table.place(vec![at(PartKind::SorterExit, 12, 8, Dir::West).mirrored(true).with_rule(rule)]);
+    assert_eq!(plan(&table, (6, 4), (24, 11)), Some(CommandError::CutsExit));
+}
+
+/// What the player need not tell the game.
+#[test]
+fn a_new_diverter_knows_who_leaves_behind_it() {
+    let mut table = Table::new(bare());
+    table.belts(BELT, &[(1, 5), (16, 5), (16, 1)]);
+    table.belts(BELT, &[(8, 4), (8, 1)]);
+    let fork = vec![at(PartKind::Diverter, 8, 5, Dir::East).mirrored(true)];
+    let rule = |place: Vec<PartSpec>| place[0].rule().expect("it has one").condition.clone();
+    let flights = table.world.with_rules(&[], fork.clone(), false);
+    assert_eq!(rule(flights), Rule::flights(vec![0]).condition);
+    let gates = table.world.with_rules(&[], fork.clone(), true);
+    assert_eq!(rule(gates), Rule::gates(vec![0]).condition);
+    // Nobody can know it as long as the side leads nowhere, and what was chosen stays.
+    let blind = vec![at(PartKind::Diverter, 12, 5, Dir::East).mirrored(true)];
+    let told = table.world.with_rules(&[], blind, true);
+    assert!(told[0].rule().is_none_or(|rule| rule.condition == Condition::None));
+    let chosen = vec![fork[0].clone().with_rule(Rule::gates(vec![4]))];
+    assert_eq!(table.world.with_rules(&[], chosen.clone(), true), chosen);
+}
+
+/// The side belt that comes later tells the diverter that waited for it.
+#[test]
+fn a_belt_to_a_gate_gives_an_old_diverter_its_rule() {
+    let mut table = Table::new(bare());
+    table.belts(BELT, &[(1, 5), (16, 5), (16, 1)]);
+    let start = drag(&table.world, &[(8, 5), (8, 1)]);
+    let place = table.world.with_rules(&[], start.place, false);
+    table.world.apply(Command::Edit { remove: vec![], place }).unwrap();
+    let fork = spec(&table, 8, 5);
+    assert_eq!(fork.rule().unwrap().condition, Rule::flights(vec![0]).condition);
+    let day = table.world.check(&Command::OpenDay);
+    assert_eq!(day, Ok(()));
+}
