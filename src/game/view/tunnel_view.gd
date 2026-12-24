@@ -1,5 +1,5 @@
 class_name TunnelView
-extends Node3D
+extends ViewLayer
 ## Where the baggage tractors of the apron pass below the building: a road through the hall between
 ## two striped kerbs, with a gate at each end. Nothing stands on it, only carts fly across.
 
@@ -41,13 +41,13 @@ var _count: int = 0
 var _seconds: float = 0.0
 
 
-func set_up(airport: Airport) -> void:
-	_airport = airport
-	refresh()
+func set_up(stage: ViewStage) -> void:
+	_airport = stage.airport
+	refresh_books()
 
 
 ## Builds the roads anew when one of them was sent below the floor.
-func refresh() -> void:
+func refresh_books() -> void:
 	var areas: Array = _airport.tunnels()
 	if areas.size() == _count:
 		return
@@ -57,12 +57,15 @@ func refresh() -> void:
 		road.queue_free()
 	for numbers: Array in areas:
 		_build(Fields.area(numbers))
-	move(0.0)
+	_drive()
 
 
-## `seconds` that passed in the airport.
-func move(seconds: float) -> void:
-	_seconds += seconds
+func move(moment: ViewMoment) -> void:
+	_seconds += moment.seconds
+	_drive()
+
+
+func _drive() -> void:
 	for lane: Lane in _lanes:
 		var round_trip: float = maxf(GAP, lane.length + TRAIN.size() * COUPLING)
 		for index: int in lane.cars.size():
