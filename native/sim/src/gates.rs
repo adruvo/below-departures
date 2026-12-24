@@ -85,49 +85,58 @@ impl World {
         };
         let gate = &airport.stands[usize::from(stand)];
         let hall = &airport.sources[usize::from(self.flights.get(id).source)];
-        let is_late = self.flights.get(id).announced > 0;
+        if self.flights.get(id).announced > 0 {
+            let home = airport.flights[usize::from(id)].stand;
+            return self.is_stand_built(stand) && self.content.pier_of(home).contains(&stand);
+        }
         let is_with_hall = || parcel(gate, gate.dir.back()) == parcel(hall, hall.dir);
-        self.is_reachable(stand)
-            || is_late
-                && self.content.pier_of(airport.flights[usize::from(id)].stand).contains(&stand)
-            || self.is_stand_built(stand) && is_with_hall()
+        self.is_reachable(stand) || self.is_stand_built(stand) && is_with_hall()
     }
 
-    /// Gates that suit a flight and where nobody else is at that time.
+    /// Gates that suit a flight and where nobody else is at that time, see [`Self::near_home`].
     fn open_gates(&self, id: u8) -> Vec<u8> {
-        let stands = 0..self.content.airport.stands.len() as u8;
+        self.near_home(id).into_iter().filter(|stand| self.flights.fits(id, *stand)).collect()
+    }
+
+    /// Gates that suit a flight, the one of the timetable first, then its pier, then the others.
+    fn near_home(&self, id: u8) -> Vec<u8> {
+        let airport = &self.content.airport;
+        let home = airport.flights[usize::from(id)].stand;
+        let pier = self.content.pier_of(home);
+        let cell = |stand: u8| airport.stands[usize::from(stand)].cell;
+        let far = |stand: u8| {
+            let (from, to) = (cell(home), cell(stand));
+            from.x.abs_diff(to.x) + from.y.abs_diff(to.y)
+        };
+        let all = 0..airport.stands.len() as u8;
+        let mut stands: Vec<u8> = all.filter(|stand| self.is_offered(id, *stand)).collect();
+        stands.sort_by_key(|stand| (!pier.contains(stand), far(*stand), *stand));
         stands
-            .filter(|stand| self.is_offered(id, *stand) && self.flights.fits(id, *stand))
-            .collect()
     }
 
     /// The best gate that is free: one with a belt from the right hall, then the one of the
     /// timetable, then the nearest to that. Without a free one the timetable counts, also when its
     /// gate is not bought yet.
     fn gate_for(&self, id: u8) -> Option<u8> {
-        let home = self.content.airport.flights[usize::from(id)].stand;
-        let cell = |stand: u8| self.content.airport.stands[usize::from(stand)].cell;
         let is_late = self.flights.get(id).announced > 0;
         let led = if is_late { Vec::new() } else { self.led_gates(id) };
-        let far = |stand: u8| {
-            let (from, to) = (cell(home), cell(stand));
-            from.x.abs_diff(to.x) + from.y.abs_diff(to.y)
-        };
-        let open = self.open_gates(id).into_iter();
-        open.min_by_key(|stand| (!led.contains(stand), far(*stand), *stand)).or_else(|| {
-            let is_closed = self.flights.fits(id, home) && !self.is_reachable(home);
-            is_closed.then_some(home)
-        })
+        let open = self.open_gates(id);
+        let is_led = |stand: &&u8| led.contains(stand);
+        let is_ready = |stand: &&u8| is_late && self.is_reachable(**stand);
+        open.iter().find(is_led).or(open.iter().find(is_ready)).or(open.first()).copied().or_else(
+            || {
+                let home = self.content.airport.flights[usize::from(id)].stand;
+                let is_closed = self.flights.fits(id, home) && !self.is_reachable(home);
+                is_closed.then_some(home)
+            },
+        )
     }
 
     /// Seats `id` where others are and finds them another gate, who may push others on `depth` times.
     /// Flights whose gate the player chose stay out of it unless `any` may move.
     fn make_room(&mut self, id: u8, depth: u32, any: bool) -> bool {
         let before = self.flights.list.clone();
-        for stand in 0..self.content.airport.stands.len() as u8 {
-            if !self.is_offered(id, stand) {
-                continue;
-            }
+        for stand in self.near_home(id) {
             let in_way = |(other, flight): &(u8, &Flight)| {
                 *other != id && flight.stand == stand && !self.flights.fits_beside(id, *other)
             };
