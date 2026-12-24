@@ -63,6 +63,7 @@ and the reason goes into this table with the change:
 | 2026-12-24 | all | recorded for the first time |
 | 2026-12-24 | 13, played again | flights keep the gate the player chose, a new one goes where a belt leads already, the motor of one of the busiest belts fails |
 | 2026-12-24 | 7, played again | other contracts come first at Puddleton, Meridian and Aurora North; a flight that is called late moves others to the gate nearest to their own (with the old content this changed one day of 159, at Meridian) |
+| 2026-12-24 | 3, judged again | only `words`, on ten days: nobody is sent to a mistake that is mended by now |
 
 `damage.rs` beside it spoils saves of three of these airports in 900 ways: a number out of range, an entry twice or
 gone. Each file is refused, or it can be played for two days with every bag accounted for. Once 1,800 and once
