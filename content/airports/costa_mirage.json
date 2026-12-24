@@ -48,6 +48,7 @@
     {"id": "g7", "cell": [6, 0], "dir": "north"}
   ],
   "parts": ["belt", "fast_belt", "crossing", "reader", "diverter", "splitter", "store", "lost_found"],
+  "arrives": {"full_ahead": 6},
   "unlocks": [
     {"id": "tower", "parts": ["tower"]},
     {"id": "express_belt", "parts": ["express_belt"]},

@@ -46,6 +46,7 @@
     {"id": "g4", "cell": [39, 0], "dir": "north"}
   ],
   "parts": ["belt", "fast_belt", "crossing", "reader", "diverter", "splitter", "scanner", "second_look", "lost_found", "lift", "spiral", "store"],
+  "arrives": {"full_ahead": 1},
   "unlocks": [
     {"id": "tower", "parts": ["tower"]},
     {"id": "express_belt", "parts": ["express_belt"]},
