@@ -11,7 +11,7 @@ const PAINT: float = 0.2
 
 
 func test_nothing_ever_touches_on_a_whole_day() -> void:
-	for id: String in GameConfig.AIRPORTS:
+	for id: String in Catalog.airports():
 		var courses: Array[PlaneCourse] = _day_of(id)
 		var table: RampTimetable = _table_of(courses)
 		var last: float = 0.0
@@ -32,7 +32,7 @@ func test_nothing_ever_touches_on_a_whole_day() -> void:
 
 
 func test_nothing_stands_in_the_way() -> void:
-	for id: String in GameConfig.AIRPORTS:
+	for id: String in Catalog.airports():
 		var airport: Airport = Airport.open(id, 1)
 		var look: AirportLook = AirportLook.of(id)
 		var last: float = 0.0
@@ -63,7 +63,7 @@ func test_nothing_stands_in_the_way() -> void:
 
 
 func test_planes_are_there_when_their_gate_opens() -> void:
-	for id: String in GameConfig.AIRPORTS:
+	for id: String in Catalog.airports():
 		var before: Dictionary[int, float] = {}
 		var late: int = 0
 		for course: PlaneCourse in _day_of(id):
@@ -79,7 +79,7 @@ func test_planes_are_there_when_their_gate_opens() -> void:
 
 
 func test_planes_are_served() -> void:
-	for id: String in GameConfig.AIRPORTS:
+	for id: String in Catalog.airports():
 		var courses: Array[PlaneCourse] = _day_of(id)
 		var table: RampTimetable = _table_of(courses)
 		var counts: PackedInt32Array = PackedInt32Array()

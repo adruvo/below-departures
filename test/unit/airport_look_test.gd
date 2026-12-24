@@ -164,7 +164,7 @@ func _looks() -> PackedStringArray:
 
 ## Snow and sand lie against whatever stands there, and plants grow into each other.
 func test_yards_have_room_for_everything_in_them() -> void:
-	for id: String in GameConfig.AIRPORTS:
+	for id: String in Catalog.airports():
 		var look: AirportLook = AirportLook.of(id)
 		var works: PackedStringArray = PackedStringArray(look.works())
 		for thing: Dictionary in look.things_in_court():
