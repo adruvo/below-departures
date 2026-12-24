@@ -37,10 +37,15 @@ func _look_on(seconds: float) -> void:
 	var begin: float = clock.seconds
 	while clock.seconds - begin < seconds and Audio.music.chart != null:
 		await get_tree().process_frame
-		_count()
 		backwards += int(clock.seconds < last)
 		last = clock.seconds
-		var heard: float = _mixed / rate + AudioServer.get_time_since_last_mix()
+		var before: float = AudioServer.get_time_since_last_mix()
+		_count()
+		var since: float = AudioServer.get_time_since_last_mix()
+		if since < before:
+			# The engine has mixed between the two questions, so they do not fit together.
+			continue
+		var heard: float = _mixed / rate + since
 		gaps.append((clock.seconds - begin - heard) * 1000.0)
 	var ordered: PackedFloat32Array = gaps.duplicate()
 	ordered.sort()

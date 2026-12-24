@@ -22,6 +22,11 @@ func start(round_seconds: float) -> void:
 	seconds = 0.0
 
 
+## Goes on by itself between two looks at the player.
+func run(delta: float) -> void:
+	seconds += delta
+
+
 ## `position` is what the player shows, which changes only when the engine has mixed a new piece of
 ## sound; `since_mix` is how long ago that was, `delta` how long the last call.
 func follow(position: float, since_mix: float, delta: float) -> void:

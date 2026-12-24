@@ -7,7 +7,6 @@ const SECONDS: float = 4.0
 const MOST: int = 3
 ## Kept free below for the tools of the airport.
 const BOTTOM: float = 190.0
-const WIDTH: float = 760.0
 const FADE_SECONDS: float = 0.3
 ## Written with the letters of the game, in eighths of a turn from the right.
 const ARROWS: PackedStringArray = ["→", "↘", "↓", "↙", "←", "↖", "↑", "↗"]
@@ -21,7 +20,7 @@ class Line:
 	var arrow: Label
 
 	func _init() -> void:
-		theme_type_variation = &"ToastPanel"
+		theme_type_variation = &"CaptionPanel"
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		var row: HBoxContainer = Ui.row(self, 14)
@@ -44,12 +43,14 @@ func _ready() -> void:
 	align = Vector2(0.5, 1.0)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	offset_bottom = -BOTTOM
-	_lines = Ui.column(self, 8)
+	_lines = Ui.column(self, 4)
 	_lines.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	Audio.captioned.connect(show_line)
 
 
 func _process(delta: float) -> void:
+	# A menu belongs to whoever reads it.
+	_lines.visible = not get_tree().paused
 	for line: Line in _shown():
 		line.left -= delta
 		line.modulate.a = clampf(line.left / FADE_SECONDS, 0.0, 1.0)

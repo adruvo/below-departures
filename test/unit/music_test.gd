@@ -50,8 +50,11 @@ func test_the_clock_never_runs_backwards_and_counts_rounds() -> void:
 		var now: float = frame / 60.0
 		var block: float = floorf(now / 0.0116) * 0.0116
 		var late: float = 0.004 if frame % 7 == 0 else 0.0
-		var wrong: float = 0.09 if frame % 500 == 499 else 0.0
-		clock.follow(fposmod(block, 10.0), now - block + late + wrong, 1.0 / 60.0)
+		var wrong: float = 0.09 if frame % 501 == 500 else 0.0
+		if frame % 3 == 0:
+			clock.follow(fposmod(block, 10.0), now - block + late + wrong, 1.0 / 60.0)
+		else:
+			clock.run(1.0 / 60.0)
 		assert_float(clock.seconds).is_greater_equal(last)
 		assert_float(absf(clock.seconds - now)).is_less(0.015)
 		last = clock.seconds

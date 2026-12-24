@@ -11,6 +11,9 @@ const LEAVE_SECONDS: float = 2.5
 const COME_SECONDS: float = 0.3
 ## Before a round in which nobody plays the band fades away.
 const OUTRO_SECONDS: float = 3.5
+## The clock looks at the player every so many frames. The answer can take milliseconds, because it
+## waits until the engine has mixed.
+const LOOK_EVERY: int = 8
 ## A silence belongs to the quiet hours. From this load on the band plays, and below the second one
 ## it may rest again.
 const RUSH: Vector2 = Vector2(0.6, 0.4)
@@ -36,6 +39,7 @@ var _stream: AudioStreamSynchronized
 ## The piece that is being read from the disk, null when there is none.
 var _next: MusicChart
 var _hold: float = 0.0
+var _until_look: int = 0
 var _is_rush: bool = false
 var _loudness: float = 0.0
 var _is_filmed: bool = not Engine.get_write_movie_path().is_empty()
@@ -94,7 +98,12 @@ func _process(delta: float) -> void:
 		_start_when_read()
 	if _player == null:
 		return
-	clock.follow(_player.get_playback_position(), _since_mix(), delta)
+	_until_look -= 1
+	if _until_look > 0:
+		clock.run(delta)
+	else:
+		_until_look = LOOK_EVERY
+		clock.follow(_player.get_playback_position(), _since_mix(), delta)
 	var index: int = clock.rounds() - _first_round
 	_is_rush = layers.share > (RUSH.y if _is_rush else RUSH.x)
 	if _is_rush and index > _round and _plan.round_at(index) == MusicPlan.Round.REST:

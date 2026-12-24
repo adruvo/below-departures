@@ -140,6 +140,15 @@ static func _panels(theme: Theme) -> void:
 	theme.set_type_variation("ToastPanel", "PanelContainer")
 	theme.set_stylebox("panel", "ToastPanel", toast)
 
+	var caption: StyleBoxFlat = _box(Color(Palette.SURFACE, 0.86), Color.TRANSPARENT, 0)
+	caption.set_corner_radius_all(6)
+	caption.content_margin_left = 18.0
+	caption.content_margin_right = 18.0
+	caption.content_margin_top = 5.0
+	caption.content_margin_bottom = 6.0
+	theme.set_type_variation("CaptionPanel", "PanelContainer")
+	theme.set_stylebox("panel", "CaptionPanel", caption)
+
 	var badge: StyleBoxFlat = _box(Color(Palette.ACCENT, 0.16), Palette.ACCENT, 2)
 	badge.set_corner_radius_all(RADIUS)
 	badge.content_margin_left = 16.0
