@@ -10,7 +10,6 @@ const FRAME: float = 0.12
 const SYMBOL: float = 0.84
 const CODE: float = 0.62
 const BAR: float = 0.12
-const LOOK_SECONDS: float = 0.4
 const LINE: float = 0.5
 const LOAD: float = 0.4
 const CLOSED: float = 0.44
@@ -36,20 +35,21 @@ class Board:
 
 var _airport: Airport
 var _boards: Array[Board] = []
-var _until_look: float = 0.0
+var _turn: Turn = Turn.take()
+## 1 where the land below a gate is still for sale. Empty when it has to be looked up again.
+var _closed: PackedByteArray = PackedByteArray()
 
 
 func set_up(airport: Airport) -> void:
 	_airport = airport
 	for stand: int in airport.stand_count():
 		_boards.append(_new_board(airport.chute_cell(stand)))
+	airport.books_changed.connect(_forget_land)
 	refresh()
 
 
 func move(delta: float) -> void:
-	_until_look -= delta
-	if _until_look <= 0.0:
-		_until_look = LOOK_SECONDS
+	if _turn.is_due(delta):
 		refresh()
 
 
@@ -63,6 +63,8 @@ func refresh() -> void:
 		var other: Dictionary = next.get(stand, {})
 		if other.is_empty() or Fields.whole(state, "open") < Fields.whole(other, "open"):
 			next[stand] = state
+	if _closed.is_empty():
+		_look_for_land()
 	var is_night: bool = not _airport.is_day()
 	var loads: Array = Fields.list(_airport.sim.forecast(), "gates") if is_night else []
 	for stand: int in _boards.size():
@@ -71,14 +73,14 @@ func refresh() -> void:
 		if not state.is_empty():
 			paint = _airport.flight_color(Fields.whole(state, "id"))
 		var news: Array = [state.get("id"), state.get("phase"), state.get("loaded"), paint]
-		news.append_array([is_night, _is_closed(stand)])
+		news.append_array([is_night, _closed[stand]])
 		if news == _boards[stand].said and not is_night:
 			continue
 		_boards[stand].said = news
 		_show(_boards[stand], state)
 		var load: Dictionary = loads[stand] if is_night else {}
 		_show_load(_boards[stand], load)
-		if _is_closed(stand):
+		if _closed[stand] == 1:
 			_show_closed(_boards[stand])
 
 
@@ -117,9 +119,14 @@ func _show_load(board: Board, load: Dictionary) -> void:
 	board.words.text = text
 
 
-## Whether the land below a gate is still for sale.
-func _is_closed(stand: int) -> bool:
-	return Land.for_sale(_airport, _airport.chute_cell(stand) + Vector2i.DOWN) >= 0
+func _forget_land() -> void:
+	_closed.clear()
+
+
+func _look_for_land() -> void:
+	for stand: int in _boards.size():
+		var below: Vector2i = _airport.chute_cell(stand) + Vector2i.DOWN
+		_closed.append(int(Land.for_sale(_airport, below) >= 0))
 
 
 func _show_closed(board: Board) -> void:

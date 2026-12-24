@@ -69,6 +69,7 @@ var _rounds_left: int = 0
 var _lookout: Lookout
 var _floor_share: float = 0.0
 var _moment: ViewMoment = ViewMoment.new()
+var _turn: Turn = Turn.take()
 ## The parts of the picture that need nothing but a ViewLayer has, in the order they are set up:
 ## furniture comes before the people who walk around it.
 var _layers: Array[ViewLayer] = [
@@ -86,6 +87,7 @@ var _layers: Array[ViewLayer] = [
 	TunnelView.new(),
 	CupView.new(),
 	RoofLight.new(),
+	NookLight.new(),
 ]
 
 @onready var rig: CameraRig = $CameraRig
@@ -169,8 +171,9 @@ func advance(delta: float) -> void:
 	RenderingServer.global_shader_parameter_set(&"view_time", view_time)
 	keepers.move(seconds)
 	keepers.rails.seek(delta)
-	var is_foggy: bool = Incidents.is_foggy(airport)
-	_light.show_fog(1.0 if is_foggy else 0.0, delta)
+	if _turn.is_due(delta):
+		_moment.is_foggy = Incidents.is_foggy(airport)
+	_light.show_fog(1.0 if _moment.is_foggy else 0.0, delta)
 	_light.show_power(Fields.number(airport.sim.fuse(), "dark") <= 0.0, delta)
 	signs.follow(rig.current_distance(), delta)
 	mishaps.age(delta)
@@ -197,17 +200,11 @@ func advance(delta: float) -> void:
 	_moment.day = _light.day
 	_moment.dusk = _light.dusk
 	_moment.sun_way = _light.sun_way()
-	_moment.is_foggy = is_foggy
 	for layer: ViewLayer in _layers:
 		layer.move(_moment)
 
 
-## The machine that a sign on the screen speaks about, `BuildTool.NOWHERE` where there is none.
-func cell_of_sign(at: Vector2) -> Vector2i:
-	return floating.cell_at(at, rig.camera, rig.current_distance(), _floating_groups())
-
-
-## The sign itself, null where there is none.
+## The sign at a point of the screen that speaks about a machine, null where there is none.
 func sign_at(at: Vector2) -> FloatingSign:
 	return floating.sign_at(at, rig.camera, rig.current_distance(), _floating_groups())
 

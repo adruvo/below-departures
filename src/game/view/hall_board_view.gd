@@ -14,7 +14,6 @@ const RIM: float = 0.18
 ## Leans back, so that it can be read from above.
 const TILT: float = -12.0
 const FLIP_SECONDS: float = 0.045
-const LOOK_SECONDS: float = 0.5
 const TO_LETTERS: int = 12
 const STATUS_LETTERS: int = 11
 ## Where the columns begin, from the left edge.
@@ -75,9 +74,9 @@ class Row:
 
 var _airport: Airport
 var _rows: Array[Row] = []
-var _until_look: float = 0.0
+var _turn: Turn = Turn.take()
 var _until_flip: float = 0.0
-var _mono: Font = ThemeDB.get_project_theme().get_font(&"font", &"MonoLabel")
+var _mono: Font = ThemeDB.get_project_theme().get_font(&"font", &"SignNumber")
 
 
 ## `at` is the middle of its lower edge. It looks to the south.
@@ -98,9 +97,7 @@ func set_up(airport: Airport, at: Vector3) -> void:
 
 
 func move(delta: float) -> void:
-	_until_look -= delta
-	if _until_look <= 0.0:
-		_until_look = LOOK_SECONDS
+	if _turn.is_due(delta):
 		refresh()
 	_until_flip -= delta
 	if _until_flip <= 0.0:
@@ -148,7 +145,7 @@ func _show(row: Row, state: Dictionary) -> void:
 	var is_known: bool = Fields.flag(state, "is_known")
 	row.gate.say(str(Fields.whole(state, "stand") + 1).lpad(2) if is_known else " ?", 2)
 	row.status.say(FlightStatus.text(_airport, state), STATUS_LETTERS)
-	row.status.label.modulate = FlightStatus.color(_airport, state)
+	row.status.label.modulate = StatusInk.of(FlightStatus.tone(_airport, state))
 	var color: Color = _airport.flight_color(row.flight)
 	row.paint.albedo_color = color
 	row.symbol.texture = Symbols.of(_airport.flight_symbol(row.flight))

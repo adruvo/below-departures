@@ -36,12 +36,12 @@
     "hall": 2.4
   },
   "roof": {
-    "windows": "portholes", "size": [24, 24], "shade": "e2e8f4", "dim": 0.74, "window": "fff0d8", "sun": 2.0,
+    "windows": "portholes", "size": [24, 24], "shade": "e2e8f4", "dim": 0.78, "window": "ff9d45", "sun": 2.3,
     "bags": 1.38, "bags_in_sun": 0.12, "lamps": 0.35, "contact": 0.5
   },
   "weather": "rain",
   "islands": [
-    {"size": [6, 5], "at": [2, 20], "things": [
+    {"size": [6, 5], "at": [2, 20], "cosy": true, "things": [
       {"model": "harbour/rug", "at": [3, 2.7], "turn": 0, "size": 1.1, "flat": true},
       {"model": "harbour/ship_stove", "at": [3, 0.9], "turn": 0},
       {"model": "harbour/leather_bench", "at": [1.0, 2.7], "turn": 0},
@@ -54,7 +54,7 @@
       {"model": "harbour/buoys", "at": [4.4, 1.0], "turn": 0},
       {"model": "tool_cart", "at": [4.4, 2.8], "turn": 70}
     ]},
-    {"size": [5, 4], "at": [2, 8], "things": [
+    {"size": [5, 4], "at": [2, 8], "cosy": true, "things": [
       {"model": "yard/plan_table", "at": [1.8, 1.5], "turn": 0},
       {"model": "yard/notice_board", "at": [1.8, 0.3], "turn": -90},
       {"model": "yard/stool", "at": [3.3, 1.5], "turn": 0},

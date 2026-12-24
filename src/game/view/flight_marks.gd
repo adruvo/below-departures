@@ -6,12 +6,15 @@ extends Node3D
 var _airport: Airport
 var _hall: Marker = Marker.new()
 var _gate: Marker = Marker.new()
+## Where a flight would be put down.
+var _offer: Marker = Marker.new()
 
 
 func set_up(airport: Airport) -> void:
 	_airport = airport
 	add_child(_hall)
 	add_child(_gate)
+	add_child(_offer)
 
 
 ## -1 for no flight.
@@ -27,6 +30,15 @@ func point_out(flight: int) -> void:
 		if Fields.flag(state, "is_known"):
 			var gate: Vector2i = _airport.chute_cell(Fields.whole(state, "stand"))
 			_gate.show_over(Rect2i(gate, Vector2i.ONE).grow(1), color)
+
+
+## The gate that a carried flight would get, in the colour of alarm where it cannot stand. -1 for
+## none.
+func offer(gate: int, flight: int, is_possible: bool) -> void:
+	_offer.visible = false
+	if gate >= 0:
+		var color: Color = _airport.flight_color(flight) if is_possible else Palette.ALARM
+		_offer.show_over(Rect2i(_airport.chute_cell(gate), Vector2i.ONE).grow(1), color)
 
 
 func hall_mark() -> Marker:

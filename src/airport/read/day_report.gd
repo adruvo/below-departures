@@ -1,0 +1,39 @@
+class_name DayReport
+extends RefCounted
+## The last day in words and numbers, as far as anybody can show it.
+
+var day: int = 0
+var planned: int = 0
+var delivered: int = 0
+## The dearest first.
+var losses: Array[LossNow] = []
+## Bags lost for reasons that are not in [member losses].
+var other_bags: int = 0
+var contracts: Array[ContractDay] = []
+## Contracts on target that are not in [member contracts].
+var more_met: int = 0
+var medals: Array[MedalDay] = []
+var fees: int = 0
+var rewards: int = 0
+var fines: int = 0
+## Percent of bags more than in the beginning, and the best day. Only of an airport that stays open.
+var growth: int = -1
+var record: int = 0
+var is_goal_new: bool = false
+var is_goal_reached: bool = false
+## The one thing for tomorrow, where it is, and the part that helps, "" when none does.
+var tip: String = ""
+var tip_cell: Vector2i = Floors.NOWHERE
+var tip_part: String = ""
+
+
+func percent() -> int:
+	return floori(100.0 * delivered / maxi(planned, 1))
+
+
+func all_met() -> bool:
+	return contracts.all(func(contract: ContractDay) -> bool: return contract.is_met)
+
+
+func balance() -> int:
+	return fees + rewards - fines

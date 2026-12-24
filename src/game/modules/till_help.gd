@@ -3,17 +3,17 @@ extends RefCounted
 ## Nobody has to give up an airport because the till is empty.
 
 
-static func offer(airport: Airport, blocked: Control, layer: Node, on_taken: Callable) -> void:
+static func offer(airport: Airport, desk: PageDesk, on_taken: Callable) -> void:
 	var help: int = airport.sim.help_offered()
 	var report: Dictionary = Fields.group(airport.sim.books(), "report")
 	var is_working: bool = Fields.whole(report, "delivered") * 2 >= Fields.whole(report, "planned")
 	if help == 0 or is_working:
 		return
-	var money: Dictionary = {"money": Ui.money(help)}
+	var money: Dictionary = {"money": Amounts.money(help)}
 	var text: String = TranslationServer.translate("HELP_TEXT").format(money)
 	text += _worth_selling(airport)
 	var dialog: ConfirmDialog = ConfirmDialog.create("HELP_TITLE", text, "HELP_TAKE", "HELP_LATER")
-	UiOverlay.open(blocked, dialog, layer)
+	desk.open(dialog)
 	dialog.finished.connect(
 		func(is_taken: bool) -> void:
 			if is_taken and airport.order({"do": "ask_for_help"}).is_empty():

@@ -13,12 +13,15 @@ const LIMITS: Dictionary[String, float] = {
 	"day end": 33.0,
 	"back to the building": 33.0,
 	"new land": 33.0,
+	"another gate": 16.0,
 }
 ## The same for what happens in the middle of a day, without its frame.
 const OWN_LIMITS: Dictionary[String, float] = {"autosave": 3.0}
 const TIMES: int = 5
 const FRAMES_AFTER: int = 120
 const TICKS_AT_ONCE: int = 8
+## When a gate changes: planes are under way, and most of the day still has to be planned anew.
+const EARLY: float = 0.15
 
 ## A save of a night, from --moments=FILE.
 var argument: String = ""
@@ -45,16 +48,18 @@ func _run() -> void:
 	var day: float = Fields.number(game.airport.map, "day_seconds")
 	await _quiet()
 	for time: int in TIMES:
-		await _measure("day start", game._begin_day)
+		await _measure("day start", game.day.begin_day)
+		await _run_until(game, day * EARLY)
+		await _measure("another gate", _move_a_flight.bind(game.airport))
 		await _run_until(game, day * 0.5)
 		print("  %d bags" % game.airport.sim.bag_count())
-		await _measure("autosave", game.store)
-		await _measure("board refresh", game.hud().board.refresh)
+		await _measure("autosave", game.keeper.store)
+		await _measure("board refresh", game.ui().refresh)
 		await _measure("whole picture", game.view.rebuild)
 		await _run_until(game, _last_close(game.airport))
 		await _end_day(game)
 		_close_pages(game)
-		await _measure("back to the building", game._on_night_ready)
+		await _measure("back to the building", game.night.back_to_building)
 		_close_pages(game)
 		await _measure("new land", game.view.refresh_land)
 	var is_ok: bool = true
@@ -121,6 +126,20 @@ func _end_day(game: Game) -> void:
 	await _note("day end", longest)
 
 
+## The last flight that has another gate to go to. Its planes and all vehicles need new times.
+func _move_a_flight(airport: Airport) -> void:
+	var flights: Array[Dictionary] = airport.flights()
+	for number: int in range(flights.size() - 1, -1, -1):
+		for stand: int in airport.stand_count():
+			var command: Dictionary = {
+				"do": "move_flight", "flight": Fields.whole(flights[number], "id"), "stand": stand
+			}
+			if Fields.whole(flights[number], "stand") != stand:
+				if airport.order(command).is_empty():
+					return
+	push_error("no flight can go to another gate")
+
+
 func _last_close(airport: Airport) -> float:
 	var last: float = 0.0
 	for flight: Dictionary in airport.flights():
@@ -130,6 +149,6 @@ func _last_close(airport: Airport) -> float:
 
 func _close_pages(game: Game) -> void:
 	for page: Node in game.get_node("Layer").get_children():
-		if page is NightScreen or page is ConfirmDialog:
+		if page is Page or page is ConfirmDialog:
 			UiOverlay.close(page as Control)
 	get_tree().paused = false

@@ -12,6 +12,7 @@ var _stage: ViewStage
 var _airport: Airport
 var _look: AirportLook
 var _shown: Dictionary[String, SceneryView] = {}
+var _model: SceneryView
 ## A lamp and its strength at night.
 var _glows: Dictionary[OmniLight3D, float] = {}
 var _night: float = 0.0
@@ -61,6 +62,26 @@ func show_work(id: String, is_new: bool) -> void:
 		. set_ease(Tween.EASE_OUT)
 	)
 	rise.tween_callback(_hide_former.bind(things))
+
+
+## A work that is not paid yet, see-through, in its place. "" takes it away. Says where it is.
+func show_model(id: String) -> Vector2:
+	if _model != null:
+		_model.queue_free()
+		_model = null
+	if id.is_empty() or _shown.has(id):
+		return Vector2.INF
+	var things: Array = _look.work(id)
+	_model = SceneryView.of(things, _airport.size.x)
+	add_child(_model)
+	var glass: ShaderMaterial = Materials.fresh("ghost")
+	glass.set_shader_parameter("tint", GhostView.FITS)
+	for node: Node in _model.find_children("*", "GeometryInstance3D", true, false):
+		var shape: GeometryInstance3D = node
+		shape.material_override = glass
+		shape.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var thing: Dictionary = things[0]
+	return AirportLook.place_of(thing, _airport.size.x)
 
 
 func move(moment: ViewMoment) -> void:

@@ -7,7 +7,6 @@ extends Node3D
 const FAR_AWAY: float = 220.0
 ## Parts with the same rule that are this close share a sign.
 const TOGETHER: float = 2.3
-const CHECK_SECONDS: float = 0.5
 
 
 class Cluster:
@@ -39,7 +38,9 @@ var floor: int = 0:
 
 var _airport: Airport
 var _signs: Array[FloatingSign] = []
-var _until_check: float = 0.0
+## The same by what they say and where.
+var _said: Dictionary[int, FloatingSign] = {}
+var _turn: Turn = Turn.take()
 var _gone: Array[int] = []
 
 
@@ -56,12 +57,27 @@ func rebuild() -> void:
 	for sign: FloatingSign in _signs:
 		sign.queue_free()
 	_signs.clear()
+	_said.clear()
 	_gone = _flights_gone()
+	_say_again()
+
+
+## Only signs that say something else than before are made anew: a big airport has a hundred.
+func _say_again() -> void:
+	var said: Dictionary[int, FloatingSign] = {}
 	for cluster: Cluster in _clusters():
-		var sign: RuleSign = RuleSign.create(_airport, cluster.rule, cluster.middle())
-		sign.stands_for = cluster.cell
-		add_child(sign)
-		_signs.append(sign)
+		var key: int = hash([cluster.rule, cluster.cell, cluster.middle()])
+		var sign: FloatingSign = _said.get(key)
+		if sign == null:
+			sign = RuleSign.create(_airport, cluster.rule, cluster.middle())
+			sign.stands_for = cluster.cell
+			add_child(sign)
+		said[key] = sign
+	for key: int in _said:
+		if not said.has(key):
+			_said[key].queue_free()
+	_said = said
+	_signs.assign(said.values())
 
 
 func shown() -> Array[FloatingSign]:
@@ -72,15 +88,15 @@ func follow(distance: float, delta: float) -> void:
 	visible = is_wanted and distance < FAR_AWAY
 	if not visible:
 		return
-	_until_check -= delta
-	if _until_check <= 0.0:
+	if _turn.is_due(delta):
 		_check()
 
 
 func _check() -> void:
-	_until_check = CHECK_SECONDS
-	if _flights_gone() != _gone:
-		rebuild()
+	var gone: Array[int] = _flights_gone()
+	if gone != _gone:
+		_gone = gone
+		_say_again()
 
 
 func _clusters() -> Array[Cluster]:

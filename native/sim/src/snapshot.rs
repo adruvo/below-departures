@@ -6,6 +6,7 @@
 use crate::bag::{BagId, BagKind, Nature, Screening};
 use crate::batch::Batch;
 use crate::geometry::{Point, STOREY, Window, middle};
+use crate::grid::Cell;
 use crate::line::{Line, LineEnd, NO_LINE};
 use crate::node::{LIFT_TICKS, PATIENCE_TICKS};
 use crate::part::PartKind;
@@ -323,6 +324,11 @@ impl Hand {
         flags += if bag.harm.is_some() || torn || shivers { FLAG_TROUBLE } else { 0 };
         push(&mut self.bags[bag.kind.index()], now, was, color, flags as f32);
     }
+}
+
+/// The same from the middle of a field.
+pub(crate) fn ticks_to_gate_from(world: &World, flight: u8, cell: Cell) -> u32 {
+    ticks_to_gate(world, flight, middle(cell))
 }
 
 /// The least time a bag needs from here to its gate: on fast belts, without a detour. Nobody can say

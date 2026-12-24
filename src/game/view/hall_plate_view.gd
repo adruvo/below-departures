@@ -9,7 +9,6 @@ const SIZE: Vector2 = Vector2(2.3, 0.72)
 const LINE: float = 0.5
 const NAME: float = 0.5
 const LOAD: float = 0.4
-const LOOK_SECONDS: float = 0.5
 ## The plate turns with the camera and must not cut into the wall behind it.
 const FROM_WALL: float = 0.9
 ## A little more than the belt takes is no trouble, the queue is gone in a minute.
@@ -29,8 +28,10 @@ var is_wanted: bool = true
 
 var _airport: Airport
 var _plates: Array[Plate] = []
-var _until_look: float = 0.0
+var _turn: Turn = Turn.take()
 var _floor: int = 0
+## The names are written in this one.
+var _language: String = ""
 
 
 func set_up(airport: Airport) -> void:
@@ -47,9 +48,7 @@ func show_floor(floor: int) -> void:
 
 func follow(camera: Camera3D, delta: float) -> void:
 	visible = is_wanted
-	_until_look -= delta
-	if _until_look <= 0.0:
-		_until_look = LOOK_SECONDS
+	if _turn.is_due(delta):
 		refresh()
 	var yaw: float = camera.global_rotation.y
 	for plate: Plate in _plates:
@@ -57,11 +56,14 @@ func follow(camera: Camera3D, delta: float) -> void:
 
 
 func refresh() -> void:
+	var is_new: bool = _language != TranslationServer.get_locale()
+	_language = TranslationServer.get_locale()
 	var is_night: bool = not _airport.is_day()
 	var loads: Array = Fields.list(_airport.sim.forecast(), "halls") if is_night else []
 	for hall: int in _plates.size():
 		var plate: Plate = _plates[hall]
-		plate.title.text = Halls.title(_airport, hall).to_upper()
+		if is_new:
+			plate.title.text = Halls.title(_airport, hall).to_upper()
 		plate.visible = Floors.of(plate.cell) == _floor
 		var load: Dictionary = loads[hall] if is_night else {}
 		_show_load(plate, hall, load)

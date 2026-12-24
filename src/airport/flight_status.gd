@@ -2,6 +2,9 @@ class_name FlightStatus
 extends RefCounted
 ## What the departures boards say about a flight, the one on the screen and the one in the terminal.
 
+## How a board should say it.
+enum Tone { PLAIN, QUIET, GOOD, HURRY }
+
 const CLOSING_SECONDS: float = 15.0
 
 
@@ -18,12 +21,12 @@ static func text(airport: Airport, state: Dictionary) -> String:
 	return _say("FLIGHT_" + phase.to_upper())
 
 
-static func color(airport: Airport, state: Dictionary) -> Color:
+static func tone(airport: Airport, state: Dictionary) -> Tone:
 	var phase: String = state["phase"]
 	if phase == "open":
 		var is_closing: bool = _seconds_left(airport, state) < CLOSING_SECONDS
-		return Palette.ALARM if is_closing else Palette.positive()
-	return Palette.TEXT_DIM if phase in ["gone", "expected"] else Palette.TEXT
+		return Tone.HURRY if is_closing else Tone.GOOD
+	return Tone.QUIET if phase in ["gone", "expected"] else Tone.PLAIN
 
 
 static func _seconds_left(airport: Airport, state: Dictionary) -> float:

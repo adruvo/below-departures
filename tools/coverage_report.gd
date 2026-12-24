@@ -11,13 +11,9 @@ const TESTS: String = "res://test"
 ## Folders that only hold views (scenes and their scripts).
 const VIEW_FOLDERS: PackedStringArray = [
 	"res://src/game/",
-	"res://src/ui/main_menu/",
-	"res://src/ui/settings/",
-	"res://src/ui/pause/",
-	"res://src/ui/dialogs/",
+	"res://src/ui/pages/",
+	"res://src/ui/shell/",
 	"res://src/ui/widgets/",
-	"res://src/ui/hud/",
-	"res://src/ui/night/",
 ]
 
 

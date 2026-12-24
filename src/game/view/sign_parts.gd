@@ -10,23 +10,29 @@ const INK_ORDER: int = 3
 static var _mesh: QuadMesh
 
 
-static func plate(parent: Node3D, x: float, size: Vector2, color: Color) -> MeshInstance3D:
+## A square of the size 1 with a paint of its own.
+static func shape(parent: Node3D, paint: Material) -> MeshInstance3D:
 	if _mesh == null:
 		_mesh = QuadMesh.new()
 		_mesh.size = Vector2.ONE
 	var node: MeshInstance3D = MeshInstance3D.new()
 	node.mesh = _mesh
-	node.scale = Vector3(size.x, size.y, 1.0)
-	node.position.x = x
-	var paint: StandardMaterial3D = StandardMaterial3D.new()
-	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	paint.albedo_color = color
-	paint.no_depth_test = true
-	paint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	paint.render_priority = PLATE_ORDER
 	node.material_override = paint
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(node)
+	return node
+
+
+static func plate(parent: Node3D, x: float, size: Vector2, color: Color) -> MeshInstance3D:
+	var paint: StandardMaterial3D = StandardMaterial3D.new()
+	var node: MeshInstance3D = shape(parent, paint)
+	node.scale = Vector3(size.x, size.y, 1.0)
+	node.position.x = x
+	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	paint.albedo_color = color
+	paint.no_depth_test = true
+	paint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	return node
 
 

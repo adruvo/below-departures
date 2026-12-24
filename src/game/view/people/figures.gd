@@ -98,8 +98,7 @@ func walk(
 ) -> void:
 	figure.plan += 1
 	figure.way = way
-	figure.then = then
-	_go_on(figure, figure.plan, 0, start)
+	_go_on(figure, figure.plan, 0, start, then)
 
 
 ## Calls `what` when `figure` has stayed that long, unless it does something else by then.
@@ -114,18 +113,20 @@ func pass_time(seconds: float) -> void:
 	_material.set_shader_parameter("crowd_clock", clock)
 
 
-func _go_on(figure: Figure, plan: int, index: int, now: float) -> void:
+## What comes after a way waits in the list of wakes and not in the figure: it knows the figure, and
+## two that hold each other would never go.
+func _go_on(figure: Figure, plan: int, index: int, now: float, then: Callable) -> void:
 	if plan != figure.plan:
 		return
 	if index >= figure.way.size():
-		if figure.then.is_valid():
-			figure.then.call()
+		if then.is_valid():
+			then.call()
 		return
 	figure.set_out(figure.way[index], now)
 	show_figure(figure)
 	# The next piece begins when this one ends, not when the frame after it comes.
 	var arrives: float = figure.arrives()
-	_wakes.call_at(arrives, _go_on.bind(figure, plan, index + 1, arrives))
+	_wakes.call_at(arrives, _go_on.bind(figure, plan, index + 1, arrives, then))
 
 
 func _wake(figure: Figure, plan: int, what: Callable) -> void:

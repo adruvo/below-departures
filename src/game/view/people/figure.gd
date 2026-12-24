@@ -26,9 +26,8 @@ var pose: Pose = Pose.STAND
 var lift: float = 0.0
 var has_case: bool = true
 var facing: float = 0.0
-## Where it goes on to, and what happens there.
+## Where it goes on to.
 var way: PackedVector2Array = PackedVector2Array()
-var then: Callable = Callable()
 ## Counts its plans. Whoever waits for an old one knows that it is over.
 var plan: int = 0
 ## What it holds, and who goes beside it.

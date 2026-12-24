@@ -119,4 +119,4 @@ static func style(label: Label3D, words: String, height: float, color: Color) ->
 
 
 static func get_font() -> Font:
-	return ThemeDB.get_project_theme().get_font(&"font", &"HeaderLabel")
+	return ThemeDB.get_project_theme().get_font(&"font", &"SignText")

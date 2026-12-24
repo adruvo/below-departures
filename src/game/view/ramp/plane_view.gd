@@ -53,8 +53,8 @@ func shed_snow() -> void:
 	course.scale_min = 0.5
 	course.scale_max = 1.4
 	var flake: SphereMesh = SphereMesh.new()
-	flake.radius = 0.05
-	flake.height = 0.07
+	flake.radius = 0.09
+	flake.height = 0.12
 	flake.radial_segments = 6
 	flake.rings = 3
 	var white: StandardMaterial3D = StandardMaterial3D.new()

@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c2d8e7ccm0wdn"
-path="res://.godot/imported/dome_1.png-dedaacfcb29b2fb2fe30c3be9da5cfa2.ctex"
+path.bptc="res://.godot/imported/dome_1.png-dedaacfcb29b2fb2fe30c3be9da5cfa2.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/works/dome_1.png"
-dest_files=["res://.godot/imported/dome_1.png-dedaacfcb29b2fb2fe30c3be9da5cfa2.ctex"]
+dest_files=["res://.godot/imported/dome_1.png-dedaacfcb29b2fb2fe30c3be9da5cfa2.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

@@ -21,6 +21,7 @@ use crate::layout::Layout;
 use crate::line::LineId;
 use crate::network::{Loose, Network};
 use crate::part::{Config, PartId, PartKind, PartSpec};
+use crate::preview::Passers;
 use crate::replay::Logged;
 use crate::report::Report;
 use crate::save::Settled;
@@ -50,6 +51,7 @@ pub struct World {
     pub(crate) holdups: Holdups,
     pub books: Books,
     pub heat: Heat,
+    pub(crate) passers: Passers,
     /// What happens on the day on the board, and what it does to it. See [`crate::incident`].
     pub incidents: Vec<Incident>,
     pub effects: Vec<Active>,
@@ -106,6 +108,7 @@ impl World {
             holdups: Holdups::default(),
             books: Books::new(&content),
             heat: Heat::new(&layout),
+            passers: Passers::default(),
             incidents: Vec::new(),
             effects: Vec::new(),
             fuse: Fuse::default(),
@@ -225,6 +228,9 @@ impl World {
             Command::StayOpen => self.books.endless.is_on = true,
             Command::OpenDay => self.begin_day(),
         }
+        let layout = &self.layout;
+        let has_rule = |cell| layout.part_at(cell).is_some_and(|part| part.spec.kind.has_rule());
+        self.passers.keep(has_rule);
     }
 
     pub(crate) fn check_move(&self, flight: u8, stand: u8) -> Result<(), CommandError> {
@@ -273,6 +279,7 @@ impl World {
             clock: self.clock,
             energy: &mut self.books.today.energy,
             heat: &mut self.heat,
+            passers: &mut self.passers,
             stopped,
             wishes: &mut self.wishes,
         };

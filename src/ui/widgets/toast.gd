@@ -14,13 +14,12 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_panel = PanelContainer.new()
-	_panel.theme_type_variation = &"ToastPanel"
+	_panel.theme_type_variation = &"CasePanel"
 	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_panel.visible = false
 	add_child(_panel)
-	_label = Label.new()
+	_label = Ui.label(_panel, "", &"CaseStrong")
 	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_panel.add_child(_label)
 
 
 func current_text() -> String:

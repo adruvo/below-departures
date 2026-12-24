@@ -1,6 +1,7 @@
 //! What the picture is told about bags and belts in trouble.
 
 use crate::table::{Table, at, bare, flight};
+use sim::cause::Cause;
 use sim::geometry::Window;
 use sim::grid::{Cell, Dir};
 use sim::part::PartKind;
@@ -33,6 +34,8 @@ fn only_a_bag_that_cannot_reach_its_gate_any_more_is_marked() {
     table.run(18 * 20);
     let (below, late) = marked(&table);
     assert!(late > 0 && late < below, "two seconds are enough for some: {below}, {late}");
+    let doomed: u32 = table.world.doomed().iter().sum();
+    assert!(doomed.abs_diff(late as u32) <= 1, "the board counts {doomed}, the view paints {late}");
     table.run(2 * 20);
     let (below, late) = marked(&table);
     assert!(late + 1 >= below, "the door is closed: {below}, {late}");
@@ -51,8 +54,13 @@ fn a_jam_is_reported_where_it_begins() {
     assert_eq!(jams.len(), 1, "one queue, one jam: {jams:?}");
     assert_eq!(jams[0].cell, Cell::new(9, 10));
     assert!(jams[0].bags > 10);
+    let holdups = table.world.holdups_now();
+    assert_eq!(holdups.len(), 1, "one queue, one reason: {holdups:?}");
+    assert_eq!(holdups[0].bags as usize, jams[0].bags);
+    assert_eq!(holdups[0].why.cause, Cause::DeadEnd);
     // The queue finds a way out.
     table.place(vec![at(PartKind::LostFound, 10, 10, Dir::East)]);
     table.run(20 * 20);
     assert_eq!(table.world.jams(), []);
+    assert_eq!(table.world.holdups_now(), []);
 }
