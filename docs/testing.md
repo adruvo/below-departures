@@ -215,6 +215,20 @@ done one thing per frame (`Errands`), and the board brings six lines up to date 
 10 ms. In five runs an hour earlier, while other programs took up to half of the processor, two went over the limit, with
 34 and 45 ms.
 
+### What made single frames of the script long
+
+Day 24 at Meridian from second 437, 600 frames, every call of the views timed (2026-12-24). The run is the same every
+time, so each frame counts with its shortest time out of three or four runs. What other programs do is then gone, and
+what is left is ours:
+
+| Script of a frame | Median | 99 of 100 | Longest |
+| --- | --- | --- | --- |
+| before | 1.46 ms | 3.01 ms | 6.65 ms |
+| looks spread over the frames, signs, plates and vehicles touched only when they change | 1.09 ms | 2.32 ms | 2.51 ms |
+
+The long frames were ours, not those of other programs: seven views looked at the airport every half second, all in the
+same frame, and one flight that left made all signs anew (0.9 ms).
+
 ### Low, as a stand-in for the Steam Deck
 
 Nobody has run the game on a Deck. What can be measured here is what the processor does for a frame, on day 24 at

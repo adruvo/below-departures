@@ -8,8 +8,6 @@ extends ViewLayer
 const DRIFT: float = 0.6
 ## After a change of plan new trips begin this much later, when the new timetable is surely made.
 const HEAD_START: float = 6.0
-## The list of flights is compared this often: fog and changed gates move them.
-const LOOK_EVERY: float = 0.5
 ## Only planes that are seen so soon, or were a moment ago, are asked where they are.
 const SOON: float = 4.0
 
@@ -23,7 +21,8 @@ var _boardings: Dictionary[int, Boarding] = {}
 var _paths: Dictionary[String, GatePath] = {}
 ## What the plan was made of.
 var _planned: int = 0
-var _look_at: float = 0.0
+## When the list of flights is compared: fog and changed gates move them.
+var _turn: Turn = Turn.take()
 var _is_snowy: bool = false
 var _open: PackedByteArray = PackedByteArray()
 ## 1 where a plane is, comes or has just left.
@@ -101,13 +100,9 @@ func move(moment: ViewMoment) -> void:
 			_settle()
 		else:
 			_clock = lerpf(_clock, now, 0.1)
-		_look_at -= moment.seconds
-		if _look_at <= 0.0:
-			_look_at = LOOK_EVERY
+		if _turn.is_due(moment.seconds):
 			_plan_again()
-		_near = _courses.filter(
-			func(course: PlaneCourse) -> bool: return course.is_near(_clock, SOON)
-		)
+			_look_who_is_near()
 	_move_planes(moment.seconds)
 	_serve(moment.seconds)
 	_take_table()
@@ -131,7 +126,6 @@ func _start_day() -> void:
 	if _maker.is_started():
 		_maker.wait_to_finish()
 	_table = null
-	_look_at = 0.0
 	_clock = _airport.now() if _airport.is_day() else 0.0
 	if not _airport.is_day():
 		_vehicles.follow(null)
@@ -140,6 +134,7 @@ func _start_day() -> void:
 		if str(flight["phase"]) == "open":
 			_open[Fields.whole(flight, "stand")] = 1
 	_plan_again()
+	_look_who_is_near()
 	if _clock > DRIFT:
 		_settle()
 
@@ -151,6 +146,11 @@ func _settle() -> void:
 	if _maker.is_started():
 		_table = _maker.wait_to_finish()
 	_vehicles.follow(_table)
+	_look_who_is_near()
+
+
+func _look_who_is_near() -> void:
+	_near = _courses.filter(func(course: PlaneCourse) -> bool: return course.is_near(_clock, SOON))
 
 
 ## Makes the plan of the day, or changes it when flights have other times or gates now.

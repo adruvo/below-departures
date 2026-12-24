@@ -127,10 +127,10 @@ Late ff3f24, hurry warm white.
 
 | Airport | Floor low / high | Bare floor | Gloss | Sun noon / low | Pit lamps, pool night / noon | Roof, shade / window |
 | --- | --- | --- | --- | --- | --- | --- |
-| puddleton | 69706a / 989c8e | 534e4a / 746d66 | 0.7 | fffbf3 / ffcf9e | ffc27a, 2.4 / 2.2 | sheds, 0.58 / 1.7 |
+| puddleton | 78736b / a79e8e | 534e4a / 746d66 | 0.7 | fffbf3 / ffcf9e | ffc27a, 2.4 / 2.2 | sheds, 0.58 / 1.6 |
 | alpine_halt | 565c64 / 7a7f84 | 6b5240 / 8e6f55 | 0.35 | eaf3ff / ffc7a6 | ffd39c, 2.2 / 2.0 | dormers, 0.7 / 2.6 |
-| costa_mirage | a7a59e / cfcbc0 | a58f6c / c5ae87 | 0.6 | fff3dc / ffcb9a | ffdcac, 2.1 / 1.6 | blinds, 0.6 / 1.1 |
-| old_harbour | 4a4b50 / 6c6a69 | 4b4038 / 6c5a4d | 0.95 | eef0ee / ffbe8a | ffcf96, 2.3 / 2.2 | portholes, 0.74 / 2.0 |
+| costa_mirage | b9a27f / dcc7a0 | a58f6c / c5ae87 | 0.6 | fff3dc / ffcb9a | ffdcac, 2.1 / 1.6 | blinds, 0.84 / 0.98 |
+| old_harbour | 4a4b50 / 6c6a69 | 4b4038 / 6c5a4d | 0.95 | eef0ee / ffbe8a | ffcf96, 2.3 / 2.2 | portholes, 0.78 / 2.3 |
 | fogmoor | 69695f / 97947f | 4f4130 / 6f6046 | 0.95 | f3f1e6 / ffa92e | ffd29a, 2.2 / 2.4 | nave, 0.64 / 1.6 |
 | dune_gate | 6e675d / 9b9182 | a58b60 / c2a878 | 0.75 | fff6e4 / ffa566 | ffd6a0, 2.3 / 1.5 | lattice, 0.5 / 1.5 |
 | aurora_north | 6f7d87 / 9aa8b0 | 9fb4c4 / dbe7ef | 0.55 | ffd093 / ff8f4a | ffdcb4, 2.1 / 1.7 | low_sun, 0.56 / 2.7 |
@@ -210,10 +210,12 @@ Owned by `src/game/view/day_light.gd`; one `WorldEnvironment` built in code, no 
   repeats (`art/light/roofs.py` -> `assets/textures/roofs`), another one for every airport, so that each can
   be told by the light on its floor alone. With `lamps` the lamps go down by day. The light wanders with the
   sun, it fades out from 2.4 up to the eaves at 4.6, and yards in the open have none of it. At night
-  nothing of this is there.
+  only half of the sky reaches the floor, a little blue (`NIGHT`).
 - The light on the floor has to be the figure, not the shade between: about a third of the floor in the sun, shapes of 5
-  fields and more that stand apart. Whoever knows the airports should tell them by the light alone: bands Puddleton,
-  small pairs Alpine, stripes Costa, round windows Harbour, one wide band Fogmoor, stars Dune, long slanting panes
+  fields and more that stand apart. Two do otherwise: Costa Mirage is the sunniest hall of all, 85% of its cream tiles
+  lie in the sun, with a few beams and one blind between; Old Harbour has a dark floor with a row of small slanted
+  portholes. Whoever knows the airports should tell them by the light alone: bands Puddleton,
+  small pairs Alpine, open sun with beams Costa, a row of portholes Harbour, one wide band Fogmoor, stars Dune, long slanting panes
   Aurora, great arches Meridian.
 - Bags are never darker than they would be in the open: they keep all of the lamps and get `bags` times the
   light, never less than 1 (`roof_light_test.gd`). `tools/bag_light.py` measures it on the bags of a picture.
@@ -233,7 +235,11 @@ Owned by `src/game/view/day_light.gd`; one `WorldEnvironment` built in code, no 
   8 tiles at height 3.5 on a short cord, a light cone 3.1 wide, pool and fill strengths per airport
   (night, noon), lamps over unbought land at 12%. Fittings show at dusk and at night, and only while the
   camera is 40 to 56 away: nearer they hide the bags, from afar and by day they are pale spots over them.
-- Apron masts: real `SpotLight3D` per stand, ffedcc, range 17, angle 44, energy 9 at night, off by day.
+- Night in the hall is for building, so it has to be cosy: below every lamp a warm island (`NIGHT_POOL`, narrower
+  than by day), between them half of the light and that a little blue (`NIGHT_FILL`). One or two islands of furniture
+  that a look calls `cosy` have a pool of their own (`nook_light.gd`), and the crew has its coffee beside them. All
+  of this leaves out the bags: they keep the whole light of the lamps (`pit_shine`) and half as much moon again.
+- Apron masts: real `SpotLight3D` per stand, ffedcc, range 17, angle 40, energy 12 at night, off by day.
 - Emissive: lamp material colour x (1.6 + 7 x flash) with a flash that decays at 5 per second when a
   machine acts; windows ffd499-ish x 1.5 at night; screens with scan lines.
 

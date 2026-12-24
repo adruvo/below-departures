@@ -21,6 +21,8 @@ const SWEEPS: float = 0.35
 const QUIET: float = 120.0
 const BREAK: float = 18.0
 const PARTY: int = 4
+## So soon after the last flight they sit down where it is light.
+const UNWIND: float = 6.0
 const COFFEE: String = "people/coffee"
 const BOX: String = "people/box"
 const BROOM: String = "people/broom"
@@ -64,6 +66,8 @@ func set_up(stage: ViewStage) -> void:
 		workers.append(worker)
 		worker.place(_middle(_open[int(number * _open.size() / float(count))]), 0.0, 0.0)
 		_rest(worker)
+	if not airport.is_day():
+		_quiet = QUIET - UNWIND
 
 
 ## The machine or the land changed: other fields are free now.
@@ -93,6 +97,8 @@ func refresh_land() -> void:
 
 ## A motor fails: somebody goes there.
 func handle(event: Dictionary) -> void:
+	if event["type"] == "day_ended":
+		_quiet = QUIET - UNWIND
 	if event["type"] != "incident" or event["stage"] != "begins":
 		return
 	var effect: Dictionary = event["effect"]
@@ -115,7 +121,7 @@ func _wait_for_quiet(seconds: float) -> void:
 	if _quiet < QUIET or workers.size() < PARTY:
 		return
 	_quiet = 0.0
-	if _airport.sim.jams().is_empty() and _airport.is_day():
+	if not _airport.is_day() or _airport.sim.jams().is_empty():
 		have_a_break()
 
 
@@ -125,7 +131,7 @@ func have_a_break() -> int:
 	for attempt: int in TRIES:
 		if _open.is_empty():
 			break
-		var middle: Vector2i = _any_of(_open)
+		var middle: Vector2i = _meeting_place(sides)
 		if not sides.all(func(side: Vector2i) -> bool: return _is_free(middle + side)):
 			continue
 		var come: int = 0
@@ -147,6 +153,22 @@ func have_a_break() -> int:
 		if come > 1:
 			return come
 	return 0
+
+
+## By day anywhere. At night beside the furniture where the light is on, see NookLight.
+func _meeting_place(sides: Array[Vector2i]) -> Vector2i:
+	var nooks: Array[Rect2i] = _decor.nooks()
+	if _airport.is_day() or nooks.is_empty():
+		return _any_of(_open)
+	var nook: Vector2 = Rect2(nooks[_chance.randi() % nooks.size()]).get_center()
+	var best: Vector2i = _open[0]
+	var least: float = INF
+	for cell: Vector2i in _open:
+		var away: float = _middle(cell).distance_squared_to(nook)
+		if away < least and sides.all(func(side: Vector2i) -> bool: return _is_free(cell + side)):
+			least = away
+			best = cell
+	return best
 
 
 ## Whoever stands or walks where something was built now steps out where there is room.

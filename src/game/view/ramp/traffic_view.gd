@@ -27,6 +27,8 @@ const POOL: int = 40
 
 var _models: Dictionary[String, MultiMesh] = {}
 var _counts: Dictionary[String, int] = {}
+## Where each of them is already, so that whoever stands costs nothing.
+var _placed: Dictionary[String, PackedVector3Array] = {}
 var _table: RampTimetable
 ## The first trip that has not begun, and those that are under way.
 var _next: int = 0
@@ -40,6 +42,9 @@ func set_up() -> void:
 		nowhere.fill(Prop.HIDDEN)
 		_models[model] = Prop.many(self, model, nowhere)
 		_models[model].visible_instance_count = 0
+		var unknown: PackedVector3Array = PackedVector3Array()
+		unknown.resize(POOL)
+		_placed[model] = unknown
 
 
 func follow(table: RampTimetable) -> void:
@@ -79,12 +84,15 @@ func _put(model: String, at: Vector3, stretch: float = 1.0) -> void:
 	var place: int = _counts[model]
 	if place >= POOL:
 		return
+	_counts[model] = place + 1
+	if _placed[model][place] == at:
+		return
+	_placed[model][place] = at
 	var basis: Basis = Basis(Vector3.UP, at.z)
 	basis.x *= stretch
 	_models[model].set_instance_transform(
 		place, Transform3D(basis, Vector3(at.x, RampPlaces.LEVEL, at.y))
 	)
-	_counts[model] = place + 1
 
 
 func _put_bar(trip: RampTrip, now: float) -> void:

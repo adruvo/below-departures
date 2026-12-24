@@ -41,7 +41,7 @@
   },
   "weather": "snow",
   "islands": [
-    {"size": [6, 5], "things": [
+    {"size": [6, 5], "cosy": true, "things": [
       {"model": "alpine/rug", "at": [3, 3.2], "turn": 0, "size": 1.05, "flat": true},
       {"model": "alpine/tiled_stove", "at": [3, 1.2], "turn": 0},
       {"model": "alpine/fondue_table", "at": [3, 3.3], "turn": 0},

@@ -59,6 +59,8 @@ var _south_door: float = DOOR_AWAY
 var _pit: Vector2 = Vector2.ZERO
 var _court: Rect2 = Rect2()
 var _beats: int = 0
+## Frames until the lines are counted again: not in the one with the beat, which has enough to do.
+var _leads_in: int = 0
 
 
 func set_up(shown: ViewStage) -> void:
@@ -214,7 +216,7 @@ func beat(motions: PackedInt32Array) -> void:
 	_beats += 1
 	if _beats >= LEAD_EVERY:
 		_beats = 0
-		_lead()
+		_leads_in = 2
 
 
 func rebuild() -> void:
@@ -269,6 +271,9 @@ func _serve(source: int) -> void:
 func move(moment: ViewMoment) -> void:
 	if moment.seconds <= 0.0:
 		return
+	_leads_in -= 1
+	if _leads_in == 0:
+		_lead()
 	figures.pass_time(moment.seconds)
 	_book.pass_to(figures.clock)
 	for index: int in lines.size():

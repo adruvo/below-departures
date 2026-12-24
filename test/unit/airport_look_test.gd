@@ -187,3 +187,12 @@ func test_yards_have_room_for_everything_in_them() -> void:
 
 func _is_built(thing: Dictionary) -> bool:
 	return thing.has("until") or str(thing["model"]).begins_with("yards/")
+
+
+## Building happens at night: somewhere there is light and company.
+func test_every_airport_has_one_or_two_cosy_islands() -> void:
+	for id: String in GameConfig.AIRPORTS:
+		var cosy: Array = AirportLook.of(id).islands().filter(
+			func(island: Dictionary) -> bool: return island.has("cosy")
+		)
+		assert_int(cosy.size()).override_failure_message(id).is_between(1, 2)

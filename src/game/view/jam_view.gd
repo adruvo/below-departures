@@ -9,7 +9,6 @@ const ICON: float = 0.56
 const LETTERS: float = 0.42
 const READING_DISTANCE: float = 30.0
 const LARGEST: float = 2.6
-const LOOK_SECONDS: float = 0.5
 ## Plates that would touch are one. So much ground a plate covers in its own size, seen from above.
 const COVERS: Vector2 = Vector2(1.5, 1.05)
 ## The distance has to change by this much before plates part or meet again.
@@ -35,7 +34,7 @@ class Plate:
 
 var _airport: Airport
 var _plates: Dictionary[Vector2i, Plate] = {}
-var _until_look: float = 0.0
+var _turn: Turn = Turn.take()
 ## The distance for which the plates were put together.
 var _joined_at: float = -INF
 
@@ -58,9 +57,7 @@ func shown(floor: int, distance: float) -> Array[FloatingSign]:
 
 
 func follow(delta: float) -> void:
-	_until_look -= delta
-	if _until_look <= 0.0:
-		_until_look = LOOK_SECONDS
+	if _turn.is_due(delta):
 		refresh()
 
 

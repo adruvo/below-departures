@@ -405,7 +405,10 @@ with the update.
 - `LampView` hangs lamps with light cones over the pit, without wires, which looked like scratches.
   The pools of light are weak enough at night that a bag under a lamp keeps its color. Their light is no light of the engine: the lamps
   hang on a grid, so `pit_light.gdshaderinc` works out what the next one does to a surface. That is
-  cheaper and has no limit on their number.
+  cheaper and has no limit on their number. `NookLight` tells the same shader where the crew sits at night: the
+  islands of `DecorView.nooks()`, at most two.
+- A view that looks at the airport every now and then, and not once a frame, asks for a `Turn`. All of them come around
+  twice a second, each at another moment, so that no frame has to pay for several.
 - People (`src/game/view/people`) mean nothing to the rules, and nobody moves them frame by frame. A `Figure` stands
   or goes straight from one spot to another; when it set out, how far it goes and what it does are four numbers of its
   instance, and `people.gdshaderinc` does the walking, sitting, reading and sweeping by the clock of the crowd.

@@ -7,7 +7,6 @@ const HEIGHT: float = 1.5
 const PLATE: Vector2 = Vector2(0.9, 0.9)
 const ICON: float = 0.86
 const READING_DISTANCE: float = 30.0
-const LOOK_SECONDS: float = 0.5
 
 
 class Mark:
@@ -26,7 +25,7 @@ var is_wanted: bool = true
 
 var _airport: Airport
 var _marks: Dictionary[Vector2i, Mark] = {}
-var _until_look: float = 0.0
+var _turn: Turn = Turn.take()
 
 
 func set_up(airport: Airport) -> void:
@@ -46,13 +45,11 @@ func shown(floor: int) -> Array[FloatingSign]:
 
 
 func follow(delta: float) -> void:
-	_until_look -= delta
-	if _until_look <= 0.0:
+	if _turn.is_due(delta):
 		refresh()
 
 
 func refresh() -> void:
-	_until_look = LOOK_SECONDS
 	var found: Dictionary[Vector2i, bool] = {}
 	var cells: PackedInt32Array = _airport.sim.fault_cells()
 	for index: int in range(0, cells.size(), 2):
