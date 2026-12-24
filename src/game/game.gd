@@ -69,7 +69,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	view.floating.panels = ui().covered()
+	view.signs.panels = ui().covered()
 	view.advance(delta)
 	for module: GameModule in _modules:
 		module.advance(delta)

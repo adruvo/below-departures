@@ -48,6 +48,20 @@ var _columns: PackedFloat32Array
 var _next_owner: int = 1
 
 
+## The times of the planes and then of everything that serves them. Takes long, a thread does it.
+static func with_planes(
+	courses: Array[PlaneCourse],
+	columns: PackedFloat32Array,
+	road: RampRoad,
+	crossings: Array[Vector2],
+	fixed: float,
+	from: float,
+	trips: Array[RampTrip]
+) -> RampTimetable:
+	var planned: Array[PlaneCourse] = TaxiPlan.of(courses, fixed).courses
+	return of(planned, columns, road, from, trips, crossings)
+
+
 ## `kept` are trips that are under way and stay, `from` is when new ones may begin.
 static func of(
 	courses: Array[PlaneCourse],

@@ -207,13 +207,13 @@ asks: `can_...`. Those of today: `build(edit)`, `configure(cell, rule)`, `move_f
 `undo()`, `redo()`. New with incidents: `decide(incident, choice, target)`, for a telephone call, a person on shift and a page of a story. Which of them exist
 in a mode is asked of the ruleset (`not_here`), a screen hides the button when `ScenarioNow` says so and decides nothing itself.
 
-**A report of a problem** *(built, waits for its button)*. The game sends nothing by itself. `Save.make_report(airport.sim)` puts a folder together,
+**A report of a problem** (`HandIn`). The game sends nothing by itself. `Save.make_report(airport.sim)` puts a folder together,
 also when the airport has broken down or, without an argument, from the menu, and gives its path, `""` when the disk refused.
 `ProblemReport.show(folder)` opens it for the player, who sends it or does not. Inside are `about.txt` (`Build.text()`, rules, system,
 graphics card), the log of this game and of the one before, the profile, the airport that was played last with its morning,
-and every order of the open day. Names of folders and of the user are taken out. What the interface needs: a button "Report a problem" in the pause
-menu, in the settings and in the window of `Rescue.tell_about_bug`; and when `LastRun.ended_badly` is true, one quiet line in the main menu that
-offers the same. `Build.text()` belongs into a corner of the main menu.
+and every order of the open day. Names of folders and of the user are taken out. "Report a problem" stands in the
+pause menu, in the settings and in the window of `Rescue.tell_about_bug`; when `LastRun.ended_badly` is true the main menu has one more line
+that offers it, until it was pressed. `Build.text()` is in a corner of the main menu.
 
 ## Scenarios
 
@@ -358,10 +358,10 @@ with the update.
 - The ticks of a beat run half a beat early, with their snapshot; the buffers go out when the beat comes
   (`Pace.is_beat`). In a big airport both take milliseconds, and this way they fall into two frames. When
   frames are longer than half a beat, both happen in one.
-- What lives beside the machines (terminal, concourse, apron, crowd, crew, weather, works, trouble, tunnels,
-  cups) is a `ViewLayer`, one entry in the list of `AirportView`. A layer gets the `ViewStage` once (airport,
-  look, furniture, what is taken) and is then only told what happened: `move` with the `ViewMoment` of the
-  frame (one object, used again), `beat`, `handle` for an event, `rebuild`, `refresh_books`, `refresh_land`. A
+- Everything but the machine, its bags, the ground, the furniture and the light is a `ViewLayer`, one entry in the list of
+  `AirportView`: terminal, apron, people, weather, works, boards over the gates, ducts, joy and what speaks (`SpeakingSigns`). A layer gets the `ViewStage` once (airport,
+  look, camera, furniture, what is taken) and is then only told what happened: `move` with the `ViewMoment` of the
+  frame (one object, used again), `beat`, `handle` for an event, `rebuild`, `refresh_books`, `refresh_land`, `show_floor`, `step_aside`. A
   new view is a new layer in the list; it is not wired by hand and layers do not know each other.
 - Bags, trays and parts are MultiMesh instances. A bag's custom data is the way back to where it was
   at the last snapshot; `glide.gdshaderinc` moves along it with the global `step_share`, so the
@@ -527,7 +527,7 @@ with the update.
   the shade. Leaving out pixels costs time, so airports with one floor use shaders without it.
 - `SignView` shows the rules. Neighbours with the same rule share one sign, flights that have left
   are not on it. All signs that float over the machine (rules, queues, mishaps) are a `FloatingSign`.
-  `FloatingSigns` gives them their places once a frame: queues first, then mishaps, then rules. `SignLayout`
+  `SpeakingSigns` is the layer that holds them, `FloatingSigns` gives them their places once a frame: queues first, then mishaps, mistakes and rules. `SignLayout`
   moves one up on the screen until it covers no other, lies under no panel (`Shell.covered`) and is not cut
   by the edge of the picture; what finds no room comes back when the camera is closer. Under the pointer a sign
   says all its flights (`CursorLabel`), and `SignLine` leads from it to its machine.

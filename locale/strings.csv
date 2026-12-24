@@ -1314,3 +1314,7 @@ MENU_TO,To,Kam
 MENU_REMARK,Remark,Poznámka
 MENU_OPEN,{count} open,Otvorené {count}
 MENU_NEW,New,Nový
+PROBLEM_REPORT,Report a problem,Nahlásiť problém
+PROBLEM_READY,Everything is in this folder. The game has sent nothing.,Všetko je v tomto priečinku. Hra nič neodoslala.
+PROBLEM_FAILED,The folder could not be written,Priečinok sa nepodarilo zapísať
+MENU_STOPPED,Stopped,Spadla

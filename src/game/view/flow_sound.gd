@@ -70,14 +70,14 @@ func _closeness() -> float:
 
 
 func _follow_jam(delta: float, is_running: bool) -> void:
-	var count: int = _view.jams.shown_count() if is_running or _jam.is_jammed() else 0
+	var count: int = _view.signs.jams.shown_count() if is_running or _jam.is_jammed() else 0
 	if not _view.airport.is_day():
 		count = 0
 	var beat: float = 0.0
 	if Audio.desk.has_tones and Audio.music.chart != null:
 		beat = Audio.music.chart.pulse_seconds()
 	if _jam.advance(delta, count, beat):
-		Audio.play(&"jam_knock", _view.rig.seen_at(_view.jams.first_cell()), {}, _jam.level())
+		Audio.play(&"jam_knock", _view.rig.seen_at(_view.signs.jams.first_cell()), {}, _jam.level())
 	elif _jam.is_over() and is_running:
 		Audio.play(&"jam_over")
 

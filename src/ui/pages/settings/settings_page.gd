@@ -20,16 +20,19 @@ const QUALITIES: PackedStringArray = [
 const MACHINE_SOUNDS: PackedStringArray = ["SETTINGS_MACHINE_TONES", "SETTINGS_MACHINE_WORKSHOP"]
 const TABS: Array[StringName] = [&"sound", &"picture", &"game", &"controls"]
 
+var _report: Callable
 var _rows: SettingsRows
 var _tabs: Dictionary[StringName, Button] = {}
 var _keys: KeyTable
 var _open: StringName = TABS[0]
 
 
-static func create() -> SettingsPage:
+## `report` hands in a problem, with the open airport where there is one.
+static func create(report: Callable = HandIn.report) -> SettingsPage:
 	var page: SettingsPage = SettingsPage.new()
 	page.name = "SettingsPage"
 	page.width = WIDTH
+	page._report = report
 	page.process_mode = Node.PROCESS_MODE_ALWAYS
 	return page
 
@@ -106,6 +109,7 @@ func _build() -> void:
 		_tabs[id] = tab
 	body.add_theme_constant_override("separation", 0)
 	Ui.button(foot, "SETTINGS_RESET", &"RiskButton", _on_reset)
+	Ui.button(foot, "PROBLEM_REPORT", &"PlainButton", _report)
 	_push()
 	Ui.button(foot, "SETTINGS_DONE", &"GoButton", finish)
 	show_tab(_open)

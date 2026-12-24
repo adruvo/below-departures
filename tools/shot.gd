@@ -79,9 +79,8 @@ func _run() -> void:
 	_show_works(view)
 	view.paint_house(_options["livery"].to_int())
 	view.signs.is_wanted = _options["signs"] != "off"
-	view.faults.is_wanted = view.signs.is_wanted
 	view.ground.show_grid(_options["tool"] == "on")
-	view.decor.step_aside(_options["tool"] == "on")
+	view.step_aside(_options["tool"] == "on")
 	_aim(view)
 	var end: float = _end_of(airport)
 	while airport.is_day() and airport.now() < end - LEAD:
