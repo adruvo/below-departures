@@ -8,6 +8,7 @@ import math
 import bmesh
 from kit import MAT
 from mathutils import Matrix, Vector
+from shapes import loft, smooth
 
 
 def turned(m, center, profile, color, mat="paint", sides=16, flutes=0, depth=0.0, start=0.0, end=360.0):
@@ -175,3 +176,30 @@ def triangles(models):
         count = sum(len(face.verts) - 2 for face in model.mesh.faces)
         print(f"TRI {model.name}: {count}")
     return models
+
+
+def hose(m, points, sizes, color, mat="paint", sides=10, flat=1.0, closed=False, steps=3, caps=True):
+    """One smooth skin along a curve through `points`, with a radius for each of them. `flat` squeezes
+    it upright. A size of 0 closes an end in a tip."""
+    knots = [(*point, size) for point, size in zip(points, sizes)]
+    path = smooth(knots, steps, closed)
+    count = len(path)
+    rings, side = [], None
+    for index, (x, y, z, size) in enumerate(path):
+        before = path[index - 1] if index or closed else path[index]
+        after = path[(index + 1) % count] if index < count - 1 or closed else path[index]
+        way = (Vector(after[:3]) - Vector(before[:3])).normalized()
+        if side is None:
+            side = way.cross(Vector((0, 0, 1)))
+            if side.length < 0.01:
+                side = Vector((0, 1, 0))
+        side = (side - way * side.dot(way)).normalized()
+        up = side.cross(way)
+        size = max(size, 0.0004)
+        ring = []
+        for step in range(sides):
+            angle = math.tau * step / sides
+            away = side * math.cos(angle) * size + up * math.sin(angle) * size
+            ring.append((x + away.x, y + away.y, z + away.z * flat))
+        rings.append(ring)
+    loft(m, rings, color, mat, caps, closed)
