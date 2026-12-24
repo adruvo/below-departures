@@ -6,6 +6,8 @@ extends ViewLayer
 ## early and sit or stand around (`HallPeople`).
 
 const LEVEL: float = DayLight.LEVEL
+## Ticks of the airport from one look at the flights to the next.
+const LEAD_EVERY: int = 8
 const LOOKS: int = 6
 const CHILDREN: int = 3
 ## A football team, all in the same shirt.
@@ -62,6 +64,7 @@ var _south_door: float = DOOR_AWAY
 ## Size of the pit. Whoever is east or south of it stands at the level of the machine.
 var _pit: Vector2 = Vector2.ZERO
 var _court: Rect2 = Rect2()
+var _beats: int = 0
 
 
 func set_up(shown: ViewStage) -> void:
@@ -86,11 +89,11 @@ func set_up(shown: ViewStage) -> void:
 		_open_hall(look, source, stairs, ropes)
 	Prop.many(self, "people/stairs_down", stairs, look.color("desk"))
 	Prop.many(self, "people/rope", ropes, look.color("desk"))
-	_invite(look, concourse)
+	_invite(concourse)
 
 
 ## Everybody who is early, in all the halls there are.
-func _invite(look: AirportLook, concourse: float) -> void:
+func _invite(concourse: float) -> void:
 	var size: Vector2i = _airport.size
 	var upstairs: Rect2i = Rect2i(-int(DOOR_AWAY), 1, int(DOOR_AWAY) - DESK_ROOM, size.y - 1)
 	var standing: Array[int] = [maxi(STROLLERS, int(_pit.y * STROLLERS_PER_FIELD))]
@@ -104,7 +107,7 @@ func _invite(look: AirportLook, concourse: float) -> void:
 	if _court.has_area():
 		var things: Array[Rect2] = []
 		var seats: Array[HallPlace] = []
-		for thing: Dictionary in look.things_in_court():
+		for thing: Dictionary in CourtView.things_now(stage):
 			things.append(SceneryView.area_of(thing, 0.0))
 			seats.append_array(Seats.of(str(thing["model"]), SceneryView.place_of(thing, 0.0)))
 		var garden: Rect2i = Rect2i(_court.grow(-1.0))
@@ -212,7 +215,10 @@ func beat(motions: PackedInt32Array) -> void:
 		for source: int in _airport.source_count():
 			if _airport.source_cell(source) == cell:
 				_serve(source)
-	_lead()
+	_beats += 1
+	if _beats >= LEAD_EVERY:
+		_beats = 0
+		_lead()
 
 
 func rebuild() -> void:

@@ -127,7 +127,7 @@ void figure(inout vec3 at, inout vec3 normal, int limb, vec4 told, float size, f
 			if (pose == CARRY || sits || pose == SWEEP || pose == MEND) {
 				arm += limb == ARM_B ? busy : -busy;
 			} else if (limb == ARM_A && has_case) {
-				arm = -0.35 * stir;
+				arm = -CASE_ARM;
 			} else {
 				arm = 0.55 * stir * swing(walked / STRIDE + (limb == ARM_A ? 0.0 : 0.5)).x;
 			}
@@ -152,7 +152,7 @@ void figure(inout vec3 at, inout vec3 normal, int limb, vec4 told, float size, f
 				at.xz += vec2(0.44, -0.3);
 				at.y -= part * 0.5;
 			} else {
-				at.x += (at.y * 0.4 - 0.16) * stir;
+				at.x += (at.y * 0.4 - 0.14) * stir;
 			}
 		} else if (limb == HELD && pose != CARRY) {
 			bend(at, normal, vec2(0.0, SHOULDER), limb == HELD && sip > 0.0 ? sip - 0.95 : busy * 0.4);

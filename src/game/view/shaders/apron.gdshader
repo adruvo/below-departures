@@ -15,7 +15,7 @@ uniform vec4 road = vec4(-1.0, -13.3, 40.0, -1.1);
 uniform float road_corner = 2.4;
 const float ROAD_HALF = 0.95;
 // What a puddle shows of the sky.
-const vec3 PUDDLE_SKY = vec3(0.16, 0.21, 0.26);
+const vec3 PUDDLE_SKY = vec3(0.075, 0.095, 0.115);
 // West edge of the concrete and south wall of the terminal.
 uniform vec2 terminal = vec2(-14.0, 0.0);
 uniform float east = 44.0;
@@ -228,10 +228,12 @@ void fragment() {
 		}
 		concrete = mix(concrete, cover_color, smoothstep(1.02 - cover, 1.16 - cover, drift + 0.25 * joint));
 		// Rain stands where the plates sank: a sharp shore, the sky in the middle, damp ground around it.
-		float depth = noise(spot * 0.6 + 3.0) * 0.8 + noise(spot * 1.9) * 0.2 + 0.05 * joint + 0.42 * wet - 1.0;
-		float puddle = smoothstep(0.03, 0.05, depth) * step(0.01, wet);
-		concrete *= 1.0 - 0.15 * wet - 0.3 * smoothstep(-0.08, 0.03, depth) * step(0.01, wet);
-		concrete = mix(concrete, PUDDLE_SKY * (0.75 + 0.5 * smoothstep(0.03, 0.2, depth)), puddle * 0.6);
+		// Rain stays where a slab has sunk: long and flat along its joints, damp far around, no hard shore.
+		float depth = noise(spot * vec2(0.24, 0.62) + 3.0) * 0.78 + noise(spot * vec2(0.9, 2.1)) * 0.22;
+		depth += 0.07 * joint + 0.36 * wet - 1.0;
+		float puddle = smoothstep(0.02, 0.12, depth) * step(0.01, wet);
+		concrete *= 1.0 - 0.15 * wet - 0.34 * smoothstep(-0.16, 0.05, depth) * step(0.01, wet);
+		concrete = mix(concrete, PUDDLE_SKY, puddle * 0.7);
 		rough = mix(rough - 0.35 * wet, 0.04, puddle);
 		vec3 land = mix(land_low, land_high, cloud);
 		land *= mix(0.95, 0.65, step(0.01, mown)) + mix(0.1, 0.6, step(0.01, mown)) * noise(spot * 26.0);

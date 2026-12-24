@@ -81,7 +81,9 @@ States on a bag. Every signal colour has one meaning:
 
 The flow is the brightest thing in every picture. The global `overview` runs from 0 (camera nearer than
 24 fields) to 1 (62 and more, `AirportView`). With it bags grow a little wider and higher, the lids shine
-in the color of their flight, and floor, machines and furniture keep 70% of their light.
+in the color of their flight, and floor, machines and furniture keep 60% of their light.
+What is white among them (rails, frames, lines on the floor) keeps only 60% of that: from afar white belongs to signs
+and to the tags on bags. Near by, a patch of sun makes steel brighter only up to half of a white tag (`MODEST`).
 
 Red belongs to the bag that will really miss its plane: the simulation compares the way to the gate on
 the quickest belt with the time left (`FLAG_LATE` in `native/sim/src/snapshot.rs`). Its neighbours on the same
@@ -366,8 +368,11 @@ What the floor asks must be read on the first evening, before anything is built.
   `slab_low` and `slab_high` of a look are chosen from pictures, not from the color card. Plates of 3 fields differ in
   age, a few were poured in halves. The road is patched asphalt with white lines and lies exactly where vehicles drive
   (`RampRoad` gives the shader its place). Rubber on the way to every stand, yellow for planes, red for keep out.
-- Where it rains (`wet`), puddles have a sharp shore and the color of the sky; soft dark spots look like shadows of
-  clouds. The masts come on while the sun goes down, so dusk has warm pools of light before the night has them.
+- Where it rains (`wet`), a few puddles lie long and flat along the slabs, dark, with the sky and the lamps in them.
+  Pale ones with a hard shore look like stains. The masts come on while the sun goes down, so dusk has warm pools of light before the night has them.
+- No stand looks like the next one: a bench with a break, a broom, tools, a chat beside boxes, goods of the place, or
+  nothing. Loaders wait at different angles, every third stand has no power unit.
+- Paper flies only for a flight that left with every bag: 26 pieces, two seconds, one gate at a time.
 - The number of a stand is painted beside its booth, 1.2 fields high, white, readable from the usual distance.
 
 ### The departures halls (src/game/view/people, art/blender/people.py)
@@ -378,6 +383,8 @@ What the floor asks must be read on the first evening, before anything is built.
   gates behind them. Low, so that nothing hides the machine: no walls or arches at the edge of the pit.
 - A band in the color of the house runs around the floor (`hall_band` in `apron.gdshader`), the carpets are the same
   color mixed with the floor. Cafe, ropes and rails of the stairs take it too.
+- Players come close and take pictures: hair goes into the head without a gap, in six cuts, and the grip of a case is
+  where the hand is (`CASE_ARM` in `walk.gdshaderinc`).
 
 ### Landmarks (content/looks, group `works`)
 
@@ -413,7 +420,9 @@ vehicles and gear and the kerb around the hall. Bags, flights, warnings and the 
 A late airport must not be a small machine on a huge floor. The halls of Costa Mirage, Fogmoor, Dune Gate and
 Aurora North go around a yard in the open: a garden by the sea, a moor, an oasis, a snow field. It is there
 from the first day, half empty, and its landmarks come one after the other, so late money is seen from the
-play camera. The yard is one step lower, has the ground of its landscape and no lamps of the hall, and
+play camera. Until then its plot is used: a dig, a camp fire with camels and beds of young palms at Dune Gate, a snow
+fort, an igloo and a hole for fishing at Aurora. Paths lead along it, stalls and an ice rink stay for good.
+The yard is one step lower, has the ground of its landscape and no lamps of the hall, and
 nothing in it looks like a part. Meridian has no yard: it is the one hall that fills up with machine.
 
 ### What is in the way

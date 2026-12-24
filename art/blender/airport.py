@@ -472,7 +472,7 @@ def bin():
 def worker(name, jacket, vest, skin, helmet):
     """Everybody below wears a vest and a helmet."""
     m = Model(name)
-    person(m, 0, 0, 0, jacket, "2c3340", skin, helmet, vest)
+    person(m, 0, 0, 0, jacket, "2c3340", skin, helmet, vest, "helmet")
     m.limb = LIMBS["head"]
     m.ball((0.0, 0, 0.77), (0.26, 0.25, 0.2), helmet, "shell", 14)
     m.box((0.09, 0, 0.75), (0.14, 0.2, 0.02), helmet, "shell", 0.008)
@@ -577,13 +577,21 @@ def desk():
     return m
 
 
-def passenger(name, jacket, trousers, hair, skin, case):
+STYLES = ("short", "bob", "short", "bun", "cap", "long")
+
+
+def passenger(name, jacket, trousers, hair, skin, case, style="short"):
     m = Model(name)
-    person(m, 0, 0, 0, jacket, trousers, skin, hair)
+    person(m, 0, 0, 0, jacket, trousers, skin, hair, style=style)
     if case:
+        # The grip is where the hand of an arm is that points back (CASE_ARM in walk.gdshaderinc).
         m.limb = LIMBS["case"]
-        m.box((-0.05, -0.32, 0.2), (0.16, 0.26, 0.34), case, "shell", 0.04)
-        m.tube((-0.05, -0.32, 0.37), (-0.02, -0.28, 0.52), 0.012, STEEL, "metal", 5)
+        m.box((-0.17, -0.235, 0.155), (0.15, 0.24, 0.25), case, "shell", 0.035)
+        m.box((-0.092, -0.235, 0.155), (0.012, 0.03, 0.22), GRAPHITE, "paint", 0)
+        for side in (-0.045, 0.045):
+            m.tube((-0.16, -0.205 + side, 0.27), (-0.105, -0.19 + side, 0.338), 0.008, STEEL, "metal", 5)
+            m.ball((-0.2, -0.235 + side * 2, 0.025), (0.05, 0.03, 0.05), DARK, "rubber", 6)
+        m.tube((-0.105, -0.25, 0.338), (-0.105, -0.13, 0.338), 0.014, GRAPHITE, "paint", 6)
         m.limb = 0
     return m
 
@@ -756,11 +764,11 @@ def windsock():
 def models():
     skins = ("e0b088", "8d5a3b", "f0c8a0", "b67c50")
     looks = (("e5484d", "2c3340", "2b1c14", "2f8fe0"), ("2fa36b", "6b5b45", "151210", YELLOW), ("f0e9da", "31456b", "c98b3a", "e5484d"),
-             ("8b5cf6", "22252b", "7a7f87", None), ("f2b705", "3b4a63", "4a2f22", "2fa36b"), ("31456b", "8a7c66", "d9c08a", "f0742b"))
+             ("8b5cf6", "22252b", "7a7f87", "e0557a"), ("f2b705", "3b4a63", "4a2f22", "2fa36b"), ("31456b", "8a7c66", "d9c08a", "f0742b"))
     for index, (jacket, trousers, hair, case) in enumerate(looks):
-        yield passenger(f"passenger_{index}", jacket, trousers, hair, skins[index % 4], case)
+        yield passenger(f"passenger_{index}", jacket, trousers, hair, skins[index % 4], case, STYLES[index])
     loadmaster = Model("loadmaster")
-    person(loadmaster, 0, 0, 0, "f0742b", vest="ffe14d", hair="ffe14d")
+    person(loadmaster, 0, 0, 0, "f0742b", vest="ffe14d", hair="ffe14d", style="helmet")
     yield loadmaster
     yield tree("tree_fir", ((0.5, 0.75, 1.0), (1.05, 0.6, 0.9), (1.6, 0.42, 0.9)), "3f7a52")
     for index, (jacket, vest, helmet) in enumerate((("31456b", "ffe14d", YELLOW), ("3f4a57", "f0742b", WHITE), ("31456b", "ffe14d", "2f8fe0"))):

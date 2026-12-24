@@ -4,10 +4,12 @@ A bag comes in at x = -0.5 and leaves at x = 0.5. Longer parts go on along x, wi
 right (-y). The names are the ones `sim::models` hands to the view.
 """
 
+import math
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
+import bmesh  # noqa: E402
 import ducts  # noqa: E402
 import express  # noqa: E402
 import gates  # noqa: E402
@@ -229,7 +231,43 @@ def scanner():
     return m
 
 
-def person(m, x, y, turn, jacket, trousers="2c3340", skin="d9a066", hair="4a2f22", vest=None):
+def hair_on(m, color, style):
+    """Hair with a line of its own: high over the forehead, low in the neck. Its rim goes into the head, so that
+    no gap shows between the two, however near somebody looks."""
+    if style == "helmet":
+        m.ball((0, 0, 0.725), (0.232, 0.232, 0.2), color, "paint", 12)
+        m.tube((0.012, 0, 0.722), (0.012, 0, 0.734), 0.128, color, "paint", 14)
+        return
+    count = 14
+    low = -42 if style in ("long", "bob") else -30
+    part = bmesh.new()
+    rings = []
+    for share, reach in ((0.0, 0.092), (0.0, 0.112), (0.3, 0.116), (0.65, 0.114), (0.9, 0.111)):
+        ring = []
+        for step in range(count):
+            angle = math.tau * step / count
+            edge = (30 + low) / 2 + (30 - low) / 2 * math.cos(angle)
+            up = math.radians(edge + (90 - edge) * share)
+            ring.append(part.verts.new((math.cos(angle) * math.cos(up) * reach - 0.004, math.sin(angle) * math.cos(up) * reach, 0.7 + math.sin(up) * reach * 1.04)))
+        rings.append(ring)
+    for under, over in zip(rings, rings[1:]):
+        for step in range(count):
+            following = (step + 1) % count
+            part.faces.new((under[step], under[following], over[following], over[step]))
+    part.faces.new(rings[-1])
+    m._add(part, color, "cloth")
+    if style == "bun":
+        m.ball((-0.1, 0, 0.775), (0.1, 0.1, 0.1), color, "cloth", 8)
+    elif style == "long":
+        m.box((-0.082, 0, 0.6), (0.07, 0.17, 0.2), color, "cloth", 0.03, 2)
+    elif style == "bob":
+        for side in (-1, 1):
+            m.box((-0.02, side * 0.098, 0.665), (0.11, 0.035, 0.12), color, "cloth", 0.015)
+    elif style == "cap":
+        m.box((0.115, 0, 0.752), (0.1, 0.14, 0.016), color, "cloth", 0.006)
+
+
+def person(m, x, y, turn, jacket, trousers="2c3340", skin="d9a066", hair="4a2f22", vest=None, style="short"):
     """A small round figure, as tall as one and a half tiles would make a toy."""
     m.at(x, y, 0, turn)
     for side, leg in ((-0.055, "leg_a"), (0.055, "leg_b")):
@@ -249,7 +287,7 @@ def person(m, x, y, turn, jacket, trousers="2c3340", skin="d9a066", hair="4a2f22
         m.ball((0.065, side * 1.08, 0.32), (0.07, 0.07, 0.07), skin, "cloth", 7)
     m.limb = LIMBS["head"]
     m.ball((0, 0, 0.7), (0.2, 0.2, 0.21), skin, "cloth", 11)
-    m.ball((-0.015, 0, 0.735), (0.212, 0.212, 0.18), hair, "cloth", 11)
+    hair_on(m, hair, style)
     m.limb = 0
     m.at()
 

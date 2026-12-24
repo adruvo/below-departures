@@ -16,7 +16,7 @@
   "board": "4a2f1d",
   "letters": "fff3dc",
   "floor": {
-    "pattern": 1, "low": "565c64", "high": "7a7f84", "bare_low": "6b5240", "bare_high": "8e6f55",
+    "pattern": 1, "low": "5d5d5e", "high": "88837b", "bare_low": "6b5240", "bare_high": "8e6f55",
     "gloss": 0.35, "emblem": 23, "emblem_color": "d9eef7",
     "inlay": 3, "inlay_color": "7f5253", "inlay_second": "d8d2c4", "inlay_ink": 0.8, "bay": 0.1,
     "lane_color": "56675d", "lane_ink": 0.6, "lane_length": 6.5, "lane_letters": "f3ead6"
@@ -33,11 +33,11 @@
   },
   "light": {
     "noon": "eaf3ff", "low": "ffc7a6", "strength": 1.3, "shade": 0.72,
-    "lamp": "ffd39c", "pool": [2.2, 2.0], "fill": [1.1, 0.85]
+    "lamp": "ffc684", "pool": [2.6, 2.6], "fill": [1.1, 0.85]
   },
   "roof": {
-    "windows": "dormers", "size": [24, 24], "shade": "dce7ff", "dim": 0.7, "window": "ffe6c0", "sun": 3.0,
-    "bags": 1.42, "bags_in_sun": 0.12, "lamps": 0.35, "contact": 0.5
+    "windows": "dormers", "size": [24, 24], "shade": "ece6ea", "dim": 0.7, "window": "ffdfae", "sun": 3.0,
+    "bags": 1.42, "bags_in_sun": 0.12, "lamps": 0.7, "contact": 0.5
   },
   "weather": "snow",
   "islands": [

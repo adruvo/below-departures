@@ -9,16 +9,19 @@ const DOOR_SPEED: float = 1.4
 ## A fence around a gate to come: along its line, and down both sides.
 const FENCE_LINE: float = -5.2
 const FENCE: PackedFloat32Array = [-2.0, 0.0, 2.0]
-## Always there once the gate is built.
+const POWER_UNIT: String = "ramp/power_unit"
+## Always there once the gate is built. Every third stand has no power unit.
 const GEAR: Dictionary[String, Vector4] = {
-	"loader": Vector4(-1.5, -5.0, RampPlaces.LOADER_TURN, 1.0),
-	"loadmaster": Vector4(-2.3, -4.6, 20.0, 1.0),
-	"ramp/power_unit": Vector4(-1.75, -2.5, 55.0, 1.0),
+	POWER_UNIT: Vector4(-1.4, -2.5, 15.0, 1.0),
 	"ramp/booth": Vector4(1.55, -2.3, 0.0, 1.0),
 }
 ## Seconds after a plane stands until the stairs are there, and before the push back that they go.
 const STAIRS_COME: Vector2 = Vector2(0.5, 1.7)
 const STAIRS_GO: Vector2 = Vector2(1.9, 0.7)
+## Where a loader waits for the next plane, from its place at the door: x, z and degrees.
+const LOADER_RESTS: Array[Vector3] = [
+	Vector3(0.45, 0.6, 16.0), Vector3(-0.1, 0.1, 34.0), Vector3(0.3, 0.75, 2.0)
+]
 const BLOCKS_AFTER: float = 0.8
 ## The number painted on the ground, read from far away.
 const NUMBER_SIZE: float = 1.2
@@ -32,6 +35,9 @@ var _doors: Array[MeshInstance3D] = []
 var _gear: Array[Node3D] = []
 var _fences: Array[Node3D] = []
 var _stairs: MultiMesh
+var _loaders: MultiMesh
+var _columns: PackedFloat32Array = PackedFloat32Array()
+var _built: PackedByteArray = PackedByteArray()
 var _blocks: MultiMesh
 var _cones: MultiMesh
 var _marshallers: MultiMesh
@@ -46,6 +52,7 @@ func set_up(airport: Airport) -> void:
 	for stand: int in stands:
 		_build(stand, airport.chute_cell(stand), airport.size.x)
 	_stairs = _hidden("stairs", stands)
+	_loaders = _hidden("loader", stands)
 	_blocks = _hidden("ramp/blocks", stands)
 	_cones = _hidden("cone", stands * RampPlaces.CONES.size())
 	_marshallers = _hidden("ramp/marshaller", stands)
@@ -56,7 +63,12 @@ func set_up(airport: Airport) -> void:
 
 ## A gate that nobody has paid for yet is a place behind a fence.
 func show_built(built: PackedByteArray) -> void:
+	if built == _built:
+		return
+	_built = built.duplicate()
+	_shown.fill(-1.0)
 	for stand: int in built.size():
+		_dock_loader(stand, 0.0)
 		_gear[stand].visible = built[stand] == 1
 		_fences[stand].visible = built[stand] == 0
 
@@ -84,6 +96,7 @@ func serve(stand: int, course: PlaneCourse, path: GatePath, now: float) -> void:
 		return
 	_shown[stand] = shown
 	_stairs.set_instance_transform(stand, path.stairs(course.column, docked))
+	_dock_loader(stand, docked)
 	var small: Basis = Basis.from_scale(Vector3.ONE * maxf(blocked, 0.001))
 	var here: Vector3 = Vector3(course.column, 0.0, 0.0)
 	_blocks.set_instance_transform(stand, Transform3D(small, here + RampPlaces.WHEEL_BLOCKS))
@@ -100,6 +113,18 @@ func clear() -> void:
 	for things: MultiMesh in [_stairs, _blocks, _cones, _marshallers]:
 		for index: int in things.instance_count:
 			things.set_instance_transform(index, Prop.HIDDEN)
+	for stand: int in _built.size():
+		_dock_loader(stand, 0.0)
+
+
+## It rolls to the cargo door with the stairs, and back when they go.
+func _dock_loader(stand: int, docked: float) -> void:
+	if _built[stand] == 0:
+		_loaders.set_instance_transform(stand, Prop.HIDDEN)
+		return
+	var away: Vector3 = LOADER_RESTS[stand % LOADER_RESTS.size()] * (1.0 - docked)
+	var at: Vector3 = RampPlaces.LOADER + Vector3(_columns[stand] + away.x, 0.0, away.y)
+	_loaders.set_instance_transform(stand, Prop.turned(at, RampPlaces.LOADER_TURN + away.z))
 
 
 ## He walks out, holds up his lights until the plane stands, and walks back.
@@ -129,6 +154,7 @@ func _marshal(stand: int, course: PlaneCourse, now: float) -> void:
 
 func _build(stand: int, cell: Vector2i, width: float) -> void:
 	var x: float = RampPlaces.column(cell)
+	_columns.append(x)
 	var door: MeshInstance3D = MeshInstance3D.new()
 	door.mesh = ModelLibrary.mesh(ModelLibrary.MACHINES, "chute_door")
 	door.material_override = Materials.prop()
@@ -149,6 +175,8 @@ func _build(stand: int, cell: Vector2i, width: float) -> void:
 	ground.rotation_degrees.x = -90.0
 	for model: String in GEAR:
 		var at: Vector4 = GEAR[model]
+		if model == POWER_UNIT and stand % 3 == 1:
+			continue
 		Prop.single(gear, model, Vector3(x + at.x, RampPlaces.LEVEL, at.y), at.z)
 	var fence: Node3D = Node3D.new()
 	add_child(fence)

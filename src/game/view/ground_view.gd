@@ -55,9 +55,6 @@ func set_up(airport: Airport, look: AirportLook) -> void:
 	var outskirts: OutskirtsView = OutskirtsView.new()
 	add_child(outskirts)
 	outskirts.set_up(look, block, -DEPTH)
-	var yard_view: CourtView = CourtView.new()
-	add_child(yard_view)
-	yard_view.set_up(airport.court(), look, -DEPTH)
 	if airport.floors > 1:
 		_deck = DeckView.new()
 		add_child(_deck)

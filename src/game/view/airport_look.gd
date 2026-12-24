@@ -55,6 +55,18 @@ func night_and_noon(key: String, group: String) -> Vector2:
 	return Vector2(night, noon)
 
 
+## Rows of up to four numbers, as a shader wants them. None when the look has nothing of this name.
+func rows(key: String, group: String) -> PackedVector4Array:
+	var found: PackedVector4Array = PackedVector4Array()
+	var values: Dictionary = _group(group)
+	for row: Array in Fields.list(values, key) if values.has(key) else []:
+		var four: Vector4 = Vector4.ZERO
+		for index: int in row.size():
+			four[index] = float(str(row[index]))
+		found.append(four)
+	return found
+
+
 ## Hands all values of a group to a shader that has uniforms of the same names.
 func dress(material: ShaderMaterial, group: String) -> void:
 	var values: Dictionary = _group(group)

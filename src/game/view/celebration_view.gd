@@ -4,8 +4,10 @@ extends Node3D
 ## apron when an airport reaches its goal. The camera never moves for it.
 
 const POPS: int = 4
-const PAPERS: int = 90
-const PAPER_SECONDS: float = 3.2
+const PAPERS: int = 26
+const PAPER_SECONDS: float = 2.0
+## Seconds between two gates that are happy. Planes that leave together share one.
+const APART: float = 12.0
 const GATE_AT: Vector3 = Vector3(0.5, DayLight.LEVEL + 0.4, -0.6)
 const ROCKETS: int = 5
 const SPARKS: int = 140
@@ -26,6 +28,7 @@ var _next_pop: int = 0
 var _next_rocket: int = 0
 var _show_left: float = 0.0
 var _until_rocket: float = 0.0
+var _until_pop: float = 0.0
 
 
 func set_up(airport: Airport) -> void:
@@ -36,8 +39,16 @@ func set_up(airport: Airport) -> void:
 		_rockets.append(_add(_sparks(), SPARKS, SPARK_SECONDS, Vector2(0.15, 0.15), 1.7))
 
 
-## A plane left and nothing of it stayed behind.
+## A plane left and nothing of it stayed behind. A joy that comes every few seconds is litter, so
+## there is time between two of them.
 func wave_off(stand: int, flight: int) -> void:
+	if _until_pop > 0.0:
+		return
+	_until_pop = APART
+	_pop(stand, flight)
+
+
+func _pop(stand: int, flight: int) -> void:
 	var gate: Vector2i = _airport.chute_cell(stand)
 	_fire(_pops[_next_pop], Vector3(gate.x, 0.0, gate.y) + GATE_AT, _airport.flight_color(flight))
 	_next_pop = (_next_pop + 1) % POPS
@@ -48,7 +59,15 @@ func show_goal() -> void:
 	_show_left = SHOW_SECONDS
 	_until_rocket = 0.0
 	for stand: int in _airport.stand_count():
-		wave_off(stand, stand % _airport.flight_defs.size())
+		_pop(stand, stand % _airport.flight_defs.size())
+
+
+## Nothing in the air any more, as after a jump in time.
+func clear() -> void:
+	_show_left = 0.0
+	for burst: GPUParticles3D in _pops + _rockets:
+		burst.restart()
+		burst.emitting = false
 
 
 func is_showing() -> bool:
@@ -58,6 +77,7 @@ func is_showing() -> bool:
 ## `delta` in real seconds: the show goes on while the airport sleeps. `window` is what the player
 ## sees of the ground: the fireworks come to the camera, the camera does not go to them.
 func move(delta: float, window: Rect2) -> void:
+	_until_pop = maxf(_until_pop - delta, 0.0)
 	if _show_left <= 0.0:
 		return
 	_show_left -= delta

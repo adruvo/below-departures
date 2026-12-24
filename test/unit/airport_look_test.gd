@@ -160,3 +160,30 @@ func _looks() -> PackedStringArray:
 	for file: String in DirAccess.get_files_at(ContentFiles.ROOT.path_join("looks")):
 		ids.append(file.get_basename())
 	return ids
+
+
+## Snow and sand lie against whatever stands there, and plants grow into each other.
+func test_yards_have_room_for_everything_in_them() -> void:
+	for id: String in GameConfig.AIRPORTS:
+		var look: AirportLook = AirportLook.of(id)
+		var works: PackedStringArray = PackedStringArray(look.works())
+		for thing: Dictionary in look.things_in_court():
+			if thing.has("until"):
+				assert_array(Array(works)).contains([str(thing["until"])])
+		var before: Array = CourtView.things_beside(look, PackedStringArray()).filter(_is_built)
+		for first: int in before.size():
+			for second: int in range(first + 1, before.size()):
+				var one: Dictionary = before[first]
+				var other: Dictionary = before[second]
+				var meets: bool = CourtView.ground_of(one).intersects(CourtView.ground_of(other))
+				(
+					assert_bool(meets)
+					. override_failure_message("%s: %s meets %s" % [id, one, other])
+					. is_false()
+				)
+		for thing: Dictionary in CourtView.things_beside(look, works):
+			assert_bool(thing.has("until")).is_false()
+
+
+func _is_built(thing: Dictionary) -> bool:
+	return thing.has("until") or str(thing["model"]).begins_with("yards/")

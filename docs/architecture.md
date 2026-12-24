@@ -148,7 +148,9 @@ in a thread of its own.
   stands, and where there is a roof.
 - `CourtView` is the yard some halls go around (`court` in the content of the airport: fields that are never
   for sale). It has a ground of its own one step lower, things that stand there from the first day
-  (`court_things` in the look), guests who stroll, and room for the landmarks. `LandForSaleView` fences the
+  (`court_things` in the look), guests who stroll, and room for the landmarks. A thing with `until` fills the
+  plot of a landmark and goes when that one is built, like everything else on its ground. `court.gdshader` lays paths and
+  small squares (`ways`, `plazas`) on the ground of the country (`land.gdshaderinc`). `LandForSaleView` fences the
   land that can still be bought, writes its price on it and stacks leftovers along its rim.
 - `SolidsView` puts pillars and the blocks of ground that were never dug away. A block gets the walls of
   the airport on every side that is seen.
@@ -181,6 +183,9 @@ in a thread of its own.
     ground goes back exactly as fast as its owner goes forward.
   - `RampPlaces` says where everything belongs on a stand, `StandsView` puts it there, `TrafficView` and
     `LoaderRides` fill the MultiMeshes of vehicles and bags.
+  - `StandLife` is the corner beside every gate and the two who work there. `nook_of` gives each stand one of six
+    corners, never the same as its neighbor. The loadmaster is a `Figure`: he goes to the loader before a plane
+    comes, waves when it leaves with every bag, and goes back to his coffee.
 - `WorksView` shows what `SimWorld.has_work` says was bought. `works` in the look has a list of things for
   every id, in the format of the scenery, with two more keys: `glow` hangs a lamp over the thing for the
   night, `instead_of` names the work whose place it takes (the stages of the dome). A new one rises out of
@@ -317,4 +322,4 @@ Everything in `assets/models` comes from `art/blender`, run by Blender without a
 `machines`, `gates`, `tower`, `express`, `harbour_lift`, `ducts`; bags: `bags`. Airports, one file each:
 `ramp` (vehicles and gear on every apron), `airport` (Puddleton), `alpine`, `costa`, `harbour`, `fogmoor`, `dune`, `aurora`, `meridian`, with `yard` for
 the furniture of all halls and `lighthouse` for the coasts. What only stands around has files of its own:
-`aurora_hall` (pit) and `aurora_front` (departures hall), `meridian_hall` and `meridian_south` (concourse, taxis).
+`people` (what they carry and use, children, a dog), `yards` (Dune Gate and Aurora), `aurora_hall` (pit) and `aurora_front` (departures hall), `meridian_hall` and `meridian_south` (concourse, taxis).

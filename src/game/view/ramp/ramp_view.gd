@@ -25,6 +25,8 @@ var _paths: Dictionary[String, GatePath] = {}
 var _planned: int = 0
 var _look_at: float = 0.0
 var _open: PackedByteArray = PackedByteArray()
+## 1 where a plane is, comes or has just left.
+var _busy: PackedByteArray = PackedByteArray()
 var _road: RampRoad
 var _columns: PackedFloat32Array = PackedFloat32Array()
 var _table: RampTimetable
@@ -34,6 +36,7 @@ var _vehicles: TrafficView = TrafficView.new()
 var _stands: StandsView = StandsView.new()
 var _people: RampPeople = RampPeople.new()
 var _rides: LoaderRides = LoaderRides.new()
+var _life: StandLife = StandLife.new()
 
 
 func set_up(stage: ViewStage) -> void:
@@ -43,9 +46,11 @@ func set_up(stage: ViewStage) -> void:
 		_columns.append(RampPlaces.column(_airport.chute_cell(stand)))
 		last = maxf(last, _columns[-1])
 	_open.resize(_airport.stand_count())
-	for part: Node3D in [_stands, _vehicles, _people, _rides]:
+	_busy.resize(_airport.stand_count())
+	for part: Node3D in [_stands, _vehicles, _people, _rides, _life]:
 		add_child(part)
 	_stands.set_up(_airport)
+	_life.set_up(stage)
 	Prop.single(self, "ramp/garage", RampPlaces.GARAGE)
 	_road = RampRoad.around(last)
 	_vehicles.set_up()
@@ -56,7 +61,9 @@ func set_up(stage: ViewStage) -> void:
 
 
 func refresh_books() -> void:
-	_stands.show_built(_airport.sim.built_stands())
+	var built: PackedByteArray = _airport.sim.built_stands()
+	_stands.show_built(built)
+	_life.show_built(built)
 
 
 func handle(event: Dictionary) -> void:
@@ -93,6 +100,7 @@ func move(moment: ViewMoment) -> void:
 	_take_table()
 	_vehicles.show_time(_clock)
 	_rides.move(moment.seconds)
+	_life.pass_time(moment.seconds)
 
 
 func _start_day() -> void:
@@ -219,12 +227,15 @@ func _serve(seconds: float) -> void:
 	for stand: int in _open.size():
 		_stands.move_door(stand, _open[stand] == 1, seconds)
 		_people.hide_line(stand)
+		_busy[stand] = 0
 	for course: PlaneCourse in _near:
 		if (
 			_clock < course.parked_from() - StandsView.MARSHAL_FROM - 1.0
-			or _clock > course.push + 1.0
+			or _clock > course.push + StandLife.LATE
 		):
 			continue
+		_busy[course.stand] = 1
+		_life.serve(course, _boardings[course.flight].share >= 1.0, _clock)
 		var path: GatePath = _path_to(course.model)
 		_stands.serve(course.stand, course, path, _clock)
 		if not course.is_parked(_clock):
@@ -235,6 +246,9 @@ func _serve(seconds: float) -> void:
 		var walks: bool = boarding.is_arriving(_clock) or boarding.front > before + 0.0001
 		_people.show_line(course.stand, boarding, path, _clock, walks, seconds)
 	_people.send()
+	for stand: int in _busy.size():
+		if _busy[stand] == 0:
+			_life.rest(stand)
 
 
 ## What is under way goes on, everything else is planned anew.

@@ -91,6 +91,7 @@ func _run() -> void:
 	while airport.is_day() and airport.now() < end:
 		view.advance(1.0 / Pace.BEATS)
 	view.pace.level = 0
+	view.joy.clear()
 	for frame: int in SETTLE_FRAMES:
 		view.advance(1.0 / 60.0)
 		await get_tree().process_frame

@@ -28,7 +28,7 @@ const float FADE = 5.0;
 const float THIN = 0.5;
 // How far a rail steps back beside the machine, and how much of its white it loses.
 const float NEARBY = 0.55;
-const float DULL = 0.45;
+const float DULL = 0.6;
 
 varying vec3 model_at;
 varying vec3 model_facing;
@@ -64,7 +64,8 @@ void fragment() {
 	Surface s = surface_of(kind, COLOR.rgb, model_at, model_facing, 0.0);
 	turn_grey(s.albedo, s.emission);
 	EMISSION = s.emission + hall_shine(s, world, mat3(INV_VIEW_MATRIX) * NORMAL, mat3(INV_VIEW_MATRIX) * VIEW);
-	ALBEDO = s.albedo * (1.0 - DULL * quiet) * daylight(world);
+	s.albedo *= 1.0 - DULL * quiet;
+	ALBEDO = s.albedo * modest_daylight(world, s.albedo);
 	ALPHA = left;
 	ROUGHNESS = s.roughness;
 	METALLIC = s.metallic;

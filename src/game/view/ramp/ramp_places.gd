@@ -15,8 +15,6 @@ const TURN: float = 5.0
 ## The loader leans towards the cargo door, left of the nose.
 const LOADER: Vector3 = Vector3(-1.5, LEVEL, -5.0)
 const LOADER_TURN: float = 72.0
-const LOADMASTER: Vector3 = Vector3(-2.3, LEVEL, -4.6)
-const POWER_UNIT: Vector3 = Vector3(-1.75, LEVEL, -2.5)
 const NUMBER: Vector2 = Vector2(2.4, -1.95)
 const MARSHALLER: Vector2 = Vector2(0.0, -2.5)
 ## Where people come up from the hall for this gate.
