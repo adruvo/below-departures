@@ -1,0 +1,152 @@
+class_name RampTrip
+extends RefCounted
+## One vehicle from the garage to a plane and home again, or on a round. It is made of parts, one
+## after the other, each with its time, so where it is follows from the clock alone.
+
+enum Kind { TRAIN, BUS, FUEL, FOOD, TRACTOR }
+enum Part { WAY, BACK, ROAD, STAY, PUSH }
+
+## Half the length and half the width of each kind. The train is a tractor with three carts.
+const HALF: Array[Vector2] = [
+	Vector2(2.75, 0.34),
+	Vector2(1.76, 0.51),
+	Vector2(1.35, 0.5),
+	Vector2(1.25, 0.46),
+	Vector2(0.66, 0.46)
+]
+## Starts and stops on the road are drawn out over this many seconds.
+const SOFT: float = 1.0
+const SOFT_STEPS: int = 5
+
+
+class Leg:
+	var part: Part
+	var from: float
+	var until: float
+	var way: RampWay
+	## On the road: where it begins, how far it goes, and how much of that is done each beat.
+	var start: float
+	var far: float
+	var steps: PackedInt32Array
+
+
+var kind: Kind
+## The flight it is for, or null.
+var course: PlaneCourse
+var _legs: Array[Leg] = []
+var _road: RampRoad
+
+
+static func create(what: Kind, road: RampRoad, for_course: PlaneCourse = null) -> RampTrip:
+	var trip: RampTrip = RampTrip.new()
+	trip.kind = what
+	trip.course = for_course
+	trip._road = road
+	return trip
+
+
+func half() -> float:
+	return HALF[kind].x
+
+
+func starts() -> float:
+	return _legs[0].from
+
+
+func ends() -> float:
+	return _legs[-1].until
+
+
+func is_out(now: float) -> bool:
+	return now >= starts() and now < ends()
+
+
+## Off the road, forwards or backwards.
+func add_way(way: RampWay, from: float, until: float, is_back: bool = false) -> void:
+	var leg: Leg = _add(Part.BACK if is_back else Part.WAY, from, until)
+	leg.way = way
+
+
+func add_road(start: float, far: float, steps: PackedInt32Array, from: float) -> void:
+	var leg: Leg = _add(Part.ROAD, from, from + (steps.size() - 1) * RoadBook.BEAT)
+	leg.start = start
+	leg.far = far
+	leg.steps = steps
+
+
+## Stands at the end of the way before.
+func add_stay(until: float) -> void:
+	var before: Leg = _legs[-1]
+	_add(Part.STAY, before.until, until).way = before.way
+
+
+func add_push() -> void:
+	_add(Part.PUSH, course.push, course.push + PlaneCourse.PUSH_TIME)
+
+
+## Stands on the road, at the end of the way before.
+func add_wait(until: float) -> void:
+	var before: Leg = _legs[-1]
+	if until > before.until:
+		add_road(before.start + before.far, 0.0, [0, 0], before.until)
+		_legs[-1].until = until
+
+
+func has_legs() -> bool:
+	return not _legs.is_empty()
+
+
+func part(now: float) -> Part:
+	return _leg(now).part
+
+
+## x, z and heading: 0 is east, a quarter is north. `ahead` is for the parts of a train.
+func pose(now: float, ahead: float = 0.0, axles: float = -1.0) -> Vector3:
+	var leg: Leg = _leg(now)
+	var share: float = clampf((now - leg.from) / maxf(leg.until - leg.from, 0.001), 0.0, 1.0)
+	match leg.part:
+		Part.WAY:
+			return leg.way.pose(leg.way.length * smoothstep(0.0, 1.0, share))
+		Part.BACK:
+			return leg.way.pose(leg.way.length * smoothstep(1.0, 0.0, share))
+		Part.STAY:
+			return leg.way.pose(leg.way.length)
+		Part.PUSH:
+			return tractor_at(course, now)
+	var wheels: float = half() * 0.6 if axles < 0.0 else axles
+	return _road.pose(leg.start + _gone(leg, now) + ahead, wheels)
+
+
+## In front of the nose, on the bar.
+static func tractor_at(of_course: PlaneCourse, now: float) -> Vector3:
+	var plane: Transform3D = of_course.pose(now)
+	var at: Vector3 = plane.origin + plane.basis.x * RampPlaces.TRACTOR
+	return Vector3(at.x, at.z, atan2(plane.basis.x.z, -plane.basis.x.x))
+
+
+func _add(part_of: Part, from: float, until: float) -> Leg:
+	var leg: Leg = Leg.new()
+	leg.part = part_of
+	leg.from = from
+	leg.until = until
+	_legs.append(leg)
+	return leg
+
+
+func _leg(now: float) -> Leg:
+	for leg: Leg in _legs:
+		if now < leg.until:
+			return leg
+	return _legs[-1]
+
+
+## The way on the road, with soft starts and stops: the middle of what is done around `now`.
+func _gone(leg: Leg, now: float) -> float:
+	var sum: float = 0.0
+	for index: int in SOFT_STEPS:
+		var at: float = now - leg.from + SOFT * ((index + 0.5) / SOFT_STEPS - 0.5)
+		var beat: float = clampf(at / RoadBook.BEAT, 0.0, leg.steps.size() - 1.0)
+		var first: int = int(beat)
+		var next: int = mini(first + 1, leg.steps.size() - 1)
+		sum += lerpf(leg.steps[first], leg.steps[next], beat - first)
+	return leg.far * sum / SOFT_STEPS / maxf(leg.steps[-1], 1.0)

@@ -73,6 +73,7 @@ var _layers: Array[ViewLayer] = [
 	TerminalView.new(),
 	ConcourseView.new(),
 	ApronView.new(),
+	RampView.new(),
 	CrowdView.new(),
 	CrewView.new(),
 	WeatherView.new(),
