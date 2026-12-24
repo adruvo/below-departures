@@ -6,6 +6,7 @@ extends "res://tools/film_stage.gd"
 ##
 ## Further words: "workshop" plays without the tones of the machine. "planned" lets the band
 ## of Costa Mirage play in every hall and without a rest, as in the drafts that set the levels.
+## "only=Signals" mutes every other bus.
 
 const OVER_THE_HALL: float = 40.0
 const YAW: float = 24.0
@@ -50,6 +51,9 @@ func _ready() -> void:
 	# Nobody looks at these films, and without the hall they are made in a third of the time.
 	get_viewport().disable_3d = true
 	var take: String = argument
+	for word: String in words:
+		if word.begins_with("only="):
+			_leave_only(word.trim_prefix("only="))
 	if words.has("workshop"):
 		Settings.set_machine_sound(SettingsData.MachineSound.WORKSHOP)
 		take += "_workshop"
@@ -60,7 +64,7 @@ func _ready() -> void:
 	_mark("end")
 	_write_marks(take)
 	Save.store.delete_all()
-	await _driver.frames(6)
+	await Audio.hush()
 	get_tree().quit(1 if _failed else 0)
 
 
@@ -111,6 +115,12 @@ func _begin(night: String) -> void:
 	_mark("morning")
 
 
+func _leave_only(bus: String) -> void:
+	for other: StringName in SoundBuses.LEVELS:
+		if other != SoundBuses.MASTER and other != StringName(bus):
+			AudioServer.set_bus_mute(AudioServer.get_bus_index(other), true)
+
+
 func _borrow_the_band() -> void:
 	var stage: SoundStage = Audio.desk.stage
 	var other: SoundStage = Audio.desk.book.stage(PLANNED_WITH)
@@ -118,7 +128,8 @@ func _borrow_the_band() -> void:
 	stage.voices = other.voices
 	stage.gong = other.gong
 	stage.room = other.room
-	Audio.enter(game.airport.id)
+	SoundBuses.build_room(stage.room)
+	Audio.music.enter(stage)
 
 
 ## The game runs by itself until this second of the day.

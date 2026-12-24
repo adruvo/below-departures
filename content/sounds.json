@@ -40,7 +40,7 @@
     "plane_door": {"rank": "airport", "told_by": "gate_closes", "gap": 1.0, "level": -3},
     "takeoff": {"rank": "airport", "caption": "CAPTION_TAKEOFF", "gap": 7.1},
     "landing": {"rank": "airport", "caption": "CAPTION_LANDING", "gap": 6.0},
-    "firework": {"rank": "airport", "told_by": "goal", "gap": 0.25},
+    "firework": {"rank": "airport", "told_by": "goal", "gap": 0.8, "level": -8},
     "goal": {"rank": "airport", "caption": "CAPTION_GOAL"},
 
     "bag_drop": {"rank": "machine", "motion": 0, "weight": 1.5},

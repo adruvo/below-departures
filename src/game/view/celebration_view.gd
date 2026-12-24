@@ -66,12 +66,13 @@ func move(delta: float, window: Rect2) -> void:
 		return
 	_until_rocket = ROCKET_EVERY / (CALM_SHARE if Juice.reduced_motion else 1.0)
 	var flight: int = randi() % _airport.flight_defs.size()
-	var across: float = window.position.x + window.size.x * randf_range(0.15, 0.85)
+	var side: float = randf_range(0.15, 0.85)
+	var across: float = window.position.x + window.size.x * side
 	var deep: float = window.position.y + window.size.y * randf_range(DEPTH.x, DEPTH.y)
 	var at: Vector3 = Vector3(across, SKY + randf_range(-1.0, 2.0), deep)
 	_fire(_rockets[_next_rocket], at, _airport.flight_color(flight))
 	_next_rocket = (_next_rocket + 1) % ROCKETS
-	Audio.play(&"firework")
+	Audio.play(&"firework", Vector2(side * 2.0 - 1.0, 0.0))
 
 
 func _fire(burst: GPUParticles3D, at: Vector3, color: Color) -> void:
