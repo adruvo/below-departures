@@ -51,8 +51,8 @@ impl World {
         world.books = save.books;
         world.books.forget_unknown(&world.content);
         world.log = save.log;
-        world.trouble = save.trouble;
-        world.failing = save.failing;
+        world.incidents = save.incidents;
+        world.effects = save.effects;
         world.fuse = save.fuse;
         world.take_ground(&save.land);
         world.load_parts(save.parts)?;
@@ -124,7 +124,7 @@ impl World {
         Ok(())
     }
 
-    fn load_flights(&mut self, now: u32, saved: &BTreeMap<String, FlightState>) {
+    pub(super) fn load_flights(&mut self, now: u32, saved: &BTreeMap<String, FlightState>) {
         for signed in self.books.signed.clone() {
             self.schedule(&signed.contract);
         }

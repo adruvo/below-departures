@@ -103,8 +103,10 @@ func set_form(form: DeparturesBoard.Form) -> void:
 
 
 ## A gate that the airport gave away for tomorrow stands out and cannot be changed.
-func mark_moved(trouble: Dictionary) -> void:
-	_is_moved = trouble.get("what") == "gate_change" and Fields.whole(trouble, "flight") == flight
+func mark_moved(changes: Array[Dictionary]) -> void:
+	_is_moved = changes.any(
+		func(change: Dictionary) -> bool: return Fields.whole(change, "flight") == flight
+	)
 	# Whether a gate can be changed hangs on the hour as well, not only on what the flight does.
 	_last = {}
 	if _is_moved:

@@ -2,9 +2,10 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::books::{Gift, Memory};
 use crate::grid::Cell;
+use crate::incident::Target;
 use crate::part::{Config, PartSpec};
-use crate::works::Gift;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "do", rename_all = "snake_case")]
@@ -54,6 +55,18 @@ pub enum Command {
     },
     /// The till is empty: the town pays, and takes a stamp for it.
     AskForHelp,
+    /// Answers somebody who asks while the airport is open, see [`crate::incident`].
+    Decide {
+        incident: String,
+        choice: String,
+        #[serde(flatten)]
+        on: Target,
+    },
+    /// On the first evening of an airport: what has happened at those before it.
+    Remember {
+        #[serde(flatten)]
+        memory: Memory,
+    },
     /// After the goal: the airport stays open and the world grows with it.
     StayOpen,
     OpenDay,
@@ -76,6 +89,8 @@ pub enum OrderKind {
     Pack,
     Take,
     AskForHelp,
+    Decide,
+    Remember,
     StayOpen,
     OpenDay,
     Undo,
@@ -96,6 +111,8 @@ impl Command {
             Command::Pack { .. } => OrderKind::Pack,
             Command::Take { .. } => OrderKind::Take,
             Command::AskForHelp => OrderKind::AskForHelp,
+            Command::Decide { .. } => OrderKind::Decide,
+            Command::Remember { .. } => OrderKind::Remember,
             Command::StayOpen => OrderKind::StayOpen,
             Command::OpenDay => OrderKind::OpenDay,
             Command::Undo => OrderKind::Undo,

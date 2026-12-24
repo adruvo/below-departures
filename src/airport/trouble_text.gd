@@ -1,64 +1,70 @@
 class_name TroubleText
 extends RefCounted
-## What goes wrong tomorrow, in words: see sim::trouble::Trouble.
+## What happens tomorrow, in words. An incident has a sentence of its own, and its effects say when,
+## where and how much.
 
 const TICKS: float = Airport.TICKS_PER_SECOND
 
 
-## "Fog: every plane from 12:40 leaves 48 minutes later". "" on a quiet day.
-static func sentence(airport: Airport, trouble: Dictionary) -> String:
-	if trouble.is_empty():
-		return ""
-	var what: String = trouble["what"]
+## "Fog: every plane from 12:40 leaves 48 minutes later".
+static func sentence(airport: Airport, incident: Dictionary) -> String:
 	var words: Dictionary = {}
-	match what:
-		"fog":
-			words["time"] = _time(airport, trouble, "from")
-			words["minutes"] = _minutes(airport, Fields.number(trouble, "delay") / TICKS)
-		"gate_change":
-			words["flight"] = _flight(airport, trouble)
-			words["from"] = Fields.whole(trouble, "from") + 1
-			words["to"] = Fields.whole(trouble, "to") + 1
-		"motor":
-			words["time"] = _time(airport, trouble, "at")
-		"strike":
-			words["hall"] = Fields.whole(trouble, "hall") + 1
-			words["time"] = _time(airport, trouble, "from")
-			words["until"] = _time(airport, trouble, "until")
-		"team":
-			words["flight"] = _flight(airport, trouble)
-			words["bags"] = Fields.whole(trouble, "bags")
-			words["time"] = _time(airport, trouble, "at")
-	return _tr("TROUBLE_" + what.to_upper()).format(words)
+	for effect: Dictionary in Fields.list(incident, "effects"):
+		words.merge(_words(airport, effect))
+	return _tr("TROUBLE_" + str(incident["id"]).to_upper()).format(words)
 
 
 ## Key of the sentence that says what helps.
-static func answer_key(airport: Airport, trouble: Dictionary) -> String:
-	return CauseText.for_sale(airport, "TROUBLE_%s_ANSWER" % str(trouble["what"]).to_upper())
+static func answer_key(airport: Airport, incident: Dictionary) -> String:
+	return CauseText.for_sale(airport, "TROUBLE_%s_ANSWER" % str(incident["id"]).to_upper())
 
 
 ## The field where it happens, [constant Floors.NOWHERE] when that is everywhere or not known yet.
-static func place(airport: Airport, trouble: Dictionary) -> Vector2i:
-	match str(trouble.get("what", "")):
-		"motor":
-			var failing: Dictionary = airport.sim.failing()
-			return Fields.cell(failing) if not failing.is_empty() else Floors.NOWHERE
-		"gate_change":
-			return airport.chute_cell(Fields.whole(trouble, "to"))
-		"strike":
-			return airport.source_cell(Fields.whole(trouble, "hall"))
-		"team":
-			var flight: Dictionary = airport.flight_defs[Fields.whole(trouble, "flight")]
-			return airport.source_cell(Fields.whole(flight, "source"))
-	return Floors.NOWHERE
+static func place(incident: Dictionary) -> Vector2i:
+	return Fields.cell(incident, "place") if incident.has("place") else Floors.NOWHERE
 
 
-static func _flight(airport: Airport, trouble: Dictionary) -> String:
-	return str(airport.flight_defs[Fields.whole(trouble, "flight")]["code"])
+static func _words(airport: Airport, effect: Dictionary) -> Dictionary:
+	match str(effect["do"]):
+		"later":
+			var minutes: int = _minutes(airport, Fields.number(effect, "delay") / TICKS)
+			var words: Dictionary = {"time": _time(airport, effect, "from"), "minutes": minutes}
+			if effect["flight"] != null:
+				words["flight"] = _flight(airport, effect)
+			return words
+		"other_gate":
+			return {
+				"flight": _flight(airport, effect),
+				"from": Fields.whole(effect, "from") + 1,
+				"to": Fields.whole(effect, "to") + 1,
+			}
+		"stop_belt":
+			return {"time": _time(airport, effect, "at")}
+		"close_desks":
+			return {
+				"hall": Fields.whole(effect, "hall") + 1,
+				"time": _time(airport, effect, "from"),
+				"until": _time(airport, effect, "until"),
+			}
+		"crowd":
+			return {
+				"flight": _flight(airport, effect),
+				"bags": Fields.whole(effect, "bags"),
+				"time": _time(airport, effect, "at"),
+			}
+		"money":
+			return {"money": absi(Fields.whole(effect, "amount"))}
+		"stamps":
+			return {"stamps": Fields.whole(effect, "count")}
+	return {}
 
 
-static func _time(airport: Airport, trouble: Dictionary, key: String) -> String:
-	return airport.clock_text(Fields.number(trouble, key) / TICKS)
+static func _flight(airport: Airport, effect: Dictionary) -> String:
+	return str(airport.flight_defs[Fields.whole(effect, "flight")]["code"])
+
+
+static func _time(airport: Airport, effect: Dictionary, key: String) -> String:
+	return airport.clock_text(Fields.number(effect, key) / TICKS)
 
 
 ## How far the clock in the hall goes on in some seconds of the day.

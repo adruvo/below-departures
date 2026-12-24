@@ -17,23 +17,23 @@ use std::fmt;
 use serde::{Deserialize, Serialize};
 
 use crate::bag::{Bag, BagId};
-use crate::campaign::Books;
+use crate::books::Books;
 use crate::cause::Holdups;
 use crate::content::Names;
-use crate::flight::FlightState;
+use crate::flight::{Flight, FlightState};
 use crate::fuse::Fuse;
 use crate::grid::Cell;
+use crate::incident::{Active, Incident};
 use crate::node::NodeState;
 use crate::part::{PartSpec, Slot};
 use crate::replay::Logged;
-use crate::trouble::{Failing, Trouble};
 use crate::world::{Time, World};
 
 pub use settle::Settled;
 
 /// Bump when the shape of [`Save`] changes, and teach [`old`] what came before. Changes of the
 /// content need nothing.
-pub const VERSION: u32 = 6;
+pub const VERSION: u32 = 7;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Save {
@@ -73,9 +73,9 @@ pub struct Save {
     #[serde(default)]
     pub passes: Vec<(Cell, u32)>,
     #[serde(default)]
-    pub trouble: Option<Trouble>,
+    pub incidents: Vec<Incident>,
     #[serde(default)]
-    pub failing: Option<Failing>,
+    pub effects: Vec<Active>,
     #[serde(default)]
     pub fuse: Fuse,
     pub log: Vec<Logged>,
@@ -186,27 +186,11 @@ impl World {
                 .map(|queue| queue.iter().map(|id| index[id]).collect())
                 .collect(),
             holdups: self.holdups.clone(),
-            flights: self
-                .flights
-                .list
-                .iter()
-                .zip(&self.content.airport.flights)
-                .map(|(flight, def)| {
-                    let state = FlightState {
-                        stand: flight.stand,
-                        next: flight.next,
-                        loaded: flight.loaded,
-                        lost: flight.lost,
-                        travel: flight.travel,
-                        berth: flight.berth,
-                    };
-                    (def.code.clone(), state)
-                })
-                .collect(),
+            flights: self.flight_states(),
             heat: self.counted(&self.heat.cells),
             passes: self.counted(&self.heat.passes),
-            trouble: self.trouble,
-            failing: self.failing,
+            incidents: self.incidents.clone(),
+            effects: self.effects.clone(),
             fuse: self.fuse,
             log: self.log.clone(),
             settled: Settled::default(),
@@ -216,6 +200,28 @@ impl World {
     pub fn to_json(&self) -> String {
         serde_json::to_string(&self.save()).expect("saves hold plain data")
     }
+
+    /// What of the flights the plan of their day does not say.
+    fn flight_states(&self) -> BTreeMap<String, FlightState> {
+        let flights = self.flights.list.iter().zip(&self.content.airport.flights);
+        let state = |flight: &Flight| FlightState {
+            stand: flight.stand,
+            next: flight.next,
+            loaded: flight.loaded,
+            lost: flight.lost,
+            travel: flight.travel,
+            berth: flight.berth,
+        };
+        flights.map(|(flight, def)| (def.code.clone(), state(flight))).collect()
+    }
+
+    /// In the middle of a day whose plan has changed. Bags that came down already are not touched by
+    /// that, so every flight goes on where it is.
+    pub(crate) fn plan_flights_again(&mut self) {
+        let states = self.flight_states();
+        self.load_flights(self.flights.now, &states);
+    }
+
     /// The values of a list over all cells that are not 0.
     fn counted(&self, values: &[u32]) -> Vec<(Cell, u32)> {
         let counts = values.iter().enumerate().filter(|(_, value)| **value > 0);

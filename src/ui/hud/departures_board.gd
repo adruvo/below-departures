@@ -40,7 +40,7 @@ var _status_head: Label
 var _widen: Button
 var _title: Label
 var _fold: Button
-var _trouble: TroubleLine = TroubleLine.new()
+var _trouble: TroubleList = TroubleList.new()
 var _until_refresh: float = 0.0
 ## The flights whose lines are still to be brought up to date.
 var _news: Array = []
@@ -124,7 +124,7 @@ func fold_button() -> Button:
 	return _fold
 
 
-func trouble_line() -> TroubleLine:
+func trouble_list() -> TroubleList:
 	return _trouble
 
 
@@ -132,7 +132,7 @@ func trouble_line() -> TroubleLine:
 func rebuild() -> void:
 	_title.text = "BOARD_TODAY" if _airport.is_day() else "BOARD_TOMORROW"
 	_news.clear()
-	var trouble: Dictionary = _airport.sim.trouble()
+	var moved: Array[Dictionary] = Incidents.effects(_airport, "other_gate")
 	var gone: Dictionary[int, FlightRow] = _lines.duplicate()
 	for state: Dictionary in _airport.flights():
 		var flight: int = Fields.whole(state, "id")
@@ -140,7 +140,7 @@ func rebuild() -> void:
 			_lines[flight] = _add_line(state)
 		else:
 			gone.erase(flight)
-		_lines[flight].mark_moved(trouble)
+		_lines[flight].mark_moved(moved)
 		_lines[flight].refresh(state)
 		_rows.move_child(_lines[flight], -1)
 	for flight: int in gone:
@@ -175,7 +175,7 @@ func _show_form() -> void:
 
 
 func _show_trouble() -> void:
-	_trouble.show_trouble(_airport)
+	_trouble.refresh(_airport)
 	_trouble.visible = _trouble.visible and not _is_building
 
 

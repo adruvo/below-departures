@@ -268,9 +268,10 @@ func _end_of(airport: Airport) -> float:
 	var parts: PackedStringArray = _options["seconds"].split("trouble")
 	if parts.size() == 1:
 		return parts[0].to_float()
-	var trouble: Dictionary = airport.sim.trouble()
+	var trouble: Dictionary = airport.sim.incidents()[0]
 	print(trouble, airport.sim.failing())
-	var begins: float = Fields.number(trouble, "at" if trouble.has("at") else "from")
+	var effect: Dictionary = Fields.list(trouble, "effects")[0]
+	var begins: float = Fields.number(effect, "at" if effect.has("at") else "from")
 	return begins / Airport.TICKS_PER_SECOND + parts[1].to_float()
 
 

@@ -10,7 +10,7 @@ use std::collections::BTreeMap;
 use serde::Deserialize;
 use serde_json::Value;
 
-use crate::campaign::{Books, Signed};
+use crate::books::{Books, Signed};
 use crate::content::{Content, Names};
 use crate::layout::Layout;
 use crate::part::PartKind;
@@ -20,6 +20,8 @@ use crate::world::Time;
 
 /// From this version on saves know what their numbers stand for.
 const NAMED: u32 = 5;
+/// From this one on they know the scenario.
+const DEALT: u32 = 6;
 
 #[derive(Deserialize)]
 struct Numbered {
@@ -49,8 +51,35 @@ pub(super) fn read(content: &Content, version: u32, text: &str) -> Result<Save, 
         };
         give_names(content, names, &mut file);
     }
-    give_scenario(&mut file);
+    if version < DEALT {
+        give_scenario(&mut file);
+    }
+    give_incidents(&mut file);
+    file["version"] = VERSION.into();
     serde_json::from_value(file)
+}
+
+/// Until version 6 a day had one trouble of five kinds, and at most one belt that smoked.
+fn give_incidents(file: &mut Value) {
+    let (trouble, failing) = (file["trouble"].take(), file["failing"].take());
+    let Value::Object(mut effect) = trouble else { return };
+    let Some(Value::String(kind)) = effect.remove("what") else { return };
+    let does = match kind.as_str() {
+        "fog" => "later",
+        "gate_change" => "other_gate",
+        "motor" => "stop_belt",
+        "strike" => "close_desks",
+        _ => "crowd",
+    };
+    if let Some(cell) = failing.get("cell") {
+        effect.insert("cell".into(), cell.clone());
+    }
+    let new = serde_json::json!({"by": kind, "number": 0, "do": does});
+    if let Value::Object(new) = new {
+        effect.extend(new);
+    }
+    file["incidents"] = serde_json::json!([{"id": kind}]);
+    file["effects"] = serde_json::json!([effect]);
 }
 
 /// The books of version 5 and older said which of three ways to play this was, the oldest nothing.
@@ -60,7 +89,6 @@ fn give_scenario(file: &mut Value) {
     let deal = mode["date"].as_u64().unwrap_or(0);
     file["scenario"] = scenario.into();
     file["deal"] = deal.into();
-    file["version"] = VERSION.into();
 }
 
 /// Everything version 5 had and those before it had not. Older ones lack more, and all of that is
@@ -183,8 +211,8 @@ fn empty_hall(content: &Content, old: OldSave) -> Save {
         flights: BTreeMap::new(),
         heat: Vec::new(),
         passes: Vec::new(),
-        trouble: None,
-        failing: None,
+        incidents: Vec::new(),
+        effects: Vec::new(),
         fuse: Default::default(),
         log: Vec::new(),
         settled,

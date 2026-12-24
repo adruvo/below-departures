@@ -1,6 +1,6 @@
 class_name TroubleLine
 extends VBoxContainer
-## The announcement under the head of the departures board: what goes wrong and, at night, what
+## One announcement under the head of the departures board: what goes wrong and, at night, what
 ## can be done about it. Stays when the board is folded, and goes when the trouble is over.
 
 signal place_wanted(cell: Vector2i)
@@ -26,20 +26,18 @@ func _init() -> void:
 	)
 	_show.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_show.focus_mode = Control.FOCUS_NONE
-	visible = false
 
 
-func show_trouble(airport: Airport) -> void:
-	var trouble: Dictionary = airport.sim.trouble()
-	visible = not airport.sim.is_trouble_over()
-	if not visible:
-		return
-	_text.text = TroubleText.sentence(airport, trouble)
-	_answer.text = TroubleText.answer_key(airport, trouble)
-	_place = TroubleText.place(airport, trouble)
+func show_incident(airport: Airport, incident: Dictionary) -> void:
+	_text.text = TroubleText.sentence(airport, incident)
+	_answer.text = TroubleText.answer_key(airport, incident)
+	_place = TroubleText.place(incident)
 	_show.visible = _place != Floors.NOWHERE
 	# A motor can still be saved when its belt smokes already.
-	_answer.visible = not airport.is_day() or trouble["what"] == "motor"
+	var is_smoking: bool = Fields.list(incident, "effects").any(
+		func(effect: Dictionary) -> bool: return effect["do"] == "stop_belt"
+	)
+	_answer.visible = not airport.is_day() or is_smoking
 
 
 ## The button that leads to the place, for tests.
@@ -48,4 +46,4 @@ func show_button() -> Button:
 
 
 func text() -> String:
-	return _text.text if visible else ""
+	return _text.text

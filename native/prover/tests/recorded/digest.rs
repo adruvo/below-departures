@@ -104,13 +104,18 @@ impl Digest {
                 at(&name(reason), *cell);
             }
             Event::SpecialBag { bag, cell } => at(&name(bag), *cell),
-            Event::Trouble { what, stage, cell } => {
-                at(&name(what), *cell);
+            Event::Incident { incident, stage, cell, .. } => {
+                at(incident, *cell);
                 at(&name(stage), *cell);
             }
             // The hour of a plane shows in its bags, the rest in the books.
             Event::GateCalled { flight: id, stand: gate } => {
                 at(flight(content, *id), stand(content, *gate));
+            }
+            Event::Rings { incident } => at(incident, Cell::default()),
+            Event::Answered { incident, choice } => {
+                at(incident, Cell::default());
+                at(choice, Cell::default());
             }
             Event::PlaneArrived { .. }
             | Event::ChuteOpened { .. }
@@ -127,10 +132,10 @@ impl Digest {
     pub fn close(&mut self, world: &World) {
         let (content, books) = (&world.content, &world.books);
         let sum = &mut self.outcome;
-        for number in [books.day, books.money, books.stamps, books.owed, books.growth] {
+        for number in [books.day, books.money, books.stamps, books.owed, books.endless.growth] {
             sum.number(number);
         }
-        for number in [books.record, books.carried, u32::from(books.finished)] {
+        for number in [books.endless.record, books.carried, u32::from(books.finished)] {
             sum.number(number);
         }
         for signed in &books.signed {

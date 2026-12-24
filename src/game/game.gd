@@ -222,7 +222,7 @@ func _connect_hud() -> void:
 	_hud.menu_button.pressed.connect(_open_pause)
 	_hud.radial.chosen.connect(_on_radial)
 	_hud.board.flapped.connect(_on_flapped)
-	_hud.board.trouble_line().place_wanted.connect(_fly_to)
+	_hud.board.trouble_list().place_wanted.connect(_fly_to)
 	_hud.board.flight_pointed.connect(view.flight_marks.point_out)
 
 
