@@ -64,13 +64,14 @@ followed back to the place where it first stood still: `cause/wait` remembers wh
 `cause/way` knows how much every stretch had to carry, `cause/naming` picks the sign, the belt or the
 machine that is named, and `cause/mend` looks for the smallest change that helps: another gate that a belt
 leads to already, the free side of a diverter, further signs that need the same flight. What the game is
-not sure of it does not say. The "!" over a
+not sure of it does not say. Bags that went astray before the player mended the hall today are
+`Cause::Mended`: the report counts them and sends nobody to look for a mistake that is gone. The "!" over a
 part (`FaultView`), its panel, the late view and the report all show this one answer; `CauseText` has the
 words and the repair that fits.
 
 **Gates.** A flight keeps the gate it once had (`Berth::Dealt`), and one that the player sent somewhere
 (`Berth::Chosen`) is only moved when its gate is gone. A new flight takes a free gate that a belt from its
-hall leads to, else the one of the timetable, else the nearest free one.
+hall leads to, as long as it lies in the same pier, else the one of the timetable, else the nearest free one.
 
 **Events and motions.** Events matter to the books (delivered, lost, plane left, day ended). Motions
 matter only to eyes and ears (a bag was read, an arm pushed) and carry a cell and a kind.

@@ -9,7 +9,7 @@ NEW_GAME_TITLE,Start this career over?,Začať túto kariéru odznova?
 NEW_GAME_TEXT,All your airports start again from day one. Your blueprints stay.,Všetky letiská začnú znova od prvého dňa. Plány ostanú.
 NEW_GAME_CONFIRM,Start over,Začať odznova
 SELECT_TITLE,Airports,Letiská
-SELECT_LOCKED,Finish the airport before it first.,Najprv dokonči predošlé letisko.
+SELECT_LOCKED,Finish {airport} first.,Najprv dokonči letisko {airport}.
 SELECT_DAY,Day {day},Deň {day}
 AIRPORT_PUDDLETON,Puddleton Regional,Puddleton Regional
 AIRPORT_PUDDLETON_TEXT,"Three check-in halls, five gates, one confused belt.","Tri haly, päť východov a jeden popletený pás."
@@ -1005,3 +1005,5 @@ CLOCK_FASTEST,"16x while all bags are moving, 8x while some are stuck","16x, ký
 NEED_EARLY,"Bags from {first}, gate open from {gate}. Until then a store has to hold them, or they block the belt or board the wrong plane","Kufre od {first}, východ až od {gate}. Dovtedy ich musí podržať sklad, inak zablokujú pás alebo odletia zlým lietadlom"
 NEED_EARLY_BARE,"Bags from {first}, gate open from {gate}. Until then they have to go round, or they block the belt or board the wrong plane","Kufre od {first}, východ až od {gate}. Dovtedy musia krúžiť, inak zablokujú pás alebo odletia zlým lietadlom"
 HELP_SELL,"Or sell something, everything goes back for its full price: {name}, {count} of them, would bring {money}.","Alebo niečo predaj, všetko sa berie späť za plnú cenu: {name} ({count} ks) by ti vrátili {money}."
+CAUSE_MENDED,{flights} came by before you rebuilt this,{flights}: prišli ešte pred prestavbou
+REPAIR_MENDED,The hall as it stands now takes them to {gate}. Nothing left to do.,"Hala, ako stojí teraz, ich dovedie, kam treba ({gate}). Netreba nič robiť."

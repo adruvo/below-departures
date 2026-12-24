@@ -4,7 +4,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::cause::Damage;
+use crate::cause::{Cause, Damage};
 use crate::content::Content;
 use crate::grid::Cell;
 use crate::line::Line;
@@ -58,19 +58,23 @@ pub struct QuietBelt {
 impl Tip {
     /// Looks at the day that has just ended. `None` when there is nothing left to improve.
     pub(crate) fn find(world: &World, report: &Report) -> Option<Self> {
-        let lost: u32 = report.losses.values().sum();
+        let mended: u32 = open_or_mended(report, true).map(|damage| damage.bags).sum();
+        let lost = report.losses.values().sum::<u32>().saturating_sub(mended);
         let is_let_down = report.contracts.iter().any(|contract| !contract.met);
         // A mistake in the plan costs the same tomorrow, however few they were.
-        let worst = report.damages.first();
+        let worst = open_or_mended(report, false).next();
         let is_plan =
             worst.is_some_and(|damage| damage.why.cause.is_plan() && damage.bags >= DOZEN);
-        if is_let_down || is_plan || lost * CLEAN > report.planned {
-            return loss(report);
+        let loss = worst.map(|damage| Tip::Loss { damage: damage.clone() });
+        if loss.is_some() && (is_let_down || is_plan || lost * CLEAN > report.planned) {
+            return loss;
         }
-        let medals = open_medals(&world.content, report);
-        let (medal, level, value, goal) = medals.into_iter().next()?;
+        let medals = open_medals(&world.content, report).into_iter();
+        // What keeps that one away is a loss, or nothing that is still wrong.
+        let mut medals = medals.filter(|(medal, ..)| *medal != Medal::OnTime || loss.is_some());
+        let (medal, level, value, goal) = medals.next()?;
         if medal == Medal::OnTime {
-            return loss(report);
+            return loss;
         }
         let fields = match medal {
             Medal::Compact => world.tiles().saturating_sub(report.delivered * 100 / goal.max(1)),
@@ -81,9 +85,10 @@ impl Tip {
     }
 }
 
-/// The cause that cost the most money, which is how much an airline minds.
-fn loss(report: &Report) -> Option<Tip> {
-    report.damages.first().map(|damage| Tip::Loss { damage: damage.clone() })
+/// The damage of the day, the dearest first: what is still wrong, or what the player has mended.
+fn open_or_mended(report: &Report, is_mended: bool) -> impl Iterator<Item = &Damage> {
+    let damages = report.damages.iter();
+    damages.filter(move |damage| (damage.why.cause == Cause::Mended) == is_mended)
 }
 
 /// Medals below gold with the next level, the value of the day and the one to reach. The nearest

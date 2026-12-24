@@ -40,6 +40,7 @@ const CAUSES: PackedStringArray = [
 	"motor",
 	"fuse_blown",
 	"long_way",
+	"mended",
 	"strayed",
 ]
 ## The longest line that fits over a part and into the report.
