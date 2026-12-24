@@ -31,10 +31,10 @@ Puddleton and Alpine Halt come before that. They teach belts, signs, racks and s
 racks in front of the gates wins both. That stays so with their calendars (`content/evenings`). Fourteen days, seeds 1 and 2, either
 person at the crossroads, measured with the example `calendars`:
 
-| Calendar | Bags on the day of the goal | Comb | Trunk | Loop | Hold | Isles |
+| Calendar | Bags on the day of the finale | Comb | Trunk | Loop | Hold | Isles |
 | --- | --- | --- | --- | --- | --- | --- |
-| Puddleton, 12 of 14 contracts | 1,251 to 1,275 (today 1,226) | **day 10 to 12** | 4 of 12 | 4 to 5 of 12 | 5 to 6 of 12 | 4 of 12 |
-| Alpine Halt, 9 of 11 contracts | 1,703 to 1,720 (today 1,774) | **day 9 to 12** | 6 of 9 | 3 to 4 of 9 | 3 of 9 | 6 of 9 |
+| Puddleton, 12 of 14 contracts | 1,250 or 1,260 (today 1,226) | **day 10 to 12** | 4 of 12 | 4 to 5 of 12 | 5 to 6 of 12 | 4 of 12 |
+| Alpine Halt, 9 of 11 contracts | 1,716 (today 1,774) | **day 9 to 12** | 6 of 9 | 3 to 4 of 9 | 3 of 9 | 6 of 9 |
 
 There are no towers and no carts for sale at either, so trunk and isles are what their friends make of it with belts alone.
 
