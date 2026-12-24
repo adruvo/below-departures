@@ -27,7 +27,7 @@ func _ready() -> void:
 
 func _run() -> void:
 	var airport: Airport = Airport.open(Catalog.airports()[0], 1)
-	airport.size = airport.sim.begin_stress(argument.to_int())
+	airport.size = SolverBot.begin_stress(airport.sim, argument.to_int())
 	airport.map["parcels"] = [{"area": [0, 0, airport.size.x, airport.size.y], "cost": 0}]
 	airport.refresh_look()
 	var scene: PackedScene = load("res://src/game/view/airport_view.tscn")

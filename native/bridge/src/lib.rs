@@ -2,6 +2,8 @@
 //! translates the result. A rule that turns up in here is in the wrong crate.
 
 mod board;
+#[cfg(feature = "tools")]
+mod bot;
 mod building;
 mod convert;
 mod drawing;
@@ -14,15 +16,15 @@ mod sharing;
 use std::sync::Arc;
 
 use godot::prelude::*;
+use picture::models::Group;
+use picture::snapshot::{Look, Snapshot};
 use sim::Command;
 use sim::bag::BagKind;
 use sim::books::Books;
 use sim::command::OrderKind;
 use sim::content::Content;
-use sim::models::Group;
 use sim::part::{PartId, PartKind, PartSpec};
 use sim::rates::{self, PartUse};
-use sim::snapshot::{Look, Snapshot};
 use sim::world::{Time, World};
 
 use convert::{from_variant, to_dictionary, to_variant};
@@ -71,7 +73,7 @@ impl SimWorld {
 impl SimWorld {
     #[func]
     fn version() -> GString {
-        GString::from(sim::version())
+        GString::from(sim::version().as_str())
     }
 
     /// Names of part kinds in the order of their numbers in `parts`.
@@ -146,6 +148,14 @@ impl SimWorld {
     #[func]
     fn save_text(&self) -> GString {
         GString::from(self.world().to_json().as_str())
+    }
+
+    /// Every order since the last morning with its time, for a report: see `sim::replay::Replay`. Also of an
+    /// airport that has broken down.
+    #[func]
+    fn orders_text(&self) -> GString {
+        let orders = serde_json::to_string(&self.world().replay()).expect("orders are plain data");
+        GString::from(orders.as_str())
     }
 
     // Play

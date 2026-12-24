@@ -65,7 +65,7 @@ func _run() -> void:
 	if _options["stress"].is_empty():
 		_play_until_day(airport)
 	else:
-		airport.size = airport.sim.begin_stress(_options["stress"].to_int())
+		airport.size = SolverBot.begin_stress(airport.sim, _options["stress"].to_int())
 		airport.map["parcels"] = [{"area": [0, 0, airport.size.x, airport.size.y], "cost": 0}]
 		airport.refresh_look()
 	if not _options["look"].is_empty():
@@ -251,7 +251,7 @@ func _celebrate(view: AirportView) -> void:
 func _play_until_day(airport: Airport) -> void:
 	for day: int in range(Fields.whole(airport.sim.books(), "day") - 1, _options["day"].to_int()):
 		if _options["bot"] == "on":
-			airport.let_bot_prepare()
+			BotPlayer.prepare(airport)
 		if not _options["keep"].is_empty() and day == _options["day"].to_int() - 1:
 			var file: FileAccess = FileAccess.open(_options["keep"], FileAccess.WRITE)
 			file.store_string(airport.sim.save_text())

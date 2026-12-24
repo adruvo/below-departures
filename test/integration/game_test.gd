@@ -99,7 +99,7 @@ func test_hints_end_with_the_day() -> void:
 func test_keys_run_the_clock() -> void:
 	var game: Game = await _open_veteran()
 	assert_bool(game.airport.is_day()).is_false()
-	game.airport.let_bot_prepare()
+	BotPlayer.prepare(game.airport)
 	await _key(KEY_SPACE)
 	assert_bool(game.airport.is_day()).is_true()
 	await _key(KEY_SPACE)
@@ -124,7 +124,7 @@ func test_escape_puts_away_what_lies_open_before_it_opens_the_menu() -> void:
 	shell.plan.chooser.toggle(shell.plan._port.read.flights()[0])
 	await _key(KEY_ESCAPE)
 	assert_bool(shell.plan.chooser.visible).is_false()
-	game.airport.let_bot_prepare()
+	BotPlayer.prepare(game.airport)
 	await _open_day(game)
 	await _key(KEY_TAB)
 	assert_bool(shell.table.visible).is_true()
@@ -147,7 +147,7 @@ func _until_shown(game: Game, name: String) -> void:
 
 func test_the_night_leads_from_report_to_tomorrow() -> void:
 	var game: Game = await _open_veteran()
-	game.airport.let_bot_prepare()
+	BotPlayer.prepare(game.airport)
 	await _open_day(game)
 	await _end_day(game)
 	for page: String in ["ReportPage", "ContractPage", "UnlockPage"]:
@@ -180,7 +180,7 @@ func test_the_ring_of_tools_opens_for_a_pad() -> void:
 
 func test_the_day_pays_out_behind_the_report() -> void:
 	var game: Game = await _open_veteran()
-	game.airport.let_bot_prepare()
+	BotPlayer.prepare(game.airport)
 	await _open_day(game)
 	await _end_day(game)
 	await _runner.simulate_frames(80, 20)
@@ -261,7 +261,7 @@ func test_a_bug_in_the_rules_stops_the_game_and_the_last_save_stays() -> void:
 
 func test_the_clock_waits_while_a_rule_is_open_in_the_first_days() -> void:
 	var game: Game = await _open_veteran()
-	game.airport.let_bot_prepare()
+	BotPlayer.prepare(game.airport)
 	await _open_day(game)
 	var label: PartLabel = game.ui().part
 	var pace: Pace = game.view.pace

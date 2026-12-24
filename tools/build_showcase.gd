@@ -13,7 +13,7 @@ const STEPS: int = 200
 func _init() -> void:
 	var airport: Airport = Airport.open("puddleton", SEED)
 	for day: int in DAY:
-		airport.let_bot_prepare()
+		BotPlayer.prepare(airport)
 		var problem: String = airport.order({"do": "open_day"})
 		if not problem.is_empty():
 			printerr("day %d does not open: %s" % [day + 1, problem])

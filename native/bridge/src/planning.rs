@@ -1,9 +1,6 @@
-//! Gestures to parts, and plans that draw themselves.
+//! Gestures to parts.
 
 use godot::prelude::*;
-use prover::bot::{self, Mind, Wish};
-use prover::stress;
-use serde::Serialize;
 use sim::grid::{Cell, Dir};
 use sim::part::{PartKind, PartSpec};
 use sim::planner;
@@ -12,21 +9,6 @@ use sim::{Command, CommandError};
 
 use crate::SimWorld;
 use crate::convert::{from_variant, to_dictionary, to_variant};
-
-#[derive(Serialize)]
-struct BotPlan {
-    parcels: Vec<usize>,
-    stands: Vec<(u8, u8)>,
-    machine: Command,
-}
-
-/// What the bot would do with the pages of the night. No contract means "not tonight".
-#[derive(Serialize)]
-struct BotNight {
-    contract: Option<String>,
-    unlocks: Vec<usize>,
-    works: Vec<String>,
-}
 
 pub fn cell(cell: Vector2i) -> Cell {
     Cell::new(cell.x as i16, cell.y as i16)
@@ -204,59 +186,5 @@ impl SimWorld {
             Ok(Command::Edit { remove, place }) => self.world().price(&remove, &place),
             _ => 0,
         }
-    }
-
-    /// Lets the bot sign, unlock and build for the coming day.
-    #[func]
-    fn let_bot_prepare(&mut self) {
-        let world = self.world_mut();
-        bot::prepare(world, None, Mind::Open);
-    }
-
-    /// What the bot would sign and build tonight, and the unlock groups it would take. A `wish` is a
-    /// contract it works towards, "" for none.
-    #[func]
-    fn bot_night(&self, #[opt(default = "")] wish: GString) -> VarDictionary {
-        let world = self.world();
-        let mut trial = world.clone();
-        let contract = wish.to_string();
-        let wish = Some(Wish { contract: &contract, keeps_room: false });
-        bot::prepare(&mut trial, wish.filter(|_| !contract.is_empty()), Mind::Open);
-        let mut signed = trial.books.signed.iter().map(|signed| signed.contract.clone());
-        let contract = signed.find(|contract| !world.books.has_signed(contract));
-        let unlocks = trial.books.groups[world.books.groups.len()..].to_vec();
-        let works = trial.books.works[world.books.works.len()..].to_vec();
-        to_dictionary(&BotNight { contract, unlocks, works })
-    }
-
-    /// The bot's plan for the coming day: `parcels` to buy, `stands` as pairs of flight and
-    /// gate, then an edit command under `machine`.
-    #[func]
-    fn bot_plan(&self) -> VarDictionary {
-        let world = self.world();
-        let mut trial = world.clone();
-        bot::prepare_ground(&mut trial);
-        let land = trial.layout.owned_parcels().iter().zip(world.layout.owned_parcels());
-        let bought = land.enumerate().filter(|(_, (after, before))| **after && !**before);
-        let parcels: Vec<usize> = bought.map(|(parcel, _)| parcel).collect();
-        let flights = trial.flights.active();
-        let moved = flights.filter(|(id, flight)| world.flights.get(*id).stand != flight.stand);
-        let stands: Vec<(u8, u8)> = moved.map(|(id, flight)| (id, flight.stand)).collect();
-        bot::build_best(&mut trial, Mind::Open);
-        let specs = trial.layout.iter().map(|(_, part)| part.spec.clone());
-        let place = specs.filter(|spec| !spec.kind.is_fixed()).collect();
-        let machine = bot::rebuild(world, place);
-        to_dictionary(&BotPlan { parcels, stands, machine })
-    }
-
-    /// The machine of the performance budget instead of an airport. For the bench tool. Returns
-    /// the size of its floor.
-    #[func]
-    fn begin_stress(&mut self, blocks: i64) -> Vector2i {
-        let content = self.content.clone().expect("call read_content first");
-        let world = stress::world(&content, blocks as i16).expect("the stress machine fits");
-        let (width, height) = world.layout.size();
-        self.world = Some(world);
-        Vector2i::new(i32::from(width), i32::from(height))
     }
 }
