@@ -4,6 +4,8 @@ extends MeshInstance3D
 
 const COLOR: Color = Color(1.0, 0.78, 0.17, 0.95)
 const THICK: float = 0.07
+## The machine often stands behind the next sign.
+const OVER_SIGNS: int = SignParts.INK_ORDER + 2
 
 var _sign: FloatingSign
 var _frame: Marker = Marker.new()
@@ -16,7 +18,8 @@ func _init() -> void:
 	paint.albedo_color = COLOR
 	paint.no_depth_test = true
 	paint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	paint.render_priority = -1
+	paint.render_priority = OVER_SIGNS
+	_frame.material_override.render_priority = OVER_SIGNS
 	material_override = paint
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	visible = false

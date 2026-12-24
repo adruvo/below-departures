@@ -63,6 +63,24 @@ func test_a_contract_says_what_its_bags_cannot_stand() -> void:
 	assert_int(said.size()).is_greater(4)
 
 
+func test_early_bags_are_news_until_a_day_with_them_went_well() -> void:
+	var early: Dictionary = _airport.contract("early_birds")
+	assert_int(ContractText.needs(_airport, early).size()).is_equal(1)
+	assert_int(ContractText.needs(_airport, _airport.contract("mail_run")).size()).is_equal(0)
+	while not ContractText.needs(_airport, early).is_empty():
+		assert_int(Fields.whole(_airport.sim.books(), "day")).is_less(12)
+		_airport.let_bot_prepare()
+		assert_str(_airport.order({"do": "open_day"})).is_empty()
+		_airport.run(Airport.TICKS_PER_SECOND * 1000)
+
+
+func test_an_empty_till_says_what_could_be_sold() -> void:
+	assert_dict(PartCatalog.dearest(_airport)).is_not_empty()
+	_airport.let_bot_prepare()
+	var best: Dictionary = PartCatalog.dearest(_airport)
+	assert_str(tr("HELP_SELL").format(best)).not_contains("{")
+
+
 func test_a_hall_without_a_way_is_asked_about_until_it_is_waved_through() -> void:
 	var check: OpeningCheck = OpeningCheck.new()
 	var worries: Array[Dictionary] = check.worries(_airport)

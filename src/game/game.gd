@@ -227,7 +227,7 @@ func _offer_help() -> void:
 	var is_working: bool = Fields.whole(report, "delivered") * 2 >= Fields.whole(report, "planned")
 	if help == 0 or is_working:
 		return
-	var text: String = tr("HELP_TEXT").format({"money": Ui.money(help)})
+	var text: String = tr("HELP_TEXT").format({"money": Ui.money(help)}) + _worth_selling()
 	var dialog: ConfirmDialog = ConfirmDialog.create("HELP_TITLE", text, "HELP_TAKE", "HELP_LATER")
 	UiOverlay.open(_hud, dialog, _layer)
 	dialog.finished.connect(
@@ -236,6 +236,14 @@ func _offer_help() -> void:
 				Audio.play_sfx(&"stamp")
 				store()
 	)
+
+
+## What stands in the hall may be worth more than the town can lend.
+func _worth_selling() -> String:
+	var best: Dictionary = PartCatalog.dearest(airport)
+	if best.is_empty():
+		return ""
+	return "\n\n" + tr("HELP_SELL").format(best)
 
 
 func _on_day_again(with_machine: bool) -> void:

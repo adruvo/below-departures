@@ -83,6 +83,21 @@ static func _pieces(kind: String) -> PackedStringArray:
 	return STATIONS if STATIONS.has(kind) else PackedStringArray([kind])
 
 
+## The machines of one kind that would bring the most when they are sold: name, count and money.
+## Empty when there are only belts.
+static func dearest(airport: Airport) -> Dictionary:
+	var best: Dictionary = {}
+	var most: int = 0
+	for kind: String in kinds():
+		var count: int = airport.sim.parts_of(index_of(kind)).size()
+		var money: int = count * cost(kind)
+		if LAY[kind] != Lay.DRAG and price(airport, kind) > 0 and money > most:
+			most = money
+			var name: String = TranslationServer.translate(title(kind))
+			best = {"name": name, "count": count, "money": Ui.money(money)}
+	return best
+
+
 static func cost(kind: String) -> int:
 	if _costs.is_empty():
 		_costs = ContentFiles.parsed("parts.json")

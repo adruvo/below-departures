@@ -27,11 +27,11 @@ Steam only (Windows, Linux, Steam Deck). Single player. Target price 14.99 USD, 
 ## Loop
 
 - Minute: watch the flow, find the pinch, change a junction, see it clear.
-- Day (4 to 6 min at 1x; pause, 2x, 4x, 8x): the departures board shows today's flights with their
+- Day (4 to 6 min at 1x; pause, 2x, 4x, 8x, 16x): the departures board shows today's flights with their
   open and close times. Bags arrive, get read, screened, sorted, stored, loaded.
 - Night: report (delivered, missed, slowest path as a heat map), earnings, choose tomorrow's new
   airline contract from three, buy land or machines, plan with time stopped.
-- Airport (2 to 4 h): grows through contracts to its target rating, then the next airport opens.
+- Airport (2 to 4 h): grows through contracts to its target rating, then the next two airports open, so that whoever is stuck at one can go to the other.
   Each one stays playable.
 
 Length: 8 airports, about 20 h; then endless mode, daily schedule with leaderboard, blueprints
@@ -135,6 +135,12 @@ superfluous. Which rules ask for it and which tests keep it: [depth.md](depth.md
 - **Aurora North: one fuse.** What runs when is the puzzle.
 - **Meridian Intercontinental: a city.** Every pier is a quarter with a machine of its own.
 
+**An airport asks its question by the second evening.** At Dune Gate a road lies between every hall and every
+gate from the first bag on. Aurora North begins with 200 units, which a small loop takes alone, and
+every contract brings a share of the 1,200. At Meridian the second pier calls on the second evening, and
+the first one alone has work for four or five. Puddleton says on the contract card that bags come before their
+gate opens, until a day with such bags went well.
+
 ## Progress and rewards
 
 Each airport is a floor of parcels. The first one belongs to the player, others are bought. Every
@@ -227,10 +233,10 @@ stamp, a piece of land, or a machine that already stands there on the first morn
 
 ### Time runs ahead
 
-The clock has 1x, 2x, 4x, 8x and "to the next thing that needs you". That one runs until a queue forms, a
+The clock has 1x, 2x, 4x, 8x, 16x and "to the next thing that needs you". That one runs until a queue forms, a
 bag is lost or harmed, a bag of a new kind comes or trouble begins, then goes on at 1x. The same thing at
 the same place stops it once a day. So a day that runs well is over in seconds, and one with a fault
-lasts as long as the fault.
+lasts as long as the fault. At 16x the clock goes back to 8x while a queue stands somewhere.
 
 ### Money and pacing, measured with the solver bot
 
@@ -239,7 +245,7 @@ contract only when the plan for tomorrow can carry it.
 
 | Airport, seed 1, with a machine that suits it | Days to the goal | Open minutes at 1x | Most bags below on the last day | On time on that day |
 | --- | --- | --- | --- | --- |
-| Puddleton, comb | 11 | 36 | 366 | 99.2% |
+| Puddleton, comb | 9 | 28 | 435 | 99.8% |
 | Alpine Halt, comb | 10 | 52 | 948 | 99.7% |
 | Costa Mirage, loop with towers | 15 | 89 | 1,008 | 100% |
 | Old Harbour City, comb | 14 | 84 | 534 | 99.9% |
@@ -255,7 +261,8 @@ These careers have trouble in them.
 `cargo run --release -p prover --example ledger -- fogmoor 1 16` prints the till at a quarter, half, three
 quarters and the end of a career, what was for sale and what was bought, and draws the floor of the last day.
 The bot picks the machine itself, buys works that help as soon as twice their price is there, and a landmark
-when it could still pay for all of those. After the goal it saves for nothing. Seed 1:
+when it could still pay for all of those. After the goal it saves for nothing. Seed 1, measured while Puddleton
+still asked for ten contracts and not for eight:
 
 | Airport | Money at 25 / 50 / 75 / 100% | Bought on the way | Own floor in use |
 | --- | --- | --- | --- |
@@ -275,7 +282,7 @@ site, two wings and both paints cost 364,000. The bot finishes the dome, wins Ho
 100,000. Puddleton and Alpine Halt are the easy ones, and what is left there goes along to the next airport
 as packing. A bot has no taste, so this shows only that there is something to choose, not that people want it.
 
-**How long the campaign is.** 113 days to all eight goals and 12 open hours if nobody ever touches the clock,
+**How long the campaign is.** 111 days to all eight goals and 12 open hours if nobody ever touches the clock,
 9 days more to Homecoming.
 With the clock running ahead a day took 45 to 80 seconds at the first five airports, with five to nine
 stops of eight seconds each: the whole campaign can be watched in about two and a half hours. The rest is

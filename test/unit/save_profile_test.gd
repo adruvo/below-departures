@@ -24,6 +24,18 @@ func test_the_second_airport_opens_when_the_first_is_finished() -> void:
 	assert_bool(SaveProfile.is_open(data, SECOND)).is_true()
 
 
+func test_every_finished_airport_opens_two() -> void:
+	var data: Dictionary = SaveMigrations.defaults()
+	for index: int in GameConfig.AIRPORTS.size():
+		var open: PackedStringArray = PackedStringArray()
+		for id: String in GameConfig.AIRPORTS:
+			if SaveProfile.is_open(data, id):
+				open.append(id)
+		var expected: int = 1 if index == 0 else mini(index + 2, GameConfig.AIRPORTS.size())
+		assert_array(Array(open)).is_equal(Array(GameConfig.AIRPORTS.slice(0, expected)))
+		SaveProfile.store_world(data, GameConfig.AIRPORTS[index], "", 9, true, [0, 0, 0])
+
+
 func test_a_new_career_keeps_the_blueprints() -> void:
 	var data: Dictionary = SaveMigrations.defaults()
 	SaveProfile.store_world(data, FIRST, "text", 3, true, [0, 0, 0])
