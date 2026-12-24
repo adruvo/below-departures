@@ -42,7 +42,7 @@ Properties that failed once are kept in `proptest-regressions`.
 
 `native/prover/tests/recorded/runs` holds 23 runs with every order that was given: the eight airports from
 the first day to their goal, six evenings of somebody who clicks everywhere, eight schedules and a visit. Each is
-played again and every one of its 158 days has to end as it did when it was recorded, on Linux and on Windows.
+played again and every one of its 159 days has to end as it did when it was recorded, on Linux and on Windows.
 A line of `hashes.txt` is a day: `outcome` is everything that happened with its tick, the books, the machine, the
 report and the board of tomorrow; `words` is what the player is told about causes and tips. Flights and gates go
 in by name, so the hashes survive another format of the saves and another order in the content files.
@@ -59,6 +59,7 @@ and the reason goes into this table with the change:
 | When | Runs | Why the days end in another way |
 | --- | --- | --- |
 | 2026-12-24 | all | recorded for the first time |
+| 2026-12-24 | 13, played again | flights keep the gate the player chose, a new one goes where a belt leads already, the motor of one of the busiest belts fails |
 
 `damage.rs` beside it spoils saves of three of these airports in 900 ways: a number out of range, an entry twice or
 gone. Each file is refused, or it can be played for two days with every bag accounted for. Once 1,800 and once
