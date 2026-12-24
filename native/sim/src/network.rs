@@ -21,9 +21,8 @@ pub struct Network {
     /// Lines in the order they move: whatever takes bags moves before whoever hands them over.
     pub order: Vec<LineId>,
     pub rings: Vec<Ring>,
-    /// Machines with bags inside, sorted by cell.
+    /// Machines with bags inside, and signs that look at the way ahead, sorted by cell.
     pub keepers: Vec<PartId>,
-    /// Signs that look at the way ahead, sorted by cell.
     pub watchers: Vec<PartId>,
 }
 
@@ -131,19 +130,9 @@ impl Network {
         self.link(layout);
         self.sort(layout);
         homeless.extend(self.rebuild_rings(layout));
-        let keepers = layout.iter().filter(|(_, part)| part.spec.kind.keeps_bags());
-        self.keepers = keepers.map(|(id, _)| id).collect();
-        self.keepers.sort_unstable_by_key(|id| layout.part(*id).spec.cell);
-        self.look_for_watchers(layout);
+        self.keepers = layout.sorted_where(|spec| spec.kind.keeps_bags());
+        self.watchers = layout.sorted_where(PartSpec::is_watching);
         homeless
-    }
-
-    /// Finds the signs whose rule waits for a full way ahead. Call when a rule changes.
-    pub fn look_for_watchers(&mut self, layout: &Layout) {
-        let watches = |spec: &PartSpec| spec.rule().is_some_and(|rule| rule.full);
-        let watchers = layout.iter().filter(|(_, part)| watches(&part.spec));
-        self.watchers = watchers.map(|(id, _)| id).collect();
-        self.watchers.sort_unstable_by_key(|id| layout.part(*id).spec.cell);
     }
 
     fn trace(

@@ -189,7 +189,7 @@ impl World {
                 let spec = &mut self.layout.part_mut(id).spec;
                 let before = std::mem::replace(&mut spec.config, config.clone());
                 self.layout.part_mut(id).node.forget_jam();
-                self.network.look_for_watchers(&self.layout);
+                self.network.watchers = self.layout.sorted_where(PartSpec::is_watching);
                 Command::Configure { cell: *cell, config: before }
             }
             Command::MoveFlight { flight, stand } => {

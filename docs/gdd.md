@@ -45,7 +45,7 @@ and airport share codes.
 | Curve, merge, splitter | merge has a priority side; splitter alternates or prefers |
 | Tag reader | before it a bag is unknown; after it the bag shows its flight colour and symbol |
 | Crossing | two belts pass through each other without mixing |
-| Diverter | sends bags to the side by one readable rule: flights (one or several), airline, class, kind of bag, status, time left; "everything except" turns a rule round |
+| Diverter | sends bags to the side by one readable rule: flights (one or several), airline, class, kind of bag, status, time left; "everything except" turns a rule round; from Costa Mirage on also "only when the way ahead is full" |
 | Security scanner | takes time; 6% go to the second look; unscreened bags never load |
 | Second look table | slow; clears or opens the bag |
 | Early store | a rack of three lanes that holds bags until their flight opens; first in, first out per lane |
@@ -64,6 +64,11 @@ stream would otherwise need a detour round the whole hall. **Several flights in 
 **kind of bag** came with it: two gates on one branch are normal, and long bags need their own way
 from the second airport on. Dragging a belt out of the side of another one, or straight on from a bend, puts a
 diverter there by itself, and out of a loop an exit, because that is what the player means.
+
+**When the way ahead is full** is a switch on any rule of a diverter or an exit, from the sixth evening at Costa Mirage on. Bags
+go straight on, and only once the belt ahead has stood for a second they leave here, everybody or the flights that are named. It
+goes straight on again as soon as that has room. On a full loop it takes one tray in five. A pointer on the machine shows where
+bags go now.
 
 Racks and towers have one setting, the **lead**: let go 4, 8, 12, 20 or 30 seconds before the gate opens. A rule can
 also name a **gate** instead of flights, then it follows the board. Where the tower calls gates late the

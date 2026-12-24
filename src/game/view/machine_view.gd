@@ -18,9 +18,15 @@ const OPENED: int = 8
 const RELEASED: int = 10
 const LOADED: int = 11
 const LIFTED: int = 13
+const WAY_FULL: int = 16
+const WAY_CLEAR: int = 17
 const REACTIONS: PackedInt32Array = [
 	READ, PUSHED, SCAN_STARTED, SCAN_ALARM, OPENED, RELEASED, LOADED, LIFTED
 ]
+
+## How far the pointer of a sign turns that sees a full way ahead, see sim::models, and how fast.
+const ASIDE: float = 0.75
+const TURN_SPEED: float = 3.0
 
 ## How many floors the airport has.
 var floors: int = 1
@@ -36,6 +42,8 @@ var _numbers: Array[PackedFloat32Array] = []
 ## Cell to (group, instance) for models that react.
 var _places: Dictionary[Vector2i, Vector2i] = {}
 var _events: Dictionary[Vector2i, float] = {}
+## Pointers on their way to where they shall stand.
+var _turning: Dictionary[Vector2i, float] = {}
 var _travel_texture: ImageTexture
 
 
@@ -45,10 +53,16 @@ func _ready() -> void:
 		_meshes.append(ModelLibrary.mesh(ModelLibrary.MACHINES, model))
 
 
+func _process(delta: float) -> void:
+	if not _turning.is_empty():
+		turn_pointers(delta)
+
+
 ## Sets every part again. Called after each change of the machine.
 func rebuild(sim: SimWorld) -> void:
 	sim.build_models()
 	_places.clear()
+	_turning.clear()
 	var group: int = 0
 	for model: int in _meshes.size():
 		var buffer: PackedFloat32Array = sim.model_buffer(model)
@@ -89,15 +103,38 @@ func move_belts(sim: SimWorld) -> void:
 func react(motions: PackedInt32Array, view_time: float, window: Rect2) -> void:
 	var changed: Dictionary[int, bool] = {}
 	for index: int in range(0, motions.size(), 3):
-		if not REACTIONS.has(motions[index + 2]):
-			continue
+		var what: int = motions[index + 2]
 		var cell: Vector2i = Vector2i(motions[index], motions[index + 1])
+		if what == WAY_FULL or what == WAY_CLEAR:
+			_turning[cell] = ASIDE if what == WAY_FULL else 0.0
+		if not REACTIONS.has(what):
+			continue
 		if not _places.has(cell) or not window.has_point(Vector2(Floors.flat(cell))):
 			continue
 		_events[cell] = view_time
 		var place: Vector2i = _places[cell]
 		_numbers[place.x][place.y * STRIDE + CUSTOM_OFFSET + CUSTOM_EVENT] = view_time
 		changed[place.x] = true
+	for group: int in changed:
+		_groups[group].buffer = _numbers[group]
+
+
+## Pointers turn to where their sign sends bags now. Only a few of them do so at the same time.
+func turn_pointers(delta: float) -> void:
+	var changed: Dictionary[int, bool] = {}
+	for cell: Vector2i in _turning.keys():
+		if not _places.has(cell):
+			_turning.erase(cell)
+			continue
+		var place: Vector2i = _places[cell]
+		var at: int = place.y * STRIDE + CUSTOM_OFFSET
+		var line: float = floorf(maxf(_numbers[place.x][at], 0.0))
+		var share: float = maxf(_numbers[place.x][at], 0.0) - line
+		share = move_toward(share, _turning[cell], TURN_SPEED * delta)
+		_numbers[place.x][at] = line + share
+		changed[place.x] = true
+		if is_equal_approx(share, _turning[cell]):
+			_turning.erase(cell)
 	for group: int in changed:
 		_groups[group].buffer = _numbers[group]
 

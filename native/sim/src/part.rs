@@ -216,6 +216,11 @@ impl PartSpec {
         }
     }
 
+    /// A sign that looks at the way ahead, see [`Rule::full`].
+    pub fn is_watching(&self) -> bool {
+        self.rule().is_some_and(|rule| rule.full)
+    }
+
     /// Whether `config` may be put on this kind of part.
     pub fn accepts(&self, config: &Config) -> bool {
         match config {

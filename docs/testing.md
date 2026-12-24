@@ -22,6 +22,8 @@
   schedules and their judge, `invariants.rs` holds the properties (proptest): no bag is lost or doubled, the same commands give the same day, a save goes
   on exactly like the original, undo restores the layout.
 - `native/prover/tests/snapshot.rs`: threads that share a big picture leave no bag out.
+- `native/prover/tests/parts`: every newer part on nights of the recorded careers (`src/evening.rs`), three times the best
+  answer and three times a mistake. Whoever records the careers again looks for new places with `examples/small_answers.rs`.
 - `native/prover/tests/campaign`: `confused.rs` is a player who breaks a winning machine in 26 usual
   ways: the report has to name the real break every time, and `mender.rs` then does literally what the report
   says, after which fewer bags may be lost; `evenings.rs` holds evenings of real careers as saves

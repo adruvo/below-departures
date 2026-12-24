@@ -201,7 +201,7 @@ impl Flow<'_> {
         let side = spec.exit_side().0;
         let wanted = self.lane(part, side).is_some()
             && spec.rule().is_some_and(|rule| rule.matches(details, self.flights));
-        let (wanted, may_go) = if spec.rule().is_some_and(|rule| rule.full) {
+        let (wanted, may_go) = if spec.is_watching() {
             self.give_way(part, side, wanted, details.length)
         } else {
             (wanted, self.admits(part, if wanted { side } else { OUT_FRONT }, details.length))

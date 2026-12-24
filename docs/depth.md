@@ -113,6 +113,25 @@ much, every machine that wins in turn:
 As a control the same machine is copied into its own airport: there it must win everything, so the test does
 not succeed because copying is broken.
 
+## What the newer parts are good for, and when not
+
+Every one of them has to be the best answer in at least three situations of real days and a mistake in at least three. The hall is that
+of the recorded career on that night, built by somebody who saved money: belts one class slower, or a machine less. Then one
+single change is allowed. `examples/small_answers.rs` tries every place where a belt can reach another one, with a splitter, a sign for
+each flight and the new sign. The tests are in `native/prover/tests/parts`, bags that got to their planes:
+
+| Part | Night | Nothing changed | Best old answer | With it |
+| --- | --- | --- | --- | --- |
+| When full ahead | Old Harbour 8, a scanner less: one flight gives way | 1,027 | 1,030 | **1,044** |
+| | Old Harbour 10, slower belts: a trunk gives way in front of the gates | 1,274 | 1,275 | **1,282** |
+| | Costa Mirage 13, slower belts: two trunks help each other | 3,103 | 3,103 | **3,110** |
+| | Dune Gate 15, slower belts: too much for the trunk all day | 1,562 | **2,428**, a flight with its own belt | 2,033 |
+| | Dune Gate 8, slower belts: two equal ways | 1,108 | **1,279**, a splitter | 1,108 |
+| | Aurora North 7, slow belts: the side leads past the gates | 834 | **868**, a splitter | 325 |
+
+Over 46 such halls it was the best single sign in 6, an old one in 14, and in the others neither helped more. It saves the bags of a
+peak. A way that is too narrow all day needs a second one that is used from the start.
+
 ## Hard conditions, kept as tests
 
 In `native/prover/tests/campaign/ideas.rs`:

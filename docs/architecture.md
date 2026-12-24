@@ -40,6 +40,7 @@ and commands give the same day, on every machine.
 | `network`, `line`, `node`, `ring`, `flow/` | belts joined into lines, machines between them, sorter loops |
 | `planner/` | what a gesture turns into: the way of a drag, belts, loops, carts, the rule of a new diverter |
 | `rule` | rules of diverters and exits |
+| `arrival` | parts and settings that are simply there from a certain evening on (`arrives` in the airport file) |
 | `cause/` | why a bag does not get to its plane: one answer out of a closed list |
 | `flight`, `bag`, `report` | the day and its page in the evening |
 | `books/` | everything between two days: `till`, `contracts`, `unlocks`, `medals`, `works` (extensions, one-off machines, liveries), `gifts`, `endless`, `memory`; `day` closes the evening |
@@ -132,7 +133,7 @@ holds a picture of one moment. Things are named by their id from the content (`f
 | `TillNow` | money, earned and spent today, energy, stamps, endless, streak | with a sale, an order, a day |
 | `FlightNow` (list) | id, plate, to, hall, gate or the gates it may get, phase, opens, closes, loaded, planned, lost, why the gate is fixed | one row at a time |
 | `PartNow` | cell, kind, config as a typed rule, bags a minute, share of a day, fault, price to sell | while a panel is open |
-| `RuleNow` | what a diverter or an exit asks: flights, gates, natures, first or last, with the words made elsewhere | with an edit |
+| `RuleNow` | what a diverter or an exit asks: flights, gates, natures, first or last, `full` (only while the way ahead is full), with the words made elsewhere | with an edit |
 | `FaultNow` (list) | cause, cell, flights it hits, since when, the repair that fits | twice a second |
 | `IncidentNow` (list) | id, words, icon, from, until, place, choices with their price and whether they can be paid, time left to decide | when one begins, ends or is answered |
 | `ContractNow` (list) | id, flights, goals with how far each is, reward, signed, met | at night, and goals with the day |
@@ -150,6 +151,19 @@ asks: `can_...`. Those of today: `build(edit)`, `configure(cell, rule)`, `move_f
 `unlock(group)`, `buy_land(parcel)`, `build_work(work)`, `paint(livery)`, `pack(gift)`, `take(gift)`, `ask_for_help()`, `stay_open()`, `open_day()`,
 `undo()`, `redo()`. New with incidents: `decide(incident, choice, target)`, for a telephone call, a person on shift and a page of a story. Which of them exist
 in a mode is asked of the ruleset (`not_here`), a screen hides the button when `ScenarioNow` says so and decides nothing itself.
+
+### Newer parts and settings
+
+What a panel needs for them. `books().parts` names what is for sale tonight and `books().settings` which settings the
+player knows; a panel shows a setting only when it is in there. Both come by day (`arrives`), nobody unlocks them, and an
+order that comes too early is refused with `locked`.
+
+| Setting or part | Read | Order | Words |
+| --- | --- | --- | --- |
+| `full_ahead`, on diverters and exits | `config.rule.full` of the part, missing when false. With `by: none` it means everybody, so the choice "all bags" goes with it. `except` can be combined with everything but `none` | `configure(cell, {"rule": {..., "full": true}})`, all other fields as they are | `SETTING_FULL_AHEAD` for the switch, `SETTING_FULL_AHEAD_TEXT` is the hint; `RuleText.sentence` has the line for the panel |
+
+Sounds and lamps go by motions: `way_full` (16) when a sign begins to push bags aside because the way ahead stands, `way_clear` (17)
+when it stops. A soft relay click for each would do, the second one lower.
 
 ## Scenarios
 
@@ -538,7 +552,7 @@ folder.
 
 Everything in `assets/models` comes from `art/blender`, run by Blender without a window. Shared: `kit`
 (mesh, materials, export), `forms` (rounded shapes, `calm`), `shapes`, `craft`. Machines: `belting`,
-`machines`, `gates`, `tower`, `express`, `harbour_lift`, `ducts`; bags: `bags`. Airports, one file each:
+`machines`, `vane` (the pointer of signs that look ahead), `gates`, `tower`, `express`, `harbour_lift`, `ducts`; bags: `bags`. Airports, one file each:
 `ramp` (vehicles and gear on every apron), `airport` (Puddleton), `alpine`, `costa`, `harbour`, `fogmoor`, `dune`, `aurora`, `meridian`, with `yard` for
 the furniture of all halls and `lighthouse` for the coasts. What only stands around has files of its own:
 `people` (what they carry and use, children, a dog), `yards` (Dune Gate and Aurora), `finds` (small things to find), `aurora_hall` (pit) and `aurora_front` (departures hall), `meridian_hall` and `meridian_south` (concourse, taxis).

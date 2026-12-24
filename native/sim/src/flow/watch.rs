@@ -56,7 +56,7 @@ impl Flow<'_> {
     pub(super) fn watch_trays(&mut self, ring: usize, tile: usize) {
         let ring = &self.network.rings[ring];
         let part = ring.tiles[tile].part;
-        let is_watching = self.layout.part(part).spec.rule().is_some_and(|rule| rule.full);
+        let is_watching = self.layout.part(part).spec.is_watching();
         if is_watching {
             self.learn(part, ring.trays[tile].is_some(), TRAY_TICKS);
         }

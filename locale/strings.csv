@@ -84,6 +84,12 @@ SIDE_RIGHT,Right,Vpravo
 RULE_SENTENCE_NONE,Pick what leaves here,"Vyber, čo tu odbočí"
 RULE_SENTENCE,Leaves here: {what},Tu odbočí: {what}
 RULE_SENTENCE_EXCEPT,Leaves here: all but {what},Tu odbočí všetko okrem: {what}
+RULE_SENTENCE_FULL,Leaves here when the way ahead is full: {what},"Tu odbočí, keď je cesta vpredu plná: {what}"
+RULE_SENTENCE_FULL_EXCEPT,Leaves here when the way ahead is full: all but {what},"Tu odbočí, keď je cesta vpredu plná, všetko okrem: {what}"
+RULE_EVERYBODY,everybody,všetko
+RULE_WHEN_FULL,when full,keď je plno
+SETTING_FULL_AHEAD,Only when the way ahead is full,"Len keď je cesta vpredu plná"
+SETTING_FULL_AHEAD_TEXT,"Bags go straight on. Only when the belt ahead has stood for a second, they leave here.","Kufre idú rovno. Odbočia, až keď pás vpredu sekundu stojí."
 RULE_BY_FLIGHT,Flight,Let
 RULE_BY_STATUS,State,Stav
 RULE_BY_KIND,Shape,Tvar

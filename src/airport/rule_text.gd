@@ -51,9 +51,16 @@ static func rule_of(spec: Dictionary) -> Dictionary:
 	return {}
 
 
+## Whether bags leave there only while the way ahead is full.
+static func is_when_full(rule: Dictionary) -> bool:
+	return rule.get("full", false)
+
+
 ## A few letters for the sign above the part.
 static func short(airport: Airport, rule: Dictionary) -> String:
 	match str(rule.get("by", "none")):
+		"none" when is_when_full(rule):
+			return _tr("RULE_EVERYBODY")
 		"flight":
 			return _codes(airport, rule)
 		"gate":
@@ -76,9 +83,13 @@ static func short(airport: Airport, rule: Dictionary) -> String:
 
 ## A whole sentence for the panel.
 static func sentence(airport: Airport, rule: Dictionary) -> String:
-	if rule.get("by", "none") == "none" or _is_empty(rule):
+	var is_blank: bool = rule.get("by", "none") == "none" and not is_when_full(rule)
+	if is_blank or _is_empty(rule):
 		return _tr("RULE_SENTENCE_NONE")
 	var except: bool = rule.get("except", false)
+	if is_when_full(rule):
+		var when_full: String = _tr("RULE_SENTENCE_FULL_EXCEPT" if except else "RULE_SENTENCE_FULL")
+		return when_full.format({"what": short(airport, rule)})
 	var pattern: String = _tr("RULE_SENTENCE_EXCEPT" if except else "RULE_SENTENCE")
 	return pattern.format({"what": short(airport, rule)})
 
@@ -94,7 +105,7 @@ static func in_lines(airport: Airport, rule: Dictionary) -> String:
 
 ## Whether a rule that lists things lists none.
 static func _is_empty(rule: Dictionary) -> bool:
-	match str(rule["by"]):
+	match str(rule.get("by", "none")):
 		"flight":
 			return Fields.list(rule, "flights").is_empty()
 		"gate":

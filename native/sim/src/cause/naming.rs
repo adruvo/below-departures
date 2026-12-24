@@ -390,8 +390,7 @@ pub(super) fn is_blank(rule: &Rule) -> bool {
 
 /// A rule about flights, not about what a bag is or how late it is.
 pub(super) fn is_personal(rule: &Rule) -> bool {
-    !rule.except
-        && !rule.full
+    !(rule.except || rule.full)
         && matches!(
             rule.condition,
             Condition::Flight { .. } | Condition::Gate { .. } | Condition::Airline { .. }

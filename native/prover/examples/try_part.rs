@@ -1,5 +1,6 @@
 //! A machine of a recorded career on its real day, with and without some orders:
 //! `cargo run --release -p prover --example try_part -- costa_mirage 9 orders.txt more.txt`.
+//! With `KEEP` set to a file the last of these halls is saved there, for `save=` of tools/shot.gd.
 //! Without orders it draws the hall with its fields numbered and says who flies.
 
 use prover::picture;
@@ -21,6 +22,9 @@ fn main() {
         changed.books.money += 1_000_000;
         match orders::follow(&mut changed, &text) {
             Ok(()) => {
+                if let Some(target) = std::env::var_os("KEEP") {
+                    std::fs::write(target, changed.to_json()).expect("the folder exists");
+                }
                 draw(&changed);
                 tell(file, &changed);
             }

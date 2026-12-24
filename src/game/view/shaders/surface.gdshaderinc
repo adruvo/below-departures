@@ -53,6 +53,9 @@ const int WOOD = 15;
 const int CAR = 16;
 // Becomes CLOTH or SHELL in `dress`, see walk.gdshaderinc.
 const int CLOTHES = 17;
+// The pointer of signs that watch the way ahead, and its dark rim.
+const int VANE = 18;
+const int VANE_BACK = 19;
 
 struct Surface {
 	vec3 albedo;

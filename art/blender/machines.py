@@ -15,6 +15,7 @@ import express  # noqa: E402
 import gates  # noqa: E402
 import harbour_lift  # noqa: E402
 import tower  # noqa: E402
+import vane  # noqa: E402
 from belting import BRASS, GLOW, GRAPHITE, RAY, SHELL, STONE, STOREY, WIDTH, ZINC, bed, leg, offset_path, rail  # noqa: E402
 from kit import BELT, DARK, LIMBS, STEEL, WHITE, Model, arc, export, line  # noqa: E402
 from shapes import arrow, bow, chevron, oval  # noqa: E402
@@ -558,8 +559,8 @@ def models():
         yield left
         for sides in (3, 5, 6, 7):
             yield merge(kind, stripe, sides)
-    for build in (crossing, diverter, scanner, sorter_exit):
-        model = build()
+    watching = (vane.watching(diverter(), 0.18, 0.45, 0.57), vane.watching(sorter_exit(), 0.0, 0.42, 0.72))
+    for model in (crossing(), diverter(), scanner(), sorter_exit(), *watching):
         yield model.mirrored(f"{model.name}_mirrored")
         yield model
     curved = track_curve()

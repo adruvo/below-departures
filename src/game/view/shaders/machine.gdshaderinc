@@ -24,6 +24,12 @@ varying flat float ground;
 #endif
 
 const float ARM_ANGLE = 0.82;
+// See sim::models.
+const float ASIDE = 0.75;
+
+mat2 turn_by(float angle) {
+	return mat2(vec2(cos(angle), sin(angle)), vec2(-sin(angle), cos(angle)));
+}
 
 void vertex() {
 	kind = int(UV2.y + 0.5);
@@ -48,6 +54,13 @@ void vertex() {
 		float c = cos(angle);
 		VERTEX.xz = UV + vec2(c * arm.x - s * arm.y, s * arm.x + c * arm.y);
 		NORMAL.xz = vec2(c * NORMAL.x - s * NORMAL.z, s * NORMAL.x + c * NORMAL.z);
+	}
+	else if (kind == VANE || kind == VANE_BACK) {
+		// The part of the first line number behind the point: how far the pointer has turned to the side.
+		float turned = smoothstep(0.0, 1.0, fract(max(INSTANCE_CUSTOM.x, 0.0)) / ASIDE);
+		VERTEX.xz = UV + turn_by(-sign(UV.y) * turned * PI * 0.5) * (VERTEX.xz - UV);
+		NORMAL.xz = turn_by(-sign(UV.y) * turned * PI * 0.5) * NORMAL.xz;
+		flash = turned;
 	}
 	else if (kind == CAR) {
 		// Up or down with the bag, then back for the next one. UV.y says how far.
@@ -84,6 +97,9 @@ void fragment() {
 		s.emission += ALARM * side * jam * (0.7 + 0.6 * pulse_of(3.0));
 	} else {
 		s = surface_of(kind, COLOR.rgb, model_at, model_facing, flash);
+	}
+	if (kind == VANE) {
+		s.emission = COLOR.rgb * flash * 1.7;
 	}
 	if (kind == SYMBOL) {
 		// The question mark of lost and found, the last picture of the atlas.

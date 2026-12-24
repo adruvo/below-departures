@@ -108,7 +108,7 @@ func _clusters() -> Array[Cluster]:
 		var at: Vector3 = Floors.spot(Fields.cell(spec))
 		var home: Cluster = null
 		for cluster: Cluster in clusters:
-			if cluster.rule == rule and rule.get("by", "none") != "none" and cluster.touches(at):
+			if cluster.rule == rule and _says_something(rule) and cluster.touches(at):
 				home = cluster
 		if home == null:
 			home = Cluster.new()
@@ -117,6 +117,10 @@ func _clusters() -> Array[Cluster]:
 			clusters.append(home)
 		home.places.append(at)
 	return clusters
+
+
+func _says_something(rule: Dictionary) -> bool:
+	return rule.get("by", "none") != "none" or RuleText.is_when_full(rule)
 
 
 ## The rule without flights that have left. Empty when nothing is left to say.
