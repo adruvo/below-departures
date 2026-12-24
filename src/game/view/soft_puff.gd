@@ -66,4 +66,4 @@ static func thin_out(cloud: GPUParticles3D) -> void:
 
 ## How much of what is in the air the chosen quality shows.
 static func share() -> float:
-	return LOW_SHARE if Settings.data.quality == SettingsData.Quality.LOW else 1.0
+	return 1.0 if Settings.data.picture.fine_light else LOW_SHARE

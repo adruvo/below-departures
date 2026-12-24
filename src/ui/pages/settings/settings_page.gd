@@ -4,19 +4,13 @@ extends BoardPage
 ## the file is written when the page closes.
 
 const WIDTH: float = 1240.0
-const SHEET_HEIGHT: float = 560.0
+const SHEET_HEIGHT: float = 596.0
 const LEAST_HEIGHT: float = 240.0
 ## Head, tabs, foot and board.
 const AROUND: float = 360.0
 const UI_SCALES: Array[float] = [0.8, 0.9, 1.0, 1.1, 1.25, 1.5]
 const LANGUAGE_CODES: PackedStringArray = ["", "en", "sk"]
 const LANGUAGE_NAMES: PackedStringArray = ["SETTINGS_LANGUAGE_SYSTEM", "English", "Slovenčina"]
-const WINDOW_MODES: PackedStringArray = [
-	"SETTINGS_WINDOW_WINDOWED", "SETTINGS_WINDOW_BORDERLESS", "SETTINGS_WINDOW_FULLSCREEN"
-]
-const QUALITIES: PackedStringArray = [
-	"SETTINGS_QUALITY_LOW", "SETTINGS_QUALITY_MEDIUM", "SETTINGS_QUALITY_HIGH"
-]
 const MACHINE_SOUNDS: PackedStringArray = ["SETTINGS_MACHINE_TONES", "SETTINGS_MACHINE_WORKSHOP"]
 const TABS: Array[StringName] = [&"sound", &"picture", &"game", &"controls"]
 
@@ -52,16 +46,17 @@ func show_tab(id: StringName) -> void:
 	Ui.clear(body)
 	_keys = null
 	_scroll.scroll_vertical = 0
-	_rows = SettingsRows.new()
-	body.add_child(_rows)
+	if id == &"picture":
+		_fill_picture()
+	else:
+		_rows = SettingsRows.new()
+		body.add_child(_rows)
 	match id:
 		&"sound":
 			_fill_sound()
-		&"picture":
-			_fill_picture()
 		&"game":
 			_fill_game()
-		_:
+		&"controls":
 			_fill_controls()
 	first = _rows.first
 	if is_shown:
@@ -136,10 +131,9 @@ func _fill_sound() -> void:
 
 
 func _fill_picture() -> void:
-	var data: SettingsData = Settings.data
-	_rows.cycle("SETTINGS_WINDOW_MODE", WINDOW_MODES, data.window_mode, _on_window_mode)
-	_rows.cycle("SETTINGS_QUALITY", QUALITIES, data.quality, _on_quality)
-	_rows.switch("SETTINGS_VSYNC", data.vsync, Settings.set_vsync)
+	var sheet: PictureSheet = PictureSheet.new()
+	body.add_child(sheet)
+	_rows = sheet.rows
 
 
 func _fill_game() -> void:
@@ -170,16 +164,8 @@ func _fill_controls() -> void:
 	body.add_child(_keys)
 
 
-func _on_window_mode(index: int) -> void:
-	Settings.set_window_mode(index as SettingsData.WindowMode)
-
-
 func _on_machine_sound(index: int) -> void:
 	Settings.set_machine_sound(index as SettingsData.MachineSound)
-
-
-func _on_quality(index: int) -> void:
-	Settings.set_quality(index as SettingsData.Quality)
 
 
 func _on_ui_scale(index: int) -> void:

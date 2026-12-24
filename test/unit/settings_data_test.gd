@@ -18,15 +18,15 @@ func _key(code: Key) -> InputEventKey:
 func test_defaults() -> void:
 	var data: SettingsData = SettingsData.new()
 	assert_float(data.master_volume).is_equal(1.0)
-	assert_bool(data.vsync).is_true()
+	assert_bool(data.picture.vsync).is_true()
 	assert_float(data.ui_scale).is_equal(1.0)
 	assert_str(data.language).is_equal("")
 	assert_bool(data.reduced_motion).is_false()
 	assert_bool(data.color_safe_palette).is_false()
 	assert_bool(data.click_to_drag).is_false()
 	assert_bool(data.part_keys).is_false()
-	assert_int(data.quality).is_equal(SettingsData.Quality.HIGH)
-	assert_int(data.window_mode).is_equal(SettingsData.WindowMode.WINDOWED)
+	assert_int(data.picture.quality()).is_equal(PictureData.Quality.HIGH)
+	assert_int(data.picture.window_mode).is_equal(PictureData.WindowMode.WINDOWED)
 
 
 func test_missing_file_keeps_defaults() -> void:
@@ -46,12 +46,9 @@ func test_round_trip_of_every_value() -> void:
 	data.quiet_nights = true
 	data.machine_sound = SettingsData.MachineSound.WORKSHOP
 	data.captions = true
-	data.window_mode = SettingsData.WindowMode.BORDERLESS_FULLSCREEN
-	data.vsync = false
 	data.ui_scale = 1.25
 	data.language = "sk"
 	data.reduced_motion = true
-	data.quality = SettingsData.Quality.LOW
 	data.click_to_drag = true
 	data.part_keys = true
 	data.rule_pause = true
@@ -66,12 +63,9 @@ func test_round_trip_of_every_value() -> void:
 	assert_float(loaded.interface_volume).is_equal_approx(0.65, 0.0001)
 	assert_bool(loaded.mono and loaded.quiet_nights and loaded.captions).is_true()
 	assert_int(loaded.machine_sound).is_equal(SettingsData.MachineSound.WORKSHOP)
-	assert_int(loaded.window_mode).is_equal(SettingsData.WindowMode.BORDERLESS_FULLSCREEN)
-	assert_bool(loaded.vsync).is_false()
 	assert_float(loaded.ui_scale).is_equal_approx(1.25, 0.0001)
 	assert_str(loaded.language).is_equal("sk")
 	assert_bool(loaded.reduced_motion).is_true()
-	assert_int(loaded.quality).is_equal(SettingsData.Quality.LOW)
 	assert_bool(loaded.click_to_drag).is_true()
 	assert_bool(loaded.part_keys).is_true()
 	assert_bool(loaded.rule_pause).is_true()
@@ -101,11 +95,8 @@ func test_bad_values_are_clamped_or_replaced() -> void:
 	var config: ConfigFile = ConfigFile.new()
 	config.set_value("audio", "master", 7.0)
 	config.set_value("audio", "music", -3)
-	config.set_value("video", "window_mode", 42)
-	config.set_value("video", "vsync", "yes")
 	config.set_value("video", "ui_scale", 99.0)
 	config.set_value("game", "language", 5)
-	config.set_value("video", "quality", 9)
 	config.set_value("audio", "sfx", NAN)
 	config.set_value("audio", "machine_sound", 7)
 	config.set_value("input", "move_up", "not events")
@@ -116,11 +107,8 @@ func test_bad_values_are_clamped_or_replaced() -> void:
 	assert_float(data.music_volume).is_equal(0.0)
 	assert_float(data.machine_volume).is_equal(1.0)
 	assert_int(data.machine_sound).is_equal(SettingsData.MachineSound.WORKSHOP)
-	assert_int(data.window_mode).is_equal(SettingsData.WindowMode.EXCLUSIVE_FULLSCREEN)
-	assert_bool(data.vsync).is_true()
 	assert_float(data.ui_scale).is_equal(SettingsData.UI_SCALE_MAX)
 	assert_str(data.language).is_equal("")
-	assert_int(data.quality).is_equal(SettingsData.Quality.HIGH)
 	assert_dict(data.input_bindings).is_empty()
 
 

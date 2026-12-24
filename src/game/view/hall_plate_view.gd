@@ -40,6 +40,8 @@ func set_up(stage: ViewStage) -> void:
 	_camera = stage.rig.camera if stage.rig != null else null
 	for hall: int in _airport.source_count():
 		_plates.append(_new_plate(hall))
+	if not _plates.is_empty():
+		_plates[0].add_to_group(PicturePreview.SPOT)
 	refresh()
 
 

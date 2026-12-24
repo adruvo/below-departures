@@ -276,6 +276,24 @@ what is left is ours:
 The long frames were ours, not those of other programs: seven views looked at the airport every half second, all in the
 same frame, and one flight that left made all signs anew (0.9 ms).
 
+### What the settings of the picture cost
+
+Day 24 at Meridian, 1920x1080, quality High, camera 45 fields away, time of the graphics card (tenth percentile of 240 frames,
+2026-12-24, an RTX 3070 Ti with other programs on it, so half a millisecond more or less is chance):
+`--shot=... quality=2 shadows=0..3 smoothing=0..3 share=0.5..1.5 fine=0..1 frames=240`
+
+| | ms |
+| --- | --- |
+| High | 3.2 to 3.9 |
+| resolution 75% / 50% / 150% (150% measured from farther away, where High takes 3.8) | 2.5 / 1.8 / 7.3 |
+| no shadows | 3.1 |
+| MSAA 2x / FXAA / none | 3.2 / 2.6 / 2.6 |
+| no soft light | 3.2 |
+| Medium / Low | 3.2 / 1.5 |
+
+The words in the settings ("about a fifth") come from this table. First pictures: High with a card of its own, Low without one, on a
+Deck Low in full resolution with 40 frames a second. The Deck values are a guess until somebody plays on one.
+
 ### Low, as a stand-in for the Steam Deck
 
 Nobody has run the game on a Deck. What can be measured here is what the processor does for a frame, on day 24 at

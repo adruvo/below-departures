@@ -586,7 +586,7 @@ Order in `project.godot` matters.
 | Name | Job |
 | --- | --- |
 | `Events` | signals for toasts, settings, input device |
-| `Settings` | loads `user://settings.cfg` into `SettingsData`, applies it |
+| `Settings` | loads `user://settings.cfg` into `SettingsData`, applies it. The picture is `PictureData`: `GameWindow` applies window, monitor and frame limit, `PictureLevels` resolution, shadows and smoothing (also for the preview in the settings), `DayLight` the rest. `Hardware` chooses the first picture |
 | `Platform` | the platform backend: Steam or a local file |
 | `Save` | the loaded profile; files are handled by `SaveStore` |
 | `Audio` | the door to `src/sound`: `play` a sound by name, `enter` an airport, captions, sounds of buttons |

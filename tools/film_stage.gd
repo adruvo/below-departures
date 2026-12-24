@@ -40,7 +40,7 @@ func _set_the_stage() -> void:
 	Settings.use_path(SETTINGS_PATH)
 	Settings.reset_to_defaults()
 	Settings.set_language("en")
-	Settings.set_quality(SettingsData.Quality.HIGH)
+	Settings.set_quality(PictureData.Quality.HIGH)
 	Save.use_path(SAVE_PATH)
 	# The trailer has the music laid under it, and one piece cannot be cut into another.
 	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Music"), true)

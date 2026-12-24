@@ -110,7 +110,7 @@ func _fault(fault: Dictionary) -> WorryNow:
 		name,
 		func(made: WorryNow) -> void:
 			made.title = CauseText.title(_airport, fault)
-			made.detail = CauseText.flights(_airport, fault)
+			made.detail = CauseText.touched(_airport, fault)
 	)
 	worry.kind = WorryNow.Kind.FAULT
 	worry.cell = CauseText.place(fault)
