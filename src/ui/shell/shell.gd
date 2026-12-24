@@ -240,8 +240,6 @@ func _arrange_bottom() -> void:
 		var at: float = tile.get_center().x - global_position.x - drawer.size.x * 0.5
 		drawer.position = Vector2(clampf(at, case.position.x, most), 0.0)
 		drawer.position.y = case.position.y - 10.0 - drawer.size.y
-		if Rect2(note.position, note.size).intersects(Rect2(drawer.position, drawer.size)):
-			note.position.y = drawer.position.y - GAP - note.size.y
 
 
 func _arrange_sides() -> void:
@@ -261,6 +259,12 @@ func _arrange_sides() -> void:
 		table.fit(_room_below(SIDE_TOP))
 		var most: float = size.x - table.size.x - Tokens.EDGE
 		table.position = Vector2(clampf(rail.position.x, 0.0, maxf(most, 0.0)), SIDE_TOP - 6.0)
+	note.set_aside(_is_over_note(case.drawer) or _is_over_note(table))
+
+
+func _is_over_note(panel: Control) -> bool:
+	var place: Rect2 = Rect2(note.position, note.size)
+	return panel.visible and place.intersects(Rect2(panel.position, panel.size))
 
 
 static func _put(control: Control, place: Rect2) -> void:

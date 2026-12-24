@@ -256,6 +256,7 @@ func test_the_whole_board_and_its_lines() -> void:
 		await _settle()
 		var picture: Rect2 = Rect2(Vector2.ZERO, _canvas.size)
 		assert_bool(picture.encloses(_shell.table.get_global_rect())).is_true()
+		_check_places("whole board")
 		var case: Rect2 = _shell.case.get_global_rect()
 		assert_bool(_shell.table.get_global_rect().intersects(case)).is_false()
 		for flight: FlightNow in _port.read.flights():
@@ -264,4 +265,6 @@ func test_the_whole_board_and_its_lines() -> void:
 			assert_bool(flight.to.length() <= FlightLine.TO_CELLS).is_true()
 		_shell.toggle_board()
 		assert_bool(_shell.table.visible).is_false()
+		await _settle()
+		assert_bool(_shell.note.visible).is_equal(_port.read.worries.worst != null)
 		_canvas.free()

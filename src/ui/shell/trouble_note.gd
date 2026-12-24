@@ -16,6 +16,7 @@ var _icon: TextureRect
 var _key: KeyMark
 var _worry: WorryNow
 var _is_short: bool = false
+var _is_aside: bool = false
 
 
 func set_up(port: Port) -> void:
@@ -57,6 +58,17 @@ func set_short(is_short: bool) -> void:
 	_on_changed(AirportReader.WORRIES)
 
 
+## Makes room for something that was opened over it.
+func set_aside(is_aside: bool) -> void:
+	_is_aside = is_aside
+	visible = _is_wanted() and not is_aside
+
+
+func _is_wanted() -> bool:
+	# The night has a board of its own for what comes tomorrow.
+	return _worry != null and _port.read.clock.is_day
+
+
 func title_text() -> String:
 	return _title.text if visible else ""
 
@@ -66,9 +78,8 @@ func _on_changed(what: StringName) -> void:
 		return
 	var is_new: bool = not visible
 	_worry = _port.read.worries.worst
-	# The night has a board of its own for what comes tomorrow.
-	visible = _worry != null and _port.read.clock.is_day
-	if not visible:
+	visible = _is_wanted() and not _is_aside
+	if not _is_wanted():
 		return
 	var is_long: bool = _write(_title, _worry.title)
 	_write(_detail, _worry.detail)
@@ -80,7 +91,7 @@ func _on_changed(what: StringName) -> void:
 	disabled = not _worry.has_place()
 	accessibility_name = "%s. %s" % [_worry.title, _worry.detail]
 	_fit()
-	if is_new and not Juice.reduced_motion:
+	if is_new and visible and not Juice.reduced_motion:
 		Juice.fade_in(self, Tokens.PAPER_TIME)
 
 

@@ -398,3 +398,16 @@ func test_a_new_hint_lets_go_of_what_the_last_one_pointed_at() -> void:
 	assert_that(tile.self_modulate).is_not_equal(Color.WHITE)
 	_shell.hint.show_hint("HINT_PLACE")
 	assert_that(tile.self_modulate).is_equal(Color.WHITE)
+
+
+func test_the_note_makes_room_for_what_is_opened_over_it() -> void:
+	_airport.order({"do": "open_day"})
+	_shell.refresh()
+	await _settle()
+	var note: TroubleNoteCard = _shell.note
+	assert_bool(note.visible).is_true()
+	note.set_aside(true)
+	_port.read.changed.emit(AirportReader.WORRIES)
+	assert_bool(note.visible).is_false()
+	note.set_aside(false)
+	assert_bool(note.visible).is_true()
