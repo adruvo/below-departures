@@ -1,14 +1,15 @@
 //! How long the way to a gate takes when nothing stands on it, and what is slowest on it.
 
 use std::cmp::Reverse;
-use std::collections::BinaryHeap;
+use std::collections::{BTreeMap, BinaryHeap};
 use std::sync::OnceLock;
 
 use super::map::Map;
 use super::state::{FAR, Who};
+use crate::flight::Arrival;
 use crate::flow::keep::trip_ticks;
 use crate::grid::Cell;
-use crate::line::{Line, LineEnd, LineId};
+use crate::line::{Line, LineEnd, LineId, NO_LINE};
 use crate::node::{CART_WAIT_TICKS, GOODS_TICKS, LIFT_TICKS, SCAN_TICKS, TOWER_TICKS};
 use crate::part::{OUT_FRONT, PartKind};
 use crate::ring::TRAY_TICKS;
@@ -37,6 +38,44 @@ impl Ways {
 }
 
 impl World {
+    /// Belts that most of the bags need which come down at a certain time of the day, sorted.
+    pub(crate) fn busy_belts(&mut self, from: u32, until: u32) -> Vec<Cell> {
+        self.know();
+        let mut bags: BTreeMap<LineId, usize> = BTreeMap::new();
+        for (id, flight) in self.flights.active() {
+            let Some(way) = self.way_of(id) else { continue };
+            for source in 0..self.queues.len() {
+                let is_meant = |bag: &&Arrival| {
+                    usize::from(bag.source) == source && (from..until).contains(&bag.tick)
+                };
+                let count = flight.arrivals.iter().filter(is_meant).count();
+                let mut spot = self.source_line(source);
+                if count == 0 || spot == NO_LINE || way.ticks[spot as usize] == FAR {
+                    continue;
+                }
+                while self.network.get(spot).is_some() {
+                    *bags.entry(spot).or_default() += count;
+                    let next = way.next[spot as usize] as LineId;
+                    if next == spot {
+                        break;
+                    }
+                    spot = next;
+                }
+            }
+        }
+        let most = bags.values().max().copied().unwrap_or_default();
+        let busy = bags.into_iter().filter(|(_, count)| count * 2 >= most);
+        let cells = busy.flat_map(|(line, _)| {
+            let lanes = self.network.line(line).lanes.iter();
+            lanes.map(|lane| self.layout.part(lane.part).spec.clone())
+        });
+        let mut cells: Vec<Cell> =
+            cells.filter(|spec| spec.kind.is_belt()).map(|spec| spec.cell).collect();
+        cells.sort_unstable();
+        cells.dedup();
+        cells
+    }
+
     fn way_of(&self, flight: u8) -> Option<&Way> {
         let way = self.known()?.ways.flights.get(usize::from(flight))?;
         Some(way.get_or_init(|| {

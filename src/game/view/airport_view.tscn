@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://src/game/view/airport_view.gd" id="1"]
 [ext_resource type="Script" path="res://src/game/view/camera_rig.gd" id="2"]
@@ -7,11 +7,7 @@
 [ext_resource type="Script" path="res://src/game/view/sign_view.gd" id="5"]
 [ext_resource type="Script" path="res://src/game/view/ghost_view.gd" id="6"]
 [ext_resource type="Script" path="res://src/game/view/bag_view.gd" id="7"]
-[ext_resource type="Script" path="res://src/game/view/apron_view.gd" id="8"]
-[ext_resource type="Script" path="res://src/game/view/crowd_view.gd" id="9"]
-[ext_resource type="Script" path="res://src/game/view/terminal_view.gd" id="10"]
 [ext_resource type="Script" path="res://src/game/view/day_light.gd" id="11"]
-[ext_resource type="Script" path="res://src/game/view/crew_view.gd" id="12"]
 
 [node name="AirportView" type="Node3D"]
 script = ExtResource("1")
@@ -29,18 +25,6 @@ script = ExtResource("11")
 
 [node name="Ground" type="Node3D" parent="."]
 script = ExtResource("3")
-
-[node name="Terminal" type="Node3D" parent="."]
-script = ExtResource("10")
-
-[node name="Apron" type="Node3D" parent="."]
-script = ExtResource("8")
-
-[node name="Crowd" type="Node3D" parent="."]
-script = ExtResource("9")
-
-[node name="Crew" type="Node3D" parent="."]
-script = ExtResource("12")
 
 [node name="Machine" type="Node3D" parent="."]
 script = ExtResource("4")

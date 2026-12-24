@@ -56,6 +56,27 @@ func test_after_the_evening_the_hall_is_empty_again() -> void:
 	assert_int(Fields.whole(Session.open().sim.books(), "day")).is_equal(1)
 
 
+func test_the_same_machine_can_begin_the_day_once_more() -> void:
+	Session.play_daily(DATE)
+	var airport: Airport = Session.open()
+	airport.let_bot_prepare()
+	var machine: int = _tiles(airport)
+	airport.order({"do": "open_day"})
+	while airport.is_day():
+		airport.run(200)
+	Session.keep(airport)
+	Session.play_daily(DATE, true)
+	var again: Airport = Session.open()
+	assert_int(_tiles(again)).is_equal(machine)
+	assert_int(Fields.whole(again.sim.books(), "day")).is_equal(1)
+	Session.play_daily(DATE)
+	assert_int(_tiles(Session.open())).is_equal(0)
+
+
+func _tiles(airport: Airport) -> int:
+	return airport.sim.parts_in(Rect2i(Vector2i.ZERO, airport.size)).size()
+
+
 func test_a_visit_opens_the_same_machine_and_is_never_saved() -> void:
 	var home: Airport = Airport.open("puddleton", 4)
 	Session.visit(ShareCode.of_airport(home))

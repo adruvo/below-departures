@@ -49,7 +49,9 @@ static func remember(data: Dictionary, world: String, saved: Dictionary) -> void
 		home = shelf[career]
 		data["shelf"] = shelf
 	var was_finished: bool = books.get("finished", false) == true
-	var medals_then: Array = Fields.list(books, "medals") if books.get("medals") is Array else []
+	var medals_then: Array = []
+	if books.get("medals") is Array:
+		medals_then = books["medals"]
 	store_airport(
 		home,
 		airport,
@@ -201,9 +203,15 @@ static func has_begun_daily(data: Dictionary, date: int) -> bool:
 	return _int_of(daily.get("date")) == date and daily.get("begun", false) == true
 
 
+## The machine of the last evening of this schedule as a code, "" before the first one.
+static func daily_machine(data: Dictionary, date: int) -> String:
+	var daily: Dictionary = _part(data, "daily")
+	return str(daily.get("machine", "")) if _int_of(daily.get("date")) == date else ""
+
+
 ## Only one schedule is kept, that of the day it belongs to.
-static func store_daily(data: Dictionary, date: int, is_begun: bool) -> void:
-	data["daily"] = {"date": date, "begun": is_begun}
+static func store_daily(data: Dictionary, date: int, is_begun: bool, machine: String) -> void:
+	data["daily"] = {"date": date, "begun": is_begun, "machine": machine}
 
 
 static func has_seen_hint(data: Dictionary, hint: String) -> bool:

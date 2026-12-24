@@ -119,7 +119,7 @@ func _show_load(board: Board, load: Dictionary) -> void:
 
 ## Whether the land below a gate is still for sale.
 func _is_closed(stand: int) -> bool:
-	return _airport.parcel_for_sale(_airport.chute_cell(stand) + Vector2i.DOWN) >= 0
+	return Land.for_sale(_airport, _airport.chute_cell(stand) + Vector2i.DOWN) >= 0
 
 
 func _show_closed(board: Board) -> void:

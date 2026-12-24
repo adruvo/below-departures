@@ -21,6 +21,7 @@ pub mod event;
 pub mod flight;
 pub mod flow;
 pub mod fuse;
+pub mod gates;
 pub mod geometry;
 pub mod grid;
 pub mod heat;

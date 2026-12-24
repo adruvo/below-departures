@@ -6,7 +6,12 @@ var _airport: Airport
 var _board: DeparturesBoard
 
 
+func before() -> void:
+	Settings.use_path(create_temp_dir("board").path_join("settings.cfg"))
+
+
 func before_test() -> void:
+	Settings.set_board(false, false)
 	_airport = Airport.open("puddleton", 3)
 	_board = DeparturesBoard.new()
 	add_child(_board)
@@ -52,6 +57,41 @@ func test_the_head_folds_the_board() -> void:
 	assert_bool(_board.is_folded()).is_false()
 
 
+func test_the_board_stays_as_the_player_left_it() -> void:
+	assert_int(_board.form()).is_equal(DeparturesBoard.Form.NIGHT)
+	_board._widen.pressed.emit()
+	assert_int(_board.form()).is_equal(DeparturesBoard.Form.WIDE)
+	_board.fold_button().pressed.emit()
+	var next: DeparturesBoard = auto_free(DeparturesBoard.new())
+	add_child(next)
+	next.set_up(_airport)
+	assert_bool(next.is_folded()).is_true()
+	assert_int(next.form()).is_equal(DeparturesBoard.Form.WIDE)
+	next.set_building(true)
+	assert_int(next.form()).is_equal(DeparturesBoard.Form.HAND)
+
+
+func test_the_lines_stand_in_the_order_of_their_time() -> void:
+	var rich: Airport = Airport.open("meridian", 3)
+	var last: int = 0
+	for state: Dictionary in rich.sim.flights():
+		assert_int(Fields.whole(state, "close")).is_greater_equal(last)
+		last = Fields.whole(state, "close")
+
+
+func test_a_gate_the_tower_has_not_named_shows_which_ones_it_may_be() -> void:
+	assert_str(FlightRow._maybe({"maybe": [3, 4, 5]})).is_equal("4-6")
+	assert_str(FlightRow._maybe({"maybe": [3]})).is_equal("4")
+	assert_str(FlightRow._maybe({"maybe": []})).is_equal("?")
+
+
+func test_bags_from_a_hatch_are_on_the_list_and_on_the_card() -> void:
+	var hub: Airport = Airport.open("dune_gate", 3)
+	var flight: int = hub.flight_index("QA")
+	assert_str(Halls.of_flight(hub, flight, true)).contains("+H")
+	assert_int(Halls.bags_of(hub, flight)).is_equal(160)
+
+
 func test_a_gate_can_be_changed_at_night_only() -> void:
 	var gates: GateList = GateList.new()
 	add_child(gates)
@@ -74,17 +114,17 @@ func test_a_gate_can_be_changed_at_night_only() -> void:
 	assert_bool(_board.stand_button(0).disabled).is_true()
 
 
-func test_a_gate_that_nobody_knows_is_a_question_mark() -> void:
+func test_a_gate_that_nobody_knows_is_a_guess_until_the_tower_calls() -> void:
 	var fogmoor: Airport = Airport.open("fogmoor", 3)
 	fogmoor.order({"do": "open_day"})
 	var state: Dictionary = fogmoor.sim.flights()[0]
 	var row: FlightRow = auto_free(FlightRow.create(fogmoor, state))
-	assert_str(row.stand_button().text).is_equal("?")
+	assert_str(row.stand_button().text).is_equal("1-4")
 	fogmoor.run(int(Fields.number(state, "open")))
 	for later: Dictionary in fogmoor.sim.flights():
 		if later["id"] == state["id"]:
 			row.refresh(later)
-	assert_str(row.stand_button().text).is_not_equal("?")
+	assert_bool(row.stand_button().text.is_valid_int()).is_true()
 
 
 func test_every_status_fits_on_the_flaps_in_both_languages() -> void:

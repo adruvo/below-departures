@@ -6,6 +6,7 @@ extends RefCounted
 ## The same numbers as UPSTAIRS in sim::grid and STOREY in sim::geometry.
 const ROW: int = 1000
 const HEIGHT: float = 2.6
+const NOWHERE: Vector2i = Vector2i(-1, -1)
 
 
 ## 0 for the lower floor, 1 for the upper one.

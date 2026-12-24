@@ -4,7 +4,7 @@ use crate::table::{Table, at, bare, flight};
 use sim::content::{Content, Opening, Transfer};
 use sim::grid::{Area, Cell, Dir};
 use sim::part::{PartKind, PartSpec};
-use sim::works::{Gift, Gives, WorkDef};
+use sim::works::{Gift, Gives, RIVAL_STAMPS, WorkDef};
 use sim::world::World;
 use sim::{Command, CommandError};
 use std::sync::Arc;
@@ -194,6 +194,25 @@ fn a_site_is_given_away_once() {
     assert_eq!(table.world.chosen_instead("bridge").map(|work| work.id.as_str()), Some("park"));
     assert_eq!(table.world.chosen_instead("park").map(|work| work.id.as_str()), None);
     assert_eq!(build(&mut table, "pond"), Ok(()));
+    // Stamps find another site.
+    table.world.books.stamps = RIVAL_STAMPS;
+    assert_eq!(build(&mut table, "bridge"), Ok(()));
+    assert_eq!(table.world.books.stamps, 0);
+}
+
+#[test]
+fn a_machine_that_was_built_as_a_work_stands_for_nothing() {
+    let content = with(vec![("big_eye", Gives::Machine { part: PartKind::BigScanner })]);
+    let mut table = Table::new(content);
+    build(&mut table, "big_eye").unwrap();
+    let money = table.world.books.money;
+    let eye = PartSpec::new(PartKind::BigScanner, Cell::new(10, 5), Dir::East);
+    assert_eq!(table.world.price_of(PartKind::BigScanner), 0);
+    table.place(vec![eye.clone()]);
+    assert_eq!(table.world.books.money, money);
+    // Nobody gives money for it either.
+    table.world.apply(Command::Edit { remove: vec![eye.cell], place: Vec::new() }).unwrap();
+    assert_eq!(table.world.books.money, money);
 }
 
 #[test]

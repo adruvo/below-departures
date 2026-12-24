@@ -29,9 +29,6 @@ const START_FARTHEST: float = 90.0
 const SIDE_YAW: float = 64.0
 ## How fast one floor fades and the other comes up, in shares per second.
 const FLOOR_SPEED: float = 4.0
-## Seconds that a football team is there before its first bag, and after it.
-const TEAM_EARLY: float = 9.0
-const TEAM_STAYS: float = 14.0
 ## In the north of the terminal, over the cups.
 const BOARD_AT: Vector3 = Vector3(-6.4, DayLight.LEVEL + 0.7, 1.05)
 ## Microseconds a frame for the steps of a clock that runs ahead.
@@ -53,16 +50,13 @@ var overlay: FlowOverlay = FlowOverlay.new()
 var marks: FloorMarksView = FloorMarksView.new()
 var decor: DecorView = DecorView.new()
 var ducts: DuctView = DuctView.new()
-var tunnels: TunnelView = TunnelView.new()
 var halls: HallPlateView = HallPlateView.new()
 var works: WorksView = WorksView.new()
 var mishaps: MishapView = MishapView.new()
-var trouble: TroubleView = TroubleView.new()
 var jams: JamView = JamView.new()
 var faults: FaultView = FaultView.new()
 var flight_marks: FlightMarks = FlightMarks.new()
 var gates: GateBoardView = GateBoardView.new()
-var cups: CupView = CupView.new()
 var board: HallBoardView = HallBoardView.new()
 var joy: CelebrationView = CelebrationView.new()
 var floating: FloatingSigns = FloatingSigns.new()
@@ -72,7 +66,21 @@ var _window: Rect2 = Rect2()
 var _rounds_left: int = 0
 var _lookout: Lookout
 var _floor_share: float = 0.0
-var _weather: WeatherView = WeatherView.new()
+var _moment: ViewMoment = ViewMoment.new()
+## The parts of the picture that need nothing but a ViewLayer has, in the order they are set up:
+## furniture comes before the people who walk around it.
+var _layers: Array[ViewLayer] = [
+	TerminalView.new(),
+	ConcourseView.new(),
+	ApronView.new(),
+	CrowdView.new(),
+	CrewView.new(),
+	WeatherView.new(),
+	works,
+	TroubleView.new(),
+	TunnelView.new(),
+	CupView.new(),
+]
 
 @onready var rig: CameraRig = $CameraRig
 @onready var ground: GroundView = $Ground
@@ -80,10 +88,6 @@ var _weather: WeatherView = WeatherView.new()
 @onready var signs: SignView = $Signs
 @onready var ghost: GhostView = $Ghost
 @onready var _bags: BagView = $Bags
-@onready var _apron: ApronView = $Apron
-@onready var _crowd: CrowdView = $Crowd
-@onready var _crew: CrewView = $Crew
-@onready var _terminal: TerminalView = $Terminal
 @onready var _light: DayLight = $DayLight
 
 
@@ -95,32 +99,19 @@ func set_up(new_airport: Airport) -> void:
 	machine.floors = airport.floors
 	_bags.set_up(airport.floors)
 	rig.top = Floors.HEIGHT if has_deck else 0.0
-	var look: AirportLook = AirportLook.of(airport.id)
-	ground.set_up(airport, look)
+	var stage: ViewStage = ViewStage.of(airport, decor)
+	ground.set_up(airport, stage.look)
 	add_child(marks)
-	marks.set_up(look)
+	marks.set_up(stage.look)
 	marks.refresh(_is_own)
 	add_child(decor)
-	decor.set_up(airport, look)
+	decor.set_up(airport, stage.look)
 	decor.furnish()
 	signs.set_up(airport)
-	_apron.set_up(airport, look)
-	_terminal.set_up(airport, look)
-	var concourse: ConcourseView = ConcourseView.new()
-	add_child(concourse)
-	concourse.set_up(airport, look)
-	_crowd.set_up(airport, look, _terminal.taken, concourse.taken)
-	_crew.set_up(airport, decor)
-	add_child(_weather)
-	var ceiling: Vector2 = Vector2(ground.width(), airport.size.y)
-	_weather.set_up(look.word("weather"), ceiling, GroundView.WEST, ground.depth())
-	_weather.add_steam(look.scenery(), airport.size.x)
-	add_child(works)
-	works.built.connect(_make_room)
-	works.set_up(airport, look)
+	for layer: ViewLayer in _layers:
+		add_child(layer)
+		layer.set_up(stage)
 	add_child(mishaps)
-	add_child(trouble)
-	trouble.set_up(airport)
 	add_child(gates)
 	gates.set_up(airport)
 	add_child(halls)
@@ -133,13 +124,8 @@ func set_up(new_airport: Airport) -> void:
 	flight_marks.set_up(airport)
 	add_child(ducts)
 	ducts.set_up(airport)
-	add_child(tunnels)
-	tunnels.set_up(airport)
 	add_child(keepers)
 	keepers.set_up(airport.floors)
-	add_child(cups)
-	cups.set_up()
-	_show_medals()
 	add_child(board)
 	board.set_up(airport, BOARD_AT)
 	add_child(joy)
@@ -148,19 +134,17 @@ func set_up(new_airport: Airport) -> void:
 	show_livery()
 	add_child(overlay)
 	overlay.set_up(airport)
-	_light.set_up(airport, look)
+	_light.set_up(airport, stage.look)
 	_light.light_land(_is_own)
 	rig.set_limits(airport.size)
 	look_at_machine()
 	rig.cut()
 	airport.machine_changed.connect(rebuild)
 	airport.happened.connect(_on_event)
-	airport.books_changed.connect(works.refresh)
-	airport.books_changed.connect(tunnels.refresh)
 	airport.books_changed.connect(ducts.refresh)
+	for layer: ViewLayer in _layers:
+		airport.books_changed.connect(layer.refresh_books)
 	Events.setting_changed.connect(_on_setting_changed)
-	if airport.is_day():
-		_apron.restore(airport.sim.flights())
 	rebuild()
 
 
@@ -175,19 +159,10 @@ func advance(delta: float) -> void:
 		_show_bags()
 	RenderingServer.global_shader_parameter_set(&"step_share", pace.share)
 	RenderingServer.global_shader_parameter_set(&"view_time", view_time)
-	_apron.move(seconds)
-	_crowd.walk(seconds)
-	_crew.walk(seconds)
-	works.move(seconds)
-	tunnels.move(seconds)
 	keepers.move(seconds)
 	keepers.rails.seek(delta)
-	var tempo: float = 1.0 if delta <= 0.0 else seconds / delta
-	_weather.move(tempo)
-	trouble.move(seconds, tempo, rig.current_distance(), floor)
 	var is_foggy: bool = _is_foggy()
 	_light.show_fog(1.0 if is_foggy else 0.0, delta)
-	_weather.show_mist(is_foggy)
 	_light.show_power(Fields.number(airport.sim.fuse(), "dark") <= 0.0, delta)
 	signs.follow(rig.current_distance(), delta)
 	mishaps.age(delta)
@@ -206,8 +181,16 @@ func advance(delta: float) -> void:
 	_set_detail(rig.current_distance())
 	_fade_floors(delta)
 	_light.show_hour(airport.clock_minutes() / 60.0 if airport.is_day() else 22.5)
-	_weather.show_day(_light.day, _light.dusk)
-	works.show_day(_light.day)
+	_moment.delta = delta
+	_moment.seconds = seconds
+	_moment.tempo = 1.0 if delta <= 0.0 else seconds / delta
+	_moment.distance = rig.current_distance()
+	_moment.floor = floor
+	_moment.day = _light.day
+	_moment.dusk = _light.dusk
+	_moment.is_foggy = is_foggy
+	for layer: ViewLayer in _layers:
+		layer.move(_moment)
 
 
 ## The machine that a sign on the screen speaks about, `BuildTool.NOWHERE` where there is none.
@@ -237,10 +220,11 @@ func _run_day(delta: float) -> void:
 			_go_on_with_snapshot()
 		machine.move_belts(airport.sim)
 		var motions: PackedInt32Array = airport.sim.motions()
-		_react(motions)
+		machine.react(motions, view_time, _window)
 		stepped.emit(motions)
 		_show_bags()
-		_lead_crowd()
+		for layer: ViewLayer in _layers:
+			layer.beat(motions)
 
 
 ## Step by step, so that it ends with the tick in which somebody is needed. A big airport gets as
@@ -327,12 +311,13 @@ func refresh_land() -> void:
 	ground.refresh_land()
 	marks.refresh(_is_own)
 	decor.furnish()
-	_crew.refresh_ground()
 	_light.light_land(_is_own)
+	for layer: ViewLayer in _layers:
+		layer.refresh_land()
 
 
 func _is_own(field: Vector2) -> bool:
-	for area: Rect2 in airport.own_land():
+	for area: Rect2 in Land.owned(airport):
 		if area.has_point(field):
 			return true
 	return false
@@ -342,23 +327,13 @@ func rebuild() -> void:
 	machine.rebuild(airport.sim)
 	ground.refresh_deck()
 	decor.refresh()
-	_crew.refresh_ground()
 	signs.rebuild()
 	faults.refresh()
-	trouble.refresh()
 	keepers.rebuild(airport.sim)
 	_take_snapshot()
 	_show_bags()
-	_lead_crowd()
-
-
-## A landmark stands now: nobody sits or walks where it is.
-func _make_room(things: Array) -> void:
-	_weather.add_steam(things, airport.size.x)
-	for thing: Dictionary in things:
-		var area: Rect2 = SceneryView.area_of(thing, airport.size.x)
-		_terminal.make_room(area)
-		_crowd.keep_free(area)
+	for layer: ViewLayer in _layers:
+		layer.rebuild()
 
 
 func shown_bags() -> int:
@@ -381,61 +356,13 @@ func _show_bags() -> void:
 	keepers.refresh(airport.sim)
 
 
-func _react(motions: PackedInt32Array) -> void:
-	machine.react(motions, view_time, _window)
-	for index: int in range(0, motions.size(), 3):
-		if motions[index + 2] != 0:
-			continue
-		var cell: Vector2i = Vector2i(motions[index], motions[index + 1])
-		for source: int in airport.source_count():
-			if airport.source_cell(source) == cell:
-				_crowd.serve(source)
-
-
-## People come in while their flight checks in, and more of them when the belt is full.
-func _lead_crowd() -> void:
-	var people: PackedInt32Array = PackedInt32Array()
-	people.resize(airport.source_count())
-	if airport.is_day():
-		var waiting: PackedInt32Array = airport.sim.queues()
-		for source: int in people.size():
-			people[source] = waiting[source] * 2
-		_lead_team(people)
-		for flight: Dictionary in airport.flights():
-			var left: int = Fields.whole(flight, "planned") - Fields.whole(flight, "checked_in")
-			if left <= 0:
-				continue
-			var definition: Dictionary = airport.flight_defs[Fields.whole(flight, "id")]
-			var first: float = Fields.list(definition, "checkin")[0]
-			var hall: int = Fields.whole(definition, "source")
-			if airport.now() > first - 8.0 and not airport.is_hatch(hall):
-				people[hall] += mini(left, 7)
-	for source: int in people.size():
-		_crowd.set_demand(source, people[source])
-
-
-## A team stands in line before its bags come down.
-func _lead_team(people: PackedInt32Array) -> void:
-	var news: Dictionary = airport.sim.trouble()
-	var hall: int = -1
-	if news.get("what") == "team":
-		var from: float = Fields.number(news, "at") / Airport.TICKS_PER_SECOND
-		if airport.now() > from - TEAM_EARLY and airport.now() < from + TEAM_STAYS:
-			hall = Fields.whole(airport.flight_defs[Fields.whole(news, "flight")], "source")
-			people[hall] = CrowdView.PLAYERS
-	_crowd.lead_team(hall)
-
-
 func _is_foggy() -> bool:
 	return airport.is_day() and airport.sim.trouble().get("what") == "fog"
 
 
-func _show_medals() -> void:
-	cups.show_medals(Fields.list(airport.sim.books(), "medals"))
-
-
 func _on_event(event: Dictionary) -> void:
-	_apron.handle(event)
+	for layer: ViewLayer in _layers:
+		layer.handle(event)
 	mishaps.handle(event)
 	match str(event["type"]):
 		"plane_left":
@@ -443,19 +370,11 @@ func _on_event(event: Dictionary) -> void:
 				if flight["id"] == event["flight"] and Fields.whole(flight, "lost") == 0:
 					joy.wave_off(Fields.whole(event, "stand"), Fields.whole(flight, "id"))
 		"day_started":
-			_apron.clear()
 			mishaps.clear()
 			rebuild()
 		"day_ended":
-			_show_medals()
 			decor.furnish()
 			rebuild()
-		"trouble":
-			trouble.refresh()
-			if event["what"] == "motor" and event["stage"] == "begins":
-				var failing: Dictionary = airport.sim.failing()
-				var ticks: float = Fields.number(failing, "until") - Fields.number(failing, "at")
-				_crew.call_to(Fields.cell(event), ticks / Airport.TICKS_PER_SECOND)
 
 
 func _on_setting_changed(key: StringName) -> void:

@@ -624,7 +624,7 @@ RULE_BY_GATE,Gate,Východ
 RULE_GATES,gate {gates},východ {gates}
 LEAD_TITLE,Let bags go early,Púšťať skôr
 LEAD_TEXT,So many seconds before the gate opens. For a long way to the gate.,Toľko sekúnd pred otvorením východu. Keď je k nemu ďaleko.
-BOARD_STAND_UNKNOWN,The tower has not named the gate yet,Veža ešte východ neurčila
+BOARD_STAND_UNKNOWN,The tower names one of these gates shortly before the flight opens,Veža určí jeden z týchto východov tesne pred začiatkom nakladania
 POWER_TIP,"What everything that moves takes right now, and what the building gives. Too much for too long, and the fuse below gives up: everything stands still for eight seconds.","Koľko práve berie všetko, čo sa hýbe, a koľko dá budova. Priveľa pridlho a poistka pod tým to vzdá: všetko na osem sekúnd zastane."
 PART_LEFT,{count} left,ešte {count}
 GOAL_TEXT_FOGMOOR,"The fog is still there. Nobody minds any more. South of here, in the desert, people change planes in ten minutes and their bags would like to do the same.","Hmla je tu stále. Už nikomu nevadí. Na juhu, v púšti, ľudia prestupujú za desať minút a ich kufre by to chceli stihnúť tiež."
@@ -660,7 +660,7 @@ PACKING_STAMP,A good word,Dobré slovo
 PACKING_STAMP_TEXT,The last airport writes a letter about you. It counts as one stamp.,Z posledného letiska o tebe napíšu list. Platí ako jedna pečiatka.
 PACKING_LAND,A piece of land,Kus pozemku
 PACKING_LAND_TEXT,The deed is signed before you arrive: the cheapest piece that is for sale.,"Zmluva je podpísaná skôr, než prídeš: najlacnejší kus, čo je na predaj."
-PACKING_WORK_TEXT,The builders drive ahead. It stands when you open the door.,"Stavbári idú napred. Keď otvoríš dvere, už to stojí."
+PACKING_WORK_TEXT,"The builders drive ahead. It waits below, paid to the last screw: you only say where.","Stavbári idú napred. Bude čakať dole, zaplatené do poslednej skrutky. Ty len povieš, kam s ním."
 PACKING_TAKEN,In the van,V dodávke
 PACKING_GO,Drive on,Vyraziť
 SELECT_STAR,The great contract was kept here,Veľká zmluva je tu splnená
@@ -751,7 +751,7 @@ DAILY_EMPTY,Nobody yet. The first line is free.,Zatiaľ nikto. Prvý riadok je v
 DAILY_NO_BOARD,The board cannot be reached right now.,Tabuľka je práve nedostupná.
 DAILY_YOU,You,Ty
 DAILY_PLAY,Open the hall,Otvoriť halu
-DAILY_AGAIN,Once more,Ešte raz
+DAILY_AGAIN,Once more from an empty hall,Ešte raz od prázdnej haly
 CODE_TITLE_AIRPORT,Whose airport?,Čie letisko?
 CODE_TITLE_BLUEPRINT,A plan from somebody else,Plán od niekoho iného
 CODE_SMALL,Code,Kód
@@ -933,9 +933,9 @@ TIP_FIRST_FOGMOOR,"The tower names a gate at the very last moment, and there is 
 TIP_FIRST_DUNE_GATE,"Tractors drive right through your hall, and no belt gets past them. A cart does. Choose what has to cross, and let the rest stay on its own side.","Stredom haly ti jazdia ťahače a žiadny pás cez ne neprejde. Vozík áno. Vyber, čo musí na druhú stranu, a zvyšok nechaj doma."
 TIP_FIRST_AURORA_NORTH,"Power is short up here, and only what moves takes any. A little too much is forgiven for a few seconds, then it gets dark. Let the bags sleep in a tower and wake them in turns.","Prúdu je tu málo a berie ho len to, čo sa hýbe. Trochu priveľa sa na pár sekúnd odpustí, potom je tma. Nechaj batožinu spať vo veži a buď ju postupne."
 TIP_FIRST_MERIDIAN,"Four piers, four airports. Pipes hang low over the first, the second is full of cellos, a road cuts through the third, and the fourth learns its gates last. One machine will not do.","Štyri móla, štyri letiská. Nad prvým visia nízko rúry, druhé je plné violončiel, tretie pretína cesta a štvrté sa dozvie východy posledné. Jeden stroj nestačí."
-WORKS_CHOSEN,The site is taken. What stands there stays.,"Miesto je obsadené. Čo na ňom stojí, to zostane."
-WORKS_ASK_CHOICE,And then never: {others}.,A potom už nikdy: {others}.
-ERROR_CHOSEN,The site is taken,Miesto je už obsadené
+WORKS_CHOSEN,"The site is taken. With {stamps} stamps in your hand, the town finds another one.","Miesto je obsadené. Ak prinesieš {stamps} pečiatky, mesto nájde ďalšie."
+WORKS_ASK_CHOICE,Money buys only one of them. Later {others} would take stamps as well.,Za peniaze dostaneš len jedno. Na {others} by neskôr boli treba aj pečiatky.
+ERROR_CHOSEN,The site is taken. Another one takes two stamps,Miesto je obsadené. Za ďalšie chce mesto dve pečiatky
 WORKS_CHOICE_PIER,"The builders have one summer. They build one of these, and then they go to the beach.",Stavbári majú jedno leto. Postavia jedno z toho a idú na pláž.
 WORKS_CHOICE_STAIRS,Only one thing this heavy will ever fit down the harbour stairs.,Po prístavných schodoch sa dá zniesť len jedna taká ťažká vec.
 WORKS_CHOICE_HILL,The moor has one dry hill left. One of these gets it.,Vresovisko má už len jeden suchý kopec. Dostane ho jedno z toho.
@@ -954,7 +954,7 @@ CAUSE_CIRCLE,The belts wait for each other,Pásy čakajú jeden na druhý
 REPAIR_CIRCLE,"They run in a circle and every one is full. Make them faster, or lead one stream out of it.","Idú dokola a všetky sú plné. Zrýchli ich, alebo jeden prúd z kruhu vyveď."
 DAILY_CHECKING,Every day is played again before it counts...,Každý deň si pred zápisom prehráme ešte raz...
 DAILY_REFUSED,"Left out, because no day ends like that: {count}","Vynechané, lebo tak sa deň skončiť nedá: {count}"
-WORKS_OR,Rules out: {others}.,Vylúči: {others}.
+WORKS_OR,Instead of: {others}.,Namiesto: {others}.
 REPORT_TITLE_HOME,Everybody is home,Všetci sú doma
 REPORT_TITLE_GOAL,This airport works,Toto letisko funguje
 REPAIR_GATE_CUT_OTHER,"Their belt goes to {other}, and their plane can stand there. Click {gate} beside {flights} on the board and pick {other}, or lead a belt up here.","Ich pás vedie inam ({other}) a lietadlo tam môže stáť. Na tabuli klikni pri {flights} na východ a vyber {other}, alebo sem natiahni pás."
@@ -990,3 +990,17 @@ REPAIR_SENT_AWAY_GATE,It does not lead to {gate}. Click it and take {gate} off i
 REPAIR_SENT_AWAY_EXCEPT,"""Everything except these"" is on, so all the others leave here. Click it and turn that off.","Je zapnuté „Všetko okrem týchto“, takže tu odbočia všetci ostatní. Klikni naň a vypni to."
 REPAIR_ALSO,The exit that leads to {gate} does not let them out either: add them there as well.,"Nepustí ich ani výhybka, ktorá vedie, kam treba ({gate}): pridaj ich aj tam."
 HINT_SOON,The airport is open. The first bags are on their way down.,Letisko je otvorené. Prvé kufre už idú dolu.
+WORKS_STAMPS,{stamps} stamps and,{stamps} pečiatky a
+WORKS_ASK_STAMPS,It also takes {stamps} stamps.,K tomu ešte {stamps} pečiatky.
+PART_PAID,paid,zaplatené
+WORK_MILK_CART,The old milk cart,Starý mliečny vozík
+WORK_MILK_CART_TEXT,"It brought the milk, now it brings the bags: ten at a time, over everything in the way.","Vozil mlieko, teraz bude voziť kufre: desať naraz, ponad všetko, čo je v ceste."
+WORK_SKI_DEPOT,Ski depot,Lyžiareň
+WORK_SKI_DEPOT_TEXT,"A tower that kept skis all summer. A hundred places, a crane and one lost glove.","Veža, v ktorej celé leto spali lyže. Sto miest, žeriav a jedna stratená rukavica."
+WORKS_CHOICE_YARD,"The scrap yard sells two things that still run, and there is one lorry.","Zberný dvor predáva dve veci, čo ešte fungujú. Nákladné auto je však len jedno."
+WORKS_CHOICE_CABLE,"Everything up here comes by cable car, and the big cabin goes up once a year.",Hore sa všetko vozí lanovkou a veľká kabína ide raz za rok.
+BOARD_WIDE,Show where they go and how they are doing,"Ukázať, kam letia a ako sú na tom"
+GATE_KEPT,"kept for {flight}, {from} to {to}","drží sa pre {flight}, {from} až {to}"
+DAILY_YOU_BEFORE,"You, an earlier try","Ty, skorší pokus"
+DAILY_REBUILD,Once more with my machine,Ešte raz s mojím strojom
+TOAST_CONTRACTS_WAIT,The offers stay on your desk until the doors open,"Ponuky ti nechávame na stole, kým sa neotvoria dvere"

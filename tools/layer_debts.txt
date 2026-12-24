@@ -5,16 +5,16 @@ native/sim/src/cause/blame.rs lines 454
 native/sim/src/cause/naming.rs lines 415
 native/sim/src/content.rs lines 417
 native/sim/src/network.rs lines 423
-native/sim/src/world.rs lines 464
+native/sim/src/world.rs lines 456
 src/airport/cause_text.gd ui 1
 src/airport/contract_text.gd ui 1
 src/airport/flight_colors.gd ui 3
 src/airport/flight_status.gd ui 4
 src/data/edition.gd airport 2
-src/game/game.gd lines 398
+src/game/game.gd lines 390
 src/game/view/airport_view.gd lines 464
-src/game/view/apron_view.gd lines 352
-src/game/view/ground_view.gd lines 368
+src/game/view/apron_view.gd lines 358
+src/game/view/ground_view.gd lines 376
 src/platform/null_backend.gd airport 1
 src/platform/steam_boards.gd airport 1
 src/ui/hud/blueprint_panel.gd simulation 1
@@ -46,5 +46,5 @@ src/ui/night/packing_screen.gd simulation 4
 src/ui/night/report_screen.gd simulation 3
 src/ui/night/unlock_screen.gd simulation 2
 src/ui/night/works_screen.gd game 3
-src/ui/night/works_screen.gd simulation 10
+src/ui/night/works_screen.gd simulation 13
 src/ui/widgets/plan_picture.gd game 1

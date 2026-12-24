@@ -279,7 +279,8 @@ fn reach_halls(world: &mut World) {
 fn reach_stands(world: &mut World) {
     let content = Arc::clone(&world.content);
     let flights: Vec<u8> = world.flights.active().map(|(id, _)| id).collect();
-    for flight in flights {
+    // The second time everybody is out of the way who was at the gate of somebody else.
+    for flight in flights.repeat(2) {
         let home = content.airport.flights[usize::from(flight)].stand;
         if world.flights.get(flight).stand == home {
             continue;

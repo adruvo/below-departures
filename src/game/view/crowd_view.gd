@@ -1,5 +1,5 @@
 class_name CrowdView
-extends Node3D
+extends ViewLayer
 ## Passengers in the terminal: they walk in, stand at a desk until the belt takes their bag and
 ## walk on to the gates. How many there are follows the bags the simulation checks in. Others are
 ## early and stroll through the hall, see Strollers.
@@ -29,7 +29,12 @@ const GUESTS_PER_FIELD: float = 0.03
 const STROLLERS_PER_FIELD: float = 0.55
 ## Nobody walks behind the desks.
 const DESK_ROOM: int = 3
+## Seconds that a football team is there before its first bag, and after it.
+const TEAM_EARLY: float = 9.0
+const TEAM_STAYS: float = 14.0
 
+var _stage: ViewStage
+var _airport: Airport
 var _groups: Array[MultiMesh] = []
 var _free: Array[Vector2i] = []
 var _free_players: Array[Vector2i] = []
@@ -50,10 +55,12 @@ var _hall: Vector2 = Vector2.ZERO
 var _court: Rect2 = Rect2()
 
 
-## `upstairs` and `south` are the ground that furniture takes in the two halls.
-func set_up(
-	airport: Airport, look: AirportLook, upstairs: Array[Rect2], south: Array[Rect2]
-) -> void:
+func set_up(stage: ViewStage) -> void:
+	_stage = stage
+	_airport = stage.airport
+	stage.landmark_built.connect(_keep_free)
+	var airport: Airport = stage.airport
+	var look: AirportLook = stage.look
 	_hall = Vector2(airport.size)
 	_court = airport.court()
 	var early_outside: int = int(_court.get_area() * GUESTS_PER_FIELD)
@@ -72,12 +79,14 @@ func set_up(
 	for source: int in airport.source_count():
 		_open_hall(airport, look, source)
 	var floor_of_it: Rect2i = Rect2i(int(DOOR_X), 1, int(-DOOR_X) - DESK_ROOM, airport.size.y - 1)
-	_send_strollers(Strollers.create(floor_of_it, spots, upstairs), early)
+	_send_strollers(Strollers.create(floor_of_it, spots, stage.taken_upstairs), early)
 	if concourse > 0.0:
 		var strip: Rect2i = Rect2i(
 			0, airport.size.y + DESK_ROOM, airport.size.x, int(concourse) - DESK_ROOM
 		)
-		_send_strollers(Strollers.create(strip, PackedVector2Array(), south), early_south)
+		_send_strollers(
+			Strollers.create(strip, PackedVector2Array(), stage.taken_south), early_south
+		)
 	if _court.has_area():
 		var plants: Array[Rect2] = []
 		for thing: Dictionary in look.things_in_court():
@@ -138,8 +147,57 @@ func _send_strollers(people: Strollers, count: int) -> void:
 	_strollers.append(people)
 
 
+func beat(motions: PackedInt32Array) -> void:
+	for index: int in range(0, motions.size(), 3):
+		if motions[index + 2] != 0:
+			continue
+		var cell: Vector2i = Vector2i(motions[index], motions[index + 1])
+		for source: int in _airport.source_count():
+			if _airport.source_cell(source) == cell:
+				_serve(source)
+	_lead()
+
+
+func rebuild() -> void:
+	_lead()
+
+
+## People come in while their flight checks in, and more of them when the belt is full.
+func _lead() -> void:
+	var people: PackedInt32Array = PackedInt32Array()
+	people.resize(_airport.source_count())
+	if _airport.is_day():
+		var waiting: PackedInt32Array = _airport.sim.queues()
+		for source: int in people.size():
+			people[source] = waiting[source] * 2
+		_lead_team(people)
+		for flight: Dictionary in _airport.flights():
+			var left: int = Fields.whole(flight, "planned") - Fields.whole(flight, "checked_in")
+			if left <= 0:
+				continue
+			var definition: Dictionary = _airport.flight_defs[Fields.whole(flight, "id")]
+			var first: float = Fields.list(definition, "checkin")[0]
+			var hall: int = Fields.whole(definition, "source")
+			if _airport.now() > first - 8.0 and not _airport.is_hatch(hall):
+				people[hall] += mini(left, 7)
+	for source: int in people.size():
+		_set_demand(source, people[source])
+
+
+## A team stands in line before its bags come down.
+func _lead_team(people: PackedInt32Array) -> void:
+	var news: Dictionary = _airport.sim.trouble()
+	var hall: int = -1
+	if news.get("what") == "team":
+		var from: float = Fields.number(news, "at") / Airport.TICKS_PER_SECOND
+		if _airport.now() > from - TEAM_EARLY and _airport.now() < from + TEAM_STAYS:
+			hall = Fields.whole(_airport.flight_defs[Fields.whole(news, "flight")], "source")
+			people[hall] = PLAYERS
+	_team_hall = hall
+
+
 ## One bag of this hall went down: the first passenger is done.
-func serve(source: int) -> void:
+func _serve(source: int) -> void:
 	var line: int = source * 2
 	if _lines[line + 1].size() > _lines[line].size():
 		line += 1
@@ -159,19 +217,14 @@ func serve(source: int) -> void:
 	_leaving.append(walker)
 
 
-## Brings a team to a hall, or none with -1.
-func lead_team(source: int) -> void:
-	_team_hall = source
-
-
 ## How many people want to stand in the hall of a source.
-func set_demand(source: int, people: int) -> void:
+func _set_demand(source: int, people: int) -> void:
 	_wanted[source * 2] = int((people + 1) / 2.0)
 	_wanted[source * 2 + 1] = int(people / 2.0)
 
 
-## `seconds` that passed in the airport.
-func walk(seconds: float) -> void:
+func move(moment: ViewMoment) -> void:
+	var seconds: float = moment.seconds
 	for line: int in _lines.size():
 		while _lines[line].size() < mini(_wanted[line], 10):
 			var pool: Array[Vector2i] = _pool_of(line)
@@ -201,9 +254,10 @@ func walk(seconds: float) -> void:
 
 
 ## A landmark stands there now: everybody walks around it.
-func keep_free(area: Rect2) -> void:
-	for people: Strollers in _strollers:
-		people.keep_free(area)
+func _keep_free(things: Array) -> void:
+	for area: Rect2 in _stage.areas_of(things):
+		for people: Strollers in _strollers:
+			people.keep_free(area)
 
 
 func _pool_of(line: int) -> Array[Vector2i]:

@@ -1,5 +1,5 @@
 class_name WeatherView
-extends Node3D
+extends ViewLayer
 ## What falls from the sky, only outside: the pit has a roof that the picture leaves out.
 
 const ABOVE: float = 11.0
@@ -81,11 +81,17 @@ var _mist: GPUParticles3D
 var _drifts: Array[ShaderMaterial] = []
 var _haze: MeshInstance3D
 var _steam: Array[GPUParticles3D] = []
+var _width: float = 0.0
 
 
-## `west` and `north` are how far the ground upstairs reaches from the corner of the pit.
-func set_up(kind: String, size: Vector2, west: float, north: float) -> void:
-	var apron: Rect2 = Rect2(-west, -north, size.x + west, north - 0.6).grow(-1.2)
+func set_up(stage: ViewStage) -> void:
+	_width = stage.airport.size.x
+	stage.landmark_built.connect(_add_steam)
+	var kind: String = stage.look.word("weather")
+	var west: float = GroundView.WEST
+	var north: float = GroundView.depth_of(stage.look)
+	var width: float = _width + GroundView.yard_of(stage.look)
+	var apron: Rect2 = Rect2(-west, -north, width + west, north - 0.6).grow(-1.2)
 	_mist = _drifting(apron)
 	SoftPuff.thin_out(_mist)
 	if KINDS.has(kind):
@@ -102,11 +108,12 @@ func set_up(kind: String, size: Vector2, west: float, north: float) -> void:
 		_flakes.append(_blowing(FLURRIES[kind], apron))
 	for flakes: GPUParticles3D in _flakes:
 		SoftPuff.thin_out(flakes)
+	_add_steam(stage.look.scenery())
 
 
 ## Steam over everything in the scenery that has a hot pipe: `steam` is the place of its mouth in
-## the space of the model. `width` is the size of the pit.
-func add_steam(scenery: Array, width: float) -> void:
+## the space of the model.
+func _add_steam(scenery: Array) -> void:
 	for thing: Dictionary in scenery:
 		if not thing.has("steam"):
 			continue
@@ -114,7 +121,7 @@ func add_steam(scenery: Array, width: float) -> void:
 		var x: float = at[0]
 		var z: float = at[1]
 		if str(thing["from"]) == "east":
-			x += width
+			x += _width
 		var mouth: Array = Fields.list(thing, "steam")
 		var along: float = mouth[0]
 		var height: float = mouth[1]
@@ -125,28 +132,21 @@ func add_steam(scenery: Array, width: float) -> void:
 		_steam.append(_rising(stand * Vector3(along, height, aside)))
 
 
-## Clouds of fog creep over the apron.
-func show_mist(is_foggy: bool) -> void:
-	_mist.emitting = is_foggy
-
-
-## `day` is 1 at noon and 0 at night, `dusk` is 1 while the sun is low.
-func show_day(day: float, dusk: float) -> void:
+func move(moment: ViewMoment) -> void:
+	# Clouds of fog creep over the apron.
+	_mist.emitting = moment.is_foggy
+	# The weather stands still with the airport.
+	_mist.speed_scale = clampf(moment.tempo, 0.0, 2.0)
+	for flakes: GPUParticles3D in _flakes:
+		flakes.speed_scale = minf(moment.tempo, 2.0)
+	for steam: GPUParticles3D in _steam:
+		steam.speed_scale = minf(moment.tempo, 2.0)
 	for drift: ShaderMaterial in _drifts:
-		drift.set_shader_parameter("dusk", dusk)
+		drift.set_shader_parameter("dusk", moment.dusk)
 	if _haze != null:
-		var heat: float = day * (1.0 - dusk)
+		var heat: float = moment.day * (1.0 - moment.dusk)
 		_haze.visible = heat > 0.05
 		(_haze.material_override as ShaderMaterial).set_shader_parameter("heat", heat)
-
-
-## The weather stands still with the airport.
-func move(pace: float) -> void:
-	for flakes: GPUParticles3D in _flakes:
-		flakes.speed_scale = minf(pace, 2.0)
-	for steam: GPUParticles3D in _steam:
-		steam.speed_scale = minf(pace, 2.0)
-	_mist.speed_scale = clampf(pace, 0.0, 2.0)
 
 
 func _lay_drifts(kind: Dictionary, area: Rect2) -> void:

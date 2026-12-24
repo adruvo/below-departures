@@ -63,7 +63,7 @@ func test_a_new_player_starts_in_a_running_day_with_a_hint() -> void:
 	var game: Game = await _open()
 	assert_bool(game.airport.is_day()).is_true()
 	assert_str(game.hud().hint.current()).is_equal("HINT_SOON")
-	while Fields.whole(game.airport.sim.flights()[0], "checked_in") == 0:
+	while Fields.whole(game.airport.flights()[0], "checked_in") == 0:
 		game.airport.run(4)
 	await _runner.simulate_frames(30, 20)
 	assert_str(game.hud().hint.current()).is_equal("HINT_WATCH")
@@ -173,3 +173,32 @@ func test_the_game_asks_before_it_opens_a_hall_without_a_way() -> void:
 	assert_array(worries).is_not_empty()
 	check.wave_through(worries)
 	assert_array(check.worries(game.airport)).is_empty()
+
+
+func test_an_airport_nobody_can_read_is_asked_about_and_left_alone() -> void:
+	Career.keep(Airport.open("puddleton", 4))
+	Save.save_game()
+	Save.finish()
+	var path: String = Save.store.worlds.path_of(WorldFiles.name_of(0, "puddleton"))
+	FileAccess.open(path, FileAccess.WRITE).store_string("half a fi")
+	var game: Game = await _open()
+	assert_object(game.airport).is_null()
+	assert_object(game.find_child("ConfirmDialog", true, false)).is_not_null()
+	await _runner.simulate_frames(10)
+	assert_str(FileAccess.get_file_as_string(path)).is_equal("half a fi")
+
+
+func test_a_bug_in_the_rules_stops_the_game_and_the_last_save_stays() -> void:
+	var game: Game = await _open_veteran()
+	await _open_day(game)
+	Save.finish()
+	var path: String = Save.store.worlds.path_of(WorldFiles.name_of(0, "puddleton"))
+	var before: String = FileAccess.get_file_as_string(path)
+	assert_str(before).is_not_empty()
+	game.airport.sim.break_down()
+	await _runner.simulate_frames(3)
+	assert_bool(get_tree().paused).is_true()
+	assert_object(game.find_child("ConfirmDialog", true, false)).is_not_null()
+	game.store()
+	Save.finish()
+	assert_str(FileAccess.get_file_as_string(path)).is_equal(before)

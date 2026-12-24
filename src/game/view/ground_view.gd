@@ -105,7 +105,7 @@ func show_grid(on: bool) -> void:
 
 ## How far the ground upstairs goes north.
 func depth() -> float:
-	return _look.number("depth", "land", APRON)
+	return depth_of(_look)
 
 
 ## How far the ground upstairs goes east: over the hall and the yard beside it.
@@ -115,7 +115,15 @@ func width() -> float:
 
 ## Width of the yard for people who check in on the east side, at the level of the pit.
 func yard() -> float:
-	return _look.number("yard", "land", 0.0)
+	return yard_of(_look)
+
+
+static func depth_of(look: AirportLook) -> float:
+	return look.number("depth", "land", APRON)
+
+
+static func yard_of(look: AirportLook) -> float:
+	return look.number("yard", "land", 0.0)
 
 
 func _process(delta: float) -> void:
@@ -201,7 +209,7 @@ func _rooms() -> PackedVector4Array:
 
 func _low_ground() -> PackedVector4Array:
 	var low: PackedVector4Array = PackedVector4Array()
-	for numbers: Array in _airport.low_ground():
+	for numbers: Array in Land.low(_airport):
 		var area: Rect2 = Fields.area(numbers)
 		low.append(Vector4(area.position.x, area.position.y, area.size.x, area.size.y))
 	return low
@@ -232,7 +240,7 @@ func _paint_gate_numbers() -> void:
 
 ## The emblem lies in the middle of the land the airport starts with.
 static func emblem_area(airport: Airport) -> Rect2:
-	var land: Array[Rect2] = airport.own_land()
+	var land: Array[Rect2] = Land.owned(airport)
 	var middle: Vector2 = airport.size * 0.5 if land.is_empty() else land[0].get_center()
 	return Rect2(middle, Vector2.ZERO).grow(EMBLEM * 0.5)
 

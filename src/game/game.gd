@@ -44,7 +44,7 @@ func _ready() -> void:
 	_night.finished.connect(_on_night_ready)
 	_night.goal_celebrated.connect(view.joy.show_goal)
 	_night.next_airport_pressed.connect(_on_next_airport)
-	_night.day_again_pressed.connect(SceneRouter.go_to_game)
+	_night.day_again_pressed.connect(_on_day_again)
 	_night.menu_pressed.connect(SceneRouter.go_to_menu)
 	add_child(_onboarding)
 	_onboarding.set_up(view, _hud, tool)
@@ -68,7 +68,7 @@ func _ready() -> void:
 			Events.toast_requested.emit("TOAST_NO_SIDE")
 	)
 	tool.copied.connect(_hud.blueprints.offer)
-	tool.land_pressed.connect(_on_land_pressed)
+	tool.land_pressed.connect(LandSale.ask.bind(airport, _hud, _layer, view.refresh_land))
 	_hud.refresh()
 	Platform.backend.set_rich_presence("steam_display", "#Playing_" + airport.id)
 	if _onboarding.is_leading():
@@ -153,10 +153,14 @@ func open_day() -> void:
 
 func _show_worry(fault: Dictionary) -> void:
 	var cell: Vector2i = Fields.cell(fault)
-	view.show_floor(Floors.of(cell))
-	view.rig.look_at_cell(Vector2(Floors.flat(cell)), Improvement.DISTANCE, AirportView.START_YAW)
+	_fly_to(cell)
 	tool.put_away()
 	tool.look_at_part(cell)
+
+
+func _fly_to(cell: Vector2i) -> void:
+	view.show_floor(Floors.of(cell))
+	view.rig.look_at_cell(Vector2(Floors.flat(cell)), Improvement.DISTANCE, AirportView.START_YAW)
 
 
 func _begin_day() -> void:
@@ -210,6 +214,7 @@ func _connect_hud() -> void:
 	_hud.menu_button.pressed.connect(_open_pause)
 	_hud.radial.chosen.connect(_on_radial)
 	_hud.board.flapped.connect(_on_flapped)
+	_hud.board.trouble_line().place_wanted.connect(_fly_to)
 	_hud.board.flight_pointed.connect(view.flight_marks.point_out)
 
 
@@ -231,25 +236,14 @@ func _on_night_ready() -> void:
 	view.refresh_land()
 	_improvement.show_place()
 	store()
-	_offer_help()
+	TillHelp.offer(airport, _hud, _layer, store)
 
 
-## Nobody has to give up an airport because the till is empty.
-func _offer_help() -> void:
-	var help: int = airport.sim.help_offered()
-	var report: Dictionary = Fields.group(airport.sim.books(), "report")
-	var is_working: bool = Fields.whole(report, "delivered") * 2 >= Fields.whole(report, "planned")
-	if help == 0 or is_working:
-		return
-	var text: String = tr("HELP_TEXT").format({"money": Ui.money(help)})
-	var dialog: ConfirmDialog = ConfirmDialog.create("HELP_TITLE", text, "HELP_TAKE", "HELP_LATER")
-	UiOverlay.open(_hud, dialog, _layer)
-	dialog.finished.connect(
-		func(is_taken: bool) -> void:
-			if is_taken and airport.order({"do": "ask_for_help"}).is_empty():
-				Audio.play_sfx(&"stamp")
-				store()
-	)
+func _on_day_again(with_machine: bool) -> void:
+	store()
+	_is_closing = true
+	Session.play_daily(Session.date, with_machine)
+	SceneRouter.go_to_game()
 
 
 func _on_next_airport() -> void:
@@ -274,28 +268,6 @@ func _on_built(parts: Array, _money: int) -> void:
 
 func _on_refused(_problem: String) -> void:
 	Audio.play_ui(&"ui_error")
-
-
-func _on_land_pressed(parcel: int) -> void:
-	var definition: Dictionary = Fields.list(airport.map, "parcels")[parcel]
-	var text: String = tr("LAND_TEXT").format({"cost": Ui.money(Fields.whole(definition, "cost"))})
-	var dialog: ConfirmDialog = ConfirmDialog.create("LAND_TITLE", text, "LAND_BUY")
-	UiOverlay.open(_hud, dialog, _layer)
-	dialog.finished.connect(
-		func(confirmed: bool) -> void:
-			if confirmed:
-				_buy_land(parcel)
-	)
-
-
-func _buy_land(parcel: int) -> void:
-	var problem: String = airport.order({"do": "buy_parcel", "parcel": parcel})
-	if problem.is_empty():
-		view.refresh_land()
-		Audio.play_sfx(&"stamp")
-	else:
-		Audio.play_ui(&"ui_error")
-		Events.toast_requested.emit("ERROR_" + problem.to_upper())
 
 
 func _on_contracts() -> void:

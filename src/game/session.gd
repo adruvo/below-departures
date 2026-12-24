@@ -11,6 +11,8 @@ const SECONDS_A_DAY: int = 86400
 static var kind: Kind = Kind.CAREER
 ## The day of a schedule, counted from 1 January 1970.
 static var date: int = 0
+## Whether the next try at a schedule begins with the machine of the last one.
+static var brings_machine: bool = false
 ## The code a guest came with.
 static var code: String = ""
 
@@ -19,9 +21,10 @@ static func play_career() -> void:
 	kind = Kind.CAREER
 
 
-static func play_daily(day: int) -> void:
+static func play_daily(day: int, with_machine: bool = false) -> void:
 	kind = Kind.DAILY
 	date = day
+	brings_machine = with_machine
 
 
 static func visit(share_code: String) -> void:
@@ -66,11 +69,14 @@ static func keep(airport: Airport, is_morning: bool = false) -> void:
 		Kind.CAREER:
 			Career.keep(airport, is_morning)
 		Kind.DAILY:
-			# After the evening the next try starts in an empty hall again.
+			# After the evening the next try starts in an empty hall again, or with this machine.
 			var is_begun: bool = Fields.whole(airport.sim.books(), "day") == 1
+			var machine: String = SaveProfile.daily_machine(Save.data, date)
 			if is_begun:
 				Save.keep_world(WorldFiles.DAILY, airport.sim, is_morning)
-			SaveProfile.store_daily(Save.data, date, is_begun)
+			else:
+				machine = ShareCode.of_airport(airport)
+			SaveProfile.store_daily(Save.data, date, is_begun, machine)
 
 
 ## A day that cannot be read begins once more. It is lost to nobody but its player, so there is
@@ -84,4 +90,8 @@ static func _open_daily() -> Airport:
 			return begun
 		Save.put_world_aside(WorldFiles.DAILY)
 		Events.toast_requested.emit("TOAST_DAILY_RESET")
-	return Airport.open_daily(date)
+	var airport: Airport = Airport.open_daily(date)
+	if brings_machine:
+		airport.rebuild(SaveProfile.daily_machine(Save.data, date))
+		brings_machine = false
+	return airport

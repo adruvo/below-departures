@@ -167,6 +167,7 @@ impl World {
                         loaded: flight.loaded,
                         lost: flight.lost,
                         travel: flight.travel,
+                        berth: flight.berth,
                     };
                     (def.code.clone(), state)
                 })
@@ -299,6 +300,7 @@ impl World {
                 flight.loaded = state.loaded;
                 flight.lost = state.lost;
                 flight.travel = state.travel;
+                flight.berth = state.berth;
             }
         }
     }

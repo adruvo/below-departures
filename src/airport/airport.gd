@@ -87,6 +87,19 @@ static func open_daily(date: int, saved: String = "") -> Airport:
 	return airport
 
 
+## Builds the machine of a code of this airport in an empty hall, as much of it as can be paid, and
+## sends every flight to the gate it had.
+func rebuild(code: String) -> void:
+	var content: Dictionary = ShareCode.read(code, "airport")
+	if content.has("problem") or content["airport"] != id:
+		return
+	for gate: Array in Fields.list(content, "gates"):
+		var flight: int = flight_index(str(gate[0]))
+		order({"do": "move_flight", "flight": flight, "stand": gate[1]})
+	var parts: Array = sim.affordable(Fields.list(content, "parts"))
+	order({"do": "edit", "remove": [], "place": parts})
+
+
 ## Somebody's airport from its code, or null when it cannot be opened.
 static func visit(code: String) -> Airport:
 	var content: Dictionary = ShareCode.read(code, "airport")
@@ -160,18 +173,6 @@ func is_day() -> bool:
 	return sim.is_day()
 
 
-## The parcels that belong to the player.
-func own_land() -> Array[Rect2]:
-	var land: Array[Rect2] = []
-	var owned: PackedByteArray = sim.owned_parcels()
-	var parcels: Array = map["parcels"]
-	for index: int in owned.size():
-		if owned[index] == 1:
-			var parcel: Dictionary = parcels[index]
-			land.append(Fields.area(Fields.list(parcel, "area")))
-	return land
-
-
 ## Seconds since the airport opened this morning.
 func now() -> float:
 	return float(sim.now()) / TICKS_PER_SECOND
@@ -194,18 +195,6 @@ func contract(contract_id: String) -> Dictionary:
 		if entry["id"] == contract_id:
 			return entry
 	return {}
-
-
-## Number of the parcel at a field, -1 when it is not for sale.
-func parcel_for_sale(cell: Vector2i) -> int:
-	var owned: PackedByteArray = sim.owned_parcels()
-	var parcels: Array = Fields.list(map, "parcels")
-	for index: int in parcels.size():
-		var parcel: Dictionary = parcels[index]
-		var area: Rect2 = Fields.area(Fields.list(parcel, "area"))
-		if owned[index] == 0 and area.has_point(Vector2(cell)):
-			return index
-	return -1
 
 
 func flight_index(code: String) -> int:
@@ -236,25 +225,6 @@ func chute_cell(stand: int) -> Vector2i:
 func source_cell(source: int) -> Vector2i:
 	var place: Dictionary = Fields.list(map, "sources")[source]
 	return Fields.cell(place)
-
-
-## What the people upstairs call an opening: "Hall 2", or "Hatch 1" out on the apron.
-func hall_name(source: int) -> String:
-	var key: String = "HATCH_NUMBER" if is_hatch(source) else "HALL_NUMBER"
-	return TranslationServer.translate(key).format({"number": _hall_number(source)})
-
-
-## The same where there is no room: "2", or "H1" for a hatch.
-func hall_short(source: int) -> String:
-	return ("H%d" if is_hatch(source) else "%d") % _hall_number(source)
-
-
-func _hall_number(source: int) -> int:
-	var number: int = 1
-	for other: int in source:
-		if is_hatch(other) == is_hatch(source):
-			number += 1
-	return number
 
 
 ## A solver spends the night here, for tools and tests.
@@ -320,26 +290,6 @@ func is_wing(source: int) -> bool:
 ## The yard in the open that the hall goes around, without an area where there is none.
 func court() -> Rect2:
 	return Fields.area(Fields.list(map, "court")) if map.has("court") else Rect2()
-
-
-## Rectangles of the lower floor where nothing tall can stand.
-func low_ground() -> Array:
-	return _without("low", sim.raised_ceilings())
-
-
-## Rectangles of the lower floor where tractors drive and only carts get across.
-func tunnels() -> Array:
-	return _without("tunnels", sim.covered_tunnels())
-
-
-## The rectangles of a list in the airport file that no building work has done away with.
-func _without(list: String, gone: PackedByteArray) -> Array:
-	var all: Array = Fields.list(map, list) if map.has(list) else []
-	var left: Array = []
-	for index: int in all.size():
-		if gone[index] == 0:
-			left.append(all[index])
-	return left
 
 
 func stand_count() -> int:
