@@ -17,6 +17,8 @@ const HALF: Array[Vector2] = [
 ## Starts and stops on the road are drawn out over this many seconds.
 const SOFT: float = 1.0
 const SOFT_STEPS: int = 5
+## Seconds that somebody needs to turn off the road or back on to it.
+const TURNING: float = 2.5
 
 
 class Leg:
@@ -115,6 +117,30 @@ func pose(now: float, ahead: float = 0.0, axles: float = -1.0) -> Vector3:
 			return tractor_at(course, now)
 	var wheels: float = half() * 0.6 if axles < 0.0 else axles
 	return _road.pose(leg.start + _gone(leg, now) + ahead, wheels)
+
+
+## Books what it still needs of the road in a new book.
+func take_from(book: RoadBook, owner: int) -> void:
+	var at: float = NAN
+	for leg: Leg in _legs:
+		if leg.part == Part.ROAD:
+			for beat: int in leg.steps.size() - 1:
+				var strides: float = maxf(leg.steps[-1], 1.0)
+				var from: float = leg.start + leg.far * leg.steps[beat] / strides
+				var to: float = leg.start + leg.far * leg.steps[beat + 1] / strides
+				var time: float = leg.from + beat * RoadBook.BEAT
+				var until: float = maxf(time + RoadBook.BEAT, leg.until if leg.far == 0.0 else 0.0)
+				_hold(book, owner, from, to, time, until)
+			at = leg.start + leg.far
+		elif not is_nan(at):
+			# Its tail is on the road while it turns off, and its nose before it is back.
+			_hold(book, owner, at, at, leg.from, minf(leg.until, leg.from + TURNING))
+			if leg.part != Part.PUSH and leg.part != Part.STAY:
+				_hold(book, owner, at, at, leg.until - TURNING, leg.until)
+
+
+func _hold(book: RoadBook, owner: int, from: float, to: float, since: float, until: float) -> void:
+	book.book(owner, from - half() - RoadBook.ROOM, to + half() + RoadBook.ROOM, since, until)
 
 
 ## In front of the nose, on the bar.

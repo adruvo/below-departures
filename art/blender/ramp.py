@@ -145,6 +145,30 @@ def booth():
     return m
 
 
+def garage():
+    """Where vehicles come from and go to: two open doors to +x, out in the front (-y), in behind."""
+    m = Model("garage")
+    long, wide, high = 6.6, 4.3, 2.3
+    m.box((0, 0, 0.02), (long, wide, 0.04), "6f7276", "rubber", 0)
+    m.box((0, -wide / 2 + 0.08, high / 2), (long, 0.16, high), IVORY, "paint", 0.02)
+    m.box((0, wide / 2 - 0.08, high / 2), (long, 0.16, high), IVORY, "paint", 0.02)
+    m.box((-long / 2 + 0.08, 0, high / 2), (0.16, wide, high), IVORY, "paint", 0.02)
+    m.box((long / 2 - 0.36, 0, high / 2), (0.05, wide - 0.3, high - 0.05), "14161a", "rubber", 0)
+    for y in (-wide / 2 + 0.13, 0.02, wide / 2 - 0.13):
+        m.box((long / 2 - 0.1, y, high / 2), (0.24, 0.26, high), WHITE, "paint", 0.03, 2)
+        m.box((long / 2 + 0.025, y, 0.35), (0.03, 0.27, 0.6), YELLOW, "hazard", 0)
+    m.box((long / 2 - 0.1, 0, high - 0.16), (0.26, wide, 0.44), WHITE, "paint", 0.03, 2)
+    for y in (-1.06, 1.06):
+        m.box((long / 2 + 0.04, y, high - 0.34), (0.05, 1.8, 0.12), GRAPHITE, "metal", 0.01)
+        m.box((long / 2 + 0.05, y, high - 0.1), (0.04, 0.5, 0.12), "fff2cc", "lamp", 0.01)
+    m.box((0, 0, high + 0.05), (long + 0.2, wide + 0.2, 0.12), "8a8d90", "rubber", 0.03)
+    for x in (-2.0, 0.0, 2.0):
+        m.box((x, 0.2, high + 0.2), (0.9, 2.6, 0.2), PANE, "window", 0.03)
+        m.box((x, 0.2, high + 0.17), (1.0, 2.7, 0.16), WHITE, "paint", 0.03)
+    m.box((-2.7, -1.6, high + 0.3), (0.6, 0.6, 0.5), STEEL, "metal", 0.05, 2)
+    return m
+
+
 def blocks():
     """In front of and behind a wheel, with the line that joins them."""
     m = Model("blocks")
@@ -156,4 +180,4 @@ def blocks():
 
 if __name__ == "__main__":
     export("ramp", [build() for build in (fuel_truck, food_truck, tractor, tow_bar, power_unit, bus,
-                                          marshaller, booth, blocks)])
+                                          marshaller, booth, garage, blocks)])

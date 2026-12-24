@@ -52,6 +52,10 @@ because only the tests had been run.
 GDScript has no line coverage tool. The coverage report is a floor: it shows that a test exists.
 Views are listed, not required; autoplay covers them.
 
+`ramp_timetable_test.gd` runs the apron of all eight airports for a whole day with every flight they ever have and puts
+boxes around planes and vehicles (`test/fixtures/ramp_boxes.gd`): no two may touch. It is the slowest unit test, about half
+a minute. Whoever changes a model on the apron changes its box there.
+
 ## Playing
 
 ```

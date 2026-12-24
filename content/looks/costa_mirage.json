@@ -92,10 +92,10 @@
   "scenery": [
     {"model": "costa/villa", "from": "west", "at": [-8.0, -13.5], "turn": -90},
     {"model": "costa/lighthouse_blue", "from": "east", "at": [-4.0, -23.6], "turn": 0},
-    {"model": "costa/parasol", "from": "west", "at": [3.0, -20.8], "turn": 0},
+    {"model": "costa/parasol", "from": "west", "at": [3.0, -21.6], "turn": 0},
     {"model": "costa/deckchair", "from": "west", "at": [4.4, -20.9], "turn": -100},
     {"model": "costa/deckchair", "from": "west", "at": [1.8, -20.7], "turn": -80},
-    {"model": "costa/parasol", "from": "west", "at": [15.0, -20.9], "turn": 0},
+    {"model": "costa/parasol", "from": "west", "at": [15.0, -21.7], "turn": 0},
     {"model": "costa/deckchair", "from": "west", "at": [16.2, -20.8], "turn": -95},
     {"model": "stairs", "from": "west", "at": [-3.6, -5.0], "turn": 14}
   ],

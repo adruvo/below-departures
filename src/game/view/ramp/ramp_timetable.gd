@@ -5,35 +5,42 @@ extends RefCounted
 ## flight for which the road has no room goes without. Made off the main thread, only read there.
 
 const SPEED: float = RoadBook.STRIDE / RoadBook.BEAT
-const BAY_SPEED: float = 1.5
-const BACK_SPEED: float = 1.15
+const BAY_SPEED: float = 1.8
+const BACK_SPEED: float = 1.4
 ## Radius of the turn off the road into a bay behind a plane, and to the front of it.
 const BEND: float = 1.3
 const FRONT_BEND: float = 1.15
 const QUARTER: float = PI * 0.5
 ## What a plane needs of the road behind its stand, from its column.
-const CROSSING: Vector2 = Vector2(-4.4, 4.6)
+const CROSSING: Vector2 = Vector2(-3.6, 4.0)
 const SPARE: float = 0.6
 ## The garage: out on the front road, in from the road in the west.
-const GARAGE: float = -8.6
+const GARAGE: float = -9.3
 const GARAGE_IN: float = -3.3
 const MERGE: float = 3.2
 ## Of the time at the gate, and at least and at most.
 const FUEL_SHARE: float = 0.36
 const FOOD_SHARE: float = 0.28
-const STAY: Vector2 = Vector2(5.0, 26.0)
+const STAY: Vector2 = Vector2(4.0, 26.0)
 ## The man with the lights is gone by then.
 const TRACTOR_AFTER: float = 3.5
 const TRACTOR_EARLY: float = 26.0
+## From the end of the push until it is out of the way of the plane, and from there to the road.
+const TRACTOR_BACK: float = 2.6
+const TRACTOR_ON: float = 1.0
 ## Trains and buses stop this long in front of a gate.
 const STOP: float = 3.0
+## Between two of their rounds, and how long one may wait for a free road.
+const ROUND_GAP: float = 8.0
+const PATIENT: float = 90.0
+## A truck may set off so much sooner than on a free road.
+const HEAD_START: float = 15.0
 ## Beyond the last flight.
 const AFTER_HOURS: float = 170.0
 
 ## In the order in which they set off.
 var trips: Array[RampTrip] = []
 var book: RoadBook
-var misses: Dictionary = {}
 var _road: RampRoad
 var _columns: PackedFloat32Array
 var _next_owner: int = 1
@@ -56,17 +63,19 @@ static func of(
 	table.book = RoadBook.of(road, last + AFTER_HOURS)
 	for course: PlaneCourse in courses:
 		table._cross(course)
+	for trip: RampTrip in kept:
+		trip.take_from(table.book, table._owner())
 	table.trips.append_array(kept)
-	table._run_rounds(from, last)
 	var order: Array[PlaneCourse] = courses.duplicate()
 	order.sort_custom(func(a: PlaneCourse, b: PlaneCourse) -> bool: return a.push < b.push)
+	order = order.filter(func(course: PlaneCourse) -> bool: return course.push > from + 20.0)
 	for course: PlaneCourse in order:
-		if course.push < from + 20.0:
-			continue
 		table._send_tractor(course, from)
+	for course: PlaneCourse in order:
 		var here: float = course.push - course.parked_from()
 		table._send_truck(course, RampTrip.Kind.FUEL, RampPlaces.FUEL, here * FUEL_SHARE, from)
 		table._send_truck(course, RampTrip.Kind.FOOD, RampPlaces.FOOD, here * FOOD_SHARE, from)
+	table._run_rounds(from, last)
 	table.trips.sort_custom(func(a: RampTrip, b: RampTrip) -> bool: return a.starts() < b.starts())
 	return table
 
@@ -100,44 +109,42 @@ static func _plane(course: PlaneCourse) -> int:
 func _cross(course: PlaneCourse) -> void:
 	var from: float = _road.behind(course.column + CROSSING.y)
 	var to: float = _road.behind(course.column + CROSSING.x)
-	book.book(
-		_plane(course), from, to, course.turn_in - SPARE, course.turn_in + PlaneCourse.BRAKING
-	)
-	book.book(_plane(course), from, to, course.push - SPARE, course.push + PlaneCourse.ROAD_FREE)
+	book.book(_plane(course), from, to, course.turn_in + 0.2, course.turn_in + PlaneCourse.BRAKING)
+	book.book(_plane(course), from, to, course.push - 0.2, course.push + PlaneCourse.ROAD_FREE)
 
 
-## Trains and buses go round and round and stop in front of another gate each time.
+## Trains and buses come out of the garage again and again and stop in front of another gate.
 func _run_rounds(from: float, until: float) -> void:
-	var share: int = ceili(_columns.size() / 10.0)
-	for index: int in share * 2:
+	for index: int in ceili(_columns.size() / 10.0) * 2:
 		var kind: RampTrip.Kind = RampTrip.Kind.TRAIN if index % 2 == 0 else RampTrip.Kind.BUS
-		var trip: RampTrip = RampTrip.create(kind, _road)
-		var owner: int = _owner()
-		var gate: int = (index * 3 + 1) % _columns.size()
-		var at: float = _stop(kind, gate)
-		var time: float = from
+		var gate: int = index * 3
+		var time: float = from + index * ROUND_GAP * 0.5
 		while time < until:
 			gate = (gate + 2) % _columns.size()
-			var wish: RoadWish = _wish(trip, owner, at, _stop(kind, gate))
-			if wish.far < _road.length * 0.6:
-				wish.far += _road.length
-			wish.earliest = time + STOP
-			wish.latest = wish.earliest
-			wish.patience = 200
-			wish.before = wish.earliest - time
-			wish.after = STOP
-			var steps: PackedInt32Array = book.find(wish)
-			if steps.is_empty():
-				break
-			book.book_way(wish, steps, owner)
-			if trip.has_legs():
-				trip.add_wait(wish.begins)
-				book.book(owner, at - wish.half, at + wish.half, time, wish.begins)
-			trip.add_road(at, wish.far, steps, wish.begins)
-			time = trip.ends()
-			at = _stop(kind, gate)
-		if trip.has_legs():
-			trips.append(trip)
+			var trip: RampTrip = _round(kind, gate, time)
+			time = ROUND_GAP + (time if trip == null else trip.ends())
+
+
+func _round(kind: RampTrip.Kind, gate: int, from: float) -> RampTrip:
+	var trip: RampTrip = RampTrip.create(kind, _road)
+	var owner: int = _owner()
+	var stop: float = _stop(kind, gate)
+	var out: RoadWish = _come(trip, owner, stop, from, from + PATIENT, STOP, from)
+	if out == null:
+		return null
+	var home: RoadWish = _wish(trip, owner, stop, _home())
+	home.earliest = trip.ends() + STOP
+	home.latest = home.earliest
+	if not _go_home(trip, owner, home, func() -> void: trip.add_wait(home.begins)):
+		return null
+	book.book_way(out, out.steps, owner)
+	book.book(owner, stop - out.half, stop + out.half, out_ends(out), home.begins)
+	trips.append(trip)
+	return trip
+
+
+static func out_ends(wish: RoadWish) -> float:
+	return wish.begins + (wish.steps.size() - 1) * RoadBook.BEAT
 
 
 func _stop(kind: RampTrip.Kind, gate: int) -> float:
@@ -162,18 +169,18 @@ func _send_truck(
 	var soonest: float = course.parked_from() + 0.8
 	var out: RoadWish = _come(trip, owner, _road.behind(x), soonest, latest, enter, from)
 	if out == null:
-		misses["come"] = misses.get("come", 0) + 1
 		return
 	trip.add_way(way, trip.ends(), trip.ends() + enter)
 	var home: RoadWish = _wish(trip, owner, _road.behind(x), _home())
 	home.before = back
-	home.earliest = minf(trip.ends() + time, latest + enter) + back
 	home.latest = course.push - SPARE
-	if not _go_home(trip, owner, home, func() -> void: _leave_bay(trip, way, home, back)):
-		misses["home"] = misses.get("home", 0) + 1
-		return
-	book.book_way(out, out.steps, owner)
-	trips.append(trip)
+	# When the way home is not free after all the work, it is a short visit.
+	for work: float in [time, STAY.x]:
+		home.earliest = trip.ends() + work + back
+		if _go_home(trip, owner, home, func() -> void: _leave_bay(trip, way, home, back)):
+			book.book_way(out, out.steps, owner)
+			trips.append(trip)
+			return
 
 
 func _leave_bay(trip: RampTrip, way: RampWay, home: RoadWish, back: float) -> void:
@@ -201,27 +208,43 @@ func _send_tractor(course: PlaneCourse, from: float) -> void:
 	trip.add_way(way, trip.ends(), trip.ends() + enter)
 	trip.add_stay(course.push)
 	trip.add_push()
-	var away: RampWay = _way_from_push(course)
-	var joined: Vector3 = away.pose(away.length)
-	var home: RoadWish = _wish(trip, owner, _road.behind(joined.x), _home())
-	home.before = 2.0
-	home.earliest = course.push + PlaneCourse.ROAD_FREE
-	home.latest = home.earliest + 8.0
 	var pushed: float = course.push + PlaneCourse.PUSH_TIME
-	if not _go_home(trip, owner, home, func() -> void: trip.add_way(away, pushed, home.begins)):
+	var away: RampWay = _way_from_push(course)
+	var clear: Vector3 = away.pose(away.length)
+	var over: float = _road.behind(clear.x)
+	var across: float = pushed + TRACTOR_BACK
+	if not book.is_free(owner, over - trip.half(), over + trip.half(), pushed, across):
 		return
+	var onto: RampWay = RampWay.from(clear, [Vector2(QUARTER * BEND, BEND)])
+	var home: RoadWish = _wish(trip, owner, _road.behind(clear.x - BEND), _home())
+	home.before = TRACTOR_ON
+	home.behind = BEND
+	home.earliest = across + TRACTOR_ON
+	var leave: Callable = func() -> void:
+		trip.add_way(away, pushed, across)
+		trip.add_stay(home.begins - TRACTOR_ON)
+		trip.add_way(onto, home.begins - TRACTOR_ON, home.begins)
+	# Where it waits the next plane may come by.
+	for wait: float in [1.0, 4.0, 12.0]:
+		home.latest = home.earliest + wait
+		if not book.find(home).is_empty():
+			break
+	if not book.is_free(owner, over - trip.half(), over + trip.half(), pushed, home.begins):
+		return
+	if not _go_home(trip, owner, home, leave):
+		return
+	book.book(owner, over - trip.half(), over + trip.half(), pushed, home.begins)
 	book.book_way(out, out.steps, owner)
 	trips.append(trip)
 
 
-## Backwards out of the way of the plane, then forwards on to the road behind the stand.
+## Backwards out of the way of the plane, over the road behind the stand and to a stop beyond it.
 func _way_from_push(course: PlaneCourse) -> RampWay:
 	var start: Vector3 = RampTrip.tractor_at(course, course.push + PlaneCourse.PUSH_TIME)
 	var turn: float = 1.6
 	var pieces: Array[Vector2] = [
 		Vector2(-QUARTER * turn, -turn),
-		Vector2(start.y + turn - (RampPlaces.REAR_ROAD + BEND), 0.0),
-		Vector2(QUARTER * BEND, BEND)
+		Vector2(start.y + turn - (RampPlaces.REAR_ROAD + BEND), 0.0)
 	]
 	return RampWay.from(start, pieces)
 
@@ -241,11 +264,12 @@ func _come(
 	)
 	var out: float = way.length / SPEED
 	var wish: RoadWish = _wish(trip, owner, _road.in_front_of(MERGE), goal)
-	wish.earliest = maxf(soonest - wish.far / SPEED - 4.0, from + out)
+	wish.earliest = maxf(soonest - wish.far / SPEED - HEAD_START, from + out)
 	wish.latest = latest - wish.far / SPEED
 	wish.before = out * 0.7
+	wish.patience = 160
 	wish.not_before = soonest
-	wish.after = enter
+	wish.after = enter + 0.5
 	if wish.latest < wish.earliest:
 		return null
 	wish.steps = book.find(wish)

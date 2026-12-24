@@ -18,8 +18,9 @@ var _stir: PackedFloat32Array = PackedFloat32Array()
 
 
 func set_up(stands: int, width: float) -> void:
-	for list: PackedVector4Array in [_lines, _stairs, _doors]:
-		list.resize(MOST_STANDS)
+	_lines.resize(MOST_STANDS)
+	_stairs.resize(MOST_STANDS)
+	_doors.resize(MOST_STANDS)
 	_stir.resize(MOST_STANDS)
 	_material.set_shader_parameter("hall_door", GatePath.DOOR_OF_HALL)
 	_material.set_shader_parameter("bend", GatePath.BEND)
@@ -67,6 +68,6 @@ func hide_line(stand: int) -> void:
 
 
 func send() -> void:
-	_material.set_shader_parameter("lines", _lines)
-	_material.set_shader_parameter("stairs", _stairs)
-	_material.set_shader_parameter("doors", _doors)
+	_material.set_shader_parameter("queues", _lines)
+	_material.set_shader_parameter("stair_ends", _stairs)
+	_material.set_shader_parameter("plane_doors", _doors)

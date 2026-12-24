@@ -152,6 +152,22 @@ in a thread of its own.
   those people queue. `pools`, `growth` and a `runway` belong to the land, `spin` and `up` to scenery.
 - `SceneryView` places single things of a look (`model`, `from`, `at`, `turn`, `size`, `up`, `paint`, `spin`)
   and turns what spins. `ApronView` has one for the scenery, `WorksView` one for every landmark.
+- `RampView` (`src/game/view/ramp`) is everything that moves on the apron, and all of it follows from the clock
+  of the airport: at any speed, after a jump and in a loaded game it is where it belongs. In the morning, and again
+  when fog or a changed gate moves a flight, it makes a plan for the whole day:
+  - `TaxiPlan` gives every flight a `PlaneCourse` (lands, turns in, stands, is pushed back, takes off) so that
+    no two planes meet on the one taxiway. A plane comes earlier rather than late; only gates with less than
+    24 seconds between two flights see their next plane after they opened.
+  - `RampTimetable` then books a `RampTrip` for every vehicle in the `RoadBook`: who has which piece of the road
+    in which half second. Planes book first, then the tractors that push them, fuel and food, at last the rounds
+    of trains and buses. Nobody ever brakes for anybody, so nothing can jam or touch. A flight for which
+    the road has no room goes without. A thread makes the table, up to four seconds at Meridian; the picture
+    goes on meanwhile and only a jump of the clock waits for it.
+  - `Boarding` moves the people of a flight as one line with one number: as many are on board as bags are.
+    `ramp_people.gdshader` puts each of them on the way and moves the legs (`walk.gdshaderinc`): a foot on the
+    ground goes back exactly as fast as its owner goes forward.
+  - `RampPlaces` says where everything belongs on a stand, `StandsView` puts it there, `TrafficView` and
+    `LoaderRides` fill the MultiMeshes of vehicles and bags.
 - `WorksView` shows what `SimWorld.has_work` says was bought. `works` in the look has a list of things for
   every id, in the format of the scenery, with two more keys: `glow` hangs a lamp over the thing for the
   night, `instead_of` names the work whose place it takes (the stages of the dome). A new one rises out of
@@ -278,6 +294,6 @@ played and says which `Achievement` it earned; it asks the rules and decides non
 Everything in `assets/models` comes from `art/blender`, run by Blender without a window. Shared: `kit`
 (mesh, materials, export), `forms` (rounded shapes, `calm`), `shapes`, `craft`. Machines: `belting`,
 `machines`, `gates`, `tower`, `express`, `harbour_lift`, `ducts`; bags: `bags`. Airports, one file each:
-`airport` (Puddleton), `alpine`, `costa`, `harbour`, `fogmoor`, `dune`, `aurora`, `meridian`, with `yard` for
+`ramp` (vehicles and gear on every apron), `airport` (Puddleton), `alpine`, `costa`, `harbour`, `fogmoor`, `dune`, `aurora`, `meridian`, with `yard` for
 the furniture of all halls and `lighthouse` for the coasts. What only stands around has files of its own:
 `aurora_hall` (pit) and `aurora_front` (departures hall), `meridian_hall` and `meridian_south` (concourse, taxis).

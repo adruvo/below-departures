@@ -7,7 +7,7 @@ extends RefCounted
 const LEVEL: float = DayLight.LEVEL
 const FRONT_ROAD: float = -1.1
 const REAR_ROAD: float = -13.3
-const TAXIWAY: float = -17.0
+const TAXIWAY: float = -17.3
 ## The middle of a parked plane.
 const PLANE: float = -8.1
 ## Radius of the turn from the taxiway into a stand.
@@ -30,6 +30,9 @@ const WHEEL_BLOCKS: Vector3 = Vector3(0.0, LEVEL, -4.75)
 const CONES: Array[Vector3] = [
 	Vector3(-2.75, LEVEL, -7.4), Vector3(2.75, LEVEL, -7.4), Vector3(0.0, LEVEL, -13.15)
 ]
+
+## West of the stands. Its two doors look east, one to the front road and one from home.
+const GARAGE: Vector3 = Vector3(-9.4, LEVEL, -2.2)
 
 
 ## From the middle of a plane to its door: half its width there, how far ahead, how high the sill.

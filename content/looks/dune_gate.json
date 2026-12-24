@@ -125,7 +125,7 @@
     {"model": "dune/dune_long", "from": "west", "at": [62, -34.5], "turn": 5, "size": 0.9},
     {"model": "dune/dune_small", "from": "west", "at": [-12, -38], "turn": 20, "size": 1.1},
     {"model": "dune/dune_long", "from": "west", "at": [80, -42], "turn": -6, "size": 1.2},
-    {"model": "dune/sail_white", "from": "west", "at": [-11.5, -4.2], "turn": 4},
+    {"model": "dune/sail_white", "from": "west", "at": [-11.5, -8.4], "turn": 4},
     {"model": "dune/sail_blue", "from": "west", "at": [-11.5, -9.4], "turn": -5},
     {"model": "dune/sail_blue", "from": "east", "at": [8.0, -4.4], "turn": -6},
     {"model": "dune/sail_white", "from": "east", "at": [8.0, -9.8], "turn": 6},
@@ -139,8 +139,8 @@
     {"model": "dune/tree_date", "from": "east", "at": [-22, -32.6], "turn": -682, "size": 1.1},
     {"model": "dune/tree_date", "from": "east", "at": [-24.6, -33.4], "turn": -762.6, "size": 1.1},
     {"model": "dune/tree_date", "from": "east", "at": [-8.6, -33.6], "turn": -266.59999999999997, "size": 1.1},
-    {"model": "dune/tree_date", "from": "east", "at": [9.4, -19.5], "turn": 291.40000000000003, "size": 1.1},
-    {"model": "dune/tree_date", "from": "east", "at": [11.0, -22.5], "turn": 341.0, "size": 1.1},
+    {"model": "dune/tree_date", "from": "east", "at": [9.4, -24.7], "turn": 291.40000000000003, "size": 1.1},
+    {"model": "dune/tree_date", "from": "east", "at": [11.0, -24.2], "turn": 341.0, "size": 1.1},
     {"model": "dune/channel", "from": "yard", "at": [11.6, 4.2], "turn": 90},
     {"model": "dune/channel", "from": "yard", "at": [11.6, 8.2], "turn": 90},
     {"model": "dune/channel", "from": "yard", "at": [11.6, 12.2], "turn": 90},
@@ -160,7 +160,7 @@
     {"model": "dune/floor_lantern", "from": "yard", "at": [9.8, 28.4], "turn": 10}
   ],
   "works": {
-    "underpass": [{"model": "underpass", "from": "west", "at": [22.0, -10.0], "turn": 90}],
+    "underpass": [{"model": "underpass", "from": "west", "at": [18.9, -7.7], "turn": 90}],
     "tug_crew": [
       {"model": "works/crew_shelter", "from": "west", "at": [11.0, -5.4], "turn": 0, "glow": 3.0},
       {"model": "tug", "from": "west", "at": [14.6, -4.6], "turn": -75, "size": 1.15},

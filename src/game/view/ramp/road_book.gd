@@ -7,7 +7,7 @@ extends RefCounted
 const BEAT: float = 0.5
 const STRIDE: float = 1.3
 ## Room before and behind every vehicle.
-const ROOM: float = 0.28
+const ROOM: float = 0.4
 const FREE: int = 0
 
 var road: RampRoad
@@ -71,7 +71,11 @@ func find(wish: RoadWish) -> PackedInt32Array:
 		if beat <= last_beat and here[0] == 0:
 			var time: float = beat * BEAT
 			if is_free(
-				wish.owner, wish.start - wish.half, wish.start + wish.half, time - wish.before, time
+				wish.owner,
+				wish.start - wish.half - ROOM - wish.behind,
+				wish.start + wish.half,
+				time - wish.before,
+				time
 			):
 				here[0] = 1
 		seen.append(here)
@@ -105,7 +109,13 @@ func book_way(wish: RoadWish, steps: PackedInt32Array, owner: int) -> void:
 		var time: float = (beat + index) * BEAT
 		book(owner, from - wish.half - ROOM, to + wish.half + ROOM, time, time + BEAT)
 	var start: float = wish.start
-	book(owner, start - wish.half, start + wish.half, wish.begins - wish.before, wish.begins)
+	book(
+		owner,
+		start - wish.half - ROOM - wish.behind,
+		start + wish.half,
+		wish.begins - wish.before,
+		wish.begins
+	)
 	var goal: float = wish.start + wish.far
 	var ends: float = wish.begins + (steps.size() - 1) * BEAT
 	book(owner, goal - wish.half - ROOM, goal + wish.half + ROOM, ends, ends + wish.after)

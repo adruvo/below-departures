@@ -10,11 +10,11 @@ shader_type spatial;
 
 const int STANDS = 24;
 // Column, how far the line has come, how many they are, 1 while they come from the plane.
-uniform vec4 lines[STANDS];
+uniform vec4 queues[STANDS];
 // x and z of the foot of the stairs and of their upper end.
-uniform vec4 stairs[STANDS];
+uniform vec4 stair_ends[STANDS];
 // x and z of the door of the plane, its height, how much the line walks.
-uniform vec4 doors[STANDS];
+uniform vec4 plane_doors[STANDS];
 uniform vec2 hall_door;
 uniform vec2 bend;
 uniform float gap;
@@ -43,9 +43,9 @@ void vertex() {
 	model_at = VERTEX;
 	model_facing = NORMAL;
 	int stand = int(INSTANCE_CUSTOM.x + 0.5);
-	vec4 line = lines[stand];
-	vec4 step = stairs[stand];
-	vec4 door = doors[stand];
+	vec4 line = queues[stand];
+	vec4 step = stair_ends[stand];
+	vec4 door = plane_doors[stand];
 	vec2 foot = step.xy;
 	float whole = distance(hall_door, bend) + distance(bend, foot) + distance(foot, door.xy);
 	// Whoever has gone in comes out again as somebody further back in the line.

@@ -42,7 +42,7 @@
   "weather": "drift",
   "scenery": [
     {"model": "aurora/station", "from": "west", "at": [-8.4, -14.6], "turn": 0},
-    {"model": "aurora/pole", "from": "west", "at": [-9.0, -6.0], "turn": 0},
+    {"model": "aurora/pole", "from": "west", "at": [-9.0, -6.6], "turn": 0},
     {"model": "aurora/radio_mast", "from": "west", "at": [-13.6, -26.5], "turn": 20},
     {"model": "aurora/icebreaker", "from": "west", "at": [21.0, -30.0], "turn": 11},
     {"model": "aurora/generator", "from": "east", "at": [-21.4, -21.6], "turn": 8},
@@ -55,18 +55,18 @@
     {"model": "aurora/iceberg_flat", "from": "west", "at": [3.0, -33.5], "turn": -15},
     {"model": "aurora/dish", "from": "west", "at": [-3.4, -21.4], "turn": -60},
     {"model": "aurora/husky_team", "from": "west", "at": [6.4, -21.2], "turn": 6},
-    {"model": "aurora/snowcat", "from": "west", "at": [15.5, -21.2], "turn": 172},
+    {"model": "aurora/snowcat", "from": "west", "at": [15.5, -22.0], "turn": 172},
     {"model": "aurora/tent", "from": "west", "at": [11.6, -26.4], "turn": 40},
     {"model": "aurora/tent", "from": "west", "at": [9.6, -27.6], "turn": -30},
     {"model": "aurora/drift", "from": "west", "at": [-4.6, -8.6], "turn": 20},
     {"model": "aurora/drift", "from": "west", "at": [27.0, -21.2], "turn": -8},
-    {"model": "aurora/drift", "from": "east", "at": [-1.8, -15.0], "turn": 80},
+    {"model": "aurora/drift", "from": "east", "at": [6.0, -7.0], "turn": 80},
     {"model": "stairs", "from": "west", "at": [-3.6, -4.6], "turn": 14}
   ],
   "works": {
     "batteries": [{"model": "aurora/batteries", "from": "east", "at": [-17.0, -22.4], "turn": 0, "glow": 2.0}],
     "well": [
-      {"model": "aurora/well", "from": "east", "at": [-17.0, -22.4], "turn": 0, "steam": [1.1, 3.4, 0.0], "glow": 2.5}
+      {"model": "aurora/well", "from": "east", "at": [-17.0, -23.0], "turn": 0, "steam": [1.1, 3.4, 0.0], "glow": 2.5}
     ],
     "greenhouse": [
       {"model": "aurora/greenhouse", "from": "court", "at": [29.4, 19.4], "turn": 300, "size": 1.1, "glow": 4.0},

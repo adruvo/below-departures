@@ -343,6 +343,19 @@ What the floor asks must be read on the first evening, before anything is built.
 - **Fuse**: the gauge at the top has a groove that fills while the wires heat. When it goes, the lamps are out,
   belts stand and red lamps glow along the walls, for eight seconds; the picture itself never moves or flashes.
 
+### The apron (src/game/view/ramp, art/blender/ramp.py)
+
+- A stand is 6 fields wide and no plane is wider: wings end 2.9 from the middle. From the hall to the runway: the front
+  road, noses, stands, the road behind the tails, the taxiway. One way for all vehicles, east in front, west behind.
+- What a plane goes through, in this order: a man with two lights, blocks at the wheel and cones, stairs, those who
+  arrive, fuel at the west wing and food at the east one, those who leave, a tractor on a bar, stairs away, push back.
+  The number of people on board follows the bags on board.
+- Vehicles come from a garage in the west and go back to it. None appears or vanishes in sight.
+- People come up through a glass booth beside their gate and stand in line to the stairs, never on a road.
+- Vehicles are ivory, white or yellow with one coloured band (fuel red, food blue, power and bus green): calmer than
+  the tails, which carry the colours of the airlines.
+- Nothing stands on a road or under the wings of a rolling plane: `ramp_timetable_test.gd` checks the scenery too.
+
 ### Landmarks (content/looks, group `works`)
 
 What money buys because it is lovely. They stand in the departures hall upstairs, in the yard or beside the

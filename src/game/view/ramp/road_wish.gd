@@ -10,6 +10,8 @@ var half: float
 var earliest: float
 var latest: float
 var before: float = 0.0
+## Room behind it that it needs in that time too.
+var behind: float = 0.0
 ## It arrives no sooner than this and needs its place for so long then.
 var not_before: float = 0.0
 var after: float = 0.0

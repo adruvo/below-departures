@@ -42,6 +42,7 @@ func set_up(stage: ViewStage) -> void:
 	for part: Node3D in [_stands, _vehicles, _people, _rides]:
 		add_child(part)
 	_stands.set_up(_airport)
+	Prop.single(self, "ramp/garage", RampPlaces.GARAGE)
 	_road = RampRoad.around(last)
 	_vehicles.set_up()
 	_people.set_up(_airport.stand_count(), _airport.size.x)
@@ -71,7 +72,11 @@ func move(moment: ViewMoment) -> void:
 	_clock += moment.seconds
 	if _airport.is_day():
 		var now: float = _airport.now()
-		_clock = now if absf(now - _clock) > DRIFT else lerpf(_clock, now, 0.1)
+		if absf(now - _clock) > DRIFT:
+			_clock = now
+			_settle()
+		else:
+			_clock = lerpf(_clock, now, 0.1)
 		_look_at -= moment.seconds
 		if _look_at <= 0.0:
 			_look_at = LOOK_EVERY
@@ -93,6 +98,8 @@ func _start_day() -> void:
 	_stands.clear()
 	_open.fill(0)
 	_planned = 0
+	if _maker.is_started():
+		_maker.wait_to_finish()
 	_table = null
 	_look_at = 0.0
 	_clock = _airport.now() if _airport.is_day() else 0.0
@@ -103,8 +110,17 @@ func _start_day() -> void:
 		if str(flight["phase"]) == "open":
 			_open[Fields.whole(flight, "stand")] = 1
 	_plan_again()
+	if _clock > DRIFT:
+		_settle()
+
+
+## The clock has jumped: everything is at once where it would be, and nothing is still to come.
+func _settle() -> void:
 	for boarding: Boarding in _boardings.values():
 		boarding.settle(_clock)
+	if _maker.is_started():
+		_table = _maker.wait_to_finish()
+	_vehicles.follow(_table)
 
 
 ## Makes the plan of the day, or changes it when flights have other times or gates now.
@@ -128,6 +144,9 @@ func _plan_again() -> void:
 	if planned == _planned:
 		return
 	_planned = planned
+	# Nobody else reads the courses while they change.
+	if _maker.is_started():
+		_table = _maker.wait_to_finish()
 	for flight: Dictionary in flights:
 		if str(flight["phase"]) != "off":
 			kept.append(_course_of(flight))
@@ -212,8 +231,6 @@ func _serve(seconds: float) -> void:
 
 ## What is under way goes on, everything else is planned anew.
 func _make_table() -> void:
-	if _maker.is_started():
-		_maker.wait_to_finish()
 	var from: float = 0.0
 	var kept: Array[RampTrip] = []
 	if _table != null:

@@ -17,12 +17,12 @@ const RELEASE: float = 3.0
 const START_TIME: float = 2.0
 const START_WAY: float = SPEED * START_TIME * 0.5
 ## How long after a push back the road behind the stand is free again.
-const ROAD_FREE: float = PUSH_TIME + 4.4
-## So long before it turns into its stand a plane is seen and stays with its plan.
-const NOTICE: float = 6.0
-## Half the longest plane, and the room between two that follow each other.
-const HALF: float = 4.8
-const ROOM: float = 11.5
+const ROAD_FREE: float = PUSH_TIME
+const TRACTOR_ROOM: float = 2.8
+## A plane that turns in is off the taxiway after this.
+const TURN_CLEAR: float = 2.2
+## So long before a plane is seen it stays with its plan.
+const NOTICE: float = 1.0
 ## It is in the air this far beyond the hall in the east, and so far before its end in the west.
 const TOUCH: float = 4.0
 const LIFT: float = 1.0
@@ -39,6 +39,8 @@ var color: Color
 var turn_in: float = INF
 var push: float = INF
 var go: float = INF
+## How long it stays after the last call.
+var farewell: float = 0.0
 
 var _width: float
 
@@ -57,7 +59,7 @@ func set_push(at: float) -> void:
 
 ## Whether it is on its way in, or on its way out, so that nothing can be changed about it.
 func has_come(now: float) -> bool:
-	return now > turn_in - NOTICE
+	return now > seen_from() - NOTICE
 
 
 func has_left(now: float) -> bool:
@@ -88,12 +90,7 @@ func pose(now: float) -> Transform3D:
 	if now < turn_in:
 		at.x += SPEED * (turn_in - now)
 	elif now < go - RELEASE:
-		var gone: float = WAY_IN
-		if now < parked_from():
-			var rolled: float = now - turn_in
-			gone = SPEED * rolled - SPEED * SPEED * rolled * rolled / (4.0 * WAY_IN)
-		elif now > push:
-			gone = WAY_IN * (1.0 - smoothstep(0.0, 1.0, (now - push) / PUSH_TIME))
+		var gone: float = _gone_in(now)
 		var turned: float = minf(gone / RampPlaces.TURN, PI * 0.5)
 		heading = PI + turned
 		at.x = column + RampPlaces.TURN * (1.0 - sin(turned))
@@ -108,6 +105,46 @@ func pose(now: float) -> Transform3D:
 	at.y -= 1.3 * smoothstep(3.0, -5.0, at.x)
 	var basis: Basis = Basis(Vector3.UP, heading) * Basis(Vector3.BACK, air.y)
 	return Transform3D(basis, Vector3(at.x, RampPlaces.LEVEL + air.x, at.y))
+
+
+## How far east it is, for the taxiway only.
+func along(now: float) -> float:
+	if now < turn_in:
+		return column + RampPlaces.TURN + SPEED * (turn_in - now)
+	if now < go - RELEASE:
+		return (
+			column + RampPlaces.TURN * (1.0 - sin(minf(_gone_in(now) / RampPlaces.TURN, PI * 0.5)))
+		)
+	return _west_of(now)
+
+
+## Whether it only rolls on at its full speed between these times.
+func is_steady(from: float, until: float) -> bool:
+	return until <= turn_in or from >= go + START_TIME
+
+
+## Room before its nose for the tractor that pushed it.
+func tractor_room(now: float) -> float:
+	return TRACTOR_ROOM if now >= push and now < go + START_TIME else 0.0
+
+
+## When it is first seen in the east, and when it is gone in the west.
+func seen_from() -> float:
+	return turn_in - (_width + OUT_OF_SIGHT - column) / SPEED
+
+
+func gone_at() -> float:
+	return go + START_TIME + (column + RampPlaces.TURN - START_WAY + OUT_OF_SIGHT) / SPEED
+
+
+## The way from the taxiway to where it stands now, on its way in or pushed back.
+func _gone_in(now: float) -> float:
+	if now < parked_from():
+		var rolled: float = now - turn_in
+		return SPEED * rolled - SPEED * SPEED * rolled * rolled / (4.0 * WAY_IN)
+	if now > push:
+		return WAY_IN * (1.0 - smoothstep(0.0, 1.0, (now - push) / PUSH_TIME))
+	return WAY_IN
 
 
 ## On its own along the taxiway after the push back.
