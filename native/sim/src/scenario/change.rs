@@ -109,6 +109,7 @@ impl Change {
             Change::FreeLand => airport.parcels.iter_mut().for_each(|parcel| parcel.cost = 0),
             Change::AllParts => {
                 airport.parts.extend(airport.unlocks.drain(..).flat_map(|unlock| unlock.parts));
+                airport.arrives.values_mut().for_each(|day| *day = 1);
                 airport.parts.sort_unstable();
                 airport.parts.dedup();
             }

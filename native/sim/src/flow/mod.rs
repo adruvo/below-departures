@@ -20,6 +20,7 @@ use crate::units::{HALF, LONGEST_BAG};
 mod judge;
 pub mod keep;
 mod ring;
+mod watch;
 
 const WAYS_IN: [Slot; 3] = [IN_BACK, IN_LEFT, IN_RIGHT];
 
@@ -77,6 +78,7 @@ impl Flow<'_> {
         let rings: u32 = self.network.rings.iter().map(|ring| ring.draw(tile)).sum();
         *self.energy += u64::from(rings);
         self.step_keepers();
+        self.step_watchers();
     }
 
     fn halt_line(&mut self, id: LineId) {

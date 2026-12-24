@@ -5,6 +5,7 @@
 //! put store 14,4 west left        a machine, `left` for the other side
 //! take 3,4 5,6
 //! rule 8,5 flights EB ST          also `gates 1 2`, `late`, `kind skis`, each after `except`
+//! rule 8,5 flights EB full        only while the way ahead is full, or `full` alone for everybody
 //! add 8,5 EB                      one more flight on the sign, or `drop` for one less
 //! lead 3,8 30                     a store that lets bags go 30 seconds early
 //! gate LC 4                       a click on the board
@@ -87,7 +88,12 @@ fn read_rule(world: &World, words: &[&str]) -> Rule {
         ["except", rest @ ..] => (true, rest),
         _ => (false, words),
     };
+    let (full, words) = match words {
+        [rest @ .., "full"] => (true, rest),
+        _ => (false, words),
+    };
     let condition = match words {
+        [] => Condition::None,
         ["flights", codes @ ..] => {
             let mut flights: Vec<u8> = codes.iter().map(|code| flight(world, code)).collect();
             flights.sort_unstable();
@@ -100,7 +106,7 @@ fn read_rule(world: &World, words: &[&str]) -> Rule {
         ["kind", kind] => Condition::Kind { kind: named(kind) },
         _ => panic!("no such rule: {words:?}"),
     };
-    Rule { condition, except }
+    Rule { condition, except, full }
 }
 
 fn flight(world: &World, code: &str) -> u8 {

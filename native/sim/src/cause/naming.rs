@@ -381,7 +381,7 @@ impl Map<'_> {
 /// A rule nobody has filled in.
 pub(super) fn is_blank(rule: &Rule) -> bool {
     match &rule.condition {
-        Condition::None => true,
+        Condition::None => !rule.full,
         Condition::Flight { flights } => flights.is_empty(),
         Condition::Gate { gates } => gates.is_empty(),
         _ => false,
@@ -391,6 +391,7 @@ pub(super) fn is_blank(rule: &Rule) -> bool {
 /// A rule about flights, not about what a bag is or how late it is.
 pub(super) fn is_personal(rule: &Rule) -> bool {
     !rule.except
+        && !rule.full
         && matches!(
             rule.condition,
             Condition::Flight { .. } | Condition::Gate { .. } | Condition::Airline { .. }

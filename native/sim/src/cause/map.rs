@@ -209,6 +209,12 @@ impl<'a> Map<'a> {
 
     /// What [`Rule::matches`] says, for bags of which not everything is known.
     pub(super) fn ask(&self, rule: &Rule, who: Who, state: State) -> Answer {
+        if rule.full {
+            // Nobody knows how full it will be: some of them leave here, and never all.
+            let mine = Rule { full: false, ..rule.clone() };
+            let is_any = mine.condition == Condition::None;
+            return Answer { yes: is_any || self.ask(&mine, who, state).yes, no: true };
+        }
         let needs_reading =
             !matches!(rule.condition, Condition::Kind { .. } | Condition::Status { .. });
         if rule.condition == Condition::None || (needs_reading && !state.read) {

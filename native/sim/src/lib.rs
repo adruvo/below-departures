@@ -7,6 +7,7 @@
 //! The flow of a tick is in [`world::World::step`], the movement of bags in [`flow`].
 
 mod animals;
+pub mod arrival;
 pub mod audit;
 pub mod bag;
 pub mod batch;

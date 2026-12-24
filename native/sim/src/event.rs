@@ -176,4 +176,7 @@ pub enum MotionKind {
     Lifted,
     CartLeft,
     CartArrived,
+    /// A sign that waits for it sees the way ahead stand still, and move again.
+    WayFull,
+    WayClear,
 }

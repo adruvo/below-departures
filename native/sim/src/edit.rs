@@ -47,7 +47,7 @@ impl World {
         let mut new = Vec::with_capacity(place.len());
         let mut taken: BTreeSet<Cell> = BTreeSet::new();
         for spec in place {
-            if spec.kind.is_fixed() || !self.books.parts.contains(&spec.kind) {
+            if spec.kind.is_fixed() || !self.sells(spec.kind) || !self.knows_config(&spec.config) {
                 return Err(CommandError::Locked);
             }
             if !self.is_valid_config(spec, &spec.config) {
@@ -152,6 +152,9 @@ impl World {
         {
             return Err(CommandError::WrongConfig);
         }
+        if !self.knows_config(config) {
+            return Err(CommandError::Locked);
+        }
         Ok(())
     }
 
@@ -185,6 +188,8 @@ impl World {
                 let Some(id) = self.layout.at(*cell) else { return };
                 let spec = &mut self.layout.part_mut(id).spec;
                 let before = std::mem::replace(&mut spec.config, config.clone());
+                self.layout.part_mut(id).node.forget_jam();
+                self.network.look_for_watchers(&self.layout);
                 Command::Configure { cell: *cell, config: before }
             }
             Command::MoveFlight { flight, stand } => {

@@ -74,7 +74,7 @@ fn draw_block(x: i16, y: i16) -> Vec<PartSpec> {
         &mut place,
         never.with_rule(Rule {
             condition: Condition::Status { status: Status::Unread },
-            except: false,
+            ..Rule::default()
         }),
     );
     place.push(PartSpec::new(PartKind::FastBelt, Cell::new(x + 8, y + 1), Dir::South));

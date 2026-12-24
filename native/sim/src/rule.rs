@@ -70,32 +70,42 @@ pub struct Rule {
     /// Turns the rule round: everything except the matching bags leaves here.
     #[serde(default)]
     pub except: bool,
+    /// They only leave here while the way ahead stands still. Without a condition everybody does.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub full: bool,
 }
 
 impl Rule {
     pub fn flights(mut flights: Vec<u8>) -> Self {
         flights.sort_unstable();
         flights.dedup();
-        Self { condition: Condition::Flight { flights }, except: false }
+        Self { condition: Condition::Flight { flights }, except: false, full: false }
     }
 
     pub fn gates(mut gates: Vec<u8>) -> Self {
         gates.sort_unstable();
         gates.dedup();
-        Self { condition: Condition::Gate { gates }, except: false }
+        Self { condition: Condition::Gate { gates }, except: false, full: false }
     }
 
     pub fn status(status: Status) -> Self {
-        Self { condition: Condition::Status { status }, except: false }
+        Self { condition: Condition::Status { status }, except: false, full: false }
     }
 
     pub fn kind(kind: BagKind) -> Self {
-        Self { condition: Condition::Kind { kind }, except: false }
+        Self { condition: Condition::Kind { kind }, except: false, full: false }
     }
 
+    /// The same rule, but only while the way ahead stands still.
+    pub fn when_full(self) -> Self {
+        Self { full: true, ..self }
+    }
+
+    /// Whether it is meant for this bag. A rule that waits for a full way ahead has a second question,
+    /// which only the part can answer.
     pub fn matches(&self, bag: &Bag, flights: &Flights) -> bool {
         let hit = match &self.condition {
-            Condition::None => return false,
+            Condition::None => return self.full,
             Condition::Kind { kind } => bag.kind == *kind,
             Condition::Status { status } => status_of(*status, bag, flights),
             // An unread bag has no known flight: it neither matches nor counts as an exception.

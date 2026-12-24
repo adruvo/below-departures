@@ -74,7 +74,11 @@ fn rule() -> impl Strategy<Value = Rule> {
         Just(Condition::Status { status: Status::Late }),
         (10u32..60).prop_map(|seconds| Condition::TimeLeft { seconds }),
     ];
-    (condition, any::<bool>()).prop_map(|(condition, except)| Rule { condition, except })
+    (condition, any::<bool>(), any::<bool>()).prop_map(|(condition, except, full)| Rule {
+        condition,
+        except,
+        full,
+    })
 }
 
 fn whim() -> impl Strategy<Value = Whim> {

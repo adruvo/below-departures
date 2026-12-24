@@ -10,7 +10,7 @@ use crate::content::Content;
 use crate::grid::Cell;
 use crate::layout::Layout;
 use crate::line::{LaneRef, Line, LineEnd, LineId, NO_LINE};
-use crate::part::{PartId, PartKind, SLOTS, Slot};
+use crate::part::{PartId, PartKind, PartSpec, SLOTS, Slot};
 use crate::ring::{self, Ring};
 use crate::shape::{self, Lane};
 
@@ -23,6 +23,8 @@ pub struct Network {
     pub rings: Vec<Ring>,
     /// Machines with bags inside, sorted by cell.
     pub keepers: Vec<PartId>,
+    /// Signs that look at the way ahead, sorted by cell.
+    pub watchers: Vec<PartId>,
 }
 
 /// Everything taken apart around an edit, waiting to be put together again.
@@ -132,7 +134,16 @@ impl Network {
         let keepers = layout.iter().filter(|(_, part)| part.spec.kind.keeps_bags());
         self.keepers = keepers.map(|(id, _)| id).collect();
         self.keepers.sort_unstable_by_key(|id| layout.part(*id).spec.cell);
+        self.look_for_watchers(layout);
         homeless
+    }
+
+    /// Finds the signs whose rule waits for a full way ahead. Call when a rule changes.
+    pub fn look_for_watchers(&mut self, layout: &Layout) {
+        let watches = |spec: &PartSpec| spec.rule().is_some_and(|rule| rule.full);
+        let watchers = layout.iter().filter(|(_, part)| watches(&part.spec));
+        self.watchers = watchers.map(|(id, _)| id).collect();
+        self.watchers.sort_unstable_by_key(|id| layout.part(*id).spec.cell);
     }
 
     fn trace(

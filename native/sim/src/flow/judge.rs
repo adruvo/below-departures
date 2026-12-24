@@ -201,10 +201,15 @@ impl Flow<'_> {
         let side = spec.exit_side().0;
         let wanted = self.lane(part, side).is_some()
             && spec.rule().is_some_and(|rule| rule.matches(details, self.flights));
-        let slot = if wanted { side } else { OUT_FRONT };
-        if !self.admits(part, slot, details.length) {
+        let (wanted, may_go) = if spec.rule().is_some_and(|rule| rule.full) {
+            self.give_way(part, side, wanted, details.length)
+        } else {
+            (wanted, self.admits(part, if wanted { side } else { OUT_FRONT }, details.length))
+        };
+        if !may_go {
             return Verdict::Wait;
         }
+        let slot = if wanted { side } else { OUT_FRONT };
         self.note(part, if wanted { MotionKind::Pushed } else { MotionKind::Passed });
         if wanted && self.push_bursts(bag) {
             return Verdict::Leave(Err(Loss::Burst));

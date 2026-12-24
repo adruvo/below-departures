@@ -35,6 +35,11 @@ pub const GOODS_BAGS: usize = 4;
 pub const GOODS_WAIT_TICKS: u32 = 16;
 pub const GOODS_TICKS: u32 = 30;
 
+/// A way that stood this much longer than it moved is full, see [`NodeState::sees_jam`]. The sign forgets
+/// it as fast as it learned it.
+pub const FULL_TICKS: u32 = seconds(1);
+pub const FULLEST_TICKS: u32 = seconds(2);
+
 /// A bag inside a machine, and its place there.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Stowed {
@@ -55,7 +60,8 @@ pub struct NodeState {
     /// Lane that was used last: way in for merges, way out for splitters.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub turn: u8,
-    /// Ticks the bag in the middle has been here.
+    /// Ticks the bag in the middle has been here. Signs that wait for a full way ahead: how much longer
+    /// it stood than it moved of late.
     #[serde(default, skip_serializing_if = "is_zero_ticks")]
     pub wait: u32,
     /// Goods lifts: ticks since the platform left, 0 while it is at home. Carts: ticks until the
@@ -73,6 +79,15 @@ pub struct NodeState {
 impl NodeState {
     pub fn is_fresh(&self) -> bool {
         *self == Self::default()
+    }
+
+    /// The way ahead of this sign is full.
+    pub fn sees_jam(&self) -> bool {
+        self.wait >= FULL_TICKS
+    }
+
+    pub(crate) fn forget_jam(&mut self) {
+        self.wait = 0;
     }
 
     /// All bags inside, wherever they are.

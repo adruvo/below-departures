@@ -242,10 +242,15 @@ impl SimWorld {
         self.world().bags.len() as i64
     }
 
-    /// Money, stamps, parts, contracts, offers, the last report: see `sim::books::Books`.
+    /// Money, stamps, contracts, offers, the last report: see `sim::books::Books`. `parts` has all that
+    /// is for sale tonight, `settings` what parts can be told: see `sim::arrival::Setting`.
     #[func]
     fn books(&self) -> VarDictionary {
-        to_dictionary(&self.world().books)
+        let world = self.world();
+        let mut books = to_dictionary(&world.books);
+        books.set("parts", &to_variant(&world.parts_on_sale()));
+        books.set("settings", &to_variant(&world.settings()));
+        books
     }
 
     #[func]
