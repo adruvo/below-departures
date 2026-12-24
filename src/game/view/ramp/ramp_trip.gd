@@ -37,6 +37,10 @@ var kind: Kind
 var course: PlaneCourse
 var _legs: Array[Leg] = []
 var _road: RampRoad
+## The last answer: every part of a train asks for the same moment, and time mostly runs on.
+var _asked: float = NAN
+var _on: int = 0
+var _far: float = 0.0
 
 
 static func create(what: Kind, road: RampRoad, for_course: PlaneCourse = null) -> RampTrip:
@@ -116,7 +120,7 @@ func pose(now: float, ahead: float = 0.0, axles: float = -1.0) -> Vector3:
 		Part.PUSH:
 			return tractor_at(course, now)
 	var wheels: float = half() * 0.6 if axles < 0.0 else axles
-	return _road.pose(leg.start + _gone(leg, now) + ahead, wheels)
+	return _road.pose(leg.start + _far + ahead, wheels)
 
 
 ## Books what it still needs of the road in a new book.
@@ -151,6 +155,7 @@ static func tractor_at(of_course: PlaneCourse, now: float) -> Vector3:
 
 
 func _add(part_of: Part, from: float, until: float) -> Leg:
+	_asked = NAN
 	var leg: Leg = Leg.new()
 	leg.part = part_of
 	leg.from = from
@@ -160,10 +165,17 @@ func _add(part_of: Part, from: float, until: float) -> Leg:
 
 
 func _leg(now: float) -> Leg:
-	for leg: Leg in _legs:
-		if now < leg.until:
-			return leg
-	return _legs[-1]
+	if now == _asked:
+		return _legs[_on]
+	if now < _asked or is_nan(_asked):
+		_on = 0
+	_asked = now
+	while _on < _legs.size() - 1 and now >= _legs[_on].until:
+		_on += 1
+	var leg: Leg = _legs[_on]
+	if leg.part == Part.ROAD:
+		_far = _gone(leg, now) if leg.far != 0.0 else 0.0
+	return leg
 
 
 ## The way on the road, with soft starts and stops: the middle of what is done around `now`.

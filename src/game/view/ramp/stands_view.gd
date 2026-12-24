@@ -37,6 +37,8 @@ var _cones: MultiMesh
 var _marshallers: MultiMesh
 ## What is on show per stand, so that nothing is set again that did not change.
 var _shown: PackedFloat32Array = PackedFloat32Array()
+## 1 where the man with the lights is out.
+var _marshals: PackedByteArray = PackedByteArray()
 
 
 func set_up(airport: Airport) -> void:
@@ -49,6 +51,7 @@ func set_up(airport: Airport) -> void:
 	_marshallers = _hidden("ramp/marshaller", stands)
 	_shown.resize(stands)
 	_shown.fill(-1.0)
+	_marshals.resize(stands)
 
 
 ## A gate that nobody has paid for yet is a place behind a fence.
@@ -91,6 +94,7 @@ func serve(stand: int, course: PlaneCourse, path: GatePath, now: float) -> void:
 
 func clear() -> void:
 	_shown.fill(-1.0)
+	_marshals.fill(0)
 	for things: MultiMesh in [_stairs, _blocks, _cones, _marshallers]:
 		for index: int in things.instance_count:
 			things.set_instance_transform(index, Prop.HIDDEN)
@@ -102,9 +106,11 @@ func _marshal(stand: int, course: PlaneCourse, now: float) -> void:
 	var back: float = (now - course.parked_from() - 0.6) * MARSHAL_SPEED
 	var way: Vector2 = RampPlaces.MARSHALLER - MARSHAL_HOME
 	if out <= 0.0 or back >= way.length():
-		if _marshallers.get_instance_transform(stand).origin.y > 0.0:
+		if _marshals[stand] == 1:
+			_marshals[stand] = 0
 			_marshallers.set_instance_transform(stand, Prop.HIDDEN)
 		return
+	_marshals[stand] = 1
 	var gone: float = clampf(out, 0.0, way.length()) - clampf(back, 0.0, way.length())
 	var at: Vector2 = MARSHAL_HOME + way.normalized() * gone
 	# Looks where he goes, and to the plane while it comes.
