@@ -109,6 +109,9 @@ pub struct Letter {
     /// Hours by flight.
     #[serde(default)]
     pub hours: BTreeMap<String, Hours>,
+    /// Flights of earlier letters that fly with so many bags from this evening on.
+    #[serde(default)]
+    pub grown: BTreeMap<String, u32>,
     /// The first contract is for one of these two.
     #[serde(default)]
     pub people: Vec<Person>,
@@ -234,6 +237,15 @@ impl Letter {
             let flights = airport.flights.iter_mut();
             let mine = flights.filter(|flight| contract.flights.contains(&flight.code));
             mine.for_each(|flight| flight.announce = None);
+        }
+    }
+}
+
+impl Letter {
+    /// Everybody else brings more people for the last day.
+    pub fn grow(&self, content: &mut Content) {
+        for flight in &mut content.airport.flights {
+            flight.bags = self.grown.get(&flight.code).copied().unwrap_or(flight.bags);
         }
     }
 }

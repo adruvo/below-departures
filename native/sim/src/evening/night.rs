@@ -45,6 +45,9 @@ impl Calendar {
         let mut content = base.clone();
         for evening in &self.evenings {
             evening.letter.write_into(&mut content, person(evening));
+            if eve.is_over || eve.card.as_ref() == Some(&evening.id) {
+                evening.letter.grow(&mut content);
+            }
         }
         content.airport.goal = self.goal() as u32;
         // What goes wrong is written on the cards, until the last of them was played.

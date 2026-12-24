@@ -57,16 +57,16 @@ func test_a_contract_says_what_its_bags_cannot_stand() -> void:
 	for id: String in Catalog.airports():
 		var airport: Airport = Airport.open(id, 1)
 		for contract: Dictionary in Fields.list(airport.map, "contracts"):
-			for line: String in ContractText.needs(airport, contract):
+			for line: String in ContractText.needs(airport, airport.flights_of(contract)):
 				assert_str(line).not_contains("NEED_").not_contains("{")
 				said[line] = true
 	assert_int(said.size()).is_greater(4)
 
 
 func test_early_bags_are_news_until_a_day_with_them_went_well() -> void:
-	var early: Dictionary = _airport.contract("early_birds")
+	var early: Array = _airport.flights_of(_airport.contract("early_birds"))
 	assert_int(ContractText.needs(_airport, early).size()).is_equal(1)
-	assert_int(ContractText.needs(_airport, _airport.contract("mail_run")).size()).is_equal(0)
+	assert_int(ContractText.needs(_airport, _airport.flights_of(_airport.contract("mail_run"))).size()).is_equal(0)
 	while not ContractText.needs(_airport, early).is_empty():
 		assert_int(Fields.whole(_airport.sim.books(), "day")).is_less(12)
 		BotPlayer.prepare(_airport)

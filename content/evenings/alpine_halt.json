@@ -1,7 +1,7 @@
 {
   "airport": "alpine_halt",
   "load": 1735,
-  "rooms": [1862, 1862, 1862, 1862, 1400, 1650],
+  "rooms": [1821, 1821, 1821, 1821, 1400, 1650],
   "farewells": ["first_snow", "cocoa_run", "husky_express"],
   "evenings": [
     {
@@ -26,7 +26,7 @@
       "id": "cheese_or_rescue", "headline": "crossroads", "hands": ["gather", "hurry"], "pinned": true, "minutes": 16,
       "letter": {
         "contracts": ["fondue_night", "gondola_shuttle"],
-        "hours": {"GA": {"bags": 170}, "GB": {"bags": 160}},
+        "hours": {"GA": {"bags": 120}, "GB": {"bags": 110}},
         "people": [
           {
             "id": "fondue_club", "wish": {"kind": "together", "seconds": 36},
@@ -54,7 +54,7 @@
     },
     {
       "id": "before_the_avalanche", "headline": "finale", "hands": ["hurry"], "pinned": true, "minutes": 20,
-      "letter": {"contracts": ["grand_slalom"]},
+      "letter": {"contracts": ["grand_slalom"], "grown": {"GA": 170, "GB": 160}},
       "day": {"sooner": {"after": 260, "seconds": 30}}
     }
   ],

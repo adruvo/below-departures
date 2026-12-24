@@ -11,9 +11,9 @@ const WELL_OFF: int = 3
 const HASTE: float = 4.0
 ## Seconds of the day until the scripted player sees the smoke.
 const MENDS_AFTER: float = 12.0
-## Close enough to see the bags, far enough for all gates.
 ## Letters and piles of letters of one evening.
 const MOST_LETTERS: int = 16
+## Close enough to see the bags, far enough for all gates.
 const DAY_DISTANCE: float = 66.0
 ## Seconds after which a day counts as stuck.
 const LONGEST_DAY: float = 120.0

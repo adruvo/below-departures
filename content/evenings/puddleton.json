@@ -1,6 +1,6 @@
 {
   "airport": "puddleton",
-  "load": 1190,
+  "load": 1226,
   "rooms": [300, 500, 600, 900, 900, 1040],
   "farewells": ["early_birds", "tea_time", "commuters", "evening_mail", "goose_fair"],
   "evenings": [
