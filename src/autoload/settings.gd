@@ -25,7 +25,10 @@ const REMAPPABLE_ACTIONS: Array[StringName] = [
 	&"slower",
 	&"faster",
 	&"show_board",
+	&"show_trouble",
+	&"show_blueprints",
 	&"show_heat",
+	&"open_label",
 	&"show_works",
 	&"show_late",
 	&"show_floor",
@@ -44,6 +47,7 @@ func _ready() -> void:
 			_default_bindings[action] = InputMap.action_get_events(action)
 	data.load_from(_path)
 	apply_all()
+	get_tree().root.size_changed.connect(_apply_ui_scale)
 
 
 func _notification(what: int) -> void:
@@ -181,6 +185,16 @@ func set_color_safe_palette(enabled: bool) -> void:
 	_changed(&"color_safe_palette")
 
 
+func set_part_keys(enabled: bool) -> void:
+	data.part_keys = enabled
+	_changed(&"part_keys")
+
+
+func set_rule_pause(enabled: bool) -> void:
+	data.rule_pause = enabled
+	_changed(&"rule_pause")
+
+
 func set_click_to_drag(enabled: bool) -> void:
 	data.click_to_drag = enabled
 	_changed(&"click_to_drag")
@@ -271,7 +285,10 @@ func _window_is_embedded() -> bool:
 
 
 func _apply_ui_scale() -> void:
-	get_tree().root.content_scale_factor = data.ui_scale
+	var window: Window = get_tree().root
+	var scale: float = SettingsData.legible_scale(data.ui_scale, window.size)
+	if window.content_scale_factor != scale:
+		window.content_scale_factor = scale
 
 
 func _apply_language() -> void:

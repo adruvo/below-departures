@@ -205,6 +205,7 @@ impl Flow<'_> {
         if !self.admits(part, slot, details.length) {
             return Verdict::Wait;
         }
+        self.passers.note(spec.cell, details, self.flights);
         self.note(part, if wanted { MotionKind::Pushed } else { MotionKind::Passed });
         if wanted && self.push_bursts(bag) {
             return Verdict::Leave(Err(Loss::Burst));

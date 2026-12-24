@@ -13,6 +13,8 @@ pub struct Drag {
     pub place: Vec<PartSpec>,
     /// What stands where the belt wanted to go on. It ends in front of it.
     pub stop: Option<CommandError>,
+    /// The field that stops it.
+    pub stop_at: Option<Cell>,
     /// Why nothing can be built like this.
     pub problem: Option<CommandError>,
     /// Old belts that would lead somewhere else afterwards.
@@ -28,8 +30,9 @@ pub fn drag(layout: &Layout, kind: PartKind, path: &[Cell], fallback: Dir) -> Dr
     let barriers = path.iter().map(|cell| barrier(layout, *cell));
     let blocked = barriers.enumerate().skip(1).find_map(|(index, why)| Some((index, why?)));
     let (end, stop) = blocked.map_or((path.len(), None), |(index, why)| (index, Some(why)));
-    let (place, is_cut) = lay(layout, kind, &path[..end], fallback);
-    let stop = if is_cut { Some(CommandError::InTheWay) } else { stop };
+    let (place, machine) = lay(layout, kind, &path[..end], fallback);
+    let stop_at = machine.or_else(|| path.get(end).copied());
+    let stop = if machine.is_some() { Some(CommandError::InTheWay) } else { stop };
     let is_loose = path.len() > 1 && !leads_out(layout, &place, path[0], path[1]);
     let problem = is_loose.then_some(CommandError::NoJoin);
     let turns = place.iter().filter(|spec| spec.cell != path[0]).filter(|spec| {
@@ -38,7 +41,7 @@ pub fn drag(layout: &Layout, kind: PartKind, path: &[Cell], fallback: Dir) -> Dr
         spec.kind.is_belt() && old.is_some_and(is_turned)
     });
     let turns = turns.map(|spec| spec.cell).collect();
-    Drag { place, stop, problem, turns }
+    Drag { place, stop, stop_at, problem, turns }
 }
 
 /// Why no belt can lie here, whatever stands there now.

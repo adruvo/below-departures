@@ -1,0 +1,242 @@
+class_name ReportPage
+extends BoardPage
+## What the day brought: bags, reasons, contracts, money, medals, and one thing to do better. The
+## hall stays in sight beside it, at the place where most of it went wrong.
+
+## A part that the player wants in the hand when the night begins.
+signal part_wanted(kind: String)
+
+const WIDTH: float = 880.0
+## Narrowest column of words beside numbers.
+const WORDS: float = 130.0
+const FLAPS: float = 88.0
+## Below this the thing for tomorrow lies on the sheet.
+const LEAST_BESIDE: float = 1500.0
+## How far from the edge the note lies, and how high over the bottom.
+const NOTE_EDGE: float = 130.0
+const NOTE_LOW: float = 230.0
+const PLACE_HIGH: float = 0.4
+
+var report: DayReport
+
+var _port: Port
+## The day that ends the campaign.
+var _is_ending: bool = false
+var _flaps: FlapText
+var _count: Label
+var _columns: HBoxContainer
+var _rows: Array[LossRow] = []
+var _pin: PlacePin
+var _note: TipNote
+var _items: Array[CanvasItem] = []
+
+
+static func create(port: Port, is_ending: bool = false) -> ReportPage:
+	var page: ReportPage = ReportPage.new()
+	page.name = "ReportPage"
+	page._port = port
+	page._is_ending = is_ending
+	page.report = port.read.reports.last_day()
+	page.width = WIDTH
+	page.align = Vector2(0.0, 0.0)
+	page.shade = 0.0
+	return page
+
+
+func rows() -> Array[LossRow]:
+	return _rows
+
+
+func note() -> TipNote:
+	return _note
+
+
+func _exit_tree() -> void:
+	_port.stage.eye = Stage.MIDDLE
+
+
+func _steps() -> Array[Callable]:
+	return [_build_head, _build_losses, _build_contracts, _build_till, _build_medals, _build_tip]
+
+
+## The day that ends the game or an airport is a good day, whatever else went wrong.
+func _headline() -> String:
+	if _is_ending:
+		return "REPORT_TITLE_HOME"
+	if report.is_goal_new:
+		return "REPORT_TITLE_GOAL"
+	return "REPORT_TITLE_GOOD" if report.all_met() else "REPORT_TITLE_BAD"
+
+
+func _build_head() -> void:
+	var line: HBoxContainer = Ui.row(head, 20)
+	var words: VBoxContainer = Ui.column(line, 2)
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var small: String = tr("REPORT_SMALL").format({"day": report.day})
+	Ui.label(words, small, &"PaperNote", false)
+	Ui.paragraph(words, _headline(), &"PaperTitle", 200.0)
+	var result: VBoxContainer = Ui.column(line, 6)
+	var percent: String = "%d%%" % report.percent()
+	_flaps = FlapText.create(percent.length(), FLAPS)
+	_flaps.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	result.add_child(_flaps)
+	var caught: Dictionary = {
+		"delivered": Amounts.number(report.delivered), "planned": Amounts.number(report.planned)
+	}
+	_count = Ui.label(result, tr("REPORT_CAUGHT").format(caught), &"PaperNote", false)
+	Ui.space(head, 4.0)
+	head.add_child(PaperRule.create(true))
+
+
+func _build_losses() -> void:
+	var list: VBoxContainer = Ui.column(body, 0)
+	if report.losses.is_empty():
+		_items.append(Ui.paragraph(list, "REPORT_NOTHING_LOST", &"PaperLead", 200.0))
+		return
+	Ui.label(list, "REPORT_LOST", &"PaperLead")
+	for loss: LossNow in report.losses:
+		var row: LossRow = LossRow.create(loss)
+		row.wanted.connect(_show_place.bind(row))
+		list.add_child(row)
+		_rows.append(row)
+		_items.append(row)
+	if report.other_bags > 0:
+		var more: String = tr("REPORT_MORE_CAUSES").format({"count": report.other_bags})
+		_items.append(Ui.label(list, more, &"PaperNote", false))
+
+
+func _build_contracts() -> void:
+	_columns = Ui.row(body, 40)
+	var left: VBoxContainer = Ui.column(_columns, 4)
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left.size_flags_stretch_ratio = 1.35
+	_add_contracts(left)
+
+
+func _build_till() -> void:
+	var right: VBoxContainer = Ui.column(_columns, 4)
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_add_till(right)
+
+
+func _add_contracts(parent: Control) -> void:
+	Ui.label(parent, "REPORT_CONTRACTS", &"PaperLead")
+	for contract: ContractDay in report.contracts:
+		var row: HBoxContainer = Ui.row(parent, 10)
+		_items.append(row)
+		var ink: Color = Tokens.good() if contract.is_met else Tokens.bad()
+		var mark: Texture2D = Ui.icon("check" if contract.is_met else "cross")
+		Ui.picture(row, mark, 24.0).modulate = ink
+		var title: Label = Ui.paragraph(row, contract.title, &"PaperBody", WORDS)
+		title.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		for stamp: int in contract.stamps:
+			Ui.picture(row, Ui.icon("stamp"), 28.0)
+		Ui.label(row, "%d%%" % contract.percent, &"PaperNumber", false)
+		var target: String = tr("REPORT_OF").format({"percent": contract.target})
+		Ui.label(row, target, &"PaperNote", false).size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		if not contract.warning.is_empty():
+			var warning: Label = Ui.paragraph(parent, contract.warning, &"PaperSmall", 200.0)
+			warning.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+			warning.add_theme_color_override("font_color", Tokens.bad())
+	if report.more_met > 0:
+		var more: String = tr("REPORT_MORE_MET").format({"count": report.more_met})
+		Ui.label(parent, more, &"PaperNote", false)
+
+
+func _add_till(parent: Control) -> void:
+	Ui.label(parent, "REPORT_TILL", &"PaperLead")
+	if report.growth >= 0:
+		_line(parent, "REPORT_RECORD", Amounts.number(report.record))
+		_line(parent, "REPORT_GROWTH", "+%d%%" % report.growth)
+	_line(parent, "REPORT_FEES", "+" + Amounts.money(report.fees))
+	_line(parent, "REPORT_REWARDS", "+" + Amounts.money(report.rewards))
+	if report.fines > 0:
+		_line(parent, "REPORT_FINES", Amounts.money(-report.fines), Tokens.bad())
+	parent.add_child(PaperRule.create(false, Tokens.INK))
+	var is_loss: bool = report.balance() < 0
+	var total: String = ("" if is_loss else "+") + Amounts.money(report.balance())
+	_line(parent, "REPORT_TONIGHT", total, Tokens.INK, &"PaperStrong")
+
+
+func _line(
+	parent: Control,
+	text: String,
+	value: String,
+	ink: Color = Tokens.INK,
+	look: StringName = &"PaperBody"
+) -> void:
+	var row: HBoxContainer = Ui.row(parent)
+	_items.append(row)
+	var words: Label = Ui.paragraph(row, text, look, WORDS)
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var number: Label = Ui.label(row, value, &"PaperNumber", false)
+	number.add_theme_color_override("font_color", ink)
+
+
+func _build_medals() -> void:
+	body.add_child(PaperRule.create())
+	var row: HBoxContainer = Ui.row(body, 12)
+	_items.append(row)
+	for medal: MedalDay in report.medals:
+		row.add_child(MedalBox.create(medal))
+	if not report.is_goal_reached:
+		Ui.paragraph(body, "REPORT_MEDALS_LATER", &"PaperTiny", 200.0)
+	_push()
+	_way_on("REPORT_NEXT")
+
+
+func _build_tip() -> void:
+	_pin = PlacePin.create(_port.stage)
+	add_child(_pin)
+	move_child(_pin, 0)
+	var part: PartForSale = _port.read.shop.part_of(report.tip_part)
+	var is_beside: bool = _is_beside()
+	_note = TipNote.create(report, part.price if part != null else -1, is_beside)
+	_note.part_wanted.connect(
+		func(kind: String) -> void:
+			part_wanted.emit(kind)
+			finish()
+	)
+	if is_beside:
+		add_child(_note)
+	else:
+		body.add_child(_note)
+		body.move_child(_note, 1)
+
+
+func _is_beside() -> bool:
+	return get_viewport_rect().size.x >= LEAST_BESIDE
+
+
+func _fit() -> void:
+	super()
+	if _note == null or _note.get_parent() != self:
+		return
+	_note.reset_size()
+	var free: float = board.position.x + board.size.x
+	var left: float = maxf(free + 40.0, size.x - NOTE_EDGE - _note.size.x)
+	_note.position = Vector2(
+		minf(left, size.x - _note.size.x - 20.0), size.y - NOTE_LOW - _note.size.y
+	)
+
+
+func _on_shown() -> void:
+	_flaps.show_text("%d%%" % report.percent())
+	Audio.play(&"money")
+	_reveal_later(_items)
+	var free: float = board.position.x + board.size.x
+	if _is_beside():
+		_port.stage.eye = Vector2((free + size.x) * 0.5 / size.x, PLACE_HIGH)
+	for row: LossRow in _rows:
+		if row.loss.has_place():
+			_show_place(row)
+			return
+
+
+func _show_place(row: LossRow) -> void:
+	for other: LossRow in _rows:
+		other.is_chosen = other == row
+	_pin.show_over(row.loss.cell, row.loss.bags)
+	_port.stage.place_wanted.emit(row.loss.cell)

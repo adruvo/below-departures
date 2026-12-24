@@ -37,11 +37,13 @@ func test_the_last_seconds_of_a_chute_are_counted_in_the_colour_of_alarm() -> vo
 	var soon: Dictionary = _state("open", 14.0)
 	var later: Dictionary = _state("open", 16.0)
 	assert_str(FlightStatus.text(_airport, soon)).is_equal("%s 14" % tr("FLIGHT_CLOSING"))
-	assert_that(FlightStatus.color(_airport, soon)).is_equal(Palette.ALARM)
+	assert_that(FlightStatus.tone(_airport, soon)).is_equal(FlightStatus.Tone.HURRY)
 	assert_str(FlightStatus.text(_airport, later)).is_equal(tr("FLIGHT_OPEN"))
-	assert_that(FlightStatus.color(_airport, later)).is_equal(Palette.positive())
+	assert_that(FlightStatus.tone(_airport, later)).is_equal(FlightStatus.Tone.GOOD)
 
 
 func test_a_flight_that_is_gone_steps_back() -> void:
-	assert_that(FlightStatus.color(_airport, _state("gone", 0.0))).is_equal(Palette.TEXT_DIM)
-	assert_that(FlightStatus.color(_airport, _state("arrived", 90.0))).is_equal(Palette.TEXT)
+	assert_that(FlightStatus.tone(_airport, _state("gone", 0.0))).is_equal(FlightStatus.Tone.QUIET)
+	assert_that(FlightStatus.tone(_airport, _state("arrived", 90.0))).is_equal(
+		FlightStatus.Tone.PLAIN
+	)

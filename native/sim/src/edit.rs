@@ -34,6 +34,13 @@ impl World {
         Ok(plan)
     }
 
+    /// The first field of these parts where something stands that cannot be built over.
+    pub fn blocker(&self, place: &[PartSpec]) -> Option<Cell> {
+        let is_fixed =
+            |cell: &Cell| self.layout.part_at(*cell).is_some_and(|part| part.spec.kind.is_fixed());
+        place.iter().flat_map(PartSpec::cells).find(is_fixed)
+    }
+
     fn plan_edit(&self, remove: &[Cell], place: &[PartSpec]) -> Result<EditPlan, CommandError> {
         let mut gone: BTreeSet<PartId> = BTreeSet::new();
         for cell in remove {

@@ -12,7 +12,7 @@ config_version=5
 
 config/name="Below Departures"
 config/version="0.1.0"
-run/main_scene="res://src/ui/main_menu/main_menu.tscn"
+run/main_scene="res://src/game/menu/main_menu.tscn"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="BelowDepartures"
 config/features=PackedStringArray("4.7", "Forward Plus")
@@ -126,7 +126,7 @@ remove_here={
 }
 build_menu={
 "deadzone": 0.4,
-"events": [Object(InputEventKey,"physical_keycode":4194306), Object(InputEventJoypadButton,"button_index":3)]
+"events": [Object(InputEventKey,"physical_keycode":71), Object(InputEventJoypadMotion,"axis":4,"axis_value":1.0)]
 }
 rotate_part={
 "deadzone": 0.4,
@@ -134,15 +134,15 @@ rotate_part={
 }
 mirror_part={
 "deadzone": 0.4,
-"events": [Object(InputEventKey,"physical_keycode":70), Object(InputEventJoypadButton,"button_index":9)]
+"events": [Object(InputEventKey,"physical_keycode":84), Object(InputEventJoypadButton,"button_index":9)]
 }
 undo={
 "deadzone": 0.4,
-"events": [Object(InputEventKey,"ctrl_pressed":true,"physical_keycode":90), Object(InputEventJoypadMotion,"axis":4,"axis_value":1.0)]
+"events": [Object(InputEventKey,"ctrl_pressed":true,"physical_keycode":90), Object(InputEventJoypadMotion,"axis":5,"axis_value":1.0)]
 }
 redo={
 "deadzone": 0.4,
-"events": [Object(InputEventKey,"ctrl_pressed":true,"physical_keycode":89), Object(InputEventJoypadMotion,"axis":5,"axis_value":1.0)]
+"events": [Object(InputEventKey,"ctrl_pressed":true,"physical_keycode":89)]
 }
 copy_area={
 "deadzone": 0.4,
@@ -150,23 +150,27 @@ copy_area={
 }
 time_pause={
 "deadzone": 0.4,
-"events": [Object(InputEventKey,"physical_keycode":32), Object(InputEventJoypadButton,"button_index":4)]
+"events": [Object(InputEventKey,"physical_keycode":32), Object(InputEventJoypadButton,"button_index":11)]
 }
 slower={
 "deadzone": 0.4,
-"events": [Object(InputEventKey,"physical_keycode":44), Object(InputEventJoypadButton,"button_index":13)]
+"events": [Object(InputEventKey,"physical_keycode":44), Object(InputEventKey,"physical_keycode":45), Object(InputEventJoypadButton,"button_index":13)]
 }
 faster={
 "deadzone": 0.4,
-"events": [Object(InputEventKey,"physical_keycode":46), Object(InputEventJoypadButton,"button_index":14)]
+"events": [Object(InputEventKey,"physical_keycode":46), Object(InputEventKey,"physical_keycode":61), Object(InputEventJoypadButton,"button_index":14)]
 }
 show_board={
 "deadzone": 0.4,
-"events": [Object(InputEventKey,"physical_keycode":66), Object(InputEventJoypadButton,"button_index":11)]
+"events": [Object(InputEventKey,"physical_keycode":4194306), Object(InputEventJoypadButton,"button_index":4)]
 }
 show_late={
 "deadzone": 0.4,
 "events": [Object(InputEventKey,"physical_keycode":76), Object(InputEventJoypadButton,"button_index":8)]
+}
+open_label={
+"deadzone": 0.4,
+"events": [Object(InputEventKey,"physical_keycode":4194309), Object(InputEventKey,"physical_keycode":4194310)]
 }
 show_works={
 "deadzone": 0.4,
@@ -179,6 +183,22 @@ show_heat={
 show_floor={
 "deadzone": 0.4,
 "events": [Object(InputEventKey,"physical_keycode":86), Object(InputEventJoypadButton,"button_index":16)]
+}
+show_trouble={
+"deadzone": 0.4,
+"events": [Object(InputEventKey,"physical_keycode":70), Object(InputEventJoypadButton,"button_index":3)]
+}
+show_blueprints={
+"deadzone": 0.4,
+"events": [Object(InputEventKey,"physical_keycode":66)]
+}
+wheel_left={
+"deadzone": 0.4,
+"events": [Object(InputEventJoypadButton,"button_index":9)]
+}
+wheel_right={
+"deadzone": 0.4,
+"events": [Object(InputEventJoypadButton,"button_index":10)]
 }
 pause={
 "deadzone": 0.4,

@@ -14,6 +14,10 @@ const SECTION_GAME: String = "game"
 const SECTION_INPUT: String = "input"
 const UI_SCALE_MIN: float = 0.8
 const UI_SCALE_MAX: float = 1.5
+## The smallest text of the interface, and how many pixels of the screen it needs at least.
+const SMALLEST_TEXT: float = 18.0
+const LEAST_PIXELS: float = 12.0
+const CANVAS: Vector2 = Vector2(1920.0, 1080.0)
 
 var master_volume: float = 1.0
 var music_volume: float = 0.8
@@ -40,6 +44,11 @@ var reduced_motion: bool = false
 var color_safe_palette: bool = false
 ## One click starts a belt and another one ends it, instead of holding the button.
 var click_to_drag: bool = false
+## Every part has a key of its own, instead of one for each group.
+var part_keys: bool = false
+## The clock stands still while the rule of a part is being changed. In the first days it does so
+## anyway.
+var rule_pause: bool = false
 ## The list of departures as the player left it: only its head, or with everything it knows.
 var board_folded: bool = false
 var board_wide: bool = false
@@ -67,6 +76,8 @@ func reset() -> void:
 	reduced_motion = fresh.reduced_motion
 	color_safe_palette = fresh.color_safe_palette
 	click_to_drag = fresh.click_to_drag
+	part_keys = fresh.part_keys
+	rule_pause = fresh.rule_pause
 	board_folded = fresh.board_folded
 	board_wide = fresh.board_wide
 	input_bindings = {}
@@ -114,6 +125,8 @@ func read_config(config: ConfigFile) -> void:
 	reduced_motion = _bool(config.get_value(SECTION_GAME, "reduced_motion", false), false)
 	color_safe_palette = _bool(config.get_value(SECTION_GAME, "color_safe_palette", false), false)
 	click_to_drag = _bool(config.get_value(SECTION_GAME, "click_to_drag", false), false)
+	part_keys = _bool(config.get_value(SECTION_GAME, "part_keys", false), false)
+	rule_pause = _bool(config.get_value(SECTION_GAME, "rule_pause", false), false)
 	board_folded = _bool(config.get_value(SECTION_GAME, "board_folded", false), false)
 	board_wide = _bool(config.get_value(SECTION_GAME, "board_wide", false), false)
 	input_bindings = {}
@@ -144,6 +157,8 @@ func to_config() -> ConfigFile:
 	config.set_value(SECTION_GAME, "reduced_motion", reduced_motion)
 	config.set_value(SECTION_GAME, "color_safe_palette", color_safe_palette)
 	config.set_value(SECTION_GAME, "click_to_drag", click_to_drag)
+	config.set_value(SECTION_GAME, "part_keys", part_keys)
+	config.set_value(SECTION_GAME, "rule_pause", rule_pause)
 	config.set_value(SECTION_GAME, "board_folded", board_folded)
 	config.set_value(SECTION_GAME, "board_wide", board_wide)
 	for action: String in input_bindings:
@@ -205,3 +220,10 @@ static func _bool(value: Variant, fallback: bool) -> bool:
 		var flag: bool = value
 		return flag
 	return fallback
+
+
+## The wanted scale, or the smallest one at which a window of this size still shows every text.
+static func legible_scale(wanted: float, window: Vector2) -> float:
+	var stretch: float = minf(window.x / CANVAS.x, window.y / CANVAS.y)
+	# In windows below 1280x720 a page has more to say than fits, larger letters do not help.
+	return maxf(wanted, minf(LEAST_PIXELS / SMALLEST_TEXT / stretch, 1.0))

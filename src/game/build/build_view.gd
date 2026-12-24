@@ -10,6 +10,8 @@ var _tool: BuildTool
 var _view: AirportView
 var _pointer: Marker = Marker.new()
 var _selection: Marker = Marker.new()
+## Over the field that is in the way.
+var _blocked: Marker = Marker.new()
 ## Over old belts that would lead somewhere else.
 var _turned: Array[Marker] = []
 var _speeds: SpeedFrames = SpeedFrames.new()
@@ -21,6 +23,7 @@ func set_up(tool: BuildTool, view: AirportView) -> void:
 	_view = view
 	add_child(_pointer)
 	add_child(_selection)
+	add_child(_blocked)
 	add_child(_speeds)
 	add_child(_line)
 	tool.changed.connect(_refresh)
@@ -45,6 +48,9 @@ func _refresh() -> void:
 		_pointer.show_over(_tool.area, CLEAR if erases else COPY)
 	else:
 		_pointer.show_over(Rect2i(_tool.cell, Vector2i.ONE), POINTER)
+	_blocked.visible = _tool.blocked_at != BuildTool.NOWHERE
+	if _blocked.visible:
+		_blocked.show_over(Rect2i(_tool.blocked_at, Vector2i.ONE), CLEAR)
 	_show_turned()
 	_line.lead(_tool.sign)
 	if _speeds.visible != _lays_belts():

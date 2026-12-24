@@ -37,7 +37,7 @@ func _ready() -> void:
 	await _open(NIGHT)
 	Audio.desk.stage.day = Audio.desk.book.stage(LARGEST_BAND).day
 	Audio.music.enter(Audio.desk.stage)
-	game.open_day()
+	game.day.open_day()
 	await _play_to(RUSH)
 	if not game.airport.is_day():
 		_fail("the airport is not open")

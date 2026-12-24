@@ -4,7 +4,9 @@ extends "res://tools/playtest.gd"
 ##   scale=1.5 steps="cut:12,5;part:11,5;shot:panel;open;run:80;late;shot:late;end;shot:report"
 ## The solver bot plays up to the night before `day` and builds for it. "sandbox" as a day starts on
 ## the first morning with an empty hall. save=FILE opens a night kept by the example `career` of the
-## prover instead, see docs/testing.md. Every shot goes to the path of --look and its own name.
+## prover instead, see docs/testing.md. `longer` makes every text a
+## good third longer, `pad` shows the buttons of a pad, `safe` the colour-safe palette.
+## Every shot goes to the path of --look and its own name.
 ##
 ##   cut:x,y      takes the part away          open         opens the airport
 ##   part:x,y     selects the part             run:seconds  lets the day run, end to its last second
@@ -13,12 +15,19 @@ extends "res://tools/playtest.gd"
 ##   floor:n      shows a floor                gates:n      opens the gates of flight n
 ##   take:kind    takes a part in hand         near:x,y,d   looks at a tile from a distance
 ##   drag:x,y,a,b draws with it from x,y to a,b
+##   pull:x,y,a,b the same without letting go   wheel:n   opens the wheel at place n, from 0
 ##   say:NAME     plays a sound left of the picture, for its caption (with captions=1)
 ##   key:NAME     presses a key                press:TEXT   presses the button with this text or key
 ##   wait:s       waits                        shot:name    takes a picture
+##   cost:frames  prints what the new interface costs a frame, with time running
 ##   prepare      lets the bot build again     list         prints all parts and mistakes
 ##   menu         leaves to the main menu      dark         runs until the fuse blows
+##   page:NAME    opens a page, see look_pages  tab:name   turns to a tab of the settings
+##   close        closes every page
+##   call         somebody rings and waits for an answer
+##   set:a=b      size=1280x800, scale=1.5, language=sk, longer=1 (or 0) from now on
 
+const LookPages := preload("res://tools/look_pages.gd")
 const SAVE_PATH: String = "user://look_save.json"
 const SEED: int = 7
 const TICKS_A_FRAME: int = 40
@@ -26,6 +35,7 @@ const TICKS_A_FRAME: int = 40
 ## Path and first part of the name of all pictures, from --look=PATH.
 var argument: String = ""
 
+var _page: Page
 var _options: Dictionary[String, String] = {
 	"airport": "puddleton",
 	"day": "1",
@@ -48,17 +58,33 @@ func _run() -> void:
 	Settings.set_language(_options["language"])
 	Settings.set_captions(_options.has("captions"))
 	Settings.set_ui_scale(_options["scale"].to_float())
+	Settings.set_color_safe_palette(_options.has("safe"))
+	_make_words_longer(_options.has("longer"))
 	Save.use_path(SAVE_PATH)
 	Save.data = SaveMigrations.defaults()
 	_play_until(_options["airport"], _options["day"])
 	SceneRouter.go_to_game()
 	await _driver.until(func() -> bool: return _game() != null, LOADING_SECONDS)
 	await _driver.wait(1.5)
+	if _options.has("pad"):
+		InputHints.set_device(InputGlyphs.Device.GAMEPAD, InputGlyphs.Family.XBOX)
 	for step: String in _options["steps"].split(";", false):
 		await _do(step.get_slice(":", 0), step.get_slice(":", 1))
 	Save.finish()
 	Save.store.delete_all()
 	get_tree().quit(1 if _failed else 0)
+
+
+## Words of a language that needs more room than any of today.
+static func _make_words_longer(are_longer: bool) -> void:
+	var key: String = "internationalization/pseudolocalization/"
+	for setting: String in ["replace_with_accents", "double_vowels", "fake_bidi", "override"]:
+		ProjectSettings.set_setting(key + setting, false)
+	ProjectSettings.set_setting(key + "expansion_ratio", 0.38)
+	ProjectSettings.set_setting(key + "prefix", "")
+	ProjectSettings.set_setting(key + "suffix", "")
+	TranslationServer.pseudolocalization_enabled = are_longer
+	TranslationServer.reload_pseudolocalization()
 
 
 func _play_until(id: String, day: String) -> void:
@@ -95,21 +121,39 @@ func _do(verb: String, object: String) -> void:
 			game.view.show_floor(object.to_int())
 		"take":
 			game.tool.take_part(object)
-		"drag":
+		"drag", "pull":
+			InputHints.pointer = _screen(game, _cell(",".join(object.split(",").slice(2))))
 			game.tool.point_at(_cell(object))
 			game.tool.press()
 			game.tool.point_at(_cell(",".join(object.split(",").slice(2))))
-			game.tool.release()
+			if verb == "drag":
+				game.tool.release()
+		"wheel":
+			var shell: Shell = game.ui()
+			if not shell.wheel.visible:
+				shell.wheel.open()
+			shell.wheel.choose(object.to_int())
 		"gates":
-			for flight: Dictionary in game.airport.sim.flights():
-				if Fields.whole(flight, "id") == object.to_int():
-					game.hud().gates.toggle(flight)
+			game.ui().plan.line_of(object.to_int()).pressed.emit()
 		"open":
-			game.open_day()
+			game.day.open_day()
 		"menu":
-			game.store()
+			game.keeper.store()
 			SceneRouter.go_to_menu()
 			await _driver.wait(2.5)
+		"page":
+			_page = await LookPages.open(game, object)
+			if _page == null:
+				_fail("no such page: %s" % object)
+			else:
+				_page.show_all()
+		"tab":
+			(_page as SettingsPage).show_tab(StringName(object))
+		"close":
+			if is_instance_valid(_page):
+				_page.finish()
+		"set":
+			await _change(object.get_slice("=", 0), object.get_slice("=", 1))
 		"run":
 			_run_day(object.to_float())
 		"dark":
@@ -123,7 +167,9 @@ func _do(verb: String, object: String) -> void:
 			game.view.overlay.show_mode(FlowOverlay.Mode.HEAT)
 		"prepare":
 			game.airport.let_bot_prepare()
-			game.hud().refresh()
+			game.ui().refresh()
+		"cost":
+			await _measure(game.ui(), object.to_int())
 		"list":
 			_list(game.airport)
 		"say":
@@ -132,6 +178,8 @@ func _do(verb: String, object: String) -> void:
 			await _driver.key(OS.find_keycode_from_string(object))
 		"press":
 			await _press(object)
+		"call":
+			_ring(game)
 		"wait":
 			await _driver.wait(object.to_float())
 		"shot":
@@ -140,6 +188,51 @@ func _do(verb: String, object: String) -> void:
 			get_viewport().get_texture().get_image().save_png("%s_%s.png" % [argument, object])
 		_:
 			_fail("no such step: %s" % verb)
+
+
+func _change(name: String, value: String) -> void:
+	match name:
+		"size":
+			var numbers: PackedStringArray = value.split("x")
+			get_window().size = Vector2i(numbers[0].to_int(), numbers[1].to_int())
+		"scale":
+			Settings.set_ui_scale(value.to_float())
+		"language":
+			Settings.set_language(value)
+		"longer":
+			_make_words_longer(value == "1")
+	await _driver.wait(0.4)
+
+
+## The interface is advanced twice a frame meanwhile, once by the game and once here, where the
+## time is taken. Both together look twice as often, so this half does the work of one.
+func _measure(shell: Shell, frames: int) -> void:
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	var costs: PackedFloat64Array = PackedFloat64Array()
+	for frame: int in frames:
+		await get_tree().process_frame
+		var start: int = Time.get_ticks_usec()
+		shell.advance(get_process_delta_time())
+		costs.append((Time.get_ticks_usec() - start) / 1000.0)
+	costs.sort()
+	var sum: float = 0.0
+	for cost: float in costs:
+		sum += cost
+	print(
+		(
+			"interface: %.3f ms a frame, 99 of 100 under %.3f, longest %.3f"
+			% [sum / frames, costs[int(frames * 0.99)], costs[-1]]
+		)
+	)
+	for is_shown: bool in [true, false, true, false]:
+		shell.visible = is_shown
+		var start: int = Time.get_ticks_usec()
+		for frame: int in frames:
+			await get_tree().process_frame
+		var average: float = (Time.get_ticks_usec() - start) / 1000.0 / frames
+		print("whole frame %s: %.2f ms" % ["with it" if is_shown else "without", average])
+	shell.visible = true
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED)
 
 
 func _list(airport: Airport) -> void:
@@ -192,3 +285,19 @@ func _cell(text: String) -> Vector2i:
 
 func _numbers(text: String) -> Array:
 	return Array(text.split(",")).map(func(number: String) -> int: return number.to_int())
+
+
+## Nobody rings on their own in a picture, so the reader is told about somebody.
+func _ring(game: Game) -> void:
+	var call: CallNow = CallNow.new()
+	call.words = "The captain of PH: six skiers are still at the bar. Will you hold the door?"
+	call.until = game.airport.now() + 9.0
+	call.patience = 15.0
+	for words: String in ["Hold it for 20 seconds", "Let it go"]:
+		var answer: AnswerNow = AnswerNow.new()
+		answer.words = words
+		answer.price = 0 if call.answers.is_empty() else -50
+		call.answers.append(answer)
+	game.reader._looks[AirportReader.CALLS] = func() -> void: pass
+	game.reader.calls.now = call
+	game.reader.changed.emit(AirportReader.CALLS)

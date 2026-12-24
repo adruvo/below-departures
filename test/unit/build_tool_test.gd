@@ -108,7 +108,7 @@ func test_a_copy_can_be_put_down_elsewhere() -> void:
 
 func test_bounds_of_parts() -> void:
 	var parts: Array = [{"cell": [4, 5]}, {"cell": [6, 9]}, {"cell": [3, 7]}]
-	assert_object(BuildTool.bounds_of(parts)).is_equal(Rect2i(3, 5, 4, 5))
+	assert_object(CopiedParts.bounds_of(parts)).is_equal(Rect2i(3, 5, 4, 5))
 
 
 func test_pointing_without_a_tool_selects_or_offers_land() -> void:
@@ -138,6 +138,9 @@ func test_configure_changes_a_rule() -> void:
 	_tool.point_at(Vector2i(4, 9))
 	_tool.press()
 	var rule: Dictionary = {"by": "flight", "flights": [1]}
-	assert_bool(_tool.configure(Vector2i(4, 9), {"rule": rule})).is_true()
+	(
+		assert_str(_airport.order({"do": "configure", "cell": [4, 9], "config": {"rule": rule}}))
+		. is_empty()
+	)
 	var there: Dictionary = RuleText.rule_of(_airport.sim.part_at(Vector2i(4, 9)))
 	assert_str(str(there["by"])).is_equal("flight")

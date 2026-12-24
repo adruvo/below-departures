@@ -2,6 +2,9 @@ class_name Ui
 extends RefCounted
 ## Short ways to put the usual controls together in code.
 
+## Kept: a control that draws a picture itself does not hold it.
+static var _icons: Dictionary[String, Texture2D] = {}
+
 
 static func label(parent: Node, text: String, look: StringName, translated: bool = true) -> Label:
 	var made: Label = Label.new()
@@ -31,6 +34,19 @@ static func button(
 	if action.is_valid():
 		made.pressed.connect(action)
 	parent.add_child(made)
+	return made
+
+
+## A button on paper that is only a picture. `words` say what it does.
+static func tool(
+	parent: Node, picture_name: String, words: String, action: Callable, side: float = 44.0
+) -> Button:
+	var made: Button = button(parent, "", &"PaperTool", action)
+	made.icon = icon(picture_name)
+	made.expand_icon = true
+	made.tooltip_text = words
+	made.custom_minimum_size = Vector2(side, side)
+	made.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	return made
 
 
@@ -85,26 +101,12 @@ static func picture(parent: Node, texture: Texture2D, size: float) -> TextureRec
 
 
 static func icon(name: String) -> Texture2D:
-	var texture: Texture2D = load("res://assets/icons/%s.svg" % name)
-	return texture
+	if not _icons.has(name):
+		_icons[name] = load("res://assets/icons/%s.svg" % name)
+	return _icons[name]
 
 
 static func clear(parent: Node) -> void:
 	for child: Node in parent.get_children():
 		parent.remove_child(child)
 		child.queue_free()
-
-
-## Amounts of money look the same everywhere.
-static func money(amount: int) -> String:
-	return ("-" if amount < 0 else "") + "$" + number(absi(amount))
-
-
-## A big count with a gap after every three digits.
-static func number(count: int) -> String:
-	var digits: String = str(count)
-	var groups: String = ""
-	while digits.length() > 3:
-		groups = " " + digits.right(3) + groups
-		digits = digits.left(-3)
-	return digits + groups

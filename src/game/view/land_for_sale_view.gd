@@ -56,7 +56,7 @@ func _fence(parcel: Dictionary, look: AirportLook) -> void:
 	Prop.many(home, "barrier", places)
 	var middle: Vector2 = area.get_center()
 	var price: Label3D = Prop.text(
-		home, Ui.money(Fields.whole(parcel, "cost")), Vector3(middle.x, 0.03, middle.y), 2.0
+		home, Amounts.money(Fields.whole(parcel, "cost")), Vector3(middle.x, 0.03, middle.y), 2.0
 	)
 	price.modulate = Color(Palette.ACCENT, 0.85)
 	price.rotation_degrees.x = -90.0

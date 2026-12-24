@@ -44,10 +44,26 @@ func set_limits(size: Vector2i) -> void:
 	_farthest = maxf(size.x, size.y) * 2.7
 
 
-func look_at_cell(cell: Vector2, new_distance: float, new_yaw: float) -> void:
+## `eye` is where in the picture the field comes to lie, as a share of it.
+func look_at_cell(
+	cell: Vector2, new_distance: float, new_yaw: float, eye: Vector2 = Vector2(0.5, 0.5)
+) -> void:
 	target = Vector3(cell.x, target.y, cell.y)
 	distance = new_distance
 	yaw = new_yaw
+	if not eye.is_equal_approx(Vector2(0.5, 0.5)):
+		target -= _floor_below(eye)
+
+
+## The point of the floor that is seen at this share of the picture, from the middle of it.
+func _floor_below(eye: Vector2) -> Vector3:
+	var from: Vector3 = _away(distance, yaw) * distance
+	var place: Transform3D = Transform3D(Basis(), from).looking_at(Vector3.ZERO)
+	var slope: float = tan(deg_to_rad(FOV) * 0.5)
+	var view: Vector2 = get_viewport().get_visible_rect().size
+	var across: float = (eye.x * 2.0 - 1.0) * slope * view.aspect()
+	var along: Vector3 = place.basis * Vector3(across, (1.0 - eye.y * 2.0) * slope, -1.0)
+	return from - along * (from.y / along.y)
 
 
 ## Shows a whole piece of floor as large as it fits between the panels of the screen, from the

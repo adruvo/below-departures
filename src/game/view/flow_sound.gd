@@ -95,7 +95,7 @@ func _call_the_last(delta: float) -> void:
 		var left: float = (closes - _view.airport.now()) / _speed_now()
 		var is_short: bool = Fields.whole(state, "loaded") < Fields.whole(state, "planned")
 		if is_short and left >= LAST_CALL.x and left <= LAST_CALL.y:
-			var flight: Dictionary = _view.airport.flight_defs[Fields.whole(state, "flight")]
+			var flight: Dictionary = _view.airport.flight_defs[Fields.whole(state, "id")]
 			Audio.announce(Announcer.LAST_CALL, {"flight": flight["code"], "city": flight["to"]})
 			return
 

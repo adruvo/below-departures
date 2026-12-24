@@ -13,20 +13,24 @@ signal menu_pressed
 
 ## The band of every airport once more, for as long as the last page stands.
 const ENDING_MUSIC: StringName = &"everybody_home"
+## The part that the report advised and the player wants to begin with, "" for none.
+var wanted_part: String = ""
 
 var _airport: Airport
+var _port: Port
 var _content: Control
-var _layer: Node
+var _desk: PageDesk
 
 
-func set_up(airport: Airport, content: Control, layer: Node) -> void:
+func set_up(airport: Airport, port: Port, content: Control, desk: PageDesk) -> void:
 	_airport = airport
+	_port = port
 	_content = content
-	_layer = layer
+	_desk = desk
 
 
 func begin() -> void:
-	var is_ending: bool = EndingScreen.is_due(_airport)
+	var is_ending: bool = Career.is_ending(_airport)
 	if not _is_goal_new() and not is_ending:
 		_open_report()
 		return
@@ -34,10 +38,10 @@ func begin() -> void:
 	Audio.music.hold(Audio.seconds_of(&"goal"))
 	goal_celebrated.emit()
 	var moment: GoalMoment = GoalMoment.create(
-		_airport, "ENDING_SMALL" if is_ending else "GOAL_SMALL"
+		_airport.id, "ENDING_SMALL" if is_ending else "GOAL_SMALL"
 	)
 	moment.done.connect(_after_moment)
-	UiOverlay.open(_content, moment, _layer)
+	_desk.open(moment)
 	# The whole screen belongs to the world now. Nobody builds during a feast.
 	_content.hide()
 
@@ -48,12 +52,15 @@ func _after_moment() -> void:
 
 
 func _open_report() -> void:
-	_open(ReportScreen.create(_airport), _after_report)
+	wanted_part = ""
+	var report: ReportPage = ReportPage.create(_port, Career.is_ending(_airport))
+	report.part_wanted.connect(func(kind: String) -> void: wanted_part = kind)
+	_open(report, _after_report)
 
 
 func open_contracts() -> void:
 	if can_sign():
-		_open(ContractScreen.create(_airport), _after_contract)
+		_open(ContractPage.create(_port), _after_contract)
 	else:
 		_after_contract()
 
@@ -72,11 +79,14 @@ func _after_report() -> void:
 		_open_daily()
 	elif Edition.is_over(_airport):
 		open_demo_end()
-	elif EndingScreen.is_due(_airport):
+	elif Career.is_ending(_airport):
 		_open_ending()
 	elif _is_goal_new():
-		var goal: GoalScreen = GoalScreen.create(_airport)
+		var index: int = Catalog.airports().find(_airport.id) + 1
+		var next: String = "" if index >= Catalog.airports().size() else Catalog.airports()[index]
+		var goal: GoalPage = GoalPage.create(_airport.id, next)
 		goal.next_pressed.connect(next_airport_pressed.emit)
+		goal.stay_wanted.connect(_port.orders.stay_open)
 		_open(goal, open_contracts)
 	else:
 		open_contracts()
@@ -86,21 +96,22 @@ func _after_report() -> void:
 func _open_ending() -> void:
 	Career.keep(_airport)
 	Audio.music.perform(ENDING_MUSIC)
-	var page: EndingScreen = EndingScreen.create()
+	SaveProfile.mark_hint(Save.data, Career.ENDING)
+	var page: EndingPage = EndingPage.create()
 	page.menu_pressed.connect(menu_pressed.emit)
 	_open(page, open_contracts)
 
 
 ## The demo has nothing more to play. The airport waits in the save for the full game.
 func open_demo_end() -> void:
-	_open(DemoEndScreen.create(), menu_pressed.emit)
+	_open(DemoEndPage.create(), menu_pressed.emit)
 
 
 ## The day is all there is: what is in the till now is the score.
 func _open_daily() -> void:
 	var till: int = Fields.whole(_airport.sim.books(), "money")
 	Session.keep(_airport)
-	var page: DailyScreen = DailyScreen.create(Session.date, till, _airport.sim.plan())
+	var page: DailyPage = DailyDesk.open_page(Session.date, till, _airport.sim.plan())
 	page.play_pressed.connect(day_again_pressed.emit)
 	_open(page, menu_pressed.emit)
 
@@ -117,11 +128,11 @@ func _after_contract() -> void:
 	if can_sign():
 		Events.toast_requested.emit("TOAST_CONTRACTS_WAIT")
 	if can_unlock():
-		_open(UnlockScreen.create(_airport), finished.emit)
+		_open(UnlockPage.create(_port), finished.emit)
 	else:
 		finished.emit()
 
 
-func _open(screen: NightScreen, next: Callable) -> void:
-	screen.done.connect(next)
-	UiOverlay.open(_content, screen, _layer)
+func _open(page: Page, next: Callable) -> void:
+	page.done.connect(next)
+	_desk.open(page)

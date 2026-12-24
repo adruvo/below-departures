@@ -24,6 +24,7 @@ func test_defaults() -> void:
 	assert_bool(data.reduced_motion).is_false()
 	assert_bool(data.color_safe_palette).is_false()
 	assert_bool(data.click_to_drag).is_false()
+	assert_bool(data.part_keys).is_false()
 	assert_int(data.quality).is_equal(SettingsData.Quality.HIGH)
 	assert_int(data.window_mode).is_equal(SettingsData.WindowMode.WINDOWED)
 
@@ -53,6 +54,8 @@ func test_round_trip_of_every_value() -> void:
 	data.reduced_motion = true
 	data.quality = SettingsData.Quality.LOW
 	data.click_to_drag = true
+	data.part_keys = true
+	data.rule_pause = true
 	data.color_safe_palette = true
 	assert_int(data.save_to(_path)).is_equal(OK)
 	var loaded: SettingsData = SettingsData.new()
@@ -72,6 +75,8 @@ func test_round_trip_of_every_value() -> void:
 	assert_bool(loaded.reduced_motion).is_true()
 	assert_int(loaded.quality).is_equal(SettingsData.Quality.LOW)
 	assert_bool(loaded.click_to_drag).is_true()
+	assert_bool(loaded.part_keys).is_true()
+	assert_bool(loaded.rule_pause).is_true()
 	assert_bool(loaded.color_safe_palette).is_true()
 
 
@@ -161,3 +166,22 @@ func test_resolve_language() -> void:
 	data.language = "xx"
 	assert_str(data.resolve_language("en_US", supported)).is_equal("en")
 	assert_str(data.resolve_language("en_US", PackedStringArray())).is_equal("en")
+
+
+func test_no_window_makes_text_too_small() -> void:
+	for window: Vector2 in [
+		Vector2(1280, 720),
+		Vector2(1280, 800),
+		Vector2(1920, 1080),
+		Vector2(2560, 1061),
+		Vector2(2560, 1440),
+		Vector2(3840, 2160)
+	]:
+		var stretch: float = minf(window.x / 1920.0, window.y / 1080.0)
+		for wanted: float in [0.8, 0.9, 1.0, 1.25, 1.5]:
+			var scale: float = SettingsData.legible_scale(wanted, window)
+			assert_float(scale).is_greater_equal(wanted)
+			var pixels: float = SettingsData.SMALLEST_TEXT * scale * stretch
+			assert_float(pixels).is_greater_equal(SettingsData.LEAST_PIXELS - 0.001)
+	assert_float(SettingsData.legible_scale(0.8, Vector2(1920, 1080))).is_equal(0.8)
+	assert_float(SettingsData.legible_scale(1.0, Vector2(1280, 800))).is_equal_approx(1.0, 0.001)
