@@ -54,8 +54,9 @@ func follow(delta: float) -> void:
 func refresh() -> void:
 	_until_look = LOOK_SECONDS
 	var found: Dictionary[Vector2i, bool] = {}
-	for fault: Dictionary in _airport.faults():
-		found[Fields.cell(fault)] = true
+	var cells: PackedInt32Array = _airport.sim.fault_cells()
+	for index: int in range(0, cells.size(), 2):
+		found[Vector2i(cells[index], cells[index + 1])] = true
 	for cell: Vector2i in _marks.keys():
 		if not found.has(cell):
 			_marks[cell].queue_free()

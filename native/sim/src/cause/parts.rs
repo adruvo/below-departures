@@ -81,8 +81,9 @@ impl World {
         let is_busy = part.lines.iter().any(|id| {
             self.network.get(*id).is_some_and(|line| line.head().is_some() && !line.moving)
         });
-        let has_front = spec.exits().iter().any(|port| port.slot == OUT_FRONT);
-        let ends = is_busy && has_front && spec.kind != PartKind::Splitter && !is_taken(OUT_FRONT);
+        let has_front = || spec.exits().iter().any(|port| port.slot == OUT_FRONT);
+        let ends =
+            is_busy && spec.kind != PartKind::Splitter && has_front() && !is_taken(OUT_FRONT);
         ends.then_some(Cause::DeadEnd)
     }
 }

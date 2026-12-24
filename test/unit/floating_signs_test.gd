@@ -52,6 +52,20 @@ func _place_of(sign: FloatingSign) -> Rect2:
 	return Rect2(from, to - from).abs()
 
 
+func test_a_new_sign_gets_a_place_although_the_camera_stands_still() -> void:
+	var airport: Airport = Airport.open("puddleton", 1)
+	_look(CANVASES[0], Vector2(airport.size) * 0.5, 40.0)
+	var plates: Array[FloatingSign] = []
+	var floating: FloatingSigns = FloatingSigns.new()
+	for step: int in 2:
+		var plate: FloatingSign = JamView.Plate.new(airport.size / 2 + Vector2i(step * 3, 0))
+		_canvas.add_child(plate)
+		plates.append(plate)
+		floating.follow(_camera, 40.0, [plates], 0.01)
+		assert_bool(plate.visible).is_true()
+	assert_bool(_place_of(plates[0]).intersects(_place_of(plates[1]))).is_false()
+
+
 func _check(id: String) -> void:
 	var picture: Rect2 = Rect2(Vector2.ZERO, _canvas.size)
 	var taken: Array[Rect2] = PANELS.duplicate()

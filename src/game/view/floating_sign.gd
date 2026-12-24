@@ -25,6 +25,8 @@ var _home: Vector3
 var _shift: Vector2 = Vector2.ZERO
 var _wanted: Vector2 = Vector2.ZERO
 var _is_placed: bool = false
+## Pixels for one unit of the sign when it was last asked for its box.
+var _pixels: float = 1.0
 var _seen_from: Transform3D
 var _seen_share: float = -1.0
 
@@ -40,24 +42,26 @@ func size_at(distance: float) -> float:
 ## The place on the screen it would like to have.
 func box(camera: Camera3D, distance: float) -> Rect2:
 	var middle: Vector2 = camera.unproject_position(_home)
-	var half: Vector2 = extent * _pixels(camera, distance) * 0.5
+	_pixels = _pixels_at(middle, camera, distance)
+	var half: Vector2 = extent * _pixels * 0.5
 	return Rect2(middle - half, half * 2.0)
 
 
 ## The place on the screen where it is now.
 func shown_box(camera: Camera3D, distance: float) -> Rect2:
 	var middle: Vector2 = camera.unproject_position(global_position)
-	var half: Vector2 = extent * _pixels(camera, distance) * 0.5
+	var home: Vector2 = camera.unproject_position(_home)
+	var half: Vector2 = extent * _pixels_at(home, camera, distance) * 0.5
 	return Rect2(middle - half, half * 2.0)
 
 
-## Stands `shift` pixels beside its home. `SignLayout.NO_ROOM` takes it away.
-func make_room(shift: Vector2, camera: Camera3D, distance: float) -> void:
+## Stands `shift` pixels beside the last `box`. `SignLayout.NO_ROOM` takes it away.
+func make_room(shift: Vector2) -> void:
 	visible = shift != SignLayout.NO_ROOM
 	if not visible:
 		_is_placed = false
 		return
-	_wanted = shift / maxf(extent.y * _pixels(camera, distance), 1.0)
+	_wanted = shift / maxf(extent.y * _pixels, 1.0)
 	# What was not there before has no old place to come from.
 	if not _is_placed:
 		_shift = _wanted
@@ -90,8 +94,7 @@ func add_word(text: String, height: float, letters: float, ink: Color, color: Co
 	return width
 
 
-## How many pixels one unit of the sign takes on the screen.
-func _pixels(camera: Camera3D, distance: float) -> float:
-	var middle: Vector2 = camera.unproject_position(_home)
+## How many pixels one unit of the sign takes on the screen, `middle` is where its home is there.
+func _pixels_at(middle: Vector2, camera: Camera3D, distance: float) -> float:
 	var side: Vector3 = _home + camera.global_basis.x * size_at(distance)
 	return middle.distance_to(camera.unproject_position(side))

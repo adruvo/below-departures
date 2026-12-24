@@ -351,6 +351,13 @@ impl SimWorld {
         self.world_mut().faults().iter().map(to_variant).collect()
     }
 
+    /// Only where they are, x and y in turn, for the marks that look again all day.
+    #[func]
+    fn fault_cells(&mut self) -> PackedInt32Array {
+        let faults = self.world_mut().faults();
+        faults.iter().flat_map(|fault| [fault.cell.x.into(), fault.cell.y.into()]).collect()
+    }
+
     /// Bags on loops that ride on although their plane has left.
     #[func]
     fn missed_riders(&self) -> i64 {
