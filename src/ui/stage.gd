@@ -47,6 +47,8 @@ var marked_at: Vector2 = Vector2.ZERO
 var eye: Vector2 = MIDDLE
 ## The same for the field a note speaks about.
 var hint_at: Vector2 = Vector2.ZERO
+## The points of the screen where parts of the machine stand near this one.
+var parts_near: Callable = func(_at: Vector2) -> PackedVector2Array: return []
 
 
 ## Written in every frame, but only a new thing is told.

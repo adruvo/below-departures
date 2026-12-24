@@ -143,6 +143,17 @@ func test_saved_theme_resource_matches_builder() -> void:
 	)
 
 
+## A yellow button is the way on, so it differs from every other one, pressed or not.
+func test_buttons_have_a_face_for_every_state() -> void:
+	var theme: Theme = Theme.new()
+	ButtonStyles.add_to(theme)
+	for type: String in ["GoButton", "PlainButton", "LooseButton", "RowButton"]:
+		for state: String in ["normal", "hover", "pressed", "disabled"]:
+			assert_bool(theme.has_stylebox(state, type)).is_true()
+		var still: StyleBox = theme.get_stylebox("normal", type)
+		assert_object(theme.get_stylebox("pressed", type)).is_not_same(still)
+
+
 func test_theme_icons() -> void:
 	var knob: ImageTexture = ThemeIcons.knob(32, Color.WHITE, Color.BLACK)
 	assert_object(knob.get_size()).is_equal(Vector2(32.0, 32.0))

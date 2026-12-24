@@ -4,7 +4,7 @@ extends "res://tools/playtest.gd"
 ##   scale=1.5 steps="cut:12,5;part:11,5;shot:panel;open;run:80;late;shot:late;end;shot:report"
 ## The solver bot plays up to the night before `day` and builds for it. "sandbox" as a day starts on
 ## the first morning with an empty hall. save=FILE opens a night kept by the example `career` of the
-## prover instead, see docs/testing.md. `shell` shows the new interface, `longer` makes every text a
+## prover instead, see docs/testing.md. `longer` makes every text a
 ## good third longer, `pad` shows the buttons of a pad, `safe` the colour-safe palette.
 ## Every shot goes to the path of --look and its own name.
 ##

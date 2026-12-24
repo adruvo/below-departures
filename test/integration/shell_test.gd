@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 
-## What the new interface does for a hand on a mouse, a keyboard or a pad. Every part is in the hand
+## What the interface does for a hand on a mouse, a keyboard or a pad. Every part is in the hand
 ## after two steps at most, whichever of them it is.
 
 const GAME: String = "res://src/game/game.tscn"

@@ -84,7 +84,7 @@ static func _steps(from: String, to: String) -> int:
 
 ## What is painted on the leaves between two letters.
 static func _drum(from: String, to: String) -> String:
-	return FIGURES if FIGURES.contains(from) and FIGURES.contains(to) else LETTERS
+	return FIGURES if FIGURES.contains(to) and (from == " " or FIGURES.contains(from)) else LETTERS
 
 
 func _process(delta: float) -> void:

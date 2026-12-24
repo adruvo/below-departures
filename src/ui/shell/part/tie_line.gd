@@ -9,6 +9,8 @@ const ARROW: float = 24.0
 
 ## The end is an arrow and stops before the thing.
 var has_arrow: bool = false
+## How far before its end the line stops.
+var gap: float = RING
 
 var _from: Vector2
 var _to: Vector2
@@ -32,7 +34,7 @@ func tie(from: Vector2, to: Vector2) -> void:
 func _draw() -> void:
 	var way: Vector2 = _to - _from
 	var length: float = way.length()
-	if length < RING + STEP:
+	if length < gap + STEP:
 		return
 	# A rope that hangs a little.
 	var middle: Vector2 = (_from + _to) * 0.5 + Vector2(0.0, minf(length * 0.12, 60.0))
@@ -41,7 +43,7 @@ func _draw() -> void:
 	for dot: int in range(1, dots):
 		var share: float = float(dot) / dots
 		var at: Vector2 = _from.lerp(middle, share).lerp(middle.lerp(_to, share), share)
-		if at.distance_to(_to) < RING:
+		if at.distance_to(_to) < gap:
 			break
 		draw_circle(at, DOT + 1.6, Color(Tokens.HINGE, 0.65), true, -1.0, true)
 		draw_circle(at, DOT, Tokens.PAPER_KEY, true, -1.0, true)

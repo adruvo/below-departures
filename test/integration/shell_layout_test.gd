@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 
-## The new interface over a running airport: its pieces never lie on each other or leave the
+## The interface over a running airport: its pieces never lie on each other or leave the
 ## picture, the hall in the middle stays free, and a click beside a piece reaches the world. In all
 ## airports, in both languages and with words a good third longer, from 80 to 150 percent.
 

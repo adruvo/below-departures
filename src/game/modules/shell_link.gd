@@ -19,6 +19,8 @@ const OVERLAYS: Dictionary[FlowOverlay.Mode, StringName] = {
 const EDGE: float = 26.0
 ## The line of a label ends so high over the floor.
 const PART_HEIGHT: float = 0.6
+## So far around a point parts are looked for.
+const FIELDS_AROUND: int = 9
 
 var ui: Shell:
 	get:
@@ -81,6 +83,17 @@ func _on_screen(cell: Vector2i) -> Vector2:
 	return game.view.rig.camera.unproject_position(Floors.spot(cell, PART_HEIGHT))
 
 
+## Where parts stand around a point of the screen.
+func _parts_near(at: Vector2) -> PackedVector2Array:
+	var there: Vector3 = game.view.rig.floor_point(at)
+	var middle: Vector2i = Floors.on(game.view.floor, Vector2i(floori(there.x), floori(there.z)))
+	var area: Rect2i = Rect2i(middle, Vector2i.ONE).grow(FIELDS_AROUND)
+	var points: PackedVector2Array = []
+	for part: Dictionary in game.airport.sim.parts_in(area):
+		points.append(_on_screen(Fields.cell(part)))
+	return points
+
+
 func show_board() -> void:
 	_shell.toggle_board()
 
@@ -116,6 +129,7 @@ func _join_hand() -> void:
 func _join_stage() -> void:
 	var stage: Stage = _port.stage
 	var view: AirportView = game.view
+	stage.parts_near = _parts_near
 	stage.pause_wanted.connect(game.day.pause_time)
 	stage.speed_wanted.connect(view.pace.choose)
 	stage.ahead_wanted.connect(view.run_ahead)
