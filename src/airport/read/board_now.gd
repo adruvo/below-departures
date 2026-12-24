@@ -14,8 +14,8 @@ var is_solved: bool = false
 ## Bags in their planes, of all.
 var delivered: int = 0
 var planned: int = 0
-## What came of the wish of this board after the run, as in the report of a contract: `outcome`, `kept`,
-## `of` and `first`, the first bag that missed it. Empty where nobody wishes anything.
+## What came of the wish of this board after the run, as in the report of a contract: `outcome`,
+## `kept`, `of` and `first`, the first bag that missed it. Empty where nobody wishes anything.
 var wish: Dictionary = {}
 ## Changes that are left at a repair, -1 where nobody counts them.
 var changes_left: int = -1
