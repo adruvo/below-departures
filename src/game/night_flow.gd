@@ -27,7 +27,8 @@ func begin() -> void:
 	if not _is_goal_new() and not is_ending:
 		_open_report()
 		return
-	Audio.play_sfx(&"goal")
+	Audio.play(&"goal")
+	Audio.music.hold(Audio.bank.seconds(&"goal"))
 	goal_celebrated.emit()
 	var moment: GoalMoment = GoalMoment.create(
 		_airport, "ENDING_SMALL" if is_ending else "GOAL_SMALL"

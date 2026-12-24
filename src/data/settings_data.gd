@@ -5,6 +5,8 @@ extends RefCounted
 
 enum WindowMode { WINDOWED, BORDERLESS_FULLSCREEN, EXCLUSIVE_FULLSCREEN }
 enum Quality { LOW, MEDIUM, HIGH }
+## How the machine sounds: in tune with the music, or only wood and rubber.
+enum MachineSound { TONES, WORKSHOP }
 
 const SECTION_AUDIO: String = "audio"
 const SECTION_VIDEO: String = "video"
@@ -15,7 +17,17 @@ const UI_SCALE_MAX: float = 1.5
 
 var master_volume: float = 1.0
 var music_volume: float = 0.8
-var sfx_volume: float = 1.0
+var machine_volume: float = 1.0
+## Trouble, gongs and planes.
+var signal_volume: float = 1.0
+var interface_volume: float = 1.0
+## Both ears hear the same.
+var mono: bool = false
+## Loud things are made softer and soft ones louder.
+var quiet_nights: bool = false
+var machine_sound: MachineSound = MachineSound.TONES
+## Sounds that matter are also written on the screen.
+var captions: bool = false
 var window_mode: WindowMode = WindowMode.WINDOWED
 var vsync: bool = true
 var quality: Quality = Quality.HIGH
@@ -34,7 +46,13 @@ func reset() -> void:
 	var fresh: SettingsData = SettingsData.new()
 	master_volume = fresh.master_volume
 	music_volume = fresh.music_volume
-	sfx_volume = fresh.sfx_volume
+	machine_volume = fresh.machine_volume
+	signal_volume = fresh.signal_volume
+	interface_volume = fresh.interface_volume
+	mono = fresh.mono
+	quiet_nights = fresh.quiet_nights
+	machine_sound = fresh.machine_sound
+	captions = fresh.captions
 	window_mode = fresh.window_mode
 	vsync = fresh.vsync
 	quality = fresh.quality
@@ -64,7 +82,16 @@ func save_to(file_path: String) -> Error:
 func read_config(config: ConfigFile) -> void:
 	master_volume = _unit(config.get_value(SECTION_AUDIO, "master", master_volume), master_volume)
 	music_volume = _unit(config.get_value(SECTION_AUDIO, "music", music_volume), music_volume)
-	sfx_volume = _unit(config.get_value(SECTION_AUDIO, "sfx", sfx_volume), sfx_volume)
+	# Before there were three of them there was one volume for everything but the music.
+	var effects: float = _unit(config.get_value(SECTION_AUDIO, "sfx", 1.0), 1.0)
+	machine_volume = _unit(config.get_value(SECTION_AUDIO, "machine", effects), effects)
+	signal_volume = _unit(config.get_value(SECTION_AUDIO, "signals", effects), effects)
+	interface_volume = _unit(config.get_value(SECTION_AUDIO, "interface", effects), effects)
+	mono = _bool(config.get_value(SECTION_AUDIO, "mono", false), false)
+	quiet_nights = _bool(config.get_value(SECTION_AUDIO, "quiet_nights", false), false)
+	var design: int = _int(config.get_value(SECTION_AUDIO, "machine_sound", 0), 0)
+	machine_sound = clampi(design, 0, MachineSound.size() - 1) as MachineSound
+	captions = _bool(config.get_value(SECTION_AUDIO, "captions", false), false)
 	var mode: int = _int(config.get_value(SECTION_VIDEO, "window_mode", window_mode), 0)
 	window_mode = clampi(mode, 0, WindowMode.size() - 1) as WindowMode
 	vsync = _bool(config.get_value(SECTION_VIDEO, "vsync", vsync), vsync)
@@ -89,7 +116,13 @@ func to_config() -> ConfigFile:
 	var config: ConfigFile = ConfigFile.new()
 	config.set_value(SECTION_AUDIO, "master", master_volume)
 	config.set_value(SECTION_AUDIO, "music", music_volume)
-	config.set_value(SECTION_AUDIO, "sfx", sfx_volume)
+	config.set_value(SECTION_AUDIO, "machine", machine_volume)
+	config.set_value(SECTION_AUDIO, "signals", signal_volume)
+	config.set_value(SECTION_AUDIO, "interface", interface_volume)
+	config.set_value(SECTION_AUDIO, "mono", mono)
+	config.set_value(SECTION_AUDIO, "quiet_nights", quiet_nights)
+	config.set_value(SECTION_AUDIO, "machine_sound", int(machine_sound))
+	config.set_value(SECTION_AUDIO, "captions", captions)
 	config.set_value(SECTION_VIDEO, "window_mode", int(window_mode))
 	config.set_value(SECTION_VIDEO, "vsync", vsync)
 	config.set_value(SECTION_VIDEO, "quality", int(quality))

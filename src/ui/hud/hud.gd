@@ -139,9 +139,9 @@ func _on_gate_chosen(flight: int, stand: int) -> void:
 	var command: Dictionary = {"do": "move_flight", "flight": flight, "stand": stand}
 	if _airport.order(command).is_empty():
 		board.refresh()
-		Audio.play_sfx(&"place")
+		Audio.play(&"place")
 	else:
-		Audio.play_ui(&"ui_error")
+		Audio.play(&"ui_error")
 
 
 ## Whether a panel that takes the focus of a pad is open.

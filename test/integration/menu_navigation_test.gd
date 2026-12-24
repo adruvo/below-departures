@@ -127,14 +127,36 @@ func test_settings_focus_cannot_escape_to_the_menu_below() -> void:
 		assert_bool(focused != null and screen.is_ancestor_of(focused)).is_true()
 
 
+func test_every_row_of_sound_answers_to_the_pad() -> void:
+	var runner: GdUnitSceneRunner = scene_runner(MENU)
+	await runner.simulate_frames(3)
+	await _pad(runner, JOY_BUTTON_DPAD_DOWN)
+	await _pad(runner, JOY_BUTTON_A)
+	for slider: int in 5:
+		await _pad(runner, JOY_BUTTON_DPAD_LEFT)
+		await _pad(runner, JOY_BUTTON_DPAD_DOWN)
+	await _pad(runner, JOY_BUTTON_DPAD_RIGHT)
+	for switch: int in 3:
+		await _pad(runner, JOY_BUTTON_DPAD_DOWN)
+		await _pad(runner, JOY_BUTTON_A)
+	await _pad(runner, JOY_BUTTON_B)
+	var saved: SettingsData = SettingsData.new()
+	saved.load_from(_dir.path_join("settings.cfg"))
+	assert_float(saved.master_volume).is_equal_approx(0.95, 0.001)
+	assert_float(saved.music_volume).is_equal_approx(0.75, 0.001)
+	assert_float(saved.machine_volume).is_equal_approx(0.95, 0.001)
+	assert_float(saved.signal_volume).is_equal_approx(0.95, 0.001)
+	assert_float(saved.interface_volume).is_equal_approx(0.95, 0.001)
+	assert_int(saved.machine_sound).is_equal(SettingsData.MachineSound.WORKSHOP)
+	assert_bool(saved.quiet_nights and saved.mono and saved.captions).is_true()
+
+
 func test_language_cycle_switches_texts_live() -> void:
 	var runner: GdUnitSceneRunner = scene_runner(MENU)
 	await runner.simulate_frames(3)
 	await _key(runner, KEY_DOWN)
 	await _key(runner, KEY_ENTER)
-	for step: int in 7:
-		await _key(runner, KEY_DOWN)
-	assert_object(get_viewport().gui_get_focus_owner()).is_instanceof(OptionCycle)
+	await _walk_to_text(runner, "English")
 	var cycle: OptionCycle = get_viewport().gui_get_focus_owner()
 	assert_str(cycle.current_text()).is_equal("English")
 	await _key(runner, KEY_RIGHT)
@@ -151,8 +173,7 @@ func test_rebinding_a_key_from_the_settings_screen() -> void:
 	await _key(runner, KEY_DOWN)
 	await _key(runner, KEY_ENTER)
 	var screen: SettingsScreen = runner.find_child("SettingsScreen")
-	for step: int in 11:
-		await _key(runner, KEY_DOWN)
+	await _walk_to_text(runner, "A")
 	var button: Button = get_viewport().gui_get_focus_owner()
 	assert_str(button.text).is_equal("A")
 	await _key(runner, KEY_ENTER)
@@ -197,3 +218,16 @@ func test_a_career_is_offered_to_continue() -> void:
 	await _key(runner, KEY_ENTER)
 	assert_object(runner.find_child("AirportSelect", true, false)).is_not_null()
 	Save.data = SaveMigrations.defaults()
+
+
+## Goes down until something with this text on it has the focus.
+func _walk_to_text(runner: GdUnitSceneRunner, text: String) -> void:
+	for step: int in 40:
+		var focused: Control = get_viewport().gui_get_focus_owner()
+		var cycle: OptionCycle = focused as OptionCycle
+		var button: Button = focused as Button
+		if cycle != null and cycle.current_text() == text:
+			return
+		if button != null and button.text == text:
+			return
+		await _key(runner, KEY_DOWN)

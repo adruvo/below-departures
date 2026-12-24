@@ -3,10 +3,6 @@ extends Node
 ## pushes them into the engine. Applied once at boot, then on every change.
 
 const DEFAULT_PATH: String = "user://settings.cfg"
-const BUS_MASTER: StringName = &"Master"
-const BUS_MUSIC: StringName = &"Music"
-const BUS_SFX: StringName = &"SFX"
-const BUS_UI: StringName = &"UI"
 ## Actions the player may rebind. ui_* actions stay fixed so menus always work.
 const REMAPPABLE_ACTIONS: Array[StringName] = [
 	&"camera_left",
@@ -96,10 +92,45 @@ func set_music_volume(value: float) -> void:
 	_changed(&"music_volume")
 
 
-func set_sfx_volume(value: float) -> void:
-	data.sfx_volume = clampf(value, 0.0, 1.0)
+func set_machine_volume(value: float) -> void:
+	data.machine_volume = clampf(value, 0.0, 1.0)
 	_apply_audio()
-	_changed(&"sfx_volume")
+	_changed(&"machine_volume")
+
+
+func set_signal_volume(value: float) -> void:
+	data.signal_volume = clampf(value, 0.0, 1.0)
+	_apply_audio()
+	_changed(&"signal_volume")
+
+
+func set_interface_volume(value: float) -> void:
+	data.interface_volume = clampf(value, 0.0, 1.0)
+	_apply_audio()
+	_changed(&"interface_volume")
+
+
+func set_mono(enabled: bool) -> void:
+	data.mono = enabled
+	_apply_audio()
+	_changed(&"mono")
+
+
+func set_quiet_nights(enabled: bool) -> void:
+	data.quiet_nights = enabled
+	_apply_audio()
+	_changed(&"quiet_nights")
+
+
+## Audio listens to setting_changed.
+func set_machine_sound(design: SettingsData.MachineSound) -> void:
+	data.machine_sound = design
+	_changed(&"machine_sound")
+
+
+func set_captions(enabled: bool) -> void:
+	data.captions = enabled
+	_changed(&"captions")
 
 
 func set_window_mode(mode: SettingsData.WindowMode) -> void:
@@ -186,18 +217,13 @@ func _changed(key: StringName) -> void:
 
 
 func _apply_audio() -> void:
-	_set_bus(BUS_MASTER, data.master_volume)
-	_set_bus(BUS_MUSIC, data.music_volume)
-	_set_bus(BUS_SFX, data.sfx_volume)
-	_set_bus(BUS_UI, data.sfx_volume)
-
-
-func _set_bus(bus: StringName, linear: float) -> void:
-	var index: int = AudioServer.get_bus_index(bus)
-	if index < 0:
-		return
-	AudioServer.set_bus_mute(index, linear <= 0.001)
-	AudioServer.set_bus_volume_db(index, linear_to_db(maxf(linear, 0.001)))
+	SoundBuses.set_volume(SoundBuses.MASTER, data.master_volume)
+	SoundBuses.set_volume(SoundBuses.MUSIC, data.music_volume)
+	SoundBuses.set_volume(SoundBuses.MACHINE, data.machine_volume)
+	SoundBuses.set_volume(SoundBuses.SIGNALS, data.signal_volume)
+	SoundBuses.set_volume(SoundBuses.INTERFACE, data.interface_volume)
+	SoundBuses.set_switch(SoundBuses.MONO, data.mono)
+	SoundBuses.set_switch(SoundBuses.QUIET, data.quiet_nights)
 
 
 func _apply_window() -> void:

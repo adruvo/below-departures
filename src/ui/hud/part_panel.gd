@@ -206,7 +206,7 @@ func _focus_first() -> void:
 
 func _on_rule_changed(rule: Dictionary) -> void:
 	if _tool.configure(Fields.cell(_part), {"rule": rule}):
-		Audio.play_sfx(&"rule")
+		Audio.play(&"rule")
 
 
 func _on_side(side: String) -> void:

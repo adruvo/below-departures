@@ -71,7 +71,7 @@ func move(delta: float, window: Rect2) -> void:
 	var at: Vector3 = Vector3(across, SKY + randf_range(-1.0, 2.0), deep)
 	_fire(_rockets[_next_rocket], at, _airport.flight_color(flight))
 	_next_rocket = (_next_rocket + 1) % ROCKETS
-	Audio.play_sfx(&"spark", 0.2, -14.0)
+	Audio.play(&"firework")
 
 
 func _fire(burst: GPUParticles3D, at: Vector3, color: Color) -> void:

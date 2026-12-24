@@ -99,9 +99,11 @@ func _add_result(parent: Control) -> void:
 	var show_share: Callable = func(value: float) -> void: share.text = "%d%%" % floori(value)
 	if Juice.reduced_motion:
 		show_share.call(percent)
+		Audio.play(&"money")
 		return
 	var tween: Tween = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tween.tween_method(show_share, 0.0, percent, COUNT_SECONDS)
+	tween.tween_callback(Audio.play.bind(&"money"))
 
 
 func _add_losses(parent: Control) -> void:
