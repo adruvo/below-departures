@@ -50,3 +50,19 @@ func test_an_arrow_ends_at_the_edge_of_a_panel() -> void:
 	assert_vector(end).is_equal(Vector2(1300.0, 610.0))
 	end = room.end_of_arrow(Vector2(900.0, 300.0), Vector2(1000.0, 300.0))
 	assert_vector(end).is_equal(Vector2(1000.0, 300.0))
+
+
+func test_an_arrow_does_not_run_behind_another_panel() -> void:
+	var about: Vector2 = Vector2(1520.0, 70.0)
+	var place: Rect2 = _beside(about, [CLOCK, LABEL])
+	var from: Vector2 = HintPlace.start(place, about)
+	for step: int in 20:
+		assert_bool(LABEL.has_point(from.lerp(about, step / 20.0))).is_false()
+
+
+func test_an_arrow_at_a_thing_in_a_panel_comes_in_next_to_it() -> void:
+	var case: Rect2 = Rect2(600.0, 1100.0, 280.0, 84.0)
+	var about: Vector2 = Vector2(740.0, 1108.0)
+	var room: HintPlace = HintPlace.new(PICTURE, [case])
+	var from: Vector2 = HintPlace.start(_beside(about, [case]), about)
+	assert_float(room.end_of_arrow(from, about).distance_to(about)).is_less(40.0)

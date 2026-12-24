@@ -9,6 +9,8 @@ const STRIDE: float = 60.0
 const ARROW_WAY: float = 96.0
 ## So many pixels further away a note goes rather than lie on one more part.
 const DETOUR: float = 45.0
+## The same to keep the arrow from a panel that it is not about.
+const AROUND: float = 500.0
 
 var _picture: Rect2
 var _panels: Array[Rect2]
@@ -33,9 +35,13 @@ func beside(
 		while corner.x + size.x <= _picture.end.x:
 			var place: Rect2 = Rect2(corner, size)
 			var from: Vector2 = start(place, about)
-			var way: float = from.distance_to(_end(from, about, holder))
+			var end: Vector2 = _end(from, about, holder)
+			var way: float = from.distance_to(end)
 			if way >= ARROW_WAY and way < least and is_free(place):
 				way += DETOUR * _covered(place, parts)
+				# An arrow that ends right at the thing says more than one at the edge of its panel.
+				way += end.distance_to(about)
+				way += AROUND * float(_is_crossed(from, about, holder))
 				if way < least:
 					least = way
 					best = corner
@@ -82,6 +88,20 @@ func _holder(about: Vector2) -> Rect2:
 		if panel.has_point(about):
 			return panel
 	return Rect2()
+
+
+## Whether a panel other than that of the thing lies in the way.
+func _is_crossed(from: Vector2, to: Vector2, holder: Rect2) -> bool:
+	var start_point: Vector3 = Vector3(from.x, from.y, 0.0)
+	var end_point: Vector3 = Vector3(to.x, to.y, 0.0)
+	for panel: Rect2 in _panels:
+		var box: AABB = AABB(
+			Vector3(panel.position.x, panel.position.y, -1.0),
+			Vector3(panel.size.x, panel.size.y, 2.0)
+		)
+		if panel != holder and box.intersects_segment(start_point, end_point) != null:
+			return true
+	return false
 
 
 static func _end(from: Vector2, about: Vector2, holder: Rect2) -> Vector2:
