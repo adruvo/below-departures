@@ -9,6 +9,7 @@ const PICTURE_WIDTH: float = 300.0
 const LOW_PICTURE_WIDTH: float = 190.0
 const STUB_WIDTH: float = 148.0
 const LOW_STUB_WIDTH: float = 116.0
+const EDGE: float = 5.0
 const DASH: float = 9.0
 ## A locked airport is a promise, not a secret: its picture is there, in grey.
 const LOCKED: Color = Color(0.72, 0.72, 0.74)
@@ -23,16 +24,22 @@ static func create(airport: String, is_low: bool) -> BoardingPass:
 	card.id = airport
 	card.theme_type_variation = &"PassButton"
 	card.toggle_mode = true
-	card.custom_minimum_size.y = LOW_HEIGHT if is_low else HEIGHT
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card._stub = LOW_STUB_WIDTH if is_low else STUB_WIDTH
 	card.disabled = not SaveProfile.is_open(Save.data, airport)
 	card.clip_children = CanvasItem.CLIP_CHILDREN_DISABLED
 	var row: HBoxContainer = Ui.row(card, 0)
-	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 5)
+	row.set_anchors_and_offsets_preset(
+		Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, int(EDGE)
+	)
 	card._add_picture(row, LOW_PICTURE_WIDTH if is_low else PICTURE_WIDTH)
 	card._add_words(row, is_low)
 	card._add_stub(row, is_low)
+	var least: float = LOW_HEIGHT if is_low else HEIGHT
+	var fit: Callable = func() -> void:
+		card.custom_minimum_size.y = maxf(least, row.get_combined_minimum_size().y + 2.0 * EDGE)
+	fit.call()
+	row.minimum_size_changed.connect(fit)
 	if card.disabled:
 		card.modulate = LOCKED
 	return card
@@ -62,7 +69,6 @@ func _add_words(parent: Control, is_low: bool) -> void:
 	Ui.paragraph(words, "AIRPORT_" + id.to_upper(), &"PaperHeading", 80.0)
 	var text: Label = Ui.paragraph(words, "AIRPORT_%s_TEXT" % id.to_upper(), &"PaperSmall", 80.0)
 	text.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	text.clip_text = true
 	Ui.label(words, _state(), &"PaperNote" if disabled else &"PaperStrong", false)
 
 

@@ -33,6 +33,7 @@ func set_up(port: Port) -> void:
 	var times: HBoxContainer = Ui.row(_day_case, 14)
 	_day = Ui.label(times, "", &"CaseNote", false)
 	_time = FlapText.create(5, FLAP)
+	_time.is_silent = true
 	times.add_child(_time)
 	_build_speeds()
 	_night = _case()

@@ -68,7 +68,7 @@ func _leave() -> void:
 
 func _build_frame() -> void:
 	var line: HBoxContainer = Ui.row(head, 30)
-	_title("WORKS_TITLE").reparent(line)
+	Ui.label(line, "WORKS_TITLE", &"PaperTitle")
 	var till: HBoxContainer = Ui.row(line, 10)
 	till.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_money = Ui.label(till, "", &"PaperMoney", false)

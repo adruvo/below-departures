@@ -33,8 +33,6 @@ const MIDDLE: float = 0.6
 const SMALL_MIDDLE: float = 0.5
 ## Words that are a third longer may cover this much more.
 const LONGER: float = 0.01
-const LANGUAGES: PackedStringArray = ["en", "sk", "longer"]
-const EXPANSION: String = "internationalization/pseudolocalization/"
 
 var _canvas: SubViewport
 var _shell: Shell
@@ -65,15 +63,8 @@ func after() -> void:
 
 
 func _speak(language: String) -> void:
-	_is_longer = language == "longer"
-	Settings.set_language("en" if _is_longer else language)
-	for setting: String in ["replace_with_accents", "double_vowels", "fake_bidi", "override"]:
-		ProjectSettings.set_setting(EXPANSION + setting, false)
-	ProjectSettings.set_setting(EXPANSION + "expansion_ratio", 0.38)
-	ProjectSettings.set_setting(EXPANSION + "prefix", "")
-	ProjectSettings.set_setting(EXPANSION + "suffix", "")
-	TranslationServer.pseudolocalization_enabled = _is_longer
-	TranslationServer.reload_pseudolocalization()
+	_is_longer = language == Tongues.LONGER
+	Tongues.speak(language)
 
 
 func _open(id: String, size: Vector2i) -> void:
@@ -296,7 +287,7 @@ func _go_through_a_day() -> void:
 
 
 func _try_airport(id: String) -> void:
-	for language: String in LANGUAGES:
+	for language: String in Tongues.ALL:
 		_speak(language)
 		for size: Vector2i in CANVASES:
 			_open(id, size)

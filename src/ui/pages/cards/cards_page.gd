@@ -58,15 +58,20 @@ func _fit() -> void:
 		return
 	var count: int = sheets.size()
 	var gap: float = GAP if size.x > 1500.0 else LEAST_GAP
-	var width: float = minf(WIDTH, (size.x - 2.0 * EDGE - (count - 1) * gap) / count)
+	var there: float = size.x - 2.0 * EDGE - (count - 1) * gap
+	var width: float = minf(WIDTH, there / count)
 	var height: float = 0.0
+	for sheet: LooseSheet in sheets:
+		sheet.custom_minimum_size.x = 0.0
+		width = maxf(width, sheet.get_combined_minimum_size().x)
 	for sheet: LooseSheet in sheets:
 		sheet.custom_minimum_size.x = width
 		height = maxf(height, sheet.get_combined_minimum_size().y)
 	var from: float = _plate.position.y + _plate.size.y + LEAST_TOP
 	var room: float = bottom - LEAST_TOP - from
-	var share: float = minf(1.0, room / height)
-	var left: float = (size.x - count * width - (count - 1) * gap) * 0.5
+	var share: float = minf(minf(1.0, room / height), there / (count * width))
+	var step: float = minf(width, there / count)
+	var left: float = (size.x - count * step - (count - 1) * gap - width + step) * 0.5
 	for place: int in count:
 		var sheet: LooseSheet = sheets[place]
 		sheet.size = Vector2(width, height)
@@ -74,4 +79,4 @@ func _fit() -> void:
 		sheet.scale = Vector2.ONE * share
 		if sheet.tilt == 0.0 and count > 1:
 			sheet.tilt = TILTS[place % TILTS.size()]
-		sheet.position = Vector2(left + place * (width + gap), from + (room - height) * 0.5).round()
+		sheet.position = Vector2(left + place * (step + gap), from + (room - height) * 0.5).round()

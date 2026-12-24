@@ -54,6 +54,7 @@ func test_round_trip_of_every_value() -> void:
 	data.quality = SettingsData.Quality.LOW
 	data.click_to_drag = true
 	data.part_keys = true
+	data.rule_pause = true
 	data.color_safe_palette = true
 	assert_int(data.save_to(_path)).is_equal(OK)
 	var loaded: SettingsData = SettingsData.new()
@@ -73,6 +74,7 @@ func test_round_trip_of_every_value() -> void:
 	assert_int(loaded.quality).is_equal(SettingsData.Quality.LOW)
 	assert_bool(loaded.click_to_drag).is_true()
 	assert_bool(loaded.part_keys).is_true()
+	assert_bool(loaded.rule_pause).is_true()
 	assert_bool(loaded.color_safe_palette).is_true()
 
 

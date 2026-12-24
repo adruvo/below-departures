@@ -7,6 +7,8 @@ extends BoardPage
 signal part_wanted(kind: String)
 
 const WIDTH: float = 880.0
+## Narrowest column of words beside numbers.
+const WORDS: float = 130.0
 const FLAPS: float = 88.0
 ## Below this the thing for tomorrow lies on the sheet.
 const LEAST_BESIDE: float = 1500.0
@@ -122,10 +124,9 @@ func _add_contracts(parent: Control) -> void:
 		var ink: Color = Tokens.good() if contract.is_met else Tokens.bad()
 		var mark: Texture2D = Ui.icon("check" if contract.is_met else "cross")
 		Ui.picture(row, mark, 24.0).modulate = ink
-		var title: Label = Ui.label(row, contract.title, &"PaperBody", false)
+		var title: Label = Ui.paragraph(row, contract.title, &"PaperBody", WORDS)
+		title.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		title.custom_minimum_size.x = 80.0
 		for stamp: int in contract.stamps:
 			Ui.picture(row, Ui.icon("stamp"), 28.0)
 		Ui.label(row, "%d%%" % contract.percent, &"PaperNumber", false)
@@ -164,10 +165,8 @@ func _line(
 ) -> void:
 	var row: HBoxContainer = Ui.row(parent)
 	_items.append(row)
-	var words: Label = Ui.label(row, text, look)
+	var words: Label = Ui.paragraph(row, text, look, WORDS)
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	words.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	words.custom_minimum_size.x = 80.0
 	var number: Label = Ui.label(row, value, &"PaperNumber", false)
 	number.add_theme_color_override("font_color", ink)
 

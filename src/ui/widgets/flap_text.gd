@@ -3,9 +3,6 @@ extends Control
 ## Letters on flaps, like the ones of an old departures board. Only a letter that is new falls, in
 ## a few steps, each cell a moment after the one before it. A still one costs nothing.
 
-## A flap fell. Nobody hears more than a few of them a second, see FlapNoise.
-signal flapped
-
 const LETTERS: String = " AÁÄBCČDĎEÉFGHIÍJKLĹĽMNŇOÓÔPQRŔSŠTŤUÚVWXYÝZŽ0123456789:-./%$+"
 const SHAPE: float = 0.64
 const LETTER_SHARE: float = 0.78
@@ -18,6 +15,8 @@ var ink: Color = Tokens.CREAM:
 			queue_redraw()
 ## Aligned to the right, for numbers.
 var is_right: bool = false
+## A clock would never stop to rattle.
+var is_silent: bool = false
 
 var _cells: int = 0
 var _cell: Vector2
@@ -94,8 +93,8 @@ func _process(delta: float) -> void:
 		else:
 			_is_moving = true
 		has_fallen = has_fallen or ceili(_left[index] / Tokens.FLAP_TIME) != before
-	if has_fallen:
-		flapped.emit()
+	if has_fallen and not is_silent:
+		Audio.play(&"flap")
 	set_process(_is_moving)
 	queue_redraw()
 

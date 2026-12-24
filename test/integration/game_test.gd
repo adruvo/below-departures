@@ -232,3 +232,33 @@ func test_a_bug_in_the_rules_stops_the_game_and_the_last_save_stays() -> void:
 	game.keeper.store()
 	Save.finish()
 	assert_str(FileAccess.get_file_as_string(path)).is_equal(before)
+
+
+func test_the_clock_waits_while_a_rule_is_open_in_the_first_days() -> void:
+	var game: Game = await _open_veteran()
+	game.airport.let_bot_prepare()
+	await _open_day(game)
+	var label: PartLabel = game.ui().part
+	var pace: Pace = game.view.pace
+	label.show_part(_some_diverter(game))
+	await _runner.simulate_frames(3)
+	assert_bool(pace.paused).is_true()
+	label.show_part(Floors.NOWHERE)
+	await _runner.simulate_frames(3)
+	assert_bool(pace.paused).is_false()
+	# Whoever stopped the clock before finds it stopped afterwards.
+	pace.paused = true
+	label.show_part(_some_diverter(game))
+	await _runner.simulate_frames(3)
+	label.show_part(Floors.NOWHERE)
+	await _runner.simulate_frames(3)
+	assert_bool(pace.paused).is_true()
+
+
+func _some_diverter(game: Game) -> Vector2i:
+	for y: int in game.airport.size.y:
+		for x: int in game.airport.size.x:
+			if game.airport.sim.part_at(Vector2i(x, y)).get("kind", "") == "diverter":
+				return Vector2i(x, y)
+	fail("There is no diverter")
+	return Floors.NOWHERE
