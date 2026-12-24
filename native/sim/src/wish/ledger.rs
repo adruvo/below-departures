@@ -150,8 +150,9 @@ impl Wishes {
 
     /// Whether the two should not be on one belt, for the sake of the first.
     pub(crate) fn avoids(&self, flight: u8, other: u8) -> bool {
+        // Two planes of one contract may be strangers to each other, but nobody is to themselves.
         let mine = self.all.iter().filter(|watched| watched.strangers.contains(&other));
-        mine.into_iter().any(|watched| watched.flights.contains(&flight))
+        flight != other && mine.into_iter().any(|watched| watched.flights.contains(&flight))
     }
 
     /// Whether anybody wants to stay away from anybody.

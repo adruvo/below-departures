@@ -7,7 +7,7 @@
 use std::path::Path;
 use std::sync::Arc;
 
-use prover::bot::{self, Mind, Wish};
+use prover::bot::{self, Aim, Mind};
 use prover::machine::Idea;
 use sim::content::Content;
 use sim::part::PartKind;
@@ -21,7 +21,7 @@ fn main() {
     let mut number =
         |default: u32| words.next().and_then(|word| word.parse().ok()).unwrap_or(default);
     let (seed, days) = (number(1), number(16));
-    let wish = words.next().filter(|word| word != "-");
+    let aim = words.next().filter(|word| word != "-");
     let keeps_room = words.next().is_some_and(|word| word == "room");
     let idea = words.next().and_then(|word| Idea::named(&word));
     let mind = idea.map_or(Mind::Open, Mind::Only);
@@ -34,8 +34,8 @@ fn main() {
     );
     for _ in 0..days {
         let before = world.books.money;
-        let wish = wish.as_deref().map(|contract| Wish { contract, keeps_room });
-        bot::prepare(&mut world, wish, mind);
+        let aim = aim.as_deref().map(|contract| Aim { contract, keeps_room });
+        bot::prepare(&mut world, aim, mind);
         let built = world.books.money;
         if let Some(folder) = std::env::var_os("KEEP") {
             let file = format!("{airport}_{:02}.json", world.books.day);
@@ -76,7 +76,7 @@ fn main() {
         );
         println!("     losses {:?} {}", report.losses, short(&world, report));
         println!("     trouble {trouble:?} tip {:?}", report.tip);
-        let wish_done = wish.is_none_or(|wish| world.books.has_signed(wish.contract));
+        let wish_done = aim.is_none_or(|aim| world.books.has_signed(aim.contract));
         if world.books.finished && wish_done {
             more -= 1;
         }

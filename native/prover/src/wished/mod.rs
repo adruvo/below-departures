@@ -1,0 +1,261 @@
+//! Machines for wishes. A plan that brings every bag to its plane has not led one of them past a window;
+//! here the bot learns the machine each wish asks for, in more than one way.
+//!
+//! The flights that wish for something get ways of their own beside the machine of everybody else: a sign
+//! behind their hall leads their bags away, and [`line`] looks for room on the [`floor`] for the pieces they
+//! go through ([`block`]). Which pieces those are is a [`Recipe`]. Whether it worked is for the day to say.
+
+use std::sync::Arc;
+
+use sim::Command;
+use sim::content::Content;
+use sim::part::{PartKind, PartSpec};
+use sim::wish::{Outcome, Wish, WishReport};
+use sim::world::World;
+
+use crate::bot::{self, Mind};
+use crate::machine::Idea;
+
+mod block;
+mod floor;
+mod ground;
+mod line;
+mod recipe;
+
+use ground::Strip;
+use recipe::Recipe;
+
+/// What came of a day for the contract with the wish.
+#[derive(Clone, Copy, Debug)]
+pub struct Trial {
+    /// The contract is on target.
+    pub met: bool,
+    pub wish: WishReport,
+    /// Other contracts on target, of how many.
+    pub others: (usize, usize),
+}
+
+impl Trial {
+    pub fn is_kept(&self) -> bool {
+        self.met && self.wish.outcome == Outcome::Kept
+    }
+}
+
+/// An evening on which somebody wishes for something.
+#[derive(Clone, Debug)]
+pub struct Evening {
+    pub world: World,
+    contract: String,
+    flights: Vec<u8>,
+    wish: Wish,
+}
+
+/// A machine that did what was wished.
+#[derive(Clone, Debug)]
+pub struct Found {
+    /// What kind of machine it is.
+    pub name: &'static str,
+    pub place: Vec<PartSpec>,
+    pub trial: Trial,
+}
+
+/// A world and the machine of the others in it.
+struct Ground {
+    world: World,
+    strip: Strip,
+    others: Vec<PartSpec>,
+}
+
+/// Machines of the others that are tried below the ways of the wishful, and gates for those.
+const BASES: usize = 6;
+const GATES: usize = 3;
+const SKIPS: usize = 3;
+
+impl Evening {
+    /// Tomorrow at an airport where everything of `content` is signed and `contract` wishes for something.
+    /// So many stamps have been earned until then.
+    pub fn new(content: Content, contract: &str, seed: u64, stamps: u32) -> Option<Self> {
+        let known = content.contract(contract)?;
+        let wish = known.wish.clone()?;
+        let flights = known.flights.iter().filter_map(|code| content.flight_id(code)).collect();
+        let mut world = World::new(Arc::new(content), seed);
+        world.books.stamps = stamps;
+        bot::spend_stamps(&mut world);
+        bot::prepare_ground(&mut world);
+        Some(Self { world, contract: contract.to_owned(), flights, wish })
+    }
+
+    /// The day on `place`, `None` when nobody can build that.
+    pub fn play(&self, place: Vec<PartSpec>) -> Option<Trial> {
+        self.play_in(self.world.clone(), place)
+    }
+
+    fn play_in(&self, mut world: World, place: Vec<PartSpec>) -> Option<Trial> {
+        world.apply(bot::rebuild(&world, place)).ok()?;
+        bot::run_day(&mut world);
+        let report = world.report()?;
+        let mine = report.contracts.iter().find(|line| line.contract == self.contract)?;
+        let others = report.contracts.iter().filter(|line| line.contract != self.contract);
+        let met = others.clone().filter(|line| line.met).count();
+        Some(Trial { met: mine.met, wish: mine.wish?, others: (met, others.count()) })
+    }
+
+    /// The days of everybody who builds without having heard of the wish.
+    pub fn reference(&self) -> Vec<(Idea, Vec<PartSpec>, Trial)> {
+        let plans = bot::named_plans(&self.world, Mind::Open).into_iter();
+        let played = plans.map(|(idea, place)| (idea, self.play(place.clone()), place));
+        played.filter_map(|(idea, trial, place)| Some((idea, place, trial?))).collect()
+    }
+
+    /// Machines that fulfil the wish, one of each kind: the whole machines of the bot, planned with the
+    /// wish in mind as far as that is a matter of leaving something out, then the ways it has learned
+    /// for the wishful alone. It stops when it has `enough`.
+    pub fn machines(&self, enough: usize) -> Vec<Found> {
+        let mut found: Vec<Found> = Vec::new();
+        for (idea, place) in bot::named_plans(&self.without(), Mind::Open) {
+            let known = Idea::ALL.into_iter().find(|(_, known)| *known == idea);
+            let name = known.map_or("", |(name, _)| name);
+            if found.len() == enough {
+                return found;
+            }
+            if found.iter().any(|known| known.name == name) {
+                continue;
+            }
+            let trial = self.play(place.clone()).filter(Trial::is_kept);
+            found.extend(trial.map(|trial| Found { name, place, trial }));
+        }
+        for recipe in recipe::recipes(&self.world, &self.wish, &self.flights) {
+            if found.len() < enough {
+                found.extend(self.build(&recipe));
+            }
+        }
+        found
+    }
+
+    /// The world without what the wish forbids: no fast belts, no racks, no ground where the sheep go.
+    fn without(&self) -> World {
+        use PartKind::{CartEnd, CartStart, ExpressBelt, FastBelt, Store, Tower};
+        let mut world = self.world.clone();
+        match &self.wish {
+            Wish::Walk {} | Wish::Thrifty { .. } => world
+                .books
+                .parts
+                .retain(|part| ![FastBelt, ExpressBelt, CartStart, CartEnd].contains(part)),
+            Wish::NeverStill { .. } | Wish::Lap {} => {
+                world.books.parts.retain(|part| ![Store, Tower].contains(part));
+            }
+            Wish::OffLimits { strip } => {
+                let mut content = (*world.content).clone();
+                content.airport.solid.push(*strip);
+                let mut there = World::new(Arc::new(content), world.seed);
+                bot::spend_stamps(&mut there);
+                bot::prepare_ground(&mut there);
+                there.books = world.books.clone();
+                world = there;
+            }
+            _ => {}
+        }
+        world
+    }
+
+    fn build(&self, recipe: &Recipe) -> Option<Found> {
+        for ground in self.grounds() {
+            let shared = |hall: usize| {
+                let mut flights = ground.world.flights.active();
+                flights.any(|(id, flight)| {
+                    let is_other = !self.flights.contains(&id);
+                    is_other && flight.arrivals.iter().any(|bag| usize::from(bag.source) == hall)
+                })
+            };
+            let mut has_room = true;
+            for skip in 0..SKIPS {
+                // Where nothing fits in the best place nothing fits in the others.
+                if !std::mem::take(&mut has_room) {
+                    break;
+                }
+                for (left, late) in [(false, false), (true, false), (false, true), (true, true)] {
+                    let taste = line::Taste { skip, left, late };
+                    let others = (ground.strip, &ground.others[..]);
+                    let Some(place) = line::draw(&ground.world, others, recipe, &shared, taste)
+                    else {
+                        continue;
+                    };
+                    has_room = true;
+                    let Some(trial) = self.play_in(ground.world.clone(), place.clone()) else {
+                        continue;
+                    };
+                    if trial.is_kept() {
+                        return Some(Found { name: recipe.name, place, trial });
+                    }
+                }
+            }
+        }
+        None
+    }
+
+    /// Worlds in which the wishful have gates of their own, each with a machine for all others.
+    fn grounds(&self) -> Vec<Ground> {
+        let mut content = (*self.world.content).clone();
+        content.airport.signed.retain(|id| *id != self.contract);
+        let halls = |flight: &u8| usize::from(self.world.flights.get(*flight).source);
+        let mine: Vec<usize> = self.flights.iter().map(halls).collect();
+        let others = self.world.flights.active().filter(|(id, _)| !self.flights.contains(id));
+        let theirs: Vec<usize> = others.map(|(_, flight)| usize::from(flight.source)).collect();
+        let shared = mine.iter().filter(|hall| theirs.contains(hall));
+        let strip = Strip::before(shared.map(|hall| &self.world.content.airport.sources[*hall]));
+        strip.cut(&mut content);
+        let mut quiet = World::new(Arc::new(content), self.world.seed);
+        bot::prepare_ground(&mut quiet);
+        let mut bases: Vec<(usize, Vec<PartSpec>)> = Vec::new();
+        for (_, place) in bot::named_plans(&quiet, Mind::Open) {
+            let mut world = quiet.clone();
+            if world.apply(bot::rebuild(&world, place.clone())).is_ok() {
+                bot::run_day(&mut world);
+                let lines = world.report().map(|report| report.contracts.iter());
+                bases.push((lines.map_or(0, |lines| lines.filter(|line| line.met).count()), place));
+            }
+        }
+        bases.sort_by_key(|(met, place)| (std::cmp::Reverse(*met), place.len()));
+        if bases.is_empty() {
+            bases.push((0, Vec::new()));
+        }
+        bases.truncate(BASES);
+        let worlds = (0..GATES).filter_map(|skip| self.with_gates(&quiet, skip));
+        let ground = |world: World| {
+            let all = bases.iter().map(move |(_, others)| (world.clone(), others.clone()));
+            all.map(|(world, others)| Ground { world, strip, others })
+        };
+        worlds.flat_map(ground).collect()
+    }
+
+    /// Everybody else leaves from where their machine takes them, the wishful from gates nobody uses, if
+    /// there are any.
+    fn with_gates(&self, quiet: &World, skip: usize) -> Option<World> {
+        let mut world = self.world.clone();
+        let stands = 0..world.content.airport.stands.len() as u8;
+        let taken: Vec<u8> = quiet.flights.active().map(|(_, flight)| flight.stand).collect();
+        let mut free: Vec<u8> = stands.clone().filter(|stand| !taken.contains(stand)).collect();
+        for flight in &self.flights {
+            let home = i32::from(world.content.airport.flights[usize::from(*flight)].stand);
+            free.sort_by_key(|stand| (i32::from(*stand) - home).abs());
+            let rest = stands.clone().filter(|stand| !free.contains(stand));
+            let order: Vec<u8> = free.iter().copied().chain(rest).skip(skip).collect();
+            let move_to = |world: &mut World, stand: u8| {
+                world.flights.get(*flight).stand == stand
+                    || world.apply(Command::MoveFlight { flight: *flight, stand }).is_ok()
+            };
+            let stand = order.into_iter().find(|stand| move_to(&mut world, *stand))?;
+            free.retain(|other| *other != stand);
+        }
+        // Whoever stood in the way has gone, so the others can go where they are expected.
+        for _ in 0..2 {
+            for (flight, there) in quiet.flights.active() {
+                let _ = world.apply(Command::MoveFlight { flight, stand: there.stand });
+            }
+        }
+        let is_there = |(flight, there): (u8, &sim::flight::Flight)| {
+            world.flights.get(flight).stand == there.stand
+        };
+        quiet.flights.active().all(is_there).then_some(world)
+    }
+}

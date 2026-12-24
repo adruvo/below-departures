@@ -25,6 +25,7 @@
     [17, 1018, 1, 1]
   ],
   "most": {"goods_lift": 0, "big_scanner": 0},
+  "glass": [[27, 20], [28, 20], [29, 20], [30, 20], [27, 21], [28, 21], [29, 21], [30, 21]],
   "works": [
     {"id": "goods_lift", "cost": 7000, "choice": "stairs", "gives": {"what": "machine", "part": "goods_lift"}},
     {"id": "big_eye", "cost": 7000, "choice": "stairs", "gives": {"what": "machine", "part": "big_scanner"}},

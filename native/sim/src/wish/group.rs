@@ -36,7 +36,7 @@ impl Watched {
         let load = self.loads.last()?;
         match &self.wish {
             Wish::Together { seconds: most } => {
-                let after = load.at - self.loads[0].at;
+                let after = load.at - self.loads_of(load.flight).next()?.at;
                 let count = after.div_ceil(TICKS_PER_SECOND);
                 (after > seconds(*most)).then(|| breach(Slip::Scattered, load).count(count))
             }

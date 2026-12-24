@@ -26,7 +26,7 @@ pub enum Mind {
 }
 
 /// Unlocks in the order the bot likes them.
-const WISHES: [PartKind; 6] = [
+const FAVOURITES: [PartKind; 6] = [
     PartKind::FastBelt,
     PartKind::Store,
     PartKind::Tower,
@@ -42,7 +42,7 @@ const FEW: usize = 3;
 
 /// The contract the bot is told to win.
 #[derive(Clone, Copy, Debug)]
-pub struct Wish<'a> {
+pub struct Aim<'a> {
     pub contract: &'a str,
     /// Keep room for it, or grow with everything else first. Neither suits every contract: some
     /// need the free belts, others the money.
@@ -58,21 +58,21 @@ pub struct Career {
     pub open_ticks: u32,
 }
 
-/// Plays `days` days, or until the goal is reached. With a `wish` it goes on until that
+/// Plays `days` days, or until the goal is reached. With an `aim` it goes on until that
 /// contract was signed and judged once.
-pub fn play(content: Arc<Content>, seed: u64, wish: Option<Wish>, mind: Mind, days: u32) -> Career {
-    play_from(World::new(content, seed), wish, mind, days)
+pub fn play(content: Arc<Content>, seed: u64, aim: Option<Aim>, mind: Mind, days: u32) -> Career {
+    play_from(World::new(content, seed), aim, mind, days)
 }
 
 /// The same from a world that somebody prepared.
-pub fn play_from(mut world: World, wish: Option<Wish>, mind: Mind, days: u32) -> Career {
+pub fn play_from(mut world: World, aim: Option<Aim>, mind: Mind, days: u32) -> Career {
     let mut reports = Vec::new();
     for _ in 0..days {
-        prepare(&mut world, wish, mind);
+        prepare(&mut world, aim, mind);
         run_day(&mut world);
         reports.extend(world.report().cloned());
-        let wish_done = wish.is_none_or(|wish| world.books.has_signed(wish.contract));
-        if world.books.finished && wish_done {
+        let aim_done = aim.is_none_or(|aim| world.books.has_signed(aim.contract));
+        if world.books.finished && aim_done {
             break;
         }
     }
@@ -112,22 +112,22 @@ pub fn tend(world: &mut World) {
 }
 
 /// A whole night: spends stamps, signs what the airport can carry, buys land and builds.
-pub fn prepare(world: &mut World, wish: Option<Wish>, mind: Mind) {
+pub fn prepare(world: &mut World, aim: Option<Aim>, mind: Mind) {
     spend_stamps(world);
     let mut best = world.clone();
     let mut most = prepare_for(&mut best, None, mind).len();
     let mut offers = world.books.offers.clone();
-    let is_wish = |offer: &str| wish.is_some_and(|wish| wish.contract == offer);
-    offers.sort_by_key(|offer| !is_wish(offer));
-    let waits = wish.is_some_and(|wish| wish.keeps_room && !world.books.has_signed(wish.contract));
+    let is_aim = |offer: &str| aim.is_some_and(|aim| aim.contract == offer);
+    offers.sort_by_key(|offer| !is_aim(offer));
+    let waits = aim.is_some_and(|aim| aim.keeps_room && !world.books.has_signed(aim.contract));
     if waits && world.books.signed.len() >= FEW {
-        offers.retain(|offer| is_wish(offer));
+        offers.retain(|offer| is_aim(offer));
     }
     for offer in offers {
         let mut trial = world.clone();
         let met = prepare_for(&mut trial, Some(offer.clone()), mind);
-        // A wish is worth another contract, as long as it is on target itself.
-        let comes_true = is_wish(&offer) && met.contains(&offer);
+        // An aim is worth another contract, as long as it is on target itself.
+        let comes_true = is_aim(&offer) && met.contains(&offer);
         if met.len() > most || comes_true {
             let is_enough = comes_true || met.len() == trial.books.signed.len();
             (best, most) = (trial, met.len());
@@ -137,8 +137,8 @@ pub fn prepare(world: &mut World, wish: Option<Wish>, mind: Mind) {
         }
     }
     *world = best;
-    if let Some(wish) = wish {
-        build_towards(world, wish.contract);
+    if let Some(aim) = aim {
+        build_towards(world, aim.contract);
     }
     spend_rest(world, mind, most);
 }
@@ -224,12 +224,12 @@ fn prepare_for(world: &mut World, offer: Option<String>, mind: Mind) -> Vec<Stri
     build_best(world, mind)
 }
 
-fn spend_stamps(world: &mut World) {
+pub(crate) fn spend_stamps(world: &mut World) {
     while world.books.stamps > 0 {
         let choices = world.books.choices(&world.content, world.seed);
         let rank = |group: &usize| {
             let parts = &world.content.airport.unlocks[*group];
-            WISHES.iter().position(|part| parts.contains(part)).unwrap_or(WISHES.len())
+            FAVOURITES.iter().position(|part| parts.contains(part)).unwrap_or(FAVOURITES.len())
         };
         let Some(group) = choices.into_iter().min_by_key(rank) else { break };
         if world.apply(Command::Unlock { group }).is_err() {
@@ -348,6 +348,11 @@ pub fn build_best(world: &mut World, mind: Mind) -> Vec<String> {
 
 /// All plans that come into question, each of them once. Of equally good ones the first is taken.
 fn plans(world: &World, mind: Mind) -> Vec<Vec<PartSpec>> {
+    named_plans(world, mind).into_iter().map(|(_, place)| place).collect()
+}
+
+/// The same with the idea behind each of them.
+pub fn named_plans(world: &World, mind: Mind) -> Vec<(Idea, Vec<PartSpec>)> {
     let ideas: Vec<Idea> = match mind {
         Mind::Open => Idea::ALL.into_iter().map(|(_, idea)| idea).collect(),
         // Until their parts are unlocked its friends get along like everybody else.
@@ -355,16 +360,18 @@ fn plans(world: &World, mind: Mind) -> Vec<Vec<PartSpec>> {
         Mind::Only(idea) => vec![idea],
     };
     let styles = styles(world);
-    let grand = styles.iter().map(|style| grand::draw(world, *style));
-    let grand = grand.filter(|_| ideas.contains(&Idea::Loop));
-    let plain = styles.iter().map(|style| plan(world, *style));
-    let plain = plain.filter(|_| ideas.contains(&Idea::Comb));
-    let whole = ideas.iter().flat_map(|idea| machine::plans(world, *idea));
-    let mut plans: Vec<Vec<PartSpec>> = Vec::new();
-    for place in grand.chain(plain).chain(whole) {
+    let grand = styles.iter().map(|style| (Idea::Loop, grand::draw(world, *style)));
+    let grand = grand.filter(|(idea, _)| ideas.contains(idea));
+    let plain = styles.iter().map(|style| (Idea::Comb, plan(world, *style)));
+    let plain = plain.filter(|(idea, _)| ideas.contains(idea));
+    let whole = ideas
+        .iter()
+        .flat_map(|idea| machine::plans(world, *idea).into_iter().map(move |place| (*idea, place)));
+    let mut plans: Vec<(Idea, Vec<PartSpec>)> = Vec::new();
+    for (idea, place) in grand.chain(plain).chain(whole) {
         // Styles differ on paper only while there are few bags.
-        if !place.is_empty() && !plans.contains(&place) {
-            plans.push(place);
+        if !place.is_empty() && plans.iter().all(|(_, known)| *known != place) {
+            plans.push((idea, place));
         }
     }
     plans

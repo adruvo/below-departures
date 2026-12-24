@@ -34,7 +34,7 @@ pub enum Slip {
     NotLast,
     /// Two of a kind in a row, so many percent of all.
     OutOfTurn,
-    /// The second push, or one more / it fell.
+    /// One push more than allowed / it fell.
     PushedAgain,
     Dropped,
     /// The hall drew so many percent of what it draws otherwise, and here the most.
@@ -52,13 +52,15 @@ pub enum Slip {
     /// It was never on a loop / left it after less than one round.
     NoLoop,
     HalfRound,
+    /// Never on a cart / so many fields at most.
     NoCart,
+    ShortRide,
     /// It stood for so many seconds.
     Stood,
 }
 
 impl Slip {
-    pub const ALL: [Slip; 26] = [
+    pub const ALL: [Slip; 27] = [
         Slip::NoGlass,
         Slip::OffGlass,
         Slip::Ran,
@@ -84,6 +86,7 @@ impl Slip {
         Slip::NoLoop,
         Slip::HalfRound,
         Slip::NoCart,
+        Slip::ShortRide,
         Slip::Stood,
     ];
 }

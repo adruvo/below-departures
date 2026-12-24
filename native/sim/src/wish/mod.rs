@@ -33,7 +33,7 @@ pub enum Wish {
     Window {},
     /// No bag is ever on a belt faster than the ordinary one, or on a cart.
     Walk {},
-    /// The last bag is in the plane so many seconds after the first.
+    /// The last bag of each plane is in so many seconds after the first.
     Together { seconds: u32 },
     /// Two flights have so many percent of their bags within so many seconds of each other.
     NeckAndNeck { percent: u32, seconds: u32 },
@@ -43,8 +43,8 @@ pub enum Wish {
     Prompt { seconds: u32 },
     /// Nothing else is loaded before so many percent of the bags of a kind are in.
     FirstIn { bag: BagKind, percent: u32 },
-    /// No bag is pushed more than once, and none drops.
-    KidGloves {},
+    /// No bag is pushed more often than this, and none drops.
+    KidGloves { pushes: u32 },
     /// The last so many percent loaded are of this kind.
     LastIn { bag: BagKind, percent: u32 },
     /// Between two times the hall draws no more than so many percent of what it draws otherwise.
@@ -57,14 +57,14 @@ pub enum Wish {
     Spread { percent: u32 },
     /// No bag comes down to the lower floor before its gate is open.
     Upstairs {},
-    /// Never on one belt with a bag of that contract.
+    /// Never on one belt with a bag of that contract. When it is its own, its two flights keep apart.
     Apart { contract: String },
     /// Every bag rides once around on a loop.
     Lap {},
     /// Two kinds take turns at the gate, with so many percent out of turn at most.
     Pairs { bags: [BagKind; 2], percent: u32 },
-    /// Every bag rides on a cart.
-    Ride {},
+    /// Every bag rides on a cart for so many fields without getting off.
+    Ride { fields: u32 },
     /// No bag stands longer than so many seconds at a time.
     NeverStill { seconds: u32 },
 }
@@ -143,16 +143,17 @@ impl Wish {
                 must(halls.into_iter().all(|hall| hall.cell.is_upstairs()), "it starts below");
             }
             Wish::Apart { contract: other } => {
+                let is_pair = *other == contract.id && contract.flights.len() == 2;
                 let is_other = *other != contract.id && content.contract(other).is_some();
-                must(is_other, "nobody to stay away from");
+                must(is_other || is_pair, "nobody to stay away from");
             }
             Wish::Walk {}
             | Wish::Together { .. }
             | Wish::Prompt { .. }
-            | Wish::KidGloves {}
+            | Wish::KidGloves { .. }
             | Wish::Thrifty { .. }
             | Wish::Lap {}
-            | Wish::Ride {}
+            | Wish::Ride { .. }
             | Wish::NeverStill { .. } => {}
         }
         problems

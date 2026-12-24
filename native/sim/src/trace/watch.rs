@@ -9,7 +9,7 @@ use crate::flow::Flow;
 use crate::grid::Cell;
 use crate::heat::SAMPLE_TICKS;
 use crate::layout::Layout;
-use crate::line::{LineEnd, LineId, NO_LINE};
+use crate::line::{LaneRef, LineEnd, LineId, NO_LINE};
 use crate::network::Network;
 use crate::part::{OUT_FRONT, PartId, PartKind, SLOTS};
 use crate::report::Report;
@@ -49,7 +49,10 @@ impl Witness<'_> {
             let is_new = trace.enter(line.key(), line.speed > SPEED_BELT, now);
             let is_gate = |part: PartId| self.layout.part(part).spec.kind == PartKind::Chute;
             let ends_there = matches!(line.end, LineEnd::Node(part) if is_gate(part));
-            if is_new && !start.kind.is_fixed() && !ends_there {
+            // From a reader straight into an arm there is no belt that could carry too much.
+            let is_belt = |lane: &LaneRef| self.layout.part(lane.part).spec.kind.is_belt();
+            let has_belt = line.lanes.iter().any(is_belt);
+            if is_new && has_belt && !start.kind.is_fixed() && !ends_there {
                 self.wishes.carry(line.key(), bag, self.flights);
             }
         }
@@ -126,9 +129,13 @@ impl Flow<'_> {
 
     /// A bag got into a cart.
     pub(crate) fn saw_cart(&mut self, bag: BagId, part: PartId) {
-        let mark = Mark { cell: self.layout.part(part).spec.cell, at: self.flights.now };
+        let spec = &self.layout.part(part).spec;
+        let mark = Mark { cell: spec.cell, at: self.flights.now };
+        let there = spec.partner().unwrap_or(spec.cell);
+        let fields = spec.cell.x.abs_diff(there.x) + spec.cell.y.abs_diff(there.y);
         if let Some(trace) = &mut self.bags.get_mut(bag).trace {
             trace.ride.get_or_insert(mark);
+            trace.longest_ride = trace.longest_ride.max(Some(fields.into()));
         }
     }
 

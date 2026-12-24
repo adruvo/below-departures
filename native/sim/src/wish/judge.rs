@@ -35,7 +35,7 @@ pub(super) fn state(wish: &Wish, bag: &Bag, trace: &Trace, open: u32, now: u32) 
     match wish {
         Wish::Window {} => done(trace.window.is_some()),
         Wish::Lap {} => done(trace.lap.is_some()),
-        Wish::Ride {} => done(trace.ride.is_some()),
+        Wish::Ride { fields } => done(trace.longest_ride >= Some(*fields)),
         Wish::Nap { seconds: least, .. } => {
             done(trace.warmest.is_some_and(|rest| rest.ticks() >= seconds(*least)))
         }
@@ -44,8 +44,8 @@ pub(super) fn state(wish: &Wish, bag: &Bag, trace: &Trace, open: u32, now: u32) 
             let rode = trace.ride.map(|mark| Breach::new(Slip::Carted, mark.cell, mark.at));
             broken(ran.into_iter().chain(rode).min_by_key(Breach::order))
         }
-        Wish::KidGloves {} => {
-            let again = trace.pushed.get(1);
+        Wish::KidGloves { pushes } => {
+            let again = trace.pushed.get(*pushes as usize);
             let again = again.map(|mark| Breach::new(Slip::PushedAgain, mark.cell, mark.at));
             let fell = trace.dropped.map(|mark| Breach::new(Slip::Dropped, mark.cell, mark.at));
             broken(again.into_iter().chain(fell).min_by_key(Breach::order))
@@ -76,7 +76,10 @@ pub(super) fn missing(wish: &Wish, bag: &Bag, trace: &Trace, at: Boarding) -> Op
     let here = |slip: Slip| Breach::new(slip, at.gate, at.now);
     let breach = match wish {
         Wish::Window {} => here(if at.has_glass { Slip::OffGlass } else { Slip::NoGlass }),
-        Wish::Ride {} => here(Slip::NoCart),
+        Wish::Ride { .. } => match trace.longest_ride {
+            Some(fields) => here(Slip::ShortRide).count(fields),
+            None => here(Slip::NoCart),
+        },
         Wish::Lap {} => match trace.aboard {
             Some(mark) => Breach { cell: mark.cell, ..here(Slip::HalfRound) },
             None => here(Slip::NoLoop),

@@ -69,6 +69,9 @@ pub struct Trace {
     /// The first cart it rode on.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ride: Option<Mark>,
+    /// The longest one, in fields from station to station.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub longest_ride: Option<u32>,
     /// Every push of an arm.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub pushed: Vec<Mark>,

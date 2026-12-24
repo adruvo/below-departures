@@ -189,7 +189,7 @@ fn from_desk_to_wing() {
 
 #[test]
 fn kid_gloves() {
-    let content = wished(Wish::KidGloves {});
+    let content = wished(Wish::KidGloves { pushes: 1 });
     let ph = to_flight(&content, "PH");
     let pushed = |times: i16| {
         let ph = ph.clone();
@@ -210,6 +210,8 @@ fn kid_gloves() {
     assert_eq!(judge(content.clone(), pushed(1)), (Outcome::Kept, None));
     let twice = judge(content, pushed(2));
     assert_eq!(twice, (Outcome::Broken, Some((Slip::PushedAgain, cell(4, 8), 0))));
+    let never = judge(wished(Wish::KidGloves { pushes: 0 }), pushed(1));
+    assert_eq!(never, (Outcome::Broken, Some((Slip::PushedAgain, cell(4, 5), 0))));
 }
 
 #[test]
@@ -406,6 +408,14 @@ fn not_with_them() {
         direct(Belt)(table);
         table.belts(Belt, &[(1, 12), (16, 12), (16, 1)]);
     };
+    assert_eq!(judge(apart.clone(), two_belts), (Outcome::Kept, None));
+    // Two planes of one airline that are not on speaking terms.
+    let own = apart.airport.contracts[0].id.clone();
+    apart.airport.contracts.truncate(1);
+    apart.airport.signed.truncate(1);
+    apart.airport.contracts[0].flights.push("GG".into());
+    apart.airport.contracts[0].wish = Some(Wish::Apart { contract: own });
+    assert_eq!(mistakes(&apart), Vec::<String>::new());
     assert_eq!(judge(apart, two_belts), (Outcome::Kept, None));
 }
 
@@ -482,7 +492,7 @@ fn never_still() {
 
 #[test]
 fn a_ride_on_the_cart() {
-    let content = wished(Wish::Ride {});
+    let content = wished(Wish::Ride { fields: 12 });
     let by_cart = |table: &mut Table| {
         table.belts(Belt, &[(1, 5), (1, 9), (2, 9)]);
         let partner = |cell: Cell| Config::Partner(cell);
@@ -494,6 +504,8 @@ fn a_ride_on_the_cart() {
     };
     assert_eq!(judge(content.clone(), by_cart), (Outcome::Kept, None));
     assert_eq!(judge(content, direct(Belt)).1, Some((Slip::NoCart, cell(8, 0), 0)));
+    let longer = wished(Wish::Ride { fields: 13 });
+    assert_eq!(judge(longer, by_cart).1, Some((Slip::ShortRide, cell(8, 0), 12)));
 }
 
 #[test]
@@ -587,7 +599,11 @@ fn a_save_in_the_middle_of_the_day_knows_every_record() {
 
 #[test]
 fn a_wish_nobody_could_fulfil_is_a_mistake_in_the_data() {
-    let check = |wish: Wish| mistakes(&wished(wish)).len();
+    let check = |wish: Wish| {
+        let mut content = wished(wish);
+        content.airport.glass.clear();
+        mistakes(&content).len()
+    };
     assert_eq!(check(Wish::Walk {}), 0);
     let impossible = [
         Wish::Window {},

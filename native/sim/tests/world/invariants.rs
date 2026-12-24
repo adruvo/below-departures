@@ -203,7 +203,7 @@ fn wish() -> impl Strategy<Value = Wish> {
         Wish::NeckAndNeck { percent: 50, seconds: 5 },
         Wish::Prompt { seconds: 30 },
         Wish::FirstIn { bag, percent: 90 },
-        Wish::KidGloves {},
+        Wish::KidGloves { pushes: 1 },
         Wish::LastIn { bag, percent: 10 },
         Wish::Silence { from: 20, to: 40, percent: 10 },
         Wish::Thrifty { most: 20 },
@@ -211,7 +211,7 @@ fn wish() -> impl Strategy<Value = Wish> {
         Wish::Spread { percent: 60 },
         Wish::Lap {},
         Wish::Pairs { bags: [BagKind::Trolley, bag], percent: 5 },
-        Wish::Ride {},
+        Wish::Ride { fields: 8 },
         Wish::NeverStill { seconds: 5 },
     ])
 }

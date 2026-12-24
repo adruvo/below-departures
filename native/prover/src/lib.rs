@@ -5,6 +5,7 @@
 //! - [`comb`], [`screened`] and [`grand`] draw its floor plans.
 //! - [`machine`] puts whole machines together from one idea each, out of a [`yard`] behind every
 //!   check-in hall and a way to the gates.
+//! - [`wished`] learns machines for what airlines wish beyond their percent.
 //! - [`copy`] carries the machine of one airport to the next.
 //! - [`orders`] reads what a player does out of a text.
 //! - [`picture`] writes a floor plan as text.
@@ -20,6 +21,7 @@ pub mod orders;
 pub mod picture;
 pub mod screened;
 pub mod stress;
+pub mod wished;
 pub mod yard;
 
 #[cfg(test)]
