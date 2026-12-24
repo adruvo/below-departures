@@ -14,6 +14,7 @@ func before_test() -> void:
 	Settings.set_language("en")
 	Settings.set_reduced_motion(true)
 	Save.use_path(dir.path_join("save.json"))
+	Save.store.delete_all()
 	Save.data = SaveMigrations.defaults()
 	InputHints.set_device(InputGlyphs.Device.KEYBOARD)
 
@@ -173,3 +174,32 @@ func test_the_game_asks_before_it_opens_a_hall_without_a_way() -> void:
 	assert_array(worries).is_not_empty()
 	check.wave_through(worries)
 	assert_array(check.worries(game.airport)).is_empty()
+
+
+func test_an_airport_nobody_can_read_is_asked_about_and_left_alone() -> void:
+	Career.keep(Airport.open("puddleton", 4))
+	Save.save_game()
+	Save.finish()
+	var path: String = Save.store.worlds.path_of(WorldFiles.name_of(0, "puddleton"))
+	FileAccess.open(path, FileAccess.WRITE).store_string("half a fi")
+	var game: Game = await _open()
+	assert_object(game.airport).is_null()
+	assert_object(game.find_child("ConfirmDialog", true, false)).is_not_null()
+	await _runner.simulate_frames(10)
+	assert_str(FileAccess.get_file_as_string(path)).is_equal("half a fi")
+
+
+func test_a_bug_in_the_rules_stops_the_game_and_the_last_save_stays() -> void:
+	var game: Game = await _open_veteran()
+	await _open_day(game)
+	Save.finish()
+	var path: String = Save.store.worlds.path_of(WorldFiles.name_of(0, "puddleton"))
+	var before: String = FileAccess.get_file_as_string(path)
+	assert_str(before).is_not_empty()
+	game.airport.sim.break_down()
+	await _runner.simulate_frames(20, 20)
+	assert_bool(get_tree().paused).is_true()
+	assert_object(game.find_child("ConfirmDialog", true, false)).is_not_null()
+	game.store()
+	Save.finish()
+	assert_str(FileAccess.get_file_as_string(path)).is_equal(before)

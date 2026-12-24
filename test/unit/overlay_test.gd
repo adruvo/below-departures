@@ -102,12 +102,12 @@ func test_a_walker_follows_its_way() -> void:
 
 
 func test_land_for_sale_becomes_own_land() -> void:
-	assert_int(_airport.own_land().size()).is_equal(1)
-	assert_int(_airport.parcel_for_sale(Vector2i(30, 5))).is_equal(1)
-	assert_int(_airport.parcel_for_sale(Vector2i(5, 5))).is_equal(-1)
+	assert_int(Land.owned(_airport).size()).is_equal(1)
+	assert_int(Land.for_sale(_airport, Vector2i(30, 5))).is_equal(1)
+	assert_int(Land.for_sale(_airport, Vector2i(5, 5))).is_equal(-1)
 	assert_str(_airport.order({"do": "buy_parcel", "parcel": 1})).is_empty()
-	assert_int(_airport.own_land().size()).is_equal(2)
-	assert_int(_airport.parcel_for_sale(Vector2i(30, 5))).is_equal(-1)
+	assert_int(Land.owned(_airport).size()).is_equal(2)
+	assert_int(Land.for_sale(_airport, Vector2i(30, 5))).is_equal(-1)
 
 
 func _diverter(y: int, rule: Dictionary) -> Dictionary:

@@ -49,6 +49,17 @@ func test_a_flight_checks_in_boards_and_goes() -> void:
 	assert_str(_row(0).status_text()).starts_with(tr("FLIGHT_CLOSING").to_upper())
 
 
+## A new line costs a millisecond, and Meridian has more than sixty.
+func test_a_new_day_keeps_the_lines_and_says_the_new_time() -> void:
+	var line: FlightRow = _row(0)
+	assert_str(_airport.order({"do": "open_day"})).is_empty()
+	_airport.run(12 * 20)
+	_board.rebuild()
+	assert_object(_row(0)).is_same(line)
+	assert_str(line.status_text()).is_equal(tr("FLIGHT_CHECKIN").to_upper())
+	assert_int(_board.find_children("*", "FlightRow", true, false).size()).is_equal(2)
+
+
 func test_the_head_folds_the_board() -> void:
 	assert_bool(_board.is_folded()).is_false()
 	_board.fold_button().pressed.emit()

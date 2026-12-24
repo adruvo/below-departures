@@ -42,6 +42,16 @@ func test_achievements_survive_a_restart() -> void:
 	assert_bool(_backend(_path).is_achievement_unlocked("OTHER")).is_false()
 
 
+func test_what_a_moment_earned_is_written_in_the_next_frame() -> void:
+	var backend: NullBackend = _backend(_path)
+	backend.unlock_achievement("ACH_A")
+	backend.unlock_achievement("ACH_B")
+	assert_bool(_backend(_path).is_achievement_unlocked("ACH_A")).is_false()
+	backend.tick()
+	assert_bool(_backend(_path).is_achievement_unlocked("ACH_A")).is_true()
+	assert_bool(_backend(_path).is_achievement_unlocked("ACH_B")).is_true()
+
+
 func test_broken_file_starts_empty() -> void:
 	var file: FileAccess = FileAccess.open(_path, FileAccess.WRITE)
 	file.store_string("[1, 2")

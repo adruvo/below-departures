@@ -71,6 +71,7 @@ pub(crate) fn load(content: Arc<Content>, save: OldSave) -> Result<World, LoadEr
         .into_iter()
         .map(|OldSigned { contract, met, stamped }| Signed { contract, met, stamped, missed: 0 })
         .collect();
+    books.forget_unknown(&world.content);
     world.assemble_all();
     world.prepare_day();
     Ok(world)

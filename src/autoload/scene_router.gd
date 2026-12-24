@@ -71,6 +71,7 @@ func toast_text() -> String:
 func quit_game() -> void:
 	Settings.save()
 	Save.save_game()
+	Save.finish()
 	Platform.backend.shutdown()
 	await Audio.hush()
 	get_tree().quit()

@@ -3,6 +3,7 @@
 
 use std::collections::BTreeMap;
 use std::convert::Infallible;
+use std::fmt;
 use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
@@ -88,7 +89,22 @@ pub enum LoadError {
     WrongAirport,
     /// The file contradicts itself or the game data.
     Damaged(&'static str),
+    /// It could be built, but a bag is doubled, lost or inside another one.
+    Uncounted(String),
     Unreadable(String),
+}
+
+impl fmt::Display for LoadError {
+    /// One word for the game, and in brackets what a report needs.
+    fn fmt(&self, out: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            LoadError::TooNew(version) => write!(out, "too_new (version {version})"),
+            LoadError::WrongAirport => write!(out, "wrong_airport"),
+            LoadError::Damaged(what) => write!(out, "damaged ({what})"),
+            LoadError::Uncounted(what) => write!(out, "damaged ({what})"),
+            LoadError::Unreadable(what) => write!(out, "unreadable ({what})"),
+        }
+    }
 }
 
 impl World {
@@ -192,17 +208,16 @@ impl World {
         if content.airport.id != save.airport {
             return Err(LoadError::WrongAirport);
         }
+        save.check(&content)?;
         let mut world = Self::bare(content, save.seed);
         world.clock = save.clock;
         world.time = save.time;
         world.books = save.books;
+        world.books.forget_unknown(&world.content);
         world.log = save.log;
         world.trouble = save.trouble;
         world.failing = save.failing;
         world.fuse = save.fuse;
-        if save.parcels.len() != world.layout.owned_parcels().len() {
-            return Err(LoadError::Damaged("parcels"));
-        }
         for (id, owned) in save.parcels.iter().enumerate() {
             if *owned {
                 world.layout.own_parcel(id);
@@ -226,9 +241,6 @@ impl World {
             });
             *tray.ok_or(LoadError::Damaged("trays"))? = Some(bag);
         }
-        if save.queues.len() != world.queues.len() {
-            return Err(LoadError::Damaged("queues"));
-        }
         for (queue, saved) in world.queues.iter_mut().zip(save.queues) {
             for bag in saved {
                 queue.push_back(places.take(bag)?);
@@ -244,6 +256,7 @@ impl World {
         for (index, bags) in save.passes {
             *world.heat.passes.get_mut(index).ok_or(LoadError::Damaged("passes"))? = bags;
         }
+        world.audit().map_err(LoadError::Uncounted)?;
         Ok(world)
     }
 

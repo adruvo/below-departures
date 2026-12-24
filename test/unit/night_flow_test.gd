@@ -32,7 +32,7 @@ func test_the_goal_is_celebrated_once_whatever_was_saved_meanwhile() -> void:
 			break
 	assert_bool(_report_says("goal_is_new")).is_true()
 	# Saved by the clock while the report is still open.
-	SaveProfile.store_world(Save.data, _airport.id, "", 11, true, [0, 0, 0])
+	SaveProfile.store_airport(Save.data, _airport.id, 11, true, [0, 0, 0])
 	assert_bool(_opens_the_goal()).is_true()
 	_play_a_day()
 	assert_bool(_report_says("goal_is_new")).is_false()
@@ -107,8 +107,8 @@ func test_the_demo_ends_with_its_last_page() -> void:
 
 
 func test_the_campaign_ends_once_with_all_that_was_carried() -> void:
-	SaveProfile.store_world(Save.data, "puddleton", "", 12, true, [3, 2, 1], true, 9500)
-	SaveProfile.store_world(Save.data, "meridian", "", 20, true, [1, 1, 1], true, 180000)
+	SaveProfile.store_airport(Save.data, "puddleton", 12, true, [3, 2, 1], true, 9500)
+	SaveProfile.store_airport(Save.data, "meridian", 20, true, [1, 1, 1], true, 180000)
 	Settings.set_reduced_motion(true)
 	var page: EndingScreen = auto_free(EndingScreen.create())
 	add_child(page)

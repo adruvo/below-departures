@@ -154,8 +154,9 @@ func test_reset_to_defaults() -> void:
 
 
 func test_save_autoload_round_trip() -> void:
-	SaveProfile.store_world(Save.data, "puddleton", "text", 5, false, [0, 0, 0])
-	assert_int(Save.save_game()).is_equal(OK)
+	SaveProfile.store_airport(Save.data, "puddleton", 5, false, [0, 0, 0])
+	Save.save_game()
+	assert_bool(Save.finish()).is_true()
 	Save.data = {}
 	Save.load_game()
 	assert_int(SaveProfile.day(Save.data, "puddleton")).is_equal(5)

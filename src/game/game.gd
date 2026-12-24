@@ -4,35 +4,45 @@ extends Node3D
 ## the rules are in the simulation.
 
 const AUTOSAVE_SECONDS: float = 45.0
+const VIEW: PackedScene = preload("res://src/game/view/airport_view.tscn")
 
 var airport: Airport
 var tool: BuildTool
+var view: AirportView
 
-var _hud: Hud = Hud.new()
-var _input: BuildInput = BuildInput.new()
-var _onboarding: Onboarding = Onboarding.new()
-var _night: NightFlow = NightFlow.new()
-var _improvement: Improvement = Improvement.new()
+var _hud: Hud
+var _input: BuildInput
+var _onboarding: Onboarding
+var _night: NightFlow
+var _improvement: Improvement
 var _opening: OpeningCheck = OpeningCheck.new()
 var _feats: Feats = Feats.new()
 var _until_save: float = AUTOSAVE_SECONDS
 var _is_closing: bool = false
 
-@onready var view: AirportView = $View
 @onready var _layer: CanvasLayer = $Layer
 
 
 func _ready() -> void:
 	airport = Session.open()
+	if airport == null:
+		_stand_still()
+		Rescue.ask_about_lost_airport(_layer)
+		return
+	view = VIEW.instantiate()
+	add_child(view)
 	view.set_up(airport)
 	tool = BuildTool.new(airport)
 	var build_view: BuildView = BuildView.new()
 	add_child(build_view)
 	build_view.set_up(tool, view)
+	_hud = Hud.new()
 	_layer.add_child(_hud)
 	_hud.set_up(airport, tool, view.overlay)
+	_input = BuildInput.new()
 	add_child(_input)
 	_input.set_up(tool, view)
+	_night = NightFlow.new()
 	add_child(_night)
 	_night.set_up(airport, _hud, _layer)
 	_night.finished.connect(_on_night_ready)
@@ -40,8 +50,10 @@ func _ready() -> void:
 	_night.next_airport_pressed.connect(_on_next_airport)
 	_night.day_again_pressed.connect(_on_day_again)
 	_night.menu_pressed.connect(SceneRouter.go_to_menu)
+	_onboarding = Onboarding.new()
 	add_child(_onboarding)
 	_onboarding.set_up(view, _hud, tool)
+	_improvement = Improvement.new()
 	add_child(_improvement)
 	_improvement.set_up(view, _hud.hint)
 	var sound: FlowSound = FlowSound.new()
@@ -49,6 +61,7 @@ func _ready() -> void:
 	sound.set_up(view)
 	_connect_hud()
 	airport.happened.connect(_on_event)
+	airport.broke_down.connect(_on_broke_down)
 	_feats.earned.connect(Platform.backend.unlock_achievement)
 	_feats.set_up(airport)
 	airport.books_changed.connect(_hud.refresh)
@@ -61,7 +74,7 @@ func _ready() -> void:
 			Events.toast_requested.emit("TOAST_NO_SIDE")
 	)
 	tool.copied.connect(_hud.blueprints.offer)
-	tool.land_pressed.connect(_on_land_pressed)
+	tool.land_pressed.connect(LandSale.ask.bind(airport, _hud, _layer, view.refresh_land))
 	_hud.refresh()
 	Platform.backend.set_rich_presence("steam_display", "#Playing_" + airport.id)
 	if _onboarding.is_leading():
@@ -69,7 +82,7 @@ func _ready() -> void:
 	if Edition.is_over(airport):
 		_night.open_demo_end.call_deferred()
 	else:
-		_unpack.call_deferred()
+		Unpacking.offer.call_deferred(airport, _hud, _layer, _on_unpacked)
 
 
 func _process(delta: float) -> void:
@@ -162,17 +175,30 @@ func _begin_day() -> void:
 		return
 	view.pace.paused = false
 	_improvement.put_away()
-	_hud.board.rebuild()
-	store()
+	view.errands.add(_hud.board.rebuild)
+	store(true)
 
 
 ## Writes the airport into the save.
-func store() -> void:
+func store(is_morning: bool = false) -> void:
 	_until_save = AUTOSAVE_SECONDS
 	if _is_closing:
 		return
-	Session.keep(airport)
+	Session.keep(airport, is_morning)
 	Save.save_game()
+
+
+## Nothing of an airport that is not there, or can go no further, may move or be ordered.
+func _stand_still() -> void:
+	_is_closing = true
+	set_process(false)
+	set_process_unhandled_input(false)
+
+
+func _on_broke_down() -> void:
+	_stand_still()
+	get_tree().paused = true
+	Rescue.tell_about_bug(airport, _hud, _layer)
 
 
 func _connect_hud() -> void:
@@ -208,42 +234,16 @@ func _on_day_ended() -> void:
 	view.pace.level = 0
 	tool.put_away()
 	_hud.refresh()
-	_night.begin.call_deferred()
+	view.errands.add(_night.begin)
 
 
 func _on_night_ready() -> void:
-	_hud.board.rebuild()
+	view.errands.add(_hud.board.rebuild)
 	_hud.refresh()
 	view.refresh_land()
 	_improvement.show_place()
 	store()
-	_offer_help()
-
-
-## Nobody has to give up an airport because the till is empty.
-func _offer_help() -> void:
-	var help: int = airport.sim.help_offered()
-	var report: Dictionary = Fields.group(airport.sim.books(), "report")
-	var is_working: bool = Fields.whole(report, "delivered") * 2 >= Fields.whole(report, "planned")
-	if help == 0 or is_working:
-		return
-	var text: String = tr("HELP_TEXT").format({"money": Ui.money(help)}) + _worth_selling()
-	var dialog: ConfirmDialog = ConfirmDialog.create("HELP_TITLE", text, "HELP_TAKE", "HELP_LATER")
-	UiOverlay.open(_hud, dialog, _layer)
-	dialog.finished.connect(
-		func(is_taken: bool) -> void:
-			if is_taken and airport.order({"do": "ask_for_help"}).is_empty():
-				Audio.play(&"stamp")
-				store()
-	)
-
-
-## What stands in the hall may be worth more than the town can lend.
-func _worth_selling() -> String:
-	var best: Dictionary = PartCatalog.dearest(airport)
-	if best.is_empty():
-		return ""
-	return "\n\n" + tr("HELP_SELL").format(best)
+	TillHelp.offer(airport, _hud, _layer, store)
 
 
 func _on_day_again(with_machine: bool) -> void:
@@ -281,28 +281,6 @@ func _on_refused(_problem: String) -> void:
 	Audio.play(&"ui_error")
 
 
-func _on_land_pressed(parcel: int) -> void:
-	var definition: Dictionary = Fields.list(airport.map, "parcels")[parcel]
-	var text: String = tr("LAND_TEXT").format({"cost": Ui.money(Fields.whole(definition, "cost"))})
-	var dialog: ConfirmDialog = ConfirmDialog.create("LAND_TITLE", text, "LAND_BUY")
-	UiOverlay.open(_hud, dialog, _layer)
-	dialog.finished.connect(
-		func(confirmed: bool) -> void:
-			if confirmed:
-				_buy_land(parcel)
-	)
-
-
-func _buy_land(parcel: int) -> void:
-	var problem: String = airport.order({"do": "buy_parcel", "parcel": parcel})
-	if problem.is_empty():
-		view.refresh_land()
-		Audio.play(&"stamp")
-	else:
-		Audio.play(&"ui_error")
-		Events.toast_requested.emit("ERROR_" + problem.to_upper())
-
-
 func _on_contracts() -> void:
 	if _night.can_sign() or _night.can_unlock():
 		_night.open_contracts()
@@ -325,20 +303,7 @@ func _on_work_built() -> void:
 	store()
 
 
-## A new airport starts with what the engineer brings along from the last one.
-func _unpack() -> void:
-	if not Session.is_career():
-		return
-	var last: Airport = Career.before(airport)
-	if last == null or not PackingScreen.has_choice(airport, last):
-		return
-	var packing: PackingScreen = PackingScreen.create(airport, last)
-	packing.done.connect(_on_unpacked.bind(last))
-	UiOverlay.open(_hud, packing, _layer)
-
-
-func _on_unpacked(last: Airport) -> void:
-	Career.keep(last)
+func _on_unpacked() -> void:
 	view.refresh_land()
 	_on_work_built()
 

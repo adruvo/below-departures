@@ -25,7 +25,7 @@ func test_a_late_report_fits_and_names_new_contracts_first() -> void:
 	var screen: ReportScreen = ReportScreen.create(airport)
 	add_child(screen)
 	auto_free(screen)
-	for frame: int in 4:
+	for frame: int in 8:
 		await get_tree().process_frame
 	var button: Button = screen.find_children("*", "Button", true, false)[-1]
 	var room: Rect2 = screen.get_viewport_rect()
@@ -65,6 +65,9 @@ func test_an_airline_warns_before_it_leaves() -> void:
 	var screen: ReportScreen = ReportScreen.create(airport)
 	add_child(screen)
 	auto_free(screen)
+	# The page is filled step by step.
+	for step: Callable in screen._steps():
+		await get_tree().process_frame
 	var labels: Array[String] = []
 	for node: Node in screen.find_children("*", "Label", true, false):
 		labels.append((node as Label).text)

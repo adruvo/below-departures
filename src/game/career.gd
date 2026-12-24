@@ -3,16 +3,16 @@ extends RefCounted
 ## The airports of a career in the save: which one is played, and how one is written back.
 
 
-## The airport "Continue" leads to. One that this version cannot read starts again.
-static func open_current() -> Airport:
+## The airport "Continue" leads to.
+static func current_id() -> String:
 	var id: String = SaveProfile.current(Save.data)
-	if not Edition.airports().has(id):
-		id = GameConfig.AIRPORTS[0]
-	var opened: Airport = Airport.open(id, randi(), SaveProfile.world(Save.data, id))
-	if opened == null:
-		Events.toast_requested.emit("TOAST_AIRPORT_RESET")
-		opened = Airport.open(id, randi())
-	return opened
+	return id if Edition.airports().has(id) else GameConfig.AIRPORTS[0]
+
+
+## Opens the airport "Continue" leads to. Null when it was played and no text of it can be read:
+## `Airport.refusal` says why, and nothing is changed until the player has decided.
+static func open_current() -> Airport:
+	return _open(current_id())
 
 
 ## The last finished airport before `airport`, as it was left, or null when there is none to come
@@ -21,20 +21,56 @@ static func before(airport: Airport) -> Airport:
 	for index: int in range(GameConfig.AIRPORTS.find(airport.id) - 1, -1, -1):
 		var id: String = GameConfig.AIRPORTS[index]
 		if SaveProfile.is_finished(Save.data, id):
-			return Airport.open(id, 0, SaveProfile.world(Save.data, id))
+			return _open(id)
 	return null
 
 
+## A fresh start at an airport that cannot be read. The old text is only put aside, and what was
+## reached there stays reached.
+static func start_again(id: String) -> void:
+	Save.put_world_aside(_file_of(id))
+	keep(Airport.open(id, randi()))
+	Save.save_game()
+
+
 ## Puts the state of an airport into the save and makes it the one that is played.
-static func keep(airport: Airport) -> void:
+static func keep(airport: Airport, is_morning: bool = false) -> void:
 	var books: Dictionary = airport.sim.books()
-	SaveProfile.store_world(
+	Save.keep_world(_file_of(airport.id), airport.sim, is_morning)
+	SaveProfile.store_airport(
 		Save.data,
 		airport.id,
-		airport.sim.save_text(),
 		Fields.whole(books, "day"),
 		Fields.flag(books, "finished"),
 		Fields.list(books, "medals"),
 		airport.sim.has_star(),
 		Fields.whole(books, "carried")
 	)
+
+
+static func _file_of(id: String) -> String:
+	return WorldFiles.name_of(SaveProfile.slot(Save.data), id)
+
+
+static func _open(id: String) -> Airport:
+	if not SaveProfile.has_begun(Save.data, id):
+		return Airport.open(id, randi())
+	return open_first(_file_of(id), func(text: String) -> Airport: return Airport.open(id, 0, text))
+
+
+## Opens the newest text of an airport that can be read. One of a newer version of the game is not
+## passed over for an older one: it waits for the update.
+static func open_first(world: String, open: Callable) -> Airport:
+	var texts: PackedStringArray = Save.texts_of(world)
+	Airport.refusal = "missing"
+	for index: int in texts.size():
+		var airport: Airport = open.call(texts[index])
+		if airport != null:
+			if index > 0:
+				Save.put_world_aside(world)
+				Events.toast_requested.emit("TOAST_SAVE_RECOVERED")
+			return airport
+		push_warning("Airport %s cannot be opened: %s" % [world, Airport.refusal])
+		if Airport.is_from_newer_game():
+			break
+	return null

@@ -66,8 +66,8 @@ func test_a_save_of_another_version_is_refused() -> void:
 
 func test_places_and_names() -> void:
 	var airport: Airport = _airport()
-	assert_int(airport.parcel_for_sale(Vector2i(30, 3))).is_equal(1)
-	assert_int(airport.parcel_for_sale(Vector2i(3, 3))).is_equal(-1)
+	assert_int(Land.for_sale(airport, Vector2i(30, 3))).is_equal(1)
+	assert_int(Land.for_sale(airport, Vector2i(3, 3))).is_equal(-1)
 	assert_int(airport.flight_index("GG")).is_equal(1)
 	assert_int(airport.flight_index("nope")).is_equal(-1)
 	assert_int(airport.stand_count()).is_equal(5)

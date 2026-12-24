@@ -1,39 +1,109 @@
 extends Node
-## Holds the loaded save data for the whole run. All file handling is in SaveStore.
+## Holds the profile of the player for the whole run and hands everything that is to be kept to the
+## `Scribe`, who writes it beside the game. What the files are is in SaveStore and WorldFiles.
 
 const DEFAULT_PATH: String = "user://save.json"
 
 var data: Dictionary = SaveMigrations.defaults()
 var store: SaveStore = SaveStore.new(DEFAULT_PATH)
 
+var _scribe: Scribe = Scribe.new()
+
 
 func _ready() -> void:
 	load_game()
 
 
+func _process(_delta: float) -> void:
+	if _scribe.is_done():
+		set_process(false)
+		_tell_problems()
+
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		save_game()
+		finish()
 
 
 ## Switches the save file (tests use a throwaway path) and reloads from it.
 func use_path(file_path: String) -> void:
+	finish()
 	store = SaveStore.new(file_path)
 	load_game()
 
 
 func load_game() -> void:
 	data = store.load_data()
+	_unpack_worlds()
 	match store.last_status:
-		SaveStore.Status.RECOVERED_FROM_BACKUP:
+		SaveStore.Status.RECOVERED_FROM_BACKUP, SaveStore.Status.REBUILT:
 			Events.toast_requested.emit.call_deferred("TOAST_SAVE_RECOVERED")
-		SaveStore.Status.RESET_CORRUPT, SaveStore.Status.RESET_NEWER_VERSION:
+		SaveStore.Status.RESET_CORRUPT:
 			Events.toast_requested.emit.call_deferred("TOAST_SAVE_RESET")
+		SaveStore.Status.RESET_NEWER_VERSION:
+			Events.toast_requested.emit.call_deferred("TOAST_SAVE_NEWER")
 
 
-func save_game() -> Error:
-	var error: Error = store.save_data(data)
-	if error != OK:
-		push_error("Save failed: %s" % error_string(error))
+## Writes the profile.
+func save_game() -> void:
+	_scribe.write(_on_disk(store.path), SaveStore.text_of(data))
+	set_process(true)
+
+
+## Writes an airport as it is now. Of the morning a second copy is kept.
+func keep_world(world: String, sim: SimWorld, is_morning: bool = false) -> void:
+	var paths: PackedStringArray = [_on_disk(store.worlds.path_of(world))]
+	if is_morning:
+		paths.append(_on_disk(store.worlds.morning_of(world)))
+	_scribe.write_world(paths, sim)
+	set_process(true)
+
+
+## What is kept of an airport, the newest text first.
+func texts_of(world: String) -> PackedStringArray:
+	finish()
+	return store.worlds.texts(world)
+
+
+func put_world_aside(world: String) -> void:
+	finish()
+	store.worlds.put_aside(world)
+
+
+## Throws the files of a career away.
+func clear_worlds(career: int) -> void:
+	finish()
+	store.worlds.clear(career)
+
+
+## Waits until everything is on the disk. True when nothing went wrong.
+func finish() -> bool:
+	_scribe.finish()
+	return _tell_problems()
+
+
+func _tell_problems() -> bool:
+	var problems: PackedStringArray = _scribe.problems()
+	for problem: String in problems:
+		push_error("Save failed: " + problem)
+	if not problems.is_empty():
 		Events.toast_requested.emit("TOAST_SAVE_FAILED")
-	return error
+	return problems.is_empty()
+
+
+## A profile of an older version still has its airports inside. It is only written without them
+## when each of them has its file.
+func _unpack_worlds() -> void:
+	if not data.has("worlds"):
+		return
+	var worlds: Dictionary = data["worlds"]
+	for world: String in worlds:
+		_scribe.write(_on_disk(store.worlds.path_of(world)), str(worlds[world]))
+	if finish():
+		data.erase("worlds")
+		save_game()
+
+
+func _on_disk(path: String) -> String:
+	return ProjectSettings.globalize_path(path)

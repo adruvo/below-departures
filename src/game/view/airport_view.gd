@@ -29,7 +29,6 @@ const START_FARTHEST: float = 90.0
 const SIDE_YAW: float = 64.0
 ## How fast one floor fades and the other comes up, in shares per second.
 const FLOOR_SPEED: float = 4.0
-## In the north of the terminal, over the cups.
 ## Microseconds a frame for the steps of a clock that runs ahead.
 const AHEAD_BUDGET: int = 9000
 ## A new picture of all bags is made in so many frames. From the steps of a beat to the moment it is
@@ -60,8 +59,12 @@ var board: HallBoardView = HallBoardView.new()
 var joy: CelebrationView = CelebrationView.new()
 var floating: FloatingSigns = FloatingSigns.new()
 var keepers: KeeperView = KeeperView.new()
+## What the start and the end of a day leave to the next pictures.
+var errands: Errands = Errands.new()
 
 var _window: Rect2 = Rect2()
+## What belonged to the player when the hall was furnished.
+var _land: Array[Rect2] = []
 var _rounds_left: int = 0
 var _lookout: Lookout
 var _floor_share: float = 0.0
@@ -106,10 +109,11 @@ func set_up(new_airport: Airport) -> void:
 	ground.set_up(airport, stage.look)
 	add_child(marks)
 	marks.set_up(stage.look)
-	marks.refresh(_is_own)
+	marks.refresh(Land.holds.bind(airport))
 	add_child(decor)
 	decor.set_up(airport, stage.look)
 	decor.furnish()
+	_land = Land.owned(airport)
 	signs.set_up(airport)
 	for layer: ViewLayer in _layers:
 		add_child(layer)
@@ -131,6 +135,7 @@ func set_up(new_airport: Airport) -> void:
 	keepers.set_up(airport.floors)
 	add_child(board)
 	board.set_up(airport, HallBoardView.AT)
+	add_child(errands)
 	add_child(joy)
 	joy.set_up(airport)
 	_lookout = Lookout.over(airport)
@@ -138,7 +143,7 @@ func set_up(new_airport: Airport) -> void:
 	add_child(overlay)
 	overlay.set_up(airport)
 	_light.set_up(airport, stage.look)
-	_light.light_land(_is_own)
+	_light.light_land(Land.holds.bind(airport))
 	rig.set_limits(airport.size)
 	look_at_machine()
 	rig.cut()
@@ -320,18 +325,14 @@ func _first_view(way: FirstWay) -> Rect2:
 ## The player bought land.
 func refresh_land() -> void:
 	ground.refresh_land()
-	marks.refresh(_is_own)
-	decor.furnish()
-	_light.light_land(_is_own)
+	marks.refresh(Land.holds.bind(airport))
+	_light.light_land(Land.holds.bind(airport))
 	for layer: ViewLayer in _layers:
 		layer.refresh_land()
-
-
-func _is_own(field: Vector2) -> bool:
-	for area: Rect2 in airport.own_land():
-		if area.has_point(field):
-			return true
-	return false
+	var land: Array[Rect2] = Land.owned(airport)
+	if land != _land:
+		_land = land
+		decor.furnish(true)
 
 
 func rebuild() -> void:
@@ -382,10 +383,10 @@ func _on_event(event: Dictionary) -> void:
 					joy.wave_off(Fields.whole(event, "stand"), Fields.whole(flight, "id"))
 		"day_started":
 			mishaps.clear()
-			rebuild()
+			errands.add(rebuild)
 		"day_ended":
-			decor.furnish()
-			rebuild()
+			errands.add(rebuild)
+			errands.add(decor.furnish.bind(true))
 
 
 func _on_setting_changed(key: StringName) -> void:
