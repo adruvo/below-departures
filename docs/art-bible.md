@@ -226,8 +226,9 @@ Owned by `src/game/view/day_light.gd`; one `WorldEnvironment` built in code, no 
 - No SSR. It took 0.65 ms of the card at 2560x1440 and changed the picture by one step of 255 on average, in the
   dense hall and at night from 14 tiles away (2026-12-24). Puddles and wet ground draw their own mirror of sky and lamps.
 - Fog: exponential, density 0, used only as height fog: height 3.4 (apron level 5.0 minus 1.6),
-  height density -0.14 times the fog share, fades in and out at 0.5 per second, sky affect 1.0, light
-  colour 333d57 at night to ccd6e0 by day. Fog lies upstairs, the pit stays clear.
+  height density -0.022 times the fog share, fades in and out at 0.5 per second, sky affect 1.0, light
+  colour 333d57 at night to a8b5c2 by day. Fog lies upstairs, the pit stays clear. It takes less than a
+  tenth of the colour of a plane: the apron is what the player sees in the upper third of every picture.
 - Pit lamps (`lamp_view.gd`, `pit_light.gdshaderinc`, decision 10): not engine lights. A lamp every
   8 tiles at height 3.5 on a short cord, a light cone 3.1 wide, pool and fill strengths per airport
   (night, noon), lamps over unbought land at 12%. Fittings show at dusk and at night, and only while the
@@ -264,8 +265,10 @@ enough and fade later. Floors (`floor_pattern.gdshaderinc`, pattern 0 to 3 per a
 
 ## VFX
 
-- Fog: `DayLight.show_fog` height fog plus `WeatherView` mist puffs (9 units, dbe3eb at 34%,
-  16 s life) drifting over the apron only, on fog days.
+- Fog: a day of fog is told by the country and by the ground, never by a veil over the planes. The land
+  or the sea around the airport goes under in banks (`fog_share` in `surround.gdshader`), three thin sheets
+  creep round the wheels up to 0.8 over the concrete (`fog` in `WeatherView.DRIFTS`), and the height fog
+  of `DayLight` is only a breath. Planes, their colours and the vehicles stay clear at 62 and 95 fields.
 - Weather (`weather_view.gd`): snow (0.14 flakes, 2.6 per field, 1.25 speed) at Alpine Halt, rain
   (0.018 x 0.62 streaks, bfd6e6 at 34%, speed 15) at Old Harbour City, only over the apron; speed
   follows the game pace up to 2x and stops when paused.
@@ -366,7 +369,8 @@ What the floor asks must be read on the first evening, before anything is built.
   the tails, which carry the colours of the airlines.
 - Nothing stands on a road or under the wings of a rolling plane: `ramp_timetable_test.gd` checks the scenery too.
 
-- The ground (`apron.gdshader`) stays darker than planes and vehicles: by day its middle brightness is at most .65, so
+- The ground (`apron.gdshader`) stays darker than planes and vehicles: by day its middle brightness, white
+  planes and all, is at most .63 on a clear day and .66 in fog (2026-12-24, Harbour .38, Meridian .54), so
   `slab_low` and `slab_high` of a look are chosen from pictures, not from the color card. Plates of 3 fields differ in
   age, a few were poured in halves. The road is patched asphalt with white lines and lies exactly where vehicles drive
   (`RampRoad` gives the shader its place). Rubber on the way to every stand, yellow for planes, red for keep out.

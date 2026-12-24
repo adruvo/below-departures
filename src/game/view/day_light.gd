@@ -13,7 +13,7 @@ const SUNSET: float = 20.3
 const HIGHEST: float = 58.0
 ## Fog lies upstairs, the machine below stays clear. How much
 ## denser it gets per unit of height, and how fast it comes.
-const FOG_DENSITY: float = -0.085
+const FOG_DENSITY: float = -0.022
 const FOG_SPEED: float = 0.5
 const MAST_ENERGY: float = 9.0
 ## How fast the lamps go out and on again.
@@ -233,6 +233,8 @@ func show_power(is_on: bool, delta: float) -> void:
 func _apply_fog() -> void:
 	_environment.fog_enabled = _fog > 0.0
 	_environment.fog_height_density = FOG_DENSITY * _fog
+	var event: float = clampf((_fog - _haze) / (1.0 - _haze), 0.0, 1.0)
+	RenderingServer.global_shader_parameter_set(&"fog_share", event)
 	_hour = -1.0
 
 
@@ -257,10 +259,10 @@ func show_hour(hour: float) -> void:
 	_sun.light_color = MOON.lerp(sunlight, day)
 	_sun.light_energy = (
 		lerpf(0.2, _look.number("strength", "light", 1.5), day)
-		* (1.0 - 0.45 * maxf(_fog - _haze, 0.0))
+		* (1.0 - 0.45 * clampf((_fog - _haze) / (1.0 - _haze), 0.0, 1.0))
 		* lerpf(DARK_SUN, 1.0, _power)
 	)
-	var mist: Color = Color(0.2, 0.24, 0.34).lerp(Color(0.8, 0.84, 0.88), day)
+	var mist: Color = Color(0.2, 0.24, 0.34).lerp(Color(0.66, 0.71, 0.76), day)
 	# Where fog is at home, the low sun shines through it.
 	_environment.fog_light_color = mist.lerp(
 		_look.color("low", "light"), dusk * minf(_haze * 3.0, 0.7)

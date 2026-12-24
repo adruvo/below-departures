@@ -78,7 +78,7 @@
     "lane_ink": 0.75, "lane_length": 8.0, "lane_letters": "efe2c4"
   },
   "land": {
-    "slab_low": "83775f", "slab_high": "978a70", "land_low": "bd8f58", "land_high": "d9b47a",
+    "slab_low": "6b624e", "slab_high": "7c715c", "land_low": "bd8f58", "land_high": "d9b47a",
     "mown": 0.0, "ripples": 0.12, "bloom_color": "a59a5c", "bloom": 0.12, "pool_color": "3f8f8c",
     "runway": -25.6, "runway_color": "75695a", "runway_light": "ffd28a", "hall_low": "cdb894",
     "hall_high": "e3d3b2", "yard": 14.0, "yard_low": "b79f7a", "yard_high": "d3bd96",

@@ -68,7 +68,7 @@
     "gloss": 0.7, "emblem": 22, "emblem_color": "ffd45c"
   },
   "land": {
-    "slab_low": "737475", "slab_high": "868684", "land_low": "4e7335", "land_high": "739348",
+    "slab_low": "5a5a5b", "slab_high": "696967", "land_low": "4e7335", "land_high": "739348",
     "mown": 0.16, "hall_low": "bcb8af", "hall_high": "cbc7bd"
   },
   "surround": {"low": "4e7335", "high": "739348", "farms": 0.75},

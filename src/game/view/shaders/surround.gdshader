@@ -11,6 +11,8 @@ uniform vec4 block;
 uniform float farms = 0.0;
 // Fog that lies on the land and grows with the distance.
 uniform float mist = 0.0;
+// 1 on a day of fog: then every airport loses its horizon.
+global uniform float fog_share;
 uniform vec3 mist_color : source_color = vec3(0.82);
 // Water from this far away from the block on. -1 for none.
 uniform float shore = -1.0;
@@ -50,15 +52,16 @@ void fragment() {
 		color = mix(color, sea, water);
 		rough = mix(rough, 0.18 + 0.25 * ripple, water);
 	}
-	if (mist > 0.0) {
+	float thick = max(mist, 0.85 * fog_share);
+	if (thick > 0.0) {
 		float bank = drift(spot * vec2(0.05, 0.09) - vec2(view_time * 0.03, 0.0), vec2(0.0));
 		float veil = clamp(away / 60.0, 0.0, 1.0) * 0.7 + smoothstep(0.38, 0.75, bank) * 0.65;
-		color = mix(color, mist_color, mist * clamp(veil, 0.0, 1.0));
+		color = mix(color, mist_color, thick * clamp(veil, 0.0, 1.0));
 	}
 	// The block stands on the ground: a dark line where they meet.
 	color *= 0.55 + 0.45 * smoothstep(0.0, 1.6, away);
 	// Moonlight, so that the country does not sink into black.
-	vec3 glow = color * vec3(0.05, 0.085, 0.16) * night * (1.0 + 0.7 * mist);
+	vec3 glow = color * vec3(0.05, 0.085, 0.16) * night * (1.0 + 0.7 * thick);
 	turn_grey(color, glow);
 	ALBEDO = color;
 	EMISSION = glow;

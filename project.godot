@@ -212,6 +212,10 @@ view_time={
 "type": "float",
 "value": 0.0
 }
+fog_share={
+"type": "float",
+"value": 0.0
+}
 night={
 "type": "float",
 "value": 0.0

@@ -37,6 +37,19 @@ const DRIFTS: Dictionary[String, Dictionary] = {
 		"color_dusk": Color("ffd080"),
 		"color_night": Color("5a6a80"),
 	},
+	# A day of fog: it creeps round the wheels, and the planes stand clear above it.
+	"fog":
+	{
+		"heights": [0.15, 0.45, 0.8],
+		"cover": 0.6,
+		"dense": 0.3,
+		"patches": Vector2(14.0, 6.0),
+		"wind": Vector2(0.7, 0.15),
+		"soft": 0.8,
+		"color_day": Color("a9b5bf"),
+		"color_dusk": Color("d8b48c"),
+		"color_night": Color("4a5a72"),
+	},
 	"sand":
 	{
 		"heights": [0.12, 0.45, 1.0],
@@ -71,14 +84,13 @@ const STEAM_SIZE: float = 1.5
 const STEAM_SECONDS: float = 5.0
 const STEAM_PUFFS: int = 22
 
-const MIST_FIELDS: float = 7.0
-const MIST_SIZE: float = 9.0
-const MIST_SECONDS: float = 16.0
-const MIST_COLOR: Color = Color(0.86, 0.89, 0.92, 0.34)
+## Share of the fog that comes or goes in a second.
+const FOG_SPEED: float = 0.5
 
 var _flakes: Array[GPUParticles3D] = []
-var _mist: GPUParticles3D
 var _drifts: Array[ShaderMaterial] = []
+var _fog: Array[MeshInstance3D] = []
+var _fog_share: float = 0.0
 var _haze: MeshInstance3D
 var _steam: Array[GPUParticles3D] = []
 var _width: float = 0.0
@@ -92,12 +104,12 @@ func set_up(stage: ViewStage) -> void:
 	var north: float = GroundView.depth_of(stage.look)
 	var width: float = _width + GroundView.yard_of(stage.look)
 	var apron: Rect2 = Rect2(-west, -north, width + west, north - 0.6).grow(-1.2)
-	_mist = _drifting(apron)
-	SoftPuff.thin_out(_mist)
+	var country: Rect2 = apron.grow_individual(RUNOUT, RUNOUT, RUNOUT, 0.0)
+	_fog = _lay_drifts(DRIFTS["fog"], country)
 	if KINDS.has(kind):
 		_flakes.append(_falling(KINDS[kind], apron))
 	if DRIFTS.has(kind):
-		_lay_drifts(DRIFTS[kind], apron.grow_individual(RUNOUT, RUNOUT, RUNOUT, 0.0))
+		_lay_drifts(DRIFTS[kind], country)
 	if HOT.has(kind):
 		var air: ShaderMaterial = Materials.fresh("heat_haze")
 		air.set_shader_parameter("field_size", apron.size)
@@ -133,10 +145,8 @@ func _add_steam(scenery: Array) -> void:
 
 
 func move(moment: ViewMoment) -> void:
-	# Clouds of fog creep over the apron.
-	_mist.emitting = moment.is_foggy
+	_show_fog(1.0 if moment.is_foggy else 0.0, moment.delta)
 	# The weather stands still with the airport.
-	_mist.speed_scale = clampf(moment.tempo, 0.0, 2.0)
 	for flakes: GPUParticles3D in _flakes:
 		flakes.speed_scale = minf(moment.tempo, 2.0)
 	for steam: GPUParticles3D in _steam:
@@ -149,7 +159,15 @@ func move(moment: ViewMoment) -> void:
 		(_haze.material_override as ShaderMaterial).set_shader_parameter("heat", heat)
 
 
-func _lay_drifts(kind: Dictionary, area: Rect2) -> void:
+func _show_fog(wanted: float, delta: float) -> void:
+	_fog_share = move_toward(_fog_share, wanted, delta * FOG_SPEED)
+	for sheet: MeshInstance3D in _fog:
+		sheet.visible = _fog_share > 0.0
+		(sheet.material_override as ShaderMaterial).set_shader_parameter("share", _fog_share)
+
+
+func _lay_drifts(kind: Dictionary, area: Rect2) -> Array[MeshInstance3D]:
+	var sheets: Array[MeshInstance3D] = []
 	var heights: Array = kind["heights"]
 	for height: float in heights:
 		var drift: ShaderMaterial = Materials.fresh("ground_drift")
@@ -158,8 +176,9 @@ func _lay_drifts(kind: Dictionary, area: Rect2) -> void:
 				drift.set_shader_parameter(key, kind[key])
 		drift.set_shader_parameter("field_size", area.size)
 		drift.set_shader_parameter("runout", RUNOUT)
-		_sheet(area, height, drift)
+		sheets.append(_sheet(area, height, drift))
 		_drifts.append(drift)
+	return sheets
 
 
 ## A flat sheet over an area of the ground upstairs.
@@ -174,36 +193,6 @@ func _sheet(area: Rect2, height: float, material: ShaderMaterial) -> MeshInstanc
 	sheet.position = Vector3(middle.x, DayLight.LEVEL + height, middle.y)
 	add_child(sheet)
 	return sheet
-
-
-func _drifting(area: Rect2) -> GPUParticles3D:
-	var course: ParticleProcessMaterial = ParticleProcessMaterial.new()
-	course.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
-	course.emission_box_extents = Vector3(area.size.x * 0.5, 0.5, area.size.y * 0.42)
-	course.direction = Vector3.RIGHT
-	course.spread = 8.0
-	course.gravity = Vector3.ZERO
-	course.initial_velocity_min = 0.3
-	course.initial_velocity_max = 0.8
-	course.scale_min = 0.7
-	course.scale_max = 1.4
-	course.alpha_curve = SoftPuff.come_and_go()
-	var mist: GPUParticles3D = GPUParticles3D.new()
-	mist.amount = maxi(int(area.get_area() / MIST_FIELDS), 1)
-	mist.lifetime = MIST_SECONDS
-	mist.preprocess = MIST_SECONDS
-	mist.process_material = course
-	mist.draw_pass_1 = SoftPuff.mesh(MIST_SIZE, MIST_COLOR)
-	mist.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mist.emitting = false
-	var middle: Vector2 = area.get_center()
-	mist.position = Vector3(middle.x, DayLight.LEVEL + 2.0, middle.y)
-	mist.visibility_aabb = AABB(
-		Vector3(-area.size.x * 0.6, -6.0, -area.size.y * 0.6),
-		Vector3(area.size.x * 1.2, 12.0, area.size.y * 1.2)
-	)
-	add_child(mist)
-	return mist
 
 
 func _rising(from: Vector3) -> GPUParticles3D:

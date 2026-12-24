@@ -34,7 +34,7 @@
     "gloss": 0.9, "emblem": 9, "emblem_color": "a99468", "strip_color": "b39a62"
   },
   "land": {
-    "slab_low": "84827d", "slab_high": "96938c", "land_low": "3f7a35", "land_high": "5f9a48",
+    "slab_low": "5f5e5a", "slab_high": "6c6a65", "land_low": "3f7a35", "land_high": "5f9a48",
     "mown": 0.5, "hall_low": "bdb6a8", "hall_high": "dcd8cf", "depth": 53.0,
     "water_from": -24.6, "water_color": "2370b8", "city": 1.0
   },
