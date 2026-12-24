@@ -1,12 +1,13 @@
 ; The game's simulation, built from native/ by tools\build_native.cmd (Windows) or
 ; tools/build_native.sh (Linux, CI). Binaries are build products and are not committed.
+; The editor, tools and tests load the "debug" one, which has the solver bot. Exports have the other.
 
 [configuration]
 entry_symbol = "gdext_rust_init"
 compatibility_minimum = "4.7"
 
 [libraries]
-windows.debug.x86_64 = "res://addons/simulation/bin/windows/below_departures.dll"
+windows.debug.x86_64 = "res://addons/simulation/bin/windows/below_departures_tools.dll"
 windows.release.x86_64 = "res://addons/simulation/bin/windows/below_departures.dll"
-linux.debug.x86_64 = "res://addons/simulation/bin/linux/libbelow_departures.so"
+linux.debug.x86_64 = "res://addons/simulation/bin/linux/libbelow_departures_tools.so"
 linux.release.x86_64 = "res://addons/simulation/bin/linux/libbelow_departures.so"

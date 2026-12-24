@@ -1,0 +1,13 @@
+[package]
+name = "picture"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+publish.workspace = true
+description = "What to draw of an airport: buffers for MultiMeshes. Looks at the rules and changes nothing."
+
+[lints]
+workspace = true
+
+[dependencies]
+sim = { path = "../sim" }

@@ -1,8 +1,8 @@
 //! The rules of Below Departures.
 //!
 //! A plain library: no engine, no clock, no global random. The same seed and the same commands
-//! give the same airport, tick by tick. Everything that decides an outcome uses integers; floats
-//! appear only in [`geometry`] and [`snapshot`], which describe where to draw.
+//! give the same airport, tick by tick. There is no float in here: what to draw is worked out by the
+//! crate `picture`.
 //!
 //! The flow of a tick is in [`world::World::step`], the movement of bags in [`flow`].
 
@@ -10,7 +10,6 @@ mod animals;
 pub mod arrival;
 pub mod audit;
 pub mod bag;
-pub mod batch;
 pub mod books;
 pub mod cause;
 pub mod command;
@@ -32,7 +31,6 @@ pub mod incident;
 pub mod jam;
 pub mod layout;
 pub mod line;
-pub mod models;
 pub mod network;
 pub mod node;
 pub mod part;
@@ -49,7 +47,6 @@ pub mod save;
 pub mod scenario;
 pub mod shape;
 pub mod share;
-pub mod snapshot;
 pub mod tip;
 pub mod units;
 pub mod world;
@@ -61,6 +58,7 @@ pub use world::World;
 /// Raised whenever the same orders give another day. A test with recorded days asks for it.
 pub const RULES: u32 = 1;
 
-pub fn version() -> &'static str {
-    env!("CARGO_PKG_VERSION")
+/// Of this library and of the rules in it.
+pub fn version() -> String {
+    format!("{} / {RULES}", env!("CARGO_PKG_VERSION"))
 }

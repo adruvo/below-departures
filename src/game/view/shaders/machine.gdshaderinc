@@ -1,5 +1,5 @@
 // Parts of the machine, drawn as a MultiMesh. INSTANCE_CUSTOM holds the lines whose belts run
-// here. See sim::models for which is which.
+// here. See picture::models for which is which.
 
 #include "surface.gdshaderinc"
 #include "overlay.gdshaderinc"
@@ -25,7 +25,7 @@ varying flat float ground;
 
 const float ARM_ANGLE = 0.82;
 const float BOOM_ANGLE = 1.4;
-// See sim::models.
+// See picture::models.
 const float ASIDE = 0.75;
 
 mat2 turn_by(float angle) {

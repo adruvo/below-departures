@@ -2,11 +2,11 @@
 
 use std::path::Path;
 
+use picture::batch::{Batch, FLOATS};
+use picture::geometry::Window;
+use picture::snapshot::{Look, Snapshot};
 use prover::stress;
-use sim::batch::{Batch, FLOATS};
 use sim::content::Content;
-use sim::geometry::Window;
-use sim::snapshot::{Look, Snapshot};
 
 /// About 12,000 bags: enough for the threads to share.
 const BLOCKS: i16 = 30;

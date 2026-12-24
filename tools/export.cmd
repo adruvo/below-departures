@@ -9,6 +9,7 @@ if not exist addons\simulation\bin\windows\below_departures.dll (
     echo The simulation is missing. Run tools\build_native.cmd first.
     exit /b 1
 )
+python tools\build_id.py || exit /b 1
 "%GODOT_BIN%" --headless --path . --import >nul 2>&1
 
 if not exist build\windows mkdir build\windows

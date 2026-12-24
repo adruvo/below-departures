@@ -27,7 +27,7 @@ const REACTIONS: PackedInt32Array = [
 ]
 
 ## How far the pointer of a sign turns that sees a full way ahead, and the pole of a bar that opens:
-## see sim::models, and how fast.
+## see picture::models, and how fast.
 const ASIDE: float = 0.75
 const TURNS: Dictionary[int, float] = {
 	WAY_FULL: ASIDE, WAY_CLEAR: 0.0, BAR_UP: ASIDE, BAR_DOWN: 0.0

@@ -4,9 +4,13 @@
 
 use super::{Damage, Wait};
 use crate::bag::Screening;
+use crate::geometry::{Spot, middle};
 use crate::jam::FEW;
-use crate::snapshot::ticks_to_gate_from;
+use crate::units::{SPEED_FAST, TILE};
 use crate::world::World;
+
+/// A gate takes bags that stand this close to it.
+const NEARBY: i32 = TILE * 3 / 2;
 
 impl World {
     /// Every queue with its reason, the longest first. Queues with the same reason are one.
@@ -47,11 +51,20 @@ impl World {
             if bag.screening == Screening::Suspicious {
                 continue;
             }
-            let way = ticks_to_gate_from(self, bag.flight, cell);
+            let way = self.ticks_to_gate(bag.flight, middle(cell));
             if self.flights.is_lost_cause(bag.flight, way) {
                 doomed[usize::from(bag.flight)] += 1;
             }
         }
         doomed
+    }
+
+    /// The least time a bag needs from here to its gate: on fast belts, without a detour. Nobody can
+    /// say that of a gate that is not on the board yet.
+    pub fn ticks_to_gate(&self, flight: u8, at: Spot) -> u32 {
+        let Some(stand) = self.flights.known_gate(flight) else { return 0 };
+        let gate = middle(self.content.airport.stands[usize::from(stand)].cell);
+        let way = (at.x - gate.x).abs() + (at.z - gate.z).abs();
+        ((way - NEARBY).max(0) / SPEED_FAST) as u32
     }
 }

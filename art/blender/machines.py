@@ -1,7 +1,7 @@
 """Everything the player builds, plus the openings that belong to the building.
 
 A bag comes in at x = -0.5 and leaves at x = 0.5. Longer parts go on along x, wider ones to the
-right (-y). The names are the ones `sim::models` hands to the view.
+right (-y). The names are the ones `picture::models` hands to the view.
 """
 
 import math

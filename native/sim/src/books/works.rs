@@ -272,15 +272,6 @@ impl World {
         self.is_built(Gives::Stand { stand })
     }
 
-    /// Whether bags come down at an opening.
-    pub fn is_source_built(&self, source: u8) -> bool {
-        let works = &self.content.airport.works;
-        works.iter().all(|work| match work.gives {
-            Gives::Wing { source: other, .. } if other == source => self.has_work(&work.id),
-            _ => true,
-        })
-    }
-
     fn is_built(&self, gives: Gives) -> bool {
         let works = &self.content.airport.works;
         works.iter().all(|work| work.gives != gives || self.has_work(&work.id))

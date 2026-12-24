@@ -3,13 +3,13 @@
 use std::collections::HashMap;
 
 use crate::geometry::middle;
-use crate::grid::{Cell, Dir};
-use crate::layout::Layout;
-use crate::part::{
+use sim::grid::{Cell, Dir};
+use sim::layout::Layout;
+use sim::part::{
     IN_BACK, IN_LEFT, IN_RIGHT, OUT_FRONT, OUT_LEFT, OUT_RIGHT, PartKind, PartSpec, SLOTS,
 };
-use crate::shape::{BeltShape, belt_shape};
-use crate::world::World;
+use sim::shape::{BeltShape, belt_shape};
+use sim::world::World;
 
 /// Transform (12) and custom data (4).
 pub const FLOATS: usize = 16;
@@ -133,7 +133,7 @@ pub fn preview(world: &World, specs: &[PartSpec]) -> Vec<Group> {
     let bends = planned_bends(specs);
     let mut groups = vec![Group::default(); CAP + 1];
     for spec in fits {
-        add(&mut groups, &layout, spec, &[crate::line::NO_LINE; SLOTS], bends.get(&spec.cell));
+        add(&mut groups, &layout, spec, &[sim::line::NO_LINE; SLOTS], bends.get(&spec.cell));
     }
     groups
 }

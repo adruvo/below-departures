@@ -159,7 +159,7 @@ func _pack() -> void:
 func _build_and_open(game: Game) -> void:
 	_keep_night(game.airport)
 	var hand: BuilderHand = BuilderHand.new(_driver, game)
-	var missing: int = await hand.build(game.airport.sim.bot_plan())
+	var missing: int = await hand.build(SolverBot.plan(game.airport.sim))
 	if missing > 0:
 		await _shot("not_as_planned")
 		_fail("%d parts are not as planned" % missing)
@@ -253,7 +253,7 @@ func _spend_night(game: Game, wish: String = "") -> bool:
 
 ## Contract, unlock and building works as the bot would have them, `wish` first when it is on offer.
 func _plan_night(game: Game, wish: String = "") -> void:
-	var advice: Dictionary = game.airport.sim.bot_night(wish)
+	var advice: Dictionary = SolverBot.night(game.airport.sim, wish)
 	await _choose("ContractPage", &"contract", advice.get("contract"))
 	var unlocks: Array = Fields.list(advice, "unlocks")
 	var group: Variant = null if unlocks.is_empty() else unlocks[0]

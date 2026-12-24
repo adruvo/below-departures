@@ -43,6 +43,7 @@ On Linux `sh tools/build_native.sh` builds the simulation; the other steps are i
 | Folder | What |
 | --- | --- |
 | `native/sim` | the rules: deterministic, without Godot |
+| `native/picture` | a moment of the airport as buffers for the graphics card |
 | `native/prover` | a bot that builds a machine for every contract and proves that it can be won |
 | `native/bridge` | the thin layer between both languages |
 | `content/` | airports, flights, contracts, parts and bags as JSON |

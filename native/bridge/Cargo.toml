@@ -13,9 +13,14 @@ crate-type = ["cdylib"]
 [lints]
 workspace = true
 
+[features]
+# The solver bot and the stress machine for tools and tests. Not in the game that is sold.
+tools = ["dep:prover"]
+
 [dependencies]
 godot = { version = "=0.5.6", features = ["api-4-7"] }
-prover = { path = "../prover" }
+picture = { path = "../picture" }
+prover = { path = "../prover", optional = true }
 serde = "1"
 serde_json = "1"
 sim = { path = "../sim" }

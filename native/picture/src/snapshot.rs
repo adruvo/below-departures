@@ -3,17 +3,15 @@
 //! Each instance has its transform now and the way back to where it was one snapshot ago. The
 //! shader moves along that way, so the picture is smooth at any frame rate.
 
-use crate::bag::{BagId, BagKind, Nature, Screening};
 use crate::batch::Batch;
-use crate::geometry::{Point, STOREY, Window, middle};
-use crate::grid::Cell;
-use crate::line::{Line, LineEnd, NO_LINE};
-use crate::node::{LIFT_TICKS, PATIENCE_TICKS};
-use crate::part::PartKind;
-use crate::ring::{Ring, TRAY_TICKS};
-use crate::shape::tray_pose;
-use crate::units::{SPEED_FAST, TICKS_PER_SECOND, TILE};
-use crate::world::World;
+use crate::geometry::{Point, STOREY, Window, on_line, point, tray_way};
+use sim::bag::{BagId, BagKind, Nature, Screening};
+use sim::line::{Line, LineEnd, NO_LINE};
+use sim::node::{LIFT_TICKS, PATIENCE_TICKS};
+use sim::part::PartKind;
+use sim::ring::{Ring, TRAY_TICKS};
+use sim::units::{TICKS_PER_SECOND, TILE};
+use sim::world::World;
 
 mod inside;
 
@@ -36,8 +34,6 @@ pub const FLAG_HURRY: u32 = COAT * COATS;
 pub const FLAG_TROUBLE: u32 = FLAG_HURRY * 2;
 /// On a high shelf of the lower floor: it does not belong to the deck beside it.
 pub const FLAG_SHELF: u32 = FLAG_TROUBLE * 2;
-/// A gate takes bags that stand this close to it, in tiles.
-const NEARBY: f32 = 1.5;
 /// Numbers per line in [`Snapshot::belts`].
 pub const BELT_VALUES: usize = 3;
 const HURRY_TICKS: u32 = 15 * TICKS_PER_SECOND;
@@ -149,7 +145,7 @@ impl Snapshot {
             .network
             .iter()
             .map(|(_, line)| line)
-            .filter(|line| line.bounds.meets(window))
+            .filter(|line| window.meets(line.bounds))
             .collect();
         let lines = &lines[lines.len() * round / rounds..lines.len() * (round + 1) / rounds];
         let bags: usize = lines.iter().map(|line| line.items().len()).sum();
@@ -210,7 +206,7 @@ impl Snapshot {
             let was = self.belts[at + 1];
             self.belts[at] = if was <= now && now - was < 8.0 { was } else { now };
             self.belts[at + 1] = now;
-            self.belts[at + 2] = line.jam_share();
+            self.belts[at + 2] = line.jam_permille() as f32 / 1000.0;
         }
     }
 }
@@ -230,10 +226,11 @@ impl Hand {
 
     fn add_line(&mut self, scene: Scene, line: &Line) {
         let world = scene.world;
-        let start = line.point(0);
+        let start = on_line(line, 0);
         // Whoever comes out of a lift has left everything on the other floor behind.
         let before = world.network.get(line.from).filter(|before| {
-            line.from != NO_LINE && (before.point(before.length).y - start.y).abs() < STOREY / 2.0
+            line.from != NO_LINE
+                && (on_line(before, before.length).y - start.y).abs() < STOREY / 2.0
         });
         let mut lifted = lifted(world, line);
         // Bags come front to rear, so the piece they are on only moves towards the start.
@@ -245,16 +242,19 @@ impl Hand {
                 piece -= 1;
             }
             let (start, form) = &line.pieces[piece];
-            let head = form.point(front - start);
+            let head = point(form, front - start);
             if !scene.window.contains(head) {
                 continue;
             }
             let tail = if rear >= *start {
-                form.point(rear - start)
+                point(form, rear - start)
             } else if rear >= 0 {
-                line.point(rear)
+                on_line(line, rear)
             } else {
-                before.map_or_else(|| line.point(rear), |before| before.point(before.length + rear))
+                before.map_or_else(
+                    || on_line(line, rear),
+                    |before| on_line(before, before.length + rear),
+                )
             };
             let mut pose = between(head, tail);
             pose.at.y += rise;
@@ -271,9 +271,9 @@ impl Hand {
             let (tile, at) =
                 if at >= TILE { ((tile + 1) % ring.tiles.len(), at - TILE) } else { (tile, at) };
             let info = ring.tiles[tile];
-            let piece = tray_pose(&world.layout.part(info.part).spec, info.from);
+            let piece = tray_way(&world.layout.part(info.part).spec, info.from);
             let at = at * piece.length / TILE;
-            between(piece.point(at + 60), piece.point(at - 60))
+            between(point(&piece, at + 60), point(&piece, at - 60))
         };
         for (tile, tray) in ring.trays.iter().enumerate() {
             let at = TILE / 2 + since as i32 * step;
@@ -311,7 +311,7 @@ impl Hand {
         let mut flags = u32::from(symbol) + mark;
         flags += if bag.read { FLAG_READ } else { 0 };
         flags += if bag.priority { FLAG_PRIORITY } else { 0 };
-        let way = ticks_to_gate(world, bag.flight, now.at);
+        let way = world.ticks_to_gate(bag.flight, now.at.into());
         let is_late = world.flights.is_lost_cause(bag.flight, way);
         flags += if is_late { FLAG_LATE } else { 0 };
         flags += if bag.screening == Screening::Suspicious { FLAG_SUSPICIOUS } else { 0 };
@@ -324,21 +324,6 @@ impl Hand {
         flags += if bag.harm.is_some() || torn || shivers { FLAG_TROUBLE } else { 0 };
         push(&mut self.bags[bag.kind.index()], now, was, color, flags as f32);
     }
-}
-
-/// The same from the middle of a field.
-pub(crate) fn ticks_to_gate_from(world: &World, flight: u8, cell: Cell) -> u32 {
-    ticks_to_gate(world, flight, middle(cell))
-}
-
-/// The least time a bag needs from here to its gate: on fast belts, without a detour. Nobody can say
-/// that of a gate that is not on the board yet.
-fn ticks_to_gate(world: &World, flight: u8, at: Point) -> u32 {
-    let Some(stand) = world.flights.known_gate(flight) else { return 0 };
-    let gate = middle(world.content.airport.stands[stand as usize].cell);
-    let tiles = (at.x - gate.x).abs() + (at.z - gate.z).abs();
-    let tiles_a_tick = SPEED_FAST as f32 / TILE as f32;
-    ((tiles - NEARBY).max(0.0) / tiles_a_tick) as u32
 }
 
 /// How far the first bag of a line is above it, or below: only a lift at its end changes that.
