@@ -154,9 +154,9 @@ func test_a_mark_goes_when_its_mistake_is_mended() -> void:
 
 func test_halls_and_hatches_have_numbers_of_their_own() -> void:
 	var dune: Airport = Airport.open("dune_gate", 1)
-	assert_str(dune.hall_name(1)).is_equal("Hall 2")
-	assert_str(dune.hall_name(3)).is_equal("Hatch 1")
-	assert_str(dune.hall_short(4)).is_equal("H2")
+	assert_str(Halls.title(dune, 1)).is_equal("Hall 2")
+	assert_str(Halls.title(dune, 3)).is_equal("Hatch 1")
+	assert_str(Halls.short(dune, 4)).is_equal("H2")
 
 
 func _says(parent: Node, text: String) -> bool:

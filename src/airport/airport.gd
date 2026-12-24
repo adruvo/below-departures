@@ -77,6 +77,19 @@ static func open_daily(date: int, saved: String = "") -> Airport:
 	return airport
 
 
+## Builds the machine of a code of this airport in an empty hall, as much of it as can be paid, and
+## sends every flight to the gate it had.
+func rebuild(code: String) -> void:
+	var content: Dictionary = ShareCode.read(code, "airport")
+	if content.has("problem") or content["airport"] != id:
+		return
+	for gate: Array in Fields.list(content, "gates"):
+		var flight: int = flight_index(str(gate[0]))
+		order({"do": "move_flight", "flight": flight, "stand": gate[1]})
+	var parts: Array = sim.affordable(Fields.list(content, "parts"))
+	order({"do": "edit", "remove": [], "place": parts})
+
+
 ## Somebody's airport from its code, or null when it cannot be opened.
 static func visit(code: String) -> Airport:
 	var content: Dictionary = ShareCode.read(code, "airport")
@@ -201,25 +214,6 @@ func chute_cell(stand: int) -> Vector2i:
 func source_cell(source: int) -> Vector2i:
 	var place: Dictionary = Fields.list(map, "sources")[source]
 	return Fields.cell(place)
-
-
-## What the people upstairs call an opening: "Hall 2", or "Hatch 1" out on the apron.
-func hall_name(source: int) -> String:
-	var key: String = "HATCH_NUMBER" if is_hatch(source) else "HALL_NUMBER"
-	return TranslationServer.translate(key).format({"number": _hall_number(source)})
-
-
-## The same where there is no room: "2", or "H1" for a hatch.
-func hall_short(source: int) -> String:
-	return ("H%d" if is_hatch(source) else "%d") % _hall_number(source)
-
-
-func _hall_number(source: int) -> int:
-	var number: int = 1
-	for other: int in source:
-		if is_hatch(other) == is_hatch(source):
-			number += 1
-	return number
 
 
 ## A solver spends the night here, for tools and tests.

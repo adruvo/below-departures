@@ -61,7 +61,7 @@ func refresh() -> void:
 	var loads: Array = Fields.list(_airport.sim.forecast(), "halls") if is_night else []
 	for hall: int in _plates.size():
 		var plate: Plate = _plates[hall]
-		plate.title.text = _airport.hall_name(hall).to_upper()
+		plate.title.text = Halls.title(_airport, hall).to_upper()
 		plate.visible = Floors.of(plate.cell) == _floor
 		var load: Dictionary = loads[hall] if is_night else {}
 		_show_load(plate, hall, load)

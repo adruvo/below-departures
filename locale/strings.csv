@@ -944,7 +944,7 @@ CAUSE_CIRCLE,The belts wait for each other,Pásy čakajú jeden na druhý
 REPAIR_CIRCLE,"They run in a circle and every one is full. Make them faster, or lead one stream out of it.","Idú dokola a všetky sú plné. Zrýchli ich, alebo jeden prúd z kruhu vyveď."
 DAILY_CHECKING,Every day is played again before it counts...,Každý deň si pred zápisom prehráme ešte raz...
 DAILY_REFUSED,"Left out, because no day ends like that: {count}","Vynechané, lebo tak sa deň skončiť nedá: {count}"
-WORKS_OR,Takes the place of: {others}.,Zaberie miesto pre: {others}.
+WORKS_OR,Instead of: {others}.,Namiesto: {others}.
 REPORT_TITLE_HOME,Everybody is home,Všetci sú doma
 REPORT_TITLE_GOAL,This airport works,Toto letisko funguje
 REPAIR_GATE_CUT_OTHER,"Their belt goes to {other}, and their plane can stand there. Click {gate} beside {flights} on the board and pick {other}, or lead a belt up here.","Ich pás vedie inam ({other}) a lietadlo tam môže stáť. Na tabuli klikni pri {flights} na východ a vyber {other}, alebo sem natiahni pás."

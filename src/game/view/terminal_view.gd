@@ -46,11 +46,7 @@ func set_up(airport: Airport, look: AirportLook) -> void:
 	Prop.scatter(self, carpets)
 	var title: String = "AIRPORT_" + airport.id.to_upper()
 	var name_sign: Label3D = Prop.words(
-		self,
-		title,
-		Vector3(FRONT + 0.12, LEVEL + 3.35, length * 0.5),
-		1.5,
-		look.color("letters")
+		self, title, Vector3(FRONT + 0.12, LEVEL + 3.35, length * 0.5), 1.5, look.color("letters")
 	)
 	name_sign.rotation_degrees.y = 90.0
 	_beam(

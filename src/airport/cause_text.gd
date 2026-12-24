@@ -27,8 +27,7 @@ static func repair(airport: Airport, why: Dictionary) -> String:
 ## Advice that only names what is sold here: the text with BARE behind it knows no stores.
 static func for_sale(airport: Airport, key: String) -> String:
 	var parts: Array = Fields.list(airport.sim.books(), "parts")
-	var has_store: bool = STORES.any(func(kind: String) -> bool: return parts.has(kind))
-	return key if has_store else _first([key + "_BARE", key])
+	return key if parts.has(STORES[0]) or parts.has(STORES[1]) else _first([key + "_BARE", key])
 
 
 ## One line of the report: what, since when, and for whom.
@@ -89,7 +88,7 @@ static func flights(airport: Airport, why: Dictionary) -> String:
 static func _halls(airport: Airport, why: Dictionary) -> String:
 	var names: PackedStringArray = PackedStringArray()
 	for hall: int in Fields.list(why, "halls"):
-		names.append(airport.hall_name(hall))
+		names.append(Halls.title(airport, hall))
 	return ", ".join(names)
 
 
@@ -109,38 +108,49 @@ static func _key(why: Dictionary) -> String:
 static func _exact(key: String, airport: Airport, why: Dictionary) -> String:
 	if why.get("other") != null:
 		return _first([key + "_OTHER", key])
-	var suffix: String = _place_suffix(airport, why)
+	var keys: PackedStringArray = PackedStringArray()
 	if RULE_CAUSES.has(str(why["cause"])):
-		suffix = _rule_suffix(airport, why)
-	return for_sale(airport, _first([key + suffix, key]))
+		keys.append(key + _rule_ending(airport, why))
+	for ending: String in _place_endings(airport, why):
+		keys.append(key + ending)
+	keys.append(key)
+	return for_sale(airport, _first(keys))
 
 
 ## Whether a sign has to be told gates instead of flights: it is one for gates already, or nobody
 ## knows yet where these flights leave from.
-static func _rule_suffix(airport: Airport, why: Dictionary) -> String:
+static func _rule_ending(airport: Airport, why: Dictionary) -> String:
 	var rule: Dictionary = RuleText.rule_of(airport.sim.part_at(place(why)))
 	if rule.get("except", false):
 		return "_EXCEPT"
 	var is_late: Callable = func(flight: Dictionary) -> bool:
-		return why["flights"].has(flight["id"]) and not Fields.flag(flight, "is_known")
+		return Fields.list(why, "flights").has(flight["id"]) and not Fields.flag(flight, "is_known")
 	var by_gate: bool = rule.get("by", "none") == "gate" or airport.flights().any(is_late)
 	return "_GATE" if by_gate and why.get("gate") != null else ""
 
 
-## What stands at the place, as far as the texts tell it apart.
-static func _place_suffix(airport: Airport, why: Dictionary) -> String:
+## What stands at the place, as far as the texts tell it apart, the most exact ending first.
+static func _place_endings(airport: Airport, why: Dictionary) -> PackedStringArray:
 	var kind: String = _kind(airport, why)
 	if BELTS.has(kind) or kind == "source":
-		var best: Array = Fields.list(airport.sim.books(), "parts")
-		var fastest: int = BELTS.find_custom(func(belt: String) -> bool: return best.has(belt))
-		if BELTS.find(_belt_at(airport, why)) == fastest:
-			return "_BEST"
-		return "_BELT"
+		var endings: PackedStringArray = ["_HALL"] if kind == "source" else []
+		if _belt_at(airport, why) == _best_belt(airport):
+			endings.append("_BEST")
+		endings.append("_BELT")
+		return endings
 	if STORES.has(kind):
-		return "_STORE"
+		return ["_STORE"]
 	if SCANNERS.has(kind):
-		return "_SCANNER"
-	return "_CROSSING" if kind == "crossing" else ""
+		return ["_SCANNER"]
+	return ["_CROSSING"] if kind == "crossing" else []
+
+
+static func _best_belt(airport: Airport) -> String:
+	var sold: Array = Fields.list(airport.sim.books(), "parts")
+	for belt: String in BELTS:
+		if sold.has(belt):
+			return belt
+	return ""
 
 
 ## The belt in question. Of a hall it is the first one.
@@ -157,7 +167,7 @@ static func _kind(airport: Airport, why: Dictionary) -> String:
 	return str(airport.sim.part_at(place(why)).get("kind", ""))
 
 
-static func _first(keys: Array[String]) -> String:
+static func _first(keys: PackedStringArray) -> String:
 	for key: String in keys:
 		if _tr(key) != key:
 			return key

@@ -78,10 +78,12 @@ func show_purse(money: int) -> void:
 
 
 ## How many more of a rare machine there are, -1 for as many as one wants.
-func show_left(count: int) -> void:
+func show_left(count: int, price: int) -> void:
 	if count < 0:
 		return
 	_price.text = tr("PART_LEFT").format({"count": count})
+	if count > 0:
+		_price.text += ", " + (tr("PART_PAID") if price == 0 else Ui.money(price))
 	disabled = count == 0
 
 

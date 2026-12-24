@@ -107,9 +107,7 @@ func _name(area: Rect2, zone: Dictionary) -> void:
 		indent = wide + 0.4
 	var words: MeshInstance3D = _write("", NAME_HEIGHT)
 	var most: float = maxf(area.size.x * NAME_SHARE, area.size.x - indent - MARGIN * 2.0)
-	_names[words] = {
-		"key": zone["name"], "most": most, "corner": corner + Vector2(indent, 0.0)
-	}
+	_names[words] = {"key": zone["name"], "most": most, "corner": corner + Vector2(indent, 0.0)}
 	_spell(words)
 
 

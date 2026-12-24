@@ -43,6 +43,17 @@ func test_every_kind_says_what_happens_and_what_helps() -> void:
 	TranslationServer.set_locale("en")
 
 
+func test_the_news_leads_to_the_place() -> void:
+	var airport: Airport = Airport.open("puddleton", 1)
+	var strike: Dictionary = SAMPLES["strike"]
+	assert_vector(TroubleText.place(airport, strike)).is_equal(
+		airport.source_cell(Fields.whole(strike, "hall"))
+	)
+	assert_vector(TroubleText.place(airport, SAMPLES["fog"])).is_equal(Floors.NOWHERE)
+	# The night before nobody knows yet which belt it will be.
+	assert_vector(TroubleText.place(airport, SAMPLES["motor"])).is_equal(Floors.NOWHERE)
+
+
 func test_the_words_name_flight_gate_and_time() -> void:
 	var airport: Airport = Airport.open("puddleton", 1)
 	var gate: String = TroubleText.sentence(airport, SAMPLES["gate_change"])

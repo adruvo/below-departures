@@ -63,7 +63,7 @@ func test_a_new_player_starts_in_a_running_day_with_a_hint() -> void:
 	var game: Game = await _open()
 	assert_bool(game.airport.is_day()).is_true()
 	assert_str(game.hud().hint.current()).is_equal("HINT_SOON")
-	while Fields.whole(game.airport.sim.flights()[0], "checked_in") == 0:
+	while Fields.whole(game.airport.flights()[0], "checked_in") == 0:
 		game.airport.run(4)
 	await _runner.simulate_frames(30, 20)
 	assert_str(game.hud().hint.current()).is_equal("HINT_WATCH")

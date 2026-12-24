@@ -11,6 +11,8 @@ const SECONDS_A_DAY: int = 86400
 static var kind: Kind = Kind.CAREER
 ## The day of a schedule, counted from 1 January 1970.
 static var date: int = 0
+## Whether the next try at a schedule begins with the machine of the last one.
+static var brings_machine: bool = false
 ## The code a guest came with.
 static var code: String = ""
 
@@ -19,9 +21,10 @@ static func play_career() -> void:
 	kind = Kind.CAREER
 
 
-static func play_daily(day: int) -> void:
+static func play_daily(day: int, with_machine: bool = false) -> void:
 	kind = Kind.DAILY
 	date = day
+	brings_machine = with_machine
 
 
 static func visit(share_code: String) -> void:
@@ -47,7 +50,7 @@ static func board_of(day: int) -> String:
 static func open() -> Airport:
 	match kind:
 		Kind.DAILY:
-			return Airport.open_daily(date, SaveProfile.daily_world(Save.data, date))
+			return _open_daily()
 		Kind.GUEST:
 			var guest: Airport = Airport.visit(code)
 			if guest != null:
@@ -56,13 +59,24 @@ static func open() -> Airport:
 	return Career.open_current()
 
 
+static func _open_daily() -> Airport:
+	var begun: String = SaveProfile.daily_world(Save.data, date)
+	var airport: Airport = Airport.open_daily(date, begun)
+	if begun.is_empty() and brings_machine:
+		airport.rebuild(SaveProfile.daily_machine(Save.data, date))
+	brings_machine = false
+	return airport
+
+
 ## Writes the airport back. A visit leaves nothing behind.
 static func keep(airport: Airport) -> void:
 	match kind:
 		Kind.CAREER:
 			Career.keep(airport)
 		Kind.DAILY:
-			# After the evening the next try starts in an empty hall again.
-			var is_over: bool = Fields.whole(airport.sim.books(), "day") > 1
-			var text: String = "" if is_over else airport.sim.save_text()
-			SaveProfile.store_daily(Save.data, date, text)
+			# After the evening the next try starts in an empty hall again, or with this machine.
+			if Fields.whole(airport.sim.books(), "day") > 1:
+				SaveProfile.store_daily(Save.data, date, "", ShareCode.of_airport(airport))
+			else:
+				var machine: String = SaveProfile.daily_machine(Save.data, date)
+				SaveProfile.store_daily(Save.data, date, airport.sim.save_text(), machine)
