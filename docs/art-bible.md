@@ -173,8 +173,10 @@ chequered rim, a jam has a plate with a picture.
   pram, long skis, pet crate with a goose head, sealed pouch, soaked box.
 - Machines read by their outline and by white parts on dark steel, see the table above. Hazard stripes
   mark ends and caps.
-- People (`walker.gd`, crew and crowd) are small capsule figures with hi-vis vests; they never
-  matter to the rules.
+- People are small round figures (`person()` in `art/blender/machines.py`), the crew with vests and helmets; they
+  never matter to the rules. Legs with a knee, arms, head and case are numbered (`LIMBS` in `kit.py`), and
+  `people.gdshaderinc` moves them: a foot on the ground never slides, cases roll behind, heads turn to the board now
+  and then. What somebody holds is a model of its own in the place of the hands (`art/blender/people.py`).
 - Pictograms: filled white silhouettes on a 100 x 100 grid, no strokes, rounded, one idea each
   (circle, triangle, square, diamond, star, plus, crescent, heart, drop, bolt, leaf, anchor, crown,
   umbrella, sun, fish, key, bell, cup, flag, wave, mountain, goose, snowflake).
@@ -355,6 +357,15 @@ What the floor asks must be read on the first evening, before anything is built.
 - Vehicles are ivory, white or yellow with one coloured band (fuel red, food blue, power and bus green): calmer than
   the tails, which carry the colours of the airlines.
 - Nothing stands on a road or under the wings of a rolling plane: `ramp_timetable_test.gd` checks the scenery too.
+
+### The departures halls (src/game/view/people, art/blender/people.py)
+
+- By day two of three seats are taken. People read, look at a phone, knit, sleep or drink coffee; those who stand talk
+  in twos and threes; some have a child or a dog. Now and then somebody gets up and somebody else sits down.
+- Every opening has two desks, a rope between its lines, carpets from the door to the desks and stairs down to the
+  gates behind them. Low, so that nothing hides the machine: no walls or arches at the edge of the pit.
+- A band in the color of the house runs around the floor (`hall_band` in `apron.gdshader`), the carpets are the same
+  color mixed with the floor. Cafe, ropes and rails of the stairs take it too.
 
 ### Landmarks (content/looks, group `works`)
 

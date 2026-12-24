@@ -59,6 +59,9 @@ Views are listed, not required; autoplay covers them.
 boxes around planes and vehicles (`test/fixtures/ramp_boxes.gd`): no two may touch. It is the slowest unit test, about half
 a minute. Whoever changes a model on the apron changes its box there.
 
+`people_test.gd` lets two and a half minutes pass in all halls and below: nobody touches anybody, nobody of the crew is on
+a belt, two of three seats are taken.
+
 ## Playing
 
 ```

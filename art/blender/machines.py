@@ -14,7 +14,7 @@ import gates  # noqa: E402
 import harbour_lift  # noqa: E402
 import tower  # noqa: E402
 from belting import BRASS, GLOW, GRAPHITE, RAY, SHELL, STONE, STOREY, WIDTH, ZINC, bed, leg, offset_path, rail  # noqa: E402
-from kit import BELT, DARK, STEEL, WHITE, Model, arc, export, line  # noqa: E402
+from kit import BELT, DARK, LIMBS, STEEL, WHITE, Model, arc, export, line  # noqa: E402
 from shapes import arrow, bow, chevron, oval  # noqa: E402
 
 SPEEDS = {"belt": 1, "fast_belt": 2, "express_belt": 3}
@@ -232,18 +232,25 @@ def scanner():
 def person(m, x, y, turn, jacket, trousers="2c3340", skin="d9a066", hair="4a2f22", vest=None):
     """A small round figure, as tall as one and a half tiles would make a toy."""
     m.at(x, y, 0, turn)
-    for side in (-0.055, 0.055):
-        m.box((0, side, 0.16), (0.1, 0.085, 0.32), trousers, "cloth", 0.025, 2)
+    for side, leg in ((-0.055, "leg_a"), (0.055, "leg_b")):
+        m.limb = LIMBS[leg]
+        # Two pieces, so that a knee can bend.
+        m.box((0, side, 0.24), (0.1, 0.085, 0.17), trousers, "cloth", 0.025)
+        m.box((0, side, 0.1), (0.092, 0.08, 0.15), trousers, "cloth", 0.02)
         m.box((0.02, side, 0.025), (0.15, 0.09, 0.05), DARK, "rubber", 0.018)
-    m.box((0, 0, 0.44), (0.16, 0.25, 0.28), jacket, "cloth", 0.06, 3)
+    m.limb = 0
+    m.box((0, 0, 0.44), (0.16, 0.25, 0.28), jacket, "cloth", 0.06, 2)
     if vest:
         m.box((0, 0, 0.46), (0.172, 0.262, 0.2), vest, "cloth", 0.05, 2)
         m.box((0, 0, 0.44), (0.176, 0.266, 0.03), WHITE, "paint", 0.01)
-    for side in (-0.155, 0.155):
-        m.tube((0, side, 0.54), (0.06, side * 1.08, 0.34), 0.036, jacket, "cloth", 8)
-        m.ball((0.065, side * 1.08, 0.32), (0.07, 0.07, 0.07), skin, "cloth", 8)
-    m.ball((0, 0, 0.7), (0.2, 0.2, 0.21), skin, "cloth", 12)
-    m.ball((-0.015, 0, 0.735), (0.212, 0.212, 0.18), hair, "cloth", 12)
+    for side, arm in ((-0.155, "arm_a"), (0.155, "arm_b")):
+        m.limb = LIMBS[arm]
+        m.tube((0, side, 0.54), (0.06, side * 1.08, 0.34), 0.036, jacket, "cloth", 7)
+        m.ball((0.065, side * 1.08, 0.32), (0.07, 0.07, 0.07), skin, "cloth", 7)
+    m.limb = LIMBS["head"]
+    m.ball((0, 0, 0.7), (0.2, 0.2, 0.21), skin, "cloth", 11)
+    m.ball((-0.015, 0, 0.735), (0.212, 0.212, 0.18), hair, "cloth", 11)
+    m.limb = 0
     m.at()
 
 

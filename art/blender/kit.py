@@ -7,7 +7,8 @@ The glTF export turns that into Godot's x, -z, y.
 Every vertex carries what the shaders in src/game/view/shaders read:
   color    paint
   UV       across and along for belts, position on the symbol plate, pivot for arms
-  UV2      x: lane of a belt (0 back, 1 left, 2 right, 3 front), y: material (see MAT)
+  UV2      x: lane of a belt (0 back, 1 left, 2 right, 3 front) or part of a body (see LIMBS),
+           y: material (see MAT)
 
 Bags get their color per instance, which Godot multiplies with the vertex color. Their models
 are white, and UV2 x is a number in the list of paints that `write_paints` puts into a shader file.
@@ -41,6 +42,9 @@ MAT = {
     "car": 16,
 }
 
+LIMBS = {"body": 0, "leg_a": 1, "leg_b": 2, "arm_a": 3, "arm_b": 4, "head": 5, "case": 6, "held": 7}
+"""Parts that people.gdshaderinc moves. Side a is the one where the case rolls."""
+
 BELT = 0.5
 """Height of the belts above the floor."""
 
@@ -66,6 +70,8 @@ class Model:
         self.uv = self.mesh.loops.layers.uv.new("UVMap")
         self.info = self.mesh.loops.layers.uv.new("Info")
         self.place = Matrix.Identity(4)
+        self.limb = 0
+        """The part of a body everything added next belongs to, see LIMBS."""
 
     # Placement
 
@@ -224,6 +230,7 @@ class Model:
     def _add(self, part, color, mat, uv=None, lane=0):
         """Copies a piece into the model. `uv` is a fixed pair or the name of a layer."""
         paint = (*linear(color), 1.0)
+        lane = lane or self.limb
         if self.paints is not None:
             if color not in self.paints:
                 self.paints.append(color)

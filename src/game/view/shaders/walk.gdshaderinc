@@ -1,5 +1,15 @@
-// Walking, for every figure of person() in art/blender/machines.py: legs and arms swing with the way
+// How a figure of person() in art/blender/machines.py is made up, and its walk: legs swing with the way
 // it has made. A foot on the ground goes back exactly as fast as the figure goes forward.
+
+// LIMBS in art/blender/kit.py, in UV2 x.
+const int BODY = 0;
+const int LEG_A = 1;
+const int LEG_B = 2;
+const int ARM_A = 3;
+const int ARM_B = 4;
+const int HEAD = 5;
+const int CASE = 6;
+const int HELD = 7;
 
 // Two steps, in fields. A foot is on the ground for half of it.
 const float STRIDE = 0.72;
@@ -18,18 +28,17 @@ vec2 swing(float phase) {
 }
 
 // `at` is a point of the model, +x is ahead. `gone` is the way in fields, `stir` 0 standing still.
-vec3 walk(vec3 at, float gone, float stir) {
-	float side = at.z > 0.0 ? 0.5 : 0.0;
-	float reach = STRIDE * 0.25;
-	if (at.y < HIP && abs(at.z) < 0.12) {
-		vec2 leg = swing(gone / STRIDE + side) * stir;
-		float down = (HIP - at.y) / HIP;
-		at.x += leg.x * reach * down;
+vec3 walk(vec3 at, int limb, float gone, float stir) {
+	if (limb == LEG_A || limb == LEG_B) {
+		vec2 leg = swing(gone / STRIDE + (limb == LEG_A ? 0.5 : 0.0)) * stir;
+		float down = max(HIP - at.y, 0.0) / HIP;
+		at.x += leg.x * STRIDE * 0.25 * down;
 		at.y += leg.y * 0.05 * down;
-	} else if (at.y < SHOULDER + 0.03 && abs(at.z) > 0.115 && abs(at.z) < 0.21) {
-		vec2 arm = swing(gone / STRIDE + 0.5 - side) * stir;
-		at.x += arm.x * 0.12 * clamp((SHOULDER - at.y) / 0.22, 0.0, 1.0);
-	} else if (at.y >= HIP) {
+	} else if (limb == ARM_B) {
+		at.x += swing(gone / STRIDE + 0.5).x * stir * 0.12 * clamp((SHOULDER - at.y) / 0.22, 0.0, 1.0);
+	} else if (limb == CASE) {
+		at.x += (at.y * 0.4 - 0.16) * stir;
+	} else {
 		at.y += abs(sin(gone / STRIDE * 6.28318)) * 0.012 * stir;
 	}
 	return at;

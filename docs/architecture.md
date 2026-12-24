@@ -153,9 +153,10 @@ in a thread of its own.
   the airport on every side that is seen.
 - `ConcourseView` is for an airport whose people check in along the south edge: `concourse` in the look says
   how deep the hall and the road before it are, and what stands there for every pier (`things`) or only once.
-- `TerminalView` furnishes the departures hall upstairs with `hall` of the look, or with benches and plants.
-  `hall` in the group `light` gives it lamps at night. People walk around all of it (`Strollers`, a grid
-  with A*), `CrowdView` draws them.
+- `TerminalView` furnishes the departures hall upstairs with `hall` of the look, or lets `HallLayout` put rows of
+  seats, a cafe and plants wherever no line is. `hall` in the group `light` gives it lamps at night. It tells the
+  stage which ground is taken and where one can sit (`Seats`, from `content/seats.json`: every piece of furniture
+  with its height and its places).
 - `OutskirtsView` lays the country around the block to the edge of the picture: `surround` in the look has
   its colors, farms, ripples, fog or a shore, `outskirts` what grows there. Without them it is the
   land of the airport.
@@ -216,8 +217,15 @@ in a thread of its own.
   The pools of light are weak enough at night that a bag under a lamp keeps its color. Their light is no light of the engine: the lamps
   hang on a grid, so `pit_light.gdshaderinc` works out what the next one does to a surface. That is
   cheaper and has no limit on their number.
-- People are `Walker` figures in a MultiMesh: `CrowdView` in the terminal, `CrewView` in the hall.
-  They mean nothing to the rules.
+- People (`src/game/view/people`) mean nothing to the rules, and nobody moves them frame by frame. A `Figure` stands
+  or goes straight from one spot to another; when it set out, how far it goes and what it does are four numbers of its
+  instance, and `people.gdshaderinc` does the walking, sitting, reading and sweeping by the clock of the crowd.
+  `Figures` owns the MultiMeshes and calls whoever arrives (`Wakes`), so a frame costs script only when somebody sets
+  out: 0.04 ms in the middle and 0.06 on average at Meridian, how many stand there does not matter.
+  - `DeskLine` is the line in front of one desk, from the door to the stairs behind the desks. `HallPeople` are those
+    who are early: seats, groups, somebody with a dog. `CrewView` walks around the machine.
+  - `FloorBook` knows who is on which field in which quarter of a second. Nobody sets out on a way that crosses
+    somebody else's, so no two people are ever in one place. Fields where somebody rests are walls to the others.
 - `TroubleView` shows where the trouble of the day is: sign at the gate, smoke, pickets. Fog belongs to
   `DayLight` and `WeatherView`, the football team to `CrowdView`. All of them ask `SimWorld.trouble()` and
   decide nothing. `TroubleText` has the words for the board.

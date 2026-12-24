@@ -27,21 +27,16 @@ func set_up(stage: ViewStage) -> void:
 	for index: int in int(-FRONT / MODULE):
 		glass.append(Prop.turned(Vector3(-1.2 - index * MODULE, LEVEL, 0.1), 90.0))
 	Prop.many(self, look.word("front"), glass)
-	var is_furnished: bool = not look.hall().is_empty()
-	var benches: Array[Transform3D] = []
-	var plants: Array[Transform3D] = []
-	for source: int in airport.source_count():
-		var z: float = Floors.flat(airport.source_cell(source)).y + 4.0
-		if is_furnished or z > length - 1.0 or airport.outwards(source) != Vector2.LEFT:
-			continue
-		for column: int in 3:
-			benches.append(Prop.turned(Vector3(-3.4 - column * 2.6, LEVEL, z), 90.0))
-		plants.append(Prop.turned(Vector3(-1.2, LEVEL, z), 40.0, 1.2))
-		plants.append(Prop.turned(Vector3(-11.6, LEVEL, z - 0.4), 10.0, 1.4))
-	_furnish({look.word("bench"): benches, look.word("plant"): plants})
+	var standing: Array = look.hall()
+	if standing.is_empty():
+		var rows: PackedInt32Array = PackedInt32Array()
+		for source: int in airport.source_count():
+			if airport.outwards(source) == Vector2.LEFT:
+				rows.append(Floors.flat(airport.source_cell(source)).y)
+		standing = HallLayout.of(rows, airport.size.y, look.word("bench"), look.word("plant"))
 	var things: Dictionary[String, Array] = {}
 	var carpets: Dictionary[String, Array] = {}
-	for thing: Dictionary in look.hall():
+	for thing: Dictionary in standing:
 		var sorted: Dictionary[String, Array] = carpets if thing.has("flat") else things
 		Prop.sort_things([thing], Vector3(0.0, LEVEL, 0.0), sorted)
 	_furnish(things)
@@ -77,9 +72,10 @@ func _clear_away(area: Rect2) -> void:
 func _furnish(things: Dictionary[String, Array]) -> void:
 	for model: String in things:
 		var places: Array[Transform3D] = things[model]
-		_furniture[Prop.many(self, model, places)] = places
+		_furniture[Prop.many(self, model, places, _stage.look.color("desk"))] = places
 		for place: Transform3D in places:
 			_stage.taken_upstairs.append(Prop.footprint(model, place))
+			_stage.seats_upstairs.append_array(Seats.of(model, place))
 
 
 ## The board behind the letters.

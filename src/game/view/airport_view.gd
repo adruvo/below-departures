@@ -30,7 +30,6 @@ const SIDE_YAW: float = 64.0
 ## How fast one floor fades and the other comes up, in shares per second.
 const FLOOR_SPEED: float = 4.0
 ## In the north of the terminal, over the cups.
-const BOARD_AT: Vector3 = Vector3(-6.4, DayLight.LEVEL + 0.7, 1.05)
 ## Microseconds a frame for the steps of a clock that runs ahead.
 const AHEAD_BUDGET: int = 9000
 ## A new picture of all bags is made in so many frames. From the steps of a beat to the moment it is
@@ -129,7 +128,7 @@ func set_up(new_airport: Airport) -> void:
 	add_child(keepers)
 	keepers.set_up(airport.floors)
 	add_child(board)
-	board.set_up(airport, BOARD_AT)
+	board.set_up(airport, HallBoardView.AT)
 	add_child(joy)
 	joy.set_up(airport)
 	_lookout = Lookout.over(airport)

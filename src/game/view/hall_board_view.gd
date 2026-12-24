@@ -3,6 +3,8 @@ extends Node3D
 ## The big departures board in the terminal. Its letters turn over like those of the real ones, a
 ## few steps a second, whenever something about a flight changes.
 
+## Where it stands in the terminal.
+const AT: Vector3 = Vector3(-6.4, DayLight.LEVEL + 0.7, 1.05)
 const ROWS: int = 5
 const WIDTH: float = 9.4
 const ROW: float = 0.56

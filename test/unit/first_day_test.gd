@@ -77,31 +77,6 @@ func test_leftovers_lie_along_the_rim_of_the_land_for_sale() -> void:
 	assert_vector(LandForSaleView.on_rim(rim, 20.0)).is_equal(Vector2(8.0, 9.0))
 
 
-func test_strollers_walk_around_the_furniture() -> void:
-	var stove: Rect2 = Rect2(3.0, 2.0, 2.0, 2.0)
-	var people: Strollers = Strollers.create(
-		Rect2i(0, 0, 8, 6), PackedVector2Array([Vector2(1.5, 2.5), Vector2(6.5, 2.5)]), [stove]
-	)
-	var way: PackedVector2Array = people.way_between(Vector2(1.5, 2.5), Vector2(6.5, 2.5))
-	assert_int(way.size()).is_greater(5)
-	for at: Vector2 in way:
-		assert_bool(stove.has_point(at)).is_false()
-	assert_array(people.way_between(Vector2(1.5, 2.5), Vector2(4.0, 3.0))).is_empty()
-
-
-func test_strollers_set_out_after_a_rest() -> void:
-	var people: Strollers = Strollers.create(
-		Rect2i(0, 0, 8, 6), PackedVector2Array([Vector2(1.5, 2.5), Vector2(6.5, 4.5)]), []
-	)
-	people.add(0, 0)
-	var start: Vector2 = people.walkers[0].at
-	var farthest: float = 0.0
-	for step: int in 600:
-		people.walk(0.1)
-		farthest = maxf(farthest, start.distance_to(people.walkers[0].at))
-	assert_float(farthest).is_greater(1.0)
-
-
 func test_only_an_airport_with_openings_in_the_south_has_a_concourse() -> void:
 	for id: String in GameConfig.AIRPORTS:
 		var is_from_south: bool = FirstWay.of(Airport.open(id, SEED)).is_from_south

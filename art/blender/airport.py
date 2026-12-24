@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from kit import DARK, GRAPHITE, STEEL, WHITE, YELLOW, Model, export, line  # noqa: E402
+from kit import DARK, GRAPHITE, LIMBS, STEEL, WHITE, YELLOW, Model, export, line  # noqa: E402
 from machines import person  # noqa: E402
 
 TINT = "ffffff"
@@ -473,9 +473,12 @@ def worker(name, jacket, vest, skin, helmet):
     """Everybody below wears a vest and a helmet."""
     m = Model(name)
     person(m, 0, 0, 0, jacket, "2c3340", skin, helmet, vest)
+    m.limb = LIMBS["head"]
     m.ball((0.0, 0, 0.77), (0.26, 0.25, 0.2), helmet, "shell", 14)
     m.box((0.09, 0, 0.75), (0.14, 0.2, 0.02), helmet, "shell", 0.008)
-    m.box((0.13, 0.12, 0.42), (0.03, 0.14, 0.18), WHITE, "paint", 0.006)
+    m.limb = LIMBS["arm_b"]
+    m.box((0.1, 0.17, 0.32), (0.03, 0.14, 0.18), WHITE, "paint", 0.006)
+    m.limb = 0
     return m
 
 
@@ -578,8 +581,10 @@ def passenger(name, jacket, trousers, hair, skin, case):
     m = Model(name)
     person(m, 0, 0, 0, jacket, trousers, skin, hair)
     if case:
-        m.box((-0.05, -0.32, 0.2), (0.16, 0.26, 0.34), case, "shell", 0.04, 2)
-        m.tube((-0.05, -0.32, 0.37), (-0.02, -0.28, 0.52), 0.012, STEEL, "metal", 6)
+        m.limb = LIMBS["case"]
+        m.box((-0.05, -0.32, 0.2), (0.16, 0.26, 0.34), case, "shell", 0.04)
+        m.tube((-0.05, -0.32, 0.37), (-0.02, -0.28, 0.52), 0.012, STEEL, "metal", 5)
+        m.limb = 0
     return m
 
 
@@ -588,8 +593,10 @@ def player():
     m = passenger("player", "d8232f", WHITE, "2b1c14", "b67c50", None)
     m.box((-0.082, 0, 0.47), (0.012, 0.05, 0.14), WHITE, "paint", 0)
     m.box((0.01, 0, 0.56), (0.17, 0.1, 0.02), WHITE, "paint", 0.004)
+    m.limb = LIMBS["case"]
     m.tube((-0.02, -0.42, 0.2), (-0.02, -0.16, 0.2), 0.1, "d8232f", "cloth", 12)
     m.tube((-0.02, -0.29, 0.28), (0.03, -0.2, 0.5), 0.014, WHITE, "cloth", 6)
+    m.limb = 0
     return m
 
 

@@ -27,6 +27,12 @@ static func area_of(thing: Dictionary, width: float) -> Rect2:
 	return Rect2(at.x + box.position.x, at.y + box.position.z, box.size.x, box.size.z)
 
 
+## Where a thing stands and how it is turned.
+static func place_of(thing: Dictionary, width: float) -> Transform3D:
+	var at: Vector2 = AirportLook.place_of(thing, width)
+	return _stand(thing).translated(Vector3(at.x, level_of(thing), at.y))
+
+
 ## The floor a thing stands on: upstairs, the strip beside the hall, or the yard in the open.
 static func level_of(thing: Dictionary) -> float:
 	match str(thing["from"]):

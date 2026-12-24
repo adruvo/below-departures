@@ -73,7 +73,7 @@ void vertex() {
 	float aside = (fract(INSTANCE_CUSTOM.z * 7.31) - 0.5) * 0.2 * (1.0 - climbs);
 	at += vec2(-way.y, way.x) * aside * smoothstep(0.0, 0.5, min(walked, whole - walked));
 	way *= comes ? -1.0 : 1.0;
-	VERTEX = walk(VERTEX, walked + INSTANCE_CUSTOM.z * 3.0, door.w);
+	VERTEX = walk(VERTEX, int(UV2.x + 0.5), walked + INSTANCE_CUSTOM.z * 3.0, door.w);
 	VERTEX *= 0.94 + 0.12 * fract(INSTANCE_CUSTOM.z * 3.7);
 	mat3 turn = mat3(vec3(way.x, 0.0, way.y), vec3(0.0, 1.0, 0.0), vec3(-way.y, 0.0, way.x));
 	VERTEX = turn * VERTEX + vec3(line.x + at.x, level + height, at.y);
