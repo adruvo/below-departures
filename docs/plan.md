@@ -12,7 +12,7 @@ in the build and tested.
 - a solver bot that wins every contract at least once and finishes the airport with five seeds, signing
   only what its plan can carry; a scripted player that builds its plan by hand through the
   whole first airport and the first day of the second
-- the frame budget with 60,000 bags on an RTX 3070 Ti, numbers in testing.md
+- 60,000 bags on an RTX 3070 Ti, numbers in testing.md
 
 ## Milestone 2: the promised airports
 
@@ -97,10 +97,10 @@ Added since:
 - Night planning time has not been measured, only the length of the open hours.
 - A real Steam Deck: performance and controls. The Deck numbers of the budget are not measured;
   Low at 1280x800 is, on a desktop card (testing.md).
+- The stress bench with 63,705 bags is above its 8 ms: 8.4 and 9.4 ms at the 99th percentile. The busiest
+  days of Meridian keep the budget at 1440p, 6.6 to 7.6 ms (testing.md).
 - Steam overlay, achievements and cloud with an own app id; `tools\steam_check.cmd` with this build.
 - Sound has been checked by levels and spectrum only. Nobody has listened to a whole day yet.
-- The frame budget at 1440p holds in most rounds (Meridian day 24 and 25: 6.8 to 8.3 ms, testing.md), but
-  every round was measured beside other programs: to be measured again on a machine that does nothing else.
 
 ## Needs the owner
 
