@@ -16,6 +16,6 @@
   "flights": [
     {"code": "AN", "source": "hall_1", "stand": "g1", "checkin": [1, 10], "open": 8, "close": 30, "bags": 10, "mix": {"cabin": 1}},
     {"code": "BO", "source": "hall_2", "stand": "g2", "checkin": [1, 20], "open": 8, "close": 70, "bags": 10, "mix": {"cabin": 1}},
-    {"code": "CU", "source": "hall_1", "stand": "g3", "checkin": [14, 30], "open": 34, "close": 75, "bags": 10, "mix": {"cabin": 1}}
+    {"code": "CU", "source": "hall_1", "stand": "g3", "checkin": [10, 24], "open": 44, "close": 75, "bags": 10, "mix": {"cabin": 1}}
   ]
 }

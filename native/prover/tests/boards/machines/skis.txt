@@ -1,2 +1,15 @@
-# long and straight
-belt express_belt 1,3 1,4 10,4 10,2
+# through each other
+belt express_belt 1,3 10,3 10,2 north
+belt belt 1,6 7,6 7,0 8,0 south
+
+# the bags go around
+belt express_belt 1,3 10,3 10,2 north
+belt belt 1,6 11,6 11,0 8,0 south
+
+# not on belts
+belt belt 1,3 10,3 10,2 north
+belt belt 1,6 11,6 11,0 8,0 south
+
+# not around the corners
+belt express_belt 1,3 3,3 3,2 10,2 north
+belt belt 1,6 11,6 11,0 8,0 south

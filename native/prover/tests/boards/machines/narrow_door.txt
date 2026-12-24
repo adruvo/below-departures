@@ -1,16 +1,13 @@
-# take turns
-belt belt 1,1 1,0 2,0 2,2 3,2 south
-belt belt 1,5 1,4 3,4 north
-belt belt 3,3 5,3 east
-put splitter 6,3 east
-belt belt 6,2 8,2 north
-belt belt 6,4 8,4 south
-
 # ask everybody
-belt belt 1,1 1,3 8,3 north
+belt belt 1,1 1,3 9,3 9,2 north
 belt belt 1,5 1,4 north
-belt belt 8,2 8,2 north
+belt belt 10,3 10,2 6,2 north
 put reader 5,3 east
-put diverter 6,3 east
-rule 6,3 flights AN
-belt belt 6,4 8,4 south
+put diverter 7,3 east
+rule 7,3 flights AN
+belt belt 7,4 8,4 south
+
+# not everybody after each other
+belt belt 1,1 1,3 9,3 9,2 north
+belt belt 1,5 1,4 north
+belt belt 10,3 10,2 6,2 north

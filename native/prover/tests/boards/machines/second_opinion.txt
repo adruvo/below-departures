@@ -8,3 +8,22 @@ put diverter 9,3 east
 rule 9,3 flights BO
 put store 9,4 south
 belt belt 9,9 9,9 south
+
+# a long belt waits as well
+put scanner 1,3 east
+put second_look 2,4 south
+belt belt 2,6 4,6 4,4
+belt belt 4,3 10,3 10,2 north
+put reader 5,3 east
+put diverter 9,3 east
+rule 9,3 flights BO
+belt belt 9,4 10,4 10,5 5,5 5,7 10,7 10,8 9,8 9,9 south
+
+# not without a second look
+put scanner 1,3 east
+belt belt 4,3 10,3 10,2 north
+put reader 5,3 east
+put diverter 9,3 east
+rule 9,3 flights BO
+put store 9,4 south
+belt belt 9,9 9,9 south

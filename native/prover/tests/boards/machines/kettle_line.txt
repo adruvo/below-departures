@@ -1,2 +1,5 @@
 # in front of the diverter
 put reader 2,4 east
+
+# not the rule
+rule 4,4 except flights AN

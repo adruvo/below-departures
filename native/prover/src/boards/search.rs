@@ -3,9 +3,10 @@
 
 mod change;
 
+use sim::part::Config;
 use sim::rng::Rng;
 
-use crate::boards::table::{Machine, Numbers, Outcome, Table};
+use crate::boards::table::{Machine, Numbers, Outcome, Table, machine_of};
 
 /// What a machine is to be best at. The others only decide between equals.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -59,7 +60,26 @@ pub fn improve(table: &Table, first: &Machine, aim: Aim, tries: u32, seed: u64) 
         let warm = if round == 0 { WARM } else { WARM / 2.0 };
         anneal(table, &mut now, &mut best, (aim, unit), (warm, tries / ROUNDS), &mut rng);
     }
-    best
+    best.map(|best| tidied(table, best))
+}
+
+/// Without the settings that change nothing, or as they were on the board.
+fn tidied(table: &Table, mut found: Found) -> Found {
+    let first = machine_of(&table.empty).parts;
+    for index in 0..found.machine.parts.len() {
+        let part = &found.machine.parts[index];
+        let old = first.iter().find(|old| (old.cell, old.kind) == (part.cell, part.kind));
+        let usual = old.map_or(Config::None, |old| old.config.clone());
+        if part.config == usual {
+            continue;
+        }
+        let mut machine = found.machine.clone();
+        machine.parts[index].config = usual;
+        if table.play(&machine).is_ok_and(|outcome| outcome == found.outcome) {
+            found.machine = machine;
+        }
+    }
+    found
 }
 
 fn anneal(

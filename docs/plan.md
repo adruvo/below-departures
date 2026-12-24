@@ -93,6 +93,13 @@ Added since:
 - the Steam page: texts, survey, capsules, badges, screenshots, trailer, short cut, film of the demo and loops, all
   made by scripts (`store/README.md`); the steps of the owner (`release.md`)
 
+Model Room, rules and 19 boards are built, open:
+
+- its screens; what they get and what is missing for them stands in [architecture.md](architecture.md#the-model-room)
+- "Two of a kind", "Merge", "The queue moves left", "Never touching", "Nine quiet minutes" and "Left and right" need the wishes
+- "Heavy first" needs a rack with an order, "Full ahead" a diverter that looks at the jam, "Foil" the wrapper
+- bots have solved every board; how hard they are for people is not known
+
 ## Milestone 3: a game that lasts
 
 - the leaderboard of the day runs through the platform layer, and a score without a plan that earns it is not

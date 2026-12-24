@@ -45,7 +45,9 @@ fn read(world: &World, line: &str) -> Vec<Command> {
                 path.extend(planner::route(pair[0], pair[1], true).into_iter().skip(1));
             }
             let mut place = planner::belts(&world.layout, named(kind), &path, Dir::East);
-            if let (Some(last), Some(end)) = (place.last_mut(), end) {
+            // The last one may be left out, when what stands there takes the bags already.
+            let last = place.last_mut().filter(|part| Some(&part.cell) == corners.last());
+            if let (Some(last), Some(end)) = (last, end) {
                 last.dir = end;
             }
             vec![Command::Edit { remove: Vec::new(), place }]
