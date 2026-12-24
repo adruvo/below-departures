@@ -15,6 +15,7 @@ sim = { path = "../sim" }
 serde = { version = "1", features = ["derive"] }
 
 [dev-dependencies]
+picture = { path = "../picture" }
 miniz_oxide = "0.8"
 criterion = { version = "0.5", default-features = false }
 

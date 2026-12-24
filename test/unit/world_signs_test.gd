@@ -8,7 +8,7 @@ var _airport: Airport
 
 func before_test() -> void:
 	_airport = Airport.open("puddleton", 5)
-	_airport.let_bot_prepare()
+	BotPlayer.prepare(_airport)
 
 
 func after() -> void:
@@ -114,7 +114,7 @@ func test_every_word_in_the_world_changes_with_the_language() -> void:
 	Settings.use_path(create_temp_dir("signs").path_join("settings.cfg"))
 	Settings.set_language("sk")
 	var airport: Airport = Airport.open("fogmoor", 7)
-	airport.let_bot_prepare()
+	BotPlayer.prepare(airport)
 	var views: Array[Node] = []
 	for language: String in ["sk", "en"]:
 		Settings.set_language(language)

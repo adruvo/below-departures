@@ -6,13 +6,13 @@ use std::path::Path;
 use std::time::{Duration, Instant};
 
 use criterion::{Criterion, criterion_group, criterion_main};
+use picture::geometry::Window;
+use picture::snapshot::{Look, Snapshot};
 use prover::stress;
 use sim::Command;
 use sim::content::Content;
-use sim::geometry::Window;
 use sim::grid::{Cell, Dir};
 use sim::part::{PartKind, PartSpec};
-use sim::snapshot::{Look, Snapshot};
 use sim::wish::Wish;
 use sim::world::World;
 

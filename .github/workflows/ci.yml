@@ -14,7 +14,6 @@ permissions:
   contents: read
 
 env:
-  GODOT_VERSION: 4.7.2
   # Tests and tools run on NullBackend and FakeSteam. CI has no Steam client anyway.
   NO_STEAM: "1"
   GDUNIT: res://addons/gdUnit4/bin/GdUnitCmdTool.gd
@@ -28,19 +27,40 @@ jobs:
       run:
         working-directory: native
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          components: rustfmt, clippy
-      - uses: Swatinem/rust-cache@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: The Rust of native/rust-toolchain.toml
+        working-directory: native
+        run: rustup toolchain install --no-self-update
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: native
       - name: Format check
         run: cargo fmt --check
       - name: Clippy
-        run: cargo clippy --all-targets -- -D warnings
+        run: |
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo clippy --locked --all-targets --package bridge --features tools -- -D warnings
       - name: Tests and properties
-        run: "cargo test --release -- --skip contracts:: --skip ideas:: --skip plain_machines"
+        run: "cargo test --locked --release -- --skip contracts:: --skip ideas:: --skip plain_machines"
+      - name: The credits name every library in the game
+        run: python3 ../tools/build_credits.py --check
+
+  supply:
+    name: Libraries from outside
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Licences, sources and known holes
+        env:
+          VERSION: 0.22.3
+          SUM: f035cdae94653ba549241b4ef9e442b35649e9f7f5c1ee462381571763a9ff8c
+        run: |
+          name="cargo-deny-$VERSION-x86_64-unknown-linux-musl"
+          curl -fsSL --retry 5 -o deny.tar.gz "https://github.com/EmbarkStudios/cargo-deny/releases/download/$VERSION/$name.tar.gz"
+          echo "$SUM  deny.tar.gz" | sha256sum -c -
+          tar -xzf deny.tar.gz
+          cd native && "../$name/cargo-deny" --locked check
 
   # Hundreds of careers of the solver bot. One machine for all of them takes too long.
   proofs:
@@ -67,13 +87,15 @@ jobs:
       run:
         working-directory: native
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: The Rust of native/rust-toolchain.toml
+        working-directory: native
+        run: rustup toolchain install --no-self-update
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: native
       - name: Play the careers
-        run: cargo test --release -p prover --test ${{ matrix.suite }} -- ${{ matrix.tests }}
+        run: cargo test --locked --release -p prover --test ${{ matrix.suite }} -- ${{ matrix.tests }}
 
   library:
     name: Library (${{ matrix.system }})
@@ -89,9 +111,11 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: The Rust of native/rust-toolchain.toml
+        working-directory: native
+        run: rustup toolchain install --no-self-update
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: native
       - name: Build
@@ -100,8 +124,8 @@ jobs:
       - name: Recorded runs on Windows
         if: matrix.system == 'windows'
         working-directory: native
-        run: cargo test --release -p prover --test recorded
-      - uses: actions/upload-artifact@v4
+        run: cargo test --locked --release -p prover --test recorded
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: library-${{ matrix.system }}
           path: addons/simulation/bin/${{ matrix.system }}/
@@ -113,9 +137,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
@@ -136,7 +160,7 @@ jobs:
 
       - &libraries
         name: Get the simulation
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: library-*
           path: libraries
@@ -148,12 +172,8 @@ jobs:
           mv libraries/library-linux addons/simulation/bin/linux
           mv libraries/library-windows addons/simulation/bin/windows
 
-      - name: Setup Godot
-        uses: chickensoft-games/setup-godot@v2
-        with:
-          version: ${{ env.GODOT_VERSION }}
-          use-dotnet: false
-          include-templates: true
+      - name: Fetch Godot
+        run: sh tools/fetch_godot.sh --templates
 
       - &steam
         name: Fetch GodotSteam binaries (not in git, see docs/steam-integration.md)
@@ -178,6 +198,7 @@ jobs:
 
       - name: Export Windows and Linux
         run: |
+          python tools/build_id.py
           mkdir -p build/windows build/linux build/demo_windows build/demo_linux
           godot --headless --path . --export-release "Windows Desktop" build/windows/BelowDepartures.exe
           godot --headless --path . --export-release "Linux" build/linux/BelowDepartures.x86_64
@@ -190,13 +211,16 @@ jobs:
           test -s build/windows/steam_api64.dll
           test -s build/linux/BelowDepartures.x86_64
           test -s build/linux/libbelow_departures.so
+          test ! -e build/windows/below_departures_tools.dll
+          test ! -e build/linux/libbelow_departures_tools.so
+          ! grep -aq SolverBot build/windows/below_departures.dll
 
       - name: The Windows build carries our icon, name and version
         run: |
           pip install "pefile==2024.8.26" "pillow==12.0.0"
           python tools/check_exe.py build/windows/BelowDepartures.exe out/exe_icon
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: exe-icon
           path: out/exe_icon
@@ -206,6 +230,7 @@ jobs:
           chmod +x build/linux/BelowDepartures.x86_64
           build/linux/BelowDepartures.x86_64 --headless --quit-after 240 2>&1 | tee linux_run.log
           grep -q "Platform: null" linux_run.log
+          grep -qF "($(cat content/build.txt))" linux_run.log
           ! grep -q "SCRIPT ERROR" linux_run.log
 
       - name: Run the demo, which holds two airports and no file of the others
@@ -229,18 +254,56 @@ jobs:
 
       - name: Upload test reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: test-reports
           path: reports/
           if-no-files-found: ignore
 
       - name: Upload builds
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: builds
           path: build/
           retention-days: 14
+
+  windows:
+    name: Windows
+    needs: game
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - *libraries
+      - *install
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: builds
+          path: build
+
+      - name: Run the exported game and the demo for a few seconds
+        run: |
+          for exe in build/windows/BelowDepartures.exe build/demo_windows/BelowDeparturesDemo.exe; do
+            "$exe" --headless --quit-after 240 2>&1 | tee run.log
+            grep -q "Build: " run.log
+            grep -q "Platform: null" run.log
+            ! grep -qE "SCRIPT ERROR|ERROR: .*(library|extension)" run.log
+          done
+
+      - name: Fetch Godot
+        run: sh tools/fetch_godot.sh
+      - name: Fetch GodotSteam binaries
+        shell: cmd
+        run: tools\fetch_godotsteam.cmd
+      - *import
+
+      - name: Tests
+        run: >
+          godot.console --headless --path . -s -d --remote-debug tcp://127.0.0.1:0
+          $GDUNIT -a res://test -c --ignoreHeadlessMode
 
   pictures:
     name: Scripted player (screenshots)
@@ -249,16 +312,12 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - *libraries
       - *install
 
-      - name: Setup Godot
-        uses: chickensoft-games/setup-godot@v2
-        with:
-          version: ${{ env.GODOT_VERSION }}
-          use-dotnet: false
-          include-templates: false
+      - name: Fetch Godot
+        run: sh tools/fetch_godot.sh
 
       - name: Install virtual display and software Vulkan
         run: sudo apt-get update && sudo apt-get install -y xvfb mesa-vulkan-drivers
@@ -274,7 +333,7 @@ jobs:
 
       - name: Upload screenshots
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: autoplay-screenshots
           path: out/autoplay/

@@ -1,8 +1,7 @@
 //! Turns a placed part into lanes, looking at its neighbours. This is where curves and merges
 //! come from: a belt has no shape of its own.
 
-use crate::geometry::{Form, Piece, Point, across, edge, half_in, half_out, quarter, slide};
-use crate::grid::Dir;
+use crate::geometry::{Piece, across, edge, half_in, half_out, quarter, slide};
 use crate::layout::Layout;
 use crate::part::{IN_BACK, IN_LEFT, IN_RIGHT, OUT_FRONT, PartId, PartKind, PartSpec, Port, Slot};
 use crate::units::{HALF, TILE};
@@ -80,7 +79,7 @@ pub fn lanes(layout: &Layout, id: PartId) -> Vec<Lane> {
             IN_BACK,
             Piece::straight(
                 edge(spec.cell, spec.dir.back()),
-                raised(edge(spec.cell, spec.dir), 0.1),
+                edge(spec.cell, spec.dir).raised(120),
                 TILE,
             ),
             Some(spec.entries()[0]),
@@ -90,7 +89,7 @@ pub fn lanes(layout: &Layout, id: PartId) -> Vec<Lane> {
             IN_BACK,
             Piece::straight(
                 edge(spec.cell, spec.dir.back()),
-                raised(edge(spec.cell, spec.dir), 0.35),
+                edge(spec.cell, spec.dir).raised(420),
                 TILE,
             ),
             Some(spec.entries()[0]),
@@ -99,7 +98,7 @@ pub fn lanes(layout: &Layout, id: PartId) -> Vec<Lane> {
         PartKind::Source | PartKind::Hatch => vec![Lane::new(
             OUT_FRONT,
             Piece::straight(
-                raised(edge(spec.cell, spec.dir.back()), 0.6),
+                edge(spec.cell, spec.dir.back()).raised(720),
                 edge(spec.cell, spec.dir),
                 TILE,
             ),
@@ -110,17 +109,13 @@ pub fn lanes(layout: &Layout, id: PartId) -> Vec<Lane> {
     }
 }
 
-fn raised(point: Point, height: f32) -> Point {
-    Point { y: point.y + height, ..point }
-}
-
 /// What is left of the tile of a lift behind its cabin.
 const DOORSTEP: i32 = 120;
 
 /// Into the cabin on one floor, out of it on the other. The cabin itself is the node.
 fn lift_lanes(spec: &PartSpec) -> Vec<Lane> {
     let (entry, front) = (spec.entries()[0], spec.exits()[0]);
-    let door = |cell| across(cell, spec.dir.back()).point(TILE - DOORSTEP);
+    let door = |cell| edge(cell, spec.dir.back()).towards(spec.dir, TILE - DOORSTEP);
     let cabin = Piece::straight(edge(spec.cell, entry.side), door(spec.cell), TILE - DOORSTEP);
     let step = Piece::straight(door(front.cell), edge(front.cell, front.side), DOORSTEP);
     vec![
@@ -226,37 +221,32 @@ fn scanner_lanes(layout: &Layout, spec: &PartSpec) -> Vec<Lane> {
 fn long_lanes(spec: &PartSpec, half: i32) -> Vec<Lane> {
     let (entry, front) = (spec.entries()[0], spec.exits()[0]);
     let (from, to) = (edge(entry.cell, entry.side), edge(front.cell, front.side));
-    let center = Point::new((from.x + to.x) * 0.5, from.y, (from.z + to.z) * 0.5);
+    let center = from.towards(spec.dir, half);
     vec![
         Lane::new(IN_BACK, Piece::straight(from, center, half), Some(entry), None),
         Lane::new(OUT_FRONT, Piece::straight(center, to, half), None, Some(front)),
     ]
 }
 
-/// The rack of an early store, as (tiles along, height, length of the leg that ends there).
+/// The rack of an early store, as (units along, height, length of the leg that ends there).
 /// Up a ramp, forward on the top floor, back on the middle one, forward on the ground.
-const STORE_LEGS: [(f32, f32, i32); 7] = [
-    (0.15, 0.0, 180),
-    (1.0, 1.3, 1860),
-    (4.5, 1.3, 4200),
-    (4.5, 0.65, 780),
-    (1.3, 0.65, 3840),
-    (1.3, 0.0, 780),
-    (4.5, 0.0, 3840),
+const STORE_LEGS: [(i32, i32, i32); 7] = [
+    (180, 0, 180),
+    (1200, 1560, 1860),
+    (5400, 1560, 4200),
+    (5400, 780, 780),
+    (1560, 780, 3840),
+    (1560, 0, 780),
+    (5400, 0, 3840),
 ];
 
 fn store_lanes(spec: &PartSpec) -> Vec<Lane> {
     let (entry, front) = (spec.entries()[0], spec.exits()[0]);
     let start = edge(spec.cell, spec.dir.back());
-    let (dx, dz) = spec.dir.delta();
     let mut from = start;
     let mut pieces = Vec::with_capacity(STORE_LEGS.len());
     for (along, height, length) in STORE_LEGS {
-        let to = Point::new(
-            start.x + f32::from(dx) * along,
-            start.y + height,
-            start.z + f32::from(dz) * along,
-        );
+        let to = start.towards(spec.dir, along).raised(height);
         pieces.push(Piece::straight(from, to, length));
         from = to;
     }
@@ -264,18 +254,4 @@ fn store_lanes(spec: &PartSpec) -> Vec<Lane> {
         Lane { slot: IN_BACK, pieces, entry: Some(entry), exit: None },
         Lane::new(OUT_FRONT, half_out(front.cell, spec.dir), None, Some(front)),
     ]
-}
-
-/// Middle of a sorter tile and the way a tray points there: from the side the ring comes in
-/// to the side it goes out.
-pub fn tray_pose(spec: &PartSpec, from: Dir) -> Piece {
-    if from == spec.dir.back() {
-        return across(spec.cell, from);
-    }
-    quarter(spec.cell, from, spec.dir)
-}
-
-/// Whether bags change direction inside this piece.
-pub fn is_curve(piece: &Piece) -> bool {
-    matches!(piece.form, Form::Arc { .. })
 }

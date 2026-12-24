@@ -229,7 +229,7 @@ impl Network {
                 start += piece.length;
             }
         }
-        let curved = forms.iter().any(|(_, piece)| shape::is_curve(piece));
+        let curved = forms.iter().any(|(_, piece)| piece.is_curve());
         let mut line = Line::new(lanes, forms, start, pieces[chain[0]].speed, curved);
         (line.power, line.warmth) = (power, warmth);
         let into_store =

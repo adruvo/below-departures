@@ -29,7 +29,7 @@ func _loops_of(parts: Array) -> Array[Dictionary]:
 
 func test_the_loops_of_the_bot_can_be_drawn() -> void:
 	for id: String in ["fogmoor", "meridian"]:
-		var whole: Dictionary = Airport.open(id, 1).sim.bot_plan()
+		var whole: Dictionary = SolverBot.plan(Airport.open(id, 1).sim)
 		var plan: Dictionary = Fields.group(whole, "machine")
 		var loops: Array[Dictionary] = _loops_of(Fields.list(plan, "place"))
 		assert_array(loops).is_not_empty()

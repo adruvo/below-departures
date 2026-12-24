@@ -1,10 +1,10 @@
 //! The nights between the days: contracts, stamps, land, reports.
 
-use sim::batch::Batch;
-use sim::geometry::Window;
+use picture::batch::Batch;
+use picture::geometry::Window;
+use picture::snapshot::{self, Look, Snapshot};
 use sim::grid::{Cell, Dir};
 use sim::part::PartKind;
-use sim::snapshot::{self, Look, Snapshot};
 use sim::world::Time;
 use sim::{Command, CommandError};
 

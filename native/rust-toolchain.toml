@@ -1,0 +1,5 @@
+# The same compiler for everybody: a newer one brings new warnings and may build another library.
+[toolchain]
+channel = "1.100.1"
+components = ["rustfmt", "clippy"]
+profile = "minimal"

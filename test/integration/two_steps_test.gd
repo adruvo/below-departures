@@ -23,7 +23,7 @@ func before_test() -> void:
 	_runner = scene_runner(GAME)
 	await _runner.simulate_frames(3)
 	_game = _runner.scene() as Game
-	_game.airport.let_bot_prepare()
+	BotPlayer.prepare(_game.airport)
 
 
 func after_test() -> void:

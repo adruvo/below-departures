@@ -13,7 +13,7 @@ const A_FRAME: float = PlaneCourse.SPEED * FRAME * 1.5
 
 func test_another_gate_moves_no_plane_that_is_there() -> void:
 	var airport: Airport = Airport.open("alpine_halt", SEED)
-	airport.let_bot_prepare()
+	BotPlayer.prepare(airport)
 	airport.order({"do": "open_day"})
 	var ramp: RampView = RampView.new()
 	add_child(ramp)

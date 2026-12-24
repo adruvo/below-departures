@@ -220,9 +220,8 @@ func source_cell(source: int) -> Vector2i:
 	return Fields.cell(place)
 
 
-## A solver spends the night here, for tools and tests.
-func let_bot_prepare() -> void:
-	sim.let_bot_prepare()
+## Somebody has changed `sim` without an order, a tool or a test: everybody looks again.
+func tell_all() -> void:
 	_changes += 1
 	machine_changed.emit()
 	books_changed.emit()

@@ -1,11 +1,11 @@
 //! Buffers for MultiMeshes: parts, bags, trays, carts and belts.
 
 use godot::prelude::*;
-use sim::geometry::Window;
+use picture::geometry::Window;
+use picture::models;
+use picture::snapshot::Look;
 use sim::layout::Part;
-use sim::models;
 use sim::part::{PartKind, PartSpec};
-use sim::snapshot::Look;
 
 use crate::SimWorld;
 use crate::convert::{from_variant, to_variant};
@@ -87,7 +87,7 @@ impl SimWorld {
         self.snapshot.trays.count() as i64
     }
 
-    /// The bags of a kind in the last snapshot and free room behind them, see `sim::batch`.
+    /// The bags of a kind in the last snapshot and free room behind them, see `picture::batch`.
     #[func]
     fn bag_buffer(&self, kind: i64) -> PackedFloat32Array {
         PackedFloat32Array::from(self.snapshot.bags[kind as usize].buffer())

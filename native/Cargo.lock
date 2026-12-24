@@ -46,6 +46,7 @@ name = "bridge"
 version = "0.1.0"
 dependencies = [
  "godot",
+ "picture",
  "prover",
  "serde",
  "serde_json",
@@ -393,6 +394,13 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d6790f58c7ff633d8771f42965289203411a5e5c68388703c06e14f24770b41e"
 
 [[package]]
+name = "picture"
+version = "0.1.0"
+dependencies = [
+ "sim",
+]
+
+[[package]]
 name = "proc-macro2"
 version = "1.0.107"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -423,6 +431,7 @@ version = "0.1.0"
 dependencies = [
  "criterion",
  "miniz_oxide",
+ "picture",
  "serde",
  "serde_json",
  "sim",
@@ -554,6 +563,7 @@ name = "sim"
 version = "0.1.0"
 dependencies = [
  "miniz_oxide",
+ "picture",
  "proptest",
  "serde",
  "serde_json",
