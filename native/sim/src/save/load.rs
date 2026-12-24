@@ -54,6 +54,8 @@ impl World {
         world.incidents = save.incidents;
         world.effects = save.effects;
         world.fuse = save.fuse;
+        world.wishes = save.wishes;
+        world.wishes.forget_unknown(&world.content);
         world.take_ground(&save.land);
         world.load_parts(save.parts)?;
         world.assemble_all();

@@ -30,7 +30,7 @@ func _put_diverter() -> void:
 
 
 func test_a_letter_says_what_the_contract_says() -> void:
-	_airport.let_bot_prepare()
+	BotPlayer.prepare(_airport)
 	_play_a_day()
 	var book: ContractBook = _read.contracts
 	assert_bool(book.has_offers()).is_true()
@@ -52,7 +52,7 @@ func test_a_letter_says_what_the_contract_says() -> void:
 
 
 func test_a_stamp_buys_parts_of_the_airport() -> void:
-	_airport.let_bot_prepare()
+	BotPlayer.prepare(_airport)
 	_play_a_day()
 	var offers: Array[PartOffer] = _read.contracts.unlocks()
 	assert_int(offers.size()).is_equal(_airport.sim.unlock_choices().size())

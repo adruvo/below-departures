@@ -19,8 +19,19 @@
 - `native/sim/tests/world`: whole worlds. `table.rs` draws small machines as text, `parts.rs` checks each
   part, `causes.rs` builds a small broken machine for every cause, `planning.rs` the gestures, `drags.rs` a drag on every kind of field, `care.rs` the
   bags that need care, `gates.rs` who leaves from where, `career.rs` the nights between the days, `works.rs` what buildings change, `endless.rs` and `scenarios.rs`
-  schedules and their judge, `invariants.rs` holds the properties (proptest): no bag is lost or doubled, the same commands give the same day, a save goes
+  schedules and their judge, `wishes.rs` a machine that fulfils and one that breaks every wish, `invariants.rs` holds the properties (proptest): no bag is lost or doubled, the same commands give the same day, a save goes
   on exactly like the original, undo restores the layout.
+- `native/sim/tests/evenings.rs`: the calendars. 500 deals keep the rules, 14 kinds of mistakes are refused, and any way
+  a career can go keeps the diary in order (proptest): nothing new after a bad day unless somebody asks, nobody asks three times.
+- `native/prover/tests/wishes`: every wish of `cases.json` in two ways. `machines/` keeps two different machines for each, found by
+  the bot and played again in a second. For 20 of the 39 both stand beside everybody else who flies by then, for 5 one of them does, for 12 only the
+  airlines of that evening fly and for 2 nobody else: there it is proven that the wish can be done, not that it can be done on the full day. `plain_machines_miss_the_wishes` builds all plans of the bot with six seeds, and at
+  least 70 percent of those on target have to miss the wish. When an hour or a rule changes:
+  `cargo run --release -p prover --example wishes -- keep [EVENING]` looks for the machines again, `plans` counts, and
+  `seconds=20,30` tries other numbers.
+- `native/prover/tests/campaign/calendars.rs`: a bot with the money and stamps of a player wins both calendars, with
+  either person at the crossroads, and the day of the finale has 95 to 105 percent of the bags. The example `calendars` prints every
+  day of such careers; with the name of a machine it may build only that one, and `stay` looks for contracts that fit on the last day.
 - `native/prover/tests/snapshot.rs`: threads that share a big picture leave no bag out.
 - `native/prover/tests/campaign`: `confused.rs` is a player who breaks a winning machine in 26 usual
   ways: the report has to name the real break every time, and `mender.rs` then does literally what the report
@@ -274,10 +285,16 @@ One step of the rules with the same machine: 0.24 ms (`cargo bench -p prover`, 4
 
 1. **rules**: format, clippy, tests, recorded runs; **proofs**: the careers of the solver bot on three machines, because one
    machine needs more than half an hour for them
-2. **library**: the simulation for Windows and Linux; the recorded runs once more on Windows
+2. **library**: the simulation for Windows and Linux, with and without the solver bot; the recorded runs once more on Windows.
+   **supply**: `cargo deny` with `native/deny.toml` (licences, sources, known holes)
 3. **game**: lint, layers and sizes of files (`tools/check_layers.py`), types, tests with the real library, coverage, both exports with the library inside, the
    icon, name and version of the Windows exe (`tools/check_exe.py`), the Linux build started without and
    with the Steam extension
-4. **pictures**: autoplay on a software renderer, screenshots as an artifact. It runs with a fixed
+4. **windows**: the exported game and the demo are started on Windows, then all Godot tests run there
+5. **pictures**: autoplay on a software renderer, screenshots as an artifact. It runs with a fixed
    number of frames per second, so that a slow machine plays the same game, and on Ubuntu 22.04:
    the software renderer of 24.04 (Mesa 26, LLVM 22) crashes
+
+Everything from outside is held still: Rust in `native/rust-toolchain.toml`, libraries in `Cargo.lock` (`--locked`), Godot in
+`tools/fetch_godot.sh` with its checksum, actions by their commit. Only one of them is raised at a time, with a run of its own. CI builds for
+Windows with MSVC, `rustup` on the machine of the developer may use the GNU one: the recorded runs are the same with both.

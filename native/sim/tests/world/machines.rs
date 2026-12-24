@@ -2,15 +2,15 @@
 //! the gate of yet.
 
 use crate::table::{Table, at, bare, belts, flight, to_flight};
+use picture::geometry::Window;
+use picture::snapshot::{Look, Snapshot};
 use sim::cause::Cause;
 use sim::content::{Content, Opening, Transfer};
 use sim::event::Event;
-use sim::geometry::Window;
 use sim::grid::{Area, Cell, Dir};
 use sim::part::{Config, PartKind, PartSpec};
 use sim::planner;
 use sim::rule::Rule;
-use sim::snapshot::{Look, Snapshot};
 use sim::tip::Tip;
 use sim::units::TICKS_PER_SECOND;
 use sim::world::World;

@@ -29,3 +29,5 @@ addons/godotsteam/linux64/
 # The simulation: built by tools\build_native.cmd or tools/build_native.sh, never committed
 addons/simulation/bin/
 native/target/
+# Which commit an export was made of (tools/build_id.py)
+content/build.txt

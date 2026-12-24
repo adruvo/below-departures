@@ -1,3 +1,4 @@
+adler2 2.0.1 (MIT) https://github.com/oyvindln/adler2
 glam 0.32.1 (MIT) https://github.com/bitshifter/glam-rs
 godot 0.5.6 (MPL-2.0) https://github.com/godot-rust/gdext
 godot-cell 0.5.6 (MPL-2.0) https://github.com/godot-rust/gdext
@@ -7,6 +8,7 @@ godot-macros 0.5.6 (MPL-2.0) https://github.com/godot-rust/gdext
 itoa 1.0.19 (MIT) https://github.com/dtolnay/itoa
 libc 0.2.192 (MIT) https://github.com/rust-lang/libc
 memchr 2.8.4 (MIT) https://github.com/BurntSushi/memchr
+miniz_oxide 0.8.9 (MIT) https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide
 proc-macro2 1.0.107 (MIT) https://github.com/dtolnay/proc-macro2
 quote 1.0.47 (MIT) https://github.com/dtolnay/quote
 serde 1.0.230 (MIT) https://github.com/serde-rs/serde
@@ -23,7 +25,7 @@ MPL-2.0: https://mozilla.org/MPL/2.0/
 The unchanged source code of these libraries is at the addresses above.
 
 
-glam, itoa, proc-macro2, quote, serde, serde_core, serde_derive, serde_json, syn, unicode-ident, zmij
+adler2, glam, itoa, proc-macro2, quote, serde, serde_core, serde_derive, serde_json, syn, unicode-ident, zmij
 
 Permission is hereby granted, free of charge, to any
 person obtaining a copy of this software and associated
@@ -102,6 +104,34 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
+
+
+miniz_oxide
+
+MIT License
+
+Copyright 2013-2014 RAD Game Tools and Valve Software
+Copyright 2010-2014 Rich Geldreich and Tenacious Software LLC
+Copyright (c) 2017 Frommi
+Copyright (c) 2017-2024 oyvindln
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 
 
 venial

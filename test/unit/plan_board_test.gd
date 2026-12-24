@@ -26,7 +26,7 @@ func after_test() -> void:
 func _open(id: String, days: int = 0) -> void:
 	_airport = Airport.open(id, 5)
 	for day: int in days:
-		_airport.let_bot_prepare()
+		BotPlayer.prepare(_airport)
 		_airport.order({"do": "open_day"})
 		while _airport.is_day():
 			_airport.run(400)

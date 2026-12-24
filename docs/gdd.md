@@ -92,6 +92,24 @@ The kind has one `nature` in `content/bags.json`, the rules are in `native/sim/s
 was harmed goes on to its plane, rattling, and counts as lost there; the words for it appear where it
 happened. The first bag of a kind on the first day it can go wrong stops for one sentence of advice.
 
+### Wishes
+
+An airline may ask for one thing beyond its percent. It is one sentence, the hall shows whether it is so, and it never counts for the goal: a
+missed wish costs nothing and stays open for every later day.
+
+| Asks for | Wishes |
+| --- | --- |
+| the way | past a window in the floor; never on a fast belt; once around on a loop; so many fields on one cart; never on one belt with somebody else |
+| the clock | all of them within some seconds; two planes neck and neck; from the hall to the wing in some seconds; a nap on a warm grate; never standing still |
+| the order at the gate | these first; those last; two kinds that take turns |
+| the arms | at most so many pushes for each bag |
+| the hall | silence for half a minute; little power for each bag; the marked floor stays empty; no belt carries more than its share; nobody comes down before the gate opens |
+
+A plain machine that wins the day misses the wish in at least seven of ten plans, and two different machines can fulfil it
+(measured, see [testing.md](testing.md)). The evening names the first bag that broke it, the place and the reason. When the plane went without too many
+bags, it says that and nothing else. **Glass in the floor** is a fixed field of an airport. It changes nothing for a machine,
+anything may stand on it, but whoever stands below sees the bags that cross it.
+
 ### Trouble
 
 Every second or third day from day 4 or 5 on something goes wrong. The board says it the night before,

@@ -83,6 +83,13 @@ func finish() -> bool:
 	return _tell_problems()
 
 
+## Puts all that helps to find a mistake into a folder, see `ProblemReport`, and gives its path. ""
+## when that failed. `sim` is the airport that is open, also one that has broken down.
+func make_report(sim: SimWorld = null) -> String:
+	finish()
+	return ProblemReport.make(store, "" if sim == null else sim.orders_text())
+
+
 func _tell_problems() -> bool:
 	var problems: PackedStringArray = _scribe.problems()
 	for problem: String in problems:

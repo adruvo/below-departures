@@ -19,6 +19,7 @@
     [57, 13, 1, 1]
   ],
   "most": {"big_scanner": 0},
+  "glass": [[23, 19], [24, 19], [25, 19], [26, 19], [23, 20], [24, 20], [25, 20], [26, 20]],
   "works": [
     {"id": "radar", "cost": 9000, "choice": "hill", "gives": {"what": "radar", "seconds": 6}},
     {"id": "new_gate", "cost": 7000, "choice": "hill", "gives": {"what": "stand", "stand": "g7"}},

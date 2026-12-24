@@ -36,7 +36,7 @@ func after() -> void:
 func _played(id: String, days: int) -> Port:
 	var airport: Airport = Airport.open(id, 7)
 	for day: int in days:
-		airport.let_bot_prepare()
+		BotPlayer.prepare(airport)
 		airport.order({"do": "open_day"})
 		while airport.is_day():
 			airport.run(400)

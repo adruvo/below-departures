@@ -106,7 +106,7 @@ func test_the_lookout_calls_once_for_the_same_thing() -> void:
 func test_a_good_day_runs_at_the_highest_speed_most_of_the_time() -> void:
 	for id: String in ["puddleton", "fogmoor", "aurora_north"]:
 		var airport: Airport = Airport.open(id, 7)
-		airport.let_bot_prepare()
+		BotPlayer.prepare(airport)
 		assert_str(airport.order({"do": "open_day"})).is_empty()
 		var moments: int = 0
 		var stuck: int = 0

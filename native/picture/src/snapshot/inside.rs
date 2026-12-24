@@ -1,12 +1,12 @@
 //! Bags that are on no belt: on the shelves of a tower, in a cart, on a platform.
 
 use super::{FLAG_SHELF, Hand, Pose, Scene, Snapshot, push};
-use crate::flow::keep::trip_ticks;
 use crate::geometry::{Point, STOREY, middle};
-use crate::layout::Part;
-use crate::node::GOODS_TICKS;
-use crate::part::{PartKind, PartSpec};
-use crate::world::World;
+use sim::flow::keep::trip_ticks;
+use sim::layout::Part;
+use sim::node::GOODS_TICKS;
+use sim::part::{PartKind, PartSpec};
+use sim::world::World;
 
 /// Shelves of a tower as in `tower` of art/blender/machines.py: rows across, columns along,
 /// levels. The lowest level fills up first.

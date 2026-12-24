@@ -8,7 +8,8 @@ The reasons are in [architecture-decisions.md](architecture-decisions.md).
 content/*.json                 airports, flights, contracts, parts, bags
       |
 native/sim                     the rules: world, lines, flights, money, undo, saves
-native/prover                  solver bot, proof of every contract, stress machine
+native/picture                 a moment of the airport as buffers for the graphics card
+native/prover                  solver bot, proof of every contract, stress machine: not in the game that is sold
 native/bridge                  GDExtension class SimWorld: translates, decides nothing
       |
 src/airport                    Airport: one SimWorld plus the content that views need, signals
@@ -36,11 +37,14 @@ and commands give the same day, on every machine.
 | --- | --- |
 | `world` | one airport: applies commands, runs ticks, collects events |
 | `command`, `edit`, `history` | what the player may do, checks with reasons, undo as inverse edits |
-| `layout`, `part`, `grid`, `geometry`, `shape` | which part stands where, its lanes and curves |
+| `layout`, `part`, `grid`, `geometry`, `shape` | which part stands where, its lanes and curves, in whole units |
 | `network`, `line`, `node`, `ring`, `flow/` | belts joined into lines, machines between them, sorter loops |
 | `planner/` | what a gesture turns into: the way of a drag, belts, loops, carts, the rule of a new diverter |
 | `rule` | rules of diverters and exits |
 | `cause/` | why a bag does not get to its plane: one answer out of a closed list |
+| `trace/` | the record of a bag: belts, pushes, floors, windows, how long it stood |
+| `wish/` | what an airline wishes beyond its percent: the data, the judge, the count of the day |
+| `evening/` | the calendar of an airport: `deal` puts its evenings in the order of a career, `diary` says what comes tonight and who leaves, `check` finds mistakes, `turn` is the night in between. Read by tests and bots so far, not by the game |
 | `flight`, `bag`, `report` | the day and its page in the evening |
 | `books/` | everything between two days: `till`, `contracts`, `unlocks`, `medals`, `works` (extensions, one-off machines, liveries), `gifts`, `endless`, `memory`; `day` closes the evening |
 | `day`, `incident` | the timetable of tomorrow, and what happens on it that nobody planned |
@@ -50,10 +54,12 @@ and commands give the same day, on every machine.
 | `rates` | bags a minute of every part, what tomorrow asks of every hall and gate |
 | `desks`, `animals` | how bags come down and what the board announces; who freezes in a crate |
 | `heat`, `audit` | where bags stand; proof that none is lost or doubled |
-| `snapshot`, `batch`, `models` | buffers for MultiMesh: bags, trays, belts, parts |
 | `save/` | what a save holds, whether it can be played, what becomes of it in a changed game |
 | `refs` | everything that points to a flight, a stand, a hall, land or an unlock |
 | `content/`, `replay`, `rng`, `units` | game data and its mistakes, names, seeds, constants |
+
+`native/picture` looks at the simulation and is the only crate with fractions: `geometry` (where a thousandth of a tile
+is in the picture), `snapshot`, `batch` and `models` (buffers for MultiMesh: bags, trays, belts, parts).
 
 **Lines.** Belts that follow each other are one line. A line keeps its bags front to back with the
 gaps between them. Bags that ride need no work at all, only the first one and those that close up
@@ -75,6 +81,36 @@ not sure of it does not say. Bags that went astray before the player mended the 
 `Cause::Mended`: the report counts them and sends nobody to look for a mistake that is gone. The "!" over a
 part (`FaultView`), its panel, the late view and the report all show this one answer; `CauseText` has the
 words and the repair that fits.
+
+**Wishes.** A contract may have one `Wish` beside its percent: past a window, never on a fast belt, all of them within
+40 seconds. It is data in the airport file and changes nothing about the day; a property test plays the same whims with
+and without one and compares the saves. Only the bags of such a contract carry a `Trace`: facts with a place and a tick, written where
+they happen (`trace/watch`), without an opinion. `wish/judge` looks at one bag, `wish/group` at the order of loading, at
+two contracts or at the hall. A `Slip` is a closed list like `Cause`, and `Breach` names the first bag, its place, its
+number and, when the belt in front of it was held up at that moment, the same `Spot` the cause engine gives. A bag
+that missed its plane breaks a wish only by what it did before, and a contract below its percent has the outcome
+`TooFew`: nothing is said about bags that never flew. `World::wish_progress` is the count while the airport is open.
+
+**Goals, wishes and flags.** The percent of a contract stays the only thing that
+counts for the goal. Whatever else a contract, an incident or a story asks of bags is a `Wish` and is judged in one place, `wish`; nobody
+else reads a `Trace`. The books keep what came of it: `ContractReport.wish` holds the verdict of a day, and
+whether a wish was ever fulfilled, what it paid and which flag it sets belongs to `books/`: `close_day` calls `World::please` for every
+contract whose wish was kept, and that pays its `thanks` once. A step of a story asks for it with `when.pleased`. When two people
+want one slot, the choice of the evening decides which wish the contract carries from then on. A new kind of question is a new variant of `Wish`
+with a `Slip` for each way to miss it, a check in `Wish::problems` and a test in `tests/world/wishes.rs`.
+
+**Evenings.** `content/evenings/<airport>.json` is a `Calendar`: evenings with a headline, the work it gives the hands, a letter
+(contracts, their wishes, other hours, parts they bring along, two people at a crossroads), incidents, guests for one evening and rules
+of the day (ropes, parts that rest, planes that leave sooner). `Calendar::read` refuses a file with a mistake, and that means also: with
+20 seeds and both people at the crossroads every day has room. `Calendar::deal(seed)` is the hand of a career. Pinned evenings keep their
+place, the others are shuffled, up to two come from the reserve; no headline twice in a row, three different ones in any five evenings.
+`Diary::tonight` gives the next card, or a quiet evening after a day below 80 percent. `Calendar::night` finds room: whoever has
+fulfilled the contract leaves in peace when somebody new needs the room, nobody else does, and a contract that finds no room asks
+again. So no day has more than 105 percent of `load`, the bags of the day of the goal. A contract that left after bad days asks again as
+well, one on each evening and all of them for the last.
+
+Before the game reads calendars three things have to meet the incidents: the rules of a day become effects, the guests of one
+evening move into the airport file, and `goal` counts contracts fulfilled at any time (`Books::has_fulfilled`) and not those of one day.
 
 **Gates.** A flight keeps the gate it once had (`Berth::Dealt`), and one that the player sent somewhere
 (`Berth::Chosen`) is only moved when its gate is gone. A new flight takes a free gate that a belt from its
@@ -103,7 +139,7 @@ there they are a whole replay: the board of the schedule uses it, `scenario::jud
 says what was in the till. On later days they go with the file of the morning, which the game keeps beside the save:
 `cargo run --release -p prover --example evenings` plays such a pair again and tells about the evening.
 
-**The building.** The airport file has `tunnels` (roads only a cart crosses), `low` (ceilings nothing tall fits
+**The building.** The airport file has `glass` (six to ten windows in the floor, belts may lie on them), `tunnels` (roads only a cart crosses), `low` (ceilings nothing tall fits
 under) and `power` (what the fuse holds, `fuse`). A work can take one of them away: `Layout` is altered when it is
 built and again after loading (`alter_building`). Works with the same `choice` exclude each other
 (`chosen_instead`).
@@ -113,6 +149,10 @@ built and again after loading (`alter_building`). Works with the same `choice` e
 `SimWorld` in `native/bridge` takes and returns dictionaries and packed arrays. Plain serde types
 cross the border through `convert.rs`. A rule in there is in the wrong crate. `Jury` plays plans of strangers
 in a thread of its own, `Scribe` writes saves in another one.
+
+The library is built twice. The one that Godot loads in the editor, in tools and in tests has the feature `tools`: the class
+`SolverBot` and with it `native/prover`. An export takes the other one, where nobody can call a bot (`simulation.gdextension`:
+`debug` and `release`).
 
 A panic in a step or an order is caught (`guard`). The world is half changed then, so nothing moves in it any more and
 nobody can save it; `failure` says why. `Airport.broke_down` tells the game, which stops and offers the last save.
@@ -166,6 +206,14 @@ asks: `can_...`. Those of today: `build(edit)`, `configure(cell, rule)`, `move_f
 `unlock(group)`, `buy_land(parcel)`, `build_work(work)`, `paint(livery)`, `pack(gift)`, `take(gift)`, `ask_for_help()`, `stay_open()`, `open_day()`,
 `undo()`, `redo()`. New with incidents: `decide(incident, choice, target)`, for a telephone call, a person on shift and a page of a story. Which of them exist
 in a mode is asked of the ruleset (`not_here`), a screen hides the button when `ScenarioNow` says so and decides nothing itself.
+
+**A report of a problem** *(built, waits for its button)*. The game sends nothing by itself. `Save.make_report(airport.sim)` puts a folder together,
+also when the airport has broken down or, without an argument, from the menu, and gives its path, `""` when the disk refused.
+`ProblemReport.show(folder)` opens it for the player, who sends it or does not. Inside are `about.txt` (`Build.text()`, rules, system,
+graphics card), the log of this game and of the one before, the profile, the airport that was played last with its morning,
+and every order of the open day. Names of folders and of the user are taken out. What the interface needs: a button "Report a problem" in the pause
+menu, in the settings and in the window of `Rescue.tell_about_bug`; and when `LastRun.ended_badly` is true, one quiet line in the main menu that
+offers the same. `Build.text()` belongs into a corner of the main menu.
 
 ## Scenarios
 
@@ -285,6 +333,8 @@ code or order log on disk depends on the order of a list. So lists may be sorted
 
 | File | What |
 | --- | --- |
+| `running` | there while the game runs: when it is there at a start, the game before crashed (`LastRun`) |
+| `reports/` | up to five folders of `ProblemReport` |
 | `save.json` | the profile: careers, days, medals, blueprints, seen hints. Small, `SaveMigrations` has its versions |
 | `save_worlds/0_puddleton.json` | one airport of the first career, the text of the simulation |
 | `save_worlds/0_puddleton.morning` | the same when its day began, for reports |

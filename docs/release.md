@@ -168,7 +168,8 @@ On the machine that has the repository:
    `tools\steam_check.cmd`. It uses an achievement of Valve's test app; put one of ours at its top first.
 2. `tools\lint.cmd`, `tools\run_tests.cmd --headless`, `tools\coverage_report.cmd`, and `cargo test` in
    `native`: all green.
-3. Take the exports from CI, or `tools\export.cmd` after both libraries are built (the Linux one only on
+3. Take the exports from CI, or `tools\export.cmd` from a committed state (it writes its number into the build, and
+   the first line of every log says it) after both libraries are built (the Linux one only on
    Linux, `tools/build_native.sh`). Next to each program must lie the GodotSteam library and
    `steam_api64.dll` or `libsteam_api.so`.
 4. `python tools/check_exe.py build/windows/BelowDepartures.exe` compares icon, name and version.

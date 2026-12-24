@@ -26,7 +26,7 @@ func _watch(airport: Airport) -> void:
 
 
 func _play_day() -> void:
-	_airport.sim.let_bot_prepare()
+	SolverBot.prepare(_airport.sim)
 	assert_str(_airport.order({"do": "open_day"})).is_empty()
 	while _airport.is_day():
 		_airport.run(Airport.TICKS_PER_SECOND)

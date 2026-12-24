@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["sim", "prover", "bridge"]
+members = ["sim", "picture", "prover", "bridge"]
 
 [workspace.package]
 version = "0.1.0"

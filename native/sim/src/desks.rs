@@ -58,22 +58,25 @@ impl World {
                     team: arrival.team,
                     born: now,
                     screening: if is_transfer { Screening::Cleared } else { Screening::Unscreened },
+                    trace: self.wishes.trace(id as u8),
                     ..Bag::new(arrival.kind, id as u8, source, length)
                 };
                 flight.next += 1;
                 self.queues[usize::from(source)].push_back(self.bags.check_in(bag));
             }
         }
+        let mut came_down = Vec::new();
         for (source, queue) in self.queues.iter_mut().enumerate() {
             let part = self.layout.part(self.sources[source]);
-            let line = part.lines[OUT_FRONT];
-            let Some(first) = queue.front().copied().filter(|_| line != NO_LINE) else { continue };
-            let line = self.network.line_mut(line);
+            let id = part.lines[OUT_FRONT];
+            let Some(first) = queue.front().copied().filter(|_| id != NO_LINE) else { continue };
+            let line = self.network.line_mut(id);
             if line.tail() >= 0 {
                 queue.pop_front();
                 let bag = self.bags.get(first);
                 let nature = self.content.bag(bag.kind).nature;
                 line.push(first, bag.length, 0, nature);
+                came_down.push((first, id));
                 self.heat.count(&self.layout, line);
                 let cell = part.spec.cell;
                 self.motions.push(Motion { cell, what: MotionKind::CheckedIn });
@@ -83,6 +86,7 @@ impl World {
                 }
             }
         }
+        came_down.into_iter().for_each(|(bag, line)| self.saw_line(bag, line));
     }
 
     /// Bags that lost their belt start again at their check-in hall, first in the queue.

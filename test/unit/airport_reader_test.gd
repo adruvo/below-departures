@@ -36,7 +36,7 @@ func test_clock_and_till() -> void:
 
 
 func test_flights_say_what_the_simulation_says() -> void:
-	_airport.let_bot_prepare()
+	BotPlayer.prepare(_airport)
 	_airport.order({"do": "open_day"})
 	_airport.run(20 * 100)
 	_look()

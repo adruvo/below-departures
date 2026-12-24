@@ -34,6 +34,7 @@ Godot 4.7.2 (standard build, not .NET) with GDScript. Read `docs/architecture.md
 
 ```
 tools\build_native.cmd              build the simulation, after every change in native\
+                                    (with "tools" only the one for editor and tests)
 cargo fmt / clippy / test           in native\, clippy with --all-targets -- -D warnings
 cargo test --release -p prover --test recorded
                                     kept runs end as they did; new hashes: docs/testing.md
@@ -49,6 +50,7 @@ tools\build_symbols.cmd             flight symbols from art\symbols
 tools\build_thumbnails.cmd          pictures of the parts and the app icon
 tools\build_postcards.cmd           pictures of the airports for the page where one is chosen
 tools\build_showcase.cmd            the airport behind the menu, after content or save changes
+python tools\build_credits.py       content\libraries.txt, after a change of native\Cargo.lock
 tools\export.cmd                    release builds in build\
 tools\steam_check.cmd               the Steam adapter against the running Steam client
 blender -b --factory-startup --python art\blender\<bags|machines|airport|people|yards|...>.py

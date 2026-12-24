@@ -27,6 +27,7 @@ use crate::incident::{Active, Incident};
 use crate::node::NodeState;
 use crate::part::{PartSpec, Slot};
 use crate::replay::Logged;
+use crate::wish::Wishes;
 use crate::world::{Time, World};
 
 pub use settle::Settled;
@@ -78,6 +79,9 @@ pub struct Save {
     pub effects: Vec<Active>,
     #[serde(default)]
     pub fuse: Fuse,
+    /// Not there when no airline of the day has any.
+    #[serde(default, skip_serializing_if = "Wishes::is_empty")]
+    pub wishes: Wishes,
     pub log: Vec<Logged>,
     /// What a version before this one could not take over.
     #[serde(skip)]
@@ -192,6 +196,7 @@ impl World {
             incidents: self.incidents.clone(),
             effects: self.effects.clone(),
             fuse: self.fuse,
+            wishes: self.wishes.clone(),
             log: self.log.clone(),
             settled: Settled::default(),
         }

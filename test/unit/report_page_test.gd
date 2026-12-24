@@ -15,7 +15,7 @@ func after() -> void:
 func test_a_late_report_fits_and_names_new_contracts_first() -> void:
 	var airport: Airport = Airport.open("puddleton", 5)
 	for day: int in 10:
-		airport.let_bot_prepare()
+		BotPlayer.prepare(airport)
 		airport.order({"do": "open_day"})
 		while airport.is_day():
 			airport.run(400)

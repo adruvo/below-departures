@@ -23,7 +23,7 @@ use crate::screened::{self, Hall};
 /// Where the hall lies in the drawing.
 const ROW: i16 = 40;
 /// Column in which the lanes of the scanners meet.
-const BEHIND_SCANNERS: i16 = 9;
+pub(crate) const BEHIND_SCANNERS: i16 = 9;
 /// Rows of the tower belts, counted from the hall. The body of a tower lies south of its belt.
 const TOWER_ROWS: [i16; 2] = [-3, 1];
 const TOWER_LENGTH: i16 = 4;
@@ -91,7 +91,10 @@ pub fn draw(world: &World, yard: Yard, drawn: &Canvas) -> (Vec<PartSpec>, Cell) 
     }
     canvas.put(PartSpec::new(PartKind::Reader, Cell::new(end, row), Dir::East));
     end = match yard.bank {
-        Bank::Track(bends) => carousel(&mut canvas, yard, row, end + 1, bends as i16),
+        Bank::Track(bends) => {
+            let is_due = Rule { except: true, ..Rule::status(Status::Early) };
+            carousel(&mut canvas, yard.belt, (end + 1, row), bends as i16, &is_due)
+        }
         _ => bank(&mut canvas, yard, row, end + 1),
     };
     let mut below = row;
@@ -114,7 +117,7 @@ pub fn draw(world: &World, yard: Yard, drawn: &Canvas) -> (Vec<PartSpec>, Cell) 
     (turned(&canvas.finish()), turned(&[marker])[0].cell)
 }
 
-fn scanners(world: &World, yard: Yard, row: i16) -> Vec<PartSpec> {
+pub(crate) fn scanners(world: &World, yard: Yard, row: i16) -> Vec<PartSpec> {
     let is_big = world.books.parts.contains(&PartKind::BigScanner)
         && world.most(PartKind::BigScanner).is_none();
     if is_big {
@@ -153,7 +156,7 @@ fn big_eye(world: &World, yard: Yard, row: i16) -> Vec<PartSpec> {
 }
 
 /// Shares the bags out over two rows of towers. Returns the first column behind it.
-fn bank(canvas: &mut Canvas, yard: Yard, row: i16, start: i16) -> i16 {
+pub(crate) fn bank(canvas: &mut Canvas, yard: Yard, row: i16, start: i16) -> i16 {
     let counts = yard.rows();
     let Some(deepest) = counts.into_iter().max().filter(|count| *count > 0) else { return start };
     let belt = yard.belt;
@@ -197,11 +200,29 @@ pub fn bends(waiting: usize) -> usize {
 }
 
 /// A loop as wide as the hall that fills the ground behind it. Bags get on in the middle of its first
-/// column, ride round until their gate opens, and leave from its last one.
-fn carousel(canvas: &mut Canvas, yard: Yard, row: i16, start: i16, bends: i16) -> i16 {
+/// column, ride round until they are `due`, and leave from its last one.
+pub(crate) fn carousel(
+    canvas: &mut Canvas,
+    belt: PartKind,
+    (start, row): (i16, i16),
+    bends: i16,
+    due: &Rule,
+) -> i16 {
     if bends == 0 {
         return start;
     }
+    let last = start + 2 * bends - 1;
+    canvas.extend(ring::track(&circuit((start, row), bends)));
+    for y in [row, row - 1] {
+        let exit = PartSpec::new(PartKind::SorterExit, Cell::new(last, y), Dir::North);
+        canvas.put(exit.with_rule(due.clone()));
+    }
+    canvas.lay(belt, &[(last + 1, row - 1), (last + 1, row), (last + 2, row)]);
+    last + 2
+}
+
+/// The fields of a loop with so many bends, round once.
+pub(crate) fn circuit((start, row): (i16, i16), bends: i16) -> Vec<Cell> {
     let (top, bottom, last) = (row - TRACK_REACH, row + TRACK_REACH, start + 2 * bends - 1);
     let mut path: Vec<Cell> = (top..=bottom).map(|y| Cell::new(start, y)).collect();
     for x in start + 1..=last {
@@ -210,14 +231,7 @@ fn carousel(canvas: &mut Canvas, yard: Yard, row: i16, start: i16, bends: i16) -
         if (x - start) % 2 == 1 { path.extend(column.rev()) } else { path.extend(column) }
     }
     path.extend((start + 1..last).rev().map(|x| Cell::new(x, top)));
-    canvas.extend(ring::track(&path));
-    let is_due = Rule { except: true, ..Rule::status(Status::Early) };
-    for y in [row, row - 1] {
-        let exit = PartSpec::new(PartKind::SorterExit, Cell::new(last, y), Dir::North);
-        canvas.put(exit.with_rule(is_due.clone()));
-    }
-    canvas.lay(yard.belt, &[(last + 1, row - 1), (last + 1, row), (last + 2, row)]);
-    last + 2
+    path
 }
 
 /// How many bends fit behind every hall.
