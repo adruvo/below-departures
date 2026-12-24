@@ -55,9 +55,11 @@ impl Flow<'_> {
             PartKind::Lift => self.judge_lift(part, gap),
             PartKind::Spiral => {
                 let verdict = self.pass_front(part);
-                let is_fragile = self.nature(bag) == Nature::Fragile;
-                if matches!(verdict, Verdict::Pass(_)) && is_fragile {
-                    self.harm(bag, part, Loss::Broken);
+                if matches!(verdict, Verdict::Pass(_)) {
+                    self.saw_drop(bag, part);
+                    if self.nature(bag) == Nature::Fragile {
+                        self.harm(bag, part, Loss::Broken);
+                    }
                 }
                 verdict
             }
@@ -214,14 +216,15 @@ impl Flow<'_> {
         self.passers.note(spec.cell, details, self.flights);
         let slot = if wanted { side } else { OUT_FRONT };
         self.note(part, if wanted { MotionKind::Pushed } else { MotionKind::Passed });
-        if wanted && self.push_bursts(bag) {
+        if wanted && self.push_bursts(bag, part) {
             return Verdict::Leave(Err(Loss::Burst));
         }
         Verdict::Pass(slot)
     }
 
     /// An arm pushes a bag. True when that was too much for it.
-    pub(super) fn push_bursts(&mut self, id: BagId) -> bool {
+    pub(super) fn push_bursts(&mut self, id: BagId, part: PartId) -> bool {
+        self.saw_push(id, part);
         let nature = self.nature(id);
         let bag = self.bags.get_mut(id);
         bag.pushes = bag.pushes.saturating_add(1);

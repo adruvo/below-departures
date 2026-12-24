@@ -16,6 +16,7 @@ use crate::layout::Layout;
 use crate::part::PartKind;
 use crate::save::{Save, Settled, VERSION};
 use crate::scenario::CAREER;
+use crate::wish::Wishes;
 use crate::world::Time;
 
 /// From this version on saves know what their numbers stand for.
@@ -214,6 +215,7 @@ fn empty_hall(content: &Content, old: OldSave) -> Save {
         incidents: Vec::new(),
         effects: Vec::new(),
         fuse: Default::default(),
+        wishes: Wishes::default(),
         log: Vec::new(),
         settled,
     }

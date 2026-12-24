@@ -16,6 +16,7 @@ use crate::part::{Config, PartKind, PartSpec};
 use crate::refs::{Ref, Refs};
 use crate::report::Tally;
 use crate::save::{LoadError, Save, SavedLine, SavedPart, by_number};
+use crate::wish::Wishes;
 use crate::world::{Time, World};
 
 /// What came back for things that are gone.
@@ -124,6 +125,7 @@ impl Save {
         self.passes.clear();
         self.fuse = Fuse::default();
         self.books.today = Tally::default();
+        self.wishes = Wishes::default();
         self.log.clear();
     }
 
@@ -194,5 +196,6 @@ impl Refs for Save {
             && self.effects.refs(see)
             && self.holdups.refs(see)
             && self.books.refs(see)
+            && self.wishes.refs(see)
     }
 }

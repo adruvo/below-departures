@@ -23,8 +23,11 @@ impl Flow<'_> {
             {
                 self.network.rings[index].trays[tile] = None;
             }
-            if self.network.rings[index].trays[tile].is_none() {
-                self.network.rings[index].trays[tile] = self.take_on(place.part);
+            if let Some(bag) = self.network.rings[index].trays[tile] {
+                self.saw_pass(bag, place.part);
+            } else if let Some(bag) = self.take_on(place.part) {
+                self.network.rings[index].trays[tile] = Some(bag);
+                self.saw_tray(bag, index, tile);
             }
         }
     }
@@ -53,7 +56,7 @@ impl Flow<'_> {
         if is_overflow {
             self.skim(part);
         }
-        if self.push_bursts(id) {
+        if self.push_bursts(id, part) {
             self.leave(id, self.layout.part(part).spec.cell, Err(Loss::Burst));
             return true;
         }
@@ -62,6 +65,8 @@ impl Flow<'_> {
         }
         self.network.line_mut(line).push(id, length, front, nature);
         self.network.line_mut(line).from = NO_LINE;
+        self.saw_drop(id, part);
+        self.saw_line(id, line);
         true
     }
 

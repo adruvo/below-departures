@@ -4,6 +4,7 @@ use std::sync::Arc;
 
 use crate::table::{at, bare, content, to_flight};
 use proptest::prelude::*;
+use sim::bag::BagKind;
 use sim::grid::{Area, Cell, Dir, UPSTAIRS};
 use sim::hold::Until;
 use sim::incident::Troubles;
@@ -11,6 +12,7 @@ use sim::part::{Config, PartKind, PartSpec, Side};
 use sim::planner;
 use sim::rule::{Condition, Rule, Status};
 use sim::save::LoadError;
+use sim::wish::Wish;
 use sim::world::{Time, World};
 use sim::{Command, CommandError};
 
@@ -211,7 +213,16 @@ fn follow(world: &mut World, whim: &Whim) {
 
 /// Busy flights from both halls, one of them early enough to fill the belts.
 fn busy(security: bool) -> World {
+    busy_with(security, None)
+}
+
+/// The same, and the airline of both would like to see something.
+fn busy_with(security: bool, wish: Option<Wish>) -> World {
     let mut content = bare();
+    content.airport.contracts[0].wish = wish;
+    content.airport.glass = [(5, 5), (12, 5), (17, 4), (4, 12), (15, 11), (9, 8)]
+        .map(|(x, y)| Cell::new(x, y))
+        .to_vec();
     content.airport.security = security;
     content.airport.floors = 2;
     let kinds = vec!["motor".to_owned()];
@@ -225,7 +236,7 @@ fn busy(security: bool) -> World {
         flight.source = source;
         flight.checkin = (1, 50);
         flight.bags = 150;
-        flight.mix.insert(sim::bag::BagKind::Skis, 1);
+        flight.mix.insert(BagKind::Skis, 1);
     }
     let mut world = World::new(Arc::new(content), 5);
     // Two full belts winding through the whole corner, so that every edit meets bags.
@@ -239,6 +250,42 @@ fn busy(security: bool) -> World {
     world.apply(Command::OpenDay).unwrap();
     run(&mut world, 500);
     world
+}
+
+fn wish() -> impl Strategy<Value = Wish> {
+    let bag = BagKind::Skis;
+    let strip = Area { x: 10, y: 9, w: 4, h: 5 };
+    prop::sample::select(vec![
+        Wish::Window {},
+        Wish::Walk {},
+        Wish::Together { seconds: 20 },
+        Wish::NeckAndNeck { percent: 50, seconds: 5 },
+        Wish::Prompt { seconds: 30 },
+        Wish::FirstIn { bag, percent: 90 },
+        Wish::KidGloves { pushes: 1 },
+        Wish::LastIn { bag, percent: 10 },
+        Wish::Silence { from: 20, to: 40, percent: 10 },
+        Wish::Thrifty { most: 20 },
+        Wish::OffLimits { strip },
+        Wish::Spread { percent: 60 },
+        Wish::Lap {},
+        Wish::Pairs { bags: [BagKind::Trolley, bag], percent: 5 },
+        Wish::Ride { fields: 8 },
+        Wish::NeverStill { seconds: 5 },
+    ])
+}
+
+/// A save without anything a wish adds to it.
+fn without_wishes(world: &World) -> serde_json::Value {
+    let mut save = serde_json::to_value(world.save()).unwrap();
+    save.as_object_mut().unwrap().remove("wishes");
+    for bag in save["bags"].as_array_mut().unwrap() {
+        bag.as_object_mut().unwrap().remove("trace");
+    }
+    for contract in save["books"]["report"]["contracts"].as_array_mut().into_iter().flatten() {
+        contract.as_object_mut().unwrap().remove("wish");
+    }
+    save
 }
 
 fn state(world: &World) -> String {
@@ -308,6 +355,29 @@ proptest! {
         run(&mut world, 300);
         run(&mut loaded, 300);
         prop_assert_eq!(same(&loaded, &world), Ok(()));
+    }
+
+    #[test]
+    fn a_wish_changes_nothing_and_goes_on_after_loading(
+        whims in prop::collection::vec(whim(), 1..40),
+        wish in wish(),
+    ) {
+        let mut plain = busy(false);
+        let mut wished = busy_with(false, Some(wish));
+        for whim in &whims {
+            follow(&mut plain, whim);
+            follow(&mut wished, whim);
+        }
+        let mut loaded =
+            World::from_json(Arc::clone(&wished.content), &state(&wished)).unwrap();
+        prop_assert_eq!(same(&loaded, &wished), Ok(()));
+        for world in [&mut plain, &mut wished, &mut loaded] {
+            world.run_until(4000);
+        }
+        prop_assert_eq!(same(&loaded, &wished), Ok(()));
+        prop_assert!(plain.report().is_some());
+        prop_assert!(wished.report().unwrap().contracts[0].wish.is_some());
+        prop_assert_eq!(without_wishes(&wished), serde_json::to_value(plain.save()).unwrap());
     }
 
     #[test]

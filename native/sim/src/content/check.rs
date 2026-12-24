@@ -4,10 +4,11 @@
 use std::collections::BTreeSet;
 
 use crate::bag::BagKind;
-use crate::content::{Content, MOST_FLIGHTS};
+use crate::content::{Content, FlightDef, MOST_FLIGHTS};
 use crate::grid::Cell;
 use crate::part::PartKind;
 use crate::units::{HALF, LONGEST_BAG};
+use crate::wish;
 
 impl Content {
     /// Problems in the data, empty when it is fine.
@@ -138,14 +139,22 @@ impl Content {
                 problems.push(format!("flight {code}: nothing to load"));
             }
         }
-        for (index, a) in airport.flights.iter().enumerate() {
-            for b in &airport.flights[index + 1..] {
-                let apart = a.close <= b.open || b.close <= a.open;
-                if a.stand == b.stand && !apart {
-                    problems.push(format!("{} and {} share stand {}", a.code, b.code, a.stand));
-                }
-            }
-        }
+        problems.extend(clashes(&airport.flights.iter().collect::<Vec<_>>()));
+    }
+
+    /// Problems of an evening with these contracts: planes that stand in each other's way, and wishes
+    /// that nobody could fulfil.
+    pub fn check_evening(&self, contracts: &[String]) -> Vec<String> {
+        let contracts: Vec<_> = contracts.iter().filter_map(|id| self.contract(id)).collect();
+        let codes = contracts.iter().flat_map(|contract| &contract.flights);
+        let flights = codes.filter_map(|code| self.flight_id(code));
+        let flights = flights.map(|id| &self.airport.flights[usize::from(id)]);
+        let wishes =
+            contracts.iter().filter_map(|contract| Some((contract, contract.wish.as_ref()?)));
+        let mut problems = clashes(&flights.collect::<Vec<_>>());
+        problems.extend(wishes.flat_map(|(contract, wish)| wish.problems(contract, self)));
+        problems.extend(wish::check_windows(self));
+        problems
     }
 
     fn check_contracts(&self, problems: &mut Vec<String>) {
@@ -159,14 +168,32 @@ impl Content {
             if contract.target > 100 || contract.flights.is_empty() {
                 problems.push(format!("contract {} cannot be judged", contract.id));
             }
+            if let Some(wish) = &contract.wish {
+                problems.extend(wish.problems(contract, self));
+            }
             if contract.thanks.iter().any(|thanks| thanks.at_once().is_none()) {
                 problems.push(format!("contract {}: no day is left for its thanks", contract.id));
             }
         }
+        problems.extend(wish::check_windows(self));
         for id in &self.airport.signed {
             if self.contract(id).is_none() {
                 problems.push(format!("signed contract {id} does not exist"));
             }
         }
     }
+}
+
+/// Planes that would be at one stand at the same time.
+fn clashes(flights: &[&FlightDef]) -> Vec<String> {
+    let mut problems = Vec::new();
+    for (index, a) in flights.iter().enumerate() {
+        for b in &flights[index + 1..] {
+            let apart = a.close <= b.open || b.close <= a.open;
+            if a.stand == b.stand && !apart {
+                problems.push(format!("{} and {} share stand {}", a.code, b.code, a.stand));
+            }
+        }
+    }
+    problems
 }

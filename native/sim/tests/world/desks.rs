@@ -7,6 +7,7 @@ use sim::content::Content;
 use sim::event::{Loss, MotionKind};
 use sim::grid::{Cell, Dir};
 use sim::part::PartKind;
+use sim::wish::{Outcome, Wish};
 
 const LATE: u32 = 10;
 const ON_TIME: u32 = 24;
@@ -128,4 +129,27 @@ fn it_can_be_taken_away_with_a_bag_in_it() {
     table.world.apply(Command::Undo).unwrap();
     table.run_day();
     assert!(table.lost().contains(&Loss::Rebooked));
+}
+
+/// The airline of the next plane asked for something. That is about its own bags, and those with a new tag
+/// are not.
+#[test]
+fn a_new_tag_does_not_touch_the_wish_of_the_next_plane() {
+    let mut content = day();
+    let contracts = &mut content.airport.contracts;
+    (contracts[0].flights, contracts[1].flights) = (vec!["PH".into()], vec!["GG".into()]);
+    // Only bags somebody has a wish for are followed.
+    contracts[0].wish = Some(Wish::Spread { percent: 100 });
+    contracts[1].wish = Some(Wish::Spread { percent: 100 });
+    let both = [contracts[0].id.clone(), contracts[1].id.clone()];
+    content.airport.signed = both.into();
+    let mut table = hall(content);
+    // The last belt to a gate counts for nobody, so there has to be one more behind the desk.
+    table.place(vec![at(PartKind::Reader, 12, 5, Dir::East)]);
+    table.open();
+    table.run_day();
+    let report = table.world.report().unwrap();
+    assert_eq!(report.losses.get(&Loss::Rebooked), Some(&LATE));
+    let wish = report.contracts[1].wish.expect("it has one");
+    assert_eq!((wish.outcome, wish.first), (Outcome::Kept, None));
 }

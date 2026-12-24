@@ -2,18 +2,22 @@
 //!
 //! - [`bot`] plays whole airports. The tests use it to prove that every contract can be won,
 //!   the game uses it for the airport behind the main menu.
-//! - [`comb`], [`screened`] and [`grand`] draw its floor plans.
+//! - [`drafts`] has its floor plans, drawn by [`comb`], [`screened`] and [`grand`].
 //! - [`machine`] puts whole machines together from one idea each, out of a [`yard`] behind every
 //!   check-in hall and a way to the gates.
+//! - [`wished`] learns machines for what airlines wish beyond their percent.
 //! - [`copy`] carries the machine of one airport to the next.
+//! - [`calendar`] plays the evenings of `content/evenings`.
 //! - [`orders`] reads what a player does out of a text.
 //! - [`picture`] writes a floor plan as text.
 //! - [`stress`] makes the big machine of the performance budget.
 
 pub mod bot;
+pub mod calendar;
 pub mod canvas;
 pub mod comb;
 pub mod copy;
+pub mod drafts;
 pub mod evening;
 pub mod grand;
 pub mod machine;
@@ -21,6 +25,7 @@ pub mod orders;
 pub mod picture;
 pub mod screened;
 pub mod stress;
+pub mod wished;
 pub mod yard;
 
 #[cfg(test)]

@@ -56,8 +56,21 @@ impl Books {
             return Err(CommandError::NotOffered);
         }
         self.stamps -= 1;
+        self.learn(content, group);
+        Ok(())
+    }
+
+    /// Somebody brings a part along, without a stamp. Whoever has it already gets the stamp instead.
+    pub(crate) fn receive(&mut self, content: &Content, part: PartKind) {
+        let group = content.airport.unlocks.iter().position(|unlock| unlock.parts.contains(&part));
+        match group.filter(|group| !self.groups.contains(group)) {
+            Some(group) => self.learn(content, group),
+            None => self.stamps += 1,
+        }
+    }
+
+    fn learn(&mut self, content: &Content, group: usize) {
         self.groups.push(group);
         self.parts.extend(&content.airport.unlocks[group].parts);
-        Ok(())
     }
 }

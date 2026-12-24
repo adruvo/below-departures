@@ -1,0 +1,70 @@
+{
+  "airport": "alpine_halt",
+  "load": 1774,
+  "rooms": [1862, 1862, 1862, 1862, 1400, 1650],
+  "farewells": ["first_snow", "cocoa_run", "husky_express"],
+  "evenings": [
+    {
+      "id": "nobody_flies_unseen", "headline": "open", "hands": ["screen"], "pinned": true, "minutes": 17,
+      "letter": {"contracts": ["first_snow"]}
+    },
+    {
+      "id": "forty_dogs", "headline": "client", "hands": ["hold"], "minutes": 16,
+      "letter": {
+        "contracts": ["husky_express", "cocoa_run"],
+        "parts": ["store"],
+        "wishes": {"husky_express": {"kind": "nap", "bag": "pet_crate", "seconds": 40}},
+        "hours": {"HU": {"checkin": [104, 150], "open": 210, "close": 256}}
+      }
+    },
+    {
+      "id": "smoke_below", "headline": "news", "hands": ["repair"], "minutes": 16,
+      "letter": {"contracts": ["ski_school", "chalet_post"]},
+      "incidents": ["motor"]
+    },
+    {
+      "id": "cheese_or_rescue", "headline": "crossroads", "hands": ["gather", "hurry"], "pinned": true, "minutes": 16,
+      "letter": {
+        "contracts": ["fondue_night", "gondola_shuttle"],
+        "people": [
+          {
+            "id": "fondue_club", "wish": {"kind": "together", "seconds": 36},
+            "hours": {"FN": {"checkin": [290, 366], "open": 340, "close": 420, "bags": 120}}
+          },
+          {
+            "id": "mountain_rescue", "wish": {"kind": "prompt", "seconds": 24},
+            "hours": {"FN": {"checkin": [290, 366], "open": 290, "close": 420, "bags": 120}}
+          }
+        ]
+      }
+    },
+    {
+      "id": "skis_first", "headline": "guest", "hands": ["sort"], "minutes": 17,
+      "letter": {
+        "contracts": ["race_weekend", "reindeer_fair"],
+        "wishes": {"race_weekend": {"kind": "first_in", "bag": "skis", "percent": 90}},
+        "hours": {"RW": {"checkin": [226, 360], "open": 400, "close": 440, "bags": 110}}
+      }
+    },
+    {
+      "id": "red_tape", "headline": "rule", "hands": ["reroute"], "minutes": 16,
+      "letter": {"contracts": ["last_lift"]},
+      "day": {"ropes": [[19, 9, 8, 6]]}
+    },
+    {
+      "id": "before_the_avalanche", "headline": "finale", "hands": ["hurry"], "pinned": true, "minutes": 20,
+      "letter": {"contracts": ["grand_slalom"]},
+      "day": {"sooner": {"after": 260, "seconds": 30}}
+    }
+  ],
+  "reserve": [
+    {
+      "id": "lift_is_stuck", "headline": "news", "hands": ["shape"], "minutes": 16,
+      "incidents": ["strike"]
+    },
+    {
+      "id": "sunday", "headline": "breather", "hands": ["slow"], "minutes": 14,
+      "day": {"rests": ["express_belt"]}
+    }
+  ]
+}

@@ -100,6 +100,17 @@ Added since:
 - the demo needs its own Steam app; nobody has played the exported demo to its last page by hand
 - Slovak and English are complete; more languages
 
+## Evenings and wishes
+
+The engine of the wishes is in the game's simulation, the calendars of Puddleton and Alpine Halt are written and won by bots, but the game
+does not read them yet. Open:
+
+- their texts are in `strings.csv`; `WAITING` in `test/unit/theme_and_locale_test.gd` names them until a page reads them
+- wiring: letters, quiet evenings, farewells and the crossroads in the night, see "Evenings" in [architecture.md](architecture.md)
+- wishes on the other six airports exist as measured cases (`native/prover/tests/wishes/cases.json`), their calendars are not written
+- the money of a calendar: a contract pays in full on three good days, then half (`evening::diary::reward`); the bots were still paid in full
+- nobody but bots has played an evening with a wish
+
 ## Open around the core
 
 - **Playtests with people.** Nobody but bots and the developer has played it. Difficulty, length and

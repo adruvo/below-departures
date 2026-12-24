@@ -137,6 +137,7 @@ impl Refs for Bag {
         });
         self.waits.refs(see);
         self.mistake.refs(see);
+        self.trace.refs(see);
         let knows_missed = self.missed.as_mut().is_none_or(|missed| see(Ref::Flight(missed)));
         knows_missed && see(Ref::Flight(&mut self.flight)) && see(Ref::Hall(&mut self.source))
     }
@@ -195,6 +196,9 @@ impl Refs for Report {
         if self.slowest.is_some_and(|(cell, _)| !see(Ref::Cell(cell))) {
             self.slowest = None;
         }
+        self.contracts.iter_mut().for_each(|report| {
+            report.wish.refs(see);
+        });
         self.flights.refs(see) && self.damages.refs(see) && self.tip.refs(see)
     }
 }

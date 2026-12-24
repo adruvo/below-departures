@@ -77,7 +77,7 @@ impl World {
     }
 
     /// Where the most power goes: a loop as a whole, or one belt with everything on it.
-    fn hungriest(&self) -> Cell {
+    pub(crate) fn hungriest(&self) -> Cell {
         let tile = self.content.part(crate::part::PartKind::SorterTrack).energy;
         let rings = self.network.rings.iter().map(|ring| (ring.draw(tile), ring.tiles[0].cell));
         let lines = self.network.iter().filter(|(_, line)| line.draw() > 0);

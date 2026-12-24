@@ -41,7 +41,7 @@ jobs:
           cargo clippy --locked --all-targets -- -D warnings
           cargo clippy --locked --all-targets --package bridge --features tools -- -D warnings
       - name: Tests and properties
-        run: "cargo test --locked --release -- --skip contracts:: --skip ideas::"
+        run: "cargo test --locked --release -- --skip contracts:: --skip ideas:: --skip plain_machines"
       - name: The credits name every library in the game
         run: python3 ../tools/build_credits.py --check
 
@@ -69,11 +69,17 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - of: wishes
+            suite: wishes
+            tests: "plain_machines"
           - of: contracts
+            suite: campaign
             tests: "contracts::"
           - of: machines
+            suite: campaign
             tests: "ideas:: --skip ideas::no_ --skip ideas::a_machine"
           - of: old machines
+            suite: campaign
             tests: "ideas::no_ ideas::a_machine"
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -89,7 +95,7 @@ jobs:
         with:
           workspaces: native
       - name: Play the careers
-        run: cargo test --locked --release -p prover --test campaign -- ${{ matrix.tests }}
+        run: cargo test --locked --release -p prover --test ${{ matrix.suite }} -- ${{ matrix.tests }}
 
   library:
     name: Library (${{ matrix.system }})

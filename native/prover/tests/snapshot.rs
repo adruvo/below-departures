@@ -28,7 +28,7 @@ fn rows(snapshot: &Snapshot) -> Vec<Row> {
 
 #[test]
 fn a_picture_made_in_rounds_is_the_same_picture() {
-    let mut world = stress::world(&content(), BLOCKS).expect("the machine fits");
+    let mut world = stress::world(&content(), BLOCKS, None).expect("the machine fits");
     let look = Look::default();
     let (mut whole, mut shared) = (Snapshot::default(), Snapshot::default());
     for _ in 0..3 {
@@ -50,7 +50,7 @@ fn a_picture_made_in_rounds_is_the_same_picture() {
 /// The airport goes on, or another one is opened, before the picture is whole.
 #[test]
 fn a_picture_that_was_disturbed_does_not_stop_the_airport() {
-    let mut world = stress::world(&content(), BLOCKS).expect("the machine fits");
+    let mut world = stress::world(&content(), BLOCKS, None).expect("the machine fits");
     let look = Look::default();
     let mut snapshot = Snapshot::default();
     snapshot.build_round(&world, &look, Window::EVERYTHING, 0, 3);
@@ -63,7 +63,7 @@ fn a_picture_that_was_disturbed_does_not_stop_the_airport() {
 
 #[test]
 fn threads_leave_no_bag_out_and_show_none_twice() {
-    let mut world = stress::world(&content(), BLOCKS).expect("the machine fits");
+    let mut world = stress::world(&content(), BLOCKS, None).expect("the machine fits");
     let mut snapshot = Snapshot::default();
     snapshot.build(&world, &Look::default(), Window::EVERYTHING);
     world.step();

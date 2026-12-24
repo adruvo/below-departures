@@ -22,6 +22,7 @@
     [34, 1, 18, 5]
   ],
   "most": {"cart_start": 0},
+  "glass": [[21, 13], [22, 13], [23, 13], [24, 13], [21, 14], [22, 14], [23, 14], [24, 14]],
   "works": [
     {"id": "new_gate", "cost": 7000, "choice": "pier", "gives": {"what": "stand", "stand": "g7"}},
     {"id": "express_cart", "cost": 8000, "choice": "pier", "gives": {"what": "machine", "part": "cart_start"}},

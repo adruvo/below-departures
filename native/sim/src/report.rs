@@ -10,6 +10,7 @@ use crate::event::Loss;
 use crate::flight::Flights;
 use crate::grid::Cell;
 use crate::tip::Tip;
+use crate::wish::WishReport;
 
 /// Counts of the running day.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
@@ -52,6 +53,9 @@ pub struct ContractReport {
     pub stamps: u32,
     /// Days below the target until the airline leaves.
     pub days_left: u8,
+    /// Not there when the airline has no wish.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub wish: Option<WishReport>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

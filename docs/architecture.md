@@ -43,6 +43,9 @@ and commands give the same day, on every machine.
 | `rule` | rules of diverters and exits |
 | `arrival` | parts and settings that are simply there from a certain evening on (`arrives` in the airport file) |
 | `cause/` | why a bag does not get to its plane: one answer out of a closed list |
+| `trace/` | the record of a bag: belts, pushes, floors, windows, how long it stood |
+| `wish/` | what an airline wishes beyond its percent: the data, the judge, the count of the day |
+| `evening/` | the calendar of an airport: `deal` puts its evenings in the order of a career, `diary` says what comes tonight and who leaves, `check` finds mistakes, `turn` is the night in between. Read by tests and bots so far, not by the game |
 | `flight`, `bag`, `report` | the day and its page in the evening |
 | `books/` | everything between two days: `till`, `contracts`, `unlocks`, `medals`, `works` (extensions, one-off machines, liveries), `gifts`, `endless`, `memory`; `day` closes the evening |
 | `day`, `incident` | the timetable of tomorrow, and what happens on it that nobody planned |
@@ -80,6 +83,36 @@ not sure of it does not say. Bags that went astray before the player mended the 
 part (`FaultView`), its panel, the late view and the report all show this one answer; `CauseText` has the
 words and the repair that fits.
 
+**Wishes.** A contract may have one `Wish` beside its percent: past a window, never on a fast belt, all of them within
+40 seconds. It is data in the airport file and changes nothing about the day; a property test plays the same whims with
+and without one and compares the saves. Only the bags of such a contract carry a `Trace`: facts with a place and a tick, written where
+they happen (`trace/watch`), without an opinion. `wish/judge` looks at one bag, `wish/group` at the order of loading, at
+two contracts or at the hall. A `Slip` is a closed list like `Cause`, and `Breach` names the first bag, its place, its
+number and, when the belt in front of it was held up at that moment, the same `Spot` the cause engine gives. A bag
+that missed its plane breaks a wish only by what it did before, and a contract below its percent has the outcome
+`TooFew`: nothing is said about bags that never flew. `World::wish_progress` is the count while the airport is open.
+
+**Goals, wishes and flags.** The percent of a contract stays the only thing that
+counts for the goal. Whatever else a contract, an incident or a story asks of bags is a `Wish` and is judged in one place, `wish`; nobody
+else reads a `Trace`. The books keep what came of it: `ContractReport.wish` holds the verdict of a day, and
+whether a wish was ever fulfilled, what it paid and which flag it sets belongs to `books/`: `close_day` calls `World::please` for every
+contract whose wish was kept, and that pays its `thanks` once. A step of a story asks for it with `when.pleased`. When two people
+want one slot, the choice of the evening decides which wish the contract carries from then on. A new kind of question is a new variant of `Wish`
+with a `Slip` for each way to miss it, a check in `Wish::problems` and a test in `tests/world/wishes.rs`.
+
+**Evenings.** `content/evenings/<airport>.json` is a `Calendar`: evenings with a headline, the work it gives the hands, a letter
+(contracts, their wishes, other hours, parts they bring along, two people at a crossroads), incidents, guests for one evening and rules
+of the day (ropes, parts that rest, planes that leave sooner). `Calendar::read` refuses a file with a mistake, and that means also: with
+20 seeds and both people at the crossroads every day has room. `Calendar::deal(seed)` is the hand of a career. Pinned evenings keep their
+place, the others are shuffled, up to two come from the reserve; no headline twice in a row, three different ones in any five evenings.
+`Diary::tonight` gives the next card, or a quiet evening after a day below 80 percent. `Calendar::night` finds room: whoever has
+fulfilled the contract leaves in peace when somebody new needs the room, nobody else does, and a contract that finds no room asks
+again. So no day has more than 105 percent of `load`, the bags of the day of the goal. A contract that left after bad days asks again as
+well, one on each evening and all of them for the last.
+
+Before the game reads calendars three things have to meet the incidents: the rules of a day become effects, the guests of one
+evening move into the airport file, and `goal` counts contracts fulfilled at any time (`Books::has_fulfilled`) and not those of one day.
+
 **Gates.** A flight keeps the gate it once had (`Berth::Dealt`), and one that the player sent somewhere
 (`Berth::Chosen`) is only moved when its gate is gone. A new flight takes a free gate that a belt from its
 hall leads to, as long as it lies in the same pier, else the one of the timetable, else the nearest free one.
@@ -107,7 +140,7 @@ there they are a whole replay: the board of the schedule uses it, `scenario::jud
 says what was in the till. On later days they go with the file of the morning, which the game keeps beside the save:
 `cargo run --release -p prover --example evenings` plays such a pair again and tells about the evening.
 
-**The building.** The airport file has `tunnels` (roads only a cart crosses), `low` (ceilings nothing tall fits
+**The building.** The airport file has `glass` (six to ten windows in the floor, belts may lie on them), `tunnels` (roads only a cart crosses), `low` (ceilings nothing tall fits
 under) and `power` (what the fuse holds, `fuse`). A work can take one of them away: `Layout` is altered when it is
 built and again after loading (`alter_building`). Works with the same `choice` exclude each other
 (`chosen_instead`).
