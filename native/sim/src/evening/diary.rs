@@ -25,6 +25,9 @@ pub struct Diary {
     /// Contracts that come on another evening: there was no room for them, or they left after bad days.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub waiting: Vec<String>,
+    /// Contracts that were fulfilled once and left after bad days. They help to fill the last day.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub friends: Vec<String>,
     /// People who signed at a crossroads in an earlier career.
     #[serde(default)]
     pub known: BTreeSet<String>,
@@ -76,12 +79,12 @@ impl Diary {
         // One at a time: an airport that has just lost four of them could not carry all four. For the last
         // day everybody is invited who finds room.
         let is_last = self.played.len() + 1 >= hand.len();
-        let first = self.waiting.iter().find(|id| !self.asks_again(id));
-        let is_back = |id: &&str| {
-            let waits = || self.waiting.iter().any(|waiting| waiting == id);
-            self.asks_again(id) || first.is_some_and(|first| first == id) || is_last && waits()
-        };
-        let back = all.filter(is_back);
+        let most = if is_last { usize::MAX } else { 1 };
+        let waiting = self.waiting.iter().filter(|id| !self.asks_again(id)).take(most);
+        let friends = self.friends.iter().filter(|_| is_last);
+        let known = |id: &String| all.clone().find(|known| known == id);
+        let back = all.clone().filter(|id| self.asks_again(id));
+        let back = back.chain(waiting.chain(friends).filter_map(known));
         let Some(dealt) = hand.get(self.played.len()) else {
             return Tonight::Done { asks: back.collect() };
         };
@@ -98,6 +101,7 @@ impl Diary {
         };
         // Whoever found no room goes to the end, so that a smaller one has a turn.
         self.waiting.retain(|id| !has_asked(id));
+        self.friends.retain(|id| !has_asked(id));
         self.let_down(&night.waiting);
     }
 

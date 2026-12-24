@@ -107,10 +107,11 @@ pub fn play(
         let met = report.contracts.iter().filter(|contract| contract.met);
         career.fulfilled.extend(met.map(|contract| contract.contract.clone()));
         let has_left = report.contracts.iter().map(|contract| contract.contract.as_str());
-        let has_left: Vec<&str> = has_left
-            .filter(|id| !world.books.has_signed(id) && !world.books.has_fulfilled(id))
-            .collect();
-        diary.let_down(&has_left);
+        let has_left = has_left.filter(|id| !world.books.has_signed(id));
+        let (friends, let_down): (Vec<&str>, Vec<&str>) =
+            has_left.partition(|id| world.books.has_fulfilled(id));
+        diary.let_down(&let_down);
+        diary.friends.extend(owned(&friends));
         diary.last_day = Some(report.delivered * 100 / report.planned.max(1));
         career.days.push(Day {
             card: dealt.map(|dealt| dealt.card.id.clone()),
