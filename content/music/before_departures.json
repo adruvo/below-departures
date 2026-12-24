@@ -5,7 +5,7 @@
   "steps": 3,
   "masks": ["x....x......", "x....x..x...", "x....x..x..x"],
   "gong": [69, 67, 74, 72],
-  "layers": ["calm", "run"],
+  "layers": ["calm", "run", "tune"],
   "bars": [
     ["Fmaj9", 5, [7, 4, 9, 0]],
     ["Cmaj7", 0, [11, 4, 7, 2]],

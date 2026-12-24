@@ -7,6 +7,7 @@ phrase may begin and how long it is.
 """
 
 import sys
+from dataclasses import replace
 
 import numpy as np
 import theory
@@ -15,7 +16,7 @@ from colours import AIR, BASS, BOWED, BUTTONS, DARK_NYLON, FM, HARP, NYLON, PIAN
 from measure import loudness
 from mixdown import Piece, finish, write_chart
 from night_songs import NIGHTS
-from ogg import MUSIC, write, write_layers
+from ogg import MUSIC, SHORT, write, write_layers
 from pads import FELT, FROST
 from players import Bass, Comp, Pad, Wheel
 from studio import RATE, gain
@@ -24,8 +25,8 @@ from studio import RATE, gain
 GROUND, PHRASE = -34.0, -25.5
 # A phrase rings on after its last note, and then come so many samples of nothing.
 RINGS, REST = 3.5, 2205
-# Another take where the first one had a seam.
-SEEDS = {"old_harbour": 2}
+# The first samples come up from nothing.
+EDGE = 220
 # The chords come twice in a round, played a little differently.
 TURNS = 2
 
@@ -90,7 +91,7 @@ def phrase(whole, night, number):
     bar, who, text = night.phrases[number]
     notes = theory.tune(text, night.beats)
     singer, colour = VOICES[who]
-    band = Band(whole, 100 + number)
+    band = Band(replace(whole, once=1), 100 + number)
     band.score.track(who, send=-7, narrow=0.7)
     band.song.singers[who] = singer
     band.sing(who, singer, 0, Part(""), notes)
@@ -99,13 +100,15 @@ def phrase(whole, night, number):
     chairs = dict.fromkeys(band.score.tracks, 0.0)
     sound = finish(band.score, chairs, {who: colour}, night.room, PHRASE, seconds, 2.0)
     sound = np.concatenate([sound * gain(PHRASE - loudness(sound, RATE)), np.zeros((REST, 2))])
+    sound[:EDGE] *= np.linspace(0, 1, EDGE)[:, None]
     return sound, [bar, round(len(sound) / RATE, 2)]
 
 
 def make(name):
+    # The ground is so soft that a coarse ogg would leave a step where it loops.
     night = NIGHTS[name]
     whole, count = song(name)
-    write_layers(whole.piece.name, mixed(whole, SEEDS.get(name, 1)))
+    write_layers(whole.piece.name, mixed(whole), SHORT)
     entries = []
     for number in range(len(night.phrases)):
         sound, entry = phrase(whole, night, number)

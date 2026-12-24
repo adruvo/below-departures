@@ -49,7 +49,7 @@ SONG = Song(
         "vibes": Singer("vibes", legato=0.4, release=0.8, late=0.02),
         "piano_tune": Singer("piano", legato=0.3, release=0.4, grace=0.08, late=0.01),
     },
-    layers={"calm": ("piano", "air", "glints", "piano_tune", "vibes"), "run": ("bass", "brushes")},
+    layers={"calm": ("piano", "air", "glints"), "run": ("bass", "brushes"), "tune": ("piano_tune", "vibes")},
     parts=[
         Part("Fmaj9 | Cmaj7 | Dm9 | Cmaj7 | Fmaj9 | G9sus | Am9 | G9sus", TUNE_A, ("piano_tune",), swell=-1),
         Part("Cmaj7 | Am7 | Dm9 | G9sus | Fmaj9 | Dm9 | G9 | Cmaj9", TUNE_B, ("vibes",)),

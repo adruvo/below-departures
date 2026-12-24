@@ -208,7 +208,7 @@ mode without money in the career). The exact names have to be checked in the wiz
 | Feature | Answer | What it stands on |
 |---|---|---|
 | Save Anytime | yes | saved every 45 seconds and on exit, in the middle of a day too |
-| Custom Volume Controls | yes | all, music, machine, signals, interface, announcements |
+| Custom Volume Controls | yes | all, music, machine, signals, interface |
 | Adjustable Text Size | yes | size of the interface |
 | Color Alternatives | yes | symbol and letters on every flight, a second palette |
 | Camera Comfort | yes | the camera moves only when the player moves it, reduced motion |

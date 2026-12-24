@@ -17,7 +17,7 @@ from studio import RATE, Score, eq, tone
 BREATH = 0.45
 # Loudness of a phrase: it swells by so much, high notes and long ones gain, what is beside the beat loses, and
 # no hand plays evenly.
-SWELLS, HIGH, LONG, BESIDE, HAND = 3.0, 1.8, 0.8, 1.1, 1.0
+SWELLS, HIGH, LONG, BESIDE, HAND = 3.0, 1.8, 0.8, 1.1, 1.3
 # A small note before a long one: how long it lasts and how soft it is.
 GRACE_SECONDS, GRACE_LEVEL = 0.075, -6.0
 
@@ -122,7 +122,7 @@ class Band:
     def __init__(self, song, seed):
         self.song = song
         piece = song.piece
-        self.score = Score(piece.tempo, piece.beats, len(song.bars), seed, song.tail, song.swing)
+        self.score = Score(piece.tempo, piece.beats, len(song.bars), seed, song.tail, song.swing, not song.once)
         self.dice, self.random = self.score.dice, self.score.dice.random
         self._hands = {}
         for name, chair in song.chairs.items():

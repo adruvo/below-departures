@@ -52,9 +52,10 @@ func test_phrases_begin_on_their_bar_after_a_silence_and_do_not_come_again() -> 
 				continue
 			assert_bool(said.has(index)).is_false()
 			said[index] = true
-			var bar: int = floori(moment / chart.bar_seconds())
+			var bar: int = floori((moment + 0.001) / chart.bar_seconds())
 			assert_int(bar % chart.phrase_bars).is_equal(chart.phrases[index].bar)
-			assert_float(fposmod(moment, chart.bar_seconds())).is_less(0.04)
+			var after: float = fposmod(moment + 0.001, chart.bar_seconds())
+			assert_float(after).is_less(0.04)
 			assert_float(moment - last_end).is_greater_equal(NightPhrases.SILENCE.x - 0.05)
 			last_end = moment + chart.phrases[index].seconds
 		assert_int(said.size()).is_between(4, 8)

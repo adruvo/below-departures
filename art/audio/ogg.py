@@ -73,7 +73,7 @@ def write_short(name, sound):
     write(name, np.concatenate([np.zeros((BEFORE, 2)), sound, np.zeros((AFTER, 2))]))
 
 
-def write_layers(piece, layers):
+def write_layers(piece, layers, quality=MUSIC):
     """The layers of a piece of music, all of one length."""
     for layer, sound in layers.items():
-        write(f"music/{piece}_{layer}", sound, MUSIC)
+        write(f"music/{piece}_{layer}", sound, quality)

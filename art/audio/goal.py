@@ -100,12 +100,12 @@ def _band(score, feast, shift):
     for step in range(6):
         drums.add(score.at(1, 2.5 + step / 4, 0.004), hit(roll, dice, pitch=step * 0.7), -9 + step * 1.3)
     drums.add(score.at(LAST, 0), hit("bassdrum", dice), 1)
-    drums.add(score.at(LAST, 0), hit("ride", dice), -4)
+    drums.add(score.at(LAST, 0), hit("ride", dice), -7)
     glitter.add(score.at(LAST, 0), hit("marktree", dice), -10)
 
 
 def compose(feast, seed=3):
-    score = Score(feast.tempo, BEATS, BARS, seed, tail=5)
+    score = Score(feast.tempo, BEATS, BARS, seed, tail=5, is_loop=False)
     _melody(score, feast, feast.shift)
     _band(score, feast, feast.shift)
     colours = {role: COLOURS[getattr(feast, role)] for role in ("voice", "strum", "run")}
