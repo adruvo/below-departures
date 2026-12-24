@@ -18,7 +18,9 @@ func set_up(port: Port) -> void:
 	_port = port
 	theme_type_variation = &"PaperPanel"
 	var page: VBoxContainer = Ui.column(self, 10)
-	Ui.label(page, "CALL_TITLE", &"PaperNote")
+	var top: HBoxContainer = Ui.row(page, 10)
+	Ui.label(top, "CALL_TITLE", &"PaperNote").size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(KeyMark.create(&"show_trouble", true))
 	_words = Ui.paragraph(page, "", &"PaperLead", WIDTH)
 	_words.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_bar = Control.new()

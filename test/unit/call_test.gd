@@ -68,3 +68,18 @@ func test_who_is_not_answered_hangs_up() -> void:
 	_run_to(Caller.RINGS_AT + 16)
 	assert_bool(card.visible).is_false()
 	assert_object(_port.read.calls.now).is_null()
+
+
+func test_the_key_for_trouble_goes_to_one_of_them() -> void:
+	var note: TroubleNoteCard = auto_free(TroubleNoteCard.new())
+	add_child(note)
+	_run_to(Caller.RINGS_AT + 2)
+	var worry: WorryNow = WorryNow.new()
+	worry.cell = Vector2i.ONE
+	_port.read.worries.worst = worry
+	note.set_up(_port)
+	assert_bool(note._key.visible).is_false()
+	_port.orders.decide(Caller.ID, "wait")
+	_port.read.calls.look(0)
+	_port.read.changed.emit(AirportReader.CALLS)
+	assert_bool(note._key.visible).is_true()

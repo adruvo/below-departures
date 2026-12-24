@@ -74,6 +74,8 @@ func title_text() -> String:
 
 
 func _on_changed(what: StringName) -> void:
+	if what == AirportReader.CALLS and _worry != null:
+		_show_key()
 	if what != AirportReader.WORRIES:
 		return
 	var is_new: bool = not visible
@@ -87,12 +89,17 @@ func _on_changed(what: StringName) -> void:
 	_icon.texture = Ui.icon(_worry.icon)
 	# The triangle has its own colours, the others are one line.
 	_icon.modulate = Color.WHITE if _worry.icon == "warning" else Tokens.ALARM
-	_key.visible = _worry.has_place()
+	_show_key()
 	disabled = not _worry.has_place()
 	accessibility_name = "%s. %s" % [_worry.title, _worry.detail]
 	_fit()
 	if is_new and visible and not Juice.reduced_motion:
 		Juice.fade_in(self, Tokens.PAPER_TIME)
+
+
+## While somebody rings, the key goes to the telephone.
+func _show_key() -> void:
+	_key.visible = _worry.has_place() and _port.read.calls.now == null
 
 
 ## As wide as its words, up to WIDTH. Then they break, which is what it returns.

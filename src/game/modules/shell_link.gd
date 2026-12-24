@@ -32,6 +32,12 @@ var _port: Port
 var _pull: Vector2 = Vector2.ZERO
 
 
+## What is written in the books was written in another language.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and _shell != null:
+		_shell.refresh.call_deferred()
+
+
 ## Makes the interface, and the desk that lays the pages over it.
 func join(new_game: Game) -> void:
 	super(new_game)
