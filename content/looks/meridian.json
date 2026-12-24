@@ -134,7 +134,7 @@
       {"model": "meridian/planter", "at": [5.4, 0.6], "turn": 0},
       {"model": "meridian/planter", "at": [5.4, 5.4], "turn": 0}
     ]},
-    {"size": [6, 6], "at": [11, 27], "things": [
+    {"size": [6, 6], "at": [11, 27], "cosy": true, "things": [
       {"model": "meridian_hall/rug_round", "at": [3, 3], "turn": 0, "size": 1.2, "flat": true},
       {"model": "meridian_hall/piano_covered", "at": [2.9, 2.8], "turn": 60, "size": 1.1},
       {"model": "meridian_south/bag_stack", "at": [5.3, 0.8], "turn": 20},
@@ -149,7 +149,7 @@
       {"model": "meridian/planter", "at": [0.7, 0.6], "turn": 0},
       {"model": "meridian/planter", "at": [0.7, 6.4], "turn": 0}
     ]},
-    {"size": [5, 5], "at": [11, 33], "things": [
+    {"size": [5, 5], "at": [11, 33], "cosy": true, "things": [
       {"model": "meridian_hall/rug_round", "at": [2.5, 2.5], "turn": 0, "size": 1.0, "flat": true},
       {"model": "meridian_hall/club_chair", "at": [1.0, 2.5], "turn": 90},
       {"model": "meridian_hall/club_chair", "at": [2.5, 1.0], "turn": 0},

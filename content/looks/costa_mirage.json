@@ -16,7 +16,7 @@
   "board": "f1e9da",
   "letters": "2b73b8",
   "floor": {
-    "pattern": 2, "low": "a7a59e", "high": "cfcbc0", "bare_low": "a58f6c", "bare_high": "c5ae87",
+    "pattern": 2, "low": "b9a27f", "high": "dcc7a0", "bare_low": "a58f6c", "bare_high": "c5ae87",
     "gloss": 0.6, "emblem": 14, "emblem_color": "f7d774",
     "inlay": 2, "inlay_color": "5c7890", "inlay_second": "a87a5e", "inlay_ink": 0.85, "bay": 0.07,
     "lane_color": "7c9696", "lane_ink": 0.62, "lane_length": 8.0, "lane_letters": "f7f3ea"
@@ -36,7 +36,7 @@
     "hall": 2.2
   },
   "roof": {
-    "windows": "blinds", "size": [24, 24], "shade": "dbe8ff", "dim": 0.6, "window": "fff1d4", "sun": 1.1,
+    "windows": "blinds", "size": [24, 24], "shade": "e2e3ff", "dim": 0.84, "window": "ffe3a6", "sun": 0.98,
     "bags": 1.62, "bags_in_sun": 0.12, "lamps": 0.35, "contact": 0.5
   },
   "weather": "",
@@ -48,13 +48,13 @@
       {"model": "costa/orange_tree", "at": [0.5, 4.5], "turn": 0},
       {"model": "costa/orange_tree", "at": [4.5, 4.5], "turn": 0}
     ]},
-    {"size": [6, 5], "at": [14, 13], "things": [
+    {"size": [6, 5], "at": [14, 13], "cosy": true, "things": [
       {"model": "costa/beach_bar", "at": [2.2, 1.6], "turn": 0, "size": 1.1},
       {"model": "costa/parasol", "at": [5.0, 1.3], "turn": 0},
       {"model": "yard/crew_table", "at": [4.6, 3.5], "turn": 15},
       {"model": "costa/amphora", "at": [0.5, 3.2], "turn": 0}
     ]},
-    {"size": [6, 5], "at": [20, 13], "things": [
+    {"size": [6, 5], "at": [20, 13], "cosy": true, "things": [
       {"model": "costa/rug", "at": [3, 2.8], "turn": 0, "size": 1.1, "flat": true},
       {"model": "costa/wicker_sofa", "at": [3, 1.3], "turn": 0},
       {"model": "costa/tile_table", "at": [3, 2.8], "turn": 0},

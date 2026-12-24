@@ -131,6 +131,23 @@ func stands_on(cell: Vector2i) -> bool:
 	return _taken.has(cell)
 
 
+## Islands where the crew sits together in the evening, those that a look calls `cosy`. In a full
+## hall there may be none, then any other will do.
+func nooks() -> Array[Rect2i]:
+	var islands: Array = _look.islands()
+	var areas: Array[Rect2i] = []
+	var others: Array[Rect2i] = []
+	for plot: Plot in _plots:
+		if plot.kind < 0 or not _is_in_use(plot):
+			continue
+		var island: Dictionary = islands[plot.kind]
+		if island.has("cosy"):
+			areas.append(plot.area)
+		else:
+			others.append(plot.area)
+	return others.slice(0, 1) if areas.is_empty() else areas
+
+
 func _count_blocked() -> void:
 	var free: PackedByteArray = _airport.sim.free_ground()
 	var width: int = _airport.size.x + 1

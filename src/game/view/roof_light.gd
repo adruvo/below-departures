@@ -14,8 +14,10 @@ const LOW: float = 0.6
 ## Of the light of the lamps this much is back by then.
 const AT_DUSK: float = 0.9
 ## Bags get this much more light at night, so that dark coats stand out from dark belts.
-const BAGS_AT_NIGHT: float = 1.15
+const BAGS_AT_NIGHT: float = 1.5
 const NORTH: float = 5.0
+## This much of the night sky reaches the floor of the hall. The lamps do the rest.
+const NIGHT: Vector3 = Vector3(0.5, 0.55, 0.7)
 ## Codes of SimWorld.ground: the floor of the hall that belongs to the player.
 const USABLE: int = 2
 
@@ -61,7 +63,7 @@ func refresh_land() -> void:
 func move(moment: ViewMoment) -> void:
 	var day: float = moment.day
 	var sun: float = day * lerpf(1.0, LOW, moment.dusk)
-	RenderingServer.global_shader_parameter_set(&"below_shade", Vector3.ONE.lerp(_shade, day))
+	RenderingServer.global_shader_parameter_set(&"below_shade", NIGHT.lerp(_shade, day))
 	var windows: Vector3 = _window * sun + _north * (1.0 - day)
 	RenderingServer.global_shader_parameter_set(&"below_window", windows)
 	RenderingServer.global_shader_parameter_set(

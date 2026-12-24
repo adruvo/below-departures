@@ -74,16 +74,16 @@ def bars(along, every, wide):
 
 
 def sheds():
-    """Puddleton: a workshop with a saw tooth roof, one long band of panes after the other."""
+    """Puddleton: a workshop with a saw tooth roof, one clear band of sun after the other."""
     roof = Roof(24, 24)
     for row, z in enumerate((4, 12, 20)):
         x, off = roof.around(0, z)
-        band = np.abs(off) < 1.75
-        panes = bars(roof.x + row * 0.7, 1.5, 0.16) & bars(off, 1.75, 0.13)
-        # Every fourth truss is wide, there the band is closed.
-        truss = np.abs((roof.x + row * 4) % 12 - 6) > 0.35
+        band = np.abs(off) < 1.9
+        panes = bars(roof.x + row * 1.3, 4.0, 0.2)
+        # Every third truss is wide, there the band is closed.
+        truss = np.abs((roof.x + row * 4) % 12 - 6) > 0.4
         roof.add(band & panes & truss)
-    roof.save("sheds")
+    roof.save("sheds", soft=0.08, dust=0.06)
 
 
 def dormers():
@@ -101,29 +101,28 @@ def dormers():
 
 
 def blinds():
-    """Costa Mirage: wide openings under slats of white wood, stripe beside stripe."""
+    """Costa Mirage: a roof that is open nearly everywhere. Two beams and one blind of white wood."""
     roof = Roof(24, 24)
-    for column in range(2):
-        for row in range(3):
-            x, z = roof.around(6 + column * 12 + (row % 2) * 1.5, 4 + row * 8)
-            slats = bars(z + x * 0.16, 0.8, 0.3)
-            roof.add(box(x, z, 5.1, 3.0) & slats & (np.abs(x) > 0.16))
-    roof.save("blinds", soft=0.09, dust=0.05)
+    # Everything leans the way the light falls, and by half a field so that the canvas repeats.
+    beams = bars(roof.x + roof.z * 0.5, 12.0, 1.3)
+    x, z = roof.around(12, 6)
+    blind = box(x + z * 0.5, z, 4.6, 2.8)
+    roof.add(np.where(blind, bars(z, 0.95, 0.4), beams).astype(float))
+    roof.save("blinds", soft=0.12, dust=0.04)
 
 
 def portholes():
-    """Old Harbour City: round windows in brick vaults, with a cross of iron."""
+    """Old Harbour City: the low sun through a wall of portholes, one slanted oval beside the other."""
     roof = Roof(24, 24)
-    for column in range(3):
-        for row in range(3):
-            x, z = roof.around(4 + column * 8 + (row % 2) * 4, 4 + row * 8)
-            away = np.hypot(x, z)
-            spokes = (np.abs(x) > 0.1) & (np.abs(z) > 0.1)
-            roof.add((away < 1.95) & (spokes | (away < 0.5)) & (np.abs(away - 1.2) > 0.08))
-            for side in (-2.9, 2.9):
-                x, z = roof.around(4 + column * 8 + (row % 2) * 4 + side, 4 + row * 8)
-                roof.add(np.hypot(x, z) < 0.6, 0.85)
-    roof.save("portholes")
+    for row in range(2):
+        for column in range(8):
+            x, z = roof.around(1.5 + column * 3 + row * 1.5, 6 + row * 12)
+            # The light falls from the side: what is round in the wall leans on the floor.
+            x = x - z * 0.3
+            away = np.hypot(x / 0.88, z / 1.4)
+            cross = (np.abs(x) < 0.1) | (np.abs(z) < 0.13)
+            roof.add((away < 1.0) & ~cross)
+    roof.save("portholes", soft=0.045, dust=0.08)
 
 
 def nave():

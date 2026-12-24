@@ -16,7 +16,7 @@
   "board": "25485a",
   "letters": "f0d9a4",
   "islands": [
-    {"size": [7, 5], "at": [3, 1], "things": [
+    {"size": [7, 5], "at": [3, 1], "cosy": true, "things": [
       {"model": "dune/rug", "at": [3.4, 2.6], "turn": 0, "size": 1.25, "flat": true},
       {"model": "dune/divan", "at": [3.4, 0.9], "turn": 0},
       {"model": "dune/divan", "at": [0.9, 2.9], "turn": 90, "size": 0.9},
@@ -25,7 +25,7 @@
       {"model": "dune/floor_lantern", "at": [6.1, 0.8], "turn": 0},
       {"model": "dune/potted_palm", "at": [0.7, 0.7], "turn": 0}
     ]},
-    {"size": [6, 5], "at": [3, 11], "things": [
+    {"size": [6, 5], "at": [3, 11], "cosy": true, "things": [
       {"model": "dune/tent", "at": [2.6, 2.2], "turn": 0, "size": 1.05},
       {"model": "dune/carpet_rolls", "at": [5.3, 1.4], "turn": 8},
       {"model": "dune/pouf", "at": [4.9, 3.7], "turn": 120},

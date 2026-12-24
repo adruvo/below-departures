@@ -98,7 +98,7 @@
   },
   "trees": ["aurora/route_marker"],
   "islands": [
-    {"size": [8, 6], "at": [2, 9], "things": [
+    {"size": [8, 6], "at": [2, 9], "cosy": true, "things": [
       {"model": "aurora_hall/fur_rug", "at": [4.1, 3.2], "turn": 0, "size": 1.15, "flat": true},
       {"model": "aurora_front/great_stove", "at": [4.0, 0.7], "turn": 0},
       {"model": "aurora_hall/fur_sofa", "at": [1.0, 3.0], "turn": 90},
@@ -135,7 +135,7 @@
       {"model": "tool_cart", "at": [3.7, 0.9], "turn": 20},
       {"model": "aurora/snowmobile", "at": [2.2, 2.8], "turn": 12, "size": 1.1}
     ]},
-    {"size": [5, 4], "at": [42, 8], "things": [
+    {"size": [5, 4], "at": [42, 8], "cosy": true, "things": [
       {"model": "aurora_hall/mess_table", "at": [2.4, 1.9], "turn": 0},
       {"model": "aurora/planter", "at": [0.5, 0.5], "turn": 0},
       {"model": "aurora/planter", "at": [4.5, 0.5], "turn": 0}
