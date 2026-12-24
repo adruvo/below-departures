@@ -10,10 +10,14 @@ const DRIFT: float = 0.6
 const HEAD_START: float = 6.0
 ## The list of flights is compared this often: fog and changed gates move them.
 const LOOK_EVERY: float = 0.5
+## Only planes that are seen so soon, or were a moment ago, are asked where they are.
+const SOON: float = 4.0
 
 var _airport: Airport
 var _clock: float = 0.0
 var _courses: Array[PlaneCourse] = []
+## Those of them that matter now.
+var _near: Array[PlaneCourse] = []
 var _planes: Dictionary[int, PlaneView] = {}
 var _boardings: Dictionary[int, Boarding] = {}
 var _paths: Dictionary[String, GatePath] = {}
@@ -81,6 +85,9 @@ func move(moment: ViewMoment) -> void:
 		if _look_at <= 0.0:
 			_look_at = LOOK_EVERY
 			_plan_again()
+		_near = _courses.filter(
+			func(course: PlaneCourse) -> bool: return course.is_near(_clock, SOON)
+		)
 	_move_planes(moment.seconds)
 	_serve(moment.seconds)
 	_take_table()
@@ -93,6 +100,7 @@ func _start_day() -> void:
 		plane.queue_free()
 	_planes.clear()
 	_courses.clear()
+	_near.clear()
 	_boardings.clear()
 	_rides.clear()
 	_stands.clear()
@@ -193,7 +201,7 @@ func _path_to(model: String) -> GatePath:
 
 
 func _move_planes(seconds: float) -> void:
-	for course: PlaneCourse in _courses:
+	for course: PlaneCourse in _near:
 		var plane: PlaneView = _planes.get(course.flight)
 		if course.is_in_sight(_clock):
 			if plane == null:
@@ -211,7 +219,7 @@ func _serve(seconds: float) -> void:
 	for stand: int in _open.size():
 		_stands.move_door(stand, _open[stand] == 1, seconds)
 		_people.hide_line(stand)
-	for course: PlaneCourse in _courses:
+	for course: PlaneCourse in _near:
 		if (
 			_clock < course.parked_from() - StandsView.MARSHAL_FROM - 1.0
 			or _clock > course.push + 1.0

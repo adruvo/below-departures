@@ -63,7 +63,9 @@ func show_built(built: PackedByteArray) -> void:
 
 func move_door(stand: int, is_open: bool, seconds: float) -> void:
 	var goal: float = DOOR_REST + (DOOR_OPEN if is_open else 0.0)
-	_doors[stand].position.y = move_toward(_doors[stand].position.y, goal, seconds * DOOR_SPEED)
+	var height: float = _doors[stand].position.y
+	if height != goal:
+		_doors[stand].position.y = move_toward(height, goal, seconds * DOOR_SPEED)
 
 
 ## Where the stairs, the blocks and the cones are for the plane that is there now or comes next.

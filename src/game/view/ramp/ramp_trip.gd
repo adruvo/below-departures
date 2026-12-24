@@ -30,6 +30,8 @@ class Leg:
 	var start: float
 	var far: float
 	var steps: PackedInt32Array
+	## The same drawn out softly, as fields, SOFT_STEPS for each second. See `draw_out`.
+	var soft: PackedFloat32Array
 
 
 var kind: Kind
@@ -96,6 +98,14 @@ func add_wait(until: float) -> void:
 	if until > before.until:
 		add_road(before.start + before.far, 0.0, [0, 0], before.until)
 		_legs[-1].until = until
+
+
+## Works out all soft starts and stops. It takes a while, so the thread that makes the plan does it.
+func draw_out() -> void:
+	for leg: Leg in _legs:
+		if leg.part == Part.ROAD and leg.far != 0.0 and leg.soft.is_empty():
+			for index: int in ceili((leg.until - leg.from) * SOFT_STEPS) + 2:
+				leg.soft.append(_drawn_out(leg, index / float(SOFT_STEPS)))
 
 
 func has_legs() -> bool:
@@ -180,9 +190,15 @@ func _leg(now: float) -> Leg:
 
 ## The way on the road, with soft starts and stops: the middle of what is done around `now`.
 func _gone(leg: Leg, now: float) -> float:
+	var at: float = clampf((now - leg.from) * SOFT_STEPS, 0.0, leg.soft.size() - 1.001)
+	var first: int = int(at)
+	return lerpf(leg.soft[first], leg.soft[first + 1], at - first)
+
+
+func _drawn_out(leg: Leg, seconds: float) -> float:
 	var sum: float = 0.0
 	for index: int in SOFT_STEPS:
-		var at: float = now - leg.from + SOFT * ((index + 0.5) / SOFT_STEPS - 0.5)
+		var at: float = seconds + SOFT * ((index + 0.5) / SOFT_STEPS - 0.5)
 		var beat: float = clampf(at / RoadBook.BEAT, 0.0, leg.steps.size() - 1.0)
 		var first: int = int(beat)
 		var next: int = mini(first + 1, leg.steps.size() - 1)

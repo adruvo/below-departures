@@ -4,6 +4,8 @@ extends RefCounted
 ## place on it is one number, how far along the road it is.
 
 const CORNER: float = 2.4
+## The road is measured once, so many times a field. Between two of these places it is straight.
+const FINE: float = 8.0
 const WEST: float = -1.0
 ## The connection in the east runs this far from the last stand.
 const EAST_OF_LAST: float = 3.8
@@ -13,6 +15,7 @@ var _east: float
 ## Where each straight piece starts, and how long it is: front, east, rear, west.
 var _starts: PackedFloat32Array = PackedFloat32Array()
 var _pieces: PackedFloat32Array = PackedFloat32Array()
+var _spots: PackedVector2Array = PackedVector2Array()
 
 
 static func around(last_column: float) -> RampRoad:
@@ -24,6 +27,9 @@ static func around(last_column: float) -> RampRoad:
 		road._starts.append(road.length)
 		road._pieces.append(piece)
 		road.length += piece + PI * 0.5 * CORNER
+	for index: int in int(road.length * FINE) + 2:
+		var at: Vector3 = road._point(index / FINE)
+		road._spots.append(Vector2(at.x, at.y))
 	return road
 
 
@@ -45,11 +51,17 @@ func down_west(z: float) -> float:
 ## the middle: both pairs keep to the road, so a long vehicle cuts a corner like a real one.
 func pose(along: float, axles: float = 0.0) -> Vector3:
 	if axles > 0.0:
-		var rear: Vector3 = _point(along - axles)
-		var front: Vector3 = _point(along + axles)
-		var middle: Vector3 = (rear + front) * 0.5
+		var rear: Vector2 = _spot(along - axles)
+		var front: Vector2 = _spot(along + axles)
+		var middle: Vector2 = (rear + front) * 0.5
 		return Vector3(middle.x, middle.y, atan2(rear.y - front.y, front.x - rear.x))
 	return _point(along)
+
+
+func _spot(along: float) -> Vector2:
+	var at: float = fposmod(along, length) * FINE
+	var index: int = int(at)
+	return _spots[index].lerp(_spots[index + 1], at - index)
 
 
 func _point(along: float) -> Vector3:

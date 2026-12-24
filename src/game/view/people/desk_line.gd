@@ -14,6 +14,8 @@ const ROWS: int = 2
 ## Seconds from one moving up to the next one behind doing so, and between two who come in.
 const RIPPLE: float = 0.12
 const APART: float = 0.6
+## Whoever could not go because somebody was in the way tries again after this.
+const PATIENCE: float = 0.4
 ## More than so many bags behind, and people go without waiting for their picture.
 const MOST_BEHIND: int = 8
 
@@ -34,6 +36,7 @@ var _book: FloorBook
 ## Bags that went down whose owners still stand here.
 var _behind: int = 0
 var _next_entry: float = 0.0
+var _next_exit: float = 0.0
 
 
 static func create(figures: Figures, book: FloorBook) -> DeskLine:
@@ -65,14 +68,15 @@ func serve() -> void:
 
 ## Lets people go and come. `next` finds somebody to come in.
 func move_up(next: Callable) -> void:
-	if _behind > 0 and not people.is_empty() and _let_go(people[0]):
-		_behind -= 1
-		people.pop_front()
-		for index: int in people.size():
-			var start: float = _figures.clock + index * RIPPLE
-			_go(people[index], index, start)
-	elif people.is_empty():
+	if people.is_empty():
 		_behind = 0
+	elif _behind > 0 and _figures.clock >= _next_exit:
+		_next_exit = _figures.clock + PATIENCE
+		if _let_go(people[0]):
+			_behind -= 1
+			people.pop_front()
+			for index: int in people.size():
+				_go(people[index], index, _figures.clock + index * RIPPLE)
 	if people.size() < mini(wanted, LONGEST) and _figures.clock >= _next_entry:
 		_let_in(next)
 
@@ -98,6 +102,7 @@ func _go_down(who: Figure) -> void:
 
 
 func _let_in(next: Callable) -> void:
+	_next_entry = _figures.clock + PATIENCE
 	var way: PackedVector2Array = PackedVector2Array([place_of(people.size())])
 	var who: Figure = next.call()
 	if who == null:

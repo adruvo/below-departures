@@ -76,6 +76,8 @@ static func of(
 		table._send_truck(course, RampTrip.Kind.FUEL, RampPlaces.FUEL, here * FUEL_SHARE, from)
 		table._send_truck(course, RampTrip.Kind.FOOD, RampPlaces.FOOD, here * FOOD_SHARE, from)
 	table._run_rounds(from, last)
+	for trip: RampTrip in table.trips:
+		trip.draw_out()
 	table.trips.sort_custom(func(a: RampTrip, b: RampTrip) -> bool: return a.starts() < b.starts())
 	return table
 

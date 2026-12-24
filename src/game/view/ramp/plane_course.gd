@@ -80,6 +80,11 @@ func is_in_sight(now: float) -> bool:
 	)
 
 
+## Whether anything is to be seen of it within so many seconds, before or after.
+func is_near(now: float, seconds: float) -> bool:
+	return now > seen_from() - StandsView.MARSHAL_FROM - seconds and now < gone_at() + seconds
+
+
 func is_rolling(now: float) -> bool:
 	return is_in_sight(now) and not is_parked(now) and (now < go - RELEASE or now >= go)
 
