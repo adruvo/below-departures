@@ -64,8 +64,16 @@ pub enum Command {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum CommandError {
-    /// Not the player's ground, solid rock or outside.
+    /// Not the player's ground, or outside.
     NoGround,
+    /// A pillar or a wall.
+    Pillar,
+    /// Nothing leaves the part on the side where a belt was to begin.
+    NoJoin,
+    /// It would tear off an exit that has its rule already.
+    CutsExit,
+    /// A loop needs two fields each way.
+    TooSmall,
     /// Tractors drive here, only a cart gets across.
     Tunnel,
     /// The ceiling is too low for this part here.
@@ -99,6 +107,10 @@ impl CommandError {
     pub const fn code(self) -> &'static str {
         match self {
             CommandError::NoGround => "no_ground",
+            CommandError::Pillar => "pillar",
+            CommandError::NoJoin => "no_join",
+            CommandError::CutsExit => "cuts_exit",
+            CommandError::TooSmall => "too_small",
             CommandError::Tunnel => "tunnel",
             CommandError::TooLow => "too_low",
             CommandError::OnlyOne => "only_one",

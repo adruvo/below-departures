@@ -88,3 +88,18 @@ func test_calm_reaches_the_shaders() -> void:
 	assert_bool(Juice.reduced_motion).is_true()
 	Settings.set_reduced_motion(false)
 	assert_bool(Juice.reduced_motion).is_false()
+
+
+func test_a_sign_with_many_flights_names_all_of_them_or_counts_the_rest() -> void:
+	var dune: Airport = Airport.open("dune_gate", 1)
+	for count: int in [1, 2, 6, 9]:
+		var rule: Dictionary = {"by": "flight", "flights": range(count)}
+		var sign: RuleSign = auto_free(RuleSign.create(dune, rule, Vector3.ZERO))
+		var words: PackedStringArray = PackedStringArray()
+		for label: Label3D in sign.find_children("*", "Label3D", true, false):
+			words.append(label.text)
+		assert_int(words.size()).is_equal(mini(count, RuleSign.MOST_PLATES))
+		assert_str(words[0]).is_equal(str(dune.flight_defs[0]["code"]))
+		assert_bool(words[-1].begins_with("+")).is_equal(count > RuleSign.MOST_PLATES)
+		var said: String = RuleText.in_lines(dune, rule)
+		assert_str(said).contains(str(dune.flight_defs[count - 1]["code"]))

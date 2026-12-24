@@ -61,6 +61,9 @@ impl World {
                 if self.layout.is_tunnel(cell) {
                     return Err(CommandError::Tunnel);
                 }
+                if self.layout.is_solid(cell) {
+                    return Err(CommandError::Pillar);
+                }
                 if !self.layout.is_usable(cell) {
                     return Err(CommandError::NoGround);
                 }

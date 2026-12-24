@@ -158,4 +158,5 @@ func _point() -> void:
 	_view.keepers.rails.pointer = _rig.point_above(at, RailView.HEIGHT)
 	var floor_at: Vector3 = _rig.floor_point(at)
 	var field: Vector2i = Vector2i(floori(floor_at.x), floori(floor_at.z))
+	_tool.read_sign(_view.sign_at(at) if _tool.mode == BuildTool.Mode.SELECT else null)
 	_tool.point_at(Floors.on(_view.floor, field))

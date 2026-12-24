@@ -34,6 +34,7 @@ and commands give the same day, on every machine.
 | `command`, `edit`, `history` | what the player may do, checks with reasons, undo as inverse edits |
 | `layout`, `part`, `grid`, `geometry`, `shape` | which part stands where, its lanes and curves |
 | `network`, `line`, `node`, `ring`, `flow/` | belts joined into lines, machines between them, sorter loops |
+| `planner/` | what a gesture turns into: the way of a drag, belts, loops, carts, the rule of a new diverter |
 | `rule` | rules of diverters and exits |
 | `cause/` | why a bag does not get to its plane: one answer out of a closed list |
 | `flight`, `bag`, `campaign`, `report` | the day, contracts, stamps, money, the night report |
