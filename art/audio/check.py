@@ -73,6 +73,17 @@ def check_tones(findings):
                 check_short(findings, path.stem, path, TONES[name].level, entry["gain"])
 
 
+def check_feast(findings):
+    """The won goal: one long file with a bank of its own."""
+    entry = bank("feast")["goal"]
+    sound, rate = load(TARGET / "feast" / "goal_1.ogg")
+    first, last = ends(sound)
+    findings.expect(max(first, last) < QUIET, "goal", f"ends at {first:.0f} and {last:.0f} dB")
+    findings.expect(clicks(sound, rate) == 0, "goal", "clicks")
+    findings.expect(abs(len(sound) / rate - entry["seconds"]) < 0.05, "goal", "not as long as the bank says")
+    findings.expect(true_peak(sound) + entry["gain"] < PEAK, "goal", f"peak at {true_peak(sound):.1f} dB")
+
+
 def alike(sound, chart):
     """For each bar how much the most similar other one is like it; 1 is a copy."""
     bar = int(60 / chart["tempo"] * chart["beats"] * RATE) // 6
@@ -114,6 +125,7 @@ def main():
     findings = Findings()
     check_tables(findings)
     check_tones(findings)
+    check_feast(findings)
     check_music(findings)
     size = sum(path.stat().st_size for path in TARGET.rglob("*.ogg")) / 2**20
     findings.expect(size < MEGABYTES, "all files", f"{size:.0f} MB")

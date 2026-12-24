@@ -14,6 +14,8 @@ const OUTRO_SECONDS: float = 3.5
 ## The clock looks at the player every so many frames. The answer can take milliseconds, because it
 ## waits until the engine has mixed.
 const LOOK_EVERY: int = 8
+## After a frame that took so long it looks at once.
+const LONG_FRAME: float = 0.034
 ## A silence belongs to the quiet hours. From this load on the band plays, and below the second one
 ## it may rest again.
 const RUSH: Vector2 = Vector2(0.6, 0.4)
@@ -99,7 +101,7 @@ func _process(delta: float) -> void:
 	if _player == null:
 		return
 	_until_look -= 1
-	if _until_look > 0:
+	if _until_look > 0 and delta < LONG_FRAME:
 		clock.run(delta)
 	else:
 		_until_look = LOOK_EVERY

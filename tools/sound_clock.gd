@@ -58,6 +58,10 @@ func _look_on(seconds: float) -> void:
 			% [gaps.size(), last - begin, backwards, worst, _within(ordered, middle, 0.99)]
 		)
 	)
+	var late: int = 0
+	for gap: float in gaps:
+		late += int(absf(gap - middle) > ALLOWED_MSEC)
+	print("CLOCK %d frames further away than %.0f ms" % [late, ALLOWED_MSEC])
 	print("CLOCK drift %.2f ms" % (_mean(gaps.slice(half)) - _mean(gaps.slice(0, half))))
 	await Audio.hush()
 	var is_right: bool = backwards == 0 and _within(ordered, middle, 0.99) <= ALLOWED_MSEC
