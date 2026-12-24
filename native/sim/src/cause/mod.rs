@@ -17,11 +17,15 @@ mod parts;
 mod route;
 mod state;
 mod verdict;
+mod wait;
 mod walk;
+mod way;
 
 pub(crate) use route::Knowledge;
 pub(crate) use verdict::sort;
+pub(crate) use wait::Stop;
 pub use verdict::{Damage, Gone, Verdict};
+pub use wait::{Queue, Spot, Wait, Waits};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -30,8 +34,10 @@ pub enum Cause {
     HallCut,
     /// The land below the gate is not bought, or its bridge is not built.
     GateClosed,
-    /// No belt leads to the gate.
+    /// No belt leads to the gate from where the bags come down.
     GateCut,
+    /// The belt turns off or passes by, and the one that goes on to the gate begins beside it.
+    TurnedAway,
     /// A belt ends and nothing takes the bags.
     DeadEnd,
     /// Track that does not close to a loop. Its trays stand still.
@@ -74,21 +80,28 @@ pub enum Cause {
     HeldTooLong,
     /// A full rack holds up everything behind it.
     RackFull,
-    /// Bags get to their gate before it opens and block the way, or slide into the plane before.
+    /// The first bag in a rack waits for its gate, and those behind it cannot get past.
+    RackMixed,
+    /// Bags slide into the plane that stands at their gate before their own is there.
     TooEarly,
+    /// Bags stand in front of a gate that is still shut, and block the way for everybody.
+    ShutGate,
     /// The motor of a belt is broken.
     Motor,
     /// More ran at once than the building has power for, and everything stood in the dark.
     FuseBlown,
     /// Nothing held the bag up. It came down too late for a way this long.
     LongWay,
+    /// It ended somewhere else, and nobody saw why. The report says no more than that.
+    Strayed,
 }
 
 impl Cause {
-    pub const ALL: [Cause; 30] = [
+    pub const ALL: [Cause; 34] = [
         Cause::HallCut,
         Cause::GateClosed,
         Cause::GateCut,
+        Cause::TurnedAway,
         Cause::DeadEnd,
         Cause::OpenRing,
         Cause::NoSideBelt,
@@ -112,10 +125,13 @@ impl Cause {
         Cause::TooSlow,
         Cause::HeldTooLong,
         Cause::RackFull,
+        Cause::RackMixed,
         Cause::TooEarly,
+        Cause::ShutGate,
         Cause::Motor,
         Cause::FuseBlown,
         Cause::LongWay,
+        Cause::Strayed,
     ];
 
     /// Seen in the plan, before a single bag comes down.
@@ -132,6 +148,7 @@ impl Cause {
                 | Cause::ExitFull
                 | Cause::HeldTooLong
                 | Cause::LongWay
+                | Cause::Strayed
         )
     }
 }
@@ -147,80 +164,10 @@ pub struct Fault {
     pub halls: Vec<u8>,
     /// The gate they should have got to, when it is one.
     pub gate: Option<u8>,
+    /// Where the bags end up instead, when that is one gate and their plane could stand there.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub other: Option<u8>,
     /// Only some bags of the flights take the wrong way: those that came early, or those a scanner
     /// does not trust.
     pub partial: bool,
-}
-
-/// A cause at a place, as a bag remembers it.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub struct Spot {
-    pub cause: Cause,
-    pub cell: Cell,
-}
-
-/// How long a bag stood still because of one thing.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub struct Wait {
-    #[serde(flatten)]
-    pub spot: Spot,
-    /// Tick of the day it began.
-    pub since: u32,
-    /// Tick of the day it was last held up.
-    pub until: u32,
-    pub ticks: u32,
-}
-
-/// The time a bag lost on its way: what holds it up now, and what cost it the most so far.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
-pub struct Waits {
-    now: Option<Wait>,
-    /// The longest one because of something that is broken, and the longest one because there is
-    /// too much to do. A busy belt is no reason as long as there is a broken one.
-    broken: Option<Wait>,
-    busy: Option<Wait>,
-}
-
-impl Waits {
-    pub fn is_none(&self) -> bool {
-        self.now.is_none()
-    }
-
-    pub(crate) fn add(&mut self, spot: Spot, now: u32, ticks: u32) {
-        if let Some(wait) = self.now.as_mut().filter(|wait| wait.spot == spot) {
-            wait.ticks += ticks;
-            wait.until = now;
-        } else {
-            self.now = Some(Wait { spot, since: now, until: now, ticks });
-        }
-        let kind = if spot.cause.is_break() { &mut self.broken } else { &mut self.busy };
-        let known = kind.map_or(0, |wait| wait.ticks);
-        if self.now.is_some_and(|wait| wait.ticks >= known) {
-            *kind = self.now;
-        }
-    }
-
-    /// Whatever happened before does not matter any more: the bag was waiting anyway.
-    pub(crate) fn forget(&mut self) {
-        *self = Self::default();
-    }
-
-    /// What held the bag up within the last ticks.
-    pub(crate) fn latest(&self, now: u32, within: u32) -> Option<Spot> {
-        self.now.filter(|wait| wait.until + within >= now).map(|wait| wait.spot)
-    }
-
-    /// The wait that made the bag late, if one of them took so long.
-    pub fn worst(&self, least: u32) -> Option<Wait> {
-        self.broke(least).or(self.was_busy(least))
-    }
-
-    /// The longest wait because there was too much to do.
-    pub(crate) fn was_busy(&self, least: u32) -> Option<Wait> {
-        self.busy.filter(|wait| wait.ticks >= least)
-    }
-
-    pub(crate) fn broke(&self, least: u32) -> Option<Wait> {
-        self.broken.filter(|wait| wait.ticks >= least)
-    }
 }

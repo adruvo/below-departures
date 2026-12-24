@@ -1,8 +1,8 @@
 //! What holds up a belt that stands: from the first bag on, along everything that is full, to the
 //! place where nothing goes on.
 
-use super::{Cause, Knowledge, Spot};
-use crate::bag::{BagId, Nature};
+use super::{Cause, Knowledge, Spot, Stop};
+use crate::bag::{BagId, Held, Nature};
 use crate::grid::Cell;
 use crate::heat::SAMPLE_TICKS;
 use crate::line::{Line, LineEnd, LineId, NO_LINE};
@@ -13,6 +13,8 @@ use crate::world::World;
 
 /// One in so many trays with a bag that does not belong there is enough to blame it.
 const MANY: usize = 4;
+/// Belts can run in a circle of their own.
+const FAR_ENOUGH: usize = 64;
 /// Between two parts so close together a queue at the second one reaches back to the first.
 const SHORT: i32 = 4 * TILE;
 
@@ -30,41 +32,101 @@ impl World {
         let lines = self.network.order.iter().skip(first).step_by(SAMPLE_TICKS);
         let standing: Vec<LineId> =
             lines.copied().filter(|id| self.network.line(*id).standing > 0).collect();
-        let queues = (first..self.queues.len()).step_by(SAMPLE_TICKS);
-        let queues: Vec<usize> = queues.filter(|hall| !self.queues[*hall].is_empty()).collect();
+        let halls = (first..self.queues.len()).step_by(SAMPLE_TICKS);
         let keepers = self.network.keepers.iter().skip(first).step_by(SAMPLE_TICKS);
         let keepers: Vec<PartId> = keepers.copied().filter(|id| self.is_kept_back(*id)).collect();
         let refused = std::mem::take(&mut self.refused);
-        let is_calm = queues.is_empty() && keepers.is_empty();
+        let is_calm = halls.clone().all(|hall| self.queues[hall].is_empty()) && keepers.is_empty();
+        if is_calm {
+            halls.clone().for_each(|hall| self.jams[hall].clear());
+        }
         if standing.is_empty() && refused.is_empty() && is_calm && first > 0 {
             return;
         }
         self.know();
-        let mut held: Vec<(BagId, Spot, u32)> = Vec::new();
+        let mut stops: Vec<Stop> = Vec::new();
         for id in standing {
-            let spot = self.blame(id);
-            let line = self.network.line(id);
-            // Bags in a rack are where they should be. Those in front of a full one are not.
-            let rack = line.rack.unwrap_or(line.length);
-            let waiting = line.fronts().take(line.standing).filter(|(_, front)| *front <= rack);
-            held.extend(waiting.map(|(item, _)| (item.bag, spot, SAMPLE_TICKS as u32)));
+            self.watch_line(id, &mut stops);
         }
-        held.extend(
-            refused.into_iter().map(|(bag, exit, ticks)| (bag, self.blame_exit(exit), ticks)),
-        );
-        for hall in queues {
-            let spot = self.blame_hall(hall);
-            held.extend(self.queues[hall].iter().map(|id| (*id, spot, SAMPLE_TICKS as u32)));
+        stops.extend(refused.into_iter().map(|(bag, exit, ticks)| {
+            Stop { bag, spot: self.blame_exit(exit), ticks, upstairs: false }
+        }));
+        for hall in halls {
+            self.watch_hall(hall, &mut stops);
         }
         for part in keepers {
-            self.find_kept_back(part, &mut held);
+            self.find_kept_back(part, &mut stops);
         }
         let now = self.flights.now;
-        for (id, spot, ticks) in held {
+        for Stop { bag, spot, ticks, upstairs } in stops {
             // What holds up a bag that missed its plane long ago is not why it did.
-            if !self.flights.is_late(self.bags.get(id).flight) {
-                self.bags.get_mut(id).waits.add(spot, now, ticks);
+            if !self.flights.is_late(self.bags.get(bag).flight) {
+                self.bags.get_mut(bag).waits.add(spot, now, ticks, upstairs);
             }
+        }
+    }
+
+    /// Bags that stand on a belt. Those in a rack are where they should be until their gate opens.
+    fn watch_line(&mut self, id: LineId, stops: &mut Vec<Stop>) {
+        let spot = self.blame(id);
+        let line = self.network.line(id);
+        let rack = line.rack.unwrap_or(line.length);
+        let keeper = match line.end {
+            LineEnd::Node(part) if line.rack.is_some() => Some(self.layout.part(part)),
+            _ => None,
+        };
+        let (cell, lead) = keeper.map_or((Cell::default(), 0), |part| {
+            (part.spec.cell, part.spec.lead())
+        });
+        let is_due = |bag: BagId| {
+            let bag = self.bags.get(bag);
+            !(bag.read && self.flights.is_waiting(bag.flight, lead))
+        };
+        // Whoever stands behind a bag that waits for another gate cannot get past.
+        let first = line.head().filter(|head| keeper.is_some() && !is_due(head.bag));
+        let first = first.map(|head| self.bags.get(head.bag).flight);
+        let mut inside = Vec::new();
+        for (item, front) in line.fronts().take(line.standing) {
+            let bag = item.bag;
+            let stop = |spot: Spot| Stop { bag, spot, ticks: SAMPLE_TICKS as u32, upstairs: false };
+            if front <= rack {
+                stops.push(stop(spot));
+            } else if !is_due(bag) {
+                inside.push(bag);
+            } else if let Some(flight) = first {
+                stops.push(stop(Spot::new(Cause::RackMixed, cell).of(flight)));
+            } else {
+                stops.push(stop(spot));
+            }
+        }
+        for bag in inside {
+            let bag = self.bags.get_mut(bag);
+            if bag.held.is_none_or(|held| held.cell != cell) {
+                bag.held = Some(Held { cell, left: None });
+                bag.waits.forget();
+            }
+        }
+    }
+
+    /// Bags upstairs. A queue that ran up while nothing could come down is still there when the way
+    /// is free again: everybody in it, and who joins it later, waits for the same reason.
+    fn watch_hall(&mut self, hall: usize, stops: &mut Vec<Stop>) {
+        if self.queues[hall].is_empty() {
+            self.jams[hall].clear();
+            return;
+        }
+        let ticks = SAMPLE_TICKS as u32;
+        let spot = self.blame_hall(hall);
+        let is_stop = spot.cell != self.content.airport.sources[hall].cell;
+        if is_stop {
+            self.jams[hall].stop(spot, ticks);
+        }
+        let now = self.flights.now;
+        for bag in &self.queues[hall] {
+            let waited = now - self.bags.get(*bag).born;
+            let reason = if is_stop { None } else { self.jams[hall].reason(waited) };
+            let spot = reason.unwrap_or(spot);
+            stops.push(Stop { bag: *bag, spot, ticks, upstairs: true });
         }
     }
 
@@ -76,7 +138,7 @@ impl World {
     }
 
     /// Bags inside such a machine that would come out if there was room.
-    fn find_kept_back(&self, id: PartId, held: &mut Vec<(BagId, Spot, u32)>) {
+    fn find_kept_back(&self, id: PartId, stops: &mut Vec<Stop>) {
         let part = self.layout.part(id);
         let is_store = part.spec.kind.is_store();
         let waits = |bag: &BagId| {
@@ -85,7 +147,8 @@ impl World {
         };
         let spot = self.blame(part.lines[OUT_FRONT]);
         let due = part.node.inside().filter(|bag| !waits(bag));
-        held.extend(due.map(|bag| (bag, spot, SAMPLE_TICKS as u32)));
+        let ticks = SAMPLE_TICKS as u32;
+        stops.extend(due.map(|bag| Stop { bag, spot, ticks, upstairs: false }));
     }
 
     /// Why bags wait upstairs.
@@ -93,12 +156,12 @@ impl World {
         let line = self.source_line(hall);
         let cell = self.content.airport.sources[hall].cell;
         if line == NO_LINE {
-            return Spot { cause: Cause::HallCut, cell };
+            return Spot::new(Cause::HallCut, cell);
         }
         if self.network.line(line).standing > 0 {
             return self.blame(line);
         }
-        Spot { cause: Cause::TooSlow, cell }
+        Spot::new(Cause::TooSlow, cell)
     }
 
     /// The faults of the plan, looked up again after it changed.
@@ -124,7 +187,7 @@ impl World {
         if line.standing > 0 {
             return self.blame(exit);
         }
-        Spot { cause: Cause::ExitFull, cell: line.lanes[0].cell }
+        Spot::new(Cause::ExitFull, line.lanes[0].cell)
     }
 
     /// What holds up the first bag of a line.
@@ -153,22 +216,30 @@ impl World {
         let is_crossing = |cell: &Cell| self.layout.kind_at(*cell) == Some(PartKind::Crossing);
         let cells = lines.iter().map(at);
         let cell = cells.min_by_key(|cell| (!is_crossing(cell), *cell));
-        Spot { cause: Cause::Circle, cell: cell.expect("a circle has belts") }
+        Spot::new(Cause::Circle, cell.expect("a circle has belts"))
     }
 
     fn look_ahead(&self, id: LineId) -> Look {
         let line = self.network.line(id);
-        let here = |cause: Cause| Look::Found(Spot { cause, cell: end_of(line) });
+        let here = |cause: Cause| Look::Found(Spot::new(cause, end_of(line)));
         if id == self.stopped_line() {
             let cell = self.failing.map_or(end_of(line), |failing| failing.cell);
-            return Look::Found(Spot { cause: Cause::Motor, cell });
+            return Look::Found(Spot::new(Cause::Motor, cell));
         }
         match line.end {
             LineEnd::Dead => self.look_at_dead_end(line),
-            LineEnd::Line(next) => self.look_behind(next, end_of(line)),
+            // The next belt is another kind, and it is the one that cannot take more.
+            LineEnd::Line(next) => self.look_behind(next, self.network.line(next).lanes[0].cell),
             LineEnd::Node(part) => match line.head() {
                 Some(head) => self.look_at_part(id, part, head.bag),
-                None => here(Cause::TooSlow),
+                // Nobody got as far as the place where two belts meet.
+                None => match self.network.get(self.layout.part(part).lines[OUT_FRONT]) {
+                    Some(_) if self.layout.part(part).spec.kind.is_belt() => {
+                        let next = self.layout.part(part).lines[OUT_FRONT];
+                        self.look_behind(next, self.layout.part(part).spec.cell)
+                    }
+                    _ => here(Cause::TooSlow),
+                },
             },
         }
     }
@@ -177,7 +248,7 @@ impl World {
     fn look_at_dead_end(&self, line: &Line) -> Look {
         let fault = line.head().and_then(|head| self.fault_of(head.bag));
         let cell = end_of(line);
-        Look::Found(fault.unwrap_or(Spot { cause: Cause::DeadEnd, cell }))
+        Look::Found(fault.unwrap_or(Spot::new(Cause::DeadEnd, cell)))
     }
 
     fn is_full(&self, id: LineId) -> bool {
@@ -199,21 +270,23 @@ impl World {
         // In a queue that creeps there is room for a bag now and then.
         let is_short = line.length <= SHORT;
         let creeps = line.standing > 0 && (is_short || line.tail() < TILE * 2);
+        // The bit of a belt in front of a junction has no room for a bag of its own.
+        let creeps = creeps || (line.items().is_empty() && line.length < TILE);
         if is_stuck || creeps {
             Look::Along(next)
         } else {
-            Look::Found(Spot { cause: Cause::TooSlow, cell })
+            Look::Found(Spot::new(Cause::TooSlow, cell))
         }
     }
 
     fn look_at_part(&self, from: LineId, id: PartId, bag: BagId) -> Look {
         let part = self.layout.part(id);
         let cell = part.spec.cell;
-        let found = |cause: Cause| Look::Found(Spot { cause, cell });
+        let found = |cause: Cause| Look::Found(Spot::new(cause, cell));
         let out = |slot: usize| Some(part.lines[slot]).filter(|line| *line != NO_LINE);
         let behind = |slot: usize| match out(slot) {
             Some(line) => self.look_behind(line, cell),
-            None => Look::Found(self.fault_of(bag).unwrap_or(Spot { cause: Cause::DeadEnd, cell })),
+            None => Look::Found(self.fault_of(bag).unwrap_or(Spot::new(Cause::DeadEnd, cell))),
         };
         // A bag that is stuck half way out on the other side holds up this one as well.
         let either = |mine: usize, other: usize| match (behind(mine), out(other)) {
@@ -245,7 +318,13 @@ impl World {
                 let side = part.spec.exit_side().0;
                 let (mine, other) =
                     if part.lines[IN_BACK] == from { (OUT_FRONT, side) } else { (side, OUT_FRONT) };
-                either(mine, other)
+                match either(mine, other) {
+                    Look::Found(spot) if self.crosses_itself(id) => {
+                        let is_here = (spot.cause, spot.cell) == (Cause::TooSlow, cell);
+                        if is_here { found(Cause::Circle) } else { Look::Found(spot) }
+                    }
+                    look => look,
+                }
             }
             PartKind::Splitter => {
                 let full = [OUT_FRONT, OUT_LEFT, OUT_RIGHT].into_iter().filter_map(out);
@@ -256,6 +335,26 @@ impl World {
         }
     }
 
+    /// Whether a belt comes back to a crossing that it left before: every bag needs it twice.
+    fn crosses_itself(&self, crossing: PartId) -> bool {
+        let outs = self.layout.part(crossing).lines[OUT_FRONT..].iter().copied();
+        outs.filter(|line| *line != NO_LINE).any(|first| {
+            let mut line = first;
+            for _ in 0..FAR_ENOUGH {
+                line = match self.network.line(line).end {
+                    LineEnd::Node(part) if part == crossing => return true,
+                    LineEnd::Node(part) => self.layout.part(part).lines[OUT_FRONT],
+                    LineEnd::Line(next) => next,
+                    LineEnd::Dead => return false,
+                };
+                if line == NO_LINE {
+                    return false;
+                }
+            }
+            false
+        })
+    }
+
     fn look_at_gate(&self, bag: BagId, cell: Cell) -> Look {
         if let Some(spot) = self.mistake_of(bag) {
             return Look::Found(spot);
@@ -263,10 +362,12 @@ impl World {
         let bag = self.bags.get(bag);
         Look::Found(if self.flights.is_late(bag.flight) {
             // It is in the way because it was late itself.
-            let why = self.judge_late(bag, cell);
-            Spot { cause: why.cause, cell: why.place }
+            let why = self.judge_late(bag);
+            let flight = why.flights.first().copied();
+            let is_theirs = matches!(why.cause, Cause::ShutGate | Cause::RackMixed);
+            Spot { flight: flight.filter(|_| is_theirs), ..Spot::new(why.cause, why.place) }
         } else {
-            Spot { cause: Cause::TooEarly, cell }
+            Spot::new(Cause::ShutGate, cell).of(bag.flight)
         })
     }
 
@@ -275,11 +376,11 @@ impl World {
         let long = self.content.bag(self.bags.get(bag).kind).nature == Nature::Long;
         let has = |ring: &&Ring| ring.tiles.iter().any(|tile| tile.part == station);
         let Some(ring) = self.network.rings.iter().find(has) else {
-            let fault = self.fault_of(bag).unwrap_or(Spot { cause: Cause::OpenRing, cell });
+            let fault = self.fault_of(bag).unwrap_or(Spot::new(Cause::OpenRing, cell));
             return Look::Found(fault);
         };
         if long {
-            return Look::Found(Spot { cause: Cause::TooLong, cell });
+            return Look::Found(Spot::new(Cause::TooLong, cell));
         }
         let riders: Vec<BagId> = ring.trays.iter().flatten().copied().collect();
         let is_late = |id: &&BagId| self.flights.is_late(self.bags.get(**id).flight);
@@ -289,7 +390,7 @@ impl World {
         }
         let missed = riders.iter().filter(is_late).count();
         if missed * MANY >= ring.tiles.len() {
-            return Look::Found(Spot { cause: Cause::MissedBags, cell });
+            return Look::Found(Spot::new(Cause::MissedBags, cell));
         }
         // Riders that were turned away at a full exit know what filled it.
         let now = self.flights.now;
@@ -300,20 +401,20 @@ impl World {
         if turned.len() * MANY >= ring.tiles.len() {
             return Look::Found(most_of(&turned));
         }
-        Look::Found(Spot { cause: Cause::RingFull, cell })
+        Look::Found(Spot::new(Cause::RingFull, cell))
     }
 
     /// The mistake that this very bag ran into, also when others of its flight get through.
     fn mistake_of(&self, id: BagId) -> Option<Spot> {
         let fault = self.known()?.of_bag(self.bags.get(id)).filter(|fault| !fault.partial)?;
-        Some(Spot { cause: fault.cause, cell: fault.cell })
+        Some(Spot::new(fault.cause, fault.cell))
     }
 
     /// The mistake in the plan that this bag suffers from, if it is about all bags of its flight.
     pub(crate) fn fault_of(&self, bag: BagId) -> Option<Spot> {
         let bag = self.bags.get(bag);
         let fault = self.known()?.of(bag.flight, bag.source)?;
-        (!fault.partial).then_some(Spot { cause: fault.cause, cell: fault.cell })
+        (!fault.partial).then_some(Spot::new(fault.cause, fault.cell))
     }
 }
 

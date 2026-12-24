@@ -6,6 +6,8 @@
 //! - [`machine`] puts whole machines together from one idea each, out of a [`yard`] behind every
 //!   check-in hall and a way to the gates.
 //! - [`copy`] carries the machine of one airport to the next.
+//! - [`orders`] reads what a player does out of a text.
+//! - [`picture`] writes a floor plan as text.
 //! - [`stress`] makes the big machine of the performance budget.
 
 pub mod bot;
@@ -14,6 +16,8 @@ pub mod comb;
 pub mod copy;
 pub mod grand;
 pub mod machine;
+pub mod orders;
+pub mod picture;
 pub mod screened;
 pub mod stress;
 pub mod yard;

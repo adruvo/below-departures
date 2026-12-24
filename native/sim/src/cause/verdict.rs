@@ -5,16 +5,19 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
-use super::{Cause, Fault, Spot};
+use super::{Cause, Fault, Spot, Wait};
 use crate::bag::{Bag, BagId};
 use crate::event::Loss;
 use crate::grid::Cell;
-use crate::units::seconds;
+use crate::part::{Config, LONGEST_LEAD};
+use crate::units::{TICKS_PER_SECOND, seconds};
 use crate::world::World;
 
 /// A bag that stood still for so long was late because of that, whatever else happened to it.
 const LONG_WAIT: u32 = seconds(5);
 const SHORT_WAIT: u32 = seconds(1);
+/// Something in the way is blamed before something slow unless it cost this many times less.
+const MOSTLY: u32 = 2;
 
 /// A bag that has just left without its plane.
 #[derive(Clone, Debug)]
@@ -36,6 +39,13 @@ pub struct Verdict {
     pub flights: Vec<u8>,
     pub halls: Vec<u8>,
     pub gate: Option<u8>,
+    /// The gate the bags got to instead, or could leave from.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub other: Option<u8>,
+    /// How long the way from that place to the gate is, or how long before the gate opens a store
+    /// has to let bags go.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub seconds: Option<u32>,
 }
 
 /// All bags of a day that were lost through one cause in one place.
@@ -68,6 +78,8 @@ impl Damage {
             all.dedup();
         }
         known.why.gate = known.why.gate.filter(|gate| Some(*gate) == why.gate);
+        known.why.other = known.why.other.filter(|gate| Some(*gate) == why.other);
+        known.why.seconds = known.why.seconds.max(why.seconds);
     }
 }
 
@@ -113,7 +125,7 @@ impl World {
         let Gone { bag, reason, cell } = gone;
         let spoiled = |cause: Cause| {
             let (place, since) = bag.harm.map_or((*cell, bag.born), |harm| (harm.cell, harm.at));
-            self.verdict(bag, Spot { cause, cell: place }, since)
+            self.verdict(bag, Spot::new(cause, place), since)
         };
         match reason {
             Loss::TooWide => return spoiled(Cause::TooWide),
@@ -130,43 +142,71 @@ impl World {
             !fault.partial || (ended_wrong && !(is_late && fault.cause == Cause::TooEarly))
         };
         if let Some(fault) = self.mistake_for(bag).filter(applies) {
-            let since = bag.waits.worst(0).map_or(bag.born, |wait| wait.since);
-            return self.name_fault(&fault, since);
+            return self.name_fault(&fault, bag.waits.first().unwrap_or(bag.born));
+        }
+        // No rule leads a bag to its gate any more when the plane has left. Wherever it ends then,
+        // it did not get there in time.
+        if is_late {
+            return self.judge_late(bag);
         }
         let stand = self.flights.get(bag.flight).stand;
         let gate = self.content.airport.stands[usize::from(stand)].cell;
-        let here = |cause: Cause| self.verdict(bag, Spot { cause, cell: *cell }, bag.born);
         match reason {
-            Loss::WrongPlane | Loss::WrongChute if *cell == gate => {
-                // The next plane may be loading already.
-                if is_late {
-                    return self.judge_late(bag, *cell);
+            Loss::WrongPlane | Loss::WrongChute if *cell == gate => self.judge_early(bag, gate),
+            Loss::WrongPlane | Loss::WrongChute | Loss::GivenUp => {
+                let passed = |wait: &Wait| wait.spot.cause == Cause::ExitFull;
+                if let Some(wait) = bag.waits.longest(1, passed) {
+                    return self.by_wait(bag, wait);
                 }
-                let wait = bag.waits.broke(LONG_WAIT);
-                wait.map_or_else(|| here(Cause::TooEarly), |wait| self.by_wait(bag, wait))
+                let other = self.layout.part_at(*cell).and_then(|part| match part.spec.config {
+                    Config::Fixed(stand) => Some(stand),
+                    _ => None,
+                });
+                let seen = self.verdict(bag, Spot::new(Cause::Strayed, *cell), bag.born);
+                Verdict { other, ..seen }
             }
-            Loss::WrongPlane | Loss::WrongChute | Loss::GivenUp => here(Cause::SentAway),
-            Loss::Unscreened => here(Cause::NotScreened),
-            _ => self.judge_late(bag, *cell),
+            Loss::Unscreened => {
+                self.verdict(bag, Spot::new(Cause::NotScreened, *cell), bag.born)
+            }
+            _ => self.judge_late(bag),
         }
     }
 
-    /// The plan is fine, but the bag was not in time.
-    pub(super) fn judge_late(&self, bag: &Bag, cell: Cell) -> Verdict {
-        let is_inside = self.layout.kind_at(cell).is_some_and(|kind| kind.is_store());
-        if is_inside {
-            return self.verdict(bag, Spot { cause: Cause::HeldTooLong, cell }, bag.born);
+    /// The bag was at the right gate while another plane stood there.
+    fn judge_early(&self, bag: &Bag, gate: Cell) -> Verdict {
+        if let Some(store) = self.known().and_then(|known| known.blind_store(bag.flight, None)) {
+            return self.name_fault(store, bag.born);
+        }
+        let is_other = |wait: &Wait| wait.spot.cause.is_break() && !is_shut(wait);
+        match bag.waits.longest(LONG_WAIT, is_other) {
+            Some(wait) => self.by_wait(bag, wait),
+            None => self.verdict(bag, Spot::new(Cause::TooEarly, gate), bag.born),
+        }
+    }
+
+    /// The plan is fine, but the bag was not in time: what held it up for the longest time on its
+    /// way, or what it waited for in a store.
+    pub(super) fn judge_late(&self, bag: &Bag) -> Verdict {
+        if let Some(why) = self.judge_store(bag) {
+            return why;
         }
         // Bags crowd at a gate when their second way there is broken.
-        let is_crowd = |wait: &super::Wait| {
-            let beside = self.known().and_then(|known| known.beside(bag));
-            wait.spot.cause == Cause::TooEarly && beside.is_some()
+        let is_mine = |wait: &Wait| is_shut(wait) && wait.spot.flight == Some(bag.flight);
+        let is_crowd = |wait: &Wait| {
+            is_mine(wait) && self.known().and_then(|known| known.beside(bag)).is_some()
         };
-        // Who stood there before the gate opened had the whole boarding time after it.
+        // Who stood below before the gate opened had the whole boarding time after it.
         let open = self.flights.get(bag.flight).open;
-        let is_over = |wait: &super::Wait| wait.spot.cause == Cause::TooEarly && wait.until <= open;
-        let is_reason = |wait: &super::Wait| !is_crowd(wait) && !is_over(wait);
-        if let Some(wait) = bag.waits.broke(LONG_WAIT).filter(is_reason) {
+        let is_over = |wait: &Wait| is_mine(wait) && wait.until <= open && !wait.upstairs;
+        let broke = |least: u32| {
+            let is_reason = |wait: &Wait| wait.spot.cause.is_break() && !is_over(wait);
+            bag.waits.longest(least, is_reason)
+        };
+        let busy = |least: u32| bag.waits.longest(least, |wait| !wait.spot.cause.is_break());
+        let most = busy(LONG_WAIT).map_or(0, |wait| wait.ticks);
+        if let Some(wait) =
+            broke(LONG_WAIT).filter(|wait| !is_crowd(wait) && wait.ticks * MOSTLY >= most)
+        {
             return self.by_wait(bag, wait);
         }
         // With half of the ways closed the other half is always too slow.
@@ -174,26 +214,61 @@ impl World {
         if let Some(fault) = nearby {
             return self.name_fault(fault, bag.born);
         }
-        let of_wait = |least: u32| {
-            let broke = bag.waits.broke(least).filter(|wait| !is_over(wait));
-            broke.or_else(|| bag.waits.was_busy(least)).map(|wait| self.by_wait(bag, wait))
-        };
-        let kept = || {
-            let spot = Spot { cause: Cause::HeldTooLong, cell: bag.kept? };
-            Some(self.verdict(bag, spot, open))
-        };
+        let of_wait = |least: u32| broke(least).or_else(|| busy(least));
+        if let Some(wait) = busy(LONG_WAIT).or_else(|| of_wait(SHORT_WAIT)) {
+            return self.by_wait(bag, wait);
+        }
         let opening = self.content.airport.sources[usize::from(bag.source)].cell;
-        of_wait(LONG_WAIT).or_else(kept).or_else(|| of_wait(SHORT_WAIT)).unwrap_or_else(|| {
-            self.verdict(bag, Spot { cause: Cause::LongWay, cell: opening }, bag.born)
+        let seconds = self.ticks_from(opening, bag.flight).map(in_seconds);
+        Verdict { seconds, ..self.verdict(bag, Spot::new(Cause::LongWay, opening), bag.born) }
+    }
+
+    /// A bag that waited in a store for its gate, and was let go too late for the way that was left.
+    /// The store can let go sooner. Where even the longest head start is too short, what is behind
+    /// the store takes too long.
+    fn judge_store(&self, bag: &Bag) -> Option<Verdict> {
+        let held = bag.held?;
+        let flight = self.flights.get(bag.flight);
+        let lead = self.layout.part_at(held.cell).map_or(0, |part| part.spec.lead());
+        let left = held.left.unwrap_or(flight.close);
+        let way = self.ticks_from(held.cell, bag.flight)?;
+        let missing = (left + way).checked_sub(flight.close).filter(|missing| *missing > 0)?;
+        let stood = |wait: &Wait| wait.spot.cause.is_break() && !is_shut(wait);
+        if let Some(wait) = bag.waits.longest(LONG_WAIT, stood) {
+            return Some(self.by_wait(bag, wait));
+        }
+        let since = flight.open.saturating_sub(seconds(lead));
+        let sooner = lead + in_seconds(missing);
+        if sooner <= LONGEST_LEAD {
+            let why = self.verdict(bag, Spot::new(Cause::HeldTooLong, held.cell), since);
+            return Some(Verdict { seconds: Some(sooner), ..why });
+        }
+        Some(match bag.waits.longest(SHORT_WAIT, |_| true) {
+            Some(wait) => self.by_wait(bag, wait),
+            None => self.verdict(bag, Spot::new(Cause::TooSlow, held.cell), since),
         })
     }
 
-    fn by_wait(&self, bag: &Bag, wait: super::Wait) -> Verdict {
+    fn by_wait(&self, bag: &Bag, wait: Wait) -> Verdict {
         let same = |fault: &&Fault| (fault.cause, fault.cell) == (wait.spot.cause, wait.spot.cell);
-        match self.known().and_then(|known| known.faults.iter().find(same)) {
-            Some(fault) => self.name_fault(fault, wait.since),
-            None => self.verdict(bag, wait.spot, wait.since),
+        if let Some(fault) = self.known().and_then(|known| known.faults.iter().find(same)) {
+            return self.name_fault(fault, wait.since);
         }
+        let Some(blocker) = wait.spot.flight else {
+            return self.verdict(bag, wait.spot, wait.since);
+        };
+        if is_shut(&wait)
+            && let Some(store) = self.known().and_then(|known| known.blind_store(blocker, None))
+        {
+            return self.name_fault(store, wait.since);
+        }
+        // Those who stand in the way are named, not those who stand behind them.
+        let flight = self.flights.get(blocker);
+        let mut halls: Vec<u8> = flight.arrivals.iter().map(|bag| bag.source).collect();
+        halls.sort_unstable();
+        halls.dedup();
+        let why = self.verdict(bag, wait.spot, wait.since);
+        Verdict { flights: vec![blocker], halls, gate: Some(flight.stand), ..why }
     }
 
     /// Writes down why bags did not get to a plane that closes right now.
@@ -233,6 +308,8 @@ impl World {
             flights: fault.flights.clone(),
             halls: fault.halls.clone(),
             gate: fault.gate,
+            other: fault.other,
+            seconds: None,
         }
     }
 
@@ -244,6 +321,17 @@ impl World {
             flights: vec![bag.flight],
             halls: vec![bag.source],
             gate: Some(self.flights.get(bag.flight).stand),
+            other: None,
+            seconds: None,
         }
     }
+}
+
+fn is_shut(wait: &Wait) -> bool {
+    wait.spot.cause == Cause::ShutGate
+}
+
+/// Rounded up: a second too little is a bag too late.
+const fn in_seconds(ticks: u32) -> u32 {
+    ticks.div_ceil(TICKS_PER_SECOND)
 }

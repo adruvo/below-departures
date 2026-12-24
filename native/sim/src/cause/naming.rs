@@ -13,6 +13,7 @@ use crate::layout::Part;
 use crate::line::{LineEnd, LineId, NO_LINE};
 use crate::part::{PartId, PartKind};
 use crate::rule::{Condition, Rule};
+use crate::world::Time;
 
 impl Map<'_> {
     /// Open signs on the way of bags that get home all the same.
@@ -37,6 +38,7 @@ impl Map<'_> {
                     flights: vec![who.flight],
                     halls: vec![who.source],
                     gate: Some(who.stand),
+                    other: None,
                     partial: true,
                 }
             })
@@ -48,7 +50,7 @@ impl Map<'_> {
         let world = self.world;
         let fault = |cause, cell, partial| {
             let (flights, halls) = (vec![who.flight], vec![who.source]);
-            Some(Fault { cause, cell, flights, halls, gate: Some(who.stand), partial })
+            Some(Fault { cause, cell, flights, halls, gate: Some(who.stand), other: None, partial })
         };
         let opening = world.content.airport.sources[usize::from(who.source)].cell;
         let first = world.source_line(usize::from(who.source));
@@ -89,7 +91,44 @@ impl Map<'_> {
             return fault(Cause::TooEarly, self.spec(part).cell, partial);
         }
         let (cause, cell) = self.name(who, &lost, gate);
-        fault(cause, cell, partial)
+        let other = if cause == Cause::GateCut { self.other_gate(who, &lost) } else { None };
+        fault(cause, cell, partial).map(|fault| Fault { other, ..fault })
+    }
+
+    /// The one gate that bags get to instead of their own, when their plane could stand there.
+    fn other_gate(&self, who: Who, lost: &[(State, Option<End>)]) -> Option<u8> {
+        let mut gates: Vec<u8> = lost
+            .iter()
+            .filter_map(|(state, end)| match end {
+                Some(End::Gate(gate)) if self.may_board(who, state.screen) => Some(*gate),
+                _ => None,
+            })
+            .collect();
+        gates.sort_unstable();
+        gates.dedup();
+        let [gate] = gates[..] else { return None };
+        let world = self.world;
+        let is_free = world.check_move(who.flight, gate).is_ok()
+            || (world.time == Time::Day && world.flights.fits(who.flight, gate));
+        is_free.then_some(gate)
+    }
+
+    /// Where the belt of these bags passes the start of one that goes on to their gate and that
+    /// nothing leads to. A diverter there sends each bag its own way.
+    fn bend_beside(&self, lost: &[(State, Option<End>)], near: &[Near]) -> Option<Cell> {
+        let on_way = |cell: Cell| {
+            lost.iter().filter(|(state, _)| state.spot < self.lines).any(|(state, _)| {
+                let line = self.world.network.line(state.spot as LineId);
+                line.lanes
+                    .iter()
+                    .any(|lane| lane.cell == cell && self.spec(lane.part).kind.is_belt())
+            })
+        };
+        let starts = self.loose_starts(near, false).into_iter().filter_map(|start| {
+            let first = &self.world.layout.part_at(start)?.spec;
+            Some(start.step(first.dir.back()))
+        });
+        starts.filter(|cell| on_way(*cell)).min()
     }
 
     /// Puts a name to bags that are in `lost` and do not get to their gate.
@@ -182,6 +221,7 @@ impl Map<'_> {
             .or_else(dead_end)
             .or_else(|| turned_off(false))
             .or_else(|| passed_by(false))
+            .or_else(|| self.bend_beside(lost, &near).map(|cell| (Cause::TurnedAway, cell)))
             .unwrap_or((Cause::GateCut, gate))
     }
 
@@ -339,7 +379,7 @@ impl Map<'_> {
     }
 
     /// Whether bags that were read and may board go from `spot` to `next` as the signs are now.
-    fn leads(&self, part: Option<PartId>, who: Who, spot: usize, next: usize) -> bool {
+    pub(super) fn leads(&self, part: Option<PartId>, who: Who, spot: usize, next: usize) -> bool {
         let Some(part) = part.filter(|part| self.spec(*part).kind.has_rule()) else { return true };
         let state = State { spot, read: true, phase: Phase::Open, screen: Screen::Cleared };
         let is_side = self.lane(part, self.spec(part).exit_side().0) == Some(next);

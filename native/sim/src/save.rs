@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::bag::{Bag, BagId, Bags};
 use crate::campaign::Books;
+use crate::cause::Queue;
 use crate::content::Content;
 use crate::flight::FlightState;
 use crate::fuse::Fuse;
@@ -44,6 +45,9 @@ pub struct Save {
     pub lines: Vec<SavedLine>,
     pub trays: Vec<(Cell, u32)>,
     pub queues: Vec<Vec<u32>>,
+    /// Why bags wait upstairs, per hall. Empty in older saves and when nobody does.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub jams: Vec<Queue>,
     /// By flight code, so new flights in a later version do not mix them up.
     pub flights: BTreeMap<String, FlightState>,
     /// Cell index and samples.
@@ -134,6 +138,7 @@ impl World {
                 .iter()
                 .map(|queue| queue.iter().map(|id| index[id]).collect())
                 .collect(),
+            jams: if self.jams.iter().all(Queue::is_none) { Vec::new() } else { self.jams.clone() },
             flights: self
                 .flights
                 .list
@@ -227,6 +232,9 @@ impl World {
             for bag in saved {
                 queue.push_back(places.take(bag)?);
             }
+        }
+        for (jam, saved) in world.jams.iter_mut().zip(save.jams) {
+            *jam = saved;
         }
         if !places.is_done() {
             return Err(LoadError::Damaged("bags without a place"));

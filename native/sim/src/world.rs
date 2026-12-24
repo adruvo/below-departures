@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::bag::{Bag, BagId, Bags, Harm, Nature, Screening};
 use crate::campaign::Books;
-use crate::cause::{Gone, Knowledge};
+use crate::cause::{Gone, Knowledge, Queue};
 use crate::command::{Command, CommandError};
 use crate::content::Content;
 use crate::event::{Event, Loss, Motion, MotionKind};
@@ -46,6 +46,8 @@ pub struct World {
     pub flights: Flights,
     /// Bags that wait upstairs because the first belt is full, per check-in hall.
     pub queues: Vec<VecDeque<BagId>>,
+    /// Why bags wait upstairs, per hall.
+    pub(crate) jams: Vec<Queue>,
     pub books: Books,
     pub heat: Heat,
     /// Of the day on the board, known since the night before.
@@ -97,6 +99,7 @@ impl World {
             bags: Bags::default(),
             flights: Flights::new(&content),
             queues: vec![VecDeque::new(); airport.sources.len()],
+            jams: vec![Queue::default(); airport.sources.len()],
             books: Books::new(&content),
             heat: Heat::new(&layout),
             trouble: None,
@@ -230,7 +233,7 @@ impl World {
         }
     }
 
-    fn check_move(&self, flight: u8, stand: u8) -> Result<(), CommandError> {
+    pub(crate) fn check_move(&self, flight: u8, stand: u8) -> Result<(), CommandError> {
         let known = (flight as usize) < self.flights.list.len()
             && (stand as usize) < self.content.airport.stands.len();
         if !known {

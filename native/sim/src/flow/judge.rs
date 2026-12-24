@@ -346,7 +346,7 @@ impl Flow<'_> {
         }
         let verdict = self.pass_front(part);
         if matches!(verdict, Verdict::Pass(_)) {
-            self.note_kept(part, bag);
+            self.note_left(bag);
             self.note(part, MotionKind::Released);
         }
         verdict

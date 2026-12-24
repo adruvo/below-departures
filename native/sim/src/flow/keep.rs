@@ -2,7 +2,7 @@
 //! work once a tick, after all belts have moved.
 
 use super::Flow;
-use crate::bag::BagId;
+use crate::bag::{BagId, Held};
 use crate::event::MotionKind;
 use crate::grid::Cell;
 use crate::line::{LineEnd, NO_LINE};
@@ -10,7 +10,7 @@ use crate::node::{
     CART_BAGS, CART_GAP_TICKS, CART_WAIT_TICKS, Cart, GOODS_BAGS, GOODS_TICKS, GOODS_WAIT_TICKS,
     Stowed, TOWER_BAGS, TOWER_TICKS,
 };
-use crate::part::{LONG_LEAD, OUT_FRONT, PartId, PartKind};
+use crate::part::{OUT_FRONT, PartId, PartKind};
 use crate::units::{LONGEST_BAG, SPEED_CART, TILE};
 
 /// Carts keep this distance.
@@ -50,6 +50,10 @@ impl Flow<'_> {
     }
 
     pub(super) fn stow(&mut self, part: PartId, bag: BagId) {
+        let spec = &self.layout.part(part).spec;
+        if spec.kind.is_store() && self.must_wait(bag, spec.lead()) {
+            self.note_held(part, bag);
+        }
         let part_state = self.layout.part_mut(part);
         part_state.node.stow(bag);
         if part_state.spec.kind == PartKind::Tower {
@@ -85,7 +89,7 @@ impl Flow<'_> {
         if let Some(index) = due
             && let Some(bag) = self.put_out(id, index)
         {
-            self.note_kept(id, bag);
+            self.note_left(bag);
             self.layout.part_mut(id).node.away = TOWER_TICKS;
             self.note(id, MotionKind::Released);
         }
@@ -191,18 +195,20 @@ impl Flow<'_> {
         bag.read && self.flights.is_waiting(bag.flight, lead)
     }
 
-    /// Remembers on a bag that came before its gate and leaves a store after it: when that bag is
-    /// late, this is where its time went.
-    pub(super) fn note_kept(&mut self, store: PartId, bag: BagId) {
-        let spec = &self.layout.part(store).spec;
-        let details = self.bags.get(bag);
-        let flight = self.flights.get(details.flight);
-        if details.born < flight.open && self.flights.now >= flight.open && spec.lead() < LONG_LEAD
-        {
-            let cell = spec.cell;
-            let bag = self.bags.get_mut(bag);
-            bag.kept = Some(cell);
-            bag.waits.forget();
+    /// Remembers on a bag that it waits here for its gate. What held it up before does not matter
+    /// any more: it would only have waited longer.
+    pub(super) fn note_held(&mut self, store: PartId, bag: BagId) {
+        let cell = self.layout.part(store).spec.cell;
+        let bag = self.bags.get_mut(bag);
+        bag.held = Some(Held { cell, left: None });
+        bag.waits.forget();
+    }
+
+    /// Remembers when a store let a bag go: when that bag is late, this is where its time went.
+    pub(super) fn note_left(&mut self, bag: BagId) {
+        let now = self.flights.now;
+        if let Some(held) = &mut self.bags.get_mut(bag).held {
+            held.left = Some(held.left.unwrap_or(now));
         }
     }
 }
