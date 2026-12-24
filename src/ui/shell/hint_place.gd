@@ -7,6 +7,8 @@ const STEP: float = 24.0
 ## The steps of the search all over the picture, and the way that is left for an arrow.
 const STRIDE: float = 60.0
 const ARROW_WAY: float = 96.0
+## The same up to a panel. The arrow stops right before it, not around the thing.
+const PANEL_WAY: float = 60.0
 ## So many pixels further away a note goes rather than lie on one more part.
 const DETOUR: float = 45.0
 ## The same to keep the arrow from a panel that it is not about.
@@ -29,6 +31,7 @@ func beside(
 	var best: Vector2 = otherwise
 	var least: float = INF
 	var holder: Rect2 = _holder(about)
+	var least_way: float = PANEL_WAY if holder.has_area() else ARROW_WAY
 	var corner: Vector2 = _picture.position
 	while corner.y + size.y <= _picture.end.y:
 		corner.x = _picture.position.x
@@ -37,7 +40,7 @@ func beside(
 			var from: Vector2 = start(place, about)
 			var end: Vector2 = _end(from, about, holder)
 			var way: float = from.distance_to(end)
-			if way >= ARROW_WAY and way < least and is_free(place):
+			if way >= least_way and way < least and is_free(place):
 				way += DETOUR * _covered(place, parts)
 				# An arrow that ends right at the thing says more than one at the edge of its panel.
 				way += end.distance_to(about)

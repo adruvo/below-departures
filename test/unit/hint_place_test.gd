@@ -15,7 +15,7 @@ func _beside(about: Vector2, panels: Array[Rect2], parts: PackedVector2Array = [
 		assert_bool(room.is_free(place)).is_true()
 		var from: Vector2 = HintPlace.start(place, about)
 		var way: float = from.distance_to(room.end_of_arrow(from, about))
-		assert_float(way).is_between(HintPlace.ARROW_WAY, 420.0)
+		assert_float(way).is_between(HintPlace.PANEL_WAY, 420.0)
 	return place
 
 
@@ -66,3 +66,12 @@ func test_an_arrow_at_a_thing_in_a_panel_comes_in_next_to_it() -> void:
 	var room: HintPlace = HintPlace.new(PICTURE, [case])
 	var from: Vector2 = HintPlace.start(_beside(about, [case]), about)
 	assert_float(room.end_of_arrow(from, about).distance_to(about)).is_less(40.0)
+
+
+## The places of a real first day at 1280x800: between the flights and the clock is just enough room.
+func test_the_note_about_the_clock_does_not_send_its_arrow_behind_the_label() -> void:
+	var label: Rect2 = Rect2(1254.0, 88.0, 614.0, 520.0)
+	var clock: Rect2 = Rect2(1268.0, 6.0, 642.0, 74.0)
+	var flights: Rect2 = Rect2(323.0, -8.0, 380.0, 101.0)
+	var place: Rect2 = _beside(Vector2(1522.0, 64.0), [flights, clock, label])
+	assert_float(HintPlace.start(place, Vector2(1522.0, 64.0)).y).is_less(80.0)
