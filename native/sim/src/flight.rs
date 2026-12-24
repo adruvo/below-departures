@@ -76,6 +76,15 @@ pub struct Flights {
     pub now: u32,
 }
 
+impl Flight {
+    /// Does not fly, until a contract puts it on the board again. Its stand stays as it was.
+    pub(crate) fn cancel(&mut self) {
+        self.active = false;
+        self.arrivals.clear();
+        (self.next, self.loaded, self.lost, self.travel) = (0, 0, 0, 0);
+    }
+}
+
 impl Flights {
     pub fn new(content: &Content) -> Self {
         let list = content

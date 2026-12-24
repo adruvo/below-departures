@@ -24,7 +24,7 @@ func _played(id: String) -> Airport:
 
 func test_the_demo_has_two_airports() -> void:
 	assert_array(Array(Edition.airports())).is_equal(["puddleton", LAST])
-	SaveProfile.store_world(Save.data, LAST, "", 20, true, [0, 0, 0])
+	SaveProfile.store_airport(Save.data, LAST, 20, true, [0, 0, 0])
 	assert_bool(SaveProfile.is_open(Save.data, "costa_mirage")).is_false()
 	Edition.is_demo_forced = false
 	assert_bool(SaveProfile.is_open(Save.data, "costa_mirage")).is_true()
@@ -52,6 +52,6 @@ func test_the_full_game_goes_on_where_the_demo_ended() -> void:
 
 
 func test_a_save_of_the_full_game_opens_in_the_demo() -> void:
-	SaveProfile.store_world(Save.data, "fogmoor", "text", 4, false, [0, 0, 0])
+	SaveProfile.store_airport(Save.data, "fogmoor", 4, false, [0, 0, 0])
 	assert_str(Career.open_current().id).is_equal("puddleton")
-	assert_str(SaveProfile.world(Save.data, "fogmoor")).is_equal("text")
+	assert_int(SaveProfile.day(Save.data, "fogmoor")).is_equal(4)

@@ -24,6 +24,12 @@ var _is_closing: bool = false
 
 func _ready() -> void:
 	airport = Session.open()
+	if airport == null:
+		_stand_still()
+		for part: Node in [_hud, _input, _onboarding, _night, _improvement]:
+			part.free()
+		Rescue.ask_about_lost_airport(_layer)
+		return
 	view.set_up(airport)
 	tool = BuildTool.new(airport)
 	var build_view: BuildView = BuildView.new()
@@ -49,6 +55,7 @@ func _ready() -> void:
 	sound.set_up(view)
 	_connect_hud()
 	airport.happened.connect(_on_event)
+	airport.broke_down.connect(_on_broke_down)
 	_feats.earned.connect(Platform.backend.unlock_achievement)
 	_feats.set_up(airport)
 	airport.books_changed.connect(_hud.refresh)
@@ -158,16 +165,29 @@ func _begin_day() -> void:
 	view.pace.paused = false
 	_improvement.put_away()
 	_hud.board.rebuild()
-	store()
+	store(true)
 
 
 ## Writes the airport into the save.
-func store() -> void:
+func store(is_morning: bool = false) -> void:
 	_until_save = AUTOSAVE_SECONDS
 	if _is_closing:
 		return
-	Session.keep(airport)
+	Session.keep(airport, is_morning)
 	Save.save_game()
+
+
+## Nothing of an airport that is not there, or can go no further, may move or be ordered.
+func _stand_still() -> void:
+	_is_closing = true
+	set_process(false)
+	set_process_unhandled_input(false)
+
+
+func _on_broke_down() -> void:
+	_stand_still()
+	get_tree().paused = true
+	Rescue.tell_about_bug(airport, _hud, _layer)
 
 
 func _connect_hud() -> void:

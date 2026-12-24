@@ -6,13 +6,24 @@ const SECOND: String = "alpine_halt"
 
 func test_storing_an_airport_makes_it_the_current_one() -> void:
 	var data: Dictionary = SaveMigrations.defaults()
-	assert_str(SaveProfile.world(data, FIRST)).is_equal("")
+	assert_bool(SaveProfile.has_begun(data, FIRST)).is_false()
 	assert_int(SaveProfile.day(data, FIRST)).is_equal(1)
-	SaveProfile.store_world(data, FIRST, "text", 6, false, [1, 2, 3])
+	SaveProfile.store_airport(data, FIRST, 6, false, [1, 2, 3])
 	assert_str(SaveProfile.current(data)).is_equal(FIRST)
-	assert_str(SaveProfile.world(data, FIRST)).is_equal("text")
+	assert_bool(SaveProfile.has_begun(data, FIRST)).is_true()
 	assert_int(SaveProfile.day(data, FIRST)).is_equal(6)
 	assert_array(Array(SaveProfile.medals(data, FIRST))).is_equal([1, 2, 3])
+
+
+func test_what_was_reached_stays_reached_when_an_airport_starts_again() -> void:
+	var data: Dictionary = SaveMigrations.defaults()
+	SaveProfile.store_airport(data, FIRST, 9, true, [1, 3, 0], true, 400)
+	SaveProfile.store_airport(data, FIRST, 1, false, [2, 0, 0], false, 0)
+	assert_int(SaveProfile.day(data, FIRST)).is_equal(1)
+	assert_bool(SaveProfile.is_finished(data, FIRST)).is_true()
+	assert_array(Array(SaveProfile.medals(data, FIRST))).is_equal([2, 3, 0])
+	assert_bool(SaveProfile.has_star(data, FIRST)).is_true()
+	assert_int(SaveProfile.carried(data, FIRST)).is_equal(400)
 
 
 func test_the_second_airport_opens_when_the_first_is_finished() -> void:
@@ -20,17 +31,17 @@ func test_the_second_airport_opens_when_the_first_is_finished() -> void:
 	assert_bool(SaveProfile.is_open(data, FIRST)).is_true()
 	assert_bool(SaveProfile.is_open(data, SECOND)).is_false()
 	assert_bool(SaveProfile.is_open(data, "nowhere")).is_false()
-	SaveProfile.store_world(data, FIRST, "", 9, true, [0, 0, 0])
+	SaveProfile.store_airport(data, FIRST, 9, true, [0, 0, 0])
 	assert_bool(SaveProfile.is_open(data, SECOND)).is_true()
 
 
 func test_a_new_career_keeps_the_blueprints() -> void:
 	var data: Dictionary = SaveMigrations.defaults()
-	SaveProfile.store_world(data, FIRST, "text", 3, true, [0, 0, 0])
+	SaveProfile.store_airport(data, FIRST, 3, true, [0, 0, 0])
 	SaveProfile.mark_hint(data, "repair")
 	SaveProfile.store_blueprints(data, [{"name": "Loop", "parts": []}])
 	SaveProfile.start_over(data)
-	assert_str(SaveProfile.world(data, FIRST)).is_equal("")
+	assert_bool(SaveProfile.has_begun(data, FIRST)).is_false()
 	assert_str(SaveProfile.current(data)).is_equal("")
 	assert_bool(SaveProfile.has_seen_hint(data, "repair")).is_false()
 	assert_int(SaveProfile.blueprints(data).size()).is_equal(1)
@@ -55,18 +66,18 @@ func test_broken_data_reads_as_a_new_game() -> void:
 
 func test_three_careers_do_not_touch_each_other() -> void:
 	var data: Dictionary = SaveMigrations.defaults()
-	SaveProfile.store_world(data, FIRST, "mine", 6, true, [1, 2, 3])
+	SaveProfile.store_airport(data, FIRST, 6, true, [1, 2, 3])
 	SaveProfile.mark_hint(data, "repair")
 	assert_bool(SaveProfile.has_other_career(data)).is_false()
 	SaveProfile.switch_career(data, 2)
 	assert_int(SaveProfile.slot(data)).is_equal(2)
 	assert_str(SaveProfile.current(data)).is_equal("")
 	assert_bool(SaveProfile.has_seen_hint(data, "repair")).is_false()
-	SaveProfile.store_world(data, FIRST, "yours", 2, false, [0, 0, 0])
+	SaveProfile.store_airport(data, FIRST, 2, false, [0, 0, 0])
 	assert_int(SaveProfile.day(SaveProfile.career_in(data, 0), FIRST)).is_equal(6)
 	assert_dict(SaveProfile.career_in(data, 1)).is_empty()
 	SaveProfile.switch_career(data, 0)
-	assert_str(SaveProfile.world(data, FIRST)).is_equal("mine")
+	assert_int(SaveProfile.day(data, FIRST)).is_equal(6)
 	assert_bool(SaveProfile.has_seen_hint(data, "repair")).is_true()
 	assert_bool(SaveProfile.has_other_career(data)).is_true()
 	SaveProfile.clear_career(data, 2)

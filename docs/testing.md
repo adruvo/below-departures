@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | Rules | `cargo test` in `native\` | units, properties, replays, every contract can be won |
 | Rules, speed | `cargo bench -p prover` | one tick and one snapshot with 60 000 bags |
-| Rules, held still | `cargo test --release -p prover --test recorded` | no day ends in another way than when it was recorded |
+| Rules, held still | `cargo test --release -p prover --test recorded` | no day ends in another way than when it was recorded; damaged saves are refused or can be played |
 | Lint, types | `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `tools\lint.cmd` | style, no warnings, no unsafe code in GDScript |
 | Godot side | `tools\run_tests.cmd --headless` | tools, panels, save, settings, content, scenes with the real library |
 | Coverage | `tools\coverage_report.cmd` | every class that is not a view is named in a test |
@@ -56,6 +56,10 @@ and the reason goes into this table with the change:
 | When | Runs | Why the days end in another way |
 | --- | --- | --- |
 | 2026-12-24 | all | recorded for the first time |
+
+`damage.rs` beside it spoils saves of three of these airports in 900 ways: a number out of range, an entry twice or
+gone. Each file is refused, or it can be played for two days with every bag accounted for. Once 1,800 and once
+18,000 were tried.
 
 ## Godot side (gdUnit4)
 

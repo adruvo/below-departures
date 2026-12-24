@@ -9,6 +9,8 @@ signal machine_changed
 signal books_changed
 ## One event of the simulation, see native/sim/src/event.rs.
 signal happened(event: Dictionary)
+## A bug has stopped the simulation for good, see `has_broken_down`.
+signal broke_down
 
 const TICKS_PER_SECOND: int = 20
 ## Mistakes in the machine are looked for this often while the airport is open.
@@ -22,6 +24,9 @@ const MACHINE_ORDERS: PackedStringArray = ["edit", "configure", "undo", "redo"]
 const OUTWARDS: Dictionary[String, Vector2] = {
 	"east": Vector2.LEFT, "west": Vector2.RIGHT, "north": Vector2.DOWN, "south": Vector2.UP
 }
+
+## Why the last save was refused: a word, and in brackets what a report needs (sim LoadError).
+static var refusal: String = ""
 
 var id: String
 var sim: SimWorld = SimWorld.new()
@@ -40,18 +45,23 @@ var _faults_of: Vector2i = Vector2i(-1, -1)
 var _flights: Array[Dictionary] = []
 var _flights_of: Vector3i = -Vector3i.ONE
 var _changes: int = 0
+## Whether everybody knows that it has broken down.
+var _is_told: bool = false
 
 
 ## Opens an airport from a save, or fresh when `saved` is empty. Null when the save does not
-## fit this version; the caller decides what to tell the player.
+## fit this version, see `refusal`; the caller decides what to tell the player.
 static func open(airport_id: String, sim_seed: int, saved: String = "") -> Airport:
 	var airport: Airport = _bare(airport_id)
-	if saved.is_empty():
-		airport.sim.begin(sim_seed)
-	elif not airport.sim.resume(saved).is_empty():
+	if not airport._begin(sim_seed, saved):
 		return null
 	airport.refresh_look()
 	return airport
+
+
+## Whether the save that was refused waits for an update of the game.
+static func is_from_newer_game() -> bool:
+	return refusal.begins_with("too_new")
 
 
 ## An airport nobody plays, only its content.
@@ -64,12 +74,12 @@ static func daily_id(date: int) -> String:
 	return SimWorld.daily_airport(date, GameConfig.AIRPORTS)
 
 
-## The schedule of a day, as it was left or from the start.
+## The schedule of a day from the start, or as it was left. Null when that cannot be read.
 static func open_daily(date: int, saved: String = "") -> Airport:
 	var airport: Airport = _bare(daily_id(date))
 	airport.sim.plan_daily(date)
-	if saved.is_empty() or not airport.sim.resume(saved).is_empty():
-		airport.sim.begin(date)
+	if not airport._begin(date, saved):
+		return null
 	airport.map["goal"] = airport.sim.goal()
 	# What stands for years is not built for one day.
 	airport.map["works"] = []
@@ -103,6 +113,15 @@ static func _bare(airport_id: String) -> Airport:
 	return airport
 
 
+## Starts from a save, or from the seed when there is none.
+func _begin(sim_seed: int, saved: String) -> bool:
+	if saved.is_empty():
+		sim.begin(sim_seed)
+		return true
+	refusal = sim.resume(saved)
+	return refusal.is_empty()
+
+
 ## Gives an order. Returns "" when it was carried out, else the reason (see CommandError).
 func order(command: Dictionary) -> String:
 	var problem: String = sim.apply(command)
@@ -117,8 +136,24 @@ func order(command: Dictionary) -> String:
 
 
 func run(steps: int) -> void:
-	sim.step(steps)
-	_pass_on_events()
+	if _is_well():
+		sim.step(steps)
+	if _is_well():
+		_pass_on_events()
+
+
+func _is_well() -> bool:
+	var is_well: bool = not has_broken_down()
+	if not is_well and not _is_told:
+		_is_told = true
+		broke_down.emit()
+	return is_well
+
+
+## Whether a bug has stopped the simulation in the middle of something. Nothing in it can be trusted
+## any more, and nothing moves again.
+func has_broken_down() -> bool:
+	return not sim.failure().is_empty()
 
 
 func is_day() -> bool:

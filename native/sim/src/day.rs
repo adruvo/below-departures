@@ -4,9 +4,10 @@ use std::collections::VecDeque;
 use std::sync::Arc;
 
 use crate::bag::BagId;
-use crate::cause::Gone;
+use crate::cause::{Gone, Holdups};
 use crate::event::{Event, Loss};
-use crate::flight::{Flights, GROUND_TICKS};
+use crate::flight::{Flight, Flights, GROUND_TICKS};
+use crate::fuse::Fuse;
 use crate::grid::Cell;
 use crate::node::NodeState;
 use crate::rng::Rng;
@@ -23,7 +24,7 @@ impl World {
     pub(crate) fn prepare_day(&mut self) {
         self.knowledge = None;
         self.flights.now = 0;
-        self.flights.list.iter_mut().for_each(|flight| flight.active = false);
+        self.flights.list.iter_mut().for_each(Flight::cancel);
         if let Some(Trouble::GateChange { flight, from, .. }) = self.trouble.take() {
             self.flights.get_mut(flight).stand = from;
         }
@@ -31,6 +32,22 @@ impl World {
         self.trouble = self.draw_trouble();
         self.schedule_all();
         self.books.draw_offers(&self.content, self.seed);
+    }
+
+    pub(crate) fn begin_day(&mut self) {
+        // What was ordered on the days before stands in the airport. The first day of a schedule
+        // is judged from its empty hall, so there every order counts.
+        if self.books.day > 1 {
+            self.log.clear();
+        }
+        self.time = Time::Day;
+        self.holdups = Holdups::default();
+        self.heat.reset();
+        self.fuse = Fuse::default();
+        self.books.offers.clear();
+        self.events.push(Event::DayStarted { day: self.books.day });
+        self.pick_failing_belt();
+        self.draw_gates();
     }
 
     /// Puts the flights of all signed contracts on the board.

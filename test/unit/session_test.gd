@@ -41,7 +41,7 @@ func test_a_schedule_goes_on_where_it_was_left_and_only_on_its_day() -> void:
 	airport.run(200)
 	Session.keep(airport)
 	assert_str(Session.open().sim.save_text()).is_equal(airport.sim.save_text())
-	assert_str(SaveProfile.daily_world(Save.data, DATE + 1)).is_empty()
+	assert_bool(SaveProfile.has_begun_daily(Save.data, DATE + 1)).is_false()
 	assert_str(SaveProfile.current(Save.data)).is_empty()
 
 
@@ -52,7 +52,7 @@ func test_after_the_evening_the_hall_is_empty_again() -> void:
 	while airport.is_day():
 		airport.run(200)
 	Session.keep(airport)
-	assert_str(SaveProfile.daily_world(Save.data, DATE)).is_empty()
+	assert_bool(SaveProfile.has_begun_daily(Save.data, DATE)).is_false()
 	assert_int(Fields.whole(Session.open().sim.books(), "day")).is_equal(1)
 
 
@@ -71,3 +71,15 @@ func test_a_broken_code_leads_back_to_the_career() -> void:
 	Session.visit("BELOW1-nonsense")
 	assert_str(Session.open().id).is_equal("puddleton")
 	assert_bool(Session.is_career()).is_true()
+
+
+func test_a_schedule_that_cannot_be_read_begins_again_and_is_kept() -> void:
+	Session.play_daily(DATE)
+	var airport: Airport = Session.open()
+	airport.order({"do": "open_day"})
+	Session.keep(airport)
+	Save.finish()
+	var path: String = Save.store.worlds.path_of(WorldFiles.DAILY)
+	FileAccess.open(path, FileAccess.WRITE).store_string("half a fi")
+	assert_bool(Session.open().is_day()).is_false()
+	assert_str(FileAccess.get_file_as_string(path.replace(".json", ".old1"))).is_equal("half a fi")

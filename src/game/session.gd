@@ -43,11 +43,12 @@ static func board_of(day: int) -> String:
 	return "daily_%d" % day
 
 
-## The airport to play. A code that stopped working leads back to the career.
+## The airport to play, or null when that of the career cannot be read, see `Career`. A code that
+## stopped working leads back to the career.
 static func open() -> Airport:
 	match kind:
 		Kind.DAILY:
-			return Airport.open_daily(date, SaveProfile.daily_world(Save.data, date))
+			return _open_daily()
 		Kind.GUEST:
 			var guest: Airport = Airport.visit(code)
 			if guest != null:
@@ -56,13 +57,31 @@ static func open() -> Airport:
 	return Career.open_current()
 
 
-## Writes the airport back. A visit leaves nothing behind.
-static func keep(airport: Airport) -> void:
+## Writes the airport back. A visit leaves nothing behind. An airport that has broken down is not
+## written: what was kept before is all there is to go on with.
+static func keep(airport: Airport, is_morning: bool = false) -> void:
+	if airport.has_broken_down():
+		return
 	match kind:
 		Kind.CAREER:
-			Career.keep(airport)
+			Career.keep(airport, is_morning)
 		Kind.DAILY:
 			# After the evening the next try starts in an empty hall again.
-			var is_over: bool = Fields.whole(airport.sim.books(), "day") > 1
-			var text: String = "" if is_over else airport.sim.save_text()
-			SaveProfile.store_daily(Save.data, date, text)
+			var is_begun: bool = Fields.whole(airport.sim.books(), "day") == 1
+			if is_begun:
+				Save.keep_world(WorldFiles.DAILY, airport.sim, is_morning)
+			SaveProfile.store_daily(Save.data, date, is_begun)
+
+
+## A day that cannot be read begins once more. It is lost to nobody but its player, so there is
+## nothing to decide.
+static func _open_daily() -> Airport:
+	if SaveProfile.has_begun_daily(Save.data, date):
+		var begun: Airport = Career.open_first(
+			WorldFiles.DAILY, func(text: String) -> Airport: return Airport.open_daily(date, text)
+		)
+		if begun != null:
+			return begun
+		Save.put_world_aside(WorldFiles.DAILY)
+		Events.toast_requested.emit("TOAST_DAILY_RESET")
+	return Airport.open_daily(date)

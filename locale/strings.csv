@@ -356,7 +356,16 @@ ACTION_SHOW_FLOOR,Other floor,Druhé poschodie
 ACTION_SHOW_LATE,Late bags,Meškajúca batožina
 ACTION_BUILD,Build,Stavať
 ACTION_CANCEL_TOOL,Put the tool away,Odložiť nástroj
-TOAST_AIRPORT_RESET,This airport was saved by another version and starts again.,"Toto letisko uložila iná verzia, začína odznova."
+TOAST_DAILY_RESET,Today's schedule could not be read and begins again.,"Dnešný rozvrh sa nedal prečítať, začína sa odznova."
+LOST_TITLE,This airport cannot be opened,Toto letisko sa nedá otvoriť
+LOST_TEXT,"The save of {airport} is damaged, and so is the copy before it. You can start this airport again. Your medals and the airports you opened stay, and the damaged file is kept beside the new one.","Uložená hra letiska {airport} je poškodená a záloha tiež. Môžeš začať na tomto letisku odznova. Medaily aj otvorené letiská ti zostanú a poškodený súbor sa odloží vedľa nového."
+LOST_NEWER,"{airport} was saved by a newer version of the game. Update the game and it goes on where you left it. You can also start this airport again. Your medals stay, and the file is kept beside the new one.","Letisko {airport} uložila novšia verzia hry. Aktualizuj hru a pôjde ďalej tam, kde ostalo. Môžeš na ňom aj začať odznova. Medaily ti zostanú a súbor sa odloží vedľa nového."
+LOST_AGAIN,Start this airport again,Začať na letisku odznova
+LOST_LEAVE,Leave it alone,Nechať tak
+BROKEN_TITLE,The airport has stopped,Letisko sa zastavilo
+BROKEN_TEXT,"A bug in the game has stopped everything. Nothing was written over your last save, which is less than a minute old.","Chyba v hre všetko zastavila. Posledná uložená hra zostala nedotknutá a nemá ani minútu."
+BROKEN_RELOAD,Go on from the last save,Pokračovať z uloženej hry
+BROKEN_LEAVE,To the menu,Do menu
 MENU_SETTINGS,Settings,Nastavenia
 MENU_QUIT,Quit,Ukončiť
 COMMON_BACK,Back,Späť
@@ -397,6 +406,7 @@ PAUSE_TO_MENU_TEXT,The airport is saved exactly as it is now.,"Letisko sa ulož�
 PAUSE_TO_MENU_CONFIRM,Main menu,Hlavné menu
 TOAST_SAVE_RECOVERED,Save restored from backup.,Uložená hra obnovená zo zálohy.
 TOAST_SAVE_RESET,The save file was damaged. Starting fresh.,Uložená hra bola poškodená. Začíname odznova.
+TOAST_SAVE_NEWER,This save is from a newer version. It waits for the update.,"Uložená hra je z novšej verzie, počká na aktualizáciu."
 TOAST_SAVE_FAILED,Saving failed.,Ukladanie zlyhalo.
 TOAST_SETTINGS_RESET,Settings reset.,Nastavenia obnovené.
 TOAST_CONTROLS_RESET,Controls reset.,Ovládanie obnovené.

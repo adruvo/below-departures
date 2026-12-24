@@ -1,42 +1,35 @@
 class_name SaveStore
 extends RefCounted
-## Reads and writes one JSON save file safely.
+## The files of a player: a small profile and, beside it, the airports (see `WorldFiles`). Writing
+## is done by the `Scribe` of the native library, which never leaves half a file.
 ##
-## Write: temp file, keep the previous file as .bak, then rename temp over the target.
-## Read: main file, else .bak, else defaults. A broken main file is kept as .corrupt.
+## Reading the profile: main file, else .bak, else what the airports say about themselves. A
+## broken main file is kept as .corrupt. One of a newer version waits as .newer, together with its
+## airports, until the game knows that version.
 
-enum Status { NEW, OK, MIGRATED, RECOVERED_FROM_BACKUP, RESET_CORRUPT, RESET_NEWER_VERSION }
+enum Status {NEW, OK, MIGRATED, RECOVERED_FROM_BACKUP, REBUILT, RESET_CORRUPT, RESET_NEWER_VERSION}
+
+const BACKUP: String = ".bak"
+const CORRUPT: String = ".corrupt"
+const NEWER: String = ".newer"
+const OLDER: String = ".older"
 
 var path: String
+var worlds: WorldFiles
 var last_status: Status = Status.NEW
 
 
 func _init(save_path: String) -> void:
 	path = save_path
-
-
-func backup_path() -> String:
-	return path + ".bak"
-
-
-func temp_path() -> String:
-	return path + ".tmp"
-
-
-func corrupt_path() -> String:
-	return path + ".corrupt"
-
-
-func newer_path() -> String:
-	return path + ".newer"
+	worlds = WorldFiles.new(save_path)
 
 
 ## Always returns usable data at the current version. Check last_status for what happened.
 func load_data() -> Dictionary:
+	_take_back_newer()
 	var main_exists: bool = FileAccess.file_exists(path)
-	if not main_exists and not FileAccess.file_exists(backup_path()):
-		last_status = Status.NEW
-		return SaveMigrations.defaults()
+	if not main_exists and not FileAccess.file_exists(path + BACKUP):
+		return _from_worlds(Status.NEW)
 
 	var main: Dictionary = _read(path) if main_exists else {}
 	if not main.is_empty():
@@ -45,59 +38,56 @@ func load_data() -> Dictionary:
 			last_status = Status.MIGRATED if migrated else Status.OK
 			return SaveMigrations.migrate(main)
 		if SaveMigrations.version_of(main) > SaveMigrations.CURRENT_VERSION:
-			# Written by a newer build. Keep it untouched so updating the game restores it.
-			_move(path, newer_path())
+			_swap(NEWER, "")
 			last_status = Status.RESET_NEWER_VERSION
 			return SaveMigrations.defaults()
 
 	if main_exists:
-		_move(path, corrupt_path())
-	var backup: Dictionary = _read(backup_path())
+		_move(path, path + CORRUPT)
+	var backup: Dictionary = _read(path + BACKUP)
 	if not backup.is_empty() and SaveMigrations.can_migrate(backup):
 		last_status = Status.RECOVERED_FROM_BACKUP
 		return SaveMigrations.migrate(backup)
-	last_status = Status.RESET_CORRUPT
-	return SaveMigrations.defaults()
+	return _from_worlds(Status.RESET_CORRUPT)
 
 
-func save_data(data: Dictionary) -> Error:
-	var to_write: Dictionary = data.duplicate(true)
+## The profile as it goes into its file.
+static func text_of(data: Dictionary) -> String:
+	var to_write: Dictionary = data.duplicate()
 	to_write["version"] = SaveMigrations.CURRENT_VERSION
-	var dir_error: Error = DirAccess.make_dir_recursive_absolute(path.get_base_dir())
-	if dir_error != OK and dir_error != ERR_ALREADY_EXISTS:
-		return dir_error
-
-	var file: FileAccess = FileAccess.open(temp_path(), FileAccess.WRITE)
-	if file == null:
-		return FileAccess.get_open_error()
-	file.store_string(JSON.stringify(to_write, "\t"))
-	file.flush()
-	var write_error: Error = file.get_error()
-	file.close()
-	if write_error != OK:
-		DirAccess.remove_absolute(temp_path())
-		return write_error
-
-	# Only a file that parses may replace the last good one.
-	if _read(temp_path()).is_empty():
-		DirAccess.remove_absolute(temp_path())
-		return ERR_FILE_CORRUPT
-
-	if FileAccess.file_exists(path):
-		_move(path, backup_path())
-	var rename_error: Error = DirAccess.rename_absolute(temp_path(), path)
-	if rename_error != OK:
-		# Put the previous file back so the player never ends up without a save.
-		if FileAccess.file_exists(backup_path()) and not FileAccess.file_exists(path):
-			DirAccess.copy_absolute(backup_path(), path)
-		return rename_error
-	return OK
+	return JSON.stringify(to_write, "\t")
 
 
 func delete_all() -> void:
-	for target: String in [path, backup_path(), temp_path(), corrupt_path(), newer_path()]:
-		if FileAccess.file_exists(target):
-			DirAccess.remove_absolute(target)
+	for ending: String in ["", BACKUP, CORRUPT, NEWER, OLDER]:
+		if FileAccess.file_exists(path + ending):
+			DirAccess.remove_absolute(path + ending)
+	worlds.clear_all()
+
+
+## Without a profile the airports still know their day and their medals.
+func _from_worlds(otherwise: Status) -> Dictionary:
+	var data: Dictionary = SaveMigrations.defaults()
+	for world: String in worlds.names():
+		if world != WorldFiles.DAILY:
+			SaveProfile.remember(data, world, _read(worlds.path_of(world)))
+	last_status = Status.REBUILT if SaveProfile.has_career(data) else otherwise
+	return data
+
+
+## The game was put back to an older version and is up to date again.
+func _take_back_newer() -> void:
+	if SaveMigrations.can_migrate(_read(path + NEWER)):
+		_swap(OLDER, NEWER)
+
+
+## Puts the profile and its airports aside under one ending, and takes others in their place.
+func _swap(away: String, back: String) -> void:
+	_move(path, path + away)
+	_move_folder(worlds.folder, worlds.folder + away)
+	if not back.is_empty():
+		_move(path + back, path)
+		_move_folder(worlds.folder + back, worlds.folder)
 
 
 ## Parsed dictionary, or empty when the file is missing, unreadable or not a JSON object.
@@ -117,6 +107,17 @@ func _read(file_path: String) -> Dictionary:
 
 
 func _move(from: String, to: String) -> void:
+	if not FileAccess.file_exists(from):
+		return
 	if FileAccess.file_exists(to):
 		DirAccess.remove_absolute(to)
+	DirAccess.rename_absolute(from, to)
+
+
+func _move_folder(from: String, to: String) -> void:
+	if not DirAccess.dir_exists_absolute(from):
+		return
+	for file: String in DirAccess.get_files_at(to) if DirAccess.dir_exists_absolute(to) else []:
+		DirAccess.remove_absolute(to.path_join(file))
+	DirAccess.remove_absolute(to)
 	DirAccess.rename_absolute(from, to)

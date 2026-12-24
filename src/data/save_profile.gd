@@ -6,31 +6,59 @@ const CAREERS: int = SaveMigrations.CAREERS
 const CAREER_KEYS: PackedStringArray = ["airports", "current", "hints"]
 
 
-## Text of the simulation at this airport, "" when it was never played.
-static func world(data: Dictionary, airport: String) -> String:
-	return str(_airport(data, airport).get("world", ""))
+## Whether the airport was opened before, so that there has to be a file of it.
+static func has_begun(data: Dictionary, airport: String) -> bool:
+	return not _airport(data, airport).is_empty()
 
 
-## Stores the state of an airport and makes it the one "Continue" opens.
-static func store_world(
+## Writes down how far an airport is and makes it the one "Continue" opens. What was reached once
+## stays reached, whatever becomes of the airport.
+static func store_airport(
 	data: Dictionary,
 	airport: String,
-	text: String,
-	day: int,
+	day_now: int,
 	finished: bool,
-	medals: Array,
+	medals_now: Array,
 	star: bool = false,
 	carried_bags: int = 0
 ) -> void:
+	var best: PackedInt32Array = medals(data, airport)
+	for index: int in mini(best.size(), medals_now.size()):
+		best[index] = maxi(best[index], _int_of(medals_now[index]))
 	_part(data, "airports")[airport] = {
-		"world": text,
-		"day": day,
-		"finished": finished,
-		"medals": medals,
-		"star": star,
-		"carried": carried_bags,
+		"day": day_now,
+		"finished": finished or is_finished(data, airport),
+		"medals": Array(best),
+		"star": star or has_star(data, airport),
+		"carried": maxi(carried_bags, carried(data, airport)),
 	}
 	open_airport(data, airport)
+
+
+## Finds out from the file of an airport what the profile has forgotten. `world` is its name, see
+## `WorldFiles`.
+static func remember(data: Dictionary, world: String, saved: Dictionary) -> void:
+	var books: Dictionary = _part(saved, "books")
+	var career: int = _int_of(world.get_slice("_", 0).to_int())
+	var airport: String = world.trim_prefix("%d_" % career)
+	if books.is_empty() or career >= CAREERS or not Edition.airports().has(airport):
+		return
+	var home: Dictionary = data
+	if career != slot(data):
+		var shelf: Array = _shelf(data)
+		home = shelf[career]
+		data["shelf"] = shelf
+	var was_finished: bool = books.get("finished", false) == true
+	var medals_then: Array = Fields.list(books, "medals") if books.get("medals") is Array else []
+	store_airport(
+		home,
+		airport,
+		_int_of(books.get("day")),
+		was_finished,
+		medals_then,
+		false,
+		_int_of(books.get("carried"))
+	)
 
 
 ## Makes an airport the one "Continue" opens.
@@ -62,6 +90,10 @@ static func switch_career(data: Dictionary, wanted: int) -> void:
 	data.merge(next, true)
 	data["slot"] = wanted
 	data["shelf"] = shelf
+
+
+static func has_career(data: Dictionary) -> bool:
+	return not _part(data, "airports").is_empty() or has_other_career(data)
 
 
 ## Whether a career waits on the shelf.
@@ -163,15 +195,15 @@ static func store_blueprints(data: Dictionary, blueprints_now: Array[Dictionary]
 	data["blueprints"] = blueprints_now
 
 
-## The schedule of `date` as it was left, "" when it was not begun or is over.
-static func daily_world(data: Dictionary, date: int) -> String:
+## Whether the schedule of `date` was left in the middle.
+static func has_begun_daily(data: Dictionary, date: int) -> bool:
 	var daily: Dictionary = _part(data, "daily")
-	return str(daily.get("world", "")) if _int_of(daily.get("date")) == date else ""
+	return _int_of(daily.get("date")) == date and daily.get("begun", false) == true
 
 
 ## Only one schedule is kept, that of the day it belongs to.
-static func store_daily(data: Dictionary, date: int, text: String) -> void:
-	data["daily"] = {"date": date, "world": text}
+static func store_daily(data: Dictionary, date: int, is_begun: bool) -> void:
+	data["daily"] = {"date": date, "begun": is_begun}
 
 
 static func has_seen_hint(data: Dictionary, hint: String) -> bool:

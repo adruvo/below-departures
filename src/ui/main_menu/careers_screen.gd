@@ -74,6 +74,7 @@ func _ask(slot: int) -> void:
 		func(confirmed: bool) -> void:
 			if confirmed:
 				SaveProfile.clear_career(Save.data, slot)
+				Save.clear_worlds(slot)
 				Save.save_game()
 			Ui.clear(_page)
 			_build()
