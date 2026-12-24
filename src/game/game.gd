@@ -238,7 +238,7 @@ func _on_day_ended() -> void:
 
 
 func _on_night_ready() -> void:
-	_hud.board.rebuild()
+	view.errands.add(_hud.board.rebuild)
 	_hud.refresh()
 	view.refresh_land()
 	_improvement.show_place()

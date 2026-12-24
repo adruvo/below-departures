@@ -20,6 +20,8 @@ var open_url: Callable = OS.shell_open
 var _steam: Object
 var _app_id: int
 var _ready: bool = false
+## An achievement was set and Steam has not been told to keep it.
+var _is_earned: bool = false
 var _boards: SteamBoards
 
 
@@ -69,17 +71,23 @@ func shutdown() -> void:
 
 
 func tick() -> void:
-	if _ready:
-		_steam.call("run_callbacks")
+	if not _ready:
+		return
+	if _is_earned:
+		_is_earned = false
+		# Without storeStats the pop-up waits until the game ends.
+		_steam.call("storeStats")
+	_steam.call("run_callbacks")
 
 
 func unlock_achievement(id: String) -> bool:
 	if not _ready:
 		return false
-	var known: bool = _steam.call("setAchievement", id)
-	# Without storeStats the pop-up waits until the game ends.
-	var sent: bool = _steam.call("storeStats")
-	return known and sent
+	if is_achievement_unlocked(id):
+		return true
+	var is_set: bool = _steam.call("setAchievement", id)
+	_is_earned = _is_earned or is_set
+	return is_set
 
 
 func is_achievement_unlocked(id: String) -> bool:
