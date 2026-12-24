@@ -34,7 +34,7 @@
       "letter": {
         "contracts": ["commuters", "swim_club"],
         "from": 5,
-        "wishes": {"commuters": {"kind": "neck_and_neck", "percent": 95, "seconds": 10}},
+        "wishes": {"commuters": {"kind": "neck_and_neck", "percent": 95, "seconds": 8}},
         "hours": {"CN": {"open": 194, "close": 240}}
       },
       "incidents": ["team"]

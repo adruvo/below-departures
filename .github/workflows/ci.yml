@@ -40,7 +40,7 @@ jobs:
       - name: Clippy
         run: cargo clippy --all-targets -- -D warnings
       - name: Tests and properties
-        run: "cargo test --release -- --skip contracts:: --skip ideas::"
+        run: "cargo test --release -- --skip contracts:: --skip ideas:: --skip plain_machines"
 
   # Hundreds of careers of the solver bot. One machine for all of them takes too long.
   proofs:
@@ -49,11 +49,17 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - of: wishes
+            suite: wishes
+            tests: "plain_machines"
           - of: contracts
+            suite: campaign
             tests: "contracts::"
           - of: machines
+            suite: campaign
             tests: "ideas:: --skip ideas::no_ --skip ideas::a_machine"
           - of: old machines
+            suite: campaign
             tests: "ideas::no_ ideas::a_machine"
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -67,7 +73,7 @@ jobs:
         with:
           workspaces: native
       - name: Play the careers
-        run: cargo test --release -p prover --test campaign -- ${{ matrix.tests }}
+        run: cargo test --release -p prover --test ${{ matrix.suite }} -- ${{ matrix.tests }}
 
   library:
     name: Library (${{ matrix.system }})

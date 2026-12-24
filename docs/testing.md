@@ -21,6 +21,16 @@
   bags that need care, `gates.rs` who leaves from where, `career.rs` the nights between the days, `works.rs` what buildings change, `endless.rs` and `scenarios.rs`
   schedules and their judge, `wishes.rs` a machine that fulfils and one that breaks every wish, `invariants.rs` holds the properties (proptest): no bag is lost or doubled, the same commands give the same day, a save goes
   on exactly like the original, undo restores the layout.
+- `native/sim/tests/evenings.rs`: the calendars. 500 deals keep the rules, 14 kinds of mistakes are refused, and any way
+  a career can go keeps the diary in order (proptest): nothing new after a bad day unless somebody asks, nobody asks three times.
+- `native/prover/tests/wishes`: every wish of `cases.json` in two ways. `machines/` keeps two different machines for each, found by
+  the bot and played again in a second; `plain_machines_miss_the_wishes` builds all plans of the bot with six seeds, and at
+  least 70 percent of those on target have to miss the wish. When an hour or a rule changes:
+  `cargo run --release -p prover --example wishes -- keep [EVENING]` looks for the machines again, `plans` counts, and
+  `seconds=20,30` tries other numbers.
+- `native/prover/tests/campaign/calendars.rs`: a bot with the money and stamps of a player wins both calendars, with
+  either person at the crossroads, and the day of the finale has 95 to 105 percent of the bags. The example `calendars` prints every
+  day of such careers; with the name of a machine it may build only that one, and `stay` looks for contracts that fit on the last day.
 - `native/prover/tests/snapshot.rs`: threads that share a big picture leave no bag out.
 - `native/prover/tests/campaign`: `confused.rs` is a player who breaks a winning machine in 26 usual
   ways: the report has to name the real break every time, and `mender.rs` then does literally what the report

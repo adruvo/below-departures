@@ -132,7 +132,11 @@ impl Evening {
         let thought = drafts::all(&self.without(), Mind::Open);
         for (idea, place) in thought.into_iter().chain(drafts::all(&self.world, Mind::Open)) {
             let known = Idea::ALL.into_iter().find(|(_, known)| *known == idea);
-            let name = known.map_or("", |(name, _)| name);
+            let is_store = |part: &PartSpec| matches!(part.kind, PartKind::Store | PartKind::Tower);
+            let name = match known.map_or("", |(name, _)| name) {
+                "comb" if !place.iter().any(is_store) => "comb of belts alone",
+                name => name,
+            };
             if found.len() == enough {
                 return found;
             }
