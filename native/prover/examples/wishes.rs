@@ -4,16 +4,18 @@
 //! ```text
 //! cargo run --release -p prover --example wishes -- plans [EVENING|AIRPORT]
 //! cargo run --release -p prover --example wishes -- machines [EVENING|AIRPORT] [draw]
+//! cargo run --release -p prover --example wishes -- keep [EVENING|AIRPORT]
 //! cargo run --release -p prover --example wishes -- seconds=20,25,30 A4
 //! ```
-//! The third tries other numbers for a wish.
+//! The third writes the machines down for `tests/wishes`, the last one tries other numbers for a wish.
 
 use std::collections::BTreeMap;
 use std::path::Path;
 use std::sync::Mutex;
 
+use miniz_oxide::deflate::compress_to_vec;
 use prover::picture;
-use prover::wished::{Case, Company, Trial};
+use prover::wished::{Case, Company, Kept, Trial};
 use serde_json::Value;
 use sim::content::Content;
 
@@ -40,7 +42,9 @@ fn main() {
                         Some((key, values)) => {
                             values.split(',').for_each(|value| other_number(&case, key, value));
                         }
-                        None if mode == "machines" => machines(&case, draws),
+                        None if mode == "machines" || mode == "keep" => {
+                            machines(&case, draws, mode == "keep");
+                        }
                         None => println!("{}", plans(&case)),
                     }
                 }
@@ -78,8 +82,9 @@ fn plans(case: &Case) -> String {
     format!("{} missed by {missed} of {met}, {share}% {slips:?} {kept:?}", title(case))
 }
 
-fn machines(case: &Case, draws: bool) {
+fn machines(case: &Case, draws: bool, keeps: bool) {
     let mut names: Vec<&str> = Vec::new();
+    let mut kept: Vec<Kept> = Vec::new();
     let companies = [Company::All, Company::Tonight, Company::Nobody];
     for (company, seed) in companies.into_iter().flat_map(|one| [(one, 1), (one, 2), (one, 3)]) {
         if names.len() >= FEW {
@@ -95,6 +100,7 @@ fn machines(case: &Case, draws: bool) {
                 continue;
             }
             names.push(found.name);
+            kept.push(Kept::of(&found, &evening.world.content, company, seed));
             let (kept, all, parts) = (wish.kept, wish.of, found.place.len());
             let what = format!("{kept}/{all}, {parts} parts, others {met}/{of}");
             println!("{} {company:?}: {} ({what})", title(case), found.name);
@@ -104,6 +110,13 @@ fn machines(case: &Case, draws: bool) {
         }
     }
     println!("{} {} machines", title(case), names.len());
+    if keeps && !kept.is_empty() {
+        let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/wishes/machines");
+        let text = serde_json::to_vec(&kept).expect("machines are plain data");
+        let written =
+            std::fs::write(folder.join(format!("{}.bin", case.name())), compress_to_vec(&text, 9));
+        written.expect("the folder of the machines is there");
+    }
 }
 
 fn other_number(case: &Case, key: &str, value: &str) {

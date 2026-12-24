@@ -14,9 +14,10 @@ use crate::grid::Area;
 use crate::part::PartKind;
 use crate::wish::Wish;
 
-mod check;
+pub mod check;
 pub mod deal;
 pub mod diary;
+mod turn;
 
 /// What kind of evening it is, in one word above the card.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
@@ -75,6 +76,9 @@ pub struct Hours {
     pub bags: Option<u32>,
     pub stand: Option<u8>,
     pub hall: Option<u8>,
+    /// Nobody changes planes for it.
+    #[serde(default)]
+    pub alone: bool,
 }
 
 /// One of two people who want the same slot. Whoever is refused flies from somewhere else.
@@ -92,6 +96,13 @@ pub struct Person {
 #[serde(deny_unknown_fields)]
 pub struct Letter {
     pub contracts: Vec<String>,
+    /// It comes on this evening at the earliest, counted from 1: before that there is no money for it, or
+    /// too much to learn at once.
+    #[serde(default)]
+    pub from: usize,
+    /// What the airlines bring along to build with, beside the stamps.
+    #[serde(default)]
+    pub parts: Vec<PartKind>,
     /// Wishes by contract.
     #[serde(default)]
     pub wishes: BTreeMap<String, Wish>,
@@ -249,5 +260,8 @@ impl Hours {
         write(&mut flight.bags, self.bags);
         write(&mut flight.stand, self.stand);
         write(&mut flight.source, self.hall);
+        if self.alone {
+            flight.transfers.clear();
+        }
     }
 }

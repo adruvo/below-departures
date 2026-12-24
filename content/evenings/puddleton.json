@@ -1,8 +1,8 @@
 {
   "airport": "puddleton",
   "load": 1226,
-  "rooms": [300, 500, 600, 760, 780, 940],
-  "farewells": ["first_light", "mail_run", "school_trip", "brass_band", "early_birds", "tea_time", "swim_club", "commuters"],
+  "rooms": [300, 500, 600, 900, 900, 1040],
+  "farewells": ["early_birds", "tea_time", "commuters", "evening_mail", "goose_fair"],
   "evenings": [
     {
       "id": "yellow_circle", "headline": "open", "hands": ["lay"], "pinned": true, "minutes": 12,
@@ -17,7 +17,7 @@
     },
     {
       "id": "three_hours_early", "headline": "part", "hands": ["hold"], "minutes": 15,
-      "letter": {"contracts": ["early_birds", "brass_band"]}
+      "letter": {"contracts": ["early_birds", "brass_band"], "parts": ["store"]}
     },
     {
       "id": "one_slot_two_people", "headline": "crossroads", "hands": ["slow", "gather"], "pinned": true, "minutes": 14,
@@ -33,6 +33,7 @@
       "id": "two_planes_one_minute", "headline": "news", "hands": ["split"], "minutes": 15,
       "letter": {
         "contracts": ["commuters", "swim_club"],
+        "from": 5,
         "wishes": {"commuters": {"kind": "neck_and_neck", "percent": 95, "seconds": 10}},
         "hours": {"CN": {"open": 194, "close": 240}}
       },
@@ -40,18 +41,18 @@
     },
     {
       "id": "goose_not_flying", "headline": "story", "hands": ["trace"], "pinned": true, "minutes": 15,
-      "letter": {"contracts": ["goose_fair", "evening_mail", "last_call"]}
+      "letter": {"contracts": ["goose_fair", "evening_mail"]}
     },
     {
       "id": "flamingo", "headline": "finale", "hands": ["strengthen"], "pinned": true, "minutes": 20,
-      "letter": {"contracts": ["double_decker", "holiday_rush", "night_owls"]},
+      "letter": {"contracts": ["double_decker", "holiday_rush", "last_call", "night_owls"]},
       "incidents": ["motor"]
     }
   ],
   "reserve": [
     {
       "id": "wet_paint", "headline": "rule", "hands": ["reroute"], "minutes": 14,
-      "day": {"ropes": [[11, 1, 1, 9], [27, 1, 1, 9]]}
+      "day": {"ropes": [[10, 3, 2, 3], [30, 3, 2, 3]]}
     },
     {
       "id": "twins", "headline": "guest", "hands": ["pairs"], "minutes": 15,

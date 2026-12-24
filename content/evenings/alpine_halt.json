@@ -12,6 +12,7 @@
       "id": "forty_dogs", "headline": "client", "hands": ["hold"], "minutes": 16,
       "letter": {
         "contracts": ["husky_express", "cocoa_run"],
+        "parts": ["store"],
         "wishes": {"husky_express": {"kind": "nap", "bag": "pet_crate", "seconds": 40}},
         "hours": {"HU": {"checkin": [104, 150], "open": 210, "close": 256}}
       }
@@ -41,7 +42,8 @@
       "id": "skis_first", "headline": "guest", "hands": ["sort"], "minutes": 17,
       "letter": {
         "contracts": ["race_weekend", "reindeer_fair"],
-        "wishes": {"race_weekend": {"kind": "first_in", "bag": "skis", "percent": 90}}
+        "wishes": {"race_weekend": {"kind": "first_in", "bag": "skis", "percent": 90}},
+        "hours": {"RW": {"checkin": [226, 360], "open": 400, "close": 440, "bags": 110}}
       }
     },
     {

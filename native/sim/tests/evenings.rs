@@ -7,7 +7,7 @@ use std::path::Path;
 use proptest::prelude::*;
 use serde_json::{Value, json};
 use sim::content::Content;
-use sim::evening::deal::{Dealt, repeated};
+use sim::evening::deal::{Dealt, ROOM, repeated};
 use sim::evening::diary::{Diary, Flying, GOOD_DAY, Played, Tonight, reward};
 use sim::evening::{Calendar, Headline};
 
@@ -101,14 +101,14 @@ fn a_calendar_with_a_mistake_is_refused() {
             file["evenings"][3]["letter"]["people"][1]["wish"] = same;
         }),
         ("have room", |file| file["farewells"] = json!(["first_light"])),
-        ("too few bags", |file| file["load"] = json!(1400)),
+        ("too few bags", |file| file["load"] = json!(2500)),
         ("an opening", |file| file["evenings"][0]["pinned"] = json!(false)),
     ];
     let content = content("puddleton");
     for (expected, spoil) in mistakes {
         let mut spoilt: Value = serde_json::from_str(&file("evenings/puddleton.json")).unwrap();
         spoil(&mut spoilt);
-        let why = Calendar::read(&spoilt.to_string(), &content).map(|_| ()).unwrap_err();
+        let why = Calendar::read(&spoilt.to_string(), &content).map(|_| ()).expect_err(expected);
         assert!(why.contains(expected), "expected {expected}, got: {why}");
     }
 }
@@ -160,7 +160,7 @@ proptest! {
             let at = diary.played.len();
             match diary.tonight(&hand, turn.wants_news) {
                 Tonight::Quiet => prop_assert!(was_bad && !turn.wants_news),
-                Tonight::Done => prop_assert_eq!(at, hand.len()),
+                Tonight::Done { .. } => prop_assert_eq!(at, hand.len()),
                 Tonight::Card { dealt, asks } => {
                     // Nothing new after a bad day, as long as nobody asks for it.
                     prop_assert!(!was_bad || turn.wants_news);
@@ -209,7 +209,18 @@ proptest! {
             })
             .collect();
         let flying: Vec<Flying> = flying.into_values().collect();
-        let leaving = calendar.leaving(place, &flying, new);
+        let ask = Flying { contract: "somebody", bags: new.max(1), fulfilled: false };
+        let new = ask.bags;
+        let night = calendar.night(place, &flying, 0, &[ask]);
+        let leaving = night.leaving;
+        let kept = |id: &str| !leaving.contains(&id);
+        let left: u32 = flying.iter().filter(|one| kept(one.contract)).map(|one| one.bags).sum();
+        if night.waiting.is_empty() {
+            prop_assert!(left + new <= calendar.load * ROOM / 100, "more than the goal day may have");
+        } else {
+            prop_assert!(night.coming.is_empty());
+            return Ok(());
+        }
         let of = |id: &str| flying.iter().find(|one| one.contract == id).unwrap();
         prop_assert!(leaving.iter().all(|id| of(id).fulfilled && calendar.farewells.iter().any(|f| f == id)));
         let all: u32 = new + flying.iter().map(|one| one.bags).sum::<u32>();

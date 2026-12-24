@@ -7,7 +7,7 @@ use sim::world::World;
 
 use super::block::{self, Block, Piece};
 use super::floor::{Floor, Goals, Step, Way};
-use super::ground::{HEAD, Strip};
+use super::ground::Strip;
 use super::recipe::{First, Line, Recipe, Stage};
 
 /// Places looked at for a piece before the bot gives up.
@@ -95,33 +95,22 @@ pub(super) fn draw(
     place.iter().all(is_for_sale).then_some(place)
 }
 
-/// The machine of everybody, `place`, with a detour in front of it: whatever comes out of these halls goes
-/// through `stages` first. The machine begins behind `strip`.
-pub(super) fn detour(
-    world: &World,
-    (strip, place): (Strip, &[PartSpec]),
-    halls: &[usize],
+/// The way from a hall through `stages` to one of `goals`, on a floor where these stand already.
+pub(super) fn lead_to(
+    mut floor: Floor,
+    hall: usize,
     stages: &[Stage],
+    goals: &Goals,
     taste: Taste,
 ) -> Option<Vec<PartSpec>> {
-    let mut floor = Floor::new(world, strip.put_back(place));
-    let fast = [PartKind::ExpressBelt, PartKind::FastBelt];
-    let belt = fast.into_iter().find(|belt| world.books.parts.contains(belt));
-    for hall in halls {
-        let hall = &world.content.airport.sources[*hall];
-        let machine = Goals::from([(hall.cell.offset(hall.dir, HEAD + 1), vec![hall.dir])]);
-        let mut pen = Pen {
-            floor,
-            at: (hall.cell.step(hall.dir), hall.dir),
-            belt: belt.unwrap_or(PartKind::Belt),
-            taste,
-            upstream: Vec::new(),
-            has_piece: false,
-        };
-        pen.lead(stages, &machine)?;
-        floor = pen.floor;
-    }
-    Some(floor.canvas.finish())
+    let hall = &floor.world.content.airport.sources[hall];
+    let first = hall.cell.step(hall.dir);
+    let at = (first.step(hall.dir), hall.dir);
+    floor.put([PartSpec::new(PartKind::Reader, first, hall.dir)]);
+    let upstream = Vec::new();
+    let mut pen = Pen { floor, at, belt: PartKind::Belt, taste, upstream, has_piece: false };
+    pen.lead(stages, goals)?;
+    Some(pen.floor.canvas.finish())
 }
 
 /// Where a way to a gate may end: at the gate, or beside the last belt of those who leave from there too.

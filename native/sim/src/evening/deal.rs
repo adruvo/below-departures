@@ -87,6 +87,9 @@ fn arrange<'a>(
 /// Whether the last evening may follow those before it.
 pub fn ends_well(dealt: &[Dealt]) -> bool {
     let [before @ .., last] = dealt else { return true };
+    if dealt.len() < last.letter.from {
+        return false;
+    }
     let neighbour = before.last().is_some_and(|other| other.card.headline == last.card.headline);
     let span = &dealt[dealt.len().saturating_sub(SPAN)..];
     let headlines: BTreeSet<Headline> = span.iter().map(|dealt| dealt.card.headline).collect();

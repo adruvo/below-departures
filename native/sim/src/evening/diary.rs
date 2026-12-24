@@ -22,6 +22,9 @@ pub struct Diary {
     pub played: Vec<Played>,
     /// Percent of all bags on the last day, `None` before the first.
     pub last_day: Option<u32>,
+    /// Contracts that come on another evening: there was no room for them, or they left after bad days.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub waiting: Vec<String>,
     /// People who signed at a crossroads in an earlier career.
     #[serde(default)]
     pub known: BTreeSet<String>,
@@ -47,11 +50,11 @@ pub enum Tonight<'a> {
     Quiet,
     Card {
         dealt: Dealt<'a>,
-        /// Contracts of the letter, and those that ask for the second time.
+        /// Contracts of the letter, those that ask for the second time, and those that waited.
         asks: Vec<&'a str>,
     },
-    /// All cards are played.
-    Done,
+    /// All cards are played. Whoever still waits may ask.
+    Done { asks: Vec<&'a str> },
 }
 
 /// A contract that flies at the moment.
@@ -66,14 +69,45 @@ pub struct Flying<'a> {
 impl Diary {
     /// `wants_news`: the player asked for the next card in spite of a bad day.
     pub fn tonight<'a>(&self, hand: &[Dealt<'a>], wants_news: bool) -> Tonight<'a> {
-        let Some(dealt) = hand.get(self.played.len()) else { return Tonight::Done };
         if self.last_day.is_some_and(|percent| percent < GOOD_DAY) && !wants_news {
             return Tonight::Quiet;
         }
+        let all = hand.iter().flat_map(|dealt| &dealt.letter.contracts).map(String::as_str);
+        // One at a time: an airport that has just lost four of them could not carry all four. For the last
+        // day everybody is invited who finds room.
+        let is_last = self.played.len() + 1 >= hand.len();
+        let first = self.waiting.iter().find(|id| !self.asks_again(id));
+        let is_back = |id: &&str| {
+            let waits = || self.waiting.iter().any(|waiting| waiting == id);
+            self.asks_again(id) || first.is_some_and(|first| first == id) || is_last && waits()
+        };
+        let back = all.filter(is_back);
+        let Some(dealt) = hand.get(self.played.len()) else {
+            return Tonight::Done { asks: back.collect() };
+        };
         let tonight = dealt.letter.contracts.iter().map(String::as_str);
-        let all = hand.iter().flat_map(|dealt| &dealt.letter.contracts);
-        let again = all.map(String::as_str).filter(|contract| self.asks_again(contract));
-        Tonight::Card { dealt: *dealt, asks: tonight.chain(again).collect() }
+        Tonight::Card { dealt: *dealt, asks: tonight.chain(back).collect() }
+    }
+
+    /// Writes down what became of everybody who asked. Those in [`Night::waiting`] ask again on
+    /// another evening, like a contract that left after bad days.
+    pub fn answer(&mut self, night: &Night, refused: &[&str]) {
+        let has_asked = |id: &str| {
+            [&night.coming, &night.waiting].iter().any(|list| list.contains(&id))
+                || refused.contains(&id)
+        };
+        // Whoever found no room goes to the end, so that a smaller one has a turn.
+        self.waiting.retain(|id| !has_asked(id));
+        self.let_down(&night.waiting);
+    }
+
+    /// These want to come again, see [`Diary::tonight`].
+    pub fn let_down(&mut self, contracts: &[&str]) {
+        for contract in contracts {
+            if !self.waiting.iter().any(|id| id == contract) {
+                self.waiting.push((*contract).to_owned());
+            }
+        }
     }
 
     /// Everybody who was sent away once comes back once.
@@ -94,19 +128,73 @@ impl Diary {
     }
 }
 
+/// Who comes and who goes on an evening.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Night<'a> {
+    /// They fulfilled their contract, and somebody else needs the room.
+    pub leaving: Vec<&'a str>,
+    pub coming: Vec<&'a str>,
+    /// No room tonight, see [`Diary::waiting`].
+    pub waiting: Vec<&'a str>,
+}
+
 impl Calendar {
+    /// Finds room for `guests`, bags that fly in any case, and for one after the other of `asks`. No day has
+    /// more bags than the day of the goal may have, so somebody may have to ask again.
+    pub fn night<'a>(
+        &self,
+        place: usize,
+        flying: &[Flying<'a>],
+        guests: u32,
+        asks: &[Flying<'a>],
+    ) -> Night<'a> {
+        let mut night = Night::default();
+        let mut here = flying.to_vec();
+        let mut fixed = guests;
+        let nobody = Flying { contract: "", bags: 0, fulfilled: false };
+        for ask in std::iter::once(&nobody).chain(asks) {
+            let leaving = self.leaving(place, &here, fixed + ask.bags);
+            let stay = here.iter().filter(|one| !leaving.contains(&one.contract));
+            let bags = fixed + ask.bags + stay.map(|one| one.bags).sum::<u32>();
+            if ask.bags > 0 && bags > self.load * ROOM / 100 {
+                night.waiting.push(ask.contract);
+                continue;
+            }
+            here.retain(|one| !leaving.contains(&one.contract));
+            night.leaving.extend(leaving);
+            if ask.bags > 0 {
+                fixed += ask.bags;
+                night.coming.push(ask.contract);
+            }
+        }
+        // A big one that went last may have made room enough for one that went before.
+        let bags_of =
+            |id: &str| flying.iter().find(|one| one.contract == id).map_or(0, |one| one.bags);
+        let mut bags = fixed + here.iter().map(|one| one.bags).sum::<u32>();
+        night.leaving.retain(|id| {
+            let stays = bags + bags_of(id) <= self.room(place);
+            bags += if stays { bags_of(id) } else { 0 };
+            !stays
+        });
+        night
+    }
+
     /// Bags for which there is room on the day after the evening at this place.
     pub fn room(&self, place: usize) -> u32 {
         self.rooms.get(place).copied().unwrap_or(self.load * ROOM / 100)
     }
 
     /// Who leaves in peace so that `new` bags find room. Only somebody whose contract was fulfilled goes, in
-    /// the order of [`Calendar::farewells`], and nobody goes who does not have to.
-    pub fn leaving<'a>(&self, place: usize, flying: &[Flying<'a>], new: u32) -> Vec<&'a str> {
+    /// the order of [`Calendar::farewells`], and nobody goes who does not have to. When all cards are played
+    /// anybody may go, so that whoever waits has a turn.
+    fn leaving<'a>(&self, place: usize, flying: &[Flying<'a>], new: u32) -> Vec<&'a str> {
         let most = self.room(place);
         let mut bags = new + flying.iter().map(|one| one.bags).sum::<u32>();
         let mut leaving = Vec::new();
-        for contract in &self.farewells {
+        let is_over = place >= self.evenings.len();
+        let last = self.evenings.iter().flat_map(|evening| &evening.letter.contracts);
+        let last = last.filter(|id| is_over && !self.farewells.contains(id));
+        for contract in self.farewells.iter().chain(last) {
             let one = flying.iter().find(|one| one.contract == contract && one.fulfilled);
             let Some(one) = one.filter(|_| bags > most) else { continue };
             bags -= one.bags;

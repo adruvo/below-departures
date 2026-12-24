@@ -1,5 +1,4 @@
 # file, what it reaches for or 'lines', how often. See tools/check_layers.py.
-native/prover/src/bot.rs lines 410
 native/prover/src/comb.rs lines 439
 native/prover/src/machine/mod.rs lines 426
 native/sim/src/cause/blame.rs lines 454

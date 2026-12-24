@@ -19,8 +19,6 @@ const ROW: i16 = 40;
 const UPSTAIRS: i16 = Cell::new(0, ROW).other_floor().y;
 /// Fields a rack is long.
 const RACK: i16 = 5;
-/// Columns of a queue that folds up.
-const FOLD: i16 = 10;
 
 /// When bags that wait may go on.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -57,11 +55,6 @@ pub(super) enum Piece {
     Towers {
         count: usize,
         lead: u32,
-    },
-    /// Rows of belt that fold up, with a sign at the end that lets nobody through before it is time.
-    Queue {
-        rows: usize,
-        when: When,
     },
     /// A sorter loop on which bags ride until it is time.
     Loop {
@@ -135,23 +128,6 @@ pub(super) fn draw(world: &World, piece: Piece, belt: PartKind) -> Block {
             let yard = Yard { bank: Bank::Towers(count), room, lead, ..plain(0, belt) };
             let end = yard::bank(&mut canvas, yard, ROW, 0);
             Block::new(canvas, (0, ROW), &[east(end)])
-        }
-        Piece::Queue { rows, when } => {
-            // It ends in the east, whatever the number of rows.
-            let rows = rows as i16 | 1;
-            for row in 0..rows {
-                let (from, to) = if row % 2 == 0 { (0, FOLD) } else { (FOLD - 1, -1) };
-                let y = ROW + row;
-                canvas.lay(belt, &[(from, y), (to, y)]);
-                let turn = if row % 2 == 0 { FOLD - 1 } else { 0 };
-                if row + 1 < rows {
-                    canvas.put(PartSpec::new(belt, Cell::new(turn, y), Dir::South));
-                }
-            }
-            let last = ROW + rows - 1;
-            let valve = PartSpec::new(PartKind::Diverter, Cell::new(FOLD, last), Dir::East);
-            canvas.put(valve.with_rule(when.rule()));
-            Block::new(canvas, (0, ROW), &[(FOLD, last + 1, Dir::South)])
         }
         Piece::Loop { bends, when } => {
             let end = yard::carousel(&mut canvas, belt, (0, ROW), bends as i16, &when.rule());

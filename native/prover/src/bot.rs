@@ -11,10 +11,8 @@ use sim::part::{PartKind, PartSpec};
 use sim::report::Report;
 use sim::world::{Time, World};
 
-use crate::comb::{self, Style};
-use crate::grand;
-use crate::machine::{self, Idea};
-use crate::screened;
+use crate::drafts;
+use crate::machine::Idea;
 
 /// What a player has in mind when they build.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -140,6 +138,14 @@ pub fn prepare(world: &mut World, aim: Option<Aim>, mind: Mind) {
     if let Some(aim) = aim {
         build_towards(world, aim.contract);
     }
+    spend_rest(world, mind, most);
+}
+
+/// A night on which somebody else has signed already.
+pub fn settle_in(world: &mut World, mind: Mind) {
+    spend_stamps(world);
+    prepare_ground(world);
+    let most = build_best(world, mind).len();
     spend_rest(world, mind, most);
 }
 
@@ -319,7 +325,7 @@ fn reach_stands(world: &mut World) {
 /// Builds the plan that keeps the most contracts on target tomorrow, and says which.
 pub fn build_best(world: &mut World, mind: Mind) -> Vec<String> {
     let mut best: Option<(u32, Vec<String>, Vec<PartSpec>)> = None;
-    for place in plans(world, mind) {
+    for (_, place) in drafts::all(world, mind) {
         let mut trial = world.clone();
         if trial.apply(rebuild(&trial, place.clone())).is_err() {
             continue;
@@ -344,69 +350,6 @@ pub fn build_best(world: &mut World, mind: Mind) -> Vec<String> {
     let built = world.apply(rebuild(world, place));
     debug_assert_eq!(built, Ok(()));
     met
-}
-
-/// All plans that come into question, each of them once. Of equally good ones the first is taken.
-fn plans(world: &World, mind: Mind) -> Vec<Vec<PartSpec>> {
-    named_plans(world, mind).into_iter().map(|(_, place)| place).collect()
-}
-
-/// The same with the idea behind each of them.
-pub fn named_plans(world: &World, mind: Mind) -> Vec<(Idea, Vec<PartSpec>)> {
-    let ideas: Vec<Idea> = match mind {
-        Mind::Open => Idea::ALL.into_iter().map(|(_, idea)| idea).collect(),
-        // Until their parts are unlocked its friends get along like everybody else.
-        Mind::Only(idea) if !idea.has_all(world) => idea.instead(),
-        Mind::Only(idea) => vec![idea],
-    };
-    let styles = styles(world);
-    let grand = styles.iter().map(|style| (Idea::Loop, grand::draw(world, *style)));
-    let grand = grand.filter(|(idea, _)| ideas.contains(idea));
-    let plain = styles.iter().map(|style| (Idea::Comb, plan(world, *style)));
-    let plain = plain.filter(|(idea, _)| ideas.contains(idea));
-    let whole = ideas
-        .iter()
-        .flat_map(|idea| machine::plans(world, *idea).into_iter().map(move |place| (*idea, place)));
-    let mut plans: Vec<(Idea, Vec<PartSpec>)> = Vec::new();
-    for (idea, place) in grand.chain(plain).chain(whole) {
-        // Styles differ on paper only while there are few bags.
-        if !place.is_empty() && plans.iter().all(|(_, known)| *known != place) {
-            plans.push((idea, place));
-        }
-    }
-    plans
-}
-
-fn styles(world: &World) -> Vec<Style> {
-    let has = |part: &PartKind| world.books.parts.contains(part);
-    let belts = [PartKind::Belt, PartKind::FastBelt, PartKind::ExpressBelt];
-    let deepest = comb::deepest(world);
-    let mut styles = Vec::new();
-    for main in belts.into_iter().filter(has) {
-        let plain = Style { main, branch: main, racks: false, depth: 1, split: false };
-        let mut shapes = vec![plain];
-        if has(&PartKind::Store) {
-            shapes.push(Style { racks: true, ..plain });
-            if deepest > 1 {
-                shapes.push(Style { racks: true, depth: deepest, ..plain });
-            }
-        }
-        if deepest > 1 {
-            // Room for a main belt more goes with room for deep fans.
-            shapes.extend(shapes.clone().into_iter().map(|style| Style { split: true, ..style }));
-        }
-        styles.extend(shapes);
-    }
-    styles
-}
-
-/// The reference plan for the flights of tomorrow.
-pub fn plan(world: &World, style: Style) -> Vec<PartSpec> {
-    if world.content.airport.security {
-        screened::draw(world, style)
-    } else {
-        comb::draw(world, style)
-    }
 }
 
 /// Clears the floor and builds `place`.

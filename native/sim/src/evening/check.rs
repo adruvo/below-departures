@@ -73,6 +73,10 @@ impl Calendar {
                 letter.contracts.iter().filter_map(|id| content.contract(id)).collect();
             must(!letter.contracts.is_empty(), "nobody signs anything");
             must(known.len() == letter.contracts.len(), "a contract that does not exist");
+            let brings = !letter.parts.is_empty() || evening.headline != Headline::Part;
+            must(brings, "nothing new to build with");
+            let is_sold = |part| content.airport.unlocks.iter().any(|one| one.parts.contains(part));
+            must(letter.parts.iter().all(is_sold), "a part that is not for sale here");
             must(known.iter().all(|one| one.needs.is_none()), "a contract that waits for a work");
             must(
                 letter.contracts.iter().all(|id| signed.insert(id)),
@@ -154,7 +158,10 @@ impl Calendar {
             self.evenings.iter().map(|card| Dealt { card, letter: &card.letter }).collect();
         for count in 1..=plain.len() {
             if !deal::ends_well(&plain[..count]) {
-                problems.push(format!("{}: a headline too often", plain[count - 1].card.id));
+                problems.push(format!(
+                    "{}: too early, or a headline too often",
+                    plain[count - 1].card.id
+                ));
             }
         }
         for seed in 0..CAREERS {
@@ -202,11 +209,10 @@ impl Calendar {
                 .map(|id| Flying { contract: id, bags: bags_of(content, id), fulfilled: true })
                 .collect();
             let guests: u32 = dealt.card.guests.iter().map(|flight| flight.all_bags()).sum();
-            let more = guests + new.iter().map(|one| one.bags).sum::<u32>();
-            let leaving = self.leaving(place, &flying, more);
-            flying.retain(|one| !leaving.contains(&one.contract));
-            loads.push(more + flying.iter().map(|one| one.bags).sum::<u32>());
+            let night = self.night(place, &flying, guests, &new);
+            flying.retain(|one| !night.leaving.contains(&one.contract));
             flying.extend(new);
+            loads.push(guests + flying.iter().map(|one| one.bags).sum::<u32>());
         }
         loads
     }

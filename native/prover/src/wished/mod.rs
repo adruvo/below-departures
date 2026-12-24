@@ -3,7 +3,7 @@
 //!
 //! The flights that wish for something get ways of their own beside the machine of everybody else: a sign
 //! behind their hall leads their bags away, and [`line`] looks for room on the [`floor`] for the pieces they
-//! go through ([`block`]). Which pieces those are is a [`Recipe`]. Whether it worked is for the day to say.
+//! go through ([`block`]). Which pieces those are is a [`Recipe`] of the [`cookbook`]. Whether it worked is for the day to say.
 
 use std::sync::Arc;
 
@@ -14,16 +14,21 @@ use sim::wish::{Outcome, Wish, WishReport};
 use sim::world::World;
 
 use crate::bot::{self, Mind};
+use crate::drafts;
 use crate::machine::Idea;
 
 mod block;
 mod case;
+mod cookbook;
 mod floor;
 mod ground;
+mod kept;
 mod line;
 mod recipe;
+mod street;
 
-pub use case::{Case, Company, Hours};
+pub use case::{Case, Company, Share};
+pub use kept::Kept;
 
 use ground::Strip;
 use recipe::Recipe;
@@ -58,6 +63,8 @@ pub struct Evening {
 pub struct Found {
     /// What kind of machine it is.
     pub name: &'static str,
+    /// Each flight with its gate.
+    pub gates: Vec<(u8, u8)>,
     pub place: Vec<PartSpec>,
     pub trial: Trial,
 }
@@ -77,7 +84,8 @@ const SKIPS: usize = 3;
 impl Evening {
     /// Tomorrow at an airport where everything of `content` is signed and `contract` wishes for something.
     /// So many stamps have been earned until then, and every seed is somebody who took other parts for them.
-    pub fn new(content: Content, contract: &str, seed: u64, stamps: u32) -> Option<Self> {
+    pub fn new(mut content: Content, contract: &str, seed: u64, stamps: u32) -> Option<Self> {
+        content.airport.built.retain(|part| part.kind.is_fixed());
         let known = content.contract(contract)?;
         let wish = known.wish.clone()?;
         let flights = known.flights.iter().filter_map(|code| content.flight_id(code)).collect();
@@ -93,6 +101,12 @@ impl Evening {
         self.play_in(self.world.clone(), place)
     }
 
+    /// The day on `place` when the flights leave from these gates.
+    pub fn play_at(&self, gates: &[(u8, u8)], place: Vec<PartSpec>) -> Option<Trial> {
+        let mut world = self.world.clone();
+        follow_gates(&mut world, gates).then(|| self.play_in(world, place))?
+    }
+
     fn play_in(&self, mut world: World, place: Vec<PartSpec>) -> Option<Trial> {
         world.apply(bot::rebuild(&world, place)).ok()?;
         bot::run_day(&mut world);
@@ -105,7 +119,7 @@ impl Evening {
 
     /// The days of everybody who builds without having heard of the wish.
     pub fn reference(&self) -> Vec<(Idea, Vec<PartSpec>, Trial)> {
-        let plans = bot::named_plans(&self.world, Mind::Open).into_iter();
+        let plans = drafts::all(&self.world, Mind::Open).into_iter();
         let played = plans.map(|(idea, place)| (idea, self.play(place.clone()), place));
         played.filter_map(|(idea, trial, place)| Some((idea, place, trial?))).collect()
     }
@@ -115,7 +129,7 @@ impl Evening {
     /// for the wishful alone. It stops when it has `enough`.
     pub fn machines(&self, enough: usize) -> Vec<Found> {
         let mut found: Vec<Found> = Vec::new();
-        for (idea, place) in bot::named_plans(&self.without(), Mind::Open) {
+        for (idea, place) in drafts::all(&self.without(), Mind::Open) {
             let known = Idea::ALL.into_iter().find(|(_, known)| *known == idea);
             let name = known.map_or("", |(name, _)| name);
             if found.len() == enough {
@@ -125,14 +139,15 @@ impl Evening {
                 continue;
             }
             let trial = self.play(place.clone()).filter(Trial::is_kept);
-            found.extend(trial.map(|trial| Found { name, place, trial }));
+            let gates = gates_of(&self.world);
+            found.extend(trial.map(|trial| Found { name, gates, place, trial }));
         }
-        for recipe in recipe::recipes(&self.world, &self.wish, &self.flights) {
+        for recipe in cookbook::recipes(&self.world, &self.wish, &self.flights) {
             if found.len() < enough {
-                let new = if recipe.detour.is_empty() {
+                let new = if recipe.street.is_empty() {
                     self.build(&recipe)
                 } else {
-                    self.build_detour(&recipe)
+                    self.build_street(&recipe)
                 };
                 // On one floor there is no lift, and two recipes are the same machine.
                 found.extend(new.filter(|new| found.iter().all(|old| old.place != new.place)));
@@ -193,7 +208,8 @@ impl Evening {
                         continue;
                     };
                     if trial.is_kept() {
-                        return Some(Found { name: recipe.name, place, trial });
+                        let gates = gates_of(&ground.world);
+                        return Some(Found { name: recipe.name, gates, place, trial });
                     }
                 }
             }
@@ -201,33 +217,18 @@ impl Evening {
         None
     }
 
-    /// The machine of everybody, with a detour behind the halls of the wishful.
-    fn build_detour(&self, recipe: &Recipe) -> Option<Found> {
-        let mut content = (*self.world.content).clone();
-        let mut halls: Vec<usize> =
-            self.flights.iter().map(|flight| self.hall_of(*flight)).collect();
-        halls.sort_unstable();
-        halls.dedup();
-        let sources = &self.world.content.airport.sources;
-        let strip = Strip::before(halls.iter().map(|hall| &sources[*hall]));
-        strip.cut(&mut content);
-        let mut there = World::new(Arc::new(content), self.world.seed);
-        there.books = self.world.books.clone();
-        bot::prepare_ground(&mut there);
-        let mut world = self.world.clone();
-        follow_gates(&mut world, &there);
-        for (_, place) in bot::named_plans(&there, Mind::Open) {
-            for skip in 0..SKIPS {
-                let taste = line::Taste { skip, ..Default::default() };
-                let all = (strip, &place[..]);
-                let place = line::detour(&world, all, &halls, &recipe.detour, taste);
-                let trial = place.clone().and_then(|place| self.play_in(world.clone(), place));
-                if let Some((trial, place)) = trial.filter(Trial::is_kept).zip(place) {
-                    return Some(Found { name: recipe.name, place, trial });
-                }
-            }
-        }
-        None
+    /// One way for everybody and a street past the gates.
+    fn build_street(&self, recipe: &Recipe) -> Option<Found> {
+        (0..SKIPS).find_map(|skip| {
+            let taste = line::Taste { skip, ..Default::default() };
+            let plans = street::draw(&self.world, &recipe.street, taste).into_iter();
+            let mut played = plans.map(|place| (self.play(place.clone()), place));
+            played.find_map(|(trial, place)| {
+                let trial = trial.filter(Trial::is_kept)?;
+                let gates = gates_of(&self.world);
+                Some(Found { name: recipe.name, gates, place, trial })
+            })
+        })
     }
 
     fn hall_of(&self, flight: u8) -> usize {
@@ -249,7 +250,7 @@ impl Evening {
         quiet.books.groups = self.world.books.groups.clone();
         bot::prepare_ground(&mut quiet);
         let mut bases: Vec<(usize, Vec<PartSpec>)> = Vec::new();
-        for (_, place) in bot::named_plans(&quiet, Mind::Open) {
+        for (_, place) in drafts::all(&quiet, Mind::Open) {
             let mut world = quiet.clone();
             if world.apply(bot::rebuild(&world, place.clone())).is_ok() {
                 bot::run_day(&mut world);
@@ -289,20 +290,23 @@ impl Evening {
             let stand = order.into_iter().find(|stand| move_to(&mut world, *stand))?;
             free.retain(|other| *other != stand);
         }
-        follow_gates(&mut world, quiet).then_some(world)
+        follow_gates(&mut world, &gates_of(quiet)).then_some(world)
     }
 }
 
-/// Everybody leaves from the gate they have `there`. Says whether that worked for all.
-fn follow_gates(world: &mut World, there: &World) -> bool {
+fn gates_of(world: &World) -> Vec<(u8, u8)> {
+    world.flights.active().map(|(id, flight)| (id, flight.stand)).collect()
+}
+
+/// These flights leave from these gates. Says whether that worked for all.
+fn follow_gates(world: &mut World, gates: &[(u8, u8)]) -> bool {
     // Whoever stood in the way has gone after the first round.
     for _ in 0..2 {
-        for (flight, there) in there.flights.active() {
-            let _ = world.apply(Command::MoveFlight { flight, stand: there.stand });
+        for (flight, stand) in gates {
+            let _ = world.apply(Command::MoveFlight { flight: *flight, stand: *stand });
         }
     }
-    let mut all = there.flights.active();
-    all.all(|(flight, there)| world.flights.get(flight).stand == there.stand)
+    gates.iter().all(|(flight, stand)| world.flights.get(*flight).stand == *stand)
 }
 
 /// Nobody knows which of the parts on offer a player has taken by then.
