@@ -5,12 +5,15 @@ extends Node
 
 const PartScene = preload("res://tools/part_scene.gd")
 const SIZE: int = 256
-## Parts are taken twice as large, then only what is seen of them is kept.
+## Everything is taken large, then only what is seen of it is kept.
 const PART_SIZE: int = 768
+const WORK_TAKEN: int = 1536
+## A square, and one that a compressed texture can have.
+const WORK_SIZE: int = 384
 const RIM: int = 6
 const LENS: float = 24.0
 const SETTLE_FRAMES: int = 6
-const WORK_LIGHT: float = 0.5
+const WORK_LIGHT: float = 0.42
 const ICON_DIR: String = "res://assets/icon"
 const ICON_SIZE: int = 512
 const ICON_CORNER: float = 96.0
@@ -92,20 +95,27 @@ func _photograph(kind: String) -> void:
 	for frame: int in SETTLE_FRAMES:
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
-	var picture: Image = _viewport.get_texture().get_image()
-	picture.convert(Image.FORMAT_RGBA8)
-	picture = picture.get_region(picture.get_used_rect().grow(RIM))
-	var share: float = float(SIZE) / maxi(picture.get_width(), picture.get_height())
-	var kept: Vector2i = Vector2i((Vector2(picture.get_size()) * share).round())
-	picture.resize(kept.x, kept.y, Image.INTERPOLATE_LANCZOS)
+	var picture: Image = _seen(SIZE)
 	picture.save_png(PartCatalog.THUMBNAILS.path_join(kind + ".png"))
 	scene.queue_free()
 	_viewport.size = Vector2i(SIZE, SIZE)
 
 
+## What was photographed without the empty air around it, its longer side so many pixels.
+func _seen(side: int) -> Image:
+	var picture: Image = _viewport.get_texture().get_image()
+	picture.convert(Image.FORMAT_RGBA8)
+	picture = picture.get_region(picture.get_used_rect().grow(RIM))
+	var share: float = float(side) / maxi(picture.get_width(), picture.get_height())
+	var kept: Vector2i = Vector2i((Vector2(picture.get_size()) * share).round())
+	picture.resize(kept.x, kept.y, Image.INTERPOLATE_LANCZOS)
+	return picture
+
+
 ## Every work with things of its own, once. Returns how many there are.
 func _photograph_works() -> int:
 	DirAccess.make_dir_recursive_absolute(WorkCatalog.PICTURES)
+	_viewport.size = Vector2i.ONE * WORK_TAKEN
 	await _photograph_work("new_gate", GATE, 0.0)
 	var count: int = 1
 	for id: String in Catalog.airports():
@@ -127,12 +137,15 @@ func _photograph_work(work: String, things: Array, width: float) -> void:
 		bounds = box if bounds.size == Vector3.ZERO else bounds.merge(box)
 	var middle: Vector3 = bounds.get_center()
 	var away: Vector3 = Vector3(0.4, 0.8, 1.0).normalized()
-	_camera.look_at_from_position(middle + away * bounds.size.length() * 1.75, middle)
+	_camera.look_at_from_position(middle + away * bounds.size.length() * 2.5, middle)
 	for frame: int in SETTLE_FRAMES:
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
-	var picture: Image = _viewport.get_texture().get_image()
-	picture.save_png(WorkCatalog.PICTURES.path_join(work + ".png"))
+	var picture: Image = _seen(WORK_SIZE)
+	var square: Image = Image.create_empty(WORK_SIZE, WORK_SIZE, false, Image.FORMAT_RGBA8)
+	var corner: Vector2i = (square.get_size() - picture.get_size()) / 2
+	square.blit_rect(picture, Rect2i(Vector2i.ZERO, picture.get_size()), corner)
+	square.save_png(WorkCatalog.PICTURES.path_join(work + ".png"))
 	view.queue_free()
 
 
