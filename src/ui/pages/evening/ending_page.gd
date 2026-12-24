@@ -25,7 +25,7 @@ static func create() -> EndingPage:
 
 func _steps() -> Array[Callable]:
 	var steps: Array[Callable] = [_build]
-	for id: String in GameConfig.AIRPORTS:
+	for id: String in Catalog.airports():
 		steps.append(_add_card.bind(id))
 	return steps
 
@@ -36,7 +36,7 @@ func _build() -> void:
 	(line.get_child(0) as Control).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var bags: int = 0
 	var days: int = 0
-	for id: String in GameConfig.AIRPORTS:
+	for id: String in Catalog.airports():
 		bags += SaveProfile.carried(Save.data, id)
 		days += SaveProfile.day(Save.data, id) - 1
 	_bags = Amounts.number(bags)

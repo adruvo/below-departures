@@ -169,7 +169,7 @@ func advance(delta: float) -> void:
 	RenderingServer.global_shader_parameter_set(&"view_time", view_time)
 	keepers.move(seconds)
 	keepers.rails.seek(delta)
-	var is_foggy: bool = _is_foggy()
+	var is_foggy: bool = Incidents.is_foggy(airport)
 	_light.show_fog(1.0 if is_foggy else 0.0, delta)
 	_light.show_power(Fields.number(airport.sim.fuse(), "dark") <= 0.0, delta)
 	signs.follow(rig.current_distance(), delta)
@@ -331,6 +331,11 @@ func refresh_land() -> void:
 
 
 func rebuild() -> void:
+	_rebuild_hall()
+	ViewLayer.rebuild_all(_layers)
+
+
+func _rebuild_hall() -> void:
 	machine.rebuild(airport.sim)
 	ground.refresh_deck()
 	decor.refresh()
@@ -339,8 +344,6 @@ func rebuild() -> void:
 	keepers.rebuild(airport.sim)
 	_take_snapshot()
 	_show_bags()
-	for layer: ViewLayer in _layers:
-		layer.rebuild()
 
 
 func shown_bags() -> int:
@@ -363,10 +366,6 @@ func _show_bags() -> void:
 	keepers.refresh(airport.sim)
 
 
-func _is_foggy() -> bool:
-	return Incidents.is_foggy(airport)
-
-
 func _on_event(event: Dictionary) -> void:
 	for layer: ViewLayer in _layers:
 		layer.handle(event)
@@ -376,12 +375,11 @@ func _on_event(event: Dictionary) -> void:
 			for flight: Dictionary in airport.sim.flights():
 				if flight["id"] == event["flight"] and Fields.whole(flight, "lost") == 0:
 					joy.wave_off(Fields.whole(event, "stand"), Fields.whole(flight, "id"))
-		"day_started":
-			mishaps.clear()
-			errands.add(rebuild)
-		"day_ended":
-			errands.add(rebuild)
-			errands.add(decor.furnish.bind(true))
+		"day_started", "day_ended":
+			errands.add(_rebuild_hall)
+			errands.add(ViewLayer.rebuild_all.bind(_layers))
+			if event["type"] == "day_ended":
+				errands.add(decor.furnish.bind(true))
 
 
 func _on_setting_changed(key: StringName) -> void:

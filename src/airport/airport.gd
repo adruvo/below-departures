@@ -71,7 +71,7 @@ static func content_of(airport_id: String) -> SimWorld:
 
 ## Where the schedule of a day is played.
 static func daily_id(date: int) -> String:
-	return SimWorld.daily_airport(date, GameConfig.AIRPORTS)
+	return SimWorld.daily_airport(date, ContentFiles.text(Catalog.FILE))
 
 
 ## The schedule of a day from the start, or as it was left. Null when that cannot be read.
@@ -163,7 +163,7 @@ func is_day() -> bool:
 
 ## Whether rules here can name a gate. On the first airport one kind of rule is enough.
 func has_gate_rules() -> bool:
-	return id != GameConfig.AIRPORTS[0]
+	return id != Catalog.airports()[0]
 
 
 ## Seconds since the airport opened this morning.

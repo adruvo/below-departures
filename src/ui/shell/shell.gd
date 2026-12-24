@@ -29,6 +29,8 @@ var plan: PlanBoard
 var part: PartLabel = PartLabel.new()
 var blueprints: BlueprintPanel = BlueprintPanel.new()
 var hint: HintCard = HintCard.new()
+## Somebody waits for an answer.
+var call: CallCard = CallCard.new()
 var legend: OverlayLegend = OverlayLegend.new()
 
 var _port: Port
@@ -47,7 +49,7 @@ func set_up(port: Port) -> void:
 	add_child(_right)
 	_right.align = Vector2(1.0, 0.0)
 	var panels_there: VBoxContainer = Ui.column(_right, 12)
-	for panel: Control in [legend, blueprints]:
+	for panel: Control in [call, legend, blueprints]:
 		panel.size_flags_horizontal = Control.SIZE_SHRINK_END
 		panels_there.add_child(panel)
 	plan = PlanBoard.new(port)
@@ -97,6 +99,7 @@ func refresh() -> void:
 func advance(delta: float) -> void:
 	_port.read.look(delta)
 	clock.advance()
+	call.advance()
 	var is_day: bool = _port.read.clock.is_day
 	if rail.visible != is_day or plan.visible == is_day:
 		rail.visible = is_day
@@ -203,6 +206,7 @@ func panels() -> Array[Control]:
 		table,
 		plan,
 		plan.chooser,
+		call,
 		legend,
 		part,
 		blueprints,
@@ -225,6 +229,7 @@ func _set_up_pieces() -> void:
 	table.set_up(_port)
 	wheel.set_up(_port)
 	wheel.visibility_changed.connect(_on_wheel_turned)
+	call.set_up(_port)
 	legend.set_up(_port)
 	blueprints.set_up(_port.read.plans)
 	cursor.set_up(_port)
@@ -313,7 +318,8 @@ func _arrange_sides() -> void:
 	var right: float = size.x - Tokens.EDGE
 	if part.visible and part.position.x > size.x * 0.5:
 		right = part.position.x - GAP
-	_put(_right, Rect2(right - size.x * 0.4, SIDE_TOP, size.x * 0.4, bottom - SIDE_TOP))
+	_right.position = Vector2(right - size.x * 0.4, SIDE_TOP)
+	_right.size = Vector2(size.x * 0.4, bottom - SIDE_TOP)
 	if table.visible:
 		table.fit(_room_below(SIDE_TOP))
 		var most: float = size.x - table.size.x - Tokens.EDGE
@@ -341,8 +347,3 @@ func _arrange_plan(top: float, bottom: float) -> void:
 func _is_over_note(panel: Control) -> bool:
 	var place: Rect2 = Rect2(note.position, note.size)
 	return panel.visible and place.intersects(Rect2(panel.position, panel.size))
-
-
-static func _put(control: Control, place: Rect2) -> void:
-	control.position = place.position
-	control.size = place.size

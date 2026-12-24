@@ -80,8 +80,8 @@ func _after_report() -> void:
 	elif Career.is_ending(_airport):
 		_open_ending()
 	elif _is_goal_new():
-		var index: int = GameConfig.AIRPORTS.find(_airport.id) + 1
-		var next: String = "" if index >= GameConfig.AIRPORTS.size() else GameConfig.AIRPORTS[index]
+		var index: int = Catalog.airports().find(_airport.id) + 1
+		var next: String = "" if index >= Catalog.airports().size() else Catalog.airports()[index]
 		var goal: GoalPage = GoalPage.create(_airport.id, next)
 		goal.next_pressed.connect(next_airport_pressed.emit)
 		goal.stay_wanted.connect(_port.orders.stay_open)

@@ -9,7 +9,6 @@ const MERGE_SIDES: Dictionary[String, String] = {
 const SPLIT_SIDES: Dictionary[String, String] = {
 	"": "SIDE_TURNS", "front": "SIDE_FRONT", "left": "SIDE_LEFT", "right": "SIDE_RIGHT"
 }
-const WITH_LEAD: PackedStringArray = ["store", "tower"]
 const SECONDS: PackedInt32Array = [10, 20, 30, 45, 60]
 const CHECKS: PackedStringArray = ["unscreened", "cleared", "suspicious"]
 ## The questions in the order of their tabs.
@@ -44,13 +43,14 @@ func at(cell: Vector2i) -> PartNow:
 	part.explanation = PartCatalog.explanation(part.kind)
 	part.sold_as = PartCatalog.sold_as(part.kind)
 	part.numbers = RateText.of_part(fields)
-	part.can_flip = PartCatalog.WITH_FLIP.has(part.kind)
-	if PartCatalog.WITH_RULE.has(part.kind):
+	part.can_flip = _can_flip(part.kind)
+	if PartCatalog.has_trait(part.kind, PartCatalog.RULE):
 		part.rule = SortRule.read(RuleText.rule_of(fields))
 	var config: Dictionary = {}
 	if fields.get("config") is Dictionary:
 		config = fields["config"]
-	if PartCatalog.BELTS.has(part.kind) and Fields.whole(fields, "entries") > 1:
+	var can_merge: bool = PartCatalog.has_trait(part.kind, PartCatalog.MERGES)
+	if can_merge and Fields.whole(fields, "entries") > 1:
 		part.sides = MERGE_SIDES
 		part.sides_title = "SIDE_MERGE_TITLE"
 	elif part.kind == "splitter":
@@ -58,9 +58,14 @@ func at(cell: Vector2i) -> PartNow:
 		part.sides_title = "SIDE_SPLIT_TITLE"
 	if config.get("first") != null:
 		part.first = str(config["first"])
-	if WITH_LEAD.has(part.kind):
+	if PartCatalog.has_trait(part.kind, PartCatalog.LEAD):
 		part.lead = Fields.whole(config, "lead") if config.has("lead") else 0
 	return part
+
+
+## The side of a track is the way its ring was drawn.
+static func _can_flip(kind: String) -> bool:
+	return PartCatalog.has_trait(kind, PartCatalog.MIRROR) and kind != "sorter_track"
 
 
 func numbers_of(cell: Vector2i) -> PackedStringArray:

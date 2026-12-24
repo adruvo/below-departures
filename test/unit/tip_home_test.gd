@@ -12,16 +12,19 @@ func test_no_tip_of_an_earlier_airport_comes_again() -> void:
 
 
 func test_at_meridian_only_its_own_words_are_said() -> void:
-	for tip: String in TipHome.HOMES:
-		assert_bool(TipHome.is_open(tip, "meridian")).override_failure_message(tip).is_false()
+	for home: String in Catalog.airports().slice(0, -1):
+		for tip: String in Catalog.tips(home):
+			assert_bool(TipHome.is_open(tip, "meridian")).override_failure_message(tip).is_false()
 	assert_bool(TipHome.is_open("first_meridian", "meridian")).is_true()
 
 
 func test_every_tip_has_words_and_an_airport_where_it_can_come_up() -> void:
-	for tip: String in TipHome.HOMES:
-		var key: String = "TIP_" + tip.to_upper()
-		assert_str(tr(key)).override_failure_message(key).is_not_equal(key)
-		var home: Airport = Airport.open(TipHome.HOMES[tip], 1)
-		if tip.begins_with("trouble_"):
-			var troubles: Dictionary = home.map["troubles"]
-			assert_array(troubles["kinds"]).contains([tip.trim_prefix("trouble_")])
+	for id: String in Catalog.airports():
+		var home: Airport = Airport.open(id, 1)
+		for tip: String in Catalog.tips(id):
+			assert_bool(TipHome.is_open(tip, id)).override_failure_message(tip).is_true()
+			var key: String = "TIP_" + tip.to_upper()
+			assert_str(tr(key)).override_failure_message(key).is_not_equal(key)
+			if tip.begins_with("trouble_"):
+				var troubles: Dictionary = home.map["troubles"]
+				assert_array(troubles["kinds"]).contains([tip.trim_prefix("trouble_")])

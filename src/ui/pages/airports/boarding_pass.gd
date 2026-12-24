@@ -81,7 +81,7 @@ func _state() -> String:
 		return _tr("SELECT_DAY").format({"day": SaveProfile.day(Save.data, id)})
 	if not Edition.airports().has(id):
 		return _tr("SELECT_FULL_GAME")
-	var opener: String = _tr("AIRPORT_" + SaveProfile.opener(id).to_upper())
+	var opener: String = _tr("AIRPORT_" + Catalog.needs(id)[0].to_upper())
 	return _tr("SELECT_LOCKED").format({"airport": opener})
 
 
@@ -90,7 +90,7 @@ func _add_stub(parent: Control, is_low: bool) -> void:
 	stub.custom_minimum_size.x = _stub
 	stub.alignment = BoxContainer.ALIGNMENT_CENTER
 	Ui.label(stub, "SELECT_GATE", &"PaperNote").horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var number: String = str(GameConfig.AIRPORTS.find(id) + 1)
+	var number: String = str(Catalog.airports().find(id) + 1)
 	var big: Label = Ui.label(stub, number, &"PaperHuge", false)
 	big.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	if disabled:

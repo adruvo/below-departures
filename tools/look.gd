@@ -24,6 +24,7 @@ extends "res://tools/playtest.gd"
 ##   menu         leaves to the main menu      dark         runs until the fuse blows
 ##   page:NAME    opens a page, see look_pages  tab:name   turns to a tab of the settings
 ##   close        closes every page
+##   call         somebody rings and waits for an answer
 ##   set:a=b      size=1280x800, scale=1.5, language=sk, longer=1 (or 0) from now on
 
 const LookPages := preload("res://tools/look_pages.gd")
@@ -177,6 +178,8 @@ func _do(verb: String, object: String) -> void:
 			await _driver.key(OS.find_keycode_from_string(object))
 		"press":
 			await _press(object)
+		"call":
+			_ring(game)
 		"wait":
 			await _driver.wait(object.to_float())
 		"shot":
@@ -282,3 +285,19 @@ func _cell(text: String) -> Vector2i:
 
 func _numbers(text: String) -> Array:
 	return Array(text.split(",")).map(func(number: String) -> int: return number.to_int())
+
+
+## Nobody rings on their own in a picture, so the reader is told about somebody.
+func _ring(game: Game) -> void:
+	var call: CallNow = CallNow.new()
+	call.words = "The captain of PH: six skiers are still at the bar. Will you hold the door?"
+	call.until = game.airport.now() + 9.0
+	call.patience = 15.0
+	for words: String in ["Hold it for 20 seconds", "Let it go"]:
+		var answer: AnswerNow = AnswerNow.new()
+		answer.words = words
+		answer.price = 0 if call.answers.is_empty() else -50
+		call.answers.append(answer)
+	game.reader._looks[AirportReader.CALLS] = func() -> void: pass
+	game.reader.calls.now = call
+	game.reader.changed.emit(AirportReader.CALLS)

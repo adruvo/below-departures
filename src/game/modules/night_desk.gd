@@ -66,7 +66,7 @@ func _on_day_again(with_machine: bool) -> void:
 func _on_next_airport() -> void:
 	game.keeper.store()
 	game.is_closing = true
-	var next: int = GameConfig.AIRPORTS.find(game.airport.id) + 1
-	SaveProfile.open_airport(Save.data, GameConfig.AIRPORTS[next])
+	var next: int = Catalog.airports().find(game.airport.id) + 1
+	SaveProfile.open_airport(Save.data, Catalog.airports()[next])
 	Save.save_game()
 	SceneRouter.go_to_game()

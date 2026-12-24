@@ -125,6 +125,9 @@ jobs:
       - name: Layers and sizes of files
         run: python tools/check_layers.py
 
+      - name: What the demo leaves out
+        run: python tools/demo_files.py
+
       - &libraries
         name: Get the simulation
         uses: actions/download-artifact@v4

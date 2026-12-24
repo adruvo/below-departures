@@ -16,7 +16,7 @@ static func bounds_of(parts: Array) -> Rect2i:
 ## The floor that copied parts were on: of the first one that stands on one floor only.
 static func home_floor(parts: Array) -> int:
 	for part: Dictionary in parts:
-		if not PartCatalog.JOINS_FLOORS.has(str(part["kind"])):
+		if not PartCatalog.has_trait(str(part["kind"]), PartCatalog.JOINS_FLOORS):
 			return Floors.of(Fields.cell(part))
 	var first: Dictionary = parts[0]
 	return Floors.of(Fields.cell(first))

@@ -1110,7 +1110,9 @@ SETTINGS_DONE,Done,Hotovo
 SETTINGS_ON,On,Áno
 SETTINGS_OFF,Off,Nie
 SETTINGS_SAMPLE,Looks like this,Vyzerá to takto
-SETTINGS_RULE_PAUSE,Stop the clock while a rule is open,Zastaviť čas pri otvorenom pravidle
+SETTINGS_RULE_PAUSE,Stop the clock for rules and calls,Zastaviť čas pri pravidlách a hovoroch
+CALL_TITLE,Somebody is waiting for an answer,Niekto čaká na odpoveď
+CALL_PRICE,"{answer} ({money})","{answer} ({money})"
 MENU_NOW,Now,Teraz
 MENU_LEAVES,Leaves,Odlet
 MENU_TO,To,Kam

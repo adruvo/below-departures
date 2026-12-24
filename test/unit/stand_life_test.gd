@@ -4,13 +4,13 @@ extends GdUnitTestSuite
 
 
 func test_neighbors_have_different_corners() -> void:
-	for id: String in GameConfig.AIRPORTS:
+	for id: String in Catalog.airports():
 		for stand: int in Airport.open(id, 1).stand_count() - 1:
 			assert_int(StandLife.nook_of(id, stand)).is_not_equal(StandLife.nook_of(id, stand + 1))
 
 
 func test_things_leave_room_for_loader_and_people() -> void:
-	for id: String in GameConfig.AIRPORTS:
+	for id: String in Catalog.airports():
 		var look: AirportLook = AirportLook.of(id)
 		for stand: int in StandLife.Nook.size():
 			var last: Rect2 = Rect2()

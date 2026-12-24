@@ -35,7 +35,7 @@ func fly_button() -> Button:
 
 func _steps() -> Array[Callable]:
 	var steps: Array[Callable] = [_build_frame]
-	for id: String in GameConfig.AIRPORTS:
+	for id: String in Catalog.airports():
 		steps.append(_add_card.bind(id))
 	steps.append(_choose_current)
 	return steps
@@ -74,7 +74,7 @@ func _add_card(id: String) -> void:
 func _choose_current() -> void:
 	var id: String = SaveProfile.current(Save.data)
 	if not _cards.has(id) or _cards[id].disabled:
-		id = GameConfig.AIRPORTS[0]
+		id = Catalog.airports()[0]
 	_choose(id)
 	first = _cards[id]
 

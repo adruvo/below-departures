@@ -119,7 +119,7 @@ nobody can save it; `failure` says why. `Airport.broke_down` tells the game, whi
 
 ## What a screen may use
 
-*Models that nobody shows yet (`IncidentNow`, `ScenarioNow`, `RunNow`) are agreed, not built.*
+*Models that nobody shows yet (`ScenarioNow`, `RunNow`) are agreed, not built.*
 
 A screen gets a `Port` and nothing else:
 
@@ -152,7 +152,7 @@ holds a picture of one moment. Things are named by their id from the content (`f
 | `read.contracts` (`ContractBook`) | `Letter` on offer or signed, `PartOffer` that a stamp opens | when a page asks |
 | `read.works` (`WorksBook`) | `WorkNow`: price, what it gives, what is missing, rivals, colours of the house | when a page asks |
 | `read.plans` (`PlanBook`) | parts and prices of a code | when it is asked |
-| `IncidentNow` (list) | id, words, icon, from, until, place, choices with their price and whether they can be paid, time left to decide | when one begins, ends or is answered |
+| `CallNow` (`calls.now`) | id, words, answers with their price and whether they can be paid, until when | when somebody rings, gives up or was answered |
 | `MachineNow` | undo and redo possible, tiles, help offered | with an edit |
 | `ScenarioNow` | what the ruleset allows: orders, parts for sale, money without end, days, what is scored | never while it is open |
 | `RunNow` | score so far, lives, best of others | with a day |
@@ -162,7 +162,9 @@ never in every frame; only `ClockNow` is written each frame, into the same objec
 content, so a board touches only the rows that did.
 
 Orders are built in `src/airport/orders.gd` and nowhere else. Each gives a `Refusal` (`&""` when it is fine) and has a twin that only
-asks: `can_...`. New with incidents: `decide(incident, choice)`, for a telephone call, a wish and a page of a story as well. Which of them exist
+asks: `can_...`. Those of today: `build(edit)`, `configure(cell, rule)`, `move_flight(flight, gate)`, `sign_contract(contract)`,
+`unlock(group)`, `buy_land(parcel)`, `build_work(work)`, `paint(livery)`, `pack(gift)`, `take(gift)`, `ask_for_help()`, `stay_open()`, `open_day()`,
+`undo()`, `redo()`. New with incidents: `decide(incident, choice, target)`, for a telephone call, a person on shift and a page of a story. Which of them exist
 in a mode is asked of the ruleset (`not_here`), a screen hides the button when `ScenarioNow` says so and decides nothing itself.
 
 ## Scenarios
@@ -203,6 +205,10 @@ captain on the line. Those that can come anywhere stand in `content/incidents.js
 `Command::Decide { incident, choice, flight, hall, cell }` is an order like any other: checked, in the log, played again by a judge. The
 last three are optional: whom the player points at. That is for every effect of the answer that names nobody itself.
 
+The interface shows whoever waits on one card beside the clock (`CallNow`, `CallBook`, `CallCard`), a page at night on the same one. Its
+sentences are `CALL_ID` for what is said and `CALL_ID_CHOICE` for each answer; a price is written behind it by itself. `F` and its button on a pad go
+to the first answer. A call ends a run at high speed, and `ThinkPause` can stop the clock until it is answered.
+
 **Stories** go on over several airports. `content/stories.json` has the steps of each by name. A step is an incident with the
 `airport` where it happens; its `id` is that of the story and its own, `quiet_passenger` and `postcard` make `quiet_passenger_postcard`.
 Steps do not wait for each other unless `when` says so, so one that nobody saw blocks nothing.
@@ -231,6 +237,22 @@ At night an effect waits on the board as `World.effects`; in the middle of a day
 they are. Views ask what is done (`Incidents.effects(airport, "close_desks")`), never by whom. A new effect is a variant of `EffectDef`
 and `Effect` and what it does in `effect.rs` or `run.rs`. `tests/world/incidents.rs` has a captain, an ice cart, a door that is held, a goose, a story
 over two airports and a wish as examples.
+
+## The catalog
+
+`content/index.json` says what there is to play. **A new airport** is an entry there, `content/airports/<id>.json`,
+`content/looks/<id>.json`, a picture and its words. No script and no list of the export has to change.
+
+| Field | What it says |
+| --- | --- |
+| `airports` | in the order a career visits them. `needs`: any finished one of these opens it (one that was begun stays open whatever comes before it later). `achievement` for its goal, `tips` that are explained here first, `demo` when the demo has it |
+| `daily` | pools of the schedule of the day, each `from` a date (days since 1970) on. Never change a pool that has begun: add one that begins after the release, and every day before stays what it was |
+
+`tools/demo_files.py` makes the list of files the demo leaves out from it: the airports without `demo` and the models only their looks
+use. The lint refuses a list that is not up to date.
+
+`content/parts.json` has the build bar too: `bar` with `lay` (`drag`, `ring`, `cart`, `click`), `traits` (`rule`, `mirror`, `merges`, `lead`,
+`joins_floors`) and `other_end`, in the order of the bar. The rules do not read it.
 
 ## Names and numbers
 
@@ -489,7 +511,7 @@ the ones before it are there, `begin` when all are, `advance` once a frame. A mo
 | `NightDesk` | the pages of the evening (`NightFlow`), what comes along from the last airport (`Unpacking`), the way on |
 | `BuildDesk` | mouse, keys and pad on the machine (`BuildInput`), and how building sounds |
 | `KeyDesk` | the keys that are not about building |
-| `RulePause` | stops the clock while a rule is open: on the first three days, later by setting |
+| `ThinkPause` | stops the clock while a rule is open or somebody rings: on the first three days, later by setting. A call ends a run at high speed |
 | `Listeners` | the sound and the achievements: they watch and change nothing |
 
 Every page goes through `PageDesk.open`: the shell steps back while a page lies over it, but not for a `ConfirmDialog`. A page is a

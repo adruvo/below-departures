@@ -38,9 +38,9 @@ func _on_built(parts: Array, _money: int) -> void:
 	var is_machine: bool = false
 	for part: Dictionary in parts:
 		var kind: String = part["kind"]
-		is_machine = is_machine or not PartCatalog.BELTS.has(kind)
+		is_machine = is_machine or not PartCatalog.has_trait(kind, PartCatalog.MERGES)
 		var is_blank: bool = str(RuleText.rule_of(part).get("by", "none")) == "none"
-		if PartCatalog.WITH_RULE.has(kind) and is_blank:
+		if PartCatalog.has_trait(kind, PartCatalog.RULE) and is_blank:
 			# A diverter without a rule does nothing, so it asks for one at once. The tool stays in
 			# the hand for the next one.
 			game.tool.selected.emit(game.airport.sim.part_at(Fields.cell(part)))

@@ -108,7 +108,7 @@ func _photograph_works() -> int:
 	DirAccess.make_dir_recursive_absolute(WorkCatalog.PICTURES)
 	await _photograph_work("new_gate", GATE, 0.0)
 	var count: int = 1
-	for id: String in GameConfig.AIRPORTS:
+	for id: String in Catalog.airports():
 		var look: AirportLook = AirportLook.of(id)
 		var width: float = Fields.cell(ContentFiles.parsed("airports/%s.json" % id), "size").x
 		for work: String in look.works():

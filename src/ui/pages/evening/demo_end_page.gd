@@ -19,7 +19,7 @@ static func create() -> DemoEndPage:
 
 func _steps() -> Array[Callable]:
 	var steps: Array[Callable] = [_build]
-	for id: String in GameConfig.AIRPORTS.slice(Edition.DEMO_AIRPORTS, SHOWN):
+	for id: String in Catalog.airports().slice(Catalog.demo().size(), SHOWN):
 		steps.append(_add_picture.bind(id))
 	return steps
 

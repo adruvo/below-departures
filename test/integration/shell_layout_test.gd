@@ -297,7 +297,7 @@ func _try_airport(id: String) -> void:
 
 
 func test_the_pieces_leave_each_other_and_the_hall_alone() -> void:
-	for id: String in GameConfig.AIRPORTS:
+	for id: String in Catalog.airports():
 		await _try_airport(id)
 
 

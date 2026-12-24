@@ -91,6 +91,11 @@ func can_stay_open() -> StringName:
 	return _ask({"do": "stay_open"})
 
 
+## What somebody who waits is told, see [CallBook].
+func decide(incident: String, choice: String) -> StringName:
+	return _give({"do": "decide", "incident": incident, "choice": choice})
+
+
 func undo() -> StringName:
 	return _give({"do": "undo"})
 

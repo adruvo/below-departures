@@ -34,7 +34,7 @@ func test_two_never_take_the_same_floor_at_the_same_time() -> void:
 
 
 func test_halls_are_full_of_life_and_nobody_stands_in_anybody() -> void:
-	for id: String in GameConfig.AIRPORTS:
+	for id: String in Catalog.airports():
 		var airport: Airport = Airport.open(id, SEED)
 		airport.let_bot_prepare()
 		airport.order({"do": "open_day"})
@@ -58,7 +58,7 @@ func test_halls_are_full_of_life_and_nobody_stands_in_anybody() -> void:
 
 
 func test_nobody_is_in_a_thing() -> void:
-	for id: String in GameConfig.AIRPORTS:
+	for id: String in Catalog.airports():
 		var crowd: CrowdView = _crowd_of(Airport.open(id, SEED))
 		var stage: ViewStage = crowd.stage
 		for index: int in mini(crowd.halls.size(), 2):
@@ -73,7 +73,7 @@ func test_nobody_is_in_a_thing() -> void:
 
 
 func test_the_crew_stays_off_the_machine_and_apart() -> void:
-	for id: String in GameConfig.AIRPORTS:
+	for id: String in Catalog.airports():
 		var airport: Airport = Airport.open(id, SEED)
 		airport.let_bot_prepare()
 		var decor: DecorView = auto_free(DecorView.new())

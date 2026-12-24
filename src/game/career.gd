@@ -9,7 +9,7 @@ const ENDING: String = "ending"
 ## The airport "Continue" leads to.
 static func current_id() -> String:
 	var id: String = SaveProfile.current(Save.data)
-	return id if Edition.airports().has(id) else GameConfig.AIRPORTS[0]
+	return id if Edition.airports().has(id) else Catalog.airports()[0]
 
 
 ## Opens the airport "Continue" leads to. Null when it was played and no text of it can be read:
@@ -33,15 +33,15 @@ static func copy_of_current() -> Airport:
 
 ## Whether the great contract of the last airport was just won for the first time.
 static func is_ending(airport: Airport) -> bool:
-	var is_last: bool = airport.id == GameConfig.AIRPORTS[-1] and Session.is_career()
+	var is_last: bool = airport.id == Catalog.airports()[-1] and Session.is_career()
 	return is_last and airport.sim.has_star() and not SaveProfile.has_seen_hint(Save.data, ENDING)
 
 
 ## The last finished airport before `airport`, as it was left, or null when there is none to come
 ## from.
 static func before(airport: Airport) -> Airport:
-	for index: int in range(GameConfig.AIRPORTS.find(airport.id) - 1, -1, -1):
-		var id: String = GameConfig.AIRPORTS[index]
+	for index: int in range(Catalog.airports().find(airport.id) - 1, -1, -1):
+		var id: String = Catalog.airports()[index]
 		if SaveProfile.is_finished(Save.data, id):
 			return _open(id)
 	return null

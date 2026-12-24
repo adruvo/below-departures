@@ -25,7 +25,7 @@ func before_test() -> void:
 
 
 func test_every_work_has_its_words_its_picture_and_fits_on_its_card() -> void:
-	for id: String in GameConfig.AIRPORTS:
+	for id: String in Catalog.airports():
 		var airport: Airport = Airport.open(id, 1)
 		for locale: String in ["en", "sk"]:
 			TranslationServer.set_locale(locale)

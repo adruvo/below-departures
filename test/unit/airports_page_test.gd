@@ -28,7 +28,7 @@ func test_every_card_holds_its_words() -> void:
 	for locale: String in ["en", "sk"]:
 		TranslationServer.set_locale(locale)
 		var page: AirportsPage = await _open_page()
-		for id: String in GameConfig.AIRPORTS:
+		for id: String in Catalog.airports():
 			var card: BoardingPass = page.card_of(id)
 			var held: Control = card.get_child(0)
 			assert_float(held.get_combined_minimum_size().y).is_less_equal(card.size.y)

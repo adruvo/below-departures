@@ -106,7 +106,7 @@ func _check(id: String) -> void:
 
 
 func test_no_sign_covers_another_or_leaves_the_picture() -> void:
-	for id: String in GameConfig.AIRPORTS:
+	for id: String in Catalog.airports():
 		var airport: Airport = Airport.open(id, 1)
 		for size: Vector2i in CANVASES:
 			for distance: float in DISTANCES:

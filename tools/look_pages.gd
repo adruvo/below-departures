@@ -28,7 +28,7 @@ static func make(name: String, game: Game) -> Page:
 		"daily":
 			return DailyDesk.open_page(20000, 87)
 		"goal":
-			return GoalPage.create(id, GameConfig.AIRPORTS[1])
+			return GoalPage.create(id, Catalog.airports()[1])
 		"ending":
 			return EndingPage.create()
 		"demo":

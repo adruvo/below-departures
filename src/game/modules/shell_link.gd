@@ -102,8 +102,12 @@ func open_wheel() -> void:
 	_shell.wheel.open()
 
 
+## Whoever waits on the telephone comes first.
 func show_trouble() -> void:
-	_shell.note.go_there()
+	if _shell.call.visible:
+		_shell.call.pick_up()
+	else:
+		_shell.note.go_there()
 
 
 func _join_panels() -> void:
@@ -274,7 +278,7 @@ func _look_below() -> void:
 
 func _on_rules_filled(parts: Array) -> void:
 	for part: Dictionary in parts:
-		if PartCatalog.WITH_RULE.has(str(part["kind"])):
+		if PartCatalog.has_trait(str(part["kind"]), PartCatalog.RULE):
 			var words: String = RuleText.sentence(game.airport, RuleText.rule_of(part))
 			_port.hand.answered.emit(words, false)
 

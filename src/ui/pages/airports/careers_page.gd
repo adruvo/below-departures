@@ -92,10 +92,10 @@ static func _draw_empty(picture: Control) -> void:
 
 static func _state_of(career: Dictionary, id: String) -> String:
 	var finished: int = 0
-	for airport: String in GameConfig.AIRPORTS:
+	for airport: String in Catalog.airports():
 		finished += 1 if SaveProfile.is_finished(career, airport) else 0
 	var words: Dictionary = {
-		"day": SaveProfile.day(career, id), "count": finished, "all": GameConfig.AIRPORTS.size()
+		"day": SaveProfile.day(career, id), "count": finished, "all": Catalog.airports().size()
 	}
 	return TranslationServer.translate("CAREERS_STATE").format(words)
 
