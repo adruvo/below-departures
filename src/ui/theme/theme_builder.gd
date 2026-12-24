@@ -27,6 +27,7 @@ static func build() -> Theme:
 	_sliders(theme)
 	_switches(theme)
 	_scrolling(theme)
+	MaterialStyles.add_to(theme)
 	return theme
 
 

@@ -410,20 +410,47 @@ to work with is a panel on the screen (`src/ui/hud/departures_board.gd`):
 - The terminal also carries a name board per airport (board and letters colours from
   the look, `terminal_view.gd`) and a gate sign when the gate changed.
 
+## Materials of the interface
+
+Paper decides, flaps report, paint belongs to the floor, and a dark tool case is what the hand holds. Yellow
+(`GO`) is what can be pressed or is chosen, and nothing else; red is only bad. Colours, sizes and times stand in
+`src/ui/theme/tokens.gd`, the styles made of them in `material_styles.gd`; `tools\build_theme.cmd` writes both into the
+theme. `--styles=C:/shots/styles scale=1.5` takes a picture of all of them on one page (`tools/style_sheet.gd`).
+
+| Material | Styles | Stands for |
+| --- | --- | --- |
+| Paper | `PaperPanel`, `PaperSlip`, `PaperInset`, `PaperRow`, `TroubleNote`, `WoodPanel` under it | everything that is read or decided |
+| Flaps | `FlapText` | what changes by itself: clock, board, sums of the evening |
+| Case | `CasePanel`, `CaseBar`, `CaseTip`, `RoundButton`, `CaseButton` | tools and speeds |
+| Card | `CardButton` | parts: belts are dark and would vanish on a dark tile |
+| Stamp, pin | `StampMark`, `PinPanel` | signed; trouble at a place in the hall |
+
+- Paper has no texture photo, no handwriting, no curled corner. It tilts at most 1.8 degrees, and only a letter or a
+  note, never what is worked with while the clock runs.
+- Texts are named by what they stand on: `Paper...` is ink on paper, `Case...` is cream on the case. Every pair has a
+  contrast of at least 4.5 to 1 in both palettes, `theme_and_locale_test.gd` measures them.
+- The focus is a white ring with dark on both sides (`FocusRing`), so that it is seen on paper, on the case and over
+  the hall.
+- Motions are short, start at once and hold no input up. Nothing shakes. "Reduced motion" turns them into a fade of
+  80 ms.
+- Icons: a box of 96, one line of 7 with round ends, white, tinted where they are used.
+
 ## Typography
 
 | File | Licence | Use |
 | --- | --- | --- |
-| `assets/fonts/Overpass-Variable.ttf` | SIL Open Font License 1.1, Copyright 2021 The Overpass Project Authors (`assets/fonts/OFL.txt`) | everything |
-| `assets/fonts/OverpassMono-Variable.ttf` | same | clock, flap board, numbers in tables |
+| `assets/fonts/Overpass-Variable.ttf` | SIL Open Font License 1.1, Copyright 2021 The Overpass Project Authors (`assets/fonts/OFL.txt`) | everything that is worked with |
+| `assets/fonts/OverpassMono-Variable.ttf` | same | numbers and flaps |
+| `assets/fonts/Bitter-Variable.ttf` | SIL Open Font License 1.1, Copyright 2011 The Bitter Project Authors (`assets/fonts/Bitter-OFL.txt`) | headings on paper, letters, notes |
 
 Overpass is a highway-signage typeface (after Highway Gothic), which fits wayfinding. Weights are
-variable instances: regular 400, medium 550, bold 750, mono 600 (`theme_builder.gd`). The OFL text
-is exported inside the pack, and Credits in the main menu shows it together with the licence of the
+variable instances: regular 400, medium 550, bold 750, mono 600 (`theme_builder.gd`). The OFL texts
+are exported inside the pack, and Credits in the main menu shows them together with the licence of the
 engine and of every library (`credits_screen.gd`, `content/libraries.txt` from `tools/build_credits.py`).
 
 Sizes at the 1920 x 1080 base (stretch mode canvas_items, aspect expand; at 1280 x 800 everything
-is two thirds, before the UI scale setting; the smallest text is 24, so 16 px there):
+is two thirds, before the UI scale setting). The smallest text of the new materials is 18, so 12 px there; their sizes
+stand in `MaterialStyles.LABELS`. The panels that are not rebuilt yet use:
 
 | Style | Font | Size | Colour |
 | --- | --- | --- | --- |

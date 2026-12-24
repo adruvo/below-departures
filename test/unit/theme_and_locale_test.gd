@@ -1,6 +1,8 @@
 extends GdUnitTestSuite
 
-const MIN_FONT_SIZE: int = 24
+## 12 pixels on a screen of 1280x800.
+const MIN_FONT_SIZE: int = 18
+const READABLE: float = 4.5
 
 
 func after_test() -> void:
@@ -42,6 +44,47 @@ func test_text_colors_have_enough_contrast() -> void:
 	assert_float(_contrast(Palette.ACCENT, Palette.BACKGROUND)).is_greater(4.5)
 
 
+## Every text of the new materials on everything it stands on.
+func test_materials_can_be_read() -> void:
+	for is_safe: bool in [false, true]:
+		Palette.color_safe = is_safe
+		var paper: Array[Color] = [Tokens.PAPER, Tokens.PAPER_HIGH]
+		_check_reading([Tokens.INK, Tokens.INK_SOFT, Tokens.STAMP_BLUE], paper)
+		paper.append_array([Tokens.CHOSEN_ROW, Tokens.PAPER_LOW])
+		_check_reading([Tokens.good(), Tokens.bad()], paper)
+		_check_reading([Tokens.INK], [Tokens.PAPER_LOW, Tokens.CHOSEN_ROW, Tokens.LOADED])
+		_check_reading([Tokens.INK_SOFT], [Tokens.PAPER_LOW, Tokens.CHOSEN_ROW])
+		_check_reading(
+			[Tokens.CREAM, Tokens.CREAM_DIM, Tokens.GO, Tokens.good_light(), Tokens.bad_light()],
+			[Tokens.CASE, Tokens.CASE_RAISED, Tokens.FLAP_TOP]
+		)
+		_check_reading([Tokens.CREAM], [Tokens.CASE_EDGE, Tokens.BLUEPRINT])
+		_check_reading([Tokens.GO_INK], [Tokens.GO, Tokens.GO_HIGH])
+		_check_reading([Tokens.CARD_INK, Tokens.INK], [Tokens.CARD_HIGH, Tokens.CARD_LOW])
+		_check_reading([Color.WHITE], [Tokens.ALARM])
+
+
+## The case lets the hall shine through a little: over the brightest floor it still reads.
+func test_the_case_can_be_read_over_a_white_floor() -> void:
+	var over: Color = Color.WHITE.lerp(Tokens.CASE, Tokens.CASE_COVER)
+	_check_reading([Tokens.CREAM, Tokens.CREAM_DIM, Tokens.GO], [over])
+
+
+func _check_reading(inks: Array[Color], grounds: Array[Color]) -> void:
+	for ink: Color in inks:
+		for ground: Color in grounds:
+			(
+				assert_float(_contrast(ink, ground))
+				. override_failure_message(
+					(
+						"%s on %s: %.2f"
+						% [ink.to_html(false), ground.to_html(false), _contrast(ink, ground)]
+					)
+				)
+				. is_greater_equal(READABLE)
+			)
+
+
 func _contrast(a: Color, b: Color) -> float:
 	var light: float = maxf(_luminance(a), _luminance(b))
 	var dark: float = minf(_luminance(a), _luminance(b))
@@ -69,7 +112,7 @@ func test_theme_builder_defines_every_used_variation() -> void:
 
 
 func test_theme_fonts_are_readable_on_steam_deck() -> void:
-	# 1280x800 shows the 1920x1080 base at 2/3 size, so 24 px is 16 px on screen.
+	# 1280x800 shows the 1920x1080 base at 2/3 size.
 	var theme: Theme = ThemeBuilder.build()
 	for type: String in theme.get_font_size_type_list():
 		for item: String in theme.get_font_size_list(type):
@@ -82,6 +125,8 @@ func test_theme_has_visible_focus_states() -> void:
 		var focus: StyleBoxFlat = theme.get_stylebox("focus", type)
 		assert_int(focus.border_width_left).is_greater_equal(3)
 		assert_bool(focus.draw_center).is_false()
+	for type: String in ["GoButton", "PlainButton", "CaseButton", "CardButton", "TabButton"]:
+		assert_object(theme.get_stylebox("focus", type)).is_instanceof(FocusRing)
 	assert_object(theme.get_icon("grabber_highlight", "HSlider")).is_not_null()
 
 
@@ -115,9 +160,11 @@ func test_theme_icons() -> void:
 	assert_float(off.get_pixel(0, 0).a).is_equal(0.0)
 
 
-func test_font_license_is_shipped() -> void:
-	assert_bool(FileAccess.file_exists("res://assets/fonts/OFL.txt")).is_true()
-	assert_bool(FileAccess.file_exists(ThemeBuilder.FONT_PATH)).is_true()
+func test_font_licenses_are_shipped() -> void:
+	for file: String in CreditsScreen.FONT_LICENCES:
+		assert_str(FileAccess.get_file_as_string(file)).contains("SIL OPEN FONT LICENSE")
+	for file: String in [ThemeBuilder.FONT_PATH, ThemeBuilder.MONO_PATH, MaterialStyles.BITTER]:
+		assert_bool(ResourceLoader.exists(file)).is_true()
 
 
 func test_csv_has_en_and_sk_for_every_key() -> void:

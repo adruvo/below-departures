@@ -4,6 +4,7 @@ extends RefCounted
 ##   --autoplay=smoke   scripted visual playtest with screenshots (tools/autoplay.gd)
 ##   --shot=out.png     one picture of an airport the solver bot built (tools/shot.gd)
 ##   --look=out         the whole game with its panels in any state (tools/look.gd)
+##   --styles=out       every style of the interface on one page (tools/style_sheet.gd)
 ##   --thumbnails       pictures of the parts for the build bar (tools/thumbnails.gd)
 ##   --bench=155        frame times of a machine with N blocks (tools/bench.gd)
 ##   --feats=FOLDER     which achievements the days of kept nights earn (tools/feats.gd)
@@ -17,6 +18,7 @@ const TOOLS: Dictionary[String, String] = {
 	"--autoplay": "res://tools/autoplay.gd",
 	"--shot": "res://tools/shot.gd",
 	"--look": "res://tools/look.gd",
+	"--styles": "res://tools/style_sheet.gd",
 	"--thumbnails": "res://tools/thumbnails.gd",
 	"--bench": "res://tools/bench.gd",
 	"--feats": "res://tools/feats.gd",

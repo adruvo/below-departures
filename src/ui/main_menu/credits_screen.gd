@@ -4,7 +4,9 @@ extends NightScreen
 
 const WIDTH: float = 1180.0
 const HEIGHT: float = 700.0
-const FONT_LICENCE: String = "res://assets/fonts/OFL.txt"
+const FONT_LICENCES: Array[String] = [
+	"res://assets/fonts/OFL.txt", "res://assets/fonts/Bitter-OFL.txt"
+]
 const RECORDINGS: String = "recordings.txt"
 const LIBRARIES: String = "libraries.txt"
 ## Pixels a second that the stick or the arrows move the page.
@@ -29,7 +31,10 @@ func _build() -> void:
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_part(text, "CREDITS_MADE", tr("CREDITS_MADE_TEXT"))
 	_part(text, "CREDITS_RECORDINGS", ContentFiles.text(RECORDINGS))
-	_part(text, "CREDITS_FONT", FileAccess.get_file_as_string(FONT_LICENCE))
+	var fonts: PackedStringArray = PackedStringArray()
+	for file: String in FONT_LICENCES:
+		fonts.append(FileAccess.get_file_as_string(file).strip_edges())
+	_part(text, "CREDITS_FONT", "\n\n\n".join(fonts))
 	_part(text, "CREDITS_ENGINE", Engine.get_license_text())
 	_part(text, "CREDITS_LIBRARIES", ContentFiles.text(LIBRARIES))
 	_part(text, "CREDITS_IN_ENGINE", _engine_parts())
