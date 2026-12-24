@@ -6,7 +6,9 @@ use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
 
+use crate::content::Opening;
 use crate::flight::Flight;
+use crate::grid::Dir;
 use crate::rng::Rng;
 use crate::world::World;
 
@@ -69,13 +71,34 @@ impl World {
     /// Nobody else is there at that time, and the player can get there.
     fn can_stay(&self, id: u8) -> bool {
         let stand = self.flights.get(id).stand;
-        self.flights.fits(id, stand) && (self.is_reachable(stand) || self.open_gates(id).is_empty())
+        self.flights.fits(id, stand)
+            && (self.is_offered(id, stand) || self.open_gates(id).is_empty())
     }
 
-    /// Gates the player can reach and where nobody else is at that time.
+    /// Whether a flight may be sent there. The player can reach the gate or has to buy its land anyway,
+    /// for the hall of the flight. One with a late call keeps its pier, whoever owns that.
+    fn is_offered(&self, id: u8, stand: u8) -> bool {
+        let airport = &self.content.airport;
+        let parcel = |opening: &Opening, dir: Dir| {
+            let below = opening.cell.step(dir);
+            airport.parcels.iter().position(|parcel| parcel.area.contains(below))
+        };
+        let gate = &airport.stands[usize::from(stand)];
+        let hall = &airport.sources[usize::from(self.flights.get(id).source)];
+        let is_late = self.flights.get(id).announced > 0;
+        let is_with_hall = || parcel(gate, gate.dir.back()) == parcel(hall, hall.dir);
+        self.is_reachable(stand)
+            || is_late
+                && self.content.pier_of(airport.flights[usize::from(id)].stand).contains(&stand)
+            || self.is_stand_built(stand) && is_with_hall()
+    }
+
+    /// Gates that suit a flight and where nobody else is at that time.
     fn open_gates(&self, id: u8) -> Vec<u8> {
         let stands = 0..self.content.airport.stands.len() as u8;
-        stands.filter(|stand| self.is_reachable(*stand) && self.flights.fits(id, *stand)).collect()
+        stands
+            .filter(|stand| self.is_offered(id, *stand) && self.flights.fits(id, *stand))
+            .collect()
     }
 
     /// The best gate that is free: one with a belt from the right hall, then the one of the
@@ -102,7 +125,7 @@ impl World {
     fn make_room(&mut self, id: u8, depth: u32, any: bool) -> bool {
         let before = self.flights.list.clone();
         for stand in 0..self.content.airport.stands.len() as u8 {
-            if !self.is_reachable(stand) {
+            if !self.is_offered(id, stand) {
                 continue;
             }
             let in_way = |(other, flight): &(u8, &Flight)| {

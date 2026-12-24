@@ -1,7 +1,9 @@
 //! Who leaves from where: the game never moves a flight that the player sent somewhere, and a new one
 //! goes where a belt from its hall leads.
 
-use crate::table::{Table, bare};
+use std::sync::Arc;
+
+use crate::table::{Table, bare, content};
 use sim::gates::Berth;
 use sim::part::PartKind;
 use sim::world::World;
@@ -71,4 +73,17 @@ fn undo_gives_a_flight_its_old_gate_back() {
     assert_eq!(table.world.flights.get(0).stand, 0);
     let taken = Command::MoveFlight { flight: 0, stand: 200 };
     assert_eq!(table.world.check(&taken), Err(CommandError::NothingThere));
+}
+
+/// The hall of these flights and their pier share a parcel that nobody bought yet. A gate at the other
+/// end of the house would be no help.
+#[test]
+fn a_flight_waits_at_the_pier_whose_land_its_hall_needs() {
+    let mut content = content("meridian");
+    content.airport.signed = vec!["back_north".into(), "port_songs".into()];
+    let world = World::new(Arc::new(content), 1);
+    for (id, flight) in world.flights.active() {
+        let home = world.content.airport.flights[usize::from(id)].stand;
+        assert!(world.content.pier_of(home).contains(&flight.stand), "{id} at {}", flight.stand);
+    }
 }
