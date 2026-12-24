@@ -29,8 +29,6 @@ const START_FARTHEST: float = 90.0
 const SIDE_YAW: float = 64.0
 ## How fast one floor fades and the other comes up, in shares per second.
 const FLOOR_SPEED: float = 4.0
-## In the north of the terminal, over the cups.
-const BOARD_AT: Vector3 = Vector3(-6.4, DayLight.LEVEL + 0.7, 1.05)
 ## Microseconds a frame for the steps of a clock that runs ahead.
 const AHEAD_BUDGET: int = 9000
 ## A new picture of all bags is made in so many frames. From the steps of a beat to the moment it is
@@ -77,9 +75,12 @@ var _layers: Array[ViewLayer] = [
 	TerminalView.new(),
 	ConcourseView.new(),
 	ApronView.new(),
+	RampView.new(),
 	CrowdView.new(),
 	CrewView.new(),
 	WeatherView.new(),
+	CourtView.new(),
+	FindsView.new(),
 	works,
 	TroubleView.new(),
 	TunnelView.new(),
@@ -108,7 +109,7 @@ func set_up(new_airport: Airport) -> void:
 	ground.set_up(airport, stage.look)
 	add_child(marks)
 	marks.set_up(stage.look)
-	marks.refresh(_is_own)
+	marks.refresh(Land.holds.bind(airport))
 	add_child(decor)
 	decor.set_up(airport, stage.look)
 	decor.furnish()
@@ -133,7 +134,7 @@ func set_up(new_airport: Airport) -> void:
 	add_child(keepers)
 	keepers.set_up(airport.floors)
 	add_child(board)
-	board.set_up(airport, BOARD_AT)
+	board.set_up(airport, HallBoardView.AT)
 	add_child(errands)
 	add_child(joy)
 	joy.set_up(airport)
@@ -142,7 +143,7 @@ func set_up(new_airport: Airport) -> void:
 	add_child(overlay)
 	overlay.set_up(airport)
 	_light.set_up(airport, stage.look)
-	_light.light_land(_is_own)
+	_light.light_land(Land.holds.bind(airport))
 	rig.set_limits(airport.size)
 	look_at_machine()
 	rig.cut()
@@ -168,7 +169,7 @@ func advance(delta: float) -> void:
 	RenderingServer.global_shader_parameter_set(&"view_time", view_time)
 	keepers.move(seconds)
 	keepers.rails.seek(delta)
-	var is_foggy: bool = _is_foggy()
+	var is_foggy: bool = Incidents.is_foggy(airport)
 	_light.show_fog(1.0 if is_foggy else 0.0, delta)
 	_light.show_power(Fields.number(airport.sim.fuse(), "dark") <= 0.0, delta)
 	signs.follow(rig.current_distance(), delta)
@@ -212,7 +213,8 @@ func sign_at(at: Vector2) -> FloatingSign:
 
 
 func _floating_groups() -> Array[Array]:
-	return [jams.shown(floor), mishaps.shown(), faults.shown(floor), signs.shown()]
+	var queues: Array[FloatingSign] = jams.shown(floor, rig.current_distance())
+	return [queues, mishaps.shown(), faults.shown(floor), signs.shown()]
 
 
 func _run_day(delta: float) -> void:
@@ -323,8 +325,8 @@ func _first_view(way: FirstWay) -> Rect2:
 ## The player bought land.
 func refresh_land() -> void:
 	ground.refresh_land()
-	marks.refresh(_is_own)
-	_light.light_land(_is_own)
+	marks.refresh(Land.holds.bind(airport))
+	_light.light_land(Land.holds.bind(airport))
 	for layer: ViewLayer in _layers:
 		layer.refresh_land()
 	var land: Array[Rect2] = Land.owned(airport)
@@ -333,14 +335,12 @@ func refresh_land() -> void:
 		decor.furnish(true)
 
 
-func _is_own(field: Vector2) -> bool:
-	for area: Rect2 in Land.owned(airport):
-		if area.has_point(field):
-			return true
-	return false
-
-
 func rebuild() -> void:
+	_rebuild_hall()
+	ViewLayer.rebuild_all(_layers)
+
+
+func _rebuild_hall() -> void:
 	machine.rebuild(airport.sim)
 	ground.refresh_deck()
 	decor.refresh()
@@ -349,8 +349,6 @@ func rebuild() -> void:
 	keepers.rebuild(airport.sim)
 	_take_snapshot()
 	_show_bags()
-	for layer: ViewLayer in _layers:
-		layer.rebuild()
 
 
 func shown_bags() -> int:
@@ -373,10 +371,6 @@ func _show_bags() -> void:
 	keepers.refresh(airport.sim)
 
 
-func _is_foggy() -> bool:
-	return Incidents.is_foggy(airport)
-
-
 func _on_event(event: Dictionary) -> void:
 	for layer: ViewLayer in _layers:
 		layer.handle(event)
@@ -386,12 +380,11 @@ func _on_event(event: Dictionary) -> void:
 			for flight: Dictionary in airport.sim.flights():
 				if flight["id"] == event["flight"] and Fields.whole(flight, "lost") == 0:
 					joy.wave_off(Fields.whole(event, "stand"), Fields.whole(flight, "id"))
-		"day_started":
-			mishaps.clear()
-			errands.add(rebuild)
-		"day_ended":
-			errands.add(rebuild)
-			errands.add(decor.furnish.bind(true))
+		"day_started", "day_ended":
+			errands.add(_rebuild_hall)
+			errands.add(ViewLayer.rebuild_all.bind(_layers))
+			if event["type"] == "day_ended":
+				errands.add(decor.furnish.bind(true))
 
 
 func _on_setting_changed(key: StringName) -> void:

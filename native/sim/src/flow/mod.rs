@@ -41,7 +41,7 @@ pub struct Flow<'a> {
     /// Energy used, in units of one tick.
     pub energy: &'a mut u64,
     pub heat: &'a mut Heat,
-    /// The line with the broken motor, or [`NO_LINE`](crate::line::NO_LINE).
+    /// Lines with a broken motor, and where that is.
     pub stopped: Vec<(LineId, Cell)>,
     pub wishes: &'a mut Wishes,
 }
@@ -59,9 +59,15 @@ enum Verdict {
 
 impl Flow<'_> {
     pub fn step(&mut self) {
+        // Asked once and not for each of some thousand lines: nearly always every motor runs.
+        let is_whole = self.stopped.is_empty();
         for index in 0..self.network.order.len() {
             let id = self.network.order[index];
-            self.step_line(id);
+            if is_whole || self.stopped.iter().all(|(line, _)| *line != id) {
+                self.step_line(id);
+            } else {
+                self.halt_line(id);
+            }
         }
         if self.clock.is_multiple_of(TRAY_TICKS) {
             for index in 0..self.network.rings.len() {
@@ -74,14 +80,16 @@ impl Flow<'_> {
         self.step_keepers();
     }
 
+    fn halt_line(&mut self, id: LineId) {
+        let line = self.network.line_mut(id);
+        line.stepped = self.clock;
+        line.halt();
+        line.watch();
+    }
+
     fn step_line(&mut self, id: LineId) {
         let line = self.network.line_mut(id);
         line.stepped = self.clock;
-        if self.stopped.iter().any(|(line, _)| *line == id) {
-            line.halt();
-            line.watch();
-            return;
-        }
         let pace = line.pace();
         let Some(head) = line.head() else {
             line.advance(pace, 0);

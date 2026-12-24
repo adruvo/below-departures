@@ -3,6 +3,7 @@ extends RefCounted
 ## Places models of the building, single or many at once.
 
 const LIVERY: StringName = &"livery"
+const PLAIN: Color = Color(0.75, 0.75, 0.75)
 ## Where an instance of a MultiMesh is while nobody shall see it.
 const HIDDEN: Transform3D = Transform3D(
 	Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3(0.0, -50.0, 0.0)
@@ -25,8 +26,11 @@ static func paint(node: MeshInstance3D, color: Color) -> void:
 	node.set_instance_shader_parameter(LIVERY, color)
 
 
-## Many of the same model. The transforms may be changed later through the multimesh.
-static func many(parent: Node3D, model: String, places: Array[Transform3D]) -> MultiMesh:
+## Many of the same model. The transforms may be changed later through the multimesh. What a model
+## leaves to the airport is painted in `color`.
+static func many(
+	parent: Node3D, model: String, places: Array[Transform3D], color: Color = PLAIN
+) -> MultiMesh:
 	var multimesh: MultiMesh = MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	multimesh.mesh = ModelLibrary.building(model)
@@ -36,6 +40,8 @@ static func many(parent: Node3D, model: String, places: Array[Transform3D]) -> M
 	var node: MultiMeshInstance3D = MultiMeshInstance3D.new()
 	node.multimesh = multimesh
 	node.material_override = Materials.prop()
+	if color != PLAIN:
+		node.set_instance_shader_parameter(LIVERY, color)
 	parent.add_child(node)
 	return multimesh
 
@@ -72,7 +78,8 @@ static func scatter(parent: Node3D, sorted: Dictionary[String, Array]) -> void:
 ## The ground under a model at a place, seen from above, without its rim.
 static func footprint(model: String, place: Transform3D) -> Rect2:
 	var box: AABB = place * ModelLibrary.building(model).get_aabb()
-	return Rect2(box.position.x, box.position.z, box.size.x, box.size.z).grow(-RIM)
+	var rim: float = minf(RIM, minf(box.size.x, box.size.z) * 0.25)
+	return Rect2(box.position.x, box.position.z, box.size.x, box.size.z).grow(-rim)
 
 
 static func turned(at: Vector3, degrees: float, size: float = 1.0) -> Transform3D:

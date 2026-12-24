@@ -166,7 +166,7 @@ content, so a board touches only the rows that did.
 Orders are built in `src/airport/orders.gd` and nowhere else. Each gives a `Refusal` (`&""` when it is fine) and has a twin that only
 asks: `can_...`. Those of today: `build(edit)`, `configure(cell, rule)`, `move_flight(flight, gate)`, `sign_contract(contract)`,
 `unlock(group)`, `buy_land(parcel)`, `build_work(work)`, `paint(livery)`, `pack(gift)`, `take(gift)`, `ask_for_help()`, `stay_open()`, `open_day()`,
-`undo()`, `redo()`. New with incidents: `decide(incident, choice)`, for a telephone call, a wish and a page of a story as well. Which of them exist
+`undo()`, `redo()`. New with incidents: `decide(incident, choice, target)`, for a telephone call, a person on shift and a page of a story. Which of them exist
 in a mode is asked of the ruleset (`not_here`), a screen hides the button when `ScenarioNow` says so and decides nothing itself.
 
 ## Scenarios
@@ -361,15 +361,19 @@ with the update.
   stands, and where there is a roof.
 - `CourtView` is the yard some halls go around (`court` in the content of the airport: fields that are never
   for sale). It has a ground of its own one step lower, things that stand there from the first day
-  (`court_things` in the look), guests who stroll, and room for the landmarks. `LandForSaleView` fences the
+  (`court_things` in the look), guests who stroll, and room for the landmarks. A thing with `until` fills the
+  plot of a landmark and goes when that one is built, like everything else on its ground. `court.gdshader` lays paths and
+  small squares (`ways`, `plazas`) on the ground of the country (`land.gdshaderinc`). `LandForSaleView` fences the
   land that can still be bought, writes its price on it and stacks leftovers along its rim.
+- `HallWalls` builds the walls in the north and west with their lamps.
 - `SolidsView` puts pillars and the blocks of ground that were never dug away. A block gets the walls of
   the airport on every side that is seen.
 - `ConcourseView` is for an airport whose people check in along the south edge: `concourse` in the look says
   how deep the hall and the road before it are, and what stands there for every pier (`things`) or only once.
-- `TerminalView` furnishes the departures hall upstairs with `hall` of the look, or with benches and plants.
-  `hall` in the group `light` gives it lamps at night. People walk around all of it (`Strollers`, a grid
-  with A*), `CrowdView` draws them.
+- `TerminalView` furnishes the departures hall upstairs with `hall` of the look, or lets `HallLayout` put rows of
+  seats, a cafe and plants wherever no line is. `hall` in the group `light` gives it lamps at night. It tells the
+  stage which ground is taken and where one can sit (`Seats`, from `content/seats.json`: every piece of furniture
+  with its height and its places).
 - `OutskirtsView` lays the country around the block to the edge of the picture: `surround` in the look has
   its colors, farms, ripples, fog or a shore, `outskirts` what grows there. Without them it is the
   land of the airport.
@@ -377,6 +381,28 @@ with the update.
   those people queue. `pools`, `growth` and a `runway` belong to the land, `spin` and `up` to scenery.
 - `SceneryView` places single things of a look (`model`, `from`, `at`, `turn`, `size`, `up`, `paint`, `spin`)
   and turns what spins. `ApronView` has one for the scenery, `WorksView` one for every landmark.
+- `RampView` (`src/game/view/ramp`) is everything that moves on the apron, and all of it follows from the clock
+  of the airport: at any speed, after a jump and in a loaded game it is where it belongs. In the morning, and again
+  when fog or a changed gate moves a flight, it makes a plan for the whole day:
+  - `TaxiPlan` gives every flight a `PlaneCourse` (lands, turns in, stands, is pushed back, takes off) so that
+    no two planes meet on the one taxiway. A plane comes earlier rather than late; only gates with less than
+    24 seconds between two flights see their next plane after they opened.
+  - `RampTimetable` then books a `RampTrip` for every vehicle in the `RoadBook`: who has which piece of the road
+    in which half second. Planes book first, then the tractors that push them, fuel and food, at last the rounds
+    of trains and buses. Nobody ever brakes for anybody, so nothing can jam or touch. A flight for which
+    the road has no room goes without. A thread makes the table, up to four seconds at Meridian; the picture
+    goes on meanwhile and only a jump of the clock waits for it.
+  - `Boarding` moves the people of a flight as one line with one number: as many are on board as bags are.
+    `ramp_people.gdshader` puts each of them on the way and moves the legs (`walk.gdshaderinc`): a foot on the
+    ground goes back exactly as fast as its owner goes forward.
+  - `RampPlaces` says where everything belongs on a stand, `StandsView` puts it there, `TrafficView` and
+    `LoaderRides` fill the MultiMeshes of vehicles and bags.
+  - `StandLife` is the corner beside every gate and the two who work there. `nook_of` gives each stand one of six
+    corners, never the same as its neighbor. The loadmaster is a `Figure`: he goes to the loader before a plane
+    comes, waves when it leaves with every bag, and goes back to his coffee.
+- `FindsView` holds the small things to find, each a `ViewLayer` of its own in `src/game/view/finds`, listed as `finds`
+  in the look. Two kinds belong to others: `companion` to `Companions` of the `CrowdView`, `returned` to `RampView`. The goose books the
+  road in the `RoadBook` like a vehicle, so nothing has to brake for her.
 - `WorksView` shows what `SimWorld.has_work` says was bought. `works` in the look has a list of things for
   every id, in the format of the scenery, with two more keys: `glow` hangs a lamp over the thing for the
   night, `instead_of` names the work whose place it takes (the stages of the dome). A new one rises out of
@@ -409,13 +435,20 @@ with the update.
 - `Materials`, `ModelLibrary` and `Prop` are the only places that load models and shaders.
 - `DayLight` owns sun, sky and the quality levels. The shadows of the sun have two splits and reach twice
   as far as the camera is away, because it always looks down from a distance. From more than 200 fields
-  away reflections and contact shadows are off: they would be smaller than a pixel or two.
+  away contact shadows are off: they would be smaller than a pixel or two.
 - `LampView` hangs lamps with light cones over the pit, without wires, which looked like scratches.
   The pools of light are weak enough at night that a bag under a lamp keeps its color. Their light is no light of the engine: the lamps
   hang on a grid, so `pit_light.gdshaderinc` works out what the next one does to a surface. That is
   cheaper and has no limit on their number.
-- People are `Walker` figures in a MultiMesh: `CrowdView` in the terminal, `CrewView` in the hall.
-  They mean nothing to the rules.
+- People (`src/game/view/people`) mean nothing to the rules, and nobody moves them frame by frame. A `Figure` stands
+  or goes straight from one spot to another; when it set out, how far it goes and what it does are four numbers of its
+  instance, and `people.gdshaderinc` does the walking, sitting, reading and sweeping by the clock of the crowd.
+  `Figures` owns the MultiMeshes and calls whoever arrives (`Wakes`), so a frame costs script only when somebody sets
+  out: 0.04 ms in the middle and 0.06 on average at Meridian, how many stand there does not matter.
+  - `DeskLine` is the line in front of one desk, from the door to the stairs behind the desks. `HallPeople` are those
+    who are early: seats, groups, somebody with a dog. `CrewView` walks around the machine.
+  - `FloorBook` knows who is on which field in which quarter of a second. Nobody sets out on a way that crosses
+    somebody else's, so no two people are ever in one place. Fields where somebody rests are walls to the others.
 - `TroubleView` shows where the trouble of the day is: sign at the gate, smoke, pickets. Fog belongs to
   `DayLight` and `WeatherView`, the football team to `CrowdView`. All of them ask `Incidents` and
   decide nothing. `TroubleText` has the words for the board.
@@ -521,6 +554,6 @@ folder.
 Everything in `assets/models` comes from `art/blender`, run by Blender without a window. Shared: `kit`
 (mesh, materials, export), `forms` (rounded shapes, `calm`), `shapes`, `craft`. Machines: `belting`,
 `machines`, `gates`, `tower`, `express`, `harbour_lift`, `ducts`; bags: `bags`. Airports, one file each:
-`airport` (Puddleton), `alpine`, `costa`, `harbour`, `fogmoor`, `dune`, `aurora`, `meridian`, with `yard` for
+`ramp` (vehicles and gear on every apron), `airport` (Puddleton), `alpine`, `costa`, `harbour`, `fogmoor`, `dune`, `aurora`, `meridian`, with `yard` for
 the furniture of all halls and `lighthouse` for the coasts. What only stands around has files of its own:
-`aurora_hall` (pit) and `aurora_front` (departures hall), `meridian_hall` and `meridian_south` (concourse, taxis).
+`people` (what they carry and use, children, a dog), `yards` (Dune Gate and Aurora), `finds` (small things to find), `aurora_hall` (pit) and `aurora_front` (departures hall), `meridian_hall` and `meridian_south` (concourse, taxis).

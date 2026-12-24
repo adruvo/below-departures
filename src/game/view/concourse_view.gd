@@ -36,6 +36,8 @@ func set_up(stage: ViewStage) -> void:
 		for place: Transform3D in things[model]:
 			var ground: Rect2 = Prop.footprint(model, place)
 			stage.taken_south.append(Rect2(ground.position + Vector2(0.0, position.z), ground.size))
+			var there: Transform3D = place.translated(Vector3(0.0, 0.0, position.z))
+			stage.seats_south.append_array(Seats.of(model, there))
 
 
 func _build_ground(width: float, look: AirportLook) -> void:

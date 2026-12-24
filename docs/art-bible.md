@@ -81,7 +81,9 @@ States on a bag. Every signal colour has one meaning:
 
 The flow is the brightest thing in every picture. The global `overview` runs from 0 (camera nearer than
 24 fields) to 1 (62 and more, `AirportView`). With it bags grow a little wider and higher, the lids shine
-in the color of their flight, and floor, machines and furniture keep 70% of their light.
+in the color of their flight, and floor, machines and furniture keep 60% of their light.
+What is white among them (rails, frames, lines on the floor) keeps only 60% of that: from afar white belongs to signs
+and to the tags on bags. Near by, a patch of sun makes steel brighter only up to half of a white tag (`MODEST`).
 
 Red belongs to the bag that will really miss its plane: the simulation compares the way to the gate on
 the quickest belt with the time left (`FLAG_LATE` in `native/sim/src/snapshot.rs`). Its neighbours on the same
@@ -107,7 +109,8 @@ Machines are graphite, steel, white and black, never a colour. What a machine do
 
 A jam is a place where a queue begins: at least five bags whose first has stood for four seconds,
 racks and stores excluded (`native/sim/src/jam.rs`). Its belts turn red along the edges, stronger the
-longer it stands (full after ten seconds), and a red plate with the number of bags behind it hangs
+longer it stands (full after ten seconds), and a red plate with the number of bags behind it (plates that
+would touch are one with the sum) hangs
 over the head of the queue (`jam_view.gd`).
 
 ### Build tools (src/game/build/build_view.gd, ghost_view.gd)
@@ -173,8 +176,10 @@ chequered rim, a jam has a plate with a picture.
   pram, long skis, pet crate with a goose head, sealed pouch, soaked box.
 - Machines read by their outline and by white parts on dark steel, see the table above. Hazard stripes
   mark ends and caps.
-- People (`walker.gd`, crew and crowd) are small capsule figures with hi-vis vests; they never
-  matter to the rules.
+- People are small round figures (`person()` in `art/blender/machines.py`), the crew with vests and helmets; they
+  never matter to the rules. Legs with a knee, arms, head and case are numbered (`LIMBS` in `kit.py`), and
+  `people.gdshaderinc` moves them: a foot on the ground never slides, cases roll behind, heads turn to the board now
+  and then. What somebody holds is a model of its own in the place of the hands (`art/blender/people.py`).
 - Pictograms: filled white silhouettes on a 100 x 100 grid, no strokes, rounded, one idea each
   (circle, triangle, square, diamond, star, plus, crescent, heart, drop, bolt, leaf, anchor, crown,
   umbrella, sun, fish, key, bell, cup, flag, wave, mountain, goose, snowflake).
@@ -206,6 +211,10 @@ Owned by `src/game/view/day_light.gd`; one `WorldEnvironment` built in code, no 
   be told by the light on its floor alone. With `lamps` the lamps go down by day. The light wanders with the
   sun, it fades out from 2.4 up to the eaves at 4.6, and yards in the open have none of it. At night
   nothing of this is there.
+- The light on the floor has to be the figure, not the shade between: about a third of the floor in the sun, shapes of 5
+  fields and more that stand apart. Whoever knows the airports should tell them by the light alone: bands Puddleton,
+  small pairs Alpine, stripes Costa, round windows Harbour, one wide band Fogmoor, stars Dune, long slanting panes
+  Aurora, great arches Meridian.
 - Bags are never darker than they would be in the open: they keep all of the lamps and get `bags` times the
   light, never less than 1 (`roof_light_test.gd`). `tools/bag_light.py` measures it on the bags of a picture.
   Darker floors are a means to let bags stand out, not a style: sunny airports reach it with pale stone, cool
@@ -214,10 +223,12 @@ Owned by `src/game/view/day_light.gd`; one `WorldEnvironment` built in code, no 
 - Shadow distance: twice the camera distance, in steps of 20, capped by quality at 80, 120, 160.
 - SSAO: radius 0.7, intensity 2.6, light affect 0.15; on for Medium and High while the camera is
   nearer than 200 tiles.
-- SSR: 40 steps, High only, nearer than 200 tiles.
+- No SSR. It took 0.65 ms of the card at 2560x1440 and changed the picture by one step of 255 on average, in the
+  dense hall and at night from 14 tiles away (2026-12-24). Puddles and wet ground draw their own mirror of sky and lamps.
 - Fog: exponential, density 0, used only as height fog: height 3.4 (apron level 5.0 minus 1.6),
-  height density -0.14 times the fog share, fades in and out at 0.5 per second, sky affect 1.0, light
-  colour 333d57 at night to ccd6e0 by day. Fog lies upstairs, the pit stays clear.
+  height density -0.022 times the fog share, fades in and out at 0.5 per second, sky affect 1.0, light
+  colour 333d57 at night to a8b5c2 by day. Fog lies upstairs, the pit stays clear. It takes less than a
+  tenth of the colour of a plane: the apron is what the player sees in the upper third of every picture.
 - Pit lamps (`lamp_view.gd`, `pit_light.gdshaderinc`, decision 10): not engine lights. A lamp every
   8 tiles at height 3.5 on a short cord, a light cone 3.1 wide, pool and fill strengths per airport
   (night, noon), lamps over unbought land at 12%. Fittings show at dusk and at night, and only while the
@@ -254,8 +265,10 @@ enough and fade later. Floors (`floor_pattern.gdshaderinc`, pattern 0 to 3 per a
 
 ## VFX
 
-- Fog: `DayLight.show_fog` height fog plus `WeatherView` mist puffs (9 units, dbe3eb at 34%,
-  16 s life) drifting over the apron only, on fog days.
+- Fog: a day of fog is told by the country and by the ground, never by a veil over the planes. The land
+  or the sea around the airport goes under in banks (`fog_share` in `surround.gdshader`), three thin sheets
+  creep round the wheels up to 0.8 over the concrete (`fog` in `WeatherView.DRIFTS`), and the height fog
+  of `DayLight` is only a breath. Planes, their colours and the vehicles stay clear at 62 and 95 fields.
 - Weather (`weather_view.gd`): snow (0.14 flakes, 2.6 per field, 1.25 speed) at Alpine Halt, rain
   (0.018 x 0.62 streaks, bfd6e6 at 34%, speed 15) at Old Harbour City, only over the apron; speed
   follows the game pace up to 2x and stops when paused.
@@ -343,6 +356,45 @@ What the floor asks must be read on the first evening, before anything is built.
 - **Fuse**: the gauge at the top has a groove that fills while the wires heat. When it goes, the lamps are out,
   belts stand and red lamps glow along the walls, for eight seconds; the picture itself never moves or flashes.
 
+### The apron (src/game/view/ramp, art/blender/ramp.py)
+
+- A stand is 6 fields wide and no plane is wider: wings end 2.9 from the middle. From the hall to the runway: the front
+  road, noses, stands, the road behind the tails, the taxiway. One way for all vehicles, east in front, west behind.
+- What a plane goes through, in this order: a man with two lights, blocks at the wheel and cones, stairs, those who
+  arrive, fuel at the west wing and food at the east one, those who leave, a tractor on a bar, stairs away, push back.
+  The number of people on board follows the bags on board.
+- Vehicles come from a garage in the west and go back to it. None appears or vanishes in sight.
+- People come up through a glass booth beside their gate and stand in line to the stairs, never on a road.
+- Vehicles are ivory, white or yellow with one coloured band (fuel red, food blue, power and bus green): calmer than
+  the tails, which carry the colours of the airlines.
+- Nothing stands on a road or under the wings of a rolling plane: `ramp_timetable_test.gd` checks the scenery too.
+
+- The ground (`apron.gdshader`) stays darker than planes and vehicles: by day its middle brightness, white
+  planes and all, is at most .63 on a clear day and .66 in fog (2026-12-24, Harbour .38, Meridian .54), so
+  `slab_low` and `slab_high` of a look are chosen from pictures, not from the color card. Plates of 3 fields differ in
+  age, a few were poured in halves. The road is patched asphalt with white lines and lies exactly where vehicles drive
+  (`RampRoad` gives the shader its place). Rubber on the way to every stand, yellow for planes, red for keep out.
+- Where it rains (`wet`), a few puddles lie long and flat along the slabs, dark, with the sky and the lamps in them.
+  Pale ones with a hard shore look like stains. The masts come on while the sun goes down, so dusk has warm pools of light before the night has them.
+- No stand looks like the next one: a bench with a break, a broom, tools, a chat beside boxes, goods of the place, or
+  nothing. Loaders wait at different angles, every third stand has no power unit.
+- Paper flies only for a flight that left with every bag: 26 pieces, two seconds, one gate at a time.
+- The number of a stand is painted beside its booth, 1.2 fields high, white, readable from the usual distance.
+
+### The departures halls (src/game/view/people, art/blender/people.py)
+
+- Six models of passengers, and everybody has a jacket and a case of their own out of twelve muted colours (`dress` in
+  `walk.gdshaderinc`). Never the same model twice in a row in a line. Up to two children wait on a suitcase beside a
+  grown-up in every terminal.
+- By day two of three seats are taken. People read, look at a phone, knit, sleep or drink coffee; those who stand talk
+  in twos and threes; some have a child or a dog. Now and then somebody gets up and somebody else sits down.
+- Every opening has two desks, a rope between its lines, carpets from the door to the desks and stairs down to the
+  gates behind them. Low, so that nothing hides the machine: no walls or arches at the edge of the pit.
+- A band in the color of the house runs around the floor (`hall_band` in `apron.gdshader`), the carpets are the same
+  color mixed with the floor. Cafe, ropes and rails of the stairs take it too.
+- Players come close and take pictures: hair goes into the head without a gap, in six cuts, and the grip of a case is
+  where the hand is (`CASE_ARM` in `walk.gdshaderinc`).
+
 ### Landmarks (content/looks, group `works`)
 
 What money buys because it is lovely. They stand in the departures hall upstairs, in the yard or beside the
@@ -377,8 +429,21 @@ vehicles and gear and the kerb around the hall. Bags, flights, warnings and the 
 A late airport must not be a small machine on a huge floor. The halls of Costa Mirage, Fogmoor, Dune Gate and
 Aurora North go around a yard in the open: a garden by the sea, a moor, an oasis, a snow field. It is there
 from the first day, half empty, and its landmarks come one after the other, so late money is seen from the
-play camera. The yard is one step lower, has the ground of its landscape and no lamps of the hall, and
+play camera. Until then its plot is used: a dig, a camp fire with camels and beds of young palms at Dune Gate, a snow
+fort, an igloo and a hole for fishing at Aurora. Paths lead along it, stalls and an ice rink stay for good.
+The yard is one step lower, has the ground of its landscape and no lamps of the hall, and
 nothing in it looks like a part. Meridian has no yard: it is the one hall that fills up with machine.
+
+### Small things to find
+
+Two for each airport (`finds` in the look), silent, never over a bag, no points. A goose leads her young over the
+apron of Puddleton at noon and every vehicle waits; a duckling follows a guest. A husky in a crate at Alpine looks at
+the pointer, and snow slides from the wings at push back. A guest of Costa wears a flamingo ring every seventh day, and
+the bar has its strings of lamps. The cat of the harbour sleeps on a warm scanner, a guest rolls a cello. The Ministry of
+Fogmoor sends one parcel back a day, and a lamp in the fog is the marshaller. A falcon goes from mast to mast at
+Dune Gate, where the roof draws stars. Somebody pulls a sledge along the yard of Aurora, and at night its machines turn
+green. The planets of the orrery in Meridian stand where the real ones do, and the traveller has another case every
+day. Everywhere: the crew has a coffee together after two minutes without a jam.
 
 ### What is in the way
 
@@ -519,7 +584,6 @@ give the same bytes. The recordings stay out of the repository.
 | MSAA 3D | off | 2x | 4x |
 | Screen-space AA | FXAA | off | off |
 | SSAO (near 200) | off | on | on |
-| SSR (near 200) | off | off | on |
 | Glow | off | on | on |
 | Shadow maps, sun and lamps | 2048 | 4096 | 4096 |
 | Sun shadow reach cap | 80 | 120 | 160 |

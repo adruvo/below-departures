@@ -10,12 +10,19 @@ const LETTERS: float = 0.42
 const READING_DISTANCE: float = 30.0
 const LARGEST: float = 2.6
 const LOOK_SECONDS: float = 0.5
+## Plates that would touch are one. So much ground a plate covers in its own size, seen from above.
+const COVERS: Vector2 = Vector2(1.5, 1.05)
+## The distance has to change by this much before plates part or meet again.
+const STEP: float = 1.5
 
 
 class Plate:
 	extends FloatingSign
 	var words: Label3D
 	var cell: Vector2i
+	## Bags behind its own place, and whether another plate speaks for it.
+	var bags: int = 0
+	var is_part: bool = false
 
 	func _init(at: Vector2i) -> void:
 		super()
@@ -29,17 +36,21 @@ class Plate:
 var _airport: Airport
 var _plates: Dictionary[Vector2i, Plate] = {}
 var _until_look: float = 0.0
+## The distance for which the plates were put together.
+var _joined_at: float = -INF
 
 
 func set_up(airport: Airport) -> void:
 	_airport = airport
 
 
-## The plates on one floor.
-func shown(floor: int) -> Array[FloatingSign]:
+## The plates on one floor, for a camera so far away.
+func shown(floor: int, distance: float) -> Array[FloatingSign]:
+	if absf(distance - _joined_at) > STEP:
+		_join(distance)
 	var plates: Array[FloatingSign] = []
 	for plate: Plate in _plates.values():
-		if Floors.of(plate.cell) == floor:
+		if Floors.of(plate.cell) == floor and not plate.is_part:
 			plates.append(plate)
 		else:
 			plate.visible = false
@@ -59,6 +70,11 @@ func refresh() -> void:
 	var found: Dictionary[Vector2i, int] = {}
 	for index: int in range(0, jams.size(), 3):
 		found[Vector2i(jams[index], jams[index + 1])] = jams[index + 2]
+	show_queues(found)
+
+
+## A plate for every one of these places, with so many bags behind it.
+func show_queues(found: Dictionary[Vector2i, int]) -> void:
 	for cell: Vector2i in _plates.keys():
 		if not found.has(cell):
 			_plates[cell].queue_free()
@@ -66,7 +82,42 @@ func refresh() -> void:
 	for cell: Vector2i in found:
 		if not _plates.has(cell):
 			_plates[cell] = _new_plate(cell)
-		_plates[cell].words.text = str(found[cell])
+		_plates[cell].bags = found[cell]
+	_joined_at = -INF
+
+
+## The one with the most bags speaks for all that it would touch, and says how many there are.
+func _join(distance: float) -> void:
+	_joined_at = distance
+	var plates: Array[Plate] = _plates.values()
+	plates.sort_custom(_is_before)
+	var heads: Array[Plate] = []
+	var sums: PackedInt32Array = PackedInt32Array()
+	for plate: Plate in plates:
+		var room: Vector2 = COVERS * plate.size_at(distance)
+		var head: int = heads.find_custom(
+			func(other: Plate) -> bool:
+				var away: Vector2i = (other.cell - plate.cell).abs()
+				return (
+					Floors.of(other.cell) == Floors.of(plate.cell)
+					and away.x < room.x
+					and away.y < room.y
+				)
+		)
+		plate.is_part = head >= 0
+		if head >= 0:
+			sums[head] += plate.bags
+		else:
+			heads.append(plate)
+			sums.append(plate.bags)
+	for index: int in heads.size():
+		var words: String = str(sums[index])
+		if heads[index].words.text != words:
+			heads[index].words.text = words
+
+
+static func _is_before(one: Plate, other: Plate) -> bool:
+	return one.bags > other.bags or (one.bags == other.bags and one.cell < other.cell)
 
 
 func shown_count() -> int:

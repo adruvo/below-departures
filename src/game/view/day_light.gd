@@ -13,8 +13,9 @@ const SUNSET: float = 20.3
 const HIGHEST: float = 58.0
 ## Fog lies upstairs, the machine below stays clear. How much
 ## denser it gets per unit of height, and how fast it comes.
-const FOG_DENSITY: float = -0.14
+const FOG_DENSITY: float = -0.022
 const FOG_SPEED: float = 0.5
+const MAST_ENERGY: float = 9.0
 ## How fast the lamps go out and on again.
 const POWER_SPEED: float = 1.6
 ## What is left of the sun meanwhile, and of all the light there is.
@@ -50,7 +51,7 @@ const SUN_SHADOWS: PackedInt32Array = [2048, 4096, 4096]
 const LAMP_SHADOWS: PackedInt32Array = [2048, 4096, 4096]
 ## How many of the pixels of the screen the world is drawn with. Text always has all of them.
 const PIXELS: PackedFloat32Array = [0.75, 1.0, 1.0]
-## From farther away reflections and the dark of corners are smaller than the eye can see.
+## From farther away the dark of corners is smaller than the eye can see.
 const FINE_REACH: float = 200.0
 
 ## 1 at noon, 0 at night.
@@ -147,7 +148,8 @@ func set_up(airport: Airport, look: AirportLook) -> void:
 		var spot: SpotLight3D = SpotLight3D.new()
 		spot.light_color = look.color_or("mast", "light", MAST)
 		spot.spot_range = 17.0
-		spot.spot_angle = 44.0
+		spot.spot_angle = 40.0
+		spot.spot_angle_attenuation = 1.6
 		spot.position = Vector3(stand.x + 3.6, LEVEL + 7.5, -1.0)
 		add_child(spot)
 		spot.look_at(Vector3(stand.x + 0.5, LEVEL, -7.0))
@@ -200,7 +202,6 @@ func follow(distance: float) -> void:
 	_sun.directional_shadow_max_distance = minf(reach, SHADOW_MOST[quality])
 	var is_near: bool = distance < FINE_REACH
 	_environment.ssao_enabled = is_near and quality != SettingsData.Quality.LOW
-	_environment.ssr_enabled = is_near and quality == SettingsData.Quality.HIGH
 	_pit.follow(distance)
 
 
@@ -232,6 +233,8 @@ func show_power(is_on: bool, delta: float) -> void:
 func _apply_fog() -> void:
 	_environment.fog_enabled = _fog > 0.0
 	_environment.fog_height_density = FOG_DENSITY * _fog
+	var event: float = clampf((_fog - _haze) / (1.0 - _haze), 0.0, 1.0)
+	RenderingServer.global_shader_parameter_set(&"fog_share", event)
 	_hour = -1.0
 
 
@@ -256,10 +259,10 @@ func show_hour(hour: float) -> void:
 	_sun.light_color = MOON.lerp(sunlight, day)
 	_sun.light_energy = (
 		lerpf(0.2, _look.number("strength", "light", 1.5), day)
-		* (1.0 - 0.45 * maxf(_fog - _haze, 0.0))
+		* (1.0 - 0.45 * clampf((_fog - _haze) / (1.0 - _haze), 0.0, 1.0))
 		* lerpf(DARK_SUN, 1.0, _power)
 	)
-	var mist: Color = Color(0.2, 0.24, 0.34).lerp(Color(0.8, 0.84, 0.88), day)
+	var mist: Color = Color(0.2, 0.24, 0.34).lerp(Color(0.66, 0.71, 0.76), day)
 	# Where fog is at home, the low sun shines through it.
 	_environment.fog_light_color = mist.lerp(
 		_look.color("low", "light"), dusk * minf(_haze * 3.0, 0.7)
@@ -272,9 +275,11 @@ func show_hour(hour: float) -> void:
 	_pit.show_day(day, _power)
 	if _aurora != null:
 		_aurora.show_day(day)
+	# The masts come on while the sun is still going down, so dusk has pools of light too.
+	var masts: float = maxf(1.0 - day, smoothstep(0.3, 0.8, dusk))
 	for spot: SpotLight3D in _apron_lamps:
-		spot.light_energy = lerpf(9.0, 0.0, day)
-		spot.visible = day < 0.98
+		spot.light_energy = MAST_ENERGY * masts
+		spot.visible = masts > 0.02
 	for index: int in _room_lamps.size():
 		var lamp: OmniLight3D = _room_lamps[index]
 		lamp.light_energy = lerpf(_room_light * _room_lamp_shares[index], 0.0, day)
@@ -291,7 +296,6 @@ func _apply_quality() -> void:
 	_environment.ssao_radius = 0.7
 	_environment.ssao_intensity = 2.6
 	_environment.ssao_light_affect = 0.15
-	_environment.ssr_max_steps = 40
 	var samples: PackedInt32Array = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X]
 	var screen: Viewport = get_viewport()
 	screen.msaa_3d = samples[quality] as Viewport.MSAA
