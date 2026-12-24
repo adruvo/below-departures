@@ -1,0 +1,122 @@
+//! What wishes ask of a machine, measured: how many plans of the bot reach the target and miss the wish, and
+//! which machines fulfil it.
+//!
+//! ```text
+//! cargo run --release -p prover --example wishes -- plans [EVENING|AIRPORT]
+//! cargo run --release -p prover --example wishes -- machines [EVENING|AIRPORT] [draw]
+//! cargo run --release -p prover --example wishes -- seconds=20,25,30 A4
+//! ```
+//! The third tries other numbers for a wish.
+
+use std::collections::BTreeMap;
+use std::path::Path;
+use std::sync::Mutex;
+
+use prover::picture;
+use prover::wished::{Case, Company, Trial};
+use serde_json::Value;
+use sim::content::Content;
+
+const THREADS: usize = 4;
+const SEEDS: u64 = 6;
+const ENOUGH: usize = 2;
+const FEW: usize = 2;
+
+fn main() {
+    let words: Vec<String> = std::env::args().skip(1).collect();
+    let mode = words.first().map_or("plans", String::as_str);
+    let only = words.get(1).map_or("", String::as_str);
+    let draws = words.iter().any(|word| word == "draw");
+    let file = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/wishes/cases.json");
+    let text = std::fs::read_to_string(file).expect("the cases exist");
+    let mut cases = Case::read(&text, content).expect("the cases are valid");
+    cases.retain(|case| case.evening == only || case.airport.starts_with(only));
+    let next = Mutex::new(cases.into_iter());
+    std::thread::scope(|scope| {
+        for _ in 0..THREADS {
+            scope.spawn(|| {
+                while let Some(case) = next.lock().ok().and_then(|mut cases| cases.next()) {
+                    match mode.split_once('=') {
+                        Some((key, values)) => {
+                            values.split(',').for_each(|value| other_number(&case, key, value));
+                        }
+                        None if mode == "machines" => machines(&case, draws),
+                        None => println!("{}", plans(&case)),
+                    }
+                }
+            });
+        }
+    });
+}
+
+fn title(case: &Case) -> String {
+    let wish = format!("{:?}", case.wish);
+    format!("{:3} {:15} {:12}", case.evening, case.contract, wish.split(' ').next().unwrap_or(""))
+}
+
+/// How many plans on target miss the wish, how far the kinds of machines came, and why it broke.
+fn plans(case: &Case) -> String {
+    let (mut met, mut missed) = (0, 0);
+    let mut kept: BTreeMap<String, Vec<u32>> = BTreeMap::new();
+    let mut slips: BTreeMap<String, u32> = BTreeMap::new();
+    for seed in 1..=SEEDS {
+        let evening = match case.evening(content(&case.airport), Company::All, seed) {
+            Ok(evening) => evening,
+            Err(why) => return format!("{} {why}", title(case)),
+        };
+        let trials = evening.reference().into_iter().filter(|(_, _, trial)| trial.met);
+        for (idea, _, trial) in trials {
+            met += 1;
+            missed += u32::from(!trial.is_kept());
+            kept.entry(format!("{idea:?}")).or_default().push(trial.wish.kept);
+            let slip = trial.wish.first.map(|first| format!("{:?}", first.slip));
+            *slips.entry(slip.unwrap_or_else(|| "kept".into())).or_default() += 1;
+        }
+    }
+    kept.values_mut().for_each(|kept| kept.sort_unstable());
+    let share = missed * 100 / met.max(1);
+    format!("{} missed by {missed} of {met}, {share}% {slips:?} {kept:?}", title(case))
+}
+
+fn machines(case: &Case, draws: bool) {
+    let mut names: Vec<&str> = Vec::new();
+    let companies = [Company::All, Company::Tonight, Company::Nobody];
+    for (company, seed) in companies.into_iter().flat_map(|one| [(one, 1), (one, 2), (one, 3)]) {
+        if names.len() >= FEW {
+            break;
+        }
+        let evening = match case.evening(content(&case.airport), company, seed) {
+            Ok(evening) => evening,
+            Err(why) => return println!("{} {why}", title(case)),
+        };
+        for found in evening.machines(ENOUGH) {
+            let Trial { others: (met, of), wish, .. } = found.trial;
+            if names.contains(&found.name) {
+                continue;
+            }
+            names.push(found.name);
+            let (kept, all, parts) = (wish.kept, wish.of, found.place.len());
+            let what = format!("{kept}/{all}, {parts} parts, others {met}/{of}");
+            println!("{} {company:?}: {} ({what})", title(case), found.name);
+            if draws {
+                println!("{}", picture::draw(&evening.world, &found.place));
+            }
+        }
+    }
+    println!("{} {} machines", title(case), names.len());
+}
+
+fn other_number(case: &Case, key: &str, value: &str) {
+    let mut wish = serde_json::to_value(&case.wish).expect("a wish is plain data");
+    wish[key] = serde_json::from_str::<Value>(value).expect("a number");
+    match serde_json::from_value(wish) {
+        Ok(wish) => println!("{key}={value} {}", plans(&Case { wish, ..case.clone() })),
+        Err(why) => println!("{} {why}", title(case)),
+    }
+}
+
+fn content(airport: &str) -> Content {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+    let read = |path: &str| std::fs::read_to_string(root.join(path)).expect("content files exist");
+    Content::read(airport, read).expect("content is valid")
+}

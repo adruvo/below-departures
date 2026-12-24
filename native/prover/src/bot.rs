@@ -224,11 +224,11 @@ fn prepare_for(world: &mut World, offer: Option<String>, mind: Mind) -> Vec<Stri
     build_best(world, mind)
 }
 
-pub(crate) fn spend_stamps(world: &mut World) {
+fn spend_stamps(world: &mut World) {
     while world.books.stamps > 0 {
         let choices = world.books.choices(&world.content, world.seed);
         let rank = |group: &usize| {
-            let parts = &world.content.airport.unlocks[*group];
+            let parts = &world.content.airport.unlocks[*group].parts;
             FAVOURITES.iter().position(|part| parts.contains(part)).unwrap_or(FAVOURITES.len())
         };
         let Some(group) = choices.into_iter().min_by_key(rank) else { break };

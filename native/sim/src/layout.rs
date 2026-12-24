@@ -225,6 +225,10 @@ impl Layout {
         self.part_at(cell).map(|part| part.spec.kind)
     }
 
+    pub fn part_count(&self) -> usize {
+        self.iter().count()
+    }
+
     pub fn iter(&self) -> impl Iterator<Item = (PartId, &Part)> {
         self.parts
             .iter()

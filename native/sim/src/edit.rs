@@ -3,7 +3,6 @@
 
 use std::collections::BTreeSet;
 
-use crate::campaign::Mode;
 use crate::command::{Command, CommandError};
 use crate::gates::Berth;
 use crate::grid::Cell;
@@ -54,25 +53,9 @@ impl World {
             if !self.is_valid_config(spec, &spec.config) {
                 return Err(CommandError::WrongConfig);
             }
-            if !spec.is_on_its_floor() {
-                return Err(CommandError::NoGround);
-            }
-            for cell in spec.cells() {
-                if self.layout.is_tunnel(cell) {
-                    return Err(CommandError::Tunnel);
-                }
-                if self.layout.is_solid(cell) {
-                    return Err(CommandError::Pillar);
-                }
-                if !self.layout.is_usable(cell) {
-                    return Err(CommandError::NoGround);
-                }
-                if spec.kind.is_tall() && self.layout.is_low(cell) {
-                    return Err(CommandError::TooLow);
-                }
-                if !taken.insert(cell) {
-                    return Err(CommandError::Overlap);
-                }
+            self.check_ground(spec)?;
+            if !spec.cells().all(|cell| taken.insert(cell)) {
+                return Err(CommandError::Overlap);
             }
             if spec.kind.is_station() && !has_partner(spec, place) {
                 return Err(CommandError::NoPartner);
@@ -100,9 +83,7 @@ impl World {
             new.push(spec.clone());
         }
         self.check_supply(&gone, &new)?;
-        // In the schedule of the day the till decides who is ahead, so nobody sells the machine
-        // when the last bag is through.
-        let is_sold = self.time == Time::Night || !matches!(self.books.mode, Mode::Daily { .. });
+        let is_sold = self.time == Time::Night || self.content.play.rules.sells_by_day;
         let old: Vec<PartKind> =
             gone.iter().map(|id| self.layout.part(*id).spec.kind).filter(|_| is_sold).collect();
         let kinds: BTreeSet<PartKind> =
@@ -115,6 +96,28 @@ impl World {
         });
         let cost = cost.sum();
         Ok(EditPlan { gone: gone.into_iter().collect(), new, cost })
+    }
+
+    /// Whether the floor below a part can carry it, whatever stands there now.
+    pub(crate) fn check_ground(&self, spec: &PartSpec) -> Result<(), CommandError> {
+        if !spec.is_on_its_floor() {
+            return Err(CommandError::NoGround);
+        }
+        for cell in spec.cells() {
+            if self.layout.is_tunnel(cell) {
+                return Err(CommandError::Tunnel);
+            }
+            if self.layout.is_solid(cell) {
+                return Err(CommandError::Pillar);
+            }
+            if !self.layout.is_usable(cell) {
+                return Err(CommandError::NoGround);
+            }
+            if spec.kind.is_tall() && self.layout.is_low(cell) {
+                return Err(CommandError::TooLow);
+            }
+        }
+        Ok(())
     }
 
     /// The other station of a cart.

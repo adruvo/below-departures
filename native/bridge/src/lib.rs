@@ -1,6 +1,7 @@
 //! The Godot side of the simulation. Every method translates its arguments, calls `sim` and
 //! translates the result. A rule that turns up in here is in the wrong crate.
 
+mod board;
 mod building;
 mod convert;
 mod drawing;
@@ -16,8 +17,8 @@ use godot::prelude::*;
 use sim::Command;
 use sim::bag::BagKind;
 use sim::campaign::Books;
+use sim::command::OrderKind;
 use sim::content::Content;
-use sim::flight::Phase;
 use sim::models::Group;
 use sim::part::{PartId, PartKind, PartSpec};
 use sim::rates::{self, PartUse};
@@ -45,27 +46,6 @@ struct SimWorld {
 }
 
 #[derive(serde::Serialize)]
-struct FlightView {
-    id: u8,
-    stand: u8,
-    /// Opening its bags come from.
-    hall: u8,
-    /// Whether the gate is on the board. Else `stand` is only what the player planned.
-    is_known: bool,
-    /// Gates it may leave from while nobody knows which one it will be.
-    maybe: Vec<u8>,
-    /// Its bags come from planes that have just landed.
-    is_transfer: bool,
-    phase: Phase,
-    open: u32,
-    close: u32,
-    planned: u32,
-    checked_in: u32,
-    loaded: u32,
-    lost: u32,
-}
-
-#[derive(serde::Serialize)]
 struct PartView {
     id: PartId,
     #[serde(flatten)]
@@ -80,10 +60,6 @@ struct PartView {
 impl SimWorld {
     fn world(&self) -> &World {
         self.world.as_ref().expect("call begin or resume first")
-    }
-
-    fn is_transfer(&self, source: u8) -> bool {
-        self.world().content.airport.sources[usize::from(source)].hatch
     }
 
     fn world_mut(&mut self) -> &mut World {
@@ -112,24 +88,35 @@ impl SimWorld {
 
     // Start, save, load
 
-    /// Takes the texts of the content files. Returns what is wrong with them, or "".
+    /// Reads everything about an airport. `text` is asked for one file of `content/` after the other.
+    /// Returns what is wrong with them, or "".
     #[func]
-    fn read_content(
-        &mut self,
-        parts: GString,
-        bags: GString,
-        airlines: GString,
-        airport: GString,
-    ) -> GString {
-        let [parts, bags, airlines, airport] =
-            [parts, bags, airlines, airport].map(|text| text.to_string());
-        match Content::parse(&parts, &bags, &airlines, &airport) {
+    fn read_content(&mut self, airport: GString, text: Callable) -> GString {
+        let text = |path: &str| {
+            let text = text.call(&[GString::from(path).to_variant()]);
+            text.try_to::<GString>().unwrap_or_default().to_string()
+        };
+        match Content::read(&airport.to_string(), text) {
             Ok(content) => {
                 self.content = Some(Arc::new(content));
                 GString::new()
             }
             Err(problem) => GString::from(problem.as_str()),
         }
+    }
+
+    /// The airport as the rules know it: the content file with numbers for names, see
+    /// `sim::content::Names`. After `deal` or `visit` as it is played then.
+    #[func]
+    fn map(&self) -> VarDictionary {
+        to_dictionary(&self.content.as_ref().expect("call read_content first").airport)
+    }
+
+    /// What came back when a save was opened that was made with other content: `parts`, `money`,
+    /// `stamps`, `day_again`. Empty when nothing had to be settled.
+    #[func]
+    fn settled(&self) -> VarDictionary {
+        self.world().settled.as_ref().map(to_dictionary).unwrap_or_default()
     }
 
     #[func]
@@ -173,6 +160,14 @@ impl SimWorld {
             },
             Err(problem) => GString::from(problem.as_str()),
         }
+    }
+
+    /// Whether there is such an order at all in the way this airport is played, by its word in `do`.
+    #[func]
+    fn has_order(&self, word: GString) -> bool {
+        let content = self.content.as_ref().expect("call read_content first");
+        let order = from_variant::<OrderKind>(&word.to_variant());
+        order.is_ok_and(|order| content.play.rules.orders.contains(&order))
     }
 
     /// Like `apply`, but only looks whether it would work.
@@ -260,50 +255,6 @@ impl SimWorld {
         choices.into_iter().map(|group| group as i32).collect()
     }
 
-    /// Flights of the day, sorted by the time their chutes open.
-    #[func]
-    fn flights(&self) -> Array<Variant> {
-        let flights = &self.world().flights;
-        let mut views: Vec<FlightView> = flights
-            .active()
-            .map(|(id, flight)| FlightView {
-                id,
-                stand: flight.stand,
-                hall: flight.source,
-                is_known: flights.known_gate(id).is_some(),
-                maybe: self.world().maybe_gates(id),
-                is_transfer: self.is_transfer(flight.source),
-                phase: flights.phase(id),
-                open: flight.open,
-                close: flight.close,
-                planned: flight.arrivals.len() as u32,
-                checked_in: flight.next as u32,
-                loaded: flight.loaded,
-                lost: flight.lost,
-            })
-            .collect();
-        views.sort_by_key(|view| (view.close, view.id));
-        views.iter().map(to_variant).collect()
-    }
-
-    /// What the board announces for the day, empty on a quiet one: see `sim::trouble::Trouble`.
-    #[func]
-    fn trouble(&self) -> VarDictionary {
-        self.world().trouble.as_ref().map(to_dictionary).unwrap_or_default()
-    }
-
-    /// Whether the trouble of today is behind us, see `World::is_trouble_over`.
-    #[func]
-    fn is_trouble_over(&self) -> bool {
-        self.world().is_trouble_over()
-    }
-
-    /// The belt whose motor smokes or stands still, empty when all are fine.
-    #[func]
-    fn failing(&self) -> VarDictionary {
-        self.world().failing.as_ref().map(to_dictionary).unwrap_or_default()
-    }
-
     /// Diverters and sorter exits with their rules, for the signs above them.
     #[func]
     fn signs(&self) -> Array<Variant> {
@@ -329,13 +280,6 @@ impl SimWorld {
     fn rate_of(&self, kind: i64) -> i64 {
         let kind = PartKind::ALL[kind as usize];
         rates::of(&self.world().content, kind).map_or(-1, i64::from)
-    }
-
-    /// Bags and the busiest minute of the coming day, per opening and per gate: see
-    /// `sim::rates::Forecast`.
-    #[func]
-    fn forecast(&self) -> VarDictionary {
-        to_dictionary(&self.world().forecast())
     }
 
     /// What the town pays when the till is empty, 0 while nobody needs to ask.

@@ -54,15 +54,15 @@ fn night_before(case: &str) -> World {
 
 fn opened(case: &str, time: Time) -> World {
     let read = |path: PathBuf| std::fs::read_to_string(path).expect("the case is there");
-    let mut save: Save =
-        serde_json::from_str(&read(folder().join(format!("{case}.json")))).unwrap();
-    save.time = time;
+    let text = read(folder().join(format!("{case}.json")));
     let old = folder().join("content");
-    let airport = read(old.join(format!("airports/{}.json", save.airport)));
-    let [parts, bags, airlines] =
-        ["parts.json", "bags.json", "airlines.json"].map(|file| read(old.join(file)));
-    let content = Content::parse(&parts, &bags, &airlines, &airport).expect("it was valid once");
-    World::load(Arc::new(content), save).expect("old saves load")
+    let file: serde_json::Value = serde_json::from_str(&text).expect("saves are JSON");
+    let airport = file["airport"].as_str().expect("it says where it is from");
+    let content = Content::read(airport, |path| read(old.join(path))).expect("it was valid once");
+    let save = Save::read(&content, &text).expect("the game wrote it");
+    let world = World::load(Arc::new(content), Save { time, ..save }).expect("old saves load");
+    assert_eq!(world.settled, None, "{case} is as it was saved");
+    world
 }
 
 fn evening(mut world: World) -> (u32, Vec<Damage>) {

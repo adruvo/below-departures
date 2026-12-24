@@ -11,19 +11,13 @@ use sim::rule::Rule;
 use sim::world::{Time, World};
 use sim::{Command, Event};
 
-fn read(path: &str) -> String {
+pub fn read(path: &str) -> String {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
     std::fs::read_to_string(root.join(path)).expect("content files exist")
 }
 
 pub fn content(airport: &str) -> Content {
-    Content::parse(
-        &read("parts.json"),
-        &read("bags.json"),
-        &read("airlines.json"),
-        &read(&format!("airports/{airport}.json")),
-    )
-    .expect("content is valid")
+    Content::read(airport, read).expect("content is valid")
 }
 
 /// Puddleton without its first belts, all parts unlocked, plenty of money, all land.

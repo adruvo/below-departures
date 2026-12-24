@@ -114,7 +114,7 @@ impl World {
         let first_new = self.events.len();
         self.report_gone();
         for event in &self.events[first_new..] {
-            self.books.digest(&self.content, event);
+            self.books.digest(&self.content, event, self.flights.now);
         }
     }
 

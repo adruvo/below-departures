@@ -27,13 +27,13 @@ pub struct Run {
     pub orders: Vec<Logged>,
 }
 
-pub fn content(airport: &str) -> Arc<Content> {
+pub fn file(path: &str) -> String {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
-    let read = |path: &str| std::fs::read_to_string(root.join(path)).expect("content files exist");
-    let airport = read(&format!("airports/{airport}.json"));
-    let content =
-        Content::parse(&read("parts.json"), &read("bags.json"), &read("airlines.json"), &airport);
-    Arc::new(content.expect("content is valid"))
+    std::fs::read_to_string(root.join(path)).expect("content files exist")
+}
+
+pub fn content(airport: &str) -> Arc<Content> {
+    Arc::new(Content::read(airport, file).expect("content is valid"))
 }
 
 impl Start {

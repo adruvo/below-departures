@@ -67,8 +67,8 @@ func _open(id: String, size: Vector2i) -> void:
 func _refresh() -> void:
 	_hud.refresh()
 	var open: Array = Fields.list(_airport.map, "parts").duplicate()
-	for group: Array in Fields.list(_airport.map, "unlocks"):
-		open.append_array(group)
+	for group: Dictionary in Fields.list(_airport.map, "unlocks"):
+		open.append_array(Fields.list(group, "parts"))
 	_hud.bar.list_parts(open)
 	var books: Dictionary = _airport.sim.books()
 	books["money"] = FULL_PURSE

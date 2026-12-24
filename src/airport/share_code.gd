@@ -27,5 +27,5 @@ static func of_airport(airport: Airport) -> String:
 	return airport.sim.share_code()
 
 
-static func of_blueprint(airport_id: String, parts: Array) -> String:
-	return SimWorld.blueprint_code(airport_id, parts)
+static func of_blueprint(airport: Airport, parts: Array) -> String:
+	return airport.sim.blueprint_code(parts)

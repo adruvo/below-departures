@@ -17,10 +17,13 @@ use crate::bot::{self, Mind};
 use crate::machine::Idea;
 
 mod block;
+mod case;
 mod floor;
 mod ground;
 mod line;
 mod recipe;
+
+pub use case::{Case, Company, Hours};
 
 use ground::Strip;
 use recipe::Recipe;
@@ -67,20 +70,20 @@ struct Ground {
 }
 
 /// Machines of the others that are tried below the ways of the wishful, and gates for those.
-const BASES: usize = 6;
-const GATES: usize = 3;
+const BASES: usize = 4;
+const GATES: usize = 2;
 const SKIPS: usize = 3;
 
 impl Evening {
     /// Tomorrow at an airport where everything of `content` is signed and `contract` wishes for something.
-    /// So many stamps have been earned until then.
+    /// So many stamps have been earned until then, and every seed is somebody who took other parts for them.
     pub fn new(content: Content, contract: &str, seed: u64, stamps: u32) -> Option<Self> {
         let known = content.contract(contract)?;
         let wish = known.wish.clone()?;
         let flights = known.flights.iter().filter_map(|code| content.flight_id(code)).collect();
         let mut world = World::new(Arc::new(content), seed);
         world.books.stamps = stamps;
-        bot::spend_stamps(&mut world);
+        shop(&mut world);
         bot::prepare_ground(&mut world);
         Some(Self { world, contract: contract.to_owned(), flights, wish })
     }
@@ -148,9 +151,8 @@ impl Evening {
                 let mut content = (*world.content).clone();
                 content.airport.solid.push(*strip);
                 let mut there = World::new(Arc::new(content), world.seed);
-                bot::spend_stamps(&mut there);
-                bot::prepare_ground(&mut there);
                 there.books = world.books.clone();
+                bot::prepare_ground(&mut there);
                 world = there;
             }
             _ => {}
@@ -257,5 +259,17 @@ impl Evening {
             world.flights.get(flight).stand == there.stand
         };
         quiet.flights.active().all(is_there).then_some(world)
+    }
+}
+
+/// Nobody knows which of the parts on offer a player has taken by then.
+fn shop(world: &mut World) {
+    while world.books.stamps > 0 {
+        let choices = world.books.choices(&world.content, world.seed);
+        let turn = world.seed as usize + world.books.groups.len();
+        let group = choices.get(turn % choices.len().max(1)).copied();
+        if group.is_none_or(|group| world.apply(Command::Unlock { group }).is_err()) {
+            break;
+        }
     }
 }

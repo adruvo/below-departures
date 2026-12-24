@@ -1,0 +1,32 @@
+{
+  "career": {
+    "orders": [
+      "edit", "configure", "undo", "redo", "move_flight", "open_day", "sign_contract", "unlock", "buy_parcel", "build",
+      "paint", "take", "pack", "ask_for_help", "stay_open"
+    ],
+    "sells_by_day": true
+  },
+  "guest": {
+    "orders": [
+      "edit", "configure", "undo", "redo", "move_flight", "open_day", "sign_contract", "unlock", "buy_parcel", "build",
+      "paint", "stay_open"
+    ],
+    "sells_by_day": true,
+    "changes": [{"do": "purse", "base": 50000}]
+  },
+  "daily": {
+    "orders": ["edit", "configure", "undo", "redo", "move_flight", "open_day"],
+    "sells_by_day": false,
+    "days": 1,
+    "scores": ["till"],
+    "changes": [
+      {"do": "draw_contracts", "least": 6, "most": 9},
+      {"do": "purse", "base": 14000, "per_bag": 14},
+      {"do": "pay", "percent": 1000},
+      {"do": "free_land"},
+      {"do": "all_parts"},
+      {"do": "empty_hall"},
+      {"do": "troubles", "percent": 40}
+    ]
+  }
+}

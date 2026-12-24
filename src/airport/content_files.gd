@@ -1,17 +1,13 @@
 class_name ContentFiles
 extends RefCounted
-## Reads the files in content/. The simulation gets their text; views read what they need for
-## drawing (colors, places) from the parsed form.
+## Reads the files in content/. The simulation gets their text. Whoever wants to know about an
+## airport asks `Airport.map`, which has numbers where the file has names.
 
 const ROOT: String = "res://content"
 
 
 static func text(file: String) -> String:
 	return FileAccess.get_file_as_string(ROOT.path_join(file))
-
-
-static func airport_text(id: String) -> String:
-	return text("airports/%s.json" % id)
 
 
 static func parsed(file: String) -> Dictionary:

@@ -29,7 +29,10 @@ fn main() {
         .filter(|(index, contract)| named(*index, &contract.id))
         .map(|(_, contract)| contract.id.clone())
         .collect();
-    content.airport.parts.extend(content.airport.unlocks.concat());
+    content
+        .airport
+        .parts
+        .extend(content.airport.unlocks.iter().flat_map(|unlock| unlock.parts.clone()));
     let world = if count >= FIRST_DATE {
         World::daily(&self::content(airport), count as u32)
     } else {
@@ -63,7 +66,5 @@ fn tell(world: &World) {
 fn content(airport: &str) -> Content {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
     let read = |path: &str| std::fs::read_to_string(root.join(path)).expect("content files exist");
-    let airport = read(&format!("airports/{airport}.json"));
-    Content::parse(&read("parts.json"), &read("bags.json"), &read("airlines.json"), &airport)
-        .expect("content is valid")
+    Content::read(airport, read).expect("content is valid")
 }

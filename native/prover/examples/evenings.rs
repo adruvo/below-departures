@@ -91,13 +91,13 @@ fn tell(world: &World) {
 
 fn read(file: &str) -> Save {
     let text = std::fs::read_to_string(file).expect("the file exists");
-    serde_json::from_str(&text).expect("the game wrote it")
+    let save: serde_json::Value = serde_json::from_str(&text).expect("the game wrote it");
+    let airport = save["airport"].as_str().expect("it says where it is from");
+    Save::read(&content(airport), &text).expect("the game wrote it")
 }
 
 fn content(airport: &str) -> Content {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
     let read = |path: &str| std::fs::read_to_string(root.join(path)).expect("content files exist");
-    let airport = read(&format!("airports/{airport}.json"));
-    Content::parse(&read("parts.json"), &read("bags.json"), &read("airlines.json"), &airport)
-        .expect("content is valid")
+    Content::read(airport, read).expect("content is valid")
 }

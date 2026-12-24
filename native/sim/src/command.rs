@@ -61,6 +61,49 @@ pub enum Command {
     Redo,
 }
 
+/// The orders by their name alone, for lists of what is allowed.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum OrderKind {
+    Edit,
+    Configure,
+    MoveFlight,
+    SignContract,
+    Unlock,
+    BuyParcel,
+    Build,
+    Paint,
+    Pack,
+    Take,
+    AskForHelp,
+    StayOpen,
+    OpenDay,
+    Undo,
+    Redo,
+}
+
+impl Command {
+    pub const fn kind(&self) -> OrderKind {
+        match self {
+            Command::Edit { .. } => OrderKind::Edit,
+            Command::Configure { .. } => OrderKind::Configure,
+            Command::MoveFlight { .. } => OrderKind::MoveFlight,
+            Command::SignContract { .. } => OrderKind::SignContract,
+            Command::Unlock { .. } => OrderKind::Unlock,
+            Command::BuyParcel { .. } => OrderKind::BuyParcel,
+            Command::Build { .. } => OrderKind::Build,
+            Command::Paint { .. } => OrderKind::Paint,
+            Command::Pack { .. } => OrderKind::Pack,
+            Command::Take { .. } => OrderKind::Take,
+            Command::AskForHelp => OrderKind::AskForHelp,
+            Command::StayOpen => OrderKind::StayOpen,
+            Command::OpenDay => OrderKind::OpenDay,
+            Command::Undo => OrderKind::Undo,
+            Command::Redo => OrderKind::Redo,
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum CommandError {
@@ -97,6 +140,8 @@ pub enum CommandError {
     /// Only at night, or only during the day.
     NotNow,
     NotOffered,
+    /// There is no such order in this scenario.
+    NotHere,
     StandTaken,
     /// The gate change on the board is not for the player to decide.
     GateFixed,
@@ -125,6 +170,7 @@ impl CommandError {
             CommandError::WrongConfig => "wrong_config",
             CommandError::NotNow => "not_now",
             CommandError::NotOffered => "not_offered",
+            CommandError::NotHere => "not_here",
             CommandError::StandTaken => "stand_taken",
             CommandError::GateFixed => "gate_fixed",
             CommandError::NothingToUndo => "nothing_to_undo",

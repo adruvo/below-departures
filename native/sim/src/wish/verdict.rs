@@ -163,15 +163,14 @@ pub struct WishReport {
 }
 
 impl Refs for Breach {
-    fn refs(&self, see: &mut impl FnMut(Ref)) {
-        self.cell.refs(see);
-        self.bag.iter().for_each(|bag| see(Ref::Flight(bag.flight)));
+    fn refs(&mut self, see: &mut impl FnMut(Ref) -> bool) -> bool {
         self.spot.refs(see);
+        self.cell.refs(see) && self.bag.as_mut().is_none_or(|bag| see(Ref::Flight(&mut bag.flight)))
     }
 }
 
 impl Refs for WishReport {
-    fn refs(&self, see: &mut impl FnMut(Ref)) {
-        self.first.refs(see);
+    fn refs(&mut self, see: &mut impl FnMut(Ref) -> bool) -> bool {
+        self.first.refs(see)
     }
 }

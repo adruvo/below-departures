@@ -37,6 +37,10 @@ impl Witness<'_> {
         let line = self.network.line(line);
         let (first, now) = (&line.lanes[0], self.flights.now);
         let start = &self.layout.part(first.part).spec;
+        // The belt out of the hall has to carry everybody, and from a reader straight into an arm there is
+        // none.
+        let is_belt = |lane: &LaneRef| self.layout.part(lane.part).spec.kind.is_belt();
+        let is_way = !start.kind.is_fixed() && line.lanes.iter().any(is_belt);
         let bag = self.bags.get_mut(id);
         if let Some(trace) = &mut bag.trace {
             if start.kind == PartKind::Source || start.kind == PartKind::Hatch {
@@ -49,14 +53,11 @@ impl Witness<'_> {
             let is_new = trace.enter(line.key(), line.speed > SPEED_BELT, now);
             let is_gate = |part: PartId| self.layout.part(part).spec.kind == PartKind::Chute;
             let ends_there = matches!(line.end, LineEnd::Node(part) if is_gate(part));
-            // From a reader straight into an arm there is no belt that could carry too much.
-            let is_belt = |lane: &LaneRef| self.layout.part(lane.part).spec.kind.is_belt();
-            let has_belt = line.lanes.iter().any(is_belt);
-            if is_new && has_belt && !start.kind.is_fixed() && !ends_there {
+            if is_new && is_way && !ends_there {
                 self.wishes.carry(line.key(), bag, self.flights);
             }
         }
-        if self.wishes.has_strangers() {
+        if self.wishes.has_strangers() && is_way {
             let others: Vec<BagId> = line.items().iter().map(|item| item.bag).collect();
             self.meet(id, &others, start.cell);
         }

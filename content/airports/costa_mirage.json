@@ -7,9 +7,9 @@
   "money": 12000,
   "fee": 1,
   "parcels": [
-    {"area": [0, 0, 34, 24], "cost": 0},
-    {"area": [34, 0, 30, 20], "cost": 3000},
-    {"area": [0, 24, 34, 10], "cost": 3500}
+    {"id": "home", "area": [0, 0, 34, 24], "cost": 0},
+    {"id": "land_1", "area": [34, 0, 30, 20], "cost": 3000},
+    {"id": "land_2", "area": [0, 24, 34, 10], "cost": 3500}
   ],
   "court": [34, 20, 30, 14],
   "solid": [
@@ -24,7 +24,7 @@
   "most": {"cart_start": 0},
   "glass": [[21, 13], [22, 13], [23, 13], [24, 13], [21, 14], [22, 14], [23, 14], [24, 14]],
   "works": [
-    {"id": "new_gate", "cost": 7000, "choice": "pier", "gives": {"what": "stand", "stand": 6}},
+    {"id": "new_gate", "cost": 7000, "choice": "pier", "gives": {"what": "stand", "stand": "g7"}},
     {"id": "express_cart", "cost": 8000, "choice": "pier", "gives": {"what": "machine", "part": "cart_start"}},
     {"id": "water_slide", "cost": 5000, "gives": {"what": "look"}},
     {"id": "beach_bar", "cost": 8000, "after": "water_slide", "gives": {"what": "look"}},
@@ -35,44 +35,44 @@
   "farewell": {"stamp": 6000, "land": 8000, "work": 12000},
   "head_start": "express_cart",
   "sources": [
-    {"cell": [0, 20], "dir": "east"},
-    {"cell": [0, 27], "dir": "east"},
-    {"cell": [0, 31], "dir": "east"}
+    {"id": "hall_1", "cell": [0, 20], "dir": "east"},
+    {"id": "hall_2", "cell": [0, 27], "dir": "east"},
+    {"id": "hall_3", "cell": [0, 31], "dir": "east"}
   ],
   "stands": [
-    {"cell": [12, 0], "dir": "north"},
-    {"cell": [18, 0], "dir": "north"},
-    {"cell": [28, 0], "dir": "north"},
-    {"cell": [38, 0], "dir": "north"},
-    {"cell": [48, 0], "dir": "north"},
-    {"cell": [58, 0], "dir": "north"},
-    {"cell": [6, 0], "dir": "north"}
+    {"id": "g1", "cell": [12, 0], "dir": "north"},
+    {"id": "g2", "cell": [18, 0], "dir": "north"},
+    {"id": "g3", "cell": [28, 0], "dir": "north"},
+    {"id": "g4", "cell": [38, 0], "dir": "north"},
+    {"id": "g5", "cell": [48, 0], "dir": "north"},
+    {"id": "g6", "cell": [58, 0], "dir": "north"},
+    {"id": "g7", "cell": [6, 0], "dir": "north"}
   ],
   "parts": ["belt", "fast_belt", "crossing", "reader", "diverter", "splitter", "store", "lost_found"],
   "unlocks": [
-    ["tower"],
-    ["express_belt"],
-    ["sorter_track", "sorter_exit"]
+    {"id": "tower", "parts": ["tower"]},
+    {"id": "express_belt", "parts": ["express_belt"]},
+    {"id": "sorter_track", "parts": ["sorter_track", "sorter_exit"]}
   ],
   "flights": [
-    {"code": "SB", "number": "SB 10", "to": "Sandy Bottom", "color": "a7fb0f", "symbol": 22, "airline": "sunny_side", "source": 0, "stand": 0, "checkin": [6, 50], "open": 40, "close": 94, "bags": 120, "mix": {"trolley": 5, "duffel": 4}},
-    {"code": "FF", "number": "FF 2", "to": "Flip Flop Cay", "color": "f97316", "symbol": 16, "airline": "flip_flop", "source": 0, "stand": 1, "checkin": [44, 92], "open": 80, "close": 132, "bags": 120, "mix": {"duffel": 5, "cabin": 4}},
-    {"code": "BT", "number": "BT 44", "to": "Towel Beach", "color": "eb005f", "symbol": 12, "airline": "flip_flop", "source": 0, "stand": 0, "checkin": [96, 152], "open": 140, "close": 196, "bags": 240, "mix": {"trolley": 6, "duffel": 3}},
-    {"code": "SG", "number": "SG 7", "to": "Port Sangria", "color": "2fb36b", "symbol": 24, "airline": "costa_breeze", "source": 0, "stand": 1, "checkin": [136, 190], "open": 184, "close": 234, "bags": 250, "mix": {"trolley": 5, "cabin": 3, "box": 1}},
-    {"code": "NF", "number": "NF 90", "to": "Flamenco Night", "color": "890185", "symbol": 18, "airline": "costa_breeze", "source": 0, "stand": 0, "checkin": [196, 300], "open": 292, "close": 368, "bags": 350, "mix": {"trolley": 6, "cabin": 4}},
-    {"code": "PR", "number": "PR 5", "to": "Buggy Bay", "color": "ec4899", "symbol": 14, "airline": "sunny_side", "source": 1, "stand": 2, "checkin": [8, 66], "open": 12, "close": 92, "bags": 100, "mix": {"pram": 5, "trolley": 3, "duffel": 2}},
-    {"code": "KC", "number": "KC 12", "to": "Kids Club", "color": "a3d12e", "symbol": 20, "airline": "sunny_side", "source": 1, "stand": 3, "checkin": [62, 118], "open": 112, "close": 168, "bags": 240, "mix": {"duffel": 5, "cabin": 4}},
-    {"code": "SU", "number": "SU 80", "to": "Surf Camp", "color": "14b8a6", "symbol": 10, "airline": "flip_flop", "source": 1, "stand": 2, "checkin": [114, 172], "open": 166, "close": 222, "bags": 250, "mix": {"duffel": 7, "box": 2}},
-    {"code": "FM", "number": "FM 1", "to": "Big Family", "color": "8b5cf6", "symbol": 19, "airline": "sunny_side", "source": 1, "stand": 3, "checkin": [200, 330], "open": 332, "close": 412, "bags": 380, "mix": {"trolley": 6, "duffel": 3}},
-    {"code": "PN", "number": "PN 6", "to": "Moonlight Bay", "color": "4cfed8", "symbol": 3, "airline": "costa_breeze", "source": 1, "stand": 2, "checkin": [266, 310], "open": 290, "close": 346, "bags": 80, "mix": {"pram": 5, "trolley": 3}},
-    {"code": "CR", "number": "CR 300", "to": "Cruise Harbour", "color": "2f7de1", "symbol": 6, "airline": "costa_breeze", "source": 2, "stand": 4, "checkin": [10, 68], "open": 60, "close": 118, "bags": 240, "mix": {"trolley": 8, "box": 1}},
-    {"code": "GP", "number": "GP 66", "to": "Silver Coast", "color": "c1b508", "symbol": 9, "airline": "sunny_side", "source": 2, "stand": 5, "checkin": [68, 126], "open": 118, "close": 176, "bags": 240, "mix": {"trolley": 6, "cabin": 3}},
-    {"code": "WD", "number": "WD 14", "to": "Honeymoon Rock", "color": "ec4899", "symbol": 7, "airline": "costa_breeze", "source": 2, "stand": 4, "checkin": [124, 182], "open": 176, "close": 232, "bags": 250, "mix": {"trolley": 5, "box": 3}},
-    {"code": "AL", "number": "AL 77", "to": "All Inclusive", "color": "8d2f03", "symbol": 23, "airline": "flip_flop", "source": 2, "stand": 5, "checkin": [190, 296], "open": 284, "close": 376, "bags": 360, "mix": {"trolley": 6, "duffel": 3}},
-    {"code": "AM", "number": "AM 78", "to": "Half Board", "color": "c1b508", "symbol": 4, "airline": "flip_flop", "source": 2, "stand": 4, "checkin": [300, 404], "open": 396, "close": 468, "bags": 340, "mix": {"cabin": 6, "trolley": 3}},
-    {"code": "SN", "number": "SN 99", "to": "Sunset Point", "color": "f97316", "symbol": 15, "airline": "costa_breeze", "source": 0, "stand": 1, "checkin": [300, 400], "open": 390, "close": 460, "bags": 330, "mix": {"trolley": 6, "duffel": 3}},
-    {"code": "CV", "number": "CV 1", "to": "Carnival Bay", "color": "2fb36b", "symbol": 8, "airline": "costa_breeze", "source": 1, "stand": 6, "checkin": [316, 436], "open": 398, "close": 474, "bags": 420, "mix": {"trolley": 6, "duffel": 3, "pram": 2}, "priority": 30},
-    {"code": "CW", "number": "CW 2", "to": "Carnival Night", "color": "14b8a6", "symbol": 2, "airline": "costa_breeze", "source": 2, "stand": 2, "checkin": [384, 450], "open": 396, "close": 476, "bags": 360, "mix": {"cabin": 6, "trolley": 3}, "priority": 20}
+    {"code": "SB", "number": "SB 10", "to": "Sandy Bottom", "color": "a7fb0f", "symbol": 22, "airline": "sunny_side", "source": "hall_1", "stand": "g1", "checkin": [6, 50], "open": 40, "close": 94, "bags": 120, "mix": {"trolley": 5, "duffel": 4}},
+    {"code": "FF", "number": "FF 2", "to": "Flip Flop Cay", "color": "f97316", "symbol": 16, "airline": "flip_flop", "source": "hall_1", "stand": "g2", "checkin": [44, 92], "open": 80, "close": 132, "bags": 120, "mix": {"duffel": 5, "cabin": 4}},
+    {"code": "BT", "number": "BT 44", "to": "Towel Beach", "color": "eb005f", "symbol": 12, "airline": "flip_flop", "source": "hall_1", "stand": "g1", "checkin": [96, 152], "open": 140, "close": 196, "bags": 240, "mix": {"trolley": 6, "duffel": 3}},
+    {"code": "SG", "number": "SG 7", "to": "Port Sangria", "color": "2fb36b", "symbol": 24, "airline": "costa_breeze", "source": "hall_1", "stand": "g2", "checkin": [136, 190], "open": 184, "close": 234, "bags": 250, "mix": {"trolley": 5, "cabin": 3, "box": 1}},
+    {"code": "NF", "number": "NF 90", "to": "Flamenco Night", "color": "890185", "symbol": 18, "airline": "costa_breeze", "source": "hall_1", "stand": "g1", "checkin": [196, 300], "open": 292, "close": 368, "bags": 350, "mix": {"trolley": 6, "cabin": 4}},
+    {"code": "PR", "number": "PR 5", "to": "Buggy Bay", "color": "ec4899", "symbol": 14, "airline": "sunny_side", "source": "hall_2", "stand": "g3", "checkin": [8, 66], "open": 12, "close": 92, "bags": 100, "mix": {"pram": 5, "trolley": 3, "duffel": 2}},
+    {"code": "KC", "number": "KC 12", "to": "Kids Club", "color": "a3d12e", "symbol": 20, "airline": "sunny_side", "source": "hall_2", "stand": "g4", "checkin": [62, 118], "open": 112, "close": 168, "bags": 240, "mix": {"duffel": 5, "cabin": 4}},
+    {"code": "SU", "number": "SU 80", "to": "Surf Camp", "color": "14b8a6", "symbol": 10, "airline": "flip_flop", "source": "hall_2", "stand": "g3", "checkin": [114, 172], "open": 166, "close": 222, "bags": 250, "mix": {"duffel": 7, "box": 2}},
+    {"code": "FM", "number": "FM 1", "to": "Big Family", "color": "8b5cf6", "symbol": 19, "airline": "sunny_side", "source": "hall_2", "stand": "g4", "checkin": [200, 330], "open": 332, "close": 412, "bags": 380, "mix": {"trolley": 6, "duffel": 3}},
+    {"code": "PN", "number": "PN 6", "to": "Moonlight Bay", "color": "4cfed8", "symbol": 3, "airline": "costa_breeze", "source": "hall_2", "stand": "g3", "checkin": [266, 310], "open": 290, "close": 346, "bags": 80, "mix": {"pram": 5, "trolley": 3}},
+    {"code": "CR", "number": "CR 300", "to": "Cruise Harbour", "color": "2f7de1", "symbol": 6, "airline": "costa_breeze", "source": "hall_3", "stand": "g5", "checkin": [10, 68], "open": 60, "close": 118, "bags": 240, "mix": {"trolley": 8, "box": 1}},
+    {"code": "GP", "number": "GP 66", "to": "Silver Coast", "color": "c1b508", "symbol": 9, "airline": "sunny_side", "source": "hall_3", "stand": "g6", "checkin": [68, 126], "open": 118, "close": 176, "bags": 240, "mix": {"trolley": 6, "cabin": 3}},
+    {"code": "WD", "number": "WD 14", "to": "Honeymoon Rock", "color": "ec4899", "symbol": 7, "airline": "costa_breeze", "source": "hall_3", "stand": "g5", "checkin": [124, 182], "open": 176, "close": 232, "bags": 250, "mix": {"trolley": 5, "box": 3}},
+    {"code": "AL", "number": "AL 77", "to": "All Inclusive", "color": "8d2f03", "symbol": 23, "airline": "flip_flop", "source": "hall_3", "stand": "g6", "checkin": [190, 296], "open": 284, "close": 376, "bags": 360, "mix": {"trolley": 6, "duffel": 3}},
+    {"code": "AM", "number": "AM 78", "to": "Half Board", "color": "c1b508", "symbol": 4, "airline": "flip_flop", "source": "hall_3", "stand": "g5", "checkin": [300, 404], "open": 396, "close": 468, "bags": 340, "mix": {"cabin": 6, "trolley": 3}},
+    {"code": "SN", "number": "SN 99", "to": "Sunset Point", "color": "f97316", "symbol": 15, "airline": "costa_breeze", "source": "hall_1", "stand": "g2", "checkin": [300, 400], "open": 390, "close": 460, "bags": 330, "mix": {"trolley": 6, "duffel": 3}},
+    {"code": "CV", "number": "CV 1", "to": "Carnival Bay", "color": "2fb36b", "symbol": 8, "airline": "costa_breeze", "source": "hall_2", "stand": "g7", "checkin": [316, 436], "open": 398, "close": 474, "bags": 420, "mix": {"trolley": 6, "duffel": 3, "pram": 2}, "priority": 30},
+    {"code": "CW", "number": "CW 2", "to": "Carnival Night", "color": "14b8a6", "symbol": 2, "airline": "costa_breeze", "source": "hall_3", "stand": "g3", "checkin": [384, 450], "open": 396, "close": 476, "bags": 360, "mix": {"cabin": 6, "trolley": 3}, "priority": 20}
   ],
   "contracts": [
     {"id": "first_charter", "airline": "sunny_side", "flights": ["SB", "FF"], "day": 1, "target": 85, "reward": 700, "stamps": 2},

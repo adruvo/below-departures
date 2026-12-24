@@ -4,11 +4,11 @@ use std::sync::Arc;
 
 use proptest::prelude::*;
 use sim::Command;
-use sim::campaign::Mode;
-use sim::content::Content;
+use sim::content::{Content, Names};
 use sim::grid::{Cell, Dir};
 use sim::part::{Config, PartKind, PartSpec};
 use sim::rule::{Rule, Status};
+use sim::scenario::GUEST;
 use sim::share::{ShareError, Shared, Tomorrow};
 use sim::world::{Time, World};
 
@@ -19,7 +19,7 @@ fn belt(x: i16, y: i16) -> PartSpec {
 }
 
 fn blueprint(parts: Vec<PartSpec>) -> Shared {
-    Shared::Blueprint { airport: "puddleton".into(), parts }
+    Shared::blueprint(&content("puddleton"), parts)
 }
 
 fn bare_with_works() -> Content {
@@ -48,14 +48,14 @@ fn an_airport_comes_out_of_its_code_as_it_was() {
     let world = busy();
     let shared = world.share();
     let code = shared.encode();
-    assert!(code.starts_with("BELOW2-"));
+    assert!(code.starts_with("BELOW3-"));
     assert!(code.len() < 700, "{} letters for {} parts", code.len(), world.tiles());
     // A chat breaks long lines.
     let broken = format!(" {}\r\n{}\n", &code[..40], &code[40..]);
     assert_eq!(Shared::decode(&broken), Ok(shared.clone()));
 
     let mut guest = World::visit(Arc::clone(&world.content), shared.clone(), 5).unwrap();
-    assert_eq!(guest.books.mode, Mode::Guest);
+    assert_eq!(guest.content.play.scenario, GUEST);
     assert_eq!(guest.share(), shared);
     assert_eq!(guest.books.livery, 2);
     guest.apply(Command::OpenDay).unwrap();
@@ -101,11 +101,14 @@ fn a_blueprint_forgets_rules_that_mean_nothing_elsewhere() {
     let world = Table::new(bare()).world;
     let flights = vec![diverter(Rule::flights(vec![1]))];
     let late = vec![diverter(Rule::status(Status::Late))];
-    assert_eq!(world.fit_parts("puddleton", flights.clone()), flights);
-    assert_eq!(world.fit_parts("meridian", flights)[0].config, Config::None);
-    assert_eq!(world.fit_parts("meridian", late.clone()), late);
+    let from = |airport: &str, parts: &Vec<PartSpec>| {
+        world.fit_parts(Shared::blueprint(&content(airport), parts.clone()))
+    };
+    assert_eq!(from("puddleton", &flights), flights);
+    assert_eq!(from("meridian", &flights)[0].config, Config::None);
+    assert_eq!(from("meridian", &late), late);
     let unknown = vec![diverter(Rule::flights(vec![60]))];
-    assert_eq!(world.fit_parts("puddleton", unknown)[0].config, Config::None);
+    assert_eq!(from("puddleton", &unknown)[0].config, Config::None);
 }
 
 #[test]
@@ -113,9 +116,9 @@ fn a_bad_code_says_what_is_wrong() {
     let code = blueprint(vec![belt(2, 2), belt(3, 2)]).encode();
     assert_eq!(Shared::decode(""), Err(ShareError::NoCode));
     assert_eq!(Shared::decode("hello - there"), Err(ShareError::NoCode));
-    assert_eq!(Shared::decode(&code.replace("BELOW2", "BELOW9")), Err(ShareError::TooNew));
+    assert_eq!(Shared::decode(&code.replace("BELOW3", "BELOW9")), Err(ShareError::TooNew));
     assert_eq!(Shared::decode(&code[..code.len() - 2]), Err(ShareError::Damaged));
-    assert_eq!(Shared::decode(&"BELOW2-A".repeat(100_000)), Err(ShareError::NoCode));
+    assert_eq!(Shared::decode(&"BELOW3-A".repeat(100_000)), Err(ShareError::NoCode));
 }
 
 #[test]
@@ -135,6 +138,7 @@ fn a_whole_code_with_impossible_contents_is_refused() {
     let visit = |change: &dyn Fn(&mut Shared)| {
         let mut shared = good.clone();
         change(&mut shared);
+        let shared = Shared::decode(&shared.encode())?;
         World::visit(Arc::clone(&world.content), shared, 1).map(|world| world.tiles())
     };
     assert!(visit(&|_| {}).is_ok());
@@ -224,7 +228,7 @@ proptest! {
     #[test]
     fn no_text_breaks_the_reader(text in "\\PC*") {
         prop_assert!(Shared::decode(&text).is_err());
-        let marked = format!("BELOW2-{text}");
+        let marked = format!("BELOW3-{text}");
         prop_assert!(Shared::decode(&marked).is_err());
     }
 
@@ -249,6 +253,7 @@ proptest! {
     ) {
         let shared = Shared::Airport {
             airport: "puddleton".into(),
+            names: Names::of(&content("puddleton").airport),
             parcels,
             works: vec!["livery_plum".into()],
             livery,
@@ -259,10 +264,7 @@ proptest! {
         };
         let Ok(shared) = Shared::decode(&shared.encode()) else { return Ok(()) };
         let here = Table::new(bare()).world;
-        if let Shared::Airport { parts, .. } = &shared {
-            let fitted = here.fit_parts("puddleton", parts.clone());
-            let _ = here.check_edit(&[], &fitted);
-        }
+        let _ = here.check_edit(&[], &here.fit_parts(shared.clone()));
         if let Ok(mut guest) = World::visit(Arc::new(content("puddleton")), shared, 3) {
             guest.apply(Command::OpenDay).unwrap();
             (0..600).for_each(|_| guest.step());

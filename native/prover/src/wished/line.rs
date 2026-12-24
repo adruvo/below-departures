@@ -8,12 +8,14 @@ use sim::world::World;
 use super::block::{self, Block, Piece};
 use super::floor::{Floor, Goals, Step, Way};
 use super::ground::Strip;
-use super::recipe::{First, Recipe, Stage};
+use super::recipe::{First, Line, Recipe, Stage};
 
 /// Places looked at for a piece before the bot gives up.
 const SPOTS: usize = 40;
 /// So many good places are left alone for each step of [`Taste::skip`].
 const APART: usize = 5;
+/// Fields from a hall to the first sign: a reader is in between.
+const FIRST_SIGN: i16 = 2;
 
 /// What the bot may vary when the first plan does not work.
 #[derive(Clone, Copy, Debug, Default)]
@@ -53,19 +55,24 @@ pub(super) fn draw(
     }
     // Halls first: their signs stand where nothing else can.
     let mut starts = Vec::new();
-    for line in &recipe.lines {
+    for (index, line) in recipe.lines.iter().enumerate() {
+        let (before, after) = recipe.lines.split_at(index);
+        let is_same = |other: &&Line| other.source == line.source;
         let hall = &airport.sources[line.source];
-        let first = hall.cell.step(hall.dir);
-        floor.put([PartSpec::new(PartKind::Reader, first, hall.dir)]);
-        let second = first.step(hall.dir);
-        if !is_shared(line.source) {
-            starts.push((second, hall.dir));
+        let turn = before.iter().filter(is_same).count() as i16;
+        if turn == 0 {
+            let first = hall.cell.step(hall.dir);
+            floor.put([PartSpec::new(PartKind::Reader, first, hall.dir)]);
+        }
+        let next = hall.cell.offset(hall.dir, FIRST_SIGN + turn);
+        if !is_shared(line.source) && after[1..].iter().find(is_same).is_none() {
+            starts.push((next, hall.dir));
             continue;
         }
-        let sign = PartSpec::new(PartKind::Diverter, second, hall.dir).mirrored(taste.left);
+        let sign = PartSpec::new(PartKind::Diverter, next, hall.dir).mirrored(taste.left);
         floor.put([sign.with_rule(Rule::flights(vec![line.flight]))]);
         let side = if taste.left { hall.dir.left() } else { hall.dir.right() };
-        starts.push((second.step(side), side));
+        starts.push((next.step(side), side));
     }
     for (line, start) in recipe.lines.iter().zip(starts) {
         let goals = gate(&floor, world.flights.get(line.flight).stand);
@@ -83,7 +90,9 @@ pub(super) fn draw(
         }
         floor = pen.floor;
     }
-    Some(floor.canvas.finish())
+    let place = floor.canvas.finish();
+    let is_for_sale = |part: &PartSpec| world.books.parts.contains(&part.kind);
+    place.iter().all(is_for_sale).then_some(place)
 }
 
 /// Where a way to a gate may end: at the gate, or beside the last belt of those who leave from there too.

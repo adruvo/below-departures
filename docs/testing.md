@@ -18,7 +18,7 @@
 - `native/sim/src/*`: unit tests next to the code.
 - `native/sim/tests/world`: whole worlds. `table.rs` draws small machines as text, `parts.rs` checks each
   part, `causes.rs` builds a small broken machine for every cause, `planning.rs` the gestures, `drags.rs` a drag on every kind of field, `care.rs` the
-  bags that need care, `gates.rs` who leaves from where, `career.rs` the nights between the days, `works.rs` what buildings change, `modes.rs`
+  bags that need care, `gates.rs` who leaves from where, `career.rs` the nights between the days, `works.rs` what buildings change, `endless.rs` and `scenarios.rs`
   schedules and their judge, `wishes.rs` a machine that fulfils and one that breaks every wish, `invariants.rs` holds the properties (proptest): no bag is lost or doubled, the same commands give the same day, a save goes
   on exactly like the original, undo restores the layout.
 - `native/prover/tests/snapshot.rs`: threads that share a big picture leave no bag out.
@@ -64,6 +64,7 @@ and the reason goes into this table with the change:
 | 2026-12-24 | 13, played again | flights keep the gate the player chose, a new one goes where a belt leads already, the motor of one of the busiest belts fails |
 | 2026-12-24 | 7, played again | other contracts come first at Puddleton, Meridian and Aurora North; a flight that is called late moves others to the gate nearest to their own (with the old content this changed one day of 159, at Meridian) |
 | 2026-12-24 | 3, judged again | only `words`, on ten days: nobody is sent to a mistake that is mended by now |
+| 2026-12-24 | 2 schedules, played again | nobody can build works or take gifts on the schedule of a day any more, and these two had |
 
 `damage.rs` beside it spoils saves of three of these airports in 900 ways: a number out of range, an entry twice or
 gone. Each file is refused, or it can be played for two days with every bag accounted for. Once 1,800 and once

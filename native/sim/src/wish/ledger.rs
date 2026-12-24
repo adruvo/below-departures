@@ -285,22 +285,29 @@ impl Wishes {
     }
 }
 
+impl Refs for Load {
+    fn refs(&mut self, see: &mut impl FnMut(Ref) -> bool) -> bool {
+        self.gate.refs(see) && see(Ref::Flight(&mut self.flight))
+    }
+}
+
 impl Refs for Watched {
-    fn refs(&self, see: &mut impl FnMut(Ref)) {
-        self.flights.iter().chain(&self.strangers).for_each(|flight| see(Ref::Flight(*flight)));
+    fn refs(&mut self, see: &mut impl FnMut(Ref) -> bool) -> bool {
+        self.strangers.retain_mut(|flight| see(Ref::Flight(flight)));
         self.first.refs(see);
-        self.house.loudest.map(|(_, cell, _)| cell).refs(see);
-        self.carried.iter().for_each(|((cell, _), _)| cell.refs(see));
-        self.drawn.iter().for_each(|(cell, _)| cell.refs(see));
-        for load in &self.loads {
-            see(Ref::Flight(load.flight));
-            load.gate.refs(see);
+        if self.house.loudest.is_some_and(|(_, cell, _)| !see(Ref::Cell(cell))) {
+            self.house.loudest = None;
         }
+        self.carried.retain_mut(|((cell, _), _)| cell.refs(see));
+        self.drawn.retain_mut(|(cell, _)| cell.refs(see));
+        self.loads.refs(see);
+        self.flights.retain_mut(|flight| see(Ref::Flight(flight)));
+        !self.flights.is_empty()
     }
 }
 
 impl Refs for Wishes {
-    fn refs(&self, see: &mut impl FnMut(Ref)) {
-        self.all.refs(see);
+    fn refs(&mut self, see: &mut impl FnMut(Ref) -> bool) -> bool {
+        self.all.refs(see)
     }
 }

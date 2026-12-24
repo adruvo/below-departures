@@ -26,10 +26,10 @@ static func is_livery(work: Dictionary) -> bool:
 	return str(Fields.group(work, "gives")["what"]) == "livery"
 
 
-## All works of an airport in the order of its file, none where there are none.
+## All works of an airport in the order of its file, none where nobody can have one.
 static func of(airport: Airport) -> Array[Dictionary]:
 	var works: Array[Dictionary] = []
-	if airport.map.has("works"):
+	if airport.sim.has_order("build"):
 		for work: Dictionary in Fields.list(airport.map, "works"):
 			works.append(work)
 	return works

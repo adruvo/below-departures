@@ -153,35 +153,40 @@ impl Trace {
 }
 
 impl Refs for Mark {
-    fn refs(&self, see: &mut impl FnMut(Ref)) {
-        self.cell.refs(see);
+    fn refs(&mut self, see: &mut impl FnMut(Ref) -> bool) -> bool {
+        self.cell.refs(see)
     }
 }
 
 impl Refs for Rest {
-    fn refs(&self, see: &mut impl FnMut(Ref)) {
-        self.cell.refs(see);
+    fn refs(&mut self, see: &mut impl FnMut(Ref) -> bool) -> bool {
         self.why.refs(see);
+        self.cell.refs(see)
     }
 }
 
 impl Refs for Trace {
-    fn refs(&self, see: &mut impl FnMut(Ref)) {
-        self.lines.iter().for_each(|(cell, _)| cell.refs(see));
+    fn refs(&mut self, see: &mut impl FnMut(Ref) -> bool) -> bool {
+        self.lines.retain_mut(|(cell, _)| cell.refs(see));
         self.pushed.refs(see);
         let marks = [
-            self.down,
-            self.ran,
-            self.ride,
-            self.dropped,
-            self.window,
-            self.sank,
-            self.aboard,
-            self.lap,
-            self.met,
+            &mut self.down,
+            &mut self.ran,
+            &mut self.ride,
+            &mut self.dropped,
+            &mut self.window,
+            &mut self.sank,
+            &mut self.aboard,
+            &mut self.lap,
+            &mut self.met,
         ];
-        marks.iter().for_each(|mark| mark.refs(see));
-        [self.rest, self.longest, self.warmest].iter().for_each(|rest| rest.refs(see));
+        marks.into_iter().for_each(|mark| {
+            mark.refs(see);
+        });
+        [&mut self.rest, &mut self.longest, &mut self.warmest].into_iter().for_each(|rest| {
+            rest.refs(see);
+        });
+        true
     }
 }
 

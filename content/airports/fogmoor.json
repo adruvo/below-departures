@@ -7,10 +7,10 @@
   "money": 22000,
   "fee": 1,
   "parcels": [
-    { "area": [0, 0, 52, 14], "cost": 0 },
-    { "area": [52, 0, 12, 14], "cost": 3000 },
-    { "area": [0, 22, 29, 12], "cost": 4000 },
-    { "area": [0, 14, 29, 8], "cost": 0 }
+    { "id": "home", "area": [0, 0, 52, 14], "cost": 0 },
+    { "id": "land_1", "area": [52, 0, 12, 14], "cost": 3000 },
+    { "id": "land_2", "area": [0, 22, 29, 12], "cost": 4000 },
+    { "id": "home_2", "area": [0, 14, 29, 8], "cost": 0 }
   ],
   "court": [29, 14, 35, 20],
   "solid": [
@@ -22,7 +22,7 @@
   "glass": [[23, 19], [24, 19], [25, 19], [26, 19], [23, 20], [24, 20], [25, 20], [26, 20]],
   "works": [
     {"id": "radar", "cost": 9000, "choice": "hill", "gives": {"what": "radar", "seconds": 6}},
-    {"id": "new_gate", "cost": 7000, "choice": "hill", "gives": {"what": "stand", "stand": 6}},
+    {"id": "new_gate", "cost": 7000, "choice": "hill", "gives": {"what": "stand", "stand": "g7"}},
     {"id": "big_eye", "cost": 8000, "gives": {"what": "machine", "part": "big_scanner"}},
     {"id": "flap_board", "cost": 5000, "gives": {"what": "look"}},
     {"id": "tea_garden", "cost": 7000, "gives": {"what": "look"}},
@@ -34,43 +34,43 @@
   "farewell": {"stamp": 8000, "land": 10000, "work": 15000},
   "head_start": "big_eye",
   "sources": [
-    {"cell": [0, 6], "dir": "east"},
-    {"cell": [0, 16], "dir": "east"},
-    {"cell": [0, 26], "dir": "east"}
+    {"id": "hall_1", "cell": [0, 6], "dir": "east"},
+    {"id": "hall_2", "cell": [0, 16], "dir": "east"},
+    {"id": "hall_3", "cell": [0, 26], "dir": "east"}
   ],
   "stands": [
-    {"cell": [30, 0], "dir": "north"},
-    {"cell": [36, 0], "dir": "north"},
-    {"cell": [42, 0], "dir": "north"},
-    {"cell": [48, 0], "dir": "north"},
-    {"cell": [54, 0], "dir": "north"},
-    {"cell": [60, 0], "dir": "north"},
-    {"cell": [24, 0], "dir": "north"}
+    {"id": "g1", "cell": [30, 0], "dir": "north"},
+    {"id": "g2", "cell": [36, 0], "dir": "north"},
+    {"id": "g3", "cell": [42, 0], "dir": "north"},
+    {"id": "g4", "cell": [48, 0], "dir": "north"},
+    {"id": "g5", "cell": [54, 0], "dir": "north"},
+    {"id": "g6", "cell": [60, 0], "dir": "north"},
+    {"id": "g7", "cell": [24, 0], "dir": "north"}
   ],
   "parts": ["belt", "fast_belt", "crossing", "reader", "diverter", "splitter", "scanner", "second_look", "sorter_track", "sorter_exit", "lost_found"],
   "unlocks": [
-    ["express_belt"]
+    {"id": "express_belt", "parts": ["express_belt"]}
   ],
   "flights": [
-    {"code": "MO", "number": "MO 12", "to": "Mossbridge", "color": "c1b508", "symbol": 1, "airline": "moor_air", "source": 0, "stand": 0, "checkin": [6, 86], "open": 56, "close": 120, "bags": 90, "mix": {"trolley": 5, "cabin": 3, "duffel": 1}, "announce": 14},
-    {"code": "PT", "number": "PT 49", "to": "Peatholm", "color": "8b5cf6", "symbol": 8, "airline": "moor_air", "source": 1, "stand": 1, "checkin": [17, 107], "open": 77, "close": 141, "bags": 90, "mix": {"trolley": 4, "duffel": 4}, "announce": 14},
-    {"code": "HE", "number": "HE 86", "to": "Heatherwick", "color": "b93004", "symbol": 15, "airline": "capital_union", "source": 0, "stand": 2, "checkin": [59, 149], "open": 119, "close": 183, "bags": 100, "mix": {"cabin": 5, "trolley": 4}, "announce": 14},
-    {"code": "CP", "number": "CP 26", "to": "Old Capital", "color": "eb005f", "symbol": 22, "airline": "capital_union", "source": 1, "stand": 3, "checkin": [80, 170], "open": 140, "close": 204, "bags": 120, "mix": {"cabin": 6, "trolley": 3}, "announce": 14},
-    {"code": "BG", "number": "BG 63", "to": "Bogside", "color": "4cfed8", "symbol": 5, "airline": "bracken_mail", "source": 2, "stand": 4, "checkin": [38, 128], "open": 98, "close": 162, "bags": 90, "mix": {"box": 7, "duffel": 2}},
-    {"code": "LN", "number": "LN 3", "to": "Lantern Cross", "color": "2f7de1", "symbol": 12, "airline": "capital_union", "source": 2, "stand": 5, "checkin": [101, 191], "open": 161, "close": 225, "bags": 120, "mix": {"trolley": 5, "cabin": 4}, "announce": 14},
-    {"code": "SH", "number": "SH 40", "to": "Sheepcote", "color": "fe82b6", "symbol": 19, "airline": "moor_air", "source": 0, "stand": 0, "checkin": [122, 212], "open": 182, "close": 246, "bags": 140, "mix": {"trolley": 5, "duffel": 4}, "announce": 14},
-    {"code": "ST", "number": "ST 77", "to": "Standing Stones", "color": "8d2f03", "symbol": 2, "airline": "grey_goose", "source": 1, "stand": 1, "checkin": [143, 233], "open": 203, "close": 267, "bags": 150, "mix": {"trolley": 5, "cabin": 4}, "announce": 14},
-    {"code": "PB", "number": "PB 17", "to": "Phone Box Hill", "color": "2fb36b", "symbol": 9, "airline": "capital_union", "source": 2, "stand": 2, "checkin": [164, 254], "open": 224, "close": 288, "bags": 150, "mix": {"cabin": 6, "trolley": 3}, "announce": 14},
-    {"code": "CO", "number": "CO 54", "to": "Cotton Mill", "color": "a7fb0f", "symbol": 16, "airline": "bracken_mail", "source": 0, "stand": 3, "checkin": [185, 275], "open": 245, "close": 309, "bags": 150, "mix": {"box": 6, "wet_box": 2}},
-    {"code": "RA", "number": "RA 91", "to": "Radar Point", "color": "f97316", "symbol": 23, "airline": "moor_air", "source": 1, "stand": 4, "checkin": [206, 296], "open": 266, "close": 330, "bags": 150, "mix": {"trolley": 6, "cabin": 3}, "announce": 14},
-    {"code": "WI", "number": "WI 31", "to": "Will o Wisp", "color": "14b8a6", "symbol": 21, "airline": "grey_goose", "source": 2, "stand": 5, "checkin": [227, 317], "open": 287, "close": 351, "bags": 150, "mix": {"duffel": 5, "trolley": 4}, "announce": 14},
-    {"code": "MI", "number": "MI 68", "to": "Ministry East", "color": "2f7de1", "symbol": 13, "airline": "capital_union", "source": 0, "stand": 0, "checkin": [252, 342], "open": 312, "close": 386, "bags": 180, "mix": {"cabin": 6, "trolley": 3}, "announce": 14},
-    {"code": "ME", "number": "ME 8", "to": "Ministry West", "color": "ec4899", "symbol": 20, "airline": "capital_union", "source": 1, "stand": 1, "checkin": [277, 367], "open": 337, "close": 411, "bags": 180, "mix": {"cabin": 6, "trolley": 3}, "announce": 14},
-    {"code": "FL", "number": "FL 45", "to": "Flood Meadow", "color": "b93004", "symbol": 3, "airline": "moor_air", "source": 2, "stand": 2, "checkin": [302, 392], "open": 362, "close": 436, "bags": 180, "mix": {"trolley": 5, "duffel": 4}, "announce": 14},
-    {"code": "NI", "number": "NI 82", "to": "Night Heath", "color": "5db10a", "symbol": 10, "airline": "bracken_mail", "source": 0, "stand": 3, "checkin": [327, 417], "open": 387, "close": 461, "bags": 180, "mix": {"box": 6, "trolley": 3}, "announce": 14},
-    {"code": "GH", "number": "GH 22", "to": "Greyhound Halt", "color": "a3d12e", "symbol": 17, "airline": "grey_goose", "source": 1, "stand": 4, "checkin": [352, 442], "open": 412, "close": 486, "bags": 180, "mix": {"trolley": 5, "cabin": 4}, "announce": 14},
-    {"code": "LA", "number": "LA 59", "to": "Last Lamp", "color": "c1b508", "symbol": 24, "airline": "moor_air", "source": 2, "stand": 5, "checkin": [377, 467], "open": 437, "close": 511, "bags": 180, "mix": {"trolley": 5, "duffel": 3, "cabin": 2}, "announce": 14},
-    {"code": "RV", "number": "RV 1", "to": "Palace Green", "color": "ce570a", "symbol": 4, "airline": "capital_union", "source": 1, "stand": 6, "checkin": [290, 380], "open": 350, "close": 424, "bags": 160, "mix": {"cabin": 5, "pouch": 1, "trolley": 3}, "priority": 40}
+    {"code": "MO", "number": "MO 12", "to": "Mossbridge", "color": "c1b508", "symbol": 1, "airline": "moor_air", "source": "hall_1", "stand": "g1", "checkin": [6, 86], "open": 56, "close": 120, "bags": 90, "mix": {"trolley": 5, "cabin": 3, "duffel": 1}, "announce": 14},
+    {"code": "PT", "number": "PT 49", "to": "Peatholm", "color": "8b5cf6", "symbol": 8, "airline": "moor_air", "source": "hall_2", "stand": "g2", "checkin": [17, 107], "open": 77, "close": 141, "bags": 90, "mix": {"trolley": 4, "duffel": 4}, "announce": 14},
+    {"code": "HE", "number": "HE 86", "to": "Heatherwick", "color": "b93004", "symbol": 15, "airline": "capital_union", "source": "hall_1", "stand": "g3", "checkin": [59, 149], "open": 119, "close": 183, "bags": 100, "mix": {"cabin": 5, "trolley": 4}, "announce": 14},
+    {"code": "CP", "number": "CP 26", "to": "Old Capital", "color": "eb005f", "symbol": 22, "airline": "capital_union", "source": "hall_2", "stand": "g4", "checkin": [80, 170], "open": 140, "close": 204, "bags": 120, "mix": {"cabin": 6, "trolley": 3}, "announce": 14},
+    {"code": "BG", "number": "BG 63", "to": "Bogside", "color": "4cfed8", "symbol": 5, "airline": "bracken_mail", "source": "hall_3", "stand": "g5", "checkin": [38, 128], "open": 98, "close": 162, "bags": 90, "mix": {"box": 7, "duffel": 2}},
+    {"code": "LN", "number": "LN 3", "to": "Lantern Cross", "color": "2f7de1", "symbol": 12, "airline": "capital_union", "source": "hall_3", "stand": "g6", "checkin": [101, 191], "open": 161, "close": 225, "bags": 120, "mix": {"trolley": 5, "cabin": 4}, "announce": 14},
+    {"code": "SH", "number": "SH 40", "to": "Sheepcote", "color": "fe82b6", "symbol": 19, "airline": "moor_air", "source": "hall_1", "stand": "g1", "checkin": [122, 212], "open": 182, "close": 246, "bags": 140, "mix": {"trolley": 5, "duffel": 4}, "announce": 14},
+    {"code": "ST", "number": "ST 77", "to": "Standing Stones", "color": "8d2f03", "symbol": 2, "airline": "grey_goose", "source": "hall_2", "stand": "g2", "checkin": [143, 233], "open": 203, "close": 267, "bags": 150, "mix": {"trolley": 5, "cabin": 4}, "announce": 14},
+    {"code": "PB", "number": "PB 17", "to": "Phone Box Hill", "color": "2fb36b", "symbol": 9, "airline": "capital_union", "source": "hall_3", "stand": "g3", "checkin": [164, 254], "open": 224, "close": 288, "bags": 150, "mix": {"cabin": 6, "trolley": 3}, "announce": 14},
+    {"code": "CO", "number": "CO 54", "to": "Cotton Mill", "color": "a7fb0f", "symbol": 16, "airline": "bracken_mail", "source": "hall_1", "stand": "g4", "checkin": [185, 275], "open": 245, "close": 309, "bags": 150, "mix": {"box": 6, "wet_box": 2}},
+    {"code": "RA", "number": "RA 91", "to": "Radar Point", "color": "f97316", "symbol": 23, "airline": "moor_air", "source": "hall_2", "stand": "g5", "checkin": [206, 296], "open": 266, "close": 330, "bags": 150, "mix": {"trolley": 6, "cabin": 3}, "announce": 14},
+    {"code": "WI", "number": "WI 31", "to": "Will o Wisp", "color": "14b8a6", "symbol": 21, "airline": "grey_goose", "source": "hall_3", "stand": "g6", "checkin": [227, 317], "open": 287, "close": 351, "bags": 150, "mix": {"duffel": 5, "trolley": 4}, "announce": 14},
+    {"code": "MI", "number": "MI 68", "to": "Ministry East", "color": "2f7de1", "symbol": 13, "airline": "capital_union", "source": "hall_1", "stand": "g1", "checkin": [252, 342], "open": 312, "close": 386, "bags": 180, "mix": {"cabin": 6, "trolley": 3}, "announce": 14},
+    {"code": "ME", "number": "ME 8", "to": "Ministry West", "color": "ec4899", "symbol": 20, "airline": "capital_union", "source": "hall_2", "stand": "g2", "checkin": [277, 367], "open": 337, "close": 411, "bags": 180, "mix": {"cabin": 6, "trolley": 3}, "announce": 14},
+    {"code": "FL", "number": "FL 45", "to": "Flood Meadow", "color": "b93004", "symbol": 3, "airline": "moor_air", "source": "hall_3", "stand": "g3", "checkin": [302, 392], "open": 362, "close": 436, "bags": 180, "mix": {"trolley": 5, "duffel": 4}, "announce": 14},
+    {"code": "NI", "number": "NI 82", "to": "Night Heath", "color": "5db10a", "symbol": 10, "airline": "bracken_mail", "source": "hall_1", "stand": "g4", "checkin": [327, 417], "open": 387, "close": 461, "bags": 180, "mix": {"box": 6, "trolley": 3}, "announce": 14},
+    {"code": "GH", "number": "GH 22", "to": "Greyhound Halt", "color": "a3d12e", "symbol": 17, "airline": "grey_goose", "source": "hall_2", "stand": "g5", "checkin": [352, 442], "open": 412, "close": 486, "bags": 180, "mix": {"trolley": 5, "cabin": 4}, "announce": 14},
+    {"code": "LA", "number": "LA 59", "to": "Last Lamp", "color": "c1b508", "symbol": 24, "airline": "moor_air", "source": "hall_3", "stand": "g6", "checkin": [377, 467], "open": 437, "close": 511, "bags": 180, "mix": {"trolley": 5, "duffel": 3, "cabin": 2}, "announce": 14},
+    {"code": "RV", "number": "RV 1", "to": "Palace Green", "color": "ce570a", "symbol": 4, "airline": "capital_union", "source": "hall_2", "stand": "g7", "checkin": [290, 380], "open": 350, "close": 424, "bags": 160, "mix": {"cabin": 5, "pouch": 1, "trolley": 3}, "priority": 40}
   ],
   "contracts": [
     {"id": "first_fog", "airline": "moor_air", "flights": ["MO", "PT"], "day": 1, "target": 85, "reward": 700, "stamps": 2},

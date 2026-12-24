@@ -83,6 +83,7 @@ func _ready() -> void:
 		_night.open_demo_end.call_deferred()
 	else:
 		Unpacking.offer.call_deferred(airport, _hud, _layer, _on_unpacked)
+	Rescue.tell_about_changes.call_deferred(airport, _hud, _layer)
 
 
 func _process(delta: float) -> void:

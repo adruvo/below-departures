@@ -11,8 +11,10 @@ extends RefCounted
 ##      others wait on the shelf, each {airports, current, hints} or {}.
 ## v3: no texts of the simulation any more, each has a file of its own (`WorldFiles`). Only until
 ##      they are written an older profile carries them along in "worlds", by the names of the files.
+## v4: blueprints are share codes, which say what flights and gates are called in their rules.
+##      Before that each was {airport, parts}, the first ones without the airport.
 
-const CURRENT_VERSION: int = 3
+const CURRENT_VERSION: int = 4
 ## Careers side by side.
 const CAREERS: int = 3
 
@@ -57,6 +59,8 @@ static func migrate(data: Dictionary) -> Dictionary:
 		upgraded = _v1_to_v2(upgraded)
 	if version_of(upgraded) == 2:
 		upgraded = _v2_to_v3(upgraded)
+	if version_of(upgraded) == 3:
+		upgraded = _v3_to_v4(upgraded)
 	return _fill_missing(upgraded, defaults())
 
 
@@ -79,6 +83,25 @@ static func _v2_to_v3(data: Dictionary) -> Dictionary:
 	daily["begun"] = worlds.has(WorldFiles.DAILY)
 	data["worlds"] = worlds
 	data["version"] = 3
+	return data
+
+
+static func _v3_to_v4(data: Dictionary) -> Dictionary:
+	var codes: Array = []
+	var stored: Variant = data.get("blueprints")
+	var blueprints: Array = stored if stored is Array else []
+	for item: Variant in blueprints:
+		var blueprint: Dictionary = _table(item)
+		var parts: Variant = blueprint.get("parts")
+		var airport: String = str(blueprint.get("airport", data.get("current", "")))
+		var code: String = ""
+		if parts is Array:
+			var list: Array = parts
+			code = SimWorld.old_blueprint_code(airport, list)
+		if not code.is_empty():
+			codes.append({"code": code})
+	data["blueprints"] = codes
+	data["version"] = 4
 	return data
 
 

@@ -21,6 +21,7 @@ fn hall_upstairs(kind: BagKind, count: u32) -> Content {
     let airport = &mut content.airport;
     airport.floors = 2;
     let mut upper = airport.parcels[0].clone();
+    upper.id = "upstairs".into();
     upper.area = Area { y: UPSTAIRS, ..upper.area };
     airport.parcels.push(upper);
     airport.sources[0].cell.y += UPSTAIRS;
