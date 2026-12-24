@@ -31,7 +31,7 @@ static func dialog(airport: Airport, found: Array[Dictionary]) -> ConfirmDialog:
 		var more: int = lines.size() - MOST_LINES
 		lines.resize(MOST_LINES)
 		lines.append(TranslationServer.translate("OPENING_MORE").format({"count": more}))
-	return ConfirmDialog.create("OPENING_TITLE", "\n".join(lines), "OPENING_ANYWAY", "OPENING_SHOW")
+	return ConfirmDialog.warn("OPENING_TITLE", "\n".join(lines), "OPENING_ANYWAY", "OPENING_SHOW")
 
 
 static func _marks_of(found: Array[Dictionary]) -> Array:

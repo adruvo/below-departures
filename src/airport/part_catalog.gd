@@ -23,6 +23,8 @@ const SIGNS: String = "res://assets/icons/parts"
 
 static var _parts: Dictionary = {}
 static var _kinds: PackedStringArray = []
+## Kept: a control that draws a picture itself does not hold it.
+static var _thumbnails: Dictionary[String, Texture2D] = {}
 
 
 ## A copy: whoever adds something to the list must not change the build bar.
@@ -72,8 +74,9 @@ static func sign(kind: String) -> Texture2D:
 
 
 static func thumbnail(kind: String) -> Texture2D:
-	var picture: Texture2D = load(THUMBNAILS.path_join(kind + ".png"))
-	return picture
+	if not _thumbnails.has(kind):
+		_thumbnails[kind] = load(THUMBNAILS.path_join(kind + ".png"))
+	return _thumbnails[kind]
 
 
 ## What the next one costs in this airport. The first one that came as a building work is paid.
@@ -115,7 +118,7 @@ static func dearest(airport: Airport) -> Dictionary:
 		if lay_of(kind) != Lay.DRAG and price(airport, kind) > 0 and money > most:
 			most = money
 			var name: String = TranslationServer.translate(title(kind))
-			best = {"name": name, "count": count, "money": Ui.money(money)}
+			best = {"name": name, "count": count, "money": Amounts.money(money)}
 	return best
 
 

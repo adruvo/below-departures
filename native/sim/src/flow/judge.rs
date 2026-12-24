@@ -210,6 +210,7 @@ impl Flow<'_> {
         if !may_go {
             return Verdict::Wait;
         }
+        self.passers.note(spec.cell, details, self.flights);
         let slot = if wanted { side } else { OUT_FRONT };
         self.note(part, if wanted { MotionKind::Pushed } else { MotionKind::Passed });
         if wanted && self.push_bursts(bag) {

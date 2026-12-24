@@ -126,6 +126,15 @@ of `career` prints the till, what is for sale and what was bought at each quarte
 floor of the last day. With `KEEP=<folder>` in the environment `career` writes every night as
 `<airport>_<day>.json`, and `-- --look=... airport=meridian save=<file>` opens it in the game in a second.
 
+`--look` takes pictures of the interface in any state, its steps stand in `tools/look.gd`.
+`scale=1.5` another size of it, `language=sk` or `longer` (every text a good third longer) other words, `pad` the buttons of a pad.
+The step `cost:900` prints what the interface costs a frame; the goal is 0.5 ms on average and never more than 4 ms.
+`shell_layout_test.gd` lays it out in all airports, languages and sizes and counts how much of the picture is covered.
+The steps `page:works` and `tab:2` open a page of `tools/look_pages.gd` and print the longest frame of its opening (the
+goal is under 33 ms), `set:size=1280x800`, `set:scale=1.5`, `set:language=sk` and `set:longer=1` change the picture on the way,
+so that one run shows a page in every shape. `pages_layout_test.gd` does the same for every page without a picture and finds
+what is cut, lies outside its card or leaves the screen.
+
 `-- --shot=FILE` takes one picture of an airport the bot built, at any hour and from any side, for
 example `airport=alpine_halt day=4 seconds=trouble+8`, eight seconds into the trouble of that day. All
 options are in `tools/shot.gd`. `day=0` is the first look before anything is built; `frames=600` also
@@ -210,6 +219,10 @@ RTX 3070 Ti, Ryzen 7 3700X, 1600x900, the worst of five days in each of three ru
 | back to the building after the night | 461 to 534 ms, only the land | 23, 28, 29 ms, the longest frame |
 | new land | 461 to 534 ms | 18, 19, 25 ms, the longest frame |
 | another gate for a flight in the middle of a day | 18 to 25 ms, the longest frame | 8 to 9.5 ms, the longest frame, one run of five days |
+
+With the board of flaps gone and the rail in its place, one run of the same five days on a quiet machine: start of a day 19 ms at
+worst and 11 to 13 ms in the other four, end of a day 7 ms, back to the building 27 ms, new land 20 ms, a save 0.5 ms. While
+another program was building, the end of a day went up to 36 ms.
 
 What took so long: the save was written again for all airports, the letters on the floor were cut out again, the
 furniture searched for its places in one go, all lines of the board were built again, hundreds of lost bags played the

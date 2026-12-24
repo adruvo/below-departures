@@ -10,5 +10,4 @@ static func text(key: String, count: int) -> String:
 		special = key + "_ONE"
 	elif count >= 2 and count <= 4:
 		special = key + "_FEW"
-	var words: String = TranslationServer.translate(special)
-	return words if words != special else String(TranslationServer.translate(key))
+	return TranslationServer.translate(special if StringTable.has(special) else key)

@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bey6xlu5a8nxe"
-path="res://.godot/imported/puddleton.png-ad43ef70a2a42b6e80921472f46e8833.ctex"
+path.bptc="res://.godot/imported/puddleton.png-ad43ef70a2a42b6e80921472f46e8833.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/airports/puddleton.png"
-dest_files=["res://.godot/imported/puddleton.png-ad43ef70a2a42b6e80921472f46e8833.ctex"]
+dest_files=["res://.godot/imported/puddleton.png-ad43ef70a2a42b6e80921472f46e8833.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

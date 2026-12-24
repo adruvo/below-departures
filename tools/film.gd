@@ -102,25 +102,25 @@ func _build() -> void:
 	_look(SHOP_FLOOR)
 	var gone: Array = range(1, 10).map(func(y: int) -> Array: return [NEW_BRANCH, y])
 	game.airport.order({"do": "edit", "remove": gone, "place": []})
-	game.hud().board.set_folded(true)
+	game.ui().plan.set_folded(true)
 	await _driver.wait(1.0)
 	await _still("puddleton_before")
 	_mark("take_belt")
-	await _hand_press(game.hud().bar.button_of("fast_belt"))
+	await _hand_press(game.ui().button_of("fast_belt"))
 	_mark("drag")
 	await _hand_drag(Vector2i(NEW_BRANCH, 8), Vector2i(NEW_BRANCH, 1))
 	_mark("take_diverter")
-	await _hand_press(game.hud().bar.button_of("diverter"))
+	await _hand_press(game.ui().button_of("diverter"))
 	await _hand_to(_screen(game, Vector2i(NEW_BRANCH, 9)))
 	await _driver.wait(0.3)
 	await _still("puddleton_diverter")
 	await _hand_click(_screen(game, Vector2i(NEW_BRANCH, 9)))
 	_mark("rule")
 	await _driver.wait(0.4)
-	if game.hud().part.rule_editor() == null:
+	if game.ui().part.sheet == null:
 		_fail("the diverter does not ask for its rule")
 		return
-	await _hand_press(game.hud().part.rule_editor().button_of_flight(NEW_FLIGHT))
+	await _hand_press(game.ui().part.sheet.answer_of_flight(NEW_FLIGHT))
 	await _driver.wait(0.5)
 	_mark("ruled")
 	await _still("puddleton_rule")
@@ -209,7 +209,7 @@ func _power() -> void:
 			{"kind": "express_belt", "cell": [column, 6], "dir": "south"},
 		]
 		game.airport.order({"do": "edit", "remove": [], "place": branch})
-	game.hud().board.set_folded(true)
+	game.ui().plan.set_folded(true)
 	await _play_to(48.0)
 	_look(Vector4(24.0, 6.5, 30.0, 14.0))
 	_mark("start")
@@ -240,7 +240,7 @@ func _cause() -> void:
 	await _driver.wait(3.5)
 	await _driver.key(KEY_ENTER)
 	await _driver.wait(1.0)
-	while _find_node("ContractScreen") != null or _find_node("UnlockScreen") != null:
+	while _find_node("ContractPage") != null or _find_node("UnlockPage") != null:
 		await _driver.key(KEY_ENTER)
 		await _driver.wait(0.8)
 	_mark("place")

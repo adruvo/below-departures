@@ -38,10 +38,16 @@ const SAFE: PackedStringArray = [
 	"3b39bd"
 ]
 
+const DARK_INK: Color = Color("17140a")
+const LIGHT_INK: Color = Color("f6f5f0")
+
+## A setting of the player. After a change every airport needs [method Airport.refresh_look].
+static var is_safe: bool = false
+
 
 ## Colors of the flights of an airport file, in its order.
 static func all_of(flights: Array[Dictionary]) -> PackedColorArray:
-	if Palette.color_safe:
+	if is_safe:
 		return _safe_colors(flights)
 	var result: PackedColorArray = PackedColorArray()
 	for flight: Dictionary in flights:
@@ -58,7 +64,7 @@ static func meet(one: Dictionary, two: Dictionary) -> bool:
 
 ## Black or white, whichever can be read on the color.
 static func ink_on(color: Color) -> Color:
-	return Palette.ACCENT_TEXT if color.get_luminance() > 0.45 else Palette.TEXT
+	return DARK_INK if color.get_luminance() > 0.45 else LIGHT_INK
 
 
 ## Given out in the order of the check-ins. Then a color is always free as long as no more

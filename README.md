@@ -57,6 +57,7 @@ On Linux `sh tools/build_native.sh` builds the simulation; the other steps are i
 - [GodotSteam](https://godotsteam.com), MIT; its binaries are downloaded, not committed
 - [gdUnit4](https://github.com/godot-gdunit-labs/gdUnit4), MIT
 - [Overpass](https://github.com/RedHatOfficial/Overpass), SIL Open Font License 1.1
+- [Bitter](https://github.com/solmatas/BitterPro), SIL Open Font License 1.1
 
 ## License
 

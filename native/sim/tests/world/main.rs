@@ -15,6 +15,7 @@ mod joins;
 mod machines;
 mod parts;
 mod planning;
+mod previews;
 mod scenarios;
 mod share;
 mod signals;

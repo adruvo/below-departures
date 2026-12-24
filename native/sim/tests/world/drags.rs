@@ -71,11 +71,33 @@ fn a_belt_ends_in_front_of_a_pillar_and_of_foreign_ground() {
     table.world.books.money = 1_000_000;
     let pillar = drag(&table.world, &[(6, 10), (20, 10)]);
     assert_eq!(pillar.stop, Some(CommandError::Pillar));
+    assert_eq!(pillar.stop_at, Some(Cell::new(12, 10)), "the player sees which field it is");
     assert_eq!(pillar.place.len(), 6, "up to the field before it");
     build(&mut table, pillar);
     let land = drag(&table.world, &[(24, 8), (34, 8)]);
     assert_eq!(land.stop, Some(CommandError::NoGround));
     assert_eq!(land.place.last().map(|spec| spec.cell), Some(Cell::new(27, 8)));
+}
+
+/// "Something is in the way" is only half an answer.
+#[test]
+fn what_is_in_the_way_has_a_place() {
+    let mut table = Table::new(bare());
+    table.place(vec![at(PartKind::Scanner, 10, 5, Dir::East)]);
+    let into = drag(&table.world, &[(10, 9), (10, 1)]);
+    assert_eq!(into.stop, Some(CommandError::InTheWay));
+    let field = into.stop_at.expect("it stops somewhere");
+    assert_eq!(
+        table.world.layout.part_at(field).map(|part| part.spec.kind),
+        Some(PartKind::Scanner)
+    );
+    let free = drag(&table.world, &[(3, 9), (3, 1)]);
+    assert_eq!((free.stop, free.stop_at), (None, None));
+    let gate = table.world.layout.iter().find(|(_, part)| part.spec.kind.is_fixed());
+    let gate = gate.expect("every airport has gates").1.spec.cell;
+    let over = [at(PartKind::Store, gate.x, gate.y, Dir::East)];
+    assert_eq!(table.world.blocker(&over), Some(gate));
+    assert_eq!(table.world.blocker(&[at(BELT, 3, 9, Dir::East)]), None);
 }
 
 #[test]

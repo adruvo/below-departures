@@ -33,6 +33,7 @@ impl Flow<'_> {
     fn tip_off(&mut self, part: PartId, id: BagId, round: u32) -> bool {
         let spec = &self.layout.part(part).spec;
         let bag = self.bags.get(id);
+        self.passers.note(spec.cell, bag, self.flights);
         let is_overflow = spec.is_watching();
         let sees_jam = || self.layout.part(part).node.sees_jam();
         let wanted = spec.rule().is_some_and(|rule| rule.matches(bag, self.flights))

@@ -2,6 +2,9 @@ class_name HintBar
 extends HBoxContainer
 ## Row of input hints ("Enter Select", "A Select") that follows the last used device.
 
+## On what the words stand.
+var look: StringName = &"CaseSmall"
+
 var _actions: Array[StringName] = []
 var _labels: Array[String] = []
 
@@ -9,8 +12,6 @@ var _labels: Array[String] = []
 func _ready() -> void:
 	add_theme_constant_override("separation", 12)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	Events.input_device_changed.connect(_on_device_changed)
-	Events.setting_changed.connect(_on_setting_changed)
 	_rebuild()
 
 
@@ -32,28 +33,13 @@ func shown_glyphs() -> PackedStringArray:
 	return result
 
 
-func _on_device_changed(_device: int) -> void:
-	_rebuild()
-
-
-func _on_setting_changed(key: StringName) -> void:
-	if key == &"input_bindings" or key == &"":
-		_rebuild()
-
-
+## The marks follow the device in use by themselves.
 func _rebuild() -> void:
-	for child: Node in get_children():
-		remove_child(child)
-		child.queue_free()
+	Ui.clear(self)
 	for index: int in mini(_actions.size(), _labels.size()):
-		var glyph: Control = KeyGlyph.of(_actions[index])
-		if glyph == null:
-			continue
-		add_child(glyph)
-		var text: Label = Label.new()
-		text.theme_type_variation = &"DimLabel"
-		text.text = _labels[index]
-		add_child(text)
+		add_child(KeyMark.create(_actions[index], false, 32.0))
+		var text: Label = Ui.label(self, _labels[index], look)
+		text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		var gap: Control = Control.new()
-		gap.custom_minimum_size = Vector2(20.0, 0.0)
+		gap.custom_minimum_size.x = 12.0
 		add_child(gap)

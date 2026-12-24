@@ -13,7 +13,7 @@ static func ask_about_lost_airport(layer: Node) -> void:
 	var text: String = TranslationServer.translate(key).format({"airport": name})
 	var empty_page: Control = Control.new()
 	layer.add_child(empty_page)
-	var dialog: ConfirmDialog = ConfirmDialog.create("LOST_TITLE", text, "LOST_AGAIN", "LOST_LEAVE")
+	var dialog: ConfirmDialog = ConfirmDialog.warn("LOST_TITLE", text, "LOST_AGAIN", "LOST_LEAVE")
 	UiOverlay.open(empty_page, dialog, layer)
 	dialog.finished.connect(
 		func(is_sure: bool) -> void:
@@ -26,12 +26,12 @@ static func ask_about_lost_airport(layer: Node) -> void:
 
 
 ## The last save is from before the bug.
-static func tell_about_bug(airport: Airport, blocked: Control, layer: Node) -> void:
+static func tell_about_bug(airport: Airport, desk: PageDesk) -> void:
 	push_error("Airport %s has broken down: %s" % [airport.id, airport.sim.failure()])
 	var dialog: ConfirmDialog = ConfirmDialog.create(
 		"BROKEN_TITLE", "BROKEN_TEXT", "BROKEN_RELOAD", "BROKEN_LEAVE"
 	)
-	UiOverlay.open(blocked, dialog, layer)
+	desk.open(dialog)
 	dialog.finished.connect(
 		func(goes_on: bool) -> void:
 			if goes_on:
@@ -42,14 +42,14 @@ static func tell_about_bug(airport: Airport, blocked: Control, layer: Node) -> v
 
 
 ## See `sim.settled`. It is said once: the next save knows the building as it is now.
-static func tell_about_changes(airport: Airport, blocked: Control, layer: Node) -> void:
+static func tell_about_changes(airport: Airport, desk: PageDesk) -> void:
 	var settled: Dictionary = airport.sim.settled()
 	if settled.is_empty():
 		return
 	var words: Dictionary = {
 		"airport": TranslationServer.translate("AIRPORT_" + airport.id.to_upper()),
 		"parts": Fields.whole(settled, "parts"),
-		"money": Ui.money(Fields.whole(settled, "money")),
+		"money": Amounts.money(Fields.whole(settled, "money")),
 		"stamps": Fields.whole(settled, "stamps"),
 	}
 	var lines: PackedStringArray = [TranslationServer.translate("CHANGED_TEXT").format(words)]
@@ -62,4 +62,4 @@ static func tell_about_changes(airport: Airport, blocked: Control, layer: Node) 
 	var dialog: ConfirmDialog = ConfirmDialog.create(
 		"CHANGED_TITLE", "\n".join(lines), "CHANGED_OK", ""
 	)
-	UiOverlay.open(blocked, dialog, layer)
+	desk.open(dialog)

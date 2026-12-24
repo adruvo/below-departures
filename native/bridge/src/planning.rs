@@ -7,6 +7,7 @@ use serde::Serialize;
 use sim::grid::{Cell, Dir};
 use sim::part::{PartKind, PartSpec};
 use sim::planner;
+use sim::rule::Rule;
 use sim::{Command, CommandError};
 
 use crate::SimWorld;
@@ -42,7 +43,7 @@ fn hand_over(specs: Vec<PartSpec>) -> Array<Variant> {
 #[godot_api(secondary)]
 impl SimWorld {
     /// Belts of a drag that was seen at these fields: `place`, `stop` and `problem` as an error of
-    /// a command or "", and `turns`. See `sim::planner::drag`.
+    /// a command or "", `turns`, and with a `stop` the field `stop_at`. See `sim::planner::drag`.
     #[func]
     fn plan_drag(
         &self,
@@ -56,11 +57,42 @@ impl SimWorld {
         let dir = Dir::from_index(dir as usize);
         let drag = planner::drag(&self.world().layout, kind_of(kind), &path, dir);
         let turns = drag.turns.iter().map(|at| Vector2i::new(at.x.into(), at.y.into()));
+        let field = |at: Cell| Vector2i::new(at.x.into(), at.y.into());
         vdict! {
             "place" => &hand_over(drag.place),
+            "stop_at" => drag.stop_at.map_or(Vector2i::ZERO, field),
             "stop" => drag.stop.map_or("", CommandError::code),
             "problem" => drag.problem.map_or("", CommandError::code),
             "turns" => &turns.collect::<Array<Vector2i>>(),
+        }
+    }
+
+    /// Where something stands that these parts cannot be built over, `otherwise` where nothing does.
+    #[func]
+    fn blocker(&self, command: VarDictionary, otherwise: Vector2i) -> Vector2i {
+        let Ok(Command::Edit { place, .. }) = from_variant::<Command>(&command.to_variant()) else {
+            return otherwise;
+        };
+        let at = self.world().blocker(&place);
+        at.map_or(otherwise, |at| Vector2i::new(at.x.into(), at.y.into()))
+    }
+
+    /// What a rule would do at a part: `bags`, the flight of each of the last ones that came by and
+    /// whether it would leave (1) or not (0), the oldest first, with -1 for a flight nobody has read;
+    /// `day` and `of_day`, how many bags of the day are meant and how many there are, 0 when the
+    /// rule asks something that only shows below.
+    #[func]
+    fn preview_rule(&self, at: Vector2i, rule: VarDictionary) -> VarDictionary {
+        let rule: Rule = from_variant(&rule.to_variant()).unwrap_or_default();
+        let preview = self.world().preview(cell(at), &rule);
+        let bags = preview.bags.iter().flat_map(|(bag, leaves)| {
+            [if bag.read { i32::from(bag.flight) } else { -1 }, i32::from(*leaves)]
+        });
+        let (day, of_day) = preview.day.unwrap_or_default();
+        vdict! {
+            "bags" => &bags.collect::<PackedInt32Array>(),
+            "day" => i64::from(day),
+            "of_day" => i64::from(of_day),
         }
     }
 
