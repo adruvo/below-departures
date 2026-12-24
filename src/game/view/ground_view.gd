@@ -3,6 +3,8 @@ extends Node3D
 ## The block of earth the airport stands in: pit, walls, pillars, the apron slab above.
 
 const LEVEL: float = DayLight.LEVEL
+## For an opening that an airport does not have.
+const NOWHERE: float = -100.0
 const DEPTH: float = 1.3
 ## How far the ground upstairs goes north, unless the look of the airport says more.
 const APRON: float = 26.0
@@ -292,7 +294,24 @@ func _apron_material(size: Vector2) -> ShaderMaterial:
 	material.set_shader_parameter("stand_count", stands.size())
 	stands.resize(MOST)
 	material.set_shader_parameter("stands", stands)
+	var last: float = 0.0
+	for stand: Vector4 in stands:
+		last = maxf(last, stand.x)
+	var east: float = last + RampRoad.EAST_OF_LAST
+	var road: Vector4 = Vector4(RampRoad.WEST, RampPlaces.REAR_ROAD, east, RampPlaces.FRONT_ROAD)
+	material.set_shader_parameter("road", road)
+	material.set_shader_parameter("road_corner", RampRoad.CORNER)
+	material.set_shader_parameter("taxiway", RampPlaces.TAXIWAY)
 	material.set_shader_parameter("east", size.x + yard())
+	var openings: Vector4 = Vector4.ONE * NOWHERE
+	var count: int = 0
+	for source: int in _airport.source_count():
+		if _airport.outwards(source) == Vector2.LEFT and count < 4:
+			openings[count] = Floors.flat(_airport.source_cell(source)).y + 0.5
+			count += 1
+	material.set_shader_parameter("openings", openings)
+	material.set_shader_parameter("hall_long", size.y)
+	material.set_shader_parameter("hall_band", _look.color("desk"))
 	material.set_shader_parameter("pools", _look.pools(size.x, MOST_POOLS))
 	_look.dress(material, "land")
 	return material

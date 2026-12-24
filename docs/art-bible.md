@@ -358,6 +358,14 @@ What the floor asks must be read on the first evening, before anything is built.
   the tails, which carry the colours of the airlines.
 - Nothing stands on a road or under the wings of a rolling plane: `ramp_timetable_test.gd` checks the scenery too.
 
+- The ground (`apron.gdshader`) stays darker than planes and vehicles: by day its middle brightness is at most .65, so
+  `slab_low` and `slab_high` of a look are chosen from pictures, not from the color card. Plates of 3 fields differ in
+  age, a few were poured in halves. The road is patched asphalt with white lines and lies exactly where vehicles drive
+  (`RampRoad` gives the shader its place). Rubber on the way to every stand, yellow for planes, red for keep out.
+- Where it rains (`wet`), puddles have a sharp shore and the color of the sky; soft dark spots look like shadows of
+  clouds. The masts come on while the sun goes down, so dusk has warm pools of light before the night has them.
+- The number of a stand is painted beside its booth, 1.2 fields high, white, readable from the usual distance.
+
 ### The departures halls (src/game/view/people, art/blender/people.py)
 
 - By day two of three seats are taken. People read, look at a phone, knit, sleep or drink coffee; those who stand talk

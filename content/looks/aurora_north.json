@@ -20,7 +20,7 @@
     "gloss": 0.55, "emblem": 24, "emblem_color": "a8816c"
   },
   "land": {
-    "slab_low": "7c8894", "slab_high": "98a4af", "land_low": "d3e0ec", "land_high": "f6fafd",
+    "slab_low": "6a7683", "slab_high": "828e9a", "land_low": "d3e0ec", "land_high": "f6fafd",
     "mown": 0.0, "cover": 0.4, "cover_color": "eef5fb", "hall_low": "97806a", "hall_high": "b59b80", "depth": 48.0,
     "water_from": -23.4, "water_color": "3f86a8", "frozen": 1.0, "blowing": 0.35,
     "aurora": 0.6, "aurora_low": "12ff86", "aurora_high": "7c2cff"

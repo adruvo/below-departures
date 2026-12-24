@@ -22,7 +22,7 @@
     "lane_color": "56675d", "lane_ink": 0.6, "lane_length": 6.5, "lane_letters": "f3ead6"
   },
   "land": {
-    "slab_low": "8b939b", "slab_high": "a5adb4", "land_low": "dbe6f0", "land_high": "f7fafd",
+    "slab_low": "7a8289", "slab_high": "92999f", "land_low": "dbe6f0", "land_high": "f7fafd",
     "mown": 0.0, "cover": 0.42, "cover_color": "eef4f9", "hall_low": "a87f55", "hall_high": "bd9366",
     "hall_planks": 1.0, "depth": 33.0
   },

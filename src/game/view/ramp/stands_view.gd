@@ -20,6 +20,8 @@ const GEAR: Dictionary[String, Vector4] = {
 const STAIRS_COME: Vector2 = Vector2(0.5, 1.7)
 const STAIRS_GO: Vector2 = Vector2(1.9, 0.7)
 const BLOCKS_AFTER: float = 0.8
+## The number painted on the ground, read from far away.
+const NUMBER_SIZE: float = 1.2
 const BLOCKS_BEFORE: float = 0.9
 ## The marshaller comes out this long before the plane, and goes when it stands.
 const MARSHAL_FROM: float = 7.0
@@ -135,7 +137,7 @@ func _build(stand: int, cell: Vector2i, width: float) -> void:
 	var number: Vector3 = Vector3(
 		x + RampPlaces.NUMBER.x, RampPlaces.LEVEL + 0.02, RampPlaces.NUMBER.y
 	)
-	var ground: Label3D = Prop.text(gear, str(stand + 1), number, 0.8, Palette.TEXT)
+	var ground: Label3D = Prop.text(gear, str(stand + 1), number, NUMBER_SIZE, Color.WHITE)
 	ground.rotation_degrees.x = -90.0
 	for model: String in GEAR:
 		var at: Vector4 = GEAR[model]

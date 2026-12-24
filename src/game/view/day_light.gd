@@ -13,8 +13,9 @@ const SUNSET: float = 20.3
 const HIGHEST: float = 58.0
 ## Fog lies upstairs, the machine below stays clear. How much
 ## denser it gets per unit of height, and how fast it comes.
-const FOG_DENSITY: float = -0.14
+const FOG_DENSITY: float = -0.085
 const FOG_SPEED: float = 0.5
+const MAST_ENERGY: float = 9.0
 ## How fast the lamps go out and on again.
 const POWER_SPEED: float = 1.6
 ## What is left of the sun meanwhile, and of all the light there is.
@@ -147,7 +148,8 @@ func set_up(airport: Airport, look: AirportLook) -> void:
 		var spot: SpotLight3D = SpotLight3D.new()
 		spot.light_color = look.color_or("mast", "light", MAST)
 		spot.spot_range = 17.0
-		spot.spot_angle = 44.0
+		spot.spot_angle = 40.0
+		spot.spot_angle_attenuation = 1.6
 		spot.position = Vector3(stand.x + 3.6, LEVEL + 7.5, -1.0)
 		add_child(spot)
 		spot.look_at(Vector3(stand.x + 0.5, LEVEL, -7.0))
@@ -272,9 +274,11 @@ func show_hour(hour: float) -> void:
 	_pit.show_day(day, _power)
 	if _aurora != null:
 		_aurora.show_day(day)
+	# The masts come on while the sun is still going down, so dusk has pools of light too.
+	var masts: float = maxf(1.0 - day, smoothstep(0.3, 0.8, dusk))
 	for spot: SpotLight3D in _apron_lamps:
-		spot.light_energy = lerpf(9.0, 0.0, day)
-		spot.visible = day < 0.98
+		spot.light_energy = MAST_ENERGY * masts
+		spot.visible = masts > 0.02
 	for index: int in _room_lamps.size():
 		var lamp: OmniLight3D = _room_lamps[index]
 		lamp.light_energy = lerpf(_room_light * _room_lamp_shares[index], 0.0, day)
