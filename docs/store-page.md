@@ -229,7 +229,7 @@ screen.
 | Processor | 4 cores, Intel Core i5-6500 or Ryzen 3 1200 (guess) | 6 cores, Ryzen 5 3600 or Core i5-10400 (guess from 2 to 3 ms a frame on the 3700X) |
 | Memory | 8 GB (measured: the game takes up to 1.4 GB on the busiest day) | 16 GB |
 | Graphics | 2 GB, Vulkan 1.2, GeForce GTX 1050 Ti or Radeon RX 560, quality Low at 1280x800 (guess; 227 MB of its memory measured) | GeForce RTX 2060 or Radeon RX 6600, quality High at 1920x1080 (guess from 4 ms a frame on the RTX 3070 Ti; 525 MB measured) |
-| Storage | 500 MB (measured: 122 MB on Windows, 83 MB on Linux; leaves room for updates) | 500 MB |
+| Storage | 500 MB (measured: 165 MB on Windows, 132 MB on Linux; leaves room for updates) | 500 MB |
 
 Linux: Ubuntu 22.04 or SteamOS 3, 64 bit, a Vulkan 1.2 driver, the rest as above.
 
