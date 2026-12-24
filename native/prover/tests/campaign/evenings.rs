@@ -43,6 +43,17 @@ fn folder() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/cases")
 }
 
+/// The catalog of that time knows no part that was invented later. Nobody had one, but every part needs
+/// its entry, so it gets the one of today.
+fn with_new_parts(old: &str) -> String {
+    type Catalog = serde_json::Map<String, serde_json::Value>;
+    let mut all: Catalog =
+        serde_json::from_str(include_str!("../../../../content/parts.json")).expect("it is JSON");
+    let of_that_time: Catalog = serde_json::from_str(old).expect("it is JSON");
+    all.extend(of_that_time);
+    serde_json::Value::Object(all).to_string()
+}
+
 fn world(case: &str) -> World {
     opened(case, Time::Day)
 }
@@ -58,7 +69,11 @@ fn opened(case: &str, time: Time) -> World {
     let old = folder().join("content");
     let file: serde_json::Value = serde_json::from_str(&text).expect("saves are JSON");
     let airport = file["airport"].as_str().expect("it says where it is from");
-    let content = Content::read(airport, |path| read(old.join(path))).expect("it was valid once");
+    let content = Content::read(airport, |path| match path {
+        "parts.json" => with_new_parts(&read(old.join(path))),
+        _ => read(old.join(path)),
+    });
+    let content = content.expect("it was valid once");
     let save = Save::read(&content, &text).expect("the game wrote it");
     let world = World::load(Arc::new(content), Save { time, ..save }).expect("old saves load");
     assert_eq!(world.settled, None, "{case} is as it was saved");
