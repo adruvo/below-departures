@@ -33,6 +33,7 @@ pub mod network;
 pub mod node;
 pub mod part;
 pub mod planner;
+pub mod preview;
 pub mod rates;
 mod refs;
 pub mod replay;

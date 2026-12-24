@@ -22,6 +22,13 @@ static func sentence(airport: Airport, tip: Dictionary) -> String:
 	return text + " " + _tr(quiet).format({"bags": bags})
 
 
+## The part that mends it, "" when none does or it is not sold here.
+static func part(airport: Airport, tip: Dictionary) -> String:
+	if tip["about"] != "loss":
+		return ""
+	return CauseText.helper(airport, Fields.group(tip, "damage"))
+
+
 ## Whether there is a place to look at.
 static func has_place(tip: Dictionary) -> bool:
 	return tip["about"] == "loss" or tip.get("quiet") != null

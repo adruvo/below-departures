@@ -48,18 +48,18 @@ func _run() -> void:
 	var day: float = Fields.number(game.airport.map, "day_seconds")
 	await _quiet()
 	for time: int in TIMES:
-		await _measure("day start", game._begin_day)
+		await _measure("day start", game.day.begin_day)
 		await _run_until(game, day * EARLY)
 		await _measure("another gate", _move_a_flight.bind(game.airport))
 		await _run_until(game, day * 0.5)
 		print("  %d bags" % game.airport.sim.bag_count())
-		await _measure("autosave", game.store)
-		await _measure("board refresh", game.hud().board.refresh)
+		await _measure("autosave", game.keeper.store)
+		await _measure("board refresh", game.ui().refresh)
 		await _measure("whole picture", game.view.rebuild)
 		await _run_until(game, _last_close(game.airport))
 		await _end_day(game)
 		_close_pages(game)
-		await _measure("back to the building", game._on_night_ready)
+		await _measure("back to the building", game.night.back_to_building)
 		_close_pages(game)
 		await _measure("new land", game.view.refresh_land)
 	var is_ok: bool = true
@@ -149,6 +149,6 @@ func _last_close(airport: Airport) -> float:
 
 func _close_pages(game: Game) -> void:
 	for page: Node in game.get_node("Layer").get_children():
-		if page is NightScreen or page is ConfirmDialog:
+		if page is Page or page is ConfirmDialog:
 			UiOverlay.close(page as Control)
 	get_tree().paused = false

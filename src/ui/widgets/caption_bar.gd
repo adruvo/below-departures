@@ -20,12 +20,12 @@ class Line:
 	var arrow: Label
 
 	func _init() -> void:
-		theme_type_variation = &"CaptionPanel"
+		theme_type_variation = &"CaseTip"
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		var row: HBoxContainer = Ui.row(self, 14)
-		arrow = Ui.label(row, "", &"BodyLabel", false)
-		label = Ui.label(row, "", &"BodyLabel", false)
+		arrow = Ui.label(row, "", &"CaseStrong", false)
+		label = Ui.label(row, "", &"CaseStrong", false)
 
 	func say(line: String, where: Vector2) -> void:
 		words = line

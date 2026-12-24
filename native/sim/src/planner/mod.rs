@@ -48,8 +48,13 @@ pub fn belts(layout: &Layout, kind: PartKind, path: &[Cell], fallback: Dir) -> V
     lay(layout, kind, path, fallback).0
 }
 
-/// [`belts`], and whether they end in front of a machine before the path does.
-fn lay(layout: &Layout, kind: PartKind, path: &[Cell], fallback: Dir) -> (Vec<PartSpec>, bool) {
+/// [`belts`], and the machine in front of which they end before the path does.
+fn lay(
+    layout: &Layout,
+    kind: PartKind,
+    path: &[Cell],
+    fallback: Dir,
+) -> (Vec<PartSpec>, Option<Cell>) {
     let mut place = Vec::new();
     for (index, cell) in path.iter().enumerate() {
         let came = index.checked_sub(1).and_then(|before| path[before].dir_to(*cell));
@@ -84,10 +89,10 @@ fn lay(layout: &Layout, kind: PartKind, path: &[Cell], fallback: Dir) -> (Vec<Pa
             straight && (spec.dir == dir && spec.kind.size() == (1, 1) || carries(spec, dir));
         if !kept {
             // A machine is in the way. The belt stops in front of it.
-            return (place, true);
+            return (place, Some(*cell));
         }
     }
-    (place, false)
+    (place, None)
 }
 
 /// Whether a drag goes across a belt and leaves it as it is. The belt that is dragged on may have

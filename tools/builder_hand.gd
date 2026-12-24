@@ -60,7 +60,7 @@ func build(whole_plan: Dictionary) -> int:
 		)
 	await _fill_gaps(Fields.list(plan, "place"))
 	# With nothing left to close this key would open the pause menu.
-	if _game.hud().part.visible:
+	if _game.ui().part.visible:
 		await _driver.key(KEY_ESCAPE)
 	return (
 		PlanCheck.missing(_game.airport.sim, Fields.list(plan, "place"))
@@ -138,8 +138,9 @@ func _build_floor(parts: Array) -> void:
 		await _set_lead(part)
 		await _set_rule(part)
 		if not _has_rule(part):
-			var shown: Dictionary = _game.hud().part.part()
-			print("%s has no rule yet, the panel shows %s" % [Fields.cell(part), shown.get("cell")])
+			var shown: PartNow = _game.ui().part.part
+			var place: Vector2i = shown.cell if shown != null else Floors.NOWHERE
+			print("%s has no rule yet, the label shows %s" % [Fields.cell(part), place])
 			await _driver.wait(0.3)
 			await _set_rule(part)
 
@@ -158,16 +159,16 @@ func _look_at_floor(cell: Vector2i) -> void:
 
 ## Opens the list of gates from the board and picks the one the flight should leave from.
 func _send_to_stand(flight: int, stand: int) -> void:
-	var board: DeparturesBoard = _game.hud().board
+	var board: PlanBoard = _game.ui().plan
 	if board.is_folded():
 		await _driver.press(board.fold_button())
 		await _driver.frames(3)
-	var button: Button = board.stand_button(flight)
-	if button.text == str(stand + 1):
+	var line: PlanLine = board.line_of(flight)
+	if line.flight.gate == stand:
 		return
-	await _driver.press(button)
+	await _driver.press(line)
 	await _driver.frames(3)
-	await _driver.press(_game.hud().gates.gate_button(stand))
+	await _driver.press(board.chooser.gate_button(stand))
 
 
 func _buy(parcel: int) -> void:
@@ -182,9 +183,9 @@ func _buy(parcel: int) -> void:
 
 
 func _see_everything() -> void:
-	if not _game.hud().board.is_folded():
-		await _driver.press(_game.hud().board.fold_button())
-	var hint: HintCard = _game.hud().hint
+	if not _game.ui().plan.is_folded():
+		await _driver.press(_game.ui().plan.fold_button())
+	var hint: HintCard = _game.ui().hint
 	if hint.visible and hint.done_button().visible:
 		await _driver.press(hint.done_button())
 	var rig: CameraRig = _game.view.rig
@@ -205,7 +206,7 @@ static func _look_down(rig: CameraRig, middle: Vector2, distance: float) -> void
 ## Whether the last row of the hall lies behind the tools at the bottom of the screen.
 func _is_under_the_bar() -> bool:
 	var size: Vector2i = _game.airport.size
-	var bar: float = _game.hud().bar.global_position.y
+	var bar: float = _game.ui().button_of("belt").global_position.y
 	return maxf(screen(Vector2i(0, size.y)).y, screen(size).y) > bar
 
 
@@ -214,10 +215,10 @@ func _is_under_the_bar() -> bool:
 func _reach(cell: Vector2i) -> Vector2:
 	if _is_covered(screen(cell)):
 		await _look_at(cell, PLANNING_DISTANCE)
-	var sign: Vector2i = _game.view.cell_of_sign(screen(cell))
+	var sign: FloatingSign = _game.view.sign_at(screen(cell))
 	var is_far: bool = _game.view.rig.distance > MENDING_DISTANCE
 	var looks: bool = _game.tool.mode == BuildTool.Mode.SELECT
-	if is_far and looks and sign not in [FloatingSign.NOTHING, cell]:
+	if is_far and looks and sign != null and sign.stands_for != cell:
 		await _look_at(cell, MENDING_DISTANCE)
 	return screen(cell)
 
@@ -229,7 +230,7 @@ func _look_at(cell: Vector2i, distance: float) -> void:
 
 
 func _is_covered(at: Vector2) -> bool:
-	var hud: Hud = _game.hud()
+	var hud: Shell = _game.ui()
 	if not hud.get_global_rect().grow(-SCREEN_EDGE).has_point(at):
 		return true
 	return hud.covered().any(func(panel: Rect2) -> bool: return panel.has_point(at))
@@ -241,11 +242,22 @@ func screen(cell: Vector2i) -> Vector2:
 	return _game.view.rig.camera.unproject_position(middle)
 
 
+## Takes a part from the bar, if need be with a second press and its drawer.
+func take_part(kind: String) -> void:
+	await _driver.press(_game.ui().button_of(kind))
+	var shell: Shell = _game.ui()
+	if _game.tool.kind == kind:
+		return
+	if not shell.case.drawer.visible:
+		await _driver.press(shell.button_of(kind))
+	await _driver.press(shell.case.drawer.tile_of(kind))
+
+
 func _place(part: Dictionary) -> void:
 	var tool: BuildTool = _game.tool
 	var kind: String = part["kind"]
 	if tool.kind != kind:
-		await _driver.press(_game.hud().bar.button_of(kind))
+		await take_part(kind)
 	while tool.dir != DIRS.find(str(part["dir"])):
 		await _driver.key(KEY_R)
 	if tool.mirror != Fields.flag(part, "mirror"):
@@ -290,7 +302,7 @@ func _draw_ring(tracks: Array) -> Array:
 		printerr("nobody can draw this loop: %s" % steps)
 	# The button of the tool in the hand would put it away.
 	if _game.tool.kind != RING:
-		await _driver.press(_game.hud().bar.button_of(RING))
+		await take_part(RING)
 	if _game.tool.mirror == RingDrags.is_clockwise(steps):
 		await _driver.key(KEY_F)
 	for area: Rect2i in drags:
@@ -317,7 +329,7 @@ func _draw_cart(start: Dictionary, end: Dictionary) -> void:
 	var from: Vector2i = Fields.cell(start)
 	var to: Vector2i = Fields.cell(end)
 	if _game.tool.kind != CART:
-		await _driver.press(_game.hud().bar.button_of(CART))
+		await take_part(CART)
 	await _see(Rect2i(from, Vector2i.ZERO).expand(to).grow_individual(0, 0, 1, 1))
 	await _driver.move(screen(from))
 	await _driver.button(true)
@@ -338,8 +350,8 @@ func _select(cell: Vector2i) -> bool:
 			await _look_at(cell, distance)
 		await _driver.click(await _reach(cell))
 		await _driver.frames(2)
-		var shown: Dictionary = _game.hud().part.part()
-		if not shown.is_empty() and Fields.cell(shown) == cell:
+		var shown: PartNow = _game.ui().part.part
+		if shown != null and shown.cell == cell:
 			return true
 	return false
 
@@ -352,7 +364,7 @@ func _set_lead(part: Dictionary) -> void:
 	if not await _select(Fields.cell(part)):
 		return
 	await _driver.frames(3)
-	await _driver.press(_game.hud().part.lead_button(lead))
+	await _driver.press(_game.ui().part.lead_button(lead))
 	await _driver.frames(2)
 
 
@@ -370,18 +382,19 @@ func _set_rule(part: Dictionary) -> void:
 		return
 	var way: String = rule["by"]
 	if way != "flight":
-		await _driver.press((await _editor()).button_of_way(way))
+		await _editor()
+		await _driver.press(_game.ui().part.tabs().tab_of(StringName(way)))
 	# Flights and gates are lists, the others have one answer.
 	if way in ["flight", "gate"]:
 		var had: Array = Fields.list(now, way + "s") if now.get("by") == way else []
 		for number: int in Fields.list(rule, way + "s"):
 			if number not in had:
-				await _driver.press((await _editor()).button_of_answer(number))
+				await _driver.press(_answer_to(await _editor(), way, number))
 		for number: int in had:
 			if number not in Fields.list(rule, way + "s"):
-				await _driver.press((await _editor()).button_of_answer(number))
+				await _driver.press(_answer_to(await _editor(), way, number))
 	else:
-		await _driver.press((await _editor()).button_of_answer(str(rule[way])))
+		await _driver.press((await _editor()).answer_named(str(rule[way])))
 	await _driver.frames(2)
 	var stands: Dictionary = RuleText.rule_of(_game.airport.sim.part_at(Fields.cell(part)))
 	if Fields.flag(stands, "except") != Fields.flag(rule, "except"):
@@ -389,7 +402,11 @@ func _set_rule(part: Dictionary) -> void:
 		await _driver.frames(2)
 
 
-## The panel with the rule, after its buttons found their places.
-func _editor() -> RuleEditor:
+static func _answer_to(sheet: RuleSheet, way: String, number: int) -> AnswerButton:
+	return sheet.answer_of_flight(number) if way == "flight" else sheet.answer_of_gate(number)
+
+
+## The label with the rule, after its buttons found their places.
+func _editor() -> RuleSheet:
 	await _driver.frames(3)
-	return _game.hud().part.rule_editor()
+	return _game.ui().part.sheet

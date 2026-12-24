@@ -1,7 +1,7 @@
 class_name FaultView
 extends Node3D
 ## A yellow mark over every mistake in the machine. What it says is asked for by pointing at it, see
-## CursorLabel, and by a click on the part, see PartPanel.
+## CursorNote, and by a click on the part, see PartLabel.
 
 const HEIGHT: float = 1.5
 const PLATE: Vector2 = Vector2(0.9, 0.9)

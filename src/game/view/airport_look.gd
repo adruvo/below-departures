@@ -5,7 +5,7 @@ extends RefCounted
 ## a slash stands in every airport.
 
 ## Rails and machines before anybody paints them.
-const BARE: Color = Color("dedad0")
+const BARE: Color = WorkCatalog.BARE
 
 ## Wall modules in the order they follow each other.
 var walls: PackedStringArray

@@ -277,7 +277,7 @@ impl World {
         })
     }
 
-    fn by_wait(&self, bag: &Bag, wait: Wait) -> Verdict {
+    pub(super) fn by_wait(&self, bag: &Bag, wait: Wait) -> Verdict {
         let same = |fault: &&Fault| (fault.cause, fault.cell) == (wait.spot.cause, wait.spot.cell);
         if let Some(fault) = self.known().and_then(|known| known.faults.iter().find(same)) {
             return self.name_fault(fault, wait.since);

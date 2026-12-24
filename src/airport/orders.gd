@@ -1,0 +1,125 @@
+class_name Orders
+extends RefCounted
+## Everything a player can tell an airport to do, and the only place where orders are put together.
+## Each one gives back why it was refused, `&""` when it was done; its twin `can_...` only asks.
+
+var _airport: Airport
+
+
+func _init(airport: Airport) -> void:
+	_airport = airport
+
+
+func open_day() -> StringName:
+	return _give({"do": "open_day"})
+
+
+## Sends a flight to another gate, both by their places in the airport file.
+func move_flight(flight: int, gate: int) -> StringName:
+	return _give(_move(flight, gate))
+
+
+func can_move_flight(flight: int, gate: int) -> StringName:
+	return _ask(_move(flight, gate))
+
+
+func buy_land(parcel: int) -> StringName:
+	return _give({"do": "buy_parcel", "parcel": parcel})
+
+
+func can_buy_land(parcel: int) -> StringName:
+	return _ask({"do": "buy_parcel", "parcel": parcel})
+
+
+func set_rule(cell: Vector2i, rule: SortRule) -> StringName:
+	return _configure(cell, {"rule": rule.to_fields()})
+
+
+## The side of a merge or splitter that goes first, "" for taking turns.
+func set_first(cell: Vector2i, side: String) -> StringName:
+	var first: Variant = null if side.is_empty() else side
+	return _configure(cell, {"first": first})
+
+
+## How many seconds before their gate opens a store lets its bags go.
+func set_lead(cell: Vector2i, seconds: int) -> StringName:
+	return _configure(cell, {"lead": seconds})
+
+
+## Turns a part to the other side of its belt.
+func flip(cell: Vector2i) -> StringName:
+	var part: Dictionary = _airport.sim.part_at(cell)
+	var turned: Dictionary = {}
+	for field: String in ["kind", "cell", "dir", "config"]:
+		turned[field] = part[field]
+	turned["mirror"] = not Fields.flag(part, "mirror")
+	return _give({"do": "edit", "place": [turned]})
+
+
+func remove(cell: Vector2i) -> StringName:
+	return _give({"do": "edit", "remove": [[cell.x, cell.y]]})
+
+
+func sign_contract(id: String) -> StringName:
+	return _give({"do": "sign_contract", "contract": id})
+
+
+## A stamp buys a group of parts, by its place in the airport file.
+func unlock(group: int) -> StringName:
+	return _give({"do": "unlock", "group": group})
+
+
+func build(work: String) -> StringName:
+	return _give({"do": "build", "work": work})
+
+
+func can_build(work: String) -> StringName:
+	return _ask({"do": "build", "work": work})
+
+
+## The colours of the house, 0 for the bare ones.
+func paint(livery: int) -> StringName:
+	return _give({"do": "paint", "livery": livery})
+
+
+## Whoever stays gets a little more to do every day.
+func stay_open() -> StringName:
+	return _give({"do": "stay_open"})
+
+
+func can_stay_open() -> StringName:
+	return _ask({"do": "stay_open"})
+
+
+## What somebody who waits is told, see [CallBook].
+func decide(incident: String, choice: String) -> StringName:
+	return _give({"do": "decide", "incident": incident, "choice": choice})
+
+
+func undo() -> StringName:
+	return _give({"do": "undo"})
+
+
+func redo() -> StringName:
+	return _give({"do": "redo"})
+
+
+## The text for a refusal.
+static func words(refusal: StringName) -> String:
+	return "ERROR_" + String(refusal).to_upper()
+
+
+static func _move(flight: int, gate: int) -> Dictionary:
+	return {"do": "move_flight", "flight": flight, "stand": gate}
+
+
+func _configure(cell: Vector2i, config: Dictionary) -> StringName:
+	return _give({"do": "configure", "cell": [cell.x, cell.y], "config": config})
+
+
+func _give(command: Dictionary) -> StringName:
+	return StringName(_airport.order(command))
+
+
+func _ask(command: Dictionary) -> StringName:
+	return StringName(_airport.sim.check(command))

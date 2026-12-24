@@ -15,8 +15,8 @@ native/bridge                  GDExtension class SimWorld: translates, decides n
 src/airport                    Airport: one SimWorld plus the content that views need, signals
       |
 src/sound                      what is heard and when: desk, voices, music
-src/game                       the airport on screen: picture, tools of the player, sound, night
-src/ui                         panels, pages, menus, theme
+src/game                       the airport on screen: picture, tools of the player, sound, main menu
+src/ui                         the shell, pages, theme; it knows only the port
       |
 src/autoload, src/core, src/data, src/platform      settings, save files, input, Steam
 ```
@@ -126,29 +126,45 @@ nobody can save it; `failure` says why. `Airport.broke_down` tells the game, whi
 
 ## What a screen may use
 
-*Agreed, not built. Today panels still ask `airport.sim` and take dictionaries apart. The foundation keeps the bridge able to
-fill these models, the interface is written against them, and `tools/layer_debts.txt` shrinks as panels move over.*
+*Models that nobody shows yet (`ScenarioNow`, `RunNow`) are agreed, not built.*
 
-A screen gets a `Port` and nothing else: `port.read` (what is), `port.orders` (what can be done) and `port.open(page)`.
+A screen gets a `Port` and nothing else:
+
+| Part | What |
+| --- | --- |
+| `port.read` | `AirportReader`: what is. One look at the simulation a frame at most, the most overdue one first |
+| `port.orders` | `Orders`: what can be done, and why not |
+| `port.hand` | `Hand`: what the player holds, what it costs here and why it does not fit. The interface wishes (`part_wanted`, `undo_wanted`), the game answers |
+| `port.stage` | `Stage`: pace, floor and overlay of the picture, and the wish to be shown a place or a flight |
+| `port.open(page)` | asks for a page |
+
+`Shell` is what stands on the screen while somebody plays, `Page` is everything that lies over it. `ShellLink` in `src/game/modules`
+joins the shell to the game: it writes `Hand` and `Stage` and alone knows what their wishes mean. So no file of `src/ui` knows
+`src/game` or calls the simulation, `tools/check_layers.py` fails when one does.
+
 A read model is a small typed class in `src/airport/read` with fields and no methods that change anything. Whoever holds one
 holds a picture of one moment. Things are named by their id from the content (`flight: StringName`), never by their place in a file.
 
 | Model | Holds | Changes |
 | --- | --- | --- |
-| `ClockNow` | day, minutes, is_day, ticks to the next thing that needs somebody | with every step |
-| `TillNow` | money, earned and spent today, energy, stamps, endless, streak | with a sale, an order, a day |
+| `ClockNow` | day, minutes, seconds, is_day | with every step |
+| `TillNow` | money, stamps, contracts met and needed, endless | with a sale, an order, a day |
+| `PowerNow` | limit, draw, heat, dark | twice a second where power is short |
+| `PartShop` (groups) | what is for sale, in seven groups with a fixed number, price and what is left | with the money, an unlock |
+| `Worries` (list) | what goes wrong now, the worst first, in words with a place; the worst stays until another is far worse | four times a second |
 | `FlightNow` (list) | id, plate, to, hall, gate or the gates it may get, phase, opens, closes, loaded, planned, lost, why the gate is fixed | one row at a time |
-| `PartNow` | cell, kind, config as a typed rule, bags a minute, share of a day, fault, price to sell | while a panel is open |
-| `RuleNow` | what a diverter or an exit asks: flights, gates, natures, first or last, with the words made elsewhere | with an edit |
-| `FaultNow` (list) | cause, cell, flights it hits, since when, the repair that fits | twice a second |
-| `IncidentNow` (list) | id, words, icon, from, until, place, choices with their price and whether they can be paid, time left to decide | when one begins, ends or is answered |
-| `ContractNow` (list) | id, flights, goals with how far each is, reward, signed, met | at night, and goals with the day |
-| `NightNow` | report, tip, offers, unlock groups with price and reason, works, land, pages that are due | once a night |
+| `read.parts` (`PartBook`) | `PartNow` of a cell with its rule as a `SortRule`, the questions and answers of its label, `RulePreview` of the last twenty bags, its fault | when it is asked |
+| `read.gates` (`GateBook`) | why a flight can or cannot leave from a gate, the hours of the plan | when it is asked |
+| `read.reports` (`ReportBook`) | `DayReport`: numbers, losses with their place, contracts, medals, the one thing for tomorrow | once a night |
+| `read.contracts` (`ContractBook`) | `Letter` on offer or signed, `PartOffer` that a stamp opens | when a page asks |
+| `read.works` (`WorksBook`) | `WorkNow`: price, what it gives, what is missing, rivals, colours of the house | when a page asks |
+| `read.plans` (`PlanBook`) | parts and prices of a code | when it is asked |
+| `CallNow` (`calls.now`) | id, words, answers with their price and whether they can be paid, until when | when somebody rings, gives up or was answered |
 | `MachineNow` | undo and redo possible, tiles, help offered | with an edit |
 | `ScenarioNow` | what the ruleset allows: orders, parts for sale, money without end, days, what is scored | never while it is open |
 | `RunNow` | score so far, lives, best of others | with a day |
 
-`Airport.changed(what: StringName)` says which model is out of date (`till`, `flights`, `faults`, ...). A panel asks again then,
+`AirportReader.changed(what: StringName)` says which model is out of date (`TILL`, `FLIGHTS`, `WORRIES`, ...). A panel asks again then,
 never in every frame; only `ClockNow` is written each frame, into the same object. `FlightNow` has a `stamp` that changes with its
 content, so a board touches only the rows that did.
 
@@ -203,6 +219,10 @@ captain on the line. Those that can come anywhere stand in `content/incidents.js
 
 `Command::Decide { incident, choice, flight, hall, cell }` is an order like any other: checked, in the log, played again by a judge. The
 last three are optional: whom the player points at. That is for every effect of the answer that names nobody itself.
+
+The interface shows whoever waits on one card beside the clock (`CallNow`, `CallBook`, `CallCard`), a page at night on the same one. Its
+sentences are `CALL_ID` for what is said and `CALL_ID_CHOICE` for each answer; a price is written behind it by itself. `F` and its button on a pad go
+to the first answer. A call ends a run at high speed, and `ThinkPause` can stop the clock until it is answered.
 
 **Stories** go on over several airports. `content/stories.json` has the steps of each by name. A step is an incident with the
 `airport` where it happens; its `id` is that of the story and its own, `quiet_passenger` and `postcard` make `quiet_passenger_postcard`.
@@ -461,7 +481,7 @@ with the update.
 - `CupView` puts the medals of the airport into the terminal, `HallBoardView` the departures board. That one
   and the panel on the screen take their words from `FlightStatus`.
 - `GateBoardView` hangs a lit board over every gate: the flight that loads there now or next. `JamView` asks
-  `SimWorld.jams()` where queues begin and hangs a red plate there; the belts turn red in the shader from the
+  `SimWorld.jams()` where queues begin and hangs a pin there, one for all that would touch, red for the longest only; the belts turn red in the shader from the
   third value of a line in `belt_travel` (`sim::jam`). Both and `RuleSign` are put together from `SignParts`.
 - `CelebrationView` throws paper over a gate whose plane left complete and lights the sky at the goal. It never
   moves the camera. `NightFlow` lets it play (`GoalMoment`) before the first page opens.
@@ -475,7 +495,7 @@ with the update.
 - `SignView` shows the rules. Neighbours with the same rule share one sign, flights that have left
   are not on it. All signs that float over the machine (rules, queues, mishaps) are a `FloatingSign`.
   `FloatingSigns` gives them their places once a frame: queues first, then mishaps, then rules. `SignLayout`
-  moves one up on the screen until it covers no other, lies under no panel (`Hud.covered`) and is not cut
+  moves one up on the screen until it covers no other, lies under no panel (`Shell.covered`) and is not cut
   by the edge of the picture; what finds no room comes back when the camera is closer. Under the pointer a sign
   says all its flights (`CursorLabel`), and `SignLine` leads from it to its machine.
 - `BagView` has three models for each kind: close, `_mid` (outline, straps, wheels; the distance where
@@ -493,11 +513,37 @@ held, asks the simulation for a plan (`plan_belts`, `plan_ring`, `plan_machine`,
 places it. `BuildView` draws plan, price and refusal. None of the three knows the others' business,
 so `BuildTool` is tested without a scene.
 
-`Game` connects tool, view, panels, onboarding, night pages, sound and save. `NightFlow` leads from report
-to contracts to unlocks. Whether the goal is new is written in the report by the simulation, never read
+In the shell the keys 1 to 7 take a group: its last part comes into the hand and the drawer opens, where 1 to 9 choose another one.
+A press on a tile takes the part, a second or a long one opens the drawer. A pad has the wheel: the stick points at a group, the
+cross or the shoulders choose the part, and its last place holds the tools. The setting `part_keys` gives each part its own key.
+
+`Game` makes airport, picture, build tool and port, then a list of `GameModule`s (`src/game/modules`), and tells each one: `join` when
+the ones before it are there, `begin` when all are, `advance` once a frame. A module asks for another one by its name on `Game`
+(`game.keeper.store()`), never for its insides.
+
+| Module | Does |
+| --- | --- |
+| `ShellLink` | joins the interface, owns the `PageDesk` |
+| `GuideDesk` | the first lesson and the tips (`Onboarding`), the place that the report spoke of (`Improvement`) |
+| `SaveKeeper` | writes the save every 45 s, in the morning, before anything big, when the window closes |
+| `PageOpener` | works, pause, the code of an airport |
+| `DayDesk` | opens the airport after a question (`OpeningCheck`), runs the clock |
+| `NightDesk` | the pages of the evening (`NightFlow`), what comes along from the last airport (`Unpacking`), the way on |
+| `BuildDesk` | mouse, keys and pad on the machine (`BuildInput`), and how building sounds |
+| `KeyDesk` | the keys that are not about building |
+| `ThinkPause` | stops the clock while a rule is open or somebody rings: on the first three days, later by setting. A call ends a run at high speed |
+| `Listeners` | the sound and the achievements: they watch and change nothing |
+
+Every page goes through `PageDesk.open`: the shell steps back while a page lies over it, but not for a `ConfirmDialog`. A page is a
+`BoardPage` (a clipboard whose head and foot stay while the sheet scrolls), a `CardsPage` (loose sheets to choose from) or its own
+`Page`. It knows nothing of the game: it gets a `Port` or a read model and says what is wanted with a signal. `MainMenu` in
+`src/game/menu` does the same for the pages of the main menu, before a copy of the last airport at work (`Career.copy_of_current`),
+of which nothing is ever written.
+
+`NightFlow` leads from report to contracts to unlocks. Whether the goal is new is written in the report by the simulation, never read
 from the profile: that may have been saved while the report was open. `Improvement` then shows the place
-that the tip of the report is about. The last contract of the last airport opens `EndingScreen` instead of the
-report, once: a mark beside the hints in the profile remembers it. `Onboarding` watches the airport and shows one hint at a time.
+that the tip of the report is about. After the last contract of the last airport `EndingPage` opens, once: a mark beside the hints in
+the profile remembers it (`Career.is_ending`). `Onboarding` watches the airport and shows one hint at a time.
 `TipHome` knows the airport where each tip belongs; at a later one it never comes.
 
 ## Autoloads

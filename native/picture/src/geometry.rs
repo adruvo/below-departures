@@ -66,6 +66,13 @@ impl Window {
     }
 }
 
+impl From<Point> for Spot {
+    fn from(point: Point) -> Self {
+        let units = |tiles: f32| (tiles * TILE as f32).round() as i32;
+        Self { x: units(point.x), y: units(point.y), z: units(point.z) }
+    }
+}
+
 /// Point at `at` units from the start of a piece. Runs on in a straight line outside of it.
 pub fn point(piece: &Piece, at: i32) -> Point {
     let t = at as f32 / piece.length as f32;

@@ -29,7 +29,7 @@ static func create(parts: Array, box: Vector2) -> PlanPicture:
 func _draw() -> void:
 	if _parts.is_empty():
 		return
-	var bounds: Rect2i = BuildTool.bounds_of(_parts)
+	var bounds: Rect2i = CopiedParts.bounds_of(_parts)
 	var field: float = minf(size.x / bounds.size.x, size.y / bounds.size.y)
 	field = minf(field, 14.0)
 	var corner: Vector2 = (size - Vector2(bounds.size) * field) * 0.5

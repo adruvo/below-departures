@@ -23,15 +23,16 @@ func _ready() -> void:
 	# Keeps Godot from importing the screenshots as project assets.
 	FileAccess.open("res://out/.gdignore", FileAccess.WRITE).close()
 	# Never touch the developer's real settings and save.
-	for path: String in [SETTINGS_PATH, SAVE_PATH, SAVE_PATH + ".bak"]:
-		if FileAccess.file_exists(path):
-			DirAccess.remove_absolute(path)
+	if FileAccess.file_exists(SETTINGS_PATH):
+		DirAccess.remove_absolute(SETTINGS_PATH)
 	Settings.use_path(SETTINGS_PATH)
 	Settings.set_language("en")
 	if OS.get_cmdline_user_args().has("quality=low"):
 		# For machines without a graphics card.
 		Settings.set_quality(SettingsData.Quality.LOW)
 	Save.use_path(SAVE_PATH)
+	Save.store.delete_all()
+	Save.data = SaveMigrations.defaults()
 	get_tree().change_scene_to_file(SceneRouter.MAIN_MENU)
 	await _driver.wait(3.0)
 	match argument:
@@ -70,16 +71,16 @@ func _walk_menu() -> void:
 	await _driver.key(KEY_DOWN)
 	await _driver.key(KEY_ENTER)
 	await _driver.wait(0.5)
-	_expect_node("SettingsScreen")
+	_expect_node("SettingsPage")
 	await _shot("settings")
-	for step: int in 7:
-		await _driver.key(KEY_DOWN)
+	await _driver.key(KEY_PAGEDOWN)
+	await _shot("settings_picture")
+	await _driver.key(KEY_PAGEDOWN)
 	await _driver.key(KEY_RIGHT)
 	await _driver.wait(0.2)
 	await _shot("settings_slovak")
 	await _driver.key(KEY_LEFT)
-	for step: int in 9:
-		await _driver.key(KEY_DOWN)
+	await _driver.key(KEY_PAGEDOWN)
 	await _shot("settings_controls")
 	await _driver.pad(JOY_BUTTON_DPAD_DOWN)
 	await _shot("settings_pad")
@@ -88,7 +89,7 @@ func _walk_menu() -> void:
 	await _driver.key(KEY_DOWN)
 	await _driver.key(KEY_ENTER)
 	await _driver.wait(0.5)
-	_expect_node("CreditsScreen")
+	_expect_node("CreditsPage")
 	await _shot("credits")
 	await _driver.key(KEY_ESCAPE)
 	await _driver.wait(0.4)
@@ -122,7 +123,7 @@ func _walk_tools(game: Game) -> void:
 	await _driver.move(_screen(game, Vector2i(18, 9)))
 	await _driver.wait(0.2)
 	await _shot("copy_in_hand")
-	await _driver.press(game.hud().bar.button_of_tool("blueprint"))
+	await _driver.press(game.ui().tool_button("blueprint"))
 	await _driver.wait(0.3)
 	await _shot("blueprints")
 	await _driver.key(KEY_ESCAPE)
@@ -135,22 +136,23 @@ func _walk_tools(game: Game) -> void:
 
 
 func _finish_day(game: Game) -> void:
-	await _driver.press(game.hud().clock.speed_button(3))
+	await _driver.press(game.ui().speed_button(3))
 	if not await _driver.until(func() -> bool: return not game.airport.is_day(), 90.0):
 		_fail("the day does not end")
 
 
 func _walk_night(game: Game) -> void:
 	await _driver.wait(1.4)
-	_expect_node("ReportScreen")
+	_expect_node("ReportPage")
 	await _shot("report")
 	await _driver.key(KEY_ENTER)
 	await _driver.wait(0.5)
-	_expect_node("ContractScreen")
+	_expect_node("ContractPage")
 	await _shot("contracts")
 	await _driver.key(KEY_ENTER)
-	await _driver.wait(0.5)
-	if _find_node("UnlockScreen") != null:
+	# The stamp of the first day buys something, and the page for it comes after the signature.
+	if await _driver.until(_is_open.bind("UnlockPage"), PAGE_SECONDS):
+		await _driver.wait(0.4)
 		await _shot("unlock")
 		await _driver.key(KEY_ENTER)
 		await _driver.wait(0.5)
@@ -158,7 +160,7 @@ func _walk_night(game: Game) -> void:
 	await _shot("night")
 	await _driver.key(KEY_K)
 	await _driver.wait(0.6)
-	_expect_node("WorksScreen")
+	_expect_node("WorksPage")
 	await _shot("works")
 	await _driver.key(KEY_ESCAPE)
 	await _driver.wait(0.4)
@@ -168,7 +170,7 @@ func _walk_night(game: Game) -> void:
 
 
 func _walk_pad(game: Game) -> void:
-	await _driver.pad(JOY_BUTTON_Y)
+	await _driver.trigger(JOY_AXIS_TRIGGER_LEFT)
 	await _driver.wait(0.3)
 	await _shot("pad_ring")
 	await _driver.pad(JOY_BUTTON_DPAD_RIGHT)
@@ -183,15 +185,11 @@ func _walk_pad(game: Game) -> void:
 func _walk_pause() -> void:
 	await _driver.key(KEY_ESCAPE)
 	await _driver.wait(0.5)
-	_expect_node("PauseMenu")
+	_expect_node("PausePage")
 	await _shot("pause")
 	await _driver.key(KEY_DOWN)
 	await _driver.key(KEY_DOWN)
 	await _driver.key(KEY_DOWN)
-	await _driver.key(KEY_ENTER)
-	await _driver.wait(0.4)
-	await _shot("pause_confirm")
-	await _driver.key(KEY_RIGHT)
 	await _driver.key(KEY_ENTER)
 	await _driver.wait(2.5)
 	_expect_scene("MainMenu")
@@ -199,9 +197,9 @@ func _walk_pause() -> void:
 	await _driver.key(KEY_DOWN)
 	await _driver.key(KEY_ENTER)
 	await _driver.wait(0.5)
-	_expect_node("AirportSelect")
+	_expect_node("AirportsPage")
 	await _shot("airports")
-	for page: String in ["DailyScreen", "CodeDialog"]:
+	for page: String in ["DailyPage", "CodePage"]:
 		await _driver.key(KEY_ESCAPE)
 		await _driver.wait(0.4)
 		await _driver.key(KEY_DOWN)
