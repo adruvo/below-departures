@@ -16,7 +16,7 @@
   "board": "1c3550",
   "letters": "ffffff",
   "floor": {
-    "pattern": 10, "low": "87827b", "high": "b1aba1", "bare_low": "9fb4c4", "bare_high": "dbe7ef",
+    "pattern": 10, "low": "6f7d87", "high": "9aa8b0", "bare_low": "9fb4c4", "bare_high": "dbe7ef",
     "gloss": 0.55, "emblem": 24, "emblem_color": "a8816c"
   },
   "land": {
@@ -34,6 +34,10 @@
     "sunrise": 6.5, "sunset": 18.0, "highest": 27.0,
     "lamp": "ffdcb4", "pool": [2.1, 1.7], "fill": [0.95, 0.85],
     "hall": 3.0
+  },
+  "roof": {
+    "windows": "low_sun", "size": [32, 24], "shade": "d2e0ff", "dim": 0.56, "window": "ffd9a8", "sun": 2.7,
+    "bags": 1.38, "bags_in_sun": 0.12, "lamps": 0.35, "contact": 0.5
   },
   "weather": "drift",
   "scenery": [
@@ -178,15 +182,6 @@
       [22.4, 2.0, 22.4, 12.0, 1.4],
       [9.0, 4.4, 24.0, 4.4, 1.1],
       [24.0, 8.0, 58.0, 7.4, 1.4]
-    ],
-    "skylights": [
-      [2.4, 2.4, 5.4, 3.6, 0.35],
-      [8.6, 2.4, 5.4, 3.6, 0.35],
-      [14.8, 2.4, 5.4, 3.6, 0.35],
-      [21.0, 2.4, 4.6, 3.6, 0.35],
-      [31, 2.4, 5.4, 3.6, 0.35],
-      [37.2, 2.4, 5.4, 3.6, 0.35],
-      [43.4, 2.4, 5.4, 3.6, 0.35]
     ]
   },
   "hall": [

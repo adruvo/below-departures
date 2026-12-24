@@ -8,6 +8,8 @@ extends Node
 ## keep=FILE, in the night before `day`.
 ## frames=600 measures that many frames before the picture, with pixels=3686400 as many of them as a
 ## 2560x1440 screen has, whatever fits on this one.
+## mask=FILE takes a second picture of the same moment in which every bag is plain magenta, or
+## red while it is unread, held or late, to measure how bright they are (tools/bag_light.py).
 
 const SEED: int = 7
 const STEPS_A_FRAME: int = 40
@@ -43,6 +45,7 @@ var _options: Dictionary[String, String] = {
 	"tool": "off",
 	"save": "",
 	"keep": "",
+	"mask": "",
 }
 
 
@@ -101,6 +104,8 @@ func _run() -> void:
 		await _measure(view, _options["frames"].to_int())
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(argument)
+	if not _options["mask"].is_empty():
+		await _take_mask(_options["mask"])
 	print(
 		(
 			"%s: %d bags on screen, %d below, second %d, from %d fields away"
@@ -114,6 +119,29 @@ func _run() -> void:
 		)
 	)
 	get_tree().quit()
+
+
+## The shader of the bags with one line more: whatever it painted becomes magenta.
+func _take_mask(file: String) -> void:
+	var include: ShaderInclude = load("res://src/game/view/shaders/bag.gdshaderinc")
+	var plain: Shader = Shader.new()
+	plain.code = (
+		"shader_type spatial;\nrender_mode ambient_light_disabled, shadows_disabled, fog_disabled;\n"
+		+ include.code.replace('#include "', '#include "res://src/game/view/shaders/').replace(
+			"	SPECULAR = s.specular;",
+			(
+				"	SPECULAR = 0.0;\n	ALBEDO = vec3(0.0);\n	EMISSION = vec3(1.0, 0.0, "
+				+ "float((flags & READ) != 0 && (flags & (SUSPICIOUS | LATE)) == 0));"
+			)
+		)
+	)
+	for floors: int in [1, 2]:
+		Materials.bag(floors).shader = plain
+	# No glow, no curves: only a bag is magenta.
+	get_viewport().get_camera_3d().environment = Environment.new()
+	for frame: int in 3:
+		await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(file)
 
 
 func _show_works(view: AirportView) -> void:

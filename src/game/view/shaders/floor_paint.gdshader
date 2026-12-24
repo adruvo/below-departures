@@ -21,8 +21,8 @@ void fragment() {
 	vec3 glow = vec3(0.0);
 	turn_grey(color, glow);
 	Surface plain = Surface(color, vec3(0.0), 0.8, 0.0, 0.3);
-	EMISSION = pit_shine(plain, at, vec3(0.0, 1.0, 0.0), mat3(INV_VIEW_MATRIX) * VIEW);
-	ALBEDO = color * shade_of(at);
+	EMISSION = hall_shine(plain, at, vec3(0.0, 1.0, 0.0), mat3(INV_VIEW_MATRIX) * VIEW);
+	ALBEDO = color * shade_of(at) * daylight(at);
 	NORMAL = mat3(VIEW_MATRIX) * vec3(0.0, 1.0, 0.0);
 	ROUGHNESS = 0.8;
 	SPECULAR = 0.3;

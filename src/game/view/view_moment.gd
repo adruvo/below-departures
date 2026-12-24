@@ -15,4 +15,6 @@ var floor: int = 0
 ## 1 at noon and 0 at night, and 1 while the sun is low.
 var day: float = 1.0
 var dusk: float = 0.0
+## How far the light of the sun moves over the ground for every field it falls, towards the sun.
+var sun_way: Vector2 = Vector2.ZERO
 var is_foggy: bool = false

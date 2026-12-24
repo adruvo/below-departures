@@ -19,6 +19,15 @@ const int HURRY = 4096;
 const int TROUBLE = 8192;
 const int SHELF = 16384;
 
+// The tag of a bag that no reader has seen yet: a grey plate, and this place among the symbols.
+const vec3 UNREAD = vec3(0.4, 0.41, 0.44);
+const int QUESTION = 31;
+
+// The tape around a held bag, in fields along it.
+const float TAPE_AT = 0.2;
+const float TAPE_WIDE = 0.055;
+const float TAPE_CHECKS = 3.2;
+
 // How much larger a bag is drawn in the overview, and how much of the color of its flight shines.
 // Hardly longer, or one bag would run into the next.
 const vec3 LARGER = vec3(0.06, 0.16, 0.28);
@@ -81,20 +90,15 @@ void fragment() {
 	if (kind == SYMBOL) {
 		s.roughness = 0.5;
 		s.albedo = vec3(0.86);
-		if ((flags & READ) != 0) {
-			float bright = dot(COLOR.rgb, vec3(0.2126, 0.7152, 0.0722));
-			vec3 ground = COLOR.rgb;
-			int symbol = flags & 31;
-			vec2 cell = vec2(float(symbol % 8), float(symbol / 8));
-			float ink = texture(symbols, (cell + clamp(UV * 1.16 - 0.08, 0.0, 1.0)) / vec2(8.0, 4.0)).a;
-			s.albedo = mix(ground, bright > 0.17 ? vec3(0.012) : vec3(0.92), ink);
-			s.emission = s.albedo * 0.12;
-		} else {
-			// Only a bar code until a reader has seen it.
-			float bars = step(0.45, hash(vec2(floor(UV.x * 17.0), 3.0)));
-			float inside = step(abs(UV.y - 0.5), 0.3) * step(abs(UV.x - 0.5), 0.4);
-			s.albedo = mix(s.albedo, vec3(0.05), bars * inside);
-		}
+		// Only a question on a grey tag until a reader has seen it.
+		bool is_read = (flags & READ) != 0;
+		vec3 ground = is_read ? COLOR.rgb : UNREAD;
+		int symbol = is_read ? flags & 31 : QUESTION;
+		vec2 cell = vec2(float(symbol % 8), float(symbol / 8));
+		float ink = texture(symbols, (cell + clamp(UV * 1.16 - 0.08, 0.0, 1.0)) / vec2(8.0, 4.0)).a;
+		float bright = dot(ground, vec3(0.2126, 0.7152, 0.0722));
+		s.albedo = mix(ground, bright > 0.17 ? vec3(0.012) : vec3(0.92), ink);
+		s.emission = is_read ? s.albedo * 0.12 : vec3(0.0);
 		vec2 rim = abs(UV - 0.5);
 		float edge = max(rim.x, rim.y);
 		bool is_priority = (flags & PRIORITY) != 0;
@@ -116,6 +120,13 @@ void fragment() {
 		vec3 light = (flags & SUSPICIOUS) != 0 ? SUSPECT : ALARM;
 		s.albedo = mix(s.albedo, light * 0.5, 0.8 * lit);
 		s.emission += light * lit * (0.12 + 0.5 * pulse_of(7.0));
+		if ((flags & SUSPICIOUS) != 0 && kind != SYMBOL) {
+			// Held bags wear a tape in black and white around them: a sign that needs no color.
+			float tape = step(abs(abs(model_at.x) - TAPE_AT), TAPE_WIDE * (1.0 + 0.8 * overview));
+			float checks = step(0.5, fract((model_at.x + model_at.y + model_at.z) * TAPE_CHECKS));
+			s.albedo = mix(s.albedo, mix(vec3(0.012), vec3(0.92), checks), tape);
+			s.emission *= 1.0 - 0.9 * tape;
+		}
 	} else if ((flags & TROUBLE) != 0) {
 		s.albedo = mix(s.albedo, vec3(0.8), 0.6 * lit * step(0.5, pulse_of(9.0)));
 	}
@@ -127,7 +138,7 @@ void fragment() {
 		s.emission += alarm * overlay_share * 0.7;
 	}
 	s.emission = s.emission * shade + pit_shine(s, world, mat3(INV_VIEW_MATRIX) * NORMAL, mat3(INV_VIEW_MATRIX) * VIEW);
-	ALBEDO = s.albedo * shade;
+	ALBEDO = s.albedo * shade * bag_light(world);
 	EMISSION = s.emission;
 	ROUGHNESS = s.roughness;
 	METALLIC = s.metallic;

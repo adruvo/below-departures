@@ -72,7 +72,7 @@
     ]}
   ],
   "floor": {
-    "pattern": 5, "low": "5f5446", "high": "857662", "bare_low": "a58b60", "bare_high": "c2a878",
+    "pattern": 5, "low": "6e675d", "high": "9b9182", "bare_low": "a58b60", "bare_high": "c2a878",
     "gloss": 0.75, "emblem": 10, "emblem_color": "e8d8b4", "inlay": 5, "inlay_color": "a9b4ae",
     "inlay_second": "b3996a", "inlay_ink": 0.9, "bay": 0.1, "lane_color": "47595a",
     "lane_ink": 0.75, "lane_length": 8.0, "lane_letters": "efe2c4"
@@ -97,6 +97,10 @@
   "light": {
     "noon": "fff6e4", "low": "ffa566", "strength": 1.45, "shade": 0.55, "lamp": "ffd6a0",
     "mast": "ffd9a0", "pool": [2.3, 1.5], "fill": [1.05, 0.95], "hall": 3.2
+  },
+  "roof": {
+    "windows": "lattice", "size": [24, 24], "shade": "e4e2f4", "dim": 0.5, "window": "ffeccb", "sun": 1.5,
+    "bags": 1.62, "bags_in_sun": 0.12, "lamps": 0.35, "contact": 0.5
   },
   "weather": "sand",
   "pools": [
@@ -245,14 +249,6 @@
       [2.2, 2.0, 2.2, 16.5, 1.3],
       [10.4, 2.0, 10.4, 16.5, 1.3],
       [32.0, 10.2, 86.0, 9.6, 1.4]
-    ],
-    "skylights": [
-      [2.4, 2.2, 4.6, 3.4, 0.35],
-      [2.4, 11.4, 4.6, 3.4, 0.35],
-      [11, 4, 4.6, 3.4, 0.35],
-      [17.4, 3.2, 4.6, 3.4, 0.35],
-      [17.4, 11.6, 4.6, 3.4, 0.35],
-      [37, 8.6, 4.6, 3.4, 0.35]
     ]
   },
   "court": {"low": "a98253", "high": "bea070", "ripples": 0.2, "patch_color": "a3794a", "patches": 0.25},
