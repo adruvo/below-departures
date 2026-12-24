@@ -1102,7 +1102,7 @@ WISH_APART_RULE,Never on one belt with a bag of {flights}.,"Nikdy na jednom pás
 WISH_APART_RULE_OWN,Bags of the two flights are never on one belt.,Kufre tých dvoch letov nie sú nikdy na jednom páse.
 WISH_LAP,A lap of honour,Čestné kolo
 WISH_LAP_SAYS,Once around. They like it.,Raz dokola. Majú to rady.
-WISH_LAP_RULE,Every bag rides once around on a sorter loop.,Každý kufor prejde raz dokola po triediacom okruhu.
+WISH_LAP_RULE,"Every bag rides once around, on a sorter loop or on a circle of belts.","Každý kufor prejde raz dokola, po triediacom okruhu alebo po kruhu z pásov."
 WISH_PAIRS,Left and right,Ľavá a pravá
 WISH_PAIRS_SAYS,One shoe is no use to anybody.,Jedna topánka nie je nikomu na nič.
 WISH_PAIRS_RULE,"{kind} and {other} take turns at the gate, at most {percent}% out of turn.","{kind} a {other} sa pri východe striedajú, mimo poradia najviac {percent} %."

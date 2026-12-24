@@ -87,7 +87,7 @@ pub struct Trace {
     /// Where it got on the loop it rides on, or on the last one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub aboard: Option<Mark>,
-    /// The first time it came by the place where it had got on.
+    /// The first time it had been once around: past the place where it got on, or on a belt for the second time.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub lap: Option<Mark>,
     /// The place it stands at, or stood at last.
@@ -119,6 +119,9 @@ impl Trace {
         let is_new = !self.lines.contains(&line);
         if is_new {
             self.lines.push(line);
+        } else {
+            // Belts lead round in a circle too.
+            self.lap.get_or_insert(Mark { cell: line.0, at: now });
         }
         is_new
     }
@@ -218,6 +221,7 @@ mod tests {
         assert!(!trace.enter((HERE, 3), true, 3));
         assert_eq!(trace.lines, [(HERE, 3), (HERE, 4)]);
         assert_eq!(trace.ran, Some(Mark { cell: HERE, at: 2 }));
+        assert_eq!(trace.lap, Some(Mark { cell: HERE, at: 3 }));
     }
 
     #[test]
