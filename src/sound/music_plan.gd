@@ -53,6 +53,11 @@ func has_tune(index: int, heard: MusicLog) -> bool:
 	return _is_granted
 
 
+## Whether a rest comes after this round. In a rush it may be one that is given up.
+func rests_after(index: int, is_rush: bool) -> bool:
+	return is_resting(index + 1) and (_is_rest_due or not is_rush)
+
+
 ## The hall is full, and the next piece comes at once instead of a rest. Only every second rest is
 ## given up, and never the first one: a crowded machine alone is worth hearing too.
 func skip_rest(index: int) -> void:

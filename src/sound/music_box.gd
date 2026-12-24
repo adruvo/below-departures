@@ -227,15 +227,11 @@ func _end_solo() -> void:
 	_solo.leave()
 
 
-## Not in a round of rest, and not in the last bars before one, unless the hall is full.
+## Not in a round of rest, and not in the last bars before one.
 func _is_heard(index: int) -> bool:
-	if _hold > 0.0:
+	if _hold > 0.0 or _plan.is_resting(index):
 		return false
-	if _is_rush:
-		return true
-	if _plan.is_resting(index):
-		return false
-	return clock.left() > OUTRO_SECONDS or not _plan.is_resting(index + 1)
+	return clock.left() > OUTRO_SECONDS or not _plan.rests_after(index, _is_rush)
 
 
 func _leave(player: AudioStreamPlayer) -> void:

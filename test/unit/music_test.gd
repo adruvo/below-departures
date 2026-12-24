@@ -138,6 +138,8 @@ func test_a_rush_gives_up_every_second_rest() -> void:
 	assert_bool(plan.is_resting(2)).is_true()
 	for piece: String in ["one", "two", "one", "two"]:
 		assert_str(plan.piece()).is_equal(piece)
+		assert_bool(plan.rests_after(1, true)).is_equal(piece == "one")
+		assert_bool(plan.rests_after(1, false)).is_true()
 		plan.skip_rest(2)
 		assert_bool(plan.is_over(2)).is_equal(piece == "two")
 		assert_bool(plan.is_resting(2)).is_true()
