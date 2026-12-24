@@ -37,6 +37,7 @@ and commands give the same day, on every machine.
 | `command`, `edit`, `history` | what the player may do, checks with reasons, undo as inverse edits |
 | `layout`, `part`, `grid`, `geometry`, `shape` | which part stands where, its lanes and curves |
 | `network`, `line`, `node`, `ring`, `flow/` | belts joined into lines, machines between them, sorter loops |
+| `planner/` | what a gesture turns into: the way of a drag, belts, loops, carts, the rule of a new diverter |
 | `rule` | rules of diverters and exits |
 | `cause/` | why a bag does not get to its plane: one answer out of a closed list |
 | `flight`, `bag`, `campaign`, `report` | the day, contracts, stamps, money, the night report |
@@ -208,9 +209,13 @@ with the update.
   in saturation, because the bags are the color there. Strong color goes high up, outside or into small
   things.
 - `FloorMarksView` lays on that floor what years left there, from `marks` in the look: worn `ways`, painted
-  `zones` with a word from the string table (sorting, storage, early bags) and `skylights`. One MultiMesh
+  `zones` with a word from the string table (sorting, storage, early bags). One MultiMesh
   with a shader that multiplies, so that lamps and shadows work below it; only on land of the player,
   and gone in the overlays.
+- `RoofLight` is the daylight of the hall: a share of the open light, and sun through the windows of a roof that
+  is not drawn. It sets global shader values once a frame, the include `roof_light.gdshaderinc` does the rest
+  with one look into a picture that repeats. `hall_of` is a map of the hall, one texel a field: where something
+  stands, and where there is a roof.
 - `CourtView` is the yard some halls go around (`court` in the content of the airport: fields that are never
   for sale). It has a ground of its own one step lower, things that stand there from the first day
   (`court_things` in the look), guests who stroll, and room for the landmarks. `LandForSaleView` fences the
@@ -293,7 +298,8 @@ with the update.
   are not on it. All signs that float over the machine (rules, queues, mishaps) are a `FloatingSign`.
   `FloatingSigns` gives them their places once a frame: queues first, then mishaps, then rules. `SignLayout`
   moves one up on the screen until it covers no other, lies under no panel (`Hud.covered`) and is not cut
-  by the edge of the picture; what finds no room comes back when the camera is closer.
+  by the edge of the picture; what finds no room comes back when the camera is closer. Under the pointer a sign
+  says all its flights (`CursorLabel`), and `SignLine` leads from it to its machine.
 - `BagView` has three models for each kind: close, `_mid` (outline, straps, wheels; the distance where
   people play) and `_far`.
 - `AirportView.look_at_machine` is the first look: `CameraRig.frame` fills the screen with what is

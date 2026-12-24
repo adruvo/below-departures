@@ -63,8 +63,8 @@ void fragment() {
 	vec3 world = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	Surface s = surface_of(kind, COLOR.rgb, model_at, model_facing, 0.0);
 	turn_grey(s.albedo, s.emission);
-	EMISSION = s.emission + pit_shine(s, world, mat3(INV_VIEW_MATRIX) * NORMAL, mat3(INV_VIEW_MATRIX) * VIEW);
-	ALBEDO = s.albedo * (1.0 - DULL * quiet);
+	EMISSION = s.emission + hall_shine(s, world, mat3(INV_VIEW_MATRIX) * NORMAL, mat3(INV_VIEW_MATRIX) * VIEW);
+	ALBEDO = s.albedo * (1.0 - DULL * quiet) * daylight(world);
 	ALPHA = left;
 	ROUGHNESS = s.roughness;
 	METALLIC = s.metallic;

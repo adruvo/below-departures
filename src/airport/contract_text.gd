@@ -2,6 +2,8 @@ class_name ContractText
 extends RefCounted
 ## Translation keys of contracts.
 
+## Bags that come so many seconds before their gate opens need a place to wait.
+const LONG_WAIT: float = 60.0
 ## Kinds of bags that some part cannot take, each with a line of its own on the card.
 const DEMANDING: PackedStringArray = ["instrument", "pram", "skis", "pet_crate", "pouch", "wet_box"]
 
@@ -20,10 +22,45 @@ static func needs(airport: Airport, contract: Dictionary) -> PackedStringArray:
 				"hall": Halls.title(airport, hall), "cost": Ui.money(Fields.whole(land, "cost"))
 			}
 			_add(lines, TranslationServer.translate("NEED_LAND").format(words))
+		if _comes_early(flight) and not _knows_early_bags(airport):
+			_add(lines, _early_line(airport, flight))
 		for kind: String in Fields.group(flight, "mix"):
 			if DEMANDING.has(kind):
 				_add(lines, TranslationServer.translate("NEED_" + kind.to_upper()))
 	return lines
+
+
+static func _comes_early(flight: Dictionary) -> bool:
+	return Fields.number(flight, "open") - Fields.list(flight, "checkin")[0] >= LONG_WAIT
+
+
+## Whether a day with such bags went well here.
+static func _knows_early_bags(airport: Airport) -> bool:
+	for signed: Dictionary in Fields.list(airport.sim.books(), "signed"):
+		if not Fields.flag(signed, "stamped"):
+			continue
+		var contract: Dictionary = airport.contract(str(signed["contract"]))
+		for code: String in Fields.list(contract, "flights"):
+			if _comes_early(airport.flight_defs[airport.flight_index(code)]):
+				return true
+	return false
+
+
+static func _early_line(airport: Airport, flight: Dictionary) -> String:
+	var first: float = Fields.list(flight, "checkin")[0]
+	var times: Dictionary = {
+		"first": airport.clock_text(first),
+		"gate": airport.clock_text(Fields.number(flight, "open"))
+	}
+	var is_for_sale: bool = Fields.list(airport.map, "unlocks").any(
+		func(group: Array) -> bool: return group.has("store")
+	)
+	var line: String = "NEED_EARLY"
+	return (
+		TranslationServer
+		. translate(line if is_for_sale else CauseText.for_sale(airport, line))
+		. format(times)
+	)
 
 
 static func _add(lines: PackedStringArray, line: String) -> void:

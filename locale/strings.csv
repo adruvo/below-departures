@@ -620,13 +620,13 @@ PART_HATCH,Transfer hatch,Prestupný otvor
 PART_HATCH_TEXT,"Bags from a plane that has just landed. They were screened where they came from, and they are in a hurry.","Kufre z lietadla, ktoré práve pristálo. Kontrolu majú za sebou a ponáhľajú sa."
 ERROR_TOO_LOW,The ceiling is too low here,Je tu príliš nízky strop
 ERROR_ONLY_ONE,There is no second one,Druhý už nie je
-ERROR_NO_PARTNER,The cart needs a longer way,Vozík potrebuje dlhšiu cestu
+ERROR_NO_PARTNER,"Drag to where they get off, at least four fields away","Potiahni až tam, kde majú vystúpiť, aspoň štyri políčka"
 RULE_BY_GATE,Gate,Východ
 RULE_GATES,gate {gates},východ {gates}
 LEAD_TITLE,Let bags go early,Púšťať skôr
 LEAD_TEXT,So many seconds before the gate opens. For a long way to the gate.,Toľko sekúnd pred otvorením východu. Keď je k nemu ďaleko.
 BOARD_STAND_UNKNOWN,The tower names one of these gates shortly before the flight opens,Veža určí jeden z týchto východov tesne pred začiatkom nakladania
-POWER_TIP,"What everything that moves takes right now, and what the building gives. Too much for too long, and the fuse below gives up: everything stands still for eight seconds.","Koľko práve berie všetko, čo sa hýbe, a koľko dá budova. Priveľa pridlho a poistka pod tým to vzdá: všetko na osem sekúnd zastane."
+POWER_TIP,"What everything that moves takes right now, and what the building gives. Too much for too long, and the fuse below gives up: everything stands still for eight seconds. Every contract you sign brings a little more power.","Koľko práve berie všetko, čo sa hýbe, a koľko dá budova. Priveľa pridlho a poistka pod tým to vzdá: všetko na osem sekúnd zastane. S každou zmluvou, čo podpíšeš, prúdu trochu pribudne."
 PART_LEFT,{count} left,ešte {count}
 GOAL_TEXT_FOGMOOR,"The fog is still there. Nobody minds any more. South of here, in the desert, people change planes in ten minutes and their bags would like to do the same.","Hmla je tu stále. Už nikomu nevadí. Na juhu, v púšti, ľudia prestupujú za desať minút a ich kufre by to chceli stihnúť tiež."
 GOAL_TEXT_DUNE_GATE,"The caravan moves on, and every bag moves with it. Far up north somebody has just turned off the last heater to save power. Take a warm coat.","Karavána ide ďalej a každý kufor s ňou. Ďaleko na severe práve niekto vypol posledný ohrievač, aby ušetril prúd. Vezmi si teplý kabát."
@@ -1005,3 +1005,14 @@ GATE_KEPT,"kept for {flight}, {from} to {to}","drží sa pre {flight}, {from} a�
 DAILY_YOU_BEFORE,"You, an earlier try","Ty, skorší pokus"
 DAILY_REBUILD,Once more with my machine,Ešte raz s mojím strojom
 TOAST_CONTRACTS_WAIT,The offers stay on your desk until the doors open,"Ponuky ti nechávame na stole, kým sa neotvoria dvere"
+ERROR_PILLAR,A pillar stands here,Stojí tu stĺp
+ERROR_NO_JOIN,Nothing comes out on this side,Na tejto strane nič nevychádza
+ERROR_CUTS_EXIT,That would tear off an exit with its rule. Take the exit out first,To by odtrhlo výstup aj s pravidlom. Najprv ho vyber
+ERROR_TOO_SMALL,"Drag a rectangle, at least two fields each way","Potiahni obdĺžnik, aspoň dve políčka na každú stranu"
+ERROR_HOUSE,This belongs to the house and stays,Toto patrí k budove a zostane tu
+BUILD_TURNS,Turns {count} of your belts,Otočí tvoje pásy: {count}
+TIP_GATE_RULE,"From here on a diverter can name a gate instead of a flight. New ones do so by themselves: whoever leaves from that gate finds the way, also tomorrow.","Odteraz môže výhybka poznať východ, nie iba let. Nové to robia samy: kto z toho východu letí, trafí aj zajtra."
+CLOCK_FASTEST,"16x while all bags are moving, 8x while some are stuck","16x, kým sa všetky kufre hýbu. Keď niekde stoja, 8x"
+NEED_EARLY,"The first bags come at {first}, their gate opens at {gate}. Too early they block the belt or leave with the plane that stands there: let them wait in a store","Prvé kufre prídu o {first}, ich východ sa otvorí o {gate}. Priskoro zablokujú pás alebo odletia lietadlom, ktoré tam práve stojí: nech počkajú v sklade"
+NEED_EARLY_BARE,"The first bags come at {first}, their gate opens at {gate}. Too early they block the belt or leave with the plane that stands there: keep them going round until then","Prvé kufre prídu o {first}, ich východ sa otvorí o {gate}. Priskoro zablokujú pás alebo odletia lietadlom, ktoré tam práve stojí: nech dovtedy krúžia"
+HELP_SELL,"Or sell something, everything goes back for its full price: {name}, {count} of them, would bring {money}.","Alebo niečo predaj, všetko sa berie späť za plnú cenu: {name} ({count} ks) by ti vrátili {money}."

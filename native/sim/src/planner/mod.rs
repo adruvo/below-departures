@@ -1,12 +1,19 @@
 //! Turns gestures into parts: a drag becomes belts with the right directions, crossings and
 //! diverters. Nothing here changes the airport; the result goes into an edit command.
 
-use std::collections::BTreeSet;
-
 use crate::grid::{Cell, Dir};
 use crate::layout::Layout;
 use crate::part::{Config, PartKind, PartSpec};
 use crate::shape::{BeltShape, belt_shape};
+
+mod drag;
+mod guess;
+mod ring;
+mod trail;
+
+pub use drag::{Drag, drag};
+pub use ring::{RingPlan, ring, ring_over};
+pub use trail::follow;
 
 /// Cells from `from` to `to` with one bend. `across_first` picks which leg comes first.
 pub fn route(from: Cell, to: Cell, across_first: bool) -> Vec<Cell> {
@@ -34,9 +41,15 @@ pub fn route(from: Cell, to: Cell, across_first: bool) -> Vec<Cell> {
 /// - Crossing a belt at a right angle makes a crossing.
 /// - Ending on something that takes bags connects to it and leaves it alone.
 /// - Starting on the loose end of a belt continues it.
-/// - Starting on the side of a running belt puts a diverter there.
+/// - Starting on the side of a running belt puts a diverter there, also where it bends: what was
+///   the bend becomes the side of the diverter. On a loop it puts an exit there.
 /// - One-tile machines that already point the right way are kept.
 pub fn belts(layout: &Layout, kind: PartKind, path: &[Cell], fallback: Dir) -> Vec<PartSpec> {
+    lay(layout, kind, path, fallback).0
+}
+
+/// [`belts`], and whether they end in front of a machine before the path does.
+fn lay(layout: &Layout, kind: PartKind, path: &[Cell], fallback: Dir) -> (Vec<PartSpec>, bool) {
     let mut place = Vec::new();
     for (index, cell) in path.iter().enumerate() {
         let came = index.checked_sub(1).and_then(|before| path[before].dir_to(*cell));
@@ -71,10 +84,10 @@ pub fn belts(layout: &Layout, kind: PartKind, path: &[Cell], fallback: Dir) -> V
             straight && (spec.dir == dir && spec.kind.size() == (1, 1) || carries(spec, dir));
         if !kept {
             // A machine is in the way. The belt stops in front of it.
-            break;
+            return (place, true);
         }
     }
-    place
+    (place, false)
 }
 
 /// Whether a drag goes across a belt and leaves it as it is. The belt that is dragged on may have
@@ -100,142 +113,27 @@ fn carries(spec: &PartSpec, dir: Dir) -> bool {
 }
 
 fn start_on(layout: &Layout, kind: PartKind, spec: &PartSpec, dir: Dir) -> Option<PartSpec> {
-    if !spec.kind.is_belt() || spec.dir == dir {
+    let is_side = dir != spec.dir && dir != spec.dir.back();
+    if spec.kind == PartKind::SorterTrack {
+        let next = layout.part_at(spec.cell.step(dir));
+        let is_track = next.is_some_and(|part| part.spec.kind.is_track());
+        let exit = PartSpec::new(PartKind::SorterExit, spec.cell, spec.dir);
+        return (is_side && !is_track).then(|| exit.mirrored(dir == spec.dir.left()));
+    }
+    if !spec.kind.is_belt() || !is_side {
         return None;
     }
-    let leads_on = layout.taker(spec.exits()[0]).is_some();
-    let sideways = dir != spec.dir.back();
-    if leads_on && sideways && belt_shape(layout, spec) == BeltShape::Straight {
-        let mirror = dir == spec.dir.left();
-        return Some(PartSpec::new(PartKind::Diverter, spec.cell, spec.dir).mirrored(mirror));
+    if layout.taker(spec.exits()[0]).is_none() {
+        return Some(PartSpec::new(kind, spec.cell, dir));
     }
-    (!leads_on && sideways).then(|| PartSpec::new(kind, spec.cell, dir))
-}
-
-/// A loop that is drawn over an old one takes its place, or leads a stretch of it around.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct RingPlan {
-    /// What is left of the old loop.
-    pub remove: Vec<Cell>,
-    pub place: Vec<PartSpec>,
-}
-
-/// The loop of [`ring`]. Exits of an old loop that still lie on it stay, with their rules.
-pub fn ring_over(layout: &Layout, a: Cell, b: Cell, clockwise: bool) -> RingPlan {
-    let mut place = ring(a, b, clockwise);
-    if let Some(bend) = bend(layout, a, b) {
-        return bend;
-    }
-    let mut old: BTreeSet<Cell> = BTreeSet::new();
-    for spec in &mut place {
-        if track_at(layout, spec.cell).is_none() {
-            continue;
-        }
-        old.extend(connected_track(layout, spec.cell));
-        keep_exit(layout, spec);
-    }
-    let new: BTreeSet<Cell> = place.iter().map(|spec| spec.cell).collect();
-    RingPlan { remove: old.difference(&new).copied().collect(), place }
-}
-
-/// A rectangle over a straight stretch of a loop leads the loop along its other three sides. That is
-/// how one loop gets long: tooth by tooth.
-fn bend(layout: &Layout, a: Cell, b: Cell) -> Option<RingPlan> {
-    let sides = ring(a, b, true).into_iter().map(|spec| spec.cell);
-    let shared: BTreeSet<Cell> = sides.filter(|cell| track_at(layout, *cell).is_some()).collect();
-    let dir_of = |cell: Cell| track_at(layout, cell).map(|spec| spec.dir);
-    let mut starts = shared.iter().filter(|cell| {
-        let follows = |other: &Cell| dir_of(*other).is_some_and(|dir| other.step(dir) == **cell);
-        !shared.iter().any(follows)
-    });
-    let (first, None) = (*starts.next()?, starts.next()) else { return None };
-    let dir = dir_of(first)?;
-    let last = first.offset(dir, shared.len() as i16 - 1);
-    let is_straight = (0..shared.len() as i16 - 1)
-        .map(|step| first.offset(dir, step))
-        .all(|cell| shared.contains(&cell) && dir_of(cell) == Some(dir));
-    if shared.len() < 2 || !is_straight || !shared.contains(&last) {
-        return None;
-    }
-    // Of both ways round, the one that does not begin along the old track.
-    let around = [true, false].into_iter().find_map(|clockwise| {
-        let mut sides = ring(a, b, clockwise);
-        let at = sides.iter().position(|spec| spec.cell == first)?;
-        sides.rotate_left(at);
-        (sides[0].dir != dir).then_some(sides)
-    })?;
-    let mut place: Vec<PartSpec> =
-        around.into_iter().take_while(|spec| spec.cell != last).collect();
-    keep_exit(layout, &mut place[0]);
-    // The old track goes on here, but an exit back into the new bend would be none.
-    let end = track_at(layout, last)?;
-    let comes_from = place[place.len() - 1].dir.back();
-    if end.kind == PartKind::SorterExit && end.exit_side().1 == comes_from {
-        place.push(PartSpec::new(PartKind::SorterTrack, last, end.dir));
-    }
-    let remove = shared.into_iter().filter(|cell| *cell != first && *cell != last).collect();
-    Some(RingPlan { remove, place })
-}
-
-fn track_at(layout: &Layout, cell: Cell) -> Option<&PartSpec> {
-    layout.part_at(cell).map(|part| &part.spec).filter(|spec| spec.kind.is_track())
-}
-
-/// An exit that stands where new track comes stays on it, if the new track passes its side.
-fn keep_exit(layout: &Layout, spec: &mut PartSpec) {
-    let exit = track_at(layout, spec.cell).filter(|old| old.kind == PartKind::SorterExit);
-    let Some(exit) = exit else { return };
-    let side = exit.exit_side().1;
-    if side != spec.dir && side != spec.dir.back() {
-        let exit = PartSpec { dir: spec.dir, ..exit.clone() };
-        *spec = exit.mirrored(side == spec.dir.left());
-    }
-}
-
-/// All track that one can get to from `start`, forwards or backwards.
-fn connected_track(layout: &Layout, start: Cell) -> BTreeSet<Cell> {
-    let dir_of = |cell: Cell| {
-        layout.part_at(cell).filter(|part| part.spec.kind.is_track()).map(|part| part.spec.dir)
+    let diverter = |dir: Dir, side: Dir| {
+        PartSpec::new(PartKind::Diverter, spec.cell, dir).mirrored(side == dir.left())
     };
-    let mut found = BTreeSet::from([start]);
-    let mut open = vec![start];
-    while let Some(cell) = open.pop() {
-        for side in Dir::ALL {
-            let next = cell.step(side);
-            let leads_there = dir_of(cell) == Some(side) && dir_of(next).is_some();
-            let comes_from = dir_of(next) == Some(side.back());
-            if (leads_there || comes_from) && found.insert(next) {
-                open.push(next);
-            }
-        }
+    if belt_shape(layout, spec) == BeltShape::Straight {
+        return Some(diverter(spec.dir, dir));
     }
-    found
-}
-
-/// A closed sorter loop along the edge of the rectangle between two corners. Empty when the
-/// rectangle is thinner than two tiles.
-pub fn ring(a: Cell, b: Cell, clockwise: bool) -> Vec<PartSpec> {
-    let (left, right) = (a.x.min(b.x), a.x.max(b.x));
-    let (top, bottom) = (a.y.min(b.y), a.y.max(b.y));
-    if left == right || top == bottom {
-        return Vec::new();
-    }
-    let mut specs = Vec::new();
-    let mut track = |x: i16, y: i16, dir: Dir| {
-        specs.push(PartSpec::new(PartKind::SorterTrack, Cell::new(x, y), dir));
-    };
-    if clockwise {
-        (left..right).for_each(|x| track(x, top, Dir::East));
-        (top..bottom).for_each(|y| track(right, y, Dir::South));
-        (left + 1..=right).rev().for_each(|x| track(x, bottom, Dir::West));
-        (top + 1..=bottom).rev().for_each(|y| track(left, y, Dir::North));
-    } else {
-        (left + 1..=right).rev().for_each(|x| track(x, top, Dir::West));
-        (top..bottom).for_each(|y| track(left, y, Dir::South));
-        (left..right).for_each(|x| track(x, bottom, Dir::East));
-        (top + 1..=bottom).rev().for_each(|y| track(right, y, Dir::North));
-    }
-    specs
+    let straight_on = arrival(layout, spec, PartKind::Diverter).filter(|came| *came == dir);
+    straight_on.map(|came| diverter(came, spec.dir))
 }
 
 /// A machine at `cell`. On a belt it takes over the direction of the belt, and its side exit

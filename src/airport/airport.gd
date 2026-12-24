@@ -173,6 +173,11 @@ func is_day() -> bool:
 	return sim.is_day()
 
 
+## Whether rules here can name a gate. On the first airport one kind of rule is enough.
+func has_gate_rules() -> bool:
+	return id != GameConfig.AIRPORTS[0]
+
+
 ## Seconds since the airport opened this morning.
 func now() -> float:
 	return float(sim.now()) / TICKS_PER_SECOND

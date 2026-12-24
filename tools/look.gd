@@ -9,6 +9,7 @@ extends "res://tools/playtest.gd"
 ##   cut:x,y      takes the part away          open         opens the airport
 ##   part:x,y     selects the part             run:seconds  lets the day run, end to its last second
 ##   hover:x,y    points at a tile             late, heat   shows the overlay
+##   sign:n       rests on the rule sign that is number n on the screen, from the left
 ##   floor:n      shows a floor                gates:n      opens the gates of flight n
 ##   take:kind    takes a part in hand         near:x,y,d   looks at a tile from a distance
 ##   drag:x,y,a,b draws with it from x,y to a,b
@@ -82,6 +83,8 @@ func _do(verb: String, object: String) -> void:
 			game.tool.selected.emit(game.airport.sim.part_at(_cell(object)))
 		"hover":
 			await _driver.move(_screen(game, _cell(object)))
+		"sign":
+			await _driver.move(_sign_place(game, object.to_int()))
 		"near":
 			var place: Array = _numbers(object)
 			game.view.rig.look_at_cell(Vector2(_cell(object)), float(str(place[2])), 34.0)
@@ -142,6 +145,18 @@ func _list(airport: Airport) -> void:
 			if not part.is_empty() and Fields.cell(part) == Vector2i(x, y):
 				print("%s %s %s %s" % [part["kind"], part["cell"], part["dir"], part["config"]])
 	print(airport.faults())
+
+
+func _sign_place(game: Game, number: int) -> Vector2:
+	var camera: Camera3D = game.view.rig.camera
+	var distance: float = game.view.rig.current_distance()
+	var boxes: Array[Rect2] = []
+	for node: Node in game.view.find_children("*", "RuleSign", true, false):
+		var sign: FloatingSign = node
+		if sign.visible:
+			boxes.append(sign.shown_box(camera, distance))
+	boxes.sort_custom(func(a: Rect2, b: Rect2) -> bool: return a.position.x < b.position.x)
+	return boxes[mini(number, boxes.size() - 1)].get_center()
 
 
 func _run_day(seconds: float) -> void:

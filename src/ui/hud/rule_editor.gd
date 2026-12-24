@@ -83,7 +83,7 @@ func button_of_way(by: String) -> Control:
 ## from the second one on a gate in a rule saves the clicks for every new flight.
 func _is_useful(by: String) -> bool:
 	if by == "gate":
-		return _airport.id != Onboarding.FIRST_AIRPORT
+		return _airport.has_gate_rules()
 	if by != "class":
 		return true
 	return _airport.flight_defs.any(func(flight: Dictionary) -> bool: return flight.has("priority"))

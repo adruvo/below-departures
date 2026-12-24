@@ -175,6 +175,9 @@ pub struct Airport {
     /// All the parts together may not take more energy than this.
     #[serde(default)]
     pub power: Option<u32>,
+    /// What there is of it on the first evening. Every further contract brings its share of the rest.
+    #[serde(default)]
+    pub first_power: Option<u32>,
     /// Parts that take another amount of energy here than elsewhere.
     #[serde(default)]
     pub energy: BTreeMap<PartKind, u32>,
@@ -323,6 +326,9 @@ impl Content {
             if !inside(opening.cell) {
                 problems.push(format!("opening at {:?} is outside", opening.cell));
             }
+        }
+        if airport.first_power > airport.power {
+            problems.push("the first evening has more power than there is".into());
         }
         if airport.goal as usize > airport.contracts.len() || airport.goal == 0 {
             problems.push("the goal needs more contracts than there are".into());

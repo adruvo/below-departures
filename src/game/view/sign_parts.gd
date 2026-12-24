@@ -2,8 +2,10 @@ class_name SignParts
 extends RefCounted
 ## Plates, pictures and words of the signs that float over the machine, in front of everything.
 
-const PLATE_ORDER: int = 0
-const INK_ORDER: int = 2
+## Rails and other glass come before.
+const GROUND_ORDER: int = 1
+const PLATE_ORDER: int = 2
+const INK_ORDER: int = 3
 
 static var _mesh: QuadMesh
 

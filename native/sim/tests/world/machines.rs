@@ -318,6 +318,27 @@ fn the_power_comes_back_after_a_while_and_the_bags_go_on() {
     assert!(table.delivered("PH") > 0);
 }
 
+#[test]
+fn every_contract_brings_its_share_of_the_power() {
+    let mut content = bare();
+    content.airport.power = Some(1000);
+    content.airport.first_power = Some(200);
+    let mut world = Table::new(content).world;
+    let goal = world.content.airport.goal as usize;
+    let mut before = 0;
+    let contracts: Vec<String> =
+        world.content.airport.contracts.iter().map(|contract| contract.id.clone()).collect();
+    for id in contracts.into_iter().filter(|id| id != "first_light") {
+        let (signed, limit) = (world.books.signed.len(), world.power_limit().unwrap());
+        assert_eq!(limit == 200, signed == 1);
+        assert_eq!(limit == 1000, signed >= goal, "{signed} contracts");
+        assert!(limit > before || signed > goal);
+        before = limit;
+        world.books.offers = vec![id.clone()];
+        world.apply(Command::SignContract { contract: id }).unwrap();
+    }
+}
+
 /// PH is called 20 seconds before it opens.
 fn late_call() -> Content {
     let mut content = bare();

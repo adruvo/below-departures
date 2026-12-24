@@ -183,7 +183,8 @@ void fragment() {
 	if (lane_ink > 0.0) {
 		sealed = lay_lanes(sealed, spot);
 	}
-	sealed *= 1.0 - 0.45 * joint;
+	// From far away joints are only a net over the bags.
+	sealed *= 1.0 - mix(0.45, 0.18, overview) * joint;
 	float inlaid = floor_inlay(pattern, spot);
 	sealed = mix(sealed, strip_color * (0.8 + 0.4 * cloud), inlaid);
 	vec2 on_emblem = (spot - emblem_at) / emblem_size + 0.5;
@@ -243,11 +244,13 @@ void fragment() {
 		rough = mix(rough, 0.45, iron.x);
 		glow = vec3(1.0, 0.2, 0.02) * iron.y * (0.95 + 0.15 * sin(view_time * 0.8 + floor(spot.x / 8.0)));
 	}
-	color = step_back(color);
+	color = step_back(color) * contact_shade(spot);
 	turn_grey(color, glow);
 	Surface plain = Surface(color, vec3(0.0), rough, 0.0, 0.45);
-	EMISSION = glow + pit_shine(plain, at, vec3(0.0, 1.0, 0.0), mat3(INV_VIEW_MATRIX) * VIEW);
-	ALBEDO = color * shade_of(at);
+	EMISSION = glow + hall_shine(plain, at, vec3(0.0, 1.0, 0.0), mat3(INV_VIEW_MATRIX) * VIEW);
+	vec3 light = daylight(at);
+	ALBEDO = color * shade_of(at) * light;
 	ROUGHNESS = rough;
-	SPECULAR = 0.45;
+	// A closed roof is no sky to reflect.
+	SPECULAR = 0.45 * min(light.g, 1.0);
 }

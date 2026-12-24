@@ -11,6 +11,7 @@ static func offer(airport: Airport, blocked: Control, layer: Node, on_taken: Cal
 		return
 	var money: Dictionary = {"money": Ui.money(help)}
 	var text: String = TranslationServer.translate("HELP_TEXT").format(money)
+	text += _worth_selling(airport)
 	var dialog: ConfirmDialog = ConfirmDialog.create("HELP_TITLE", text, "HELP_TAKE", "HELP_LATER")
 	UiOverlay.open(blocked, dialog, layer)
 	dialog.finished.connect(
@@ -19,3 +20,11 @@ static func offer(airport: Airport, blocked: Control, layer: Node, on_taken: Cal
 				Audio.play_sfx(&"stamp")
 				on_taken.call()
 	)
+
+
+## What stands in the hall may be worth more than the town can lend.
+static func _worth_selling(airport: Airport) -> String:
+	var best: Dictionary = PartCatalog.dearest(airport)
+	if best.is_empty():
+		return ""
+	return "\n\n" + TranslationServer.translate("HELP_SELL").format(best)

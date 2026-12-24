@@ -15,12 +15,14 @@ static func open_current() -> Airport:
 	return _open(current_id())
 
 
-## The airport before `airport`, as it was left, or null when there is none to come from.
+## The last finished airport before `airport`, as it was left, or null when there is none to come
+## from.
 static func before(airport: Airport) -> Airport:
-	var index: int = GameConfig.AIRPORTS.find(airport.id) - 1
-	if index < 0 or not SaveProfile.has_begun(Save.data, GameConfig.AIRPORTS[index]):
-		return null
-	return _open(GameConfig.AIRPORTS[index])
+	for index: int in range(GameConfig.AIRPORTS.find(airport.id) - 1, -1, -1):
+		var id: String = GameConfig.AIRPORTS[index]
+		if SaveProfile.is_finished(Save.data, id):
+			return _open(id)
+	return null
 
 
 ## A fresh start at an airport that cannot be read. The old text is only put aside, and what was

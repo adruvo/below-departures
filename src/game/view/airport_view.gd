@@ -84,6 +84,7 @@ var _layers: Array[ViewLayer] = [
 	TroubleView.new(),
 	TunnelView.new(),
 	CupView.new(),
+	RoofLight.new(),
 ]
 
 @onready var rig: CameraRig = $CameraRig
@@ -194,6 +195,7 @@ func advance(delta: float) -> void:
 	_moment.floor = floor
 	_moment.day = _light.day
 	_moment.dusk = _light.dusk
+	_moment.sun_way = _light.sun_way()
 	_moment.is_foggy = is_foggy
 	for layer: ViewLayer in _layers:
 		layer.move(_moment)
@@ -202,6 +204,11 @@ func advance(delta: float) -> void:
 ## The machine that a sign on the screen speaks about, `BuildTool.NOWHERE` where there is none.
 func cell_of_sign(at: Vector2) -> Vector2i:
 	return floating.cell_at(at, rig.camera, rig.current_distance(), _floating_groups())
+
+
+## The sign itself, null where there is none.
+func sign_at(at: Vector2) -> FloatingSign:
+	return floating.sign_at(at, rig.camera, rig.current_distance(), _floating_groups())
 
 
 func _floating_groups() -> Array[Array]:
@@ -222,6 +229,7 @@ func _run_day(delta: float) -> void:
 	if not airport.is_day():
 		pace.finish()
 	if pace.is_beat:
+		pace.is_stuck = not airport.sim.jams().is_empty()
 		while _rounds_left > 0:
 			_go_on_with_snapshot()
 		machine.move_belts(airport.sim)

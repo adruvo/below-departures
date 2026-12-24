@@ -24,7 +24,7 @@ Six sentences, all different. "Home" is the idea a player finds there first.
 | Old Harbour City | ... a pair of careful hands: it carries down gently and never pushes twice | halls upstairs, gates downstairs, glass, wet cardboard, sealed pouches; the harbour wall |
 | Fogmoor International | ... a carousel: nothing waits, everything goes round until its gate has a name | gates are called late; no rack and no tower for sale here |
 | Dune Gate Hub | ... a ferry: small islands, and carts between them | four roads for tractors cut the hall, no belt crosses them; bags from the wall in between |
-| Aurora North | ... one fuse: what runs when is the puzzle | 1,200 units of power for everything; what runs draws, what stands does not |
+| Aurora North | ... one fuse: what runs when is the puzzle | a fuse of 200 units on the first evening, more with every contract up to 1,200; what runs draws, what stands does not |
 | Meridian Intercontinental | ... a city: every pier is a quarter with a machine of its own | four piers with four demands, a road through the middle |
 
 Puddleton and Alpine Halt come before that. They teach belts, signs, racks and special bags, and a comb of

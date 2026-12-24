@@ -22,6 +22,15 @@ const DARK_SUN: float = 0.12
 const DARK_EXPOSURE: float = 0.42
 ## How long the picture is exposed.
 const EXPOSURE: float = 1.12
+const CONTRAST: float = 1.06
+const SATURATION: float = 1.2
+## Shadows are a little cool and lights a little warm: brightness, and the color it becomes.
+const SPLIT_TONE: Dictionary[float, Color] = {
+	0.0: Color(0.0, 0.0, 0.0),
+	0.25: Color(0.25, 0.26, 0.297),
+	0.6: Color(0.614, 0.603, 0.586),
+	1.0: Color(1.0, 1.0, 1.0),
+}
 ## How high the lamps in the terminal and in a yard beside the pit hang, and how far apart.
 const ROOM_LAMP: float = 3.6
 const ROOM_LAMP_GAP: float = 9.0
@@ -99,13 +108,23 @@ func _ready() -> void:
 	_environment.fog_density = 0.0
 	_environment.fog_sky_affect = 1.0
 	_environment.adjustment_enabled = true
-	_environment.adjustment_contrast = 1.06
-	_environment.adjustment_saturation = 1.16
+	_environment.adjustment_contrast = CONTRAST
+	_environment.adjustment_saturation = SATURATION
+	_environment.adjustment_color_correction = _split_tone()
 	var world: WorldEnvironment = WorldEnvironment.new()
 	world.environment = _environment
 	add_child(world)
 	Events.setting_changed.connect(_on_setting_changed)
 	_apply_quality()
+
+
+static func _split_tone() -> GradientTexture1D:
+	var tone: Gradient = Gradient.new()
+	tone.offsets = PackedFloat32Array(SPLIT_TONE.keys())
+	tone.colors = PackedColorArray(SPLIT_TONE.values())
+	var texture: GradientTexture1D = GradientTexture1D.new()
+	texture.gradient = tone
+	return texture
 
 
 ## Hangs lamps over the pit of an airport and masts over its stands.
@@ -183,6 +202,12 @@ func follow(distance: float) -> void:
 	_environment.ssao_enabled = is_near and quality != SettingsData.Quality.LOW
 	_environment.ssr_enabled = is_near and quality == SettingsData.Quality.HIGH
 	_pit.follow(distance)
+
+
+## How far its light moves over the ground for every field it falls, towards the sun.
+func sun_way() -> Vector2:
+	var fall: Vector3 = -_sun.basis.z
+	return Vector2(fall.x, fall.z) / minf(fall.y, -0.1)
 
 
 ## `share` 1 is thick fog. It comes and goes slowly.

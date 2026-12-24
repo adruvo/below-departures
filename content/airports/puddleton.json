@@ -71,7 +71,7 @@
     {"id": "school_trip", "airline": "puddle_hopper", "flights": ["ST"], "day": 2, "target": 88, "reward": 180, "stamps": 1},
     {"id": "tea_time", "airline": "royal_teacup", "flights": ["RT"], "day": 4, "target": 92, "reward": 180, "stamps": 1},
     {"id": "brass_band", "airline": "grey_goose", "flights": ["BB"], "day": 2, "target": 88, "reward": 200, "stamps": 1},
-    {"id": "early_birds", "airline": "lumen_lines", "flights": ["EB"], "day": 3, "target": 90, "reward": 220, "stamps": 1},
+    {"id": "early_birds", "airline": "lumen_lines", "flights": ["EB"], "day": 4, "target": 90, "reward": 220, "stamps": 1},
     {"id": "commuters", "airline": "lumen_lines", "flights": ["CM", "CN"], "day": 4, "target": 92, "reward": 260, "stamps": 1},
     {"id": "swim_club", "airline": "puddle_hopper", "flights": ["SC"], "day": 4, "target": 88, "reward": 240, "stamps": 1},
     {"id": "double_decker", "airline": "royal_teacup", "flights": ["DD", "DE"], "day": 5, "target": 90, "reward": 320, "stamps": 1},
@@ -110,6 +110,6 @@
     {"kind": "belt", "cell": [8, 1], "dir": "north"}
   ],
   "troubles": {"from_day": 5, "every": 3, "kinds": ["team", "fog"]},
-  "goal": 10,
+  "goal": 8,
   "medals": {"on_time": [920, 960, 990], "compact": [300, 380, 450], "energy": [175, 130, 85]}
 }

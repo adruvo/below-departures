@@ -147,6 +147,11 @@ impl Layout {
         })
     }
 
+    /// A pillar or a wall stands here.
+    pub fn is_solid(&self, cell: Cell) -> bool {
+        self.index(cell).is_some_and(|index| matches!(self.ground[index], Ground::Solid))
+    }
+
     /// Tractors drive here.
     pub fn is_tunnel(&self, cell: Cell) -> bool {
         self.index(cell).is_some_and(|index| self.tunnel[index])

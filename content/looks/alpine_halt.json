@@ -35,6 +35,10 @@
     "noon": "eaf3ff", "low": "ffc7a6", "strength": 1.3, "shade": 0.72,
     "lamp": "ffd39c", "pool": [2.2, 2.0], "fill": [1.1, 0.85]
   },
+  "roof": {
+    "windows": "dormers", "size": [24, 24], "shade": "dce7ff", "dim": 0.7, "window": "ffe6c0", "sun": 2.6,
+    "bags": 1.42, "bags_in_sun": 0.12, "lamps": 0.35, "contact": 0.5
+  },
   "weather": "snow",
   "islands": [
     {"size": [6, 5], "things": [

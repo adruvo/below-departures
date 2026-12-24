@@ -16,7 +16,7 @@
 
 - `native/sim/src/*`: unit tests next to the code.
 - `native/sim/tests/world`: whole worlds. `table.rs` draws small machines as text, `parts.rs` checks each
-  part, `causes.rs` builds a small broken machine for every cause, `planning.rs` the gestures, `care.rs` the
+  part, `causes.rs` builds a small broken machine for every cause, `planning.rs` the gestures, `drags.rs` a drag on every kind of field, `care.rs` the
   bags that need care, `gates.rs` who leaves from where, `career.rs` the nights between the days, `works.rs` what buildings change, `modes.rs`
   schedules and their judge, `invariants.rs` holds the properties (proptest): no bag is lost or doubled, the same commands give the same day, a save goes
   on exactly like the original, undo restores the layout.
@@ -43,7 +43,7 @@ Properties that failed once are kept in `proptest-regressions`.
 
 `native/prover/tests/recorded/runs` holds 23 runs with every order that was given: the eight airports from
 the first day to their goal, six evenings of somebody who clicks everywhere, eight schedules and a visit. Each is
-played again and every one of its 159 days has to end as it did when it was recorded, on Linux and on Windows.
+played again and every one of its 157 days has to end as it did when it was recorded, on Linux and on Windows.
 A line of `hashes.txt` is a day: `outcome` is everything that happened with its tick, the books, the machine, the
 report and the board of tomorrow; `words` is what the player is told about causes and tips. Flights and gates go
 in by name, so the hashes survive another format of the saves and another order in the content files.
@@ -61,6 +61,7 @@ and the reason goes into this table with the change:
 | --- | --- | --- |
 | 2026-12-24 | all | recorded for the first time |
 | 2026-12-24 | 13, played again | flights keep the gate the player chose, a new one goes where a belt leads already, the motor of one of the busiest belts fails |
+| 2026-12-24 | 7, played again | other contracts come first at Puddleton, Meridian and Aurora North; a flight that is called late moves others to the gate nearest to their own (with the old content this changed one day of 159, at Meridian) |
 
 `damage.rs` beside it spoils saves of three of these airports in 900 ways: a number out of range, an entry twice or
 gone. Each file is refused, or it can be played for two days with every bag accounted for. Once 1,800 and once
@@ -117,7 +118,9 @@ floor of the last day. With `KEEP=<folder>` in the environment `career` writes e
 example `airport=alpine_halt day=4 seconds=trouble+8`, eight seconds into the trouble of that day. All
 options are in `tools/shot.gd`. `day=0` is the first look before anything is built; `frames=600` also
 prints the times of script, frame and GPU, triangles and draw calls of that view, to compare two states of
-the code; `pixels=3686400` measures them with as many pixels as a 2560x1440 screen has. Days end when the
+the code; `pixels=3686400` measures them with as many pixels as a 2560x1440 screen has. `mask=FILE`
+takes the same moment again with every bag in one plain colour, and `python tools/bag_light.py MASK BEFORE
+AFTER` says how bright the bags are in two pictures of it. Days end when the
 last plane has left, so `seconds` has to lie before that.
 
 ## Picture, speed
