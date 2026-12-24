@@ -7,6 +7,8 @@ extends Clipboard
 signal changed_size
 
 const GAP_AFTER_HEAD: float = 34.0
+## So many lines come into the list in one frame. All at once stopped the game for a moment.
+const LINES_AT_ONCE: int = 6
 
 ## How high it may be.
 var room: float = 900.0:
@@ -31,6 +33,8 @@ var _head: Control
 var _scroll: ScrollContainer = ScrollContainer.new()
 var _rows: VBoxContainer
 var _lines: Dictionary[int, PlanLine] = {}
+## Lines from here on are not to be seen yet.
+var _shown: int = 0
 ## The line below the pointer or in focus.
 var _meant: PlanLine
 
@@ -108,6 +112,7 @@ func line_of(flight: int) -> PlanLine:
 func focus_first() -> bool:
 	if is_folded():
 		set_folded(false)
+	_show_lines(_rows.get_child_count())
 	for line: PlanLine in _rows.get_children():
 		if line.flight.fixed.is_empty():
 			UiOverlay.focus(line)
@@ -156,13 +161,22 @@ func _fill() -> void:
 		var flight: FlightNow = flights[place]
 		if not _lines.has(flight.index):
 			_add_line(flight)
-		_rows.move_child(_lines[flight.index], place)
+		if _lines[flight.index].get_index() != place:
+			_rows.move_child(_lines[flight.index], place)
 	for index: int in _lines.keys():
 		if not flights.has(_lines[index].flight):
 			_lines[index].queue_free()
 			_rows.remove_child(_lines[index])
 			_lines.erase(index)
+	_show_lines(maxi(_shown, LINES_AT_ONCE))
 	_fit_lines()
+
+
+## The list has its full height from the start, so nothing moves while the rest comes.
+func _show_lines(count: int) -> void:
+	_shown = mini(count, _rows.get_child_count())
+	for place: int in _rows.get_child_count():
+		(_rows.get_child(place) as PlanLine).visible = place < _shown
 
 
 func _notification(what: int) -> void:
@@ -171,6 +185,7 @@ func _notification(what: int) -> void:
 			_on_changed(AirportReader.WORRIES)
 			_fill()
 		else:
+			_shown = 0
 			chooser.close()
 			_digits.forget()
 
@@ -283,6 +298,8 @@ func _input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	if _shown < _rows.get_child_count() and is_visible_in_tree():
+		_show_lines(_shown + LINES_AT_ONCE)
 	if _digits.is_waiting():
 		_type(_digits.advance(delta))
 

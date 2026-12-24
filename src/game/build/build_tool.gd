@@ -71,7 +71,7 @@ var _turns: int = 0
 
 func _init(airport: Airport) -> void:
 	_airport = airport
-	airport.books_changed.connect(_plan)
+	airport.books_changed.connect(_plan.bind(false))
 
 
 func take_part(new_kind: String) -> void:
@@ -292,8 +292,10 @@ func _order(command: Dictionary) -> bool:
 	return answer.is_empty()
 
 
-## Works out what a click or the end of the drag would do.
-func _plan() -> void:
+## Works out what a click or the end of the drag would do. An empty hand has no plan to renew.
+func _plan(is_new_hand: bool = true) -> void:
+	if mode == Mode.SELECT and not is_new_hand:
+		return
 	plan = []
 	gone = []
 	area = Rect2i()

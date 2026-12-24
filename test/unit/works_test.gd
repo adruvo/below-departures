@@ -68,6 +68,8 @@ func test_the_second_of_two_works_takes_stamps() -> void:
 	assert_str(airport.order({"do": "build", "work": "new_gate"})).is_equal("chosen")
 	page.button_of("new_gate").pressed.emit()
 	assert_bool(page.build_button().disabled).is_true()
+	assert_bool(page._why.visible).is_true()
+	assert_str(page._why.text).is_equal("ERROR_CHOSEN")
 	assert_int(airport.sim.stamps_for("new_gate")).is_equal(2)
 	assert_int(airport.sim.stamps_for("water_slide")).is_equal(0)
 	assert_object(page.button_of("water_slide")).is_not_null()

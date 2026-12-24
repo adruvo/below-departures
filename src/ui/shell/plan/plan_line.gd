@@ -24,6 +24,8 @@ var typed: String = "":
 var _columns: PlanColumns
 var _pressed_at: Vector2 = Vector2.INF
 var _is_pulled: bool = false
+## What it was drawn from.
+var _written: int = 0
 var _box: StyleBoxFlat
 var _dashed: StyleBoxFlat
 
@@ -40,8 +42,13 @@ static func create(new_flight: FlightNow, columns: PlanColumns) -> PlanLine:
 	return line
 
 
+## Drawing a line takes a fifth of a millisecond, so it is done when something on it is new.
 func fit(height: float) -> void:
 	custom_minimum_size = Vector2(_columns.total, height)
+	var written: int = hash([height, _columns.starts, _columns.widths, flight.stamp, gate_text()])
+	if written == _written:
+		return
+	_written = written
 	accessibility_name = "%s %s %s %s" % [flight.id, flight.closes_text, flight.to, gate_text()]
 	queue_redraw()
 

@@ -12,7 +12,9 @@ static func make(name: String, game: Game) -> Page:
 		"report":
 			return ReportPage.create(port)
 		"contracts":
-			return ContractPage.create(port)
+			# As in the game: without an offer the signed ones lie there.
+			var is_empty: bool = port.read.contracts.offers().is_empty()
+			return SignedPage.create(port) if is_empty else ContractPage.create(port)
 		"signed":
 			return SignedPage.create(port)
 		"works":
