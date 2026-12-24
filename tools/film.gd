@@ -275,3 +275,6 @@ func _demo() -> void:
 	_mark("close")
 	await _still("demo_close")
 	await _driver.wait(4.0)
+	_show_panels(false)
+	_mark("belt")
+	await _driver.wait(5.0)

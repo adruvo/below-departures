@@ -264,7 +264,7 @@ possible before the release. A game that is Verified on the Deck is Verified on 
 | everything reachable with the default controller layout | ring menu, cursor and all pages tried by a script, never by a hand |
 | controller signs that fit the device in use | in the build |
 | text entry with the controller | nothing has to be typed; codes come from the clipboard |
-| "30fps at 800p" | measured only on a desktop card, see [testing.md](testing.md) |
+| "30fps at 800p" | never tried on a Deck; on a desktop the processor needs 1.7 ms a frame at Low, see [testing.md](testing.md) |
 | smallest letters 9 pixels, better 12, at 1280x800 | compare `tools\autoplay.cmd 1280x800` |
 | no warnings, no launcher | none |
 

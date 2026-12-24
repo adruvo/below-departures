@@ -92,6 +92,8 @@ pub struct Snapshot {
     /// Per bag id.
     seen: Vec<Option<Seen>>,
     beat: u32,
+    /// Rounds of the next picture are done, and the last one is not.
+    is_unfinished: bool,
     hands: [Hand; HANDS],
 }
 
@@ -117,8 +119,28 @@ impl Snapshot {
     /// Bags and trays outside of `window` are left out: working out where each bag of a big
     /// airport is takes longer than the rules do. The result does not depend on the threads.
     pub fn build(&mut self, world: &World, look: &Look, window: Window) {
-        self.beat = self.beat.wrapping_add(1);
-        self.seen.resize(world.bags.capacity(), None);
+        self.build_round(world, look, window, 0, 1);
+    }
+
+    /// The same work in several rounds, so that no frame has to do all of it: `round` counts from 0
+    /// to `rounds` - 1. The world and the window stay as they are until the last one, which puts the new
+    /// picture in the place of the old. Round 0 forgets a picture that was never finished.
+    pub fn build_round(
+        &mut self,
+        world: &World,
+        look: &Look,
+        window: Window,
+        round: usize,
+        rounds: usize,
+    ) {
+        if round == 0 {
+            if !self.is_unfinished {
+                self.beat = self.beat.wrapping_add(1);
+            }
+            self.is_unfinished = true;
+            self.seen.resize(world.bags.capacity(), None);
+            self.hands.iter_mut().for_each(Hand::clear);
+        }
         let scene = Scene { world, look, window, seen: &self.seen, beat: self.beat };
         let lines: Vec<&Line> = world
             .network
@@ -126,6 +148,7 @@ impl Snapshot {
             .map(|(_, line)| line)
             .filter(|line| line.bounds.meets(window))
             .collect();
+        let lines = &lines[lines.len() * round / rounds..lines.len() * (round + 1) / rounds];
         let bags: usize = lines.iter().map(|line| line.items().len()).sum();
         let count = if bags < WORTH_SHARING { 1 } else { HANDS };
         let (first, others) = self.hands[..count].split_first_mut().expect("at least one hand");
@@ -137,6 +160,10 @@ impl Snapshot {
             }
             first.add_lines(scene, own);
         });
+        if round + 1 < rounds {
+            return;
+        }
+        self.is_unfinished = false;
         for ring in &world.network.rings {
             first.add_ring(scene, ring);
         }
@@ -186,6 +213,12 @@ impl Snapshot {
 }
 
 impl Hand {
+    fn clear(&mut self) {
+        self.bags.iter_mut().for_each(Batch::clear);
+        self.trays.clear();
+        self.seen.clear();
+    }
+
     fn add_lines(&mut self, scene: Scene, lines: &[&Line]) {
         for line in lines {
             self.add_line(scene, line);

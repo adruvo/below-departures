@@ -95,7 +95,7 @@ of a working view and of the whole floor, both with 2560x1440 pixels. "Undisturb
 percentile of the GPU time: other programs on the graphics card make frames longer, never shorter.
 Look at the pictures in `out/bench` too; a camera that misses the airport is very fast.
 
-It fails when the 99th percentile of a view is above 8 ms, and at the moment it does, by a little. RTX 3070 Ti,
+It fails when the 99th percentile of a view is above 8 ms, about once in four runs. RTX 3070 Ti,
 high quality, 63,705 bags, almost 23,000 parts, 625 marks for jams and mistakes (the blocks end in nothing on
 purpose). 99th percentile of the frame, and of the script in it:
 
@@ -104,10 +104,15 @@ purpose). 99th percentile of the frame, and of the script in it:
 | before the marks were made cheaper | 11.1 ms, script 8.9 | 38.6 ms, script 34.1 | 4% |
 | marks asked for without words, arranged only on a change | 8.4 ms, script 3.9 | 9.4 ms, script 5.9 | 2% |
 | signs that stand still are left alone | 9.1 ms, script 3.1 | 10.1 ms, script 5.3 | 27% |
+| the picture of the bags is made in two frames, four rounds | 7.4, 7.6, 7.4, 7.5 ms, script 2.6 to 3.0 | 7.9, 8.2, 7.7, 7.9 ms, script 3.4 to 4.0 | 2 to 3% |
 
-The last round was disturbed: the card itself took 1 to 2 ms longer than in the one before. What is left in
-the script is the picture of all 63,705 bags, 20 times a second: 3 ms with four threads. No airport comes near
-that: Meridian has 1,640 bags below on its busiest day.
+The third round was disturbed: the card itself took 1 to 2 ms longer than in the one before. The last four had a quiet
+card: 5.5 to 5.9 ms of GPU time in the median, 0.1 ms above undisturbed. The working view keeps the budget with a
+little room, the whole floor lies on its edge and missed it once by 0.2 ms.
+
+What went away: the rules (0.9 ms) and the picture of all 63,705 bags (3.2 ms with six threads) fell into the same
+frame, 20 times a second. Now the picture is made in two rounds in the frames after the rules. No airport comes near that
+number: Meridian has 1,640 bags below on its busiest day.
 
 The busiest real moments are the last days of Meridian on the way to Homecoming: day 24 at second 437 with
 1,640 bags below, 1,421 of them on the screen, and day 25 at second 560. All landmarks stand
@@ -126,6 +131,24 @@ did: several boards asked the rules for all fifty flights in the same frame (now
 `Airport.flights`, and a gate board writes only what changed), and hits of about 2 ms at any place in the script,
 where the system gave the core to another program. The second kind is left, and it is rare on a
 quiet machine.
+
+### Low, as a stand-in for the Steam Deck
+
+Nobody has run the game on a Deck. What can be measured here is what the processor does for a frame, on day 24 at
+Meridian, second 437, with all landmarks, quality Low, 1280x800, 600 frames, two rounds
+(`--shot=... quality=0 frames=600`, 2026-12-24). Other programs used about 55% of the card, so the frame times mean little:
+
+| | Median | 99 of 100 |
+| --- | --- | --- |
+| Script and rules | 0.9 ms | 2.1 ms |
+| Handing the picture to the card | 0.8 ms (average) | |
+| Graphics card, undisturbed | 1.0 ms | |
+
+1.7 ms on a Ryzen 7 3700X. The cores of the Deck are of the same generation with a lower clock: twice as long would be
+3.4 ms of the 33 ms that Valve asks for, a **guess**, and the much smaller graphics card is not in it at all.
+
+Memory at the same moment: 1.4 GB, the most over the whole start; on the graphics card 227 MB at Low in 1280x800 and 525 MB at
+High in 1920x1080.
 
 One step of the rules with the same machine: 0.24 ms (`cargo bench -p prover`, 4 ms allowed).
 

@@ -133,5 +133,5 @@ DEMO = Film(
 
 LOOPS = {
     "loop_hall": [Cut("rush", "racks", 0.0, 4.0)],
-    "loop_sorting": [Cut("demo", "close", 0.0, 4.6)],
+    "loop_sorting": [Cut("demo", "belt", 0.1, 4.6)],
 }

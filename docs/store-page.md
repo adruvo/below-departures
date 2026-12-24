@@ -31,8 +31,8 @@ Limit: "a few hundred characters", plain text, no links
 
 No prices, no other games, no links out, no buttons that look like Steam's (same page). `[img]` lines
 name the loops of `store/trailer.py` and one screenshot; upload them in the "About this game" editor
-with an alt text. For the loops: "Suitcases in many colours run through a sorting hall" and
-"Suitcases push off a belt to the side, each at its own diverter".
+with an alt text. For the loops: "Hundreds of suitcases move up in their racks below an airport" and
+"A mixed belt passes a diverter, and only the bags of flight EB turn off to their rack".
 
 ### English
 
@@ -52,6 +52,7 @@ rebuild for tomorrow. Tearing something down gives all of its money back, so you
 as often as you like.
 
 [h2]The machine that won here loses there[/h2]
+[img]loop_sorting.mp4[/img]
 There are eight airports, and each of them takes away what carried you through the last one.
 [list]
 [*]In the mountains nothing boards without security, and skis do not like quick curves.
@@ -112,6 +113,7 @@ Cez deň sleduješ stroj a tabuľu odletov. V noci hodiny stoja a ty prestavuje�
 za to dostaneš všetky peniaze späť, takže si to môžeš rozmyslieť, koľkokrát chceš.
 
 [h2]Stroj, ktorý vyhral tu, prehrá tam[/h2]
+[img]loop_sorting.mp4[/img]
 Letísk je osem a každé ti vezme to, čo ťa nieslo na tom predošlom.
 [list]
 [*]V horách nič neodletí bez kontroly a lyže nemajú rady rýchle zákruty.
@@ -223,10 +225,10 @@ screen.
 | Windows | Minimum | Recommended |
 |---|---|---|
 | OS | Windows 10, 64 bit (guess: only 11 was tried) | Windows 11, 64 bit |
-| Processor | 4 cores, Intel Core i5-6500 or Ryzen 3 1200 (guess) | 6 cores, Ryzen 5 3600 or Core i5-10400 (guess) |
-| Memory | 8 GB (guess) | 16 GB (guess) |
-| Graphics | 2 GB, Vulkan 1.2, GeForce GTX 1050 Ti or Radeon RX 560, quality Low (guess) | GeForce RTX 2060 or Radeon RX 6600, quality High at 1920x1080 (guess) |
-| Storage | 500 MB (measured: 122 MB on Windows, 83 MB on Linux) | 500 MB |
+| Processor | 4 cores, Intel Core i5-6500 or Ryzen 3 1200 (guess) | 6 cores, Ryzen 5 3600 or Core i5-10400 (guess from 2 to 3 ms a frame on the 3700X) |
+| Memory | 8 GB (measured: the game takes up to 1.4 GB on the busiest day) | 16 GB |
+| Graphics | 2 GB, Vulkan 1.2, GeForce GTX 1050 Ti or Radeon RX 560, quality Low at 1280x800 (guess; 227 MB of its memory measured) | GeForce RTX 2060 or Radeon RX 6600, quality High at 1920x1080 (guess from 4 ms a frame on the RTX 3070 Ti; 525 MB measured) |
+| Storage | 500 MB (measured: 122 MB on Windows, 83 MB on Linux; leaves room for updates) | 500 MB |
 
 Linux: Ubuntu 22.04 or SteamOS 3, 64 bit, a Vulkan 1.2 driver, the rest as above.
 
