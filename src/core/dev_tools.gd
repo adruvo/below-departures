@@ -6,6 +6,7 @@ extends RefCounted
 ##   --look=out         the whole game with its panels in any state (tools/look.gd)
 ##   --thumbnails       pictures of the parts for the build bar (tools/thumbnails.gd)
 ##   --bench=155        frame times of a machine with N blocks (tools/bench.gd)
+##   --feats=FOLDER     which achievements the days of kept nights earn (tools/feats.gd)
 ## The tools folder is not in release exports, so those ignore these arguments.
 
 const TOOLS: Dictionary[String, String] = {
@@ -14,6 +15,7 @@ const TOOLS: Dictionary[String, String] = {
 	"--look": "res://tools/look.gd",
 	"--thumbnails": "res://tools/thumbnails.gd",
 	"--bench": "res://tools/bench.gd",
+	"--feats": "res://tools/feats.gd",
 }
 
 ## Tests set this so a window that loses focus does not open the pause menu mid-test.

@@ -14,6 +14,7 @@ var _onboarding: Onboarding = Onboarding.new()
 var _night: NightFlow = NightFlow.new()
 var _improvement: Improvement = Improvement.new()
 var _opening: OpeningCheck = OpeningCheck.new()
+var _feats: Feats = Feats.new()
 var _until_save: float = AUTOSAVE_SECONDS
 var _is_closing: bool = false
 
@@ -48,6 +49,8 @@ func _ready() -> void:
 	sound.set_up(view)
 	_connect_hud()
 	airport.happened.connect(_on_event)
+	_feats.earned.connect(Platform.backend.unlock_achievement)
+	_feats.set_up(airport)
 	airport.books_changed.connect(_hud.refresh)
 	tool.built.connect(_on_built)
 	tool.removed.connect(func(_count: int, _money: int) -> void: Audio.play_sfx(&"erase", 0.05))
@@ -191,28 +194,15 @@ func _connect_hud() -> void:
 
 
 func _on_event(event: Dictionary) -> void:
-	match str(event["type"]):
-		"day_ended":
-			_on_day_ended()
-		"goal_reached":
-			_unlock(GameConfig.ACHIEVEMENT_AIRPORTS[airport.id])
+	if str(event["type"]) == "day_ended":
+		_on_day_ended()
 
 
 func _on_day_ended() -> void:
 	view.pace.level = 0
 	tool.put_away()
 	_hud.refresh()
-	var report: Dictionary = Fields.group(airport.sim.books(), "report")
-	_unlock(GameConfig.ACHIEVEMENT_FIRST_DAY)
-	if Fields.group(report, "losses").is_empty():
-		_unlock(GameConfig.ACHIEVEMENT_CLEAN_DAY)
 	_night.begin.call_deferred()
-
-
-## Only the career counts: a day or a visit starts with things nobody has earned.
-func _unlock(achievement: String) -> void:
-	if Session.is_career():
-		Platform.backend.unlock_achievement(achievement)
 
 
 func _on_night_ready() -> void:

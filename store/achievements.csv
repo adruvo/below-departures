@@ -1,0 +1,36 @@
+api,name_en,name_sk,description_en,description_sk
+ACH_FIRST_DAY,First Shift,Prvá zmena,Bring a day below to its end.,Dotiahni jeden deň v podzemí až do konca.
+ACH_CLEAN_DAY,Nobody Called,Nikto nevolal,Finish a day without losing a single bag.,Dokonči deň bez jediného strateného kufra.
+ACH_FOUND_IT,So That Was It,Tak tým to bolo,Lose ten bags on one day and none on the next.,Strať za deň desať kufrov a na druhý deň ani jeden.
+ACH_PUDDLETON,Off the Trolley,Už bez vozíka,Reach the goal of Puddleton Regional.,Splň cieľ letiska Puddleton Regional.
+ACH_SECURITY,A Second Look,Druhý pohľad,Reach the goal of Alpine Halt.,Splň cieľ letiska Alpine Halt.
+ACH_HIGH_SEASON,High Season,Hlavná sezóna,Reach the goal of Costa Mirage.,Splň cieľ letiska Costa Mirage.
+ACH_TWO_FLOORS,Mind the Cello,Pozor na violončelo,Reach the goal of Old Harbour City.,Splň cieľ letiska Starý prístav.
+ACH_FOG,Gate to Be Announced,Východ upresníme,Reach the goal of Fogmoor International.,Splň cieľ letiska Fogmoor International.
+ACH_CONNECTIONS,Over the Road,Ponad cestu,Reach the goal of Dune Gate Hub.,Splň cieľ letiska Dune Gate Hub.
+ACH_COLD,One Fuse,Jedna poistka,Reach the goal of Aurora North.,Splň cieľ letiska Aurora North.
+ACH_MERIDIAN,Four Piers,Štyri móla,Reach the goal of Meridian Intercontinental.,Splň cieľ letiska Meridian Intercontinental.
+ACH_HOMECOMING,Homecoming,Návrat domov,Fulfil the last contract at Meridian.,Splň poslednú zmluvu na Meridiane.
+ACH_STAR,Something Had to Be Built,Bolo treba niečo postaviť,Fulfil the great contract of any other airport.,Splň veľkú zmluvu na ktoromkoľvek inom letisku.
+ACH_GOLD_ON_TIME,The Plane Did Not Wait,Lietadlo nečakalo,Win the gold medal for bags on time.,Získaj zlatú medailu za kufre načas.
+ACH_GOLD_COMPACT,Not One Belt Too Many,Ani o pás viac,Win the gold medal for a compact machine.,Získaj zlatú medailu za úsporný stroj.
+ACH_GOLD_ENERGY,"Lights Off, Please","Zhasnite, prosím",Win the gold medal for little energy.,Získaj zlatú medailu za nízku spotrebu.
+ACH_SILVER_SET,The Good Cutlery,Strieborný príbor,Have silver or better in all three medals at one airport.,Maj na jednom letisku všetky tri medaily aspoň strieborné.
+ACH_EIGHT_GOLD,A Shelf in Every Terminal,Polička v každom termináli,Win a gold medal at every airport.,Získaj zlatú medailu na každom letisku.
+ACH_TROUBLE,What Trouble?,Aký problém?,Lose nothing on a day with trouble on the board.,"Nestrať nič v deň, keď tabuľa hlási problém."
+ACH_GATE_CHANGE,We Read the Board,Tabuľu sme čítali,Lose nothing on a day when a gate changes.,"Nestrať nič v deň, keď sa zmení východ."
+ACH_STRIKE,And Then All at Once,A potom všetci naraz,Lose nothing on a day when a hall goes on strike.,"Nestrať nič v deň, keď jedna hala štrajkuje."
+ACH_GOOSE,It Looked at Me,Pozrela sa na mňa,Get a goose on board.,Dostaň na palubu hus.
+ACH_CELLO,Not a String Broken,Ani struna nepraskla,Get an instrument on board in one piece.,Dostaň na palubu nástroj v jednom kuse.
+ACH_POUCH,We Know Nothing,My nič nevieme,Get a diplomatic pouch on board unopened.,Dostaň na palubu neotvorenú diplomatickú poštu.
+ACH_EXPRESS,Seven Seconds,Sedem sekúnd,Bring a bag from check-in to its plane in seven seconds.,Dostaň kufor od odbavenia do lietadla za sedem sekúnd.
+ACH_THOUSAND,By the Thousand,Na tisíce,Load a thousand bags in one day.,Nalož za jeden deň tisíc kufrov.
+ACH_TEN_THOUSAND,A Small Town on Wheels,Malé mesto na kolieskach,Load ten thousand bags in one day.,Nalož za jeden deň desaťtisíc kufrov.
+ACH_CARRIED,None of Them Was Mine,Ani jeden nebol môj,Load a hundred thousand bags in one career.,Nalož v jednej kariére stotisíc kufrov.
+ACH_TOWER,Do Not Disturb,Nerušiť,Let bags sleep in a tower for a day.,Nechaj kufre jeden deň spať vo veži.
+ACH_CART,By Rail,Po koľajnici,Run a day with an express cart.,Prejdi deň s expresným vozíkom.
+ACH_LOOP,Round and Round,Dookola,Run a day with a sorter loop.,Prejdi deň s triediacou slučkou.
+ACH_FUSE,Who Turned That On?,Kto to zapol?,Blow the fuse at Aurora North and carry on.,Vyhoď poistku na Aurora North a pokračuj.
+ACH_BEAUTY,No Bag Will Ever Need It,Žiadny kufor to nepotrebuje,Build something that is only nice to look at.,"Postav niečo, na čo sa dá len pekne pozerať."
+ACH_DAILY,Same Plan for Everybody,Pre všetkých rovnako,Play a schedule of the day to its evening.,Dohraj rozvrh dňa až do večera.
+ACH_VISIT,A Look Next Door,Nakuknúť k susedom,Visit an airport that came as a code.,"Navštív letisko, ktoré prišlo ako kód."

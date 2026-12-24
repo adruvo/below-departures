@@ -18,18 +18,3 @@ const AIRPORTS: PackedStringArray = [
 	"aurora_north",
 	"meridian",
 ]
-
-## Achievement api names exactly as created in Steamworks.
-const ACHIEVEMENT_FIRST_DAY: String = "ACH_FIRST_DAY"
-const ACHIEVEMENT_CLEAN_DAY: String = "ACH_CLEAN_DAY"
-## For reaching the goal of an airport.
-const ACHIEVEMENT_AIRPORTS: Dictionary[String, String] = {
-	"puddleton": "ACH_PUDDLETON",
-	"alpine_halt": "ACH_SECURITY",
-	"costa_mirage": "ACH_HIGH_SEASON",
-	"old_harbour": "ACH_TWO_FLOORS",
-	"fogmoor": "ACH_FOG",
-	"dune_gate": "ACH_CONNECTIONS",
-	"aurora_north": "ACH_COLD",
-	"meridian": "ACH_MERIDIAN",
-}

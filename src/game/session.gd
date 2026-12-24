@@ -1,7 +1,8 @@
 class_name Session
 extends RefCounted
 ## What is being played: the career, the schedule of a day, or somebody's airport from a code. The
-## menu chooses, the game opens it and writes it back. Only the career unlocks anything.
+## menu chooses, the game opens it and writes it back. Only the career counts for
+## achievements, see Feats.
 
 enum Kind { CAREER, DAILY, GUEST }
 
