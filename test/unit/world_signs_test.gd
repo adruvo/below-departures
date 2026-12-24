@@ -90,6 +90,36 @@ func test_calm_reaches_the_shaders() -> void:
 	assert_bool(Juice.reduced_motion).is_false()
 
 
+func test_every_word_in_the_world_changes_with_the_language() -> void:
+	Settings.use_path(create_temp_dir("signs").path_join("settings.cfg"))
+	Settings.set_language("sk")
+	var airport: Airport = Airport.open("fogmoor", 7)
+	airport.let_bot_prepare()
+	var views: Array[Node] = []
+	for language: String in ["sk", "en"]:
+		Settings.set_language(language)
+		var scene: PackedScene = load("res://src/game/view/airport_view.tscn")
+		var view: AirportView = auto_free(scene.instantiate())
+		add_child(view)
+		view.set_up(airport)
+		view.signs.rebuild()
+		views.append(view)
+	# The first one lived through the change, the second one is new.
+	await await_idle_frame()
+	for view: AirportView in views:
+		view.advance(1.0)
+	assert_array(_words(views[0])).is_not_empty().is_equal(_words(views[1]))
+
+
+func _words(view: Node) -> Array[String]:
+	var words: Array[String] = []
+	for label: Label3D in view.find_children("*", "Label3D", true, false):
+		if not label.is_queued_for_deletion():
+			words.append(label.text)
+	words.sort()
+	return words
+
+
 func test_a_sign_with_many_flights_names_all_of_them_or_counts_the_rest() -> void:
 	var dune: Airport = Airport.open("dune_gate", 1)
 	for count: int in [1, 2, 6, 9]:
