@@ -71,12 +71,12 @@ func test_the_schedule_of_a_day_earns_its_own() -> void:
 func test_the_goal_belongs_to_its_airport() -> void:
 	_watch(Airport.open("fogmoor", 7))
 	_airport.happened.emit({"type": "goal_reached", "day": 1})
-	assert_array(Array(_earned)).is_equal([Achievement.AIRPORTS["fogmoor"]])
+	assert_array(Array(_earned)).is_equal([Catalog.achievement("fogmoor")])
 
 
 func test_every_airport_has_one_and_no_name_comes_twice() -> void:
-	for id: String in GameConfig.AIRPORTS:
-		assert_bool(Achievement.AIRPORTS.has(id)).is_true()
+	for id: String in Catalog.airports():
+		assert_bool(Achievement.all().has(Catalog.achievement(id))).is_true()
 	var names: Dictionary[String, bool] = {}
 	for achievement: String in Achievement.all():
 		assert_bool(names.has(achievement)).override_failure_message(achievement).is_false()

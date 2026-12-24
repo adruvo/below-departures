@@ -13,8 +13,11 @@ use std::sync::Arc;
 
 use sim::content::Content;
 
-fn content(airport: &str) -> Arc<Content> {
+fn read(path: &str) -> String {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
-    let read = |path: &str| std::fs::read_to_string(root.join(path)).expect("content files exist");
+    std::fs::read_to_string(root.join(path)).expect("content files exist")
+}
+
+fn content(airport: &str) -> Arc<Content> {
     Arc::new(Content::read(airport, read).expect("content is valid"))
 }

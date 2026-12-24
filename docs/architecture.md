@@ -218,6 +218,22 @@ they are. Views ask what is done (`Incidents.effects(airport, "close_desks")`), 
 and `Effect` and what it does in `effect.rs` or `run.rs`. `tests/world/incidents.rs` has a captain, an ice cart, a door that is held, a goose, a story
 over two airports and a wish as examples.
 
+## The catalog
+
+`content/index.json` says what there is to play. **A new airport** is an entry there, `content/airports/<id>.json`,
+`content/looks/<id>.json`, a picture and its words. No script and no list of the export has to change.
+
+| Field | What it says |
+| --- | --- |
+| `airports` | in the order a career visits them. `needs`: any finished one of these opens it (one that was begun stays open whatever comes before it later). `achievement` for its goal, `tips` that are explained here first, `demo` when the demo has it |
+| `daily` | pools of the schedule of the day, each `from` a date (days since 1970) on. Never change a pool that has begun: add one that begins after the release, and every day before stays what it was |
+
+`tools/demo_files.py` makes the list of files the demo leaves out from it: the airports without `demo` and the models only their looks
+use. The lint refuses a list that is not up to date.
+
+`content/parts.json` has the build bar too: `bar` with `lay` (`drag`, `ring`, `cart`, `click`), `traits` (`rule`, `mirror`, `merges`, `lead`,
+`joins_floors`) and `other_end`, in the order of the bar. The rules do not read it.
+
 ## Names and numbers
 
 *For whoever writes content.* In every file things are called by name. Numbers exist only in a running world, and no file, save,

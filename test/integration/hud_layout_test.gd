@@ -202,7 +202,7 @@ func _go_through_a_day() -> void:
 
 
 func test_panels_leave_each_other_and_the_world_alone() -> void:
-	for id: String in GameConfig.AIRPORTS:
+	for id: String in Catalog.airports():
 		await _try_airport(id)
 
 

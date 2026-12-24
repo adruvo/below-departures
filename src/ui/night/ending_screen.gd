@@ -16,7 +16,7 @@ const COUNT_SECONDS: float = 2.5
 
 ## Whether the great contract of the last airport was just won for the first time.
 static func is_due(airport: Airport) -> bool:
-	var is_last: bool = airport.id == GameConfig.AIRPORTS[-1] and Session.is_career()
+	var is_last: bool = airport.id == Catalog.airports()[-1] and Session.is_career()
 	return is_last and airport.sim.has_star() and not SaveProfile.has_seen_hint(Save.data, SEEN)
 
 
@@ -37,7 +37,7 @@ func _build() -> void:
 	_page.add_child(cards)
 	var bags: int = 0
 	var days: int = 0
-	for id: String in GameConfig.AIRPORTS:
+	for id: String in Catalog.airports():
 		_add_card(cards, id)
 		bags += SaveProfile.carried(Save.data, id)
 		days += SaveProfile.day(Save.data, id) - 1

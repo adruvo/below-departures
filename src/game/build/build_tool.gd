@@ -22,11 +22,6 @@ signal land_pressed(parcel: int)
 
 enum Mode { SELECT, PART, ERASE, COPY, PASTE }
 
-## Parts with a side that can be changed.
-const WITH_SIDE: PackedStringArray = [
-	"crossing", "diverter", "scanner", "big_scanner", "sorter_track", "sorter_exit"
-]
-
 const NOWHERE: Vector2i = Vector2i(-1000, -1000)
 
 var mode: Mode = Mode.SELECT
@@ -133,10 +128,10 @@ func rotate(by: int = 1) -> void:
 
 
 func flip() -> void:
-	if mode == Mode.PART and not WITH_SIDE.has(kind):
+	if mode == Mode.PART and not PartCatalog.has_trait(kind, PartCatalog.MIRROR):
 		flip_refused.emit()
 		return
-	if mode == Mode.PART and PartCatalog.LAY[kind] == PartCatalog.Lay.CLICK and not plan.is_empty():
+	if mode == Mode.PART and PartCatalog.lay_of(kind) == PartCatalog.Lay.CLICK and not plan.is_empty():
 		# The other side of what is there to be seen.
 		var part: Dictionary = plan[0]
 		mirror = part.get("mirror", false)
@@ -177,7 +172,7 @@ func press() -> void:
 				land_pressed.emit(parcel)
 		Mode.PASTE:
 			_place()
-		Mode.PART when PartCatalog.LAY[kind] == PartCatalog.Lay.CLICK:
+		Mode.PART when PartCatalog.lay_of(kind) == PartCatalog.Lay.CLICK:
 			_place()
 		_:
 			_start = cell
@@ -201,7 +196,7 @@ func look_at_part(at: Vector2i) -> void:
 func _beside(at: Vector2i) -> Dictionary:
 	for way: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
 		var part: Dictionary = _airport.sim.part_at(at + way)
-		if PartCatalog.WITH_RULE.has(str(part.get("kind", ""))):
+		if PartCatalog.has_trait(str(part.get("kind", "")), PartCatalog.RULE):
 			return part
 	return {}
 
@@ -255,7 +250,7 @@ static func bounds_of(parts: Array) -> Rect2i:
 ## The floor that copied parts were on: of the first one that stands on one floor only.
 static func home_floor(parts: Array) -> int:
 	for part: Dictionary in parts:
-		if not PartCatalog.JOINS_FLOORS.has(str(part["kind"])):
+		if not PartCatalog.has_trait(str(part["kind"]), PartCatalog.JOINS_FLOORS):
 			return Floors.of(Fields.cell(part))
 	var first: Dictionary = parts[0]
 	return Floors.of(Fields.cell(first))
@@ -347,7 +342,7 @@ func _plan() -> void:
 func _part_plan() -> Array:
 	var index: int = PartCatalog.index_of(kind)
 	var from: Vector2i = _start if is_dragging else cell
-	match PartCatalog.LAY[kind]:
+	match PartCatalog.lay_of(kind):
 		PartCatalog.Lay.DRAG:
 			var fields: Array[Vector2i] = _trail if is_dragging else ([cell] as Array[Vector2i])
 			var drag: Dictionary = _airport.sim.plan_drag(index, fields, _is_bend_turned, dir)

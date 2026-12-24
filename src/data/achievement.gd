@@ -1,6 +1,6 @@
 class_name Achievement
 ## Achievement api names exactly as created in Steamworks. Their words are in
-## store/achievements.csv.
+## store/achievements.csv. Those for the goal of an airport stand in content/index.json.
 
 const FIRST_DAY: String = "ACH_FIRST_DAY"
 const CLEAN_DAY: String = "ACH_CLEAN_DAY"
@@ -30,22 +30,12 @@ const BEAUTY: String = "ACH_BEAUTY"
 const DAILY: String = "ACH_DAILY"
 const VISIT: String = "ACH_VISIT"
 
-## For reaching the goal of an airport.
-const AIRPORTS: Dictionary[String, String] = {
-	"puddleton": "ACH_PUDDLETON",
-	"alpine_halt": "ACH_SECURITY",
-	"costa_mirage": "ACH_HIGH_SEASON",
-	"old_harbour": "ACH_TWO_FLOORS",
-	"fogmoor": "ACH_FOG",
-	"dune_gate": "ACH_CONNECTIONS",
-	"aurora_north": "ACH_COLD",
-	"meridian": "ACH_MERIDIAN",
-}
-
 
 ## Every name there is.
 static func all() -> PackedStringArray:
-	var names: PackedStringArray = PackedStringArray(AIRPORTS.values())
+	var names: PackedStringArray = []
+	for airport: String in Catalog.airports():
+		names.append(Catalog.achievement(airport))
 	names.append_array(
 		[
 			FIRST_DAY,

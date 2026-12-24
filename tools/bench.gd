@@ -26,7 +26,7 @@ func _ready() -> void:
 
 
 func _run() -> void:
-	var airport: Airport = Airport.open(GameConfig.AIRPORTS[0], 1)
+	var airport: Airport = Airport.open(Catalog.airports()[0], 1)
 	airport.size = airport.sim.begin_stress(argument.to_int())
 	airport.map["parcels"] = [{"area": [0, 0, airport.size.x, airport.size.y], "cost": 0}]
 	airport.refresh_look()

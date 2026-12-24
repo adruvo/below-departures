@@ -18,7 +18,7 @@ static func read(code: String, wanted: String) -> Dictionary:
 		return content
 	if content["is"] != wanted:
 		return {"problem": "other_kind"}
-	if not GameConfig.AIRPORTS.has(str(content["airport"])):
+	if not Catalog.airports().has(str(content["airport"])):
 		return {"problem": "impossible"}
 	return content
 

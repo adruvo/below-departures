@@ -24,7 +24,7 @@ func _ready() -> void:
 	for gap: StringName in [&"h_separation", &"v_separation"]:
 		cards.add_theme_constant_override(gap, 20)
 	page.add_child(cards)
-	for id: String in GameConfig.AIRPORTS:
+	for id: String in Catalog.airports():
 		_add_card(cards, id)
 	var foot: HBoxContainer = Ui.row(page)
 	foot.alignment = BoxContainer.ALIGNMENT_END
@@ -53,7 +53,7 @@ func _add_card(parent: Control, id: String) -> void:
 	if not is_open:
 		var reason: String = "SELECT_FULL_GAME"
 		if Edition.airports().has(id):
-			var opener: String = tr("AIRPORT_" + SaveProfile.opener(id).to_upper())
+			var opener: String = tr("AIRPORT_" + Catalog.needs(id)[0].to_upper())
 			reason = tr("SELECT_LOCKED").format({"airport": opener})
 		Ui.paragraph(card.body, reason, &"DimLabel", CARD.x - 60.0)
 		return

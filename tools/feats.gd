@@ -26,7 +26,7 @@ func _ready() -> void:
 
 func _play(night: String, path: String) -> void:
 	var id: String = night.left(night.rfind("_"))
-	if not GameConfig.AIRPORTS.has(id):
+	if not Catalog.airports().has(id):
 		return
 	var airport: Airport = Airport.open(id, SEED, FileAccess.get_file_as_string(path))
 	if airport == null or airport.is_day():

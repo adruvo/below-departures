@@ -28,7 +28,7 @@ func test_everybody_gets_the_same_schedule() -> void:
 
 func test_every_airport_has_its_day_within_a_round() -> void:
 	var seen: Dictionary[String, bool] = {}
-	var count: int = GameConfig.AIRPORTS.size()
+	var count: int = Catalog.airports().size()
 	var first: int = DATE - DATE % count
 	for day: int in count:
 		seen[Airport.daily_id(first + day)] = true

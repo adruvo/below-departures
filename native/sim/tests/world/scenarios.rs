@@ -1,13 +1,15 @@
 //! Ways to play besides a career: the schedule of the day, and what can be written as data.
 
+use std::collections::BTreeSet;
 use std::path::Path;
 
 use sim::books::Gift;
 use sim::content::Content;
+use sim::content::index::Index;
 use sim::grid::{Cell, Dir};
 use sim::part::{Config, PartKind, PartSpec};
 use sim::rule::Rule;
-use sim::scenario::{daily, judge};
+use sim::scenario::judge;
 use sim::world::World;
 use sim::{Command, CommandError};
 
@@ -54,15 +56,52 @@ fn every_airport_has_a_valid_schedule_for_every_day() {
 
 #[test]
 fn every_place_comes_once_in_a_round() {
-    let ids: Vec<String> = ALL.map(String::from).to_vec();
+    let index = Index::read(&read("index.json")).unwrap();
     for round in 2500..2520 {
-        let mut seen: Vec<&String> =
-            (0..8).filter_map(|day| daily::airport_of(round * 8 + day, &ids)).collect();
-        seen.sort();
-        seen.dedup();
-        assert_eq!(seen.len(), 8);
+        let days = (0..8).filter_map(|day| index.airport_of(round * 8 + day));
+        assert_eq!(days.collect::<BTreeSet<_>>().len(), 8);
     }
-    assert_eq!(daily::airport_of(3, &[]), None);
+}
+
+/// A ninth airport comes into the schedule on one day, and no day before it changes.
+#[test]
+fn a_new_airport_changes_no_day_that_was() {
+    let text = read("index.json");
+    let old = Index::read(&text).unwrap();
+    let mut file: serde_json::Value = serde_json::from_str(&text).unwrap();
+    let mut pool = file["daily"][0].clone();
+    file["airports"].as_array_mut().unwrap().insert(
+        3,
+        serde_json::json!({"id": "moon", "needs": ["puddleton"], "achievement": "ACH_MOON"}),
+    );
+    pool["from"] = 21_003.into();
+    pool["airports"].as_array_mut().unwrap().push("moon".into());
+    file["daily"].as_array_mut().unwrap().push(pool);
+    let new = Index::read(&file.to_string()).unwrap();
+    assert!((20_000..21_003).all(|date| new.airport_of(date) == old.airport_of(date)));
+    let first: BTreeSet<_> = (0..9).filter_map(|day| new.airport_of(21_003 + day)).collect();
+    assert_eq!(first.len(), 9);
+    for wrong in [
+        text.replacen(r#""from": 0"#, r#""from": 5"#, 1),
+        text.replacen(r#""needs": []"#, r#""needs": ["meridian"]"#, 1),
+        text.replacen(r#""needs": ["puddleton"]"#, r#""needs": ["atlantis"]"#, 1),
+        text.replacen(r#""airports": ["puddleton""#, r#""airports": ["atlantis""#, 1),
+    ] {
+        assert!(wrong != text && Index::read(&wrong).is_err());
+    }
+}
+
+/// A step of a story at an airport nobody knows would never be seen.
+#[test]
+fn every_step_of_a_story_has_an_airport() {
+    let index = Index::read(&read("index.json")).unwrap();
+    let stories: serde_json::Value = serde_json::from_str(&read("stories.json")).unwrap();
+    for (story, steps) in stories.as_object().unwrap() {
+        for (step, value) in steps.as_object().unwrap() {
+            let is_known = index.airports.iter().any(|entry| value["airport"] == entry.id);
+            assert!(is_known, "{story} {step}");
+        }
+    }
 }
 
 /// A day somebody played: a belt, a look at the clock, and a belt less at noon.
