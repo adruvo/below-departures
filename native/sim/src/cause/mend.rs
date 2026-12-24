@@ -2,7 +2,7 @@
 //! leads there, which other signs are wrong as well, and which gate the bags get to anyway.
 
 use std::cmp::Reverse;
-use std::collections::BinaryHeap;
+use std::collections::{BTreeSet, BinaryHeap};
 
 use super::Cause;
 use super::map::Map;
@@ -11,7 +11,7 @@ use super::state::{End, FAR, Phase, Screen, State, Who};
 use crate::grid::Cell;
 use crate::line::LineEnd;
 use crate::part::{OUT_FRONT, PartId, PartSpec};
-use crate::world::Time;
+use crate::world::{Time, World};
 
 impl Map<'_> {
     /// Nothing takes the bags at the side of this sign. It only has to be turned to the other side
@@ -140,5 +140,25 @@ impl Near {
     /// Whether there is a way at all, or one on which every sign is right.
     pub(super) fn is_close(self, is_enough: bool) -> bool {
         if is_enough { self.signs == 0 } else { self != Near::NEVER }
+    }
+}
+
+impl World {
+    /// Gates that belts lead to from every opening the bags of a flight come from, whatever the
+    /// signs on the way say.
+    pub(crate) fn led_gates(&self, flight: u8) -> Vec<u8> {
+        let map = Map::new(self);
+        let arrivals = self.flights.get(flight).arrivals.iter();
+        let sources: BTreeSet<u8> = arrivals.map(|bag| bag.source).collect();
+        let is_led = |stand: &u8| {
+            let gate = self.content.airport.stands[usize::from(*stand)].cell;
+            sources.iter().all(|source| {
+                let (kind, priority, flagged) = (None, None, None);
+                let who = Who { flight, source: *source, stand: *stand, kind, priority, flagged };
+                let first = self.source_line(usize::from(*source)) as usize;
+                map.leading_to(who, gate).get(first).is_some_and(|near| near.is_close(false))
+            })
+        };
+        (0..self.content.airport.stands.len() as u8).filter(is_led).collect()
     }
 }

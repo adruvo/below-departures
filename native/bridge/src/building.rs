@@ -32,6 +32,18 @@ impl SimWorld {
         world.most(kind).map_or(-1, left)
     }
 
+    /// What the next part of a kind costs here: a machine that came as a building work is paid.
+    #[func]
+    fn price_of(&self, kind: i64) -> i64 {
+        i64::from(self.world().price_of(PartKind::ALL[kind as usize]))
+    }
+
+    /// Stamps a work takes besides its price.
+    #[func]
+    fn stamps_for(&self, id: GString) -> i64 {
+        i64::from(self.world().stamps_for(&id.to_string()))
+    }
+
     #[func]
     fn has_work(&self, id: GString) -> bool {
         self.world().has_work(&id.to_string())

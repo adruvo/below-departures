@@ -6,10 +6,9 @@ use std::sync::Arc;
 use crate::bag::BagId;
 use crate::cause::Gone;
 use crate::event::{Event, Loss};
-use crate::flight::{Flights, GROUND_TICKS};
+use crate::flight::GROUND_TICKS;
 use crate::grid::Cell;
 use crate::node::NodeState;
-use crate::rng::Rng;
 use crate::tip::Tip;
 use crate::trouble::Trouble;
 use crate::units::seconds;
@@ -33,12 +32,20 @@ impl World {
         self.books.draw_offers(&self.content, self.seed);
     }
 
+    /// A quiet day after all.
+    pub(crate) fn call_off_trouble(&mut self) {
+        if let Some(Trouble::GateChange { flight, from, .. }) = self.trouble.take() {
+            self.flights.get_mut(flight).stand = from;
+        }
+        self.schedule_all();
+    }
+
     /// Puts the flights of all signed contracts on the board.
     pub(crate) fn schedule_all(&mut self) {
         for signed in self.books.signed.clone() {
             self.schedule(&signed.contract);
         }
-        self.settle_stands();
+        self.deal_gates();
     }
 
     pub(crate) fn schedule(&mut self, contract: &str) {
@@ -51,82 +58,6 @@ impl World {
                 self.trouble_flight(id);
             }
         }
-    }
-
-    /// Sends flights back to the stand of their timetable while a new one is in their way. In the
-    /// timetable everything fits, so this comes to an end.
-    pub(crate) fn settle_stands(&mut self) {
-        let content = Arc::clone(&self.content);
-        let home = |id: u8| content.airport.flights[usize::from(id)].stand;
-        let is_astray = |flights: &Flights| {
-            let mut active = flights.active();
-            active
-                .find(|(id, f)| f.stand != home(*id) && !flights.fits(*id, f.stand))
-                .map(|(id, _)| id)
-        };
-        while let Some(id) = is_astray(&self.flights) {
-            self.flights.get_mut(id).stand = home(id);
-            if self.is_gate_fixed(id) {
-                self.trouble = None;
-            }
-        }
-        self.leave_closed_gates();
-    }
-
-    /// A flight whose gate cannot be reached yet begins at the nearest one that can.
-    fn leave_closed_gates(&mut self) {
-        let cut_off = |world: &World, id: u8| {
-            let flight = world.flights.get(id);
-            flight.announced == 0 && !world.is_gate_fixed(id) && !world.is_reachable(flight.stand)
-        };
-        let ids: Vec<u8> = self.flights.active().map(|(id, _)| id).collect();
-        for id in ids {
-            if !cut_off(self, id) {
-                continue;
-            }
-            let cell = |stand: u8| self.content.airport.stands[usize::from(stand)].cell;
-            let from = cell(self.flights.get(id).stand);
-            let nearest = (0..self.content.airport.stands.len() as u8)
-                .filter(|stand| self.is_reachable(*stand) && self.flights.fits(id, *stand))
-                .min_by_key(|stand| {
-                    let to = cell(*stand);
-                    (from.x.abs_diff(to.x) + from.y.abs_diff(to.y), *stand)
-                });
-            if let Some(stand) = nearest {
-                self.flights.get_mut(id).stand = stand;
-            }
-        }
-    }
-
-    /// Decides in the morning where the flights with a late call leave from. They were on the board
-    /// with a stand of their own, so one that suits is always left. The board does not show it
-    /// before the call.
-    pub(crate) fn draw_gates(&mut self) {
-        let mut rng = Rng::stream(self.seed, &[7, u64::from(self.books.day)]);
-        let mut late: Vec<u8> = self
-            .flights
-            .active()
-            .filter(|(_, flight)| flight.announced > 0)
-            .map(|(id, _)| id)
-            .collect();
-        rng.shuffle(&mut late);
-        for id in late {
-            let pier = self.content.pier_of(self.flights.get(id).stand);
-            let mut free: Vec<u8> = pier
-                .into_iter()
-                .filter(|stand| self.is_reachable(*stand) && self.flights.fits(id, *stand))
-                .collect();
-            rng.shuffle(&mut free);
-            if let Some(stand) = free.pop() {
-                self.flights.get_mut(id).stand = stand;
-            }
-        }
-    }
-
-    /// Whether the ground below a stand belongs to the player.
-    pub(crate) fn is_reachable(&self, stand: u8) -> bool {
-        let opening = &self.content.airport.stands[usize::from(stand)];
-        self.is_stand_built(stand) && self.layout.is_usable(opening.cell.step(opening.dir.back()))
     }
 
     pub(crate) fn is_day_over(&self) -> bool {

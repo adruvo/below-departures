@@ -9,10 +9,12 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use prover::orders;
+use sim::Command;
 use sim::cause::{Cause, Damage};
 use sim::content::Content;
 use sim::save::Save;
-use sim::world::World;
+use sim::share::Shared;
+use sim::world::{Time, World};
 
 /// Fewer bags than this are not worth a headline.
 const FEW: u32 = 12;
@@ -42,8 +44,19 @@ fn folder() -> PathBuf {
 }
 
 fn world(case: &str) -> World {
+    opened(case, Time::Day)
+}
+
+/// The case before the door was opened: the code is copied at night.
+fn night_before(case: &str) -> World {
+    opened(case, Time::Night)
+}
+
+fn opened(case: &str, time: Time) -> World {
     let read = |path: PathBuf| std::fs::read_to_string(path).expect("the case is there");
-    let save: Save = serde_json::from_str(&read(folder().join(format!("{case}.json")))).unwrap();
+    let mut save: Save =
+        serde_json::from_str(&read(folder().join(format!("{case}.json")))).unwrap();
+    save.time = time;
     let old = folder().join("content");
     let airport = read(old.join(format!("airports/{}.json", save.airport)));
     let [parts, bags, airlines] =
@@ -358,4 +371,22 @@ fn bags_that_were_late_before_they_ended_elsewhere() {
     let faster = "belt fast_belt 0,6 12,6
                   belt fast_belt 17,6 50,6 50,0";
     check("aurora_4", &[told(Cause::TooSlow, (4, 6), &["NP", "RE", "CO"], faster)]);
+}
+
+/// The airport as a code, opened by somebody else, has the evening it had here.
+#[test]
+fn a_visitor_sees_the_same_day() {
+    for case in ["puddleton_11", "puddleton_17", "alpine_3", "costa_7", "fogmoor_3", "aurora_2"] {
+        let mut here = night_before(case);
+        let shared = Shared::decode(&here.share().encode()).expect("it was made here");
+        let mut guest = World::visit(here.content.clone(), shared, 99).expect("it can stand");
+        guest.apply(Command::OpenDay).expect("it is night");
+        here.apply(Command::OpenDay).expect("it is night");
+        let told = |mut world: World| {
+            world.run_until(u32::MAX);
+            let report = world.report().expect("the day is over");
+            (report.delivered, report.losses.clone(), report.flights.clone())
+        };
+        assert_eq!(told(guest), told(here), "{case}");
+    }
 }

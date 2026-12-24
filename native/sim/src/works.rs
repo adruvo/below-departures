@@ -19,7 +19,8 @@ pub struct WorkDef {
     /// Another one that has to stand first.
     #[serde(default)]
     pub after: Option<String>,
-    /// Of all works with the same word here only one is ever built.
+    /// Of all works with the same word here money buys only one. Any other one takes
+    /// [`RIVAL_STAMPS`] besides its price.
     #[serde(default)]
     pub choice: Option<String>,
     pub gives: Gives,
@@ -63,6 +64,8 @@ pub enum Gift {
     Work,
 }
 
+/// Stamps for a work whose site is taken: the airlines put in a good word.
+pub const RIVAL_STAMPS: u32 = 2;
 /// At most this many gifts, each kind once.
 pub const GIFTS: usize = 2;
 
@@ -134,6 +137,12 @@ impl World {
         })
     }
 
+    /// Stamps that a work takes besides its price.
+    pub fn stamps_for(&self, id: &str) -> u32 {
+        let is_taken = !self.has_work(id) && self.chosen_instead(id).is_some();
+        if is_taken { RIVAL_STAMPS } else { 0 }
+    }
+
     fn built(&self) -> impl Iterator<Item = Gives> {
         let works = self.content.airport.works.iter();
         works.filter(|work| self.has_work(&work.id)).map(|work| work.gives)
@@ -150,7 +159,7 @@ impl World {
         if work.after.as_ref().is_some_and(|after| !self.has_work(after)) {
             return Err(CommandError::NotOffered);
         }
-        if self.chosen_instead(id).is_some() {
+        if self.stamps_for(id) > self.books.stamps {
             return Err(CommandError::Chosen);
         }
         if work.cost > self.books.money { Err(CommandError::TooExpensive) } else { Ok(()) }
@@ -170,6 +179,7 @@ impl World {
             return;
         };
         self.books.money -= cost;
+        self.books.stamps -= self.stamps_for(id);
         self.finish_work(id, gives);
     }
 
@@ -265,6 +275,28 @@ impl World {
         let most = *self.content.airport.most.get(&kind)?;
         let bought = self.built().filter(|gives| *gives == Gives::Machine { part: kind }).count();
         Some(most + bought as u32)
+    }
+
+    /// Machines that came as a building work. Setting them up costs nothing more.
+    fn paid(&self, kind: PartKind) -> usize {
+        let is_same = |part: PartKind| {
+            part == kind || (part == PartKind::CartStart && kind == PartKind::CartEnd)
+        };
+        self.built()
+            .filter(|gives| matches!(gives, Gives::Machine { part } if is_same(*part)))
+            .count()
+    }
+
+    /// What `count` parts of a kind cost together, the paid ones for nothing.
+    pub(crate) fn worth(&self, kind: PartKind, count: usize) -> i64 {
+        let priced = count.saturating_sub(self.paid(kind));
+        i64::from(self.content.part(kind).cost) * priced as i64
+    }
+
+    /// What the next part of a kind costs.
+    pub fn price_of(&self, kind: PartKind) -> u32 {
+        let count = self.layout.count(kind) as usize;
+        (self.worth(kind, count + 1) - self.worth(kind, count)) as u32
     }
 
     /// What the building can give, `None` where that does not matter.

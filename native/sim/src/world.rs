@@ -202,7 +202,7 @@ impl World {
             Command::SignContract { contract } => {
                 if self.books.sign(contract).is_ok() {
                     self.schedule(contract);
-                    self.settle_stands();
+                    self.deal_gates();
                     self.events.push(Event::ContractSigned { contract: contract.clone() });
                 }
             }

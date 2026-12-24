@@ -91,6 +91,12 @@ impl SimWorld {
         }
     }
 
+    /// The longest start of a list of parts that can stand here and be paid.
+    #[func]
+    fn affordable(&self, parts: Array<Variant>) -> Array<Variant> {
+        self.world().affordable(parts_of(&parts)).iter().map(to_variant).collect()
+    }
+
     /// Parts copied at some airport as they can stand here.
     #[func]
     fn fit_parts(&self, airport: GString, parts: Array<Variant>) -> Array<Variant> {

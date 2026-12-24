@@ -19,7 +19,7 @@ pub fn mend(world: &mut World, was: &World, why: &Verdict) -> bool {
             let stand = why.other.expect("it was asked");
             let moves =
                 why.flights.iter().map(|flight| Command::MoveFlight { flight: *flight, stand });
-            moves.fold(false, |is_done, order| world.apply(order).is_ok() || is_done)
+            moves.filter(|order| world.apply(order.clone()).is_ok()).count() > 0
         }
         Cause::HallCut
         | Cause::GateCut

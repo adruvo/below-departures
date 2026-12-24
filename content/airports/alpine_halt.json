@@ -20,9 +20,10 @@
     [11, 1, 7, 6],
     [27, 1, 7, 6]
   ],
-  "most": {"big_scanner": 0},
+  "most": {"big_scanner": 0, "tower": 0},
   "works": [
-    {"id": "big_eye", "cost": 4500, "gives": {"what": "machine", "part": "big_scanner"}},
+    {"id": "big_eye", "cost": 4500, "choice": "cable", "gives": {"what": "machine", "part": "big_scanner"}},
+    {"id": "ski_depot", "cost": 4500, "choice": "cable", "gives": {"what": "machine", "part": "tower"}},
     {"id": "ice_rink", "cost": 3000, "gives": {"what": "look"}},
     {"id": "livery_pine", "cost": 1500, "gives": {"what": "livery", "livery": 0}},
     {"id": "livery_berry", "cost": 1500, "gives": {"what": "livery", "livery": 1}}

@@ -25,6 +25,8 @@ use crate::world::World;
 const FOG_TICKS: u32 = seconds(24);
 /// How long a broken motor stands still when nobody replaces the belt.
 const REPAIR_TICKS: u32 = seconds(40);
+/// Bags that came down so long before a motor stops may still be on its belt.
+const MOTOR_LEAD_TICKS: u32 = seconds(20);
 const STRIKE_TICKS: u32 = seconds(30);
 /// Between two bags of a flight when the desks open again.
 const RUSH_TICKS: u32 = 5;
@@ -88,6 +90,14 @@ pub enum Trouble {
 }
 
 impl Trouble {
+    /// The flight that leaves from another gate than on the days before.
+    pub const fn moved_flight(self) -> Option<u8> {
+        match self {
+            Trouble::GateChange { flight, .. } => Some(flight),
+            _ => None,
+        }
+    }
+
     pub const fn kind(self) -> TroubleKind {
         match self {
             Trouble::Fog { .. } => TroubleKind::Fog,
@@ -203,7 +213,7 @@ impl World {
 
     /// Every flight with every stand it could go to: one the player can reach, where no other
     /// flight of tomorrow is in the way. If a contract signed later tonight brings one, the change
-    /// is called off, see [`World::settle_stands`].
+    /// is called off, see [`World::deal_gates`].
     fn gate_changes(&self) -> Vec<Trouble> {
         let is_free = |id: u8, stand: u8| self.is_reachable(stand) && self.flights.fits(id, stand);
         self.flights
@@ -229,20 +239,15 @@ impl World {
 
     /// The flight whose stand is not for the player to choose today.
     pub fn is_gate_fixed(&self, id: u8) -> bool {
-        matches!(self.trouble, Some(Trouble::GateChange { flight, .. }) if flight == id)
+        self.trouble.and_then(Trouble::moved_flight) == Some(id)
     }
 
-    /// The morning of a day with a bad motor: one belt of the player begins to smoke.
+    /// The morning of a day with a bad motor: one belt begins to smoke, and it is one of those that
+    /// most of the bags need while it stands still.
     pub(crate) fn pick_failing_belt(&mut self) {
         self.failing = None;
         let Some(Trouble::Motor { at, until }) = self.trouble else { return };
-        let mut belts: Vec<Cell> = self
-            .layout
-            .iter()
-            .filter(|(_, part)| part.spec.kind.is_belt())
-            .map(|(_, part)| part.spec.cell)
-            .collect();
-        belts.sort_unstable();
+        let mut belts = self.busy_belts(at.saturating_sub(MOTOR_LEAD_TICKS), until);
         Rng::stream(self.seed, &[6, u64::from(self.books.day)]).shuffle(&mut belts);
         let Some(cell) = belts.pop() else { return };
         self.failing = Some(Failing { cell, at, until });

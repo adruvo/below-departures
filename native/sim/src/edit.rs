@@ -5,10 +5,11 @@ use std::collections::BTreeSet;
 
 use crate::campaign::Mode;
 use crate::command::{Command, CommandError};
+use crate::gates::Berth;
 use crate::grid::Cell;
 use crate::history::Direction;
 use crate::network::Loose;
-use crate::part::{Config, PartId, PartSpec};
+use crate::part::{Config, PartId, PartKind, PartSpec};
 use crate::rule::Condition;
 use crate::world::{Time, World};
 
@@ -96,13 +97,20 @@ impl World {
             new.push(spec.clone());
         }
         self.check_supply(&gone, &new)?;
-        let price = |spec: &PartSpec| i64::from(self.content.part(spec.kind).cost);
         // In the schedule of the day the till decides who is ahead, so nobody sells the machine
         // when the last bag is through.
         let is_sold = self.time == Time::Night || !matches!(self.books.mode, Mode::Daily { .. });
-        let back = gone.iter().map(|id| price(&self.layout.part(*id).spec)).sum::<i64>();
-        let back = if is_sold { back } else { 0 };
-        let cost = new.iter().map(price).sum::<i64>() - back;
+        let old: Vec<PartKind> =
+            gone.iter().map(|id| self.layout.part(*id).spec.kind).filter(|_| is_sold).collect();
+        let kinds: BTreeSet<PartKind> =
+            new.iter().map(|spec| spec.kind).chain(old.iter().copied()).collect();
+        let cost = kinds.into_iter().map(|kind| {
+            let less = old.iter().filter(|other| **other == kind).count();
+            let kept = self.layout.count(kind) as usize - less;
+            let more = new.iter().filter(|spec| spec.kind == kind).count();
+            self.worth(kind, kept + more) - self.worth(kind, kept + less)
+        });
+        let cost = cost.sum();
         Ok(EditPlan { gone: gone.into_iter().collect(), new, cost })
     }
 
@@ -176,6 +184,7 @@ impl World {
             Command::MoveFlight { flight, stand } => {
                 let flight_state = self.flights.get_mut(*flight);
                 let before = std::mem::replace(&mut flight_state.stand, *stand);
+                flight_state.berth = Berth::Chosen;
                 Command::MoveFlight { flight: *flight, stand: before }
             }
             _ => return,
