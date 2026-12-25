@@ -269,13 +269,19 @@ func place(part: Dictionary) -> void:
 	var floor: Rect2i = Rect2i(Vector2i.ZERO, _game.airport.size)
 	var before: String = str(_game.airport.sim.parts_in(floor))
 	await _driver.click(await _reach(cell))
-	if _game.airport.sim.part_at(cell).get("kind") == kind:
+	var stands: Dictionary = _game.airport.sim.part_at(cell)
+	var is_kind: bool = stands.get("kind") == kind
+	var is_side: bool = Fields.flag(stands, "mirror") == Fields.flag(part, "mirror")
+	if is_kind and is_side:
 		return
 	# A hand that slipped takes it back and looks closer.
-	print("%s slipped beside %s" % [kind, cell])
 	if str(_game.airport.sim.parts_in(floor)) != before:
 		await _driver.key(KEY_Z, true)
 	await _look_at(cell, MENDING_DISTANCE)
+	await _driver.move(screen(cell))
+	if is_kind:
+		# The tool has chosen the other side by itself.
+		await _driver.key(KEY_F)
 	await _driver.click(screen(cell))
 
 
