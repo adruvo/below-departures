@@ -509,7 +509,7 @@ TIP_QUIET_ENERGY,One long fast belt carried only {bags} bags all day.,Jeden dlh�
 MEDAL_ON_TIME_TIP,Share of the bags that caught their plane,"Podiel batožiny, ktorá stihla lietadlo"
 MEDAL_COMPACT_TIP,Bags delivered per hundred fields of machine,Doručená batožina na sto polí stroja
 MEDAL_ENERGY_TIP,"Energy used per bag, less is better","Energia na jeden kufor, menej je lepšie"
-GOAL_TEXT_ALPINE_HALT,"Every ski is on its plane, every husky is warm. Down at the coast an airport opens its shutters and has no idea what is coming. The medals up here do not run away.","Každé lyže sú v lietadle a každý husky v teple. Dole pri mori práve otvárajú letisko a netušia, čo ich čaká. Medaily hore ti neutečú."
+GOAL_TEXT_ALPINE_HALT,"The mountain can rely on you, and the huskies ask for nobody else. Down at the coast an airport opens its shutters and has no idea what is coming. The medals up here do not run away.","Hory sa na teba môžu spoľahnúť a psy už nikoho iného nechcú. Dole pri mori práve otvárajú letisko a netušia, čo ich čaká. Medaily hore ti neutečú."
 GOAL_TEXT_COSTA_MIRAGE,The whole beach went home with its own suitcase. An old harbour city asks for you next: two floors and very little room. You can come back for the medals.,Celá pláž odletela domov s vlastným kufrom. Teraz ťa volá starý prístav: dve poschodia a málo miesta. Po medaily sa môžeš vrátiť.
 GOAL_TEXT_OLD_HARBOUR,"Two floors, one cellar, no diplomatic incident. Up on the moor lies an airport that cannot see its own planes. They say you can work without looking.","Dve poschodia, jedna pivnica, žiadny diplomatický incident. Hore na vresovisku je letisko, ktoré nevidí vlastné lietadlá. Vraj vieš robiť aj poslepiačky."
 CONTRACT_FIRST_FOG,First fog,Prvá hmla
@@ -1431,7 +1431,7 @@ EVENING_RUMOUR,"Tobias, lost and found: {words}",Tobias zo strát a nálezov: {w
 REPORT_FOUND,New on the shelf: {thing},Nové na polici: {thing}
 KEEPSAKE_SANDWICH,"A sandwich, one of twelve","Chlebík, jeden z dvanástich"
 KEEPSAKE_SANDWICH_LABEL,Still good. Nobody will test this.,Ešte dobrý. Nikto to nebude skúšať.
-KEEPSAKE_SANDWICH_HINT,The class packed twelve sandwiches and ate eleven. On a day without one lost bag I have time to look.,Trieda si zabalila dvanásť chlebíkov a zjedla jedenásť. V deň bez jediného strateného kufra mám čas hľadať.
+KEEPSAKE_SANDWICH_HINT,The class packed twelve sandwiches and ate eleven. When its contract is on target, somebody will miss the last one.,Trieda si zabalila dvanásť chlebíkov a zjedla jedenásť. Keď bude jej zmluva splnená, niekto si na ten posledný spomenie.
 KEEPSAKE_LEFT_SHOE,"A left shoe, size 47","Ľavá topánka, číslo 47"
 KEEPSAKE_LEFT_SHOE_LABEL,The right one has never been reported.,Pravú nikto nikdy nenahlásil.
 KEEPSAKE_LEFT_SHOE_HINT,Something lies behind the first pillar. I have put a chalk cross there. A belt would bring it out.,Za prvým stĺpom niečo leží. Dal som tam krížik kriedou. Pás by to vyniesol.
