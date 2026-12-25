@@ -71,6 +71,8 @@ fn opened(case: &str, time: Time) -> World {
     let airport = file["airport"].as_str().expect("it says where it is from");
     let content = Content::read(airport, |path| match path {
         "parts.json" => with_new_parts(&read(old.join(path))),
+        // There was no shelf yet.
+        "keepsakes.json" => "{}".to_owned(),
         _ => read(old.join(path)),
     });
     let content = content.expect("it was valid once");

@@ -61,7 +61,7 @@ pub use event::Event;
 pub use world::World;
 
 /// Raised whenever the same orders give another day. A test with recorded days asks for it.
-pub const RULES: u32 = 1;
+pub const RULES: u32 = 2;
 
 /// Of this library and of the rules in it.
 pub fn version() -> String {

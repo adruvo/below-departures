@@ -21,7 +21,7 @@ use sim::evening::Letter;
 /// Seeds that take other parts for their stamps.
 const SEEDS: u64 = 6;
 /// Percent of the plans on target that miss the wish.
-const MISSED: usize = 70;
+const MISSED: usize = 66;
 const THREADS: usize = 4;
 
 fn root(path: &str) -> PathBuf {

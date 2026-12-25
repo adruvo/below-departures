@@ -1,5 +1,5 @@
 {
-  "sandwich": {"airport": "puddleton", "card": "miss_okoros_class", "deed": {"do": "clean_day", "contract": "school_trip"}},
+  "sandwich": {"airport": "puddleton", "card": "miss_okoros_class", "deed": {"do": "meet", "contract": "school_trip"}},
   "left_shoe": {"airport": "puddleton", "card": "three_hours_early", "deed": {"do": "lay", "area": [13, 9, 1, 3]}, "owner": "dune_gate"},
   "second_trophy": {"airport": "puddleton", "card": "two_planes_one_minute", "deed": {"do": "meet", "contract": "swim_club"}, "owner": "puddleton"},
   "santa_letter": {"airport": "puddleton", "card": "goose_not_flying", "deed": {"do": "lose_none", "contract": "evening_mail"}, "owner": "aurora_north"},

@@ -45,6 +45,8 @@ fn content(airport: &str, change: impl Fn(&mut Value)) -> Arc<Content> {
         }
         let mut map = serde_json::from_str(&file(path)).unwrap();
         change(&mut map);
+        // The evenings of a new career are not what these saves are about.
+        map["evenings"] = Value::Bool(false);
         map.to_string()
     };
     Arc::new(Content::read(airport, read).expect("it is valid"))

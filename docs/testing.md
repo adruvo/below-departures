@@ -25,7 +25,7 @@
   a career can go keeps the diary in order (proptest): nothing new after a bad day unless somebody asks, nobody asks three times.
 - `native/prover/tests/wishes`: every wish of `cases.json` in two ways. `machines/` keeps at least two different machines for each,
   found by the bot and played again in a second. `plain_machines_miss_the_wishes` builds all plans of the bot with six seeds, and at
-  least 70 percent of those on target have to miss the wish. `every_wish_can_be_fulfilled_beside_whoever_was_dealt` takes the wishes of
+  least 66 percent (two of the three kinds of belts, for the wish to walk) of those on target have to miss the wish. `every_wish_can_be_fulfilled_beside_whoever_was_dealt` takes the wishes of
   the calendars: beside every company of airlines that a deal of 300 seeds can bring together, one kept machine keeps the
   wish and is on target. For the other airports a wish is proven beside some or all of the airlines of the day, see `Company`.
   When an hour or a rule changes: `cargo run --release -p prover --example wishes -- keep [EVENING]` looks for the machines
@@ -105,6 +105,7 @@ and the reason goes into this table with the change:
 | 2026-12-24 | 7, played again | other contracts come first at Puddleton, Meridian and Aurora North; a flight that is called late moves others to the gate nearest to their own (with the old content this changed one day of 159, at Meridian) |
 | 2026-12-24 | 3, judged again | only `words`, on ten days: nobody is sent to a mistake that is mended by now |
 | 2026-12-24 | 2 schedules, played again | nobody can build works or take gifts on the schedule of a day any more, and these two had |
+| 2026-12-25 | 1, judged again | something is found on the shelf after a day at Puddleton; no bag and no coin is different (rules 2) |
 
 `damage.rs` beside it spoils saves of three of these airports in 900 ways: a number out of range, an entry twice or
 gone. Each file is refused, or it can be played for two days with every bag accounted for. Once 1,800 and once

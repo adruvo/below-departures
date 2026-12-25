@@ -53,6 +53,11 @@ pub fn play_with(
     let mut days = Vec::new();
     let mut fulfilled = BTreeSet::new();
     while days.len() < most && !world.books.finished {
+        // Whoever has nothing left asks the town, as anybody would.
+        if world.check(&Command::AskForHelp).is_ok() {
+            let helped = world.apply(Command::AskForHelp);
+            debug_assert_eq!(helped, Ok(()));
+        }
         let coming = sign_all(&mut world, choice);
         let diary = world.books.diary.clone().unwrap_or_default();
         let card = diary.tonight.map(|played| played.card).filter(|card| !card.is_empty());
