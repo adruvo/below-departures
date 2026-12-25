@@ -186,6 +186,10 @@ pub enum CommandError {
     NotOffered,
     /// There is no such order in this scenario.
     NotHere,
+    /// This machine is mended with fewer changes.
+    EnoughChanged,
+    /// No part of this machine may go.
+    Stays,
     StandTaken,
     /// The gate change on the board is not for the player to decide.
     GateFixed,
@@ -217,6 +221,8 @@ impl CommandError {
             CommandError::NotNow => "not_now",
             CommandError::NotOffered => "not_offered",
             CommandError::NotHere => "not_here",
+            CommandError::EnoughChanged => "enough_changed",
+            CommandError::Stays => "stays",
             CommandError::StandTaken => "stand_taken",
             CommandError::GateFixed => "gate_fixed",
             CommandError::NothingToUndo => "nothing_to_undo",

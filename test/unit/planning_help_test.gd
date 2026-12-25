@@ -65,8 +65,12 @@ func test_a_contract_says_what_its_bags_cannot_stand() -> void:
 
 func test_early_bags_are_news_until_a_day_with_them_went_well() -> void:
 	var early: Array = _airport.flights_of(_airport.contract("early_birds"))
-	assert_int(ContractText.needs(_airport, early).size()).is_equal(1)
-	assert_int(ContractText.needs(_airport, _airport.flights_of(_airport.contract("mail_run"))).size()).is_equal(0)
+	var said: PackedStringArray = ContractText.needs(_airport, early)
+	assert_int(said.size()).is_equal(1)
+	# The airport sells a store one day, so the advice names it.
+	assert_str(said[0]).ends_with(tr("NEED_EARLY").get_slice("{gate}", 1))
+	var mail: Array = _airport.flights_of(_airport.contract("mail_run"))
+	assert_int(ContractText.needs(_airport, mail).size()).is_equal(0)
 	while not ContractText.needs(_airport, early).is_empty():
 		assert_int(Fields.whole(_airport.sim.books(), "day")).is_less(12)
 		BotPlayer.prepare(_airport)

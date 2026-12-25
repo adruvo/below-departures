@@ -10,6 +10,7 @@ mod drawing;
 mod evenings;
 mod guard;
 mod jury;
+mod model_room;
 mod planning;
 mod scribe;
 mod sharing;

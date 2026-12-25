@@ -242,6 +242,7 @@ impl Flights {
 fn arrivals(content: &Content, id: u8, seed: u64, books: &Books) -> Vec<Arrival> {
     let def = &content.airport.flights[id as usize];
     let security = content.airport.security;
+    let odd = def.odd.unwrap_or(FLAGGED_PERCENT);
     let mut rng = Rng::stream(seed, &[1, u64::from(books.day), u64::from(id)]);
     let (first, last) = (seconds(def.checkin.0), seconds(def.checkin.1));
     let mut arrivals: Vec<Arrival> = (0..grown(def.bags, books.endless.growth))
@@ -254,7 +255,7 @@ fn arrivals(content: &Content, id: u8, seed: u64, books: &Books) -> Vec<Arrival>
                 tick,
                 kind,
                 priority: rng.percent(def.priority),
-                flagged: security && (rng.percent(FLAGGED_PERCENT) || nature == Nature::Sealed),
+                flagged: security && (rng.percent(odd) || nature == Nature::Sealed),
                 team: false,
                 marked: false,
                 source: def.source,

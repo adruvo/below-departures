@@ -6,6 +6,7 @@ mod change;
 pub mod daily;
 mod judge;
 mod score;
+mod solution;
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -13,8 +14,10 @@ use serde::{Deserialize, Serialize};
 
 use crate::command::{CommandError, OrderKind};
 use crate::content::Content;
+use crate::grid::Cell;
+use crate::part::PartSpec;
 use crate::rng::Rng;
-use crate::world::World;
+use crate::world::{Time, World};
 
 pub use change::Change;
 pub use judge::judge;
@@ -24,6 +27,8 @@ pub use score::Score;
 pub const CAREER: &str = "career";
 pub const GUEST: &str = "guest";
 pub const DAILY: &str = "daily";
+/// Of the Model Room. Not in the list, every board brings its own: see [`crate::content::board`].
+pub const BOARD: &str = "board";
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -44,6 +49,29 @@ pub struct Ruleset {
     /// What is compared with others.
     #[serde(default)]
     pub scores: Vec<Score>,
+    /// Who misses the goal, or what somebody wished, has no scores at all.
+    #[serde(default, skip_serializing_if = "is_not")]
+    pub must_win: bool,
+    /// Nothing is built or moved while the airport is open, so a machine is all there is to a plan.
+    #[serde(default, skip_serializing_if = "is_not")]
+    pub builds_at_night: bool,
+    /// The day is over as soon as the last bag is in its plane.
+    #[serde(default, skip_serializing_if = "is_not")]
+    pub ends_with_last_bag: bool,
+    /// So many fields may differ from the machine that stood there. A part that moves changes two.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub most_changes: Option<u32>,
+    /// Every part that stood there stays where it is.
+    #[serde(default, skip_serializing_if = "is_not")]
+    pub keeps_machine: bool,
+    /// Nobody says what is wrong with the machine unless they are asked. For the screens.
+    #[serde(default, skip_serializing_if = "is_not")]
+    pub is_silent: bool,
+}
+
+/// What is not special about a scenario is not written down, so its airport keeps its number.
+fn is_not(flag: &bool) -> bool {
+    !flag
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -104,13 +132,56 @@ impl Content {
 impl World {
     pub(crate) fn check_rules(&self, order: OrderKind) -> Result<(), CommandError> {
         let rules = &self.content.play.rules;
+        let is_too_late =
+            rules.builds_at_night && self.time == Time::Day && order != OrderKind::OpenDay;
         if !rules.orders.contains(&order) {
             Err(CommandError::NotHere)
-        } else if self.is_played_out() {
+        } else if self.is_played_out() || is_too_late {
             Err(CommandError::NotNow)
         } else {
             Ok(())
         }
+    }
+
+    /// Whether a machine stood here that is not to become just any other.
+    pub(crate) fn is_repair(&self) -> bool {
+        let rules = &self.content.play.rules;
+        rules.keeps_machine || rules.most_changes.is_some()
+    }
+
+    /// Whether the machine that stood here may become another one like that. `now` is every part of the
+    /// player by the field where it begins.
+    pub(crate) fn check_repair(&self, now: &BTreeMap<Cell, &PartSpec>) -> Result<(), CommandError> {
+        let rules = &self.content.play.rules;
+        let then = &self.content.airport.built;
+        let stays = |old: &&PartSpec| {
+            now.get(&old.cell).is_some_and(|new| {
+                (new.kind, new.dir, new.mirror) == (old.kind, old.dir, old.mirror)
+            })
+        };
+        if rules.keeps_machine && !then.iter().all(|old| stays(&old)) {
+            return Err(CommandError::Stays);
+        }
+        let Some(most) = rules.most_changes else { return Ok(()) };
+        if self.changes_from(now) > most { Err(CommandError::EnoughChanged) } else { Ok(()) }
+    }
+
+    fn changes_from(&self, now: &BTreeMap<Cell, &PartSpec>) -> u32 {
+        let then = self.content.airport.built.iter().map(|old| (old.cell, old));
+        let then: BTreeMap<Cell, &PartSpec> = then.collect();
+        let fields: BTreeSet<&Cell> = then.keys().chain(now.keys()).collect();
+        fields.into_iter().filter(|cell| then.get(cell) != now.get(cell)).count() as u32
+    }
+
+    /// The parts of the player by the field where they begin.
+    pub(crate) fn machine(&self) -> BTreeMap<Cell, &PartSpec> {
+        let parts = self.layout.iter().map(|(_, part)| &part.spec);
+        parts.filter(|spec| !spec.kind.is_fixed()).map(|spec| (spec.cell, spec)).collect()
+    }
+
+    /// Fields that differ from the machine that stood here on the first evening.
+    pub fn changes(&self) -> u32 {
+        self.changes_from(&self.machine())
     }
 
     /// Whether the last evening of the scenario is over.

@@ -213,6 +213,9 @@ ERROR_NOTHING_THERE,Nothing here,Nič tu nie je
 ERROR_WRONG_CONFIG,That does not work here,Tu to nejde
 ERROR_NOT_NOW,Not at this hour,Teraz nie
 ERROR_NOT_OFFERED,Not on offer,Nie je v ponuke
+ERROR_NOT_HERE,Not possible here,Tu sa to nedá
+ERROR_ENOUGH_CHANGED,No changes left,Zmeny sa minuli
+ERROR_STAYS,This part has to stay,Tento diel musí zostať
 ERROR_STAND_TAKEN,All other gates are busy at that time,Ostatné východy sú vtedy obsadené
 ERROR_NOTHING_TO_UNDO,Nothing to undo,Nie je čo vrátiť
 CONTRACT_FIRST_LIGHT,First light,Prvé svetlo
@@ -1039,6 +1042,44 @@ NEED_EARLY_BARE,"Bags from {first}, gate open from {gate}. Until then they have 
 HELP_SELL,"Or sell something, everything goes back for its full price: {name}, {count} of them, would bring {money}.","Alebo niečo predaj, všetko sa berie späť za plnú cenu: {name} ({count} ks) by ti vrátili {money}."
 CAUSE_MENDED,{flights} came by before you rebuilt this,{flights}: prišli ešte pred prestavbou
 REPAIR_MENDED,The hall as it stands now takes them to {gate}. Nothing left to do.,"Hala, ako stojí teraz, ich dovedie, kam treba ({gate}). Netreba nič robiť."
+MODEL_SHORT_BELTS,Short belts,Krátke pásy
+MODEL_SHORT_BELTS_ASK,"Two halls, two gates, crossed. The shortest way is not the cheapest one.","Dve haly, dva východy, prekrížené. Najkratšia cesta nie je najlacnejšia."
+MODEL_KNOT,Knot,Uzol
+MODEL_KNOT_ASK,Three flights cross and nobody sells you a crossing. Gates may be changed.,Tri lety sa krížia a kríženie ti nikto nepredá. Východy sa meniť dajú.
+MODEL_ONE_DIVERTER,One diverter,Jedna výhybka
+MODEL_ONE_DIVERTER_ASK,"Three flights, two gates, and only one diverter in the box.","Tri lety, dva východy a v krabici je jediná výhybka."
+MODEL_SNAKE,Snake,Had
+MODEL_SNAKE_ASK,"One gate opens at second 40. There is no rack, only belts.","Jeden východ otvoria až v 40. sekunde. Regál nie je, len pásy."
+MODEL_KETTLE_LINE,Repair: the kettle line,Oprava: linka na kanvice
+MODEL_KETTLE_LINE_ASK,Half of the bags end up in the wrong plane. Mend it with three changes at most.,Polovica kufrov skončí v zlom lietadle. Oprav to najviac tromi zmenami.
+MODEL_GLASS_BOX,The glass box,Sklenená krabica
+MODEL_GLASS_BOX_ASK,"Four flights, two pillars, seven by seven fields. Two belts fit into one field where they cross.","Štyri lety, dva stĺpy, sedem krát sedem polí. Kde sa dva pásy krížia, vojdú sa do jedného poľa."
+MODEL_SKIS,Skis only turn once,Lyže zatáčajú raz
+MODEL_SKIS_ASK,Ten pairs of skis and a gate that closes early. An express belt hates corners.,"Desať párov lyží a východ, ktorý skoro zavrie. Expresný pás nemá rád zákruty."
+MODEL_SECOND_OPINION,Second opinion,Druhý názor
+MODEL_SECOND_OPINION_ASK,"Every bag is screened. There is one scanner, and it does not trust all of them.",Každý kufor ide cez kontrolu. Skener je jeden a všetkým neverí.
+MODEL_DOG_HOTEL,Dog hotel,Psí hotel
+MODEL_DOG_HOTEL_ASK,Six crates wait for a late plane in a cold cellar. Some of it is heated.,Šesť prepraviek čaká v studenej pivnici na neskoré lietadlo. Kúsok z nej je vyhrievaný.
+MODEL_SHAMPOO,Shampoo,Šampón
+MODEL_SHAMPOO_ASK,One flight packed nothing but shampoo. The second look takes its time.,Jeden let si zbalil samý šampón. Druhá kontrola sa neponáhľa.
+MODEL_RED_LAMP,Repair: red lamp,Oprava: červené svetlo
+MODEL_RED_LAMP_ASK,"Two faults, and one of them hides behind the other. Three changes at most.",Dve chyby a jedna sa schováva za druhou. Najviac tri zmeny.
+MODEL_HIGH_NOON,High noon,Pravé poludnie
+MODEL_HIGH_NOON_ASK,Ninety bags are far too early and ten are not. All of them come down two belts.,Deväťdesiat kufrov príde priskoro a desať nie. Všetky zídu po dvoch pásoch.
+MODEL_LEFTOVERS,Leftovers,Zvyšky
+MODEL_LEFTOVERS_ASK,"Five flights, four exits, one loop. The fifth flight has no gate yet.","Päť letov, štyri výjazdy, jeden okruh. Piaty let ešte nemá východ."
+MODEL_PAPER_HATS,Paper hats,Papierové klobúky
+MODEL_PAPER_HATS_ASK,"Every box is wet. An arm may push it once, the second push goes through.","Všetky krabice sú mokré. Raz ich rameno postrčiť smie, druhý raz ich prerazí."
+MODEL_NARROW_DOOR,The narrow door,Úzke dvere
+MODEL_NARROW_DOOR_ASK,"Two streams, one door, one field wide.","Dva prúdy, jedny dvere, široké jedno pole."
+MODEL_YESTERDAY,Repair: it worked yesterday,Oprava: včera to išlo
+MODEL_YESTERDAY_ASK,"The machine is right, the timetable is new. No new parts, but gates may be changed.","Stroj je v poriadku, letový poriadok je nový. Žiadne nové diely, východy sa meniť dajú."
+MODEL_GLASS_LIFT,Glass elevator,Sklenený výťah
+MODEL_GLASS_LIFT_ASK,"Two floors, one lift, fourteen instruments. They do not take the slide.","Dve poschodia, jeden výťah, štrnásť nástrojov. Po šmykľavke nepôjdu."
+MODEL_ISLANDS,Islands,Ostrovy
+MODEL_ISLANDS_ASK,"Two roads, three gates, one cart.","Dve cesty, tri východy, jeden vozík."
+MODEL_FUSCO,Repair: Fusco's machine,Oprava: Fuscov stroj
+MODEL_FUSCO_ASK,"Beautiful, symmetrical and wrong. Every part stays, you may only add.","Krásny, súmerný a zlý. Každý diel zostane, môžeš len pridávať."
 WISH_WINDOW,Past the window,Popri okne
 WISH_WINDOW_SAYS,We would like to see them go by.,Radi by sme ich videli prejsť.
 WISH_WINDOW_RULE,Every bag crosses a window in the floor.,Každý kufor prejde ponad okno v podlahe.
@@ -1304,6 +1345,18 @@ MENU_TO,To,Kam
 MENU_REMARK,Remark,Poznámka
 MENU_OPEN,{count} open,Otvorené {count}
 MENU_NEW,New,Nový
+MODEL_TWO_OF_A_KIND,Two of a kind,Dvaja rovnakí
+MODEL_TWO_OF_A_KIND_ASK,"Two halls, two gates, one hurry. The last bags of both planes go in within one second.","Dve haly, dva východy, jeden zhon. Posledné kufre oboch lietadiel nastúpia do jednej sekundy."
+MODEL_MERGE,Merge,Spojka
+MODEL_MERGE_ASK,"Three halls, three gates, one door in the wall. No bag may stand for more than two seconds.","Tri haly, tri východy, jedny dvere v stene. Žiadny kufor nesmie stáť dlhšie ako dve sekundy."
+MODEL_QUEUE_MOVES_LEFT,The queue moves left,Rad sa posúva doľava
+MODEL_QUEUE_MOVES_LEFT_ASK,"Every bag is screened, the scanners are slow and the gate closes early. Let them share.","Každý kufor ide cez kontrolu, skenery sú pomalé a východ zavrie skoro. Nech sa podelia."
+MODEL_NEVER_TOUCHING,Never touching,Bez dotyku
+MODEL_NEVER_TOUCHING_ASK,"Two airlines, one hall, and they do not speak. Their bags never share a belt.","Dve aerolínie, jedna hala a nehovoria spolu. Ich kufre sa na jednom páse nestretnú."
+MODEL_NINE_QUIET_MINUTES,Nine quiet minutes,Deväť tichých minút
+MODEL_NINE_QUIET_MINUTES_ASK,From second 30 to 45 the cellar may hardly draw any power. The bags stay where they are.,"Od 30. do 45. sekundy nesmie pivnica brať skoro žiadny prúd. Kufre zostanú, kde sú."
+MODEL_LEFT_AND_RIGHT,Left and right,Ľavá a pravá
+MODEL_LEFT_AND_RIGHT_ASK,Cabin cases and boxes from one hall. At the gate they take turns.,Príručné kufre a krabice z jednej haly. Pri východe sa striedajú.
 PROBLEM_REPORT,Report a problem,Nahlásiť problém
 PROBLEM_READY,Everything is in this folder. The game has sent nothing.,Všetko je v tomto priečinku. Hra nič neodoslala.
 PROBLEM_FAILED,The folder could not be written,Priečinok sa nepodarilo zapísať

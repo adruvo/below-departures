@@ -90,7 +90,10 @@ impl World {
 
     pub(crate) fn is_day_over(&self) -> bool {
         let now = self.flights.now;
-        if now >= self.day_ticks() {
+        let is_all_in = |flight: &Flight| flight.loaded as usize == flight.arrivals.len();
+        let ends_now = self.content.play.rules.ends_with_last_bag
+            && self.flights.active().all(|(_, flight)| is_all_in(flight));
+        if now >= self.day_ticks() || ends_now {
             return true;
         }
         let last = self.flights.active().map(|(_, flight)| flight.close + GROUND_TICKS).max();

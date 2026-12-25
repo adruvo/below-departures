@@ -1,0 +1,27 @@
+# three scanners
+belt fast_belt 1,4 2,4 east
+put splitter 3,4 east
+belt belt 3,3 3,2 4,2 east
+belt belt 3,5 3,6 4,6 east
+belt belt 4,4 4,4 east
+put scanner 5,4 east
+put scanner 5,2 east
+put scanner 5,6 east
+belt fast_belt 8,4 10,4 east
+belt belt 8,2 9,2 9,3 south
+belt belt 8,6 9,6 9,5 north
+
+# not two scanners
+belt fast_belt 1,4 2,4 east
+put splitter 3,4 east
+belt belt 3,3 3,2 4,2 east
+belt belt 4,4 4,4 east
+put scanner 5,4 east
+put scanner 5,2 east
+belt fast_belt 8,4 10,4 east
+belt belt 8,2 9,2 9,3 south
+
+# not one scanner
+belt fast_belt 1,4 4,4 east
+put scanner 5,4 east
+belt fast_belt 8,4 10,4 east

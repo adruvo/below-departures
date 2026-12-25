@@ -1,0 +1,50 @@
+# the last one rides
+ring 4,6 8,8 back
+belt belt 1,7 3,7 east
+put reader 2,7 east
+exit 5,6
+belt belt 5,5 5,1 4,1 north
+exit 6,6
+belt belt 6,5 6,1 north
+exit 7,6
+belt belt 7,5 7,1 8,1 north
+exit 6,8
+belt belt 6,9 6,9 south
+rule 6,6 flights BO
+rule 7,6 flights CU
+rule 6,8 flights DO
+rule 5,6 except early
+
+# the loop comes to the gates
+ring 3,2 9,8 back
+belt belt 1,7 2,7 east
+put reader 1,7 east
+exit 4,2
+belt belt 4,1 4,1 north
+exit 6,2
+belt belt 6,1 6,1 north
+exit 8,2
+belt belt 8,1 8,1 north
+exit 6,8
+belt belt 6,9 6,9 south
+rule 6,2 flights BO
+rule 8,2 flights CU
+rule 6,8 flights DO
+rule 4,2 except early
+
+# not first come first served
+ring 4,6 8,8 back
+belt belt 1,7 3,7 east
+put reader 2,7 east
+exit 5,6
+belt belt 5,5 5,1 4,1 north
+exit 6,6
+belt belt 6,5 6,1 north
+exit 7,6
+belt belt 7,5 7,1 8,1 north
+exit 6,8
+belt belt 6,9 6,9 south
+rule 6,6 flights BO
+rule 7,6 flights CU
+rule 6,8 flights DO
+rule 5,6 flights AN ES

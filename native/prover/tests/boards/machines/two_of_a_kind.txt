@@ -1,0 +1,7 @@
+# the early ones take the long way
+belt belt 1,1 1,0 7,0 7,2 9,2 north
+belt belt 1,3 2,3 2,2 5,2 north
+
+# not the short way
+belt belt 1,1 1,2 9,2 north
+belt belt 1,3 5,3 north

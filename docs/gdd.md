@@ -400,6 +400,22 @@ once. After it Meridian stays open. The bot needs 25 days for it.
   the gates of all flights and the day, so a guest has the very evening of the host. A visitor may build with
   50,000 and all parts; nothing of a visit or a schedule reaches the career or unlocks an achievement.
 
+### The Model Room
+
+Small boards on a table, open from the goal of Puddleton: fixed parts, a fixed timetable, no money, no career. A board
+is one evening of 20 to 120 seconds and is solved when every bag has arrived and what the board wishes is kept. Then three numbers: price of the parts,
+fields they take, time of the last bag. Nobody is first in all three, and each has a leaderboard of its own.
+
+- Four drawers, 25 boards. A drawer opens when four boards of the one before are solved (three before the last) and a career has come to the airport
+  whose parts it uses. Any board may be left.
+- The best solution in each number is kept, so nobody has to destroy a cheap one for a quick one. It is a code of a few words.
+- Repair boards bring a machine that is wrong and say nothing about it. Whoever asks gets an honest answer, and the board a question mark.
+- Five boards carry a wish as well: nobody waits longer than two seconds, two flights never share a belt. Whoever misses it has not solved the board.
+- Every board turns on one thought, for example: change the gates and not the belts; one belt is a rack; stand where it is warm; let the last
+  one ride. What comes to mind first fails, and a test proves that ([testing.md](testing.md#the-model-room)).
+
+The screens are still to be drawn ([architecture.md](architecture.md#the-model-room)).
+
 ## Accessibility
 
 Flights have colour, symbol and two-letter code. UI scale, reduced motion, rebinding, pause and
