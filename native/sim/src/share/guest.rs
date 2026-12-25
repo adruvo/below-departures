@@ -25,13 +25,16 @@ impl World {
             // Tomorrow's news will send this one away once more.
             (code, self.usual_stand(id))
         });
+        // Stories stay at home.
+        let is_told =
+            |id: &str| self.content.incident(id).is_some_and(|incident| incident.when.is_some());
         let tomorrow = Tomorrow {
             seed: self.seed,
             day: self.books.day,
             clock: self.clock,
             bags: self.bags.next_serial(),
             growth: self.books.endless.growth,
-            is_calm: self.incidents.is_empty(),
+            is_calm: self.incidents.iter().all(|incident| is_told(&incident.id)),
         };
         Shared::Airport {
             airport: self.content.airport.id.clone(),

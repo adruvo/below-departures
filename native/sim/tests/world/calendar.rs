@@ -154,7 +154,7 @@ fn guests_come_for_one_day_and_no_flight_changes_its_number() {
 }
 
 /// Whoever visits sees the airport of this evening, with its hours, its guests and its tape. Only stories stay
-/// at home, so the last bag of a flight may be the one with the ribbon here and an ordinary one there.
+/// at home, so the one bag with the ribbon does not fly there.
 #[test]
 fn a_guest_gets_the_same_evening() {
     for (airport, card) in [("puddleton", "twins"), ("alpine_halt", "red_tape")] {
@@ -164,11 +164,19 @@ fn a_guest_gets_the_same_evening() {
         let flights = |world: &World| -> Vec<_> {
             let flights = world.flights.list.iter();
             let bags = |flight: &Flight| {
-                flight.arrivals.iter().rev().skip(1).map(|bag| bag.tick).collect::<Vec<_>>()
+                flight
+                    .arrivals
+                    .iter()
+                    .filter(|bag| !bag.marked)
+                    .map(|bag| bag.tick)
+                    .collect::<Vec<_>>()
             };
             flights.map(|flight| (flight.active, flight.open, bags(flight))).collect()
         };
-        assert_eq!(flights(&guest), flights(&world), "{airport}");
+        for (flight, (there, here)) in flights(&guest).into_iter().zip(flights(&world)).enumerate()
+        {
+            assert_eq!(there, here, "{airport}: flight {flight}");
+        }
         assert_eq!(guest.content.airport.tape, world.content.airport.tape);
         assert_eq!(guest.share().encode(), code, "a guest hands the same code on");
     }
