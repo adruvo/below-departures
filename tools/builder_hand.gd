@@ -402,7 +402,7 @@ func _set_lead(part: Dictionary) -> void:
 
 func _has_rule(part: Dictionary) -> bool:
 	var there: Dictionary = _game.airport.sim.part_at(Fields.cell(part))
-	return str(RuleText.rule_of(there)) == str(RuleText.rule_of(part))
+	return PlanCheck.has_rule(_game.airport.sim, there, part)
 
 
 func _set_rule(part: Dictionary) -> void:
@@ -422,10 +422,10 @@ func _set_rule(part: Dictionary) -> void:
 		var had: Array = Fields.list(now, way + "s") if now.get("by") == way else []
 		for number: int in Fields.list(rule, way + "s"):
 			if number not in had:
-				await _driver.press(_answer_to(await _editor(), way, number))
+				await _answer(way, number)
 		for number: int in had:
 			if number not in Fields.list(rule, way + "s"):
-				await _driver.press(_answer_to(await _editor(), way, number))
+				await _answer(way, number)
 	else:
 		await _driver.press((await _editor()).answer_named(str(rule[way])))
 	await _driver.frames(2)
@@ -433,6 +433,13 @@ func _set_rule(part: Dictionary) -> void:
 	if Fields.flag(stands, "except") != Fields.flag(rule, "except"):
 		await _driver.press((await _editor()).except_switch())
 		await _driver.frames(2)
+
+
+## A flight that stays away tomorrow is not among the answers.
+func _answer(way: String, number: int) -> void:
+	var answer: AnswerButton = _answer_to(await _editor(), way, number)
+	if answer != null:
+		await _driver.press(answer)
 
 
 static func _answer_to(sheet: RuleSheet, way: String, number: int) -> AnswerButton:

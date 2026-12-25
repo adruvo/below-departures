@@ -22,6 +22,24 @@ static func astray(sim: SimWorld, stands: Array) -> int:
 	return count
 
 
+## Whether a part asks what the plan wants. A flight that stays away tomorrow may be in either rule:
+## no label offers it, and no bag has it.
+static func has_rule(sim: SimWorld, there: Dictionary, part: Dictionary) -> bool:
+	return str(_flying(sim, there)) == str(_flying(sim, part))
+
+
+static func _flying(sim: SimWorld, part: Dictionary) -> Dictionary:
+	var rule: Dictionary = RuleText.rule_of(part).duplicate(true)
+	if rule.get("by") == "flight":
+		var flying: Array = sim.flights().map(
+			func(state: Dictionary) -> int: return Fields.whole(state, "id")
+		)
+		rule["flights"] = Fields.list(rule, "flights").filter(
+			func(flight: int) -> bool: return flight in flying
+		)
+	return rule
+
+
 ## Compares the floor with the plan.
 static func missing(sim: SimWorld, parts: Array) -> int:
 	var count: int = 0
@@ -33,7 +51,7 @@ static func missing(sim: SimWorld, parts: Array) -> int:
 		if not is_same:
 			count += 1
 			printerr("not as planned at %s: %s, not %s" % [Fields.cell(part), there, part])
-		elif str(RuleText.rule_of(there)) != str(RuleText.rule_of(part)):
+		elif not has_rule(sim, there, part):
 			count += 1
 			printerr("rule at %s: %s" % [Fields.cell(part), RuleText.rule_of(there)])
 		elif lead_of(there) != lead_of(part):
