@@ -264,25 +264,31 @@ func place(part: Dictionary) -> void:
 	while tool.dir != DIRS.find(str(part["dir"])):
 		await _driver.key(KEY_R)
 	if tool.mirror != Fields.flag(part, "mirror"):
-		await _driver.key(KEY_F)
+		await _driver.key(KEY_T)
 	var cell: Vector2i = Fields.cell(part)
 	var floor: Rect2i = Rect2i(Vector2i.ZERO, _game.airport.size)
 	var before: String = str(_game.airport.sim.parts_in(floor))
 	await _driver.click(await _reach(cell))
 	var stands: Dictionary = _game.airport.sim.part_at(cell)
 	var is_kind: bool = stands.get("kind") == kind
-	var is_side: bool = Fields.flag(stands, "mirror") == Fields.flag(part, "mirror")
-	if is_kind and is_side:
+	if is_kind and not _is_other_side(stands, part):
 		return
 	# A hand that slipped takes it back and looks closer.
 	if str(_game.airport.sim.parts_in(floor)) != before:
 		await _driver.key(KEY_Z, true)
 	await _look_at(cell, MENDING_DISTANCE)
 	await _driver.move(screen(cell))
-	if is_kind:
-		# The tool has chosen the other side by itself.
-		await _driver.key(KEY_F)
+	await _driver.frames(2)
+	# The tool looks for a side by itself.
+	for turn: int in 2:
+		var plan: Dictionary = {} if tool.plan.is_empty() else tool.plan[0]
+		if not plan.is_empty() and _is_other_side(plan, part):
+			await _driver.key(KEY_T)
 	await _driver.click(screen(cell))
+
+
+static func _is_other_side(one: Dictionary, other: Dictionary) -> bool:
+	return Fields.flag(one, "mirror") != Fields.flag(other, "mirror")
 
 
 static func _stands_with(one: Dictionary, other: Dictionary) -> bool:
@@ -324,7 +330,7 @@ func _draw_ring(tracks: Array) -> Array:
 	if _game.tool.kind != RING:
 		await take_part(RING)
 	if _game.tool.mirror == RingDrags.is_clockwise(steps):
-		await _driver.key(KEY_F)
+		await _driver.key(KEY_T)
 	for area: Rect2i in drags:
 		var last: Vector2i = area.end - Vector2i.ONE
 		await _see(area)
