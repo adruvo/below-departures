@@ -285,6 +285,8 @@ func _sign_letters(game: Game) -> void:
 		var page: ContractPage = _find_node("ContractPage")
 		if page == null:
 			return
+		# Letters come one after the other.
+		await _driver.until(func() -> bool: return page.is_shown, PAGE_SECONDS)
 		var open: Array = page.sheets.filter(
 			func(sheet: ContractLetter) -> bool: return not sheet.is_answered
 		)

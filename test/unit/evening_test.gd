@@ -81,6 +81,15 @@ func test_one_of_two_people_gets_the_slot() -> void:
 		if not sheet.letter.person_id.is_empty():
 			letters.append(sheet)
 	assert_int(letters.size()).is_equal(2)
+	# A key that means nothing here leaves the letters where they are.
+	var key: InputEventKey = InputEventKey.new()
+	key.physical_keycode = KEY_J
+	key.pressed = true
+	page._input(key)
+	await get_tree().process_frame
+	assert_bool(is_instance_valid(page) and not page.is_queued_for_deletion()).is_true()
+	var pile: int = AirportReader.new(airport).contracts.offers().size() - page.sheets.size()
+	assert_bool(page.skip_button().text.begins_with(str(pile))).is_equal(pile > 0)
 	assert_str(letters[0].letter.wish).is_not_equal(letters[1].letter.wish)
 	letters[1].sign_button().pressed.emit()
 	assert_bool(letters[1].is_answered and letters[0].is_answered).is_true()

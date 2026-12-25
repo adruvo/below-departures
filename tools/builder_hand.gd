@@ -250,6 +250,8 @@ func take_part(kind: String) -> void:
 		return
 	if not shell.case.drawer.visible:
 		await _driver.press(shell.button_of(kind))
+	# The drawer finds its place first.
+	await _driver.frames(3)
 	await _driver.press(shell.case.drawer.tile_of(kind))
 
 

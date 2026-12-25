@@ -109,7 +109,9 @@ func _add_wish(parent: Control) -> void:
 	var slip: PanelContainer = Ui.panel(parent, &"PaperInset")
 	slip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var row: HBoxContainer = Ui.row(slip, 12)
-	Ui.picture(row, Ui.icon("wish"), 30.0).size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	var icon: TextureRect = Ui.picture(row, Ui.icon("wish"), 30.0)
+	icon.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	icon.modulate = Tokens.INK_SOFT
 	var words: VBoxContainer = Ui.column(row, 2)
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for line: Label in [

@@ -20,7 +20,7 @@ var _evening: EveningNow
 var _pile: Array[Letter] = []
 var _skip: Button
 var _news: Button
-var _left: float = INF
+var _left: float = 0.0
 
 
 static func create(port: Port) -> ContractPage:
@@ -53,6 +53,7 @@ func _steps() -> Array[Callable]:
 	var steps: Array[Callable] = [_build]
 	for place: int in mini(_pile.size(), MOST):
 		steps.append(_turn_over)
+	steps.append(_name_way_on)
 	return steps
 
 
@@ -175,6 +176,8 @@ func _hear_news() -> void:
 
 
 func _process(delta: float) -> void:
+	if not is_shown:
+		return
 	_left -= delta
 	if _left <= 0.0:
 		_go_on()

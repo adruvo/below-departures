@@ -51,7 +51,8 @@ func _refresh() -> void:
 	if _blocked.visible:
 		_blocked.show_over(Rect2i(_tool.blocked_at, Vector2i.ONE), CLEAR)
 	_show_turned()
-	_line.lead(_tool.sign)
+	# Its machine may have been taken away a moment ago.
+	_line.lead(_tool.sign if is_instance_valid(_tool.sign) else null)
 	if _speeds.visible != _lays_belts():
 		_show_speeds()
 
