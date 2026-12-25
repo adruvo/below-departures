@@ -8,6 +8,12 @@ signal room_wanted
 signal code_wanted
 
 const WIDTH: float = 1080.0
+## For each number: what stands where nobody has a better one, and at the ends of its columns.
+const UNBEATEN: PackedStringArray = [
+	"BOARD_UNBEATEN_PRICE", "BOARD_UNBEATEN_ROOM", "BOARD_UNBEATEN_TIME"
+]
+const BETTER: PackedStringArray = ["BOARD_CHEAPER", "BOARD_SMALLER", "BOARD_FASTER"]
+const WORSE: PackedStringArray = ["BOARD_DEARER", "BOARD_LARGER", "BOARD_SLOWER"]
 
 var _card: BoardCard
 var _now: BoardNow
@@ -55,12 +61,20 @@ func _add_number(columns: Control, number: int, value: int) -> void:
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	Ui.label(column, BoardSlip.NUMBERS[number], &"PaperStrong")
 	Ui.label(column, BoardSlip.number_text(number, value), &"PaperTitle", false)
+	var is_unbeaten: bool = _curves[number].is_unbeaten(value)
 	var note: String = "BOARD_NEW_BEST" if _won.has(number) else ""
+	if is_unbeaten:
+		note = UNBEATEN[number]
 	if note.is_empty():
 		var best: Dictionary = {"number": BoardSlip.number_text(number, _card.best[number])}
 		note = tr("BOARD_BEST").format(best)
-	Ui.label(column, note, &"PaperNote")
+	var praise: Label = Ui.label(column, note, &"PaperStrong" if is_unbeaten else &"PaperNote")
+	if is_unbeaten:
+		praise.add_theme_color_override(&"font_color", Tokens.good())
 	column.add_child(CurveView.create(_curves[number]))
+	var ends: HBoxContainer = Ui.row(column, 8)
+	Ui.label(ends, BETTER[number], &"PaperNote").size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	Ui.label(ends, WORSE[number], &"PaperNote")
 
 
 func _go(wish: Signal) -> void:

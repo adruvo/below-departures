@@ -9,8 +9,8 @@ from forms import hoop, rod  # noqa: E402
 from kit import DARK, GRAPHITE, STEEL, WHITE, YELLOW, Model, export  # noqa: E402
 
 OAK = "b98a57"
-WALNUT = "6d4630"
-WALNUT_DARK = "553524"
+WALNUT = "64452f"
+WALNUT_DARK = "4b3222"
 BRASS = "c79a4b"
 TEAL = "1f6f6a"
 RED = "c8452f"
@@ -131,18 +131,6 @@ def gate_block():
     return m
 
 
-def table_top():
-    """Nine planks, wider than anybody looks."""
-    m = Model("table_top")
-    for index in range(9):
-        shade = (WALNUT, "74492f", "644029", "6f4a35", "694230")[index * 3 % 5]
-        for piece, x in enumerate((-45.0, 45.0)):
-            shift = 11.0 * ((index * 7) % 5 - 2)
-            start, end = (-90.0, shift) if piece == 0 else (shift, 90.0)
-            m.box(((start + end) / 2, -44.0 + index * 11.0, -0.5), (end - start - 0.06, 10.94, 1.0), shade, "wood", 0.06)
-    return m
-
-
 def base_plate():
     """One field of the plywood under a board, stretched to its size."""
     m = Model("base_plate")
@@ -162,4 +150,4 @@ def paper_plane():
 
 
 if __name__ == "__main__":
-    export("room", [build() for build in (mug, pencil, ruler, tape, screwdriver, spare_box, desk_lamp, cabinet, drawer, gate_block, table_top, base_plate, paper_plane)])
+    export("room", [build() for build in (mug, pencil, ruler, tape, screwdriver, spare_box, desk_lamp, cabinet, drawer, gate_block, base_plate, paper_plane)])

@@ -78,8 +78,6 @@ static func _lie(labels: Array[BoardButton], places: Array[Rect2]) -> void:
 ## `wanted` is the board to look at first, if it lies here.
 func show_drawer(place: int, wanted: String = "") -> void:
 	_open = place
-	for index: int in _tabs.size():
-		_tabs[index].set_open(index == place)
 	Ui.clear(_over_table)
 	_boards.clear()
 	var cards: Array[BoardCard] = _drawers[place].boards

@@ -5,8 +5,9 @@ extends Node3D
 
 const CAMERA_FROM: Vector3 = Vector3(5.0, 46.0, 41.0)
 const CAMERA_AT: Vector3 = Vector3(5.0, 0.0, 1.2)
-## With large letters the camera stands further away. The edge of the table stays out of sight.
-const TABLE: Vector3 = Vector3(1.5, 1.0, 1.5)
+## The middle of the light on the table, and how far it reaches.
+const LIGHT_AT: Vector3 = Vector3(-5.0, 0.0, -2.0)
+const LIGHT: float = 34.0
 const CABINET: Vector3 = Vector3(-5.0, 0.0, -18.0)
 ## Of a drawer in the cabinet: two beside each other, two rows.
 ## The boards on the table and the cabinet behind them.
@@ -16,7 +17,7 @@ const ROUNDS: int = 4
 const FRONT: AABB = AABB(Vector3(-6.0, 0.0, 4.1), Vector3(12.0, 3.75, 0.3))
 const DRAWER_STEP: Vector2 = Vector2(12.95, 4.27)
 const DRAWER_FIRST: Vector3 = Vector3(-6.5, 5.23, 0.3)
-const DRAWER_OUT: float = 1.7
+const DRAWER_OUT: float = 1.0
 const OUT_SECONDS: float = 0.3
 ## Places on the table, rows from the back to the front.
 const COLUMN: float = 13.2
@@ -114,7 +115,7 @@ func _set_up_table() -> void:
 	roof.set_up(stage)
 	roof.open_all()
 	_camera.look_at_from_position(CAMERA_FROM, CAMERA_AT)
-	Prop.single(self, "room/table_top", Vector3.ZERO).scale = TABLE
+	TableView.lay_top(self, LIGHT_AT, LIGHT)
 	for thing: Dictionary in THINGS:
 		var at: Vector2 = thing["at"]
 		var turn: float = thing["turn"]

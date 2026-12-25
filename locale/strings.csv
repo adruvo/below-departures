@@ -1450,7 +1450,7 @@ BOARD_CLEAR_TITLE,Take your machine off the board?,Odpratať tvoj stroj?
 BOARD_CLEAR_TEXT,Solutions you have kept stay in the drawer.,Uložené riešenia ostanú v zásuvke.
 BOARD_ASK,What is wrong?,Čo je zle?
 BOARD_ASK_TITLE,Shall we tell you what is wrong?,"Máme ti prezradiť, čo je zle?"
-BOARD_ASK_TEXT,The answer is honest. The board keeps a small question mark for it.,Odpoveď je úprimná. Model si za ňu nechá malý otáznik.
+BOARD_ASK_TEXT,The answer is honest. The slip of the board will say that you asked.,"Odpoveď je úprimná. Na lístku modelu ostane, že sa radilo."
 BOARD_ASK_YES,Tell me,Prezraď
 BOARD_NOTHING_WRONG,Nothing. It just was not fast enough.,Nič. Len to nestihol.
 BOARD_MISSED,{count} of {all} bags caught their plane.,Lietadlo stihlo {count} z {all} kufrov.
@@ -1464,7 +1464,7 @@ BOARD_CODE,Copy code,Kopírovať kód
 BOARD_IMPROVE,Improve it,Vylepšiť
 BOARD_NEXT,Next board,Ďalší model
 ROOM_BACK,To the drawers,K zásuvkám
-ROOM_TITLE,Model Room,Modelová izba
+ROOM_TITLE,Model Room,Dielňa modelov
 MENU_ROOM,{count} solved,vyriešené: {count}
 ROOM_DRAWER,Drawer {number}: {solved}/{count},Zásuvka {number}: {solved}/{count}
 ROOM_DRAWER_SHUT,Drawer {number}: shut,Zásuvka {number}: zavretá
@@ -1524,3 +1524,13 @@ HOLD_EARLIER,Earlier,Skôr
 HOLD_LATER,Later,Neskôr
 HOLD_PICK,Now press the field that has to be free,"Teraz stlač pole, ktoré má byť voľné"
 SETTINGS_ANNOUNCEMENTS,Announcements,Hlásenia
+BOARD_YOU,you,ty
+BOARD_CHEAPER,cheaper,lacnejšie
+BOARD_DEARER,dearer,drahšie
+BOARD_SMALLER,fewer,menej
+BOARD_LARGER,more,viac
+BOARD_FASTER,faster,rýchlejšie
+BOARD_SLOWER,slower,pomalšie
+BOARD_UNBEATEN_PRICE,Nobody has built it cheaper,Lacnejšie to nemá nikto
+BOARD_UNBEATEN_ROOM,Nobody has used fewer fields,Menej polí nemá nikto
+BOARD_UNBEATEN_TIME,Nobody has been faster,Rýchlejšie to nemá nikto

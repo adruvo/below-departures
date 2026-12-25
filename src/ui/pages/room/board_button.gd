@@ -6,6 +6,7 @@ extends Button
 const LABEL: float = 46.0
 ## The sign of a solved board and the gap behind it.
 const CHECK: float = 32.0
+const FLAT_EDGE: float = 1.0
 
 ## Of the height of the place: where the middle of the label is.
 var _label_at: float = 1.0
@@ -21,10 +22,10 @@ var _is_drawer: bool = false
 ## A board has its name below it.
 static func of_board(card: BoardCard) -> BoardButton:
 	var words: String = "%d  %s" % [card.number, card.title]
-	var button: BoardButton = _create(words + (" ?" if card.was_told else ""))
+	var button: BoardButton = _create(words)
 	button.name = "Board_" + card.id
 	button._is_done = card.is_solved
-	button._few_words = "%d%s" % [card.number, " ?" if card.was_told else ""]
+	button._few_words = str(card.number)
 	return button
 
 
@@ -32,7 +33,7 @@ static func of_board(card: BoardCard) -> BoardButton:
 static func of_drawer(words: String, few_words: String) -> BoardButton:
 	var button: BoardButton = _create(words)
 	button._few_words = few_words
-	button._label_at = 0.42
+	button._label_at = 0.46
 	button._is_drawer = true
 	return button
 
@@ -48,11 +49,21 @@ static func _create(words: String) -> BoardButton:
 
 func _ready() -> void:
 	_tag = Ui.panel(self, &"PaperSlip")
+	if _is_drawer:
+		_make_flat()
 	_tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var row: HBoxContainer = Ui.row(_tag, 8)
 	if _is_done:
 		Ui.picture(row, Ui.icon("check"), 24.0).modulate = Tokens.good()
 	_label = Ui.label(row, _words, &"PaperStrong", false)
+
+
+## The front of a drawer is lower than a slip of paper: its label has hardly any edge.
+func _make_flat() -> void:
+	var paper: StyleBox = _tag.get_theme_stylebox(&"panel").duplicate()
+	paper.content_margin_top = FLAT_EDGE
+	paper.content_margin_bottom = FLAT_EDGE
+	_tag.add_theme_stylebox_override(&"panel", paper)
 
 
 ## So wide is the label with all its words.
@@ -69,12 +80,6 @@ func use_few_words(are_few: bool) -> void:
 	if _label.text != words:
 		_label.text = words
 		size = Vector2.ZERO
-
-
-## An open drawer comes forward: its label moves up, off the one below it.
-func set_open(is_open: bool) -> void:
-	_label_at = 0.12 if is_open else 0.42
-	size = Vector2.ZERO
 
 
 func lie_at(place: Rect2) -> void:

@@ -291,11 +291,11 @@ demo has none.
 
 | For a screen | What it is |
 | --- | --- |
-| `RoomBook.new(Save.data)` | `is_open()`, `drawers()` (`RoomDrawer`: open or not, boards missing before, airport to come to) and `card(board)` (`BoardCard`: number, title, what is asked, best numbers, question mark) |
+| `RoomBook.new(Save.data)` | `is_open()`, `drawers()` (`RoomDrawer`: open or not, boards missing before, airport to come to) and `card(board)` (`BoardCard`: number, title, what is asked, best numbers, whether somebody asked what is wrong) |
 | `ModelTable.new(board, solution)` | a board on the table. `airport` is an `Airport` like any other: parts are laid through its orders. `run()`, `again()` (same machine), `clear()`, `lay(code)`, `code()`, signal `opened` when `airport` is another one |
 | `ModelTable.now()` | `BoardNow`: price and room at every moment, time and solved after the run, changes left at a repair. `wish` after the run: `outcome`, `kept`, `of` and `first` (the first bag that missed it, with its place). A missed wish is no cause, `ask_what_is_wrong` does not name it |
 | `ModelTable.finish(Save.data)` | after `day_ended`: keeps the solution, hands the numbers in that are a new best and gives their places back. `Save.save_game()` follows |
-| `ModelTable.ask_what_is_wrong(Save.data)` | the causes in words. At a repair the board carries a question mark from then on, so ask the player first. Until then a board with `is_silent` shows no "!" over parts |
+| `ModelTable.ask_what_is_wrong(Save.data)` | the causes in words. At a repair the slip of the board says so from then on, so ask the player first. Until then a board with `is_silent` shows no "!" over parts |
 | `RoomProfile.solutions(Save.data, board)` | up to three, each with the code that `lay` takes |
 | `BoardCurve.of(values, own)`, `of_bots(board, number, own)` | columns of a histogram. The second one has the answers of our bots, and the page says so |
 | `BoardJury.create(board, number)`, `BoardJury.leaderboard(...)` | like `DailyJury`: `Platform.backend.ask_for_board(name)`, then `look_at(rows)` |

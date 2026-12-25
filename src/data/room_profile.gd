@@ -77,7 +77,7 @@ static func keep_draft(data: Dictionary, board: String, code: String) -> void:
 	_room(data)[board] = entry
 
 
-## Whether somebody asked what is wrong with the machine. The board has a question mark then.
+## Whether somebody asked what is wrong with the machine. Its slip says so then.
 static func was_told(data: Dictionary, board: String) -> bool:
 	return _entry(data, board).get("asked", false) == true
 

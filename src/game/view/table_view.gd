@@ -20,6 +20,9 @@ const FILE: String = "room/"
 const RIM: float = 0.5
 const PLATE_TOP: float = -0.02
 const TABLE_TOP: float = -0.42
+## The table goes on further than anybody looks. The light falls off from the board outwards.
+const TOP_SIZE: Vector2 = Vector2(700.0, 700.0)
+const LIGHT: float = 1.5
 const CHIP: Vector3 = Vector3(1.3, 0.3, 1.3)
 const CHIP_AWAY: float = 2.0
 
@@ -38,14 +41,28 @@ static func among(all: Array[ViewLayer], kept: Array[ViewLayer]) -> Array[ViewLa
 func set_up(stage: ViewStage) -> void:
 	lay_board(self, stage.airport)
 	var size: Vector2 = stage.airport.size
-	var top: MeshInstance3D = Prop.single(self, FILE + "table_top", Vector3.ZERO)
-	top.position = Vector3(size.x * 0.5, TABLE_TOP, size.y * 0.5)
+	var middle: Vector3 = Vector3(size.x * 0.5, TABLE_TOP, size.y * 0.5)
+	lay_top(self, middle, maxf(size.x, size.y) * LIGHT)
 	for thing: Dictionary in THINGS:
 		var from: Vector2 = thing["from"]
 		var way: Vector2 = thing["at"]
 		var turn: float = thing["turn"]
 		var at: Vector2 = from * size + way
 		Prop.single(self, FILE + str(thing["model"]), Vector3(at.x, TABLE_TOP, at.y), turn)
+
+
+## The table itself, and how far the lamp lights it around `middle`.
+static func lay_top(parent: Node3D, middle: Vector3, reach: float) -> void:
+	var plane: PlaneMesh = PlaneMesh.new()
+	plane.size = TOP_SIZE
+	var material: ShaderMaterial = Materials.fresh("table_top")
+	material.set_shader_parameter(&"pool", Vector2(middle.x, middle.z))
+	material.set_shader_parameter(&"reach", reach)
+	var top: MeshInstance3D = MeshInstance3D.new()
+	top.mesh = plane
+	top.material_override = material
+	top.position = middle
+	parent.add_child(top)
 
 
 ## The plate with everything that is fixed on it: also for the small models in the drawers.
