@@ -29,7 +29,8 @@ func test_a_career_never_shows_a_key_instead_of_words() -> void:
 		var titles: Dictionary[String, bool] = {}
 		var wishes: int = 0
 		for evening: int in EVENINGS:
-			var tonight: EveningNow = read.evening.tonight()
+			var book: EveningBook = read.evening
+			var tonight: EveningNow = book.tonight()
 			titles[tonight.title] = true
 			var said: PackedStringArray = [
 				tonight.headline, tonight.title, tonight.story, tonight.rumour
@@ -161,3 +162,11 @@ func _open(airport: Airport) -> ContractPage:
 	while not page.is_shown:
 		await get_tree().process_frame
 	return page
+
+
+func test_a_wish_reads_the_same_way_in_every_place() -> void:
+	var airport: Airport = Airport.open("puddleton", 4)
+	var wish: Dictionary = {"kind": "together", "seconds": 32}
+	assert_str(WishText.title(wish)).is_equal(tr("WISH_TOGETHER"))
+	assert_str(WishText.rule(airport, "tea_time", wish)).contains("32")
+	assert_str(WishText.count(wish, 3, 80)).contains("80")
