@@ -149,7 +149,11 @@ func _walk_night(game: Game) -> void:
 	await _driver.wait(0.5)
 	_expect_node("ContractPage")
 	await _shot("contracts")
-	await _driver.key(KEY_ENTER)
+	# Each letter of the evening has a button of its own.
+	for press: int in 4:
+		if _is_open("ContractPage"):
+			await _driver.key(KEY_ENTER)
+			await _driver.wait(1.0)
 	# The stamp of the first day buys something, and the page for it comes after the signature.
 	if await _driver.until(_is_open.bind("UnlockPage"), PAGE_SECONDS):
 		await _driver.wait(0.4)
