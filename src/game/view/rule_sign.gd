@@ -1,13 +1,12 @@
 class_name RuleSign
 extends FloatingSign
 ## Sign above a diverter: which bags leave here. Colored plates with the codes of flights, or a
-## short word for other rules and for what a hold bar waits for
-## and what a tower hands out first. Grows with the distance, so that
-## it stays readable.
+## short word for other rules, for what a hold bar waits for and for what a tower hands out first.
+## Grows with the distance, so that it stays readable.
 
 const HEIGHT: float = 1.55
 ## So much higher over a tower, or its cage would hide the words.
-const TOWER: float = 2.6
+const TOWER: float = 1.1
 const PLATE: float = 0.62
 const PLATE_WITH_CODE: float = 1.2
 const CODE: float = 0.4
