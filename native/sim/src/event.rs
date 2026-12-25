@@ -193,7 +193,6 @@ pub enum MotionKind {
     /// A hold bar lets bags through, and stops them again.
     BarUp,
     BarDown,
-    /// A desk begins to write a new tag, and hands the bag on with it.
-    Rebooking,
+    /// A reader gave a late bag the tag of a later plane.
     Rebooked,
 }

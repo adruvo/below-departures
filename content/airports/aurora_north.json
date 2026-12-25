@@ -30,6 +30,7 @@
     {"id": "well", "cost": 9000, "choice": "ship", "gives": {"what": "power", "power": 450}},
     {"id": "batteries", "cost": 9000, "choice": "ship", "gives": {"what": "batteries", "seconds": 12}},
     {"id": "new_gate", "cost": 12000, "gives": {"what": "stand", "stand": "g7"}},
+    {"id": "rebooking", "cost": 1500, "gives": {"what": "rebooking"}},
     {"id": "greenhouse", "cost": 10000, "gives": {"what": "look"}},
     {"id": "husky_yard", "cost": 14000, "after": "greenhouse", "gives": {"what": "look"}},
     {"id": "star_station", "cost": 20000, "after": "husky_yard", "gives": {"what": "look"}},

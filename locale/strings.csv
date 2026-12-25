@@ -643,8 +643,6 @@ AIRPORT_MERIDIAN,Meridian Intercontinental,Meridian Intercontinental
 AIRPORT_MERIDIAN_TEXT,"Four piers, twelve halls, the whole world before midnight.","Štyri móla, dvanásť hál a do polnoci celý svet."
 PART_HOLD_BAR,Hold bar,Závora
 PART_HOLD_BAR_TEXT,"Holds bags until enough of them wait, an hour comes, a gate opens or a field is free.","Zadrží kufre, kým ich nie je dosť, nepríde hodina, neotvorí sa východ alebo sa neuvoľní pole."
-PART_REBOOKING_DESK,Rebooking desk,Prebookovanie
-PART_REBOOKING_DESK_TEXT,Gives late bags a tag for the next plane of their airline. Half the fee is better than none.,Neskoré kufre dostanú štítok na ďalšie lietadlo svojej linky. Polovica peňazí je viac ako nič.
 PART_TOWER,Tower store,Vežový sklad
 PART_TOWER_TEXT,"A crane and room for a hundred bags on sixteen fields. Warm inside, so animals may wait here too.","Žeriav a miesto pre sto kufrov na šestnástich poliach. Vnútri je teplo, počkajú tu aj zvieratá."
 PART_BIG_SCANNER,Big Eye,Veľké oko
@@ -721,6 +719,8 @@ WORK_LIVERY_MEADOW,Meadow,Lúka
 WORK_LIVERY_PLUM,Plum,Slivka
 WORK_BIG_EYE,The Big Eye,Veľké oko
 WORK_BIG_EYE_TEXT,One scanner for a whole hall. Bags do not even stop.,Jeden skener pre celú halu. Kufre ani nezastanú.
+WORK_REBOOKING,Rebooking counter,Prebookovanie
+WORK_REBOOKING_TEXT,"One clerk, one stamp, a drawer for every airline.","Jeden úradník, jedna pečiatka, zásuvka pre každú aerolinku."
 WORK_ICE_RINK,Ice rink,Klzisko
 WORK_ICE_RINK_TEXT,"Two hours to the flight, skates for hire, music from a horn.","Dve hodiny do odletu, korčule na požičanie, hudba z trúby."
 WORK_LIVERY_PINE,Pine,Borovica
@@ -1344,6 +1344,7 @@ EFFECT_POWER,The fuse holds {power} more,Poistka znesie o {power} viac
 EFFECT_BATTERIES,The fuse forgives {seconds} seconds,Poistka odpustí {seconds} sekúnd
 EFFECT_BRIDGE,Belts may cross the road,Pásy môžu križovať cestu
 EFFECT_HEADROOM,Room for towers and carts,Miesto pre veže a vozíky
+EFFECT_REBOOKING,"Readers give late bags the tag of the next plane of their airline, for half the fee","Čítačky dajú neskorým kufrom štítok na ďalšie lietadlo ich aerolinky, za pol ceny"
 EFFECT_WING,Takes bags off one hall,Odľahčí jednu halu
 SELECT_GATE,Gate,Východ
 SELECT_FLY,Fly there,Letíme tam

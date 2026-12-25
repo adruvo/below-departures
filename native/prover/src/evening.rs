@@ -8,6 +8,7 @@ use miniz_oxide::inflate::decompress_to_vec;
 use serde::Deserialize;
 use sim::Command;
 use sim::arrival::Novelty;
+use sim::books::works::{Gives, WorkDef};
 use sim::content::Content;
 use sim::part::PartKind;
 use sim::replay::Logged;
@@ -68,6 +69,24 @@ fn replayed(airport: &str, day: u32, keeps: impl Fn(&Command) -> bool) -> World 
 pub fn selling(mut world: World, kind: PartKind) -> World {
     let content = Arc::make_mut(&mut world.content);
     content.airport.arrives.insert(Novelty::Part(kind), 1);
+    world
+}
+
+/// The same night with the rebooking counter upstairs.
+pub fn with_counter(mut world: World) -> World {
+    let id = "rebooking".to_owned();
+    let content = Arc::make_mut(&mut world.content);
+    if content.work(&id).is_none() {
+        let gives = Gives::Rebooking;
+        content.airport.works.push(WorkDef {
+            id: id.clone(),
+            cost: 0,
+            after: None,
+            choice: None,
+            gives,
+        });
+    }
+    world.books.works.push(id);
     world
 }
 

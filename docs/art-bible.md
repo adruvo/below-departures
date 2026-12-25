@@ -96,7 +96,6 @@ Machines are graphite, steel, white and black, never a colour. What a machine do
 | diverter, exit | white posts and an arm |
 | splitter | white disc with arrows |
 | hold bar | a pole across the belt, white with dark rings, that stands up when it is open; its tie is broken white paint on the floor |
-| rebooking desk | a white counter with a clerk, a stamp that swings over the belt, a clock with an arrow around it |
 | rack | steel lattice |
 | scanner | long white housing with a screen |
 | lost and found, second look | white room with a sign and people |
@@ -417,10 +416,10 @@ that much for each of its two parts.
 | old_harbour | `carousel` | striped roof that turns; horses and boats; a balloon |
 | fogmoor | `radar`, `flap_board`, `tea_garden`, `moor_farm`, `stone_circle` | the tower with the turning dish (a small mast stands there before); the old flap board on a rug; round tables under lamps; a long roof and sheep behind a dry wall; a ring of old stones in heather |
 | dune_gate | `courtyard`, `tug_crew`, `underpass`, `caravan`, `water_garden` | fountain and rugs; shelter with tea and two tugs; a ramp that leads below the hall; sails, tents and resting camels; two fountains between long channels and palms |
-| aurora_north | `well`, `batteries`, `greenhouse`, `husky_yard`, `star_station` | hot well with steam; a row of batteries in the snow, with lights that say how full they are; the green dome; sleds and huskies; a red station with a dish |
+| aurora_north | `well`, `batteries`, `rebooking`, `greenhouse`, `husky_yard`, `star_station` | hot well with steam; a row of batteries in the snow, with lights that say how full they are; a counter with a stamp and a clerk; the green dome; sleds and huskies; a red station with a dish |
 | meridian | `dome_1` to `dome_3`, `underpass`, `great_radar`, `boiler_house`, `wing_a` to `wing_d` | the great dome in three stages, each instead of the one before; on the one site beside the runway a ramp, a round house with a dish, or a brick house with two copper boilers and the pipes of the hall in its yard, all three on a pier of marble (`site_pier`); carpet, rope and glass vault with the letter of the pier |
 
-`art/blender/works.py` has the first four and the shelter, `meridian_wing.py` the wings of Meridian,
+`art/blender/works.py` has the first four, the shelter and the rebooking counter, `meridian_wing.py` the wings of Meridian,
 `meridian_site.py` what may stand on its site, the others are in the file of their airport.
 
 ### Colours of the house (content/looks, `liveries`; `AirportView.paint_house`)

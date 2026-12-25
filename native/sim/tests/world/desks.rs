@@ -1,14 +1,16 @@
-//! The rebooking desk: a new tag for bags that missed their plane, for half the fee.
+//! The rebooking counter upstairs: a new tag for bags that missed their plane, for half the fee.
 
 use crate::table::{Table, at, bare, flight};
 use sim::Command;
+use sim::books::works::{Gives, WorkDef};
 use sim::cause::Cause;
 use sim::content::Content;
 use sim::event::{Loss, MotionKind};
-use sim::grid::{Cell, Dir};
+use sim::grid::Dir;
 use sim::part::PartKind;
 use sim::wish::{Outcome, Wish};
 
+const COUNTER: &str = "rebooking";
 const LATE: u32 = 10;
 const ON_TIME: u32 = 24;
 
@@ -19,17 +21,27 @@ fn day() -> Content {
     let ph = flight(&mut content, "PH");
     (ph.checkin, ph.open, ph.close, ph.bags) = ((8, 30), 1, 6, LATE);
     flight(&mut content, "GG").airline = airline;
+    content.airport.works = vec![WorkDef {
+        id: COUNTER.into(),
+        cost: 100,
+        after: None,
+        choice: None,
+        gives: Gives::Rebooking,
+    }];
     content
 }
 
-/// One belt past a desk to the gate of GG.
+/// One belt past a reader to the gate of GG, with the counter upstairs.
 fn hall(content: Content) -> Table {
+    let mut table = plain_hall(content);
+    table.world.apply(Command::Build { work: COUNTER.into() }).unwrap();
+    table
+}
+
+fn plain_hall(content: Content) -> Table {
     let mut table = Table::new(content);
     table.belts(PartKind::Belt, &[(1, 5), (16, 5), (16, 1)]);
-    table.place(vec![
-        at(PartKind::Reader, 2, 5, Dir::East),
-        at(PartKind::RebookingDesk, 6, 5, Dir::East),
-    ]);
+    table.place(vec![at(PartKind::Reader, 2, 5, Dir::East)]);
     table
 }
 
@@ -67,14 +79,14 @@ fn the_flight_they_missed_counts_them() {
 }
 
 #[test]
-fn nobody_else_stops_at_it() {
+fn nobody_else_gets_a_new_tag() {
     let mut content = day();
     (flight(&mut content, "PH").open, flight(&mut content, "PH").close) = (20, 90);
     let mut table = hall(content);
     table.open();
     table.run_day();
     let motions = table.world.drain_motions();
-    assert!(motions.iter().all(|motion| motion.what != MotionKind::Rebooking));
+    assert!(motions.iter().all(|motion| motion.what != MotionKind::Rebooked));
     assert_eq!(table.delivered("GG"), ON_TIME as usize);
 }
 
@@ -117,18 +129,12 @@ fn it_survives_a_save() {
 }
 
 #[test]
-fn it_can_be_taken_away_with_a_bag_in_it() {
-    let mut table = hall(day());
+fn without_the_counter_late_is_late() {
+    let mut table = plain_hall(day());
     table.open();
-    table.run_until(|world| {
-        world.layout.part_at(Cell::new(6, 5)).is_some_and(|part| part.node.wait > 5)
-    });
-    let remove = vec![Cell::new(6, 5)];
-    table.world.apply(Command::Edit { remove, place: Vec::new() }).unwrap();
-    table.run(20);
-    table.world.apply(Command::Undo).unwrap();
     table.run_day();
-    assert!(table.lost().contains(&Loss::Rebooked));
+    assert!(!table.lost().contains(&Loss::Rebooked));
+    assert_eq!(table.lost().len(), LATE as usize);
 }
 
 /// The airline of the next plane asked for something. That is about its own bags, and those with a new tag

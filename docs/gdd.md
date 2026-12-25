@@ -59,7 +59,6 @@ and airport share codes.
 | Express cart | two stations and a rail over everything; ten bags, 15 fields a second; for tight transfers |
 | Chute | one flight at a time; open and close times; assigned by the board or by the player |
 | Lost and found | catches what nobody wanted; costs reputation, tells you why the bag came there |
-| Rebooking desk | 2 seconds for a bag that is late and read: it gets the tag of the next plane of its airline and brings half the fee there; all others ride through |
 
 Two of these were added while building. The **crossing** is there because on one floor any second
 stream would otherwise need a detour round the whole hall. **Several flights in one rule** and the
@@ -76,9 +75,10 @@ The **hold bar** comes on the third evening at Aurora North, where every moving 
 machine faster: it saves power, keeps early bags off a trunk, and lets two belts take turns. A tie to a field is drawn on the
 floor, and no chain has more than three of them.
 
-The **rebooking desk** is built and proven but not for sale yet, see [plan.md](plan.md). The contract of the missed plane has still lost the bag, only half
-the fee is saved. The bag has to get to another gate, so the desk belongs on a belt that leads back to all of them. Who
-misses the second plane too, or whose airline has no plane left, is late as ever.
+The **rebooking counter** of Aurora North is no part but a building work, bought once: with it every reader gives a late bag the tag of
+the next plane of its airline. The contract of the missed plane has still lost the bag, only half the fee is saved. The bag has to get
+to another gate, so it needs a belt that leads back past a reader to all of them. Who misses the second plane too, or whose airline
+has no plane left, is late as ever.
 
 A **tower** can hand out one kind of bag first or last, from the fourth evening at Costa Mirage on. The flight whose door
 closes first still goes first. A rack cannot: nobody gets past in there. It saves no bag, it is for airlines that wish for an order.
@@ -207,7 +207,7 @@ are built at night, once, and nobody gives the money back. There is no "+10% spe
 | --- | --- | --- |
 | extension | one more gate, or a wing of the terminal with a second belt for a hall; an airline that waits for it asks for a contract | One more gate at Costa Mirage, two of the four wings of Meridian |
 | one-off machine | there is one of it, and it allows a machine that was not possible before | the used tower, the express cart |
-| service | crew, radar, power, batteries: they change what the night plan has to allow for | the well of Aurora North |
+| service | crew, radar, power, batteries, rebooking: they change what the night plan has to allow for | the well of Aurora North |
 | way | belts may cross where a road was, or tall machines stand where pipes hung | the underpass of Dune Gate and Meridian, the boiler house |
 | landmark | stands in the hall or outside for everybody to see, changes no number | the pool with a slide, the stages of the dome |
 | colours of the house | paint belts, rails, machines, vehicles and the edge of the roof; two for each airport | Lagoon and Coral at Costa Mirage |

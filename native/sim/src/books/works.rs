@@ -46,6 +46,8 @@ pub enum Gives {
     Radar { seconds: u32 },
     /// Bags of connecting passengers are on the hatch this many seconds sooner.
     Crew { seconds: u32 },
+    /// Readers give late bags the tag of the next plane of their airline.
+    Rebooking,
     /// Only to be looked at.
     Look,
     /// Colours of the house. Each is paid once, afterwards they can be changed any night.
@@ -192,7 +194,11 @@ impl World {
             Gives::Headroom { low } => {
                 self.layout.raise_ceiling(&self.content.airport, usize::from(low));
             }
-            Gives::Stand { .. } | Gives::Power { .. } | Gives::Batteries { .. } | Gives::Look => {}
+            Gives::Stand { .. }
+            | Gives::Power { .. }
+            | Gives::Batteries { .. }
+            | Gives::Rebooking
+            | Gives::Look => {}
         }
     }
 
@@ -240,6 +246,11 @@ impl World {
     pub fn fuse_patience(&self) -> u32 {
         let longer = |gives| if let Gives::Batteries { seconds } = gives { seconds } else { 0 };
         PATIENCE + self.built().map(longer).sum::<u32>()
+    }
+
+    /// Whether late bags get another plane.
+    pub fn rebooks(&self) -> bool {
+        self.built().any(|gives| gives == Gives::Rebooking)
     }
 
     /// Whether the road through the hall runs below the floor.

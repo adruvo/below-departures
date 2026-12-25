@@ -6,8 +6,8 @@ use crate::content::Content;
 use crate::grid::Cell;
 use crate::line::NO_LINE;
 use crate::node::{
-    CART_BAGS, CART_WAIT_TICKS, GOODS_BAGS, GOODS_TICKS, GOODS_WAIT_TICKS, LIFT_TICKS,
-    REBOOK_TICKS, SCAN_TICKS, SECOND_LOOK_TICKS, TOWER_BAGS, TOWER_TICKS,
+    CART_BAGS, CART_WAIT_TICKS, GOODS_BAGS, GOODS_TICKS, GOODS_WAIT_TICKS, LIFT_TICKS, SCAN_TICKS,
+    SECOND_LOOK_TICKS, TOWER_BAGS, TOWER_TICKS,
 };
 use crate::part::PartKind;
 use crate::ring::TRAY_TICKS;
@@ -31,7 +31,6 @@ pub fn of(content: &Content, kind: PartKind) -> Option<u32> {
         PartKind::SorterTrack => MINUTE / TRAY_TICKS,
         PartKind::Scanner => one_by_one(SCAN_TICKS),
         PartKind::SecondLook => one_by_one(SECOND_LOOK_TICKS),
-        PartKind::RebookingDesk => one_by_one(REBOOK_TICKS),
         PartKind::Lift => one_by_one(LIFT_TICKS),
         PartKind::Tower => MINUTE / TOWER_TICKS,
         PartKind::CartStart => MINUTE * CART_BAGS as u32 / CART_WAIT_TICKS,

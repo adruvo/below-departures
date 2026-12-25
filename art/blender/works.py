@@ -14,9 +14,11 @@ from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).parent))
 import costa  # noqa: E402
+from belting import BRASS, SHELL  # noqa: E402
 from craft import cloth, lathe  # noqa: E402
 from forms import facets, hoop, insert, rock, rod, triangles, turned  # noqa: E402
 from kit import DARK, GRAPHITE, STEEL, WHITE, Model, export  # noqa: E402
+from shapes import arrow  # noqa: E402
 
 BULB = "ffd994"
 STONE = ("a9a59a", "bdb8ab", "938f86", "c9c3b4")
@@ -849,8 +851,51 @@ def crew_shelter():
     return m
 
 
+def rebooking_counter():
+    """A counter with a drawer for every airline, a stamp, and a clock whose arrow goes round once more. Two people wait."""
+    m = Model("rebooking_counter")
+    # The counter, with a drawer for every airline.
+    m.box((0.5, -0.58, 0.32), (1.86, 0.36, 0.62), SHELL, "paint", 0.03, 2)
+    m.box((0.5, -0.58, 0.655), (1.94, 0.44, 0.05), "8c8374", "wood", 0.014)
+    for step in range(5):
+        x = -0.24 + step * 0.37
+        m.box((x, -0.765, 0.4), (0.3, 0.014, 0.17), "cfc7ae", "paint", 0.004)
+        m.box((x, -0.776, 0.4), (0.1, 0.016, 0.025), BRASS, "metal", 0)
+    # The printer, and the strip of new tags that hangs out of it.
+    m.box((1.12, -0.6, 0.8), (0.36, 0.28, 0.24), GRAPHITE, "paint", 0.03, 2)
+    m.box((1.12, -0.6, 0.93), (0.24, 0.05, 0.02), DARK, "rubber", 0)
+    m.box((1.12, -0.448, 0.74), (0.15, 0.012, 0.2), WHITE, "paint", 0)
+    for z, wide in ((0.8, 0.11), (0.775, 0.08), (0.75, 0.11), (0.7, 0.06)):
+        m.box((1.12, -0.44, z), (wide, 0.006, 0.012), DARK, "paint", 0)
+    m.tube((1.24, -0.6, 0.92), (1.24, -0.6, 0.97), 0.035, "ffb020", "lamp", 12)
+    # The stamp lies beside the belt and swings over it when a bag gets its tag.
+    pivot = (-0.02, 0.4)
+    m.tube((-0.02, -0.4, 0.66), (-0.02, -0.4, 1.02), 0.05, STEEL, "metal", 12, bevel=0.01)
+    m.box((0.3, -0.4, 0.98), (0.68, 0.06, 0.055), WHITE, "arm", 0.012, uv=pivot)
+    m.box((0.3, -0.4, 1.01), (0.5, 0.03, 0.012), DARK, "arm", 0, uv=pivot)
+    m.box((0.6, -0.4, 0.92), (0.2, 0.17, 0.1), GRAPHITE, "arm", 0.02, uv=pivot)
+    m.box((0.6, -0.4, 0.855), (0.16, 0.13, 0.03), BRASS, "arm", 0.006, uv=pivot)
+    # The board on its post: the hands of a clock, and the arrow that goes round once more.
+    m.tube((1.32, -1.26, 0), (1.32, -1.26, 1.3), 0.03, STEEL, "metal", 10)
+    m.at(1.32, -1.26, 1.34, 90, -16)
+    m.box((0, 0, 0), (0.62, 0.62, 0.05), GRAPHITE, "paint", 0.02)
+    rounds = [(math.cos(a) * 0.2, math.sin(a) * 0.2) for a in (math.radians(60 - step * 18) for step in range(16))]
+    for (ax, ay), (bx, by) in zip(rounds, rounds[1:]):
+        m.tube((ax, ay, 0.034), (bx, by, 0.034), 0.024, WHITE, "paint", 6)
+    arrow(m, (rounds[-1][0], rounds[-1][1], 0.03), 0.2, WHITE, "paint", 60 - 15 * 18 - 90, 0.012)
+    m.box((0, 0.055, 0.034), (0.034, 0.13, 0.012), WHITE, "paint", 0)
+    m.box((0.045, 0, 0.034), (0.11, 0.034, 0.012), WHITE, "paint", 0)
+    m.at()
+    m.at()
+    # Behind it the clerk, before it somebody who had time for one more coffee.
+    figure(m, -0.28, 0.0, 0.0, 180, "2f4a70", "3b3f4c", 1, "2b1c14", vest="e9a23c")
+    figure(m, 0.2, -1.35, 0.0, 0, "b5523b", "3b3f4c", 0, "4a2f22")
+    m.box((-0.28, -1.35, 0.23), (0.28, 0.42, 0.38), "c8553d", "cloth", 0.05)
+    return m
+
+
 def models():
-    for build in (duck_pond, ice_rink, water_slide, carousel_ride, carousel_base, crew_shelter):
+    for build in (duck_pond, ice_rink, water_slide, carousel_ride, carousel_base, crew_shelter, rebooking_counter):
         yield build()
 
 

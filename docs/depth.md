@@ -146,11 +146,11 @@ each flight and the new sign. The tests are in `native/prover/tests/parts`, bags
 | | Aurora North 14: a bar for one gate on the belt of all | **2,460** | - | 1,612 |
 | | Aurora North 7: a bar that opens at noon | **1,090** | - | 662 |
 | | Aurora North 6: tied to a belt that is always busy | **920** | - | 530 |
-| Rebooking desk, in dollars of profit | Aurora North 16: three trunks end, a belt leads back to all gates | 7,529 | 7,523, the belt back alone | **7,559** |
-| | Aurora North 15, slower belts: a contract more, too | 6,283 | 6,180 | **6,644** |
-| | Aurora North 13, slower belts | 5,867 | 5,859 | **5,889** |
-| | Aurora North 16, all belts one class slower: the trunks are full all day | **5,940** | 5,187 | 3,592 |
-| | Aurora North 9, slow belts: the same | **984** | 937 | 827 |
+| Rebooking counter, in dollars of profit | Aurora North 16: three trunks end, a belt leads back to all gates | 7,529 | 7,523, the belt back alone | **7,559** |
+| | Aurora North 15, slower belts: a contract more, too | 6,283 | 6,180 | **6,682** |
+| | Aurora North 13, slower belts | 5,867 | 5,859 | **5,931** |
+| | Aurora North 16, all belts one class slower: the trunks are full all day | **5,940** | 5,187 | 4,871 |
+| | Aurora North 9, slow belts: the same | **984** | 937 | 528 |
 | | Aurora North 12, slower belts: a loop that does not reach the gate of the next plane | **2,680** | - | 1,129 |
 | Order of a tower, machines that fulfil the wish | Costa Mirage 5, boxes of the wedding last | 0 of 8 | 0 | **8**, boxes last; 0 with boxes first |
 | | Dune Gate 7, cabin cases of the lantern last | 0 of 12 | 0 | **12**, cabin cases last; 0 with them first |
@@ -163,10 +163,14 @@ peak. A way that is too narrow all day needs a second one that is used from the 
 half lost bags, a fifth saved power, and one in fourteen brought more bags, nearly all of them in halls that draw more than the
 house has. In a hall that works it saves 2 to 5 percent each, and no bar ever beat the machine built for the day.
 
-The rebooking desk is for the few who miss a plane, never for a hall that is too slow: a bag with a new tag needs the way to all gates
-a second time. It was meant for Fogmoor and is not sold there. Late bags at Fogmoor turn late on the short arm at their
-gate, behind every place where a desk could stand, and the best day brought two dollars. `examples/desk_answers.rs` puts a desk into
-a belt and beside it, and none of those places without a way back earned more than a few dollars.
+Barred belts are no cheap racks. A comb at Aurora North whose racks were replaced by belts with a bar for the gate missed the goal on both seeds
+like the one with racks. It was the better comb on 11 of 20 nights, for 20 to 35 percent less power, but on 12 of 20 when all those
+bars stood open: the bot hangs up more racks than such an evening needs, and the bar has no part in it.
+
+The rebooking counter is for the few who miss a plane, never for a hall that is too slow: a bag with a new tag needs the way to all gates
+a second time. As a part of the floor it was worth too little to learn, so it is a building work now and the readers do the rest.
+`examples/desk_answers.rs` plays evenings with and without it: machines without a way back past a reader notice nothing, and a hall
+of Meridian 12 with belts that are too slow keeps 1,034 dollars more.
 
 The order was thought of for racks as well, by weight, and with kinds that take turns. In a rack nobody gets past, no airline asks for weight,
 and taking turns fulfilled the wish for pairs on none of 72 machines, so none of these was built. An order never saves a bag: on an evening

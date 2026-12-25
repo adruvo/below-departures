@@ -22,6 +22,5 @@
   "source": {"cost": 0, "energy": 0},
   "cart_end": {"cost": 200, "energy": 0},
   "hatch": {"cost": 0, "energy": 0},
-  "hold_bar": {"cost": 120, "energy": 0, "bar": {"lay": "click", "traits": ["until"]}},
-  "rebooking_desk": {"cost": 700, "energy": 6}
+  "hold_bar": {"cost": 120, "energy": 0, "bar": {"lay": "click", "traits": ["until"]}}
 }
