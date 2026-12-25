@@ -17,8 +17,9 @@ var ink: Color = Tokens.CREAM:
 			queue_redraw()
 ## Aligned to the right, for numbers.
 var is_right: bool = false
-## A clock would never stop to rattle.
-var is_silent: bool = false
+## Its figures are always a time: a leaf may fall over them, but nothing comes by on the way. It
+## would never stop to rattle either.
+var is_clock: bool = false
 
 var _cells: int = 0
 var _cell: Vector2
@@ -56,13 +57,19 @@ func show_text(text: String) -> void:
 	accessibility_name = text
 	var can_move: bool = is_visible_in_tree() and not Juice.reduced_motion
 	var wait: float = 0.0
+	# A clock that runs faster than leaves fall just shows the time.
+	can_move = can_move and not (is_clock and _is_moving)
 	for index: int in _cells:
 		if not can_move:
 			_shown[index] = _goal(index)
 			_left[index] = 0.0
 		elif _shown[index] != _goal(index):
-			_left[index] = wait + _steps(_shown[index], _goal(index)) * Tokens.FLAP_TIME
-			wait += Tokens.FLAP_STAGGER
+			if is_clock:
+				_shown[index] = _goal(index)
+				_left[index] = Tokens.FLAP_TIME
+			else:
+				_left[index] = wait + _steps(_shown[index], _goal(index)) * Tokens.FLAP_TIME
+				wait += Tokens.FLAP_STAGGER
 			_is_moving = true
 	set_process(_is_moving)
 	queue_redraw()
@@ -100,7 +107,7 @@ func _process(delta: float) -> void:
 		else:
 			_is_moving = true
 		has_fallen = has_fallen or ceili(_left[index] / Tokens.FLAP_TIME) != before
-	if has_fallen and not is_silent:
+	if has_fallen and not is_clock:
 		Audio.play(&"flap")
 	set_process(_is_moving)
 	queue_redraw()

@@ -91,7 +91,7 @@ Machines are graphite, steel, white and black, never a colour. What a machine do
 
 | Part | How it is told |
 | --- | --- |
-| normal, fast, express belt | one, two, three pale chevrons on the side rail |
+| normal, fast, express belt | one, two, three chevrons on the side rail and on the rubber; the faster, the paler are both |
 | reader | white arch with a scan slit |
 | diverter, exit | white posts and an arm |
 | splitter | white disc with arrows |

@@ -22,7 +22,7 @@ func test_what_cost_the_most_is_said_with_its_repair() -> void:
 	}
 	var tip: Dictionary = {"about": "loss", "damage": damage}
 	var words: String = TipText.sentence(_airport, tip)
-	assert_str(words).contains("190").contains("Hall 2").contains("opening")
+	assert_str(words).contains("190").contains("Hall\u00a02").contains("opening")
 	assert_vector(TipText.place(tip)).is_equal(Vector2i(0, 7))
 	assert_str(CauseText.details(_airport, damage)).contains(_airport.clock_text(120.0))
 

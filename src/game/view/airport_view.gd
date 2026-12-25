@@ -17,16 +17,8 @@ const FAR_DETAIL: float = 220.0
 ## everything that hangs above them steps back.
 const NEAR_WORK: float = 24.0
 const OVERVIEW: float = 62.0
-## What the first look shows beside the machine: apron above the gates, and floor to build on.
-const GATES_ABOVE: float = 1.0
-const SMALLEST_VIEW: Vector2 = Vector2(20.0, 11.0)
-## On the first day it shows no more than this of a machine, from the first opening on.
-const FIRST_VIEW: Vector2 = Vector2(38.0, 22.0)
 ## From the south, or from the east when the machine lies along the west wall.
-const START_YAW: float = 15.0
-## No airport opens further away: from here the symbols on the bags can still be told apart.
-const START_FARTHEST: float = 90.0
-const SIDE_YAW: float = 64.0
+const START_YAW: float = FirstLook.SOUTH
 ## How fast one floor fades and the other comes up, in shares per second.
 const FLOOR_SPEED: float = 4.0
 ## Microseconds a frame for the steps of a clock that runs ahead.
@@ -143,9 +135,8 @@ func advance(delta: float) -> void:
 	view_time += seconds
 	if airport.is_day():
 		_run_day(delta)
-	if not pace.is_ahead and not _window.encloses(rig.window().grow(-3.0)):
-		_take_snapshot()
-		_show_bags()
+	if not _window.encloses(rig.window().grow(-3.0)):
+		_look_elsewhere()
 	RenderingServer.global_shader_parameter_set(&"step_share", pace.share)
 	RenderingServer.global_shader_parameter_set(&"view_time", view_time)
 	keepers.move(seconds)
@@ -194,16 +185,32 @@ func _run_day(delta: float) -> void:
 	if not airport.is_day():
 		pace.finish()
 	if pace.is_beat:
-		pace.is_stuck = not airport.sim.jams().is_empty()
-		while _rounds_left > 0:
-			_go_on_with_snapshot()
-		machine.move_belts(airport.sim)
-		var motions: PackedInt32Array = airport.sim.motions()
-		machine.react(motions, view_time, _window)
-		stepped.emit(motions)
+		_beat()
+
+
+func _beat() -> void:
+	pace.is_stuck = not airport.sim.jams().is_empty()
+	while _rounds_left > 0:
+		_go_on_with_snapshot()
+	machine.move_belts(airport.sim)
+	var motions: PackedInt32Array = airport.sim.motions()
+	machine.react(motions, view_time, _window)
+	stepped.emit(motions)
+	_show_bags()
+	for layer: ViewLayer in _layers:
+		layer.beat(motions)
+
+
+## The camera has left the piece of the hall whose bags were asked for. While time runs, the next
+## beat brings them.
+func _look_elsewhere() -> void:
+	if not pace.is_ahead:
+		_take_snapshot()
 		_show_bags()
-		for layer: ViewLayer in _layers:
-			layer.beat(motions)
+	elif pace.paused:
+		_take_snapshot()
+		pace.show_waiting()
+		_beat()
 
 
 ## Step by step, so that it ends with the tick in which somebody is needed. A big airport gets as
@@ -265,24 +272,8 @@ func _set_detail(distance: float) -> void:
 
 
 ## The start of every visit: the machine with its gates and check-in halls, filling the screen.
-## Where nothing is built yet, it is the way that the first belt will take.
 func look_at_machine() -> void:
-	var way: FirstWay = FirstWay.of(airport)
-	var area: Rect2 = Rect2(airport.sim.machine_area())
-	if not area.has_area():
-		area = way.area()
-	# The gates and the noses of the planes above them.
-	area = Rect2(0.0, -GATES_ABOVE, 1.0, 1.0).merge(area).expand(SMALLEST_VIEW)
-	if Fields.whole(airport.sim.books(), "day") <= 1:
-		area = area.intersection(_first_view(way))
-	rig.frame(area.grow(1.0), [START_YAW, SIDE_YAW])
-	rig.come_closer(START_FARTHEST)
-
-
-## On the first day the eye belongs to one belt, not to the whole hall.
-func _first_view(way: FirstWay) -> Rect2:
-	var corner: Vector2 = Vector2(0.0, -GATES_ABOVE)
-	return Rect2(corner, FIRST_VIEW).merge(way.area())
+	FirstLook.at(airport, rig)
 
 
 ## The player bought land.

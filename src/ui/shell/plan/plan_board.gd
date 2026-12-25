@@ -144,7 +144,9 @@ func _on_changed(what: StringName) -> void:
 	if what == AirportReader.FLIGHTS:
 		_fill()
 	elif what == AirportReader.WORRIES:
-		_news.show_worry(_port.read.worries.worst if not _port.read.clock.is_day else null)
+		var worry: WorryNow = _port.read.worries.worst
+		var is_news: bool = worry != null and worry.kind != WorryNow.Kind.FAULT
+		_news.show_worry(worry if is_news and not _port.read.clock.is_day else null)
 		changed_size.emit()
 
 

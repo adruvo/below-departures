@@ -24,6 +24,7 @@ var _height: float = 0.0
 ## What the note was about when it got its place.
 var _target: Control
 var _cell: Vector2i = Floors.NOWHERE
+var _size: Vector2
 var _is_placed: bool = false
 
 
@@ -90,7 +91,7 @@ func _place_hint() -> void:
 	var panels: Array[Rect2] = _panels_but(hint)
 	var room: HintPlace = HintPlace.new(picture, panels)
 	var place: Rect2 = Rect2(hint.position, hint.size)
-	var is_same: bool = hint.target() == _target and hint.cell == _cell
+	var is_same: bool = hint.target() == _target and hint.cell == _cell and hint.size == _size
 	var is_clear: bool = is_same and not place.grow(NEAREST).has_point(about)
 	if not (_is_placed and is_clear and room.is_free(place)):
 		hint.position = room.anywhere(hint.size)
@@ -99,6 +100,7 @@ func _place_hint() -> void:
 			hint.position = room.beside(about, hint.size, parts, hint.position)
 	_target = hint.target()
 	_cell = hint.cell
+	_size = hint.size
 	_is_placed = true
 	if is_about_something:
 		var from: Vector2 = HintPlace.start(Rect2(hint.position, hint.size), about)

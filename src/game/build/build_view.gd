@@ -50,7 +50,7 @@ func _refresh() -> void:
 	_blocked.visible = _tool.blocked_at != BuildTool.NOWHERE
 	if _blocked.visible:
 		_blocked.show_over(Rect2i(_tool.blocked_at, Vector2i.ONE), CLEAR)
-	_show_turned()
+	_mark_red()
 	_line.lead(_tool.sign)
 	if _speeds.visible != _lays_belts():
 		_show_speeds()
@@ -66,15 +66,19 @@ func _show_speeds() -> void:
 		_speeds.show_belts(_view.airport.sim, _view.floor)
 
 
-func _show_turned() -> void:
-	while _turned.size() < _tool.turns.size():
+## The belts that would turn, or the fields where nothing can be built.
+func _mark_red() -> void:
+	var fields: Array[Vector2i] = _tool.turns
+	if _tool.problem == "no_ground":
+		fields = RefusalText.bad_fields(_view.airport, _tool.plan)
+	while _turned.size() < fields.size():
 		var marker: Marker = Marker.new()
 		add_child(marker)
 		_turned.append(marker)
 	for index: int in _turned.size():
-		_turned[index].visible = index < _tool.turns.size()
+		_turned[index].visible = index < fields.size()
 		if _turned[index].visible:
-			_turned[index].show_over(Rect2i(_tool.turns[index], Vector2i.ONE), CLEAR)
+			_turned[index].show_over(Rect2i(fields[index], Vector2i.ONE), CLEAR)
 
 
 func _on_selected(part: Dictionary) -> void:

@@ -5,6 +5,7 @@ extends HBoxContainer
 
 const HEIGHT: float = 58.0
 const FLAP: float = 38.0
+const JAM: int = 22
 const SPEED: Vector2 = Vector2(42.0, 42.0)
 
 var _port: Port
@@ -33,7 +34,7 @@ func set_up(port: Port) -> void:
 	var times: HBoxContainer = Ui.row(_day_case, 14)
 	_day = Ui.label(times, "", &"CaseNote", false)
 	_time = FlapText.create(5, FLAP)
-	_time.is_silent = true
+	_time.is_clock = true
 	times.add_child(_time)
 	_build_speeds()
 	_night = _case()
@@ -124,6 +125,8 @@ func _build_speeds() -> void:
 		var button: Button = _button(row, "", _choose.bind(level))
 		button.text = "%dx" % Stage.SPEEDS[level]
 		_levels.append(button)
+	# The sign for a jam lies beside the number, never higher than it.
+	_levels[-1].add_theme_constant_override("icon_max_width", JAM)
 	_levels[-1].tooltip_text = "CLOCK_FASTEST"
 	_ahead = _button(row, "ahead", _port.stage.ahead_wanted.emit)
 	_ahead.tooltip_text = "CLOCK_AHEAD"
@@ -165,7 +168,6 @@ func _button(parent: Node, icon: String, action: Callable) -> Button:
 	button.custom_minimum_size = SPEED
 	button.toggle_mode = icon != "menu"
 	button.focus_mode = Control.FOCUS_NONE
-	button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	if not icon.is_empty():
 		button.icon = Ui.icon(icon)
 		button.expand_icon = true

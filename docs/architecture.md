@@ -605,12 +605,14 @@ the ones before it are there, `begin` when all are, `advance` once a frame. A mo
 | `ShellLink` | joins the interface, owns the `PageDesk` |
 | `GuideDesk` | the first lesson and the tips (`Onboarding`), the place that the report spoke of (`Improvement`) |
 | `SaveKeeper` | writes the save every 45 s, in the morning, before anything big, when the window closes |
-| `PageOpener` | works, pause, the code of an airport |
+| `PageOpener` | works, pause, the code of an airport, the day that begins again from its `.morning` file |
 | `DayDesk` | opens the airport after a question (`OpeningCheck`), runs the clock |
 | `NightDesk` | the pages of the evening (`NightFlow`), what comes along from the last airport (`Unpacking`), the way on |
 | `BuildDesk` | mouse, keys and pad on the machine (`BuildInput`), and how building sounds |
 | `KeyDesk` | the keys that are not about building |
 | `ThinkPause` | stops the clock while a rule is open or somebody rings: on the first three days, later by setting. A call ends a run at high speed |
+| `AwayPause` | opens the pause when the window is left or the pad in use goes away, unless the settings say no |
+| `PadRumble` | short, weak vibration for a part that sits, one that is refused, and a plane that left bags behind |
 | `Listeners` | the sound and the achievements: they watch and change nothing |
 
 Every page goes through `PageDesk.open`: the shell steps back while a page lies over it, but not for a `ConfirmDialog`. A page is a
@@ -632,7 +634,7 @@ Order in `project.godot` matters.
 | Name | Job |
 | --- | --- |
 | `Events` | signals for toasts, settings, input device |
-| `Settings` | loads `user://settings.cfg` into `SettingsData`, applies it. The picture is `PictureData`: `GameWindow` applies window, monitor and frame limit, `PictureLevels` resolution, shadows and smoothing (also for the preview in the settings), `DayLight` the rest. `Hardware` chooses the first picture |
+| `Settings` | loads `user://settings.cfg` into `SettingsData`, applies it. The picture is `PictureData`: `GameWindow` applies window, monitor and frame limit, `PictureLevels` resolution, shadows and smoothing (also for the preview in the settings), `DayLight` the rest. `Hardware` chooses the first picture. `PlayData` is how the camera moves and what happens when nobody is there |
 | `Platform` | the platform backend: Steam or a local file |
 | `Save` | the loaded profile; files are handled by `SaveStore` |
 | `Audio` | the door to `src/sound`: `play` a sound by name, `enter` an airport, captions, sounds of buttons |

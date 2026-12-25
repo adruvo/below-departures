@@ -4,7 +4,7 @@ extends Node3D
 ## kinds look alike.
 
 const COLORS: Dictionary[String, Color] = {
-	"fast_belt": Color(0.33, 0.84, 1.0, 0.8), "express_belt": Color(1.0, 0.42, 0.86, 0.95)
+	"fast_belt": Color(0.52, 0.78, 0.92, 0.7), "express_belt": Color(1.0, 0.97, 0.88, 0.9)
 }
 const HEIGHT: float = 0.6
 

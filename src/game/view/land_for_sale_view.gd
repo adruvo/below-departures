@@ -58,6 +58,8 @@ func _fence(parcel: Dictionary, look: AirportLook) -> void:
 	var price: Label3D = Prop.text(
 		home, Amounts.money(Fields.whole(parcel, "cost")), Vector3(middle.x, 0.03, middle.y), 2.0
 	)
+	# Whatever stands around on it, the price can be read.
+	price.no_depth_test = true
 	price.modulate = Color(Palette.ACCENT, 0.85)
 	price.rotation_degrees.x = -90.0
 	_scatter_leftovers(home, area, look)

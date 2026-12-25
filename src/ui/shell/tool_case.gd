@@ -19,6 +19,8 @@ var drawer: ToolDrawer = ToolDrawer.new()
 var _is_aside: bool = false
 var _port: Port
 var _row: HBoxContainer
+## The trigger that opens the wheel, for a pad.
+var _wheel_key: KeyMark
 var _tiles: Dictionary[StringName, ToolTile] = {}
 ## Seconds until a drawer that a key has opened closes by itself, 0 for one that stays.
 var _closes_in: float = 0.0
@@ -27,7 +29,10 @@ var _closes_in: float = 0.0
 func set_up(port: Port) -> void:
 	_port = port
 	theme_type_variation = &"CaseBar"
-	_row = Ui.row(self, Tokens.GAP_SMALL)
+	var line: HBoxContainer = Ui.row(self, Tokens.GAP_SMALL)
+	_wheel_key = KeyMark.create(&"build_menu", false, 40.0)
+	line.add_child(_wheel_key)
+	_row = Ui.row(line, Tokens.GAP_SMALL)
 	drawer.picked.connect(_on_picked)
 	drawer.pointed.connect(pointed.emit)
 	port.read.changed.connect(_on_changed)

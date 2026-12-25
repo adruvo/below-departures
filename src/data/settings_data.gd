@@ -31,6 +31,7 @@ var machine_sound: MachineSound = MachineSound.TONES
 ## Sounds that matter are also written on the screen.
 var captions: bool = false
 var picture: PictureData = PictureData.new()
+var play: PlayData = PlayData.new()
 var ui_scale: float = 1.0
 ## Empty means follow the system language.
 var language: String = ""
@@ -62,6 +63,7 @@ func reset() -> void:
 	machine_sound = fresh.machine_sound
 	captions = fresh.captions
 	picture = fresh.picture
+	play = fresh.play
 	ui_scale = fresh.ui_scale
 	language = fresh.language
 	reduced_motion = fresh.reduced_motion
@@ -103,6 +105,7 @@ func read_config(config: ConfigFile) -> void:
 	machine_sound = clampi(design, 0, MachineSound.size() - 1) as MachineSound
 	captions = _bool(config.get_value(SECTION_AUDIO, "captions", false), false)
 	picture.read_config(config)
+	play.read_config(config)
 	var scale: float = _float(config.get_value(SECTION_VIDEO, "ui_scale", ui_scale), ui_scale)
 	ui_scale = clampf(scale, UI_SCALE_MIN, UI_SCALE_MAX)
 	var stored_language: Variant = config.get_value(SECTION_GAME, "language", language)
@@ -134,6 +137,7 @@ func to_config() -> ConfigFile:
 	config.set_value(SECTION_AUDIO, "machine_sound", int(machine_sound))
 	config.set_value(SECTION_AUDIO, "captions", captions)
 	picture.write_config(config)
+	play.write_config(config)
 	config.set_value(SECTION_VIDEO, "ui_scale", ui_scale)
 	config.set_value(SECTION_GAME, "language", language)
 	config.set_value(SECTION_GAME, "reduced_motion", reduced_motion)

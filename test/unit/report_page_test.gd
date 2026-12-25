@@ -73,3 +73,60 @@ func test_an_airline_warns_before_it_leaves() -> void:
 	for node: Node in page.find_children("*", "Label", true, false):
 		labels.append((node as Label).text)
 	assert_array(labels).contains([tr("REPORT_LEAVES_SOON")])
+
+
+## The list says 426 and the advice below it 265: the same trouble at two places.
+func test_the_advice_counts_like_the_list() -> void:
+	var airport: Airport = Airport.open("puddleton", 5)
+	var one: Dictionary = {
+		"cause": "unread", "cell": [5, 5], "bags": 265, "flights": [0], "halls": [0], "since": 0
+	}
+	var other: Dictionary = one.duplicate(true)
+	other["cell"] = [9, 5]
+	other["bags"] = 161
+	var book: ReportBook = Port.new(airport).read.reports
+	assert_int(Fields.whole(book._whole_loss(one, [one, other]), "bags")).is_equal(426)
+
+
+func test_a_medal_says_which_way_is_better_and_why_there_is_none() -> void:
+	var airport: Airport = Airport.open("puddleton", 5)
+	airport.order({"do": "open_day"})
+	while airport.is_day():
+		airport.run(400)
+	var report: DayReport = Port.new(airport).read.reports.last_day()
+	for medal: MedalDay in report.medals:
+		var box: MedalBox = auto_free(MedalBox.create(medal))
+		var words: String = ""
+		for label: Node in box.find_children("*", "Label", true, false):
+			words += (label as Label).text + " "
+		assert_str(words).contains(medal.explanation)
+	# Nearly nothing was carried with nearly no power: that is no saving machine.
+	assert_int(report.medals[2].level).is_equal(0)
+	assert_str(report.medals[2].next).is_equal(tr("MEDAL_IDLE"))
+
+
+func test_the_note_finds_its_place_again_when_the_window_changes() -> void:
+	var airport: Airport = Airport.open("puddleton", 5)
+	airport.order({"do": "open_day"})
+	while airport.is_day():
+		airport.run(400)
+	var canvas: SubViewport = auto_free(SubViewport.new())
+	canvas.size = Vector2i(1920, 1080)
+	add_child(canvas)
+	var page: ReportPage = ReportPage.create(Port.new(airport))
+	canvas.add_child(page)
+	for frame: int in 12:
+		await get_tree().process_frame
+	for size: Vector2i in [Vector2i(1280, 800), Vector2i(1920, 1080)]:
+		canvas.size = size
+		for frame: int in 4:
+			await get_tree().process_frame
+		var note: Control = page._note
+		if note.get_parent() == page:
+			for node: Node in page.foot.get_children():
+				var button: Button = node as Button
+				if button != null:
+					(
+						assert_bool(note.get_global_rect().intersects(button.get_global_rect()))
+						. is_false()
+					)

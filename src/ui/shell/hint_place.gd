@@ -13,6 +13,7 @@ const PANEL_WAY: float = 60.0
 const DETOUR: float = 45.0
 ## The same to keep the arrow from a panel that it is not about.
 const AROUND: float = 500.0
+const CORNER: float = 70.0
 
 var _picture: Rect2
 var _panels: Array[Rect2]
@@ -44,6 +45,8 @@ func beside(
 				way += DETOUR * _covered(place, parts)
 				# An arrow that ends right at the thing says more than one at the edge of its panel.
 				way += end.distance_to(about)
+				# From a corner an arrow points past the note it belongs to.
+				way += CORNER * float(_is_corner(from, place))
 				way += AROUND * float(_is_crossed(from, about, holder))
 				if way < least:
 					least = way
@@ -78,6 +81,11 @@ func is_free(place: Rect2) -> bool:
 ## Where an arrow from a place to a thing begins.
 static func start(place: Rect2, about: Vector2) -> Vector2:
 	return about.clamp(place.position, place.end)
+
+
+static func _is_corner(point: Vector2, place: Rect2) -> bool:
+	var is_side: bool = point.x == place.position.x or point.x == place.end.x
+	return is_side and (point.y == place.position.y or point.y == place.end.y)
 
 
 ## Where it ends: at the thing, or at the edge of the panel that the thing stands in.

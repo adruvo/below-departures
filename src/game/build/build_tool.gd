@@ -254,6 +254,9 @@ func _place() -> void:
 		if cell != NOWHERE:
 			refused.emit(IN_THE_WAY if stop.is_empty() else stop)
 		return
+	if mode == Mode.PART and _stands_there():
+		refused.emit("stands_there")
+		return
 	var command: Dictionary = _command()
 	var money: int = cost
 	var parts: Array = plan
@@ -265,6 +268,18 @@ func _place() -> void:
 		built.emit(parts, money)
 		if is_filled:
 			rules_filled.emit(parts)
+
+
+## Another press on a part that was just built is no order, and nothing to undo.
+func _stands_there() -> bool:
+	return gone.is_empty() and plan.all(_is_there)
+
+
+func _is_there(spec: Dictionary) -> bool:
+	var part: Dictionary = _airport.sim.part_at(Fields.cell(spec))
+	return ["kind", "cell", "dir", "mirror"].all(
+		func(key: String) -> bool: return part.get(key) == spec.get(key)
+	)
 
 
 func _command() -> Dictionary:

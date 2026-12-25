@@ -152,15 +152,19 @@ Surface surface_of(int kind, vec3 color, vec3 at, vec3 facing, float flash) {
 	return s;
 }
 
-// The rubber of a belt. `run` counts tiles along the way and moves with the belt.
-Surface belt_surface(float across, float run, float detail) {
-	Surface s = surface_of(RUBBER, vec3(0.024, 0.026, 0.031), vec3(across, 0.0, run), vec3(0.0, 1.0, 0.0), 0.0);
+// The rubber of a belt. `run` counts tiles along the way and moves with the belt. The faster its
+// kind, the paler is its `paint`, and the more arrows it has.
+Surface belt_surface(vec3 paint, float across, float run, float detail) {
+	float arrows = 1.0 + step(0.02, paint.r) + step(0.06, paint.r);
+	Surface s = surface_of(RUBBER, vec3(0.024, 0.026, 0.031) * (0.4 + arrows * 0.6), vec3(across, 0.0, run), vec3(0.0, 1.0, 0.0), 0.0);
 	float rib = smoothstep(0.35, 0.5, abs(fract(run * 10.0) - 0.5));
 	s.albedo *= mix(1.0, 0.7 + 0.75 * rib, detail);
-	// A pale arrow once a tile shows the way and the speed.
+	// Pale arrows once a tile show the way and the speed.
 	float along = fract(run) - 0.5 + abs(across - 0.5) * 0.36;
+	float last = (arrows - 1.0) * 0.5;
+	along -= clamp(round(along / 0.17 + last), 0.0, arrows - 1.0) * 0.17 - last * 0.17;
 	float arrow = smoothstep(0.05, 0.035, abs(along)) * smoothstep(0.3, 0.27, abs(across - 0.5));
-	s.albedo = mix(s.albedo, vec3(0.3, 0.3, 0.28), arrow * 0.62);
+	s.albedo = mix(s.albedo, vec3(0.3, 0.3, 0.28), arrow * (0.5 + arrows * 0.12));
 	s.roughness = 0.68;
 	return s;
 }

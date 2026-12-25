@@ -171,3 +171,15 @@ func _rich(id: String) -> Airport:
 	var saved: String = Airport.open(id, 1).sim.save_text()
 	saved = RegEx.create_from_string('"money":\\d+').sub(saved, '"money":90000')
 	return Airport.open(id, 1, saved.replace('"finished":false', '"finished":true'))
+
+
+## The cards of the great question are seen whole, however small the picture and large the words.
+func test_the_cards_fit_on_a_small_page() -> void:
+	var canvas: SubViewport = auto_free(SubViewport.new())
+	canvas.size = Vector2i(1280, 800)
+	add_child(canvas)
+	var page: WorksPage = WorksPage.create(Port.new(Airport.open("meridian", 1)))
+	canvas.add_child(page)
+	for frame: int in 20:
+		await get_tree().process_frame
+	assert_float(page._cards.size.y).is_less(page._scroll.size.y)

@@ -5,6 +5,7 @@ extends Node
 var device: int = InputGlyphs.Device.KEYBOARD
 ## The pad that was used last.
 var family: InputGlyphs.Family = InputGlyphs.Family.GENERIC
+var pad: int = 0
 ## Position of the mouse on the canvas, from its last event. Scripted input has no other one.
 var pointer: Vector2 = Vector2.ZERO
 
@@ -18,6 +19,7 @@ func _input(event: InputEvent) -> void:
 		pointer = (event as InputEventMouse).position
 	var seen: int = InputGlyphs.device_for_event(event)
 	if seen == InputGlyphs.Device.GAMEPAD:
+		pad = event.device
 		set_device(seen, InputGlyphs.family_of(_name_of_pad(event.device)))
 	elif seen >= 0:
 		set_device(seen)

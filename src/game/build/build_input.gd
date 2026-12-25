@@ -8,6 +8,9 @@ const WHEEL_STEPS: float = 1.0
 const PAD_ZOOM: float = 9.0
 const MOUSE_TURN: float = 0.35
 
+## So near the edge of the picture the mouse moves the camera.
+const EDGE: float = 14.0
+
 var enabled: bool = true
 
 var _tool: BuildTool
@@ -17,6 +20,7 @@ var _pan_from: Vector3 = Vector3.INF
 var _turning: bool = false
 var _pressed_at: Vector2
 var _moved: bool = false
+var _is_mouse_there: bool = true
 
 
 func set_up(tool: BuildTool, view: AirportView) -> void:
@@ -25,12 +29,15 @@ func set_up(tool: BuildTool, view: AirportView) -> void:
 	_rig = view.rig
 
 
-func _process(delta: float) -> void:
+func _process(real_delta: float) -> void:
 	if not enabled:
 		return
+	var delta: float = real_delta * Settings.data.play.camera_speed
 	var way: Vector2 = Input.get_vector(
 		&"camera_left", &"camera_right", &"camera_up", &"camera_down", 0.2
 	)
+	if way == Vector2.ZERO and Settings.data.play.edge_scroll:
+		way = _way_of_edge()
 	if way != Vector2.ZERO:
 		_rig.pan(way, delta)
 	var turn: float = Input.get_axis(&"turn_left", &"turn_right")
@@ -42,11 +49,31 @@ func _process(delta: float) -> void:
 	_point()
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_MOUSE_ENTER:
+		_is_mouse_there = true
+	elif what == NOTIFICATION_WM_MOUSE_EXIT:
+		_is_mouse_there = false
+
+
+## Where the mouse pushes the picture to.
+func _way_of_edge() -> Vector2:
+	if not _is_mouse_there or InputHints.device == InputGlyphs.Device.GAMEPAD:
+		return Vector2.ZERO
+	var at: Vector2 = InputHints.pointer
+	var far: Vector2 = get_viewport().get_visible_rect().size - Vector2.ONE * EDGE
+	return Vector2(
+		float(at.x >= far.x) - float(at.x <= EDGE), float(at.y >= far.y) - float(at.y <= EDGE)
+	)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not enabled:
 		return
 	if event is InputEventMouse:
 		_mouse(event as InputEventMouse)
+	elif event.is_action(&"ui_accept") and _is_answering():
+		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"build"):
 		_tool.press()
 	elif event.is_action_released(&"build"):
@@ -55,6 +82,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		_tool.cancel()
 	else:
 		_shortcut(event)
+
+
+## A button that has the focus was meant and has done its work. Godot lets the same press go on.
+func _is_answering() -> bool:
+	var focus: Control = get_viewport().gui_get_focus_owner()
+	return focus != null and focus.is_visible_in_tree()
 
 
 func _shortcut(event: InputEvent) -> void:

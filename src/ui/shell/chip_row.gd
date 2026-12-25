@@ -7,6 +7,8 @@ extends HBoxContainer
 signal pointed(chip: Button)
 
 const SIDE: float = 46.0
+## The tray below them reaches so far out: over a busy hall round buttons get lost.
+const TRAY: float = 6.0
 
 ## Name of the icon: text and action.
 const CHIPS: Dictionary[String, Array] = {
@@ -46,6 +48,11 @@ func set_up(port: Port) -> void:
 	port.read.changed.connect(_on_changed)
 	_show_state()
 	_on_changed(AirportReader.MACHINE)
+
+
+func _draw() -> void:
+	var tray: Rect2 = Rect2(Vector2.ZERO, size).grow(TRAY)
+	draw_style_box(get_theme_stylebox(&"panel", &"CaseBar"), tray)
 
 
 ## By the name of its icon, null when it is not there.

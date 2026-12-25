@@ -5,9 +5,6 @@ extends BoardPage
 
 const WIDTH: float = 1240.0
 const SHEET_HEIGHT: float = 596.0
-const LEAST_HEIGHT: float = 240.0
-## Head, tabs, foot and board.
-const AROUND: float = 360.0
 const UI_SCALES: Array[float] = [0.8, 0.9, 1.0, 1.1, 1.25, 1.5]
 const LANGUAGE_CODES: PackedStringArray = ["", "en", "sk"]
 const LANGUAGE_NAMES: PackedStringArray = ["SETTINGS_LANGUAGE_SYSTEM", "English", "Slovenčina"]
@@ -26,6 +23,7 @@ static func create(report: Callable = HandIn.report) -> SettingsPage:
 	var page: SettingsPage = SettingsPage.new()
 	page.name = "SettingsPage"
 	page.width = WIDTH
+	page.sheet = SHEET_HEIGHT
 	page._report = report
 	page.process_mode = Node.PROCESS_MODE_ALWAYS
 	return page
@@ -110,13 +108,6 @@ func _build() -> void:
 	show_tab(_open)
 
 
-## All sheets are as high, so that nothing jumps when they turn, but no higher than there is room.
-func _fit() -> void:
-	if body != null:
-		body.custom_minimum_size.y = clampf(size.y - AROUND, LEAST_HEIGHT, SHEET_HEIGHT)
-	super()
-
-
 func _fill_sound() -> void:
 	var data: SettingsData = Settings.data
 	_rows.slider("SETTINGS_MASTER", data.master_volume, Settings.set_master_volume)
@@ -156,12 +147,27 @@ func _fill_game() -> void:
 	_rows.switch("SETTINGS_REDUCED_MOTION", data.reduced_motion, Settings.set_reduced_motion)
 	_rows.switch("SETTINGS_RULE_PAUSE", data.rule_pause, Settings.set_rule_pause)
 	_rows.switch("SETTINGS_CLICK_TO_DRAG", data.click_to_drag, Settings.set_click_to_drag)
+	_rows.switch("SETTINGS_PAUSE_AWAY", data.play.pause_away, _set_play.bind(&"pause_away"))
 
 
 func _fill_controls() -> void:
+	var play: PlayData = Settings.data.play
+	_rows.slider(
+		"SETTINGS_CAMERA_SPEED",
+		play.camera_speed,
+		_set_play.bind(&"camera_speed"),
+		PlayData.SLOWEST,
+		PlayData.FASTEST
+	)
+	_rows.switch("SETTINGS_EDGE_SCROLL", play.edge_scroll, _set_play.bind(&"edge_scroll"))
+	_rows.switch("SETTINGS_VIBRATION", play.vibration, _set_play.bind(&"vibration"))
 	_rows.switch("SETTINGS_PART_KEYS", Settings.data.part_keys, Settings.set_part_keys)
 	_keys = KeyTable.new()
 	body.add_child(_keys)
+
+
+func _set_play(value: Variant, key: StringName) -> void:
+	Settings.set_play(func(play: PlayData) -> void: play.set(key, value))
 
 
 func _on_machine_sound(index: int) -> void:

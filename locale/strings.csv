@@ -222,7 +222,7 @@ CONTRACT_EARLY_BIRDS_TEXT,They are here long before their gate. Their bags need 
 CONTRACT_COMMUTERS,Commuters,Dochádzajúci
 CONTRACT_COMMUTERS_TEXT,Two flights at the same minute to two towns that look the same.,"Dva lety v tej istej minúte do dvoch miest, ktoré vyzerajú rovnako."
 CONTRACT_SWIM_CLUB,Swim club,Plavecký klub
-CONTRACT_SWIM_CLUB_TEXT,"Forty duffels, thirty nine of them damp.","Štyridsať vakov, tridsaťdeväť vlhkých."
+CONTRACT_SWIM_CLUB_TEXT,"Duffels by the dozen, all but one of them damp.",Samé vaky a všetky až na jeden vlhké.
 CONTRACT_DOUBLE_DECKER,Double decker,Poschodové
 CONTRACT_DOUBLE_DECKER_TEXT,"One plane too full for one gate, so it became two.","Jedno lietadlo sa nezmestilo na jeden východ, tak sú z neho dve."
 CONTRACT_GOOSE_FAIR,Goose fair,Husí jarmok
@@ -456,9 +456,9 @@ TIP_MEDAL_ENERGY,"Energy stands at {value} per bag, {medal} needs {goal}. Slow b
 TIP_QUIET_IDLE,One long belt carried nothing all day.,Jeden dlhý pás za celý deň neodviezol nič.
 TIP_QUIET_COMPACT,One long belt carried only {bags} bags all day.,Jeden dlhý pás odviezol za celý deň len {bags} ks.
 TIP_QUIET_ENERGY,One long fast belt carried only {bags} bags all day.,Jeden dlhý rýchly pás odviezol za celý deň len {bags} ks.
-MEDAL_ON_TIME_TIP,Share of the bags that caught their plane,"Podiel batožiny, ktorá stihla lietadlo"
-MEDAL_COMPACT_TIP,Bags delivered per hundred fields of machine,Doručená batožina na sto polí stroja
-MEDAL_ENERGY_TIP,"Energy used per bag, less is better","Energia na jeden kufor, menej je lepšie"
+MEDAL_ON_TIME_TIP,Bags that caught their plane. More is better.,"Kufre, ktoré stihli lietadlo. Viac je lepšie."
+MEDAL_COMPACT_TIP,Bags on a hundred fields of machine. More is better.,Kufre na sto polí stroja. Viac je lepšie.
+MEDAL_ENERGY_TIP,Energy for each bag. Less is better.,Energia na jeden kufor. Menej je lepšie.
 GOAL_TEXT_ALPINE_HALT,"Every ski is on its plane, every husky is warm. Down at the coast an airport opens its shutters and has no idea what is coming. The medals up here do not run away.","Každé lyže sú v lietadle a každý husky v teple. Dole pri mori práve otvárajú letisko a netušia, čo ich čaká. Medaily hore ti neutečú."
 GOAL_TEXT_COSTA_MIRAGE,The whole beach went home with its own suitcase. An old harbour city asks for you next: two floors and very little room. You can come back for the medals.,Celá pláž odletela domov s vlastným kufrom. Teraz ťa volá starý prístav: dve poschodia a málo miesta. Po medaily sa môžeš vrátiť.
 GOAL_TEXT_OLD_HARBOUR,"Two floors, one cellar, no diplomatic incident. Up on the moor lies an airport that cannot see its own planes. They say you can work without looking.","Dve poschodia, jedna pivnica, žiadny diplomatický incident. Hore na vresovisku je letisko, ktoré nevidí vlastné lietadlá. Vraj vieš robiť aj poslepiačky."
@@ -611,7 +611,7 @@ CONTRACT_ICEBREAKERS_TEXT,"Three ports, frozen for half the year, and everyone m
 CONTRACT_UNION_DAY,Union day,Deň únie
 CONTRACT_UNION_DAY_TEXT,"A holiday with parades, wolves and priority boarding.","Sviatok s prehliadkou, vlkmi a prednostným nástupom."
 CONTRACT_BIRCH_AND_STAVE,Birch and stave,Breza a drevo
-CONTRACT_BIRCH_AND_STAVE_TEXT,Fiddles from a church of wood. They have survived eight hundred winters and fear one sorter.,Husle z dreveného kostola. Prežili osemsto zím a boja sa jednej triedičky.
+CONTRACT_BIRCH_AND_STAVE_TEXT,Pilgrims from a church of wood. One reindeer has a ticket of its own.,Pútnici z dreveného kostola. Jeden sob má vlastnú letenku.
 CONTRACT_GLACIER,Glacier,Ľadovec
 CONTRACT_GLACIER_TEXT,It moves a metre a year. Its passengers would like to be quicker.,Posunie sa o meter za rok. Cestujúci by chceli byť rýchlejší.
 CONTRACT_LAST_LIGHT,Last light,Posledné svetlo
@@ -1376,3 +1376,43 @@ MODEL_NINE_QUIET_MINUTES,Nine quiet minutes,Deväť tichých minút
 MODEL_NINE_QUIET_MINUTES_ASK,From second 30 to 45 the cellar may hardly draw any power. The bags stay where they are.,"Od 30. do 45. sekundy nesmie pivnica brať skoro žiadny prúd. Kufre zostanú, kde sú."
 MODEL_LEFT_AND_RIGHT,Left and right,Ľavá a pravá
 MODEL_LEFT_AND_RIGHT_ASK,Cabin cases and boxes from one hall. At the gate they take turns.,Príručné kufre a krabice z jednej haly. Pri východe sa striedajú.
+BUILD_LAND,This land is for sale: {cost},Tento pozemok je na predaj: {cost}
+BUILD_TOO_LONG,Too long here: needs {count} fields,Sem sa nezmestí: potrebuje {count} polí
+BUILD_TOO_LONG_ONE,Too long here: needs one field,Sem sa nezmestí: potrebuje jedno pole
+BUILD_TOO_LONG_FEW,Too long here: needs {count} fields,Sem sa nezmestí: potrebuje {count} polia
+BUILD_WALL,The hall ends here,Tu sa hala končí
+BUILD_OTHER_FLOOR,This belongs on the other floor,Toto patrí na druhé poschodie
+ERROR_STANDS_THERE,This part stands here already,Tento diel tu už stojí
+WORRY_NOWHERE,Nothing is wrong at the moment,Teraz je všetko v poriadku
+NUMBER_GAP,",", 
+LAND_GAINS,It opens: {places},Otvorí: {places}
+LAND_GATE,gate {gate},východ {gate}
+KEY_SPACE,Space,Medzerník
+KEY_ENTER,Enter,Enter
+KEY_ESCAPE,Escape,Escape
+KEY_TAB,Tab,Tab
+KEY_BACKSPACE,Backspace,Backspace
+KEY_DELETE,Delete,Delete
+KEY_SHIFT,Shift,Shift
+KEY_UP,Up,Hore
+KEY_DOWN,Down,Dole
+KEY_LEFT,Left,Vľavo
+KEY_RIGHT,Right,Vpravo
+KEY_COMMA,Comma,Čiarka
+KEY_PERIOD,Period,Bodka
+KEY_PAGEUP,Page Up,Page Up
+KEY_PAGEDOWN,Page Down,Page Down
+KEY_HOME,Home,Home
+KEY_END,End,End
+KEY_INSERT,Insert,Insert
+KEY_BUTTON,Btn {number},Tl. {number}
+SETTINGS_PAUSE_AWAY,Pause when the window is left or the pad goes,"Zastaviť, keď odídeš z okna alebo odpojíš ovládač"
+SETTINGS_CAMERA_SPEED,Camera speed,Rýchlosť kamery
+SETTINGS_EDGE_SCROLL,The mouse at the edge moves the camera,Myš na okraji posúva kameru
+SETTINGS_VIBRATION,Vibration of the pad,Vibrácie ovládača
+PAUSE_DAY_AGAIN,Start the day again,Začať deň znova
+PAUSE_DAY_AGAIN_TITLE,Start this day again?,Začať tento deň znova?
+PAUSE_DAY_AGAIN_TEXT,"The clock, the money and the machine go back to this morning. What you built since then is gone.","Čas, peniaze aj stroj sa vrátia do dnešného rána. Čo pribudlo potom, zmizne."
+TOAST_NO_MORNING,Nothing was kept of this morning.,Z dnešného rána sa nič nezachovalo.
+MEDAL_IDLE,counts when nine bags of ten catch their plane,"platí, keď lietadlo stihne deväť kufrov z desiatich"
+NEED_EARLY_KNOWN,"Bags from {first}, gate open from {gate}","Kufre od {first}, východ až od {gate}"

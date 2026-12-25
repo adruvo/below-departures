@@ -9,8 +9,10 @@ const SIZE: Vector2 = Vector2(2.3, 0.72)
 const LINE: float = 0.5
 const NAME: float = 0.5
 const LOAD: float = 0.4
+## Share of a plate that letters may take.
+const INSIDE: float = 0.9
 ## The plate turns with the camera and must not cut into the wall behind it.
-const FROM_WALL: float = 0.9
+const FROM_WALL: float = 1.3
 ## A little more than the belt takes is no trouble, the queue is gone in a minute.
 const TOLERANCE: float = 1.1
 
@@ -57,6 +59,7 @@ func move(moment: ViewMoment) -> void:
 	var yaw: float = _camera.global_rotation.y
 	for plate: Plate in _plates:
 		plate.rotation.y = yaw
+		_hide_when_cut(plate)
 
 
 func refresh() -> void:
@@ -68,9 +71,33 @@ func refresh() -> void:
 		var plate: Plate = _plates[hall]
 		if is_new:
 			plate.title.text = Halls.title(_airport, hall).to_upper()
+			Prop.fit(plate.title, NAME, SIZE.x * INSIDE)
 		plate.visible = Floors.of(plate.cell) == _floor
 		var load: Dictionary = loads[hall] if is_night else {}
 		_show_load(plate, hall, load)
+
+
+## Half a name says nothing.
+func _hide_when_cut(plate: Plate) -> void:
+	var view: Rect2 = get_viewport().get_visible_rect().grow(1.0)
+	var side: Vector3 = plate.global_basis.x * SIZE.x * 0.5
+	var is_there: bool = not _camera.is_position_behind(plate.global_position)
+	for edge: Vector3 in [-side, side]:
+		var at: Vector2 = _camera.unproject_position(plate.global_position + edge)
+		is_there = is_there and view.has_point(at)
+	plate.visible = is_there and Floors.of(plate.cell) == _floor
+
+
+## Where the plates are in the picture: no other sign lies on them.
+func boxes() -> Array[Rect2]:
+	var there: Array[Rect2] = []
+	for plate: Plate in _plates:
+		if plate.is_visible_in_tree() and not _camera.is_position_behind(plate.global_position):
+			var side: Vector3 = plate.global_basis * Vector3(SIZE.x, SIZE.y, 0.0) * 0.5
+			var from: Vector2 = _camera.unproject_position(plate.global_position - side)
+			var to: Vector2 = _camera.unproject_position(plate.global_position + side)
+			there.append(Rect2(from, Vector2.ZERO).expand(to))
+	return there
 
 
 func words_of(hall: int) -> String:
@@ -82,6 +109,7 @@ func _show_load(plate: Plate, hall: int, load: Dictionary) -> void:
 	plate.below.visible = not text.is_empty()
 	plate.words.visible = plate.below.visible
 	plate.words.text = text
+	Prop.fit(plate.words, LOAD, SIZE.x * INSIDE)
 	if text.is_empty():
 		return
 	var takes: float = _rate_behind(hall)

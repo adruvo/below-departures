@@ -116,6 +116,7 @@ func _show_load(board: Board, load: Dictionary) -> void:
 	board.below.visible = not text.is_empty()
 	board.words.visible = board.below.visible
 	board.words.text = text
+	Prop.fit(board.words, LOAD, SIZE.x * HallPlateView.INSIDE)
 
 
 ## Land may have been bought.

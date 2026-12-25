@@ -12,6 +12,9 @@ var _rows: VBoxContainer
 var _scroll: ScrollContainer
 var _lines: Dictionary[int, FlightLine] = {}
 var _until_refresh: float = 0.0
+var _digits: GateDigits = GateDigits.new()
+## Flight under the pointer or the focus, -1 for none.
+var _meant: int = -1
 
 
 func set_up(port: Port) -> void:
@@ -56,7 +59,7 @@ func close() -> void:
 	if not visible:
 		return
 	visible = false
-	_port.stage.flight_pointed.emit(-1)
+	_mean(-1)
 
 
 ## The next to leave is the first line. Those that have left are still there, below all others.
@@ -81,7 +84,36 @@ func _shortcut_input(event: InputEvent) -> void:
 		close()
 
 
+## A number with the pointer on a line is a gate. While the board is open none takes a part.
+func _input(event: InputEvent) -> void:
+	var digit: int = GateDigits.digit_of(event)
+	if digit == GateDigits.NONE or not is_visible_in_tree() or UiOverlay.covers(self):
+		return
+	get_viewport().set_input_as_handled()
+	if _meant >= 0:
+		_send(_digits.type(digit, _port.read.gates.count))
+
+
+func _send(gate: int) -> void:
+	if gate < 0 or _meant < 0:
+		return
+	var refusal: StringName = _port.orders.move_flight(_meant, gate)
+	if refusal.is_empty():
+		Audio.play(&"rule")
+	else:
+		Audio.play(&"ui_error")
+		_port.hand.answered.emit(tr(Orders.words(refusal)), true)
+
+
+func _mean(flight: int) -> void:
+	_meant = flight
+	_digits.forget()
+	_port.stage.flight_pointed.emit(flight)
+
+
 func _process(delta: float) -> void:
+	if _digits.is_waiting():
+		_send(_digits.advance(delta))
 	_until_refresh -= delta
 	if not visible or _until_refresh > 0.0:
 		return
@@ -114,8 +146,8 @@ func _add_line(flight: FlightNow) -> void:
 	var line: FlightLine = FlightLine.create(_port.read, flight)
 	line.pressed.connect(_port.stage.flight_wanted.emit.bind(flight.index))
 	for entered: Signal in [line.mouse_entered, line.focus_entered]:
-		entered.connect(_port.stage.flight_pointed.emit.bind(flight.index))
+		entered.connect(_mean.bind(flight.index))
 	for left: Signal in [line.mouse_exited, line.focus_exited]:
-		left.connect(_port.stage.flight_pointed.emit.bind(-1))
+		left.connect(_mean.bind(-1))
 	_rows.add_child(line)
 	_lines[flight.index] = line

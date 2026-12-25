@@ -12,6 +12,8 @@ const RING: int = 6
 var width: float = 1000.0
 ## Where it hangs: 0 at the left or the top, 1 at the other end.
 var align: Vector2 = Vector2(0.5, 0.4)
+## So high is the sheet whatever is on it, as long as there is room. 0: as high as what is on it.
+var sheet: float = 0.0
 
 var board: Clipboard
 var head: VBoxContainer
@@ -32,6 +34,7 @@ func _ready() -> void:
 	board.page.add_child(_scroll)
 	_clear = MarginContainer.new()
 	_clear.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_clear.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scroll.add_child(_clear)
 	body = Ui.column(_clear, Tokens.GAP)
 	foot = Ui.row(board.page, Tokens.GAP)
@@ -78,11 +81,13 @@ func _fit() -> void:
 	var around: float = board.get_combined_minimum_size().y
 	var wanted: float = body.get_combined_minimum_size().y
 	var there: float = maxf(room.y - around, Tokens.ROW * 2.0)
+	if sheet > 0.0:
+		there = minf(there, sheet)
 	# The ring of the focus and a shadow lie outside of a control.
 	_scroll.clip_contents = wanted > there
 	_clear.add_theme_constant_override("margin_left", RING if wanted > there else 0)
 	_clear.add_theme_constant_override("margin_right", BAR_GAP if wanted > there else 0)
-	_scroll.custom_minimum_size.y = minf(wanted, there)
+	_scroll.custom_minimum_size.y = minf(maxf(wanted, sheet), there)
 	board.size = Vector2(_board_width(), 0.0)
 	var most: Vector2 = size - board.size
 	var edge: Vector2 = Vector2(EDGE, EDGE + Clipboard.CLIP).min(most * 0.5).max(
