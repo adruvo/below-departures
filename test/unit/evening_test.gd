@@ -1,0 +1,152 @@
+extends GdUnitTestSuite
+
+## Evenings by a calendar on the table of the player: the card, the letters with a wish and a face,
+## two people for one slot, the count of the day and the verdict of the report.
+
+const CALENDARS: PackedStringArray = ["puddleton", "alpine_halt"]
+const EVENINGS: int = 9
+
+
+func before_test() -> void:
+	Settings.use_path(create_temp_dir("evening").path_join("settings.cfg"))
+	Settings.set_reduced_motion(true)
+
+
+func after_test() -> void:
+	Settings.set_language("en")
+
+
+func after() -> void:
+	Settings.set_reduced_motion(false)
+
+
+## Plays both calendars with the bot, in both languages, and reads all there is to read.
+func test_a_career_never_shows_a_key_instead_of_words() -> void:
+	for place: int in CALENDARS.size():
+		Settings.set_language(["en", "sk"][place])
+		var airport: Airport = Airport.open(CALENDARS[place], 4)
+		var read: AirportReader = AirportReader.new(airport)
+		var titles: Dictionary[String, bool] = {}
+		var wishes: int = 0
+		for evening: int in EVENINGS:
+			var tonight: EveningNow = read.evening.tonight()
+			titles[tonight.title] = true
+			var said: PackedStringArray = [
+				tonight.headline, tonight.title, tonight.story, tonight.rumour
+			]
+			for letter: Letter in read.contracts.offers():
+				said.append_array([letter.title, letter.story, letter.person, letter.says])
+				said.append_array([letter.wish, letter.wish_rule])
+				said.append_array(letter.notes)
+				wishes += int(not letter.wish.is_empty())
+				if not letter.wish.is_empty():
+					assert_object(letter.picture).is_not_null()
+			_play(airport)
+			for wish: WishNow in _verdicts(read):
+				said.append_array([wish.title, wish.rule, wish.count, wish.slip])
+			for words: String in said:
+				assert_bool(words.contains("{")).override_failure_message(words).is_false()
+				var is_key: bool = words.length() > 3 and words == words.to_upper()
+				(
+					assert_bool(is_key and words.contains("_"))
+					. override_failure_message(words)
+					. is_false()
+				)
+		assert_int(titles.size()).is_greater(3)
+		assert_int(wishes).is_greater(1)
+
+
+func test_the_count_of_a_wish_is_there_by_day_only() -> void:
+	var airport: Airport = _evening_with(
+		func(letter: Letter) -> bool: return not letter.wish.is_empty()
+	)
+	var port: Port = Port.new(airport)
+	var board: WishBoard = auto_free(WishBoard.new())
+	add_child(board)
+	board.set_up(port)
+	assert_int(board.lines().size()).is_equal(0)
+	BotPlayer.prepare(airport)
+	assert_str(airport.order({"do": "open_day"})).is_empty()
+	airport.run(Airport.TICKS_PER_SECOND)
+	port.read.look_at_all()
+	assert_int(board.lines().size()).is_greater(0)
+
+
+func test_one_of_two_people_gets_the_slot() -> void:
+	var is_choice: Callable = func(letter: Letter) -> bool: return not letter.person_id.is_empty()
+	var airport: Airport = _evening_with(is_choice)
+	var page: ContractPage = await _open(airport)
+	var letters: Array[ContractLetter] = []
+	for sheet: ContractLetter in page.sheets:
+		if not sheet.letter.person_id.is_empty():
+			letters.append(sheet)
+	assert_int(letters.size()).is_equal(2)
+	assert_str(letters[0].letter.wish).is_not_equal(letters[1].letter.wish)
+	letters[1].sign_button().pressed.emit()
+	assert_bool(letters[1].is_answered and letters[0].is_answered).is_true()
+	assert_array(Fields.list(airport.sim.evening(), "left")).is_not_null()
+	var signed: Array[Letter] = AirportReader.new(airport).contracts.signed()
+	var is_there: Callable = func(letter: Letter) -> bool: return letter.id == letters[1].letter.id
+	assert_bool(signed.any(is_there)).is_true()
+
+
+func test_a_verdict_leads_to_the_place() -> void:
+	var wish: WishNow = WishNow.new()
+	wish.title = "In one go"
+	wish.state = WishNow.State.BROKEN
+	wish.cell = Vector2i(3, 4)
+	var verdict: WishVerdict = auto_free(WishVerdict.create(wish))
+	assert_object(verdict.show_button()).is_not_null()
+	wish.state = WishNow.State.KEPT
+	assert_str((auto_free(WishVerdict.create(wish)) as WishVerdict).words()).is_equal("WISH_KEPT")
+
+
+func test_everybody_who_signs_has_a_name() -> void:
+	var airport: Airport = Airport.open("puddleton", 1)
+	assert_str(PeopleText.title("maud_finch")).is_not_empty()
+	assert_object(PeopleText.picture(airport, "puddle_hopper")).is_not_null()
+	assert_str(PeopleText.title("nobody")).is_empty()
+
+
+func test_ground_is_taped_off_for_one_day() -> void:
+	var airport: Airport = Airport.open("alpine_halt", 1)
+	var floor_view: EveningFloorView = auto_free(EveningFloorView.new())
+	add_child(floor_view)
+	floor_view.set_up(ViewStage.of(airport))
+	assert_int(EveningFloorView.glass(airport).size()).is_equal(8)
+	assert_int(EveningFloorView.tape(airport).size()).is_equal(0)
+
+
+## The first evening of a career on which one of the letters is like that.
+func _evening_with(is_wanted: Callable) -> Airport:
+	var airport: Airport = Airport.open("puddleton", 4)
+	var read: AirportReader = AirportReader.new(airport)
+	for evening: int in EVENINGS:
+		if read.contracts.offers().any(is_wanted):
+			return airport
+		_play(airport)
+	fail("no such evening")
+	return airport
+
+
+func _play(airport: Airport) -> void:
+	BotPlayer.prepare(airport)
+	assert_str(airport.order({"do": "open_day"})).is_empty()
+	while airport.is_day():
+		airport.run(400)
+
+
+func _verdicts(read: AirportReader) -> Array[WishNow]:
+	var found: Array[WishNow] = []
+	for contract: ContractDay in read.reports.last_day().contracts:
+		if contract.wish != null:
+			found.append(contract.wish)
+	return found
+
+
+func _open(airport: Airport) -> ContractPage:
+	var page: ContractPage = ContractPage.create(Port.new(airport))
+	add_child(auto_free(page))
+	while not page.is_shown:
+		await get_tree().process_frame
+	return page

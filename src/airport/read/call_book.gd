@@ -5,6 +5,23 @@ extends RefCounted
 ## The words are CALL_ID for what is said and CALL_ID_ANSWER for each answer. A step of a story has
 ## the name of the story and its own in its ID.
 
+## By the first of these parts that stands in the hall.
+const REMARKS: Dictionary[String, String] = {
+	"sorter_track": "REMARK_RING",
+	"store": "REMARK_STORE",
+	"splitter": "REMARK_SPLITTER",
+	"fast_belt": "REMARK_FAST",
+}
+
+## Who speaks in which story.
+const FACES: Dictionary[String, String] = {
+	"quill": "albert_quill",
+	"violin": "tobias",
+	"class": "miss_okoro",
+	"harold": "harold",
+	"grey": "ms_grey",
+}
+
 ## Null while nobody asks anything.
 var now: CallNow
 
@@ -46,7 +63,9 @@ func _call(incident: Dictionary) -> CallNow:
 	var call: CallNow = CallNow.new()
 	call.id = str(incident["id"])
 	var key: String = "CALL_" + call.id.to_upper()
-	call.words = _tr(key)
+	call.words = _tr(key).format({"remark": _tr(_remark())})
+	var story: String = call.id.get_slice("_", 0)
+	call.face = PeopleText.face(FACES[story]) if FACES.has(story) else null
 	if incident.has("until"):
 		call.until = Fields.number(incident, "until") / Airport.TICKS_PER_SECOND
 		call.patience = maxf(call.until - _airport.now(), 1.0)
@@ -59,6 +78,17 @@ func _call(incident: Dictionary) -> CallNow:
 				answer.price -= Fields.whole(effect, "amount")
 		call.answers.append(answer)
 	return call
+
+
+## Somebody who knows cellars says something true about this one.
+func _remark() -> String:
+	var kinds: Dictionary[String, bool] = {}
+	for part: Dictionary in _airport.sim.parts_in(Rect2i(Vector2i.ZERO, _airport.size)):
+		kinds[str(part["kind"])] = true
+	for kind: String in REMARKS:
+		if kinds.has(kind):
+			return REMARKS[kind]
+	return "REMARK_PLAIN"
 
 
 static func _tr(key: String) -> String:

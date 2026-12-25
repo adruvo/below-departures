@@ -1161,7 +1161,7 @@ EVENING_FLAMINGO_TEXT,Everybody flies tomorrow. Somebody's flamingo will inflate
 EVENING_WET_PAINT,Wet paint,Čerstvo natreté
 EVENING_WET_PAINT_TEXT,"Two strips of floor were painted tonight. Until tomorrow night nothing new goes up there, and what stands there stands still.","Dva pruhy podlahy dnes natreli. Do zajtra večera tam nič nové nepostavíš a čo tam stojí, to stojí."
 EVENING_TWINS,The twins' convention,Zjazd dvojčiat
-EVENING_TWINS_TEXT,"Sixty pairs of twins, one hall, two planes. They have done everything together so far.","Šesťdesiat párov dvojčiat, jedna hala, dve lietadlá. Doteraz robili všetko spolu."
+EVENING_TWINS_TEXT,"Thirty pairs of twins, one hall, two planes. They have done everything together so far.","Tridsať párov dvojčiat, jedna hala, dve lietadlá. Doteraz robili všetko spolu."
 EVENING_NOBODY_FLIES_UNSEEN,Nobody flies unseen,Nikto neletí bez kontroly
 EVENING_NOBODY_FLIES_UNSEEN_TEXT,"Every bag goes through a scanner here. Those it does not like need a second look, and then the way back to the others.","Tu ide každý kufor cez skener. Tie, čo sa mu nepozdávajú, potrebujú druhú kontrolu a potom cestu späť k ostatným."
 EVENING_FORTY_DOGS,Forty dogs need a nap,Štyridsať psov si chce zdriemnuť
@@ -1308,3 +1308,90 @@ PROBLEM_REPORT,Report a problem,Nahlásiť problém
 PROBLEM_READY,Everything is in this folder. The game has sent nothing.,Všetko je v tomto priečinku. Hra nič neodoslala.
 PROBLEM_FAILED,The folder could not be written,Priečinok sa nepodarilo zapísať
 MENU_STOPPED,Stopped,Spadla
+TOOL_SHELF,Lost and found,Straty a nálezy
+ACTION_SHOW_SHELF,Lost and found,Straty a nálezy
+SHELF_TITLE,Lost and found,Straty a nálezy
+SHELF_TEXT,"What nobody has asked for yet, and what somebody has heard of.",Čo si ešte nikto nevypýtal a o čom už niekto počul.
+SHELF_CLOSE,Back downstairs,Späť dole
+SHELF_GIVE_BACK,Give it back,Vrátiť majiteľovi
+RULE_MARKED,the one with the ribbon,kus so stužkou
+EVENING_RUMOUR,"Tobias, lost and found: {words}",Tobias zo strát a nálezov: {words}
+REPORT_FOUND,New on the shelf: {thing},Nové na polici: {thing}
+KEEPSAKE_SANDWICH,"A sandwich, one of twelve","Chlebík, jeden z dvanástich"
+KEEPSAKE_SANDWICH_LABEL,Still good. Nobody will test this.,Ešte dobrý. Nikto to nebude skúšať.
+KEEPSAKE_SANDWICH_HINT,The class packed twelve sandwiches and ate eleven. On a day without one lost bag I have time to look.,Trieda si zabalila dvanásť chlebíkov a zjedla jedenásť. V deň bez jediného strateného kufra mám čas hľadať.
+KEEPSAKE_LEFT_SHOE,"A left shoe, size 47","Ľavá topánka, číslo 47"
+KEEPSAKE_LEFT_SHOE_LABEL,The right one has never been reported.,Pravú nikto nikdy nenahlásil.
+KEEPSAKE_LEFT_SHOE_HINT,Something lies behind the first pillar. I have put a chalk cross there. A belt would bring it out.,Za prvým stĺpom niečo leží. Dal som tam krížik kriedou. Pás by to vyniesol.
+KEEPSAKE_LEFT_SHOE_OWNER,"Its owner had kept the right one, just in case.",Majiteľ si pravú pre istotu nechal.
+KEEPSAKE_SECOND_TROPHY,A trophy for second place,Pohár za druhé miesto
+KEEPSAKE_SECOND_TROPHY_LABEL,Engraved in advance.,Vyryté vopred.
+KEEPSAKE_SECOND_TROPHY_HINT,"The swim club is looking for a trophy. When their contract is on target, they will tell us which one.","Plavecký klub hľadá pohár. Keď splníme ich zmluvu, povedia nám ktorý."
+KEEPSAKE_SECOND_TROPHY_OWNER,The swim club has it back. It came second again.,Plavecký klub ho má späť. Skončil zase druhý.
+KEEPSAKE_SANTA_LETTER,"A letter to Santa, returned","List Ježiškovi, vrátený"
+KEEPSAKE_SANTA_LETTER_LABEL,Address unknown. We know it. Try hall 2 in Aurora.,Adresát neznámy. My ho poznáme. Skúste halu 2 v Aurore.
+KEEPSAKE_SANTA_LETTER_HINT,"One letter in the evening mail has no address. If none of the others gets lost, it is the one that is left.","Jeden list vo večernej pošte nemá adresu. Ak sa žiadny iný nestratí, zostane práve on."
+KEEPSAKE_SANTA_LETTER_OWNER,"Delivered. Nobody signed for it, but the reindeer looked up.","Doručené. Nikto nepodpísal, ale soby zdvihli hlavu."
+KEEPSAKE_PAGE_ONE,"Page one, K. Brandt","Strana jedna, K. Brandt"
+KEEPSAKE_PAGE_ONE_LABEL,"""Start with the last gate. Everybody starts with the first.""",„Začni posledným východom. Každý začína prvým.“
+KEEPSAKE_PAGE_ONE_HINT,Beside the second pillar the painted lane is worn away. I have put a chalk cross there. Whoever lays a belt sees why.,"Vedľa druhého stĺpa je zodratý maľovaný pruh. Dal som tam krížik kriedou. Kto tam položí pás, uvidí prečo."
+KEEPSAKE_FLAMINGO_TIRED,"An inflatable flamingo, tired","Nafukovací plameniak, unavený"
+KEEPSAKE_FLAMINGO_TIRED_LABEL,It has given all it had.,Dal do toho všetko.
+KEEPSAKE_FLAMINGO_TIRED_HINT,After the great day I will ask whose flamingo that was.,"Po veľkom dni sa spýtam, čí bol ten plameniak."
+KEEPSAKE_JAR_OF_SNOW,A jar of snow,Pohár snehu
+KEEPSAKE_JAR_OF_SNOW_LABEL,"Water, by now.",Už len voda.
+KEEPSAKE_JAR_OF_SNOW_HINT,Somebody has checked in a jar of snow. On a day without one lost bag it gets here cold.,Niekto podal pohár snehu. V deň bez jediného strateného kufra príde ešte studený.
+KEEPSAKE_SINGLE_SKI,"A ski, single","Lyža, jedna"
+KEEPSAKE_SINGLE_SKI_LABEL,Its owner came down another way.,Majiteľ prišiel dole inak.
+KEEPSAKE_SINGLE_SKI_HINT,"The ski school has counted 99 skis. When their contract is on target, we look for the other one.","Lyžiarska škola narátala 99 lyží. Keď splníme jej zmluvu, pohľadáme tú stú."
+KEEPSAKE_SINGLE_SKI_OWNER,Its owner came for it on one leg.,Majiteľ si po ňu prišiel po jednej nohe.
+KEEPSAKE_COW_BELL,A cow bell with a note,Kravský zvonec s lístkom
+KEEPSAKE_COW_BELL_LABEL,"""In case of cow.""",„V prípade kravy.“
+KEEPSAKE_COW_BELL_HINT,"One of the bags rings. If the second look opens ten on one day, it will be among them.","Jeden kufor zvoní. Ak druhá kontrola otvorí za deň desať kusov, bude medzi nimi."
+KEEPSAKE_SLOPE_MAP,"A map of the slope, wrong way up","Mapa svahu, hore nohami"
+KEEPSAKE_SLOPE_MAP_LABEL,Explains a great deal.,Veľa vysvetľuje.
+KEEPSAKE_SLOPE_MAP_HINT,"A corner of paper looks out from under Ms Grey's tape. If nothing of ours stands there, I can pull it out.","Spod pásky pani Greyovej trčí roh papiera. Ak tam nebude stáť nič naše, vytiahnem ho."
+KEEPSAKE_FORTY_MITTENS,"Forty identical mittens, all left","Štyridsať rovnakých palčiakov, všetky ľavé"
+KEEPSAKE_FORTY_MITTENS_LABEL,The dogs were not surprised.,Psy neboli prekvapené.
+KEEPSAKE_FORTY_MITTENS_HINT,"The dogs guard a sack. When they have had their nap, they will let me look.","Psy strážia vrece. Keď si zdriemnu, nechajú ma nazrieť."
+KEEPSAKE_PAGE_TWO,"Page two, K. Brandt","Strana dva, K. Brandt"
+KEEPSAKE_PAGE_TWO_LABEL,"""Animals and scanners: ask the animals first.""",„Zvieratá a skenery: najprv sa spýtaj zvierat.“
+KEEPSAKE_PAGE_TWO_HINT,Paper rustles behind the warm grate on the right. I have put a chalk cross there. A belt would shake it loose.,Za teplým roštom vpravo šuští papier. Dal som tam krížik kriedou. Pás by ho vytriasol.
+TROUBLE_QUILL_FIRST,A brown trolley with a ribbon comes last of all bags of {flight},Hnedý kufor so stužkou príde ako posledný z letu {flight}
+TROUBLE_QUILL_FIRST_ANSWER,Mr Quill always checks in last. His trolley flies like every other bag.,Pán Quill podáva vždy posledný. Jeho kufor letí ako každý iný.
+TROUBLE_QUILL_AGAIN,Mr Quill again: his brown trolley comes last of all bags of {flight},Zase pán Quill: jeho hnedý kufor príde ako posledný z letu {flight}
+TROUBLE_QUILL_AGAIN_ANSWER,It has a scan and little time before it. A clear way to the gate helps.,Čaká ho kontrola a má málo času. Pomôže voľná cesta k východu.
+TROUBLE_HAROLD_STAYS,Crate 11 of {flight} has a ribbon. The goose in it does not want to fly,Prepravka 11 z letu {flight} má stužku. Hus v nej nechce letieť
+TROUBLE_HAROLD_STAYS_ANSWER,"A diverter can pick the one with the ribbon and lead it to lost and found. Without one, Harold flies.",Výhybka vie vybrať kus so stužkou a poslať ho do strát a nálezov. Bez nej Harold letí.
+RIBBON_QUILL_FIRST_HOME,The brown trolley left with its plane. Mr Quill had counted your belts.,Hnedý kufor odletel načas. Pán Quill si zatiaľ spočítal tvoje pásy.
+RIBBON_QUILL_FIRST_KEPT,The brown trolley waits in lost and found. Mr Quill says that it is used to waiting.,"Hnedý kufor čaká v stratách a nálezoch. Pán Quill vraví, že čakať vie."
+RIBBON_QUILL_FIRST_MISSED,The brown trolley missed its plane. Mr Quill took the next one with it.,Hnedý kufor nestihol lietadlo. Pán Quill odletel s ním ďalším.
+RIBBON_QUILL_AGAIN_HOME,The brown trolley is on its way. Mr Quill asked who had planned the way through security.,"Hnedý kufor je na ceste. Pán Quill sa pýtal, kto vymyslel tú cestu cez kontrolu."
+RIBBON_QUILL_AGAIN_KEPT,The brown trolley waits in lost and found. Mr Quill has gone for a walk in the snow.,Hnedý kufor čaká v stratách a nálezoch. Pán Quill sa šiel prejsť do snehu.
+RIBBON_QUILL_AGAIN_MISSED,The brown trolley missed its plane. Mr Quill looked at the snow for an hour and did not mind.,Hnedý kufor nestihol lietadlo. Pán Quill sa hodinu díval na sneh a neprekážalo mu to.
+RIBBON_HAROLD_STAYS_HOME,Harold was put on the plane. He got off again before the door closed.,"Harolda naložili. Kým zavreli dvere, zase vystúpil."
+RIBBON_HAROLD_STAYS_KEPT,Harold lives in lost and found now. He has chosen the box beside the heater.,Harold teraz býva v stratách a nálezoch. Vybral si krabicu pri radiátore.
+RIBBON_HAROLD_STAYS_MISSED,Harold missed his plane. He walked upstairs by himself.,Harold nestihol lietadlo. Hore odišiel po vlastných.
+CALL_QUILL_POSTCARD,"A postcard from Mr Quill: ""My trolley was there before me. {remark}""",Pohľadnica od pána Quilla: „Môj kufor tam bol skôr než ja. {remark}“
+CALL_QUILL_POSTCARD_KEEP,Pin it to the wall,Pripnúť na stenu
+CALL_QUILL_POSTCARD_LATE,"A postcard from Mr Quill: ""My trolley came a day later. I had time for a walk. {remark}""",Pohľadnica od pána Quilla: „Môj kufor prišiel o deň neskôr. Mal som čas na prechádzku. {remark}“
+CALL_QUILL_POSTCARD_LATE_KEEP,Pin it to the wall,Pripnúť na stenu
+REMARK_RING,You let the bags go round until it is their turn. Somebody did that here before you.,"Necháš kufre krúžiť, kým na ne príde rad. Niekto to tu už robil pred tebou."
+REMARK_STORE,You gave the early ones a place to sit. Few people think of that.,Skorým si dal miesto na sedenie. Na to myslí málokto.
+REMARK_SPLITTER,Two belts where one would nearly do. That is how one sleeps at night.,"Dva pásy tam, kde by takmer stačil jeden. Tak sa v noci dobre spí."
+REMARK_FAST,The fast belt stands where it is needed and nowhere else.,"Rýchly pás je tam, kde ho treba, a nikde inde."
+REMARK_PLAIN,"Plain belts and a few arms, and nothing one could leave out.","Obyčajné pásy, pár ramien a nič, čo by sa dalo vynechať."
+CALL_VIOLIN_LEFT,"The brass band has gone home. One instrument case is still here, and there is a violin in it. Brass bands have no violins.",Dychovka odišla domov. Jeden kufrík na nástroj tu zostal a sú v ňom husle. Dychovky husle nemajú.
+CALL_VIOLIN_LEFT_SHELF,It goes to lost and found,Pôjde do strát a nálezov
+CALL_VIOLIN_LEFT_BAND,Ask the band,Spýtať sa dychovky
+CALL_VIOLIN_ANSWER,"The band has counted twice. Nobody misses a violin, and nobody heard one.",Dychovka rátala dvakrát. Husle nikomu nechýbajú a nikto ich nepočul.
+CALL_VIOLIN_ANSWER_KEEP,Then it stays on the shelf,Tak ostane na polici
+CALL_CLASS_CARD,"A card from Miss Okoro's class with twenty-eight signatures: ""We saw all the bags. Ours were the best.""","Pohľadnica od triedy slečny Okoro, dvadsaťosem podpisov: „Videli sme všetky kufre. Naše boli najlepšie.“"
+CALL_CLASS_CARD_HANG,Hang it up,Zavesiť
+CALL_CLASS_CARD_BLIND,"A card from Miss Okoro's class with twenty-eight signatures: ""We looked through the window for an hour. It is a very good floor.""","Pohľadnica od triedy slečny Okoro, dvadsaťosem podpisov: „Hodinu sme sa pozerali cez okno. Je to veľmi dobrá podlaha.“"
+CALL_CLASS_CARD_BLIND_HANG,Hang it up,Zavesiť
+CALL_HAROLD_WORKS,"Harold has come along from Puddleton. He sits on the counter, and people are polite to him. What is his job?",Harold prišiel z Puddletonu s tebou. Sedí na pulte a ľudia sú k nemu slušní. Čo bude robiť?
+CALL_HAROLD_WORKS_STAMPS,He guards the stamps: one more,Stráži pečiatky: o jednu viac
+CALL_HAROLD_WORKS_TILL,He guards the till,Stráži pokladňu
+CALL_GREY_KEPT,"Ms Grey's report has arrived. One line: ""Floor inspected. It is a floor."" On the back, by hand: ""Good work.""",Prišla správa pani Greyovej. Jeden riadok: „Podlaha skontrolovaná. Je to podlaha.“ Zozadu rukou: „Dobrá práca.“
+CALL_GREY_KEPT_SIGN,File it,Založiť

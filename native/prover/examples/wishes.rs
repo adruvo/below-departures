@@ -6,14 +6,16 @@
 //! cargo run --release -p prover --example wishes -- machines [EVENING|AIRPORT] [draw]
 //! cargo run --release -p prover --example wishes -- keep [EVENING|AIRPORT]
 //! cargo run --release -p prover --example wishes -- seconds=20,25,30 A4
+//! cargo run --release -p prover --example wishes -- fair [EVENING|AIRPORT]
 //! ```
-//! The third writes the machines down for `tests/wishes`, the last one tries other numbers for a wish.
+//! The last one looks for a machine beside every company a calendar deals, and adds what it finds. The third writes the machines down for `tests/wishes`, the fourth tries other numbers for a wish.
 
 use std::collections::BTreeMap;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
 use miniz_oxide::deflate::compress_to_vec;
+use miniz_oxide::inflate::decompress_to_vec;
 use prover::picture;
 use prover::wished::{Case, Company, Kept, Trial};
 use serde_json::Value;
@@ -21,6 +23,8 @@ use sim::content::Content;
 
 const THREADS: usize = 4;
 const SEEDS: u64 = 6;
+/// For a company beside which the first machines failed.
+const MANY_SEEDS: u64 = 30;
 const ENOUGH: usize = 2;
 const FEW: usize = 2;
 
@@ -42,6 +46,7 @@ fn main() {
                         Some((key, values)) => {
                             values.split(',').for_each(|value| other_number(&case, key, value));
                         }
+                        None if mode == "fair" => fair(&case),
                         None if mode == "machines" || mode == "keep" => {
                             machines(&case, draws, mode == "keep");
                         }
@@ -112,12 +117,50 @@ fn machines(case: &Case, draws: bool, keeps: bool) {
     }
     println!("{} {} machines", title(case), names.len());
     if keeps && !kept.is_empty() {
-        let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/wishes/machines");
-        let text = serde_json::to_vec(&kept).expect("machines are plain data");
-        let written =
-            std::fs::write(folder.join(format!("{}.bin", case.name())), compress_to_vec(&text, 9));
-        written.expect("the folder of the machines is there");
+        write(case, &kept);
     }
+}
+
+fn fair(case: &Case) {
+    let mut kept = known(case);
+    let here = || content(&case.airport);
+    let companies = case.companies(&here());
+    println!("{} {} companies, {} machines", title(case), companies.len(), kept.len());
+    for before in companies {
+        let does_it = |machine: &Kept| {
+            let trial = machine.beside(&before).play(case, here());
+            trial.is_ok_and(|trial| trial.met && trial.is_kept())
+        };
+        if kept.iter().any(does_it) {
+            continue;
+        }
+        let dealt = Case { before: before.clone(), ..case.clone() };
+        let found = (1..=MANY_SEEDS).find_map(|seed| {
+            let evening = dealt.evening(here(), Company::All, seed).ok()?;
+            let found = evening.machines(ENOUGH).into_iter().find(|found| found.trial.met)?;
+            Some(Kept::of(&found, &evening.world.content, Company::All, seed).beside(&before))
+        });
+        let name = found.as_ref().map_or("NOBODY", |found| found.name.as_str());
+        println!("{} {name}: {before:?}", title(case));
+        kept.extend(found);
+    }
+    write(case, &kept);
+}
+
+fn path(case: &Case) -> PathBuf {
+    let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/wishes/machines");
+    folder.join(format!("{}.bin", case.name()))
+}
+
+fn known(case: &Case) -> Vec<Kept> {
+    let Ok(bytes) = std::fs::read(path(case)) else { return Vec::new() };
+    let text = decompress_to_vec(&bytes).expect("a packed file");
+    serde_json::from_slice(&text).expect("machines")
+}
+
+fn write(case: &Case, kept: &[Kept]) {
+    let text = serde_json::to_vec(kept).expect("machines are plain data");
+    std::fs::write(path(case), compress_to_vec(&text, 9)).expect("the folder is there");
 }
 
 fn other_number(case: &Case, key: &str, value: &str) {

@@ -32,7 +32,6 @@ var hint: HintCard = HintCard.new()
 ## Somebody waits for an answer.
 var call: CallCard = CallCard.new()
 var legend: OverlayLegend = OverlayLegend.new()
-## What the airlines of today wish, and how far it is.
 var wishes: WishBoard = WishBoard.new()
 
 var _port: Port
@@ -79,10 +78,8 @@ func set_up(port: Port) -> void:
 	# The first look says whether it is day.
 	rail.visible = false
 	plan.visible = false
-	add_child(tip)
-	add_child(cursor)
-	add_child(plan.carry)
-	add_child(wheel)
+	for piece: Control in [tip, cursor, plan.carry, wheel]:
+		add_child(piece)
 	_set_up_pieces()
 	plan.changed_size.connect(_make_stale)
 	part.set_up(_port)

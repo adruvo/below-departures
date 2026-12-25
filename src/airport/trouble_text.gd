@@ -52,6 +52,8 @@ static func _words(airport: Airport, effect: Dictionary) -> Dictionary:
 				"bags": Fields.whole(effect, "bags"),
 				"time": _time(airport, effect, "at"),
 			}
+		"bring":
+			return {"flight": _flight(airport, effect)}
 		"money":
 			return {"money": absi(Fields.whole(effect, "amount"))}
 		"stamps":

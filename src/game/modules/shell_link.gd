@@ -200,6 +200,8 @@ func _on_page_wanted(page: StringName) -> void:
 			game.night.open_contracts()
 		&"works":
 			game.pages.open_works()
+		&"shelf":
+			game.pages.open_shelf()
 		&"blueprints":
 			_shell.blueprints.toggle()
 		&"gate_plan":
@@ -225,6 +227,8 @@ func _take_tool(id: String) -> void:
 			game.night.open_contracts()
 		"works":
 			game.pages.open_works()
+		"shelf":
+			game.pages.open_shelf()
 
 
 func _on_tool_wanted(wanted: StringName) -> void:

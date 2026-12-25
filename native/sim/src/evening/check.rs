@@ -205,11 +205,17 @@ impl Calendar {
         content
     }
 
-    /// Bags on the day after each evening, when everybody who has flown was satisfied. `content` is that of
-    /// [`Calendar::content`].
+    /// Bags on the day after each evening. `content` is that of [`Calendar::content`].
     pub fn loads(&self, hand: &[Dealt], content: &Content) -> Vec<u32> {
+        let days = self.companies(hand, content).into_iter();
+        let bags = |day: Vec<&str>| day.into_iter().map(|id| bags_of(content, id)).sum::<u32>();
+        days.zip(hand).map(|(day, dealt)| dealt.card.guest_bags() + bags(day)).collect()
+    }
+
+    /// Who flies on the day after each evening, when everybody who has flown was satisfied.
+    pub fn companies<'a>(&self, hand: &[Dealt<'a>], content: &Content) -> Vec<Vec<&'a str>> {
         let mut flying: Vec<Flying> = Vec::new();
-        let mut loads = Vec::new();
+        let mut days = Vec::new();
         for (place, dealt) in hand.iter().enumerate() {
             let new: Vec<Flying> = dealt
                 .letter
@@ -217,13 +223,12 @@ impl Calendar {
                 .iter()
                 .map(|id| Flying { contract: id, bags: bags_of(content, id), fulfilled: true })
                 .collect();
-            let guests = dealt.card.guest_bags();
-            let night = self.night(place, &flying, guests, &new);
+            let night = self.night(place, &flying, dealt.card.guest_bags(), &new);
             flying.retain(|one| !night.leaving.contains(&one.contract));
             flying.extend(new);
-            loads.push(guests + flying.iter().map(|one| one.bags).sum::<u32>());
+            days.push(flying.iter().map(|one| one.contract).collect());
         }
-        loads
+        days
     }
 }
 

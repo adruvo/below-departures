@@ -39,7 +39,8 @@ static func create(port: Port, part: PartNow, width: float, is_short: bool) -> R
 	sheet._width = width
 	sheet.rule = part.rule
 	if part.rule.by != SortRule.NONE:
-		sheet.question = part.rule.by
+		var is_marked: bool = part.rule.by == SortRule.MARKED
+		sheet.question = SortRule.KIND if is_marked else part.rule.by
 	sheet._build()
 	return sheet
 

@@ -19,6 +19,7 @@ use crate::machine::Idea;
 
 mod block;
 mod case;
+mod company;
 mod cookbook;
 mod floor;
 mod ground;

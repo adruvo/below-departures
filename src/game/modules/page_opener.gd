@@ -19,6 +19,15 @@ func open_works() -> void:
 	game.desk.open(works)
 
 
+## What lies in the lost and found.
+func open_shelf() -> void:
+	if not game.port.read.shelf.is_there():
+		return
+	var page: ShelfPage = ShelfPage.create(game.port)
+	page.done.connect(game.keeper.store)
+	game.desk.open(page)
+
+
 func open_pause() -> void:
 	if get_tree().paused:
 		return

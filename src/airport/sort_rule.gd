@@ -10,6 +10,8 @@ const KIND: StringName = &"kind"
 const AIRLINE: StringName = &"airline"
 const CLASS: StringName = &"class"
 const TIME: StringName = &"time_left"
+## The bag with the ribbon. There is nothing to choose.
+const MARKED: StringName = &"marked"
 
 ## Where the simulation keeps the answer to each question.
 const FIELDS: Dictionary[StringName, String] = {
@@ -42,6 +44,8 @@ static func read(fields: Dictionary) -> SortRule:
 			rule.numbers.append(number)
 	elif rule.by == TIME:
 		rule.numbers = [Fields.whole(fields, FIELDS[TIME])]
+	elif rule.by == MARKED:
+		rule.numbers = [0]
 	elif rule.by != NONE:
 		rule.name = str(fields[FIELDS[rule.by]])
 	return rule
@@ -54,7 +58,7 @@ func to_fields() -> Dictionary:
 		fields[FIELDS[by]] = Array(numbers)
 	elif by == TIME:
 		fields[FIELDS[TIME]] = numbers[0]
-	elif by != NONE:
+	elif FIELDS.has(by):
 		fields[FIELDS[by]] = name
 	return fields
 
@@ -76,7 +80,7 @@ func with(option: RuleOption) -> SortRule:
 	next.except = except
 	if not option.name.is_empty():
 		next.name = option.name
-	elif option.by == TIME:
+	elif option.by == TIME or option.by == MARKED:
 		next.numbers = [option.number]
 	else:
 		if by == option.by:

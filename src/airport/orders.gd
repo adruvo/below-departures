@@ -78,6 +78,11 @@ func hear_news() -> StringName:
 	return _give({"do": "hear_news"})
 
 
+## Somebody gets back what lay on the shelf.
+func give_back(keepsake: String) -> StringName:
+	return _give({"do": "give_back", "keepsake": keepsake})
+
+
 func can_hear_news() -> StringName:
 	return _ask({"do": "hear_news"})
 

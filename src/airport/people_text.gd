@@ -18,5 +18,10 @@ static func says(id: String) -> String:
 ## Null without a face.
 static func picture(airport: Airport, id: String) -> Texture2D:
 	var airline: Dictionary = airport.airlines.get(id, {})
-	var path: String = PICTURES % str(airline.get("person", id))
+	return face(str(airline.get("person", id)))
+
+
+## The same by the name of the person.
+static func face(person: String) -> Texture2D:
+	var path: String = PICTURES % person
 	return load(path) if ResourceLoader.exists(path) else null

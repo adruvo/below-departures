@@ -2,6 +2,10 @@ class_name DayReport
 extends RefCounted
 ## The last day in words and numbers, as far as anybody can show it.
 
+## What became of a bag with a ribbon, in a sentence each.
+var stories: PackedStringArray = PackedStringArray()
+## Things that lie on the shelf since today.
+var finds: Array[KeepsakeNow] = []
 var day: int = 0
 var planned: int = 0
 var delivered: int = 0

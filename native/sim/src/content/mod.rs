@@ -2,6 +2,7 @@
 //! flights and contracts. The files speak of names, everything in here of numbers, see [`Names`].
 
 mod check;
+mod guests;
 pub mod index;
 mod names;
 mod stories;
@@ -336,21 +337,9 @@ impl Content {
             return Err(problems.join("\n"));
         }
         if content.airport.evenings {
-            let text = text(&format!("evenings/{airport_id}.json"));
-            content.take_calendar(text.as_ref())?;
+            content.take_calendar(text(&format!("evenings/{airport_id}.json")).as_ref())?;
         }
         Ok(content)
-    }
-
-    /// Guests have their numbers from the first day on, so that no other flight ever changes its own.
-    fn take_calendar(&mut self, text: &str) -> Result<(), String> {
-        let calendar = Calendar::read(text, self)?;
-        let cards = calendar.evenings.iter().chain(&calendar.reserve);
-        self.airport.flights.extend(cards.flat_map(|card| card.guests.iter().cloned()));
-        let both = [self.revision.to_le_bytes(), checksum(text.as_bytes()).to_le_bytes()];
-        self.revision = checksum(&both.concat());
-        self.calendar = Some(Arc::new(calendar));
-        Ok(())
     }
 
     pub fn part(&self, kind: PartKind) -> &PartInfo {

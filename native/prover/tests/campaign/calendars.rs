@@ -4,9 +4,10 @@
 use std::sync::Arc;
 use std::thread;
 
-use prover::bot::Mind;
+use prover::bot::{self, Mind};
 use prover::calendar::{self, Career};
 use sim::evening::Calendar;
+use sim::world::World;
 
 use crate::content;
 
@@ -56,4 +57,38 @@ fn puddleton_can_be_won() {
 #[test]
 fn alpine_halt_can_be_won() {
     is_won("alpine_halt");
+}
+
+/// Somebody signs everything and builds nothing, or says no to everybody, for so many days.
+const LOST_DAYS: usize = 6;
+/// Then somebody who can do it takes over.
+const LONG: usize = 26;
+
+/// No mistake is the end of a career: whoever left asks again, whoever got a no asks again, and there is money for
+/// a new start.
+#[test]
+fn nobody_gets_stuck_after_a_bad_week() {
+    let start = |airport: &str, signs: bool| {
+        let mut world = World::career(content(airport), 2);
+        for _ in 0..LOST_DAYS {
+            if signs {
+                calendar::sign_all(&mut world, 0);
+            }
+            bot::run_day(&mut world);
+        }
+        let career = calendar::play_from(world, 0, Mind::Open, LONG);
+        let days = career.days.len();
+        println!("{airport}, signs {signs}: won {} after {days} more days", career.is_won);
+        career
+            .is_won
+            .then_some(())
+            .ok_or(format!("{airport}, signs {signs}: {:?}", career.fulfilled))
+    };
+    let ways =
+        [("puddleton", true), ("puddleton", false), ("alpine_halt", true), ("alpine_halt", false)];
+    let stuck: Vec<String> = thread::scope(|scope| {
+        let ways = ways.map(|(airport, signs)| scope.spawn(move || start(airport, signs)));
+        ways.into_iter().filter_map(|way| way.join().expect("the bot plays on").err()).collect()
+    });
+    assert!(stuck.is_empty(), "{stuck:?}");
 }

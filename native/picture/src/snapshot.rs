@@ -13,7 +13,10 @@ use sim::ring::{Ring, TRAY_TICKS};
 use sim::units::{TICKS_PER_SECOND, TILE};
 use sim::world::World;
 
+pub use ribbon::Ribbon;
+
 mod inside;
+mod ribbon;
 
 /// Bags stand this high on a tray.
 const TRAY_HEIGHT: f32 = 0.1;
@@ -78,6 +81,8 @@ pub struct Snapshot {
     /// Per bag kind.
     pub bags: [Batch; BagKind::ALL.len()],
     pub trays: Batch,
+    /// Bags with a ribbon. They are not among the others: each has a look of its own.
+    pub ribbons: Vec<Ribbon>,
     /// Express carts on their rails.
     pub carts: Batch,
     /// Per cart on its way: x and y of the station it left, and how much of the way is behind it now
@@ -99,6 +104,7 @@ pub struct Snapshot {
 struct Hand {
     bags: [Batch; BagKind::ALL.len()],
     trays: Batch,
+    ribbons: Vec<Ribbon>,
     seen: Vec<(BagId, Seen)>,
 }
 
@@ -183,7 +189,9 @@ impl Snapshot {
     fn join(&mut self) {
         self.bags.iter_mut().for_each(Batch::clear);
         self.trays.clear();
+        self.ribbons.clear();
         for hand in &mut self.hands {
+            self.ribbons.append(&mut hand.ribbons);
             for (all, some) in self.bags.iter_mut().zip(&mut hand.bags) {
                 all.append(some);
             }
@@ -215,6 +223,7 @@ impl Hand {
     fn clear(&mut self) {
         self.bags.iter_mut().for_each(Batch::clear);
         self.trays.clear();
+        self.ribbons.clear();
         self.seen.clear();
     }
 
@@ -303,6 +312,10 @@ impl Hand {
             _ => now,
         };
         self.seen.push((id, Seen { serial: bag.serial, beat, pose: now }));
+        if bag.marked {
+            self.ribbons.push(Ribbon::of(bag, now.at, now.dir));
+            return;
+        }
         let (color, symbol) = if bag.read {
             look.flights.get(bag.flight as usize).copied().unwrap_or(([1.0; 3], 0))
         } else {

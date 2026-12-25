@@ -13,7 +13,7 @@
       "letter": {
         "contracts": ["husky_express", "cocoa_run"],
         "parts": ["store"],
-        "wishes": {"husky_express": {"kind": "nap", "bag": "pet_crate", "seconds": 40}},
+        "wishes": {"husky_express": {"kind": "nap", "bag": "pet_crate", "seconds": 35}},
         "hours": {"HU": {"checkin": [104, 150], "open": 210, "close": 256}}
       }
     },
@@ -29,11 +29,11 @@
         "hours": {"GA": {"bags": 120}, "GB": {"bags": 110}},
         "people": [
           {
-            "id": "fondue_club", "wish": {"kind": "together", "seconds": 36},
+            "id": "fondue_club", "wish": {"kind": "together", "seconds": 48},
             "hours": {"FN": {"checkin": [290, 366], "open": 340, "close": 420, "bags": 120}}
           },
           {
-            "id": "mountain_rescue", "wish": {"kind": "prompt", "seconds": 24},
+            "id": "mountain_rescue", "wish": {"kind": "prompt", "seconds": 32},
             "hours": {"FN": {"checkin": [290, 366], "open": 290, "close": 420, "bags": 120}}
           }
         ]

@@ -5,6 +5,7 @@ use serde::Serialize;
 use sim::content::FlightDef;
 use sim::evening::diary::FULL_DAYS;
 use sim::evening::{Hands, Headline};
+use sim::keepsake::{self, Deed};
 use sim::part::PartKind;
 use sim::wish::{Progress, Wish};
 
@@ -52,6 +53,20 @@ struct Offer<'a> {
     leaving: Vec<String>,
     /// It has heard a no before.
     asks_again: bool,
+}
+
+#[derive(Serialize)]
+struct Thing<'a> {
+    id: &'a str,
+    airport: &'a str,
+    /// The card with which somebody mentions it.
+    card: &'a str,
+    is_heard: bool,
+    is_found: bool,
+    is_returned: bool,
+    /// Its owner is here and asks for it.
+    can_go: bool,
+    deed: &'a Deed,
 }
 
 #[derive(Serialize)]
@@ -108,6 +123,31 @@ impl SimWorld {
             leaving: world.farewells_for(&contract),
             asks_again: was_refused,
         })
+    }
+
+    /// Everything that lies in the lost and found, or could: found or given back at any airport, or mentioned
+    /// at this one.
+    #[func]
+    fn keepsakes(&self) -> Array<Variant> {
+        let world = self.world();
+        let flags = &world.books.memory.flags;
+        let all = world.content.keepsakes.iter().map(|(id, keepsake)| Thing {
+            id,
+            airport: &keepsake.airport,
+            card: &keepsake.card,
+            is_heard: world.has_heard_of(keepsake),
+            is_found: flags.contains(&keepsake::found(id)),
+            is_returned: flags.contains(&keepsake::returned(id)),
+            can_go: world.can_give_back(id),
+            deed: &keepsake.deed,
+        });
+        all.map(|thing| to_variant(&thing)).collect()
+    }
+
+    /// Things that were said, done and found, see `sim::books::Memory`.
+    #[func]
+    fn remembers(&self, flag: GString) -> bool {
+        self.world().books.memory.flags.contains(&flag.to_string())
     }
 
     /// The wishes of all who fly today and how far each of them is: see `sim::wish::Progress`.

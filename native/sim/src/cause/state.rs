@@ -1,6 +1,7 @@
 //! What is known of a bag that is followed through the plan, and what can become of it.
 
 use crate::bag::BagKind;
+use crate::cause::Cause;
 use crate::grid::Cell;
 
 /// What is known of the bags that are followed. `None` stands for some of each.
@@ -66,6 +67,11 @@ impl State {
     }
 }
 
+/// Why a machine stands: nobody runs it today, or its motor has given up.
+pub(super) const fn stopped(is_still: bool) -> Cause {
+    if is_still { Cause::Taped } else { Cause::Motor }
+}
+
 /// How the bags of a state end up when nothing takes them on.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum End {
@@ -77,6 +83,16 @@ pub(super) enum End {
     Still(Cell),
     Found,
     Rides,
+}
+
+impl End {
+    /// Where the first of them stand because nothing moves there today, with its name.
+    pub(super) fn still(lost: &[(State, Option<Self>)]) -> Option<(Cause, Cell)> {
+        lost.iter().find_map(|(_, end)| match end {
+            Some(Self::Still(cell)) => Some((Cause::Taped, *cell)),
+            _ => None,
+        })
+    }
 }
 
 /// Whether a rule takes some of the bags, and whether it leaves some.

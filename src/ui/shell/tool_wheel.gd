@@ -26,7 +26,7 @@ const CROSS: Array[JoyButton] = [
 	JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_LEFT
 ]
 const TOOLS: PackedStringArray = [
-	"erase", "copy", "blueprint", "redo", "late", "floors", "contract", "works"
+	"erase", "copy", "blueprint", "redo", "late", "floors", "contract", "works", "shelf"
 ]
 
 var _port: Port
@@ -192,6 +192,8 @@ func _tools() -> PackedStringArray:
 				is_there = _port.stage.floors > 1
 			"works":
 				is_there = _port.read.till.has_works
+			"shelf":
+				is_there = _port.read.shelf.is_there()
 		if is_there:
 			open.append(tool)
 	return open

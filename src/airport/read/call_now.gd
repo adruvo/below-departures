@@ -4,6 +4,8 @@ extends RefCounted
 
 var id: String = ""
 var words: String = ""
+## Whoever it is, null for a stranger.
+var face: Texture2D
 var answers: Array[AnswerNow] = []
 ## Second of the day at which nobody waits any more, INF for a page, which waits until the morning.
 var until: float = INF

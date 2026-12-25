@@ -32,6 +32,9 @@ func tonight() -> EveningNow:
 		evening.headline = _tr("HEADLINE_" + str(fields["headline"]).to_upper())
 	evening.title = _tr("EVENING_" + card.to_upper())
 	evening.story = _tr("EVENING_%s_TEXT" % card.to_upper())
+	for thing: Dictionary in _airport.sim.keepsakes():
+		if thing["airport"] == _airport.id and thing["card"] == card and not thing["is_found"]:
+			evening.rumour = _tr("KEEPSAKE_%s_HINT" % str(thing["id"]).to_upper())
 	return evening
 
 
@@ -48,7 +51,8 @@ func look() -> bool:
 	return not is_same
 
 
-## What became of the wish of a contract, null when it had none. `verdict` is a sim::wish::WishReport.
+## What became of the wish of a contract, null when it had none. `verdict` is a
+## sim::wish::WishReport.
 func verdict_on(contract: String, verdict: Dictionary) -> WishNow:
 	var definition: Dictionary = _airport.contract(contract)
 	if verdict.is_empty() or not definition.has("wish"):

@@ -33,8 +33,8 @@
       "airport": "puddleton",
       "when": {
         "card": "flamingo",
-        "flags": [
-          "quill_first_missed"
+        "unless": [
+          "quill_first_home"
         ]
       },
       "asks": {
@@ -90,6 +90,21 @@
                 "flag": "violin_asked"
               }
             ]
+          }
+        ]
+      }
+    },
+    "answer": {
+      "airport": "puddleton",
+      "when": {
+        "flags": [
+          "violin_asked"
+        ]
+      },
+      "asks": {
+        "choices": [
+          {
+            "id": "keep"
           }
         ]
       }

@@ -20,6 +20,7 @@ func join(new_game: Game) -> void:
 		&"show_trouble": game.link.show_trouble,
 		&"show_blueprints": game.ui().blueprints.toggle,
 		&"show_works": game.pages.open_works,
+		&"show_shelf": game.pages.open_shelf,
 		&"build_menu": game.link.open_wheel,
 	}
 

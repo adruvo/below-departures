@@ -87,6 +87,17 @@ impl SimWorld {
         self.snapshot.trays.count() as i64
     }
 
+    /// Bags with a ribbon in the last snapshot: kind, flight, and the place and direction of each.
+    #[func]
+    fn ribbons(&self) -> Array<VarDictionary> {
+        let all = self.snapshot.ribbons.iter().map(|ribbon| {
+            let kind = to_variant(&ribbon.kind);
+            let (at, dir) = (Vector3::from_array(ribbon.at), Vector3::from_array(ribbon.dir));
+            vdict! {"kind" => &kind, "flight" => i64::from(ribbon.flight), "at" => at, "dir" => dir}
+        });
+        all.collect()
+    }
+
     /// The bags of a kind in the last snapshot and free room behind them, see `picture::batch`.
     #[func]
     fn bag_buffer(&self, kind: i64) -> PackedFloat32Array {

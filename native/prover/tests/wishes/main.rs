@@ -128,6 +128,29 @@ fn the_calendars_ask_for_what_was_tried() {
     }
 }
 
+/// Whoever is in the hall on the evening of a wish when all went well: with one of the machines it can be
+/// fulfilled beside all of them, with the parts one can have by then.
+#[test]
+fn every_wish_can_be_fulfilled_beside_whoever_was_dealt() {
+    let problems = problems(|case| {
+        if !["puddleton", "alpine_halt"].contains(&case.airport.as_str()) {
+            return Ok(());
+        }
+        let machines = kept(case)?;
+        for before in case.companies(&content(&case.airport)) {
+            let does_it = |machine: &Kept| {
+                let trial = machine.beside(&before).play(case, content(&case.airport));
+                trial.is_ok_and(|trial| trial.met && trial.is_kept())
+            };
+            if !machines.iter().any(does_it) {
+                return Err(format!("nobody has done it beside {before:?}"));
+            }
+        }
+        Ok(())
+    });
+    assert!(problems.is_empty(), "{}", problems.join("\n"));
+}
+
 type Hours = BTreeMap<String, sim::evening::Hours>;
 
 /// Every wish of a letter, with the hours the flights have when it is made.

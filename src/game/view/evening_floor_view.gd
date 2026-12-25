@@ -9,8 +9,13 @@ const SPAN: String = "keepsakes/tape_span"
 ## Fields between two posts.
 const APART: int = 2
 
+## Lines of a chalk cross, in fields.
+const CHALK: Vector2 = Vector2(0.86, 0.06)
+const CHALK_HEIGHT: float = 0.012
+
 var _airport: Airport
 var _tape: Node3D
+var _crosses: Node3D
 var _taped: Array[Rect2i] = []
 
 
@@ -23,7 +28,9 @@ func set_up(stage: ViewStage) -> void:
 	if not windows.is_empty():
 		Prop.many(self, GLASS, windows)
 	refresh_books()
+	_mark_places()
 	_airport.turned.connect(refresh_books)
+	_airport.turned.connect(_mark_places)
 
 
 func refresh_books() -> void:
@@ -57,6 +64,39 @@ static func tape(airport: Airport) -> Array[Rect2i]:
 		for area: Array in Fields.list(airport.map, "tape"):
 			areas.append(Rect2i(Fields.area(area)))
 	return areas
+
+
+## Where a belt would bring something to light, as far as somebody has heard of it.
+static func crosses(airport: Airport) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	for thing: Dictionary in airport.sim.keepsakes():
+		var deed: Dictionary = thing["deed"]
+		if deed["do"] == "lay" and thing["is_heard"] and not thing["is_found"]:
+			var area: Rect2i = Rect2i(Fields.area(Fields.list(deed, "area")))
+			cells.append(area.position + area.size / 2)
+	return cells
+
+
+## Somebody has marked them with chalk.
+func _mark_places() -> void:
+	if _crosses != null:
+		_crosses.queue_free()
+	_crosses = Node3D.new()
+	add_child(_crosses)
+	var chalk: StandardMaterial3D = StandardMaterial3D.new()
+	chalk.albedo_color = Color(Tokens.PAPER, 0.8)
+	chalk.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	chalk.roughness = 1.0
+	var line: PlaneMesh = PlaneMesh.new()
+	line.size = CHALK
+	line.material = chalk
+	for cell: Vector2i in crosses(_airport):
+		for turn: float in [40.0, -48.0]:
+			var stroke: MeshInstance3D = MeshInstance3D.new()
+			stroke.mesh = line
+			stroke.position = Vector3(cell.x + 0.5, CHALK_HEIGHT, cell.y + 0.5)
+			stroke.rotation_degrees.y = turn
+			_crosses.add_child(stroke)
 
 
 func _fence(area: Rect2i) -> void:

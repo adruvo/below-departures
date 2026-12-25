@@ -91,7 +91,7 @@ impl Map<'_> {
         {
             return fault(Cause::TooEarly, self.spec(part).cell, partial);
         }
-        let (cause, cell) = self.name(who, &lost, gate);
+        let (cause, cell) = End::still(&lost).unwrap_or_else(|| self.name(who, &lost, gate));
         let other = if cause == Cause::GateCut { self.other_gate(who, &lost) } else { None };
         fault(cause, cell, partial).map(|fault| Fault { other, ..fault })
     }
@@ -133,13 +133,6 @@ impl Map<'_> {
         lost: &[(State, Option<End>)],
         gate: Cell,
     ) -> (Cause, Cell) {
-        let still = lost.iter().find_map(|(_, end)| match end {
-            Some(End::Still(cell)) => Some((Cause::Taped, *cell)),
-            _ => None,
-        });
-        if let Some(still) = still {
-            return still;
-        }
         let near = self.leading_to(who, gate);
         let states = || lost.iter().map(|(state, _)| *state);
         // Somebody who names the flight on a sign means it.

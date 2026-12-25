@@ -101,16 +101,26 @@ with a `Slip` for each way to miss it, a check in `Wish::problems` and a test in
 
 **Evenings.** `content/evenings/<airport>.json` is a `Calendar`: evenings with a headline, the work it gives the hands, a letter
 (contracts, their wishes, other hours, parts they bring along, two people at a crossroads), incidents, guests for one evening and rules
-of the day (ropes, parts that rest, planes that leave sooner). `Calendar::read` refuses a file with a mistake, and that means also: with
+of the day (tape, parts that rest, planes that leave sooner). `grown` in a letter lets flights of earlier letters bring more
+bags from that evening on, so that a hard evening in the middle can be smaller and the last day stays as big. `Calendar::read` refuses a file with a mistake, and that means also: with
 20 seeds and both people at the crossroads every day has room. `Calendar::deal(seed)` is the hand of a career. Pinned evenings keep their
-place, the others are shuffled, up to two come from the reserve; no headline twice in a row, three different ones in any five evenings.
+place, the others are shuffled, up to two come from the reserve, but beside a letter with a wish only when that wish was tried with them
+(`beside`); no headline twice in a row, three different ones in any five evenings.
 `Diary::tonight` gives the next card, or a quiet evening after a day below 80 percent. `Calendar::night` finds room: whoever has
 fulfilled the contract leaves in peace when somebody new needs the room, nobody else does, and a contract that finds no room asks
 again. So no day has more than 105 percent of `load`, the bags of the day of the goal. A contract that left after bad days asks again as
 well, one on each evening and all of them for the last.
 
-Before the game reads calendars three things have to meet the incidents: the rules of a day become effects, the guests of one
-evening move into the airport file, and `goal` counts contracts fulfilled at any time (`Books::has_fulfilled`) and not those of one day.
+`World::career` starts a calendar, `World::new` does not. What the player has seen, signed and refused is `books.diary`; **a save without a
+diary goes on as it began**, with three letters an evening, its goal and full pay. The airport of tonight is
+`Calendar::turn(base, eve)`: all hours and wishes of the letters, the day of the card, its incidents. Guests have their numbers behind all other flights,
+so no save changes its own. `SimWorld.evening()`, `offer()` and `wishes()` give the interface what it shows: `EveningBook`, `ContractBook`,
+the page of the letters, `WishBoard` by day, `WishVerdict` in the report and `EveningFloorView` in the hall.
+
+**Things to find.** `content/keepsakes.json` has a thing by name: the airport, the card with which somebody mentions it, a `deed` and
+perhaps the airport where its owner asks for it. Deeds are one closed list (`keepsake::Deed`), judged once an evening in `close_day`, and
+nothing is found before it was mentioned. What was found and given back is a flag in the memory (`found_ID`, `returned_ID`), so it goes along to
+every airport. The texts are `KEEPSAKE_ID`, `_LABEL`, `_HINT` and `_OWNER`, the picture is `assets/textures/finds/ID.png`. `ShelfPage` shows them.
 
 **Gates.** A flight keeps the gate it once had (`Berth::Dealt`), and one that the player sent somewhere
 (`Berth::Chosen`) is only moved when its gate is gone. A new flight takes a free gate that a belt from its
@@ -245,7 +255,7 @@ captain on the line. Those that can come anywhere stand in `content/incidents.js
 
 | Field | What it says |
 | --- | --- |
-| `when` | `day` (from this one on), `after` (contracts that were on target once), `pleased` (contracts whose wish was fulfilled once), `seen` (incidents that have happened), `flags`, `unless` (flags). All of it has to hold. It comes once in a career, at most two a day, and only where the scenario has `stories`. Without `when` it takes its turn, see `troubles` of the airport |
+| `when` | `day` (from this one on), `card` (this card of the calendar is on the table or was), `after` (contracts that were on target once), `pleased` (contracts whose wish was fulfilled once), `seen` (incidents that have happened), `flags`, `unless` (flags). All of it has to hold. It comes once in a career, at most two a day, and only where the scenario has `stories`. Without `when` it takes its turn, see `troubles` of the airport |
 | `effects` | on the board the night before |
 | `again` | with `when`: on every day on which it holds. That is what a person on shift is |
 | `asks` | `rings` with `at` and `seconds`: when and for how long; nobody knows of a call before. Without `rings` it is a page, asked at night until the airport opens. One to three `choices` with an `id` and `effects`, and `silence`, the effects when nobody answers |
@@ -278,6 +288,7 @@ changes nothing.
 | `stop_belt` | `seconds` | a busy belt smokes and stands still |
 | `close_desks` | `seconds`, `hall` | nobody checks in, then everybody who waited |
 | `crowd` | `bags`, `share`, `flight` | so many more bags at once; `share` 4 is a quarter of a big plane when that is more |
+| `bring` | `flight`, `bag` | the last bag of the flight has a ribbon and a look of its own (`RibbonView`). Where it ends is remembered as the id of the incident with `_home`, `_kept` (lost and found) or `_missed`, and the report says `RIBBON_ID_END`. A diverter can ask for it (`Condition::Marked`) |
 | `money`, `stamps` | `amount` (less than nothing is a price), `count` | the till, the stamps |
 | `flag` | `flag` | the airport remembers it, and a `when` can ask for it |
 

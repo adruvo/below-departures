@@ -62,7 +62,14 @@ func _exit_tree() -> void:
 
 func _steps() -> Array[Callable]:
 	return [
-		_read, _build_head, _build_losses, _build_contracts, _build_till, _build_medals, _build_tip
+		_read,
+		_build_head,
+		_build_losses,
+		_build_news,
+		_build_contracts,
+		_build_till,
+		_build_medals,
+		_build_tip
 	]
 
 
@@ -116,6 +123,13 @@ func _build_losses() -> void:
 	if report.other_bags > 0:
 		var more: String = tr("REPORT_MORE_CAUSES").format({"count": report.other_bags})
 		_items.append(Ui.label(list, more, &"PaperNote", false))
+
+
+func _build_news() -> void:
+	if not report.finds.is_empty() or not report.stories.is_empty():
+		var news: DayNews = DayNews.create(report)
+		body.add_child(news)
+		_items.append(news)
 
 
 func _build_contracts() -> void:

@@ -69,6 +69,8 @@ static func short(airport: Airport, rule: Dictionary) -> String:
 			return _tr(KIND_KEYS[str(rule["kind"])])
 		"status":
 			return _tr(STATUS_KEYS[str(rule["status"])])
+		"marked":
+			return _tr("RULE_MARKED")
 		"time_left":
 			return "< %d s" % Fields.whole(rule, "seconds")
 	return "?"

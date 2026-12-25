@@ -117,9 +117,12 @@ func options(by: StringName) -> Array[RuleOption]:
 			for status: String in RuleText.STATUS_KEYS:
 				if not CHECKS.has(status) or Fields.flag(_airport.map, "security"):
 					found.append(_named(by, status, RuleText.STATUS_KEYS[status]))
-		SortRule.KIND:
+		# The ribbon is a look like the others, and only there while such a bag flies.
+		SortRule.KIND, SortRule.MARKED:
 			for kind: String in _kinds():
-				found.append(_named(by, kind, RuleText.KIND_KEYS[kind]))
+				found.append(_named(SortRule.KIND, kind, RuleText.KIND_KEYS[kind]))
+			if by == SortRule.MARKED or not Incidents.effects(_airport, "bring").is_empty():
+				found.append(_numbered(SortRule.MARKED, 0, "RULE_MARKED"))
 		SortRule.AIRLINE:
 			for airline: String in _airlines():
 				found.append(_named(by, airline, str(_airport.airlines[airline]["name"])))

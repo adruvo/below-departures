@@ -3,7 +3,7 @@
 
 use std::collections::BTreeMap;
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 use crate::command::CommandError;
 use crate::content::Content;
@@ -29,7 +29,7 @@ pub struct Keepsake {
 }
 
 /// What a day has to be like.
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(tag = "do", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Deed {
     /// Every bag in its plane on a day on which this contract flies.

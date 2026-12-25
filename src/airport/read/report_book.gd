@@ -12,12 +12,14 @@ const GOLD: int = 3
 var _airport: Airport
 var _board: FlightBoard
 var _evening: EveningBook
+var _shelf: ShelfBook
 
 
-func _init(airport: Airport, board: FlightBoard, evening: EveningBook) -> void:
+func _init(airport: Airport, board: FlightBoard, evening: EveningBook, shelf: ShelfBook) -> void:
 	_airport = airport
 	_board = board
 	_evening = evening
+	_shelf = shelf
 
 
 func last_day() -> DayReport:
@@ -39,6 +41,13 @@ func last_day() -> DayReport:
 	_add_contracts(report, Fields.list(fields, "contracts"), Fields.list(books, "signed"))
 	_add_medals(report, fields)
 	_add_tip(report, fields.get("tip"))
+	if fields.has("ribbons"):
+		for ribbon: Dictionary in Fields.list(fields, "ribbons"):
+			var key: String = "RIBBON_%s_%s" % [ribbon["by"], ribbon["end"]]
+			report.stories.append(_tr(key.to_upper()))
+	if fields.has("found"):
+		for id: String in Fields.list(fields, "found"):
+			report.finds.append(_shelf.thing(id))
 	return report
 
 

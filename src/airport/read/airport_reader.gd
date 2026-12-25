@@ -4,7 +4,8 @@ extends RefCounted
 ## a few times a second and at one thing in a frame, so that a big airport never pays for all at
 ## once. Whoever shows something listens to [signal changed] and asks no more than that.
 
-## One of FLIGHTS, TILL, SHOP, POWER, WORRIES, MACHINE, CALLS, WISHES is out of date on every screen.
+## One of FLIGHTS, TILL, SHOP, POWER, WORRIES, MACHINE, CALLS, WISHES is out of date on every
+## screen.
 signal changed(what: StringName)
 
 const FLIGHTS: StringName = &"flights"
@@ -41,6 +42,7 @@ var reports: ReportBook
 var contracts: ContractBook
 var evening: EveningBook
 var works: WorksBook
+var shelf: ShelfBook
 var plans: PlanBook
 var calls: CallBook
 
@@ -70,7 +72,8 @@ func _init(airport: Airport) -> void:
 	parts = PartBook.new(airport, board)
 	worries = Worries.new(airport)
 	evening = EveningBook.new(airport, board)
-	reports = ReportBook.new(airport, board, evening)
+	shelf = ShelfBook.new(airport)
+	reports = ReportBook.new(airport, board, evening, shelf)
 	contracts = ContractBook.new(airport, board)
 	works = WorksBook.new(airport)
 	plans = PlanBook.new(airport)

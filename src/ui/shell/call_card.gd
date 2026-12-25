@@ -5,9 +5,11 @@ extends PanelContainer
 
 const WIDTH: float = 400.0
 const BAR: float = 6.0
+const FACE: float = 112.0
 
 var _port: Port
 var _words: Label
+var _face: TextureRect
 var _answers: VBoxContainer
 var _bar: Control
 ## Width of the bar as it was drawn last.
@@ -21,7 +23,10 @@ func set_up(port: Port) -> void:
 	var top: HBoxContainer = Ui.row(page, 10)
 	Ui.label(top, "CALL_TITLE", &"PaperNote").size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(KeyMark.create(&"show_trouble", true))
-	_words = Ui.paragraph(page, "", &"PaperLead", WIDTH)
+	var said: HBoxContainer = Ui.row(page, 12)
+	_face = Ui.picture(said, null, FACE)
+	_face.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_words = Ui.paragraph(said, "", &"PaperLead", WIDTH)
 	_words.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_bar = Control.new()
 	_bar.custom_minimum_size.y = BAR
@@ -58,6 +63,9 @@ func _on_changed(what: StringName) -> void:
 		visible = false
 		return
 	_words.text = call.words
+	_face.texture = call.face
+	_face.visible = call.face != null
+	_words.custom_minimum_size.x = WIDTH - (FACE + 12.0 if _face.visible else 0.0)
 	_bar.visible = not call.is_page()
 	Ui.clear(_answers)
 	for answer: AnswerNow in call.answers:

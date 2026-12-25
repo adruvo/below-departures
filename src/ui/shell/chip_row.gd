@@ -19,6 +19,7 @@ const CHIPS: Dictionary[String, Array] = {
 	"late": ["TOOL_LATE", &"show_late"],
 	"floors": ["TOOL_FLOORS", &"show_floor"],
 	"works": ["TOOL_WORKS", &"show_works"],
+	"shelf": ["TOOL_SHELF", &"show_shelf"],
 }
 
 var _port: Port
@@ -41,6 +42,8 @@ func set_up(port: Port) -> void:
 		_add("floors", stage.floor_wanted.emit)
 	if port.read.till.has_works:
 		_add("works", port.open.bind(&"works"))
+	if port.read.shelf.is_there():
+		_add("shelf", port.open.bind(&"shelf"))
 	port.hand.changed.connect(_show_state)
 	stage.changed.connect(_show_state)
 	port.read.changed.connect(_on_changed)

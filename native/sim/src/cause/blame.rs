@@ -1,7 +1,7 @@
 //! What holds up a belt that stands: from the first bag on, along everything that is full, to the
 //! place where nothing goes on.
 
-use super::{Cause, Knowledge, Spot, Stop};
+use super::{Cause, Knowledge, Spot, Stop, state::stopped};
 use crate::bag::{BagId, Held, Nature};
 use crate::grid::Cell;
 use crate::heat::SAMPLE_TICKS;
@@ -232,8 +232,7 @@ impl World {
         let line = self.network.line(id);
         let here = |cause: Cause| Look::Found(Spot::new(cause, end_of(line)));
         if let Some((_, cell)) = self.stopped_lines().into_iter().find(|(line, _)| *line == id) {
-            let cause = if self.layout.is_still(cell) { Cause::Taped } else { Cause::Motor };
-            return Look::Found(Spot::new(cause, cell));
+            return Look::Found(Spot::new(stopped(self.layout.is_still(cell)), cell));
         }
         match line.end {
             LineEnd::Dead => self.look_at_dead_end(line),

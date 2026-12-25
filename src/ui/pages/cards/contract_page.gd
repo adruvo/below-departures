@@ -80,6 +80,8 @@ func _write_card() -> void:
 	for part: String in _evening.parts:
 		var words: Dictionary = {"part": tr(PartCatalog.title(part))}
 		_line(tr("EVENING_BRINGS").format(words), &"CaseNote")
+	if not _evening.rumour.is_empty():
+		_line(tr("EVENING_RUMOUR").format({"words": _evening.rumour}), &"CaseNote")
 
 
 func _line(text: String, look: StringName) -> void:
