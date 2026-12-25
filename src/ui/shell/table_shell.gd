@@ -31,3 +31,8 @@ func _arrange() -> void:
 
 func _arrange_plan(top: float, bottom: float) -> void:
 	super(maxf(top, slip.position.y + slip.size.y + Clipboard.CLIP + GAP), bottom)
+	# With large letters both papers reach down to the bar.
+	var over: float = plan.position.x + plan.size.x + GAP - case.position.x
+	var is_low: bool = plan.position.y + plan.size.y > case.position.y
+	if plan.visible and is_low and over > 0.0:
+		case.position.x += over

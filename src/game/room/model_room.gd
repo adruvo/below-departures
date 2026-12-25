@@ -5,6 +5,8 @@ extends Node3D
 
 const CAMERA_FROM: Vector3 = Vector3(5.0, 46.0, 41.0)
 const CAMERA_AT: Vector3 = Vector3(5.0, 0.0, 1.2)
+## With large letters the camera stands further away. The edge of the table stays out of sight.
+const TABLE: Vector3 = Vector3(1.5, 1.0, 1.5)
 const CABINET: Vector3 = Vector3(-5.0, 0.0, -18.0)
 ## Of a drawer in the cabinet: two beside each other, two rows.
 ## The boards on the table and the cabinet behind them.
@@ -112,7 +114,7 @@ func _set_up_table() -> void:
 	roof.set_up(stage)
 	roof.open_all()
 	_camera.look_at_from_position(CAMERA_FROM, CAMERA_AT)
-	Prop.single(self, "room/table_top", Vector3.ZERO)
+	Prop.single(self, "room/table_top", Vector3.ZERO).scale = TABLE
 	for thing: Dictionary in THINGS:
 		var at: Vector2 = thing["at"]
 		var turn: float = thing["turn"]

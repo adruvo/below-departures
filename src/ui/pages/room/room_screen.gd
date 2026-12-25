@@ -11,6 +11,8 @@ signal left
 const EDGE: float = 28.0
 const HEAD: float = 40.0
 const MOST_IN_ONE_ROW: int = 3
+## A label may be so much wider than its board: there is a gap between two of them.
+const SPARE: float = 1.12
 const SLIP: float = 420.0
 const NUMBER_ROW: float = 46.0
 
@@ -58,10 +60,19 @@ func free_area() -> Rect2:
 
 ## Where the boards and the drawers are in the picture, in their order.
 func lay_out(boards: Array[Rect2], drawers: Array[Rect2]) -> void:
-	for index: int in mini(boards.size(), _boards.size()):
-		_boards[index].lie_at(boards[index])
-	for index: int in drawers.size():
-		_tabs[index].lie_at(drawers[index])
+	_lie(_boards, boards)
+	_lie(_tabs, drawers)
+
+
+## Either all labels of a kind have their whole words or none.
+static func _lie(labels: Array[BoardButton], places: Array[Rect2]) -> void:
+	var count: int = mini(labels.size(), places.size())
+	var are_few: bool = range(count).any(
+		func(index: int) -> bool: return labels[index].wanted_width() > places[index].size.x * SPARE
+	)
+	for index: int in count:
+		labels[index].use_few_words(are_few)
+		labels[index].lie_at(places[index])
 
 
 ## `wanted` is the board to look at first, if it lies here.
@@ -188,7 +199,10 @@ func _build_drawers() -> void:
 			"number": place + 1, "solved": drawer.solved, "count": drawer.boards.size()
 		}
 		var key: String = "ROOM_DRAWER" if drawer.is_open else "ROOM_DRAWER_SHUT"
-		var tab: BoardButton = BoardButton.of_drawer(tr(key).format(words))
+		var few: String = "%d: %d/%d" % [place + 1, drawer.solved, drawer.boards.size()]
+		if not drawer.is_open:
+			few = "%d: -" % (place + 1)
+		var tab: BoardButton = BoardButton.of_drawer(tr(key).format(words), few)
 		tab.pressed.connect(_choose.bind(place))
 		add_child(tab)
 		tab.focus_entered.connect(_look_at_drawer.bind(place))

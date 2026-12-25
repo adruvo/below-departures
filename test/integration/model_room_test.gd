@@ -51,9 +51,7 @@ func _pad(button: JoyButton) -> void:
 
 func _keep_answer(board: String) -> void:
 	var answer: Dictionary = RoomCatalog.answers(board)[0]
-	RoomProfile.keep(
-		Save.data, board, str(answer["code"]), RoomCatalog.numbers_of(answer), 1
-	)
+	RoomProfile.keep(Save.data, board, str(answer["code"]), RoomCatalog.numbers_of(answer), 1)
 
 
 func _screen(room: Node) -> RoomScreen:
@@ -159,5 +157,6 @@ func test_the_pause_leads_to_the_room() -> void:
 	night.fill_pause(other)
 	assert_bool(other.has_room_way).is_true()
 	Save.data = SaveMigrations.defaults()
-	night.fill_pause(other)
-	assert_bool(other.has_room_way).is_false()
+	var early: PausePage = auto_free(PausePage.create())
+	night.fill_pause(early)
+	assert_bool(early.has_room_way).is_false()

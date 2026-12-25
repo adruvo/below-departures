@@ -4,11 +4,16 @@ extends Button
 ## label with its name.
 
 const LABEL: float = 46.0
+## The sign of a solved board and the gap behind it.
+const CHECK: float = 32.0
 
 ## Of the height of the place: where the middle of the label is.
 var _label_at: float = 1.0
 var _tag: PanelContainer
 var _words: String
+## What is left of them when the labels would lie over each other.
+var _few_words: String
+var _label: Label
 var _is_done: bool = false
 var _is_drawer: bool = false
 
@@ -19,12 +24,14 @@ static func of_board(card: BoardCard) -> BoardButton:
 	var button: BoardButton = _create(words + (" ?" if card.was_told else ""))
 	button.name = "Board_" + card.id
 	button._is_done = card.is_solved
+	button._few_words = "%d%s" % [card.number, " ?" if card.was_told else ""]
 	return button
 
 
 ## A drawer has it on its front.
-static func of_drawer(words: String) -> BoardButton:
+static func of_drawer(words: String, few_words: String) -> BoardButton:
 	var button: BoardButton = _create(words)
+	button._few_words = few_words
 	button._label_at = 0.42
 	button._is_drawer = true
 	return button
@@ -45,7 +52,23 @@ func _ready() -> void:
 	var row: HBoxContainer = Ui.row(_tag, 8)
 	if _is_done:
 		Ui.picture(row, Ui.icon("check"), 24.0).modulate = Tokens.good()
-	Ui.label(row, _words, &"PaperStrong", false)
+	_label = Ui.label(row, _words, &"PaperStrong", false)
+
+
+## So wide is the label with all its words.
+func wanted_width() -> float:
+	var font: Font = _label.get_theme_font(&"font")
+	var letters: int = _label.get_theme_font_size(&"font_size")
+	var words: float = font.get_string_size(_words, HORIZONTAL_ALIGNMENT_LEFT, -1, letters).x
+	return words + _tag.get_theme_stylebox(&"panel").get_minimum_size().x + CHECK * float(_is_done)
+
+
+## With few words the slip says the rest about the one that is looked at.
+func use_few_words(are_few: bool) -> void:
+	var words: String = _few_words if are_few else _words
+	if _label.text != words:
+		_label.text = words
+		size = Vector2.ZERO
 
 
 ## An open drawer comes forward: its label moves up, off the one below it.
