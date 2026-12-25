@@ -34,6 +34,9 @@ func _career() -> void:
 			_fail("expected %s, got %s" % [airports[index], game.airport.id])
 			return
 		await _shot("%s_first_night" % game.airport.id)
+		# The first evening of a calendar stands before the hall.
+		if _is_open("ContractPage"):
+			await _sign_letters(game)
 		if SaveProfile.is_finished(Save.data, game.airport.id):
 			await _driver.press(game.ui().contracts_button())
 			await _win_homecoming(game)

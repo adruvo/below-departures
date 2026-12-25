@@ -106,7 +106,7 @@ with a `Slip` for each way to miss it, a check in `Wish::problems` and a test in
 of the day (tape, parts that rest, planes that leave sooner). `grown` in a letter lets flights of earlier letters bring more
 bags from that evening on, so that a hard evening in the middle can be smaller and the last day stays as big. `Calendar::read` refuses a file with a mistake, and that means also: with
 20 seeds and both people at the crossroads every day has room. `Calendar::deal(seed)` is the hand of a career. Pinned evenings keep their
-place, the others are shuffled, up to two come from the reserve, but beside a letter with a wish only when that wish was tried with them
+place, the others are shuffled, up to two come from the reserve, never beside a new part, and beside a letter with a wish only when that wish was tried with them
 (`beside`); no headline twice in a row, three different ones in any five evenings.
 `Diary::tonight` gives the next card, or a quiet evening after a day below 80 percent. `Calendar::night` finds room: whoever has
 fulfilled the contract leaves in peace when somebody new needs the room, nobody else does, and a contract that finds no room asks

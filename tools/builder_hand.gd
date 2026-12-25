@@ -265,7 +265,18 @@ func place(part: Dictionary) -> void:
 		await _driver.key(KEY_R)
 	if tool.mirror != Fields.flag(part, "mirror"):
 		await _driver.key(KEY_F)
-	await _driver.click(await _reach(Fields.cell(part)))
+	var cell: Vector2i = Fields.cell(part)
+	var floor: Rect2i = Rect2i(Vector2i.ZERO, _game.airport.size)
+	var before: String = str(_game.airport.sim.parts_in(floor))
+	await _driver.click(await _reach(cell))
+	if _game.airport.sim.part_at(cell).get("kind") == kind:
+		return
+	# A hand that slipped takes it back and looks closer.
+	print("%s slipped beside %s" % [kind, cell])
+	if str(_game.airport.sim.parts_in(floor)) != before:
+		await _driver.key(KEY_Z, true)
+	await _look_at(cell, MENDING_DISTANCE)
+	await _driver.click(screen(cell))
 
 
 static func _stands_with(one: Dictionary, other: Dictionary) -> bool:
@@ -384,7 +395,8 @@ func _set_rule(part: Dictionary) -> void:
 	if not await _select(Fields.cell(part)):
 		return
 	var way: String = rule["by"]
-	if way != "flight":
+	# Its label opens at what it asks now.
+	if way != "flight" or str(now.get("by", "none")) not in ["none", "flight"]:
 		await _editor()
 		await _driver.press(_game.ui().part.tabs().tab_of(StringName(way)))
 	# Flights and gates are lists, the others have one answer.
