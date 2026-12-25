@@ -23,7 +23,7 @@ func after() -> void:
 ## Plays both calendars with the bot, in both languages, and reads all there is to read.
 func test_a_career_never_shows_a_key_instead_of_words() -> void:
 	for place: int in CALENDARS.size():
-		Settings.set_language(["en", "sk"][place])
+		Settings.set_language("en" if place == 0 else "sk")
 		var airport: Airport = Airport.open(CALENDARS[place], 4)
 		var read: AirportReader = AirportReader.new(airport)
 		var titles: Dictionary[String, bool] = {}
@@ -98,12 +98,13 @@ func test_a_verdict_leads_to_the_place() -> void:
 	var verdict: WishVerdict = auto_free(WishVerdict.create(wish))
 	assert_object(verdict.show_button()).is_not_null()
 	wish.state = WishNow.State.KEPT
-	assert_str((auto_free(WishVerdict.create(wish)) as WishVerdict).words()).is_equal("WISH_KEPT")
+	var kept: WishVerdict = auto_free(WishVerdict.create(wish))
+	assert_str(kept.words()).is_equal("WISH_KEPT")
 
 
 func test_everybody_who_signs_has_a_name() -> void:
 	var airport: Airport = Airport.open("puddleton", 1)
-	assert_str(PeopleText.title("maud_finch")).is_not_empty()
+	assert_str(PeopleText.title("puddle_hopper")).is_not_empty()
 	assert_object(PeopleText.picture(airport, "puddle_hopper")).is_not_null()
 	assert_str(PeopleText.title("nobody")).is_empty()
 
@@ -146,7 +147,8 @@ func _verdicts(read: AirportReader) -> Array[WishNow]:
 
 func _open(airport: Airport) -> ContractPage:
 	var page: ContractPage = ContractPage.create(Port.new(airport))
-	add_child(auto_free(page))
+	auto_free(page)
+	add_child(page)
 	while not page.is_shown:
 		await get_tree().process_frame
 	return page

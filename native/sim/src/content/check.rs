@@ -6,6 +6,7 @@ use std::collections::BTreeSet;
 use crate::bag::BagKind;
 use crate::content::{Content, FlightDef, MOST_FLIGHTS};
 use crate::grid::Cell;
+use crate::keepsake::Keepsake;
 use crate::part::PartKind;
 use crate::units::{HALF, LONGEST_BAG};
 use crate::wish;
@@ -87,7 +88,9 @@ impl Content {
         for (id, incident) in &self.airport.incidents {
             let after =
                 incident.when.iter().flat_map(|when| when.after.iter().chain(&when.pleased));
-            let unknown = after.filter(|contract| self.contract(contract).is_none());
+            // A schedule of one day deals other contracts, and tells no stories.
+            let tells = self.play.rules.stories;
+            let unknown = after.filter(|contract| tells && self.contract(contract).is_none());
             let told =
                 |contract| format!("incident {id} waits for {contract}, which does not exist");
             problems.extend(unknown.map(told));
@@ -159,9 +162,8 @@ impl Content {
 
     fn check_contracts(&self, problems: &mut Vec<String>) {
         let mut taken = BTreeSet::new();
-        for (id, keepsake) in
-            self.keepsakes.iter().filter(|(_, one)| one.airport == self.airport.id)
-        {
+        let is_here = |one: &Keepsake| self.play.rules.stories && one.airport == self.airport.id;
+        for (id, keepsake) in self.keepsakes.iter().filter(|(_, one)| is_here(one)) {
             problems.extend(keepsake.deed.problem(self).map(|why| format!("keepsake {id}: {why}")));
         }
         for contract in &self.airport.contracts {

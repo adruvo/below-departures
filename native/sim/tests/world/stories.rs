@@ -33,8 +33,6 @@ fn spot(world: &World, id: &str) -> Cell {
 fn the_airport_remembers_what_became_of_a_ribbon() {
     let (_, mut world) = evening_of("puddleton", "yellow_circle");
     let is_ribbon = |effect: &Effect| matches!(effect, Effect::Bring { .. });
-    assert!(!world.effects.iter().any(|active| is_ribbon(&active.effect)), "nobody flies yet");
-    world.apply(Command::SignContract { contract: "first_light".to_owned() }).unwrap();
     assert!(world.effects.iter().any(|active| is_ribbon(&active.effect)));
     let id = world.content.flight_id("GG").unwrap();
     let arrivals = &world.flights.get(id).arrivals;
@@ -42,10 +40,10 @@ fn the_airport_remembers_what_became_of_a_ribbon() {
     assert_eq!(marked.iter().filter(|is_marked| **is_marked).count(), 1);
     assert!(marked.last().unwrap(), "it is always the last bag");
     day(&mut world);
-    assert!(has(&world, &End::Missed.flag("quill_first")));
+    assert!(has(&world, &End::Home.flag("quill_first")));
     let ribbons = &world.report().unwrap().ribbons;
     assert_eq!(ribbons.len(), 1);
-    assert_eq!(ribbons[0].end, End::Missed);
+    assert_eq!(ribbons[0].end, End::Home);
 }
 
 #[test]
@@ -97,6 +95,18 @@ fn an_empty_tape_is_worth_a_map() {
     assert_eq!(world.report().unwrap().found, ["slope_map"]);
 }
 
+/// Every flag that an effect somewhere below sets.
+fn flags_in(value: &Value) -> Vec<String> {
+    if value["do"] == "flag" {
+        return vec![value["flag"].as_str().unwrap().to_owned()];
+    }
+    match value {
+        Value::Object(fields) => fields.values().flat_map(flags_in).collect(),
+        Value::Array(list) => list.iter().flat_map(flags_in).collect(),
+        _ => Vec::new(),
+    }
+}
+
 /// A step that waits for a flag nobody ever sets would never happen.
 #[test]
 fn whatever_a_story_waits_for_can_happen() {
@@ -109,6 +119,7 @@ fn whatever_a_story_waits_for_can_happen() {
             if text.contains(r#""do":"bring""#) {
                 set.extend(End::ALL.map(|end| end.flag(&format!("{story}_{step}"))));
             }
+            set.extend(flags_in(value));
             for word in ["flags", "unless"] {
                 let flags = value["when"][word].as_array().into_iter().flatten();
                 asked.extend(flags.map(|flag| flag.as_str().unwrap().to_owned()));

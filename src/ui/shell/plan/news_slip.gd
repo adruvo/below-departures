@@ -7,6 +7,7 @@ signal place_wanted(cell: Vector2i)
 
 const ICON: float = 28.0
 
+var _icon: TextureRect
 var _title: Label
 var _answer: Label
 var _show: Button
@@ -17,7 +18,8 @@ func _init() -> void:
 	theme_type_variation = &"PaperInset"
 	var column: VBoxContainer = Ui.column(self, 6)
 	var row: HBoxContainer = Ui.row(column, 10)
-	Ui.picture(row, Ui.icon("warning"), ICON).size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	_icon = Ui.picture(row, Ui.icon("warning"), ICON)
+	_icon.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_title = Ui.paragraph(row, "", &"PaperStrong", 100.0)
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_answer = Ui.paragraph(column, "", &"PaperSmall", 100.0)
@@ -33,10 +35,22 @@ func show_worry(worry: WorryNow) -> void:
 	_worry = worry
 	if worry == null:
 		return
+	_icon.texture = Ui.icon(worry.icon)
+	_icon.modulate = tint(worry.icon)
 	_title.text = worry.title
 	_answer.text = worry.detail
 	_answer.visible = not worry.detail.is_empty()
 	_show.visible = worry.has_place()
+
+
+## The sign for trouble has its own colors.
+static func tint(icon: String) -> Color:
+	match icon:
+		"warning":
+			return Color.WHITE
+		"tag":
+			return Tokens.INK_SOFT
+	return Tokens.ALARM
 
 
 func text() -> String:

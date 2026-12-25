@@ -10,6 +10,7 @@ use crate::books::Books;
 use crate::cause::{Gone, Holdups, Knowledge};
 use crate::command::{Command, CommandError};
 use crate::content::Content;
+use crate::evening::night::Eve;
 use crate::event::{Event, Loss, Motion};
 use crate::flight::{Flights, Phase};
 use crate::flow::Flow;
@@ -69,6 +70,8 @@ pub struct World {
     pub(crate) log: Vec<Logged>,
     /// What came back when it was loaded into a game that has changed.
     pub settled: Option<Settled>,
+    /// The evening of whoever is visited. A guest hands the same code on.
+    pub(crate) visited: Option<Eve>,
     pub(crate) sources: Vec<PartId>,
     pub(crate) events: Vec<Event>,
     /// What is wrong with the plan, until it changes.
@@ -121,6 +124,7 @@ impl World {
             history: History::default(),
             log: Vec::new(),
             settled: None,
+            visited: None,
             sources,
             events: Vec::new(),
             knowledge: None,

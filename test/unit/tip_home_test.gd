@@ -20,11 +20,11 @@ func test_at_meridian_only_its_own_words_are_said() -> void:
 
 func test_every_tip_has_words_and_an_airport_where_it_can_come_up() -> void:
 	for id: String in Catalog.airports():
-		var home: Airport = Airport.open(id, 1)
+		var airport_file: Dictionary = ContentFiles.parsed("airports/%s.json" % id)
 		for tip: String in Catalog.tips(id):
 			assert_bool(TipHome.is_open(tip, id)).override_failure_message(tip).is_true()
 			var key: String = "TIP_" + tip.to_upper()
 			assert_str(tr(key)).override_failure_message(key).is_not_equal(key)
 			if tip.begins_with("trouble_"):
-				var troubles: Dictionary = home.map["troubles"]
+				var troubles: Dictionary = airport_file["troubles"]
 				assert_array(troubles["kinds"]).contains([tip.trim_prefix("trouble_")])

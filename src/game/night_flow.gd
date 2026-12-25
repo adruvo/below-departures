@@ -65,10 +65,14 @@ func open_contracts() -> void:
 		_after_contract()
 
 
-## Whether the calendar has something to say tonight, even when nobody wants to sign.
+## Whether the calendar has something to say tonight, even when nobody wants to sign. The first
+## morning of all begins in the hall.
 func has_card() -> bool:
 	var evening: Dictionary = _airport.sim.evening()
-	if _airport.is_day() or evening.is_empty():
+	var is_first: bool = (
+		_airport.id == Onboarding.FIRST_AIRPORT and Fields.whole(_airport.sim.books(), "day") == 1
+	)
+	if _airport.is_day() or evening.is_empty() or is_first:
 		return false
 	return Fields.flag(evening, "is_quiet") or not str(evening["card"]).is_empty()
 

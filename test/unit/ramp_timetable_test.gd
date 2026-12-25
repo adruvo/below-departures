@@ -6,6 +6,7 @@ extends GdUnitTestSuite
 const LOOK_EVERY: float = 0.3
 ## Gates with less than this between two flights cannot have both planes in time.
 const TURNROUND: float = 24.0
+const TURN: float = 20.0
 ## Lower things are painted on the ground.
 const PAINT: float = 0.2
 
@@ -66,14 +67,18 @@ func test_planes_are_there_when_their_gate_opens() -> void:
 	for id: String in Catalog.airports():
 		var before: Dictionary[int, float] = {}
 		var late: int = 0
-		for course: PlaneCourse in _day_of(id):
+		var courses: Array[PlaneCourse] = _day_of(id)
+		# Guests of one evening stand at the end of the list.
+		courses.sort_custom(func(a: PlaneCourse, b: PlaneCourse) -> bool: return a.open < b.open)
+		for course: PlaneCourse in courses:
 			assert_float(course.push).is_greater_equal(course.close)
 			assert_float(course.push - course.close).is_less(30.0)
 			var is_tight: bool = course.open - before.get(course.stand, -INF) < TURNROUND
 			before[course.stand] = course.close
 			if course.parked_from() > course.open:
 				late += 1
-				assert_bool(is_tight).is_true()
+				# Planes that come at the same time take turns on the way in.
+				assert_bool(is_tight or course.parked_from() - course.open < TURN).is_true()
 				assert_float(course.parked_from() - course.open).is_less(25.0)
 		print("%s: %d planes come after their gate opens" % [id, late])
 

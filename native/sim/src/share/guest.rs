@@ -6,6 +6,7 @@ use crate::bag::Bags;
 use crate::books::Signed;
 use crate::command::Command;
 use crate::content::{Content, Names};
+use crate::evening::night::Eve;
 use crate::gates::Berth;
 use crate::layout::Layout;
 use crate::part::{Config, PartSpec};
@@ -42,9 +43,14 @@ impl World {
             parts: own_parts(&self.layout),
             gates: gates.collect(),
             tomorrow: Some(tomorrow),
-            eve: self.calendar().and_then(|calendar| self.books.eve(&calendar)),
+            eve: self.tonight(),
         }
         .with_names_used()
+    }
+
+    fn tonight(&self) -> Option<Eve> {
+        let mine = self.calendar().and_then(|calendar| self.books.eve(&calendar));
+        mine.or_else(|| self.visited.clone())
     }
 
     /// Parts of a code as they can stand here: rules nobody here can follow are gone.
@@ -97,7 +103,7 @@ impl World {
         else {
             return Err(ShareError::Impossible);
         };
-        let calendar = content.calendar.as_ref().zip(eve);
+        let calendar = content.calendar.as_ref().zip(eve.clone());
         let day = tomorrow.map_or(1, |tomorrow| tomorrow.day);
         let content = calendar.map_or_else(
             || Content::clone(&content),
@@ -106,6 +112,7 @@ impl World {
         let content = content.dealt(GUEST, 0).expect("the content was checked");
         let seed = tomorrow.map_or(seed, |tomorrow| tomorrow.seed);
         let mut world = Self::bare(Arc::new(content), seed);
+        world.visited = eve;
         world
             .books
             .parts

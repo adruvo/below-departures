@@ -1,7 +1,9 @@
 extends GdUnitTestSuite
 
 ## A pad has too few buttons for these: the name of the tool in the last place of the wheel.
-const IN_WHEEL: Dictionary[StringName, String] = {&"redo": "redo", &"show_blueprints": "blueprint"}
+const IN_WHEEL: Dictionary[StringName, String] = {
+	&"redo": "redo", &"show_blueprints": "blueprint", &"show_shelf": "shelf"
+}
 ## With a pad the button that builds opens the label of the part below it.
 const WITH_BUILD: StringName = &"open_label"
 

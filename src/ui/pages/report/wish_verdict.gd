@@ -55,7 +55,7 @@ func _build() -> void:
 		if not text.is_empty():
 			var label: Label = Ui.paragraph(column, text, &"PaperSmall", 160.0)
 			label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	column.get_child(0).add_theme_color_override("font_color", ink)
+	(column.get_child(0) as Label).add_theme_color_override("font_color", ink)
 	if wish.has_place():
 		_show = Ui.button(line, "REPORT_SHOW", &"PlainSmall", wanted.emit)
 		_show.size_flags_vertical = Control.SIZE_SHRINK_CENTER

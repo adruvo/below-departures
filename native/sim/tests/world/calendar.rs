@@ -5,6 +5,7 @@ use std::sync::Arc;
 use serde_json::{Value, json};
 use sim::content::Content;
 use sim::evening::diary::Played;
+use sim::flight::Flight;
 use sim::grid::{Cell, Dir};
 use sim::part::PartKind;
 use sim::share::Shared;
@@ -110,10 +111,10 @@ fn one_of_two_people_gets_the_slot() {
     let wish = |world: &World| world.content.contract("tea_time").unwrap().wish.clone();
     assert_eq!(wish(&world), Some(Wish::Together { seconds: 32 }));
     let opens = |world: &World| world.flights.get(world.content.flight_id("RT").unwrap()).open;
-    assert_eq!(opens(&world), 92 * 20);
+    assert_eq!(opens(&world), 94 * 20);
     day(&mut world);
     let again = World::from_json(content, &world.to_json()).unwrap();
-    assert_eq!((wish(&again), opens(&again)), (wish(&world), 92 * 20), "tomorrow and after a save");
+    assert_eq!((wish(&again), opens(&again)), (wish(&world), 94 * 20), "tomorrow and after a save");
 }
 
 #[test]
@@ -152,7 +153,8 @@ fn guests_come_for_one_day_and_no_flight_changes_its_number() {
     assert_eq!(fly(&world), [false, false]);
 }
 
-/// Whoever visits sees the airport of this evening, with its hours, its guests and its tape.
+/// Whoever visits sees the airport of this evening, with its hours, its guests and its tape. Only stories stay
+/// at home, so the last bag of a flight may be the one with the ribbon here and an ordinary one there.
 #[test]
 fn a_guest_gets_the_same_evening() {
     for (airport, card) in [("puddleton", "twins"), ("alpine_halt", "red_tape")] {
@@ -161,10 +163,14 @@ fn a_guest_gets_the_same_evening() {
         let guest = World::visit(content, Shared::decode(&code).unwrap(), 9).unwrap();
         let flights = |world: &World| -> Vec<_> {
             let flights = world.flights.list.iter();
-            flights.map(|flight| (flight.active, flight.open, flight.arrivals.clone())).collect()
+            let bags = |flight: &Flight| {
+                flight.arrivals.iter().rev().skip(1).map(|bag| bag.tick).collect::<Vec<_>>()
+            };
+            flights.map(|flight| (flight.active, flight.open, bags(flight))).collect()
         };
         assert_eq!(flights(&guest), flights(&world), "{airport}");
         assert_eq!(guest.content.airport.tape, world.content.airport.tape);
+        assert_eq!(guest.share().encode(), code, "a guest hands the same code on");
     }
 }
 

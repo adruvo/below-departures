@@ -88,7 +88,7 @@ func _on_changed(what: StringName) -> void:
 	_detail.visible = not _worry.detail.is_empty() and not (_is_short and is_long)
 	_icon.texture = Ui.icon(_worry.icon)
 	# The triangle has its own colours, the others are one line.
-	_icon.modulate = Color.WHITE if _worry.icon == "warning" else Tokens.ALARM
+	_icon.modulate = NewsSlip.tint(_worry.icon)
 	_show_key()
 	disabled = not _worry.has_place()
 	accessibility_name = "%s. %s" % [_worry.title, _worry.detail]

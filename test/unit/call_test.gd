@@ -43,8 +43,10 @@ func test_a_call_has_answers_with_a_price() -> void:
 	assert_array(prices).is_equal([0, 100, 99999])
 	assert_bool(call.answers[1].is_affordable).is_true()
 	assert_bool(call.answers[2].is_affordable).is_false()
-	for worry: WorryNow in _port.read.worries.list:
-		assert_int(worry.kind).is_not_equal(WorryNow.Kind.ANNOUNCED)
+	# The bag with the ribbon was announced, the call was not.
+	var is_known: Callable = func(worry: WorryNow) -> bool:
+		return worry.kind == WorryNow.Kind.ANNOUNCED
+	assert_int(_port.read.worries.list.filter(is_known).size()).is_equal(1)
 
 
 func test_an_answer_ends_the_call() -> void:

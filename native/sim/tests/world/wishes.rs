@@ -594,7 +594,9 @@ fn a_fulfilled_wish_is_written_into_the_books_once() {
     let mut table = Table::new(content);
     direct(FastBelt)(&mut table);
     assert_eq!(run(&mut table).outcome, Outcome::Broken);
-    assert!(table.world.books.pleased.is_empty() && table.world.books.memory.flags.is_empty());
+    assert!(
+        table.world.books.pleased.is_empty() && !table.world.books.memory.flags.contains("tea")
+    );
     let stamps = table.world.books.stamps;
     direct(Belt)(&mut table);
     for _ in 0..2 {

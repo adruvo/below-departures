@@ -52,7 +52,8 @@ func test_an_empty_shelf_says_what_somebody_has_heard() -> void:
 func test_what_was_found_lies_there_and_goes_back() -> void:
 	var airport: Airport = _with_flags("alpine_halt", ["found_single_ski", "found_left_shoe"])
 	var page: ShelfPage = ShelfPage.create(Port.new(airport))
-	add_child(auto_free(page))
+	auto_free(page)
+	add_child(page)
 	while not page.is_shown:
 		await get_tree().process_frame
 	var shoe: ShelfPlace = page.place_of("left_shoe")
@@ -76,7 +77,6 @@ func test_the_report_shows_what_came_to_light() -> void:
 
 func test_the_bag_with_the_ribbon_looks_like_no_other() -> void:
 	var airport: Airport = Airport.open("puddleton", 2)
-	assert_str(airport.order({"do": "sign_contract", "contract": "first_light"})).is_empty()
 	assert_int(Incidents.effects(airport, "bring").size()).is_equal(1)
 	var parts: PartBook = PartBook.new(airport, FlightBoard.new(airport))
 	var ribbon: RuleOption = parts.options(SortRule.KIND)[-1]
@@ -95,10 +95,10 @@ func test_the_bag_with_the_ribbon_looks_like_no_other() -> void:
 		airport.sim.take_snapshot(Rect2(-10.0, -10.0, 200.0, 200.0))
 		view.move(ViewMoment.new())
 		seen = maxi(seen, view.bags().size())
-	# Nobody has built anything, so it never comes down. The report tells of it all the same.
-	assert_int(seen).is_less_equal(1)
+	# The first airport has a machine from the first morning on, and the trolley finds its way.
+	assert_int(seen).is_equal(1)
 	var report: DayReport = AirportReader.new(airport).reports.last_day()
-	assert_array(Array(report.stories)).is_equal([tr("RIBBON_QUILL_FIRST_MISSED")])
+	assert_array(Array(report.stories)).is_equal([tr("RIBBON_QUILL_FIRST_HOME")])
 
 
 func test_chalk_marks_the_place_until_something_came_to_light() -> void:

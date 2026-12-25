@@ -20,7 +20,7 @@ var _evening: EveningNow
 var _pile: Array[Letter] = []
 var _skip: Button
 var _news: Button
-var _left: float = 0.0
+var _left: float = INF
 
 
 static func create(port: Port) -> ContractPage:

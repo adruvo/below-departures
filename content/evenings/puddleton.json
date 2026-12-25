@@ -23,7 +23,7 @@
       "id": "one_slot_two_people", "headline": "crossroads", "hands": ["slow", "gather"], "pinned": true, "minutes": 14,
       "letter": {
         "contracts": ["tea_time"],
-        "hours": {"RT": {"open": 92, "close": 160}},
+        "hours": {"RT": {"open": 94, "close": 160}},
         "people": [
           {"id": "royal_teacup", "wish": {"kind": "walk"}},
           {"id": "bruno", "wish": {"kind": "together", "seconds": 32}}
@@ -59,13 +59,13 @@
       "id": "twins", "headline": "guest", "hands": ["pairs"], "beside": ["miss_okoros_class"], "minutes": 15,
       "guests": [
         {
-          "code": "TI", "number": "TI 2", "to": "Twin Peaks", "color": "2fb36b", "symbol": 9, "airline": "grey_goose",
-          "source": "hall_2", "stand": "g5", "checkin": [190, 250], "open": 252, "close": 298, "bags": 60,
+          "code": "TI", "number": "TI 2", "to": "Twin Peaks", "color": "8b5cf6", "symbol": 9, "airline": "grey_goose",
+          "source": "hall_2", "stand": "g5", "checkin": [190, 250], "open": 256, "close": 302, "bags": 60,
           "mix": {"trolley": 1}
         },
         {
-          "code": "TA", "number": "TA 2", "to": "Twin Valley", "color": "ec4899", "symbol": 11, "airline": "grey_goose",
-          "source": "hall_2", "stand": "g1", "checkin": [190, 250], "open": 278, "close": 304, "bags": 60,
+          "code": "TA", "number": "TA 2", "to": "Twin Valley", "color": "8d2f03", "symbol": 11, "airline": "grey_goose",
+          "source": "hall_2", "stand": "g1", "checkin": [190, 250], "open": 282, "close": 308, "bags": 60,
           "mix": {"trolley": 1}
         }
       ]

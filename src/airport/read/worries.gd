@@ -132,11 +132,19 @@ func _announce(incident: Dictionary) -> void:
 				made.detail = _tr(TroubleText.answer_key(_airport, incident))
 	)
 	worry.kind = WorryNow.Kind.MOTOR if is_motor else WorryNow.Kind.ANNOUNCED
+	worry.icon = "tag" if _brings_a_ribbon(incident) else "warning"
 	worry.cell = place
 	if is_motor and is_day and worry.has_place():
 		list.push_front(worry)
 	else:
 		list.append(worry)
+
+
+## Somebody's bag is news and no trouble.
+static func _brings_a_ribbon(incident: Dictionary) -> bool:
+	return Fields.list(incident, "effects").any(
+		func(effect: Dictionary) -> bool: return effect["do"] == "bring"
+	)
 
 
 func _worded(name: String, write: Callable) -> WorryNow:
