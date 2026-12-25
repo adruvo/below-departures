@@ -92,6 +92,13 @@ RULE_EVERYBODY,everybody,všetko
 RULE_WHEN_FULL,when full,keď je plno
 SETTING_FULL_AHEAD,Only when the way ahead is full,"Len keď je cesta vpredu plná"
 SETTING_FULL_AHEAD_TEXT,"Bags go straight on. Only when the belt ahead has stood for a second, they leave here.","Kufre idú rovno. Odbočia, až keď pás vpredu sekundu stojí."
+SETTING_KEEP_ORDER,Order at the gate,Poradie pri východe
+SETTING_KEEP_ORDER_TEXT,The crane can fetch one kind of bag first or keep it for last.,Žeriav vie vydať jeden druh kufrov ako prvý alebo si ho nechať nakoniec.
+ORDER_AS_THEY_CAME,As they came,Ako prišli
+ORDER_FIRST,One kind first,Jeden druh prvý
+ORDER_LAST,One kind last,Jeden druh posledný
+ORDER_SHORT_FIRST,First: {bag},Prvé: {bag}
+ORDER_SHORT_LAST,Last: {bag},Posledné: {bag}
 RULE_HEAD,Leaves here,Tu odbočí
 RULE_BY_FLIGHT,Flight,Let
 RULE_BY_STATUS,State,Stav

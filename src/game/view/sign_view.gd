@@ -1,6 +1,7 @@
 class_name SignView
 extends Node3D
-## Signs that float over the machine: the rules of diverters, and what hold bars wait for.
+## Signs that float over the machine: the rules of diverters, what hold bars wait for
+## and what towers hand out first.
 ## Neighbours with the same rule share one sign, and flights that have left are not on it any more.
 
 ## From here a sign says nothing any more, it only covers the picture.
@@ -123,9 +124,10 @@ func _says_something(rule: Dictionary) -> bool:
 	return not rule.has("by") or rule["by"] != "none" or RuleText.is_when_full(rule)
 
 
-## What a part says: its rule, or what it waits for.
+## What a part says: its rule, what it waits for, or its order.
 func _said_by(spec: Dictionary) -> Dictionary:
-	return RuleText.rule_of(spec) if HoldNow.read(spec) == null else spec["config"]
+	var rule: Dictionary = RuleText.rule_of(spec)
+	return spec["config"] if rule.is_empty() and spec["config"] is Dictionary else rule
 
 
 ## The rule without flights that have left. Empty when nothing is left to say.

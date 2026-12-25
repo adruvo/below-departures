@@ -4,6 +4,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::grid::{Cell, Dir};
 use crate::hold::Until;
+use crate::order::Order;
 use crate::rule::Rule;
 
 pub type PartId = u32;
@@ -95,6 +96,11 @@ pub enum Config {
     Partner(Cell),
     /// Hold bars: what they wait for.
     Hold(Until),
+    /// Towers: a lead as above, and which bag of a flight the crane fetches next.
+    Order {
+        lead: u32,
+        order: Order,
+    },
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -245,6 +251,7 @@ impl PartSpec {
             Config::Rule(_) => self.kind.has_rule(),
             Config::Fixed(_) => self.kind.is_fixed(),
             Config::Lead(seconds) => self.kind.is_store() && *seconds <= LONGEST_LEAD,
+            Config::Order { lead, .. } => self.kind == PartKind::Tower && *lead <= LONGEST_LEAD,
             Config::Partner(_) => self.kind.is_station(),
             Config::Hold(_) => self.kind == PartKind::HoldBar,
         }
@@ -271,7 +278,7 @@ impl PartSpec {
     /// How long before its gate opens a store lets a bag go, in seconds.
     pub fn lead(&self) -> u32 {
         match self.config {
-            Config::Lead(seconds) => seconds,
+            Config::Lead(lead) | Config::Order { lead, .. } => lead,
             _ => 0,
         }
     }

@@ -21,6 +21,8 @@ var first: String = ""
 var lead: int = -1
 ## Null for a part that holds nothing.
 var hold: HoldNow
+## Null for a part that hands out nothing by kind.
+var order: TowerOrder
 var can_flip: bool = false
 
 

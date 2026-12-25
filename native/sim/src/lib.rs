@@ -34,6 +34,7 @@ pub mod layout;
 pub mod line;
 pub mod network;
 pub mod node;
+pub mod order;
 pub mod part;
 pub mod planner;
 pub mod preview;

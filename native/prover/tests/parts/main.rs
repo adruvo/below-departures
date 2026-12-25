@@ -4,6 +4,7 @@
 mod full_ahead;
 mod hold_bar;
 mod rebooking;
+mod tower_order;
 
 use prover::{evening, orders};
 use sim::Command;

@@ -1,10 +1,15 @@
 //! The desk needs a way back to all gates and a trunk with room. Then the few bags that came too late
 //! leave after all. On a trunk that is too slow they are the last thing it needs.
 
-use super::{changed, night, slower};
+use super::{changed, slower};
 use prover::evening;
 use sim::part::PartKind;
 use sim::world::World;
+
+/// The desk is not for sale yet, see docs/plan.md. Here it is.
+fn night(airport: &str, day: u32) -> World {
+    evening::selling(super::night(airport, day), PartKind::RebookingDesk)
+}
 
 const EXPRESS: PartKind = PartKind::ExpressBelt;
 const FAST: PartKind = PartKind::FastBelt;

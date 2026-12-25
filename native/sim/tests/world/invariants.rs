@@ -8,6 +8,7 @@ use sim::bag::BagKind;
 use sim::grid::{Area, Cell, Dir, UPSTAIRS};
 use sim::hold::Until;
 use sim::incident::Troubles;
+use sim::order::Order;
 use sim::part::{Config, PartKind, PartSpec, Side};
 use sim::planner;
 use sim::rule::{Condition, Rule, Status};
@@ -180,7 +181,12 @@ fn follow(world: &mut World, whim: &Whim) {
             Command::Edit { remove: Vec::new(), place }
         }
         Whim::Lead { cell, seconds } => {
-            Command::Configure { cell: *cell, config: Config::Lead(*seconds) }
+            let config = match seconds % 3 {
+                0 => Config::Lead(*seconds),
+                1 => Config::Order { lead: *seconds, order: Order::First(BagKind::Cabin) },
+                _ => Config::Order { lead: *seconds, order: Order::Last(BagKind::Trolley) },
+            };
+            Command::Configure { cell: *cell, config }
         }
         Whim::Hold { until } => {
             let bars = world.layout.sorted_where(|spec| spec.kind == PartKind::HoldBar);

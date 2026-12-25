@@ -1,7 +1,8 @@
 class_name RuleSign
 extends FloatingSign
 ## Sign above a diverter: which bags leave here. Colored plates with the codes of flights, or a
-## short word for other rules and for what a hold bar waits for. Grows with the distance, so that
+## short word for other rules and for what a hold bar waits for
+## and what a tower hands out first. Grows with the distance, so that
 ## it stays readable.
 
 const HEIGHT: float = 1.55
@@ -27,6 +28,10 @@ static func create(airport: Airport, rule: Dictionary, at: Vector3) -> RuleSign:
 	var sign: RuleSign = RuleSign.new()
 	sign._home = at + Vector3.UP * HEIGHT
 	sign.position = sign._home
+	var order: String = TowerOrder.read(rule).short()
+	if not order.is_empty():
+		sign.add_word(order, WORD_PLATE, WORD, Palette.TEXT, WORD_GROUND)
+		return sign
 	var hold: HoldNow = HoldNow.read({"config": rule})
 	if hold != null:
 		sign.add_word(hold.short(airport), WORD_PLATE, WORD, Palette.TEXT, WORD_GROUND)

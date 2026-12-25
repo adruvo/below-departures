@@ -76,9 +76,12 @@ The **hold bar** comes on the third evening at Aurora North, where every moving 
 machine faster: it saves power, keeps early bags off a trunk, and lets two belts take turns. A tie to a field is drawn on the
 floor, and no chain has more than three of them.
 
-The **rebooking desk** comes on the eighth evening at Aurora North. The contract of the missed plane has still lost the bag, only half
+The **rebooking desk** is built and proven but not for sale yet, see [plan.md](plan.md). The contract of the missed plane has still lost the bag, only half
 the fee is saved. The bag has to get to another gate, so the desk belongs on a belt that leads back to all of them. Who
 misses the second plane too, or whose airline has no plane left, is late as ever.
+
+A **tower** can hand out one kind of bag first or last, from the fourth evening at Costa Mirage on. The flight whose door
+closes first still goes first. A rack cannot: nobody gets past in there. It saves no bag, it is for airlines that wish for an order.
 
 Racks and towers have one setting, the **lead**: let go 4, 8, 12, 20 or 30 seconds before the gate opens. A rule can
 also name a **gate** instead of flights, then it follows the board. Where the tower calls gates late the

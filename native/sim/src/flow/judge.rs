@@ -284,11 +284,12 @@ impl Flow<'_> {
     }
 
     /// Bags whose gate is open ride straight through a tower, all others go up into it as long as
-    /// it has room.
+    /// it has room. With an order nobody rides past those who go first.
     fn judge_tower(&mut self, part: PartId, bag: BagId, gap: i32) -> Verdict {
         let lead = self.layout.part(part).spec.lead();
         let is_full = self.layout.part(part).node.stock.len() >= TOWER_BAGS;
-        if (is_full || !self.must_wait(bag, lead)) && self.is_clear(part) {
+        let rides_on = !self.must_wait(bag, lead) && !self.is_out_of_turn(part, bag);
+        if (is_full || rides_on) && self.is_clear(part) {
             return Verdict::Pass(OUT_FRONT);
         }
         if gap == 0 && self.has_place(part) { Verdict::Stow } else { Verdict::Wait }

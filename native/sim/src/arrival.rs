@@ -5,6 +5,7 @@ use std::collections::BTreeSet;
 
 use serde::{Deserialize, Serialize};
 
+use crate::order::Order;
 use crate::part::{Config, PartKind};
 use crate::world::World;
 
@@ -14,10 +15,12 @@ use crate::world::World;
 pub enum Setting {
     /// Rules may wait until the way ahead is full, see [`crate::rule::Rule::full`].
     FullAhead,
+    /// Towers may hand out the bags of a flight by kind, see [`crate::order::Order`].
+    KeepOrder,
 }
 
 impl Setting {
-    pub const ALL: [Setting; 1] = [Setting::FullAhead];
+    pub const ALL: [Setting; 2] = [Setting::FullAhead, Setting::KeepOrder];
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -55,6 +58,9 @@ impl World {
     pub(crate) fn knows_config(&self, config: &Config) -> bool {
         match config {
             Config::Rule(rule) => !rule.full || self.knows(Setting::FullAhead),
+            Config::Order { order, .. } => {
+                *order == Order::AsTheyCame || self.knows(Setting::KeepOrder)
+            }
             _ => true,
         }
     }

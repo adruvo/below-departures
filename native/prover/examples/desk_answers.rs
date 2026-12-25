@@ -26,7 +26,8 @@ fn main() {
     let airport = &words[1];
     for word in &words[2..] {
         let day = word.parse().expect("a day");
-        let mut world = evening::before(airport, day);
+        let sells = |world| evening::selling(world, PartKind::RebookingDesk);
+        let mut world = sells(evening::before(airport, day));
         world.books.money += 100_000;
         look_at(&format!("{airport} {day}"), &world, most);
         for (from, to) in
@@ -42,7 +43,11 @@ fn main() {
                 look_at(&format!("{airport} {day} {from:?} as {to:?}"), &other, most);
             }
         }
-        look_at(&format!("{airport} {day} unprepared"), &evening::unprepared(airport, day), most);
+        look_at(
+            &format!("{airport} {day} unprepared"),
+            &sells(evening::unprepared(airport, day)),
+            most,
+        );
     }
 }
 

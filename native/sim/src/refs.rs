@@ -88,7 +88,11 @@ impl Refs for Config {
             Config::Hold(Until::Field(cell)) => cell.refs(see),
             Config::Hold(Until::Gate(gate)) => see(stand(gate)),
             Config::Hold(_) => true,
-            Config::None | Config::First(_) | Config::Fixed(_) | Config::Lead(_) => true,
+            Config::None
+            | Config::First(_)
+            | Config::Fixed(_)
+            | Config::Lead(_)
+            | Config::Order { .. } => true,
         };
         if !means_something {
             *self = Config::None;

@@ -270,13 +270,13 @@ impl SimWorld {
         choices.into_iter().map(|group| group as i32).collect()
     }
 
-    /// Diverters and sorter exits with their rules and bars with what they hold for, for the signs above
-    /// them.
+    /// Diverters and sorter exits with their rules and bars with what they hold for, and towers with an order, for
+    /// the signs above them.
     #[func]
     fn signs(&self) -> Array<Variant> {
         let parts = self.world().layout.iter().map(|(_, part)| &part.spec);
         parts
-            .filter(|spec| spec.kind.has_rule() || spec.until().is_some())
+            .filter(|spec| spec.kind.has_rule() || spec.until().is_some() || spec.has_order())
             .map(to_variant)
             .collect()
     }

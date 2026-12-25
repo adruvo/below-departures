@@ -60,7 +60,9 @@ func at(cell: Vector2i) -> PartNow:
 	if config.get("first") != null:
 		part.first = str(config["first"])
 	if PartCatalog.has_trait(part.kind, PartCatalog.LEAD):
-		part.lead = Fields.whole(config, "lead") if config.has("lead") else 0
+		part.lead = TowerOrder.lead_of(config)
+	if part.kind == "tower":
+		part.order = TowerOrder.read(config)
 	return part
 
 

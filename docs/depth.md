@@ -152,6 +152,9 @@ each flight and the new sign. The tests are in `native/prover/tests/parts`, bags
 | | Aurora North 16, all belts one class slower: the trunks are full all day | **5,940** | 5,187 | 3,592 |
 | | Aurora North 9, slow belts: the same | **984** | 937 | 827 |
 | | Aurora North 12, slower belts: a loop that does not reach the gate of the next plane | **2,680** | - | 1,129 |
+| Order of a tower, machines that fulfil the wish | Costa Mirage 5, boxes of the wedding last | 0 of 8 | 0 | **8**, boxes last; 0 with boxes first |
+| | Dune Gate 7, cabin cases of the lantern last | 0 of 12 | 0 | **12**, cabin cases last; 0 with them first |
+| | Dune Gate 8, boxes of the bazaar first | 0 of 12 | 0 | **12**, boxes first; 0 with boxes last |
 
 Of the sign over 46 such halls: it was the best single sign in 6, an old one in 14, and in the others neither helped more. It saves the bags of a
 peak. A way that is too narrow all day needs a second one that is used from the start.
@@ -164,6 +167,10 @@ The rebooking desk is for the few who miss a plane, never for a hall that is too
 a second time. It was meant for Fogmoor and is not sold there. Late bags at Fogmoor turn late on the short arm at their
 gate, behind every place where a desk could stand, and the best day brought two dollars. `examples/desk_answers.rs` puts a desk into
 a belt and beside it, and none of those places without a way back earned more than a few dollars.
+
+The order was thought of for racks as well, by weight, and with kinds that take turns. In a rack nobody gets past, no airline asks for weight,
+and taking turns fulfilled the wish for pairs on none of 72 machines, so none of these was built. An order never saves a bag: on an evening
+without such a wish it is of no use.
 
 ## Hard conditions, kept as tests
 

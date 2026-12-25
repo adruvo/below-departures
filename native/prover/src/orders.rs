@@ -15,6 +15,7 @@
 use serde::de::DeserializeOwned;
 use sim::grid::{Cell, Dir};
 use sim::hold::Until;
+use sim::order::Order;
 use sim::part::{Config, PartKind, PartSpec};
 use sim::planner;
 use sim::rule::{Condition, Rule, Status};
@@ -88,6 +89,15 @@ fn read(world: &World, line: &str) -> Vec<Command> {
         }
         ["lead", at, seconds] => {
             vec![Command::Configure { cell: cell(at), config: Config::Lead(number(seconds)) }]
+        }
+        ["order", at, ref order @ ..] => {
+            let lead = world.layout.part_at(cell(at)).map_or(0, |part| part.spec.lead());
+            let order = match *order {
+                ["first", kind] => Order::First(named(kind)),
+                ["last", kind] => Order::Last(named(kind)),
+                _ => Order::AsTheyCame,
+            };
+            vec![Command::Configure { cell: cell(at), config: Config::Order { lead, order } }]
         }
         ["gate", code, gate] => {
             let stand = number::<u8>(gate) - 1;
