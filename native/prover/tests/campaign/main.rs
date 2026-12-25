@@ -5,6 +5,7 @@ mod confused;
 mod contracts;
 mod daily;
 mod evenings;
+mod finds;
 mod ideas;
 mod mender;
 mod quiet;

@@ -38,7 +38,18 @@ pub fn play(airport: Arc<Content>, seed: u64, choice: usize, mind: Mind, most: u
 }
 
 /// The same from an evening somebody else has brought about.
-pub fn play_from(mut world: World, choice: usize, mind: Mind, most: usize) -> Career {
+pub fn play_from(world: World, choice: usize, mind: Mind, most: usize) -> Career {
+    play_with(world, choice, mind, most, |_| {})
+}
+
+/// The same, and every night `touch` has the last word before the airport opens.
+pub fn play_with(
+    mut world: World,
+    choice: usize,
+    mind: Mind,
+    most: usize,
+    touch: impl Fn(&mut World),
+) -> Career {
     let mut days = Vec::new();
     let mut fulfilled = BTreeSet::new();
     while days.len() < most && !world.books.finished {
@@ -46,6 +57,7 @@ pub fn play_from(mut world: World, choice: usize, mind: Mind, most: usize) -> Ca
         let diary = world.books.diary.clone().unwrap_or_default();
         let card = diary.tonight.map(|played| played.card).filter(|card| !card.is_empty());
         bot::settle_in(&mut world, mind);
+        touch(&mut world);
         bot::run_day(&mut world);
         let Some(report) = world.report().cloned() else { break };
         let met = report.contracts.iter().filter(|contract| contract.met);

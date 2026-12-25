@@ -43,8 +43,8 @@
       "id": "skis_first", "headline": "guest", "hands": ["sort"], "minutes": 17,
       "letter": {
         "contracts": ["race_weekend", "reindeer_fair"],
-        "wishes": {"race_weekend": {"kind": "first_in", "bag": "skis", "percent": 70}},
-        "hours": {"RW": {"checkin": [226, 360], "open": 400, "close": 440, "bags": 110}}
+        "wishes": {"race_weekend": {"kind": "first_in", "bag": "skis", "percent": 80}},
+        "hours": {"RW": {"checkin": [136, 206], "open": 214, "close": 256, "bags": 110}}
       }
     },
     {
