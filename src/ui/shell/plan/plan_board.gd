@@ -209,6 +209,9 @@ func _fit_lines() -> void:
 	if _rows == null or _lines.is_empty():
 		return
 	_scroll.custom_minimum_size = Vector2.ZERO
+	_news.set_short(false)
+	var fewest: float = PlanLine.LEAST_HEIGHT * mini(_lines.size(), 3)
+	_news.set_short(get_combined_minimum_size().y + fewest > room)
 	var around: float = get_combined_minimum_size().y
 	var there: float = maxf(room - around, PlanLine.LEAST_HEIGHT * 3.0)
 	var height: float = clampf(

@@ -43,6 +43,11 @@ func show_worry(worry: WorryNow) -> void:
 	_show.visible = worry.has_place()
 
 
+## Without room for more only the news itself stands here.
+func set_short(is_short: bool) -> void:
+	_answer.visible = not _answer.text.is_empty() and not is_short
+
+
 ## The sign for trouble has its own colors.
 static func tint(icon: String) -> Color:
 	match icon:
