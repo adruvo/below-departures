@@ -16,8 +16,12 @@ static func of(airport: Airport, problem: String, parts: Array, blocked_at: Vect
 	return _tr("ERROR_" + problem.to_upper())
 
 
-## Whether every one of these parts stands there already, the same way round.
+## Whether every one of these parts stands there already, the same way round. A part that smokes
+## does not count: the new one brings a motor.
 static func stand_there(airport: Airport, parts: Array) -> bool:
+	var smoking: Array = airport.sim.failing().map(Fields.cell)
+	if parts.any(func(spec: Dictionary) -> bool: return Fields.cell(spec) in smoking):
+		return false
 	return parts.all(
 		func(spec: Dictionary) -> bool:
 			var part: Dictionary = airport.sim.part_at(Fields.cell(spec))

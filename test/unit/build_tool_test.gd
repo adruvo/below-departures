@@ -173,3 +173,25 @@ func test_the_reason_names_what_is_wrong() -> void:
 func test_land_says_what_it_opens() -> void:
 	assert_int(Land.openings(_airport, 1).size()).is_equal(2)
 	assert_int(Land.openings(_airport, 2).size()).is_greater(0)
+
+
+func test_a_new_belt_goes_over_the_one_that_smokes() -> void:
+	var saved: String = FileAccess.get_file_as_string(
+		"res://test/fixtures/nights/smoking_belt.json"
+	)
+	var airport: Airport = Airport.open("puddleton", 1, saved)
+	assert_str(airport.order({"do": "open_day"})).is_empty()
+	while airport.is_day() and airport.sim.failing().is_empty():
+		airport.run(Airport.TICKS_PER_SECOND)
+	var smoking: Array = airport.sim.failing()
+	assert_int(smoking.size()).is_greater(0)
+	var fault: Dictionary = smoking[0]
+	var cell: Vector2i = Fields.cell(fault)
+	var part: Dictionary = airport.sim.part_at(cell)
+	var tool: BuildTool = BuildTool.new(airport)
+	tool.take_part(str(part["kind"]))
+	tool.dir = ["east", "south", "west", "north"].find(str(part["dir"]))
+	tool.point_at(cell)
+	tool.press()
+	tool.release()
+	assert_int(airport.sim.failing().size()).is_equal(smoking.size() - 1)
