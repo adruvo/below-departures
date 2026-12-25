@@ -23,12 +23,17 @@
   on exactly like the original, undo restores the layout.
 - `native/sim/tests/evenings.rs`: the calendars. 500 deals keep the rules, 14 kinds of mistakes are refused, and any way
   a career can go keeps the diary in order (proptest): nothing new after a bad day unless somebody asks, nobody asks three times.
-- `native/prover/tests/wishes`: every wish of `cases.json` in two ways. `machines/` keeps two different machines for each, found by
-  the bot and played again in a second. For 20 of the 39 both stand beside everybody else who flies by then, for 5 one of them does, for 12 only the
-  airlines of that evening fly and for 2 nobody else: there it is proven that the wish can be done, not that it can be done on the full day. `plain_machines_miss_the_wishes` builds all plans of the bot with six seeds, and at
-  least 70 percent of those on target have to miss the wish. When an hour or a rule changes:
-  `cargo run --release -p prover --example wishes -- keep [EVENING]` looks for the machines again, `plans` counts, and
+- `native/prover/tests/wishes`: every wish of `cases.json` in two ways. `machines/` keeps at least two different machines for each,
+  found by the bot and played again in a second. `plain_machines_miss_the_wishes` builds all plans of the bot with six seeds, and at
+  least 70 percent of those on target have to miss the wish. `every_wish_can_be_fulfilled_beside_whoever_was_dealt` takes the wishes of
+  the calendars: beside every company of airlines that a deal of 300 seeds can bring together, one kept machine keeps the
+  wish and is on target. For the other airports a wish is proven beside some or all of the airlines of the day, see `Company`.
+  When an hour or a rule changes: `cargo run --release -p prover --example wishes -- keep [EVENING]` looks for the machines
+  again, `fair [EVENING]` adds one for every company that has none and says NOBODY where it finds none, `plans` counts, and
   `seconds=20,30` tries other numbers.
+- `native/sim/tests/world/stories.rs`: ribbons, postcards, the shelf and its owners. `native/prover/tests/campaign/finds.rs` follows every
+  rumour in careers of the bot until everything was found, `calendars.rs` lets somebody who lost a week
+  still win.
 - `native/prover/tests/campaign/calendars.rs`: a bot with the money and stamps of a player wins both calendars, with
   either person at the crossroads, and the day of the finale has 95 to 105 percent of the bags. The example `calendars` prints every
   day of such careers; with the name of a machine it may build only that one, and `stay` looks for contracts that fit on the last day.

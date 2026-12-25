@@ -144,12 +144,6 @@ impl SimWorld {
         all.map(|thing| to_variant(&thing)).collect()
     }
 
-    /// Things that were said, done and found, see `sim::books::Memory`.
-    #[func]
-    fn remembers(&self, flag: GString) -> bool {
-        self.world().books.memory.flags.contains(&flag.to_string())
-    }
-
     /// The wishes of all who fly today and how far each of them is: see `sim::wish::Progress`.
     #[func]
     fn wishes(&self) -> Array<Variant> {
