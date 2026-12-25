@@ -47,10 +47,11 @@ impl Calendar {
             rng.shuffle(&mut free);
             let mut places = free.clone();
             for card in reserve.iter().take(guests) {
-                // A wish that nobody has tried on such a day may be out of reach.
+                // A new part is news enough. A wish that nobody has tried on such a day may be out of reach.
                 let is_tried = |at: &usize| {
                     let Dealt { card: other, letter } = hand[*at];
-                    letter.wishes.is_empty() || card.beside.contains(&other.id)
+                    letter.parts.is_empty()
+                        && (letter.wishes.is_empty() || card.beside.contains(&other.id))
                 };
                 if let Some(at) = places.iter().position(is_tried) {
                     hand[places.remove(at)].card = card;
