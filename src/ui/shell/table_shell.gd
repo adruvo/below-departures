@@ -36,3 +36,4 @@ func _arrange_plan(top: float, bottom: float) -> void:
 	var is_low: bool = plan.position.y + plan.size.y > case.position.y
 	if plan.visible and is_low and over > 0.0:
 		case.position.x += over
+		chips.position.x += over

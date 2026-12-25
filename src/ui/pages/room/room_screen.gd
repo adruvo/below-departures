@@ -201,7 +201,7 @@ func _build_drawers() -> void:
 		var key: String = "ROOM_DRAWER" if drawer.is_open else "ROOM_DRAWER_SHUT"
 		var few: String = "%d: %d/%d" % [place + 1, drawer.solved, drawer.boards.size()]
 		if not drawer.is_open:
-			few = "%d: -" % (place + 1)
+			few = str(place + 1)
 		var tab: BoardButton = BoardButton.of_drawer(tr(key).format(words), few)
 		tab.pressed.connect(_choose.bind(place))
 		add_child(tab)
