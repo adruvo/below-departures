@@ -10,6 +10,8 @@ var starts: PackedInt32Array = []
 var counts: PackedInt32Array = []
 ## The column of the player, -1 without a solution.
 var mine: int = -1
+## The best that others have, -1 without any.
+var best_of_others: int = -1
 ## These are the answers of our own bots, and the page says so.
 var is_by_bots: bool = false
 
@@ -22,6 +24,8 @@ static func of(values: PackedInt32Array, own: int) -> BoardCurve:
 		all.append(own)
 	if all.is_empty():
 		return curve
+	if not values.is_empty():
+		curve.best_of_others = Array(values).min()
 	var least: int = all.min()
 	var most: int = all.max()
 	var width: int = ceili((most - least + 1) / float(MOST_COLUMNS))
@@ -33,6 +37,11 @@ static func of(values: PackedInt32Array, own: int) -> BoardCurve:
 	if own >= 0:
 		curve.mine = int((own - least) / float(width))
 	return curve
+
+
+## Whether nobody else has a better number than `own`.
+func is_unbeaten(own: int) -> bool:
+	return best_of_others >= 0 and own <= best_of_others
 
 
 ## The same for the answers of our bots: what there is without anybody else.

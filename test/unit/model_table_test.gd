@@ -165,3 +165,10 @@ func test_a_curve_has_the_best_on_the_left() -> void:
 	var bots: BoardCurve = BoardCurve.of_bots(BOARD, 0, -1)
 	assert_bool(bots.is_by_bots).is_true()
 	assert_int(bots.mine).is_equal(-1)
+
+
+func test_whoever_has_the_best_number_is_unbeaten() -> void:
+	var others: PackedInt32Array = [40, 60]
+	assert_bool(BoardCurve.of(others, 40).is_unbeaten(40)).is_true()
+	assert_bool(BoardCurve.of(others, 41).is_unbeaten(41)).is_false()
+	assert_bool(BoardCurve.of([], 1).is_unbeaten(1)).is_false()

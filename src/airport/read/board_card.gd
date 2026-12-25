@@ -11,5 +11,5 @@ var request: String = ""
 ## The best price, room and time in ticks of the player, -1 each before it was solved.
 var best: PackedInt32Array = [-1, -1, -1]
 var is_solved: bool = false
-## The player has asked what is wrong: a small question mark.
+## The player has asked what is wrong: the slip says so.
 var was_told: bool = false

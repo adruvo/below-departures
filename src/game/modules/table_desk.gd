@@ -131,7 +131,7 @@ func _on_clear() -> void:
 	)
 
 
-## The answer is honest, but at a repair the board keeps a question mark.
+## The answer is honest, but at a repair the slip of the board keeps it.
 func _on_answer_wanted() -> void:
 	var is_first: bool = (
 		_table.now().is_silent and not RoomProfile.was_told(Save.data, _table.board)

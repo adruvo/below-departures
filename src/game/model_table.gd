@@ -88,7 +88,7 @@ func finish(data: Dictionary) -> PackedInt32Array:
 	return won
 
 
-## What is wrong with the machine, each in a few words. At a repair the board has a question mark
+## What is wrong with the machine, each in a few words. At a repair the slip of the board says so
 ## from then on.
 func ask_what_is_wrong(data: Dictionary) -> PackedStringArray:
 	if now().is_silent:
