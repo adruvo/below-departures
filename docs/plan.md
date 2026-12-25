@@ -126,6 +126,8 @@ this is the twenty-first. Once the bar has room it takes `"bar": {"lay": "click"
 
 ## Open around the core
 
+- `tools\bench.cmd` never ends since the ramp keeps a `RoadBook` (3e906c2): the road of the stress machine gets a size below zero
+  (`road_book.gd`, `resize`), so there is no new frame time with 60,000 bags. `tools\moments.cmd` works.
 - **Playtests with people.** Nobody but bots and the developer has played it. Difficulty, length and
   the introduction are guesses until then.
 - Night planning time has not been measured, only the length of the open hours.
