@@ -75,6 +75,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action(&"ui_accept") and _is_answering():
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"build"):
+		_rig.end_flight()
 		_tool.press()
 	elif event.is_action_released(&"build"):
 		_tool.release()
@@ -133,6 +134,7 @@ func _mouse(event: InputEventMouse) -> void:
 func _left(button: InputEventMouseButton) -> void:
 	_point()
 	if button.pressed:
+		_rig.end_flight()
 		_pressed_at = button.position
 		_moved = false
 	if _tool.mode == BuildTool.Mode.SELECT:

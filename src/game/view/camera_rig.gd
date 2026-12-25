@@ -12,6 +12,8 @@ const PAN_SPEED: float = 0.85
 const TURN_SPEED: float = 75.0
 const ZOOM_STEP: float = 1.14
 const SMOOTHNESS: float = 11.0
+## Nearer than this to where it goes the picture stands still.
+const REST: float = 0.05
 const FOV: float = 30.0
 const FRAME_STEPS: int = 12
 ## Share of the screen that stays free of panels, to each side of the middle.
@@ -28,6 +30,8 @@ var _limits: Rect2 = Rect2(0.0, 0.0, 10.0, 10.0)
 var _farthest: float = 100.0
 var _now_target: Vector3
 var _now_yaw: float
+## On its way to a place that something wants to show.
+var _is_flying: bool = false
 var _now_distance: float
 
 @onready var camera: Camera3D = $Camera
@@ -51,6 +55,7 @@ func look_at_cell(
 	target = Vector3(cell.x, target.y, cell.y)
 	distance = new_distance
 	yaw = new_yaw
+	_is_flying = true
 	if not eye.is_equal_approx(Vector2(0.5, 0.5)):
 		target -= _floor_below(eye)
 
@@ -98,10 +103,28 @@ func come_closer(most: float) -> void:
 
 ## Jumps to the target without a glide.
 func cut() -> void:
+	_is_flying = false
 	_now_target = target
 	_now_yaw = yaw
 	_now_distance = distance
 	_place()
+
+
+## The picture was on its way to a place that the player did not steer to. Whoever puts a hand on
+## the floor means what lies there now, and a belt drawn from here must not run on with it.
+func end_flight() -> void:
+	if not _is_flying:
+		return
+	_is_flying = false
+	target = _now_target
+	yaw = _now_yaw
+	distance = _now_distance
+
+
+## Whether the picture stands still, so that a field is where it was a moment ago.
+func is_at_rest() -> bool:
+	var is_there: bool = _now_target.distance_to(target) < REST
+	return is_there and absf(_now_distance - distance) < REST and absf(_now_yaw - yaw) < REST
 
 
 func pan(direction: Vector2, delta: float) -> void:
@@ -121,6 +144,7 @@ func turn(direction: float, delta: float) -> void:
 
 ## Positive steps go closer. `towards` stays where it is on the screen.
 func zoom(steps: float, towards: Vector3 = Vector3.INF) -> void:
+	_is_flying = false
 	var before: float = distance
 	distance = clampf(distance * pow(ZOOM_STEP, -steps), NEAREST, _farthest)
 	if towards != Vector3.INF:
@@ -181,10 +205,12 @@ func _process(delta: float) -> void:
 	_now_target = _now_target.lerp(target, weight)
 	_now_yaw = lerpf(_now_yaw, yaw, weight)
 	_now_distance = lerpf(_now_distance, distance, weight)
+	_is_flying = _is_flying and not is_at_rest()
 	_place()
 
 
 func _shift(by: Vector2) -> void:
+	_is_flying = false
 	target.x = clampf(target.x + by.x, _limits.position.x, _limits.end.x)
 	target.z = clampf(target.z + by.y, _limits.position.y, _limits.end.y)
 

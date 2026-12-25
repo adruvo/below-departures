@@ -10,6 +10,8 @@ const RING: String = "sorter_track"
 const EXIT: String = "sorter_exit"
 const CART: String = "cart_start"
 const CART_END: String = "cart_end"
+## So long the picture may be on its way to a place.
+const FLIGHT_SECONDS: float = 2.0
 const MENDING_DISTANCE: float = 30.0
 const CROWDED_DISTANCE: float = 18.0
 const PLANNING_DISTANCE: float = 88.0
@@ -215,6 +217,8 @@ func _is_under_the_bar() -> bool:
 ## Where a field is on the screen, after a look at it if a panel or the sign of another part lies
 ## over it.
 func _reach(cell: Vector2i) -> Vector2:
+	# While the picture flies to a place, a field is somewhere else a moment later.
+	await _driver.until(_game.view.rig.is_at_rest, FLIGHT_SECONDS)
 	if _is_covered(screen(cell)):
 		await _look_at(cell, PLANNING_DISTANCE)
 	var sign: FloatingSign = _game.view.signs.sign_at(screen(cell))
