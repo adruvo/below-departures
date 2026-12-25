@@ -9,7 +9,7 @@
 | Godot side | `tools\run_tests.cmd --headless` | tools, panels, save, settings, content, scenes with the real library |
 | Coverage | `tools\coverage_report.cmd` | every class that is not a view is named in a test |
 | Playing | `tools\autoplay.cmd` | a scripted player gets through every screen; pictures |
-| Sound | `python art\audio\check.py`, `tools\sound_film.cmd` | every file; whole days of the real game as sound files |
+| Sound | `python art\audio\check.py`, `tools\sound_film.cmd` | every file, every piece of music on paper and in numbers; whole days of the real game as sound files, the take `whole` with a log of what the band did |
 | Picture, speed | `tools\bench.cmd` | frame times of the design budget |
 | Picture, long frames | `tools\moments.cmd NIGHT AIRPORT` | saving, the start and the end of a day do not stop the game |
 

@@ -8,6 +8,9 @@ const NEAR: float = 14.0
 const FAR: float = 95.0
 ## Kinds of motions, sim::event::MotionKind.
 const KINDS: int = 16
+## Real seconds before a gate closes in which the last call is still worth something.
+const LAST_CALL: Vector2 = Vector2(6.0, 14.0)
+const LOOK_EVERY: float = 0.5
 ## The hall is quiet for a moment before the report.
 const QUIET_AFTER_DAY: float = 8.0
 
@@ -18,6 +21,7 @@ var _jam: JamWatch = JamWatch.new()
 var _rules: Array[SoundRule] = []
 var _speed: int = 0
 var _is_day: bool = false
+var _until_look: float = 0.0
 ## The best medals before the day ended.
 var _medals: Array = []
 
@@ -51,6 +55,8 @@ func _process(delta: float) -> void:
 	_beds.is_running = is_running
 	_beds.is_night = not is_day
 	_beds.is_jammed = _jam.is_jammed()
+	if is_running:
+		_call_the_last(delta)
 	Audio.music.play(MusicPlan.Mood.DAY if is_day else MusicPlan.Mood.BUILD)
 	Audio.music.layers.share = share
 	Audio.music.layers.is_jammed = _jam.is_jammed()
@@ -69,11 +75,40 @@ func _follow_jam(delta: float, is_running: bool) -> void:
 		count = 0
 	var beat: float = 0.0
 	if Audio.desk.has_tones and Audio.music.chart != null:
-		beat = Audio.music.chart.beat_steps * Audio.music.chart.step_seconds
+		beat = Audio.music.chart.pulse_seconds()
 	if _jam.advance(delta, count, beat):
 		Audio.play(&"jam_knock", _view.rig.seen_at(_view.signs.jams.first_cell()), {}, _jam.level())
 	elif _jam.is_over() and is_running:
 		Audio.play(&"jam_over")
+
+
+## The last call is for a flight that still waits for bags.
+func _call_the_last(delta: float) -> void:
+	_until_look -= delta
+	if _until_look > 0.0 or not Audio.announcer.may_speak():
+		return
+	_until_look = LOOK_EVERY
+	for state: Dictionary in _view.airport.flights():
+		if state["phase"] != "open":
+			continue
+		var closes: float = Fields.number(state, "close") / Airport.TICKS_PER_SECOND
+		var left: float = (closes - _view.airport.now()) / _speed_now()
+		var is_short: bool = Fields.whole(state, "loaded") < Fields.whole(state, "planned")
+		if is_short and left >= LAST_CALL.x and left <= LAST_CALL.y:
+			var flight: Dictionary = _view.airport.flight_defs[Fields.whole(state, "id")]
+			Audio.announce(Announcer.LAST_CALL, {"flight": flight["code"], "city": flight["to"]})
+			return
+
+
+## The tower has moved a flight, or something else has gone wrong.
+func _announce_trouble(event: Dictionary) -> void:
+	var effect: Dictionary = Fields.group(event, "effect")
+	if effect["do"] != "other_gate":
+		Audio.announce(Announcer.TROUBLE)
+		return
+	var flight: Dictionary = _view.airport.flight_defs[Fields.whole(effect, "flight")]
+	var gate: int = Fields.whole(effect, "to") + 1
+	Audio.announce(Announcer.GATE_CHANGE, {"flight": flight["code"], "gate": gate})
 
 
 ## Time runs faster or slower, or it stands.
@@ -153,6 +188,7 @@ func _on_event(event: Dictionary) -> void:
 		"incident":
 			if event["stage"] == "begins":
 				Audio.play(&"trouble_begins")
+				_announce_trouble(event)
 		"day_started":
 			Audio.play(&"day_starts")
 		"day_ended":

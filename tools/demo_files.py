@@ -3,8 +3,8 @@
   python tools/demo_files.py            exit code 0 = export_presets.cfg leaves out the right files
   python tools/demo_files.py --write    writes the lists into export_presets.cfg
 
-An airport that is not in the demo loses its file, its look and every model that only looks like it use. The demo has no
-Model Room.
+An airport that is not in the demo loses its file, its look, every model that only looks like it use, its music and its
+announcements. The ending stays out too, and the demo has no Model Room.
 """
 
 import json
@@ -25,6 +25,18 @@ def models_of(airport: str) -> set[str]:
     return set(MODEL.findall(look))
 
 
+def pieces_of(airport: str) -> set[str]:
+    stage = json.loads((ROOT / "content/sounds.json").read_text(encoding="utf-8"))["stages"][airport]
+    return {*stage.get("day", []), *stage.get("night", [])}
+
+
+def sounds_of(demo: list[str], others: list[str]) -> list[str]:
+    kept = set().union(*(pieces_of(airport) for airport in demo))
+    pieces = sorted(set().union(*(pieces_of(airport) for airport in others)) - kept)
+    files = [f"assets/audio/music/{piece}_*.ogg" for piece in pieces] + ["assets/audio/music/everybody_home.ogg"]
+    return files + [f"assets/audio/announcements/{airport}_*.ogg" for airport in others]
+
+
 def left_out() -> list[str]:
     index = json.loads((ROOT / "content/index.json").read_text(encoding="utf-8"))
     airports = index["airports"]
@@ -34,13 +46,13 @@ def left_out() -> list[str]:
     models = sorted(set().union(*(models_of(airport) for airport in others)) - kept)
     files = [f"content/{kind}/{airport}.json" for airport in others for kind in ("airports", "looks")]
     files += ["content/boards.json", "content/answers.json", "content/boards/*.json"]
-    return files + [f"assets/models/{model}.glb" for model in models]
+    return files + [f"assets/models/{model}.glb" for model in models] + sounds_of(demo, others)
 
 
 def main() -> int:
     text = PRESETS.read_text(encoding="utf-8")
     wanted = ", ".join([ALWAYS, *left_out()])
-    missing = [name for name in wanted.split(", ") if "*" not in name and not (ROOT / name).exists()]
+    missing = [name for name in left_out() if not any(ROOT.glob(name))]
     if missing:
         print("No such file: " + ", ".join(missing))
         return 1

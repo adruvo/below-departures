@@ -202,18 +202,32 @@ def to_lufs(sound, target):
 # ---- playing together
 
 
+# How long a tone may ring on into the next round, and how many samples a cut one needs to come up.
+RINGS, EDGE = 8.0, 441
+
+
 class Track:
     """One chair of the band: its place, and how much of it goes into the room."""
 
-    def __init__(self, count, pan=0.0, send=-14.0, narrow=0.6):
+    def __init__(self, count, pan=0.0, send=-14.0, narrow=0.6, turn=0):
         self.sound = np.zeros((count, 2))
         self.pan, self.send, self.narrow = pan, send, narrow
+        # Samples of one round of a loop, 0 for what is played once.
+        self.turn = turn
+        # Second and decibels of everything that was played, for who checks how it was played.
+        self.strokes = []
 
     def add(self, at, sound, volume=0.0, pan=0.0):
         """Plays a sound from the second `at` on."""
+        self.strokes.append((at, volume))
         start = int(round(at * RATE))
-        if start < 0:
+        if start < 0 and self.turn:
+            # What comes in before the first beat is heard at the end of the round before.
+            start += self.turn
+        elif start < 0:
             sound = sound[-start:]
+            edge = min(EDGE, len(sound))
+            sound = np.concatenate([sound[:edge] * np.linspace(0, 1, edge)[:, None], sound[edge:]])
             start = 0
         sound = sound[: max(len(self.sound) - start, 0)]
         if not len(sound):
@@ -226,24 +240,30 @@ class Track:
 
 
 class Score:
-    """Pace and tracks of one piece: bars and beats in, seconds out."""
+    """Pace and tracks of one piece: bars and beats in, seconds out. In a swing the second half of a beat comes
+    later: 0.5 is straight, 0.66 a full triplet."""
 
-    def __init__(self, tempo, beats, bars, seed, tail=6.0):
+    def __init__(self, tempo, beats, bars, seed, tail=6.0, swing=0.5, is_loop=True):
         self.beat = 60 / tempo
         self.beats = beats
         self.bars = bars
+        self.swing = swing
         self.size = int(round(bars * beats * self.beat * RATE))
-        self.count = self.size + int(tail * RATE)
+        # A long tone that begins just before the end needs room to ring as well.
+        self.count = self.size + int((tail + (RINGS if is_loop else 0)) * RATE)
+        self.is_loop = is_loop
         self.dice = Dice(seed)
         self.tracks = {}
 
     def track(self, name, **place):
-        self.tracks[name] = Track(self.count, **place)
+        self.tracks[name] = Track(self.count, turn=self.size if self.is_loop else 0, **place)
         return self.tracks[name]
 
     def at(self, bar, beat, loose=0.006):
         """When a beat comes, played by people."""
-        return (bar * self.beats + beat) * self.beat + self.dice.random.normal(0, loose)
+        whole, half = divmod(beat, 1)
+        half = half * 2 * self.swing if half <= 0.5 else 1 - (1 - half) * 2 * (1 - self.swing)
+        return (bar * self.beats + whole + half) * self.beat + self.dice.random.normal(0, loose)
 
     def wrap(self, sound):
         """A loop: what rings after the last bar belongs to the first one of the next round."""

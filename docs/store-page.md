@@ -201,7 +201,8 @@ mode without money in the career). The exact names have to be checked in the wiz
   Family Sharing is on by default.
 - Not: Workshop (codes go through a chat), Trading Cards, Remote Play Together, commentary. **Captions** exist for the
   sounds that matter, off by default; read the definition in the wizard before ticking it.
-- Languages, interface only: English, Slovak. Subtitles and full audio stay empty: there is no speech.
+- Languages, interface only: English, Slovak. Subtitles and full audio stay empty: the voice in the halls
+  speaks no language, and its words are always on the screen.
 - Accessibility ([list](https://partner.steamgames.com/doc/store/accessibility_features)):
 
 | Feature | Answer | What it stands on |
@@ -265,7 +266,8 @@ Text for the field that customers read:
 
 > **English.** Below Departures was made by one person together with an AI language model. The model
 > wrote the program, and it wrote the scripts from which the 3D models, the symbols, the sounds and the
-> music are computed. No image, sound or voice generator was used. The instruments are played from
+> music are computed. No image or sound generator was used. The announcements in the halls are made-up syllables
+> from a small synthesiser that is one of these scripts; nobody was recorded or imitated. The instruments are played from
 > recordings by others that are free for everybody (CC0) and named in the credits; no pictures by others were used. The texts were written with the same model and translated by it. The pictures and films on this
 > page come from the game and from the same scripts. Nothing is generated while you play.
 

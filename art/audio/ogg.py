@@ -55,9 +55,9 @@ def _with_serial(data, serial):
     return bytes(out)
 
 
-def write(name, sound, quality=SHORT):
+def write(name, sound, quality=SHORT, target=TARGET):
     """`name` may hold a folder: "machine/push_1"."""
-    path = TARGET / f"{name}.ogg"
+    path = target / f"{name}.ogg"
     path.parent.mkdir(parents=True, exist_ok=True)
     sound = np.clip(np.asarray(sound), -1, 1)
     sides = 1 if sound.ndim == 1 else 2
@@ -73,7 +73,7 @@ def write_short(name, sound):
     write(name, np.concatenate([np.zeros((BEFORE, 2)), sound, np.zeros((AFTER, 2))]))
 
 
-def write_layers(piece, layers):
+def write_layers(piece, layers, quality=MUSIC):
     """The layers of a piece of music, all of one length."""
     for layer, sound in layers.items():
-        write(f"music/{piece}_{layer}", sound, MUSIC)
+        write(f"music/{piece}_{layer}", sound, quality)

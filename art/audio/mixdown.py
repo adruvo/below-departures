@@ -83,11 +83,12 @@ def finish(score, levels, colours, place, lufs, seconds, shine=4.0):
     return limit(press(to_lufs(sound, lufs), -14, 1.6))
 
 
-def write_chart(piece, layers, chords):
+def write_chart(piece, layers, chords, more=None):
     """What the machine needs to play along. For every bar the bass and the tones it may use, best first, as
-    steps of the scale of twelve."""
+    steps of the scale of twelve. `more` is what only some pieces have."""
     CHARTS.mkdir(parents=True, exist_ok=True)
     bars = ",\n".join("    " + json.dumps([name, bass % 12, tones]) for name, bass, tones in chords)
-    lines = ",\n".join(f"  {json.dumps(key)}: {json.dumps(value)}" for key, value in piece.facts(layers).items())
+    facts = {**piece.facts(layers), **(more or {})}
+    lines = ",\n".join(f"  {json.dumps(key)}: {json.dumps(value)}" for key, value in facts.items())
     text = "{\n" + lines + ',\n  "bars": [\n' + bars + "\n  ]\n}\n"
     (CHARTS / f"{piece.name}.json").write_bytes(text.encode("utf-8"))

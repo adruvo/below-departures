@@ -14,6 +14,7 @@ LIBRARIES = {
     "karoryfer.swirly-drums": ("sfzinstruments/karoryfer.swirly-drums", "c40dafe0011cb2e54c0c220ff0fa308a11fc60f5"),
     "spanish-classical-guitar": ("freepats/spanish-classical-guitar", "6f4eb1b092acc88f5448cea1a0001bd07b971af8"),
     "upright-piano-KW": ("freepats/upright-piano-KW", "570f6c60ed2eff67accad3b85d5b452e57a3ad28"),
+    "button-accordion-HN": ("freepats/button-accordion-HN", "d70d16456fd99305d1c24c612b205ab38846eb0f"),
 }
 
 STRUCK = "VCSL/Idiophones/Struck Idiophones/"
@@ -40,7 +41,37 @@ PITCHED = {
     "bass": Pitched("karoryfer.meatbass/Samples/pizz/*_vl[23]_rr[12].wav", r"^([a-g]b?\d)_vl(\d)", 0, 3.0, 28),
     "guitar": Pitched("spanish-classical-guitar/samples/*.flac", r"^([A-G]#?\d)()", 0, 4.0, 40),
     "piano": Pitched("upright-piano-KW/samples/*vL.flac", r"^([A-G]#?\d)v()", 0, 6.0),
+    "accordion": Pitched("button-accordion-HN/Button Accordion HN *.flac", r"HN ([A-G]#?\d)()", -1, 6.0),
+    "harmonica": Pitched(
+        "VCSL/Aerophones/Free Aerophones/Harmonica-Hohner-Super64/Sustains/*_Normal*.wav", r"_([A-G]#?\d)()", 1, 6.0
+    ),
+    "recorder": Pitched(
+        "VCSL/Aerophones/Edge-blown Aerophones/Baroque Tenor Recorder/SusVib/*.wav", r"_([A-G]#?\d)()", 1, 6.0
+    ),
+    "psaltery": Pitched(
+        "VCSL/Chordophones/Zithers/Psaltery, Bowed and Plucked/Pluck/*.wav", r"_([A-G]#?\d)()", 1, 5.0
+    ),
+    "psaltery_bowed": Pitched(
+        "VCSL/Chordophones/Zithers/Psaltery, Bowed and Plucked/LongBow/*.wav", r"_([A-G]#?\d)()", 1, 8.0
+    ),
+    "strumstick": Pitched(
+        "VCSL/Chordophones/Composite Chordophones/Strumstick/Finger/*_vl[12]_*.wav", r"_([A-G]#?\d)_vl(\d)", 1, 3.0
+    ),
+    "kalimba": Pitched(
+        "VCSL/Idiophones/Plucked Idiophones/Kalimba, Tanzania/*.wav", r"Main_([A-G]#?\d)()", 1, 2.5, 58
+    ),
+    "balafon": Pitched(STRUCK + "Balafon/Soft Mallet/*_vl[12]_*.wav", r"_([A-G]#?\d)_vl(\d)", 1, 1.2),
+    "fm_piano": Pitched("VCSL/Electrophones/TX81Z/FM Piano/*_vl[12].wav", r"_([A-G]#?\d)_vl(\d)", 0, 6.0),
     "slit": Pitched(STRUCK + "Slit Drum/*.wav", r"LogDrum(Hi|Lo)_MedM_v(\d)", 0, 1.2),
+}
+
+# How many cents a recording is too high, where it cannot be measured: every key of the accordion sounds two reeds
+# that beat. These are the numbers of the library.
+KNOWN_CENTS = {
+    "accordion": {
+        47: 34, 50: 38, 54: 23, 55: 30, 57: 32, 59: 19, 60: 28, 62: 26, 64: 30, 66: 26, 67: 29, 69: 20, 71: 7, 72: 26,
+        74: 16, 76: 22, 79: 10,
+    }
 }
 
 # At most this many takes of a drum are kept.
@@ -69,6 +100,21 @@ DRUMS = {
     "conga_mute": Drum(SKINS + "Conga/Conga_HitFM_v2*.wav", 0.4),
     "quinto": Drum(SKINS + "Conga/Quinto_HitN_v[23]*.wav", 0.6),
     "tumba": Drum(SKINS + "Conga/Tumba_HitN_v[34]*.wav", 0.7),
+    "darbuka_low": Drum(SKINS + "Darbuka/Darbuka_1_*.wav", 0.7),
+    "darbuka_high": Drum(SKINS + "Darbuka/Darbuka_3_*.wav", 0.5),
+    "darbuka_snap": Drum(SKINS + "Darbuka/Darbuka_5_*.wav", 0.4),
+    "bongo_high": Drum(SKINS + "Bongos/BongoH_Hit1_v[12]*.wav", 0.4),
+    "bongo_low": Drum(SKINS + "Bongos/BongoL_Hit1_v[12]*.wav", 0.5),
+    "cabasa": Drum(STRUCK + "Cabasa/*_Hit_*.wav", 0.3),
+    "cabasa_rub": Drum(STRUCK + "Cabasa/*_Rub_*.wav", 0.4),
+    "tambourine": Drum(STRUCK + "Tambourine 1/*_Hit_*.wav", 0.6),
+    "tambourine_shake": Drum(STRUCK + "Tambourine 1/*_Shake_*.wav", 0.5),
+    "sleigh": Drum(STRUCK + "Sleigh Bells/Sleighbells_Hit*.wav", 0.8),
+    "cowbell": Drum(STRUCK + "Cowbells/Cowbell[12]_Normal_v2*.wav", 1.0),
+    "triangle": Drum(STRUCK + "Triangles/Triangle1_Hit_v1*.wav", 3.0),
+    "triangle_muted": Drum(STRUCK + "Triangles/Triangle1_HitFM_v1*.wav", 0.3),
+    "finger_cymbal": Drum(STRUCK + "Finger Cymbals/*.wav", 3.0),
+    "cymbal_swell": Drum(STRUCK + "Suspended Cymbal 1/susCymb1_cresc_[24]s.wav", 6.0),
     "stir": Drum(SWIRLY + "snare_stir/stir_dl[12]_rr*.wav", 8.0),
     "brush": Drum(SWIRLY + "snare_main/snare_hit_vl[3456]_rr*_top.wav", 0.7),
     "ride": Drum(SWIRLY + "ride/ride_vl[345]_rr*.wav", 3.5),

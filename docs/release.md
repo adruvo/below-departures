@@ -204,7 +204,7 @@ they would need the upload account's `config.vdf` as a secret.
 8. Trailer `below_departures_trailer.mp4` first; `below_departures_short.mp4` second. The conversion takes
    hours, and the game cannot be released while it runs.
 9. Loops and pictures into "About this game", each with its alt text.
-10. **Watch the trailer with sound before you upload it.** Nobody has listened to it yet.
+10. **Watch the trailer with sound before you upload it.** Nobody has listened to it, nor to the music of the game.
 11. Preview the page, tick the checklist, "Mark as ready for review". After the approval press publish
     yourself: from then on wishlists count.
 

@@ -677,11 +677,16 @@ with recorded days and without a sound card. It asks `MachineBodies` (what moves
 it), `SignalDesk` (distances, one gong at a time) and `SoundBook`, which reads the rules from `content/sounds.json`.
 
 - `SoundBank` knows the files and their levels from `content/bank`, which the scripts write. It unpacks all short sounds
-  once in a thread of its own: starting an ogg costs the main thread 0.6 ms, starting an unpacked one 0.03 ms.
+  once in a thread of its own: starting an ogg costs the main thread 0.6 ms, starting an unpacked one 0.03 ms. Only the
+  feast of a won goal stays packed, nine seconds that are heard once.
 - `VoicePool` has the players, a group for every rank. `SoundBuses` is the only place that names buses and effects.
 - `MusicBox` plays a piece as one `AudioStreamSynchronized`, so its layers cannot drift. `MusicPlan` says which round
   is silent, `MusicLayers` how loud each layer is, `MusicChart` holds bars, chords and masks, and `MusicClock` turns the
-  jumping position of the player into a time that never runs backwards. Pieces are read in a thread.
+  jumping position of the player into a time that never runs backwards. Pieces are read in a thread. `MusicLog` knows
+  which tune was heard when, over days and airports. At night `NightPhrases` says which phrase may begin at a bar, and a
+  `SoloPlayer` plays it; the same one plays the ending (`MusicBox.perform`).
+- `Announcer` is the voice of the hall: one sentence in 90 seconds at most, on a bus of its own. `Audio.announce` rings
+  the gong before it and shows the words.
 - A new sound: a script in `art/audio`, a rule in `content/sounds.json`, a call `Audio.play(&"name")`. A test fails when
   one of the three is missing.
 

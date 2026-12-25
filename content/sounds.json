@@ -42,6 +42,7 @@
     "landing": {"rank": "airport", "caption": "CAPTION_LANDING", "gap": 6.0},
     "firework": {"rank": "airport", "told_by": "goal", "gap": 0.8, "level": -8},
     "goal": {"rank": "airport", "caption": "CAPTION_GOAL"},
+    "attention": {"rank": "airport", "caption": "CAPTION_ATTENTION", "instrument": "gong", "gong": [1, 0], "level": -2},
 
     "bag_drop": {"rank": "machine", "motion": 0, "weight": 1.5},
     "read": {"rank": "machine", "motion": 1, "weight": 0.7, "voice": "tone", "plain": [81], "gap": 0.3},
@@ -57,29 +58,81 @@
     "cart_go": {"rank": "machine", "motion": 14, "weight": 3.0},
     "cart_stop": {"rank": "machine", "motion": 15, "weight": 3.0}
   },
-  "menu": ["lounge"],
+  "menu": ["before_departures"],
   "stages": {
     "default": {
       "full": 380,
-      "day": ["first_shift", "rush_hour"],
-      "night": ["night_mail", "lounge"],
+      "day": ["two_gates_and_a_kettle", "bicycle_to_the_apron"],
+      "night": ["night_puddleton"],
+      "goal": "goal_puddleton",
       "gong": "tubular_gong",
       "room": {"size": 0.22, "damping": 0.45, "wet": 0.5},
       "voices": {"tone": ["marimba", 72], "low": ["marimba", 57], "bass": ["slit", 45], "up": ["vibes", 74]}
     },
-    "puddleton": {"full": 380},
-    "alpine_halt": {"full": 380},
-    "costa_mirage": {"full": 900, "day": ["second_suitcase"]},
-    "old_harbour": {"full": 450},
-    "fogmoor": {"full": 420},
-    "dune_gate": {"full": 700},
+    "puddleton": {
+      "full": 380,
+      "day": ["two_gates_and_a_kettle", "bicycle_to_the_apron"],
+      "night": ["night_puddleton"],
+      "goal": "goal_puddleton",
+      "gong": "vibes_gong_high",
+      "room": {"size": 0.12, "damping": 0.6, "wet": 0.35},
+      "voices": {"tone": ["wood_tone", 72], "low": ["piano_tone", 57], "bass": ["slit", 45], "up": ["piano_tone", 77]}
+    },
+    "alpine_halt": {
+      "full": 380,
+      "day": ["snow_on_the_timetable", "halfway_station"],
+      "night": ["night_alpine_halt"],
+      "goal": "goal_alpine_halt",
+      "gong": "glock_gong",
+      "room": {"size": 0.25, "damping": 0.6, "wet": 0.45},
+      "voices": {"tone": ["zither_tone", 74], "low": ["zither_tone", 62], "bass": ["slit", 45], "up": ["glock_tone", 79]}
+    },
+    "costa_mirage": {
+      "full": 900,
+      "day": ["second_suitcase", "terrace_at_six"],
+      "night": ["night_costa_mirage"],
+      "goal": "goal_costa_mirage"
+    },
+    "old_harbour": {
+      "full": 450,
+      "day": ["under_the_crane", "lamps_on_the_quay"],
+      "night": ["night_old_harbour"],
+      "goal": "goal_old_harbour",
+      "room": {"size": 0.3, "damping": 0.35, "wet": 0.45},
+      "voices": {"tone": ["guitar_tone", 69], "low": ["guitar_tone", 55], "bass": ["slit", 45], "up": ["piano_tone", 76]}
+    },
+    "fogmoor": {
+      "full": 420,
+      "day": ["visibility_forty_metres", "the_late_announcement"],
+      "night": ["night_fogmoor"],
+      "goal": "goal_fogmoor",
+      "gong": "vibes_gong_high",
+      "room": {"size": 0.45, "damping": 0.8, "wet": 0.5},
+      "voices": {"tone": ["vibes", 72], "low": ["guitar_tone", 55], "bass": ["slit", 45], "up": ["chimes", 75]}
+    },
+    "dune_gate": {
+      "full": 700,
+      "day": ["shade_at_noon", "wells_and_runways"],
+      "night": ["night_dune_gate"],
+      "goal": "goal_dune_gate",
+      "room": {"size": 0.5, "damping": 0.4, "wet": 0.4},
+      "voices": {"tone": ["kalimba_tone", 74], "low": ["harp", 57], "bass": ["slit", 45], "up": ["kalimba_tone", 79]}
+    },
     "aurora_north": {
       "full": 380,
-      "day": ["lights_under_the_ice"],
+      "day": ["lights_under_the_ice", "breath_on_the_window"],
+      "night": ["night_aurora_north"],
+      "goal": "goal_aurora_north",
       "gong": "chimes_gong",
       "room": {"size": 0.68, "damping": 0.35, "wet": 0.5},
       "voices": {"tone": ["harp", 76], "low": ["harp", 57], "bass": ["marimba", 45], "up": ["chimes", 76]}
     },
-    "meridian": {"full": 1000}
+    "meridian": {
+      "full": 1000,
+      "day": ["all_connections", "twelve_time_zones"],
+      "night": ["night_meridian"],
+      "goal": "goal_meridian",
+      "room": {"size": 0.6, "damping": 0.4, "wet": 0.5}
+    }
   }
 }

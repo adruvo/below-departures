@@ -48,7 +48,7 @@ func say(
 	rule: SoundRule, side: float, now: float, chart: MusicChart, moment: float, stage: SoundStage
 ) -> Array[SoundCue]:
 	if not rule.is_phrase():
-		var cue: SoundCue = SoundCue.create(rule.name, rule.rank, now)
+		var cue: SoundCue = SoundCue.create(stage.recording(rule.name), rule.rank, now)
 		return [cue.with(rule.level, side * WIDTH)]
 	if rule.waits and (now < _free_at or not _waiting.is_empty()):
 		var waiting: Waiting = Waiting.new()

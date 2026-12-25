@@ -3,5 +3,6 @@ Karoryfer Meatbass (CC0 1.0) https://github.com/sfzinstruments/karoryfer.meatbas
 Karoryfer Swirly Drums (CC0 1.0) https://github.com/sfzinstruments/karoryfer.swirly-drums
 FreePats Spanish Classical Guitar (CC0 1.0) https://github.com/freepats/spanish-classical-guitar
 FreePats Upright Piano KW (CC0 1.0) https://github.com/freepats/upright-piano-KW
+FreePats Button Accordion HN (CC0 1.0) https://github.com/freepats/button-accordion-HN
 
 CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/

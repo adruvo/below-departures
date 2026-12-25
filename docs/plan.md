@@ -131,9 +131,11 @@ does not read them yet. Open:
 - Steam overlay, achievements and cloud with an own app id; `tools\steam_check.cmd` with this build.
 - Sound has been checked by levels and spectrum only. Nobody has listened to a whole day yet, nor to the trailer. Until
   a person has, the tones of the machine are a guess; `Settings > The machine sounds like` has both designs.
-- Six airports still share two day pieces in two layers, and all share the night pieces. Costa Mirage and Aurora North
-  show the pattern (`art/audio/costa.py`, `aurora.py`). Announcements in a voice and an ending with every airport's
-  instrument are planned and not begun.
+- Every airport has its own music, night, goal and announcements, and nobody has heard any of it. Whether the tunes stay
+  welcome and whether the voice is charming or uncanny only a person can say.
+- The volume of the announcements is stored and works; the page of settings has no row for it yet.
+- The films for the store have new music written for their cuts (`art/audio/film.py`, `store/music`); they are to be
+  filmed and cut again when the picture is done.
 - Texts and pictures of the store page have been seen by nobody outside; the Slovak ones need a native reader.
 
 ## Needs the owner

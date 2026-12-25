@@ -11,6 +11,7 @@ const MACHINE: StringName = &"Machine"
 const BEDS: StringName = &"Beds"
 const SIGNALS: StringName = &"Signals"
 const INTERFACE: StringName = &"Interface"
+const ANNOUNCEMENTS: StringName = &"Announcements"
 const ROOM: StringName = &"MachineRoom"
 const HALL: StringName = &"SignalsHall"
 ## Places from left to right. A sound goes to the nearest one.
@@ -28,7 +29,12 @@ const SIGNAL_PLACES: Dictionary[float, StringName] = {
 }
 ## Decibels at a slider of 100 percent.
 const LEVELS: Dictionary[StringName, float] = {
-	MASTER: 0.0, MUSIC: -1.0, MACHINE: 1.0, SIGNALS: 1.5, INTERFACE: 0.0
+	MASTER: 0.0,
+	MUSIC: -1.0,
+	MACHINE: 1.0,
+	SIGNALS: 1.5,
+	INTERFACE: 0.0,
+	ANNOUNCEMENTS: 0.0,
 }
 ## Effects of the master, in their order.
 const MONO: int = 0
