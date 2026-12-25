@@ -43,7 +43,7 @@ func join(new_game: Game) -> void:
 	super(new_game)
 	_port = game.port
 	_port.stage.floors = game.airport.floors
-	_shell = Shell.new()
+	_shell = TableShell.new() if Session.is_board() else Shell.new()
 	_shell.set_up(_port)
 	game.layer.add_child(_shell)
 	game.desk = PageDesk.new(_shell, game.layer)

@@ -23,7 +23,7 @@ func _init(airport: Airport) -> void:
 ## Says whether [member worst] reads in another way than before.
 func look(power: PowerNow, faults: Array[Dictionary]) -> bool:
 	list = []
-	if _airport.is_day():
+	if _airport.is_day() and not _airport.is_silent:
 		if power.dark > 0.0:
 			list.append(_dark())
 		for damage: Dictionary in _airport.sim.holdups().slice(0, MOST):

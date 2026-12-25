@@ -117,7 +117,7 @@ CLOCK_NIGHT,Night before day {day},Noc pred dňom {day}
 NIGHT_OPEN,Open the airport,Otvoriť letisko
 BOARD_TODAY,Departures,Odlety
 BOARD_TOMORROW,Tomorrow,Zajtra
-BOARD_TIME,Leaves,Odlet
+BOARD_TIME,Time,Čas
 BOARD_FLIGHT,Flight,Let
 BOARD_TO,To,Kam
 BOARD_GATE,Gate,Východ
@@ -1376,3 +1376,41 @@ MODEL_NINE_QUIET_MINUTES,Nine quiet minutes,Deväť tichých minút
 MODEL_NINE_QUIET_MINUTES_ASK,From second 30 to 45 the cellar may hardly draw any power. The bags stay where they are.,"Od 30. do 45. sekundy nesmie pivnica brať skoro žiadny prúd. Kufre zostanú, kde sú."
 MODEL_LEFT_AND_RIGHT,Left and right,Ľavá a pravá
 MODEL_LEFT_AND_RIGHT_ASK,Cabin cases and boxes from one hall. At the gate they take turns.,Príručné kufre a krabice z jednej haly. Pri východe sa striedajú.
+BOARD_PRICE,Price,Cena
+BOARD_ROOM,Fields,Polia
+BOARD_SECONDS,{count} s,{count} s
+BOARD_NUMBER,Board {number},Model {number}
+BOARD_BEST,Best: {number},Najlepšie: {number}
+BOARD_NEW_BEST,Your new best,Tvoj nový rekord
+BOARD_AGAIN,Next try,Ďalší pokus
+BOARD_STOP,Stop,Zastaviť
+BOARD_CLEAR,Start over,Začať odznova
+BOARD_CLEAR_TITLE,Take your machine off the board?,Odpratať tvoj stroj?
+BOARD_CLEAR_TEXT,Solutions you have kept stay in the drawer.,Uložené riešenia ostanú v zásuvke.
+BOARD_ASK,What is wrong?,Čo je zle?
+BOARD_ASK_TITLE,Shall we tell you what is wrong?,"Máme ti prezradiť, čo je zle?"
+BOARD_ASK_TEXT,The answer is honest. The board keeps a small question mark for it.,Odpoveď je úprimná. Model si za ňu nechá malý otáznik.
+BOARD_ASK_YES,Tell me,Prezraď
+BOARD_NOTHING_WRONG,Nothing. It just was not fast enough.,Nič. Len to nestihol.
+BOARD_MISSED,{count} of {all} bags caught their plane.,Lietadlo stihlo {count} z {all} kufrov.
+BOARD_WISH_MISSED,"All bags are on board, but not the way it was asked.","Všetky kufre sú na palube, ale nie tak, ako bolo treba."
+BOARD_CHANGES,{count} changes left,Ostáva {count} zmien
+BOARD_CHANGES_ONE,One change left,Ostáva jedna zmena
+BOARD_CHANGES_FEW,{count} changes left,Ostávajú {count} zmeny
+BOARD_SOLVED,Solved,Vyriešené
+BOARD_BY_BOTS,The other columns are the answers of our own bots.,Ostatné stĺpce sú riešenia našich robotov.
+BOARD_CODE,Copy code,Kopírovať kód
+BOARD_IMPROVE,Improve it,Vylepšiť
+BOARD_NEXT,Next board,Ďalší model
+ROOM_BACK,To the drawers,K zásuvkám
+ROOM_TITLE,Model Room,Modelová izba
+MENU_ROOM,{count} solved,vyriešené: {count}
+ROOM_DRAWER,Drawer {number}: {solved}/{count},Zásuvka {number}: {solved}/{count}
+ROOM_DRAWER_SHUT,Drawer {number}: shut,Zásuvka {number}: zavretá
+ROOM_NEEDS_AIRPORT,Opens when your career reaches {airport}.,"Otvorí sa, keď tvoja kariéra príde na letisko {airport}."
+ROOM_NEEDS_BOARDS,Solve {count} more boards of the drawer before it.,Vyrieš ešte {count} modelov z predošlej zásuvky.
+ROOM_NEEDS_BOARDS_ONE,Solve one more board of the drawer before it.,Vyrieš ešte jeden model z predošlej zásuvky.
+ROOM_NEEDS_BOARDS_FEW,Solve {count} more boards of the drawer before it.,Vyrieš ešte {count} modely z predošlej zásuvky.
+ROOM_TOLD,You asked what is wrong here.,"Tu sa radilo, čo je zle."
+ROOM_KEPT,Your best machines,Tvoje najlepšie stroje
+ROOM_PLAY,Put it on the table,Polož na stôl

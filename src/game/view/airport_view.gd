@@ -17,16 +17,8 @@ const FAR_DETAIL: float = 220.0
 ## everything that hangs above them steps back.
 const NEAR_WORK: float = 24.0
 const OVERVIEW: float = 62.0
-## What the first look shows beside the machine: apron above the gates, and floor to build on.
-const GATES_ABOVE: float = 1.0
-const SMALLEST_VIEW: Vector2 = Vector2(20.0, 11.0)
-## On the first day it shows no more than this of a machine, from the first opening on.
-const FIRST_VIEW: Vector2 = Vector2(38.0, 22.0)
 ## From the south, or from the east when the machine lies along the west wall.
-const START_YAW: float = 15.0
-## No airport opens further away: from here the symbols on the bags can still be told apart.
-const START_FARTHEST: float = 90.0
-const SIDE_YAW: float = 64.0
+const START_YAW: float = FirstLook.SOUTH
 ## How fast one floor fades and the other comes up, in shares per second.
 const FLOOR_SPEED: float = 4.0
 ## Microseconds a frame for the steps of a clock that runs ahead.
@@ -60,6 +52,7 @@ var _window: Rect2 = Rect2()
 var _land: Array[Rect2] = []
 var _rounds_left: int = 0
 var _lookout: Lookout
+var _look: AirportLook
 var _floor_share: float = 0.0
 var _moment: ViewMoment = ViewMoment.new()
 var _turn: Turn = Turn.take()
@@ -108,11 +101,15 @@ func set_up(new_airport: Airport) -> void:
 	_bags.set_up(airport.floors)
 	rig.top = Floors.HEIGHT if has_deck else 0.0
 	var stage: ViewStage = ViewStage.of(airport, decor)
+	_look = stage.look
 	stage.rig = rig
 	ground.set_up(airport, stage.look)
+	if stage.look.is_table():
+		_layers = TableView.among(_layers, [halls, works, flight_marks, joy, signs])
 	add_child(decor)
 	decor.set_up(airport, stage.look)
-	decor.furnish()
+	if not stage.look.is_table():
+		decor.furnish()
 	_land = Land.owned(airport)
 	for layer: ViewLayer in _layers:
 		add_child(layer)
@@ -160,7 +157,7 @@ func advance(delta: float) -> void:
 	_light.follow(rig.current_distance())
 	_set_detail(rig.current_distance())
 	_fade_floors(delta)
-	_light.show_hour(airport.clock_minutes() / 60.0 if airport.is_day() else 22.5)
+	_light.show_hour(_hour())
 	_moment.delta = delta
 	_moment.seconds = seconds
 	_moment.tempo = 1.0 if delta <= 0.0 else seconds / delta
@@ -171,6 +168,13 @@ func advance(delta: float) -> void:
 	_moment.sun_way = _light.sun_way()
 	for layer: ViewLayer in _layers:
 		layer.move(_moment)
+
+
+## On a table the light stands still.
+func _hour() -> float:
+	if _look.is_table():
+		return _look.number("hour", "table", 12.0)
+	return airport.clock_minutes() / 60.0 if airport.is_day() else 22.5
 
 
 ## Somebody builds, or does not any more: what is in the way makes itself thin.
@@ -265,24 +269,8 @@ func _set_detail(distance: float) -> void:
 
 
 ## The start of every visit: the machine with its gates and check-in halls, filling the screen.
-## Where nothing is built yet, it is the way that the first belt will take.
 func look_at_machine() -> void:
-	var way: FirstWay = FirstWay.of(airport)
-	var area: Rect2 = Rect2(airport.sim.machine_area())
-	if not area.has_area():
-		area = way.area()
-	# The gates and the noses of the planes above them.
-	area = Rect2(0.0, -GATES_ABOVE, 1.0, 1.0).merge(area).expand(SMALLEST_VIEW)
-	if Fields.whole(airport.sim.books(), "day") <= 1:
-		area = area.intersection(_first_view(way))
-	rig.frame(area.grow(1.0), [START_YAW, SIDE_YAW])
-	rig.come_closer(START_FARTHEST)
-
-
-## On the first day the eye belongs to one belt, not to the whole hall.
-func _first_view(way: FirstWay) -> Rect2:
-	var corner: Vector2 = Vector2(0.0, -GATES_ABOVE)
-	return Rect2(corner, FIRST_VIEW).merge(way.area())
+	FirstLook.at(airport, rig, _look.is_table())
 
 
 ## The player bought land.
@@ -292,7 +280,7 @@ func refresh_land() -> void:
 	for layer: ViewLayer in _layers:
 		layer.refresh_land()
 	var land: Array[Rect2] = Land.owned(airport)
-	if land != _land:
+	if land != _land and not _look.is_table():
 		_land = land
 		decor.furnish(true)
 
@@ -337,7 +325,7 @@ func _on_event(event: Dictionary) -> void:
 	if event["type"] in ["day_started", "day_ended"]:
 		errands.add(_rebuild_hall)
 		errands.add(ViewLayer.rebuild_all.bind(_layers))
-		if event["type"] == "day_ended":
+		if event["type"] == "day_ended" and not _look.is_table():
 			errands.add(decor.furnish.bind(true))
 
 

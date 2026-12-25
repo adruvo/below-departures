@@ -19,8 +19,10 @@ func begin() -> void:
 func open_day() -> void:
 	if game.airport.is_day():
 		return
+	game.night.prepare_day()
 	var worries: Array[Dictionary] = _opening.worries(game.airport)
-	if worries.is_empty() or game.guide.is_leading():
+	# To try is what a board is for.
+	if worries.is_empty() or game.guide.is_leading() or Session.is_board():
 		begin_day()
 		return
 	var dialog: ConfirmDialog = OpeningCheck.dialog(game.airport, worries)

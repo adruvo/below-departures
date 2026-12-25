@@ -69,7 +69,7 @@ func finish() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	var way: int = _way_of(event)
+	var way: int = way_of(event)
 	if way == 0:
 		super(event)
 		return
@@ -79,7 +79,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 ## The shoulder buttons and the page keys turn the sheets.
-static func _way_of(event: InputEvent) -> int:
+static func way_of(event: InputEvent) -> int:
 	if event.is_action_pressed(&"ui_page_down"):
 		return 1
 	if event.is_action_pressed(&"ui_page_up"):

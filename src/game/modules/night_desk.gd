@@ -25,6 +25,16 @@ func begin() -> void:
 		Unpacking.offer.call_deferred(game.airport, game.desk, _on_unpacked)
 
 
+## Before the first bag of a day comes.
+func prepare_day() -> void:
+	pass
+
+
+## The page of the pause belongs to an airport, or to something else.
+func fill_pause(_page: PausePage) -> void:
+	pass
+
+
 ## The contracts of the evening, or the ones that are signed when there is nothing to sign.
 func open_contracts() -> void:
 	if _flow.can_sign() or _flow.can_unlock():

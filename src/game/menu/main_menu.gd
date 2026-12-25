@@ -86,6 +86,8 @@ func refresh() -> void:
 			lines.append(MenuLine.create(&"visit", "12:30", "MENU_VISIT"))
 	else:
 		lines.append(MenuLine.create(&"continue", "MENU_NOW", "MENU_PLAY"))
+	if RoomBook.new(Save.data).is_open():
+		lines.append(MenuLine.create(&"room", "12:45", "ROOM_TITLE", _boards_solved()))
 	if has_career or SaveProfile.has_other_career(Save.data):
 		lines.append(MenuLine.create(&"careers", "13:05", "MENU_CAREERS"))
 	lines.append(MenuLine.create(&"settings", "13:20", "MENU_SETTINGS"))
@@ -167,6 +169,13 @@ static func _shade() -> TextureRect:
 	return shade
 
 
+static func _boards_solved() -> String:
+	var count: int = 0
+	for drawer: RoomDrawer in RoomBook.new(Save.data).drawers():
+		count += drawer.solved
+	return TranslationServer.translate("MENU_ROOM").format({"count": count})
+
+
 static func _open_airports() -> int:
 	var count: int = 0
 	for id: String in Edition.airports():
@@ -189,6 +198,8 @@ func _on_chosen(id: StringName) -> void:
 			var daily: DailyPage = DailyDesk.open_page(Session.today())
 			daily.play_pressed.connect(_play_daily)
 			_open(daily)
+		&"room":
+			SceneRouter.go_to_room()
 		&"visit":
 			var code: CodePage = CodePage.create("airport")
 			code.accepted.connect(_play_visit)

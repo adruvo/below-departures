@@ -22,7 +22,7 @@ var guide: GuideDesk = GuideDesk.new()
 var keeper: SaveKeeper = SaveKeeper.new()
 var pages: PageOpener = PageOpener.new()
 var day: DayDesk = DayDesk.new()
-var night: NightDesk = NightDesk.new()
+var night: NightDesk = TableDesk.new() if Session.is_board() else NightDesk.new()
 var builder: BuildDesk = BuildDesk.new()
 
 ## On its way to another scene: nothing may move or be written any more.

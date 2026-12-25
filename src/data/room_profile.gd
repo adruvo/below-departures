@@ -63,6 +63,17 @@ static func keep(
 	return won
 
 
+## The machine as it was left the last time, "" for an empty board.
+static func draft(data: Dictionary, board: String) -> String:
+	return str(_entry(data, board).get("draft", ""))
+
+
+static func keep_draft(data: Dictionary, board: String, code: String) -> void:
+	var entry: Dictionary = _entry(data, board).duplicate()
+	entry["draft"] = code
+	_room(data)[board] = entry
+
+
 ## Whether somebody asked what is wrong with the machine. The board has a question mark then.
 static func was_told(data: Dictionary, board: String) -> bool:
 	return _entry(data, board).get("asked", false) == true

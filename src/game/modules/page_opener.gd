@@ -24,11 +24,12 @@ func open_pause() -> void:
 		return
 	game.keeper.store()
 	get_tree().paused = true
-	var page: PausePage = PausePage.create()
+	var page: PausePage = PausePage.create(Session.is_board())
 	page.done.connect(func() -> void: get_tree().paused = false)
 	page.menu_requested.connect(SceneRouter.go_to_menu)
-	page.code_wanted.connect(_copy_code)
+	page.code_wanted.connect(copy_code)
 	page.report_wanted.connect(HandIn.report.bind(game.airport.sim))
+	game.night.fill_pause(page)
 	game.desk.open(page)
 
 
@@ -47,6 +48,8 @@ func _show_model(work: String) -> void:
 
 
 ## The whole airport as a code, ready to be pasted into a chat.
-func _copy_code() -> void:
-	DisplayServer.clipboard_set(ShareCode.of_airport(game.airport))
+func copy_code() -> void:
+	var is_board: bool = Session.is_board()
+	var code: String = Session.table.code() if is_board else ShareCode.of_airport(game.airport)
+	DisplayServer.clipboard_set(code)
 	Events.toast_requested.emit("CODE_COPIED")

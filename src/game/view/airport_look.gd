@@ -6,6 +6,8 @@ extends RefCounted
 
 ## Rails and machines before anybody paints them.
 const BARE: Color = WorkCatalog.BARE
+## The look of every board of the Model Room.
+const TABLE: String = "model_room"
 
 ## Wall modules in the order they follow each other.
 var walls: PackedStringArray
@@ -18,9 +20,16 @@ var trees: PackedStringArray
 var _data: Dictionary
 
 
+## The machine is a model on a table, not a hall.
+func is_table() -> bool:
+	return _data.has("table")
+
+
 static func of(airport: String) -> AirportLook:
 	var look: AirportLook = AirportLook.new()
-	look._data = ContentFiles.parsed("looks/%s.json" % airport)
+	# A board of the Model Room has none of its own.
+	var is_board: bool = RoomCatalog.number_of(airport) > 0
+	look._data = ContentFiles.parsed("looks/%s.json" % (TABLE if is_board else airport))
 	look.walls = look._models("walls")
 	look.walls_with_furniture = look._models("walls_with_furniture")
 	look.leftovers = look._models("leftovers")

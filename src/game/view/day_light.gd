@@ -137,6 +137,8 @@ func set_up(airport: Airport, look: AirportLook) -> void:
 		_aurora = AuroraView.new()
 		add_child(_aurora)
 		_aurora.set_up(size.x, look)
+	if look.is_table():
+		return
 	for number: int in airport.stand_count():
 		var stand: Vector2i = airport.chute_cell(number)
 		var spot: SpotLight3D = SpotLight3D.new()

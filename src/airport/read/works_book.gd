@@ -9,6 +9,8 @@ var _models: Dictionary
 
 func _init(airport: Airport) -> void:
 	_airport = airport
+	if RoomCatalog.number_of(airport.id) > 0:
+		return
 	var look: Dictionary = ContentFiles.parsed("looks/%s.json" % airport.id)
 	_colors = Fields.list(look, "liveries")
 	_models = Fields.group(look, "works") if look.has("works") else {}

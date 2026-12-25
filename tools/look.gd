@@ -24,10 +24,13 @@ extends "res://tools/playtest.gd"
 ##   menu         leaves to the main menu      dark         runs until the fuse blows
 ##   page:NAME    opens a page, see look_pages  tab:name   turns to a tab of the settings
 ##   close        closes every page
+##   room         opens the Model Room          board:ID opens a board of it, with the machine of a
+##                bot when ",1" stands behind the name
 ##   call         somebody rings and waits for an answer
 ##   set:a=b      size=1280x800, scale=1.5, language=sk, longer=1 (or 0) from now on
 
 const LookPages := preload("res://tools/look_pages.gd")
+const LookRoom := preload("res://tools/look_room.gd")
 const SAVE_PATH: String = "user://look_save.json"
 const SEED: int = 7
 const TICKS_A_FRAME: int = 40
@@ -140,6 +143,13 @@ func _do(verb: String, object: String) -> void:
 		"menu":
 			game.keeper.store()
 			SceneRouter.go_to_menu()
+			await _driver.wait(2.5)
+		"room", "board":
+			LookRoom.fill(Save.data)
+			if verb == "room":
+				SceneRouter.go_to_room()
+			else:
+				LookRoom.open_board(object)
 			await _driver.wait(2.5)
 		"page":
 			_page = await LookPages.open(game, object)

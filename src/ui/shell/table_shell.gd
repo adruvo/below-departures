@@ -1,0 +1,31 @@
+class_name TableShell
+extends Shell
+## The interface over a board of the Model Room: a slip with its numbers instead of the purse.
+
+var slip: BoardSlip = BoardSlip.new()
+
+
+func set_up(port: Port) -> void:
+	super(port)
+	purse.visible = false
+	power.visible = false
+	add_child(slip)
+	slip.position = Vector2(Tokens.EDGE, TOP)
+	slip.minimum_size_changed.connect(_make_stale)
+
+
+func panels() -> Array[Control]:
+	var all: Array[Control] = super()
+	all.append(slip)
+	return all
+
+
+## What lies at the left begins beside or under the slip.
+func _arrange() -> void:
+	super()
+	rail.position.x = slip.position.x + slip.size.x + GAP
+	rail.room = clock.position.x - rail.position.x - GAP
+
+
+func _arrange_plan(top: float, bottom: float) -> void:
+	super(maxf(top, slip.position.y + slip.size.y + Clipboard.CLIP + GAP), bottom)

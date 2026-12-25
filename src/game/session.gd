@@ -4,7 +4,7 @@ extends RefCounted
 ## menu chooses, the game opens it and writes it back. Only the career counts for
 ## achievements, see Feats.
 
-enum Kind { CAREER, DAILY, GUEST }
+enum Kind { CAREER, DAILY, GUEST, BOARD }
 
 const SECONDS_A_DAY: int = 86400
 
@@ -15,6 +15,8 @@ static var date: int = 0
 static var brings_machine: bool = false
 ## The code a guest came with.
 static var code: String = ""
+## The board of the Model Room that lies on the table.
+static var table: ModelTable
 
 
 static func play_career() -> void:
@@ -30,6 +32,17 @@ static func play_daily(day: int, with_machine: bool = false) -> void:
 static func visit(share_code: String) -> void:
 	kind = Kind.GUEST
 	code = share_code
+
+
+## `solution` is the machine to begin with, otherwise the one that was left there is.
+static func play_board(board: String, solution: String = "") -> void:
+	kind = Kind.BOARD
+	var machine: String = RoomProfile.draft(Save.data, board) if solution.is_empty() else solution
+	table = ModelTable.new(board, machine)
+
+
+static func is_board() -> bool:
+	return kind == Kind.BOARD
 
 
 static func is_career() -> bool:
@@ -53,6 +66,8 @@ static func open() -> Airport:
 	match kind:
 		Kind.DAILY:
 			return _open_daily()
+		Kind.BOARD:
+			return table.airport
 		Kind.GUEST:
 			var guest: Airport = Airport.visit(code)
 			if guest != null:
@@ -78,6 +93,9 @@ static func keep(airport: Airport, is_morning: bool = false) -> void:
 			else:
 				machine = ShareCode.of_airport(airport)
 			SaveProfile.store_daily(Save.data, date, is_begun, machine)
+		Kind.BOARD:
+			RoomProfile.keep_draft(Save.data, table.board, table.code())
+			Save.save_game()
 
 
 ## A day that cannot be read begins once more. It is lost to nobody but its player, so there is
