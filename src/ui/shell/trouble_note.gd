@@ -12,6 +12,7 @@ const SHORT_WORDS: float = 214.0
 var _port: Port
 var _title: Label
 var _detail: Label
+var _slip: PanelContainer
 var _icon: TextureRect
 var _key: KeyMark
 var _worry: WorryNow
@@ -24,10 +25,10 @@ func set_up(port: Port) -> void:
 	focus_mode = Control.FOCUS_NONE
 	auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	theme_type_variation = &"TagButton"
-	var slip: PanelContainer = Ui.panel(self, &"TroubleNote")
-	slip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	slip.minimum_size_changed.connect(_fit)
-	var row: HBoxContainer = Ui.row(slip, 14)
+	_slip = Ui.panel(self, &"TroubleNote")
+	_slip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_slip.minimum_size_changed.connect(_fit)
+	var row: HBoxContainer = Ui.row(_slip, 14)
 	_icon = Ui.picture(row, Ui.icon("warning"), ICON)
 	var words: VBoxContainer = Ui.column(row, 0)
 	words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -87,8 +88,9 @@ func _on_changed(what: StringName) -> void:
 	_write(_detail, _worry.detail)
 	_detail.visible = not _worry.detail.is_empty() and not (_is_short and is_long)
 	_icon.texture = Ui.icon(_worry.icon)
-	# The triangle has its own colours, the others are one line.
 	_icon.modulate = NewsSlip.tint(_worry.icon)
+	# Only trouble has a red edge.
+	_slip.theme_type_variation = &"PaperSlip" if _worry.icon == "tag" else &"TroubleNote"
 	_show_key()
 	disabled = not _worry.has_place()
 	accessibility_name = "%s. %s" % [_worry.title, _worry.detail]
