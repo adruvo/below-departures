@@ -1,4 +1,4 @@
-rules 1
+rules 2
 career_alpine_halt day 01 outcome ba97d70628eb9795 words 89cd31291d2aefa4 bags 178/178 late 0 money 3804
 career_alpine_halt day 02 outcome 30673ff5cfa03610 words 581cd0fa58d99645 bags 234/234 late 0 money 3910
 career_alpine_halt day 03 outcome cc44817b5efe53d5 words 8b2de55a4af806c4 bags 324/324 late 0 money 2012
@@ -113,16 +113,16 @@ career_puddleton day 01 outcome 96a848c1cb0f3104 words 89cd31291d2aefa4 bags 76/
 career_puddleton day 02 outcome 151cf638104d5838 words 581cd0fa58d99645 bags 146/146 late 0 money 828
 career_puddleton day 03 outcome dd1eb677ad31fd84 words 3c60f59a5213ca36 bags 230/236 late 6 money 1086
 career_puddleton day 04 outcome b339c3db3c4145cd words 525e87ed3c59f717 bags 326/326 late 0 money 1746
-career_puddleton day 05 outcome c67adcdfb7624b84 words 0a08be71528f35d6 bags 348/348 late 0 money 2092
-career_puddleton day 06 outcome 6ab5dc21c9b4fea7 words 0b0bffd5b3bf16b7 bags 476/476 late 0 money 3322
-career_puddleton day 07 outcome b81d91e70b849bee words ce7ba0dd6b72bf09 bags 737/746 late 2 money 2724
-career_puddleton day 08 outcome f996910675a314be words 3886b2ebf07d394b bags 819/822 late 3 money 3978
-career_puddleton day 09 outcome 8097550591d16b85 words c10aa058a6aa77a8 bags 1068/1070 late 2 money 3992
-career_puddleton day 10 outcome 5d0308dad6f11796 words c17898a7be59f4bd bags 1133/1150 late 15 money 4382
-career_puddleton day 11 outcome b087335238865ff9 words 8aeba719b087b2a9 bags 1292/1297 late 5 money 4846
-career_puddleton day 12 outcome 796473d3747a0c9b words 3a98a01a638246a4 bags 1620/1658 late 36 money 5646
-career_puddleton day 13 outcome a09f44c3b1255c01 words 52c94862b4949073 bags 1763/1938 late 166 money 5598
-career_puddleton day 14 outcome fb838ebab025f44b words 13cb53f1dcafa0f2 bags 2013/2287 late 237 money 9138
+career_puddleton day 05 outcome 224b3fa88fc1bf20 words 0a08be71528f35d6 bags 348/348 late 0 money 2092
+career_puddleton day 06 outcome bba5153ee055705b words 0b0bffd5b3bf16b7 bags 476/476 late 0 money 3322
+career_puddleton day 07 outcome c02456515fe10162 words ce7ba0dd6b72bf09 bags 737/746 late 2 money 2724
+career_puddleton day 08 outcome 360d460322e6233a words 3886b2ebf07d394b bags 819/822 late 3 money 3978
+career_puddleton day 09 outcome e1d2b2a2ffb08c51 words c10aa058a6aa77a8 bags 1068/1070 late 2 money 3992
+career_puddleton day 10 outcome 807c6d2ce6b4290a words c17898a7be59f4bd bags 1133/1150 late 15 money 4382
+career_puddleton day 11 outcome c98a12f5c7448d75 words 8aeba719b087b2a9 bags 1292/1297 late 5 money 4846
+career_puddleton day 12 outcome 01d4261900e2f627 words 3a98a01a638246a4 bags 1620/1658 late 36 money 5646
+career_puddleton day 13 outcome d97224684b52ef0d words 52c94862b4949073 bags 1763/1938 late 166 money 5598
+career_puddleton day 14 outcome 51230afda944046f words 13cb53f1dcafa0f2 bags 2013/2287 late 237 money 9138
 guest_alpine_halt day 07 outcome 9f721cfb0e934561 words 8fc948320d4281b8 bags 751/764 late 7 money 52940
 restless_aurora_north day 01 outcome 0d4cfcfb1fc59dcc words e37cc6cb8a276905 bags 80/160 late 0 money 14720
 restless_aurora_north day 02 outcome bafd2071bbc9c8c7 words 51330d2b32f0cc0b bags 23/290 late 0 money 12459

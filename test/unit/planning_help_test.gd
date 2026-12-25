@@ -83,9 +83,7 @@ func test_early_bags_need_advice_until_a_day_with_them_went_well() -> void:
 
 
 func _needs(id: String) -> PackedStringArray:
-	return ContractText.needs(
-		_airport, ContractText.flights_of(_airport, _airport.contract(id))
-	)
+	return ContractText.needs(_airport, ContractText.flights_of(_airport, _airport.contract(id)))
 
 
 func _says_store(flights: Array) -> bool:
