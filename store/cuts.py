@@ -1,10 +1,11 @@
 """What is shown when: the trailer, the short cut, the film of the demo and the loops, see trailer.py.
 
-One bar of "rush_hour" (112 beats a minute) lasts 2.143 s. Cuts lie on bars or half bars.
+One bar of the music (112 beats a minute) lasts 2.143 s, and cuts lie on bars or half bars. Every film has a piece of its
+own that is written for its cuts, see art/audio/film.py: when a cut moves, the piece has to move with it.
 """
 
 from dataclasses import dataclass, field
-from typing import Dict, List, Tuple
+from typing import List, Tuple
 
 BAR = 60 / 112 * 4
 HALF = BAR / 2
@@ -30,13 +31,11 @@ class Cut:
 class Film:
     name: str
     cuts: List[Cut]
-    # Layers of the music with points (second, level).
-    music: Dict[str, List[Tuple[float, float]]]
+    # The piece in store/music.
+    music: str
     # The logo: when, how long.
     card: Tuple[float, float]
     dark: float = 0.6
-    # Where in the music the film begins, in bars.
-    music_from: int = 0
     # Sounds of the game laid over a cut: (second, file, level).
     accents: List[Tuple[float, str, float]] = field(default_factory=list)
 
@@ -84,10 +83,7 @@ TRAILER = Film(
         Cut("goal", "goal", 0.2, BAR),
         Cut("rush", "hall", 0.0, 2.5 * BAR),
     ],
-    music={
-        "rush_hour_calm": [(0, 0.35), (BAR - 0.05, 0.35), (BAR, 1.0), (23.3 * BAR, 1.0), (25.4 * BAR, 0.0)],
-        "rush_hour_run": [(0, 0.0), (BAR - 0.05, 0.0), (BAR, 0.9), (16.4 * BAR, 0.9), (16.6 * BAR, 0.15), (18 * BAR, 0.15), (18.1 * BAR, 0.8), (23.3 * BAR, 0.8), (25.4 * BAR, 0.0)],
-    },
+    music="one_suitcase_trailer",
     card=(23 * BAR + 0.1, 2.5 * BAR - 0.1),
     dark=1.0,
 )
@@ -104,10 +100,7 @@ SHORT = Film(
         Cut("power", "dark", -0.5, HALF, "Every airport breaks it."),
         Cut("rush", "racks", 0.0, 2 * BAR, at="low"),
     ],
-    music={
-        "rush_hour_calm": [(0, 0.35), (BAR - 0.05, 0.35), (BAR, 1.0), (6 * BAR, 1.0), (7 * BAR, 0.0)],
-        "rush_hour_run": [(0, 0.0), (BAR - 0.05, 0.0), (BAR, 0.9), (6 * BAR, 0.8), (7 * BAR, 0.0)],
-    },
+    music="one_suitcase_short",
     card=(5.4 * BAR, 1.6 * BAR),
 )
 
@@ -124,10 +117,7 @@ DEMO = Film(
         Cut("cause", "place", 0.0, BAR),
         Cut("demo", "rush", 0.0, 1.5 * BAR),
     ],
-    music={
-        "rush_hour_calm": [(0, 1.0), (7 * BAR, 1.0), (8 * BAR, 0.0)],
-        "rush_hour_run": [(0, 0.0), (BAR, 0.8), (7 * BAR, 0.8), (8 * BAR, 0.0)],
-    },
+    music="one_suitcase_demo",
     card=(6.8 * BAR, 1.2 * BAR),
 )
 

@@ -8,7 +8,9 @@ extends RefCounted
 ## scripts that made them.
 
 const FOLDER: String = "res://assets/audio"
-const SHELVES: PackedStringArray = ["machine", "interface", "signals", "feast"]
+const SHELVES: PackedStringArray = ["machine", "interface", "signals"]
+## Heard once in an evening and nine seconds long: they stay packed.
+const FEAST: String = "feast"
 const TONES: String = "tones"
 const BEDS: String = "beds"
 ## A pitch is bent from the nearest recorded note.
@@ -60,6 +62,7 @@ func _init(chance_seed: int = 0) -> void:
 		_chance.seed = chance_seed
 	for shelf: String in SHELVES:
 		_read(shelf)
+	_read(FEAST)
 	_read(TONES)
 	_beds = ContentFiles.parsed("bank/%s.json" % BEDS)
 
@@ -92,14 +95,17 @@ func files(sound: StringName) -> PackedStringArray:
 func prepare() -> void:
 	var stereo: PackedStringArray = PackedStringArray()
 	var mono: PackedStringArray = PackedStringArray()
+	var feasts: PackedStringArray = PackedStringArray()
 	for sound: StringName in _entries:
-		if _entries[sound].notes.is_empty():
+		if _entries[sound].path.begins_with(FOLDER.path_join(FEAST)):
+			feasts.append_array(files(sound))
+		elif _entries[sound].notes.is_empty():
 			stereo.append_array(files(sound))
 		else:
 			mono.append_array(files(sound))
 	var rate: int = int(AudioServer.get_mix_rate())
 	_worker = Thread.new()
-	_worker.start(_unpack.bind(stereo, mono, rate), Thread.PRIORITY_LOW)
+	_worker.start(_unpack.bind(stereo, mono, feasts, rate), Thread.PRIORITY_LOW)
 
 
 ## True as soon as all sounds are unpacked.
@@ -180,7 +186,11 @@ func _read(shelf: String) -> void:
 
 
 ## Runs on another thread and touches nothing but `_unpacked`, which nobody reads before the end.
-func _unpack(stereo: PackedStringArray, mono: PackedStringArray, rate: int) -> void:
+func _unpack(
+	stereo: PackedStringArray, mono: PackedStringArray, feasts: PackedStringArray, rate: int
+) -> void:
+	for path: String in feasts:
+		_unpacked[path] = load(path)
 	for path: String in stereo:
 		_unpacked[path] = _wave(path, rate, false)
 	for path: String in mono:

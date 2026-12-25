@@ -14,6 +14,7 @@ const STEP_BACK_SECONDS: float = 0.06
 var music: MusicBox = MusicBox.new()
 var desk: SoundDesk = SoundDesk.new()
 var bank: SoundBank = SoundBank.new()
+var announcer: Announcer = Announcer.new()
 
 var _pool: VoicePool = VoicePool.new()
 var _ui_quiet_until_msec: int = 0
@@ -29,6 +30,7 @@ func _ready() -> void:
 	add_child(music)
 	music.set_up(desk.book.menu)
 	music.enter(desk.stage)
+	add_child(announcer)
 	bank.prepare()
 	get_tree().node_added.connect(_on_node_added)
 	Events.setting_changed.connect(_on_setting_changed)
@@ -38,6 +40,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if not bank.is_ready():
 		return
+	announcer.advance(delta)
 	desk.keep_time(music.chart, music.clock.seconds)
 	_pool.advance()
 	for cue: SoundCue in desk.advance(delta):
@@ -59,6 +62,28 @@ func enter(airport_id: String) -> void:
 	desk.forget()
 	SoundBuses.build_room(desk.stage.room)
 	music.enter(desk.stage)
+	announcer.enter(airport_id)
+
+
+## A voice in the hall, one of the kinds of [Announcer], with its words on the screen.
+func announce(kind: String, words: Dictionary = {}) -> void:
+	var seconds: float = announcer.announce(kind)
+	if seconds <= 0.0:
+		return
+	_trouble_left = maxf(_trouble_left, seconds)
+	var line: String = tr(announcer.line(kind)).format(words)
+	if kind != Announcer.TROUBLE:
+		play(&"attention", Vector2.ZERO, {"line": line})
+	else:
+		captioned.emit(tr("CAPTION_ATTENTION").format({"line": line}), Vector2.ZERO)
+	# Nobody understands this language, so its words are shown even to those who want no captions.
+	if not Settings.data.captions:
+		Events.toast_requested.emit(line)
+
+
+## How long a sound of this airport lasts.
+func seconds_of(sound: StringName) -> float:
+	return bank.seconds(desk.stage.recording(sound))
 
 
 ## `where` in the picture as in `captioned`; `words` fill the caption.
@@ -84,6 +109,7 @@ func hush() -> void:
 	bank.finish()
 	desk.forget()
 	music.stop()
+	announcer.enter("")
 	for player: Node in get_tree().root.find_children("*", "", true, false):
 		if player is AudioStreamPlayer or player is AudioStreamPlayer3D:
 			player.call(&"stop")

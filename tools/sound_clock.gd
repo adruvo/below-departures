@@ -20,6 +20,8 @@ func _ready() -> void:
 	# After the music has moved its clock.
 	process_priority = 10
 	Audio.enter(PIECE)
+	# Another piece would start the clock again.
+	Audio.desk.stage.day.resize(1)
 	Audio.music.play(MusicPlan.Mood.DAY)
 	_capture.buffer_length = 2.0
 	AudioServer.add_bus_effect(AudioServer.get_bus_index(SoundBuses.MUSIC), _capture)

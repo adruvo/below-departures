@@ -10,6 +10,8 @@ const THIN: float = 0.3
 const BUSY: float = 0.65
 ## Tones of a bar that the machine uses, the best ones.
 const BEST: int = 4
+## A beat shorter than this is only half of what a foot taps to.
+const QUICK_BEAT: float = 0.35
 
 
 ## One bar.
@@ -26,6 +28,18 @@ class Bar:
 		tones = PackedInt32Array(all)
 
 
+## What may be set over the ground of a night: the bar for which it was written, and how long it is.
+class Phrase:
+	extends RefCounted
+	var bar: int
+	var seconds: float
+
+	func _init(from: Array) -> void:
+		var first: float = from[0]
+		bar = int(first)
+		seconds = from[1]
+
+
 var piece: StringName
 var layers: PackedStringArray = PackedStringArray()
 ## The tones 6 5 2 1 of the tune in the key of the piece; the last one is home.
@@ -35,6 +49,9 @@ var bars: Array[Bar] = []
 var beat_steps: int
 var bar_steps: int
 var step_seconds: float
+## Only at night: the phrases, and after how many bars the chords come again.
+var phrases: Array[Phrase] = []
+var phrase_bars: int = 0
 
 var _masks: PackedStringArray = PackedStringArray()
 
@@ -51,12 +68,25 @@ static func read(name: StringName) -> MusicChart:
 	chart.step_seconds = 60.0 / Fields.number(from, "tempo") / chart.beat_steps
 	for bar: Array in Fields.list(from, "bars"):
 		chart.bars.append(Bar.new(bar))
+	if from.has("phrases"):
+		chart.phrase_bars = Fields.whole(from, "phrase_bars")
+		for phrase: Array in Fields.list(from, "phrases"):
+			chart.phrases.append(Phrase.new(phrase))
 	return chart
 
 
 ## One round of the piece.
 func seconds() -> float:
-	return bars.size() * bar_steps * step_seconds
+	return bars.size() * bar_seconds()
+
+
+func bar_seconds() -> float:
+	return bar_steps * step_seconds
+
+
+## What a foot taps to: a beat, or two of them where they are quick, as in seven eighths.
+func pulse_seconds() -> float:
+	return _pulse_steps() * step_seconds
 
 
 ## The next step at or after a moment of the piece.
@@ -79,9 +109,13 @@ func is_open(step: int, share: float) -> bool:
 	return mask[posmod(step, bar_steps)] == "x"
 
 
-## Steps between two tones of the gong: three quarters of a beat, or two thirds in a swing.
+## Steps between two tones of the gong: three quarters of a pulse, or two thirds in a swing.
 func gong_steps() -> int:
-	return floori(beat_steps * 0.75)
+	return floori(_pulse_steps() * 0.75)
+
+
+func _pulse_steps() -> int:
+	return beat_steps * (2 if beat_steps * step_seconds < QUICK_BEAT else 1)
 
 
 ## The tone with this name that lies next to a note.

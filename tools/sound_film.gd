@@ -4,6 +4,9 @@ extends "res://tools/film_stage.gd"
 ## frame into a file and never reaches a loudspeaker: tools\sound_film.cmd. art/audio/scenes.py cuts
 ## the scenes out by the marks and measures them.
 ##
+## The take "whole" is one full day of any kept night and some minutes of the night after it, by
+## "day=meridian_12". It writes down what the band and the loudspeakers do to out/film/whole_*.log.
+##
 ## Further words: "workshop" plays without the tones of the machine. "planned" lets the band
 ## of Costa Mirage play in every hall and without a rest, as in the drafts that set the levels.
 ## "only=Signals" mutes every other bus.
@@ -14,6 +17,8 @@ const YAW: float = 24.0
 const JAM: Vector2 = Vector2(178.0, 210.0)
 ## How long the last scene goes on after the day.
 const EVENING: float = 14.0
+## How long the take "whole" listens to the night.
+const NIGHT: float = 200.0
 const PLANNED_WITH: String = "costa_mirage"
 const DRIVEN: PackedStringArray = ["fast_belt", "express_belt", "belt"]
 
@@ -36,7 +41,11 @@ var _is_planned: bool = false
 var _takes: Dictionary[String, Callable] = {
 	"puddleton": _puddleton,
 	"costa": _costa,
+	"whole": _whole,
 }
+var _night: String = "puddleton_11"
+var _log: PackedStringArray = PackedStringArray()
+var _was: Dictionary[String, String] = {}
 
 
 func _ready() -> void:
@@ -54,6 +63,9 @@ func _ready() -> void:
 	for word: String in words:
 		if word.begins_with("only="):
 			_leave_only(word.trim_prefix("only="))
+		if word.begins_with("day="):
+			_night = word.trim_prefix("day=")
+			take += "_" + _night
 	if words.has("workshop"):
 		Settings.set_machine_sound(SettingsData.MachineSound.WORKSHOP)
 		take += "_workshop"
@@ -98,6 +110,36 @@ func _costa() -> void:
 	await _live_to(INF)
 	await _driver.wait(EVENING)
 	_mark("goal_end")
+
+
+func _whole() -> void:
+	get_tree().process_frame.connect(_write_down)
+	await _begin(_night)
+	await _live_to(INF)
+	_mark("night")
+	await _driver.wait(NIGHT)
+	var file: FileAccess = FileAccess.open("%s/whole_%s.log" % [OUT, _night], FileAccess.WRITE)
+	file.store_string("\n".join(_log) + "\n")
+
+
+## Notes whatever has changed since the last frame.
+func _write_down() -> void:
+	var music: MusicBox = Audio.music
+	var solo: SoloPlayer = music.find_children("*", "SoloPlayer", true, false)[0]
+	_note("piece", str(music.chart.piece) if music.chart != null else "")
+	_note("band", str(music.is_sounding()))
+	_note("tune", str(music.layers.has_tune and music.is_sounding()))
+	_note("solo", solo.stream.resource_path.get_file() if solo.playing else "")
+	_note("voice", str(Audio.announcer.is_speaking()))
+	_note("jam", str(music.layers.is_jammed))
+	_note("share", str(snappedf(music.layers.share, 0.25)))
+
+
+func _note(what: String, now: String) -> void:
+	if _was.get(what, "") == now:
+		return
+	_was[what] = now
+	_log.append("%.2f %s %s" % [Engine.get_process_frames() / 60.0, what, now])
 
 
 func _begin(night: String) -> void:
