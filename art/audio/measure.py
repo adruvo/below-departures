@@ -79,6 +79,16 @@ def shares(sound, rate):
     }
 
 
+def fall(sound, rate):
+    """How many dB the spectrum falls in an octave, from 125 Hz to 4 kHz. Records of sixty years: about 5."""
+    middle = sound.mean(1)
+    freqs = np.fft.rfftfreq(len(middle), 1 / rate)
+    power = np.abs(np.fft.rfft(middle)) ** 2
+    centres = (125, 250, 500, 1000, 2000, 4000)
+    levels = [power[(freqs > c / 1.414) & (freqs < c * 1.414)].sum() / c for c in centres]
+    return -np.polyfit(range(len(centres)), 10 * np.log10(np.array(levels) + 1e-12), 1)[0]
+
+
 def ends(sound):
     """Level of the first and the last sample: a sound that starts or ends away from zero clicks."""
     return db(np.max(np.abs(sound[0]))), db(np.max(np.abs(sound[-1])))

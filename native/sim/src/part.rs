@@ -3,6 +3,8 @@
 use serde::{Deserialize, Serialize};
 
 use crate::grid::{Cell, Dir};
+use crate::hold::Until;
+use crate::order::Order;
 use crate::rule::Rule;
 
 pub type PartId = u32;
@@ -44,6 +46,10 @@ pub enum PartKind {
     GoodsLift,
     /// Fixed: where bags of connecting passengers come in from the apron.
     Hatch,
+    /// Lies across a belt until something happens, see [`crate::hold`].
+    HoldBar,
+    /// Gives a bag that missed its plane the tag of the next one of its airline.
+    RebookingDesk,
 }
 
 /// A side of a part, seen from a bag that travels through it.
@@ -88,6 +94,13 @@ pub enum Config {
     Lead(u32),
     /// Stations of a cart: where the other one stands.
     Partner(Cell),
+    /// Hold bars: what they wait for.
+    Hold(Until),
+    /// Towers: a lead as above, and which bag of a flight the crane fetches next.
+    Order {
+        lead: u32,
+        order: Order,
+    },
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -109,7 +122,7 @@ pub const LONGEST_LEAD: u32 = 60;
 pub const LONG_LEAD: u32 = 30;
 
 impl PartKind {
-    pub const ALL: [PartKind; 23] = [
+    pub const ALL: [PartKind; 25] = [
         PartKind::Belt,
         PartKind::FastBelt,
         PartKind::ExpressBelt,
@@ -133,6 +146,8 @@ impl PartKind {
         PartKind::BigScanner,
         PartKind::GoodsLift,
         PartKind::Hatch,
+        PartKind::HoldBar,
+        PartKind::RebookingDesk,
     ];
 
     pub const fn is_belt(self) -> bool {
@@ -183,7 +198,7 @@ impl PartKind {
     pub const fn size(self) -> (i16, i16) {
         match self {
             PartKind::Scanner => (3, 1),
-            PartKind::SecondLook => (2, 2),
+            PartKind::SecondLook | PartKind::RebookingDesk => (2, 2),
             PartKind::Store => (5, 1),
             PartKind::Tower => (4, 4),
             PartKind::CartStart | PartKind::CartEnd | PartKind::GoodsLift => (2, 1),
@@ -216,6 +231,16 @@ impl PartSpec {
         }
     }
 
+    /// A sign that looks at the way ahead, see [`Rule::full`].
+    pub fn is_watching(&self) -> bool {
+        self.rule().is_some_and(|rule| rule.full)
+    }
+
+    /// Has something to look at in every tick, whether a bag stands in front of it or not.
+    pub fn looks_around(&self) -> bool {
+        self.is_watching() || self.kind == PartKind::HoldBar
+    }
+
     /// Whether `config` may be put on this kind of part.
     pub fn accepts(&self, config: &Config) -> bool {
         match config {
@@ -226,7 +251,9 @@ impl PartSpec {
             Config::Rule(_) => self.kind.has_rule(),
             Config::Fixed(_) => self.kind.is_fixed(),
             Config::Lead(seconds) => self.kind.is_store() && *seconds <= LONGEST_LEAD,
+            Config::Order { lead, .. } => self.kind == PartKind::Tower && *lead <= LONGEST_LEAD,
             Config::Partner(_) => self.kind.is_station(),
+            Config::Hold(_) => self.kind == PartKind::HoldBar,
         }
     }
 
@@ -251,7 +278,7 @@ impl PartSpec {
     /// How long before its gate opens a store lets a bag go, in seconds.
     pub fn lead(&self) -> u32 {
         match self.config {
-            Config::Lead(seconds) => seconds,
+            Config::Lead(lead) | Config::Order { lead, .. } => lead,
             _ => 0,
         }
     }

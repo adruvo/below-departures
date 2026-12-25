@@ -114,8 +114,17 @@ Puddleton and Alpine Halt go by their calendars, with wishes, twelve things to f
 - the owners of the shoe and the letter live at Dune Gate and Aurora North; the stories go on from Costa Mirage
 - nobody but bots has played an evening with a wish: whether it is fun is not proven
 
+## Parts that wait for the build bar
+
+The **rebooking desk** is complete: rule, model, texts, proofs in `native/prover/tests/parts/rebooking.rs`. It is not for sale, because
+with "a key for every part" twenty keys carry the twenty parts of today (`ToolCase.KEYS`, once plain and once with Shift) and
+this is the twenty-first. Once the bar has room it takes `"bar": {"lay": "click"}` in `content/parts.json`, a place in
+`PartShop.GROUPS` (`lost`), and `"rebooking_desk": 8` in `arrives` of Aurora North, `1` at Meridian.
+
 ## Open around the core
 
+- `tools\bench.cmd` never ends since the ramp keeps a `RoadBook` (3e906c2): the road of the stress machine gets a size below zero
+  (`road_book.gd`, `resize`), so there is no new frame time with 60,000 bags. `tools\moments.cmd` works.
 - **Playtests with people.** Nobody but bots and the developer has played it. Difficulty, length and
   the introduction are guesses until then.
 - Night planning time has not been measured, only the length of the open hours.
@@ -126,9 +135,11 @@ Puddleton and Alpine Halt go by their calendars, with wishes, twelve things to f
 - Steam overlay, achievements and cloud with an own app id; `tools\steam_check.cmd` with this build.
 - Sound has been checked by levels and spectrum only. Nobody has listened to a whole day yet, nor to the trailer. Until
   a person has, the tones of the machine are a guess; `Settings > The machine sounds like` has both designs.
-- Six airports still share two day pieces in two layers, and all share the night pieces. Costa Mirage and Aurora North
-  show the pattern (`art/audio/costa.py`, `aurora.py`). Announcements in a voice and an ending with every airport's
-  instrument are planned and not begun.
+- Every airport has its own music, night, goal and announcements, and nobody has heard any of it. Whether the tunes stay
+  welcome and whether the voice is charming or uncanny only a person can say.
+- The volume of the announcements is stored and works; the page of settings has no row for it yet.
+- The films for the store have new music written for their cuts (`art/audio/film.py`, `store/music`); they are to be
+  filmed and cut again when the picture is done.
 - Texts and pictures of the store page have been seen by nobody outside; the Slovak ones need a native reader.
 
 ## Needs the owner

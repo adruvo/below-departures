@@ -125,6 +125,54 @@ much, every machine that wins in turn:
 As a control the same machine is copied into its own airport: there it must win everything, so the test does
 not succeed because copying is broken.
 
+## What the newer parts are good for, and when not
+
+Every one of them has to be the best answer in at least three situations of real days and a mistake in at least three. The hall is that
+of the recorded career on that night, built by somebody who saved money: belts one class slower, or a machine less. Then one
+single change is allowed. `examples/small_answers.rs` tries every place where a belt can reach another one, with a splitter, a sign for
+each flight and the new sign. The tests are in `native/prover/tests/parts`, bags that got to their planes:
+
+| Part | Night | Nothing changed | Best old answer | With it |
+| --- | --- | --- | --- | --- |
+| When full ahead | Old Harbour 8, a scanner less: one flight gives way | 1,027 | 1,030 | **1,044** |
+| | Old Harbour 10, slower belts: a trunk gives way in front of the gates | 1,274 | 1,275 | **1,282** |
+| | Costa Mirage 13, slower belts: two trunks help each other | 3,103 | 3,103 | **3,110** |
+| | Dune Gate 15, slower belts: too much for the trunk all day | 1,562 | **2,428**, a flight with its own belt | 2,033 |
+| | Dune Gate 8, slower belts: two equal ways | 1,108 | **1,279**, a splitter | 1,108 |
+| | Aurora North 7, slow belts: the side leads past the gates | 834 | **868**, a splitter | 325 |
+| Hold bar | Aurora North 4: groups of twenty at the first trunk | 105 power, silver | - | **97, gold**, the same 600 bags |
+| | Aurora North 7: three bars that wait for their gates | 106, silver | - | **94, gold**, the same 1,090 bags |
+| | Aurora North 9, express belts: the house has too little power for them | 853 | - | **1,126** |
+| | Meridian 8, slower belts: bags for shut gates stay off a trunk | 5,051 | - | **5,098** |
+| | Aurora North 14: a bar for one gate on the belt of all | **2,460** | - | 1,612 |
+| | Aurora North 7: a bar that opens at noon | **1,090** | - | 662 |
+| | Aurora North 6: tied to a belt that is always busy | **920** | - | 530 |
+| Rebooking desk, in dollars of profit | Aurora North 16: three trunks end, a belt leads back to all gates | 7,529 | 7,523, the belt back alone | **7,559** |
+| | Aurora North 15, slower belts: a contract more, too | 6,283 | 6,180 | **6,644** |
+| | Aurora North 13, slower belts | 5,867 | 5,859 | **5,889** |
+| | Aurora North 16, all belts one class slower: the trunks are full all day | **5,940** | 5,187 | 3,592 |
+| | Aurora North 9, slow belts: the same | **984** | 937 | 827 |
+| | Aurora North 12, slower belts: a loop that does not reach the gate of the next plane | **2,680** | - | 1,129 |
+| Order of a tower, machines that fulfil the wish | Costa Mirage 5, boxes of the wedding last | 0 of 8 | 0 | **8**, boxes last; 0 with boxes first |
+| | Dune Gate 7, cabin cases of the lantern last | 0 of 12 | 0 | **12**, cabin cases last; 0 with them first |
+| | Dune Gate 8, boxes of the bazaar first | 0 of 12 | 0 | **12**, boxes first; 0 with boxes last |
+
+Of the sign over 46 such halls: it was the best single sign in 6, an old one in 14, and in the others neither helped more. It saves the bags of a
+peak. A way that is too narrow all day needs a second one that is used from the start.
+
+`examples/bar_answers.rs` puts a bar on every few fields with everything it can wait for. Of some 22,000 bars at Aurora North and Meridian
+half lost bags, a fifth saved power, and one in fourteen brought more bags, nearly all of them in halls that draw more than the
+house has. In a hall that works it saves 2 to 5 percent each, and no bar ever beat the machine built for the day.
+
+The rebooking desk is for the few who miss a plane, never for a hall that is too slow: a bag with a new tag needs the way to all gates
+a second time. It was meant for Fogmoor and is not sold there. Late bags at Fogmoor turn late on the short arm at their
+gate, behind every place where a desk could stand, and the best day brought two dollars. `examples/desk_answers.rs` puts a desk into
+a belt and beside it, and none of those places without a way back earned more than a few dollars.
+
+The order was thought of for racks as well, by weight, and with kinds that take turns. In a rack nobody gets past, no airline asks for weight,
+and taking turns fulfilled the wish for pairs on none of 72 machines, so none of these was built. An order never saves a bag: on an evening
+without such a wish it is of no use.
+
 ## Hard conditions, kept as tests
 
 In `native/prover/tests/campaign/ideas.rs`:

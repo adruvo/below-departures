@@ -9,6 +9,7 @@ use crate::command::Command;
 use crate::content::Numbers;
 use crate::flight::FlightState;
 use crate::grid::Cell;
+use crate::hold::Until;
 use crate::incident::{Active, Effect};
 use crate::part::{Config, PartKind, PartSpec};
 use crate::replay::Logged;
@@ -84,7 +85,14 @@ impl Refs for Config {
                 _ => true,
             },
             Config::Partner(cell) => return cell.refs(see),
-            Config::None | Config::First(_) | Config::Fixed(_) | Config::Lead(_) => true,
+            Config::Hold(Until::Field(cell)) => cell.refs(see),
+            Config::Hold(Until::Gate(gate)) => see(stand(gate)),
+            Config::Hold(_) => true,
+            Config::None
+            | Config::First(_)
+            | Config::Fixed(_)
+            | Config::Lead(_)
+            | Config::Order { .. } => true,
         };
         if !means_something {
             *self = Config::None;
@@ -134,7 +142,8 @@ impl Refs for Bag {
         self.waits.refs(see);
         self.mistake.refs(see);
         self.trace.refs(see);
-        see(Ref::Flight(&mut self.flight)) && see(Ref::Hall(&mut self.source))
+        let knows_missed = self.missed.as_mut().is_none_or(|missed| see(Ref::Flight(missed)));
+        knows_missed && see(Ref::Flight(&mut self.flight)) && see(Ref::Hall(&mut self.source))
     }
 }
 

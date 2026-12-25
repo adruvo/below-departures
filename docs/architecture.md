@@ -41,6 +41,7 @@ and commands give the same day, on every machine.
 | `network`, `line`, `node`, `ring`, `flow/` | belts joined into lines, machines between them, sorter loops |
 | `planner/` | what a gesture turns into: the way of a drag, belts, loops, carts, the rule of a new diverter |
 | `rule` | rules of diverters and exits |
+| `arrival` | parts and settings that are simply there from a certain evening on (`arrives` in the airport file) |
 | `cause/` | why a bag does not get to its plane: one answer out of a closed list |
 | `trace/` | the record of a bag: belts, pushes, floors, windows, how long it stood |
 | `wish/` | what an airline wishes beyond its percent: the data, the judge, the count of the day |
@@ -197,7 +198,7 @@ holds a picture of one moment. Things are named by their id from the content (`f
 | `PartShop` (groups) | what is for sale, in seven groups with a fixed number, price and what is left | with the money, an unlock |
 | `Worries` (list) | what goes wrong now, the worst first, in words with a place; the worst stays until another is far worse | four times a second |
 | `FlightNow` (list) | id, plate, to, hall, gate or the gates it may get, phase, opens, closes, loaded, planned, lost, why the gate is fixed | one row at a time |
-| `read.parts` (`PartBook`) | `PartNow` of a cell with its rule as a `SortRule`, the questions and answers of its label, `RulePreview` of the last twenty bags, its fault | when it is asked |
+| `read.parts` (`PartBook`) | `PartNow` of a cell with its rule as a `SortRule` (`full`: only while the way ahead is full) and what a hold bar waits for (`HoldNow`), the questions and answers of its label, `RulePreview` of the last twenty bags, its fault | when it is asked |
 | `read.gates` (`GateBook`) | why a flight can or cannot leave from a gate, the hours of the plan | when it is asked |
 | `read.reports` (`ReportBook`) | `DayReport`: numbers, losses with their place, contracts, medals, the one thing for tomorrow | once a night |
 | `read.contracts` (`ContractBook`) | `Letter` on offer or signed, `PartOffer` that a stamp opens | when a page asks |
@@ -225,6 +226,24 @@ graphics card), the log of this game and of the one before, the profile, the air
 and every order of the open day. Names of folders and of the user are taken out. "Report a problem" stands in the
 pause menu, in the settings and in the window of `Rescue.tell_about_bug`; when `LastRun.ended_badly` is true the main menu has one more line
 that offers it, until it was pressed. `Build.text()` is in a corner of the main menu.
+
+### Newer parts and settings
+
+What a panel needs for them. `books().parts` names what is for sale tonight and `books().settings` which settings the
+player knows; a panel shows a setting only when it is in there. Both come by day (`arrives`), nobody unlocks them, and an
+order that comes too early is refused with `locked`.
+
+| Setting or part | Read | Order | Words |
+| --- | --- | --- | --- |
+| `full_ahead`, on diverters and exits | `config.rule.full` of the part, missing when false. With `by: none` it means everybody, so the choice "all bags" goes with it. `except` can be combined with everything but `none` | `configure(cell, {"rule": {..., "full": true}})`, all other fields as they are | `SETTING_FULL_AHEAD` for the switch, `SETTING_FULL_AHEAD_TEXT` is the hint; `RuleText.sentence` has the line for the panel |
+| `hold_bar`, one field across a belt | `PartNow.hold` (`HoldNow`): `by` is one of `HoldNow.TITLES`, `number` the bags, the second of the day or the gate, `cell` the tied field; `sentence` is the line for the panel, `short` the sign over the bar | `orders.set_hold(cell, HoldNow.of(by, number))` or `HoldNow.tied_to(field)`. Refused with `wrong_config`: fewer than 2 or more than 40 bags, an hour after the day, a chain of more than 3 ties or one that leads back | `HOLD_TITLE` over the four choices, `HoldNow.COUNTS` for bags, steps of `HOUR_STEP` seconds for the hour, a click on a field of the hall for the tie, `HOLD_HINT` is the hint |
+| `keep_order`, on towers | `PartNow.order` (`TowerOrder`): `by` is one of `TowerOrder.TITLES`, `kind` the bag; `short()` is the sign over the tower | `orders.set_order(cell, TowerOrder.of(by, kind))`; `set_lead` keeps the order. Refused with `wrong_config` on a rack | `TowerOrder.TITLE` over the three choices, the kinds of tonight below (`RuleText.KIND_KEYS`), `TowerOrder.HINT` is the hint |
+| `rebooking_desk`, two by two | nothing: it has no setting. The report counts its bags as lost to the flight they missed, reason `rebooked` | - | `PART_REBOOKING_DESK_TEXT`, `LOSS_REBOOKED` |
+
+`TieView` draws every tie on the floor. Sounds and lamps go by motions: `bar_up` (18) and `bar_down` (19) for the pole, a short motor and a
+knock at its end; `way_full` (16) when a sign begins to push bags aside because the way ahead stands, `way_clear` (17)
+when it stops. A soft relay click for each would do, the second one lower. `rebooking` (20) when the desk takes a bag, a printer that
+runs for a second, and `rebooked` (21) when it lets it go, the knock of a stamp.
 
 ## Scenarios
 
@@ -658,11 +677,16 @@ with recorded days and without a sound card. It asks `MachineBodies` (what moves
 it), `SignalDesk` (distances, one gong at a time) and `SoundBook`, which reads the rules from `content/sounds.json`.
 
 - `SoundBank` knows the files and their levels from `content/bank`, which the scripts write. It unpacks all short sounds
-  once in a thread of its own: starting an ogg costs the main thread 0.6 ms, starting an unpacked one 0.03 ms.
+  once in a thread of its own: starting an ogg costs the main thread 0.6 ms, starting an unpacked one 0.03 ms. Only the
+  feast of a won goal stays packed, nine seconds that are heard once.
 - `VoicePool` has the players, a group for every rank. `SoundBuses` is the only place that names buses and effects.
 - `MusicBox` plays a piece as one `AudioStreamSynchronized`, so its layers cannot drift. `MusicPlan` says which round
   is silent, `MusicLayers` how loud each layer is, `MusicChart` holds bars, chords and masks, and `MusicClock` turns the
-  jumping position of the player into a time that never runs backwards. Pieces are read in a thread.
+  jumping position of the player into a time that never runs backwards. Pieces are read in a thread. `MusicLog` knows
+  which tune was heard when, over days and airports. At night `NightPhrases` says which phrase may begin at a bar, and a
+  `SoloPlayer` plays it; the same one plays the ending (`MusicBox.perform`).
+- `Announcer` is the voice of the hall: one sentence in 90 seconds at most, on a bus of its own. `Audio.announce` rings
+  the gong before it and shows the words.
 - A new sound: a script in `art/audio`, a rule in `content/sounds.json`, a call `Audio.play(&"name")`. A test fails when
   one of the three is missing.
 
@@ -691,7 +715,7 @@ folder.
 
 Everything in `assets/models` comes from `art/blender`, run by Blender without a window. Shared: `kit`
 (mesh, materials, export), `forms` (rounded shapes, `calm`), `shapes`, `craft`. Machines: `belting`,
-`machines`, `gates`, `tower`, `express`, `harbour_lift`, `ducts`; bags: `bags`. Airports, one file each:
+`machines`, `vane` (the pointer of signs that look ahead), `gates`, `tower`, `express`, `harbour_lift`, `ducts`; bags: `bags`. Airports, one file each:
 `ramp` (vehicles and gear on every apron), `airport` (Puddleton), `alpine`, `costa`, `harbour`, `fogmoor`, `dune`, `aurora`, `meridian`, with `yard` for
 the furniture of all halls and `lighthouse` for the coasts. What only stands around has files of its own:
 `people` (what they carry and use, children, a dog), `yards` (Dune Gate and Aurora), `finds` (small things to find), `keepsakes` (lost and found, with `paper`), `aurora_hall` (pit) and `aurora_front` (departures hall), `meridian_hall` and `meridian_south` (concourse, taxis).

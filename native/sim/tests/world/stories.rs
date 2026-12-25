@@ -49,7 +49,7 @@ fn the_airport_remembers_what_became_of_a_ribbon() {
 #[test]
 fn a_rule_can_ask_for_the_ribbon() {
     let mut bag = sim::bag::Bag::new(sim::bag::BagKind::Trolley, 0, 0, 1);
-    let rule = Rule { condition: Condition::Marked, except: false };
+    let rule = Rule { condition: Condition::Marked, except: false, full: false };
     let flights = evening_of("puddleton", "yellow_circle").1.flights;
     assert!(!rule.matches(&bag, &flights));
     bag.marked = true;

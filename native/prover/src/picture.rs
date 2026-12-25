@@ -59,6 +59,8 @@ fn sign(spec: &PartSpec) -> char {
         PartKind::Chute => 'G',
         PartKind::SorterTrack => 'o',
         PartKind::SorterExit => 'x',
+        PartKind::HoldBar => '|',
+        PartKind::RebookingDesk => 'B',
         _ => '?',
     }
 }

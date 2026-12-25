@@ -1,24 +1,38 @@
 extends GdUnitTestSuite
 ## The band: charts, clock, rounds and layers.
 
-const PIECES: Array[StringName] = [
-	&"first_shift",
-	&"lights_under_the_ice",
-	&"lounge",
-	&"night_mail",
-	&"rush_hour",
-	&"second_suitcase"
-]
+const COSTA: Array[StringName] = [&"second_suitcase", &"terrace_at_six"]
 
 
 func test_every_layer_is_as_long_as_the_chart() -> void:
-	for piece: StringName in PIECES:
+	for piece: StringName in _all_pieces():
 		var chart: MusicChart = MusicChart.read(piece)
 		assert_int(chart.gong.size()).is_equal(4)
 		assert_int(chart.gong_steps()).is_between(1, 3)
 		for layer: String in chart.layers:
 			var stream: AudioStream = load("%s/%s_%s.ogg" % [MusicBox.FOLDER, piece, layer])
 			assert_float(stream.get_length()).is_equal_approx(chart.seconds(), 0.001)
+
+
+func test_every_airport_has_music_of_its_own() -> void:
+	var book: SoundBook = SoundBook.new()
+	var used: Array[StringName] = []
+	for id: String in Catalog.airports():
+		var stage: SoundStage = book.stage(id)
+		assert_int(stage.day.size()).is_equal(2)
+		for piece: StringName in stage.day + stage.night + ([stage.goal] as Array[StringName]):
+			assert_bool(used.has(piece)).is_false()
+			used.append(piece)
+	assert_int(used.size()).is_equal(8 * 4)
+
+
+func test_seven_eighths_are_tapped_in_quarters() -> void:
+	var chart: MusicChart = MusicChart.read(&"shade_at_noon")
+	assert_int(chart.bar_steps).is_equal(14)
+	assert_float(chart.pulse_seconds()).is_equal_approx(120.0 / 236.0, 0.0001)
+	assert_int(chart.gong_steps()).is_equal(3)
+	chart = MusicChart.read(&"second_suitcase")
+	assert_float(chart.pulse_seconds()).is_equal_approx(60.0 / 126.0, 0.0001)
 
 
 func test_the_chart_knows_bars_steps_and_masks() -> void:
@@ -111,7 +125,7 @@ func test_a_third_of_the_day_and_more_than_half_of_the_night_are_silent() -> voi
 			rests += int(plan.is_resting(index))
 			tunes += int(plan.round_at(index) == MusicPlan.Round.TUNE)
 			index += 1
-		assert_int(tunes).is_equal(1)
+		assert_int(tunes).is_equal(1 if mood == MusicPlan.Mood.DAY else 2)
 		assert_float(float(rests) / index).is_between(0.3, 0.6)
 		assert_bool(plan.is_resting(index)).is_true()
 		assert_str(plan.piece()).is_equal("one")
@@ -119,15 +133,17 @@ func test_a_third_of_the_day_and_more_than_half_of_the_night_are_silent() -> voi
 		assert_str(plan.piece()).is_equal("two")
 
 
-func test_a_rush_moves_the_rest_to_the_next_round() -> void:
+func test_a_rush_gives_up_every_second_rest() -> void:
 	var plan: MusicPlan = MusicPlan.new(MusicPlan.Mood.DAY, [&"one", &"two"])
 	assert_bool(plan.is_resting(2)).is_true()
-	plan.postpone_rest(2)
-	assert_bool(plan.is_resting(2)).is_false()
-	assert_bool(plan.is_over(3)).is_false()
-	assert_bool(plan.is_resting(3)).is_true()
-	plan.go_on()
-	assert_bool(plan.is_resting(2)).is_true()
+	for piece: String in ["one", "two", "one", "two"]:
+		assert_str(plan.piece()).is_equal(piece)
+		assert_bool(plan.rests_after(1, true)).is_equal(piece == "one")
+		assert_bool(plan.rests_after(1, false)).is_true()
+		plan.skip_rest(2)
+		assert_bool(plan.is_over(2)).is_equal(piece == "two")
+		assert_bool(plan.is_resting(2)).is_true()
+		plan.go_on()
 
 
 func test_layers_open_with_the_load_and_a_jam_takes_the_drums_away() -> void:
@@ -162,8 +178,8 @@ func test_the_band_plays_the_pieces_of_the_airport() -> void:
 	box.set_up(book.menu)
 	box.enter(book.stage("costa_mirage"))
 	box.play(MusicPlan.Mood.DAY)
-	assert_str(box.piece()).is_equal("second_suitcase")
-	assert_bool(await _until_playing(box, &"second_suitcase")).is_true()
+	assert_array(COSTA).contains([box.piece()])
+	assert_bool(await _until_playing(box, box.piece())).is_true()
 	assert_bool(box.is_sounding()).is_true()
 	box.play(MusicPlan.Mood.BUILD)
 	assert_bool(await _until_playing(box, box.piece())).is_true()
@@ -173,6 +189,14 @@ func test_the_band_plays_the_pieces_of_the_airport() -> void:
 	box.stop()
 	assert_str(box.piece()).is_equal("")
 	assert_bool(box.is_sounding()).is_false()
+
+
+func _all_pieces() -> Array[StringName]:
+	var book: SoundBook = SoundBook.new()
+	var pieces: Array[StringName] = book.menu.duplicate()
+	for id: String in Catalog.airports():
+		pieces.append_array(book.stage(id).day + book.stage(id).night)
+	return pieces
 
 
 func _until_playing(box: MusicBox, piece: StringName) -> bool:

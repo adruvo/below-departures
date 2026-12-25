@@ -42,6 +42,7 @@ func test_round_trip_of_every_value() -> void:
 	data.machine_volume = 0.55
 	data.signal_volume = 0.45
 	data.interface_volume = 0.65
+	data.announcement_volume = 0.25
 	data.mono = true
 	data.quiet_nights = true
 	data.machine_sound = SettingsData.MachineSound.WORKSHOP
@@ -64,6 +65,7 @@ func test_round_trip_of_every_value() -> void:
 	assert_float(loaded.machine_volume).is_equal_approx(0.55, 0.0001)
 	assert_float(loaded.signal_volume).is_equal_approx(0.45, 0.0001)
 	assert_float(loaded.interface_volume).is_equal_approx(0.65, 0.0001)
+	assert_float(loaded.announcement_volume).is_equal_approx(0.25, 0.0001)
 	assert_bool(loaded.mono and loaded.quiet_nights and loaded.captions).is_true()
 	assert_int(loaded.machine_sound).is_equal(SettingsData.MachineSound.WORKSHOP)
 	assert_int(loaded.window_mode).is_equal(SettingsData.WindowMode.BORDERLESS_FULLSCREEN)

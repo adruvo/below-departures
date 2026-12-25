@@ -104,10 +104,12 @@ pub enum Cause {
     Mended,
     /// It ended somewhere else, and nobody saw why. The report says no more than that.
     Strayed,
+    /// A hold bar was still shut.
+    BarShut,
 }
 
 impl Cause {
-    pub const ALL: [Cause; 38] = [
+    pub const ALL: [Cause; 39] = [
         Cause::HallCut,
         Cause::GateClosed,
         Cause::Taped,
@@ -146,6 +148,7 @@ impl Cause {
         Cause::LongWay,
         Cause::Mended,
         Cause::Strayed,
+        Cause::BarShut,
     ];
 
     /// Seen in the plan, before a single bag comes down.

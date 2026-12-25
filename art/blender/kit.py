@@ -42,7 +42,16 @@ MAT = {
     "car": 16,
     # Clothes and cases of passengers: `dress` in walk.gdshaderinc gives everybody their own.
     "clothes": 17,
+    # The pointer of signs that watch the way ahead, and its dark rim: see vane.py.
+    "vane": 18,
+    "vane_back": 19,
+    # The pole of a hold bar and its dark rings: see bars.py.
+    "boom": 20,
+    "boom_back": 21,
 }
+
+TURNING = (MAT["arm"], MAT["vane"], MAT["vane_back"], MAT["boom"], MAT["boom_back"])
+"""Pieces whose UV is the hinge they turn around."""
 
 LIMBS = {"body": 0, "leg_a": 1, "leg_b": 2, "arm_a": 3, "arm_b": 4, "head": 5, "case": 6, "held": 7}
 """Parts that people.gdshaderinc moves. Side a is the one where the case rolls."""
@@ -101,7 +110,7 @@ class Model:
         bmesh.ops.translate(part, vec=center, verts=part.verts)
         self._add(part, color, mat, uv, lane)
 
-    def slab(self, points, bottom, top, color, mat="paint", bevel=0.0, segments=1):
+    def slab(self, points, bottom, top, color, mat="paint", bevel=0.0, segments=1, uv=None):
         """An outline in x and y, extruded upwards."""
         part = bmesh.new()
         face = part.faces.new([part.verts.new((x, y, bottom)) for x, y in points])
@@ -116,7 +125,7 @@ class Model:
             bmesh.ops.bevel(
                 part, geom=part.edges[:], offset=bevel, segments=segments, affect="EDGES", profile=0.5
             )
-        self._add(part, color, mat)
+        self._add(part, color, mat, uv)
 
     def tube(self, start, end, radius, color, mat="metal", sides=12, tip=None, bevel=0.0):
         """A cylinder, or a cone when `tip` is another radius."""
@@ -266,7 +275,7 @@ class Model:
         bmesh.ops.reverse_faces(other.mesh, faces=other.mesh.faces)
         for face in other.mesh.faces:
             for loop in face.loops:
-                if round(1.0 - loop[other.info].uv.y) == MAT["arm"]:
+                if round(1.0 - loop[other.info].uv.y) in TURNING:
                     # The pivot changes sides too. Stored upside down, see _add.
                     loop[other.uv].uv.y = 2.0 - loop[other.uv].uv.y
         return other

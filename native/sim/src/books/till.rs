@@ -57,6 +57,9 @@ impl Books {
                 let paid = fine.min(self.money);
                 self.today.fines += paid;
                 self.money -= paid;
+                let share = content.airport.fee * reason.share() / 100;
+                self.today.income += share;
+                self.money += share;
             }
             Event::Opened { .. } => self.today.opened += 1,
             _ => {}

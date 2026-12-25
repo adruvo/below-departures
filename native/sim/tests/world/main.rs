@@ -1,10 +1,13 @@
 //! Tests of the whole simulation from outside.
 
+mod ahead;
+mod bars;
 mod boards;
 mod calendar;
 mod care;
 mod career;
 mod causes;
+mod desks;
 mod drags;
 mod endless;
 mod floors;
@@ -13,6 +16,7 @@ mod incidents;
 mod invariants;
 mod joins;
 mod machines;
+mod order;
 mod parts;
 mod planning;
 mod previews;

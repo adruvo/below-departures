@@ -113,7 +113,7 @@ impl Watched {
     }
 
     fn state(&self, bag: &Bag, trace: &Trace, flights: &Flights) -> State {
-        judge::state(&self.wish, bag, trace, flights.get(bag.flight).open, flights.now)
+        judge::state(&self.wish, bag, trace, flights.get(bag.home()).open, flights.now)
     }
 }
 
@@ -167,7 +167,7 @@ impl Wishes {
 
     /// A bag came onto a line between hall and gate where it never was before.
     pub(crate) fn carry(&mut self, line: LineKey, bag: &Bag, flights: &Flights) {
-        let Some(watched) = self.watched(bag.flight) else { return };
+        let Some(watched) = self.watched(bag.home()) else { return };
         let Wish::Spread { percent } = watched.wish else { return };
         let index = match watched.carried.binary_search_by_key(&line, |(known, _)| *known) {
             Ok(index) => index,
@@ -191,7 +191,7 @@ impl Wishes {
         let Some(trace) = bag.trace.as_mut().filter(|_| energy > 0) else { return };
         trace.energy += energy;
         let is_thrifty = |watched: &&mut Watched| matches!(watched.wish, Wish::Thrifty { .. });
-        let Some(watched) = self.watched(bag.flight).filter(is_thrifty) else { return };
+        let Some(watched) = self.watched(bag.home()).filter(is_thrifty) else { return };
         match watched.drawn.binary_search_by_key(&cell, |(known, _)| *known) {
             Ok(index) => watched.drawn[index].1 += energy,
             Err(index) => watched.drawn.insert(index, (cell, energy)),
@@ -201,7 +201,7 @@ impl Wishes {
     /// A bag is in its plane. The flight has counted it already.
     pub(crate) fn board(&mut self, bag: &Bag, at: Boarding, flights: &Flights) {
         let Some(trace) = &bag.trace else { return };
-        let Some(watched) = self.watched(bag.flight) else { return };
+        let Some(watched) = self.watched(bag.home()) else { return };
         let Who { serial, kind, flight } = bag.into();
         watched.loads.push(Load { serial, kind, flight, gate: at.gate, at: at.now });
         watched.energy += trace.energy;
@@ -224,7 +224,7 @@ impl Wishes {
     /// is no fault of its own.
     pub(crate) fn lose(&mut self, bag: &Bag, flights: &Flights) {
         let Some(trace) = &bag.trace else { return };
-        let Some(watched) = self.watched(bag.flight) else { return };
+        let Some(watched) = self.watched(bag.home()) else { return };
         if watched.wish.concerns(bag.kind)
             && let State::Broken(breach) = watched.state(bag, trace, flights)
         {
@@ -238,7 +238,7 @@ impl Wishes {
         for id in bags.ids() {
             let bag = bags.get(id);
             let Some(trace) = &bag.trace else { continue };
-            let mine = all.iter_mut().find(|watched| watched.flights.contains(&bag.flight));
+            let mine = all.iter_mut().find(|watched| watched.flights.contains(&bag.home()));
             let Some(watched) = mine.filter(|watched| watched.wish.concerns(bag.kind)) else {
                 continue;
             };

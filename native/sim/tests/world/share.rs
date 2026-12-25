@@ -4,8 +4,10 @@ use std::sync::Arc;
 
 use proptest::prelude::*;
 use sim::Command;
+use sim::bag::BagKind;
 use sim::content::{Content, Names};
 use sim::grid::{Cell, Dir};
+use sim::order::Order;
 use sim::part::{Config, PartKind, PartSpec};
 use sim::rule::{Rule, Status};
 use sim::scenario::GUEST;
@@ -192,6 +194,7 @@ fn any_part() -> impl Strategy<Value = PartSpec> {
     let config = prop_oneof![
         Just(Config::None),
         any::<u32>().prop_map(Config::Lead),
+        (0u32..60).prop_map(|lead| Config::Order { lead, order: Order::Last(BagKind::Box) }),
         any::<u8>().prop_map(Config::Fixed),
         prop::collection::vec(any::<u8>(), 0..4).prop_map(|ids| Config::Rule(Rule::flights(ids))),
         (any::<i16>(), any::<i16>()).prop_map(|(x, y)| Config::Partner(Cell::new(x, y))),

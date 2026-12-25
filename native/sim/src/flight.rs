@@ -155,6 +155,15 @@ impl Flights {
         self.list.get(id as usize).map(|flight| &flight.airline)
     }
 
+    /// The plane of the same airline whose door closes next.
+    pub fn next_of_airline(&self, id: u8) -> Option<u8> {
+        let airline = self.airline(id)?;
+        let others = self.active().filter(|(other, flight)| {
+            *other != id && flight.airline == *airline && flight.close > self.now
+        });
+        others.min_by_key(|(other, flight)| (flight.close, *other)).map(|(other, _)| other)
+    }
+
     /// The gate of a flight, once it is on the board.
     pub fn known_gate(&self, id: u8) -> Option<u8> {
         let flight = self.list.get(id as usize)?;

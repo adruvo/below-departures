@@ -34,7 +34,7 @@ impl When {
         match self {
             When::Open => Rule { except: true, ..Rule::status(Status::Early) },
             When::Closing(seconds) => {
-                Rule { condition: Condition::TimeLeft { seconds }, except: false }
+                Rule { condition: Condition::TimeLeft { seconds }, except: false, full: false }
             }
         }
     }

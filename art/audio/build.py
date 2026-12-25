@@ -4,7 +4,7 @@
     python art/audio/build.py
 
 The same recordings and scripts give the same bytes, so after a build `git status` shows what really changed.
-The steps run one after the other and take a few minutes.
+The steps run one after the other and take about forty minutes.
 """
 
 import subprocess
@@ -17,6 +17,7 @@ OUT = (
     HERE.parents[1] / "assets" / "audio",
     HERE.parents[1] / "content" / "bank",
     HERE.parents[1] / "content" / "music",
+    HERE.parents[1] / "store" / "music",
 )
 STEPS = (
     "fetch",
@@ -26,10 +27,11 @@ STEPS = (
     "signals",
     "tones",
     "beds",
-    "music",
-    "costa",
-    "aurora",
+    "play",
+    "nights",
     "goal",
+    "announcements",
+    "film",
     "check",
 )
 

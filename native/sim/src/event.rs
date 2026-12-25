@@ -33,6 +33,8 @@ pub enum Loss {
     Incident,
     /// A soft box was pushed once too often.
     Burst,
+    /// Missed its plane, got a new tag and left with a later one. That is worth something, see [`Loss::share`].
+    Rebooked,
 }
 
 impl Loss {
@@ -40,6 +42,7 @@ impl Loss {
     pub const fn weight(self) -> u32 {
         match self {
             // Lost and found sorts it out: the cheapest way to fail.
+            Loss::Rebooked => 0,
             Loss::GivenUp => 1,
             Loss::Late | Loss::LeftBehind | Loss::TooWide => 2,
             Loss::WrongChute | Loss::Unscreened => 3,
@@ -47,6 +50,14 @@ impl Loss {
             Loss::WrongPlane => 4,
             // An ambassador calls.
             Loss::Incident => 12,
+        }
+    }
+
+    /// What is paid all the same, in percent of the fee for a delivered bag.
+    pub const fn share(self) -> u32 {
+        match self {
+            Loss::Rebooked => 50,
+            _ => 0,
         }
     }
 }
@@ -186,4 +197,13 @@ pub enum MotionKind {
     Lifted,
     CartLeft,
     CartArrived,
+    /// A sign that waits for it sees the way ahead stand still, and move again.
+    WayFull,
+    WayClear,
+    /// A hold bar lets bags through, and stops them again.
+    BarUp,
+    BarDown,
+    /// A desk begins to write a new tag, and hands the bag on with it.
+    Rebooking,
+    Rebooked,
 }

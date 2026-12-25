@@ -63,8 +63,7 @@ var _lookout: Lookout
 var _floor_share: float = 0.0
 var _moment: ViewMoment = ViewMoment.new()
 var _turn: Turn = Turn.take()
-## The parts of the picture that need nothing but a ViewLayer has, in the order they are set up:
-## furniture comes before the people who walk around it.
+## The parts of the picture that are layers, in the order they are set up: furniture before people.
 var _layers: Array[ViewLayer] = [
 	FloorMarksView.new(),
 	TerminalView.new(),
@@ -82,6 +81,7 @@ var _layers: Array[ViewLayer] = [
 	TroubleView.new(),
 	TunnelView.new(),
 	CupView.new(),
+	TieView.new(),
 	RoofLight.new(),
 	NookLight.new(),
 	GateBoardView.new(),

@@ -56,6 +56,7 @@ tools\export.cmd                    release builds in build\
 tools\steam_check.cmd               the Steam adapter against the running Steam client
 blender -b --factory-startup --python art\blender\<bags|machines|airport|people|yards|...>.py
 python art\audio\build.py           every sound again, from the recordings (once pip install -r requirements.txt)
+python art\audio\play.py PIECE      one piece of music (art\audio\pieces), then check_music.py PIECE
 tools\sound_film.cmd                whole days of the game as sound files, then art\audio\scenes.py
 ```
 
@@ -91,6 +92,8 @@ tools\sound_film.cmd                whole days of the game as sound files, then 
   The airport inside has its own version in `native/sim/src/save.rs`.
 - New sound: a script in `art/audio`, a rule in `content/sounds.json`, `Audio.play(&"name")`. Trouble and the
   airport also need a caption key.
+- New music: a file in `art/audio/pieces`, its name in "stages" of `content/sounds.json`, `check_music.py`. When it
+  belongs to an airport outside the demo: `python tools/demo_files.py --write`.
 - New setting: `SettingsData` (default, read, write, reset), setter in `Settings`, a row in
   `settings_screen.gd`, keys, tests.
 - Steam: read `docs/steam-integration.md`. Tools run with `NO_STEAM=1`. Keep `FakeSteam` equal to

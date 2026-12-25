@@ -87,6 +87,19 @@ SIDE_RIGHT,Right,Vpravo
 RULE_SENTENCE_NONE,Pick what leaves here,"Vyber, čo tu odbočí"
 RULE_SENTENCE,Leaves here: {what},Tu odbočí: {what}
 RULE_SENTENCE_EXCEPT,Leaves here: all but {what},Tu odbočí všetko okrem: {what}
+RULE_SENTENCE_FULL,Leaves here when the way ahead is full: {what},"Tu odbočí, keď je cesta vpredu plná: {what}"
+RULE_SENTENCE_FULL_EXCEPT,Leaves here when the way ahead is full: all but {what},"Tu odbočí, keď je cesta vpredu plná, všetko okrem: {what}"
+RULE_EVERYBODY,everybody,všetko
+RULE_WHEN_FULL,when full,keď je plno
+SETTING_FULL_AHEAD,Only when the way ahead is full,"Len keď je cesta vpredu plná"
+SETTING_FULL_AHEAD_TEXT,"Bags go straight on. Only when the belt ahead has stood for a second, they leave here.","Kufre idú rovno. Odbočia, až keď pás vpredu sekundu stojí."
+SETTING_KEEP_ORDER,Order at the gate,Poradie pri východe
+SETTING_KEEP_ORDER_TEXT,The crane can fetch one kind of bag first or keep it for last.,Žeriav vie vydať jeden druh kufrov ako prvý alebo si ho nechať nakoniec.
+ORDER_AS_THEY_CAME,As they came,Ako prišli
+ORDER_FIRST,One kind first,Jeden druh prvý
+ORDER_LAST,One kind last,Jeden druh posledný
+ORDER_SHORT_FIRST,First: {bag},Prvé: {bag}
+ORDER_SHORT_LAST,Last: {bag},Posledné: {bag}
 RULE_HEAD,Leaves here,Tu odbočí
 RULE_BY_FLIGHT,Flight,Let
 RULE_BY_STATUS,State,Stav
@@ -153,6 +166,7 @@ LOSS_BROKEN,Dropped and broken,Spadlo a rozbilo sa
 LOSS_UPSET,Froze and lost patience,Premrzlo a stratilo trpezlivosť
 LOSS_INCIDENT,Diplomatic incident,Diplomatický incident
 LOSS_BURST,Pushed until it burst,Pretlačené a roztrhnuté
+LOSS_REBOOKED,Left with a later plane,Odletelo neskorším lietadlom
 MEDAL_ON_TIME,On time,Včas
 MEDAL_COMPACT,Compact,Úsporne
 MEDAL_ENERGY,Energy,Energia
@@ -413,6 +427,31 @@ CAPTION_DAY_ENDS,Four strokes going down: the airport closes,Štyri údery nadol
 CAPTION_TAKEOFF,Engines: {flight} takes off,Motory: {flight} vzlieta
 CAPTION_LANDING,Engines: {flight} has landed,Motory: {flight} pristál
 CAPTION_GOAL,The whole band plays: goal reached,Hrá celá kapela: cieľ je dosiahnutý
+CAPTION_ATTENTION,Announcement: {line},Hlásenie: {line}
+ANNOUNCE_PUDDLETON_LAST_CALL,Last call for {city}. The door closes when the kettle boils.,"Posledná výzva: {city}. Dvere zatvárame, keď zovrie kanvica."
+ANNOUNCE_PUDDLETON_GATE_CHANGE,{flight} now leaves from gate {gate}. It is the other one.,{flight} dnes odletí z východu {gate}. Teda z toho druhého.
+ANNOUNCE_PUDDLETON_TROUBLE,"Something is not as it was this morning. Please stay calm, both of you.","Niečo nie je tak, ako bolo ráno. Prosíme o pokoj, vás oboch."
+ANNOUNCE_ALPINE_HALT_LAST_CALL,Last call for {city}. Please leave the snow outside.,"Posledná výzva: {city}. Sneh, prosím, nechajte vonku."
+ANNOUNCE_ALPINE_HALT_GATE_CHANGE,{flight} has moved to gate {gate}. Skis follow later.,{flight} sa sťahuje k východu {gate}. Lyže prídu neskôr.
+ANNOUNCE_ALPINE_HALT_TROUBLE,The mountain has other plans today. We are working on ours.,Hora má dnes iné plány. My ladíme tie svoje.
+ANNOUNCE_COSTA_MIRAGE_LAST_CALL,Last call for {city}. Flamingos travel deflated.,Posledná výzva: {city}. Plameniaky cestujú vypustené.
+ANNOUNCE_COSTA_MIRAGE_GATE_CHANGE,{flight} leaves from gate {gate}. Follow the smell of sun cream.,{flight} odletí z východu {gate}. Choďte za vôňou opaľovacieho krému.
+ANNOUNCE_COSTA_MIRAGE_TROUBLE,There is a small delay in paradise. The bar stays open.,V raji nastalo malé zdržanie. Bar zostáva otvorený.
+ANNOUNCE_OLD_HARBOUR_LAST_CALL,"Last call for {city}. The tide will not wait, and neither will we.",Posledná výzva: {city}. Príliv nečaká a my tiež nie.
+ANNOUNCE_OLD_HARBOUR_GATE_CHANGE,{flight} casts off from gate {gate} today.,{flight} dnes vypláva od východu {gate}.
+ANNOUNCE_OLD_HARBOUR_TROUBLE,Rough water in the sorting hall. Hold on to something.,V triediarni sa zdvihli vlny. Niečoho sa chyťte.
+ANNOUNCE_FOGMOOR_LAST_CALL,"Last call for {city}. If you can see the gate, please go there.","Posledná výzva: {city}. Ak východ vidíte, choďte k nemu."
+ANNOUNCE_FOGMOOR_GATE_CHANGE,{flight} is believed to leave from gate {gate}.,{flight} podľa všetkého odletí z východu {gate}.
+ANNOUNCE_FOGMOOR_TROUBLE,Something has happened. We cannot see yet what it was.,"Niečo sa stalo. Čo presne, to zatiaľ nevidno."
+ANNOUNCE_DUNE_GATE_LAST_CALL,Last call for {city}. Please shake out your shoes.,"Posledná výzva: {city}. Vysypte si, prosím, topánky."
+ANNOUNCE_DUNE_GATE_GATE_CHANGE,"{flight} has wandered to gate {gate}, like the dune.","{flight} sa presunul k východu {gate}, tak ako duna."
+ANNOUNCE_DUNE_GATE_TROUBLE,There is sand where no sand should be. Please bear with us.,"Piesok je tam, kde nemá byť. Prosíme o strpenie."
+ANNOUNCE_AURORA_NORTH_LAST_CALL,Last call for {city}. It will be light there.,Posledná výzva: {city}. Tam bude svetlo.
+ANNOUNCE_AURORA_NORTH_GATE_CHANGE,"{flight} now leaves from gate {gate}. Walk quickly, it is warmer.","{flight} odletí z východu {gate}. Kráčajte rýchlo, zahreje vás to."
+ANNOUNCE_AURORA_NORTH_TROUBLE,Something has frozen. It was not supposed to.,Niečo zamrzlo. Nemalo.
+ANNOUNCE_MERIDIAN_LAST_CALL,Last call for {city}. All other calls were only practice.,Posledná výzva: {city}. Všetky ostatné boli len nácvik.
+ANNOUNCE_MERIDIAN_GATE_CHANGE,{flight} now leaves from gate {gate}. We apologise to your feet.,{flight} odletí z východu {gate}. Vašim nohám sa ospravedlňujeme.
+ANNOUNCE_MERIDIAN_TROUBLE,A small thing has happened in a very large building.,Vo veľmi veľkej budove sa stala maličkosť.
 SETTINGS_WINDOW_MODE,Window mode,Režim okna
 SETTINGS_WINDOW_WINDOWED,Windowed,V okne
 SETTINGS_WINDOW_BORDERLESS,Borderless,Bez okrajov
@@ -635,6 +674,10 @@ AIRPORT_AURORA_NORTH,Aurora North,Aurora North
 AIRPORT_AURORA_NORTH_TEXT,"Cold animals, fragile science and one fuse for all of it.","Uzimené zvieratá, krehká veda a na všetko jedna poistka."
 AIRPORT_MERIDIAN,Meridian Intercontinental,Meridian Intercontinental
 AIRPORT_MERIDIAN_TEXT,"Four piers, twelve halls, the whole world before midnight.","Štyri móla, dvanásť hál a do polnoci celý svet."
+PART_HOLD_BAR,Hold bar,Závora
+PART_HOLD_BAR_TEXT,"Holds bags until enough of them wait, an hour comes, a gate opens or a field is free.","Zadrží kufre, kým ich nie je dosť, nepríde hodina, neotvorí sa východ alebo sa neuvoľní pole."
+PART_REBOOKING_DESK,Rebooking desk,Prebookovanie
+PART_REBOOKING_DESK_TEXT,Gives late bags a tag for the next plane of their airline. Half the fee is better than none.,Neskoré kufre dostanú štítok na ďalšie lietadlo svojej linky. Polovica peňazí je viac ako nič.
 PART_TOWER,Tower store,Vežový sklad
 PART_TOWER_TEXT,"A crane and room for a hundred bags on sixteen fields. Warm inside, so animals may wait here too.","Žeriav a miesto pre sto kufrov na šestnástich poliach. Vnútri je teplo, počkajú tu aj zvieratá."
 PART_BIG_SCANNER,Big Eye,Veľké oko
@@ -652,6 +695,20 @@ ERROR_ONLY_ONE,There is no second one,Druhý už nie je
 ERROR_NO_PARTNER,"Drag to where they get off, at least four fields away","Potiahni až tam, kde majú vystúpiť, aspoň štyri políčka"
 RULE_BY_GATE,Gate,Východ
 RULE_GATES,gate {gates},východ {gates}
+HOLD_BY_BAGS,Bags,Kufre
+HOLD_BY_HOUR,Hour,Hodina
+HOLD_BY_GATE,Gate,Východ
+HOLD_BY_FIELD,Free field,Voľné pole
+HOLD_TITLE,Opens for,Otvorí sa na
+HOLD_SHORT_BAGS,{bags} bags,{bags} kufrov
+HOLD_SHORT_BAGS_ONE,{bags} bag,{bags} kufor
+HOLD_SHORT_BAGS_FEW,{bags} bags,{bags} kufre
+HOLD_SHORT_FIELD,when free,keď je voľno
+HOLD_SENTENCE_BAGS,"Opens when {bags} bags stand here, or after half a minute.","Otvorí sa, keď tu stojí {bags} kufrov, alebo po pol minúte."
+HOLD_SENTENCE_HOUR,Opens at {time} and stays open.,Otvorí sa o {time} a ostane tak.
+HOLD_SENTENCE_GATE,Opens while gate {gate} takes bags.,"Otvorená, kým východ {gate} berie kufre."
+HOLD_SENTENCE_FIELD,Opens while no bag is on its field.,"Otvorená, kým na jej poli nie je kufor."
+HOLD_HINT,Belts behind a shut bar stand still and draw no power.,Pásy za zavretou závorou stoja a neberú prúd.
 LEAD_TITLE,Let bags go early,Púšťať skôr
 LEAD_TEXT,So many seconds before the gate opens. For a long way to the gate.,Toľko sekúnd pred otvorením východu. Keď je k nemu ďaleko.
 BOARD_STAND_UNKNOWN,The tower names one of these gates shortly before the flight opens,Veža určí jeden z týchto východov tesne pred začiatkom nakladania
@@ -997,6 +1054,8 @@ REPAIR_TOO_SLOW_SCANNER,"Put a splitter before it and a second one beside it, wi
 REPAIR_TOO_SLOW_CROSSING,"Two belts take turns on this tile. Make both faster, or lead one of them around.","Dva pásy sa tu striedajú. Zrýchli oba, alebo jeden veď okolo."
 CAUSE_RACK_MIXED,"{flights} wait in here, and nobody gets past them",{flights} tu čakajú a nikto sa cez ne nedostane
 REPAIR_RACK_MIXED,"It lets bags out only in the order they came. Give {flights} a store of their own, with a diverter before it.","Púšťa kufre len v poradí, v akom prišli. Daj letu {flights} vlastný sklad a pred neho výhybku."
+CAUSE_BAR_SHUT,A hold bar did not let {flights} go in time,Závora nepustila {flights} včas
+REPAIR_BAR_SHUT,"Let it open earlier, wait for fewer bags, or take it away.","Nech sa otvorí skôr, čaká na menej kufrov, alebo ju zober."
 CAUSE_SHUT_GATE,"{flights} stand before {gate}, and it is still shut",{flights} stoja pred zavretým ({gate})
 REPAIR_SHUT_GATE,"They came before it opens and block the belt for the others. Give them room on the stretch that leads only there: a store, or a longer belt.","Prišli, kým sa otvorí, a zapchali pás ostatným. Daj im miesto na úseku, ktorý vedie len tam: sklad alebo dlhší pás."
 REPAIR_SHUT_GATE_BARE,They came before it opens and block the belt for the others. Give them room on the stretch that leads only there: a longer belt with a few bends.,"Prišli, kým sa otvorí, a zapchali pás ostatným. Daj im miesto na úseku, ktorý vedie len tam: dlhší pás s pár zákrutami."

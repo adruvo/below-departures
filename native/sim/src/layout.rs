@@ -261,6 +261,14 @@ impl Layout {
         (from, Cell::new(to.x + 1, to.y + 1))
     }
 
+    /// Every part of a kind of its own, by cell.
+    pub fn sorted_where(&self, is_meant: impl Fn(&PartSpec) -> bool) -> Vec<PartId> {
+        let meant = self.iter().filter(|(_, part)| is_meant(&part.spec));
+        let mut ids: Vec<PartId> = meant.map(|(id, _)| id).collect();
+        ids.sort_unstable_by_key(|id| self.part(*id).spec.cell);
+        ids
+    }
+
     /// Parts sorted by cell: the same order for the same plan, however it was built.
     pub fn sorted_ids(&self) -> Vec<PartId> {
         let mut ids: Vec<PartId> = self.iter().map(|(id, _)| id).collect();

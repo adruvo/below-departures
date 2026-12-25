@@ -272,6 +272,6 @@ impl Plan<'_> {
                 Condition::Flight { flights: of }
             }
         };
-        Rule { condition, except: rng.percent(25) }
+        Rule { condition, except: rng.percent(25), full: false }
     }
 }

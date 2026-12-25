@@ -20,6 +20,7 @@ pub mod canvas;
 pub mod comb;
 pub mod copy;
 pub mod drafts;
+pub mod evening;
 pub mod grand;
 pub mod machine;
 pub mod orders;

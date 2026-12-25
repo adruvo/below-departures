@@ -339,7 +339,7 @@ fn rules_read_every_property() {
     bag.read = true;
     bag.flight = 0;
     let hit = |condition: Condition, except: bool, bag: &sim::bag::Bag| {
-        Rule { condition, except }.matches(bag, flights)
+        Rule { condition, except, ..Rule::default() }.matches(bag, flights)
     };
     assert!(!hit(Condition::None, true, &bag));
     assert!(hit(Condition::Airline { airline: "puddle_hopper".into() }, false, &bag));

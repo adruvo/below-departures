@@ -63,7 +63,7 @@ impl World {
     fn audit_counts(&self) -> Result<(), String> {
         let mut here: BTreeMap<u8, u32> = BTreeMap::new();
         for id in self.bags.ids() {
-            *here.entry(self.bags.get(id).flight).or_insert(0) += 1;
+            *here.entry(self.bags.get(id).home()).or_insert(0) += 1;
         }
         for (id, flight) in self.flights.active() {
             let here = here.get(&id).copied().unwrap_or(0);

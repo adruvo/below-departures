@@ -43,7 +43,17 @@ func set_first(cell: Vector2i, side: String) -> StringName:
 
 ## How many seconds before their gate opens a store lets its bags go.
 func set_lead(cell: Vector2i, seconds: int) -> StringName:
-	return _configure(cell, {"lead": seconds})
+	return _configure(cell, TowerOrder.read(_config_of(cell)).to_config(seconds))
+
+
+## Which bags of a flight a tower hands out first.
+func set_order(cell: Vector2i, order: TowerOrder) -> StringName:
+	return _configure(cell, order.to_config(TowerOrder.lead_of(_config_of(cell))))
+
+
+## What a hold bar waits for.
+func set_hold(cell: Vector2i, hold: HoldNow) -> StringName:
+	return _configure(cell, {"hold": hold.to_fields()})
 
 
 ## Turns a part to the other side of its belt.
@@ -134,6 +144,11 @@ static func words(refusal: StringName) -> String:
 
 static func _move(flight: int, gate: int) -> Dictionary:
 	return {"do": "move_flight", "flight": flight, "stand": gate}
+
+
+func _config_of(cell: Vector2i) -> Dictionary:
+	var config: Variant = _airport.sim.part_at(cell).get("config")
+	return config if config is Dictionary else {}
 
 
 func _configure(cell: Vector2i, config: Dictionary) -> StringName:
