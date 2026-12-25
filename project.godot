@@ -173,6 +173,22 @@ open_label={
 "deadzone": 0.4,
 "events": [Object(InputEventKey,"physical_keycode":4194309), Object(InputEventKey,"physical_keycode":4194310)]
 }
+part_21={
+"deadzone": 0.5,
+"events": []
+}
+part_22={
+"deadzone": 0.5,
+"events": []
+}
+part_23={
+"deadzone": 0.5,
+"events": []
+}
+part_24={
+"deadzone": 0.5,
+"events": []
+}
 show_works={
 "deadzone": 0.4,
 "events": [Object(InputEventKey,"physical_keycode":75), Object(InputEventJoypadButton,"button_index":17)]

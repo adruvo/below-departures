@@ -75,6 +75,9 @@ func test_action_text_by_device() -> void:
 
 func test_every_gameplay_action_has_keyboard_and_gamepad_binding() -> void:
 	for action: StringName in Settings.REMAPPABLE_ACTIONS:
+		if String(action).begins_with("part_"):
+			# The player gives these their keys, see ToolCase.later_parts.
+			continue
 		assert_str(InputGlyphs.action_text(action, InputGlyphs.Device.KEYBOARD)).is_not_empty()
 		if not IN_WHEEL.has(action) and action != WITH_BUILD:
 			assert_str(InputGlyphs.action_text(action, InputGlyphs.Device.GAMEPAD)).is_not_empty()

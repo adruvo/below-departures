@@ -33,6 +33,10 @@ const REMAPPABLE_ACTIONS: Array[StringName] = [
 	&"show_late",
 	&"show_floor",
 	&"pause",
+	&"part_21",
+	&"part_22",
+	&"part_23",
+	&"part_24",
 ]
 
 var data: SettingsData = SettingsData.new()

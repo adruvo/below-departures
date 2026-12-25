@@ -90,7 +90,7 @@ RULE_SENTENCE_FULL,Leaves here when the way ahead is full: {what},"Tu odbočí, 
 RULE_SENTENCE_FULL_EXCEPT,Leaves here when the way ahead is full: all but {what},"Tu odbočí, keď je cesta vpredu plná, všetko okrem: {what}"
 RULE_EVERYBODY,everybody,všetko
 RULE_WHEN_FULL,when full,keď je plno
-SETTING_FULL_AHEAD,Only when the way ahead is full,"Len keď je cesta vpredu plná"
+SETTING_FULL_AHEAD,Only when the way ahead is full,Len keď je cesta vpredu plná
 SETTING_FULL_AHEAD_TEXT,"Bags go straight on. Only when the belt ahead has stood for a second, they leave here.","Kufre idú rovno. Odbočia, až keď pás vpredu sekundu stojí."
 SETTING_KEEP_ORDER,Order at the gate,Poradie pri východe
 SETTING_KEEP_ORDER_TEXT,The crane can fetch one kind of bag first or keep it for last.,Žeriav vie vydať jeden druh kufrov ako prvý alebo si ho nechať nakoniec.
@@ -1491,3 +1491,7 @@ BOARD_RUN,Let it run,Spustiť
 BOARD_FLIGHTS,Flights,Lety
 BOARD_TOOK,Time,Čas
 BOARD_STAYS,The board stays exactly as it is now.,"Model ostane presne taký, aký je."
+HOLD_OTHER_FIELD,Tie it to another field,Priviaž ju na iné pole
+HOLD_EARLIER,Earlier,Skôr
+HOLD_LATER,Later,Neskôr
+HOLD_PICK,Now press the field that has to be free,"Teraz stlač pole, ktoré má byť voľné"

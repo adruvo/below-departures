@@ -620,7 +620,9 @@ so `BuildTool` is tested without a scene.
 
 In the shell the keys 1 to 7 take a group: its last part comes into the hand and the drawer opens, where 1 to 9 choose another one.
 A press on a tile takes the part, a second or a long one opens the drawer. A pad has the wheel: the stick points at a group, the
-cross or the shoulders choose the part, and its last place holds the tools. The setting `part_keys` gives each part its own key.
+cross or the shoulders choose the part, and its last place holds the tools. The key of a group pressed again takes
+its next part. The setting `part_keys` gives each of the first twenty parts its own key; later ones are actions `part_21` to `part_24` without a
+key, which appear among the keys of the settings as soon as such a part is sold (`ToolCase.later_parts`).
 
 `Game` makes airport, picture, build tool and port, then a list of `GameModule`s (`src/game/modules`), and tells each one: `join` when
 the ones before it are there, `begin` when all are, `advance` once a frame. A module asks for another one by its name on `Game`

@@ -200,7 +200,9 @@ func test_every_key_used_in_code_is_translated() -> void:
 		assert_bool(keys.has(key)).override_failure_message("not in strings.csv: " + key).is_true()
 	assert_int(found_keys).is_greater(40)
 	for action: StringName in Settings.REMAPPABLE_ACTIONS:
-		assert_bool(keys.has("ACTION_" + String(action).to_upper())).is_true()
+		var is_named: bool = keys.has("ACTION_" + String(action).to_upper())
+		# These have the name of their part, see ToolCase.later_parts.
+		assert_bool(is_named or String(action).begins_with("part_")).is_true()
 
 
 ## Nobody should have to translate what no player reads. Some keys end with an id or a plural.

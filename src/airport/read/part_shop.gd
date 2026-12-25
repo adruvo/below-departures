@@ -10,7 +10,7 @@ const GROUPS: Dictionary[StringName, Array] = {
 	&"waiting": ["store", "tower", "hold_bar"],
 	&"loop": ["sorter_track", "sorter_exit"],
 	&"ways": ["lift", "spiral", "goods_lift", "cart_start"],
-	&"lost": ["lost_found"],
+	&"lost": ["lost_found", "rebooking_desk"],
 }
 
 var groups: Array[PartGroup] = []

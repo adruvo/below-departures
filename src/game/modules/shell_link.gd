@@ -65,6 +65,7 @@ static func set_up_panels(shell: Shell, tool: BuildTool) -> void:
 			var cell: Vector2i = Fields.cell(part) if not part.is_empty() else Floors.NOWHERE
 			shell.part.show_part(cell, tool.is_by_key)
 	)
+	tool.take_field = shell.part.take_field
 	shell.part.closed_by_player.connect(tool.selected.emit.bind({}))
 
 

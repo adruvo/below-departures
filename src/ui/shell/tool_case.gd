@@ -2,8 +2,8 @@ class_name ToolCase
 extends PanelContainer
 ## The bar at the bottom: a tile for each group of parts. A press takes the part of the group that
 ## was used last. A second press, or a longer one, opens its drawer. On the keyboard the number of
-## the group takes it and opens the drawer for a moment, then a number takes one of its parts:
-## `1` is a belt, `1` `3` an express belt.
+## the group takes it and opens the drawer for a moment: the same number again takes the next part
+## of the group, another one the part in that place. `1` is a belt, `1` `3` an express belt.
 
 signal pointed(tile: ToolTile)
 ## The drawer was opened or closed.
@@ -13,6 +13,11 @@ signal drawer_moved
 const WAIT_SECONDS: float = 1.8
 const SHIFT: String = "\u21e7"
 const KEYS: String = "1234567890"
+## The setting has keys for so many parts, plain and with Shift. For those after them the player
+## finds an action among the keys, see `later_parts`.
+const WITH_KEY: int = 20
+const LATER: String = "part_%d"
+const MOST_PARTS: int = 24
 
 var drawer: ToolDrawer = ToolDrawer.new()
 
@@ -77,6 +82,10 @@ func _process(delta: float) -> void:
 
 ## A press on the hall means the hall.
 func _unhandled_input(event: InputEvent) -> void:
+	for number: int in range(WITH_KEY + 1, MOST_PARTS + 1):
+		if event.is_action_pressed(LATER % number) and _take_by_key(number):
+			get_viewport().set_input_as_handled()
+			return
 	var button: InputEventMouseButton = event as InputEventMouseButton
 	if button != null and button.pressed and button.button_index == MOUSE_BUTTON_LEFT:
 		close_drawer()
@@ -99,13 +108,18 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func _take_by_number(number: int) -> bool:
-	if drawer.visible and number <= drawer.group.parts.size():
+	var is_other: bool = drawer.visible and number != drawer.group.number
+	if is_other and number <= drawer.group.parts.size():
 		_on_picked(drawer.group.parts[number - 1], drawer.group)
 		return true
 	var group: PartGroup = _port.read.shop.group_number(number)
 	if group == null:
 		return false
-	_port.hand.take(_port.hand.part_of(group), group)
+	var place: int = group.parts.find(group.part_of(_port.hand.kind))
+	if place < 0:
+		_port.hand.take(_port.hand.part_of(group), group)
+	else:
+		_port.hand.take(group.parts[(place + 1) % group.parts.size()], group)
 	if group.parts.size() > 1:
 		_open(group)
 		_closes_in = WAIT_SECONDS
@@ -130,9 +144,19 @@ func _take_by_key(number: int) -> bool:
 	return true
 
 
+## The actions of the parts that came after the first twenty, with the title of each.
+static func later_parts(kinds: PackedStringArray) -> Dictionary[StringName, String]:
+	var found: Dictionary[StringName, String] = {}
+	for number: int in range(WITH_KEY + 1, mini(kinds.size(), MOST_PARTS) + 1):
+		found[StringName(LATER % number)] = PartCatalog.title(kinds[number - 1])
+	return found
+
+
 ## "3", or an arrow and "3" for a part of the second ten.
 static func key_of(kind: String) -> String:
 	var number: int = PartCatalog.kinds().find(kind)
+	if number >= WITH_KEY:
+		return InputGlyphs.action_text(LATER % (number + 1), InputGlyphs.Device.KEYBOARD)
 	var key: String = KEYS[number % KEYS.length()]
 	return key if number < KEYS.length() else SHIFT + key
 
