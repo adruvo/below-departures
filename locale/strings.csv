@@ -1171,7 +1171,7 @@ EVENING_SMOKE_BELOW_TEXT,"A motor will stop tomorrow, and the board knows when. 
 EVENING_CHEESE_OR_RESCUE,Cheese or rescue,Syr alebo záchranári
 EVENING_CHEESE_OR_RESCUE_TEXT,One slot in the evening. The Fondue Club wants to board as one. Mountain Rescue wants to be gone.,Jedno miesto večer. Klub fondue chce nastúpiť naraz. Horská služba chce byť preč.
 EVENING_SKIS_FIRST,Skis go in first,Lyže idú prvé
-EVENING_SKIS_FIRST_TEXT,"A race team packs its plane by length. Two ways in, one order.","Pretekársky tím si balí lietadlo podľa dĺžky. Dve cesty dnu, jedno poradie."
+EVENING_SKIS_FIRST_TEXT,"A race team packs its plane by length. They come in two ways and leave in one order.","Pretekársky tím si balí lietadlo podľa dĺžky. Prídu dvomi cestami a odídu v jednom poradí."
 EVENING_RED_TAPE,Red tape,Červená páska
 EVENING_RED_TAPE_TEXT,Ms Grey has roped off a piece of your floor for a day. She did not say why.,Pani Greyová dala na deň opáskovať kus tvojej podlahy. Nepovedala prečo.
 EVENING_BEFORE_THE_AVALANCHE,Before the avalanche,Pred lavínou
@@ -1185,7 +1185,7 @@ EVENING_MAKES_ROOM,{contract} makes room and leaves content. It stays counted.,{
 EVENING_BRINGS,They bring something along: {part},Niečo so sebou prinesú: {part}
 EVENING_GO_ON,To the floor,Na podlahu
 EVENING_LAST_LETTERS,Nobody new,Nikto nový
-EVENING_LAST_LETTERS_TEXT,Everybody has written by now. Whoever was never on target asks until it works.,"Napísali už všetci. Komu to ešte nevyšlo, ten sa pýta, kým to nevyjde."
+EVENING_LAST_LETTERS_TEXT,Everybody has written by now. Those who still wait for a good day ask until they have had one.,"Napísali už všetci. Komu to ešte nevyšlo, ten sa pýta, kým to nevyjde."
 EVENING_ASKS_AGAIN,They heard a no once. They ask again.,Raz už počuli nie. Pýtajú sa znova.
 EVENING_ELSEWHERE,We fly from somewhere else now. The belts are slower and the tea is better.,Teraz lietame odinakiaľ. Pásy sú pomalšie a čaj je lepší.
 PERSON_PUDDLE_HOPPER,Maud Finch,Maud Finch
@@ -1360,7 +1360,7 @@ KEEPSAKE_PAGE_TWO_HINT,Paper rustles behind the warm grate on the right. I have 
 TROUBLE_QUILL_FIRST,A brown trolley with a ribbon comes last of all bags of {flight},Hnedý kufor so stužkou príde ako posledný z letu {flight}
 TROUBLE_QUILL_FIRST_ANSWER,Mr Quill always checks in last. His trolley flies like every other bag.,Pán Quill podáva vždy posledný. Jeho kufor letí ako každý iný.
 TROUBLE_QUILL_AGAIN,Mr Quill again: his brown trolley comes last of all bags of {flight},Zase pán Quill: jeho hnedý kufor príde ako posledný z letu {flight}
-TROUBLE_QUILL_AGAIN_ANSWER,It has a scan and little time before it. A clear way to the gate helps.,Čaká ho kontrola a má málo času. Pomôže voľná cesta k východu.
+TROUBLE_QUILL_AGAIN_ANSWER,It has to pass the scanner and has little time. A clear way to the gate helps.,Čaká ho kontrola a má málo času. Pomôže voľná cesta k východu.
 TROUBLE_HAROLD_STAYS,Crate 11 of {flight} has a ribbon. The goose in it does not want to fly,Prepravka 11 z letu {flight} má stužku. Hus v nej nechce letieť
 TROUBLE_HAROLD_STAYS_ANSWER,"A diverter can pick the one with the ribbon and lead it to lost and found. Without one, Harold flies.",Výhybka vie vybrať kus so stužkou a poslať ho do strát a nálezov. Bez nej Harold letí.
 RIBBON_QUILL_FIRST_HOME,The brown trolley left with its plane. Mr Quill had counted your belts.,Hnedý kufor odletel načas. Pán Quill si zatiaľ spočítal tvoje pásy.

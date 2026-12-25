@@ -33,11 +33,12 @@ person at the crossroads, measured with the example `calendars`:
 
 | Calendar | Bags on the day of the finale | Comb | Trunk | Loop | Hold | Isles |
 | --- | --- | --- | --- | --- | --- | --- |
-| Puddleton, 12 of 14 contracts | 1,250 or 1,260 (today 1,226) | **day 10 or 11** | 4 of 12 | 4 to 5 of 12 | 5 to 6 of 12 | 4 of 12 |
-| Alpine Halt, 9 of 11 contracts | 1,716 (today 1,774) | **day 9 to 12** | 6 of 9 | 3 to 4 of 9 | 3 of 9 | 6 of 9 |
+| Puddleton, 12 of 14 contracts | 1,250 or 1,260 (load 1,226) | **day 8 to 13** | 3 to 4 of 12 | 4 to 5 of 12 | 6 of 12 | 3 to 4 of 12 |
+| Alpine Halt, 9 of 11 contracts | 1,800 or 1,820 (load 1,735) | **day 8 to 14** | 6 of 9 | 3 to 6 of 9 | 3 to 7 of 9 | 6 of 9 |
 
-A bot that misses something on the finale reaches the goal on a quiet day after it. Over seeds 1 to 5 such a day had 1,276 bags at
-Puddleton (104 percent) and in one of ten careers 93 percent at Alpine Halt, less than the 95 the finale itself is held to.
+The comb was measured over six seeds with either person: twelve of twelve careers at each airport, half of them by day 9 or 10. A bot that
+misses something on the finale reaches the goal on a quiet day after it, with 91 to 102 percent of the load at Puddleton and 96 to 97 at
+Alpine Halt. All of it with half the reward from the fourth good day on.
 
 There are no towers and no carts for sale at either, so trunk and isles are what their friends make of it with belts alone.
 

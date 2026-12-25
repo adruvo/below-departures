@@ -110,6 +110,18 @@ A plain machine that wins the day misses the wish in at least seven of ten plans
 bags, it says that and nothing else. **Glass in the floor** is a fixed field of an airport. It changes nothing for a machine,
 anything may stand on it, but whoever stands below sees the bags that cross it.
 
+### Evenings, stories and finds
+
+Puddleton and Alpine Halt have a calendar: seven evenings with a headline, two contracts each in one letter, and one thing in the
+hall that is only so that night (glass, tape, a machine that is out). A contract pays in full for three good
+days, then half. An evening that failed asks again, and between the evenings a reserve card may come. At the crossroads two people
+want one slot, and who gets it comes back at the finale.
+
+**One bag with a ribbon** belongs to somebody. It may be sorted by its ribbon, the report says what became of it, and a later letter
+or page remembers it: a trolley of quills, a violin, a class on a visit, a goose. **Twelve things to find** lie on the shelf of the
+lost and found. Each has a rumour in a letter and one deed that brings it to light, never a hunt over the floor. Whoever gives a
+thing back when its owner flies again gets an answer. Neither changes what an evening pays.
+
 ### Trouble
 
 Every second or third day from day 4 or 5 on something goes wrong. The board says it the night before,
