@@ -10,6 +10,8 @@ pub const SCAN_TICKS: u32 = 10;
 pub const SECOND_LOOK_TICKS: u32 = seconds(4);
 /// A lift takes a bag to the other floor in this time.
 pub const LIFT_TICKS: u32 = 24;
+/// Around once, and cut.
+pub const WRAP_TICKS: u32 = seconds(2);
 /// A new tag for a bag that missed its plane.
 /// Extra time when the bag has to be opened.
 pub const OPENING_TICKS: u32 = seconds(5);

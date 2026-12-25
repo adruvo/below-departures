@@ -60,6 +60,7 @@ fn sign(spec: &PartSpec) -> char {
         PartKind::SorterTrack => 'o',
         PartKind::SorterExit => 'x',
         PartKind::HoldBar => '|',
+        PartKind::FoilWrapper => 'W',
         _ => '?',
     }
 }

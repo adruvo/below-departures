@@ -34,6 +34,8 @@ pub const FLAG_HURRY: u32 = COAT * COATS;
 pub const FLAG_TROUBLE: u32 = FLAG_HURRY * 2;
 /// On a high shelf of the lower floor: it does not belong to the deck beside it.
 pub const FLAG_SHELF: u32 = FLAG_TROUBLE * 2;
+/// Wrapped, nothing breaks it any more.
+pub const FLAG_FOIL: u32 = FLAG_SHELF * 2;
 /// Numbers per line in [`Snapshot::belts`].
 pub const BELT_VALUES: usize = 3;
 const HURRY_TICKS: u32 = 15 * TICKS_PER_SECOND;
@@ -319,9 +321,11 @@ impl Hand {
         let hurry =
             world.flights.ticks_to_close(bag.flight).is_some_and(|ticks| ticks < HURRY_TICKS);
         flags += if hurry { FLAG_HURRY } else { 0 };
-        let torn = bag.pushes > 0 && world.content.bag(bag.kind).nature == Nature::Soft;
+        let torn =
+            bag.pushes > 0 && !bag.wrapped && world.content.bag(bag.kind).nature == Nature::Soft;
         let shivers = bag.cold > PATIENCE_TICKS / 2;
         flags += if bag.harm.is_some() || torn || shivers { FLAG_TROUBLE } else { 0 };
+        flags += if bag.wrapped { FLAG_FOIL } else { 0 };
         push(&mut self.bags[bag.kind.index()], now, was, color, flags as f32);
     }
 }

@@ -195,4 +195,7 @@ pub enum MotionKind {
     BarDown,
     /// A reader gave a late bag the tag of a later plane.
     Rebooked,
+    /// A wrapper turns around a bag, and lets it go in foil.
+    Wrapping,
+    Wrapped,
 }

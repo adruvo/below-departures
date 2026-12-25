@@ -48,6 +48,8 @@ pub enum PartKind {
     Hatch,
     /// Lies across a belt until something happens, see [`crate::hold`].
     HoldBar,
+    /// Wraps what breaks or bursts, see [`crate::bag::Bag::wrapped`].
+    FoilWrapper,
 }
 
 /// A side of a part, seen from a bag that travels through it.
@@ -120,7 +122,7 @@ pub const LONGEST_LEAD: u32 = 60;
 pub const LONG_LEAD: u32 = 30;
 
 impl PartKind {
-    pub const ALL: [PartKind; 24] = [
+    pub const ALL: [PartKind; 25] = [
         PartKind::Belt,
         PartKind::FastBelt,
         PartKind::ExpressBelt,
@@ -145,6 +147,7 @@ impl PartKind {
         PartKind::GoodsLift,
         PartKind::Hatch,
         PartKind::HoldBar,
+        PartKind::FoilWrapper,
     ];
 
     pub const fn is_belt(self) -> bool {
@@ -194,7 +197,7 @@ impl PartKind {
     /// Tiles along the travel direction and across it.
     pub const fn size(self) -> (i16, i16) {
         match self {
-            PartKind::Scanner => (3, 1),
+            PartKind::Scanner | PartKind::FoilWrapper => (3, 1),
             PartKind::SecondLook => (2, 2),
             PartKind::Store => (5, 1),
             PartKind::Tower => (4, 4),

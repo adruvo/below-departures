@@ -17,7 +17,7 @@ use sim::wish::Wish;
 use sim::world::{Time, World};
 use sim::{Command, CommandError};
 
-const KINDS: [PartKind; 18] = [
+const KINDS: [PartKind; 19] = [
     PartKind::Belt,
     PartKind::FastBelt,
     PartKind::ExpressBelt,
@@ -36,6 +36,7 @@ const KINDS: [PartKind; 18] = [
     PartKind::BigScanner,
     PartKind::GoodsLift,
     PartKind::HoldBar,
+    PartKind::FoilWrapper,
 ];
 
 /// A step of a player who has no plan at all.

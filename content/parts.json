@@ -22,5 +22,6 @@
   "source": {"cost": 0, "energy": 0},
   "cart_end": {"cost": 200, "energy": 0},
   "hatch": {"cost": 0, "energy": 0},
+  "foil_wrapper": {"cost": 900, "energy": 14, "bar": {"lay": "click"}},
   "hold_bar": {"cost": 120, "energy": 0, "bar": {"lay": "click", "traits": ["until"]}}
 }

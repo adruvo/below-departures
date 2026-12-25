@@ -25,6 +25,7 @@ mod judge;
 pub mod keep;
 mod ring;
 mod watch;
+mod wrap;
 
 const WAYS_IN: [Slot; 3] = [IN_BACK, IN_LEFT, IN_RIGHT];
 

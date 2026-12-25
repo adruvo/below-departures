@@ -92,7 +92,7 @@
     ["g16", "g17", "g18", "g19", "g20"]
   ],
   "parts": ["belt", "fast_belt", "express_belt", "crossing", "reader", "diverter", "splitter", "scanner", "second_look", "store", "tower", "sorter_track", "sorter_exit", "lost_found"],
-  "arrives": {"full_ahead": 1, "keep_order": 1, "hold_bar": 1},
+  "arrives": {"full_ahead": 1, "keep_order": 1, "hold_bar": 1, "foil_wrapper": 1},
   "unlocks": [
     {"id": "cart_start", "parts": ["cart_start", "cart_end"]},
     {"id": "big_scanner", "parts": ["big_scanner"]}

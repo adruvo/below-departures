@@ -641,6 +641,8 @@ AIRPORT_AURORA_NORTH,Aurora North,Aurora North
 AIRPORT_AURORA_NORTH_TEXT,"Cold animals, fragile science and one fuse for all of it.","Uzimené zvieratá, krehká veda a na všetko jedna poistka."
 AIRPORT_MERIDIAN,Meridian Intercontinental,Meridian Intercontinental
 AIRPORT_MERIDIAN_TEXT,"Four piers, twelve halls, the whole world before midnight.","Štyri móla, dvanásť hál a do polnoci celý svet."
+PART_FOIL_WRAPPER,Foil wrapper,Balička do fólie
+PART_FOIL_WRAPPER_TEXT,"Two seconds, and an instrument or a wet box survives trays, carts and spirals. Scanners cannot see through foil.","Dve sekundy a nástroj či mokrá krabica prežije vaničky, vozíky aj špirály. Skener cez fóliu nevidí."
 PART_HOLD_BAR,Hold bar,Závora
 PART_HOLD_BAR_TEXT,"Holds bags until enough of them wait, an hour comes, a gate opens or a field is free.","Zadrží kufre, kým ich nie je dosť, nepríde hodina, neotvorí sa východ alebo sa neuvoľní pole."
 PART_TOWER,Tower store,Vežový sklad
