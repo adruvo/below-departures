@@ -140,6 +140,11 @@ tools\autoplay.cmd 1920x1080 night costa_mirage out\autoplay\costa_mirage_night0
 tools\autoplay.cmd 1920x1080 demo         the demo from its menu to its last page
 ```
 
+A player who has never seen the game finds what no test looks for. `tools/pilot.gd` is the way to play
+like one: it reads steps from a file, sends them as mouse, keys or pad to the real game, and takes a
+picture after them. The next step is decided by that picture alone. Every change of a page or of the
+build tool is played like this once, the first two days with a pad alone.
+
 `tools/autoplay.gd` sends real mouse, key and pad events, with its own save and settings, and leaves the
 real mouse pointer alone. In a career the solver bot says which contract to sign, what to unlock and what
 to build, and `builder_hand.gd` builds it with clicks. `playtest.gd` holds what all of them share, `career_playtest.gd`

@@ -17,7 +17,7 @@ func after() -> void:
 ## The control of the line with this title.
 func _line(title: String) -> Control:
 	for control: Control in _sheet.rows.find_children("*", "Control", true, false):
-		if control.accessibility_name == title:
+		if control.name == title:
 			return control
 	return null
 
@@ -59,7 +59,7 @@ func test_every_line_says_what_it_is_for() -> void:
 	for control: Control in _sheet.rows.find_children("*", "Control", true, false):
 		if control.accessibility_name.is_empty():
 			continue
-		_sheet.rows.looked_at.emit(control.accessibility_name)
+		_sheet.rows.looked_at.emit(String(control.name))
 		assert_str(_sheet.hint_text()).is_not_empty().not_contains("_HINT").not_contains("{")
 
 
@@ -73,3 +73,22 @@ func test_the_card_names_the_time_before_only_when_it_was_another() -> void:
 ## Without a window there is one screen that nobody can choose.
 func test_the_window_knows_its_screens() -> void:
 	assert_int(GameWindow.monitors().size()).is_equal(DisplayServer.get_screen_count())
+
+
+## Another sheet must not move the tabs away from under the pointer.
+func test_the_tabs_stay_where_they_are() -> void:
+	var canvas: SubViewport = auto_free(SubViewport.new())
+	add_child(canvas)
+	for size: Vector2i in [Vector2i(1920, 1080), Vector2i(1280, 800)]:
+		canvas.size = size
+		var page: SettingsPage = SettingsPage.create()
+		canvas.add_child(page)
+		var places: Array[Vector2] = []
+		for id: StringName in SettingsPage.TABS:
+			page.show_tab(id)
+			for frame: int in 4:
+				await get_tree().process_frame
+			places.append(page.tab_of(&"sound").global_position)
+		for place: Vector2 in places:
+			assert_vector(place).is_equal(places[0])
+		page.queue_free()

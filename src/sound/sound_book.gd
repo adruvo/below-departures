@@ -32,5 +32,7 @@ func rule_of_motion(kind: int) -> SoundRule:
 
 func stage(airport_id: String) -> SoundStage:
 	var merged: Dictionary = Fields.group(_stages, COMMON).duplicate()
-	merged.merge(Fields.group(_stages, airport_id), true)
+	# The boards of the Model Room have no sound of their own.
+	if _stages.has(airport_id):
+		merged.merge(Fields.group(_stages, airport_id), true)
 	return SoundStage.read(merged)

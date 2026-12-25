@@ -11,7 +11,7 @@ func join(new_game: Game) -> void:
 	game = new_game
 	_table = Session.table
 	_slip = (game.ui() as TableShell).slip
-	_slip.again_wanted.connect(_table.again)
+	_slip.stop_wanted.connect(_table.again)
 	_slip.clear_wanted.connect(_on_clear)
 	_slip.answer_wanted.connect(_on_answer_wanted)
 	_slip.room_wanted.connect(leave)
@@ -42,8 +42,18 @@ func prepare_day() -> void:
 
 
 func fill_pause(page: PausePage) -> void:
+	page.has_room_way = true
+	page.can_stop = _table.now().is_running
+	page.stop_wanted.connect(_table.again)
 	page.clear_wanted.connect(_on_clear)
 	page.room_wanted.connect(leave)
+
+
+## Trouble on a board is what is wrong with it, as far as it may be asked.
+func answer_trouble() -> bool:
+	if _slip.can_answer():
+		_on_answer_wanted()
+	return _slip.can_answer()
 
 
 ## Back to the drawers.

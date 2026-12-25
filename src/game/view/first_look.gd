@@ -14,13 +14,18 @@ const EAST: float = 64.0
 const FARTHEST: float = 90.0
 ## Of the table around a board, in fields.
 const AROUND: float = 1.6
+## The slip of a board lies at the left: the board moves to the right of it and a little away.
+const EYE: Vector2 = Vector2(0.6, 0.5)
+const BESIDE: float = 1.12
 
 
 ## The machine with its gates and halls, or where nothing is built yet the way that the first belt
 ## will take. On a table it is the whole board.
 static func at(airport: Airport, rig: CameraRig, is_table: bool) -> void:
 	if is_table:
-		rig.frame(Rect2(Vector2.ZERO, airport.size).grow(AROUND), [SOUTH])
+		var board: Rect2 = Rect2(Vector2.ZERO, airport.size)
+		rig.frame(board.grow(AROUND), [SOUTH])
+		rig.look_at_cell(board.get_center(), rig.distance * BESIDE, SOUTH, EYE)
 		return
 	var way: FirstWay = FirstWay.of(airport)
 	var area: Rect2 = Rect2(airport.sim.machine_area())

@@ -31,15 +31,18 @@ func add(title: String, control: Control) -> void:
 		first = control
 
 
-func slider(title: String, value: float, setter: Callable) -> void:
+func slider(
+	title: String, value: float, setter: Callable, least: float = 0.0, most: float = 1.0
+) -> void:
 	var holder: HBoxContainer = HBoxContainer.new()
 	holder.add_theme_constant_override("separation", 16)
 	var bar: HSlider = HSlider.new()
-	bar.min_value = 0.0
-	bar.max_value = 1.0
+	bar.min_value = least
+	bar.max_value = most
 	bar.step = 0.05
 	bar.value = value
 	bar.custom_minimum_size = SLIDER
+	bar.name = title
 	bar.accessibility_name = title
 	holder.add_child(bar)
 	var number: Label = Ui.label(holder, _percent(value), &"PaperNumber", false)
@@ -61,6 +64,7 @@ func slider(title: String, value: float, setter: Callable) -> void:
 func switch(title: String, is_on: bool, setter: Callable) -> SwitchLine:
 	var line: SwitchLine = SwitchLine.create(word(is_on), is_on)
 	line.turn_round()
+	line.name = title
 	line.accessibility_name = title
 	line.toggled.connect(
 		func(is_now_on: bool) -> void:
@@ -76,6 +80,7 @@ func cycle(
 ) -> OptionCycle:
 	var choice: OptionCycle = OptionCycle.new()
 	choice.set_options(options, current)
+	choice.name = title
 	choice.accessibility_name = title
 	choice.selected.connect(action)
 	add(title, choice)

@@ -31,6 +31,10 @@ FLANGES = {
     ),
 }
 """Ledges along the edge of a belt: the faster it runs, the more of them."""
+RUBBERS = {1: DARK, 2: "30343a", 3: "565b62"}
+"""The shader counts the arrows by these, see `belt_surface`."""
+SIDES = {1: GRAPHITE, 2: "7b8084", 3: "d8d4c8"}
+"""The faster a belt runs, the paler are its sides: seen from far above, where no chevron is."""
 
 
 def flip(profile):
@@ -52,7 +56,7 @@ def offset_path(path, across):
 def rail(m, path, side, speed=0):
     """One side of a belt. `speed` 1 to 3 gives it as many chevrons, and the ledges of its kind."""
     edge = shifted(offset_path(path, RAIL * side), BELT)
-    m.sweep(SKIRT if side > 0 else flip(SKIRT), edge, GRAPHITE)
+    m.sweep(SKIRT if side > 0 else flip(SKIRT), edge, SIDES.get(speed, GRAPHITE))
     for ledge in FLANGES.get(speed, ()):
         m.sweep(ledge if side > 0 else flip(ledge), edge, ZINC, "metal")
     if speed:
@@ -75,7 +79,7 @@ def _marks(m, path, side, count):
         x, y, z = (p + (q - p) * share for p, q in zip(a, b))
         rad = math.radians(turn)
         m.at(x - math.sin(rad) * face * side, y + math.cos(rad) * face * side, z + BELT - 0.105, turn, 0, -90 * side)
-        chevron(m, (0, 0, 0), 0.17, WHITE, "paint", 0, 0.004)
+        chevron(m, (0, 0, 0), 0.17, GRAPHITE if count > 1 else WHITE, "paint", 0, 0.004)
     m.at()
 
 
@@ -90,5 +94,5 @@ def leg(m, x, y=0.0, along=True):
     m.box(((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0.21), (abs(b[0] - a[0]) + 0.05, abs(b[1] - a[1]) + 0.05, 0.04), STEEL, "metal", 0.006)
 
 
-def bed(m, path, lane, start=0.0):
-    m.strip(path, WIDTH, BELT, lane, start)
+def bed(m, path, lane, start=0.0, speed=1):
+    m.strip(path, WIDTH, BELT, lane, start, RUBBERS[speed])

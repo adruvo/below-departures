@@ -19,6 +19,8 @@ const OVERLAYS: Dictionary[FlowOverlay.Mode, StringName] = {
 const EDGE: float = 26.0
 ## The line of a label ends so high over the floor.
 const PART_HEIGHT: float = 0.6
+## Room between a label and its machine.
+const AROUND_LABEL: float = 50.0
 ## So far around a point parts are looked for.
 const FIELDS_AROUND: int = 9
 
@@ -27,6 +29,8 @@ var ui: Shell:
 		return _shell
 
 var _shell: Shell
+## The part whose label is open since the last frame.
+var _uncovered: Vector2i = Floors.NOWHERE
 var _port: Port
 ## Bigger than nothing while a flight hangs at the pointer near an edge: the picture moves there.
 var _pull: Vector2 = Vector2.ZERO
@@ -70,8 +74,27 @@ func advance(delta: float) -> void:
 	_port.stage.show_pace(pace.paused, pace.level, pace.is_running_ahead, pace.is_stuck)
 	_follow()
 	_shell.advance(delta)
+	_uncover_part()
 	if _pull != Vector2.ZERO:
 		game.view.rig.pan(_pull, delta)
+
+
+## A label that would lie on its own machine moves the picture, not itself.
+func _uncover_part() -> void:
+	var label: PartLabel = _shell.part
+	var is_new: bool = label.visible and label.part.cell != _uncovered
+	_uncovered = label.part.cell if label.visible else Floors.NOWHERE
+	if not is_new:
+		return
+	var place: Rect2 = label.get_rect().grow(AROUND_LABEL)
+	if not place.has_point(_port.stage.part_at):
+		return
+	var middle: float = label.position.x * 0.5
+	if label.position.x < _shell.size.x * 0.5:
+		middle = (place.end.x + _shell.size.x) * 0.5
+	var rig: CameraRig = game.view.rig
+	var eye: Vector2 = Vector2(middle / _shell.size.x, 0.5)
+	rig.look_at_cell(Vector2(Floors.flat(label.part.cell)), rig.distance, rig.yaw, eye)
 
 
 ## Where the things stand that a label or a note is tied to.
@@ -111,7 +134,7 @@ func open_wheel() -> void:
 func show_trouble() -> void:
 	if _shell.call.visible:
 		_shell.call.pick_up()
-	else:
+	elif not game.night.answer_trouble():
 		_shell.note.go_there()
 
 
@@ -131,6 +154,8 @@ func _join_hand() -> void:
 	hand.undo_wanted.connect(tool.undo)
 	hand.redo_wanted.connect(tool.redo)
 	tool.changed.connect(_show_hand)
+	# What lies under an empty hand may have been mended meanwhile.
+	game.airport.machine_changed.connect(_show_hand)
 	tool.refused.connect(func(problem: String) -> void: hand.answered.emit(_reason(problem), true))
 	tool.rules_filled.connect(_on_rules_filled)
 
@@ -289,8 +314,4 @@ func _on_rules_filled(parts: Array) -> void:
 
 
 func _reason(problem: String) -> String:
-	if problem == BuildTool.IN_THE_WAY:
-		var part: Dictionary = game.airport.sim.part_at(game.tool.blocked_at)
-		if not part.is_empty():
-			return tr("BUILD_IN_THE_WAY").format({"part": tr(PartCatalog.title(str(part["kind"])))})
-	return tr("ERROR_" + problem.to_upper())
+	return RefusalText.of(game.airport, problem, game.tool.plan, game.tool.blocked_at)

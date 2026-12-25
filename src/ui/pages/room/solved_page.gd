@@ -13,6 +13,7 @@ var _card: BoardCard
 var _now: BoardNow
 var _curves: Array[BoardCurve] = []
 var _won: PackedInt32Array = []
+var _stamp: StampMark
 
 
 ## `won` are the places of the numbers that are a new best.
@@ -32,7 +33,8 @@ static func create(
 func _build() -> void:
 	var small: Label = Ui.label(head, "", &"PaperNote", false)
 	small.text = "%s: %s" % [tr("BOARD_NUMBER").format({"number": _card.number}), _card.title]
-	Ui.paragraph(head, "BOARD_SOLVED", &"PaperTitle", 200.0)
+	_stamp = StampMark.create(tr("BOARD_SOLVED"), Tokens.good(), 44)
+	head.add_child(_stamp)
 	var columns: HBoxContainer = Ui.row(body, 36)
 	var values: PackedInt32Array = [_now.price, _now.room, _now.time]
 	for number: int in values.size():
@@ -44,6 +46,8 @@ func _build() -> void:
 	_push()
 	Ui.button(foot, "BOARD_IMPROVE", &"PlainButton", _go.bind(again_wanted))
 	_way_on("BOARD_NEXT", _go.bind(next_wanted))
+	_stamp.press()
+	Audio.play(&"stamp")
 
 
 func _add_number(columns: Control, number: int, value: int) -> void:

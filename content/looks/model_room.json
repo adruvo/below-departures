@@ -36,13 +36,13 @@
   "islands": [],
   "floor": {
     "pattern": 0,
-    "low": "cfc2a4",
-    "high": "efe5cd",
-    "bare_low": "cfc2a4",
-    "bare_high": "efe5cd",
+    "low": "bfb292",
+    "high": "d9cfb6",
+    "bare_low": "bfb292",
+    "bare_high": "d9cfb6",
     "gloss": 0.15,
     "emblem": 0,
-    "emblem_color": "efe5cd"
+    "emblem_color": "d9cfb6"
   },
   "land": {
     "slab_low": "5a5a5b",
@@ -71,7 +71,7 @@
   "light": {
     "noon": "ffedd2",
     "low": "ffcf9e",
-    "strength": 1.35,
+    "strength": 1.05,
     "shade": 0.62,
     "lamp": "ffd9a0",
     "pool": [

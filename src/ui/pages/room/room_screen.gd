@@ -10,6 +10,7 @@ signal left
 
 const EDGE: float = 28.0
 const HEAD: float = 40.0
+const MOST_IN_ONE_ROW: int = 3
 const SLIP: float = 420.0
 const NUMBER_ROW: float = 46.0
 
@@ -21,6 +22,8 @@ var _tabs: Array[BoardButton] = []
 var _over_table: Control = Control.new()
 var _slip: VBoxContainer
 var _shown: BoardCard
+var _shown_at: int = 0
+var _play_button: Button
 
 
 static func create(book: RoomBook) -> RoomScreen:
@@ -64,6 +67,8 @@ func lay_out(boards: Array[Rect2], drawers: Array[Rect2]) -> void:
 ## `wanted` is the board to look at first, if it lies here.
 func show_drawer(place: int, wanted: String = "") -> void:
 	_open = place
+	for index: int in _tabs.size():
+		_tabs[index].set_open(index == place)
 	Ui.clear(_over_table)
 	_boards.clear()
 	var cards: Array[BoardCard] = _drawers[place].boards
@@ -71,13 +76,65 @@ func show_drawer(place: int, wanted: String = "") -> void:
 	for index: int in cards.size():
 		var button: BoardButton = BoardButton.of_board(cards[index])
 		button.focus_entered.connect(_look_at.bind(index))
-		button.mouse_entered.connect(button.grab_focus)
-		button.pressed.connect(_play.bind(""))
+		button.mouse_entered.connect(_hover.bind(button))
+		button.pressed.connect(_take.bind(index))
 		_over_table.add_child(button)
 		_boards.append(button)
 		if cards[index].id == wanted:
 			first = index
+	_join_ways()
 	UiOverlay.focus(_boards[first])
+
+
+## So many boards lie in the row at the back, the others in front of them.
+static func in_back_row(count: int) -> int:
+	return ceili(count / 2.0) if count > MOST_IN_ONE_ROW else count
+
+
+## The arrows go from board to board as they lie on the table, and from the back row to the cabinet.
+func _join_ways() -> void:
+	var back: int = in_back_row(_boards.size())
+	for index: int in _boards.size():
+		var column: int = index % back
+		var in_front: int = mini(index + back, _boards.size() - 1)
+		var is_back: bool = index < back
+		var above: Control = _tabs[2 + (0 if column < 2 else 1)]
+		_lead(_boards[index], SIDE_TOP, above if is_back else _boards[index - back])
+		_lead(_boards[index], SIDE_BOTTOM, _boards[in_front] if is_back else null)
+		_lead(_boards[index], SIDE_LEFT, _boards[index - 1] if column > 0 else null)
+		var is_last: bool = column == back - 1 or index == _boards.size() - 1
+		_lead(_boards[index], SIDE_RIGHT, null if is_last else _boards[index + 1])
+	for place: int in _tabs.size():
+		var below: Control = _tabs[place + 2] if place < 2 else _boards[mini(place, back) - 1]
+		_lead(_tabs[place], SIDE_BOTTOM, below)
+		_lead(_tabs[place], SIDE_TOP, _tabs[place - 2] if place >= 2 else null)
+
+
+## Without a place to go to the focus stays.
+static func _lead(from: Control, side: Side, to: Control) -> void:
+	from.set_focus_neighbor(side, from.get_path_to(to if to != null else from))
+
+
+## The mouse passes other boards on its way to the slip of the one that was chosen.
+func _hover(button: Button) -> void:
+	if not is_taken():
+		button.grab_focus()
+
+
+## A board that was solved has more than one machine: its slip asks which.
+func _take(index: int) -> void:
+	_look_at(index)
+	if _shown.is_solved:
+		Audio.play(&"ui_click")
+		_play_button.grab_focus()
+	else:
+		_play("")
+
+
+## Whether the hand is on the slip of a board.
+func is_taken() -> bool:
+	var holder: Control = get_viewport().gui_get_focus_owner()
+	return holder != null and _slip.is_ancestor_of(holder)
 
 
 func button_of(index: int) -> BoardButton:
@@ -92,7 +149,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
 		Audio.play(&"ui_back")
-		left.emit()
+		if is_taken():
+			_boards[_shown_at].grab_focus()
+		else:
+			left.emit()
 
 
 ## To the next drawer that is open.
@@ -132,7 +192,7 @@ func _build_drawers() -> void:
 		tab.pressed.connect(_choose.bind(place))
 		add_child(tab)
 		tab.focus_entered.connect(_look_at_drawer.bind(place))
-		tab.mouse_entered.connect(tab.grab_focus)
+		tab.mouse_entered.connect(_hover.bind(tab))
 		_tabs.append(tab)
 
 
@@ -148,6 +208,7 @@ static func why_shut(drawer: RoomDrawer) -> String:
 
 func _look_at(index: int) -> void:
 	board_pointed.emit(index)
+	_shown_at = index
 	_shown = _drawers[_open].boards[index]
 	Ui.clear(_slip)
 	var number: String = tr("BOARD_NUMBER").format({"number": _shown.number})
@@ -158,8 +219,11 @@ func _look_at(index: int) -> void:
 		Ui.paragraph(_slip, "ROOM_TOLD", &"PaperNote", SLIP - 60.0)
 	if _shown.is_solved:
 		_add_solutions()
-	var play: Button = Ui.button(_slip, "ROOM_PLAY", &"GoButton", _play.bind(""))
-	play.focus_mode = Control.FOCUS_NONE
+	_play_button = Ui.button(_slip, "ROOM_PLAY", &"GoButton", _play.bind(""))
+	for button: Node in _slip.get_children():
+		if button is Button:
+			_lead(button as Button, SIDE_LEFT, _boards[index])
+			_lead(button as Button, SIDE_RIGHT, null)
 
 
 ## A drawer that is shut says what opens it.

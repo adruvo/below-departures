@@ -163,3 +163,10 @@ func test_a_sign_with_many_flights_names_all_of_them_or_counts_the_rest() -> voi
 		assert_bool(words[-1].begins_with("+")).is_equal(count > RuleSign.MOST_PLATES)
 		var said: String = RuleText.in_lines(dune, rule)
 		assert_str(said).contains(str(dune.flight_defs[count - 1]["code"]))
+
+
+## Bags that wait in a hall without a belt are not lost yet. Their plane is no reason for joy.
+func test_an_empty_plane_is_no_joy() -> void:
+	assert_bool(CelebrationView.is_full({"loaded": 0, "planned": 5, "lost": 0})).is_false()
+	assert_bool(CelebrationView.is_full({"loaded": 4, "planned": 5, "lost": 0})).is_false()
+	assert_bool(CelebrationView.is_full({"loaded": 5, "planned": 5, "lost": 0})).is_true()

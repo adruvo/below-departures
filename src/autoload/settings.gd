@@ -153,6 +153,12 @@ func set_picture(change: Callable) -> void:
 	_changed(&"picture")
 
 
+## How the camera moves, and what happens when nobody is there.
+func set_play(change: Callable) -> void:
+	change.call(data.play)
+	_changed(&"play")
+
+
 func set_quality(quality: PictureData.Quality) -> void:
 	set_picture(func(picture: PictureData) -> void: picture.set_quality(quality))
 

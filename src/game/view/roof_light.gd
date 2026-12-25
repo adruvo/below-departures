@@ -15,6 +15,8 @@ const LOW: float = 0.6
 const AT_DUSK: float = 0.9
 ## Bags get this much more light at night, so that dark coats stand out from dark belts.
 const BAGS_AT_NIGHT: float = 1.5
+## The size of a hall that no place is in.
+const NO_HALL: Vector2 = Vector2(-9.0, -9.0)
 const NORTH: float = 5.0
 ## This much of the night sky reaches the floor of the hall. The lamps do the rest.
 const NIGHT: Vector3 = Vector3(0.5, 0.55, 0.7)
@@ -75,6 +77,13 @@ func move(moment: ViewMoment) -> void:
 	RenderingServer.global_shader_parameter_set(
 		&"roof_way", Vector4(1.0 / _size.x, 1.0 / _size.y, lean.x, lean.y)
 	)
+
+
+## No hall anywhere: the same light falls on everything, as on the table of the Model Room.
+func open_all() -> void:
+	_hall.fill(Color(0.0, 0.0, 0.0, 0.0))
+	_texture.update(_hall)
+	RenderingServer.global_shader_parameter_set(&"floor_size", NO_HALL)
 
 
 func _read_hall() -> void:

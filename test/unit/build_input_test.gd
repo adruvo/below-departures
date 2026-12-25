@@ -45,3 +45,13 @@ func test_the_end_of_a_click_on_a_panel_is_not_meant_for_the_floor() -> void:
 	_button(false)
 	_button(false)
 	assert_int(_looks).is_equal(1)
+
+
+func test_the_mouse_at_the_edge_moves_the_camera_when_it_is_wanted() -> void:
+	InputHints.pointer = Vector2(2.0, 300.0)
+	assert_vector(_input._way_of_edge()).is_equal(Vector2.LEFT)
+	InputHints.pointer = Vector2(300.0, 300.0)
+	assert_vector(_input._way_of_edge()).is_equal(Vector2.ZERO)
+	InputHints.pointer = Vector2(2.0, 300.0)
+	_input.notification(Node.NOTIFICATION_WM_MOUSE_EXIT)
+	assert_vector(_input._way_of_edge()).is_equal(Vector2.ZERO)

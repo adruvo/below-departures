@@ -199,6 +199,7 @@ func _on_chosen(id: StringName) -> void:
 			daily.play_pressed.connect(_play_daily)
 			_open(daily)
 		&"room":
+			ModelRoom.is_from_airport = false
 			SceneRouter.go_to_room()
 		&"visit":
 			var code: CodePage = CodePage.create("airport")

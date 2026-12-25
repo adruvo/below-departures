@@ -6,7 +6,7 @@ extends ViewLayer
 
 const AT: Vector3 = Vector3(0.5, 4.2, 0.72)
 ## The same on a table, where gates are on every side: a small one that turns with the camera.
-const ON_TABLE: Vector3 = Vector3(0.5, 2.1, 0.5)
+const ON_TABLE: Vector3 = Vector3(0.5, 3.7, 0.5)
 const SIZE_ON_TABLE: float = 0.72
 const SIZE: Vector2 = Vector2(2.3, 1.0)
 const FRAME: float = 0.12
@@ -129,6 +129,7 @@ func _show_load(board: Board, load: Dictionary) -> void:
 	board.below.visible = not text.is_empty()
 	board.words.visible = board.below.visible
 	board.words.text = text
+	Prop.fit(board.words, LOAD, SIZE.x * HallPlateView.INSIDE)
 
 
 ## Land may have been bought.

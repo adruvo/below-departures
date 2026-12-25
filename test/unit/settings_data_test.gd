@@ -171,3 +171,24 @@ func test_no_window_makes_text_too_small() -> void:
 			assert_float(pixels).is_greater_equal(SettingsData.LEAST_PIXELS - 0.001)
 	assert_float(SettingsData.legible_scale(0.8, Vector2(1920, 1080))).is_equal(0.8)
 	assert_float(SettingsData.legible_scale(1.0, Vector2(1280, 800))).is_equal_approx(1.0, 0.001)
+
+
+func test_how_the_game_is_played_is_kept_and_nonsense_is_not() -> void:
+	var data: SettingsData = SettingsData.new()
+	data.play.camera_speed = 1.5
+	data.play.edge_scroll = true
+	data.play.vibration = false
+	data.play.pause_away = false
+	assert_int(data.save_to(_path)).is_equal(OK)
+	var loaded: SettingsData = SettingsData.new()
+	loaded.load_from(_path)
+	assert_float(loaded.play.camera_speed).is_equal_approx(1.5, 0.001)
+	assert_bool(loaded.play.edge_scroll).is_true()
+	assert_bool(loaded.play.vibration or loaded.play.pause_away).is_false()
+	loaded.reset()
+	assert_bool(loaded.play.vibration).is_true()
+	var config: ConfigFile = ConfigFile.new()
+	for speed: Variant in ["fast", NAN, 99.0]:
+		config.set_value(PlayData.SECTION, "camera_speed", speed)
+		loaded.play.read_config(config)
+		assert_float(loaded.play.camera_speed).is_between(PlayData.SLOWEST, PlayData.FASTEST)

@@ -144,7 +144,7 @@ func test_a_gate_nobody_knows_yet() -> void:
 
 
 func test_money_and_leads() -> void:
-	assert_str(Amounts.money(-1234567)).is_equal("-$1 234 567")
+	assert_str(Amounts.money(-1234567)).is_equal("-$1,234,567")
 	assert_str(Amounts.number(999)).is_equal("999")
 	assert_int(Lead.at_least(9)).is_equal(12)
 	assert_int(Lead.at_least(999)).is_equal(60)

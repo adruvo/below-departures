@@ -14,13 +14,12 @@ const ROUNDS: int = 4
 const FRONT: AABB = AABB(Vector3(-6.0, 0.0, 4.1), Vector3(12.0, 3.75, 0.3))
 const DRAWER_STEP: Vector2 = Vector2(12.95, 4.27)
 const DRAWER_FIRST: Vector3 = Vector3(-6.5, 5.23, 0.3)
-const DRAWER_OUT: float = 3.4
+const DRAWER_OUT: float = 1.7
 const OUT_SECONDS: float = 0.3
 ## Places on the table, rows from the back to the front.
 const COLUMN: float = 13.2
 const ROW: float = 11.6
 const FIRST_ROW: float = -5.4
-const MOST_IN_ROW: int = 4
 const THINGS: Array[Dictionary] = [
 	{"model": "mug", "at": Vector2(24.0, -12.0), "turn": 160.0},
 	{"model": "desk_lamp", "at": Vector2(-27.0, -14.0), "turn": -30.0},
@@ -32,6 +31,8 @@ const THINGS: Array[Dictionary] = [
 ## The drawer that was open the last time, and the board that was on the table.
 static var last_drawer: int = 0
 static var last_board: String = ""
+## Whether somebody came from their airport and not from the menu.
+static var is_from_airport: bool = false
 
 var _book: RoomBook
 var _models: Array[SmallModel] = []
@@ -50,7 +51,7 @@ func _ready() -> void:
 	_screen.drawer_chosen.connect(_open_drawer)
 	_screen.board_pointed.connect(_point_at)
 	_screen.board_chosen.connect(_play)
-	_screen.left.connect(SceneRouter.go_to_menu)
+	_screen.left.connect(_leave)
 	_layer.add_child(_screen)
 	_screen.resized.connect(_frame)
 	_frame()
@@ -66,8 +67,9 @@ func _process(_delta: float) -> void:
 		var corner: Vector3 = Vector3(half.x, 0.0, half.y)
 		boards.append(_on_screen(AABB(model.global_position - corner, corner * 2.0)))
 	var drawers: Array[Rect2] = []
-	for drawer: Node3D in _drawers:
-		drawers.append(_on_screen(AABB(drawer.global_position + FRONT.position, FRONT.size)))
+	for place: int in _drawers.size():
+		var front: Vector3 = _drawers[place].global_position + FRONT.position
+		drawers.append(_on_screen(AABB(front, FRONT.size)))
 	_screen.lay_out(boards, drawers)
 
 
@@ -108,6 +110,7 @@ func _set_up_table() -> void:
 	var roof: RoofLight = RoofLight.new()
 	add_child(roof)
 	roof.set_up(stage)
+	roof.open_all()
 	_camera.look_at_from_position(CAMERA_FROM, CAMERA_AT)
 	Prop.single(self, "room/table_top", Vector3.ZERO)
 	for thing: Dictionary in THINGS:
@@ -147,12 +150,20 @@ func _open_drawer(place: int) -> void:
 
 ## Two rows when there are many, the shorter one in front.
 static func _place_of(index: int, count: int) -> Vector3:
-	var back: int = ceili(count / 2.0) if count > MOST_IN_ROW - 1 else count
+	var back: int = RoomScreen.in_back_row(count)
 	var row: int = 0 if index < back else 1
 	var in_row: int = back if row == 0 else count - back
 	var column: int = index - row * back
 	var middle: float = (in_row - 1) * 0.5
 	return Vector3((column - middle) * COLUMN - 5.0, 0.0, FIRST_ROW + row * ROW)
+
+
+func _leave() -> void:
+	if is_from_airport:
+		Session.play_career()
+		SceneRouter.go_to_game()
+	else:
+		SceneRouter.go_to_menu()
 
 
 func _point_at(index: int) -> void:

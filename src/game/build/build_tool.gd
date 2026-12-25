@@ -247,12 +247,14 @@ func _take(new_mode: Mode) -> void:
 
 
 func _place() -> void:
-	if not problem.is_empty():
-		refused.emit(problem)
-		return
-	if plan.is_empty():
+	var refusal: String = problem
+	if refusal.is_empty() and plan.is_empty():
+		refusal = IN_THE_WAY if stop.is_empty() else stop
+	elif refusal.is_empty() and gone.is_empty() and mode == Mode.PART:
+		refusal = "stands_there" if RefusalText.stand_there(_airport, plan) else ""
+	if not refusal.is_empty():
 		if cell != NOWHERE:
-			refused.emit(IN_THE_WAY if stop.is_empty() else stop)
+			refused.emit(refusal)
 		return
 	var command: Dictionary = _command()
 	var money: int = cost
@@ -272,10 +274,7 @@ func _command() -> Dictionary:
 
 
 func _erase(where: Rect2i) -> void:
-	var cells: Array = []
-	for part: Dictionary in _airport.sim.parts_in(where):
-		var at: Vector2i = Fields.cell(part)
-		cells.append([at.x, at.y])
+	var cells: Array = _airport.sim.parts_in(where).map(Fields.cell)
 	if cells.is_empty():
 		refused.emit("nothing_there" if _airport.sim.part_at(cell).is_empty() else "house")
 		return

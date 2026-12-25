@@ -28,13 +28,14 @@ func look(power: PowerNow, faults: Array[Dictionary]) -> bool:
 			list.append(_dark())
 		for damage: Dictionary in _airport.sim.holdups().slice(0, MOST):
 			list.append(_queue(damage))
-		for fault: Dictionary in faults:
-			if list.size() < MOST and not Fields.list(fault, "flights").is_empty():
-				list.append(_fault(fault))
+		_add_faults(faults)
 	for incident: Dictionary in Incidents.to_warn_of(_airport):
 		# Whoever still waits for an answer has a card of their own.
 		if not incident.has("choices") and not Fields.list(incident, "effects").is_empty():
 			_announce(incident)
+	if not _airport.is_day():
+		# The night begins with what is announced: that is news, a mistake has its mark.
+		_add_faults(faults)
 	_forget_words()
 	var next: WorryNow = _choose()
 	if next != null:
@@ -42,6 +43,12 @@ func look(power: PowerNow, faults: Array[Dictionary]) -> bool:
 	var is_news: bool = next != worst and (next == null or not next.reads_like(worst))
 	worst = next
 	return is_news
+
+
+func _add_faults(faults: Array[Dictionary]) -> void:
+	for fault: Dictionary in faults:
+		if list.size() < MOST and not Fields.list(fault, "flights").is_empty():
+			list.append(_fault(fault))
 
 
 ## Everything that made bags miss their plane today, the worst first. Only for the view that shows

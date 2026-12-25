@@ -87,8 +87,10 @@ func read_config(config: ConfigFile) -> void:
 		set_quality(_choice(config, "quality", Quality.HIGH, Quality.OWN) as Quality)
 		return
 	var stored: Variant = config.get_value(SECTION, "scale", scale)
-	if (stored is float or stored is int) and is_finite(float(str(stored))):
-		scale = clampf(float(str(stored)), SCALES[0], SCALES[-1])
+	if stored is float or stored is int:
+		var share: float = stored
+		if is_finite(share):
+			scale = clampf(share, SCALES[0], SCALES[-1])
 	shadows = _choice(config, "shadows", shadows, Shadows.size()) as Shadows
 	smoothing = _choice(config, "smoothing", smoothing, Smoothing.size()) as Smoothing
 	fine_light = _flag(config, "fine_light", fine_light)

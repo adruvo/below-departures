@@ -13,6 +13,9 @@ func join(new_game: Game) -> void:
 func begin() -> void:
 	if game.guide.is_leading():
 		open_day()
+	elif game.airport.is_day():
+		# Whoever comes back in the middle of a day looks around first.
+		game.view.pace.paused = true
 
 
 ## Opens the airport, after a question when bags of tomorrow cannot get to their gates.

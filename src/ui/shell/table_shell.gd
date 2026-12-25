@@ -9,6 +9,8 @@ func set_up(port: Port) -> void:
 	super(port)
 	purse.visible = false
 	power.visible = false
+	clock.speak_of_boards()
+	plan.rename("BOARD_FLIGHTS")
 	add_child(slip)
 	slip.position = Vector2(Tokens.EDGE, TOP)
 	slip.minimum_size_changed.connect(_make_stale)

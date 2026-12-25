@@ -17,6 +17,7 @@ const GLOW: Color = Color(1.35, 1.2, 0.75)
 var cell: Vector2i = Floors.NOWHERE
 
 var _text: Label
+var _keys: HBoxContainer
 var _dots: Control = Control.new()
 var _done: Button
 var _pointing_at: Control
@@ -36,6 +37,8 @@ func _init() -> void:
 	_dots.draw.connect(_draw_dots)
 	head.add_child(_dots)
 	_text = Ui.paragraph(page, "", &"PaperLead", WIDTH)
+	_keys = Ui.row(page)
+	_keys.visible = false
 	_done = Ui.button(page, "HINT_GOT_IT", &"PlainButton", dismissed.emit)
 	_done.size_flags_horizontal = Control.SIZE_SHRINK_END
 	_done.focus_mode = Control.FOCUS_NONE
@@ -51,6 +54,7 @@ func show_hint(text: String, target: Control = null, waits: bool = true) -> void
 	cell = Floors.NOWHERE
 	_steps = 0
 	_dots.visible = false
+	show_key(&"")
 	point_at(target)
 	_age = 0.0
 	visible = true
@@ -67,6 +71,15 @@ func show_step(text: String, step: int, steps: int, target: Control = null) -> v
 	_dots.visible = true
 	_dots.custom_minimum_size = Vector2(steps * DOT_STEP, DOT * 2.0)
 	_dots.queue_redraw()
+
+
+## The key or the button that does what the note asks for.
+func show_key(action: StringName) -> void:
+	Ui.clear(_keys)
+	_keys.visible = not action.is_empty()
+	if _keys.visible:
+		_keys.add_child(KeyMark.create(action, true, 40.0))
+	reset_size()
 
 
 func hide_hint() -> void:

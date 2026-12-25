@@ -10,6 +10,7 @@ var _label_at: float = 1.0
 var _tag: PanelContainer
 var _words: String
 var _is_done: bool = false
+var _is_drawer: bool = false
 
 
 ## A board has its name below it.
@@ -25,6 +26,7 @@ static func of_board(card: BoardCard) -> BoardButton:
 static func of_drawer(words: String) -> BoardButton:
 	var button: BoardButton = _create(words)
 	button._label_at = 0.42
+	button._is_drawer = true
 	return button
 
 
@@ -46,11 +48,17 @@ func _ready() -> void:
 	Ui.label(row, _words, &"PaperStrong", false)
 
 
+## An open drawer comes forward: its label moves up, off the one below it.
+func set_open(is_open: bool) -> void:
+	_label_at = 0.12 if is_open else 0.42
+	size = Vector2.ZERO
+
+
 func lie_at(place: Rect2) -> void:
 	if position == place.position.round() and size == place.size.round():
 		return
 	position = place.position.round()
 	size = place.size.round()
 	_tag.reset_size()
-	var middle: float = size.y * _label_at + (LABEL * 0.4 if _label_at == 1.0 else 0.0)
+	var middle: float = size.y * _label_at + (0.0 if _is_drawer else LABEL * 0.4)
 	_tag.position = Vector2(size.x * 0.5, middle).round() - (_tag.size * 0.5).round()

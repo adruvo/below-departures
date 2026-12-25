@@ -24,13 +24,24 @@ func open_pause() -> void:
 		return
 	game.keeper.store()
 	get_tree().paused = true
-	var page: PausePage = PausePage.create(Session.is_board())
+	var can_begin_again: bool = Session.is_career() and game.airport.is_day()
+	var page: PausePage = PausePage.create(Session.is_board(), can_begin_again)
 	page.done.connect(func() -> void: get_tree().paused = false)
 	page.menu_requested.connect(SceneRouter.go_to_menu)
 	page.code_wanted.connect(copy_code)
+	page.day_again_wanted.connect(_begin_day_again)
 	page.report_wanted.connect(HandIn.report.bind(game.airport.sim))
 	game.night.fill_pause(page)
 	game.desk.open(page)
+
+
+## What was built today is gone with the day: the airport is read as it was this morning.
+func _begin_day_again() -> void:
+	if Career.begin_day_again(game.airport):
+		game.is_closing = true
+		SceneRouter.go_to_game()
+	else:
+		Events.toast_requested.emit("TOAST_NO_MORNING")
 
 
 func on_work_built() -> void:

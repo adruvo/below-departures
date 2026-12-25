@@ -26,6 +26,3 @@ func _notification(what: int) -> void:
 		return
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		store()
-	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT and not DevTools.is_automated():
-		if game.airport.is_day() and not get_tree().paused and not game.is_closing:
-			game.pages.open_pause()

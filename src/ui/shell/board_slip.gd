@@ -3,14 +3,14 @@ extends PanelContainer
 ## The slip beside a board of the Model Room: what is asked, its three numbers, and what can be
 ## done with the machine as a whole.
 
-signal again_wanted
+signal stop_wanted
 signal clear_wanted
 signal answer_wanted
 signal room_wanted
 
 const WIDTH: float = 430.0
 const TICKS: float = Airport.TICKS_PER_SECOND
-const NUMBERS: PackedStringArray = ["BOARD_PRICE", "BOARD_ROOM", "BOARD_TIME"]
+const NUMBERS: PackedStringArray = ["BOARD_PRICE", "BOARD_ROOM", "BOARD_TOOK"]
 
 var _small: Label
 var _title: Label
@@ -19,7 +19,7 @@ var _values: Array[Label] = []
 var _bests: Array[Label] = []
 var _note: Label
 var _answers: Label
-var _again: Button
+var _stop: Button
 var _clear: Button
 var _answer: Button
 
@@ -45,8 +45,9 @@ func _init() -> void:
 	_answers.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_answers.visible = false
 	var row: HFlowContainer = Ui.flow(page, 8)
-	_again = _button(row, "BOARD_AGAIN", &"GoButton", again_wanted.emit)
+	_stop = _button(row, "BOARD_STOP", &"GoButton", stop_wanted.emit)
 	_answer = _button(row, "BOARD_ASK", &"PlainSmall", answer_wanted.emit)
+	KeyMark.put_on(_answer, &"show_trouble")
 	_clear = _button(row, "BOARD_CLEAR", &"PlainSmall", clear_wanted.emit)
 	_button(row, "ROOM_BACK", &"PlainSmall", room_wanted.emit)
 
@@ -77,13 +78,12 @@ func show_board(card: BoardCard, now: BoardNow) -> void:
 		_bests[number].visible = card.is_solved
 	_note.text = _note_of(now)
 	_note.visible = not _note.text.is_empty()
-	_again.visible = now.is_over or now.is_running
-	_again.text = "BOARD_AGAIN" if now.is_over else "BOARD_STOP"
+	_stop.visible = now.is_running
 	_clear.visible = not now.is_running
 	_answer.visible = now.is_over and not now.is_solved or now.is_silent
 	if not now.is_over and not now.is_silent:
 		_answers.visible = false
-	reset_size()
+	_shrink()
 
 
 ## What is wrong, each in a few words.
@@ -93,16 +93,15 @@ func show_answers(answers: PackedStringArray) -> void:
 		lines.append("\u2022 " + answer)
 	_answers.text = tr("BOARD_NOTHING_WRONG") if lines.is_empty() else "\n".join(lines)
 	_answers.visible = true
-	reset_size()
+	_shrink()
 
 
 func note_text() -> String:
 	return _note.text
 
 
-## For whoever plays with keys: the button that goes on.
-func next_button() -> Button:
-	return _again
+func can_answer() -> bool:
+	return _answer.visible
 
 
 func _note_of(now: BoardNow) -> String:
@@ -120,3 +119,9 @@ func _button(row: Control, text: String, look: StringName, action: Callable) -> 
 	var button: Button = Ui.button(row, text, look, action)
 	button.focus_mode = Control.FOCUS_NONE
 	return button
+
+
+## Its lines wrap: how high it is comes out only when they know how wide they are.
+func _shrink() -> void:
+	reset_size()
+	reset_size.call_deferred()

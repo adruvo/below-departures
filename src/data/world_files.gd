@@ -29,6 +29,15 @@ func morning_of(world: String) -> String:
 	return folder.path_join(world + ".morning")
 
 
+func has_morning(world: String) -> bool:
+	return FileAccess.file_exists(morning_of(world))
+
+
+## The airport is again as it was when its day began.
+func back_to_morning(world: String) -> bool:
+	return has_morning(world) and DirAccess.copy_absolute(morning_of(world), path_of(world)) == OK
+
+
 ## What is kept of an airport, the newest first. Nothing when there is no file.
 func texts(world: String) -> PackedStringArray:
 	var found: PackedStringArray = []
