@@ -7,8 +7,7 @@ use sim::books::Gift;
 use sim::content::Content;
 use sim::content::index::Index;
 use sim::grid::{Cell, Dir};
-use sim::part::{Config, PartKind, PartSpec};
-use sim::rule::Rule;
+use sim::part::{PartKind, PartSpec};
 use sim::scenario::judge;
 use sim::world::World;
 use sim::{Command, CommandError};
@@ -200,43 +199,10 @@ fn a_plan_from_another_version_of_the_game_proves_nothing() {
     assert_eq!(till_of(&now, 20_000, &plan), None);
 }
 
-/// Boards and stops as they can be written later, without a line in the rules.
+/// Stops as they can be written later, without a line in the rules.
 fn fixture(path: &str) -> String {
     let own = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures").join(path);
     std::fs::read_to_string(own).unwrap_or_else(|_| read(path))
-}
-
-/// A board of the Model Room: two bags, two gates, one diverter, and three numbers in the end.
-#[test]
-fn a_board_is_an_airport_file_and_a_scenario() {
-    let content = Content::read("short_belts", fixture).unwrap();
-    let mut world = World::played(&content, "board", 0).unwrap();
-    let belts = |cells: &[(i16, i16)], dir| {
-        let belt = |(x, y): &(i16, i16)| PartSpec::new(PartKind::Belt, Cell::new(*x, *y), dir);
-        cells.iter().map(belt).collect::<Vec<_>>()
-    };
-    let mut place = belts(&[(1, 3), (2, 3), (5, 3), (6, 3)], Dir::East);
-    place.extend(belts(&[(4, 2), (4, 1), (7, 3), (7, 2), (7, 1)], Dir::North));
-    place.push(PartSpec::new(PartKind::Reader, Cell::new(3, 3), Dir::East));
-    let mut diverter = PartSpec::new(PartKind::Diverter, Cell::new(4, 3), Dir::East);
-    diverter.mirror = true;
-    diverter.config = Config::Rule(Rule::flights(vec![0]));
-    let second = PartSpec { cell: Cell::new(6, 5), ..diverter.clone() };
-    place.push(diverter);
-    world.apply(Command::Edit { remove: Vec::new(), place }).unwrap();
-    let second = Command::Edit { remove: Vec::new(), place: vec![second] };
-    assert_eq!(world.apply(second), Err(CommandError::OnlyOne));
-    assert_eq!(world.apply(Command::AskForHelp), Err(CommandError::NotHere));
-    world.apply(Command::OpenDay).unwrap();
-    world.run_until(u32::MAX);
-    assert!(world.report().unwrap().goal_reached, "{:?}", world.report());
-    let parts = |kind| content.part(kind).cost;
-    let price = 9 * parts(PartKind::Belt) + parts(PartKind::Reader) + parts(PartKind::Diverter);
-    let [paid, room, time] = world.scores()[..] else { panic!("three numbers") };
-    assert_eq!((paid, room), (price, 11));
-    assert!((60..800).contains(&time), "{time} ticks");
-    assert_eq!(judge(&content, "board", 0, &world.plan()), Some(vec![paid, room, time]));
-    assert_eq!(world.apply(Command::OpenDay), Err(CommandError::NotNow), "it is one day");
 }
 
 /// Monday of a Relief Week: a piece of a known airport, what is in the van, and half a floor less,
@@ -252,5 +218,5 @@ fn a_stop_and_its_quirk_are_changes_of_an_airport() {
     let check = |place| world.check(&Command::Edit { remove: Vec::new(), place });
     assert_eq!(check(belt(PartKind::Belt, 4, 14)), Err(CommandError::Pillar));
     assert_eq!(check(belt(PartKind::Store, 4, 4)), Err(CommandError::OnlyOne));
-    assert_eq!(world.scores(), [0]);
+    assert_eq!(world.scores(), Some(vec![0]));
 }

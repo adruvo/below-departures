@@ -57,6 +57,8 @@ func submit_score(board: String, score: int, plan: PackedByteArray) -> bool:
 	var text: String = "" if plan.is_empty() else Marshalls.raw_to_base64(plan)
 	tries.append({"score": score, "plan": text})
 	tries.sort_custom(_is_better)
+	if is_least_first(board):
+		tries.reverse()
 	# To the end of the list: the board that is played now is the last one to be forgotten.
 	_boards.erase(board)
 	_boards[board] = tries.slice(0, MOST_ROWS)

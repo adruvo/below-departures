@@ -1,0 +1,26 @@
+# side by side
+belt belt 1,4 2,4 east
+put reader 3,4 east
+put diverter 4,4 east left
+rule 4,4 flights AN
+belt belt 4,3 4,0 5,0 5,3 6,3 6,0 7,0 7,2 9,2 north
+belt belt 5,4 9,4 9,6 south
+
+# side by side, with a rack
+belt belt 1,4 2,4 east
+put reader 3,4 east
+put diverter 4,4 east left
+rule 4,4 flights AN
+belt belt 4,3 3,3 3,2 east
+put store 4,2 east
+belt belt 9,2 9,2 north
+belt belt 5,4 9,4 9,6 south
+
+# not with a belt between them
+belt belt 1,4 1,4 east
+put reader 2,4 east
+belt belt 3,4 3,4 east
+put diverter 4,4 east left
+rule 4,4 flights AN
+belt belt 4,3 4,0 5,0 5,3 6,3 6,0 7,0 7,2 9,2 north
+belt belt 5,4 9,4 9,6 south

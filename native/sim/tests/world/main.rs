@@ -2,6 +2,7 @@
 
 mod ahead;
 mod bars;
+mod boards;
 mod care;
 mod career;
 mod causes;

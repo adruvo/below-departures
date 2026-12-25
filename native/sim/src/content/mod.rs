@@ -1,6 +1,7 @@
 //! Game data from `content/*.json`: what parts cost, what bags look like, airports with their
 //! flights and contracts. The files speak of names, everything in here of numbers, see [`Names`].
 
+pub mod board;
 mod check;
 pub mod index;
 mod names;
@@ -8,7 +9,7 @@ mod stories;
 
 use std::collections::BTreeMap;
 
-use serde::de::IgnoredAny;
+use serde::de::{DeserializeOwned, IgnoredAny};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -121,6 +122,9 @@ pub struct FlightDef {
     pub priority: u32,
     #[serde(default)]
     pub transfers: Vec<Transfer>,
+    /// Percent of bags a scanner sends to the second look, where it is not the usual share.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub odd: Option<u32>,
     /// The tower decides on the gate only this many seconds before it opens, on another one
     /// every day.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -273,6 +277,15 @@ pub struct Content {
     revision: u32,
 }
 
+fn parse<T: DeserializeOwned>(path: &str, text: impl AsRef<str>) -> Result<T, String> {
+    serde_json::from_str(text.as_ref()).map_err(|error| format!("{path}: {error}"))
+}
+
+/// Another number for other data.
+fn sum(data: &impl Serialize) -> u32 {
+    checksum(&serde_json::to_vec(data).expect("content holds plain data"))
+}
+
 impl Content {
     /// One airport with everything that is the same everywhere. `text` gives the text of a file in
     /// `content/`.
@@ -280,14 +293,19 @@ impl Content {
         airport_id: &str,
         text: impl Fn(&str) -> Text,
     ) -> Result<Self, String> {
-        fn parse<T: serde::de::DeserializeOwned>(
-            path: &str,
-            text: impl AsRef<str>,
-        ) -> Result<T, String> {
-            serde_json::from_str(text.as_ref()).map_err(|error| format!("{path}: {error}"))
-        }
         let file = format!("airports/{airport_id}.json");
-        let mut airport: Value = parse(&file, text(&file))?;
+        let airport: Value = parse(&file, text(&file))?;
+        let stories = parse("stories.json", text("stories.json"))?;
+        Self::of(airport_id, airport, stories, text)
+    }
+
+    /// The same for an airport file that was read already, with the stories that go on there.
+    fn of<Text: AsRef<str>>(
+        airport_id: &str,
+        mut airport: Value,
+        stories: Stories,
+        text: impl Fn(&str) -> Text,
+    ) -> Result<Self, String> {
         let names = Names::declared(&airport)?;
         names.number(&mut airport)?;
         let scenarios = parse("scenarios.json", text("scenarios.json"))?;
@@ -298,15 +316,14 @@ impl Content {
             incidents: parse("incidents.json", text("incidents.json"))?,
             play: Play::career(&scenarios).ok_or("scenarios.json: no career")?,
             scenarios,
-            airport: serde_json::from_value(airport).map_err(|error| format!("{file}: {error}"))?,
+            airport: serde_json::from_value(airport)
+                .map_err(|error| format!("{airport_id}: {error}"))?,
             revision: 0,
         };
-        let stories: Stories = parse("stories.json", text("stories.json"))?;
         content.airport.incidents.extend(steps_at(airport_id, stories, &names)?);
         let lists = (&content.parts, &content.bags, &content.airlines);
         let all = (lists, &content.incidents, &content.scenarios, &content.airport);
-        let all = serde_json::to_vec(&all).expect("content holds plain data");
-        content.revision = checksum(&all);
+        content.revision = sum(&all);
         for (kind, energy) in &content.airport.energy {
             if let Some(part) = content.parts.get_mut(kind) {
                 part.energy = *energy;

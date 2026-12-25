@@ -198,7 +198,7 @@ impl Shared {
     }
 
     /// Keeps only the names something in here speaks of.
-    fn with_names_used(mut self) -> Self {
+    pub(crate) fn with_names_used(mut self) -> Self {
         let all = std::mem::take(self.names_mut());
         let mut used = Names::default();
         self.refs(&mut |one| match one {
@@ -212,7 +212,7 @@ impl Shared {
     }
 
     /// The same with the numbers of today. What the airport has no more is gone from it.
-    fn at_home(mut self, content: &Content) -> Self {
+    pub(crate) fn at_home(mut self, content: &Content) -> Self {
         let today = Names::of(&content.airport);
         let numbers = std::mem::replace(self.names_mut(), today.clone()).numbers_in(&today);
         self.refs(&mut |one| numbers.give(one));

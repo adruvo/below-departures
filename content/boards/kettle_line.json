@@ -1,0 +1,34 @@
+{
+  "size": [11, 8],
+  "day_seconds": 60,
+  "parts": ["belt", "fast_belt", "crossing", "splitter", "reader", "diverter"],
+  "built": [
+    {"kind": "fast_belt", "cell": [4, 2], "dir": "north", "mirror": false, "config": "none"},
+    {"kind": "fast_belt", "cell": [9, 2], "dir": "north", "mirror": false, "config": "none"},
+    {"kind": "fast_belt", "cell": [4, 3], "dir": "north", "mirror": false, "config": "none"},
+    {"kind": "fast_belt", "cell": [9, 3], "dir": "north", "mirror": false, "config": "none"},
+    {"kind": "fast_belt", "cell": [1, 4], "dir": "east", "mirror": false, "config": "none"},
+    {"kind": "fast_belt", "cell": [2, 4], "dir": "east", "mirror": false, "config": "none"},
+    {"kind": "fast_belt", "cell": [3, 4], "dir": "east", "mirror": false, "config": "none"},
+    {"kind": "diverter", "cell": [4, 4], "dir": "east", "mirror": true, "config": {"rule": {"by": "flight", "flights": ["AN"], "except": false}}},
+    {"kind": "fast_belt", "cell": [5, 4], "dir": "east", "mirror": false, "config": "none"},
+    {"kind": "reader", "cell": [6, 4], "dir": "east", "mirror": false, "config": "none"},
+    {"kind": "fast_belt", "cell": [7, 4], "dir": "east", "mirror": false, "config": "none"},
+    {"kind": "fast_belt", "cell": [8, 4], "dir": "east", "mirror": false, "config": "none"},
+    {"kind": "fast_belt", "cell": [9, 4], "dir": "north", "mirror": false, "config": "none"},
+    {"kind": "belt", "cell": [9, 5], "dir": "south", "mirror": false, "config": "none"},
+    {"kind": "belt", "cell": [9, 6], "dir": "south", "mirror": false, "config": "none"}
+  ],
+  "asks": {"most_changes": 3, "is_silent": true},
+  "sources": [
+    {"id": "hall_1", "cell": [0, 4], "dir": "east"}
+  ],
+  "stands": [
+    {"id": "g1", "cell": [4, 1], "dir": "north"},
+    {"id": "g2", "cell": [9, 1], "dir": "north"}
+  ],
+  "flights": [
+    {"code": "AN", "source": "hall_1", "stand": "g1", "checkin": [1, 12], "open": 3, "close": 50, "bags": 10, "mix": {"cabin": 1}},
+    {"code": "BO", "source": "hall_1", "stand": "g2", "checkin": [1, 12], "open": 3, "close": 50, "bags": 10, "mix": {"cabin": 1}}
+  ]
+}

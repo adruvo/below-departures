@@ -10,6 +10,13 @@ extends RefCounted
 ## with it, empty when there was nothing.
 signal board_arrived(board: String, rows: Array[Dictionary])
 
+## How the name of a board begins on which the least score is the best one.
+const LEAST_FIRST: String = "least_"
+
+
+static func is_least_first(board: String) -> bool:
+	return board.begins_with(LEAST_FIRST)
+
 
 func backend_name() -> String:
 	return "base"
@@ -38,8 +45,8 @@ func is_achievement_unlocked(_id: String) -> bool:
 	return false
 
 
-## Hands in a score and the plan that earned it. A board keeps the best one of each player. False
-## when there are no boards.
+## Hands in a score and the plan that earned it. A board keeps the best one of each player, which is
+## the least where the name begins with `LEAST_FIRST`. False when there are no boards.
 func submit_score(_board: String, _score: int, _plan: PackedByteArray) -> bool:
 	return false
 

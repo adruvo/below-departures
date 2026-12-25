@@ -6,6 +6,8 @@ extends FloatingSign
 ## it stays readable.
 
 const HEIGHT: float = 1.55
+## So much higher over a tower, or its cage would hide the words.
+const TOWER: float = 2.6
 const PLATE: float = 0.62
 const PLATE_WITH_CODE: float = 1.2
 const CODE: float = 0.4
@@ -30,6 +32,8 @@ static func create(airport: Airport, rule: Dictionary, at: Vector3) -> RuleSign:
 	sign.position = sign._home
 	var order: String = TowerOrder.read(rule).short()
 	if not order.is_empty():
+		sign._home += Vector3.UP * TOWER
+		sign.position = sign._home
 		sign.add_word(order, WORD_PLATE, WORD, Palette.TEXT, WORD_GROUND)
 		return sign
 	var hold: HoldNow = HoldNow.read({"config": rule})

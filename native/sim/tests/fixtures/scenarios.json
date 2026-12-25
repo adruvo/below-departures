@@ -2,12 +2,6 @@
   "career": {"orders": ["edit", "open_day"], "sells_by_day": true},
   "guest": {"orders": ["edit", "open_day"], "sells_by_day": true},
   "daily": {"orders": ["edit", "open_day"], "sells_by_day": false, "days": 1},
-  "board": {
-    "orders": ["edit", "configure", "undo", "redo", "open_day"],
-    "sells_by_day": true,
-    "days": 1,
-    "scores": ["price", "room", "time"]
-  },
   "relief_monday": {
     "orders": ["edit", "configure", "undo", "redo", "move_flight", "open_day"],
     "sells_by_day": true,

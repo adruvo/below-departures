@@ -1,0 +1,26 @@
+# everybody on one belt
+belt belt 1,3 4,3 east
+put reader 2,3 east
+put diverter 4,3 east left
+rule 4,3 except flights CU
+belt belt 4,2 5,2 5,2 north
+belt belt 5,3 9,3 9,2 north
+belt belt 5,5 1,5 1,4 north
+
+# straight through
+belt belt 1,3 3,3 east
+put reader 2,3 east
+put diverter 3,3 east left
+rule 3,3 flights AN
+belt belt 3,2 5,2 5,2 north
+belt belt 4,3 9,3 9,2 north
+belt belt 5,5 5,2 north
+
+# not flight by flight
+belt belt 1,3 4,3 east
+put reader 2,3 east
+put diverter 4,3 east left
+rule 4,3 flights AN
+belt belt 4,2 5,2 5,2 north
+belt belt 5,3 9,3 9,2 north
+belt belt 5,5 1,5 1,4 north
