@@ -51,7 +51,7 @@ const MACHINES: [&str; 35] = [
     "sorter_exit_watching",
     "sorter_exit_watching_mirrored",
     "hold_bar",
-    "rebooking_desk",
+    "foil_wrapper",
 ];
 const CAP: usize = BELT_MODELS * 3 + MACHINES.len();
 
@@ -230,7 +230,7 @@ fn machine(spec: &PartSpec, bend: Option<&Dir>) -> usize {
         PartKind::GoodsLift => 25 + usize::from(spec.cell.is_upstairs()),
         PartKind::Hatch => 27,
         PartKind::HoldBar => 33,
-        PartKind::RebookingDesk => 34,
+        PartKind::FoilWrapper => 34,
         // Belts have their own models, only the crossing is left.
         PartKind::Crossing | PartKind::Belt | PartKind::FastBelt | PartKind::ExpressBelt => {
             mirrored

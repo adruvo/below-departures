@@ -96,7 +96,7 @@ Added since:
 Model Room, rules and 25 boards are built, open:
 
 - its screens; what they get and what is missing for them stands in [architecture.md](architecture.md#the-model-room)
-- "Heavy first" needs a rack with an order, "Full ahead" a diverter that looks at the jam, "Foil" the wrapper
+- "Heavy first" needs a rack with an order, "Full ahead" a diverter that looks at the jam, "Foil" the wrapper (built)
 - bots have solved every board; how hard they are for people is not known
 
 ## Milestone 3: a game that lasts
@@ -114,17 +114,8 @@ Puddleton and Alpine Halt go by their calendars, with wishes, twelve things to f
 - the owners of the shoe and the letter live at Dune Gate and Aurora North; the stories go on from Costa Mirage
 - nobody but bots has played an evening with a wish: whether it is fun is not proven
 
-## Parts that wait for the build bar
-
-The **rebooking desk** is complete: rule, model, texts, proofs in `native/prover/tests/parts/rebooking.rs`. It is not for sale, because
-with "a key for every part" twenty keys carry the twenty parts of today (`ToolCase.KEYS`, once plain and once with Shift) and
-this is the twenty-first. Once the bar has room it takes `"bar": {"lay": "click"}` in `content/parts.json`, a place in
-`PartShop.GROUPS` (`lost`), and `"rebooking_desk": 8` in `arrives` of Aurora North, `1` at Meridian.
-
 ## Open around the core
 
-- `tools\bench.cmd` never ends since the ramp keeps a `RoadBook` (3e906c2): the road of the stress machine gets a size below zero
-  (`road_book.gd`, `resize`), so there is no new frame time with 60,000 bags. `tools\moments.cmd` works.
 - **Playtests with people.** Nobody but bots and the developer has played it. Difficulty, length and
   the introduction are guesses until then.
 - Night planning time has not been measured, only the length of the open hours.

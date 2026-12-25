@@ -25,7 +25,8 @@ func stay_button() -> Button:
 
 
 func _build() -> void:
-	_title("SIGNED_TITLE", tr("SIGNED_SMALL").format({"goal": _port.read.contracts.goal()}))
+	var small: String = "SIGNED_ONCE" if _port.read.contracts.counts_once() else "SIGNED_SMALL"
+	_title("SIGNED_TITLE", tr(small).format({"goal": _port.read.contracts.goal()}))
 	_list = Ui.column(body, 0)
 
 

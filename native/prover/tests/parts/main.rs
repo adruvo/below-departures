@@ -1,6 +1,7 @@
 //! Every newer part on real days: where it is the best answer and where it is a mistake. The hall is
 //! the one of the recorded career on that night, from somebody who saved money on it.
 
+mod foil;
 mod full_ahead;
 mod hold_bar;
 mod rebooking;

@@ -20,6 +20,9 @@ const HEIGHT: i16 = 14;
 const STORES: i16 = 13;
 const COLUMNS: i16 = 14;
 const WINDOWS: i16 = 10;
+/// Seconds until the first flight opens, longer than anybody measures, and from one flight to the next.
+const LATE: u32 = 6_000;
+const A_FLIGHT: u32 = 200;
 /// What lies on the belts, in turns.
 const KINDS: [BagKind; 7] = [
     BagKind::Cabin,
@@ -44,12 +47,14 @@ pub fn world(content: &Content, blocks: i16, wish: Option<Wish>) -> Result<World
     airport.built.clear();
     airport.money = u32::MAX / 2;
     airport.parts = PartKind::ALL.into_iter().filter(|kind| !kind.is_fixed()).collect();
-    // Flights that open late: their bags stay in the stores and go round on the loops.
-    airport.day_seconds = 100_000;
-    for flight in &mut airport.flights {
-        flight.open = 90_000;
-        flight.checkin = (80_000, 85_000);
-        flight.close = 95_000;
+    // Flights that open late: their bags stay in the stores and go round on the loops. One after the other, a gate
+    // has room for one plane.
+    let count = airport.flights.len() as u32;
+    airport.day_seconds = LATE + count * A_FLIGHT;
+    for (index, flight) in airport.flights.iter_mut().enumerate() {
+        flight.open = LATE + index as u32 * A_FLIGHT;
+        flight.checkin = (LATE - 2 * A_FLIGHT, LATE - A_FLIGHT);
+        flight.close = flight.open + A_FLIGHT / 2;
     }
     airport.contracts[0].flights = airport.flights.iter().map(|it| it.code.clone()).collect();
     airport.signed = vec![airport.contracts[0].id.clone()];

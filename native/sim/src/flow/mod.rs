@@ -26,6 +26,7 @@ mod judge;
 pub mod keep;
 mod ring;
 mod watch;
+mod wrap;
 
 const WAYS_IN: [Slot; 3] = [IN_BACK, IN_LEFT, IN_RIGHT];
 
@@ -50,6 +51,8 @@ pub struct Flow<'a> {
     /// Lines with a broken motor, and where that is.
     pub stopped: Vec<(LineId, Cell)>,
     pub wishes: &'a mut Wishes,
+    /// Whether somebody upstairs finds a later plane for late bags.
+    pub rebooks: bool,
 }
 
 /// What a part does with the bag in front of it.

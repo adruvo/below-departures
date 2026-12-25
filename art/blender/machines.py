@@ -13,6 +13,7 @@ import bars  # noqa: E402
 import bmesh  # noqa: E402
 import ducts  # noqa: E402
 import express  # noqa: E402
+import foil  # noqa: E402
 import gates  # noqa: E402
 import harbour_lift  # noqa: E402
 import tower  # noqa: E402
@@ -323,50 +324,6 @@ def second_look():
     return m
 
 
-def rebooking_desk():
-    """Two by two: the belt on the left row, on the right one a counter whose stamp swings over the belt."""
-    m = Model("rebooking_desk")
-    m.strip(line((-0.5, 0, 0), (1.0, 0, 0)), WIDTH, BELT, 0)
-    m.strip(line((1.0, 0, 0), (1.5, 0, 0)), WIDTH, BELT, 3)
-    rail(m, line((-0.5, 0, 0), (1.5, 0, 0)), 1)
-    m.box((0.5, 0, 0.22), (1.9, 0.68, 0.42), GRAPHITE, "paint", 0.03, 2)
-    # The counter, with a drawer for every airline.
-    m.box((0.5, -0.58, 0.32), (1.86, 0.36, 0.62), SHELL, "paint", 0.03, 2)
-    m.box((0.5, -0.58, 0.655), (1.94, 0.44, 0.05), "8c8374", "wood", 0.014)
-    for step in range(5):
-        x = -0.24 + step * 0.37
-        m.box((x, -0.765, 0.4), (0.3, 0.014, 0.17), STONE, "paint", 0.004)
-        m.box((x, -0.776, 0.4), (0.1, 0.016, 0.025), BRASS, "metal", 0)
-    # The printer, and the strip of new tags that hangs out of it.
-    m.box((1.12, -0.6, 0.8), (0.36, 0.28, 0.24), GRAPHITE, "paint", 0.03, 2)
-    m.box((1.12, -0.6, 0.93), (0.24, 0.05, 0.02), DARK, "rubber", 0)
-    m.box((1.12, -0.448, 0.74), (0.15, 0.012, 0.2), WHITE, "paint", 0)
-    for z, wide in ((0.8, 0.11), (0.775, 0.08), (0.75, 0.11), (0.7, 0.06)):
-        m.box((1.12, -0.44, z), (wide, 0.006, 0.012), DARK, "paint", 0)
-    m.tube((1.24, -0.6, 0.92), (1.24, -0.6, 0.97), 0.035, "ffb020", "lamp", 12)
-    # The stamp lies beside the belt and swings over it when a bag gets its tag.
-    pivot = (-0.02, 0.4)
-    m.tube((-0.02, -0.4, 0.66), (-0.02, -0.4, 1.02), 0.05, STEEL, "metal", 12, bevel=0.01)
-    m.box((0.3, -0.4, 0.98), (0.68, 0.06, 0.055), WHITE, "arm", 0.012, uv=pivot)
-    m.box((0.3, -0.4, 1.01), (0.5, 0.03, 0.012), DARK, "arm", 0, uv=pivot)
-    m.box((0.6, -0.4, 0.92), (0.2, 0.17, 0.1), GRAPHITE, "arm", 0.02, uv=pivot)
-    m.box((0.6, -0.4, 0.855), (0.16, 0.13, 0.03), BRASS, "arm", 0.006, uv=pivot)
-    m.box((0.5, -1.13, 0.016), (1.8, 0.66, 0.024), "4a4a4a", "rubber", 0)
-    # The board on its post: the hands of a clock, and the arrow that goes round once more.
-    m.tube((1.32, -1.26, 0), (1.32, -1.26, 1.3), 0.03, STEEL, "metal", 10)
-    m.at(1.32, -1.26, 1.34, 90, -16)
-    m.box((0, 0, 0), (0.62, 0.62, 0.05), GRAPHITE, "paint", 0.02)
-    rounds = [(math.cos(a) * 0.2, math.sin(a) * 0.2) for a in (math.radians(60 - step * 18) for step in range(16))]
-    for (ax, ay), (bx, by) in zip(rounds, rounds[1:]):
-        m.tube((ax, ay, 0.034), (bx, by, 0.034), 0.024, WHITE, "paint", 6)
-    arrow(m, (rounds[-1][0], rounds[-1][1], 0.03), 0.2, WHITE, "paint", 60 - 15 * 18 - 90, 0.012)
-    m.box((0, 0.055, 0.034), (0.034, 0.13, 0.012), WHITE, "paint", 0)
-    m.box((0.045, 0, 0.034), (0.11, 0.034, 0.012), WHITE, "paint", 0)
-    m.at()
-    person(m, 0.45, -1.06, 90, "38526b", vest="b9b2a4", style="long")
-    return m
-
-
 def store():
     """Five tiles of rack with three floors. A bag climbs the ramp, rolls forward on top, back in
     the middle and forward again on the belt, where a gate holds it (see STORE_LEGS in shape.rs).
@@ -613,9 +570,9 @@ def models():
     yield curved
     yield lift("lift_up", 1)
     yield lift("lift_down", -1)
-    for build in (splitter, reader, second_look, rebooking_desk, store, track_straight, tray, lost_found, spiral, chute, chute_door, source, cap):
+    for build in (splitter, reader, second_look, store, track_straight, tray, lost_found, spiral, chute, chute_door, source, cap):
         yield build()
-    for topic in (tower, express, gates, harbour_lift, ducts, bars):
+    for topic in (tower, express, gates, harbour_lift, ducts, bars, foil):
         yield from topic.models()
 
 

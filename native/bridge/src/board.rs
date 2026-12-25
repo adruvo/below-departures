@@ -148,12 +148,12 @@ impl SimWorld {
         active.into_iter().flat_map(row).collect()
     }
 
-    /// What the purse shows, in plain numbers: money, stamps, contracts on target, the day that runs or
+    /// What the purse shows, in plain numbers: money, stamps, contracts that count for the goal, the day that runs or
     /// comes next, whether the airport stays open for good, how many kinds of parts are for sale.
     #[func]
     fn till(&self) -> PackedInt32Array {
         let books = &self.world().books;
-        let met = books.signed.iter().filter(|signed| signed.met).count();
+        let met = books.counted(&self.world().content);
         [
             books.money as i32,
             books.stamps as i32,

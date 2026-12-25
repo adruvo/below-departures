@@ -11,6 +11,7 @@ mod desks;
 mod drags;
 mod endless;
 mod floors;
+mod foil;
 mod gates;
 mod incidents;
 mod invariants;

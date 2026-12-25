@@ -287,6 +287,7 @@ impl World {
         self.watch_incidents();
         self.check_in();
         let stopped = self.stopped_lines();
+        let rebooks = self.rebooks();
         let before = self.books.today.energy;
         let mut flow = Flow {
             network: &mut self.network,
@@ -304,6 +305,7 @@ impl World {
             passers: &mut self.passers,
             stopped,
             wishes: &mut self.wishes,
+            rebooks,
         };
         if !self.fuse.is_dark() {
             flow.step();

@@ -30,6 +30,7 @@ impl Flow<'_> {
                 if matches!(verdict, Verdict::Pass(_)) {
                     self.bags.get_mut(bag).read = true;
                     self.note(part, MotionKind::Read);
+                    self.rebook(part, bag);
                 }
                 verdict
             }
@@ -70,7 +71,7 @@ impl Flow<'_> {
             | PartKind::Hatch
             | PartKind::CartEnd => Verdict::Wait,
             PartKind::HoldBar => self.judge_bar(part),
-            PartKind::RebookingDesk => self.judge_desk(part, bag, gap),
+            PartKind::FoilWrapper => self.judge_wrapper(part, bag, gap),
             PartKind::Belt | PartKind::FastBelt | PartKind::ExpressBelt => {
                 self.judge_merge(part, from)
             }
@@ -232,7 +233,8 @@ impl Flow<'_> {
     }
 
     pub(super) fn nature(&self, id: BagId) -> Nature {
-        self.content.bag(self.bags.get(id).kind).nature
+        let bag = self.bags.get(id);
+        if bag.wrapped { Nature::Plain } else { self.content.bag(bag.kind).nature }
     }
 
     /// Counts ticks while a bag stands in the middle. True once `needed` are over.

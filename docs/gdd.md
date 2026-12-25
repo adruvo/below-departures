@@ -49,6 +49,7 @@ and airport share codes.
 | Security scanner | takes time; 6% go to the second look; unscreened bags never load |
 | Second look table | slow; clears or opens the bag |
 | Hold bar | lies across a belt and lets nobody pass until 2 to 40 bags wait (or the first one for half a minute), an hour comes, a gate takes bags, or a field elsewhere is free; belts behind it stand and draw no power |
+| Foil wrapper | wraps instruments and wet boxes, two seconds each; they survive trays, carts, spirals and any number of pushes. Everybody else rides through. A scanner sends what is wrapped to the second look, so scan first |
 | Early store | a rack of three lanes that holds bags until their flight opens; first in, first out per lane |
 | Tower | a high rack with a crane, 100 bags on 4 x 4 fields; gives any bag back, keeps it warm; not under a low ceiling |
 | Big scanner | screens a moving belt, four bags a second; dear and long |
@@ -59,7 +60,6 @@ and airport share codes.
 | Express cart | two stations and a rail over everything; ten bags, 15 fields a second; for tight transfers |
 | Chute | one flight at a time; open and close times; assigned by the board or by the player |
 | Lost and found | catches what nobody wanted; costs reputation, tells you why the bag came there |
-| Rebooking desk | 2 seconds for a bag that is late and read: it gets the tag of the next plane of its airline and brings half the fee there; all others ride through |
 
 Two of these were added while building. The **crossing** is there because on one floor any second
 stream would otherwise need a detour round the whole hall. **Several flights in one rule** and the
@@ -70,15 +70,18 @@ diverter there by itself, and out of a loop an exit, because that is what the pl
 **When the way ahead is full** is a switch on any rule of a diverter or an exit, from the sixth evening at Costa Mirage on. Bags
 go straight on, and only once the belt ahead has stood for a second they leave here, everybody or the flights that are named. It
 goes straight on again as soon as that has room. On a full loop it takes one tray in five. A pointer on the machine shows where
-bags go now.
+bags go now. It is an extra choice of the sign, nothing announces it.
 
 The **hold bar** comes on the third evening at Aurora North, where every moving belt draws from a small mains. It makes no
 machine faster: it saves power, keeps early bags off a trunk, and lets two belts take turns. A tie to a field is drawn on the
 floor, and no chain has more than three of them.
 
-The **rebooking desk** is built and proven but not for sale yet, see [plan.md](plan.md). The contract of the missed plane has still lost the bag, only half
-the fee is saved. The bag has to get to another gate, so the desk belongs on a belt that leads back to all of them. Who
-misses the second plane too, or whose airline has no plane left, is late as ever.
+The **foil wrapper** is for sale at Meridian from the first day. Whoever stops in it stops the belt, so it wants a lane of its own.
+
+The **rebooking counter** of Aurora North is no part but a building work, bought once: with it every reader gives a late bag the tag of
+the next plane of its airline. The contract of the missed plane has still lost the bag, only half the fee is saved. The bag has to get
+to another gate, so it needs a belt that leads back past a reader to all of them. Who misses the second plane too, or whose airline
+has no plane left, is late as ever.
 
 A **tower** can hand out one kind of bag first or last, from the fourth evening at Costa Mirage on. The flight whose door
 closes first still goes first. A rack cannot: nobody gets past in there. It saves no bag, it is for airlines that wish for an order.
@@ -133,7 +136,8 @@ anything may stand on it, but whoever stands below sees the bags that cross it.
 Puddleton and Alpine Halt have a calendar: seven evenings with a headline, two contracts each in one letter, and one thing in the
 hall that is only so that night (glass, tape, a machine that is out). A contract pays in full for three good
 days, then half. An evening that failed asks again, and between the evenings a reserve card may come. At the crossroads two people
-want one slot, and who gets it comes back at the finale.
+want one slot, and who gets it comes back at the finale. The rating counts every contract
+that was on target once; it is reached when the last card is on the table, on a day with 80 percent or more.
 
 **One bag with a ribbon** belongs to somebody. It may be sorted by its ribbon, the report says what became of it, and a later letter
 or page remembers it: a trolley of quills, a violin, a class on a visit, a goose. **Twelve things to find** lie on the shelf of the
@@ -219,7 +223,7 @@ are built at night, once, and nobody gives the money back. There is no "+10% spe
 | --- | --- | --- |
 | extension | one more gate, or a wing of the terminal with a second belt for a hall; an airline that waits for it asks for a contract | One more gate at Costa Mirage, two of the four wings of Meridian |
 | one-off machine | there is one of it, and it allows a machine that was not possible before | the used tower, the express cart |
-| service | crew, radar, power, batteries: they change what the night plan has to allow for | the well of Aurora North |
+| service | crew, radar, power, batteries, rebooking: they change what the night plan has to allow for | the well of Aurora North |
 | way | belts may cross where a road was, or tall machines stand where pipes hung | the underpass of Dune Gate and Meridian, the boiler house |
 | landmark | stands in the hall or outside for everybody to see, changes no number | the pool with a slide, the stages of the dome |
 | colours of the house | paint belts, rails, machines, vehicles and the edge of the roof; two for each airport | Lagoon and Coral at Costa Mirage |
@@ -428,7 +432,7 @@ fields they take, time of the last bag. Nobody is first in all three, and each h
 - Four drawers, 25 boards. A drawer opens when four boards of the one before are solved (three before the last) and a career has come to the airport
   whose parts it uses. Any board may be left.
 - The best solution in each number is kept, so nobody has to destroy a cheap one for a quick one. It is a code of a few words.
-- Repair boards bring a machine that is wrong and say nothing about it. Whoever asks gets an honest answer, and the slip of the board says so.
+- Repair boards bring a machine that is wrong and say nothing about it. Whoever asks gets an honest answer, and the board a question mark.
 - Five boards carry a wish as well: nobody waits longer than two seconds, two flights never share a belt. Whoever misses it has not solved the board.
 - Every board turns on one thought, for example: change the gates and not the belts; one belt is a rack; stand where it is warm; let the last
   one ride. What comes to mind first fails, and a test proves that ([testing.md](testing.md#the-model-room)).

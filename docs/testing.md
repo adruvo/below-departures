@@ -237,6 +237,9 @@ The same card with people in the terminal, the working apron, yards, sunlight th
 | Day 14, second 560, hall | 5.5 ms | 5.9 ms | 6.9 ms | 1.9 ms |
 | Day 24, Low, 1280x800, hall | 1.3 ms | 1.8 ms | 4.7 ms | 2.1 ms |
 
+With the interface, the wishes and the newer parts (2026-12-25, day 24, second 437, the state of 2026-12-24 in turns with it, other
+programs 1 to 3% of the card): 7.8, 7.7, 7.9 ms at 99 of 100, before 7.9, 8.2, 8.1 ms.
+
 All of that cost 0.3 ms of the card more than before and went over the budget once, 8.3 ms. `godot --gpu-profile` showed
 0.65 ms for screen space reflections that nobody could see. They are gone.
 

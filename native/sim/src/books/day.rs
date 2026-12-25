@@ -4,7 +4,7 @@ use crate::books::Books;
 use crate::books::medals::medals;
 use crate::content::Content;
 use crate::evening::Calendar;
-use crate::evening::diary::Diary;
+use crate::evening::diary::{Diary, GOOD_DAY};
 use crate::flight::Flights;
 use crate::grid::Cell;
 use crate::report::{Report, flight_reports};
@@ -13,6 +13,15 @@ use crate::report::{Report, flight_reports};
 const FULL: u32 = 90;
 
 impl Books {
+    /// How far it is to the goal: contracts that were on target once where the evenings are written down, elsewhere
+    /// those on target now.
+    pub fn counted(&self, content: &Content) -> usize {
+        match content.calendar.as_ref().filter(|_| self.diary.is_some()) {
+            Some(calendar) => calendar.fulfilled(|id| self.has_fulfilled(id)),
+            None => self.signed.iter().filter(|signed| signed.met).count(),
+        }
+    }
+
     /// The last card is on the table or played, and enough contracts were on target once.
     fn is_calendar_won(&self, calendar: &Calendar, diary: &Diary) -> bool {
         let cards = diary.played.len() + usize::from(diary.tonight.is_some());
@@ -41,7 +50,9 @@ impl Books {
         let goal_reached = match content.calendar.as_ref().zip(self.diary.as_ref()) {
             Some((calendar, diary)) => {
                 let is_full = planned * 100 >= calendar.load * FULL;
-                self.is_calendar_won(calendar, diary) && (is_full || !self.finished)
+                // Nobody celebrates a day on which people wait. The next good one counts.
+                let is_good = today.delivered * 100 >= planned * GOOD_DAY;
+                self.is_calendar_won(calendar, diary) && is_good && (is_full || !self.finished)
             }
             None => met >= content.airport.goal,
         };

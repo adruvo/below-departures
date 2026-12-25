@@ -289,7 +289,9 @@ impl World {
         // while the plane boards.
         let opening = self.content.airport.sources[usize::from(bag.source)].cell;
         let start = bag.held.map_or(opening, |held| held.cell);
-        let is_alone = blocker == bag.flight && !self.holdups.is_crowd(blocker);
+        // Before its gate opens nothing gets through, however fast the belt is.
+        let is_boarding = self.flights.get(blocker).open <= self.flights.now;
+        let is_alone = is_boarding && blocker == bag.flight && !self.holdups.is_crowd(blocker);
         if is_alone && let Some(cell) = self.slow_belt_from(start, bag.flight) {
             return self.verdict(bag, Spot::new(Cause::TooSlow, cell), wait.since);
         }

@@ -37,9 +37,9 @@ const MODELS: Dictionary[String, Array] = {
 const BAGS: Dictionary[String, Array] = {
 	"reader": [["trolley", Vector3(0.05, DECK, 0.0), 0]],
 	"scanner": [["trolley", Vector3(-0.15, DECK, 0.0), 0], ["box", Vector3(2.2, DECK, 0.0), 0]],
+	"foil_wrapper": [["instrument", Vector3(1.0, DECK, 0.0), 0]],
 	"hold_bar": [["trolley", Vector3(-0.35, DECK, 0.0), 0]],
 	"second_look": [["duffel", Vector3(0.0, DECK, 0.0), 0]],
-	"rebooking_desk": [["trolley", Vector3(0.45, DECK, 0.0), 0]],
 	"big_scanner": [["trolley", Vector3(-0.1, DECK, 0.0), 0], ["box", Vector3(2.15, DECK, 0.0), 0]],
 	"store":
 	[

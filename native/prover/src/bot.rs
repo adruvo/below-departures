@@ -186,11 +186,12 @@ fn build_towards(world: &mut World, contract: &str) {
 
 /// Money that is not needed tomorrow buys what helps to run the airport, unless the bot has no plan
 /// for it: `most` contracts are on target without it. A landmark comes when the till could still pay
-/// for all of those.
+/// for all of those. The rebooking counter earns too little for a plan.
 fn spend_rest(world: &mut World, mind: Mind, most: usize) {
     let content = Arc::clone(&world.content);
-    let is_useful =
-        |gives: &Gives| !matches!(gives, Gives::Wing { .. } | Gives::Look | Gives::Livery { .. });
+    let is_useful = |gives: &Gives| {
+        !matches!(gives, Gives::Wing { .. } | Gives::Rebooking | Gives::Look | Gives::Livery { .. })
+    };
     let (useful, others): (Vec<_>, Vec<_>) =
         content.airport.works.iter().partition(|work| is_useful(&work.gives));
     let landmarks = others.into_iter().filter(|work| work.gives == Gives::Look);

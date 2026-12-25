@@ -65,6 +65,11 @@ func goal() -> int:
 	return Fields.whole(_airport.map, "goal")
 
 
+## Whether a contract that was on target once goes on counting, as it does with a calendar.
+func counts_once() -> bool:
+	return not _airport.sim.evening().is_empty()
+
+
 ## Percent the world has grown by, less than nothing while it does not, and the bags of the best
 ## day.
 func growth() -> Vector2i:

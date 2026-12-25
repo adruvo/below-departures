@@ -102,6 +102,9 @@ pub struct Bag {
     /// How often an arm pushed it. Only soft bags mind.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub pushes: u8,
+    /// In foil it neither breaks nor bursts, and no scanner sees into it.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub wrapped: bool,
     /// Ticks it stood in the cold. Only counted for bags that are alive.
     #[serde(default, skip_serializing_if = "is_no_time")]
     pub cold: u32,
@@ -144,7 +147,8 @@ impl Bag {
     /// Whether a scanner sends the bag to the second look. It sees nothing but lead in a sealed
     /// one, however often it looks.
     pub(crate) fn raises_alarm(&self, nature: Nature) -> bool {
-        nature == Nature::Sealed || (self.flagged && self.screening != Screening::Cleared)
+        let is_hidden = self.flagged || self.wrapped;
+        nature == Nature::Sealed || (is_hidden && self.screening != Screening::Cleared)
     }
 
     /// The flight it was checked in for. That one counts it, whatever its tag says now.
@@ -168,6 +172,7 @@ impl Bag {
             length,
             team: false,
             marked: false,
+            wrapped: false,
             pushes: 0,
             cold: 0,
             harm: None,

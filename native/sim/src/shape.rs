@@ -57,7 +57,8 @@ pub fn lanes(layout: &Layout, id: PartId) -> Vec<Lane> {
         kind if kind.is_belt() => belt_lanes(layout, spec),
         PartKind::SorterTrack | PartKind::SorterExit => track_lanes(layout, spec),
         PartKind::Scanner | PartKind::BigScanner => scanner_lanes(layout, spec),
-        PartKind::SecondLook | PartKind::RebookingDesk => long_lanes(spec, TILE),
+        PartKind::SecondLook => long_lanes(spec, TILE),
+        PartKind::FoilWrapper => long_lanes(spec, 3 * TILE / 2),
         PartKind::Tower => long_lanes(spec, 2 * TILE),
         PartKind::GoodsLift => goods_lift_lanes(spec),
         PartKind::CartStart => vec![Lane::new(

@@ -36,7 +36,7 @@ const KINDS: [PartKind; 19] = [
     PartKind::BigScanner,
     PartKind::GoodsLift,
     PartKind::HoldBar,
-    PartKind::RebookingDesk,
+    PartKind::FoilWrapper,
 ];
 
 /// A step of a player who has no plan at all.

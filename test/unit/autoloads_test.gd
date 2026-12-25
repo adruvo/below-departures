@@ -190,6 +190,8 @@ func test_sounds_reach_a_player_and_captions_their_reader() -> void:
 
 
 func test_focus_that_a_screen_sets_itself_is_not_heard() -> void:
+	# A sound of the test before may still have a stroke to come.
+	Audio.desk.forget()
 	Audio.quiet_ui(5.0)
 	Audio.play(&"hint")
 	assert_array(Audio.desk.advance(0.01)).is_empty()

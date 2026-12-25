@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://g7k4b3w8pxef"
-path="res://.godot/imported/rebooking_desk.png-d61bc919dc4fde8a99f256208206758c.ctex"
+uid="uid://baplo0jnhmakb"
+path="res://.godot/imported/foil_wrapper.svg-1eda25eda89128dd89c94238d2e3fcfa.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/textures/parts/rebooking_desk.png"
-dest_files=["res://.godot/imported/rebooking_desk.png-d61bc919dc4fde8a99f256208206758c.ctex"]
+source_file="res://assets/icons/parts/foil_wrapper.svg"
+dest_files=["res://.godot/imported/foil_wrapper.svg-1eda25eda89128dd89c94238d2e3fcfa.ctex"]
 
 [params]
 
@@ -38,3 +38,6 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
+svg/scale=1.0
+editor/scale_with_editor_scale=false
+editor/convert_colors_with_editor_theme=false

@@ -18,6 +18,7 @@ const int COAT = 512;
 const int HURRY = 4096;
 const int TROUBLE = 8192;
 const int SHELF = 16384;
+const int FOIL = 32768;
 
 // The tag of a bag that no reader has seen yet: a grey plate, and this place among the symbols.
 const vec3 UNREAD = vec3(0.4, 0.41, 0.44);
@@ -107,6 +108,12 @@ void fragment() {
 			float checks = mod(floor(UV.x * 9.0) + floor(UV.y * 9.0), 2.0);
 			s.albedo = is_priority ? mix(vec3(0.012), vec3(0.92), checks) : vec3(0.86);
 		}
+	}
+	if ((flags & FOIL) != 0 && kind != SYMBOL) {
+		// Turns of foil around the bag, slanted: bright edges, and what it is still shows through.
+		float turn = fract((model_at.x + 0.35 * model_at.y) * 7.0);
+		s.albedo = mix(s.albedo, vec3(0.62, 0.7, 0.74), 0.5 + 0.35 * smoothstep(0.8, 1.0, turn));
+		s.roughness = 0.22;
 	}
 	if ((flags & READ) != 0 && (paint == 1 || kind == SYMBOL)) {
 		// The flow is the brightest thing in the hall, from however far one looks.

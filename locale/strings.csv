@@ -185,6 +185,7 @@ UNLOCK_TITLE,Spend a stamp,Minúť pečiatku
 UNLOCK_TEXT,Pick one. The others come back another night.,Vyber jedno. Ostatné sa vrátia inokedy.
 UNLOCK_LATER,Later,Neskôr
 SIGNED_TITLE,Your contracts,Tvoje zmluvy
+SIGNED_ONCE,"The rating needs {goal}, each on target once","Hodnotenie chce {goal}, každú splnenú aspoň raz"
 SIGNED_SMALL,The rating needs {goal} on target in one day,Hodnotenie chce {goal} splnených v jeden deň
 GOAL_SMALL,Target rating reached,Cieľové hodnotenie dosiahnuté
 GOAL_TEXT_PUDDLETON,This place runs like a clock now. Up in the mountains an airport is looking for somebody like you. You can always come back for the medals.,Tu to už beží ako hodinky. Hore v horách hľadajú niekoho ako ty. Po medaily sa môžeš kedykoľvek vrátiť.
@@ -671,10 +672,10 @@ AIRPORT_AURORA_NORTH,Aurora North,Aurora North
 AIRPORT_AURORA_NORTH_TEXT,"Cold animals, fragile science and one fuse for all of it.","Uzimené zvieratá, krehká veda a na všetko jedna poistka."
 AIRPORT_MERIDIAN,Meridian Intercontinental,Meridian Intercontinental
 AIRPORT_MERIDIAN_TEXT,"Four piers, twelve halls, the whole world before midnight.","Štyri móla, dvanásť hál a do polnoci celý svet."
+PART_FOIL_WRAPPER,Foil wrapper,Balička do fólie
+PART_FOIL_WRAPPER_TEXT,"Two seconds, and an instrument or a wet box survives trays, carts and spirals. Scanners cannot see through foil.","Dve sekundy a nástroj či mokrá krabica prežije vaničky, vozíky aj špirály. Skener cez fóliu nevidí."
 PART_HOLD_BAR,Hold bar,Závora
 PART_HOLD_BAR_TEXT,"Holds bags until enough of them wait, an hour comes, a gate opens or a field is free.","Zadrží kufre, kým ich nie je dosť, nepríde hodina, neotvorí sa východ alebo sa neuvoľní pole."
-PART_REBOOKING_DESK,Rebooking desk,Prebookovanie
-PART_REBOOKING_DESK_TEXT,Gives late bags a tag for the next plane of their airline. Half the fee is better than none.,Neskoré kufre dostanú štítok na ďalšie lietadlo svojej linky. Polovica peňazí je viac ako nič.
 PART_TOWER,Tower store,Vežový sklad
 PART_TOWER_TEXT,"A crane and room for a hundred bags on sixteen fields. Warm inside, so animals may wait here too.","Žeriav a miesto pre sto kufrov na šestnástich poliach. Vnútri je teplo, počkajú tu aj zvieratá."
 PART_BIG_SCANNER,Big Eye,Veľké oko
@@ -751,6 +752,8 @@ WORK_LIVERY_MEADOW,Meadow,Lúka
 WORK_LIVERY_PLUM,Plum,Slivka
 WORK_BIG_EYE,The Big Eye,Veľké oko
 WORK_BIG_EYE_TEXT,One scanner for a whole hall. Bags do not even stop.,Jeden skener pre celú halu. Kufre ani nezastanú.
+WORK_REBOOKING,Rebooking counter,Prebookovanie
+WORK_REBOOKING_TEXT,"One clerk, one stamp, a drawer for every airline.","Jeden úradník, jedna pečiatka, zásuvka pre každú aerolinku."
 WORK_ICE_RINK,Ice rink,Klzisko
 WORK_ICE_RINK_TEXT,"Two hours to the flight, skates for hire, music from a horn.","Dve hodiny do odletu, korčule na požičanie, hudba z trúby."
 WORK_LIVERY_PINE,Pine,Borovica
@@ -1350,6 +1353,7 @@ EFFECT_POWER,The fuse holds {power} more,Poistka znesie o {power} viac
 EFFECT_BATTERIES,The fuse forgives {seconds} seconds,Poistka odpustí {seconds} sekúnd
 EFFECT_BRIDGE,Belts may cross the road,Pásy môžu križovať cestu
 EFFECT_HEADROOM,Room for towers and carts,Miesto pre veže a vozíky
+EFFECT_REBOOKING,"Readers give late bags the tag of the next plane of their airline, for half the fee","Čítačky dajú neskorým kufrom štítok na ďalšie lietadlo ich aerolinky, za pol ceny"
 EFFECT_WING,Takes bags off one hall,Odľahčí jednu halu
 SELECT_GATE,Gate,Východ
 SELECT_FLY,Fly there,Letíme tam

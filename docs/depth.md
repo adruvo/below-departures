@@ -147,12 +147,18 @@ each flight and the new sign. The tests are in `native/prover/tests/parts`, bags
 | | Aurora North 14: a bar for one gate on the belt of all | **2,460** | - | 1,612 |
 | | Aurora North 7: a bar that opens at noon | **1,090** | - | 662 |
 | | Aurora North 6: tied to a belt that is always busy | **920** | - | 530 |
-| Rebooking desk, in dollars of profit | Aurora North 16: three trunks end, a belt leads back to all gates | 7,529 | 7,523, the belt back alone | **7,559** |
-| | Aurora North 15, slower belts: a contract more, too | 6,283 | 6,180 | **6,644** |
-| | Aurora North 13, slower belts | 5,867 | 5,859 | **5,889** |
-| | Aurora North 16, all belts one class slower: the trunks are full all day | **5,940** | 5,187 | 3,592 |
-| | Aurora North 9, slow belts: the same | **984** | 937 | 827 |
+| Rebooking counter, in dollars of profit | Aurora North 16: three trunks end, a belt leads back to all gates | 7,529 | 7,523, the belt back alone | **7,559** |
+| | Aurora North 15, slower belts: a contract more, too | 6,283 | 6,180 | **6,682** |
+| | Aurora North 13, slower belts | 5,867 | 5,859 | **5,931** |
+| | Aurora North 16, all belts one class slower: the trunks are full all day | **5,940** | 5,187 | 4,871 |
+| | Aurora North 9, slow belts: the same | **984** | 937 | 528 |
 | | Aurora North 12, slower belts: a loop that does not reach the gate of the next plane | **2,680** | - | 1,129 |
+| Foil wrapper | Meridian 6, a loop, the wrapper in a lane of its own | 3,454 bags, 4 contracts, $5,246 | - | **3,624, 6, $7,592** |
+| | Meridian 7, the same | 4,068, 5, $6,521 | - | **4,232, 7, $8,846** |
+| | Meridian 9, the same | 5,684, 5, $7,162 | - | **5,792, 7, $9,646** |
+| | Meridian 8, a loop, the wrapper on the belt of all | **4,718** | - | 4,608 |
+| | Meridian 10, the same | **6,437** | - | 6,144 |
+| | Meridian 8, a machine without trays, the worst of twenty places | **$10,674** | - | $1,200 |
 | Order of a tower, machines that fulfil the wish | Costa Mirage 5, boxes of the wedding last | 0 of 8 | 0 | **8**, boxes last; 0 with boxes first |
 | | Dune Gate 7, cabin cases of the lantern last | 0 of 12 | 0 | **12**, cabin cases last; 0 with them first |
 | | Dune Gate 8, boxes of the bazaar first | 0 of 12 | 0 | **12**, boxes first; 0 with boxes last |
@@ -164,10 +170,31 @@ peak. A way that is too narrow all day needs a second one that is used from the 
 half lost bags, a fifth saved power, and one in fourteen brought more bags, nearly all of them in halls that draw more than the
 house has. In a hall that works it saves 2 to 5 percent each, and no bar ever beat the machine built for the day.
 
-The rebooking desk is for the few who miss a plane, never for a hall that is too slow: a bag with a new tag needs the way to all gates
-a second time. It was meant for Fogmoor and is not sold there. Late bags at Fogmoor turn late on the short arm at their
-gate, behind every place where a desk could stand, and the best day brought two dollars. `examples/desk_answers.rs` puts a desk into
-a belt and beside it, and none of those places without a way back earned more than a few dollars.
+Barred belts are no cheap racks. A comb at Aurora North whose racks were replaced by belts with a bar for the gate missed the goal on both seeds
+like the one with racks. It was the better comb on 11 of 20 nights, for 20 to 35 percent less power, but on 12 of 20 when all those
+bars stood open: the bot hangs up more racks than such an evening needs, and the bar has no part in it.
+
+The rebooking counter is for the few who miss a plane, never for a hall that is too slow: a bag with a new tag needs the way to all gates
+a second time. As a part of the floor it was worth too little to learn, so it is a building work now and the readers do the rest.
+`examples/desk_answers.rs` plays evenings with and without it: machines without a way back past a reader notice nothing, and a hall
+of Meridian 12 with belts that are too slow keeps 1,034 dollars more.
+
+The foil wrapper gives a machine back to an airport: trays tip instruments, so a loop at Meridian broke every one of them. A sign for
+instruments, a side lane and the wrapper save them all. It takes two seconds for each, some 25 a minute, and a third kind of place is
+as bad as none: before the scanner, where foil sends the bag to the second look. The loop is no winner by it. On day 8 the machine of
+the recorded career, which has no trays under its instruments, earns $2,500 more, and a career with the loop and foil still missed the
+goal after 17 days. Old Harbour does not sell it: there foil alone would let the loop reach the goal on day 14.
+
+"When full ahead" is an extra choice in the sign and stays one. Its gains are small, so no letter and no lesson announces it.
+
+Two parts were tried with rough rules and left out:
+
+- **A belt that changes its direction** (tidal). Of all belts that run side by side in opposite directions, on eleven evenings from Costa
+  Mirage to Meridian, six fields were never busy at the same time. They are worth 240 dollars together. It needs
+  flights that bring bags home before it has work.
+- **A container station.** The busiest gate asks for 222 bags a minute, which one express belt brings. With the way from the door
+  into the hold four times as short for everybody the trunk at Meridian and the comb at Aurora North still missed the goal, and
+  wishes for bags that travel together are fulfilled without it.
 
 The order was thought of for racks as well, by weight, and with kinds that take turns. In a rack nobody gets past, no airline asks for weight,
 and taking turns fulfilled the wish for pairs on none of 72 machines, so none of these was built. An order never saves a bag: on an evening
