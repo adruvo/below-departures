@@ -389,7 +389,7 @@ SETTINGS_TITLE,Settings,Nastavenia
 SETTINGS_MASTER,Master volume,Celková hlasitosť
 SETTINGS_MUSIC,Music,Hudba
 SETTINGS_MACHINE,Machine,Stroj
-SETTINGS_SIGNALS,Signals and announcements,Signály a hlásenia
+SETTINGS_SIGNALS,Signals,Signály
 SETTINGS_INTERFACE,Interface,Rozhranie
 SETTINGS_MACHINE_SOUND,The machine sounds like,Stroj znie ako
 SETTINGS_MACHINE_TONES,Part of the band,Člen kapely
@@ -1520,3 +1520,4 @@ HOLD_OTHER_FIELD,Tie it to another field,Priviaž ju na iné pole
 HOLD_EARLIER,Earlier,Skôr
 HOLD_LATER,Later,Neskôr
 HOLD_PICK,Now press the field that has to be free,"Teraz stlač pole, ktoré má byť voľné"
+SETTINGS_ANNOUNCEMENTS,Announcements,Hlásenia

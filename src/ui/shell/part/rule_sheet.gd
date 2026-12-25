@@ -10,7 +10,8 @@ signal rewrapped
 const LOOK_SECONDS: float = 0.5
 const GAP: int = 11
 const MOST_DIGITS: int = 10
-## So many rows of answers are there without scrolling, however little room there is.
+## So many rows of answers are there without scrolling, and however little room there is.
+const GOOD_ROWS: int = 2
 const LEAST_ROWS: int = 1
 
 ## Without the row of what is chosen: the answers show it, too.
@@ -29,7 +30,10 @@ var _inside: VBoxContainer
 var _except: SwitchLine
 var _full: SwitchLine
 var _full_hint: Label
+var _line: Control = Control.new()
 var _preview: PreviewStrip
+## There is so little room that the look at the last bags is left out.
+var _is_cramped: bool = false
 var _until_look: float = 0.0
 
 
@@ -50,15 +54,14 @@ func _build() -> void:
 	add_theme_constant_override("separation", 6 if is_short else 14)
 	_chosen.visible = not is_short
 	add_child(_chosen)
-	var line: Control = Control.new()
-	line.custom_minimum_size.y = 3.0
-	line.draw.connect(
+	_line.custom_minimum_size.y = 3.0
+	_line.draw.connect(
 		func() -> void:
-			var end: Vector2 = Vector2(line.size.x, 1.5)
-			line.draw_dashed_line(Vector2(0.0, 1.5), end, Tokens.PAPER_LINE, 3.0, 7.0)
+			var end: Vector2 = Vector2(_line.size.x, 1.5)
+			_line.draw_dashed_line(Vector2(0.0, 1.5), end, Tokens.PAPER_LINE, 3.0, 7.0)
 	)
-	line.visible = not is_short
-	add_child(line)
+	_line.visible = not is_short
+	add_child(_line)
 	# The frame of a chosen plate stands out of it.
 	var margin: MarginContainer = MarginContainer.new()
 	for side: String in ["left", "right", "top", "bottom"]:
@@ -93,11 +96,18 @@ func ask(by: StringName) -> void:
 	_show_rule()
 
 
-## The height the answers may take. More of them can be scrolled.
+## The height the answers may take. More of them can be scrolled. What only looks nice makes room
+## first, then the look at the last bags.
 func fit(most: float) -> void:
+	var row: float = AnswerButton.SIZE.y + GAP
 	var needed: float = _inside.get_combined_minimum_size().y + 12.0
-	var least: float = LEAST_ROWS * (AnswerButton.SIZE.y + GAP)
-	PartSettings.fit_scroll(_scroll, needed, maxf(most, least))
+	if most < minf(needed, GOOD_ROWS * row):
+		if _line.visible:
+			_line.visible = false
+		elif _preview.visible:
+			_is_cramped = true
+			_preview.visible = false
+	PartSettings.fit_scroll(_scroll, needed, maxf(most, LEAST_ROWS * row))
 
 
 func answers_height() -> float:
@@ -106,7 +116,7 @@ func answers_height() -> float:
 
 ## What is wrong with the part takes the room: then there is no look at the last bags.
 func hide_preview(is_away: bool) -> void:
-	_preview.visible = not is_away
+	_preview.visible = not is_away and not _is_cramped
 
 
 func answers() -> Array[AnswerButton]:
@@ -213,6 +223,8 @@ func _show_rule() -> void:
 	_except.queue_redraw()
 	_full.set_pressed_no_signal(rule.full)
 	_full.queue_redraw()
+	# Everybody except nobody is no rule.
+	_except.disabled = rule.full and rule.by == SortRule.NONE
 	_full_hint.visible = rule.full and not is_short
 	var flights: Array[FlightNow] = []
 	var words: PackedStringArray = PackedStringArray()

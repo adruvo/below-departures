@@ -76,7 +76,7 @@ The **hold bar** comes on the third evening at Aurora North, where every moving 
 machine faster: it saves power, keeps early bags off a trunk, and lets two belts take turns. A tie to a field is drawn on the
 floor, and no chain has more than three of them.
 
-The **rebooking desk** is built and proven but not for sale yet, see [plan.md](plan.md). The contract of the missed plane has still lost the bag, only half
+The **rebooking desk** is for sale from day 8 of Aurora North on. The contract of the missed plane has still lost the bag, only half
 the fee is saved. The bag has to get to another gate, so the desk belongs on a belt that leads back to all of them. Who
 misses the second plane too, or whose airline has no plane left, is late as ever.
 

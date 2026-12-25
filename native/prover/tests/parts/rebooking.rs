@@ -6,7 +6,7 @@ use prover::evening;
 use sim::part::PartKind;
 use sim::world::World;
 
-/// The desk is not for sale yet, see docs/plan.md. Here it is.
+/// The desk is for sale on every day of these proofs, also before it arrives.
 fn night(airport: &str, day: u32) -> World {
     evening::selling(super::night(airport, day), PartKind::RebookingDesk)
 }

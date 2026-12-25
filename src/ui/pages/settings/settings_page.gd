@@ -114,6 +114,9 @@ func _fill_sound() -> void:
 	_rows.slider("SETTINGS_MUSIC", data.music_volume, Settings.set_music_volume)
 	_rows.slider("SETTINGS_MACHINE", data.machine_volume, Settings.set_machine_volume)
 	_rows.slider("SETTINGS_SIGNALS", data.signal_volume, Settings.set_signal_volume)
+	_rows.slider(
+		"SETTINGS_ANNOUNCEMENTS", data.announcement_volume, Settings.set_announcement_volume
+	)
 	_rows.slider("SETTINGS_INTERFACE", data.interface_volume, Settings.set_interface_volume)
 	_rows.cycle("SETTINGS_MACHINE_SOUND", MACHINE_SOUNDS, data.machine_sound, _on_machine_sound)
 	_rows.switch("SETTINGS_QUIET_NIGHTS", data.quiet_nights, Settings.set_quiet_nights)

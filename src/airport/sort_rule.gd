@@ -106,6 +106,7 @@ func when_full(is_full: bool) -> SortRule:
 	# Nobody chosen means everybody there.
 	if is_full and is_blank():
 		next.by = NONE
+		next.except = false
 	return next
 
 

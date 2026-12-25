@@ -219,7 +219,7 @@ that offers it, until it was pressed. `Build.text()` is in a corner of the main 
 
 ### Newer parts and settings
 
-What a panel needs for them. `books().parts` names what is for sale tonight and `books().settings` which settings the
+What a panel needs for them; `PartSettings` and `RuleSheet` show them. `books().parts` names what is for sale tonight and `books().settings` which settings the
 player knows; a panel shows a setting only when it is in there. Both come by day (`arrives`), nobody unlocks them, and an
 order that comes too early is refused with `locked`.
 
