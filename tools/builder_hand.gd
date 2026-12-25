@@ -77,7 +77,7 @@ func _fill_gaps(parts: Array) -> void:
 			continue
 		print("drawn again: %s at %s" % [part["kind"], cell])
 		await _look_at_floor(cell)
-		await _place(part)
+		await place(part)
 		_game.tool.put_away()
 		await _set_lead(part)
 		await _set_rule(part)
@@ -89,7 +89,7 @@ func mend(cell: Vector2i) -> bool:
 	await _look_at_floor(cell)
 	_game.view.rig.look_at_cell(Vector2(Floors.flat(cell)), MENDING_DISTANCE, 16.0)
 	await _driver.wait(0.9)
-	await _place(_game.airport.sim.part_at(cell))
+	await place(_game.airport.sim.part_at(cell))
 	await _driver.key(KEY_ESCAPE)
 	await _driver.key(KEY_SPACE)
 	return _game.airport.sim.failing().is_empty()
@@ -127,7 +127,7 @@ func _build_floor(parts: Array) -> void:
 	for kind: String in order:
 		kinds[kind].sort_custom(_turns_before)
 		for part: Dictionary in kinds[kind]:
-			await _place(part)
+			await place(part)
 	# Stations turn to the belts beside them, so carts are the last.
 	for start: Dictionary in carts:
 		var goal: Vector2i = Fields.cell({"cell": Fields.group(start, "config")["partner"]})
@@ -253,7 +253,8 @@ func take_part(kind: String) -> void:
 	await _driver.press(shell.case.drawer.tile_of(kind))
 
 
-func _place(part: Dictionary) -> void:
+## Puts down one part.
+func place(part: Dictionary) -> void:
 	var tool: BuildTool = _game.tool
 	var kind: String = part["kind"]
 	if tool.kind != kind:

@@ -1,6 +1,7 @@
 extends "res://tools/playtest.gd"
 ## Plays whole airports: the solver bot says what to sign, buy and build, and this does it by hand.
 
+const StoryHand := preload("res://tools/story_hand.gd")
 const MOST_DAYS: int = 26
 ## The great contract of the last airport, which ends the game.
 const FINALE: String = "homecoming"
@@ -165,6 +166,7 @@ func _build_and_open(game: Game) -> void:
 	if missing > 0:
 		await _shot("not_as_planned")
 		_fail("%d parts are not as planned" % missing)
+	await StoryHand.new(_driver, game, _shot).lay_on_crosses(hand)
 	await _open_airport(game)
 	if not game.airport.is_day():
 		await _shot("closed")
@@ -258,9 +260,7 @@ func _plan_night(game: Game, wish: String = "") -> void:
 	var advice: Dictionary = SolverBot.night(game.airport.sim, wish)
 	if game.airport.sim.evening().is_empty():
 		var contracts: Array = Fields.list(advice, "contracts")
-		await _choose(
-			"ContractPage", &"contract", null if contracts.is_empty() else contracts[0]
-		)
+		await _choose("ContractPage", &"contract", null if contracts.is_empty() else contracts[0])
 	else:
 		await _sign_letters(game)
 	var unlocks: Array = Fields.list(advice, "unlocks")
@@ -269,6 +269,9 @@ func _plan_night(game: Game, wish: String = "") -> void:
 	for work: String in Fields.list(advice, "works"):
 		await _build_work(game, work)
 	await _build_landmark(game)
+	var story: StoryHand = StoryHand.new(_driver, game, _shot)
+	await story.look_at_shelf()
+	await story.answer_pages()
 
 
 ## By a calendar everybody gets a yes, letter after letter.
