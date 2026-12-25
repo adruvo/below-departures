@@ -100,13 +100,17 @@ func with(option: RuleOption) -> SortRule:
 		else:
 			next.numbers.append(option.number)
 			next.numbers.sort()
-	return next
+	return next.when_full(full)
 
 
 ## The same bags, but only while the way ahead is full, or again always.
 func when_full(is_full: bool) -> SortRule:
 	var next: SortRule = read(to_fields())
 	next.full = is_full
+	# Nobody chosen means everybody there.
+	if is_full and is_blank():
+		next.by = NONE
+		next.except = false
 	return next
 
 

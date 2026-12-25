@@ -104,3 +104,11 @@ func test_a_broken_shelf_reads_as_empty_careers() -> void:
 	assert_dict(SaveProfile.career_in(data, 0)).is_empty()
 	SaveProfile.switch_career(data, 1)
 	assert_int(SaveProfile.slot(data)).is_equal(1)
+
+
+## The menu asks every career whether the Model Room is open. That made new ones out of empty ones.
+func test_a_question_begins_no_career() -> void:
+	var data: Dictionary = SaveMigrations.defaults()
+	assert_bool(RoomBook.new(data).is_open()).is_false()
+	assert_bool(SaveProfile.has_other_career(data)).is_false()
+	assert_dict(data).is_equal(SaveMigrations.defaults())

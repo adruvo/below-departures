@@ -23,6 +23,19 @@ static func for_sale(airport: Airport, cell: Vector2i) -> int:
 	return -1
 
 
+## Names of the gates and halls that a parcel opens.
+static func openings(airport: Airport, parcel: int) -> PackedStringArray:
+	var area: Rect2 = _area_of(airport, parcel).grow(1.0)
+	var names: PackedStringArray = PackedStringArray()
+	for stand: int in airport.stand_count():
+		if area.has_point(Vector2(airport.chute_cell(stand))):
+			names.append(TranslationServer.translate("LAND_GATE").format({"gate": stand + 1}))
+	for hall: int in airport.source_count():
+		if area.has_point(Vector2(airport.source_cell(hall))):
+			names.append(Halls.title(airport, hall))
+	return names
+
+
 ## Rectangles of the lower floor where nothing tall can stand.
 static func low(airport: Airport) -> Array:
 	return _without(airport, "low", airport.sim.raised_ceilings())

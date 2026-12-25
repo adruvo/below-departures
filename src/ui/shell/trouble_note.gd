@@ -18,6 +18,8 @@ var _key: KeyMark
 var _worry: WorryNow
 var _is_short: bool = false
 var _is_aside: bool = false
+## How often somebody went there at night.
+var _visits: int = 0
 
 
 func set_up(port: Port) -> void:
@@ -47,8 +49,24 @@ func set_up(port: Port) -> void:
 
 
 func go_there() -> void:
-	if _worry != null and _worry.has_place():
-		_port.stage.place_wanted.emit(_worry.cell)
+	for worry: WorryNow in _in_order():
+		if worry.has_place():
+			_port.stage.place_wanted.emit(worry.cell)
+			return
+	_port.hand.answered.emit(tr("WORRY_NOWHERE"), false)
+
+
+## The worst first. At night, when there is no slip, the key leads from one to the next.
+func _in_order() -> Array[WorryNow]:
+	var all: Array[WorryNow] = []
+	if _worry != null and _port.read.clock.is_day:
+		all.append(_worry)
+	elif not _port.read.clock.is_day:
+		_visits += 1
+	var list: Array[WorryNow] = _port.read.worries.list
+	for index: int in list.size():
+		all.append(list[(index + maxi(_visits - 1, 0)) % list.size()])
+	return all
 
 
 func set_short(is_short: bool) -> void:

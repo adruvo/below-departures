@@ -42,6 +42,8 @@ var floors: int = 1
 var flight_defs: Array[Dictionary] = []
 var airlines: Dictionary
 
+## Nobody says what is wrong with the machine before the player asks: a repair of the Model Room.
+var is_silent: bool = false
 var _colors: PackedColorArray = PackedColorArray()
 var _faults: Array[Dictionary] = []
 ## Machine and time for which `_faults` was asked.
@@ -247,6 +249,8 @@ func tell_all() -> void:
 
 ## Mistakes in the machine as it stands, see sim::cause::Fault.
 func faults() -> Array[Dictionary]:
+	if is_silent:
+		return []
 	var now: Vector2i = Vector2i(_changes, sim.now() / FAULT_TICKS)
 	if now != _faults_of:
 		_faults_of = now
@@ -280,19 +284,16 @@ func outwards(source: int) -> Vector2:
 	return OUTWARDS[str(place["dir"])]
 
 
+## The way out through a gate.
+func way_out(stand: int) -> Vector2:
+	var place: Dictionary = Fields.list(map, "stands")[stand]
+	return -OUTWARDS[str(place["dir"])]
+
+
 ## True for an opening to the apron, where bags of passengers who change planes come in.
 func is_hatch(source: int) -> bool:
 	var place: Dictionary = Fields.list(map, "sources")[source]
 	return Fields.flag(place, "hatch")
-
-
-## True for an opening that waits for a wing of the terminal: its desks come with the wing.
-func is_wing(source: int) -> bool:
-	return Fields.list(map, "works").any(
-		func(work: Dictionary) -> bool:
-			var gives: Dictionary = Fields.group(work, "gives")
-			return gives["what"] == "wing" and Fields.whole(gives, "source") == source
-	)
 
 
 ## The yard in the open that the hall goes around, without an area where there is none.

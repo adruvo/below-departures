@@ -5,6 +5,7 @@ extends HBoxContainer
 
 const HEIGHT: float = 58.0
 const FLAP: float = 38.0
+const JAM: int = 22
 const SPEED: Vector2 = Vector2(42.0, 42.0)
 
 var _port: Port
@@ -21,6 +22,8 @@ var _open_styles: Dictionary[String, StyleBox] = {}
 var _day_case: PanelContainer
 var _menu: Button
 var _is_short: bool = false
+## Over a board of the Model Room: one try after the other, and no days.
+var _is_for_board: bool = false
 var _minutes: int = -1
 var _shown_day: int = -1
 
@@ -33,7 +36,7 @@ func set_up(port: Port) -> void:
 	var times: HBoxContainer = Ui.row(_day_case, 14)
 	_day = Ui.label(times, "", &"CaseNote", false)
 	_time = FlapText.create(5, FLAP)
-	_time.is_silent = true
+	_time.is_clock = true
 	times.add_child(_time)
 	_build_speeds()
 	_night = _case()
@@ -73,7 +76,7 @@ func advance() -> void:
 		_minutes = -1
 		_day_case.visible = clock.is_day
 		_speeds.visible = clock.is_day
-		_night.visible = not clock.is_day
+		_night.visible = not clock.is_day and not _is_for_board
 		_open.visible = not clock.is_day
 		_day.text = tr("CLOCK_DAY").format({"day": clock.day})
 		_night_text.text = tr("CLOCK_NIGHT").format({"day": clock.day})
@@ -124,6 +127,8 @@ func _build_speeds() -> void:
 		var button: Button = _button(row, "", _choose.bind(level))
 		button.text = "%dx" % Stage.SPEEDS[level]
 		_levels.append(button)
+	# The sign for a jam lies beside the number, never higher than it.
+	_levels[-1].add_theme_constant_override("icon_max_width", JAM)
 	_levels[-1].tooltip_text = "CLOCK_FASTEST"
 	_ahead = _button(row, "ahead", _port.stage.ahead_wanted.emit)
 	_ahead.tooltip_text = "CLOCK_AHEAD"
@@ -165,7 +170,6 @@ func _button(parent: Node, icon: String, action: Callable) -> Button:
 	button.custom_minimum_size = SPEED
 	button.toggle_mode = icon != "menu"
 	button.focus_mode = Control.FOCUS_NONE
-	button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	if not icon.is_empty():
 		button.icon = Ui.icon(icon)
 		button.expand_icon = true
@@ -180,3 +184,11 @@ func _make_room_for(mark: KeyMark) -> void:
 		var style: StyleBox = _open_styles[state].duplicate()
 		style.content_margin_right += needed
 		_open.add_theme_stylebox_override(state, style)
+
+
+## No day and no night: the button lets the board run.
+func speak_of_boards() -> void:
+	_is_for_board = true
+	_open.text = "BOARD_RUN"
+	_day.visible = false
+	_shown_day = -1

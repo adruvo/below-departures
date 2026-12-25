@@ -43,14 +43,7 @@ const CONCOURSE_LAMP: float = 1.7
 const SHADOW_REACH: float = 2.0
 ## The reach changes in steps, or shadows would shimmer all the time while the camera zooms.
 const SHADOW_STEP: float = 20.0
-## The farthest reach, by quality.
-const SHADOW_MOST: PackedFloat32Array = [80.0, 120.0, 160.0]
 const SHADOW_SPLIT: float = 0.5
-## Pixels of the shadow maps: of the sun, and of all lamps together.
-const SUN_SHADOWS: PackedInt32Array = [2048, 4096, 4096]
-const LAMP_SHADOWS: PackedInt32Array = [2048, 4096, 4096]
-## How many of the pixels of the screen the world is drawn with. Text always has all of them.
-const PIXELS: PackedFloat32Array = [0.75, 1.0, 1.0]
 ## From farther away the dark of corners is smaller than the eye can see.
 const FINE_REACH: float = 200.0
 
@@ -83,7 +76,6 @@ var _aurora: AuroraView
 
 func _ready() -> void:
 	_sun = DirectionalLight3D.new()
-	_sun.shadow_enabled = true
 	_sun.shadow_bias = 0.03
 	_sun.shadow_normal_bias = 1.2
 	# The camera looks down from afar: nothing stands in the first splits of four.
@@ -100,7 +92,6 @@ func _ready() -> void:
 	_environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	_environment.tonemap_mode = Environment.TONE_MAPPER_AGX
 	_environment.tonemap_exposure = EXPOSURE
-	_environment.glow_enabled = true
 	_environment.glow_intensity = 0.55
 	_environment.glow_bloom = 0.04
 	_environment.glow_hdr_threshold = 1.1
@@ -116,7 +107,10 @@ func _ready() -> void:
 	world.environment = _environment
 	add_child(world)
 	Events.setting_changed.connect(_on_setting_changed)
-	_apply_quality()
+	_environment.ssao_radius = 0.7
+	_environment.ssao_intensity = 2.6
+	_environment.ssao_light_affect = 0.15
+	_apply_picture()
 
 
 static func _split_tone() -> GradientTexture1D:
@@ -143,6 +137,8 @@ func set_up(airport: Airport, look: AirportLook) -> void:
 		_aurora = AuroraView.new()
 		add_child(_aurora)
 		_aurora.set_up(size.x, look)
+	if look.is_table():
+		return
 	for number: int in airport.stand_count():
 		var stand: Vector2i = airport.chute_cell(number)
 		var spot: SpotLight3D = SpotLight3D.new()
@@ -197,11 +193,11 @@ func light_land(is_own: Callable) -> void:
 
 
 func follow(distance: float) -> void:
-	var quality: SettingsData.Quality = Settings.data.quality
+	var picture: PictureData = Settings.data.picture
 	var reach: float = ceilf(distance * SHADOW_REACH / SHADOW_STEP) * SHADOW_STEP
-	_sun.directional_shadow_max_distance = minf(reach, SHADOW_MOST[quality])
+	_sun.directional_shadow_max_distance = minf(reach, PictureLevels.SUN_REACH[picture.shadows])
 	var is_near: bool = distance < FINE_REACH
-	_environment.ssao_enabled = is_near and quality != SettingsData.Quality.LOW
+	_environment.ssao_enabled = is_near and picture.fine_light
 	_pit.follow(distance)
 
 
@@ -287,26 +283,12 @@ func show_hour(hour: float) -> void:
 
 
 func _on_setting_changed(key: StringName) -> void:
-	if key == &"quality" or key == &"":
-		_apply_quality()
+	if key == &"picture" or key == &"":
+		_apply_picture()
 
 
-func _apply_quality() -> void:
-	var quality: SettingsData.Quality = Settings.data.quality
-	_environment.ssao_radius = 0.7
-	_environment.ssao_intensity = 2.6
-	_environment.ssao_light_affect = 0.15
-	var samples: PackedInt32Array = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X]
-	var screen: Viewport = get_viewport()
-	screen.msaa_3d = samples[quality] as Viewport.MSAA
-	screen.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR
-	screen.scaling_3d_scale = PIXELS[quality]
-	screen.positional_shadow_atlas_size = LAMP_SHADOWS[quality]
-	RenderingServer.directional_shadow_atlas_set_size(SUN_SHADOWS[quality], true)
-	_environment.glow_enabled = quality != SettingsData.Quality.LOW
+func _apply_picture() -> void:
+	var picture: PictureData = Settings.data.picture
+	_sun.shadow_enabled = picture.shadows != PictureData.Shadows.NONE
+	_environment.glow_enabled = picture.fine_light
 	get_tree().set_group(SoftPuff.IN_THE_AIR, &"amount_ratio", SoftPuff.share())
-	screen.screen_space_aa = (
-		Viewport.SCREEN_SPACE_AA_FXAA
-		if quality == SettingsData.Quality.LOW
-		else Viewport.SCREEN_SPACE_AA_DISABLED
-	)

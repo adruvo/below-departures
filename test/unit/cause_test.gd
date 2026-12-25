@@ -112,7 +112,7 @@ func test_a_repair_knows_the_belt_and_the_gate() -> void:
 	var cut: Dictionary = {
 		"cause": "gate_cut", "cell": [16, 0], "flights": [1], "halls": [1], "gate": 1, "other": 2
 	}
-	assert_str(CauseText.repair(_airport, cut)).contains("pick gate 3")
+	assert_str(CauseText.repair(_airport, cut)).contains("pick gate\u00a03")
 
 
 func test_many_flights_are_counted() -> void:
@@ -156,7 +156,7 @@ func test_a_mark_goes_when_its_mistake_is_mended() -> void:
 
 func test_halls_and_hatches_have_numbers_of_their_own() -> void:
 	var dune: Airport = Airport.open("dune_gate", 1)
-	assert_str(Halls.title(dune, 1)).is_equal("Hall 2")
+	assert_str(Halls.title(dune, 1)).is_equal("Hall\u00a02")
 	assert_str(Halls.title(dune, 3)).is_equal("Hatch 1")
 	assert_str(Halls.short(dune, 4)).is_equal("H2")
 
@@ -167,3 +167,17 @@ func _says(parent: Node, text: String) -> bool:
 		if label.text == text:
 			return true
 	return false
+
+
+func test_a_note_names_a_flight_once_and_keeps_a_gate_together() -> void:
+	var why: Dictionary = {
+		"cause": "turned_away", "cell": [4, 4], "flights": [0], "halls": [0], "gate": 0
+	}
+	var code: String = CauseText.flights(_airport, why)
+	var title: String = CauseText.title(_airport, why)
+	assert_str(title).starts_with(code).contains("gate\u00a01")
+	assert_str(CauseText.touched(_airport, why)).is_empty()
+	why["cause"] = "dead_end"
+	assert_str(CauseText.touched(_airport, why)).contains(code)
+	why["flights"] = []
+	assert_str(CauseText.touched(_airport, why)).is_empty()

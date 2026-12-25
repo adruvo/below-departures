@@ -130,6 +130,16 @@ impl SimWorld {
         .collect()
     }
 
+    /// The fields that parts would cover, two numbers for each.
+    #[func]
+    fn cells_of(&self, parts: Array<Variant>) -> PackedInt32Array {
+        let Ok(specs) = from_variant::<Vec<PartSpec>>(&parts.to_variant()) else {
+            return PackedInt32Array::new();
+        };
+        let cells = specs.iter().flat_map(PartSpec::cells);
+        cells.flat_map(|cell| [i32::from(cell.x), i32::from(cell.y)]).collect()
+    }
+
     /// A machine under the pointer. Its side turns to a belt that waits there, unless the player
     /// chose the side.
     #[func]

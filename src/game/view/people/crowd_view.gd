@@ -159,7 +159,7 @@ func _open_hall(
 	var opening: Vector2 = Vector2(Floors.flat(_airport.source_cell(source))) + Vector2(0.5, 0.5)
 	# The edge of the pit, wherever on it this hall lies.
 	var edge: Vector2 = opening + out * 0.5
-	if not _airport.is_hatch(source) and not _airport.is_wing(source):
+	if not _airport.is_hatch(source) and not Halls.is_wing(_airport, source):
 		var behind: Vector2 = edge + out * STAIRS_AWAY - out.orthogonal() * BETWEEN
 		var frame: Vector3 = Vector3(behind.x, _level_at(behind + out), behind.y)
 		stairs.append(Prop.turned(frame, rad_to_deg(-out.angle())))
@@ -173,7 +173,7 @@ func _open_hall(
 		line.level = _level_at(line.desk)
 		line.door = line.desk + out * (_door_away(out) - DESK_AWAY)
 		line.way_out = _way_out(line, side)
-		line.is_open = not _airport.is_hatch(source) and not _airport.is_wing(source)
+		line.is_open = not _airport.is_hatch(source) and not Halls.is_wing(_airport, source)
 		line.is_open = line.is_open and not _is_taken(line.desk)
 		lines.append(line)
 		if not line.is_open:

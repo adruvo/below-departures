@@ -89,6 +89,39 @@ func fault_of(cell: Vector2i) -> WorryNow:
 	return worry
 
 
+## Whether the player has a newer setting already, see `sim::arrival`.
+func knows(setting: StringName) -> bool:
+	return Fields.list(_airport.sim.books(), "settings").has(String(setting))
+
+
+func gate_count() -> int:
+	return _airport.stand_count()
+
+
+func hour_text(second: int) -> String:
+	return _airport.clock_text(second)
+
+
+## The last hour a bar can wait for.
+func last_hour() -> int:
+	var length: int = Fields.whole(_airport.map, "day_seconds")
+	return length - length % HoldNow.HOUR_STEP
+
+
+func sentence_of(hold: HoldNow) -> String:
+	return hold.sentence(_airport)
+
+
+## What a bar waits for first when the player picks bags, an hour or a gate.
+func hold_begins_with(by: StringName) -> int:
+	match by:
+		HoldNow.BAGS:
+			return HoldNow.COUNTS[1]
+		HoldNow.HOUR:
+			return snappedi(int(last_hour() * 0.5), HoldNow.HOUR_STEP)
+	return 0
+
+
 ## The questions that make sense here. On the first airport one is enough; from the second one on
 ## a gate in a rule saves the clicks for every new flight.
 func questions() -> Array[StringName]:
@@ -122,7 +155,7 @@ func options(by: StringName) -> Array[RuleOption]:
 					found.append(_named(by, status, RuleText.STATUS_KEYS[status]))
 		# The ribbon is a look like the others, and only there while such a bag flies.
 		SortRule.KIND, SortRule.MARKED:
-			for kind: String in _kinds():
+			for kind: String in kinds():
 				found.append(_named(SortRule.KIND, kind, RuleText.KIND_KEYS[kind]))
 			if by == SortRule.MARKED or not Incidents.effects(_airport, "bring").is_empty():
 				found.append(_numbered(SortRule.MARKED, 0, "RULE_MARKED"))
@@ -172,7 +205,8 @@ static func _seconds_text(seconds: int) -> String:
 	return String(TranslationServer.translate(key)).format({"seconds": seconds})
 
 
-func _kinds() -> PackedStringArray:
+## The bags of tonight's flights.
+func kinds() -> PackedStringArray:
 	var kinds: PackedStringArray = PackedStringArray()
 	for flight: FlightNow in _board.flights:
 		for kind: String in Fields.group(_airport.flight_defs[flight.index], "mix"):

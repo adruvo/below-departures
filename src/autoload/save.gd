@@ -66,6 +66,12 @@ func texts_of(world: String) -> PackedStringArray:
 	return store.worlds.texts(world)
 
 
+## The day of an airport begins once more. False when nothing is known of its morning.
+func back_to_morning(world: String) -> bool:
+	finish()
+	return store.worlds.back_to_morning(world)
+
+
 func put_world_aside(world: String) -> void:
 	finish()
 	store.worlds.put_aside(world)

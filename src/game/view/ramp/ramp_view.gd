@@ -50,6 +50,11 @@ var _rides: LoaderRides = LoaderRides.new()
 var _life: StandLife = StandLife.new()
 
 
+func _init() -> void:
+	for part: Node3D in [_stands, _vehicles, _people, _rides, _life]:
+		add_child(part)
+
+
 func set_up(stage: ViewStage) -> void:
 	_airport = stage.airport
 	var last: float = 0.0
@@ -58,8 +63,6 @@ func set_up(stage: ViewStage) -> void:
 		last = maxf(last, _columns[-1])
 	_open.resize(_airport.stand_count())
 	_busy.resize(_airport.stand_count())
-	for part: Node3D in [_stands, _vehicles, _people, _rides, _life]:
-		add_child(part)
 	_is_snowy = stage.look.number("cover", "land", 0.0) > 0.0
 	_stands.set_up(_airport)
 	_life.set_up(stage)

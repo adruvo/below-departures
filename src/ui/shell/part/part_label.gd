@@ -16,6 +16,9 @@ const LOOK_SECONDS: float = 0.5
 ## Null while it is closed.
 var part: PartNow
 var sheet: RuleSheet
+var settings: PartSettings
+## The next press in the hall says which field a bar is tied to.
+var is_picking: bool = false
 
 var room: float = 800.0:
 	set(value):
@@ -27,6 +30,7 @@ var _port: Port
 var _tabs: QuestionTabs
 var _numbers: Label
 var _fault: VBoxContainer
+var _explanation: Label
 var _flip: Button
 var _done: Button
 var _is_short: bool = false
@@ -47,6 +51,7 @@ func show_part(cell: Vector2i, is_by_key: bool = false) -> void:
 	var was_open: bool = visible
 	part = _port.read.parts.at(cell) if cell != Floors.NOWHERE else null
 	_is_by_key = is_by_key
+	is_picking = false
 	sheet = null
 	_tabs = null
 	_flip = null
@@ -81,18 +86,6 @@ func done_button() -> Button:
 	return _done
 
 
-## The button that lets bags go so many seconds early, or the side that goes first, by its text.
-func button_with(text: String) -> Button:
-	for button: Button in find_children("*", "Button", true, false):
-		if button.text == text:
-			return button
-	return null
-
-
-func lead_button(seconds: int) -> Button:
-	return button_with(_lead_text(seconds))
-
-
 func fault_text() -> String:
 	var words: Array[Node] = _fault.find_children("*", "Label", true, false)
 	return (words[0] as Label).text if not words.is_empty() else ""
@@ -121,7 +114,10 @@ func _shortcut_input(event: InputEvent) -> void:
 	if part == null or not is_visible_in_tree() or UiOverlay.covers(self):
 		return
 	if event.is_action_pressed(&"ui_cancel"):
-		close()
+		if is_picking:
+			_reload()
+		else:
+			close()
 	elif _tabs != null and event is InputEventJoypadButton and _step_of(event) != 0:
 		_tabs.step(_step_of(event))
 	elif event.is_action_pressed(&"rotate_part") and _flip != null and _port.hand.is_empty():
@@ -164,6 +160,8 @@ func _build() -> void:
 	tab_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(tab_row)
 	var paper: PanelContainer = Ui.panel(self, &"PaperPanel")
+	# Long lines know their height a moment later, and worries come and go.
+	paper.minimum_size_changed.connect(_fit, CONNECT_DEFERRED)
 	var page: VBoxContainer = Ui.column(paper, 8 if _is_short else Tokens.GAP)
 	page.custom_minimum_size.x = _width()
 	_build_head(page)
@@ -178,21 +176,14 @@ func _build() -> void:
 		tab_row.add_child(_tabs)
 		page.add_child(sheet)
 	else:
-		Ui.paragraph(page, part.explanation, &"PaperBody", _width())
-	if not part.sides.is_empty():
-		Ui.label(page, part.sides_title, &"PaperLead")
-		var row: HFlowContainer = Ui.flow(page, 10)
-		for side: String in part.sides:
-			_choice(row, part.sides[side], side == part.first, _on_side.bind(side))
-	if part.lead >= 0:
-		Ui.label(page, "LEAD_TITLE", &"PaperLead")
-		Ui.paragraph(page, "LEAD_TEXT", &"PaperNote", _width())
-		var row: HFlowContainer = Ui.flow(page, 10)
-		for seconds: int in Lead.SECONDS:
-			var button: Button = _choice(
-				row, _lead_text(seconds), seconds == part.lead, _on_lead.bind(seconds)
-			)
-			button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		_explanation = Ui.paragraph(page, part.explanation, &"PaperBody", _width())
+	settings = PartSettings.create(_port, part, _width(), _is_short)
+	if sheet == null:
+		_explanation.visible = not (_is_short and settings.is_needed())
+	settings.changed.connect(_reload)
+	settings.rewrapped.connect(_fit, CONNECT_DEFERRED)
+	settings.field_wanted.connect(_begin_to_pick)
+	page.add_child(settings)
 	_build_foot(page)
 	_show_fault()
 
@@ -236,13 +227,6 @@ func _with_key(button: Button, action: StringName) -> Button:
 	return button
 
 
-func _choice(row: Control, text: String, is_chosen: bool, action: Callable) -> Button:
-	var button: Button = Ui.button(row, text, &"PlainButton", action)
-	button.toggle_mode = true
-	button.set_pressed_no_signal(is_chosen)
-	return button
-
-
 func _show_numbers(lines: PackedStringArray) -> void:
 	var text: String = "\n".join(lines)
 	if text != _numbers.text:
@@ -274,6 +258,8 @@ func _fit() -> void:
 		return
 	if sheet != null:
 		sheet.fit(room - get_combined_minimum_size().y + sheet.answers_height())
+	else:
+		settings.fit(room - get_combined_minimum_size().y + settings.height())
 	reset_size()
 	resized_itself.emit()
 
@@ -298,18 +284,6 @@ func _on_rule(rule: SortRule) -> void:
 		Audio.play(&"rule")
 
 
-func _on_side(side: String) -> void:
-	_port.orders.set_first(part.cell, side)
-	Audio.play(&"rule")
-	_reload()
-
-
-func _on_lead(seconds: int) -> void:
-	_port.orders.set_lead(part.cell, seconds)
-	Audio.play(&"rule")
-	_reload()
-
-
 func _on_flip() -> void:
 	if _port.orders.flip(part.cell).is_empty():
 		Audio.play(&"place")
@@ -322,9 +296,37 @@ func _on_remove() -> void:
 		close()
 
 
-## Built anew after the click that asked for it is over.
+## The hand leaves the paper and points into the hall.
+func _begin_to_pick() -> void:
+	is_picking = true
+	get_viewport().gui_release_focus()
+	settings.ask_for_field.call_deferred()
+
+
+## Whether a press on a field was the answer to the question of a bar.
+func take_field(cell: Vector2i) -> bool:
+	if not is_picking or part == null:
+		return false
+	is_picking = false
+	var refusal: StringName = _port.orders.set_hold(part.cell, HoldNow.tied_to(cell))
+	Audio.play(&"rule" if refusal.is_empty() else &"ui_error")
+	_reload()
+	return true
+
+
+## Built anew after the click that asked for it is over. The focus goes back to the same button.
 func _reload() -> void:
-	show_part.call_deferred(part.cell, _is_by_key)
+	var holder: Control = get_viewport().gui_get_focus_owner()
+	var held: String = holder.name if holder != null and is_ancestor_of(holder) else ""
+	_show_again.call_deferred(held)
+
+
+func _show_again(held: String) -> void:
+	if part == null:
+		return
+	show_part(part.cell, _is_by_key)
+	if not held.is_empty() and find_child(held, true, false) != null:
+		UiOverlay.focus(find_child(held, true, false) as Control)
 
 
 ## Undo may have taken the part away or given it another rule, and what was wrong may be mended.
@@ -340,7 +342,3 @@ func _on_changed(what: StringName) -> void:
 		sheet.show_as(now.rule)
 	_show_fault()
 	_fit()
-
-
-static func _lead_text(seconds: int) -> String:
-	return "%d s" % seconds

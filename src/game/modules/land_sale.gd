@@ -7,6 +7,9 @@ static func ask(parcel: int, airport: Airport, desk: PageDesk, on_bought: Callab
 	var definition: Dictionary = Fields.list(airport.map, "parcels")[parcel]
 	var cost: Dictionary = {"cost": Amounts.money(Fields.whole(definition, "cost"))}
 	var text: String = TranslationServer.translate("LAND_TEXT").format(cost)
+	var gains: PackedStringArray = Land.openings(airport, parcel)
+	if not gains.is_empty():
+		text += "\n" + _tr("LAND_GAINS").format({"places": ", ".join(gains)})
 	var dialog: ConfirmDialog = ConfirmDialog.create("LAND_TITLE", text, "LAND_BUY")
 	desk.open(dialog)
 	dialog.finished.connect(
@@ -14,6 +17,10 @@ static func ask(parcel: int, airport: Airport, desk: PageDesk, on_bought: Callab
 			if is_sure and _buy(airport, parcel):
 				on_bought.call()
 	)
+
+
+static func _tr(key: String) -> String:
+	return TranslationServer.translate(key)
 
 
 static func _buy(airport: Airport, parcel: int) -> bool:

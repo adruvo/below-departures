@@ -28,7 +28,7 @@ SPEEDS = {"belt": 1, "fast_belt": 2, "express_belt": 3}
 def straight(kind, speed):
     m = Model(f"{kind}_straight")
     path = line((-0.5, 0, 0), (0.5, 0, 0))
-    bed(m, path, 0)
+    bed(m, path, 0, speed=speed)
     rail(m, path, 1, speed)
     rail(m, path, -1, speed)
     m.box((0, 0, 0.33), (0.98, 0.6, 0.12), DARK, "paint", 0.01)
@@ -41,7 +41,7 @@ def curve(kind, speed):
     m = Model(f"{kind}_left")
     corner = (0.5, 0.5)
     path = arc(corner, 0.5, 180, 270, 8)
-    bed(m, path, 1)
+    bed(m, path, 1, speed=speed)
     rail(m, path, -1, speed)
     inner = arc(corner, 0.5, 180, 270, 5)
     rail(m, inner, 1, speed)
@@ -55,12 +55,12 @@ def curve(kind, speed):
 def merge(kind, speed, sides):
     """Bits: 1 back, 2 left, 4 right. A plate of rollers in the middle joins the belts."""
     m = Model(f"{kind}_merge{sides}")
-    bed(m, line((0.2, 0, 0), (0.5, 0, 0)), 3)
+    bed(m, line((0.2, 0, 0), (0.5, 0, 0)), 3, speed=speed)
     ways = ((1, 0, (-0.5, 0), (-0.2, 0)), (2, 1, (0, 0.5), (0, 0.2)), (4, 2, (0, -0.5), (0, -0.2)))
     for bit, lane, start, end in ways:
         path = line((*start, 0), (*end, 0))
         if sides & bit:
-            bed(m, path, lane)
+            bed(m, path, lane, speed=speed)
         else:
             x, y = start
             wall = line((-0.5, 0.37 if y > 0 else -0.37, 0), (0.5, 0.37 if y > 0 else -0.37, 0))

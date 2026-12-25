@@ -428,7 +428,7 @@ fields they take, time of the last bag. Nobody is first in all three, and each h
 - Four drawers, 25 boards. A drawer opens when four boards of the one before are solved (three before the last) and a career has come to the airport
   whose parts it uses. Any board may be left.
 - The best solution in each number is kept, so nobody has to destroy a cheap one for a quick one. It is a code of a few words.
-- Repair boards bring a machine that is wrong and say nothing about it. Whoever asks gets an honest answer, and the board a question mark.
+- Repair boards bring a machine that is wrong and say nothing about it. Whoever asks gets an honest answer, and the slip of the board says so.
 - Five boards carry a wish as well: nobody waits longer than two seconds, two flights never share a belt. Whoever misses it has not solved the board.
 - Every board turns on one thought, for example: change the gates and not the belts; one belt is a rack; stand where it is warm; let the last
   one ride. What comes to mind first fails, and a test proves that ([testing.md](testing.md#the-model-room)).

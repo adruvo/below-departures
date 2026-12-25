@@ -4,19 +4,10 @@ extends BoardPage
 ## the file is written when the page closes.
 
 const WIDTH: float = 1240.0
-const SHEET_HEIGHT: float = 560.0
-const LEAST_HEIGHT: float = 240.0
-## Head, tabs, foot and board.
-const AROUND: float = 360.0
+const SHEET_HEIGHT: float = 596.0
 const UI_SCALES: Array[float] = [0.8, 0.9, 1.0, 1.1, 1.25, 1.5]
 const LANGUAGE_CODES: PackedStringArray = ["", "en", "sk"]
 const LANGUAGE_NAMES: PackedStringArray = ["SETTINGS_LANGUAGE_SYSTEM", "English", "Slovenčina"]
-const WINDOW_MODES: PackedStringArray = [
-	"SETTINGS_WINDOW_WINDOWED", "SETTINGS_WINDOW_BORDERLESS", "SETTINGS_WINDOW_FULLSCREEN"
-]
-const QUALITIES: PackedStringArray = [
-	"SETTINGS_QUALITY_LOW", "SETTINGS_QUALITY_MEDIUM", "SETTINGS_QUALITY_HIGH"
-]
 const MACHINE_SOUNDS: PackedStringArray = ["SETTINGS_MACHINE_TONES", "SETTINGS_MACHINE_WORKSHOP"]
 const TABS: Array[StringName] = [&"sound", &"picture", &"game", &"controls"]
 
@@ -32,6 +23,7 @@ static func create(report: Callable = HandIn.report) -> SettingsPage:
 	var page: SettingsPage = SettingsPage.new()
 	page.name = "SettingsPage"
 	page.width = WIDTH
+	page.sheet = SHEET_HEIGHT
 	page._report = report
 	page.process_mode = Node.PROCESS_MODE_ALWAYS
 	return page
@@ -52,16 +44,17 @@ func show_tab(id: StringName) -> void:
 	Ui.clear(body)
 	_keys = null
 	_scroll.scroll_vertical = 0
-	_rows = SettingsRows.new()
-	body.add_child(_rows)
+	if id == &"picture":
+		_fill_picture()
+	else:
+		_rows = SettingsRows.new()
+		body.add_child(_rows)
 	match id:
 		&"sound":
 			_fill_sound()
-		&"picture":
-			_fill_picture()
 		&"game":
 			_fill_game()
-		_:
+		&"controls":
 			_fill_controls()
 	first = _rows.first
 	if is_shown:
@@ -74,7 +67,7 @@ func finish() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	var way: int = _way_of(event)
+	var way: int = way_of(event)
 	if way == 0:
 		super(event)
 		return
@@ -84,7 +77,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 ## The shoulder buttons and the page keys turn the sheets.
-static func _way_of(event: InputEvent) -> int:
+static func way_of(event: InputEvent) -> int:
 	if event.is_action_pressed(&"ui_page_down"):
 		return 1
 	if event.is_action_pressed(&"ui_page_up"):
@@ -115,19 +108,15 @@ func _build() -> void:
 	show_tab(_open)
 
 
-## All sheets are as high, so that nothing jumps when they turn, but no higher than there is room.
-func _fit() -> void:
-	if body != null:
-		body.custom_minimum_size.y = clampf(size.y - AROUND, LEAST_HEIGHT, SHEET_HEIGHT)
-	super()
-
-
 func _fill_sound() -> void:
 	var data: SettingsData = Settings.data
 	_rows.slider("SETTINGS_MASTER", data.master_volume, Settings.set_master_volume)
 	_rows.slider("SETTINGS_MUSIC", data.music_volume, Settings.set_music_volume)
 	_rows.slider("SETTINGS_MACHINE", data.machine_volume, Settings.set_machine_volume)
 	_rows.slider("SETTINGS_SIGNALS", data.signal_volume, Settings.set_signal_volume)
+	_rows.slider(
+		"SETTINGS_ANNOUNCEMENTS", data.announcement_volume, Settings.set_announcement_volume
+	)
 	_rows.slider("SETTINGS_INTERFACE", data.interface_volume, Settings.set_interface_volume)
 	_rows.cycle("SETTINGS_MACHINE_SOUND", MACHINE_SOUNDS, data.machine_sound, _on_machine_sound)
 	_rows.switch("SETTINGS_QUIET_NIGHTS", data.quiet_nights, Settings.set_quiet_nights)
@@ -136,10 +125,9 @@ func _fill_sound() -> void:
 
 
 func _fill_picture() -> void:
-	var data: SettingsData = Settings.data
-	_rows.cycle("SETTINGS_WINDOW_MODE", WINDOW_MODES, data.window_mode, _on_window_mode)
-	_rows.cycle("SETTINGS_QUALITY", QUALITIES, data.quality, _on_quality)
-	_rows.switch("SETTINGS_VSYNC", data.vsync, Settings.set_vsync)
+	var sheet: PictureSheet = PictureSheet.new()
+	body.add_child(sheet)
+	_rows = sheet.rows
 
 
 func _fill_game() -> void:
@@ -162,24 +150,31 @@ func _fill_game() -> void:
 	_rows.switch("SETTINGS_REDUCED_MOTION", data.reduced_motion, Settings.set_reduced_motion)
 	_rows.switch("SETTINGS_RULE_PAUSE", data.rule_pause, Settings.set_rule_pause)
 	_rows.switch("SETTINGS_CLICK_TO_DRAG", data.click_to_drag, Settings.set_click_to_drag)
+	_rows.switch("SETTINGS_PAUSE_AWAY", data.play.pause_away, _set_play.bind(&"pause_away"))
 
 
 func _fill_controls() -> void:
+	var play: PlayData = Settings.data.play
+	_rows.slider(
+		"SETTINGS_CAMERA_SPEED",
+		play.camera_speed,
+		_set_play.bind(&"camera_speed"),
+		PlayData.SLOWEST,
+		PlayData.FASTEST
+	)
+	_rows.switch("SETTINGS_EDGE_SCROLL", play.edge_scroll, _set_play.bind(&"edge_scroll"))
+	_rows.switch("SETTINGS_VIBRATION", play.vibration, _set_play.bind(&"vibration"))
 	_rows.switch("SETTINGS_PART_KEYS", Settings.data.part_keys, Settings.set_part_keys)
 	_keys = KeyTable.new()
 	body.add_child(_keys)
 
 
-func _on_window_mode(index: int) -> void:
-	Settings.set_window_mode(index as SettingsData.WindowMode)
+func _set_play(value: Variant, key: StringName) -> void:
+	Settings.set_play(func(play: PlayData) -> void: play.set(key, value))
 
 
 func _on_machine_sound(index: int) -> void:
 	Settings.set_machine_sound(index as SettingsData.MachineSound)
-
-
-func _on_quality(index: int) -> void:
-	Settings.set_quality(index as SettingsData.Quality)
 
 
 func _on_ui_scale(index: int) -> void:

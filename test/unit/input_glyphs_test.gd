@@ -46,6 +46,7 @@ func test_noise_does_not_switch_device() -> void:
 
 
 func test_event_text() -> void:
+	Settings.set_language("en")
 	assert_str(InputGlyphs.event_text(_key(KEY_SPACE))).is_equal("Space")
 	assert_str(InputGlyphs.event_text(_key(KEY_W))).is_equal("W")
 	assert_str(InputGlyphs.event_text(_button(JOY_BUTTON_A))).is_equal("A")
@@ -76,6 +77,9 @@ func test_action_text_by_device() -> void:
 
 func test_every_gameplay_action_has_keyboard_and_gamepad_binding() -> void:
 	for action: StringName in Settings.REMAPPABLE_ACTIONS:
+		if String(action).begins_with("part_"):
+			# The player gives these their keys, see ToolCase.later_parts.
+			continue
 		assert_str(InputGlyphs.action_text(action, InputGlyphs.Device.KEYBOARD)).is_not_empty()
 		if not IN_WHEEL.has(action) and action != WITH_BUILD:
 			assert_str(InputGlyphs.action_text(action, InputGlyphs.Device.GAMEPAD)).is_not_empty()
@@ -130,3 +134,20 @@ func test_hints_follow_the_pad() -> void:
 	var none: KeyMark = auto_free(KeyMark.create(&"no_such_action", false))
 	add_child(none)
 	assert_bool(none.visible).is_false()
+
+
+func test_long_names_of_keys_are_in_the_language_of_the_player() -> void:
+	Settings.set_language("sk")
+	assert_str(InputGlyphs.event_text(_key(KEY_SPACE))).is_equal("Medzerník")
+	assert_str(InputGlyphs.event_text(_key(KEY_W))).is_equal("W")
+	Settings.set_language("en")
+	assert_str(InputGlyphs.event_text(_key(KEY_SPACE))).is_equal("Space")
+
+
+func test_thousands_are_parted_the_way_of_the_language() -> void:
+	Settings.set_language("en")
+	assert_str(Amounts.money(1046)).is_equal("$1,046")
+	assert_str(Amounts.number(999)).is_equal("999")
+	Settings.set_language("sk")
+	assert_str(Amounts.number(1234567)).is_equal("1\u00a0234\u00a0567")
+	Settings.set_language("en")

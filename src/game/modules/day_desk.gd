@@ -13,14 +13,19 @@ func join(new_game: Game) -> void:
 func begin() -> void:
 	if game.guide.is_leading():
 		open_day()
+	elif game.airport.is_day():
+		# Whoever comes back in the middle of a day looks around first.
+		game.view.pace.paused = true
 
 
 ## Opens the airport, after a question when bags of tomorrow cannot get to their gates.
 func open_day() -> void:
 	if game.airport.is_day():
 		return
+	game.night.prepare_day()
 	var worries: Array[Dictionary] = _opening.worries(game.airport)
-	if worries.is_empty() or game.guide.is_leading():
+	# To try is what a board is for.
+	if worries.is_empty() or game.guide.is_leading() or Session.is_board():
 		begin_day()
 		return
 	var dialog: ConfirmDialog = OpeningCheck.dialog(game.airport, worries)

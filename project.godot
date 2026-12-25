@@ -55,6 +55,7 @@ window/size/window_width_override=1600
 window/size/window_height_override=900
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+mouse_cursor/tooltip_position_offset=Vector2(10, 36)
 
 [gui]
 
@@ -171,6 +172,22 @@ show_late={
 open_label={
 "deadzone": 0.4,
 "events": [Object(InputEventKey,"physical_keycode":4194309), Object(InputEventKey,"physical_keycode":4194310)]
+}
+part_21={
+"deadzone": 0.5,
+"events": []
+}
+part_22={
+"deadzone": 0.5,
+"events": []
+}
+part_23={
+"deadzone": 0.5,
+"events": []
+}
+part_24={
+"deadzone": 0.5,
+"events": []
 }
 show_works={
 "deadzone": 0.4,

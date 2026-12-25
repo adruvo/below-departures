@@ -22,7 +22,7 @@ var guide: GuideDesk = GuideDesk.new()
 var keeper: SaveKeeper = SaveKeeper.new()
 var pages: PageOpener = PageOpener.new()
 var day: DayDesk = DayDesk.new()
-var night: NightDesk = NightDesk.new()
+var night: NightDesk = TableDesk.new() if Session.is_board() else NightDesk.new()
 var builder: BuildDesk = BuildDesk.new()
 
 ## On its way to another scene: nothing may move or be written any more.
@@ -40,6 +40,8 @@ var _modules: Array[GameModule] = [
 	KeyDesk.new(),
 	ThinkPause.new(),
 	Listeners.new(),
+	AwayPause.new(),
+	PadRumble.new(),
 ]
 
 @onready var layer: CanvasLayer = $Layer
@@ -69,7 +71,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	view.signs.panels = ui().covered()
+	view.signs.panels = ui().covered() + view.halls.boxes()
 	view.advance(delta)
 	for module: GameModule in _modules:
 		module.advance(delta)

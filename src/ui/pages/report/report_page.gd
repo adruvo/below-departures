@@ -223,6 +223,13 @@ func _build_tip() -> void:
 	_pin = PlacePin.create(_port.stage)
 	add_child(_pin)
 	move_child(_pin, 0)
+	_add_note()
+
+
+## Beside the clipboard, or on it where there is no room.
+func _add_note() -> void:
+	if _note != null:
+		_note.free()
 	var part: PartForSale = _port.read.shop.part_of(report.tip_part)
 	var is_beside: bool = _is_beside()
 	_note = TipNote.create(report, part.price if part != null else -1, is_beside)
@@ -244,7 +251,11 @@ func _is_beside() -> bool:
 
 func _fit() -> void:
 	super()
-	if _note == null or _note.get_parent() != self:
+	if _note == null:
+		return
+	if _is_beside() != (_note.get_parent() == self):
+		_add_note()
+	if _note.get_parent() != self:
 		return
 	_note.reset_size()
 	var free: float = board.position.x + board.size.x

@@ -14,6 +14,15 @@ static func short(airport: Airport, source: int) -> String:
 	return ("H%d" if airport.is_hatch(source) else "%d") % _number(airport, source)
 
 
+## True for an opening that waits for a wing of the terminal: its desks come with the wing.
+static func is_wing(airport: Airport, source: int) -> bool:
+	return Fields.list(airport.map, "works").any(
+		func(work: Dictionary) -> bool:
+			var gives: Dictionary = Fields.group(work, "gives")
+			return gives["what"] == "wing" and Fields.whole(gives, "source") == source
+	)
+
+
 ## Everywhere the bags of a flight come down: "Hall 3 + Hatch 2", or "3+H2" in short.
 static func of_flight(airport: Airport, flight: int, is_short: bool = false) -> String:
 	var definition: Dictionary = airport.flight_defs[flight]

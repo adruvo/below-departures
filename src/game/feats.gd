@@ -49,7 +49,7 @@ func set_up(airport: Airport) -> void:
 	_airport = airport
 	_lost_before = _lost(_report())
 	airport.happened.connect(_on_event)
-	if Session.kind == Session.Kind.GUEST:
+	if Session.kind == Session.Kind.GUEST or Session.is_board():
 		_give(Achievement.VISIT)
 
 

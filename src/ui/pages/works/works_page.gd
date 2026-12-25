@@ -10,7 +10,6 @@ signal look_wanted(work: String)
 
 const WIDTH: float = 1700.0
 const LIST_WIDTH: float = 440.0
-const SHORT_LIST: float = 380.0
 const TIGHT: float = 1600.0
 const WHY_WIDTH: float = 230.0
 const SHORT_WHY: float = 110.0
@@ -24,7 +23,7 @@ var _money: Label
 var _says: Label
 var _colors: HFlowContainer
 var _cards: HBoxContainer
-var _list: VBoxContainer
+var _list: GridContainer
 var _build_it: Button
 ## Why it cannot be built now.
 var _why: Label
@@ -87,8 +86,14 @@ func _build_frame() -> void:
 	_says.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_cards = Ui.row(body, 18)
 	Ui.button(foot, "COMMON_BACK", &"PlainButton", finish)
-	_colors = Ui.flow(foot, 10)
+	# On a small sheet the colours scroll with the rest, so that the cards keep the room.
+	var shelf: BoxContainer = foot
+	if _is_tight():
+		shelf = body
+	_colors = Ui.flow(shelf, 10)
 	_colors.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if _is_tight():
+		_push()
 	_see = Ui.button(foot, "WORKS_SEE", &"PlainButton", _look_at_it)
 	_why = Ui.paragraph(foot, "", &"PaperNote", SHORT_WHY if _is_tight() else WHY_WIDTH)
 	_why.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -126,6 +131,8 @@ func _filling() -> Array[Callable]:
 
 func _empty(rivals: Array[WorkNow]) -> void:
 	chosen = null
+	if _list != null:
+		_list.free()
 	_list = null
 	_buttons.clear()
 	Ui.clear(_cards)
@@ -142,9 +149,25 @@ func _add_rival(work: WorkNow) -> void:
 
 func _add_line(work: WorkNow) -> void:
 	if _list == null:
-		_list = Ui.column(_cards, 10)
-		_list.custom_minimum_size.x = SHORT_LIST if _is_tight() else LIST_WIDTH
-	_add(_list, WorkCard.line(work), work)
+		_list = _new_list()
+	var line: WorkCard = WorkCard.line(work)
+	line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_add(_list, line, work)
+
+
+## Beside the big cards, or below them in two columns where the sheet is small.
+func _new_list() -> GridContainer:
+	var list: GridContainer = GridContainer.new()
+	list.add_theme_constant_override("h_separation", 10)
+	list.add_theme_constant_override("v_separation", 10)
+	if _is_tight():
+		list.columns = 2
+		body.add_child(list)
+		body.move_child(list, _cards.get_index() + 1)
+	else:
+		list.custom_minimum_size.x = LIST_WIDTH
+		_cards.add_child(list)
+	return list
 
 
 func _add_colors() -> void:
@@ -226,7 +249,7 @@ func _show_way_on() -> void:
 	_why.visible = _build_it.disabled
 	_why.text = Orders.words(refusal)
 	if refusal == &"too_expensive":
-		var money: String = Amounts.money(chosen.short_of).replace(" ", "\u00a0")
+		var money: String = Amounts.money(chosen.short_of)
 		_why.text = tr("WORKS_SHORT").format({"money": money})
 	var words: String = "WORKS_BUILD_FOR" if chosen.livery < 0 else "WORKS_PAINT_FOR"
 	_build_it.text = tr(words).format({"cost": Amounts.money(chosen.cost)})

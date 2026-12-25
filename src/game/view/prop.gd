@@ -97,6 +97,14 @@ static func text(
 	return label
 
 
+## Letters of this height, or as large as they fit into `most`.
+static func fit(label: Label3D, height: float, most: float) -> void:
+	var width: float = (
+		label.font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, label.font_size).x
+	)
+	label.pixel_size = minf(height / label.font_size, most / maxf(width, 1.0))
+
+
 ## Words from the table of texts. They change with the language.
 static func words(parent: Node3D, key: String, at: Vector3, height: float, color: Color) -> Label3D:
 	var label: Label3D = text(parent, key, at, height, color)

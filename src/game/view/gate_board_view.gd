@@ -5,6 +5,9 @@ extends ViewLayer
 ## a minute have to get there tomorrow. A gate on land that is not bought says that it is closed.
 
 const AT: Vector3 = Vector3(0.5, 4.2, 0.72)
+## The same on a table, where gates are on every side: a small one that turns with the camera.
+const ON_TABLE: Vector3 = Vector3(0.5, 3.7, 0.5)
+const SIZE_ON_TABLE: float = 0.72
 const SIZE: Vector2 = Vector2(2.3, 1.0)
 const FRAME: float = 0.12
 const SYMBOL: float = 0.84
@@ -35,6 +38,8 @@ class Board:
 
 var _airport: Airport
 var _boards: Array[Board] = []
+## Only on a table.
+var _camera: Camera3D
 var _turn: Turn = Turn.take()
 ## 1 where the land below a gate is still for sale. Empty when it has to be looked up again.
 var _closed: PackedByteArray = PackedByteArray()
@@ -44,10 +49,18 @@ func set_up(stage: ViewStage) -> void:
 	_airport = stage.airport
 	for stand: int in _airport.stand_count():
 		_boards.append(_new_board(_airport.chute_cell(stand)))
+	if stage.look.is_table():
+		_camera = stage.rig.camera
+		for board: Board in _boards:
+			board.position += ON_TABLE - AT
+			board.scale = Vector3.ONE * SIZE_ON_TABLE
 	refresh()
 
 
 func move(moment: ViewMoment) -> void:
+	if _camera != null:
+		for board: Board in _boards:
+			board.rotation.y = _camera.global_rotation.y
 	if _turn.is_due(moment.delta):
 		refresh()
 
@@ -116,6 +129,7 @@ func _show_load(board: Board, load: Dictionary) -> void:
 	board.below.visible = not text.is_empty()
 	board.words.visible = board.below.visible
 	board.words.text = text
+	Prop.fit(board.words, LOAD, SIZE.x * HallPlateView.INSIDE)
 
 
 ## Land may have been bought.

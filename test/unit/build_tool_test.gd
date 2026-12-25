@@ -144,3 +144,32 @@ func test_configure_changes_a_rule() -> void:
 	)
 	var there: Dictionary = RuleText.rule_of(_airport.sim.part_at(Vector2i(4, 9)))
 	assert_str(str(there["by"])).is_equal("flight")
+
+
+func test_another_press_on_the_same_part_is_nothing_to_undo() -> void:
+	_tool.take_part("belt")
+	_drag(Vector2i(8, 9), Vector2i(8, 9))
+	_drag(Vector2i(8, 9), Vector2i(8, 9))
+	assert_array(_refused).is_equal(["stands_there"])
+	_tool.undo()
+	assert_str(_kind_at(8, 9)).is_empty()
+
+
+## "Not your land" was the answer to everything that did not fit.
+func test_the_reason_names_what_is_wrong() -> void:
+	Settings.set_language("en")
+	var store: Dictionary = {"kind": "lost_found", "cell": Vector2i(30, 3), "dir": "east"}
+	var said: String = RefusalText.of(_airport, "no_ground", [store], Vector2i.ZERO)
+	assert_str(said).contains("$900")
+	store["cell"] = Vector2i(0, 0)
+	store["dir"] = "north"
+	said = RefusalText.of(_airport, "no_ground", [store], Vector2i.ZERO)
+	assert_str(said).not_contains("$").not_contains("{").not_contains("BUILD_")
+	assert_int(RefusalText.bad_fields(_airport, [store]).size()).is_greater(0)
+	store["cell"] = Vector2i(8, 9)
+	assert_array(RefusalText.bad_fields(_airport, [store])).is_empty()
+
+
+func test_land_says_what_it_opens() -> void:
+	assert_int(Land.openings(_airport, 1).size()).is_equal(2)
+	assert_int(Land.openings(_airport, 2).size()).is_greater(0)

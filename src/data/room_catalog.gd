@@ -1,7 +1,7 @@
 class_name RoomCatalog
 extends RefCounted
 ## The boards of the Model Room: content/boards.json says which lie in which drawer,
-## content/answers.json what our bots found on them.
+## content/answers.json what our bots found on them. The demo has neither, its room is empty.
 
 const FILE: String = "boards.json"
 const ANSWERS: String = "answers.json"
@@ -14,7 +14,7 @@ static var _answers: Dictionary = {}
 
 ## Each {needs, solved, boards}, see native/sim/src/content/board.rs. Not to be changed.
 static func drawers() -> Array[Dictionary]:
-	if _drawers.is_empty():
+	if _drawers.is_empty() and ContentFiles.has(FILE):
 		var all: Array = ContentFiles.parsed(FILE)["drawers"]
 		_drawers.assign(all)
 	return _drawers

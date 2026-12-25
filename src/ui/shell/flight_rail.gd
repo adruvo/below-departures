@@ -36,7 +36,6 @@ func set_up(port: Port) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_more = Ui.button(self, "", &"PlainSmall", board_pressed.emit)
 	_more.focus_mode = Control.FOCUS_NONE
-	_more.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_more.tooltip_text = "RAIL_MORE"
 	_more.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_more.add_theme_constant_override("icon_max_width", 26)

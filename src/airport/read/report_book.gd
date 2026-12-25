@@ -40,7 +40,6 @@ func last_day() -> DayReport:
 	_add_losses(report, Fields.list(fields, "damages"))
 	_add_contracts(report, Fields.list(fields, "contracts"), Fields.list(books, "signed"))
 	_add_medals(report, fields)
-	_add_tip(report, fields.get("tip"))
 	if fields.has("ribbons"):
 		for ribbon: Dictionary in Fields.list(fields, "ribbons"):
 			var key: String = "RIBBON_%s_%s" % [ribbon["by"], ribbon["end"]]
@@ -48,6 +47,7 @@ func last_day() -> DayReport:
 	if fields.has("found"):
 		for id: String in Fields.list(fields, "found"):
 			report.finds.append(_shelf.thing(id))
+	_add_tip(report, fields.get("tip"), Fields.list(fields, "damages"))
 	return report
 
 
@@ -114,7 +114,11 @@ func _add_medals(report: DayReport, fields: Dictionary) -> void:
 		medal.title = _tr("MEDAL_" + name.to_upper())
 		medal.explanation = _tr("MEDAL_%s_TIP" % name.to_upper())
 		medal.value = _medal_number(name, Fields.number(fields, name))
-		if medal.level < GOLD:
+		var is_enough: bool = Fields.number(fields, name) <= Fields.list(limits, name)[0]
+		if name == "energy" and medal.level == 0 and is_enough:
+			# A machine that carries little is no saving one.
+			medal.next = _tr("MEDAL_IDLE")
+		elif medal.level < GOLD:
 			var step: float = Fields.list(limits, name)[medal.level]
 			var text: String = "MEDAL_NEXT_LESS" if name == "energy" else "MEDAL_NEXT"
 			medal.next = _tr(text).format(
@@ -131,11 +135,24 @@ static func _medal_number(name: String, value: float) -> String:
 	return "%.1f%%" % (value / 10.0) if name == "on_time" else str(int(value))
 
 
-func _add_tip(report: DayReport, found: Variant) -> void:
+## The list above has one line for all places with the same trouble. The advice counts like it.
+func _whole_loss(damage: Dictionary, damages: Array) -> Dictionary:
+	var whole: Dictionary = damage.duplicate()
+	var title: String = CauseText.title(_airport, damage)
+	for group: Dictionary in CauseText.grouped(_airport, damages):
+		if CauseText.title(_airport, group) == title:
+			whole["bags"] = group["bags"]
+	return whole
+
+
+func _add_tip(report: DayReport, found: Variant, damages: Array) -> void:
 	report.tip = _tr("TIP_NOTHING_LEFT")
 	if found is not Dictionary:
 		return
 	var tip: Dictionary = found
+	if tip["about"] == "loss":
+		tip = tip.duplicate()
+		tip["damage"] = _whole_loss(Fields.group(tip, "damage"), damages)
 	report.tip = TipText.sentence(_airport, tip)
 	if TipText.has_place(tip):
 		report.tip_cell = TipText.place(tip)

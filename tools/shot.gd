@@ -36,6 +36,10 @@ var _options: Dictionary[String, String] = {
 	"floor": "0",
 	"signs": "on",
 	"quality": "2",
+	"shadows": "",
+	"smoothing": "",
+	"share": "",
+	"fine": "",
 	"joy": "",
 	"works": "",
 	"livery": "0",
@@ -70,7 +74,7 @@ func _run() -> void:
 		airport.refresh_look()
 	if not _options["look"].is_empty():
 		airport.id = _options["look"]
-	Settings.data.quality = _options["quality"].to_int() as SettingsData.Quality
+	_set_picture()
 	var scene: PackedScene = load("res://src/game/view/airport_view.tscn")
 	var view: AirportView = scene.instantiate()
 	add_child(view)
@@ -119,6 +123,22 @@ func _run() -> void:
 		)
 	)
 	get_tree().quit()
+
+
+## One of the levels, and then single details.
+func _set_picture() -> void:
+	Settings.set_quality(_options["quality"].to_int() as PictureData.Quality)
+	Settings.set_picture(
+		func(picture: PictureData) -> void:
+			if not _options["shadows"].is_empty():
+				picture.shadows = _options["shadows"].to_int() as PictureData.Shadows
+			if not _options["smoothing"].is_empty():
+				picture.smoothing = _options["smoothing"].to_int() as PictureData.Smoothing
+			if not _options["share"].is_empty():
+				picture.scale = _options["share"].to_float()
+			if not _options["fine"].is_empty():
+				picture.fine_light = _options["fine"] == "1"
+	)
 
 
 ## The shader of the bags with one line more: whatever it painted becomes magenta.

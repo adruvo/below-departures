@@ -45,8 +45,14 @@ func handle(event: Dictionary) -> void:
 	if event["type"] != "plane_left":
 		return
 	for flight: Dictionary in _airport.sim.flights():
-		if flight["id"] == event["flight"] and Fields.whole(flight, "lost") == 0:
+		if flight["id"] == event["flight"] and is_full(flight):
 			wave_off(Fields.whole(event, "stand"), Fields.whole(flight, "id"))
+
+
+## Bags that still wait in a hall are not lost yet, but they are not on board either.
+static func is_full(flight: Dictionary) -> bool:
+	var loaded: int = Fields.whole(flight, "loaded")
+	return loaded > 0 and loaded >= Fields.whole(flight, "planned")
 
 
 ## A plane left and nothing of it stayed behind. A joy that comes every few seconds is litter, so

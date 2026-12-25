@@ -17,8 +17,12 @@ func _ready() -> void:
 	columns.add_theme_constant_override("h_separation", GAP)
 	columns.add_theme_constant_override("v_separation", 0)
 	add_child(columns)
+	var later: Dictionary[StringName, String] = ToolCase.later_parts(PartCatalog.kinds())
 	for action: StringName in Settings.REMAPPABLE_ACTIONS:
-		_add(columns, action)
+		if later.has(action):
+			_add(columns, action, later[action])
+		elif not String(action).begins_with("part_"):
+			_add(columns, action, "ACTION_" + String(action).to_upper())
 	var again: Button = Ui.button(self, "SETTINGS_RESET_CONTROLS", &"PlainSmall", _on_reset)
 	again.size_flags_horizontal = Control.SIZE_SHRINK_END
 	Events.input_device_changed.connect(_on_device_changed)
@@ -33,14 +37,12 @@ func button_of(action: StringName) -> Button:
 	return _buttons[action]
 
 
-func _add(parent: Control, action: StringName) -> void:
+func _add(parent: Control, action: StringName, title: String) -> void:
 	var line: PanelContainer = Ui.panel(parent, &"PaperRow")
 	line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var row: HBoxContainer = Ui.row(line, 10)
 	row.custom_minimum_size.y = ROW
-	var words: Label = Ui.paragraph(
-		row, "ACTION_" + String(action).to_upper(), &"PaperSmall", 100.0
-	)
+	var words: Label = Ui.paragraph(row, title, &"PaperSmall", 100.0)
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var button: Button = Ui.button(row, "", &"PlainSmall", _on_pressed.bind(action))

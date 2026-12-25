@@ -1,0 +1,109 @@
+{
+  "walls": [
+    "wall_cables",
+    "wall_pipes",
+    "wall_posters",
+    "wall_vent",
+    "wall_door",
+    "wall_pipes",
+    "wall_cables",
+    "wall_vent",
+    "wall_posters",
+    "wall_pipes"
+  ],
+  "walls_with_furniture": [
+    "wall_cables",
+    "wall_door",
+    "wall_posters"
+  ],
+  "wall_plain": "wall_plain",
+  "wall_lamp": "wall_lamp",
+  "pillar": "pillar",
+  "lamp": "hanging_lamp",
+  "kerb": "b98a57",
+  "liveries": [
+    "779672",
+    "8f5a9b"
+  ],
+  "leftovers": [],
+  "decor": [],
+  "front": "glass_wall",
+  "bench": "bench",
+  "plant": "plant",
+  "desk": "ffc21f",
+  "board": "1b1f27",
+  "letters": "ffc21f",
+  "islands": [],
+  "floor": {
+    "pattern": 0,
+    "low": "bfb292",
+    "high": "d9cfb6",
+    "bare_low": "bfb292",
+    "bare_high": "d9cfb6",
+    "gloss": 0.15,
+    "emblem": 0,
+    "emblem_color": "d9cfb6"
+  },
+  "land": {
+    "slab_low": "5a5a5b",
+    "slab_high": "696967",
+    "land_low": "4e7335",
+    "land_high": "739348",
+    "mown": 0.16,
+    "hall_low": "bcb8af",
+    "hall_high": "cbc7bd"
+  },
+  "surround": {
+    "low": "4e7335",
+    "high": "739348",
+    "farms": 0.75
+  },
+  "outskirts": {
+    "models": [],
+    "fields": 0
+  },
+  "sky": {
+    "high_day": "86b3dc",
+    "low_day": "ccdee9",
+    "low_dusk": "f9b57c",
+    "table_day": "415769"
+  },
+  "light": {
+    "noon": "ffedd2",
+    "low": "ffcf9e",
+    "strength": 1.05,
+    "shade": 0.62,
+    "lamp": "ffd9a0",
+    "pool": [
+      1.2,
+      1.2
+    ],
+    "fill": [
+      1.0,
+      1.0
+    ]
+  },
+  "roof": {
+    "windows": "sheds",
+    "size": [
+      24,
+      24
+    ],
+    "shade": "e9ecf4",
+    "dim": 0.85,
+    "window": "ffe8bc",
+    "sun": 1.2,
+    "bags": 1.38,
+    "bags_in_sun": 0.12,
+    "lamps": 0.6,
+    "contact": 0.5
+  },
+  "weather": "",
+  "scenery": [],
+  "works": {},
+  "trees": [],
+  "finds": [],
+  "table": {
+    "hour": 12.5
+  }
+}

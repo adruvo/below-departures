@@ -268,7 +268,12 @@ static func _list(data: Dictionary, key: String) -> Array:
 
 
 static func _airport(data: Dictionary, airport: String) -> Dictionary:
-	var stored: Variant = _part(data, "airports").get(airport)
+	# A look leaves no trace: a career somebody only looked at would count as one that was begun.
+	var begun: Variant = data.get("airports")
+	if not begun is Dictionary:
+		return {}
+	var airports: Dictionary = begun
+	var stored: Variant = airports.get(airport)
 	if stored is Dictionary:
 		var result: Dictionary = stored
 		return result

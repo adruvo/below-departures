@@ -229,7 +229,7 @@ that offers it, until it was pressed. `Build.text()` is in a corner of the main 
 
 ### Newer parts and settings
 
-What a panel needs for them. `books().parts` names what is for sale tonight and `books().settings` which settings the
+What a panel needs for them; `PartSettings` and `RuleSheet` show them. `books().parts` names what is for sale tonight and `books().settings` which settings the
 player knows; a panel shows a setting only when it is in there. Both come by day (`arrives`), nobody unlocks them, and an
 order that comes too early is refused with `locked`.
 
@@ -273,7 +273,7 @@ when the same orders give another day; `judge_again` refuses to write other days
 
 ## The Model Room
 
-*Rules, boards, answers, profile and jury are built. The screens are not: this is what they get and what they still need.*
+*Rules, boards, answers, profile, jury and screens.*
 
 **A board** is `content/boards/<id>.json`: an airport file with only what is special about it (`size`, `floors`, `solid`, `warm`, `parts`,
 `most`, `built`, halls, gates, flights). `sim::content::board` adds the rest: one contract for every bag, more money than anybody spends, the
@@ -300,17 +300,24 @@ demo has none.
 
 | For a screen | What it is |
 | --- | --- |
-| `RoomBook.new(Save.data)` | `is_open()`, `drawers()` (`RoomDrawer`: open or not, boards missing before, airport to come to) and `card(board)` (`BoardCard`: number, title, what is asked, best numbers, question mark) |
+| `RoomBook.new(Save.data)` | `is_open()`, `drawers()` (`RoomDrawer`: open or not, boards missing before, airport to come to) and `card(board)` (`BoardCard`: number, title, what is asked, best numbers, whether somebody asked what is wrong) |
 | `ModelTable.new(board, solution)` | a board on the table. `airport` is an `Airport` like any other: parts are laid through its orders. `run()`, `again()` (same machine), `clear()`, `lay(code)`, `code()`, signal `opened` when `airport` is another one |
 | `ModelTable.now()` | `BoardNow`: price and room at every moment, time and solved after the run, changes left at a repair. `wish` after the run: `outcome`, `kept`, `of` and `first` (the first bag that missed it, with its place). A missed wish is no cause, `ask_what_is_wrong` does not name it |
 | `ModelTable.finish(Save.data)` | after `day_ended`: keeps the solution, hands the numbers in that are a new best and gives their places back. `Save.save_game()` follows |
-| `ModelTable.ask_what_is_wrong(Save.data)` | the causes in words. At a repair the board carries a question mark from then on, so ask the player first. Until then a board with `is_silent` shows no "!" over parts |
+| `ModelTable.ask_what_is_wrong(Save.data)` | the causes in words. At a repair the slip of the board says so from then on, so ask the player first. Until then a board with `is_silent` shows no "!" over parts |
 | `RoomProfile.solutions(Save.data, board)` | up to three, each with the code that `lay` takes |
 | `BoardCurve.of(values, own)`, `of_bots(board, number, own)` | columns of a histogram. The second one has the answers of our bots, and the page says so |
 | `BoardJury.create(board, number)`, `BoardJury.leaderboard(...)` | like `DailyJury`: `Platform.backend.ask_for_board(name)`, then `look_at(rows)` |
 
-What is missing for the screens: a look for a table (`AirportView` reads `content/looks/<id>.json`, a board has none), a kind of `Session` for it,
-the entries at twenty even ranks for the curve (`PlatformBackend` gives the best twenty), and the strip of film.
+**The screens.** `ModelRoom` (`src/game/room`) is a scene of its own: a table with a `SmallModel` of every board in the open drawer, the
+cabinet behind them, and `RoomScreen` over it, which gets the places of the boards in the picture every frame and lays its labels there. `ModelRoom.is_from_airport`
+says whether "Back" leads to the menu or to the airport whose pause was left. A board is played by the same `Game` as an airport:
+`Session.play_board` puts a `ModelTable` on the table, `game.night` is a `TableDesk` instead of a `NightDesk`, and the interface is a `TableShell`
+with a `BoardSlip` in the place of the purse. The look of all boards is `content/looks/model_room.json` (`AirportLook.is_table()`): `TableView` takes the
+place of everything that stands around a hall. The machine that was left on a board is kept as its draft (`RoomProfile.draft`).
+
+Still missing: the entries of others at twenty even ranks for the curve (`PlatformBackend` gives the best twenty; until then the page shows our bots and
+says so), and the strip of film.
 
 ## Incidents
 
@@ -624,7 +631,9 @@ so `BuildTool` is tested without a scene.
 
 In the shell the keys 1 to 7 take a group: its last part comes into the hand and the drawer opens, where 1 to 9 choose another one.
 A press on a tile takes the part, a second or a long one opens the drawer. A pad has the wheel: the stick points at a group, the
-cross or the shoulders choose the part, and its last place holds the tools. The setting `part_keys` gives each part its own key.
+cross or the shoulders choose the part, and its last place holds the tools. The key of a group pressed again takes
+its next part. The setting `part_keys` gives each of the first twenty parts its own key; later ones are actions `part_21` to `part_24` without a
+key, which appear among the keys of the settings as soon as such a part is sold (`ToolCase.later_parts`).
 
 `Game` makes airport, picture, build tool and port, then a list of `GameModule`s (`src/game/modules`), and tells each one: `join` when
 the ones before it are there, `begin` when all are, `advance` once a frame. A module asks for another one by its name on `Game`
@@ -635,12 +644,14 @@ the ones before it are there, `begin` when all are, `advance` once a frame. A mo
 | `ShellLink` | joins the interface, owns the `PageDesk` |
 | `GuideDesk` | the first lesson and the tips (`Onboarding`), the place that the report spoke of (`Improvement`) |
 | `SaveKeeper` | writes the save every 45 s, in the morning, before anything big, when the window closes |
-| `PageOpener` | works, pause, the code of an airport |
+| `PageOpener` | works, pause, the code of an airport, the day that begins again from its `.morning` file |
 | `DayDesk` | opens the airport after a question (`OpeningCheck`), runs the clock |
 | `NightDesk` | the pages of the evening (`NightFlow`), what comes along from the last airport (`Unpacking`), the way on |
 | `BuildDesk` | mouse, keys and pad on the machine (`BuildInput`), and how building sounds |
 | `KeyDesk` | the keys that are not about building |
 | `ThinkPause` | stops the clock while a rule is open or somebody rings: on the first three days, later by setting. A call ends a run at high speed |
+| `AwayPause` | opens the pause when the window is left or the pad in use goes away, unless the settings say no |
+| `PadRumble` | short, weak vibration for a part that sits, one that is refused, and a plane that left bags behind |
 | `Listeners` | the sound and the achievements: they watch and change nothing |
 
 Every page goes through `PageDesk.open`: the shell steps back while a page lies over it, but not for a `ConfirmDialog`. A page is a
@@ -662,7 +673,7 @@ Order in `project.godot` matters.
 | Name | Job |
 | --- | --- |
 | `Events` | signals for toasts, settings, input device |
-| `Settings` | loads `user://settings.cfg` into `SettingsData`, applies it |
+| `Settings` | loads `user://settings.cfg` into `SettingsData`, applies it. The picture is `PictureData`: `GameWindow` applies window, monitor and frame limit, `PictureLevels` resolution, shadows and smoothing (also for the preview in the settings), `DayLight` the rest. `Hardware` chooses the first picture. `PlayData` is how the camera moves and what happens when nobody is there |
 | `Platform` | the platform backend: Steam or a local file |
 | `Save` | the loaded profile; files are handled by `SaveStore` |
 | `Audio` | the door to `src/sound`: `play` a sound by name, `enter` an airport, captions, sounds of buttons |

@@ -3,13 +3,11 @@ extends RefCounted
 ## Player settings as plain values, stored in a ConfigFile. No engine side effects here:
 ## the Settings autoload applies them.
 
-enum WindowMode { WINDOWED, BORDERLESS_FULLSCREEN, EXCLUSIVE_FULLSCREEN }
-enum Quality { LOW, MEDIUM, HIGH }
 ## How the machine sounds: in tune with the music, or only wood and rubber.
 enum MachineSound { TONES, WORKSHOP }
 
 const SECTION_AUDIO: String = "audio"
-const SECTION_VIDEO: String = "video"
+const SECTION_VIDEO: String = PictureData.SECTION
 const SECTION_GAME: String = "game"
 const SECTION_INPUT: String = "input"
 const UI_SCALE_MIN: float = 0.8
@@ -34,9 +32,8 @@ var quiet_nights: bool = false
 var machine_sound: MachineSound = MachineSound.TONES
 ## Sounds that matter are also written on the screen.
 var captions: bool = false
-var window_mode: WindowMode = WindowMode.WINDOWED
-var vsync: bool = true
-var quality: Quality = Quality.HIGH
+var picture: PictureData = PictureData.new()
+var play: PlayData = PlayData.new()
 var ui_scale: float = 1.0
 ## Empty means follow the system language.
 var language: String = ""
@@ -68,9 +65,8 @@ func reset() -> void:
 	quiet_nights = fresh.quiet_nights
 	machine_sound = fresh.machine_sound
 	captions = fresh.captions
-	window_mode = fresh.window_mode
-	vsync = fresh.vsync
-	quality = fresh.quality
+	picture = fresh.picture
+	play = fresh.play
 	ui_scale = fresh.ui_scale
 	language = fresh.language
 	reduced_motion = fresh.reduced_motion
@@ -113,11 +109,8 @@ func read_config(config: ConfigFile) -> void:
 	var design: int = _int(config.get_value(SECTION_AUDIO, "machine_sound", 0), 0)
 	machine_sound = clampi(design, 0, MachineSound.size() - 1) as MachineSound
 	captions = _bool(config.get_value(SECTION_AUDIO, "captions", false), false)
-	var mode: int = _int(config.get_value(SECTION_VIDEO, "window_mode", window_mode), 0)
-	window_mode = clampi(mode, 0, WindowMode.size() - 1) as WindowMode
-	vsync = _bool(config.get_value(SECTION_VIDEO, "vsync", vsync), vsync)
-	var level: int = _int(config.get_value(SECTION_VIDEO, "quality", quality), quality)
-	quality = clampi(level, 0, Quality.size() - 1) as Quality
+	picture.read_config(config)
+	play.read_config(config)
 	var scale: float = _float(config.get_value(SECTION_VIDEO, "ui_scale", ui_scale), ui_scale)
 	ui_scale = clampf(scale, UI_SCALE_MIN, UI_SCALE_MAX)
 	var stored_language: Variant = config.get_value(SECTION_GAME, "language", language)
@@ -149,9 +142,8 @@ func to_config() -> ConfigFile:
 	config.set_value(SECTION_AUDIO, "quiet_nights", quiet_nights)
 	config.set_value(SECTION_AUDIO, "machine_sound", int(machine_sound))
 	config.set_value(SECTION_AUDIO, "captions", captions)
-	config.set_value(SECTION_VIDEO, "window_mode", int(window_mode))
-	config.set_value(SECTION_VIDEO, "vsync", vsync)
-	config.set_value(SECTION_VIDEO, "quality", int(quality))
+	picture.write_config(config)
+	play.write_config(config)
 	config.set_value(SECTION_VIDEO, "ui_scale", ui_scale)
 	config.set_value(SECTION_GAME, "language", language)
 	config.set_value(SECTION_GAME, "reduced_motion", reduced_motion)
