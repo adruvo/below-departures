@@ -19,14 +19,15 @@ var id: String
 var _stub: float
 
 
-static func create(airport: String, is_low: bool) -> BoardingPass:
+## `is_won`: its door has opened a moment ago, and the save does not know yet.
+static func create(airport: String, is_low: bool, is_won: bool = false) -> BoardingPass:
 	var card: BoardingPass = BoardingPass.new()
 	card.id = airport
 	card.theme_type_variation = &"PassButton"
 	card.toggle_mode = true
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card._stub = LOW_STUB_WIDTH if is_low else STUB_WIDTH
-	card.disabled = not SaveProfile.is_open(Save.data, airport)
+	card.disabled = not (is_won or SaveProfile.is_open(Save.data, airport))
 	card.clip_children = CanvasItem.CLIP_CHILDREN_DISABLED
 	var row: HBoxContainer = Ui.row(card, 0)
 	row.set_anchors_and_offsets_preset(

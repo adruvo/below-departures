@@ -31,10 +31,8 @@ func _build() -> void:
 	_title("AIRPORT_" + _airport_id.to_upper(), "GOAL_SMALL")
 	Ui.paragraph(body, "GOAL_TEXT_" + _airport_id.to_upper(), &"PaperStory", 200.0)
 	if not _next.is_empty():
-		var card: BoardingPass = BoardingPass.create(_next, size.x < 1000.0)
+		var card: BoardingPass = BoardingPass.create(_next, size.x < 1000.0, true)
 		card.pressed.connect(next_pressed.emit)
-		card.disabled = false
-		card.modulate = Color.WHITE
 		body.add_child(card)
 	Ui.paragraph(body, "ENDLESS_TEXT", &"PaperNote", 200.0)
 	_stay = Ui.button(foot, "GOAL_STAY", &"PlainButton", _stay_here)
