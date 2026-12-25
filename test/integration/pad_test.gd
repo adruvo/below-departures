@@ -55,6 +55,18 @@ func _flights_of_rule() -> Array:
 	return Fields.list(RuleText.rule_of(_game.airport.sim.part_at(SPLIT)), "flights")
 
 
+## A hold bar on the first free field of the first hall.
+func _lay_a_bar() -> Vector2i:
+	var hold: Dictionary = {"hold": HoldNow.new().to_fields()}
+	for y: int in range(4, _game.airport.size.y):
+		for x: int in range(4, _game.airport.size.x):
+			var spec: Dictionary = {"kind": "hold_bar", "cell": [x, y], "dir": "east"}
+			spec["config"] = hold
+			if _game.airport.order({"do": "edit", "remove": [], "place": [spec]}).is_empty():
+				return Vector2i(x, y)
+	return Floors.NOWHERE
+
+
 func _step() -> String:
 	await _runner.simulate_frames(30, 20)
 	return _game.ui().hint.current()
@@ -100,6 +112,28 @@ func test_a_rule_at_night_with_a_pad_alone() -> void:
 	assert_object(_game.get_viewport().gui_get_focus_owner()).is_same(
 		_game.ui().part.sheet.answer_of_flight(1)
 	)
+
+
+## The question of a hold bar goes out into the hall and its answer comes back.
+func test_a_bar_is_tied_to_a_field_with_a_pad_alone() -> void:
+	SaveProfile.mark_hint(Save.data, Onboarding.REPAIR)
+	SaveProfile.open_airport(Save.data, "meridian")
+	await _open()
+	var bar: Vector2i = _lay_a_bar()
+	await _look_at(bar)
+	await _pad(JOY_BUTTON_A)
+	assert_bool(_game.ui().part.visible).is_true()
+	for step: int in HoldNow.TITLES.keys().find(HoldNow.FIELD):
+		await _pad(JOY_BUTTON_DPAD_RIGHT)
+	await _pad(JOY_BUTTON_A)
+	assert_bool(_game.ui().part.is_picking).is_true()
+	var field: Vector2i = bar + Vector2i(2, 0)
+	await _look_at(field)
+	await _pad(JOY_BUTTON_A)
+	var now: HoldNow = HoldNow.read(_game.airport.sim.part_at(bar))
+	assert_str(String(now.by)).is_equal(String(HoldNow.FIELD))
+	assert_vector(now.cell).is_equal(field)
+	assert_bool(_game.ui().part.visible).is_true()
 
 
 func test_a_pad_that_goes_away_pauses_the_day() -> void:
