@@ -25,7 +25,7 @@ impl World {
             return place;
         }
         let is_blank = |spec: &PartSpec| {
-            let is_open = |rule: &Rule| rule.condition == Condition::None;
+            let is_open = |rule: &Rule| rule.condition == Condition::None && !rule.full;
             spec.kind.has_rule() && spec.rule().is_none_or(is_open)
         };
         let signs = trial.layout.iter().map(|(_, part)| &part.spec);

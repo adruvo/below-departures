@@ -251,7 +251,7 @@ fn heavy_first_and_last_in() {
         move |table: &mut Table| {
             table.belts(Belt, &[(1, 5), (1, 14), (2, 14)]);
             let kind = Condition::Kind { kind: BagKind::Box };
-            let boxes = Rule { condition: kind, except: false };
+            let boxes = Rule { condition: kind, except: false, full: false };
             table.place(vec![
                 at(Reader, 3, 14, Dir::East),
                 at(Diverter, 8, 14, Dir::East).mirrored(true).with_rule(boxes),
@@ -485,7 +485,7 @@ fn a_lap_of_honour() {
     let mut content = wished(Wish::Lap {});
     early(&mut content);
     let early = Condition::Status { status: Status::Early };
-    let when_open = Rule { condition: early, except: true };
+    let when_open = Rule { condition: early, except: true, full: false };
     assert_eq!(judge(content.clone(), with_loop(when_open)), (Outcome::Kept, None));
     let ph = to_flight(&content, "PH");
     let at_once = judge(content.clone(), with_loop(ph));
@@ -498,7 +498,7 @@ fn never_still() {
     let mut content = wished(Wish::NeverStill { seconds: 5 });
     early(&mut content);
     let early = Condition::Status { status: Status::Early };
-    let when_open = Rule { condition: early, except: true };
+    let when_open = Rule { condition: early, except: true, full: false };
     assert_eq!(judge(content.clone(), with_loop(when_open)), (Outcome::Kept, None));
     let (outcome, first) = judge(content.clone(), with_rack);
     let (slip, place, count) = first.unwrap();
@@ -543,7 +543,7 @@ fn left_and_right() {
     let two_racks = |table: &mut Table| {
         table.belts(Belt, &[(1, 5), (1, 14), (2, 14)]);
         let boxes = Condition::Kind { kind: BagKind::Box };
-        let boxes = Rule { condition: boxes, except: false };
+        let boxes = Rule { condition: boxes, except: false, full: false };
         table.place(vec![
             at(Reader, 3, 14, Dir::East),
             at(Diverter, 6, 14, Dir::East).mirrored(true).with_rule(boxes),
@@ -622,7 +622,7 @@ fn a_save_in_the_middle_of_the_day_knows_every_record() {
         early(&mut content);
         let mut table = Table::new(content);
         let is_early = Condition::Status { status: Status::Early };
-        with_loop(Rule { condition: is_early, except: true })(&mut table);
+        with_loop(Rule { condition: is_early, except: true, full: false })(&mut table);
         table.open();
         table.run(20 * 86);
         assert!(table.world.flights.list[0].loaded > 0 && !table.world.bags.is_empty());

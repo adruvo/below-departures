@@ -200,7 +200,11 @@ fn whim(world: &World, rng: &mut Rng) -> Command {
         (3 | 4, Some(_)) => {
             let ruled: Vec<&&PartSpec> = built.iter().filter(|spec| spec.kind.has_rule()).collect();
             let cell = ruled.get(below(ruled.len().max(1))).map_or(anywhere, |spec| spec.cell);
-            let rule = Rule { condition: condition(world, &mut below), except: below(4) == 0 };
+            let rule = Rule {
+                condition: condition(world, &mut below),
+                except: below(4) == 0,
+                ..Rule::default()
+            };
             Command::Configure { cell, config: Config::Rule(rule) }
         }
         (5, _) => {

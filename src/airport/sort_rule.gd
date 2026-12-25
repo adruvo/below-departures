@@ -21,12 +21,17 @@ const FIELDS: Dictionary[StringName, String] = {
 	CLASS: "class",
 	TIME: "seconds",
 }
+## The switch for `full`, once the player knows it, and its hint.
+const FULL_TITLE: String = "SETTING_FULL_AHEAD"
+const FULL_HINT: String = "SETTING_FULL_AHEAD_TEXT"
 ## Questions with more than one answer at a time.
 const LISTS: Array[StringName] = [FLIGHT, GATE]
 
 var by: StringName = NONE
 ## Everything but the chosen ones.
 var except: bool = false
+## Only while the way ahead is full. Without a question that means everybody.
+var full: bool = false
 ## Flights, gates, or one number of seconds.
 var numbers: PackedInt32Array = PackedInt32Array()
 ## The one answer of a question that has names for answers.
@@ -37,6 +42,7 @@ static func read(fields: Dictionary) -> SortRule:
 	var rule: SortRule = SortRule.new()
 	rule.by = StringName(str(fields.get("by", NONE)))
 	rule.except = fields.get("except", false)
+	rule.full = RuleText.is_when_full(fields)
 	if LISTS.has(rule.by):
 		for number: int in Fields.list(fields, FIELDS[rule.by]):
 			rule.numbers.append(number)
@@ -50,6 +56,8 @@ static func read(fields: Dictionary) -> SortRule:
 ## As the simulation wants it.
 func to_fields() -> Dictionary:
 	var fields: Dictionary = {"by": String(by), "except": except}
+	if full:
+		fields["full"] = true
 	if LISTS.has(by):
 		fields[FIELDS[by]] = Array(numbers)
 	elif by == TIME:
@@ -60,7 +68,7 @@ func to_fields() -> Dictionary:
 
 
 func is_blank() -> bool:
-	return by == NONE or (LISTS.has(by) and numbers.is_empty())
+	return (by == NONE and not full) or (LISTS.has(by) and numbers.is_empty())
 
 
 func has(option: RuleOption) -> bool:
@@ -74,6 +82,7 @@ func with(option: RuleOption) -> SortRule:
 	var next: SortRule = SortRule.new()
 	next.by = option.by
 	next.except = except
+	next.full = full
 	if not option.name.is_empty():
 		next.name = option.name
 	elif option.by == TIME:
@@ -87,6 +96,13 @@ func with(option: RuleOption) -> SortRule:
 		else:
 			next.numbers.append(option.number)
 			next.numbers.sort()
+	return next
+
+
+## The same bags, but only while the way ahead is full, or again always.
+func when_full(is_full: bool) -> SortRule:
+	var next: SortRule = read(to_fields())
+	next.full = is_full
 	return next
 
 

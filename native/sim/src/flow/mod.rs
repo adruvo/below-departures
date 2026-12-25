@@ -19,9 +19,12 @@ use crate::ring::TRAY_TICKS;
 use crate::units::{HALF, LONGEST_BAG};
 use crate::wish::Wishes;
 
+mod bar;
+mod desk;
 mod judge;
 pub mod keep;
 mod ring;
+mod watch;
 
 const WAYS_IN: [Slot; 3] = [IN_BACK, IN_LEFT, IN_RIGHT];
 
@@ -80,6 +83,7 @@ impl Flow<'_> {
         let rings: u32 = self.network.rings.iter().map(|ring| ring.draw(tile)).sum();
         *self.energy += u64::from(rings);
         self.step_keepers();
+        self.step_watchers();
     }
 
     fn halt_line(&mut self, id: LineId) {
@@ -220,8 +224,18 @@ impl Flow<'_> {
     }
 
     fn leave(&mut self, id: BagId, cell: Cell, result: Result<(), Loss>) {
-        let bag = self.bags.remove(id);
+        let mut bag = self.bags.remove(id);
         let now = self.flights.now;
+        let result = match bag.missed {
+            Some(_) if result.is_ok() && bag.harm.is_none() => {
+                self.motions.push(Motion { cell, what: MotionKind::Loaded });
+                Err(Loss::Rebooked)
+            }
+            // The desk is no cheap way into lost and found.
+            Some(_) if result == Err(Loss::GivenUp) => Err(Loss::Late),
+            _ => result,
+        };
+        bag.flight = bag.home();
         let flight = self.flights.get_mut(bag.flight);
         match result.and(bag.harm.map_or(Ok(()), |harm| Err(harm.reason))) {
             Ok(()) => {

@@ -3,6 +3,7 @@
 use std::path::Path;
 use std::sync::Arc;
 
+use sim::arrival::{Novelty, Setting};
 use sim::content::{Content, FlightDef};
 use sim::grid::{Area, Cell, Dir};
 use sim::line::NO_LINE;
@@ -32,6 +33,7 @@ pub fn bare() -> Content {
     airport.parcels[0].area = Area { x: 0, y: 0, w: airport.size.0, h: airport.size.1 };
     airport.parcels.truncate(1);
     airport.money = 1_000_000;
+    airport.arrives = Setting::ALL.map(|setting| (Novelty::Setting(setting), 1)).into();
     airport.parts = PartKind::ALL.into_iter().filter(|kind| !kind.is_fixed()).collect();
     flight(&mut content, "PH").bags = 26;
     flight(&mut content, "GG").bags = 24;

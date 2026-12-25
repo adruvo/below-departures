@@ -16,6 +16,7 @@ impl Flow<'_> {
             if !place.station {
                 continue;
             }
+            self.watch_trays(index, tile);
             let round = self.network.rings[index].tiles.len() as u32 * TRAY_TICKS;
             if let Some(bag) = self.network.rings[index].trays[tile]
                 && self.tip_off(place.part, bag, round)
@@ -36,17 +37,25 @@ impl Flow<'_> {
         let spec = &self.layout.part(part).spec;
         let bag = self.bags.get(id);
         self.passers.note(spec.cell, bag, self.flights);
-        let wanted = spec.rule().is_some_and(|rule| rule.matches(bag, self.flights));
+        let is_overflow = spec.is_watching();
+        let sees_jam = || self.layout.part(part).node.sees_jam();
+        let wanted = spec.rule().is_some_and(|rule| rule.matches(bag, self.flights))
+            && (!is_overflow || sees_jam());
         let Some(line) = self.lane(part, spec.exit_side().0).filter(|_| wanted) else {
             return false;
         };
         let room = self.room(line, LONGEST_BAG);
         if room < bag.length / 2 {
-            self.refused.push((id, line, round));
+            if !is_overflow {
+                self.refused.push((id, line, round));
+            }
             return false;
         }
         let (length, front, nature) = (bag.length, bag.length / 2, self.nature(id));
         self.note(part, MotionKind::Pushed);
+        if is_overflow {
+            self.skim(part);
+        }
         if self.push_bursts(id, part) {
             self.leave(id, self.layout.part(part).spec.cell, Err(Loss::Burst));
             return true;

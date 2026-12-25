@@ -69,6 +69,8 @@ impl Flow<'_> {
             | PartKind::Source
             | PartKind::Hatch
             | PartKind::CartEnd => Verdict::Wait,
+            PartKind::HoldBar => self.judge_bar(part),
+            PartKind::RebookingDesk => self.judge_desk(part, bag, gap),
             PartKind::Belt | PartKind::FastBelt | PartKind::ExpressBelt => {
                 self.judge_merge(part, from)
             }
@@ -89,7 +91,7 @@ impl Flow<'_> {
         self.overhang(LineEnd::Node(part), LONGEST_BAG) == 0
     }
 
-    fn pass_front(&self, part: PartId) -> Verdict {
+    pub(super) fn pass_front(&self, part: PartId) -> Verdict {
         if self.is_clear(part) { Verdict::Pass(OUT_FRONT) } else { Verdict::Wait }
     }
 
@@ -203,11 +205,16 @@ impl Flow<'_> {
         let side = spec.exit_side().0;
         let wanted = self.lane(part, side).is_some()
             && spec.rule().is_some_and(|rule| rule.matches(details, self.flights));
-        let slot = if wanted { side } else { OUT_FRONT };
-        if !self.admits(part, slot, details.length) {
+        let (wanted, may_go) = if spec.is_watching() {
+            self.give_way(part, side, wanted, details.length)
+        } else {
+            (wanted, self.admits(part, if wanted { side } else { OUT_FRONT }, details.length))
+        };
+        if !may_go {
             return Verdict::Wait;
         }
         self.passers.note(spec.cell, details, self.flights);
+        let slot = if wanted { side } else { OUT_FRONT };
         self.note(part, if wanted { MotionKind::Pushed } else { MotionKind::Passed });
         if wanted && self.push_bursts(bag, part) {
             return Verdict::Leave(Err(Loss::Burst));
@@ -229,7 +236,7 @@ impl Flow<'_> {
     }
 
     /// Counts ticks while a bag stands in the middle. True once `needed` are over.
-    fn works(&mut self, part: PartId, needed: u32) -> bool {
+    pub(super) fn works(&mut self, part: PartId, needed: u32) -> bool {
         let node = &mut self.layout.part_mut(part).node;
         node.wait += 1;
         node.wait > needed
@@ -277,11 +284,12 @@ impl Flow<'_> {
     }
 
     /// Bags whose gate is open ride straight through a tower, all others go up into it as long as
-    /// it has room.
+    /// it has room. With an order nobody rides past those who go first.
     fn judge_tower(&mut self, part: PartId, bag: BagId, gap: i32) -> Verdict {
         let lead = self.layout.part(part).spec.lead();
         let is_full = self.layout.part(part).node.stock.len() >= TOWER_BAGS;
-        if (is_full || !self.must_wait(bag, lead)) && self.is_clear(part) {
+        let rides_on = !self.must_wait(bag, lead) && !self.is_out_of_turn(part, bag);
+        if (is_full || rides_on) && self.is_clear(part) {
             return Verdict::Pass(OUT_FRONT);
         }
         if gap == 0 && self.has_place(part) { Verdict::Stow } else { Verdict::Wait }

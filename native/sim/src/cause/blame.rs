@@ -62,7 +62,12 @@ impl World {
         }
         let now = self.flights.now;
         for Stop { bag, spot, ticks, upstairs } in stops {
-            self.holdups.note(spot, self.bags.get(bag).flight);
+            let flight = self.bags.get(bag).flight;
+            // Behind a bar it loses nothing as long as its gate is shut anyway.
+            if spot.cause == Cause::BarShut && self.flights.is_waiting(flight, 0) {
+                continue;
+            }
+            self.holdups.note(spot, flight);
             // What holds up a bag that missed its plane long ago is not why it did.
             if !self.flights.is_late(self.bags.get(bag).flight) {
                 self.bags.get_mut(bag).waits.add(spot, now, ticks, upstairs);
@@ -339,6 +344,7 @@ impl World {
                     look => look,
                 }
             }
+            PartKind::HoldBar if !part.node.is_open() => found(Cause::BarShut),
             PartKind::Scanner | PartKind::BigScanner => {
                 let side = part.spec.exit_side().0;
                 let is_wanted =
@@ -405,7 +411,7 @@ impl World {
         let is_late = |id: &&BagId| self.flights.is_late(self.bags.get(**id).flight);
         let lost: Vec<Spot> = riders.iter().filter_map(|id| self.mistake_of(*id)).collect();
         if lost.len() * MANY >= ring.tiles.len() {
-            return Look::Found(most_of(&lost));
+            return Look::Found(Spot::most_of(&lost));
         }
         let missed = riders.iter().filter(is_late).count();
         if missed * MANY >= ring.tiles.len() {
@@ -418,7 +424,7 @@ impl World {
             .filter_map(|id| self.bags.get(*id).waits.latest(now, ring.tiles.len() as u32 * 4))
             .collect();
         if turned.len() * MANY >= ring.tiles.len() {
-            return Look::Found(most_of(&turned));
+            return Look::Found(Spot::most_of(&turned));
         }
         Look::Found(Spot::new(Cause::RingFull, cell))
     }
@@ -444,10 +450,4 @@ impl World {
 /// Where the front bag of a line stands.
 fn end_of(line: &Line) -> Cell {
     line.lanes[line.lanes.len() - 1].cell
-}
-
-fn most_of(spots: &[Spot]) -> Spot {
-    let count = |spot: &Spot| spots.iter().filter(|other| *other == spot).count();
-    let most = spots.iter().max_by_key(|spot| (count(spot), std::cmp::Reverse(spot.cell)));
-    *most.expect("only asked about some")
 }

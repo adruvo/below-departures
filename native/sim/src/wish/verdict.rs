@@ -101,7 +101,7 @@ pub struct Who {
 
 impl From<&Bag> for Who {
     fn from(bag: &Bag) -> Self {
-        Self { serial: bag.serial, kind: bag.kind, flight: bag.flight }
+        Self { serial: bag.serial, kind: bag.kind, flight: bag.home() }
     }
 }
 

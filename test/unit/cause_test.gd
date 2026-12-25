@@ -42,6 +42,7 @@ const CAUSES: PackedStringArray = [
 	"long_way",
 	"mended",
 	"strayed",
+	"bar_shut",
 ]
 ## The longest line that fits over a part and into the report.
 const LONGEST: int = 58

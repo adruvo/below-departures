@@ -10,6 +10,7 @@ use crate::node::{
     CART_BAGS, CART_GAP_TICKS, CART_WAIT_TICKS, Cart, GOODS_BAGS, GOODS_TICKS, GOODS_WAIT_TICKS,
     Stowed, TOWER_BAGS, TOWER_TICKS,
 };
+use crate::order::Order;
 use crate::part::{OUT_FRONT, PartId, PartKind};
 use crate::units::{LONGEST_BAG, SPEED_CART, TILE};
 
@@ -66,6 +67,19 @@ impl Flow<'_> {
         self.note(part, MotionKind::Stored);
     }
 
+    /// Whether a tower holds a bag of the same flight that has to go before this one.
+    pub(super) fn is_out_of_turn(&self, tower: PartId, bag: BagId) -> bool {
+        let part = self.layout.part(tower);
+        let order = part.spec.order();
+        if order == Order::AsTheyCame {
+            return false;
+        }
+        let bag = self.bags.get(bag);
+        let mut mine = part.node.stock.iter().map(|stowed| self.bags.get(stowed.bag));
+        order.puts_back(bag.kind)
+            && mine.any(|other| other.flight == bag.flight && !order.puts_back(other.kind))
+    }
+
     /// Of the bags that may go, the one whose door closes first is next. Late ones come last.
     fn step_tower(&mut self, id: PartId) {
         self.use_energy(id);
@@ -78,6 +92,7 @@ impl Flow<'_> {
         }
         let lead = part.spec.lead();
         let part = self.layout.part(id);
+        let order = part.spec.order();
         let due = part
             .node
             .stock
@@ -87,7 +102,7 @@ impl Flow<'_> {
             .min_by_key(|(_, stowed)| {
                 let bag = self.bags.get(stowed.bag);
                 let left = self.flights.ticks_to_close(bag.flight).unwrap_or(u32::MAX);
-                (left, bag.serial)
+                (left, order.puts_back(bag.kind), bag.serial)
             })
             .map(|(index, _)| index);
         if let Some(index) = due

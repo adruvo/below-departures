@@ -1,9 +1,13 @@
 class_name RuleSign
 extends FloatingSign
 ## Sign above a diverter: which bags leave here. Colored plates with the codes of flights, or a
-## short word for other rules. Grows with the distance, so that it stays readable.
+## short word for other rules and for what a hold bar waits for
+## and what a tower hands out first. Grows with the distance, so that
+## it stays readable.
 
 const HEIGHT: float = 1.55
+## So much higher over a tower, or its cage would hide the words.
+const TOWER: float = 2.6
 const PLATE: float = 0.62
 const PLATE_WITH_CODE: float = 1.2
 const CODE: float = 0.4
@@ -14,6 +18,9 @@ const MOST_PLATES: int = 6
 const MARGIN: float = 0.06
 const WORD: float = 0.34
 const WORD_PLATE: float = 0.5
+## "when full" on a line of its own below the rest.
+const NOTE_PLATE: float = 0.4
+const NOTE: float = 0.27
 ## Words stand on a dark plate: only flights have a color down here.
 const WORD_GROUND: Color = Color(Palette.BACKGROUND_DEEP, 0.86)
 
@@ -23,17 +30,48 @@ static func create(airport: Airport, rule: Dictionary, at: Vector3) -> RuleSign:
 	var sign: RuleSign = RuleSign.new()
 	sign._home = at + Vector3.UP * HEIGHT
 	sign.position = sign._home
+	var order: String = TowerOrder.read(rule).short()
+	if not order.is_empty():
+		sign._home += Vector3.UP * TOWER
+		sign.position = sign._home
+		sign.add_word(order, WORD_PLATE, WORD, Palette.TEXT, WORD_GROUND)
+		return sign
+	var hold: HoldNow = HoldNow.read({"config": rule})
+	if hold != null:
+		sign.add_word(hold.short(airport), WORD_PLATE, WORD, Palette.TEXT, WORD_GROUND)
+		return sign
 	var except: bool = rule.get("except", false)
 	if rule.get("by", "none") == "flight":
 		var flights: Array = rule["flights"]
 		sign._add_flights(airport, flights, except)
 	else:
 		var text: String = RuleText.short(airport, rule)
-		var ink: Color = Palette.TEXT if rule.get("by", "none") != "none" else Palette.TEXT_DIM
+		var is_blank: bool = rule.get("by", "none") == "none" and not RuleText.is_when_full(rule)
+		var ink: Color = Palette.TEXT_DIM if is_blank else Palette.TEXT
 		var width: float = sign.add_word(text, WORD_PLATE, WORD, ink, WORD_GROUND)
 		if except:
 			sign._strike(width)
+	if RuleText.is_when_full(rule):
+		sign._add_note(TranslationServer.translate("RULE_WHEN_FULL"))
 	return sign
+
+
+## A second line. The first one moves up, so that the middle stays where it was.
+func _add_note(text: String) -> void:
+	var first: Vector2 = extent
+	for piece: Node in get_children():
+		if piece is Node3D:
+			(piece as Node3D).position.y += NOTE_PLATE * 0.5
+	var line: Node3D = Node3D.new()
+	line.position.y = -first.y * 0.5
+	add_child(line)
+	var words: Label3D = SignParts.words(line, text, Vector3(0.0, -0.02, 0.012), NOTE, Palette.TEXT)
+	var room: Vector2 = words.font.get_string_size(
+		text, HORIZONTAL_ALIGNMENT_LEFT, -1, words.font_size
+	)
+	var width: float = maxf(room.x * words.pixel_size + 0.24, first.x)
+	SignParts.plate(line, 0.0, Vector2(width, NOTE_PLATE), WORD_GROUND)
+	extent = Vector2(width, first.y + NOTE_PLATE)
 
 
 ## One flight has room for its symbol as well.

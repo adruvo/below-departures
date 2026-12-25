@@ -33,6 +33,8 @@
   either person at the crossroads, and the day of the finale has 95 to 105 percent of the bags. The example `calendars` prints every
   day of such careers; with the name of a machine it may build only that one, and `stay` looks for contracts that fit on the last day.
 - `native/prover/tests/snapshot.rs`: threads that share a big picture leave no bag out.
+- `native/prover/tests/parts`: every newer part on nights of the recorded careers (`src/evening.rs`), three times the best
+  answer and three times a mistake. Whoever records the careers again looks for new places with `examples/small_answers.rs`.
 - `native/prover/tests/campaign`: `confused.rs` is a player who breaks a winning machine in 26 usual
   ways: the report has to name the real break every time, and `mender.rs` then does literally what the report
   says, after which fewer bags may be lost; `evenings.rs` holds evenings of real careers as saves

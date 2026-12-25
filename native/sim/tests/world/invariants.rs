@@ -6,7 +6,9 @@ use crate::table::{at, bare, content, to_flight};
 use proptest::prelude::*;
 use sim::bag::BagKind;
 use sim::grid::{Area, Cell, Dir, UPSTAIRS};
+use sim::hold::Until;
 use sim::incident::Troubles;
+use sim::order::Order;
 use sim::part::{Config, PartKind, PartSpec, Side};
 use sim::planner;
 use sim::rule::{Condition, Rule, Status};
@@ -15,7 +17,7 @@ use sim::wish::Wish;
 use sim::world::{Time, World};
 use sim::{Command, CommandError};
 
-const KINDS: [PartKind; 17] = [
+const KINDS: [PartKind; 19] = [
     PartKind::Belt,
     PartKind::FastBelt,
     PartKind::ExpressBelt,
@@ -33,22 +35,59 @@ const KINDS: [PartKind; 17] = [
     PartKind::Tower,
     PartKind::BigScanner,
     PartKind::GoodsLift,
+    PartKind::HoldBar,
+    PartKind::RebookingDesk,
 ];
 
 /// A step of a player who has no plan at all.
 #[derive(Clone, Debug)]
 enum Whim {
-    Drag { kind: PartKind, from: Cell, to: Cell, bend: bool },
-    Machine { kind: PartKind, cell: Cell, dir: Dir, mirror: bool },
-    Cart { from: Cell, to: Cell, turns: usize },
-    Lead { cell: Cell, seconds: u32 },
-    Ring { from: Cell, to: Cell, clockwise: bool },
-    Remove { cells: Vec<Cell> },
-    First { cell: Cell, side: Option<Side> },
-    Rule { cell: Cell, rule: Rule },
+    Drag {
+        kind: PartKind,
+        from: Cell,
+        to: Cell,
+        bend: bool,
+    },
+    Machine {
+        kind: PartKind,
+        cell: Cell,
+        dir: Dir,
+        mirror: bool,
+    },
+    Cart {
+        from: Cell,
+        to: Cell,
+        turns: usize,
+    },
+    Lead {
+        cell: Cell,
+        seconds: u32,
+    },
+    /// For the first bar there is.
+    Hold {
+        until: Until,
+    },
+    Ring {
+        from: Cell,
+        to: Cell,
+        clockwise: bool,
+    },
+    Remove {
+        cells: Vec<Cell>,
+    },
+    First {
+        cell: Cell,
+        side: Option<Side>,
+    },
+    Rule {
+        cell: Cell,
+        rule: Rule,
+    },
     Undo,
     Redo,
-    Wait { ticks: u32 },
+    Wait {
+        ticks: u32,
+    },
 }
 
 /// A corner of the pit around the check-in openings and two chutes, so that things meet. Now and
@@ -56,6 +95,15 @@ enum Whim {
 fn cell() -> impl Strategy<Value = Cell> {
     let floor = prop_oneof![3 => Just(0), 1 => Just(UPSTAIRS)];
     (1i16..18, 1i16..14, floor).prop_map(|(x, y, floor)| Cell::new(x, y + floor))
+}
+
+fn until() -> impl Strategy<Value = Until> {
+    prop_oneof![
+        (1u32..12).prop_map(Until::Bags),
+        (0u32..300).prop_map(Until::Hour),
+        (0u8..3).prop_map(Until::Gate),
+        cell().prop_map(Until::Field),
+    ]
 }
 
 /// `cell`, on the floor where `other` is. A drag stays on one floor.
@@ -76,7 +124,11 @@ fn rule() -> impl Strategy<Value = Rule> {
         Just(Condition::Status { status: Status::Late }),
         (10u32..60).prop_map(|seconds| Condition::TimeLeft { seconds }),
     ];
-    (condition, any::<bool>()).prop_map(|(condition, except)| Rule { condition, except })
+    (condition, any::<bool>(), any::<bool>()).prop_map(|(condition, except, full)| Rule {
+        condition,
+        except,
+        full,
+    })
 }
 
 fn whim() -> impl Strategy<Value = Whim> {
@@ -97,6 +149,7 @@ fn whim() -> impl Strategy<Value = Whim> {
             .prop_map(|(from, to, clockwise)| Whim::Ring { from, to, clockwise }),
         2 => (cell(), cell(), 0usize..4)
             .prop_map(|(from, to, turns)| Whim::Cart { from, to, turns }),
+        1 => until().prop_map(|until| Whim::Hold { until }),
         1 => (cell(), 0u32..70).prop_map(|(cell, seconds)| Whim::Lead { cell, seconds }),
         2 => prop::collection::vec(cell(), 1..6).prop_map(|cells| Whim::Remove { cells }),
         1 => (cell(), side).prop_map(|(cell, side)| Whim::First { cell, side }),
@@ -128,7 +181,18 @@ fn follow(world: &mut World, whim: &Whim) {
             Command::Edit { remove: Vec::new(), place }
         }
         Whim::Lead { cell, seconds } => {
-            Command::Configure { cell: *cell, config: Config::Lead(*seconds) }
+            let config = match seconds % 3 {
+                0 => Config::Lead(*seconds),
+                1 => Config::Order { lead: *seconds, order: Order::First(BagKind::Cabin) },
+                _ => Config::Order { lead: *seconds, order: Order::Last(BagKind::Trolley) },
+            };
+            Command::Configure { cell: *cell, config }
+        }
+        Whim::Hold { until } => {
+            let bars = world.layout.sorted_where(|spec| spec.kind == PartKind::HoldBar);
+            let first = bars.first().map(|id| world.layout.part(*id).spec.cell);
+            let cell = first.unwrap_or_default();
+            Command::Configure { cell, config: Config::Hold(*until) }
         }
         Whim::Remove { cells } => {
             let there = |cell: &Cell| world.layout.at(*cell).is_some();
