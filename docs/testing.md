@@ -51,6 +51,28 @@
 
 Properties that failed once are kept in `proptest-regressions`.
 
+### The Model Room
+
+`native/prover/tests/boards` proves every board of `content/boards.json` with the answers in `content/answers.json`, which are played
+again, not believed:
+
+- P1: the cheapest, the smallest and the quickest machine are three different ones on at least 88 of 100 boards;
+- P2: no machine is first in all three numbers, and there are at least three ideas on the front, except on the first two boards. Two
+  machines have the same idea when they send flights to the same gates, have the same machines on them and share two thirds of
+  their fields; at a repair only the fields count that were changed;
+- the machines in `machines/<board>.txt` show the thought of a board. Those called `not ...` are what comes to mind first, and they fail;
+- how many steps a machine takes to build (drags with one corner, clicks, signs): the first three boards need eight at most;
+- a plan is worth what the jury says, and nothing on another board, cut short, or when it solves nothing.
+
+```
+cargo run --release -p prover --example boards -- knot                      the answers of a board, drawn
+cargo run --release -p prover --example boards -- knot tries=20000          look for better ones, about a minute
+cargo run --release -p prover --example boards -- knot tries=20000 keep     and write them down
+```
+
+The bot (`prover::boards::search`) changes a machine a little, plays the day and keeps what helps. It knows nothing about ideas. What it finds
+is the best we know, not the best there is.
+
 ### Recorded runs
 
 `native/prover/tests/recorded/runs` holds 23 runs with every order that was given: the eight airports from

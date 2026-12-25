@@ -5,6 +5,7 @@
 //! - [`drafts`] has its floor plans, drawn by [`comb`], [`screened`] and [`grand`].
 //! - [`machine`] puts whole machines together from one idea each, out of a [`yard`] behind every
 //!   check-in hall and a way to the gates.
+//! - [`boards`] solves the boards of the Model Room.
 //! - [`wished`] learns machines for what airlines wish beyond their percent.
 //! - [`copy`] carries the machine of one airport to the next.
 //! - [`calendar`] plays the evenings of `content/evenings`.
@@ -12,6 +13,7 @@
 //! - [`picture`] writes a floor plan as text.
 //! - [`stress`] makes the big machine of the performance budget.
 
+pub mod boards;
 pub mod bot;
 pub mod calendar;
 pub mod canvas;

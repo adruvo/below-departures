@@ -56,7 +56,8 @@ and commands give the same day, on every machine.
 | `heat`, `audit` | where bags stand; proof that none is lost or doubled |
 | `save/` | what a save holds, whether it can be played, what becomes of it in a changed game |
 | `refs` | everything that points to a flight, a stand, a hall, land or an unlock |
-| `content/`, `replay`, `rng`, `units` | game data and its mistakes, names, seeds, constants |
+| `scenario/` | ways to play: the ruleset, changes of an airport, scores, solutions as codes, the jury |
+| `content/`, `replay`, `rng`, `units` | game data and its mistakes, names, boards of the Model Room, seeds, constants |
 
 `native/picture` looks at the simulation and is the only crate with fractions: `geometry` (where a thousandth of a tile
 is in the picture), `snapshot`, `batch` and `models` (buffers for MultiMesh: bags, trays, belts, parts).
@@ -227,15 +228,60 @@ number of a stop). No rule asks which scenario it is.
 | `days` | after so many nothing can be ordered. An airport with an end is not carried over an update, it begins again |
 | `sells_by_day` | whether a part gives its price back while the airport is open |
 | `scores` | what is compared, in this order: `till`, `bags`, `price`, `room`, `time`, `energy` |
+| `must_win` | who misses the goal, or a wish of a contract, has no scores at all |
+| `builds_at_night` | nothing is built or moved while the airport is open, so a machine is all there is to a plan |
+| `ends_with_last_bag` | the day is over when the last bag is in its plane |
+| `most_changes`, `keeps_machine` | how far the machine that stood there may be changed: so many fields (`enough_changed`), or no part of it may go (`stays`). Signs can always be set |
+| `is_silent` | nobody says what is wrong before the player asks. For the screens |
 | `changes` | done to the airport before the first evening, one after the other: draw or sign contracts, purse, pay, prices, so many of a part, free land, all parts, an empty hall, closed areas, chance of trouble |
 
-A quirk is a list of changes. A board of the Model Room is an airport file of its own and a scenario with three scores; a stop of a Relief
-Week is a known airport with a part of its floor closed. `sim/tests/fixtures` has one of each, and `tests/world/scenarios.rs` plays them. A
-new kind of change is a variant of `Change`, a new score one of `Score`. Lives, crates and the road between two stops are no matter of
+A quirk is a list of changes. A stop of a Relief Week is a known airport with a part of its floor closed: `sim/tests/fixtures` has one, and
+`tests/world/scenarios.rs` plays it. A board of the Model Room brings its own scenario, see [there](#the-model-room). A new kind of change is a variant of `Change`, a new score one of `Score`. Lives, crates and the road between two stops are no matter of
 one airport: they belong to the run around it.
 
 `Content::edition` is a checksum of all files and of `sim::RULES`. A plan carries it, and the name of a board does. `RULES` is raised
 when the same orders give another day; `judge_again` refuses to write other days without it.
+
+## The Model Room
+
+*Rules, boards, answers, profile and jury are built. The screens are not: this is what they get and what they still need.*
+
+**A board** is `content/boards/<id>.json`: an airport file with only what is special about it (`size`, `floors`, `solid`, `warm`, `parts`,
+`most`, `built`, halls, gates, flights). `sim::content::board` adds the rest: one contract for every bag, more money than anybody spends, the
+looks of the flights, and the scenario `board` with the rules of `content/boards.json`. `contract` may give that one contract a wish (`{"wish": {"kind": "never_still", "seconds": 2}}`). `asks` in the file says what is special about playing
+it: `moves_gates`, `most_changes`, `keeps_machine`, `is_silent`. A flight may say with `odd` how many percent of its bags a scanner does not
+trust. `boards.json` has the drawers too: `needs` (the last airport whose parts they use), `solved` (so many of the drawer before) and the
+boards in their order. A new board is a file, a line there, its two texts (`MODEL_<ID>`, `MODEL_<ID>_ASK`), its machines and its answers, see
+[testing.md](testing.md#the-model-room).
+
+A board has three numbers, less is better: `price`, `room` (fields), `time` (ticks until the last bag is in its plane). It has them only when
+every bag arrived and its wish, if it has one, is kept. It is one evening long: after it nothing can be ordered, the next try is another world with the same machine.
+
+**A solution is a code** (`World::solution`), an airport code without a day, so it is the same whenever it is taken. `World::lay` puts one in
+the place of what stands there with the orders a player could give; a code that asks for more is refused and changes nothing.
+
+**The jury.** A plan is handed in with each number and played again (`scenario::judge`). `BoardJury` shows only entries whose plan earns
+their number. The names of the leaderboards are `least_<board>_<price|room|time>_<edition>`: on names that begin with `least_` the least score
+is the best one, and the edition is a checksum of `sim::RULES`, the parts, the bags and this board alone. A change at an airport
+leaves the boards alone; a change that matters to a board begins new leaderboards for it.
+
+**The profile** keeps under `room` up to three solutions of a board, the best in each number, with the edition they were found in, and whether
+the player has asked what is wrong (`RoomProfile`). It belongs to the player, not to a career. The room opens with the goal of the first airport; the
+demo has none.
+
+| For a screen | What it is |
+| --- | --- |
+| `RoomBook.new(Save.data)` | `is_open()`, `drawers()` (`RoomDrawer`: open or not, boards missing before, airport to come to) and `card(board)` (`BoardCard`: number, title, what is asked, best numbers, question mark) |
+| `ModelTable.new(board, solution)` | a board on the table. `airport` is an `Airport` like any other: parts are laid through its orders. `run()`, `again()` (same machine), `clear()`, `lay(code)`, `code()`, signal `opened` when `airport` is another one |
+| `ModelTable.now()` | `BoardNow`: price and room at every moment, time and solved after the run, changes left at a repair. `wish` after the run: `outcome`, `kept`, `of` and `first` (the first bag that missed it, with its place). A missed wish is no cause, `ask_what_is_wrong` does not name it |
+| `ModelTable.finish(Save.data)` | after `day_ended`: keeps the solution, hands the numbers in that are a new best and gives their places back. `Save.save_game()` follows |
+| `ModelTable.ask_what_is_wrong(Save.data)` | the causes in words. At a repair the board carries a question mark from then on, so ask the player first. Until then a board with `is_silent` shows no "!" over parts |
+| `RoomProfile.solutions(Save.data, board)` | up to three, each with the code that `lay` takes |
+| `BoardCurve.of(values, own)`, `of_bots(board, number, own)` | columns of a histogram. The second one has the answers of our bots, and the page says so |
+| `BoardJury.create(board, number)`, `BoardJury.leaderboard(...)` | like `DailyJury`: `Platform.backend.ask_for_board(name)`, then `look_at(rows)` |
+
+What is missing for the screens: a look for a table (`AirportView` reads `content/looks/<id>.json`, a board has none), a kind of `Session` for it,
+the entries at twenty even ranks for the curve (`PlatformBackend` gives the best twenty), and the strip of film.
 
 ## Incidents
 
@@ -335,7 +381,7 @@ code or order log on disk depends on the order of a list. So lists may be sorted
 | --- | --- |
 | `running` | there while the game runs: when it is there at a start, the game before crashed (`LastRun`) |
 | `reports/` | up to five folders of `ProblemReport` |
-| `save.json` | the profile: careers, days, medals, blueprints, seen hints. Small, `SaveMigrations` has its versions |
+| `save.json` | the profile: careers, days, medals, blueprints, solutions of the Model Room, seen hints. Small, `SaveMigrations` has its versions |
 | `save_worlds/0_puddleton.json` | one airport of the first career, the text of the simulation |
 | `save_worlds/0_puddleton.morning` | the same when its day began, for reports |
 | `save_worlds/daily.json` | the schedule that was begun |

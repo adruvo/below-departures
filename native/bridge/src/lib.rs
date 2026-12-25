@@ -9,6 +9,7 @@ mod convert;
 mod drawing;
 mod guard;
 mod jury;
+mod model_room;
 mod planning;
 mod scribe;
 mod sharing;

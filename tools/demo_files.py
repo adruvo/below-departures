@@ -4,7 +4,7 @@
   python tools/demo_files.py --write    writes the lists into export_presets.cfg
 
 An airport that is not in the demo loses its file, its look, every model that only looks like it use, its music and its
-announcements. The ending stays out too.
+announcements. The ending stays out too, and the demo has no Model Room.
 """
 
 import json
@@ -45,6 +45,7 @@ def left_out() -> list[str]:
     kept = set().union(*(models_of(airport) for airport in demo))
     models = sorted(set().union(*(models_of(airport) for airport in others)) - kept)
     files = [f"content/{kind}/{airport}.json" for airport in others for kind in ("airports", "looks")]
+    files += ["content/boards.json", "content/answers.json", "content/boards/*.json"]
     return files + [f"assets/models/{model}.glb" for model in models] + sounds_of(demo, others)
 
 

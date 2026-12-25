@@ -1,12 +1,16 @@
 //! What a player does with the mouse, written as text, one order in a line:
 //!
 //! ```text
-//! belt fast_belt 1,5 10,5 10,1    a belt dragged from corner to corner
+//! belt fast_belt 1,5 10,5 10,1    a belt dragged from corner to corner, `east` behind it turns its end
 //! put store 14,4 west left        a machine, `left` for the other side
 //! take 3,4 5,6
 //! rule 8,5 flights EB ST          also `gates 1 2`, `late`, `kind skis`, each after `except`
 //! add 8,5 EB                      one more flight on the sign, or `drop` for one less
 //! lead 3,8 30                     a store that lets bags go 30 seconds early
+//! first 6,3 left                  who goes first where belts meet, or the way a splitter prefers
+//! cart 3,8 20,8 east              a cart from one station to the other
+//! ring 4,2 7,5 clockwise          a sorter loop between two corners, or `back`
+//! exit 7,3 left                   an exit on a loop
 //! gate LC 4                       a click on the board
 //! ```
 
@@ -14,7 +18,7 @@ use serde::de::DeserializeOwned;
 use sim::grid::{Cell, Dir};
 use sim::part::{Config, PartKind, PartSpec};
 use sim::planner;
-use sim::rule::{Condition, Rule, Status};
+use sim::rule::{Condition, Rule, Status, TravelClass};
 use sim::world::World;
 use sim::{Command, CommandError};
 
@@ -32,12 +36,20 @@ fn read(world: &World, line: &str) -> Vec<Command> {
     let words: Vec<&str> = line.split_whitespace().collect();
     match words[..] {
         ["belt", kind, ref corners @ ..] => {
-            let corners: Vec<Cell> = corners.iter().map(|word| cell(word)).collect();
+            let is_place = |word: &&str| word.contains(',');
+            let end = corners.last().filter(|word| !is_place(word)).map(|word| named(word));
+            let places = corners.iter().filter(|word| is_place(word));
+            let corners: Vec<Cell> = places.map(|word| cell(word)).collect();
             let mut path = vec![corners[0]];
             for pair in corners.windows(2) {
                 path.extend(planner::route(pair[0], pair[1], true).into_iter().skip(1));
             }
-            let place = planner::belts(&world.layout, named(kind), &path, Dir::East);
+            let mut place = planner::belts(&world.layout, named(kind), &path, Dir::East);
+            // The last one may be left out, when what stands there takes the bags already.
+            let last = place.last_mut().filter(|part| Some(&part.cell) == corners.last());
+            if let (Some(last), Some(end)) = (last, end) {
+                last.dir = end;
+            }
             vec![Command::Edit { remove: Vec::new(), place }]
         }
         ["put", kind, at, dir, ref more @ ..] => {
@@ -74,6 +86,25 @@ fn read(world: &World, line: &str) -> Vec<Command> {
         ["lead", at, seconds] => {
             vec![Command::Configure { cell: cell(at), config: Config::Lead(number(seconds)) }]
         }
+        ["first", at, side] => {
+            vec![Command::Configure { cell: cell(at), config: Config::First(Some(named(side))) }]
+        }
+        ["ring", from, to, way] => {
+            let place = planner::ring(cell(from), cell(to), way == "clockwise");
+            vec![Command::Edit { remove: Vec::new(), place }]
+        }
+        ["exit", at, ref more @ ..] => {
+            let track = world.layout.part_at(cell(at)).expect("an exit is on a loop");
+            let spec = PartSpec::new(PartKind::SorterExit, cell(at), track.spec.dir);
+            let place = vec![spec.mirrored(more == ["left"])];
+            vec![Command::Edit { remove: Vec::new(), place }]
+        }
+        ["cart", from, to, dir] => {
+            let turns = [Dir::East, Dir::South, Dir::West, Dir::North];
+            let turns = turns.iter().position(|one| *one == named(dir)).unwrap_or(0);
+            let place = planner::cart(cell(from), cell(to), turns);
+            vec![Command::Edit { remove: Vec::new(), place }]
+        }
         ["gate", code, gate] => {
             let stand = number::<u8>(gate) - 1;
             vec![Command::MoveFlight { flight: flight(world, code), stand }]
@@ -97,6 +128,9 @@ fn read_rule(world: &World, words: &[&str]) -> Rule {
             Condition::Gate { gates: gates.iter().map(|gate| number::<u8>(gate) - 1).collect() }
         }
         ["late"] => Condition::Status { status: Status::Late },
+        ["early"] => Condition::Status { status: Status::Early },
+        ["priority"] => Condition::Class { class: TravelClass::Priority },
+        ["left", seconds] => Condition::TimeLeft { seconds: number(seconds) },
         ["kind", kind] => Condition::Kind { kind: named(kind) },
         _ => panic!("no such rule: {words:?}"),
     };

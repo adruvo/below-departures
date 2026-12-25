@@ -54,7 +54,7 @@ static func _early_line(airport: Airport, flight: Dictionary) -> String:
 		"gate": airport.clock_text(Fields.number(flight, "open"))
 	}
 	var is_for_sale: bool = Fields.list(airport.map, "unlocks").any(
-		func(group: Array) -> bool: return group.has("store")
+		func(group: Dictionary) -> bool: return Fields.list(group, "parts").has("store")
 	)
 	var line: String = "NEED_EARLY"
 	return (

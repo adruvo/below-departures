@@ -1,0 +1,29 @@
+# the ugly one
+put diverter 7,2 south left
+rule 7,2 flights CU DO
+belt belt 8,2 9,2 east
+put diverter 10,2 east
+rule 10,2 flights CU
+belt belt 10,3 10,3 south
+belt belt 11,2 11,0 13,0 south
+put store 13,1 south
+belt belt 7,3 7,3 south
+first 7,4 right
+
+# the ugly one with a queue
+put diverter 7,2 south left
+rule 7,2 flights CU DO
+belt belt 8,2 9,2 east
+put diverter 10,2 east
+rule 10,2 flights CU
+belt belt 10,3 10,3 south
+belt belt 11,2 11,0 14,0 14,1 12,1 12,3 13,3 13,5 south
+belt belt 7,3 7,3 south
+first 7,4 right
+
+# not one diverter alone
+put diverter 7,2 south left
+rule 7,2 flights CU DO
+belt belt 8,2 10,2 10,3 south
+belt belt 7,3 7,3 south
+first 7,4 right
