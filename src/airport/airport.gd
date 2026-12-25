@@ -171,6 +171,17 @@ func is_day() -> bool:
 	return sim.is_day()
 
 
+## Whether every one of these parts stands there already, the same way round.
+func has_all(specs: Array) -> bool:
+	return specs.all(
+		func(spec: Dictionary) -> bool:
+			var part: Dictionary = sim.part_at(Fields.cell(spec))
+			return ["kind", "cell", "dir", "mirror"].all(
+				func(key: String) -> bool: return part.get(key) == spec.get(key)
+			)
+	)
+
+
 ## Whether rules here can name a gate. On the first airport one kind of rule is enough.
 func has_gate_rules() -> bool:
 	return id != Catalog.airports()[0]

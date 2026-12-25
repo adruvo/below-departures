@@ -247,15 +247,14 @@ func _take(new_mode: Mode) -> void:
 
 
 func _place() -> void:
-	if not problem.is_empty():
-		refused.emit(problem)
-		return
-	if plan.is_empty():
+	var refusal: String = problem
+	if refusal.is_empty() and plan.is_empty():
+		refusal = IN_THE_WAY if stop.is_empty() else stop
+	elif refusal.is_empty() and gone.is_empty() and mode == Mode.PART and _airport.has_all(plan):
+		refusal = "stands_there"
+	if not refusal.is_empty():
 		if cell != NOWHERE:
-			refused.emit(IN_THE_WAY if stop.is_empty() else stop)
-		return
-	if mode == Mode.PART and _stands_there():
-		refused.emit("stands_there")
+			refused.emit(refusal)
 		return
 	var command: Dictionary = _command()
 	var money: int = cost
@@ -270,27 +269,12 @@ func _place() -> void:
 			rules_filled.emit(parts)
 
 
-## Another press on a part that was just built is no order, and nothing to undo.
-func _stands_there() -> bool:
-	return gone.is_empty() and plan.all(_is_there)
-
-
-func _is_there(spec: Dictionary) -> bool:
-	var part: Dictionary = _airport.sim.part_at(Fields.cell(spec))
-	return ["kind", "cell", "dir", "mirror"].all(
-		func(key: String) -> bool: return part.get(key) == spec.get(key)
-	)
-
-
 func _command() -> Dictionary:
 	return {"do": "edit", "remove": gone, "place": plan}
 
 
 func _erase(where: Rect2i) -> void:
-	var cells: Array = []
-	for part: Dictionary in _airport.sim.parts_in(where):
-		var at: Vector2i = Fields.cell(part)
-		cells.append([at.x, at.y])
+	var cells: Array = _airport.sim.parts_in(where).map(Fields.cell)
 	if cells.is_empty():
 		refused.emit("nothing_there" if _airport.sim.part_at(cell).is_empty() else "house")
 		return
