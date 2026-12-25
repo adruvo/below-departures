@@ -2,10 +2,10 @@ class_name SignedPage
 extends BoardPage
 ## The contracts that were signed so far and how the last day went.
 
+signal news_heard
+
 const WIDTH: float = 940.0
 const MARK: float = 26.0
-
-signal news_heard
 
 var _port: Port
 var _list: VBoxContainer

@@ -16,6 +16,8 @@ const PLANNING_DISTANCE: float = 88.0
 const FARTHEST: float = 150.0
 ## Nobody clicks closer to the edge of the screen.
 const SCREEN_EDGE: float = 8.0
+## Until the drawer with a part is open.
+const MOST_PRESSES: int = 4
 const Driver: GDScript = preload("res://tools/driver.gd")
 const PlanCheck := preload("res://tools/plan_check.gd")
 const RingDrags := preload("res://tools/ring_drags.gd")
@@ -248,11 +250,15 @@ func take_part(kind: String) -> void:
 	var shell: Shell = _game.ui()
 	if _game.tool.kind == kind:
 		return
-	if not shell.case.drawer.visible:
+	for turn: int in MOST_PRESSES:
+		# The drawer finds its place first.
+		await _driver.frames(3)
+		var tile: ToolTile = shell.case.drawer.tile_of(kind)
+		if tile != null and shell.case.drawer.visible:
+			await _driver.press(tile)
+			return
 		await _driver.press(shell.button_of(kind))
-	# The drawer finds its place first.
-	await _driver.frames(3)
-	await _driver.press(shell.case.drawer.tile_of(kind))
+	print("no drawer has %s, the hand holds %s" % [kind, _game.tool.kind])
 
 
 ## Puts down one part.
