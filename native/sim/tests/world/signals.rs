@@ -1,8 +1,10 @@
 //! What the picture is told about bags and belts in trouble.
 
+use crate::care::only;
 use crate::table::{Table, at, bare, flight};
 use picture::geometry::Window;
 use picture::snapshot::{FLAG_LATE, Look, Snapshot};
+use sim::bag::BagKind;
 use sim::cause::Cause;
 use sim::grid::{Cell, Dir};
 use sim::part::PartKind;
@@ -63,4 +65,26 @@ fn a_jam_is_reported_where_it_begins() {
     table.run(20 * 20);
     assert_eq!(table.world.jams(), []);
     assert_eq!(table.world.holdups_now(), []);
+}
+
+/// One flight alone in the hall. Its bags wait for the gate, and no faster belt would help them.
+#[test]
+fn bags_in_front_of_a_shut_gate_are_early_not_slow() {
+    let mut content = only(BagKind::Trolley, 30);
+    let early = flight(&mut content, "PH");
+    (early.checkin, early.open, early.close) = ((1, 40), 90, 200);
+    let mut table = Table::new(content);
+    table.belts(BELT, &[(1, 5), (8, 5), (8, 1)]);
+    table.place(vec![at(PartKind::Reader, 3, 5, Dir::East)]);
+    table.open();
+    let mut shown = 0;
+    while table.world.flights.now < table.world.flights.get(0).open {
+        for note in table.world.holdups_now() {
+            assert_eq!((note.why.cause, note.why.place), (Cause::ShutGate, Cell::new(8, 0)));
+            assert_eq!((note.why.flights, note.why.gate), (vec![0], Some(0)));
+            shown += 1;
+        }
+        table.run(20);
+    }
+    assert!(shown > 20, "the bags stood there for a minute: {shown}");
 }
