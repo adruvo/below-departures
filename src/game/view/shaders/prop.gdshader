@@ -25,7 +25,7 @@ void fragment() {
 	}
 	Surface s = surface_of(kind, color, model_at, model_facing, 0.0);
 	if (kind == BELT) {
-		s = belt_surface(UV.x, UV.y - view_time * 1.4, 1.0);
+		s = belt_surface(COLOR.rgb, UV.x, UV.y - view_time * 1.4, 1.0);
 	}
 	if (kind == LAMP) {
 		s.emission *= 0.35 + 1.2 * night;

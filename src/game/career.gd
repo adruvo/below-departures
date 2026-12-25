@@ -55,6 +55,11 @@ static func start_again(id: String) -> void:
 	Save.save_game()
 
 
+## The day that runs begins once more, with the machine and the money of this morning.
+static func begin_day_again(airport: Airport) -> bool:
+	return airport.is_day() and Save.back_to_morning(_file_of(airport.id))
+
+
 ## Puts the state of an airport into the save and makes it the one that is played.
 static func keep(airport: Airport, is_morning: bool = false) -> void:
 	var books: Dictionary = airport.sim.books()

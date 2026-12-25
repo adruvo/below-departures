@@ -25,6 +25,29 @@ func begin() -> void:
 		Unpacking.offer.call_deferred(game.airport, game.desk, _on_unpacked)
 
 
+## A press on the key for trouble. True when it is answered here.
+func answer_trouble() -> bool:
+	return false
+
+
+## The airport waits, and the way back from the Model Room leads here again.
+func _on_room_wanted() -> void:
+	ModelRoom.is_from_airport = true
+	game.is_closing = true
+	SceneRouter.go_to_room()
+
+
+## Before the first bag of a day comes.
+func prepare_day() -> void:
+	pass
+
+
+## The page of the pause belongs to an airport, or to something else.
+func fill_pause(page: PausePage) -> void:
+	page.has_room_way = Session.is_career() and RoomBook.new(Save.data).is_open()
+	page.room_wanted.connect(_on_room_wanted)
+
+
 ## The contracts of the evening, or the ones that are signed when there is nothing to sign.
 func open_contracts() -> void:
 	if _flow.can_sign() or _flow.can_unlock():

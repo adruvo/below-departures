@@ -10,6 +10,10 @@ static func text(file: String) -> String:
 	return FileAccess.get_file_as_string(ROOT.path_join(file))
 
 
+static func has(file: String) -> bool:
+	return FileAccess.file_exists(ROOT.path_join(file))
+
+
 static func parsed(file: String) -> Dictionary:
 	var data: Variant = JSON.parse_string(text(file))
 	assert(data is Dictionary, "content/%s is not a JSON object" % file)

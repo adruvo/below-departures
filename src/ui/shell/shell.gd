@@ -267,9 +267,8 @@ func _room_below(top: float) -> float:
 
 func _arrange() -> void:
 	_is_stale = false
-	var is_small: bool = is_tight()
-	purse.set_short(is_small)
-	clock.set_short(is_small)
+	purse.set_short(is_tight())
+	clock.set_short(is_tight())
 	purse.position = Vector2(Tokens.EDGE, TOP)
 	power.reset_size()
 	power.position = Vector2(Tokens.EDGE, TOP + PurseTag.HEIGHT + 8.0)
@@ -318,8 +317,10 @@ func _arrange_sides() -> void:
 	var right: float = size.x - Tokens.EDGE
 	if part.visible and part.position.x > size.x * 0.5:
 		right = part.position.x - GAP
-	_right.position = Vector2(right - size.x * 0.4, SIDE_TOP)
-	_right.size = Vector2(size.x * 0.4, bottom - SIDE_TOP)
+	var left: float = right - size.x * 0.4
+	var side_top: float = top if left < power.position.x + power.size.x + GAP else SIDE_TOP
+	_right.position = Vector2(left, side_top)
+	_right.size = Vector2(size.x * 0.4, bottom - side_top)
 	if table.visible:
 		table.fit(_room_below(SIDE_TOP))
 		var most: float = size.x - table.size.x - Tokens.EDGE

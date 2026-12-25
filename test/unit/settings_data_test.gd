@@ -18,15 +18,15 @@ func _key(code: Key) -> InputEventKey:
 func test_defaults() -> void:
 	var data: SettingsData = SettingsData.new()
 	assert_float(data.master_volume).is_equal(1.0)
-	assert_bool(data.vsync).is_true()
+	assert_bool(data.picture.vsync).is_true()
 	assert_float(data.ui_scale).is_equal(1.0)
 	assert_str(data.language).is_equal("")
 	assert_bool(data.reduced_motion).is_false()
 	assert_bool(data.color_safe_palette).is_false()
 	assert_bool(data.click_to_drag).is_false()
 	assert_bool(data.part_keys).is_false()
-	assert_int(data.quality).is_equal(SettingsData.Quality.HIGH)
-	assert_int(data.window_mode).is_equal(SettingsData.WindowMode.WINDOWED)
+	assert_int(data.picture.quality()).is_equal(PictureData.Quality.HIGH)
+	assert_int(data.picture.window_mode).is_equal(PictureData.WindowMode.WINDOWED)
 
 
 func test_missing_file_keeps_defaults() -> void:
@@ -42,16 +42,14 @@ func test_round_trip_of_every_value() -> void:
 	data.machine_volume = 0.55
 	data.signal_volume = 0.45
 	data.interface_volume = 0.65
+	data.announcement_volume = 0.25
 	data.mono = true
 	data.quiet_nights = true
 	data.machine_sound = SettingsData.MachineSound.WORKSHOP
 	data.captions = true
-	data.window_mode = SettingsData.WindowMode.BORDERLESS_FULLSCREEN
-	data.vsync = false
 	data.ui_scale = 1.25
 	data.language = "sk"
 	data.reduced_motion = true
-	data.quality = SettingsData.Quality.LOW
 	data.click_to_drag = true
 	data.part_keys = true
 	data.rule_pause = true
@@ -64,14 +62,12 @@ func test_round_trip_of_every_value() -> void:
 	assert_float(loaded.machine_volume).is_equal_approx(0.55, 0.0001)
 	assert_float(loaded.signal_volume).is_equal_approx(0.45, 0.0001)
 	assert_float(loaded.interface_volume).is_equal_approx(0.65, 0.0001)
+	assert_float(loaded.announcement_volume).is_equal_approx(0.25, 0.0001)
 	assert_bool(loaded.mono and loaded.quiet_nights and loaded.captions).is_true()
 	assert_int(loaded.machine_sound).is_equal(SettingsData.MachineSound.WORKSHOP)
-	assert_int(loaded.window_mode).is_equal(SettingsData.WindowMode.BORDERLESS_FULLSCREEN)
-	assert_bool(loaded.vsync).is_false()
 	assert_float(loaded.ui_scale).is_equal_approx(1.25, 0.0001)
 	assert_str(loaded.language).is_equal("sk")
 	assert_bool(loaded.reduced_motion).is_true()
-	assert_int(loaded.quality).is_equal(SettingsData.Quality.LOW)
 	assert_bool(loaded.click_to_drag).is_true()
 	assert_bool(loaded.part_keys).is_true()
 	assert_bool(loaded.rule_pause).is_true()
@@ -101,11 +97,8 @@ func test_bad_values_are_clamped_or_replaced() -> void:
 	var config: ConfigFile = ConfigFile.new()
 	config.set_value("audio", "master", 7.0)
 	config.set_value("audio", "music", -3)
-	config.set_value("video", "window_mode", 42)
-	config.set_value("video", "vsync", "yes")
 	config.set_value("video", "ui_scale", 99.0)
 	config.set_value("game", "language", 5)
-	config.set_value("video", "quality", 9)
 	config.set_value("audio", "sfx", NAN)
 	config.set_value("audio", "machine_sound", 7)
 	config.set_value("input", "move_up", "not events")
@@ -116,11 +109,8 @@ func test_bad_values_are_clamped_or_replaced() -> void:
 	assert_float(data.music_volume).is_equal(0.0)
 	assert_float(data.machine_volume).is_equal(1.0)
 	assert_int(data.machine_sound).is_equal(SettingsData.MachineSound.WORKSHOP)
-	assert_int(data.window_mode).is_equal(SettingsData.WindowMode.EXCLUSIVE_FULLSCREEN)
-	assert_bool(data.vsync).is_true()
 	assert_float(data.ui_scale).is_equal(SettingsData.UI_SCALE_MAX)
 	assert_str(data.language).is_equal("")
-	assert_int(data.quality).is_equal(SettingsData.Quality.HIGH)
 	assert_dict(data.input_bindings).is_empty()
 
 
@@ -183,3 +173,24 @@ func test_no_window_makes_text_too_small() -> void:
 			assert_float(pixels).is_greater_equal(SettingsData.LEAST_PIXELS - 0.001)
 	assert_float(SettingsData.legible_scale(0.8, Vector2(1920, 1080))).is_equal(0.8)
 	assert_float(SettingsData.legible_scale(1.0, Vector2(1280, 800))).is_equal_approx(1.0, 0.001)
+
+
+func test_how_the_game_is_played_is_kept_and_nonsense_is_not() -> void:
+	var data: SettingsData = SettingsData.new()
+	data.play.camera_speed = 1.5
+	data.play.edge_scroll = true
+	data.play.vibration = false
+	data.play.pause_away = false
+	assert_int(data.save_to(_path)).is_equal(OK)
+	var loaded: SettingsData = SettingsData.new()
+	loaded.load_from(_path)
+	assert_float(loaded.play.camera_speed).is_equal_approx(1.5, 0.001)
+	assert_bool(loaded.play.edge_scroll).is_true()
+	assert_bool(loaded.play.vibration or loaded.play.pause_away).is_false()
+	loaded.reset()
+	assert_bool(loaded.play.vibration).is_true()
+	var config: ConfigFile = ConfigFile.new()
+	for speed: Variant in ["fast", NAN, 99.0]:
+		config.set_value(PlayData.SECTION, "camera_speed", speed)
+		loaded.play.read_config(config)
+		assert_float(loaded.play.camera_speed).is_between(PlayData.SLOWEST, PlayData.FASTEST)

@@ -90,7 +90,7 @@ RULE_SENTENCE_FULL,Leaves here when the way ahead is full: {what},"Tu odbočí, 
 RULE_SENTENCE_FULL_EXCEPT,Leaves here when the way ahead is full: all but {what},"Tu odbočí, keď je cesta vpredu plná, všetko okrem: {what}"
 RULE_EVERYBODY,everybody,všetko
 RULE_WHEN_FULL,when full,keď je plno
-SETTING_FULL_AHEAD,Only when the way ahead is full,"Len keď je cesta vpredu plná"
+SETTING_FULL_AHEAD,Only when the way ahead is full,Len keď je cesta vpredu plná
 SETTING_FULL_AHEAD_TEXT,"Bags go straight on. Only when the belt ahead has stood for a second, they leave here.","Kufre idú rovno. Odbočia, až keď pás vpredu sekundu stojí."
 SETTING_KEEP_ORDER,Order at the gate,Poradie pri východe
 SETTING_KEEP_ORDER_TEXT,The crane can fetch one kind of bag first or keep it for last.,Žeriav vie vydať jeden druh kufrov ako prvý alebo si ho nechať nakoniec.
@@ -219,9 +219,6 @@ ERROR_NOTHING_THERE,Nothing here,Nič tu nie je
 ERROR_WRONG_CONFIG,That does not work here,Tu to nejde
 ERROR_NOT_NOW,Not at this hour,Teraz nie
 ERROR_NOT_OFFERED,Not on offer,Nie je v ponuke
-ERROR_NOT_HERE,Not possible here,Tu sa to nedá
-ERROR_ENOUGH_CHANGED,No changes left,Zmeny sa minuli
-ERROR_STAYS,This part has to stay,Tento diel musí zostať
 ERROR_STAND_TAKEN,All other gates are busy at that time,Ostatné východy sú vtedy obsadené
 ERROR_NOTHING_TO_UNDO,Nothing to undo,Nie je čo vrátiť
 CONTRACT_FIRST_LIGHT,First light,Prvé svetlo
@@ -239,7 +236,7 @@ CONTRACT_EARLY_BIRDS_TEXT,They are here long before their gate. Their bags need 
 CONTRACT_COMMUTERS,Commuters,Dochádzajúci
 CONTRACT_COMMUTERS_TEXT,Two flights at the same minute to two towns that look the same.,"Dva lety v tej istej minúte do dvoch miest, ktoré vyzerajú rovnako."
 CONTRACT_SWIM_CLUB,Swim club,Plavecký klub
-CONTRACT_SWIM_CLUB_TEXT,"Forty duffels, thirty nine of them damp.","Štyridsať vakov, tridsaťdeväť vlhkých."
+CONTRACT_SWIM_CLUB_TEXT,"Duffels by the dozen, all but one of them damp.",Samé vaky a všetky až na jeden vlhké.
 CONTRACT_DOUBLE_DECKER,Double decker,Poschodové
 CONTRACT_DOUBLE_DECKER_TEXT,"One plane too full for one gate, so it became two.","Jedno lietadlo sa nezmestilo na jeden východ, tak sú z neho dve."
 CONTRACT_GOOSE_FAIR,Goose fair,Husí jarmok
@@ -365,20 +362,20 @@ ACTION_BUILD,Build,Stavať
 ACTION_CANCEL_TOOL,Put the tool away,Odložiť nástroj
 TOAST_DAILY_RESET,Today's schedule could not be read and begins again.,"Dnešný rozvrh sa nedal prečítať, začína sa odznova."
 LOST_TITLE,This airport cannot be opened,Toto letisko sa nedá otvoriť
-LOST_TEXT,"The save of {airport} is damaged, and so is the copy before it. You can start this airport again. Your medals and the airports you opened stay, and the damaged file is kept beside the new one.","Uložená hra letiska {airport} je poškodená a záloha tiež. Môžeš začať na tomto letisku odznova. Medaily aj otvorené letiská ti zostanú a poškodený súbor sa odloží vedľa nového."
+LOST_TEXT,"The save of {airport} is damaged, and so is the copy before it. You can start this airport again. Your medals and the airports you opened stay, and the damaged file is kept beside the new one.",Uložená hra letiska {airport} je poškodená a záloha tiež. Môžeš začať na tomto letisku odznova. Medaily aj otvorené letiská ti zostanú a poškodený súbor sa odloží vedľa nového.
 LOST_NEWER,"{airport} was saved by a newer version of the game. Update the game and it goes on where you left it. You can also start this airport again. Your medals stay, and the file is kept beside the new one.","Letisko {airport} uložila novšia verzia hry. Aktualizuj hru a pôjde ďalej tam, kde ostalo. Môžeš na ňom aj začať odznova. Medaily ti zostanú a súbor sa odloží vedľa nového."
 LOST_AGAIN,Start this airport again,Začať na letisku odznova
 LOST_LEAVE,Leave it alone,Nechať tak
 ERROR_BROKEN,The airport has stopped,Letisko sa zastavilo
 CHANGED_TITLE,The building has changed,Budova sa zmenila
-CHANGED_TEXT,"An update of the game has changed {airport}. What does not fit there any more was paid back in full.","Aktualizácia hry zmenila letisko {airport}. Za všetko, čo sa tam už nezmestí, máš späť plnú cenu."
+CHANGED_TEXT,An update of the game has changed {airport}. What does not fit there any more was paid back in full.,"Aktualizácia hry zmenila letisko {airport}. Za všetko, čo sa tam už nezmestí, máš späť plnú cenu."
 CHANGED_PARTS,Parts taken down: {parts},Odstránené diely: {parts}
 CHANGED_MONEY,Money back: {money},Vrátené peniaze: {money}
 CHANGED_STAMPS,Stamps back: {stamps},Vrátené pečiatky: {stamps}
-CHANGED_DAY,The day begins again. Look at your belts before you open.,"Deň sa začne odznova. Pred otvorením si prezri pásy."
+CHANGED_DAY,The day begins again. Look at your belts before you open.,Deň sa začne odznova. Pred otvorením si prezri pásy.
 CHANGED_OK,Show me,Ukáž mi to
 BROKEN_TITLE,The airport has stopped,Letisko sa zastavilo
-BROKEN_TEXT,"A bug in the game has stopped everything. Nothing was written over your last save, which is less than a minute old.","Chyba v hre všetko zastavila. Posledná uložená hra zostala nedotknutá a nemá ani minútu."
+BROKEN_TEXT,"A bug in the game has stopped everything. Nothing was written over your last save, which is less than a minute old.",Chyba v hre všetko zastavila. Posledná uložená hra zostala nedotknutá a nemá ani minútu.
 BROKEN_RELOAD,Go on from the last save,Pokračovať z uloženej hry
 BROKEN_LEAVE,To the menu,Do menu
 MENU_SETTINGS,Settings,Nastavenia
@@ -392,7 +389,7 @@ SETTINGS_TITLE,Settings,Nastavenia
 SETTINGS_MASTER,Master volume,Celková hlasitosť
 SETTINGS_MUSIC,Music,Hudba
 SETTINGS_MACHINE,Machine,Stroj
-SETTINGS_SIGNALS,Signals and announcements,Signály a hlásenia
+SETTINGS_SIGNALS,Signals,Signály
 SETTINGS_INTERFACE,Interface,Rozhranie
 SETTINGS_MACHINE_SOUND,The machine sounds like,Stroj znie ako
 SETTINGS_MACHINE_TONES,Part of the band,Člen kapely
@@ -419,6 +416,31 @@ CAPTION_DAY_ENDS,Four strokes going down: the airport closes,Štyri údery nadol
 CAPTION_TAKEOFF,Engines: {flight} takes off,Motory: {flight} vzlieta
 CAPTION_LANDING,Engines: {flight} has landed,Motory: {flight} pristál
 CAPTION_GOAL,The whole band plays: goal reached,Hrá celá kapela: cieľ je dosiahnutý
+CAPTION_ATTENTION,Announcement: {line},Hlásenie: {line}
+ANNOUNCE_PUDDLETON_LAST_CALL,Last call for {city}. The door closes when the kettle boils.,"Posledná výzva: {city}. Dvere zatvárame, keď zovrie kanvica."
+ANNOUNCE_PUDDLETON_GATE_CHANGE,{flight} now leaves from gate {gate}. It is the other one.,{flight} dnes odletí z východu {gate}. Teda z toho druhého.
+ANNOUNCE_PUDDLETON_TROUBLE,"Something is not as it was this morning. Please stay calm, both of you.","Niečo nie je tak, ako bolo ráno. Prosíme o pokoj, vás oboch."
+ANNOUNCE_ALPINE_HALT_LAST_CALL,Last call for {city}. Please leave the snow outside.,"Posledná výzva: {city}. Sneh, prosím, nechajte vonku."
+ANNOUNCE_ALPINE_HALT_GATE_CHANGE,{flight} has moved to gate {gate}. Skis follow later.,{flight} sa sťahuje k východu {gate}. Lyže prídu neskôr.
+ANNOUNCE_ALPINE_HALT_TROUBLE,The mountain has other plans today. We are working on ours.,Hora má dnes iné plány. My ladíme tie svoje.
+ANNOUNCE_COSTA_MIRAGE_LAST_CALL,Last call for {city}. Flamingos travel deflated.,Posledná výzva: {city}. Plameniaky cestujú vypustené.
+ANNOUNCE_COSTA_MIRAGE_GATE_CHANGE,{flight} leaves from gate {gate}. Follow the smell of sun cream.,{flight} odletí z východu {gate}. Choďte za vôňou opaľovacieho krému.
+ANNOUNCE_COSTA_MIRAGE_TROUBLE,There is a small delay in paradise. The bar stays open.,V raji nastalo malé zdržanie. Bar zostáva otvorený.
+ANNOUNCE_OLD_HARBOUR_LAST_CALL,"Last call for {city}. The tide will not wait, and neither will we.",Posledná výzva: {city}. Príliv nečaká a my tiež nie.
+ANNOUNCE_OLD_HARBOUR_GATE_CHANGE,{flight} casts off from gate {gate} today.,{flight} dnes vypláva od východu {gate}.
+ANNOUNCE_OLD_HARBOUR_TROUBLE,Rough water in the sorting hall. Hold on to something.,V triediarni sa zdvihli vlny. Niečoho sa chyťte.
+ANNOUNCE_FOGMOOR_LAST_CALL,"Last call for {city}. If you can see the gate, please go there.","Posledná výzva: {city}. Ak východ vidíte, choďte k nemu."
+ANNOUNCE_FOGMOOR_GATE_CHANGE,{flight} is believed to leave from gate {gate}.,{flight} podľa všetkého odletí z východu {gate}.
+ANNOUNCE_FOGMOOR_TROUBLE,Something has happened. We cannot see yet what it was.,"Niečo sa stalo. Čo presne, to zatiaľ nevidno."
+ANNOUNCE_DUNE_GATE_LAST_CALL,Last call for {city}. Please shake out your shoes.,"Posledná výzva: {city}. Vysypte si, prosím, topánky."
+ANNOUNCE_DUNE_GATE_GATE_CHANGE,"{flight} has wandered to gate {gate}, like the dune.","{flight} sa presunul k východu {gate}, tak ako duna."
+ANNOUNCE_DUNE_GATE_TROUBLE,There is sand where no sand should be. Please bear with us.,"Piesok je tam, kde nemá byť. Prosíme o strpenie."
+ANNOUNCE_AURORA_NORTH_LAST_CALL,Last call for {city}. It will be light there.,Posledná výzva: {city}. Tam bude svetlo.
+ANNOUNCE_AURORA_NORTH_GATE_CHANGE,"{flight} now leaves from gate {gate}. Walk quickly, it is warmer.","{flight} odletí z východu {gate}. Kráčajte rýchlo, zahreje vás to."
+ANNOUNCE_AURORA_NORTH_TROUBLE,Something has frozen. It was not supposed to.,Niečo zamrzlo. Nemalo.
+ANNOUNCE_MERIDIAN_LAST_CALL,Last call for {city}. All other calls were only practice.,Posledná výzva: {city}. Všetky ostatné boli len nácvik.
+ANNOUNCE_MERIDIAN_GATE_CHANGE,{flight} now leaves from gate {gate}. We apologise to your feet.,{flight} odletí z východu {gate}. Vašim nohám sa ospravedlňujeme.
+ANNOUNCE_MERIDIAN_TROUBLE,A small thing has happened in a very large building.,Vo veľmi veľkej budove sa stala maličkosť.
 SETTINGS_WINDOW_MODE,Window mode,Režim okna
 SETTINGS_WINDOW_WINDOWED,Windowed,V okne
 SETTINGS_WINDOW_BORDERLESS,Borderless,Bez okrajov
@@ -473,9 +495,9 @@ TIP_MEDAL_ENERGY,"Energy stands at {value} per bag, {medal} needs {goal}. Slow b
 TIP_QUIET_IDLE,One long belt carried nothing all day.,Jeden dlhý pás za celý deň neodviezol nič.
 TIP_QUIET_COMPACT,One long belt carried only {bags} bags all day.,Jeden dlhý pás odviezol za celý deň len {bags} ks.
 TIP_QUIET_ENERGY,One long fast belt carried only {bags} bags all day.,Jeden dlhý rýchly pás odviezol za celý deň len {bags} ks.
-MEDAL_ON_TIME_TIP,Share of the bags that caught their plane,"Podiel batožiny, ktorá stihla lietadlo"
-MEDAL_COMPACT_TIP,Bags delivered per hundred fields of machine,Doručená batožina na sto polí stroja
-MEDAL_ENERGY_TIP,"Energy used per bag, less is better","Energia na jeden kufor, menej je lepšie"
+MEDAL_ON_TIME_TIP,Bags that caught their plane. More is better.,"Kufre, ktoré stihli lietadlo. Viac je lepšie."
+MEDAL_COMPACT_TIP,Bags on a hundred fields of machine. More is better.,Kufre na sto polí stroja. Viac je lepšie.
+MEDAL_ENERGY_TIP,Energy for each bag. Less is better.,Energia na jeden kufor. Menej je lepšie.
 GOAL_TEXT_ALPINE_HALT,"Every ski is on its plane, every husky is warm. Down at the coast an airport opens its shutters and has no idea what is coming. The medals up here do not run away.","Každé lyže sú v lietadle a každý husky v teple. Dole pri mori práve otvárajú letisko a netušia, čo ich čaká. Medaily hore ti neutečú."
 GOAL_TEXT_COSTA_MIRAGE,The whole beach went home with its own suitcase. An old harbour city asks for you next: two floors and very little room. You can come back for the medals.,Celá pláž odletela domov s vlastným kufrom. Teraz ťa volá starý prístav: dve poschodia a málo miesta. Po medaily sa môžeš vrátiť.
 GOAL_TEXT_OLD_HARBOUR,"Two floors, one cellar, no diplomatic incident. Up on the moor lies an airport that cannot see its own planes. They say you can work without looking.","Dve poschodia, jedna pivnica, žiadny diplomatický incident. Hore na vresovisku je letisko, ktoré nevidí vlastné lietadlá. Vraj vieš robiť aj poslepiačky."
@@ -628,7 +650,7 @@ CONTRACT_ICEBREAKERS_TEXT,"Three ports, frozen for half the year, and everyone m
 CONTRACT_UNION_DAY,Union day,Deň únie
 CONTRACT_UNION_DAY_TEXT,"A holiday with parades, wolves and priority boarding.","Sviatok s prehliadkou, vlkmi a prednostným nástupom."
 CONTRACT_BIRCH_AND_STAVE,Birch and stave,Breza a drevo
-CONTRACT_BIRCH_AND_STAVE_TEXT,Fiddles from a church of wood. They have survived eight hundred winters and fear one sorter.,Husle z dreveného kostola. Prežili osemsto zím a boja sa jednej triedičky.
+CONTRACT_BIRCH_AND_STAVE_TEXT,Pilgrims from a church of wood. One reindeer has a ticket of its own.,Pútnici z dreveného kostola. Jeden sob má vlastnú letenku.
 CONTRACT_GLACIER,Glacier,Ľadovec
 CONTRACT_GLACIER_TEXT,It moves a metre a year. Its passengers would like to be quicker.,Posunie sa o meter za rok. Cestujúci by chceli byť rýchlejší.
 CONTRACT_LAST_LIGHT,Last light,Posledné svetlo
@@ -863,67 +885,74 @@ WORK_STAR_STATION_TEXT,In winter it is night for ten weeks. Somebody should look
 CAUSE_SINCE,"{flights}, since {time}","{flights}, od {time}"
 CAUSE_MORE_FLIGHTS, and {count} more, a ďalšie {count}
 CAUSE_ADVICE,{bags} bags lost. {cause}. {repair},Stratené kufre: {bags}. {cause}. {repair}
-CAUSE_GATE,gate {gate},východ {gate}
+CAUSE_GATE,gate {gate},východ {gate}
 CAUSE_THEIR_GATE,their gate,ich východ
-CAUSE_SOME_FLIGHTS,somebody,niekto
-CAUSE_GONE_PART,A part that is gone,"Diel, ktorý už nestojí"
-CAUSE_HALL_CUT,{hall}: no belt takes its bags,{hall}: kufre nemá kto zobrať
+CAUSE_SOME_FLIGHTS,some flights,niektoré lety
+CAUSE_TO_GATE,to gate {gate},k východu {gate}
+CAUSE_AT_GATE,at gate {gate},pri východe {gate}
+CAUSE_TO_THEIR_GATE,to their gate,k ich východu
+CAUSE_AT_THEIR_GATE,at their gate,pri ich východe
+CAUSE_OF_SOME_FLIGHTS,some flights,niektorých letov
+WORRY_FOR,This affects {flights},Týka sa letov {flights}
+WORRY_FOR_ONE,This affects {flights},Týka sa letu {flights}
+CAUSE_GONE_PART,A removed part,Zbúraný diel
+CAUSE_HALL_CUT,No belt starts at {hall},{hall}: kufre nemajú pás
 REPAIR_HALL_CUT,Start a belt right at its opening.,Začni pás hneď pri jej otvore.
-CAUSE_GATE_CLOSED,{gate} is on land you do not own,{gate}: pozemok ešte nie je tvoj
+CAUSE_GATE_CLOSED,The land {at_gate} is not yours yet,Pozemok {at_gate} ešte nie je tvoj
 REPAIR_GATE_CLOSED,"Buy the land, or click the gate of {flights} on the board and pick an open one.","Kúp pozemok, alebo na tabuli klikni na východ letu {flights} a vyber otvorený."
-CAUSE_GATE_CUT,No belt leads from {hall} to {gate},"{hall}: nevedie odtiaľ pás, kam treba ({gate})"
+CAUSE_GATE_CUT,No belt leads from {hall} {to_gate},{hall}: {to_gate} nevedie pás
 REPAIR_GATE_CUT,Lead a belt from there up to its door.,Natiahni odtiaľ pás až k dverám.
-CAUSE_DEAD_END,The belt just ends,Pás sa tu len tak skončí
+CAUSE_DEAD_END,The belt ends here,Pás sa tu končí
 REPAIR_DEAD_END,One missing piece is enough. Lay it on to the next belt or to the gate.,Stačí jeden chýbajúci kus. Natiahni ho k ďalšiemu pásu alebo k východu.
-CAUSE_OPEN_RING,This loop is not closed,Okruh nie je uzavretý
+CAUSE_OPEN_RING,This loop has a gap,Tento okruh má medzeru
 REPAIR_OPEN_RING,Trays only run in a ring. Close the gap.,Vaničky jazdia len dokola. Zaceľ medzeru.
-CAUSE_NO_SIDE_BELT,Pushes to a side with no belt,"Tlačí na stranu, kde nie je pás"
+CAUSE_NO_SIDE_BELT,No belt on the side it pushes to,"Na strane, kam tlačí, nie je pás"
 REPAIR_NO_SIDE_BELT,Put a belt on the side the arrow points to.,"Polož pás na stranu, kam ukazuje šípka."
-CAUSE_WRONG_WAY,Pushes to the wrong side,Tlačí na zlú stranu
+CAUSE_WRONG_WAY,It pushes to the wrong side,Tlačí na zlú stranu
 REPAIR_WRONG_WAY,"The belt is across from it. Click it and press ""Other side"".",Pás je na opačnej strane. Klikni naň a stlač „Druhá strana“.
-CAUSE_NO_RULE,Nobody told it what leaves here,"Nevie, čo tu má odbočiť"
+CAUSE_NO_RULE,No flight is picked here,Nie je tu vybraný žiadny let
 REPAIR_NO_RULE,Click it and pick {flights}.,Klikni naň a vyber {flights}.
-CAUSE_NOT_READ,The bags come here unread,Kufre sem prídu neprečítané
-REPAIR_NOT_READ,It cannot tell which flight they are for. Put a tag reader on the belt before it.,"Nevie, na ktorý let patria. Daj pred neho na pás čítačku štítkov."
-CAUSE_NO_EXIT,No exit lets {flights} through,{flights}: žiadna výhybka ich nepustí
-REPAIR_NO_EXIT,This one leads to {gate}. Click it and add {flights}.,"Táto vedie tam, kam treba ({gate}). Klikni na ňu a pridaj {flights}."
-CAUSE_SENT_AWAY,Sends {flights} the wrong way,{flights}: tu odbočia zle
-REPAIR_SENT_AWAY,They belong to {gate}. Click it and take {flights} off its list.,Patria inam ({gate}). Klikni naň a vyhoď z jeho zoznamu {flights}.
-CAUSE_NOT_SCREENED,{flights}: bags that nobody screened,{flights}: kufre bez kontroly
+CAUSE_NOT_READ,Nobody has read these tags yet,Štítky týchto kufrov ešte nikto neprečítal
+REPAIR_NOT_READ,The part cannot tell which flight they are for. Put a tag reader on the belt before it.,"Nevie, na ktorý let patria. Daj pred neho na pás čítačku štítkov."
+CAUSE_NO_EXIT,No exit lets {flights} out,Kufre {of_flights} nemajú kde odbočiť
+REPAIR_NO_EXIT,This one leads to {gate}. Click it and add {flights}.,Táto vedie {to_gate}. Klikni na ňu a pridaj {flights}.
+CAUSE_SENT_AWAY,{flights} turn off here by mistake,Kufre {of_flights} tu odbočia omylom
+REPAIR_SENT_AWAY,They belong to {gate}. Click it and take {flights} off its list.,Patria {to_gate}. Klikni naň a vyhoď {flights} z jeho zoznamu.
+CAUSE_NOT_SCREENED,Nobody screened the bags of {flights},Kufre {of_flights} neprešli kontrolou
 REPAIR_NOT_SCREENED,Somewhere a way leads past the scanners. Put one on it.,Niekde vedie cesta mimo skenerov. Postav na ňu jeden.
-CAUSE_NO_SECOND_LOOK,Odd bags have nowhere to go,Podozrivé kufre nemajú kam ísť
+CAUSE_NO_SECOND_LOOK,Suspicious bags have nowhere to go,Podozrivé kufre nemajú kam ísť
 REPAIR_NO_SECOND_LOOK,"Lead the side of the scanner through a second look, then back to the belt.",Bok skenera veď cez druhý pohľad a potom späť na pás.
-CAUSE_TOO_LONG,Too long for a tray,Pridlhé do vaničky
+CAUSE_TOO_LONG,Skis do not fit on a tray,Lyže sa nezmestia do vaničky
 REPAIR_TOO_LONG,"Skis block the way onto the loop for everybody. Turn them off before it, with a diverter for skis.",Lyže upchajú vstup do okruhu všetkým. Odkloň ich pred ním výhybkou na lyže.
-CAUSE_TOO_WIDE,Too wide for the rack,Priširoké do regálu
+CAUSE_TOO_WIDE,Prams do not fit in the rack,Kočíky sa nezmestia do regálu
 REPAIR_TOO_WIDE,"Lead prams past it, with a diverter for prams. A tower takes them.","Kočíky veď okolo, výhybkou na kočíky. Veža ich zoberie."
 CAUSE_BROKEN,Instruments broke here,Tu sa rozbili nástroje
 REPAIR_BROKEN,"They survive belts and lifts, but not trays, carts or spirals.","Pás a výťah prežijú. Vaničku, vozík a špirálu nie."
 CAUSE_BURST,Wet boxes burst here,Tu praskli mokré krabice
 REPAIR_BURST,One push of an arm is all they take. Save them the second one.,Znesú jediné postrčenie ramenom. Ušetri ich druhého.
-CAUSE_UPSET,Animals froze here,Tu premrzli zvieratá
+CAUSE_UPSET,Animals got too cold here,Zvieratám tu bola zima
 REPAIR_UPSET,"Let them wait over a warm grate or in a tower, or not at all.","Nech čakajú nad teplým roštom, vo veži, alebo vôbec."
-CAUSE_OPENED,Diplomatic pouches were opened,Otvorená diplomatická pošta
+CAUSE_OPENED,Diplomatic pouches were opened,Niekto otvoril diplomatickú poštu
 REPAIR_OPENED,"Lead them around security, with a diverter for pouches.","Veď ju mimo kontroly, výhybkou na diplomatickú poštu."
-CAUSE_MISSED_BAGS,Bags of planes that left ride on and on,"Dokola jazdia kufre, čo už zmeškali"
+CAUSE_MISSED_BAGS,Late bags keep riding the loop,V okruhu krúžia zmeškané kufre
 REPAIR_MISSED_BAGS,"They take the trays of the others. Add an exit for ""State: Late"" with a lost and found behind it.",Berú vaničky ostatným. Pridaj výstup so „Stav: Neskoro“ a za neho straty a nálezy.
 CAUSE_RING_FULL,The loop is full,Okruh je plný
 REPAIR_RING_FULL,"It has more riders than trays. Keep early bags in a store before it, or lead some flights another way.",Má viac kufrov ako vaničiek. Skoré kufre nechaj pred ním v sklade alebo niektoré lety veď inokade.
-CAUSE_EXIT_FULL,This exit is blocked,Tento výstup je plný
+CAUSE_EXIT_FULL,This exit is blocked,Tento výstup je upchatý
 REPAIR_EXIT_FULL,"There was no room behind it when the bags came by, so they went round again. Make that belt faster or add a second exit.","Keď kufre prišli, za ním nebolo miesto, a tak šli ešte raz dokola. Zrýchli ten pás alebo pridaj druhý výstup."
 CAUSE_TOO_SLOW,{part} cannot keep up,{part} nestíha
 REPAIR_TOO_SLOW,"They queue up in front of it. Put a second one beside it, or lead some flights another way.","Stoja pred ním v rade. Postav vedľa druhý, alebo niektoré lety veď inokade."
 CAUSE_HELD_TOO_LONG,It let the bags go too late,Pustil kufre príliš neskoro
-REPAIR_HELD_TOO_LONG,"The way to {gate} takes its time. Click it and pick {seconds} seconds under ""Let bags go early"".",Cesta trvá svoj čas ({gate}). Klikni naň a pod „Púšťať skôr“ vyber {seconds} s.
-CAUSE_RACK_FULL,{part}: full of {flights},{part}: plný kufrov {flights}
+REPAIR_HELD_TOO_LONG,"The way {to_gate} takes its time. Click it and pick {seconds} seconds under ""Let bags go early"".",Cesta {to_gate} trvá svoj čas. Klikni naň a pod „Púšťať skôr“ vyber {seconds} s.
+CAUSE_RACK_FULL,{part}: full of bags for {flights},{part}: plno kufrov {of_flights}
 REPAIR_RACK_FULL,"Their gate is still shut, and everybody behind them has to wait. Add a second one on their way, or a longer belt.",Ich východ je ešte zavretý a všetci za nimi čakajú. Pridaj im po ceste druhý alebo dlhší pás.
-CAUSE_TOO_EARLY,{flights} got to {gate} while another plane stood there,"{flights} prišli, keď tam ešte stálo iné lietadlo ({gate})"
-REPAIR_TOO_EARLY,"Let them wait on the way: a tag reader, and behind it a store that lets them go when their own plane is there.","Nech počkajú cestou: čítačka štítkov a za ňou sklad, ktorý ich pustí, keď príde ich lietadlo."
-CAUSE_MOTOR,The motor of this belt is broken,Pásu odišiel motor
+CAUSE_TOO_EARLY,{flights} came {to_gate} too early,Kufre {of_flights} prišli {to_gate} priskoro
+REPAIR_TOO_EARLY,"Another plane still stood there. Let them wait on the way: a tag reader, and behind it a store that lets them go when their own plane is there.","Stálo tam ešte iné lietadlo. Nech počkajú cestou: čítačka štítkov a za ňou sklad, ktorý ich pustí, keď príde to ich."
+CAUSE_MOTOR,The motor of this belt is broken,Motor tohto pásu je pokazený
 REPAIR_MOTOR,Lay a new belt over it.,Polož cezeň nový pás.
-CAUSE_LONG_WAY,{flights}: the way from {hall} takes {seconds} seconds,{flights}: cesta ({hall}) trvá {seconds} s
-REPAIR_LONG_WAY,"Nothing held up the last bags, they just did not make it. A shorter way to {gate}, or faster belts all along it.","Posledné kufre nič nezdržalo, len to nestihli. Pomôže kratšia cesta ({gate}) alebo všade rýchlejšie pásy."
-HALL_NUMBER,Hall {number},Hala {number}
+CAUSE_LONG_WAY,{flights} need {seconds} seconds from {hall},{hall}: kufre {of_flights} idú až {seconds} s
+REPAIR_LONG_WAY,"Nothing held up the last bags, they just did not make it. A shorter way to {gate}, or faster belts all along it.","Posledné kufre nič nezdržalo, len to nestihli. Pomôže kratšia cesta {to_gate} alebo rýchlejšie pásy po celej dĺžke."
+HALL_NUMBER,Hall {number},Hala {number}
 HATCH_NUMBER,Hatch {number},Otvor {number}
 REPORT_MORE_CAUSES,and {count} more bags for other reasons,a ďalšie kufre z iných dôvodov: {count}
 BOARD_HALL,Hall,Hala
@@ -975,7 +1004,7 @@ POWER_NOW,{draw} / {limit} kW,{draw} / {limit} kW
 POWER_PEAK,Yesterday up to {draw} / {limit} kW,Včera najviac {draw} / {limit} kW
 POWER_DARK,Dark for {seconds} s,Tma ešte {seconds} s
 FUSE_BLOWN,The fuse is out!,Vyhodilo poistku!
-CAUSE_FUSE_BLOWN,"The fuse was out, everything stood in the dark","Vyhodilo poistku, všetko stálo potme"
+CAUSE_FUSE_BLOWN,The fuse blew and everything stood still,Vyhodilo poistku a všetko zastalo
 REPAIR_FUSE_BLOWN,"Let less run at once: slower belts, a shorter loop, or towers that let go a little earlier.","Nech toho naraz beží menej: pomalšie pásy, kratší okruh, alebo veže, čo púšťajú o chvíľu skôr."
 TIP_FIRST_ALPINE_HALT,"Skis, sledges and a dog that hates the cold. Heated floor is for whoever must wait, and long straight belts are for whatever does not bend.","Lyže, sane a pes, čo neznáša zimu. Vyhrievaná podlaha je pre toho, kto musí čakať, a dlhé rovné pásy pre to, čo sa neohne."
 TIP_FIRST_COSTA_MIRAGE,"They all check in at noon and leave at sunset. Racks at the gates will not hold a whole beach: let the bags wait further back, and send them off a little before the gate opens.",Všetci sa odbavia na obed a odletia pri západe slnka. Regály pri východoch celú pláž neudržia: nechaj batožinu čakať ďalej vzadu a vyšli ju kúsok pred otvorením východu.
@@ -1001,33 +1030,33 @@ WORK_GREAT_RADAR,The great radar,Veľký radar
 WORK_GREAT_RADAR_TEXT,Sees planes before they have taken off. Every late gate is called eight seconds sooner.,"Vidí lietadlá skôr, než vzlietnu. Každý neskorý východ sa dozvieš o osem sekúnd skôr."
 WORK_BOILER_HOUSE,The boiler house,Kotolňa
 WORK_BOILER_HOUSE_TEXT,"The pipes over the first pier get a house of their own. Below, there is room for towers and carts.",Rúry nad prvým mólom dostanú vlastný dom. Pod nimi sa uvoľní miesto pre veže a vozíky.
-CAUSE_CIRCLE,The belts wait for each other,Pásy čakajú jeden na druhý
+CAUSE_CIRCLE,These belts wait for each other,Tieto pásy čakajú jeden na druhý
 REPAIR_CIRCLE,"They run in a circle and every one is full. Make them faster, or lead one stream out of it.","Idú dokola a všetky sú plné. Zrýchli ich, alebo jeden prúd z kruhu vyveď."
 DAILY_CHECKING,Every day is played again before it counts...,Každý deň si pred zápisom prehráme ešte raz...
 DAILY_REFUSED,"Left out, because no day ends like that: {count}","Vynechané, lebo tak sa deň skončiť nedá: {count}"
 REPORT_TITLE_HOME,Everybody is home,Všetci sú doma
 REPORT_TITLE_GOAL,This airport works,Toto letisko funguje
-REPAIR_GATE_CUT_OTHER,"Their belt goes to {other}, and their plane can stand there. Click {gate} beside {flights} on the board and pick {other}, or lead a belt up here.","Ich pás vedie inam ({other}) a lietadlo tam môže stáť. Na tabuli klikni pri {flights} na východ a vyber {other}, alebo sem natiahni pás."
-CAUSE_TURNED_AWAY,{flights} pass the belt to {gate},"{flights}: minú pás, ktorý vedie, kam treba ({gate})"
+REPAIR_GATE_CUT_OTHER,"Their belt goes to {other}, and their plane can stand there. Click {gate} beside {flights} on the board and pick {other}, or lead a belt up here.","Ich pás vedie {to_other} a lietadlo tam môže stáť. Na tabuli klikni pri {flights} na {gate} a vyber {other}, alebo sem natiahni pás."
+CAUSE_TURNED_AWAY,{flights} ride past the belt {to_gate},Kufre {of_flights} minú pás {to_gate}
 REPAIR_TURNED_AWAY,"It begins right beside this tile, and nothing leads into it. Put a diverter here: one way each.","Začína hneď vedľa tohto poľa a nič doň nevedie. Daj sem výhybku, nech má každý svoju cestu."
-CAUSE_NO_CROSSING,The belt to {gate} breaks off at this one,Pás ({gate}) sa tu preruší o iný pás
+CAUSE_NO_CROSSING,The belt {to_gate} is cut in two here,Pás {to_gate} je tu prerušený
 REPAIR_NO_CROSSING,"It goes on right behind it. Drag the belt of {flights} straight on, across this one, and they will cross.",Hneď za ním pokračuje. Ťahaj pás letu {flights} rovno ďalej cez tento a skrížia sa.
 REPAIR_NOT_READ_STORE,"It cannot tell which plane they wait for, so it holds nobody. Put a tag reader on the belt before it.","Nevie, na ktoré lietadlo čakajú, a tak nepodrží nikoho. Daj pred neho na pás čítačku štítkov."
-CAUSE_TOO_SLOW_BELT,"{part}: takes {rate} bags a minute, and more come",{part}: zvládne {rate} kufrov za minútu a prichádza viac
-CAUSE_TOO_SLOW_HALL,{hall}: its belt cannot keep up,{hall}: jej pás nestíha
-REPAIR_TOO_SLOW_BELT,One faster stretch is not enough. Lay faster belts from here all the way to {gate}.,Jeden rýchlejší kúsok nestačí. Polož rýchlejšie pásy odtiaľto až na koniec ({gate}).
+CAUSE_TOO_SLOW_BELT,More than {rate} bags a minute come here,Prichádza sem viac ako {rate} kufrov za minútu
+CAUSE_TOO_SLOW_HALL,The belt at {hall} is too slow,{hall}: pás je pripomalý
+REPAIR_TOO_SLOW_BELT,One faster stretch is not enough. Lay faster belts from here all the way to {gate}.,Jeden rýchlejší kúsok nestačí. Polož rýchlejšie pásy odtiaľto až {to_gate}.
 REPAIR_TOO_SLOW_BEST,There is no faster belt here. Give some of the flights a second belt from {hall}.,Rýchlejší pás tu nemajú. Daj časti letov druhý pás ({hall}).
 REPAIR_TOO_SLOW_SCANNER,"Put a splitter before it and a second one beside it, with a second look of its own.","Daj pred neho rozdeľovač a vedľa druhý, s vlastným druhým pohľadom."
 REPAIR_TOO_SLOW_CROSSING,"Two belts take turns on this tile. Make both faster, or lead one of them around.","Dva pásy sa tu striedajú. Zrýchli oba, alebo jeden veď okolo."
-CAUSE_RACK_MIXED,"{flights} wait in here, and nobody gets past them",{flights} tu čakajú a nikto sa cez ne nedostane
+CAUSE_RACK_MIXED,{flights} block the way for the others,Kufre {of_flights} tu blokujú ostatné
 REPAIR_RACK_MIXED,"It lets bags out only in the order they came. Give {flights} a store of their own, with a diverter before it.","Púšťa kufre len v poradí, v akom prišli. Daj letu {flights} vlastný sklad a pred neho výhybku."
-CAUSE_BAR_SHUT,A hold bar did not let {flights} go in time,Závora nepustila {flights} včas
+CAUSE_SHUT_GATE,"{flights} are early, {gate} is still shut","Kufre {of_flights} sú tu skoro, {gate} je ešte zavretý"
+CAUSE_BAR_SHUT,A hold bar did not let {flights} go in time,Závora nepustila kufre {of_flights} včas
 REPAIR_BAR_SHUT,"Let it open earlier, wait for fewer bags, or take it away.","Nech sa otvorí skôr, čaká na menej kufrov, alebo ju zober."
-CAUSE_SHUT_GATE,"{flights} stand before {gate}, and it is still shut",{flights} stoja pred zavretým ({gate})
 REPAIR_SHUT_GATE,"They came before it opens and block the belt for the others. Give them room on the stretch that leads only there: a store, or a longer belt.","Prišli, kým sa otvorí, a zapchali pás ostatným. Daj im miesto na úseku, ktorý vedie len tam: sklad alebo dlhší pás."
 REPAIR_SHUT_GATE_BARE,They came before it opens and block the belt for the others. Give them room on the stretch that leads only there: a longer belt with a few bends.,"Prišli, kým sa otvorí, a zapchali pás ostatným. Daj im miesto na úseku, ktorý vedie len tam: dlhší pás s pár zákrutami."
-REPAIR_TOO_EARLY_BARE,"Let them travel longer: a belt with a few bends, or a loop they ride until their own plane is there.","Nech idú dlhšie: pás s pár zákrutami, alebo okruh, na ktorom krúžia, kým príde ich lietadlo."
-CAUSE_STRAYED,Bags of {flights} ended here,Tu skončili kufre {flights}
+REPAIR_TOO_EARLY_BARE,"Another plane still stood there. Let them travel longer: a belt with a few bends, or a loop they ride until their own plane is there.","Stálo tam ešte iné lietadlo. Nech idú dlhšie: pás s pár zákrutami, alebo okruh, na ktorom krúžia, kým príde to ich."
+CAUSE_STRAYED,Bags of {flights} ended up here,Tu skončili kufre {of_flights}
 REPAIR_STRAYED,"Every sign on their way is right, so nobody can say why. Watch them come down tomorrow.","Všetky značky po ceste sú správne, takže nik nevie prečo. Zajtra si ich cestu pozri."
 REPAIR_RING_FULL_BARE,"It has more riders than trays. Pull its edge out to make it longer, or lead some flights another way.","Má viac kufrov ako vaničiek. Vytiahni mu okraj, nech je dlhší, alebo niektoré lety veď inokade."
 REPAIR_UPSET_BARE,"Let them wait over a warm grate, or not at all.",Nech čakajú nad teplým roštom alebo vôbec.
@@ -1036,11 +1065,11 @@ REPAIR_TOO_WIDE_BARE,"Lead prams past it, with a diverter for prams.","Kočíky 
 REPAIR_FUSE_BLOWN_BARE,Let less run at once: slower belts or a shorter loop.,Nech toho naraz beží menej: pomalšie pásy alebo kratší okruh.
 CAUSE_CROSSES_ITSELF,The belt crosses itself here,Pás tu križuje sám seba
 REPAIR_CROSSES_ITSELF,"Every bag needs this tile twice, and the belts wait for each other. Lead this one so that it does not come back here.","Každý kufor potrebuje toto pole dvakrát a pásy čakajú na seba. Veď ho tak, aby sa sem nevracal."
-REPAIR_NO_RULE_GATE,"It leads to {gate}. Click it, choose ""Gate"" and pick {gate}.","Vedie tam, kam treba ({gate}). Klikni naň, zvoľ „Východ“ a vyber {gate}."
-REPAIR_NO_EXIT_GATE,"This one leads to {gate}. Click it, choose ""Gate"" and add {gate}.","Táto vedie tam, kam treba ({gate}). Klikni na ňu, zvoľ „Východ“ a pridaj {gate}."
-REPAIR_SENT_AWAY_GATE,It does not lead to {gate}. Click it and take {gate} off its list.,Tadiaľto sa tam nedostanú. Klikni naň a zo zoznamu vyhoď {gate}.
+REPAIR_NO_RULE_GATE,"It leads to {gate}. Click it, choose ""Gate"" and pick {gate}.","Vedie {to_gate}. Klikni naň, zvoľ „Východ“ a vyber {gate}."
+REPAIR_NO_EXIT_GATE,"This one leads to {gate}. Click it, choose ""Gate"" and add {gate}.","Táto vedie {to_gate}. Klikni na ňu, zvoľ „Východ“ a pridaj {gate}."
+REPAIR_SENT_AWAY_GATE,It does not lead to {gate}. Click it and take {gate} off its list.,Nevedie {to_gate}. Klikni naň a vyhoď {gate} z jeho zoznamu.
 REPAIR_SENT_AWAY_EXCEPT,"""Everything except these"" is on, so all the others leave here. Click it and turn that off.","Je zapnuté „Všetko okrem týchto“, takže tu odbočia všetci ostatní. Klikni naň a vypni to."
-REPAIR_ALSO,The exit that leads to {gate} does not let them out either: add them there as well.,"Nepustí ich ani výhybka, ktorá vedie, kam treba ({gate}): pridaj ich aj tam."
+REPAIR_ALSO,The exit that leads to {gate} does not let them out either: add them there as well.,Nepustí ich ani výhybka {to_gate}: pridaj ich aj tam.
 HINT_SOON,The airport is open. The first bags are on their way down.,Letisko je otvorené. Prvé kufre už idú dolu.
 PART_PAID,paid,zaplatené
 WORK_MILK_CART,The old milk cart,Starý mliečny vozík
@@ -1064,46 +1093,8 @@ CLOCK_FASTEST,"16x while all bags are moving, 8x while some are stuck","16x, ký
 NEED_EARLY,"Bags from {first}, gate open from {gate}. Until then a store has to hold them, or they block the belt or board the wrong plane","Kufre od {first}, východ až od {gate}. Dovtedy ich musí podržať sklad, inak zablokujú pás alebo odletia zlým lietadlom"
 NEED_EARLY_BARE,"Bags from {first}, gate open from {gate}. Until then they have to go round, or they block the belt or board the wrong plane","Kufre od {first}, východ až od {gate}. Dovtedy musia krúžiť, inak zablokujú pás alebo odletia zlým lietadlom"
 HELP_SELL,"Or sell something, everything goes back for its full price: {name}, {count} of them, would bring {money}.","Alebo niečo predaj, všetko sa berie späť za plnú cenu: {name} ({count} ks) by ti vrátili {money}."
-CAUSE_MENDED,{flights} came by before you rebuilt this,{flights}: prišli ešte pred prestavbou
-REPAIR_MENDED,The hall as it stands now takes them to {gate}. Nothing left to do.,"Hala, ako stojí teraz, ich dovedie, kam treba ({gate}). Netreba nič robiť."
-MODEL_SHORT_BELTS,Short belts,Krátke pásy
-MODEL_SHORT_BELTS_ASK,"Two halls, two gates, crossed. The shortest way is not the cheapest one.","Dve haly, dva východy, prekrížené. Najkratšia cesta nie je najlacnejšia."
-MODEL_KNOT,Knot,Uzol
-MODEL_KNOT_ASK,Three flights cross and nobody sells you a crossing. Gates may be changed.,Tri lety sa krížia a kríženie ti nikto nepredá. Východy sa meniť dajú.
-MODEL_ONE_DIVERTER,One diverter,Jedna výhybka
-MODEL_ONE_DIVERTER_ASK,"Three flights, two gates, and only one diverter in the box.","Tri lety, dva východy a v krabici je jediná výhybka."
-MODEL_SNAKE,Snake,Had
-MODEL_SNAKE_ASK,"One gate opens at second 40. There is no rack, only belts.","Jeden východ otvoria až v 40. sekunde. Regál nie je, len pásy."
-MODEL_KETTLE_LINE,Repair: the kettle line,Oprava: linka na kanvice
-MODEL_KETTLE_LINE_ASK,Half of the bags end up in the wrong plane. Mend it with three changes at most.,Polovica kufrov skončí v zlom lietadle. Oprav to najviac tromi zmenami.
-MODEL_GLASS_BOX,The glass box,Sklenená krabica
-MODEL_GLASS_BOX_ASK,"Four flights, two pillars, seven by seven fields. Two belts fit into one field where they cross.","Štyri lety, dva stĺpy, sedem krát sedem polí. Kde sa dva pásy krížia, vojdú sa do jedného poľa."
-MODEL_SKIS,Skis only turn once,Lyže zatáčajú raz
-MODEL_SKIS_ASK,Ten pairs of skis and a gate that closes early. An express belt hates corners.,"Desať párov lyží a východ, ktorý skoro zavrie. Expresný pás nemá rád zákruty."
-MODEL_SECOND_OPINION,Second opinion,Druhý názor
-MODEL_SECOND_OPINION_ASK,"Every bag is screened. There is one scanner, and it does not trust all of them.",Každý kufor ide cez kontrolu. Skener je jeden a všetkým neverí.
-MODEL_DOG_HOTEL,Dog hotel,Psí hotel
-MODEL_DOG_HOTEL_ASK,Six crates wait for a late plane in a cold cellar. Some of it is heated.,Šesť prepraviek čaká v studenej pivnici na neskoré lietadlo. Kúsok z nej je vyhrievaný.
-MODEL_SHAMPOO,Shampoo,Šampón
-MODEL_SHAMPOO_ASK,One flight packed nothing but shampoo. The second look takes its time.,Jeden let si zbalil samý šampón. Druhá kontrola sa neponáhľa.
-MODEL_RED_LAMP,Repair: red lamp,Oprava: červené svetlo
-MODEL_RED_LAMP_ASK,"Two faults, and one of them hides behind the other. Three changes at most.",Dve chyby a jedna sa schováva za druhou. Najviac tri zmeny.
-MODEL_HIGH_NOON,High noon,Pravé poludnie
-MODEL_HIGH_NOON_ASK,Ninety bags are far too early and ten are not. All of them come down two belts.,Deväťdesiat kufrov príde priskoro a desať nie. Všetky zídu po dvoch pásoch.
-MODEL_LEFTOVERS,Leftovers,Zvyšky
-MODEL_LEFTOVERS_ASK,"Five flights, four exits, one loop. The fifth flight has no gate yet.","Päť letov, štyri výjazdy, jeden okruh. Piaty let ešte nemá východ."
-MODEL_PAPER_HATS,Paper hats,Papierové klobúky
-MODEL_PAPER_HATS_ASK,"Every box is wet. An arm may push it once, the second push goes through.","Všetky krabice sú mokré. Raz ich rameno postrčiť smie, druhý raz ich prerazí."
-MODEL_NARROW_DOOR,The narrow door,Úzke dvere
-MODEL_NARROW_DOOR_ASK,"Two streams, one door, one field wide.","Dva prúdy, jedny dvere, široké jedno pole."
-MODEL_YESTERDAY,Repair: it worked yesterday,Oprava: včera to išlo
-MODEL_YESTERDAY_ASK,"The machine is right, the timetable is new. No new parts, but gates may be changed.","Stroj je v poriadku, letový poriadok je nový. Žiadne nové diely, východy sa meniť dajú."
-MODEL_GLASS_LIFT,Glass elevator,Sklenený výťah
-MODEL_GLASS_LIFT_ASK,"Two floors, one lift, fourteen instruments. They do not take the slide.","Dve poschodia, jeden výťah, štrnásť nástrojov. Po šmykľavke nepôjdu."
-MODEL_ISLANDS,Islands,Ostrovy
-MODEL_ISLANDS_ASK,"Two roads, three gates, one cart.","Dve cesty, tri východy, jeden vozík."
-MODEL_FUSCO,Repair: Fusco's machine,Oprava: Fuscov stroj
-MODEL_FUSCO_ASK,"Beautiful, symmetrical and wrong. Every part stays, you may only add.","Krásny, súmerný a zlý. Každý diel zostane, môžeš len pridávať."
+CAUSE_MENDED,{flights} came by before you rebuilt this,Kufre {of_flights} prišli ešte pred prestavbou
+REPAIR_MENDED,The hall as it stands now takes them to {gate}. Nothing left to do.,"Hala, ako stojí teraz, ich dovedie {to_gate}. Netreba nič robiť."
 WISH_WINDOW,Past the window,Popri okne
 WISH_WINDOW_SAYS,We would like to see them go by.,Radi by sme ich videli prejsť.
 WISH_WINDOW_RULE,Every bag crosses a window in the floor.,Každý kufor prejde ponad okno v podlahe.
@@ -1360,13 +1351,81 @@ SETTINGS_OFF,Off,Nie
 SETTINGS_SAMPLE,Looks like this,Vyzerá to takto
 SETTINGS_RULE_PAUSE,Stop the clock for rules and calls,Zastaviť čas pri pravidlách a hovoroch
 CALL_TITLE,Somebody is waiting for an answer,Niekto čaká na odpoveď
-CALL_PRICE,"{answer} ({money})","{answer} ({money})"
+CALL_PRICE,{answer} ({money}),{answer} ({money})
 MENU_NOW,Now,Teraz
 MENU_LEAVES,Leaves,Odlet
 MENU_TO,To,Kam
 MENU_REMARK,Remark,Poznámka
 MENU_OPEN,{count} open,Otvorené {count}
 MENU_NEW,New,Nový
+PROBLEM_REPORT,Report a problem,Nahlásiť problém
+PROBLEM_READY,Everything is in this folder. The game has sent nothing.,Všetko je v tomto priečinku. Hra nič neodoslala.
+PROBLEM_FAILED,The folder could not be written,Priečinok sa nepodarilo zapísať
+MENU_STOPPED,Stopped,Spadla
+SETTINGS_WINDOW_MODE_HINT,Borderless makes it quick to switch to other programs.,Bez okrajov sa rýchlo prepneš do iných programov.
+SETTINGS_MONITOR,Monitor,Monitor
+SETTINGS_MONITOR_HINT,The game moves there at once.,Hra sa tam hneď presunie.
+SETTINGS_FRAME_LIMIT,Frame limit,Najviac snímok za sekundu
+SETTINGS_FRAME_LIMIT_NONE,None,Bez obmedzenia
+SETTINGS_FRAME_LIMIT_HINT,This monitor shows {rate} frames a second. A lower limit keeps the computer quiet and the battery alive longer.,Tento monitor ukáže {rate} snímok za sekundu. Nižší limit šetrí batériu a počítač je tichší.
+SETTINGS_VSYNC_HINT,"The picture never tears. Costs nothing, but the mouse may feel a little later.","Obraz sa netrhá. Nestojí nič, len myš môže reagovať o chvíľku neskôr."
+SETTINGS_QUALITY_OWN,Your own,Vlastná
+SETTINGS_QUALITY_HINT,Sets the four lines below at once.,Nastaví naraz štyri riadky pod sebou.
+SETTINGS_RENDER,Resolution of the hall,Rozlíšenie haly
+SETTINGS_RENDER_HINT,Costs the most: half of it takes the card about half the time. Texts of the interface stay sharp.,Stojí najviac: pri polovici stačí karte asi polovica času. Texty rozhrania ostanú ostré.
+SETTINGS_SHADOWS,Shadows,Tiene
+SETTINGS_SHADOWS_HINT,Shadows of the sun. They take about a tenth of the time.,Tiene od slnka. Zaberú asi desatinu času.
+SETTINGS_SMOOTHING,Anti-aliasing,Vyhladzovanie hrán
+SETTINGS_SMOOTHING_HINT,"Edges without steps. MSAA 4x takes about a fifth of the time, FXAA almost nothing.","Hrany bez schodíkov. MSAA 4x zaberie asi pätinu času, FXAA skoro nič."
+SETTINGS_FINE_LIGHT,Soft light,Mäkké svetlo
+SETTINGS_FINE_LIGHT_HINT,"Soft dark in the corners, the glow of lamps, dust in the air. About a tenth of the time.","Mäkký tieň v kútoch, žiara lámp, prach vo vzduchu. Asi desatina času."
+SETTINGS_CARD_WAIT,Measuring the graphics card...,Meriam grafickú kartu...
+SETTINGS_CARD,Graphics card: {now} ms a frame,Grafická karta: {now} ms na snímku
+SETTINGS_CARD_CHANGED,Graphics card: {now} ms a frame (was {before}),Grafická karta: {now} ms na snímku (bolo {before})
+SETTINGS_SHADOWS_LOW,Low,Nízke
+SETTINGS_SHADOWS_MEDIUM,Medium,Stredné
+SETTINGS_SHADOWS_HIGH,High,Vysoké
+ERROR_NOT_HERE,Not possible here,Tu sa to nedá
+ERROR_ENOUGH_CHANGED,No changes left,Zmeny sa minuli
+ERROR_STAYS,This part has to stay,Tento diel musí zostať
+MODEL_SHORT_BELTS,Short belts,Krátke pásy
+MODEL_SHORT_BELTS_ASK,"Two halls, two gates, crossed. The shortest way is not the cheapest one.","Dve haly, dva východy, prekrížené. Najkratšia cesta nie je najlacnejšia."
+MODEL_KNOT,Knot,Uzol
+MODEL_KNOT_ASK,Three flights cross and nobody sells you a crossing. Gates may be changed.,Tri lety sa krížia a kríženie ti nikto nepredá. Východy sa meniť dajú.
+MODEL_ONE_DIVERTER,One diverter,Jedna výhybka
+MODEL_ONE_DIVERTER_ASK,"Three flights, two gates, and only one diverter in the box.","Tri lety, dva východy a v krabici je jediná výhybka."
+MODEL_SNAKE,Snake,Had
+MODEL_SNAKE_ASK,"One gate opens at second 40. There is no rack, only belts.","Jeden východ otvoria až v 40. sekunde. Regál nie je, len pásy."
+MODEL_KETTLE_LINE,Repair: the kettle line,Oprava: linka na kanvice
+MODEL_KETTLE_LINE_ASK,Half of the bags end up in the wrong plane. Mend it with three changes at most.,Polovica kufrov skončí v zlom lietadle. Oprav to najviac tromi zmenami.
+MODEL_GLASS_BOX,The glass box,Sklenená krabica
+MODEL_GLASS_BOX_ASK,"Four flights, two pillars, seven by seven fields. Two belts fit into one field where they cross.","Štyri lety, dva stĺpy, sedem krát sedem polí. Kde sa dva pásy krížia, vojdú sa do jedného poľa."
+MODEL_SKIS,Skis only turn once,Lyže zatáčajú raz
+MODEL_SKIS_ASK,Ten pairs of skis and a gate that closes early. An express belt hates corners.,"Desať párov lyží a východ, ktorý skoro zavrie. Expresný pás nemá rád zákruty."
+MODEL_SECOND_OPINION,Second opinion,Druhý názor
+MODEL_SECOND_OPINION_ASK,"Every bag is screened. There is one scanner, and it does not trust all of them.",Každý kufor ide cez kontrolu. Skener je jeden a všetkým neverí.
+MODEL_DOG_HOTEL,Dog hotel,Psí hotel
+MODEL_DOG_HOTEL_ASK,Six crates wait for a late plane in a cold cellar. Some of it is heated.,Šesť prepraviek čaká v studenej pivnici na neskoré lietadlo. Kúsok z nej je vyhrievaný.
+MODEL_SHAMPOO,Shampoo,Šampón
+MODEL_SHAMPOO_ASK,One flight packed nothing but shampoo. The second look takes its time.,Jeden let si zbalil samý šampón. Druhá kontrola sa neponáhľa.
+MODEL_RED_LAMP,Repair: red lamp,Oprava: červené svetlo
+MODEL_RED_LAMP_ASK,"Two faults, and one of them hides behind the other. Three changes at most.",Dve chyby a jedna sa schováva za druhou. Najviac tri zmeny.
+MODEL_HIGH_NOON,High noon,Pravé poludnie
+MODEL_HIGH_NOON_ASK,Ninety bags are far too early and ten are not. All of them come down two belts.,Deväťdesiat kufrov príde priskoro a desať nie. Všetky zídu po dvoch pásoch.
+MODEL_LEFTOVERS,Leftovers,Zvyšky
+MODEL_LEFTOVERS_ASK,"Five flights, four exits, one loop. The fifth flight has no gate yet.","Päť letov, štyri výjazdy, jeden okruh. Piaty let ešte nemá východ."
+MODEL_PAPER_HATS,Paper hats,Papierové klobúky
+MODEL_PAPER_HATS_ASK,"Every box is wet. An arm may push it once, the second push goes through.","Všetky krabice sú mokré. Raz ich rameno postrčiť smie, druhý raz ich prerazí."
+MODEL_NARROW_DOOR,The narrow door,Úzke dvere
+MODEL_NARROW_DOOR_ASK,"Two streams, one door, one field wide.","Dva prúdy, jedny dvere, široké jedno pole."
+MODEL_YESTERDAY,Repair: it worked yesterday,Oprava: včera to išlo
+MODEL_YESTERDAY_ASK,"The machine is right, the timetable is new. No new parts, but gates may be changed.","Stroj je v poriadku, letový poriadok je nový. Žiadne nové diely, východy sa meniť dajú."
+MODEL_GLASS_LIFT,Glass elevator,Sklenený výťah
+MODEL_GLASS_LIFT_ASK,"Two floors, one lift, fourteen instruments. They do not take the slide.","Dve poschodia, jeden výťah, štrnásť nástrojov. Po šmykľavke nepôjdu."
+MODEL_ISLANDS,Islands,Ostrovy
+MODEL_ISLANDS_ASK,"Two roads, three gates, one cart.","Dve cesty, tri východy, jeden vozík."
+MODEL_FUSCO,Repair: Fusco's machine,Oprava: Fuscov stroj
+MODEL_FUSCO_ASK,"Beautiful, symmetrical and wrong. Every part stays, you may only add.","Krásny, súmerný a zlý. Každý diel zostane, môžeš len pridávať."
 MODEL_TWO_OF_A_KIND,Two of a kind,Dvaja rovnakí
 MODEL_TWO_OF_A_KIND_ASK,"Two halls, two gates, one hurry. The last bags of both planes go in within one second.","Dve haly, dva východy, jeden zhon. Posledné kufre oboch lietadiel nastúpia do jednej sekundy."
 MODEL_MERGE,Merge,Spojka
@@ -1379,7 +1438,89 @@ MODEL_NINE_QUIET_MINUTES,Nine quiet minutes,Deväť tichých minút
 MODEL_NINE_QUIET_MINUTES_ASK,From second 30 to 45 the cellar may hardly draw any power. The bags stay where they are.,"Od 30. do 45. sekundy nesmie pivnica brať skoro žiadny prúd. Kufre zostanú, kde sú."
 MODEL_LEFT_AND_RIGHT,Left and right,Ľavá a pravá
 MODEL_LEFT_AND_RIGHT_ASK,Cabin cases and boxes from one hall. At the gate they take turns.,Príručné kufre a krabice z jednej haly. Pri východe sa striedajú.
-PROBLEM_REPORT,Report a problem,Nahlásiť problém
-PROBLEM_READY,Everything is in this folder. The game has sent nothing.,Všetko je v tomto priečinku. Hra nič neodoslala.
-PROBLEM_FAILED,The folder could not be written,Priečinok sa nepodarilo zapísať
-MENU_STOPPED,Stopped,Spadla
+BOARD_PRICE,Price,Cena
+BOARD_ROOM,Fields,Polia
+BOARD_SECONDS,{count} s,{count} s
+BOARD_NUMBER,Board {number},Model {number}
+BOARD_BEST,Best: {number},Najlepšie: {number}
+BOARD_NEW_BEST,Your new best,Tvoj nový rekord
+BOARD_STOP,Stop,Zastaviť
+BOARD_CLEAR,Start over,Začať odznova
+BOARD_CLEAR_TITLE,Take your machine off the board?,Odpratať tvoj stroj?
+BOARD_CLEAR_TEXT,Solutions you have kept stay in the drawer.,Uložené riešenia ostanú v zásuvke.
+BOARD_ASK,What is wrong?,Čo je zle?
+BOARD_ASK_TITLE,Shall we tell you what is wrong?,"Máme ti prezradiť, čo je zle?"
+BOARD_ASK_TEXT,The answer is honest. The board keeps a small question mark for it.,Odpoveď je úprimná. Model si za ňu nechá malý otáznik.
+BOARD_ASK_YES,Tell me,Prezraď
+BOARD_NOTHING_WRONG,Nothing. It just was not fast enough.,Nič. Len to nestihol.
+BOARD_MISSED,{count} of {all} bags caught their plane.,Lietadlo stihlo {count} z {all} kufrov.
+BOARD_WISH_MISSED,"All bags are on board, but not the way it was asked.","Všetky kufre sú na palube, ale nie tak, ako bolo treba."
+BOARD_CHANGES,{count} changes left,Ostáva {count} zmien
+BOARD_CHANGES_ONE,One change left,Ostáva jedna zmena
+BOARD_CHANGES_FEW,{count} changes left,Ostávajú {count} zmeny
+BOARD_SOLVED,Solved,Vyriešené
+BOARD_BY_BOTS,The other columns are the answers of our own bots.,Ostatné stĺpce sú riešenia našich robotov.
+BOARD_CODE,Copy code,Kopírovať kód
+BOARD_IMPROVE,Improve it,Vylepšiť
+BOARD_NEXT,Next board,Ďalší model
+ROOM_BACK,To the drawers,K zásuvkám
+ROOM_TITLE,Model Room,Modelová izba
+MENU_ROOM,{count} solved,vyriešené: {count}
+ROOM_DRAWER,Drawer {number}: {solved}/{count},Zásuvka {number}: {solved}/{count}
+ROOM_DRAWER_SHUT,Drawer {number}: shut,Zásuvka {number}: zavretá
+ROOM_NEEDS_AIRPORT,Opens when your career reaches {airport}.,"Otvorí sa, keď tvoja kariéra príde na letisko {airport}."
+ROOM_NEEDS_BOARDS,Solve {count} more boards of the drawer before it.,Vyrieš ešte {count} modelov z predošlej zásuvky.
+ROOM_NEEDS_BOARDS_ONE,Solve one more board of the drawer before it.,Vyrieš ešte jeden model z predošlej zásuvky.
+ROOM_NEEDS_BOARDS_FEW,Solve {count} more boards of the drawer before it.,Vyrieš ešte {count} modely z predošlej zásuvky.
+ROOM_TOLD,You asked what is wrong here.,"Tu sa radilo, čo je zle."
+ROOM_KEPT,Your best machines,Tvoje najlepšie stroje
+ROOM_PLAY,Put it on the table,Polož na stôl
+BUILD_LAND,This land is for sale: {cost},Tento pozemok je na predaj: {cost}
+BUILD_TOO_LONG,Too long here: needs {count} fields,Sem sa nezmestí: potrebuje {count} polí
+BUILD_TOO_LONG_ONE,Too long here: needs one field,Sem sa nezmestí: potrebuje jedno pole
+BUILD_TOO_LONG_FEW,Too long here: needs {count} fields,Sem sa nezmestí: potrebuje {count} polia
+BUILD_WALL,The hall ends here,Tu sa hala končí
+BUILD_OTHER_FLOOR,This belongs on the other floor,Toto patrí na druhé poschodie
+ERROR_STANDS_THERE,This part stands here already,Tento diel tu už stojí
+WORRY_NOWHERE,Nothing is wrong at the moment,Teraz je všetko v poriadku
+NUMBER_GAP,",", 
+LAND_GAINS,It opens: {places},Otvorí: {places}
+LAND_GATE,gate {gate},východ {gate}
+KEY_SPACE,Space,Medzerník
+KEY_ENTER,Enter,Enter
+KEY_ESCAPE,Escape,Escape
+KEY_TAB,Tab,Tab
+KEY_BACKSPACE,Backspace,Backspace
+KEY_DELETE,Delete,Delete
+KEY_SHIFT,Shift,Shift
+KEY_UP,Up,Hore
+KEY_DOWN,Down,Dole
+KEY_LEFT,Left,Vľavo
+KEY_RIGHT,Right,Vpravo
+KEY_COMMA,Comma,Čiarka
+KEY_PERIOD,Period,Bodka
+KEY_PAGEUP,Page Up,Page Up
+KEY_PAGEDOWN,Page Down,Page Down
+KEY_HOME,Home,Home
+KEY_END,End,End
+KEY_INSERT,Insert,Insert
+KEY_BUTTON,Btn {number},Tl. {number}
+SETTINGS_PAUSE_AWAY,Pause when the window is left or the pad goes,"Zastaviť, keď odídeš z okna alebo odpojíš ovládač"
+SETTINGS_CAMERA_SPEED,Camera speed,Rýchlosť kamery
+SETTINGS_EDGE_SCROLL,The mouse at the edge moves the camera,Myš na okraji posúva kameru
+SETTINGS_VIBRATION,Vibration of the pad,Vibrácie ovládača
+PAUSE_DAY_AGAIN,Start the day again,Začať deň znova
+PAUSE_DAY_AGAIN_TITLE,Start this day again?,Začať tento deň znova?
+PAUSE_DAY_AGAIN_TEXT,"The clock, the money and the machine go back to this morning. What you built since then is gone.","Čas, peniaze aj stroj sa vrátia do dnešného rána. Čo pribudlo potom, zmizne."
+TOAST_NO_MORNING,Nothing was kept of this morning.,Z dnešného rána sa nič nezachovalo.
+MEDAL_IDLE,counts when nine bags of ten catch their plane,"platí, keď lietadlo stihne deväť kufrov z desiatich"
+NEED_EARLY_KNOWN,"Bags from {first}, gate open from {gate}","Kufre od {first}, východ až od {gate}"
+BOARD_RUN,Let it run,Spustiť
+BOARD_FLIGHTS,Flights,Lety
+BOARD_TOOK,Time,Čas
+BOARD_STAYS,The board stays exactly as it is now.,"Model ostane presne taký, aký je."
+HOLD_OTHER_FIELD,Tie it to another field,Priviaž ju na iné pole
+HOLD_EARLIER,Earlier,Skôr
+HOLD_LATER,Later,Neskôr
+HOLD_PICK,Now press the field that has to be free,"Teraz stlač pole, ktoré má byť voľné"
+SETTINGS_ANNOUNCEMENTS,Announcements,Hlásenia

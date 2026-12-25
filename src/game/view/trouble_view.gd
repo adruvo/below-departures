@@ -21,10 +21,13 @@ var _closed: Dictionary = {}
 var _time: float = 0.0
 
 
-func set_up(stage: ViewStage) -> void:
-	_airport = stage.airport
+func _init() -> void:
 	add_child(_gate_sign)
 	add_child(_picket_hall)
+
+
+func set_up(stage: ViewStage) -> void:
+	_airport = stage.airport
 	for look: int in PICKET_LOOKS:
 		var places: Array[Transform3D] = []
 		places.resize(int(PICKETS / float(PICKET_LOOKS)))

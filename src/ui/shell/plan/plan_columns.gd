@@ -21,10 +21,13 @@ var starts: PackedFloat32Array = PackedFloat32Array([0.0, 0.0, 0.0, 0.0, 0.0])
 var widths: PackedFloat32Array = PackedFloat32Array([0.0, 0.0, 0.0, 0.0, 0.0])
 var total: float = 0.0
 var is_narrow: bool = false
+## The flights of a board of the Model Room go nowhere.
+var _has_places: bool = true
 
 
 func fit(flights: Array[FlightNow], control: Control, narrow: bool) -> void:
 	is_narrow = narrow
+	_has_places = flights.is_empty() or flights.any(_goes_somewhere)
 	var small: Font = control.get_theme_font(&"font", &"PaperTiny")
 	var body: Font = control.get_theme_font(&"font", &"PaperSmall")
 	var mono: Font = control.get_theme_font(&"font", &"PaperNumber")
@@ -53,7 +56,13 @@ func fit(flights: Array[FlightNow], control: Control, narrow: bool) -> void:
 
 
 func has(column: int) -> bool:
+	if column == TO and not _has_places:
+		return false
 	return not is_narrow or column in [PLATE, HALL, GATE]
+
+
+static func _goes_somewhere(flight: FlightNow) -> bool:
+	return not flight.to.is_empty()
 
 
 static func _width(font: Font, text: String, font_size: int) -> float:

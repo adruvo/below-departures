@@ -51,7 +51,10 @@ func follow(delta: float) -> void:
 
 func refresh() -> void:
 	var found: Dictionary[Vector2i, bool] = {}
-	var cells: PackedInt32Array = _airport.sim.fault_cells()
+	var cells: PackedInt32Array = []
+	# A repair board keeps quiet until somebody asks.
+	if not _airport.is_silent:
+		cells = _airport.sim.fault_cells()
 	for index: int in range(0, cells.size(), 2):
 		found[Vector2i(cells[index], cells[index + 1])] = true
 	for cell: Vector2i in _marks.keys():

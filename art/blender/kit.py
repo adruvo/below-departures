@@ -190,7 +190,7 @@ class Model:
         bmesh.ops.recalc_face_normals(part, faces=part.faces)
         self._add(part, color, mat, "sweep" if along else None, lane)
 
-    def strip(self, path, width, height, lane, start=0.0):
+    def strip(self, path, width, height, lane, start=0.0, color=DARK):
         """The moving surface of a belt. UV y counts tiles along the way."""
         part = bmesh.new()
         layer = part.loops.layers.uv.new("sweep")
@@ -207,7 +207,7 @@ class Model:
             values = ((0, along[index]), (1, along[index]), (1, along[index + 1]), (0, along[index + 1]))
             for loop, value in zip(face.loops, values):
                 loop[layer].uv = value
-        self._add(part, DARK, "belt", "sweep", lane)
+        self._add(part, color, "belt", "sweep", lane)
 
     def plate(self, center, size, facing="up", color=WHITE, mat="symbol"):
         """A flat quad with a whole 0..1 UV: the place where a symbol is drawn."""

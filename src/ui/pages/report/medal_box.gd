@@ -10,7 +10,6 @@ static func create(medal: MedalDay) -> MedalBox:
 	var box: MedalBox = MedalBox.new()
 	box.add_theme_constant_override("separation", 10)
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	box.tooltip_text = medal.explanation
 	Ui.picture(box, Ui.icon("medal"), PICTURE).modulate = COLORS[medal.level]
 	var words: VBoxContainer = Ui.column(box, -2)
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -20,7 +19,11 @@ static func create(medal: MedalDay) -> MedalBox:
 	var next: String = medal.next
 	if next.is_empty():
 		next = TranslationServer.translate("MEDAL_LEVEL_%d" % medal.level)
-	Ui.label(words, next, &"PaperTiny", false)
+	Ui.paragraph(words, next, &"PaperTiny", 100.0).auto_translate_mode = (
+		Node.AUTO_TRANSLATE_MODE_DISABLED
+	)
+	var meaning: Label = Ui.paragraph(words, medal.explanation, &"PaperTiny", 100.0)
+	meaning.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	return box
 
 

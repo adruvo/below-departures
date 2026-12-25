@@ -129,16 +129,23 @@ func _go(next: Step) -> void:
 			_ui.hint.show_step("HINT_WATCH", 1, STEPS)
 		Step.TAKE:
 			_ui.hint.show_step("HINT_TAKE", 2, STEPS, _ui.button_of("diverter"))
+			_ui.hint.show_key(&"build_menu")
 		Step.PLACE:
 			_ui.hint.show_step("HINT_PLACE", 3, STEPS)
+			_ui.hint.show_key(&"build")
 			_ui.hint.cell = REPAIR_CELL
 			_marker.show_over(Rect2i(REPAIR_CELL, Vector2i.ONE), MARK)
 		Step.RULE:
+			# One diverter is all it takes: the hand is empty again, and the question lies open.
+			_tool.put_away()
+			_tool.look_at_part(REPAIR_CELL)
 			_ui.hint.show_step("HINT_RULE", 4, STEPS)
+			_ui.hint.show_key(&"build")
 			_ui.hint.cell = REPAIR_CELL
 			_marker.show_over(Rect2i(REPAIR_CELL, Vector2i.ONE), MARK)
 		Step.RUN:
 			_ui.hint.show_step("HINT_RUN", 5, STEPS, _ui.pause_button())
+			_ui.hint.show_key(&"time_pause")
 		Step.DONE, Step.OFF:
 			_ui.hint.hide_hint()
 

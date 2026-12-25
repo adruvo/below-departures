@@ -44,7 +44,8 @@ static func best_solution(data: Dictionary, board: String, number: int) -> Dicti
 static func keep(
 	data: Dictionary, board: String, code: String, numbers: PackedInt32Array, edition: int
 ) -> PackedInt32Array:
-	var all: Array[Dictionary] = solutions(data, board)
+	var before: Array[Dictionary] = solutions(data, board)
+	var all: Array[Dictionary] = before
 	all = all.filter(func(old: Dictionary) -> bool: return old["code"] != code)
 	var fresh: Dictionary = {"code": code, "numbers": Array(numbers), "edition": edition}
 	all.append(fresh)
@@ -52,7 +53,9 @@ static func keep(
 	var won: PackedInt32Array = []
 	for number: int in RoomCatalog.NUMBERS.size():
 		var first: Dictionary = _best_of(all, number, edition)
-		if first == fresh:
+		var old: Dictionary = _best_of(before, number, edition)
+		# The same machine once more, or one that is as good, is no new best.
+		if first == fresh and (old.is_empty() or numbers_of(old)[number] > numbers[number]):
 			won.append(number)
 		if not kept.has(first):
 			kept.append(first)
@@ -61,6 +64,17 @@ static func keep(
 	entry["edition"] = edition
 	_room(data)[board] = entry
 	return won
+
+
+## The machine as it was left the last time, "" for an empty board.
+static func draft(data: Dictionary, board: String) -> String:
+	return str(_entry(data, board).get("draft", ""))
+
+
+static func keep_draft(data: Dictionary, board: String, code: String) -> void:
+	var entry: Dictionary = _entry(data, board).duplicate()
+	entry["draft"] = code
+	_room(data)[board] = entry
 
 
 ## Whether somebody asked what is wrong with the machine. The board has a question mark then.

@@ -16,7 +16,6 @@ signal flip_refused
 signal selected(part: Dictionary)
 ## An area was copied and is in the hand now.
 signal copied(parts: Array)
-
 ## The player pointed at land that is for sale.
 signal land_pressed(parcel: int)
 
@@ -25,6 +24,8 @@ enum Mode { SELECT, PART, ERASE, COPY, PASTE }
 const NOWHERE: Vector2i = Vector2i(-1000, -1000)
 const IN_THE_WAY: String = "in_the_way"
 
+## Asked first about a field that is pressed with an empty hand: true when it was an answer.
+var take_field: Callable = func(_at: Vector2i) -> bool: return false
 var mode: Mode = Mode.SELECT
 ## Name of the part in the hand, "" for the other tools.
 var kind: String = ""
@@ -170,6 +171,8 @@ func press() -> void:
 	match mode:
 		Mode.SELECT:
 			_sign_cell = NOWHERE
+			if take_field.call(cell):
+				return
 			var parcel: int = Land.for_sale(_airport, cell)
 			var part: Dictionary = _airport.sim.part_at(cell)
 			selected.emit(PartCatalog.box_owner(_airport, cell) if part.is_empty() else part)
@@ -200,7 +203,7 @@ func look_at_part(at: Vector2i) -> void:
 	_sign_cell = NOWHERE if is_again else at
 	if is_again:
 		press()
-	else:
+	elif not take_field.call(at):
 		selected.emit(_airport.sim.part_at(at))
 
 
@@ -247,12 +250,14 @@ func _take(new_mode: Mode) -> void:
 
 
 func _place() -> void:
-	if not problem.is_empty():
-		refused.emit(problem)
-		return
-	if plan.is_empty():
+	var refusal: String = problem
+	if refusal.is_empty() and plan.is_empty():
+		refusal = IN_THE_WAY if stop.is_empty() else stop
+	elif refusal.is_empty() and gone.is_empty() and mode == Mode.PART:
+		refusal = "stands_there" if RefusalText.stand_there(_airport, plan) else ""
+	if not refusal.is_empty():
 		if cell != NOWHERE:
-			refused.emit(IN_THE_WAY if stop.is_empty() else stop)
+			refused.emit(refusal)
 		return
 	var command: Dictionary = _command()
 	var money: int = cost
@@ -272,10 +277,7 @@ func _command() -> Dictionary:
 
 
 func _erase(where: Rect2i) -> void:
-	var cells: Array = []
-	for part: Dictionary in _airport.sim.parts_in(where):
-		var at: Vector2i = Fields.cell(part)
-		cells.append([at.x, at.y])
+	var cells: Array = _airport.sim.parts_in(where).map(Fields.cell)
 	if cells.is_empty():
 		refused.emit("nothing_there" if _airport.sim.part_at(cell).is_empty() else "house")
 		return
@@ -312,8 +314,7 @@ func _plan(is_new_hand: bool = true) -> void:
 				plan = _airport.sim.plan_copy(_stamp, _stamp_anchor, cell, _turns)
 			Mode.ERASE, Mode.COPY:
 				var from: Vector2i = _start if is_dragging else cell
-				area = Rect2i(from, Vector2i.ZERO).expand(cell)
-				area.size += Vector2i.ONE
+				area = Rect2i(from, Vector2i.ZERO).expand(cell).grow_individual(0, 0, 1, 1)
 	if not plan.is_empty():
 		var command: Dictionary = _command()
 		if problem.is_empty():
@@ -335,8 +336,7 @@ func _part_plan() -> Array:
 			var fields: Array[Vector2i] = _trail if is_dragging else ([cell] as Array[Vector2i])
 			var drag: Dictionary = _airport.sim.plan_drag(index, fields, _is_bend_turned, dir)
 			stop = drag["stop"]
-			if not stop.is_empty():
-				blocked_at = drag["stop_at"]
+			blocked_at = drag["stop_at"] if not stop.is_empty() else blocked_at
 			problem = drag["problem"]
 			turns.assign(Fields.list(drag, "turns"))
 			return Fields.list(drag, "place")

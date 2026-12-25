@@ -9,7 +9,7 @@
 | Godot side | `tools\run_tests.cmd --headless` | tools, panels, save, settings, content, scenes with the real library |
 | Coverage | `tools\coverage_report.cmd` | every class that is not a view is named in a test |
 | Playing | `tools\autoplay.cmd` | a scripted player gets through every screen; pictures |
-| Sound | `python art\audio\check.py`, `tools\sound_film.cmd` | every file; whole days of the real game as sound files |
+| Sound | `python art\audio\check.py`, `tools\sound_film.cmd` | every file, every piece of music on paper and in numbers; whole days of the real game as sound files, the take `whole` with a log of what the band did |
 | Picture, speed | `tools\bench.cmd` | frame times of the design budget |
 | Picture, long frames | `tools\moments.cmd NIGHT AIRPORT` | saving, the start and the end of a day do not stop the game |
 
@@ -141,6 +141,11 @@ tools\autoplay.cmd 1920x1080 career costa_mirage out\autoplay\costa_mirage_night
 tools\autoplay.cmd 1920x1080 night costa_mirage out\autoplay\costa_mirage_night07.json   builds that one night, no day
 tools\autoplay.cmd 1920x1080 demo         the demo from its menu to its last page
 ```
+
+A player who has never seen the game finds what no test looks for. `tools/pilot.gd` is the way to play
+like one: it reads steps from a file, sends them as mouse, keys or pad to the real game, and takes a
+picture after them. The next step is decided by that picture alone. Every change of a page or of the
+build tool is played like this once, the first two days with a pad alone.
 
 `tools/autoplay.gd` sends real mouse, key and pad events, with its own save and settings, and leaves the
 real mouse pointer alone. In a career the solver bot says which contract to sign, what to unlock and what
@@ -302,6 +307,24 @@ what is left is ours:
 
 The long frames were ours, not those of other programs: seven views looked at the airport every half second, all in the
 same frame, and one flight that left made all signs anew (0.9 ms).
+
+### What the settings of the picture cost
+
+Day 24 at Meridian, 1920x1080, quality High, camera 45 fields away, time of the graphics card (tenth percentile of 240 frames,
+2026-12-24, an RTX 3070 Ti with other programs on it, so half a millisecond more or less is chance):
+`--shot=... quality=2 shadows=0..3 smoothing=0..3 share=0.5..1.5 fine=0..1 frames=240`
+
+| | ms |
+| --- | --- |
+| High | 3.2 to 3.9 |
+| resolution 75% / 50% / 150% (150% measured from farther away, where High takes 3.8) | 2.5 / 1.8 / 7.3 |
+| no shadows | 3.1 |
+| MSAA 2x / FXAA / none | 3.2 / 2.6 / 2.6 |
+| no soft light | 3.2 |
+| Medium / Low | 3.2 / 1.5 |
+
+The words in the settings ("about a fifth") come from this table. First pictures: High with a card of its own, Low without one, on a
+Deck Low in full resolution with 40 frames a second. The Deck values are a guess until somebody plays on one.
 
 ### Low, as a stand-in for the Steam Deck
 

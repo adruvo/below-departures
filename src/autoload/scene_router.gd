@@ -5,6 +5,7 @@ extends Node
 signal scene_changed(path: String)
 
 const MAIN_MENU: String = "res://src/game/menu/main_menu.tscn"
+const ROOM: String = "res://src/game/room/model_room.tscn"
 const GAME: String = "res://src/game/game.tscn"
 const FADE_SECONDS: float = 0.22
 const OVERLAY_LAYER: int = 100
@@ -36,6 +37,10 @@ func _ready() -> void:
 
 func go_to_menu() -> void:
 	go_to(MAIN_MENU)
+
+
+func go_to_room() -> void:
+	go_to(ROOM)
 
 
 func go_to_game() -> void:

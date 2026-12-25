@@ -33,6 +33,10 @@ const REMAPPABLE_ACTIONS: Array[StringName] = [
 	&"show_late",
 	&"show_floor",
 	&"pause",
+	&"part_21",
+	&"part_22",
+	&"part_23",
+	&"part_24",
 ]
 
 var data: SettingsData = SettingsData.new()
@@ -45,7 +49,7 @@ func _ready() -> void:
 	for action: StringName in REMAPPABLE_ACTIONS:
 		if InputMap.has_action(action):
 			_default_bindings[action] = InputMap.action_get_events(action)
-	data.load_from(_path)
+	_load()
 	apply_all()
 	get_tree().root.size_changed.connect(_apply_ui_scale)
 
@@ -58,8 +62,7 @@ func _notification(what: int) -> void:
 ## Switches the settings file (tests use a throwaway path) and reloads from it.
 func use_path(file_path: String) -> void:
 	_path = file_path
-	data.reset()
-	data.load_from(_path)
+	_load()
 	apply_all()
 
 
@@ -68,14 +71,16 @@ func save() -> Error:
 
 
 func reset_to_defaults() -> void:
-	data.reset()
+	_forget()
 	apply_all()
 	save()
 
 
 func apply_all() -> void:
 	_apply_audio()
-	_apply_window()
+	GameWindow.apply(data.picture)
+	PictureLevels.dress(get_tree().root, data.picture)
+	PictureLevels.set_sun(data.picture)
 	_apply_ui_scale()
 	_apply_language()
 	_apply_bindings()
@@ -114,6 +119,12 @@ func set_interface_volume(value: float) -> void:
 	_changed(&"interface_volume")
 
 
+func set_announcement_volume(value: float) -> void:
+	data.announcement_volume = clampf(value, 0.0, 1.0)
+	_apply_audio()
+	_changed(&"announcement_volume")
+
+
 func set_mono(enabled: bool) -> void:
 	data.mono = enabled
 	_apply_audio()
@@ -137,22 +148,29 @@ func set_captions(enabled: bool) -> void:
 	_changed(&"captions")
 
 
-func set_window_mode(mode: SettingsData.WindowMode) -> void:
-	data.window_mode = mode
-	_apply_window()
-	_changed(&"window_mode")
+## The window, or how often it gets a picture.
+func set_window(change: Callable) -> void:
+	change.call(data.picture)
+	GameWindow.apply(data.picture)
+	_changed(&"window")
 
 
-func set_vsync(enabled: bool) -> void:
-	data.vsync = enabled
-	_apply_window()
-	_changed(&"vsync")
+## How the world is drawn. The scenes that own lights and materials listen to setting_changed.
+func set_picture(change: Callable) -> void:
+	change.call(data.picture)
+	PictureLevels.dress(get_tree().root, data.picture)
+	PictureLevels.set_sun(data.picture)
+	_changed(&"picture")
 
 
-## The scenes that own lights and materials listen to setting_changed.
-func set_quality(quality: SettingsData.Quality) -> void:
-	data.quality = quality
-	_changed(&"quality")
+## How the camera moves, and what happens when nobody is there.
+func set_play(change: Callable) -> void:
+	change.call(data.play)
+	_changed(&"play")
+
+
+func set_quality(quality: PictureData.Quality) -> void:
+	set_picture(func(picture: PictureData) -> void: picture.set_quality(quality))
 
 
 func set_ui_scale(value: float) -> void:
@@ -201,6 +219,17 @@ func set_board(is_folded: bool, is_wide: bool) -> void:
 	_changed(&"board")
 
 
+func _load() -> void:
+	_forget()
+	data.load_from(_path)
+
+
+## Everything as on the first day, for this machine.
+func _forget() -> void:
+	data.reset()
+	data.picture.suit(Hardware.machine(), Hardware.is_at_home())
+
+
 func _apply_motion() -> void:
 	Juice.reduced_motion = data.reduced_motion
 	RenderingServer.global_shader_parameter_set(&"calm", 1.0 if data.reduced_motion else 0.0)
@@ -243,38 +272,9 @@ func _apply_audio() -> void:
 	SoundBuses.set_volume(SoundBuses.MACHINE, data.machine_volume)
 	SoundBuses.set_volume(SoundBuses.SIGNALS, data.signal_volume)
 	SoundBuses.set_volume(SoundBuses.INTERFACE, data.interface_volume)
+	SoundBuses.set_volume(SoundBuses.ANNOUNCEMENTS, data.announcement_volume)
 	SoundBuses.set_switch(SoundBuses.MONO, data.mono)
 	SoundBuses.set_switch(SoundBuses.QUIET, data.quiet_nights)
-
-
-func _apply_window() -> void:
-	if DisplayServer.get_name() == "headless":
-		return
-	if _window_is_embedded():
-		return
-	var mode: DisplayServer.WindowMode = DisplayServer.WINDOW_MODE_WINDOWED
-	match data.window_mode:
-		SettingsData.WindowMode.BORDERLESS_FULLSCREEN:
-			mode = DisplayServer.WINDOW_MODE_FULLSCREEN
-		SettingsData.WindowMode.EXCLUSIVE_FULLSCREEN:
-			mode = DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
-	var current: DisplayServer.WindowMode = DisplayServer.window_get_mode()
-	var is_full: bool = (
-		current == DisplayServer.WINDOW_MODE_FULLSCREEN
-		or current == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
-	)
-	# Leave maximized / user sized windows alone when the setting says windowed.
-	if mode != current and (mode != DisplayServer.WINDOW_MODE_WINDOWED or is_full):
-		DisplayServer.window_set_mode(mode)
-	var vsync: DisplayServer.VSyncMode = (
-		DisplayServer.VSYNC_ENABLED if data.vsync else DisplayServer.VSYNC_DISABLED
-	)
-	if DisplayServer.window_get_vsync_mode() != vsync:
-		DisplayServer.window_set_vsync_mode(vsync)
-
-
-func _window_is_embedded() -> bool:
-	return Engine.is_embedded_in_editor()
 
 
 func _apply_ui_scale() -> void:

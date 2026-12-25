@@ -8,6 +8,8 @@ const LEVEL: float = GroundView.LEVEL
 const SKIN: float = 0.26
 const KERB: float = 0.14
 const KERB_WIDTH: float = 0.3
+## On a table it is a block of wood.
+const ON_TABLE: float = 1.1
 
 
 ## `earth` covers what no wall hides.
@@ -22,6 +24,9 @@ func set_up(airport: Airport, look: AirportLook, earth: Material) -> void:
 		var area: Rect2 = Fields.area(solid)
 		if Floors.of(Vector2i(area.position)) > 0:
 			# A pillar goes through both floors and is built from the ground up.
+			continue
+		if look.is_table():
+			_block(area.grow(-SKIN), 0.0, ON_TABLE, kerb)
 			continue
 		if area.size == Vector2.ONE:
 			var middle: Vector2 = area.get_center()

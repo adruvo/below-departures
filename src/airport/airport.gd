@@ -38,6 +38,8 @@ var floors: int = 1
 var flight_defs: Array[Dictionary] = []
 var airlines: Dictionary
 
+## Nobody says what is wrong with the machine before the player asks: a repair of the Model Room.
+var is_silent: bool = false
 var _colors: PackedColorArray = PackedColorArray()
 var _faults: Array[Dictionary] = []
 ## Machine and time for which `_faults` was asked.
@@ -239,6 +241,8 @@ func tell_all() -> void:
 
 ## Mistakes in the machine as it stands, see sim::cause::Fault.
 func faults() -> Array[Dictionary]:
+	if is_silent:
+		return []
 	var now: Vector2i = Vector2i(_changes, sim.now() / FAULT_TICKS)
 	if now != _faults_of:
 		_faults_of = now
@@ -270,6 +274,12 @@ func fault_at(cell: Vector2i) -> Dictionary:
 func outwards(source: int) -> Vector2:
 	var place: Dictionary = Fields.list(map, "sources")[source]
 	return OUTWARDS[str(place["dir"])]
+
+
+## The way out through a gate.
+func way_out(stand: int) -> Vector2:
+	var place: Dictionary = Fields.list(map, "stands")[stand]
+	return -OUTWARDS[str(place["dir"])]
 
 
 ## True for an opening to the apron, where bags of passengers who change planes come in.

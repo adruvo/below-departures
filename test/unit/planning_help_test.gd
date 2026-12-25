@@ -63,18 +63,26 @@ func test_a_contract_says_what_its_bags_cannot_stand() -> void:
 	assert_int(said.size()).is_greater(4)
 
 
-func test_early_bags_are_news_until_a_day_with_them_went_well() -> void:
+func test_early_bags_need_advice_until_a_day_with_them_went_well() -> void:
 	var early: Dictionary = _airport.contract("early_birds")
 	var said: PackedStringArray = ContractText.needs(_airport, early)
 	assert_int(said.size()).is_equal(1)
 	# The airport sells a store one day, so the advice names it.
 	assert_str(said[0]).ends_with(tr("NEED_EARLY").get_slice("{gate}", 1))
 	assert_int(ContractText.needs(_airport, _airport.contract("mail_run")).size()).is_equal(0)
-	while not ContractText.needs(_airport, early).is_empty():
+	# Everybody whose bags come before their gate says so, not only those who are called early.
+	for id: String in ["school_trip", "brass_band"]:
+		assert_int(ContractText.needs(_airport, _airport.contract(id)).size()).is_greater(0)
+	while _says_store(early):
 		assert_int(Fields.whole(_airport.sim.books(), "day")).is_less(12)
 		BotPlayer.prepare(_airport)
 		assert_str(_airport.order({"do": "open_day"})).is_empty()
 		_airport.run(Airport.TICKS_PER_SECOND * 1000)
+
+
+func _says_store(contract: Dictionary) -> bool:
+	var advice: String = tr("NEED_EARLY").get_slice("{gate}", 1)
+	return ContractText.needs(_airport, contract)[0].ends_with(advice)
 
 
 func test_an_empty_till_says_what_could_be_sold() -> void:
@@ -113,3 +121,15 @@ func test_what_is_too_large_is_drawn_smaller_and_what_fits_is_left_alone() -> vo
 	await await_idle_frame()
 	assert_float(content.scale.x).is_equal(1.0)
 	assert_vector(content.position).is_equal_approx(Vector2(100.0, 50.0), Vector2.ONE * 0.1)
+
+
+## Letters that are wider than their plate lost the first one.
+func test_what_stands_on_a_plate_fits_on_it() -> void:
+	Settings.set_language("sk")
+	var plates: HallPlateView = auto_free(HallPlateView.new())
+	add_child(plates)
+	plates.set_up(ViewStage.of(_airport))
+	for plate: HallPlateView.Plate in plates._plates:
+		for label: Label3D in [plate.title, plate.words]:
+			assert_float(label.get_aabb().size.x).is_less_equal(HallPlateView.SIZE.x)
+	Settings.set_language("en")

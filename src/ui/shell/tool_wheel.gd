@@ -19,6 +19,8 @@ const SPLIT: float = 9.0
 const PICTURE: float = 96.0
 const ICON: float = 46.0
 const STICK_MIN: float = 0.5
+## So far beside a place the stick may point and still mean it.
+const REACH: float = 1.1
 ## A trigger that was held shorter than this leaves the wheel open.
 const TAP_SECONDS: float = 0.25
 const ARC_STEPS: int = 14
@@ -35,6 +37,8 @@ var _place: int = 0
 var _tool: int = 0
 var _parts: Dictionary[StringName, PartForSale] = {}
 var _open_for: float = 0.0
+## How far each axis of the sticks is pushed.
+var _axes: PackedFloat32Array = [0.0, 0.0, 0.0, 0.0]
 var _title: Label
 var _name: Label
 var _others: Label
@@ -66,6 +70,7 @@ func open() -> void:
 		close()
 		return
 	_open_for = 0.0
+	_axes.fill(0.0)
 	for group: PartGroup in _port.read.shop.groups:
 		_parts[group.id] = _port.hand.part_of(group)
 	if _group() == null and _place != TOOLS_PLACE:
@@ -145,7 +150,7 @@ func _input(event: InputEvent) -> void:
 		if event.is_pressed():
 			pick(CROSS.find((event as InputEventJoypadButton).button_index))
 	elif event is InputEventJoypadMotion and not event.is_action(&"build_menu"):
-		_aim(_stick(event.device), STICK_MIN)
+		_aim(_stick(event as InputEventJoypadMotion), STICK_MIN)
 	elif event.is_action_released(&"build_menu") and _open_for >= TAP_SECONDS:
 		take()
 	elif event.is_action_pressed(&"build") or event.is_action_pressed(&"ui_accept"):
@@ -164,19 +169,31 @@ func _input(event: InputEvent) -> void:
 
 
 ## Whichever stick is pushed further.
-static func _stick(pad: int) -> Vector2:
-	var left: Vector2 = Vector2(
-		Input.get_joy_axis(pad, JOY_AXIS_LEFT_X), Input.get_joy_axis(pad, JOY_AXIS_LEFT_Y)
-	)
-	var right: Vector2 = Vector2(
-		Input.get_joy_axis(pad, JOY_AXIS_RIGHT_X), Input.get_joy_axis(pad, JOY_AXIS_RIGHT_Y)
-	)
+func _stick(motion: InputEventJoypadMotion) -> Vector2:
+	if motion.axis <= JOY_AXIS_RIGHT_Y:
+		_axes[motion.axis] = motion.axis_value
+	var left: Vector2 = Vector2(_axes[0], _axes[1])
+	var right: Vector2 = Vector2(_axes[2], _axes[3])
 	return left if left.length() >= right.length() else right
 
 
 func _aim(way: Vector2, least: float) -> void:
 	if way.length() >= least:
-		choose(posmod(roundi((way.angle() + PI * 0.5) / (TAU / PLACES)), PLACES))
+		choose(_nearest(way.angle() + PI * 0.5))
+
+
+## The place with something in it that lies closest to this way, from the top clockwise.
+func _nearest(angle: float) -> int:
+	var best: int = _place
+	var least: float = REACH
+	for place: int in PLACES:
+		var is_there: bool = place == TOOLS_PLACE or _port.read.shop.group_number(place + 1) != null
+		var off: float = absf(angle_difference(angle, place * TAU / PLACES))
+		# Between two that are as near, the one that is chosen already stays.
+		if is_there and off < least - (0.01 if place == _place else 0.02):
+			least = off
+			best = place
+	return best
 
 
 func _group() -> PartGroup:

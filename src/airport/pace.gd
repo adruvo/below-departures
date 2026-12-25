@@ -77,6 +77,16 @@ func advance(delta: float) -> int:
 	return due * speed()
 
 
+## While time stands still somebody looks elsewhere: the picture whose steps are done already comes
+## now, at its beginning.
+func show_waiting() -> void:
+	is_beat = is_ahead
+	if is_ahead:
+		is_ahead = false
+		share = 0.0
+		_waiting = 0.0
+
+
 ## The day is over: its last picture is shown now, and nothing is left for the next morning.
 func finish() -> void:
 	is_beat = true

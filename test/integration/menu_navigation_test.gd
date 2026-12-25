@@ -133,7 +133,7 @@ func test_every_row_of_sound_answers_to_the_pad() -> void:
 	await runner.simulate_frames(3)
 	await _pad(runner, JOY_BUTTON_DPAD_DOWN)
 	await _pad(runner, JOY_BUTTON_A)
-	for slider: int in 5:
+	for slider: int in 6:
 		await _pad(runner, JOY_BUTTON_DPAD_LEFT)
 		await _pad(runner, JOY_BUTTON_DPAD_DOWN)
 	await _pad(runner, JOY_BUTTON_DPAD_RIGHT)
@@ -148,6 +148,7 @@ func test_every_row_of_sound_answers_to_the_pad() -> void:
 	assert_float(saved.machine_volume).is_equal_approx(0.95, 0.001)
 	assert_float(saved.signal_volume).is_equal_approx(0.95, 0.001)
 	assert_float(saved.interface_volume).is_equal_approx(0.95, 0.001)
+	assert_float(saved.announcement_volume).is_less(SettingsData.new().announcement_volume)
 	assert_int(saved.machine_sound).is_equal(SettingsData.MachineSound.WORKSHOP)
 	assert_bool(saved.quiet_nights and saved.mono and saved.captions).is_true()
 

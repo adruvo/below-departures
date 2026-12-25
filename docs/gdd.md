@@ -49,6 +49,7 @@ and airport share codes.
 | Security scanner | takes time; 6% go to the second look; unscreened bags never load |
 | Second look table | slow; clears or opens the bag |
 | Hold bar | lies across a belt and lets nobody pass until 2 to 40 bags wait (or the first one for half a minute), an hour comes, a gate takes bags, or a field elsewhere is free; belts behind it stand and draw no power |
+| Foil wrapper | wraps instruments and wet boxes, two seconds each; they survive trays, carts, spirals and any number of pushes. Everybody else rides through. A scanner sends what is wrapped to the second look, so scan first |
 | Early store | a rack of three lanes that holds bags until their flight opens; first in, first out per lane |
 | Tower | a high rack with a crane, 100 bags on 4 x 4 fields; gives any bag back, keeps it warm; not under a low ceiling |
 | Big scanner | screens a moving belt, four bags a second; dear and long |
@@ -69,11 +70,13 @@ diverter there by itself, and out of a loop an exit, because that is what the pl
 **When the way ahead is full** is a switch on any rule of a diverter or an exit, from the sixth evening at Costa Mirage on. Bags
 go straight on, and only once the belt ahead has stood for a second they leave here, everybody or the flights that are named. It
 goes straight on again as soon as that has room. On a full loop it takes one tray in five. A pointer on the machine shows where
-bags go now.
+bags go now. It is an extra choice of the sign, nothing announces it.
 
 The **hold bar** comes on the third evening at Aurora North, where every moving belt draws from a small mains. It makes no
 machine faster: it saves power, keeps early bags off a trunk, and lets two belts take turns. A tie to a field is drawn on the
 floor, and no chain has more than three of them.
+
+The **foil wrapper** is for sale at Meridian from the first day. Whoever stops in it stops the belt, so it wants a lane of its own.
 
 The **rebooking counter** of Aurora North is no part but a building work, bought once: with it every reader gives a late bag the tag of
 the next plane of its airline. The contract of the missed plane has still lost the bag, only half the fee is saved. The bag has to get
@@ -368,7 +371,8 @@ Hints are one sentence at the place where they matter. Undo and redo everywhere.
   Painting the whole bag in the colour of its flight was tried: all bags looked like one product.
 - Sound is mixed from the flow itself: the machine is a percussion band and plays along with the music, in its key
   and on its beat. Gongs mark openings and closings, and only a full plane hears the last note of the tune. Drums come
-  in when the belts are full and leave when they jam. See "Audio direction" in [art-bible.md](art-bible.md).
+  in when the belts are full and leave when they jam. Every airport has a
+  band and tunes of its own, and the ending brings all of them together. See "Audio direction" in [art-bible.md](art-bible.md).
 - Zoomed out, the machine must look beautiful as a pattern. That picture sells the game.
 
 ### The picture stands still

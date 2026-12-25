@@ -26,6 +26,7 @@ func test_every_rule_has_files_and_every_file_a_rule() -> void:
 	for id: String in Catalog.airports():
 		var stage: SoundStage = _book.stage(id)
 		instruments.append(stage.gong)
+		instruments.append(stage.goal)
 		for role: String in stage.voices:
 			instruments.append(stage.voices[role].instrument)
 	for sound: StringName in _book.rules:
@@ -35,7 +36,7 @@ func test_every_rule_has_files_and_every_file_a_rule() -> void:
 				instruments.append(StringName(rule.instrument))
 			if not rule.answer.is_empty():
 				instruments.append(StringName(rule.answer))
-		elif rule.weight > 0.0 or rule.voice.is_empty():
+		elif sound != SoundStage.GOAL and (rule.weight > 0.0 or rule.voice.is_empty()):
 			assert_bool(_bank.has_sound(sound)).is_true()
 	for sound: StringName in _bank.sounds():
 		var is_wanted: bool = _book.rules.has(sound) or instruments.has(sound)

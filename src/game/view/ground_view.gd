@@ -43,6 +43,12 @@ func set_up(airport: Airport, look: AirportLook) -> void:
 	var size: Vector2 = Vector2(airport.size)
 	add_child(_for_sale)
 	_build_floor(size)
+	if look.is_table():
+		var fixed: SolidsView = SolidsView.new()
+		add_child(fixed)
+		fixed.set_up(airport, look, null)
+		refresh_land()
+		return
 	_build_plateau(size)
 	var walls: HallWalls = HallWalls.new()
 	add_child(walls)
@@ -167,6 +173,8 @@ func _build_floor(size: Vector2) -> void:
 	_floor.set_shader_parameter(
 		"court", Vector4(court.position.x, court.position.y, court.size.x, court.size.y)
 	)
+	if _look.is_table():
+		return
 	# The rim of the slab on the open sides.
 	var earth: ShaderMaterial = _apron_material(size)
 	for part: Rect2 in _slab(size):

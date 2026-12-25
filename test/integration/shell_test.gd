@@ -114,24 +114,42 @@ func test_a_second_press_opens_the_drawer() -> void:
 	)
 
 
-func test_every_part_is_two_keys_away() -> void:
-	for kind: String in PartCatalog.kinds():
+## The key of a group goes on to its next part, so every part is there without looking.
+func test_the_key_of_a_group_reaches_all_its_parts() -> void:
+	for group: PartGroup in _port.read.shop.groups:
 		_port.hand.put_away()
-		var group: PartGroup = _port.read.shop.group_of(kind)
-		_key((KEY_0 + group.number) as Key)
-		if _shell.case.drawer.visible:
-			var number: int = group.parts.find(group.part_of(kind)) + 1
-			_key((KEY_0 + number) as Key)
-		assert_str(_port.hand.kind).is_equal(kind)
+		var found: Dictionary[String, bool] = {}
+		for press: int in group.parts.size():
+			_key((KEY_0 + group.number) as Key)
+			found[_port.hand.kind] = true
+		assert_int(found.size()).is_equal(group.parts.size())
 
 
-func test_with_the_setting_every_part_has_its_own_key() -> void:
+## Whoever sees the open drawer takes a part by its place.
+func test_a_part_is_two_keys_away() -> void:
+	_key(KEY_1)
+	_key(KEY_3)
+	assert_str(_port.hand.kind).is_equal("express_belt")
+
+
+func test_with_the_setting_twenty_parts_have_a_key_of_their_own() -> void:
 	Settings.set_part_keys(true)
 	var kinds: PackedStringArray = PartCatalog.kinds()
-	for index: int in kinds.size():
+	for index: int in mini(kinds.size(), ToolCase.WITH_KEY):
 		_port.hand.put_away()
 		_key((KEY_0 + (index + 1) % 10) as Key, index >= 10)
 		assert_str(_port.hand.kind).is_equal(kinds[index])
+
+
+## The player gives a key to every part after those.
+func test_later_parts_can_have_a_key() -> void:
+	var kinds: PackedStringArray = PartCatalog.kinds().slice(0, ToolCase.WITH_KEY)
+	assert_dict(ToolCase.later_parts(kinds)).is_empty()
+	kinds.append("belt")
+	assert_dict(ToolCase.later_parts(kinds)).is_equal({&"part_21": PartCatalog.title("belt")})
+	for action: StringName in ToolCase.later_parts(kinds):
+		assert_bool(Settings.REMAPPABLE_ACTIONS.has(action)).is_true()
+	assert_int(PartCatalog.kinds().size()).is_less_equal(ToolCase.MOST_PARTS)
 
 
 func test_every_part_is_two_steps_away_for_a_pad() -> void:

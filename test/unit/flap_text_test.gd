@@ -79,3 +79,16 @@ func _seen(flaps: FlapText) -> String:
 	for index: int in flaps._cells:
 		text += flaps._letter(index)
 	return text
+
+
+## Later digits of the old time beside earlier ones of the new are a time that never was.
+func test_a_clock_never_shows_a_time_that_is_not() -> void:
+	var flaps: FlapText = _flaps(5)
+	flaps.is_clock = true
+	var minute: int = 7 * 60 + 58
+	for step: int in 200:
+		minute += 1
+		var now: String = "%02d:%02d" % [minute / 60, minute % 60]
+		flaps.show_text(now)
+		flaps._process(0.05)
+		assert_str(_seen(flaps)).is_equal(now)

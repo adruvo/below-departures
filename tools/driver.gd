@@ -44,13 +44,13 @@ func key(keycode: Key, ctrl: bool = false) -> void:
 		await wait(TAP)
 
 
-func pad(button: JoyButton) -> void:
+func pad(button: JoyButton, seconds: float = TAP) -> void:
 	for pressed: bool in [true, false]:
 		var event: InputEventJoypadButton = InputEventJoypadButton.new()
 		event.button_index = button
 		event.pressed = pressed
 		Input.parse_input_event(event)
-		await wait(TAP)
+		await wait(seconds if pressed else TAP)
 
 
 ## Presses a trigger and lets it go.

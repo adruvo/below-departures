@@ -99,7 +99,7 @@ void fragment() {
 	Surface s;
 	if (kind == BELT) {
 		float detail = 1.0 - smoothstep(0.02, 0.07, fwidth(UV.y));
-		s = belt_surface(UV.x, UV.y, detail);
+		s = belt_surface(COLOR.rgb, UV.x, UV.y, detail);
 		// A belt that stands still is lit red along both sides.
 		float side = smoothstep(0.3, 0.44, abs(UV.x - 0.5));
 		s.albedo = mix(s.albedo, ALARM * 0.6, side * jam);

@@ -11,6 +11,8 @@ func join(new_game: Game) -> void:
 	_onboarding = Onboarding.new()
 	add_child(_onboarding)
 	_onboarding.set_up(game.view, game.ui(), game.tool)
+	# A board of the Model Room is a riddle, and says itself what it wants.
+	_onboarding.set_process(not Session.is_board())
 	_improvement = Improvement.new()
 	add_child(_improvement)
 	_improvement.set_up(game.view, game.ui().hint)

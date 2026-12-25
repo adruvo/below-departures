@@ -36,6 +36,15 @@ static func title(airport: Airport, why: Dictionary) -> String:
 	return _say("CAUSE_" + _key(why), airport, why)
 
 
+## Whom it touches, "" when the title says so already.
+static func touched(airport: Airport, why: Dictionary) -> String:
+	var who: String = flights(airport, why)
+	if who.is_empty() or title(airport, why).contains(who):
+		return ""
+	var count: int = Fields.list(why, "flights").size()
+	return Counted.text("WORRY_FOR", count).format({"flights": who})
+
+
 ## What to do about it.
 static func repair(airport: Airport, why: Dictionary) -> String:
 	var text: String = _say("REPAIR_" + _key(why), airport, why)
@@ -207,10 +216,11 @@ static func _first(keys: PackedStringArray) -> String:
 	return keys[-1]
 
 
-static func _gate(why: Dictionary, field: String) -> String:
+## `way` is "", "TO_" or "AT_": many languages bend the word for it.
+static func _gate(why: Dictionary, field: String, way: String = "") -> String:
 	if why.get(field) == null:
-		return _tr("CAUSE_THEIR_GATE")
-	return _tr("CAUSE_GATE").format({"gate": Fields.whole(why, field) + 1})
+		return _tr("CAUSE_%sTHEIR_GATE" % way)
+	return _tr("CAUSE_%sGATE" % way).format({"gate": Fields.whole(why, field) + 1})
 
 
 static func _say(plain: String, airport: Airport, why: Dictionary) -> String:
@@ -224,9 +234,13 @@ static func _say(plain: String, airport: Airport, why: Dictionary) -> String:
 	var rate: int = airport.sim.rate_of(index) if index >= 0 else 0
 	var words: Dictionary = {
 		"flights": who if not who.is_empty() else _tr("CAUSE_SOME_FLIGHTS"),
+		"of_flights": who if not who.is_empty() else _tr("CAUSE_OF_SOME_FLIGHTS"),
 		"hall": _halls(airport, why),
 		"gate": _gate(why, "gate"),
+		"to_gate": _gate(why, "gate", "TO_"),
+		"at_gate": _gate(why, "gate", "AT_"),
 		"other": _gate(why, "other"),
+		"to_other": _gate(why, "other", "TO_"),
 		"seconds": seconds,
 		"rate": rate,
 		"part": _part(airport, why),

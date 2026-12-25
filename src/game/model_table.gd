@@ -3,7 +3,7 @@ extends RefCounted
 ## A board of the Model Room on the table: everything its screen can do. The parts are laid through
 ## `airport` like everywhere else; here is what only a board has.
 
-## The board stands there afresh, `airport` is another one.
+## The board stands there afresh. `airport` is the same object with another world in it.
 signal opened
 
 var board: String
@@ -16,6 +16,7 @@ var _is_kept: bool = false
 func _init(board_id: String, solution: String = "") -> void:
 	board = board_id
 	airport = ModelBoard.open(board, solution)
+	airport.is_silent = now().is_silent
 
 
 ## Lets the bags come. Returns why not, or "".
@@ -92,6 +93,8 @@ func finish(data: Dictionary) -> PackedInt32Array:
 func ask_what_is_wrong(data: Dictionary) -> PackedStringArray:
 	if now().is_silent:
 		RoomProfile.mark_told(data, board)
+		airport.is_silent = false
+		airport.tell_all()
 	var answers: PackedStringArray = []
 	var wrong: Array = airport.sim.faults()
 	if now().is_over:
@@ -104,6 +107,10 @@ func ask_what_is_wrong(data: Dictionary) -> PackedStringArray:
 
 
 func _open(solution: String) -> void:
-	airport = ModelBoard.open(board, solution)
+	# The airport stays the same object: a whole picture and its interface hang on it.
+	var fresh: Airport = ModelBoard.open(board, solution)
+	var refusal: String = airport.sim.resume(fresh.sim.save_text())
+	assert(refusal.is_empty(), refusal)
+	airport.refresh_look()
 	_is_kept = false
 	opened.emit()

@@ -219,7 +219,7 @@ that offers it, until it was pressed. `Build.text()` is in a corner of the main 
 
 ### Newer parts and settings
 
-What a panel needs for them. `books().parts` names what is for sale tonight and `books().settings` which settings the
+What a panel needs for them; `PartSettings` and `RuleSheet` show them. `books().parts` names what is for sale tonight and `books().settings` which settings the
 player knows; a panel shows a setting only when it is in there. Both come by day (`arrives`), nobody unlocks them, and an
 order that comes too early is refused with `locked`.
 
@@ -228,11 +228,13 @@ order that comes too early is refused with `locked`.
 | `full_ahead`, on diverters and exits | `config.rule.full` of the part, missing when false. With `by: none` it means everybody, so the choice "all bags" goes with it. `except` can be combined with everything but `none` | `configure(cell, {"rule": {..., "full": true}})`, all other fields as they are | `SETTING_FULL_AHEAD` for the switch, `SETTING_FULL_AHEAD_TEXT` is the hint; `RuleText.sentence` has the line for the panel |
 | `hold_bar`, one field across a belt | `PartNow.hold` (`HoldNow`): `by` is one of `HoldNow.TITLES`, `number` the bags, the second of the day or the gate, `cell` the tied field; `sentence` is the line for the panel, `short` the sign over the bar | `orders.set_hold(cell, HoldNow.of(by, number))` or `HoldNow.tied_to(field)`. Refused with `wrong_config`: fewer than 2 or more than 40 bags, an hour after the day, a chain of more than 3 ties or one that leads back | `HOLD_TITLE` over the four choices, `HoldNow.COUNTS` for bags, steps of `HOUR_STEP` seconds for the hour, a click on a field of the hall for the tie, `HOLD_HINT` is the hint |
 | `keep_order`, on towers | `PartNow.order` (`TowerOrder`): `by` is one of `TowerOrder.TITLES`, `kind` the bag; `short()` is the sign over the tower | `orders.set_order(cell, TowerOrder.of(by, kind))`; `set_lead` keeps the order. Refused with `wrong_config` on a rack | `TowerOrder.TITLE` over the three choices, the kinds of tonight below (`RuleText.KIND_KEYS`), `TowerOrder.HINT` is the hint |
+| `foil_wrapper`, three fields | nothing to set; `flags` of a bag have 32768 when it is in foil | `orders` as for every part, group "loop" of the bar | `PART_FOIL_WRAPPER_TEXT` is the hint |
 
 `TieView` draws every tie on the floor. Sounds and lamps go by motions: `bar_up` (18) and `bar_down` (19) for the pole, a short motor and a
 knock at its end; `way_full` (16) when a sign begins to push bags aside because the way ahead stands, `way_clear` (17)
 when it stops. A soft relay click for each would do, the second one lower. `rebooked` (20) when a
-reader gives a late bag a new tag, the knock of a stamp.
+reader gives a late bag a new tag, the knock of a stamp. `wrapping` (21) when the arm
+of the wrapper starts, a film that is pulled off its roll for two seconds, `wrapped` (22) when it tears.
 
 ## Scenarios
 
@@ -262,7 +264,7 @@ when the same orders give another day; `judge_again` refuses to write other days
 
 ## The Model Room
 
-*Rules, boards, answers, profile and jury are built. The screens are not: this is what they get and what they still need.*
+*Rules, boards, answers, profile, jury and screens.*
 
 **A board** is `content/boards/<id>.json`: an airport file with only what is special about it (`size`, `floors`, `solid`, `warm`, `parts`,
 `most`, `built`, halls, gates, flights). `sim::content::board` adds the rest: one contract for every bag, more money than anybody spends, the
@@ -298,8 +300,15 @@ demo has none.
 | `BoardCurve.of(values, own)`, `of_bots(board, number, own)` | columns of a histogram. The second one has the answers of our bots, and the page says so |
 | `BoardJury.create(board, number)`, `BoardJury.leaderboard(...)` | like `DailyJury`: `Platform.backend.ask_for_board(name)`, then `look_at(rows)` |
 
-What is missing for the screens: a look for a table (`AirportView` reads `content/looks/<id>.json`, a board has none), a kind of `Session` for it,
-the entries at twenty even ranks for the curve (`PlatformBackend` gives the best twenty), and the strip of film.
+**The screens.** `ModelRoom` (`src/game/room`) is a scene of its own: a table with a `SmallModel` of every board in the open drawer, the
+cabinet behind them, and `RoomScreen` over it, which gets the places of the boards in the picture every frame and lays its labels there. `ModelRoom.is_from_airport`
+says whether "Back" leads to the menu or to the airport whose pause was left. A board is played by the same `Game` as an airport:
+`Session.play_board` puts a `ModelTable` on the table, `game.night` is a `TableDesk` instead of a `NightDesk`, and the interface is a `TableShell`
+with a `BoardSlip` in the place of the purse. The look of all boards is `content/looks/model_room.json` (`AirportLook.is_table()`): `TableView` takes the
+place of everything that stands around a hall. The machine that was left on a board is kept as its draft (`RoomProfile.draft`).
+
+Still missing: the entries of others at twenty even ranks for the curve (`PlatformBackend` gives the best twenty; until then the page shows our bots and
+says so), and the strip of film.
 
 ## Incidents
 
@@ -612,7 +621,9 @@ so `BuildTool` is tested without a scene.
 
 In the shell the keys 1 to 7 take a group: its last part comes into the hand and the drawer opens, where 1 to 9 choose another one.
 A press on a tile takes the part, a second or a long one opens the drawer. A pad has the wheel: the stick points at a group, the
-cross or the shoulders choose the part, and its last place holds the tools. The setting `part_keys` gives each part its own key.
+cross or the shoulders choose the part, and its last place holds the tools. The key of a group pressed again takes
+its next part. The setting `part_keys` gives each of the first twenty parts its own key; later ones are actions `part_21` to `part_24` without a
+key, which appear among the keys of the settings as soon as such a part is sold (`ToolCase.later_parts`).
 
 `Game` makes airport, picture, build tool and port, then a list of `GameModule`s (`src/game/modules`), and tells each one: `join` when
 the ones before it are there, `begin` when all are, `advance` once a frame. A module asks for another one by its name on `Game`
@@ -623,12 +634,14 @@ the ones before it are there, `begin` when all are, `advance` once a frame. A mo
 | `ShellLink` | joins the interface, owns the `PageDesk` |
 | `GuideDesk` | the first lesson and the tips (`Onboarding`), the place that the report spoke of (`Improvement`) |
 | `SaveKeeper` | writes the save every 45 s, in the morning, before anything big, when the window closes |
-| `PageOpener` | works, pause, the code of an airport |
+| `PageOpener` | works, pause, the code of an airport, the day that begins again from its `.morning` file |
 | `DayDesk` | opens the airport after a question (`OpeningCheck`), runs the clock |
 | `NightDesk` | the pages of the evening (`NightFlow`), what comes along from the last airport (`Unpacking`), the way on |
 | `BuildDesk` | mouse, keys and pad on the machine (`BuildInput`), and how building sounds |
 | `KeyDesk` | the keys that are not about building |
 | `ThinkPause` | stops the clock while a rule is open or somebody rings: on the first three days, later by setting. A call ends a run at high speed |
+| `AwayPause` | opens the pause when the window is left or the pad in use goes away, unless the settings say no |
+| `PadRumble` | short, weak vibration for a part that sits, one that is refused, and a plane that left bags behind |
 | `Listeners` | the sound and the achievements: they watch and change nothing |
 
 Every page goes through `PageDesk.open`: the shell steps back while a page lies over it, but not for a `ConfirmDialog`. A page is a
@@ -650,7 +663,7 @@ Order in `project.godot` matters.
 | Name | Job |
 | --- | --- |
 | `Events` | signals for toasts, settings, input device |
-| `Settings` | loads `user://settings.cfg` into `SettingsData`, applies it |
+| `Settings` | loads `user://settings.cfg` into `SettingsData`, applies it. The picture is `PictureData`: `GameWindow` applies window, monitor and frame limit, `PictureLevels` resolution, shadows and smoothing (also for the preview in the settings), `DayLight` the rest. `Hardware` chooses the first picture. `PlayData` is how the camera moves and what happens when nobody is there |
 | `Platform` | the platform backend: Steam or a local file |
 | `Save` | the loaded profile; files are handled by `SaveStore` |
 | `Audio` | the door to `src/sound`: `play` a sound by name, `enter` an airport, captions, sounds of buttons |
@@ -665,11 +678,16 @@ with recorded days and without a sound card. It asks `MachineBodies` (what moves
 it), `SignalDesk` (distances, one gong at a time) and `SoundBook`, which reads the rules from `content/sounds.json`.
 
 - `SoundBank` knows the files and their levels from `content/bank`, which the scripts write. It unpacks all short sounds
-  once in a thread of its own: starting an ogg costs the main thread 0.6 ms, starting an unpacked one 0.03 ms.
+  once in a thread of its own: starting an ogg costs the main thread 0.6 ms, starting an unpacked one 0.03 ms. Only the
+  feast of a won goal stays packed, nine seconds that are heard once.
 - `VoicePool` has the players, a group for every rank. `SoundBuses` is the only place that names buses and effects.
 - `MusicBox` plays a piece as one `AudioStreamSynchronized`, so its layers cannot drift. `MusicPlan` says which round
   is silent, `MusicLayers` how loud each layer is, `MusicChart` holds bars, chords and masks, and `MusicClock` turns the
-  jumping position of the player into a time that never runs backwards. Pieces are read in a thread.
+  jumping position of the player into a time that never runs backwards. Pieces are read in a thread. `MusicLog` knows
+  which tune was heard when, over days and airports. At night `NightPhrases` says which phrase may begin at a bar, and a
+  `SoloPlayer` plays it; the same one plays the ending (`MusicBox.perform`).
+- `Announcer` is the voice of the hall: one sentence in 90 seconds at most, on a bus of its own. `Audio.announce` rings
+  the gong before it and shows the words.
 - A new sound: a script in `art/audio`, a rule in `content/sounds.json`, a call `Audio.play(&"name")`. A test fails when
   one of the three is missing.
 

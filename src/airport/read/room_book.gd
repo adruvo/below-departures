@@ -30,6 +30,23 @@ func drawers() -> Array[RoomDrawer]:
 	return all
 
 
+## Where to go after a board: the next one that is not solved, in its drawer or one that is open.
+func next_after(board: String) -> String:
+	var all: PackedStringArray = []
+	for drawer: RoomDrawer in drawers():
+		if drawer.is_open:
+			for other: BoardCard in drawer.boards:
+				if other.id == board or not other.is_solved:
+					all.append(other.id)
+	var next: int = all.find(board) + 1
+	return "" if all.size() < 2 else all[next % all.size()]
+
+
+## The code of the best machine in one number, "" without one.
+func solution(board: String, number: int) -> String:
+	return str(RoomProfile.best_solution(_data, board, number).get("code", ""))
+
+
 func card(board: String) -> BoardCard:
 	var found: BoardCard = BoardCard.new()
 	found.id = board

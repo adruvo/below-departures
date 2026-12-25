@@ -89,12 +89,12 @@ func test_simple_settings_apply() -> void:
 	assert_bool(Settings.data.click_to_drag).is_true()
 	Settings.set_part_keys(true)
 	assert_bool(Settings.data.part_keys).is_true()
-	Settings.set_quality(SettingsData.Quality.LOW)
-	assert_int(Settings.data.quality).is_equal(SettingsData.Quality.LOW)
-	Settings.set_vsync(false)
-	assert_bool(Settings.data.vsync).is_false()
-	Settings.set_window_mode(SettingsData.WindowMode.WINDOWED)
-	assert_int(Settings.data.window_mode).is_equal(SettingsData.WindowMode.WINDOWED)
+	Settings.set_quality(PictureData.Quality.LOW)
+	assert_int(Settings.data.picture.quality()).is_equal(PictureData.Quality.LOW)
+	Settings.set_window(func(picture: PictureData) -> void: picture.frame_limit = 40)
+	assert_int(Engine.max_fps).is_equal(40)
+	Settings.set_window(func(picture: PictureData) -> void: picture.frame_limit = 0)
+	assert_int(Engine.max_fps).is_equal(0)
 
 
 func test_language_setting_changes_locale() -> void:

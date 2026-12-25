@@ -29,7 +29,7 @@ func _ready() -> void:
 	Settings.set_language("en")
 	if OS.get_cmdline_user_args().has("quality=low"):
 		# For machines without a graphics card.
-		Settings.set_quality(SettingsData.Quality.LOW)
+		Settings.set_quality(PictureData.Quality.LOW)
 	Save.use_path(SAVE_PATH)
 	Save.store.delete_all()
 	Save.data = SaveMigrations.defaults()

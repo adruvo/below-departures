@@ -3,7 +3,7 @@ extends RefCounted
 ## Translation keys of contracts.
 
 ## Bags that come so many seconds before their gate opens need a place to wait.
-const LONG_WAIT: float = 60.0
+const LONG_WAIT: float = 20.0
 ## Kinds of bags that some part cannot take, each with a line of its own on the card.
 const DEMANDING: PackedStringArray = ["instrument", "pram", "skis", "pet_crate", "pouch", "wet_box"]
 
@@ -23,7 +23,7 @@ static func needs(airport: Airport, contract: Dictionary) -> PackedStringArray:
 				"cost": Amounts.money(Fields.whole(land, "cost"))
 			}
 			_add(lines, TranslationServer.translate("NEED_LAND").format(words))
-		if _comes_early(flight) and not _knows_early_bags(airport):
+		if _comes_early(flight):
 			_add(lines, _early_line(airport, flight))
 		for kind: String in Fields.group(flight, "mix"):
 			if DEMANDING.has(kind):
@@ -53,6 +53,9 @@ static func _early_line(airport: Airport, flight: Dictionary) -> String:
 		"first": airport.clock_text(first),
 		"gate": airport.clock_text(Fields.number(flight, "open"))
 	}
+	# Whoever has managed it once needs no advice, only the times.
+	if _knows_early_bags(airport):
+		return TranslationServer.translate("NEED_EARLY_KNOWN").format(times)
 	var is_for_sale: bool = Fields.list(airport.map, "unlocks").any(
 		func(group: Dictionary) -> bool: return Fields.list(group, "parts").has("store")
 	)

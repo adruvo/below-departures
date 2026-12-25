@@ -16,7 +16,7 @@ import soundfile
 from fetch import FOLDER as RECORDINGS
 from fetch import PINNED, pinned
 from measure import load
-from recordings import DRUMS, PITCHED, files_of, note_of
+from recordings import DRUMS, KNOWN_CENTS, PITCHED, files_of, note_of
 from scipy.signal import istft, resample_poly, stft
 
 HERE = Path(__file__).resolve().parent
@@ -25,8 +25,10 @@ BOOK = KIT / "kit.json"
 RATE = 44100
 # Level of the first 0.35 s of everything, and the highest peak.
 LEVEL, PEAK = 0.1, 0.89
-# Played with a bow or a finger: they begin slowly and are as loud in the middle as at the start.
-SLOW = ("vibes_bowed", "glass")
+# Played with a bow, a finger or air: they begin slowly and are as loud in the middle as at the start.
+SLOW = ("vibes_bowed", "glass", "accordion", "harmonica", "recorder", "psaltery_bowed")
+# Recorded too short for a long note: the steady part between these shares goes round, seams of so many seconds.
+HELD, STEADY, SEAM = ("accordion",), (0.45, 0.88), 0.15
 # A recording is not further off than this, or something else was measured.
 MOST_CENTS = 58
 
@@ -81,6 +83,20 @@ def trimmed(sound, seconds, is_slow=False):
     return sound
 
 
+def held(sound, seconds):
+    """A long breath out of a short one. Every round joins where the waves fit best."""
+    first, last, seam = (int(value) for value in (STEADY[0] * len(sound), STEADY[1] * len(sound), SEAM * RATE))
+    ramp = np.linspace(0, np.pi / 2, seam)[:, None]
+    end = sound[last - seam : last]
+    fits = np.correlate(sound[first : first + 3 * seam].mean(1), end.mean(1), "valid")
+    first += int(np.argmax(fits))
+    out = [sound[: last - seam]]
+    while sum(map(len, out)) < seconds * RATE:
+        joint = end * np.cos(ramp) ** 2 + sound[first : first + seam] * np.sin(ramp) ** 2
+        out += [joint, sound[first + seam : last - seam]]
+    return np.concatenate(out)
+
+
 def cents_off(sound, note):
     """How far it is out of tune, measured where its first or second partial should be."""
     piece = sound.mean(1)[int(0.05 * RATE) : int(1.2 * RATE)]
@@ -108,11 +124,14 @@ def cut_pitched(book, instrument, paths):
     for path in files_of(instrument, paths):
         note, velocity = note_of(instrument, path)
         is_slow = instrument in SLOW
-        sound = trimmed(without_hiss(read(RECORDINGS / path)), PITCHED[instrument].seconds, is_slow)
+        seconds = PITCHED[instrument].seconds
+        sound = without_hiss(read(RECORDINGS / path))
+        sound = trimmed(held(sound, seconds + 1) if instrument in HELD else sound, seconds, is_slow)
         loud = np.sqrt((sound**2).mean()) if is_slow else level(sound)
         gain = min(LEVEL / loud, PEAK / np.abs(sound).max())
         take = takes[(note, velocity)] = takes.get((note, velocity), 0) + 1
-        cents = round(float(cents_off(sound, note)), 1)
+        known = KNOWN_CENTS.get(instrument)
+        cents = known[note] if known else round(float(cents_off(sound, note)), 1)
         keep(book, instrument, f"{note}_{velocity}_{take}", sound * gain, cents, path)
 
 

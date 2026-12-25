@@ -364,7 +364,7 @@ func _set_lead(part: Dictionary) -> void:
 	if not await _select(Fields.cell(part)):
 		return
 	await _driver.frames(3)
-	await _driver.press(_game.ui().part.lead_button(lead))
+	await _driver.press(_game.ui().part.settings.lead_button(lead))
 	await _driver.frames(2)
 
 

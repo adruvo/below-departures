@@ -7,10 +7,8 @@ use std::sync::Arc;
 use miniz_oxide::inflate::decompress_to_vec;
 use serde::Deserialize;
 use sim::Command;
-use sim::arrival::Novelty;
 use sim::books::works::{Gives, WorkDef};
 use sim::content::Content;
-use sim::part::PartKind;
 use sim::replay::Logged;
 use sim::world::World;
 
@@ -62,13 +60,6 @@ fn replayed(airport: &str, day: u32, keeps: impl Fn(&Command) -> bool) -> World 
     assert_eq!(world.books.day, day, "the career of {airport} was shorter");
     world.drain_events();
     world.drain_motions();
-    world
-}
-
-/// The same night in a game that sells this part already. For parts that are not in the airport files yet.
-pub fn selling(mut world: World, kind: PartKind) -> World {
-    let content = Arc::make_mut(&mut world.content);
-    content.airport.arrives.insert(Novelty::Part(kind), 1);
     world
 }
 
