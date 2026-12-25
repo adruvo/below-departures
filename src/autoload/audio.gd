@@ -131,7 +131,8 @@ func _on_setting_changed(_key: StringName) -> void:
 
 
 func _on_node_added(node: Node) -> void:
-	if node is BaseButton:
+	# A button that only moves to another parent has its sounds already.
+	if node is BaseButton and not (node as BaseButton).pressed.is_connected(play):
 		var button: BaseButton = node
 		button.focus_entered.connect(play.bind(&"ui_hover"))
 		button.mouse_entered.connect(play.bind(&"ui_hover"))

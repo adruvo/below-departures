@@ -19,6 +19,8 @@ var _evening: EveningNow
 ## Letters that lie below the others.
 var _pile: Array[Letter] = []
 var _skip: Button
+## What the evening is about, null without a calendar.
+var _story: Label
 var _news: Button
 var _left: float = 0.0
 
@@ -70,24 +72,40 @@ func _build() -> void:
 		_news = Ui.button(foot, "EVENING_QUIET_ASK", &"LooseButton", _hear_news)
 
 
-## What tonight is about, on the plate above the letters.
+## What tonight is about in one line above the letters. What else there is lies in the corners.
 func _write_card() -> void:
-	if not _evening.headline.is_empty():
-		_line(_evening.headline, &"CaseNote")
 	_line(_evening.title, &"CaseTitle")
-	_line(_evening.story, &"CaseSmall")
-	for contract: String in _evening.left:
-		_line(tr("EVENING_FAREWELL").format({"contract": contract}), &"CaseNote")
-	for part: String in _evening.parts:
-		var words: Dictionary = {"part": tr(PartCatalog.title(part))}
-		_line(tr("EVENING_BRINGS").format(words), &"CaseNote")
+	_story = _line(_evening.story, &"CaseBody")
+	var heard: PackedStringArray = []
 	if not _evening.rumour.is_empty():
-		_line(tr("EVENING_RUMOUR").format({"words": _evening.rumour}), &"CaseNote")
+		heard.append(_evening.rumour)
+		_add_slip(TableSlip.create("EVENING_RUMOUR", heard, PeopleText.face("tobias")))
+	var changes: PackedStringArray = []
+	for contract: String in _evening.left:
+		changes.append(tr("EVENING_FAREWELL").format({"contract": contract}))
+	for part: String in _evening.parts:
+		changes.append(tr("EVENING_BRINGS").format({"part": tr(PartCatalog.title(part))}))
+	if not changes.is_empty():
+		_add_slip(TableSlip.create("", changes))
 
 
-func _line(text: String, look: StringName) -> void:
+func _line(text: String, look: StringName) -> Label:
 	var line: Label = Ui.label(_words, text, look, false)
 	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	return line
+
+
+## One line as long as the picture is wide enough for it, two before a word would be cut.
+func _fit() -> void:
+	if _story != null and is_inside_tree():
+		var edge: float = _plate.get_theme_stylebox(&"panel").get_minimum_size().x
+		var room: float = size.x - 2.0 * EDGE - edge
+		_story.autowrap_mode = TextServer.AUTOWRAP_OFF
+		_story.custom_minimum_size.x = 0.0
+		if _story.get_minimum_size().x > room:
+			_story.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			_story.custom_minimum_size.x = room
+	super()
 
 
 ## The next letter of the pile lies on the table.

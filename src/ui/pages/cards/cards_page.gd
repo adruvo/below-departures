@@ -12,6 +12,8 @@ const LEAST_TOP: float = 14.0
 
 var sheets: Array[LooseSheet] = []
 var foot: HBoxContainer
+## What lies in the lower corners, the first one at the left.
+var slips: Array[TableSlip] = []
 
 var _plate: PanelContainer
 var _words: VBoxContainer
@@ -37,6 +39,12 @@ func _add_sheet(sheet: LooseSheet) -> void:
 	sheet.minimum_size_changed.connect(_fit, CONNECT_DEFERRED)
 
 
+func _add_slip(slip: TableSlip) -> void:
+	slips.append(slip)
+	add_child(slip)
+	slip.minimum_size_changed.connect(_fit, CONNECT_DEFERRED)
+
+
 func _clear_sheets() -> void:
 	for sheet: LooseSheet in sheets:
 		remove_child(sheet)
@@ -54,6 +62,7 @@ func _fit() -> void:
 	_plate.position = Vector2(roundf((size.x - _plate.size.x) * 0.5), top)
 	var bottom: float = size.y - (LEAST_TOP if is_low else TOP * 0.8) - foot.size.y
 	foot.position = Vector2(roundf((size.x - foot.size.x) * 0.5), bottom)
+	bottom = minf(bottom, _fit_slips())
 	if sheets.is_empty():
 		return
 	var count: int = sheets.size()
@@ -80,3 +89,16 @@ func _fit() -> void:
 		if sheet.tilt == 0.0 and count > 1:
 			sheet.tilt = TILTS[place % TILTS.size()]
 		sheet.position = Vector2(left + place * (step + gap), from + (room - height) * 0.5).round()
+
+
+## Puts the slips beside the way on and gives the upper edge of the highest one.
+func _fit_slips() -> float:
+	var highest: float = size.y
+	var beside: float = (size.x - foot.size.x) * 0.5 - EDGE - LEAST_GAP
+	for place: int in slips.size():
+		var slip: TableSlip = slips[place]
+		slip.fit(beside)
+		var left: float = EDGE if place == 0 else size.x - EDGE - slip.size.x
+		slip.position = Vector2(left, size.y - LEAST_TOP - slip.size.y).round()
+		highest = minf(highest, slip.position.y)
+	return highest

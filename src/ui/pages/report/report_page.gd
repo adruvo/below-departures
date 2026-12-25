@@ -25,11 +25,18 @@ var _is_ending: bool = false
 var _flaps: FlapText
 var _count: Label
 var _columns: HBoxContainer
+var _losses: VBoxContainer
 var _rows: Array[LossRow] = []
+## All causes but the worst.
+var _more_causes: Array[Control] = []
+var _news: DayNews
 ## What became of the wishes, each with a way to the place.
 var _verdicts: Array[WishVerdict] = []
 var _pin: PlacePin
 var _note: TipNote
+## What is not for the first look on a day with more to say than the sheet can hold.
+var _rest: VBoxContainer
+var _more: Button
 var _items: Array[CanvasItem] = []
 
 
@@ -56,6 +63,11 @@ func note() -> TipNote:
 	return _note
 
 
+## The way to what lies below the fold, null where nothing does.
+func more_button() -> Button:
+	return _more
+
+
 func _exit_tree() -> void:
 	_port.stage.eye = Stage.MIDDLE
 
@@ -69,7 +81,8 @@ func _steps() -> Array[Callable]:
 		_build_contracts,
 		_build_till,
 		_build_medals,
-		_build_tip
+		_build_tip,
+		_fold_rest
 	]
 
 
@@ -110,6 +123,7 @@ func _build_head() -> void:
 
 func _build_losses() -> void:
 	var list: VBoxContainer = Ui.column(body, 0)
+	_losses = list
 	if report.losses.is_empty():
 		_items.append(Ui.paragraph(list, "REPORT_NOTHING_LOST", &"PaperLead", 200.0))
 		return
@@ -120,16 +134,19 @@ func _build_losses() -> void:
 		list.add_child(row)
 		_rows.append(row)
 		_items.append(row)
+		if _rows.size() > 1:
+			_more_causes.append(row)
 	if report.other_bags > 0:
 		var more: String = tr("REPORT_MORE_CAUSES").format({"count": report.other_bags})
-		_items.append(Ui.label(list, more, &"PaperNote", false))
+		_more_causes.append(Ui.label(list, more, &"PaperNote", false))
+		_items.append(_more_causes[-1])
 
 
 func _build_news() -> void:
 	if not report.finds.is_empty() or not report.stories.is_empty():
-		var news: DayNews = DayNews.create(report)
-		body.add_child(news)
-		_items.append(news)
+		_news = DayNews.create(report)
+		body.add_child(_news)
+		_items.append(_news)
 
 
 func _build_contracts() -> void:
@@ -226,6 +243,31 @@ func _build_tip() -> void:
 	_add_note()
 
 
+## A day with more to say than the sheet can hold: the worst cause, the wishes and what was found
+## stay, and everything else lies below one fold. Nothing scrolls before it is wanted.
+func _fold_rest() -> void:
+	if body.get_combined_minimum_size().y <= room_for_sheet():
+		return
+	_more = Ui.button(foot, "REPORT_UNFOLD", &"PlainButton", _toggle_rest)
+	foot.move_child(_more, 0)
+	_rest = Ui.column(body, Tokens.GAP)
+	_rest.visible = false
+	var others: VBoxContainer = Ui.column(_rest, 0)
+	for more: Control in _more_causes:
+		more.reparent(others)
+	for part: Node in body.get_children():
+		if part not in [_losses, _news, _rest]:
+			part.reparent(_rest)
+	for verdict: WishVerdict in _verdicts:
+		verdict.reparent(body)
+
+
+func _toggle_rest() -> void:
+	_rest.visible = not _rest.visible
+	_more.text = "REPORT_FOLD" if _rest.visible else "REPORT_UNFOLD"
+	Audio.play(&"ui_confirm")
+
+
 ## Beside the clipboard, or on it where there is no room.
 func _add_note() -> void:
 	if _note != null:
@@ -241,8 +283,9 @@ func _add_note() -> void:
 	if is_beside:
 		add_child(_note)
 	else:
-		body.add_child(_note)
-		body.move_child(_note, 1)
+		var sheet_of_it: VBoxContainer = body if _rest == null else _rest
+		sheet_of_it.add_child(_note)
+		sheet_of_it.move_child(_note, 1 if _rest == null else 0)
 
 
 func _is_beside() -> bool:

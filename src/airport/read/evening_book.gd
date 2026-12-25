@@ -28,8 +28,6 @@ func tonight() -> EveningNow:
 		card = "quiet"
 	elif card.is_empty():
 		card = "last_letters"
-	else:
-		evening.headline = _tr("HEADLINE_" + str(fields["headline"]).to_upper())
 	evening.title = _tr("EVENING_" + card.to_upper())
 	evening.story = _tr("EVENING_%s_TEXT" % card.to_upper())
 	for thing: Dictionary in _airport.sim.keepsakes():

@@ -59,7 +59,11 @@ static func tint(icon: String) -> Color:
 
 
 func text() -> String:
-	return _title.text if visible else ""
+	return _title.text if has_news() else ""
+
+
+func has_news() -> bool:
+	return _worry != null
 
 
 func show_button() -> Button:

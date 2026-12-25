@@ -4,7 +4,7 @@ use godot::prelude::*;
 use serde::Serialize;
 use sim::content::FlightDef;
 use sim::evening::diary::FULL_DAYS;
-use sim::evening::{Hands, Headline};
+use sim::evening::Hands;
 use sim::keepsake::{self, Deed};
 use sim::part::PartKind;
 use sim::wish::{Progress, Wish};
@@ -17,8 +17,6 @@ use crate::convert::{to_dictionary, to_variant};
 struct Tonight<'a> {
     /// Empty on a quiet evening and when all cards are played.
     card: &'a str,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    headline: Option<Headline>,
     hands: &'a [Hands],
     /// What the airlines bring along to build with.
     parts: &'a [PartKind],
@@ -93,7 +91,6 @@ impl SimWorld {
         let cards = calendar.evenings.len();
         to_dictionary(&Tonight {
             card: id,
-            headline: card.map(|card| card.headline),
             hands: card.map(|card| card.hands.as_slice()).unwrap_or_default(),
             parts: letter.map(|letter| letter.parts.as_slice()).unwrap_or_default(),
             is_quiet: diary.is_quiet,

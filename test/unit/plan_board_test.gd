@@ -211,7 +211,13 @@ func test_trouble_is_on_the_list_the_night_before() -> void:
 			break
 	var incident: Dictionary = _airport.sim.incidents()[0]
 	assert_str(_board.news().text()).is_equal(TroubleText.sentence(_airport, incident))
+	assert_bool(_board.news_sign().visible).is_false()
+	# A folded board is too narrow for words: a sign says that there are some, and what they are.
 	_board.set_folded(true)
+	assert_bool(_board.news().is_visible_in_tree()).is_false()
+	assert_bool(_board.news_sign().is_visible_in_tree()).is_true()
+	assert_str(_board.news_sign().tooltip_text).is_equal(_board.news().text())
+	_board.news_sign().pressed.emit()
 	assert_bool(_board.news().is_visible_in_tree()).is_true()
 
 

@@ -50,6 +50,13 @@ func inner_width() -> float:
 	return _board_width() - steel - paper
 
 
+## How high what is on the sheet may be before it has to scroll.
+func room_for_sheet() -> float:
+	var room: float = size.y - 2.0 * LEAST_EDGE - Clipboard.CLIP
+	_scroll.custom_minimum_size.y = 0.0
+	return maxf(room - board.get_combined_minimum_size().y, Tokens.ROW * 2.0)
+
+
 func _board_width() -> float:
 	return minf(width, get_viewport_rect().size.x - 2.0 * LEAST_EDGE)
 
@@ -76,11 +83,8 @@ func _way_on(text: String, action: Callable = finish) -> Button:
 func _fit() -> void:
 	if board == null or not is_inside_tree():
 		return
-	var room: Vector2 = size - Vector2(2.0, 2.0) * LEAST_EDGE - Vector2(0.0, Clipboard.CLIP)
-	_scroll.custom_minimum_size.y = 0.0
-	var around: float = board.get_combined_minimum_size().y
 	var wanted: float = body.get_combined_minimum_size().y
-	var there: float = maxf(room.y - around, Tokens.ROW * 2.0)
+	var there: float = room_for_sheet()
 	if sheet > 0.0:
 		there = minf(there, sheet)
 	# The ring of the focus and a shadow lie outside of a control.

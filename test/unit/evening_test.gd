@@ -32,9 +32,7 @@ func test_a_career_never_shows_a_key_instead_of_words() -> void:
 			var book: EveningBook = read.evening
 			var tonight: EveningNow = book.tonight()
 			titles[tonight.title] = true
-			var said: PackedStringArray = [
-				tonight.headline, tonight.title, tonight.story, tonight.rumour
-			]
+			var said: PackedStringArray = [tonight.title, tonight.story, tonight.rumour]
 			for letter: Letter in read.contracts.offers():
 				said.append_array([letter.title, letter.story, letter.person, letter.says])
 				said.append_array([letter.wish, letter.wish_rule])

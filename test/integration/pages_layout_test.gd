@@ -16,6 +16,9 @@ const LICENCES: int = 120
 var _canvas: SubViewport
 var _port: Port
 var _won: Port
+## A calendar with letters on the table, and a day on which much went wrong.
+var _evening: Port
+var _bad: Port
 var _state: String
 
 
@@ -25,6 +28,8 @@ func before() -> void:
 	Settings.set_reduced_motion(true)
 	_port = _played("meridian", 3)
 	_won = _played("puddleton", 9)
+	_evening = _played("alpine_halt", 2)
+	_bad = _played("alpine_halt", 4, false)
 
 
 func after() -> void:
@@ -33,10 +38,14 @@ func after() -> void:
 
 
 ## An airport on the evening after some days of the bot.
-func _played(id: String, days: int) -> Port:
+func _played(id: String, days: int, builds: bool = true) -> Port:
 	var airport: Airport = Airport.open(id, 7)
 	for day: int in days:
-		BotPlayer.prepare(airport)
+		if builds or day == 0:
+			BotPlayer.prepare(airport)
+		else:
+			for letter: Letter in AirportReader.new(airport).contracts.offers():
+				airport.order({"do": "sign_contract", "contract": letter.id})
 		airport.order({"do": "open_day"})
 		while airport.is_day():
 			airport.run(400)
@@ -46,6 +55,8 @@ func _played(id: String, days: int) -> Port:
 func _pages() -> Dictionary[String, Callable]:
 	return {
 		"report": func() -> Page: return ReportPage.create(_port),
+		"bad report": func() -> Page: return ReportPage.create(_bad),
+		"letters": func() -> Page: return ContractPage.create(_evening),
 		"small report": func() -> Page: return ReportPage.create(_won, true),
 		"contracts": func() -> Page: return ContractPage.create(_port),
 		"signed": func() -> Page: return SignedPage.create(_port),
@@ -178,3 +189,19 @@ func test_every_page_fits_everywhere() -> void:
 		for name: String in pages:
 			for size: Vector2i in CANVASES:
 				await _try(name, pages[name], size, language)
+
+
+## The result, the worst cause, the wishes and the way on need no scrolling, whatever went wrong.
+func test_a_bad_day_is_read_at_one_look() -> void:
+	_canvas = auto_free(SubViewport.new())
+	_canvas.size = Vector2i(1280, 800)
+	add_child(_canvas)
+	var page: ReportPage = await _open(func() -> Page: return ReportPage.create(_bad))
+	assert_int(page.rows().size()).is_greater(1)
+	assert_float(page.body.get_combined_minimum_size().y).is_less_equal(page.room_for_sheet())
+	assert_bool(page.rows()[0].is_visible_in_tree()).is_true()
+	assert_bool(page.rows()[1].is_visible_in_tree()).is_false()
+	for verdict: WishVerdict in page.verdicts():
+		assert_bool(verdict.is_visible_in_tree()).is_true()
+	page.more_button().pressed.emit()
+	assert_bool(page.rows()[1].is_visible_in_tree()).is_true()

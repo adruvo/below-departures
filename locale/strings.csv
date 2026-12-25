@@ -151,6 +151,8 @@ REPORT_FEES,Bags delivered,Doručená batožina
 REPORT_REWARDS,Contracts on target,Splnené zmluvy
 REPORT_FINES,Fines,Pokuty
 REPORT_CONTRACTS,Contracts,Zmluvy
+REPORT_UNFOLD,The rest of the day,Zvyšok dňa
+REPORT_FOLD,Less,Menej
 REPORT_MORE_MET,and {count} more on target,a ďalšie na cieli: {count}
 REPORT_LEAVES_SOON,One more day like this and they will fly from somewhere else.,Ešte jeden taký deň a budú lietať odinakiaľ.
 REPORT_HAS_LEFT,They have had enough for now. They may ask again.,Zatiaľ majú dosť. Možno sa ešte ozvú.
@@ -1199,17 +1201,6 @@ SLIP_HALF_ROUND,{bag} left the loop before it was once around.,{bag}: z okruhu v
 SLIP_NO_CART,{bag} never rode on a cart.,{bag}: ani raz na vozíku.
 SLIP_SHORT_RIDE,{bag} rode {count} fields at most.,{bag}: najdlhšia jazda mala {count} polí.
 SLIP_STOOD,{bag} stood for {count} s.,{bag}: státie {count} s.
-HEADLINE_OPEN,First evening,Prvý večer
-HEADLINE_CLIENT,A wish,Želanie
-HEADLINE_PART,Something new,Niečo nové
-HEADLINE_CROSSROADS,Crossroads,Rázcestie
-HEADLINE_NEWS,News,Správy
-HEADLINE_STORY,A story,Príbeh
-HEADLINE_GUEST,A guest,Hosť
-HEADLINE_RULE,A new rule,Nové pravidlo
-HEADLINE_BREATHER,A quiet one,Pokojný večer
-HEADLINE_REUNION,Old friends,Starí známi
-HEADLINE_FINALE,The great day,Veľký deň
 EVENING_QUIET,Quiet tomorrow,Zajtra pokoj
 EVENING_QUIET_TEXT,"The same planes again, and nothing new. News can wait until the bags arrive.","Tie isté lietadlá a nič nové. Novinky počkajú, kým budú kufre chodiť načas."
 EVENING_QUIET_ASK,Tell me the news anyway,Aj tak chcem novinky
@@ -1557,7 +1548,7 @@ SHELF_TEXT,"What nobody has asked for yet, and what somebody has heard of.",Čo 
 SHELF_CLOSE,Back downstairs,Späť dole
 SHELF_GIVE_BACK,Give it back,Vrátiť majiteľovi
 RULE_MARKED,the one with the ribbon,kus so stužkou
-EVENING_RUMOUR,"Tobias, lost and found: {words}",Tobias zo strát a nálezov: {words}
+EVENING_RUMOUR,"Tobias, lost and found","Tobias, straty a nálezy"
 REPORT_FOUND,New on the shelf: {thing},Nové na polici: {thing}
 KEEPSAKE_SANDWICH,"A sandwich, one of twelve","Chlebík, jeden z dvanástich"
 KEEPSAKE_SANDWICH_LABEL,Still good. Nobody will test this.,Ešte dobrý. Nikto to nebude skúšať.

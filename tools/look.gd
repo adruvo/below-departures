@@ -101,7 +101,9 @@ func _play_until(id: String, day: String) -> void:
 			airport.order({"do": "open_day"})
 			while airport.is_day():
 				airport.run(TICKS_A_FRAME)
-		BotPlayer.prepare(airport)
+		# With evening=yes the letters still lie there.
+		if not _options.has("evening"):
+			BotPlayer.prepare(airport)
 	Career.keep(airport)
 
 

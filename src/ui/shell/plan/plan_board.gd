@@ -26,6 +26,8 @@ var _digits: GateDigits = GateDigits.new()
 var _title: Label
 var _plan: Button
 var _fold: Button
+## The sign for the news while the board is folded and too narrow for words.
+var _sign: Button
 var _news: NewsSlip = NewsSlip.new()
 var _news_height: float = 0.0
 var _body: VBoxContainer
@@ -50,6 +52,8 @@ func _init(port: Port) -> void:
 	_plan.add_theme_constant_override("icon_max_width", 24)
 	for state: String in ["normal", "hover", "pressed", "focus", "hover_pressed"]:
 		_plan.add_theme_color_override("icon_%s_color" % state, Tokens.INK)
+	_sign = Ui.tool(head, "warning", "", toggle_fold)
+	_sign.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_fold = Ui.tool(head, "fold", "BOARD_FOLD", toggle_fold)
 	page.add_child(_news)
 	_news.place_wanted.connect(_port.stage.place_wanted.emit)
@@ -109,6 +113,10 @@ func news() -> NewsSlip:
 	return _news
 
 
+func news_sign() -> Button:
+	return _sign
+
+
 func line_of(flight: int) -> PlanLine:
 	return _lines.get(flight)
 
@@ -152,6 +160,7 @@ func _on_changed(what: StringName) -> void:
 		var worry: WorryNow = _port.read.worries.worst
 		var is_news: bool = worry != null and worry.kind != WorryNow.Kind.FAULT
 		_news.show_worry(worry if is_news and not _port.read.clock.is_day else null)
+		_fill()
 		changed_size.emit()
 
 
@@ -161,7 +170,9 @@ func _fill() -> void:
 	var flights: Array[FlightNow] = _port.read.flights()
 	_columns.fit(flights, self, _is_narrow())
 	_plan.visible = not is_folded() and not _is_narrow()
-	_news.visible = not _news.text().is_empty() and not _is_narrow()
+	_news.visible = _news.has_news() and not _is_narrow() and not is_folded()
+	_sign.visible = _news.has_news() and is_folded()
+	_sign.tooltip_text = _news.text()
 	if _is_narrow():
 		chooser.close()
 	for place: int in flights.size():

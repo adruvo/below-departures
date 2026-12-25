@@ -42,6 +42,16 @@ func test_without_any_room_it_lies_where_it_was_told() -> void:
 	assert_vector(_beside(Vector2(600.0, 400.0), [PICTURE]).position).is_equal(Vector2.ZERO)
 
 
+func test_a_note_about_nothing_lies_at_the_edge_of_the_hall() -> void:
+	var size: Vector2 = Vector2(410.0, 160.0)
+	var place: Vector2 = HintPlace.new(PICTURE, []).anywhere(size)
+	assert_vector(place).is_equal(Vector2(PICTURE.position.x, PICTURE.end.y - size.y))
+	var bar: Rect2 = Rect2(PICTURE.position.x, PICTURE.end.y - 120.0, PICTURE.size.x, 120.0)
+	place = HintPlace.new(PICTURE, [bar]).anywhere(size)
+	assert_float(place.x).is_equal(PICTURE.position.x)
+	assert_float(place.y + size.y).is_less_equal(bar.position.y)
+
+
 func test_an_arrow_ends_at_the_edge_of_a_panel() -> void:
 	var room: HintPlace = HintPlace.new(PICTURE, [LABEL])
 	var end: Vector2 = room.end_of_arrow(Vector2(900.0, 300.0), Vector2(1300.0, 300.0))

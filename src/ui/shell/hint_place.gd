@@ -56,16 +56,17 @@ func beside(
 	return best
 
 
-## Any free place, low and in the middle first.
+## Any free place at the edge, low first, and in the middle only where no edge is free. A note that
+## speaks about nothing on the floor lies in nobody's way there.
 func anywhere(size: Vector2) -> Vector2:
 	var most: Vector2 = _picture.end - size
 	var middle: float = (_picture.position.x + most.x) * 0.5
-	var height: float = most.y
-	while height >= _picture.position.y:
-		for x: float in [middle, _picture.position.x, most.x]:
+	for x: float in [_picture.position.x, most.x, middle]:
+		var height: float = most.y
+		while height >= _picture.position.y:
 			if is_free(Rect2(Vector2(x, height), size)):
 				return Vector2(x, height)
-		height -= STEP
+			height -= STEP
 	return Vector2(middle, most.y)
 
 
