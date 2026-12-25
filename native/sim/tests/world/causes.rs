@@ -307,7 +307,7 @@ fn a_gate_that_is_called_late() {
     let faults_when_called = |tick: u32| {
         let mut table = trunk();
         let condition = Condition::Gate { gates: vec![0] };
-        table.place(vec![arm(Rule { condition, except: false }, true)]);
+        table.place(vec![arm(Rule { condition, except: false, ..Rule::default() }, true)]);
         let ph = table.world.content.flight_id("PH").unwrap();
         table.world.flights.get_mut(ph).announced = tick;
         // A late call may name any gate, and the others have no belt here.

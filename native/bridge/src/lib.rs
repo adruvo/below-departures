@@ -253,10 +253,15 @@ impl SimWorld {
         self.world().bags.len() as i64
     }
 
-    /// Money, stamps, parts, contracts, offers, the last report: see `sim::books::Books`.
+    /// Money, stamps, contracts, offers, the last report: see `sim::books::Books`. `parts` has all that
+    /// is for sale tonight, `settings` what parts can be told: see `sim::arrival::Setting`.
     #[func]
     fn books(&self) -> VarDictionary {
-        to_dictionary(&self.world().books)
+        let world = self.world();
+        let mut books = to_dictionary(&world.books);
+        books.set("parts", &to_variant(&world.parts_on_sale()));
+        books.set("settings", &to_variant(&world.settings()));
+        books
     }
 
     #[func]
@@ -266,11 +271,15 @@ impl SimWorld {
         choices.into_iter().map(|group| group as i32).collect()
     }
 
-    /// Diverters and sorter exits with their rules, for the signs above them.
+    /// Diverters and sorter exits with their rules and bars with what they hold for, and towers with an order, for
+    /// the signs above them.
     #[func]
     fn signs(&self) -> Array<Variant> {
         let parts = self.world().layout.iter().map(|(_, part)| &part.spec);
-        parts.filter(|spec| spec.kind.has_rule()).map(to_variant).collect()
+        parts
+            .filter(|spec| spec.kind.has_rule() || spec.until().is_some() || spec.has_order())
+            .map(to_variant)
+            .collect()
     }
 
     /// The part on a cell, empty when there is none.

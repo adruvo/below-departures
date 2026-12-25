@@ -60,7 +60,7 @@ fn let_out(world: &mut World, why: &Verdict, at: Cell, flights: &[u8], goes_out:
     let Some(sign) = sign_at(world, at) else { return false };
     let mut rule = sign.rule().cloned().unwrap_or_default();
     if matches!(rule.condition, Condition::None) {
-        rule = Rule { condition: Condition::Flight { flights: Vec::new() }, except: false };
+        rule = Rule { condition: Condition::Flight { flights: Vec::new() }, ..Rule::default() };
     }
     if rule.except && !goes_out {
         rule.except = false;

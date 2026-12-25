@@ -83,9 +83,9 @@ impl Witness<'_> {
     /// Both remember it when one of them did not want to meet the other.
     fn meet(&mut self, id: BagId, others: &[BagId], cell: Cell) {
         let mark = Mark { cell, at: self.flights.now };
-        let mine = self.bags.get(id).flight;
+        let mine = self.bags.get(id).home();
         for other in others {
-            let theirs = self.bags.get(*other).flight;
+            let theirs = self.bags.get(*other).home();
             for (who, avoided, bag) in [(mine, theirs, id), (theirs, mine, *other)] {
                 if self.wishes.avoids(who, avoided)
                     && let Some(trace) = &mut self.bags.get_mut(bag).trace

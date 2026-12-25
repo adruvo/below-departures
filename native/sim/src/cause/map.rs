@@ -6,6 +6,7 @@ use super::naming::is_personal;
 use super::state::{Answer, End, Phase, Screen, State, Who};
 use crate::bag::{BagKind, Nature};
 use crate::grid::Cell;
+use crate::hold::Until;
 use crate::line::{LineEnd, LineId, NO_LINE};
 use crate::part::{Config, IN_BACK, OUT_FRONT, OUT_LEFT, OUT_RIGHT, PartId, PartKind, PartSpec};
 use crate::rule::{Condition, Rule, Status, TravelClass};
@@ -156,6 +157,9 @@ impl<'a> Map<'a> {
             kind if kind.is_store() && state.read => {
                 ways.extend(front.map(|spot| State { spot, phase: Phase::Open, ..state }));
             }
+            PartKind::HoldBar if spec.until() == Some(Until::Gate(who.stand)) => {
+                ways.extend(front.map(|spot| State { spot, phase: Phase::Open, ..state }));
+            }
             PartKind::Diverter => {
                 let answer = self.answer(part, who, state);
                 if answer.yes {
@@ -209,6 +213,12 @@ impl<'a> Map<'a> {
 
     /// What [`Rule::matches`] says, for bags of which not everything is known.
     pub(super) fn ask(&self, rule: &Rule, who: Who, state: State) -> Answer {
+        if rule.full {
+            // Nobody knows how full it will be: some of them leave here, and never all.
+            let mine = Rule { full: false, ..rule.clone() };
+            let is_any = mine.condition == Condition::None;
+            return Answer { yes: is_any || self.ask(&mine, who, state).yes, no: true };
+        }
         let needs_reading =
             !matches!(rule.condition, Condition::Kind { .. } | Condition::Status { .. });
         if rule.condition == Condition::None || (needs_reading && !state.read) {

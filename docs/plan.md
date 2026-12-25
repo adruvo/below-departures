@@ -117,6 +117,13 @@ does not read them yet. Open:
 - the money of a calendar: a contract pays in full on three good days, then half (`evening::diary::reward`); the bots were still paid in full
 - nobody but bots has played an evening with a wish
 
+## Parts that wait for the build bar
+
+The **rebooking desk** is complete: rule, model, texts, proofs in `native/prover/tests/parts/rebooking.rs`. It is not for sale, because
+with "a key for every part" twenty keys carry the twenty parts of today (`ToolCase.KEYS`, once plain and once with Shift) and
+this is the twenty-first. Once the bar has room it takes `"bar": {"lay": "click"}` in `content/parts.json`, a place in
+`PartShop.GROUPS` (`lost`), and `"rebooking_desk": 8` in `arrives` of Aurora North, `1` at Meridian.
+
 ## Open around the core
 
 - **Playtests with people.** Nobody but bots and the developer has played it. Difficulty, length and

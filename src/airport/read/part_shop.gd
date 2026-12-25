@@ -7,7 +7,7 @@ const GROUPS: Dictionary[StringName, Array] = {
 	&"belts": ["belt", "fast_belt", "express_belt", "crossing"],
 	&"sorting": ["reader", "diverter", "splitter"],
 	&"security": ["scanner", "second_look", "big_scanner"],
-	&"waiting": ["store", "tower"],
+	&"waiting": ["store", "tower", "hold_bar"],
 	&"loop": ["sorter_track", "sorter_exit"],
 	&"ways": ["lift", "spiral", "goods_lift", "cart_start"],
 	&"lost": ["lost_found"],

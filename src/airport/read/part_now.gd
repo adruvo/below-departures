@@ -19,6 +19,10 @@ var sides_title: String = ""
 var first: String = ""
 ## Seconds it lets bags go early, -1 where it keeps none.
 var lead: int = -1
+## Null for a part that holds nothing.
+var hold: HoldNow
+## Null for a part that hands out nothing by kind.
+var order: TowerOrder
 var can_flip: bool = false
 
 

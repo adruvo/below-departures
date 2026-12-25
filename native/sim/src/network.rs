@@ -10,7 +10,7 @@ use crate::content::Content;
 use crate::grid::Cell;
 use crate::layout::Layout;
 use crate::line::{LaneRef, Line, LineEnd, LineId, NO_LINE};
-use crate::part::{PartId, PartKind, SLOTS, Slot};
+use crate::part::{PartId, PartKind, PartSpec, SLOTS, Slot};
 use crate::ring::{self, Ring};
 use crate::shape::{self, Lane};
 
@@ -21,8 +21,9 @@ pub struct Network {
     /// Lines in the order they move: whatever takes bags moves before whoever hands them over.
     pub order: Vec<LineId>,
     pub rings: Vec<Ring>,
-    /// Machines with bags inside, sorted by cell.
+    /// Machines with bags inside, and signs that look at the way ahead, sorted by cell.
     pub keepers: Vec<PartId>,
+    pub watchers: Vec<PartId>,
 }
 
 /// Everything taken apart around an edit, waiting to be put together again.
@@ -129,9 +130,8 @@ impl Network {
         self.link(layout);
         self.sort(layout);
         homeless.extend(self.rebuild_rings(layout));
-        let keepers = layout.iter().filter(|(_, part)| part.spec.kind.keeps_bags());
-        self.keepers = keepers.map(|(id, _)| id).collect();
-        self.keepers.sort_unstable_by_key(|id| layout.part(*id).spec.cell);
+        self.keepers = layout.sorted_where(|spec| spec.kind.keeps_bags());
+        self.watchers = layout.sorted_where(PartSpec::looks_around);
         homeless
     }
 

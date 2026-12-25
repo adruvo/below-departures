@@ -13,6 +13,7 @@ use serde::de::{DeserializeOwned, IgnoredAny};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+use crate::arrival::Novelty;
 use crate::bag::{BagKind, Nature};
 use crate::books::{Gift, works::WorkDef};
 use crate::content::stories::{Stories, steps_at};
@@ -241,6 +242,9 @@ pub struct Airport {
     pub piers: Vec<Vec<u8>>,
     /// Parts that can be built from the first day.
     pub parts: Vec<PartKind>,
+    /// Parts and settings that come by themselves, with the day from which on they are there.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub arrives: BTreeMap<Novelty, u32>,
     /// What stamps buy, one group for each.
     pub unlocks: Vec<Unlock>,
     pub flights: Vec<FlightDef>,

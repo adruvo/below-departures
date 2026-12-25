@@ -45,9 +45,10 @@ and airport share codes.
 | Curve, merge, splitter | merge has a priority side; splitter alternates or prefers |
 | Tag reader | before it a bag is unknown; after it the bag shows its flight colour and symbol |
 | Crossing | two belts pass through each other without mixing |
-| Diverter | sends bags to the side by one readable rule: flights (one or several), airline, class, kind of bag, status, time left; "everything except" turns a rule round |
+| Diverter | sends bags to the side by one readable rule: flights (one or several), airline, class, kind of bag, status, time left; "everything except" turns a rule round; from Costa Mirage on also "only when the way ahead is full" |
 | Security scanner | takes time; 6% go to the second look; unscreened bags never load |
 | Second look table | slow; clears or opens the bag |
+| Hold bar | lies across a belt and lets nobody pass until 2 to 40 bags wait (or the first one for half a minute), an hour comes, a gate takes bags, or a field elsewhere is free; belts behind it stand and draw no power |
 | Early store | a rack of three lanes that holds bags until their flight opens; first in, first out per lane |
 | Tower | a high rack with a crane, 100 bags on 4 x 4 fields; gives any bag back, keeps it warm; not under a low ceiling |
 | Big scanner | screens a moving belt, four bags a second; dear and long |
@@ -58,12 +59,29 @@ and airport share codes.
 | Express cart | two stations and a rail over everything; ten bags, 15 fields a second; for tight transfers |
 | Chute | one flight at a time; open and close times; assigned by the board or by the player |
 | Lost and found | catches what nobody wanted; costs reputation, tells you why the bag came there |
+| Rebooking desk | 2 seconds for a bag that is late and read: it gets the tag of the next plane of its airline and brings half the fee there; all others ride through |
 
 Two of these were added while building. The **crossing** is there because on one floor any second
 stream would otherwise need a detour round the whole hall. **Several flights in one rule** and the
 **kind of bag** came with it: two gates on one branch are normal, and long bags need their own way
 from the second airport on. Dragging a belt out of the side of another one, or straight on from a bend, puts a
 diverter there by itself, and out of a loop an exit, because that is what the player means.
+
+**When the way ahead is full** is a switch on any rule of a diverter or an exit, from the sixth evening at Costa Mirage on. Bags
+go straight on, and only once the belt ahead has stood for a second they leave here, everybody or the flights that are named. It
+goes straight on again as soon as that has room. On a full loop it takes one tray in five. A pointer on the machine shows where
+bags go now.
+
+The **hold bar** comes on the third evening at Aurora North, where every moving belt draws from a small mains. It makes no
+machine faster: it saves power, keeps early bags off a trunk, and lets two belts take turns. A tie to a field is drawn on the
+floor, and no chain has more than three of them.
+
+The **rebooking desk** is built and proven but not for sale yet, see [plan.md](plan.md). The contract of the missed plane has still lost the bag, only half
+the fee is saved. The bag has to get to another gate, so the desk belongs on a belt that leads back to all of them. Who
+misses the second plane too, or whose airline has no plane left, is late as ever.
+
+A **tower** can hand out one kind of bag first or last, from the fourth evening at Costa Mirage on. The flight whose door
+closes first still goes first. A rack cannot: nobody gets past in there. It saves no bag, it is for airlines that wish for an order.
 
 Racks and towers have one setting, the **lead**: let go 4, 8, 12, 20 or 30 seconds before the gate opens. A rule can
 also name a **gate** instead of flights, then it follows the board. Where the tower calls gates late the

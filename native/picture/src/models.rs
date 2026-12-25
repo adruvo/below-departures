@@ -16,7 +16,7 @@ pub const FLOATS: usize = 16;
 
 /// Models of one belt speed: straight, left, right and the merges of 3, 5, 6 and 7.
 const BELT_MODELS: usize = 7;
-const MACHINES: [&str; 29] = [
+const MACHINES: [&str; 35] = [
     "crossing",
     "crossing_mirrored",
     "splitter",
@@ -46,6 +46,12 @@ const MACHINES: [&str; 29] = [
     "goods_lift_down",
     "hatch",
     "big_scanner_mirrored",
+    "diverter_watching",
+    "diverter_watching_mirrored",
+    "sorter_exit_watching",
+    "sorter_exit_watching_mirrored",
+    "hold_bar",
+    "rebooking_desk",
 ];
 const CAP: usize = BELT_MODELS * 3 + MACHINES.len();
 
@@ -98,6 +104,10 @@ pub fn build(world: &World) -> Vec<Group> {
     let mut groups = vec![Group::default(); CAP + 1];
     for (_, part) in world.layout.iter() {
         add(&mut groups, &world.layout, &part.spec, &part.lines, bends.get(&part.spec.cell));
+        let is_aside = part.node.sees_jam() && part.spec.is_watching();
+        if is_aside || (part.spec.kind == PartKind::HoldBar && part.node.is_open()) {
+            point_aside(&mut groups[BELT_MODELS * 3 + machine(&part.spec, None)]);
+        }
     }
     groups.iter_mut().for_each(Group::split);
     groups
@@ -178,12 +188,24 @@ fn add(
     }
 }
 
+/// The pointer of a sign that sees a full way ahead and an open hold bar turn by this share of a line
+/// number, see `VANE` in machine.gdshaderinc.
+const ASIDE: f32 = 0.75;
+
+/// For the part that was added last.
+fn point_aside(group: &mut Group) {
+    let first_lane = group.buffer.len() - (FLOATS - 12);
+    group.buffer[first_lane] = group.buffer[first_lane].max(0.0) + ASIDE;
+}
+
 /// Time of an event that has not happened.
 const NEVER: f32 = -1000.0;
 
 fn machine(spec: &PartSpec, bend: Option<&Dir>) -> usize {
     let mirrored = usize::from(spec.mirror);
     match spec.kind {
+        PartKind::Diverter if spec.is_watching() => 29 + mirrored,
+        PartKind::SorterExit if spec.is_watching() => 31 + mirrored,
         PartKind::Splitter => 2,
         PartKind::Reader => 3,
         PartKind::Diverter => 4 + mirrored,
@@ -207,6 +229,8 @@ fn machine(spec: &PartSpec, bend: Option<&Dir>) -> usize {
         PartKind::BigScanner => 24 + 4 * mirrored,
         PartKind::GoodsLift => 25 + usize::from(spec.cell.is_upstairs()),
         PartKind::Hatch => 27,
+        PartKind::HoldBar => 33,
+        PartKind::RebookingDesk => 34,
         // Belts have their own models, only the crossing is left.
         PartKind::Crossing | PartKind::Belt | PartKind::FastBelt | PartKind::ExpressBelt => {
             mirrored
