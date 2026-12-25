@@ -57,19 +57,21 @@ func test_a_contract_says_what_its_bags_cannot_stand() -> void:
 	for id: String in Catalog.airports():
 		var airport: Airport = Airport.open(id, 1)
 		for contract: Dictionary in Fields.list(airport.map, "contracts"):
-			for line: String in ContractText.needs(airport, airport.flights_of(contract)):
+			for line: String in ContractText.needs(
+				airport, ContractText.flights_of(airport, contract)
+			):
 				assert_str(line).not_contains("NEED_").not_contains("{")
 				said[line] = true
 	assert_int(said.size()).is_greater(4)
 
 
 func test_early_bags_are_news_until_a_day_with_them_went_well() -> void:
-	var early: Array = _airport.flights_of(_airport.contract("early_birds"))
+	var early: Array = ContractText.flights_of(_airport, _airport.contract("early_birds"))
 	var said: PackedStringArray = ContractText.needs(_airport, early)
 	assert_int(said.size()).is_equal(1)
 	# The airport sells a store one day, so the advice names it.
 	assert_str(said[0]).ends_with(tr("NEED_EARLY").get_slice("{gate}", 1))
-	var mail: Array = _airport.flights_of(_airport.contract("mail_run"))
+	var mail: Array = ContractText.flights_of(_airport, _airport.contract("mail_run"))
 	assert_int(ContractText.needs(_airport, mail).size()).is_equal(0)
 	while not ContractText.needs(_airport, early).is_empty():
 		assert_int(Fields.whole(_airport.sim.books(), "day")).is_less(12)

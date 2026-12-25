@@ -5,6 +5,7 @@ pub mod board;
 mod check;
 mod guests;
 pub mod index;
+mod lookup;
 mod names;
 mod stories;
 
@@ -365,38 +366,6 @@ impl Content {
 
     pub fn bag(&self, kind: BagKind) -> &BagInfo {
         &self.bags[&kind]
-    }
-
-    /// Length of a bag, averaged over everything that flies from here.
-    pub fn ordinary_length(&self) -> u32 {
-        let (mut length, mut bags) = (0, 0);
-        for flight in &self.airport.flights {
-            let shares: u32 = flight.mix.values().sum();
-            for (kind, share) in &flight.mix {
-                let count = flight.bags * share;
-                length += u64::from(count) * self.bag(*kind).length as u64 / u64::from(shares);
-                bags += u64::from(count) / u64::from(shares);
-            }
-        }
-        (length / bags.max(1)) as u32
-    }
-
-    pub fn contract(&self, id: &str) -> Option<&ContractDef> {
-        self.airport.contracts.iter().find(|contract| contract.id == id)
-    }
-
-    pub fn incident(&self, id: &str) -> Option<&IncidentDef> {
-        self.airport.incidents.get(id).or_else(|| self.incidents.get(id))
-    }
-
-    pub fn flight_id(&self, code: &str) -> Option<u8> {
-        self.airport.flights.iter().position(|flight| flight.code == code).map(|id| id as u8)
-    }
-
-    /// The stands a flight of `stand` may be sent to by the tower.
-    pub fn pier_of(&self, stand: u8) -> Vec<u8> {
-        let mine = self.airport.piers.iter().find(|pier| pier.contains(&stand));
-        mine.cloned().unwrap_or_else(|| (0..self.airport.stands.len() as u8).collect())
     }
 
     /// Another number for every state of the files. A save that knows another one is looked at for

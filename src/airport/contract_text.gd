@@ -74,3 +74,11 @@ static func title(id: String) -> String:
 
 static func story(id: String) -> String:
 	return "CONTRACT_%s_TEXT" % id.to_upper()
+
+
+## The flights of a contract, with the hours of tonight.
+static func flights_of(airport: Airport, contract: Dictionary) -> Array[Dictionary]:
+	var codes: Array = Fields.list(contract, "flights")
+	return airport.flight_defs.filter(
+		func(flight: Dictionary) -> bool: return codes.has(flight["code"])
+	)

@@ -208,13 +208,6 @@ func contract(contract_id: String) -> Dictionary:
 	return {}
 
 
-func flights_of(of_contract: Dictionary) -> Array[Dictionary]:
-	var codes: Array = Fields.list(of_contract, "flights")
-	return flight_defs.filter(
-		func(flight: Dictionary) -> bool: return codes.has(flight["code"])
-	)
-
-
 func flight_index(code: String) -> int:
 	for index: int in flight_defs.size():
 		if flight_defs[index]["code"] == code:

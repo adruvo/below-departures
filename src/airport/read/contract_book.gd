@@ -108,7 +108,7 @@ func _note(letter: Letter, offer: Dictionary) -> void:
 func _letter(id: String, hours: Array = []) -> Letter:
 	var contract: Dictionary = _airport.contract(id)
 	var airline: Dictionary = _airport.airlines[contract["airline"]]
-	var flights: Array = _airport.flights_of(contract) if hours.is_empty() else hours
+	var flights: Array = ContractText.flights_of(_airport, contract) if hours.is_empty() else hours
 	var letter: Letter = Letter.new()
 	letter.id = id
 	letter.title = _tr(ContractText.title(id))
