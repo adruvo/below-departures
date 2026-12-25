@@ -152,7 +152,13 @@ func test_the_night_leads_from_report_to_tomorrow() -> void:
 	await _end_day(game)
 	for page: String in ["ReportPage", "ContractPage", "UnlockPage"]:
 		await _until_shown(game, page)
-		await _key(KEY_ENTER)
+		# On an evening with two letters each one has a button.
+		for press: int in 3:
+			var there: Page = game.find_child(page, true, false)
+			if there == null or there.is_queued_for_deletion():
+				break
+			await _key(KEY_ENTER)
+			await await_millis(100)
 	assert_object(game.find_child("UnlockPage", true, false)).is_null()
 	assert_int(SaveProfile.day(Save.data, "puddleton")).is_equal(2)
 

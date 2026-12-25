@@ -18,7 +18,7 @@ const NIGHTS: Dictionary[Vector2i, float] = {
 	Vector2i(1920, 1080): 0.31,
 	Vector2i(1920, 1200): 0.29,
 	Vector2i(1600, 900): 0.40,
-	Vector2i(1280, 720): 0.46,
+	Vector2i(1280, 720): 0.48,
 	Vector2i(1280, 800): 0.46
 }
 const DIVERTER: Dictionary = {

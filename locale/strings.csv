@@ -1557,7 +1557,7 @@ EVENING_RUMOUR,"Tobias, lost and found: {words}",Tobias zo strát a nálezov: {w
 REPORT_FOUND,New on the shelf: {thing},Nové na polici: {thing}
 KEEPSAKE_SANDWICH,"A sandwich, one of twelve","Chlebík, jeden z dvanástich"
 KEEPSAKE_SANDWICH_LABEL,Still good. Nobody will test this.,Ešte dobrý. Nikto to nebude skúšať.
-KEEPSAKE_SANDWICH_HINT,The class packed twelve sandwiches and ate eleven. When its contract is on target, somebody will miss the last one.,Trieda si zabalila dvanásť chlebíkov a zjedla jedenásť. Keď bude jej zmluva splnená, niekto si na ten posledný spomenie.
+KEEPSAKE_SANDWICH_HINT,"The class packed twelve sandwiches and ate eleven. When its contract is on target, somebody will miss the last one.","Trieda si zabalila dvanásť chlebíkov a zjedla jedenásť. Keď bude jej zmluva splnená, niekto si na ten posledný spomenie."
 KEEPSAKE_LEFT_SHOE,"A left shoe, size 47","Ľavá topánka, číslo 47"
 KEEPSAKE_LEFT_SHOE_LABEL,The right one has never been reported.,Pravú nikto nikdy nenahlásil.
 KEEPSAKE_LEFT_SHOE_HINT,Something lies behind the first pillar. I have put a chalk cross there. A belt would bring it out.,Za prvým stĺpom niečo leží. Dal som tam krížik kriedou. Pás by to vyniesol.
