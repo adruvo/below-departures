@@ -108,6 +108,15 @@ fn one_missing_field_before_a_gate() {
     assert_worst(table, Cause::DeadEnd, (8, 2), &["PH"]);
 }
 
+/// The sign stands where the field is missing, not where the bags go into the store.
+#[test]
+fn one_missing_field_behind_a_store() {
+    let mut table = trunk();
+    table.place(vec![at(PartKind::Store, 2, 5, Dir::East)]);
+    take_away(&mut table, &[(7, 5)]);
+    assert_worst(table, Cause::DeadEnd, (6, 5), &["PH", "GG"]);
+}
+
 #[test]
 fn a_belt_that_points_back() {
     let mut table = trunk();

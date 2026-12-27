@@ -3,7 +3,7 @@
 //! decides (merge, diverter, scanner, chute...).
 
 use crate::bag::{BagId, Bags, Harm, Nature};
-use crate::cause::Gone;
+use crate::cause::{Ease, Gone};
 use crate::content::Content;
 use crate::event::{Event, Loss, Motion, MotionKind};
 use crate::flight::Flights;
@@ -48,6 +48,7 @@ pub struct Flow<'a> {
     pub energy: &'a mut u64,
     pub heat: &'a mut Heat,
     pub passers: &'a mut Passers,
+    pub(crate) ease: Ease,
     /// Lines with a broken motor, and where that is.
     pub stopped: Vec<(LineId, Cell)>,
     /// Lines that run twice as fast.

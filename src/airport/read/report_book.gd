@@ -9,6 +9,9 @@ const MOST_CONTRACTS: int = 5
 const MEDALS: PackedStringArray = ["on_time", "compact", "energy"]
 const GOLD: int = 3
 
+## Somebody still looks for an advice, see `AdviceDesk`.
+var is_thinking: bool = false
+
 var _airport: Airport
 var _board: FlightBoard
 var _evening: EveningBook
@@ -64,7 +67,7 @@ func last_day() -> DayReport:
 	if fields.has("found"):
 		for id: String in Fields.list(fields, "found"):
 			report.finds.append(_shelf.thing(id))
-	_add_tip(report, fields.get("tip"), Fields.list(fields, "damages"))
+	_add_tip(report, fields)
 	return report
 
 
@@ -152,12 +155,25 @@ static func _medal_number(name: String, value: float) -> String:
 	return "%.1f%%" % (value / 10.0) if name == "on_time" else str(int(value))
 
 
-func _add_tip(report: DayReport, found: Variant, damages: Array) -> void:
+## The words for tomorrow once more, when the advice has come.
+func look_at_advice(report: DayReport) -> void:
+	_add_tip(report, Fields.group(_airport.sim.books(), "report"))
+
+
+func _add_tip(report: DayReport, fields: Dictionary) -> void:
 	report.tip = _tr("TIP_NOTHING_LEFT")
+	var found: Variant = fields.get("tip")
 	if found is not Dictionary:
 		return
 	var tip: Dictionary = found
-	report.tip = TipText.sentence(_airport, TipText.whole(_airport, tip, damages))
+	tip = TipText.whole(_airport, tip, fields)
+	report.tip = TipText.sentence(_airport, tip)
+	if (
+		is_thinking
+		and tip["about"] == "loss"
+		and TipText.is_about_time(Fields.group(tip, "damage"))
+	):
+		report.tip += " " + _tr("TIP_THINKING")
 	if TipText.has_place(tip):
 		report.tip_cell = TipText.place(tip)
 	report.tip_part = TipText.part(_airport, tip)

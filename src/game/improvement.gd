@@ -29,7 +29,7 @@ func show_place() -> void:
 	if not tip is Dictionary:
 		return
 	var found: Dictionary = tip
-	var words: Dictionary = TipText.whole(_view.airport, found, Fields.list(page, "damages"))
+	var words: Dictionary = TipText.whole(_view.airport, found, page)
 	if not TipText.has_place(words):
 		return
 	var cell: Vector2i = TipText.place(words)

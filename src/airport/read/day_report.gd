@@ -2,6 +2,9 @@ class_name DayReport
 extends RefCounted
 ## The last day in words and numbers, as far as anybody can show it.
 
+## Percent of all bags.
+const FINE: int = 90
+
 ## What became of a bag with a ribbon, in a sentence each.
 var stories: PackedStringArray = PackedStringArray()
 ## Things that lie on the shelf since today.
@@ -35,6 +38,11 @@ var tip_part: String = ""
 
 func percent() -> int:
 	return floori(100.0 * delivered / maxi(planned, 1))
+
+
+## Whether anybody can be proud of the day.
+func is_fine() -> bool:
+	return percent() >= FINE
 
 
 func all_met() -> bool:

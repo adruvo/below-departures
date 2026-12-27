@@ -252,8 +252,8 @@ impl Flow<'_> {
             self.note(part, MotionKind::ScanStarted);
         }
         let length = self.bags.get(bag).length;
-        let long = self.nature(bag) == Nature::Long;
-        if !self.works(part, if long { SCAN_TICKS * 2 } else { SCAN_TICKS }) {
+        let passes = if self.nature(bag) == Nature::Long { 2 } else { 1 };
+        if !self.works(part, self.ease.at_scanners(SCAN_TICKS * passes)) {
             return Verdict::Wait;
         }
         let alarm = self.bags.get(bag).raises_alarm(self.nature(bag));
@@ -313,8 +313,8 @@ impl Flow<'_> {
             self.note(part, MotionKind::Opened);
             self.events.push(Event::Opened { cell: self.layout.part(part).spec.cell });
         }
-        let needed = SECOND_LOOK_TICKS + if opened { OPENING_TICKS } else { 0 };
-        if !self.works(part, needed) || !self.is_clear(part) {
+        let needed = SECOND_LOOK_TICKS + u32::from(opened) * OPENING_TICKS;
+        if !self.works(part, self.ease.at_scanners(needed)) || !self.is_clear(part) {
             return Verdict::Wait;
         }
         self.layout.part_mut(part).node.wait = 0;

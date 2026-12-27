@@ -5,7 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde::{Deserialize, Serialize};
 
 use crate::bag::BagKind;
-use crate::cause::Damage;
+use crate::cause::{Advice, Damage};
 use crate::event::Loss;
 use crate::flight::Flights;
 use crate::grid::Cell;
@@ -98,6 +98,11 @@ pub struct Report {
     /// The one thing worth improving, see [`Tip`].
     #[serde(default)]
     pub tip: Option<Tip>,
+    /// What was tried and helps, once somebody has tried it. See [`World::seek_advice`].
+    ///
+    /// [`World::seek_advice`]: crate::world::World::seek_advice
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub advice: Option<Advice>,
     /// Bags the second look has opened.
     #[serde(default)]
     pub opened: u32,

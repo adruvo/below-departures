@@ -12,6 +12,7 @@
 //!
 //! With `RUNS=schedule_` in the environment only the runs with such a name get new orders.
 
+mod advice;
 mod changed;
 mod damage;
 mod digest;

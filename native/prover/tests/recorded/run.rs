@@ -70,6 +70,26 @@ impl Run {
         days
     }
 
+    /// The airport on the evening after every day.
+    pub fn evenings(&self, name: &str, mut look: impl FnMut(&World)) {
+        let mut world = self.start.world();
+        let mut seen = |world: &mut World| {
+            world.step();
+            if world.time == Time::Night {
+                look(world);
+            }
+        };
+        for order in &self.orders {
+            while world.clock < order.clock && world.time == Time::Day {
+                seen(&mut world);
+            }
+            assert_eq!(world.apply(order.command.clone()), Ok(()), "{name}");
+        }
+        while world.time == Time::Day {
+            seen(&mut world);
+        }
+    }
+
     /// The airport right after the last order.
     pub fn world(&self, name: &str) -> World {
         self.play(name, &mut Digest::default(), &mut Vec::new())

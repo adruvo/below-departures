@@ -39,6 +39,7 @@ var _modules: Array[GameModule] = [
 	night,
 	builder,
 	shift,
+	AdviceDesk.new(),
 	KeyDesk.new(),
 	ThinkPause.new(),
 	Listeners.new(),

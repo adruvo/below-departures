@@ -9,7 +9,7 @@ use super::walk::Walk;
 use super::{Cause, Fault};
 use crate::grid::Cell;
 use crate::layout::{Layout, Part};
-use crate::line::{LineEnd, LineId};
+use crate::line::{Line, LineEnd, LineId};
 use crate::part::{OUT_FRONT, PartKind, PartSpec, Port};
 use crate::world::World;
 
@@ -86,9 +86,9 @@ impl World {
         for (_, part) in self.layout.iter() {
             let spec = &part.spec;
             let Some(cause) = self.part_fault(part, &on_ring) else { continue };
-            if seen.insert(spec.cell) {
+            let cell = if cause == Cause::DeadEnd { open_end(spec) } else { spec.cell };
+            if seen.insert(cell) {
                 let (flights, halls) = (Vec::new(), Vec::new());
-                let cell = spec.cell;
                 faults.push(Fault {
                     cause,
                     cell,
@@ -134,4 +134,21 @@ impl World {
             is_busy && spec.kind != PartKind::Splitter && has_front() && !is_taken(OUT_FRONT);
         ends.then_some(Cause::DeadEnd)
     }
+}
+
+/// Where bags stand that find nothing behind a part: a store is long, and the hole is at its far end.
+pub(super) fn open_end(spec: &PartSpec) -> Cell {
+    let mut exits = spec.exits().into_iter();
+    exits.find(|port| port.slot == OUT_FRONT).map_or(spec.cell, |port| port.cell)
+}
+
+/// The same for a line, which may be the inside of a store.
+pub(super) fn end_of_line(layout: &Layout, line: &Line) -> Cell {
+    let cell = end_of(line);
+    layout.part_at(cell).map_or(cell, |part| open_end(&part.spec))
+}
+
+/// Where the front bag of a line stands.
+pub(super) fn end_of(line: &Line) -> Cell {
+    line.lanes[line.lanes.len() - 1].cell
 }

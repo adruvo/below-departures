@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::bag::{BagId, Bags};
 use crate::books::Books;
-use crate::cause::{Gone, Holdups, Knowledge};
+use crate::cause::{Ease, Gone, Holdups, Knowledge};
 use crate::command::{Command, CommandError};
 use crate::content::Content;
 use crate::evening::night::Eve;
@@ -41,8 +41,7 @@ pub enum Time {
 pub struct World {
     /// The airport as it is today.
     pub content: Arc<Content>,
-    /// As it was read. A calendar changes `content` from one evening to the next, see
-    /// [`crate::evening::night`].
+    /// As it was read. A calendar changes `content` from one evening to the next.
     pub(crate) base: Arc<Content>,
     pub seed: u64,
     /// Ticks since the run started. The tick of the day is `flights.now`.
@@ -68,6 +67,9 @@ pub struct World {
     pub(crate) history: History,
     /// Every order since the last morning.
     pub(crate) log: Vec<Logged>,
+    /// The evening before the day that runs or has just ended. Not saved.
+    pub(crate) morning: Option<Arc<World>>,
+    pub(crate) ease: Ease,
     /// What came back when it was loaded into a game that has changed.
     pub settled: Option<Settled>,
     /// The evening of whoever is visited. A guest hands the same code on.
@@ -123,6 +125,8 @@ impl World {
             wishes: Wishes::default(),
             history: History::default(),
             log: Vec::new(),
+            morning: None,
+            ease: Ease::default(),
             settled: None,
             visited: None,
             sources,
@@ -298,6 +302,7 @@ impl World {
             energy: &mut self.books.today.energy,
             heat: &mut self.heat,
             passers: &mut self.passers,
+            ease: self.ease,
             stopped,
             rushed,
             wishes: &mut self.wishes,

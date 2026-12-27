@@ -50,7 +50,9 @@ impl Witness<'_> {
             if comes_out && start.cell.is_upstairs() {
                 trace.sank.get_or_insert(Mark { cell: start.cell, at: now });
             }
-            let is_new = trace.enter(line.key(), line.speed > SPEED_BELT, now);
+            // A crossing takes the pace of what leads into it. That is nobody's belt.
+            let is_run = line.speed > SPEED_BELT && line.lanes.iter().any(is_belt);
+            let is_new = trace.enter(line.key(), is_run, now);
             let is_gate = |part: PartId| self.layout.part(part).spec.kind == PartKind::Chute;
             let ends_there = matches!(line.end, LineEnd::Node(part) if is_gate(part));
             if is_new && is_way && !ends_there {

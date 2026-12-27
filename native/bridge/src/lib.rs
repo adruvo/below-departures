@@ -1,6 +1,7 @@
 //! The Godot side of the simulation. Every method translates its arguments, calls `sim` and
 //! translates the result. A rule that turns up in here is in the wrong crate.
 
+mod adviser;
 mod board;
 #[cfg(feature = "tools")]
 mod bot;

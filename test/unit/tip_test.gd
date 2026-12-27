@@ -41,27 +41,55 @@ func _loss(cause: String, again: int, proof: Dictionary) -> Dictionary:
 	return {"about": "loss", "damage": damage, "again": again, "proof": proof}
 
 
-## The same words twice are no advice, and a number shows that they are true.
-func test_an_advice_goes_deeper_and_proves_itself() -> void:
+## A number shows that the cause is true, and nothing is advised that nobody has tried.
+func test_what_was_not_in_time_waits_for_an_advice_that_was_tried() -> void:
 	var full: Dictionary = {"waits": 56, "room": 27, "peak": 80}
 	var proof: Dictionary = {"traffic": full, "takes": 0, "idle": null, "work": "used_tower"}
-	var first: String = TipText.sentence(_airport, _loss("rack_full", 0, proof))
-	assert_str(first).contains("56").contains("27").contains(tr("WORK_USED_TOWER"))
-	var second: String = TipText.sentence(_airport, _loss("rack_full", 1, proof))
-	assert_str(second).contains(tr("TIP_AGAIN")).is_not_equal(first)
+	var tip: Dictionary = _loss("rack_full", 1, proof)
+	var words: String = TipText.sentence(_airport, tip)
+	assert_str(words).contains("56").contains("27").contains(tr("TIP_AGAIN"))
+	assert_str(words).not_contains(tr("WORK_USED_TOWER")).not_contains(tr("REPAIR_RACK_FULL"))
+	assert_str(TipText.part(_airport, tip)).is_empty()
+	tip["advice"] = _advice("room", "store", 31)
+	words = TipText.sentence(_airport, tip)
+	assert_str(words).contains("31 more").contains("$1,200").contains(tr("WORK_USED_TOWER"))
+	assert_str(TipText.part(_airport, tip)).is_equal("store")
+	assert_vector(TipText.place(tip)).is_equal(Vector2i(6, 7))
 	proof["idle"] = [4, 5]
-	assert_str(TipText.sentence(_airport, _loss("rack_full", 0, proof))).contains(tr("TIP_IDLE"))
-	# A belt that could take them all is not the one to change.
-	var quick: Dictionary = {"traffic": full, "takes": 180, "idle": null, "work": null}
-	var queue: String = TipText.sentence(_airport, _loss("too_slow", 0, quick))
-	assert_str(queue).contains(tr("REPAIR_TOO_SLOW_QUEUE"))
+	assert_str(TipText.sentence(_airport, tip)).contains(tr("TIP_IDLE"))
 	# What stood still for an hour is not broken tomorrow.
-	var stood: String = TipText.sentence(_airport, _loss("motor", 0, quick))
+	var stood: String = TipText.sentence(_airport, _loss("motor", 0, proof))
 	assert_str(stood).contains(tr("REPAIR_MOTOR_OVER"))
-	quick["takes"] = 60
-	assert_str(TipText.sentence(_airport, _loss("too_slow", 0, quick))).contains("80").contains(
-		"60"
-	)
+
+
+func _advice(idea: String, part: String, gain: int) -> Dictionary:
+	return {
+		"idea": idea,
+		"part": part,
+		"gain": gain,
+		"count": 3,
+		"cost": 1200,
+		"seconds": 30,
+		"place": [6, 7],
+		"bends": 0,
+		"door": {"gate": 0, "bags": 280, "open": 1000, "plain": 130},
+	}
+
+
+func test_an_advice_names_the_slowest_piece() -> void:
+	var tip: Dictionary = _loss("too_slow", 0, {})
+	tip["advice"] = _advice("bends", "fast_belt", 60)
+	tip["advice"]["bends"] = 12
+	assert_str(TipText.sentence(_airport, tip)).contains("12 bends").contains("60 more")
+	tip["advice"] = _advice("belts", "fast_belt", 60)
+	assert_str(TipText.sentence(_airport, tip)).contains("about 130 bags").contains("280 came")
+	for idea: String in ["belts", "bends", "sooner", "room", "scanner", "apart", "nothing"]:
+		tip["advice"] = _advice(idea, "fast_belt", 9)
+		for language: String in ["en", "sk"]:
+			TranslationServer.set_locale(language)
+			var words: String = TipText.sentence(_airport, tip)
+			assert_str(words).not_contains("{").not_contains("ADVICE_")
+	TranslationServer.set_locale("en")
 
 
 ## The page of the report and the card in the hall count the same bags.
@@ -72,7 +100,7 @@ func test_an_advice_counts_like_the_report() -> void:
 	var other: Dictionary = first.duplicate()
 	other["place"] = [0, 6]
 	other["bags"] = 15
-	var whole: Dictionary = TipText.whole(_airport, tip, [first, other])
+	var whole: Dictionary = TipText.whole(_airport, tip, {"damages": [first, other]})
 	assert_str(TipText.sentence(_airport, whole)).contains("99")
 
 

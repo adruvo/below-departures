@@ -8,6 +8,10 @@ const MOST_FLIGHTS: int = 3
 const BELTS: PackedStringArray = ["express_belt", "fast_belt", "belt"]
 const STORES: PackedStringArray = ["store", "tower"]
 const RULE_CAUSES: PackedStringArray = ["no_rule", "no_exit", "sent_away"]
+const TURNED: PackedStringArray = ["hall_cut", "dead_end"]
+const STEPS: Dictionary[String, Vector2i] = {
+	"north": Vector2i.UP, "east": Vector2i.RIGHT, "south": Vector2i.DOWN, "west": Vector2i.LEFT
+}
 const SCANNERS: PackedStringArray = ["scanner", "second_look", "big_scanner"]
 ## The part that mends a cause. "faster" is the best belt, where a slower one lies.
 const HELPERS: Dictionary[String, String] = {
@@ -93,6 +97,18 @@ static func advice(airport: Airport, damage: Dictionary, ending: String = "") ->
 	return Counted.text("CAUSE_ADVICE", bags).format(words)
 
 
+## The number of bags and the cause.
+static func what_happened(airport: Airport, damage: Dictionary) -> String:
+	var bags: int = Fields.whole(damage, "bags")
+	var words: Dictionary = {"bags": bags, "cause": title(airport, damage)}
+	return Counted.text("CAUSE_TOLD", bags).format(words)
+
+
+## The gate of these bags, as it stands behind a verb of motion.
+static func to_gate(why: Dictionary) -> String:
+	return _gate(why, "gate", "TO_")
+
+
 ## Damages that read the same are one: the first keeps its place and time, the bags add up.
 static func grouped(airport: Airport, damages: Array) -> Array[Dictionary]:
 	var groups: Dictionary[String, Dictionary] = {}
@@ -176,6 +192,8 @@ static func _rule_ending(airport: Airport, why: Dictionary) -> String:
 ## What stands at the place, as far as the texts tell it apart, the most exact ending first.
 static func _place_endings(airport: Airport, why: Dictionary) -> PackedStringArray:
 	var kind: String = _kind(airport, why)
+	if TURNED.has(str(why["cause"])) and not _ahead(airport, why).is_empty():
+		return ["_GATE", "_TURNED"] if _kind_ahead(airport, why) == "chute" else ["_TURNED"]
 	if BELTS.has(kind) or kind == "source":
 		var endings: PackedStringArray = ["_HALL"] if kind == "source" else []
 		if _belt_at(airport, why) == _best_belt(airport):
@@ -187,6 +205,23 @@ static func _place_endings(airport: Airport, why: Dictionary) -> PackedStringArr
 	if SCANNERS.has(kind):
 		return ["_SCANNER"]
 	return ["_CROSSING"] if kind == "crossing" else []
+
+
+## The part right in front of a belt or an opening that leads nowhere: it faces another way.
+## {} for a hole.
+static func _ahead(airport: Airport, why: Dictionary) -> Dictionary:
+	var at: Dictionary = airport.sim.part_at(place(why))
+	if at.is_empty() or not at.has("dir"):
+		return {}
+	var step: Vector2i = STEPS[str(at["dir"])]
+	var cell: Vector2i = place(why) + step
+	while airport.sim.part_at(cell).get("cell") == at["cell"]:
+		cell += step
+	return airport.sim.part_at(cell)
+
+
+static func _kind_ahead(airport: Airport, why: Dictionary) -> String:
+	return _ahead(airport, why).get("kind", "belt")
 
 
 static func _best_belt(airport: Airport) -> String:
@@ -246,6 +281,7 @@ static func _say(plain: String, airport: Airport, why: Dictionary) -> String:
 		"seconds": seconds,
 		"rate": rate,
 		"part": _part(airport, why),
+		"ahead": _tr(PartCatalog.title(_kind_ahead(airport, why))),
 	}
 	var text: String = _tr(key).format(words)
 	return text.left(1).to_upper() + text.substr(1)

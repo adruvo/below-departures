@@ -1,6 +1,7 @@
 //! What holds up a belt that stands: from the first bag on, along everything that is full, to the
 //! place where nothing goes on.
 
+use super::parts::{end_of, end_of_line, open_end};
 use super::{Cause, Knowledge, Spot, Stop, state::stopped};
 use crate::bag::{BagId, Held, Nature};
 use crate::grid::Cell;
@@ -260,8 +261,8 @@ impl World {
     /// The bag at the end of the belt may be one that nobody wanted earlier on.
     fn look_at_dead_end(&self, line: &Line) -> Look {
         let fault = line.head().and_then(|head| self.fault_of(head.bag));
-        let cell = end_of(line);
-        Look::Found(fault.unwrap_or(Spot::new(Cause::DeadEnd, cell)))
+        let hole = Spot::new(Cause::DeadEnd, end_of_line(&self.layout, line));
+        Look::Found(fault.unwrap_or(hole))
     }
 
     fn is_full(&self, id: LineId) -> bool {
@@ -299,7 +300,10 @@ impl World {
         let out = |slot: usize| Some(part.lines[slot]).filter(|line| *line != NO_LINE);
         let behind = |slot: usize| match out(slot) {
             Some(line) => self.look_behind(line, cell),
-            None => Look::Found(self.fault_of(bag).unwrap_or(Spot::new(Cause::DeadEnd, cell))),
+            None => {
+                let hole = Spot::new(Cause::DeadEnd, open_end(&part.spec));
+                Look::Found(self.fault_of(bag).unwrap_or(hole))
+            }
         };
         // A bag that is stuck half way out on the other side holds up this one as well.
         let either = |mine: usize, other: usize| match (behind(mine), out(other)) {
@@ -445,9 +449,4 @@ impl World {
         let fault = self.known()?.of(bag.flight, bag.source)?;
         (!fault.partial).then_some(Spot::new(fault.cause, fault.cell))
     }
-}
-
-/// Where the front bag of a line stands.
-fn end_of(line: &Line) -> Cell {
-    line.lanes[line.lanes.len() - 1].cell
 }

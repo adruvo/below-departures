@@ -2,6 +2,19 @@ class_name TipText
 extends RefCounted
 ## The one thing to improve tomorrow, in words: see sim::tip::Tip.
 
+const LATE: PackedStringArray = [
+	"circle",
+	"ring_full",
+	"exit_full",
+	"too_slow",
+	"held_too_long",
+	"rack_full",
+	"rack_mixed",
+	"too_early",
+	"shut_gate",
+	"long_way",
+]
+
 
 static func sentence(airport: Airport, tip: Dictionary) -> String:
 	if tip["about"] == "loss":
@@ -22,11 +35,14 @@ static func sentence(airport: Airport, tip: Dictionary) -> String:
 	return text + " " + _tr(quiet).format({"bags": bags})
 
 
-## The tip with all bags in it that the report counts under the same words.
-static func whole(airport: Airport, tip: Dictionary, damages: Array) -> Dictionary:
+## The tip of a report with all bags that the page counts under the same words, and the advice.
+static func whole(airport: Airport, tip: Dictionary, report: Dictionary) -> Dictionary:
 	if tip["about"] != "loss":
 		return tip
+	var damages: Array = Fields.list(report, "damages")
 	var found: Dictionary = tip.duplicate()
+	if report.has("advice"):
+		found["advice"] = report["advice"]
 	var damage: Dictionary = Fields.group(tip, "damage").duplicate()
 	var title: String = CauseText.title(airport, damage)
 	for group: Dictionary in CauseText.grouped(airport, damages):
@@ -36,36 +52,41 @@ static func whole(airport: Airport, tip: Dictionary, damages: Array) -> Dictiona
 	return found
 
 
-## What happened and what to do, then the number that proves it and one thing more that helps. Said
-## for the second evening in a row it goes deeper.
+## What happened and how much of it, then what helps. What was not in time only gets an advice
+## that was tried on the same day, see `AdviceText`. The repair of a mistake needs no trial.
 static func _loss(airport: Airport, tip: Dictionary) -> String:
 	var damage: Dictionary = Fields.group(tip, "damage")
+	var texts: PackedStringArray = []
+	if tip.has("again") and Fields.whole(tip, "again") > 0:
+		texts.append(_tr("TIP_AGAIN"))
+	if not is_about_time(damage):
+		# A motor runs again by now.
+		var ending: String = "_OVER" if damage["cause"] == "motor" else ""
+		texts.append(CauseText.advice(airport, damage, ending))
+		return " ".join(texts)
+	texts.append(CauseText.what_happened(airport, damage))
 	# Saves from before there was a proof.
-	var nothing: Dictionary = {"traffic": {"waits": 0, "room": 0, "peak": 0}, "takes": 0}
-	var proof: Dictionary = Fields.group(tip, "proof") if tip.has("proof") else nothing
-	var traffic: Dictionary = Fields.group(proof, "traffic")
-	var is_slow: bool = damage["cause"] == "too_slow" and Fields.whole(proof, "takes") > 0
-	var is_crowded: bool = Fields.whole(traffic, "peak") > Fields.whole(proof, "takes")
-	var is_again: bool = tip.has("again") and Fields.whole(tip, "again") > 0
-	var ending: String = "_AGAIN" if is_again else ""
-	if is_slow and not is_crowded:
-		ending = "_QUEUE"
-	if damage["cause"] == "motor":
-		# It runs again by now.
-		ending = "_OVER"
-	var texts: PackedStringArray = [CauseText.advice(airport, damage, ending)]
-	if is_again:
-		texts.insert(0, _tr("TIP_AGAIN"))
-	if is_slow and is_crowded:
+	var proof: Dictionary = Fields.group(tip, "proof") if tip.has("proof") else {}
+	var traffic: Dictionary = Fields.group(proof, "traffic") if proof.has("traffic") else {}
+	var takes: int = Fields.whole(proof, "takes") if proof.has("takes") else 0
+	if takes > 0 and Fields.whole(traffic, "peak") > takes:
 		texts.append(_tr("TIP_COMING").format(proof.merged(traffic)))
-	elif Fields.whole(traffic, "waits") > Fields.whole(traffic, "room"):
+	elif proof.get("idle") != null:
+		texts.append(_tr("TIP_IDLE"))
+	elif not traffic.is_empty() and Fields.whole(traffic, "waits") > Fields.whole(traffic, "room"):
 		if Fields.whole(traffic, "room") > 0:
 			texts.append(_tr("TIP_WAITS").format(traffic))
-	if proof.get("idle") != null:
-		texts.append(_tr("TIP_IDLE"))
-	elif proof.get("work") != null:
-		texts.append(_work(airport, str(proof["work"])))
+	if tip.has("advice"):
+		var advice: Dictionary = Fields.group(tip, "advice")
+		texts.append(AdviceText.sentence(airport, damage, advice))
+		if proof.get("work") != null and advice["idea"] in ["room", "scanner"]:
+			texts.append(_work(airport, str(proof["work"])))
 	return " ".join(texts)
+
+
+## Whether bags were on their way and too late: see sim::cause::Cause::is_about_time.
+static func is_about_time(damage: Dictionary) -> bool:
+	return LATE.has(str(damage["cause"]))
 
 
 static func _work(airport: Airport, id: String) -> String:
@@ -78,6 +99,8 @@ static func _work(airport: Airport, id: String) -> String:
 static func part(airport: Airport, tip: Dictionary) -> String:
 	if tip["about"] != "loss":
 		return ""
+	if is_about_time(Fields.group(tip, "damage")):
+		return AdviceText.part(Fields.group(tip, "advice")) if tip.has("advice") else ""
 	return CauseText.helper(airport, Fields.group(tip, "damage"))
 
 
@@ -87,6 +110,8 @@ static func has_place(tip: Dictionary) -> bool:
 
 
 static func place(tip: Dictionary) -> Vector2i:
+	if tip.has("advice"):
+		return Fields.cell(Fields.group(tip, "advice"), "place")
 	if tip["about"] == "loss":
 		return CauseText.place(Fields.group(tip, "damage"))
 	return Fields.cell(Fields.group(tip, "quiet"))

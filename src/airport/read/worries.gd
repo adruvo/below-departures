@@ -55,9 +55,15 @@ func _look_ahead() -> void:
 		func(one: Dictionary, other: Dictionary) -> bool: return one["peak"] > other["peak"]
 	)
 	outlook["rushes"] = rushes.slice(0, 1)
+	var doors: Array = OutlookText.doors(outlook)
+	doors.sort_custom(
+		func(one: Dictionary, other: Dictionary) -> bool:
+			return one["bags"] - one["plain"] > other["bags"] - other["plain"]
+	)
+	outlook["doors"] = doors.slice(0, 1)
 	var lines: PackedStringArray = OutlookText.lines(_airport, outlook)
 	var titles: PackedStringArray = OutlookText.titles(_airport, outlook)
-	var places: Array[Vector2i] = OutlookText.places(outlook)
+	var places: Array[Vector2i] = OutlookText.places(_airport, outlook)
 	for index: int in lines.size():
 		var worry: WorryNow = WorryNow.new()
 		worry.kind = WorryNow.Kind.AHEAD

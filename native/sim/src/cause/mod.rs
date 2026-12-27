@@ -10,6 +10,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::grid::Cell;
 
+mod advice;
 mod blame;
 mod map;
 mod mend;
@@ -19,13 +20,16 @@ mod parts;
 mod route;
 mod state;
 mod traffic;
+mod trial;
 mod verdict;
 mod wait;
 mod walk;
 mod way;
 
+pub use advice::{Advice, Idea, Tried};
 pub(crate) use route::Knowledge;
 pub use traffic::Traffic;
+pub(crate) use trial::Ease;
 pub(crate) use verdict::sort;
 pub use verdict::{Damage, Gone, Verdict};
 pub(crate) use wait::Stop;
@@ -156,6 +160,26 @@ impl Cause {
     /// Seen in the plan, before a single bag comes down.
     pub fn is_plan(self) -> bool {
         self <= Cause::NoSecondLook
+    }
+
+    /// The bags were on their way and not in time. What helps then is not seen in the plan: it has to be
+    /// tried, see [`World::seek_advice`].
+    ///
+    /// [`World::seek_advice`]: crate::world::World::seek_advice
+    pub const fn is_about_time(self) -> bool {
+        matches!(
+            self,
+            Cause::Circle
+                | Cause::RingFull
+                | Cause::ExitFull
+                | Cause::TooSlow
+                | Cause::HeldTooLong
+                | Cause::RackFull
+                | Cause::RackMixed
+                | Cause::TooEarly
+                | Cause::ShutGate
+                | Cause::LongWay
+        )
     }
 
     /// Something is in the way until somebody mends it. The others are only too slow.

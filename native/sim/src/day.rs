@@ -40,6 +40,7 @@ impl World {
     }
 
     pub(crate) fn begin_day(&mut self) {
+        self.keep_morning();
         // What was ordered on the days before stands in the airport. The first day of a schedule
         // is judged from its empty hall, so there every order counts.
         if self.books.day > 1 {

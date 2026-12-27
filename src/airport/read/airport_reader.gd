@@ -4,8 +4,7 @@ extends RefCounted
 ## a few times a second and at one thing in a frame, so that a big airport never pays for all at
 ## once. Whoever shows something listens to [signal changed] and asks no more than that.
 
-## One of FLIGHTS, TILL, SHOP, POWER, WORRIES, MACHINE, CALLS, WISHES is out of date on every
-## screen.
+## One of the names below is out of date on every screen.
 signal changed(what: StringName)
 
 const FLIGHTS: StringName = &"flights"
@@ -16,6 +15,8 @@ const WORRIES: StringName = &"worries"
 const MACHINE: StringName = &"machine"
 const CALLS: StringName = &"calls"
 const WISHES: StringName = &"wishes"
+## The advice of the report has come.
+const ADVICE: StringName = &"advice"
 
 ## Seconds between two looks.
 const EVERY: Dictionary[StringName, float] = {

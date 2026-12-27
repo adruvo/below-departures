@@ -3,6 +3,7 @@
 use std::collections::HashMap;
 
 use super::naming::is_personal;
+use super::parts::{end_of_line, open_end};
 use super::state::{Answer, End, Phase, Screen, State, Who};
 use crate::bag::{BagKind, Nature};
 use crate::grid::Cell;
@@ -136,7 +137,7 @@ impl<'a> Map<'a> {
         }
         let line = self.world.network.line(state.spot as LineId);
         let part = match line.end {
-            LineEnd::Dead => return (next, Some(End::Dead(line.lanes[line.lanes.len() - 1].cell))),
+            LineEnd::Dead => return (next, Some(End::Dead(end_of_line(&self.world.layout, line)))),
             LineEnd::Line(_) => None,
             LineEnd::Node(part) => Some(part),
         };
@@ -197,7 +198,7 @@ impl<'a> Map<'a> {
         }
         let is_over = ways.is_empty();
         next.extend(ways.into_iter().map(|way| (way, Some(part))));
-        (next, is_over.then_some(End::Dead(spec.cell)))
+        (next, is_over.then_some(End::Dead(open_end(spec))))
     }
 
     /// The last tile of a piece of track that does not close.
