@@ -13,6 +13,7 @@
 //! - [`picture`] writes a floor plan as text.
 //! - [`stress`] makes the big machine of the performance budget.
 
+pub mod asked;
 pub mod boards;
 pub mod bot;
 pub mod calendar;
