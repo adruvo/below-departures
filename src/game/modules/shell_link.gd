@@ -154,9 +154,9 @@ func _join_hand() -> void:
 	hand.tool_wanted.connect(_on_tool_wanted)
 	hand.undo_wanted.connect(tool.undo)
 	hand.redo_wanted.connect(tool.redo)
-	tool.changed.connect(_show_hand)
+	tool.changed.connect(show_hand)
 	# What lies under an empty hand may have been mended meanwhile.
-	game.airport.machine_changed.connect(_show_hand)
+	game.airport.machine_changed.connect(show_hand)
 	tool.refused.connect(func(problem: String) -> void: hand.answered.emit(_reason(problem), true))
 	tool.rules_filled.connect(_on_rules_filled)
 
@@ -228,6 +228,8 @@ func _on_page_wanted(page: StringName) -> void:
 			game.pages.open_works()
 		&"shelf":
 			game.pages.open_shelf()
+		&"shift":
+			game.shift.open()
 		&"advice":
 			game.guide.show_place()
 		&"blueprints":
@@ -257,6 +259,8 @@ func _take_tool(id: String) -> void:
 			game.pages.open_works()
 		"shelf":
 			game.pages.open_shelf()
+		"shift":
+			game.shift.open()
 		"show_me":
 			game.guide.show_place()
 
@@ -280,7 +284,8 @@ func _on_flight_wanted(index: int) -> void:
 		game.fly_to(game.airport.source_cell(flight.hall))
 
 
-func _show_hand() -> void:
+## Writes for the interface what the hand holds and what lies below it.
+func show_hand() -> void:
 	var hand: Hand = _port.hand
 	var tool: BuildTool = game.tool
 	hand.hold(MODES[tool.mode], tool.kind)
@@ -302,7 +307,10 @@ func _look_below() -> void:
 	var tool: BuildTool = game.tool
 	hand.sight = ""
 	hand.is_above = is_instance_valid(tool.sign)
-	if tool.mode != BuildTool.Mode.SELECT:
+	hand.is_sight_bad = false
+	if game.shift.is_pointing():
+		hand.sight = game.shift.words()
+	if tool.mode != BuildTool.Mode.SELECT or game.shift.is_pointing():
 		return
 	var airport: Airport = game.airport
 	var fault: Dictionary = airport.fault_at(tool.meant_cell())

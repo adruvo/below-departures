@@ -339,8 +339,8 @@ captain on the line. Those that can come anywhere stand in `content/incidents.js
 | --- | --- |
 | `when` | `day` (from this one on), `card` (this card of the calendar is on the table or was), `after` (contracts that were on target once), `pleased` (contracts whose wish was fulfilled once), `seen` (incidents that have happened), `flags`, `unless` (flags). All of it has to hold. It comes once in a career, at most two a day, and only where the scenario has `stories`. Without `when` it takes its turn, see `troubles` of the airport |
 | `effects` | on the board the night before |
-| `again` | with `when`: on every day on which it holds. That is what a person on shift is |
-| `asks` | `rings` with `at` and `seconds`: when and for how long; nobody knows of a call before. Without `rings` it is a page, asked at night until the airport opens. One to three `choices` with an `id` and `effects`, and `silence`, the effects when nobody answers |
+| `again` | with `when`: on every day on which it holds |
+| `asks` | `rings` with `at` and `seconds`: when and for how long; nobody knows of a call before. Without `rings` it is a page, asked at night until the airport opens. One to three `choices` with an `id` and `effects`, and `silence`, the effects when nobody answers. `all_day` is somebody on shift, see below. `about` (`belt`, `gate`, `hall`) says what the player points at, or whom a call means |
 
 `Command::Decide { incident, choice, flight, hall, cell }` is an order like any other: checked, in the log, played again by a judge. The
 last three are optional: whom the player points at. That is for every effect of the answer that names nobody itself.
@@ -348,6 +348,18 @@ last three are optional: whom the player points at. That is for every effect of 
 The interface shows whoever waits on one card beside the clock (`CallNow`, `CallBook`, `CallCard`), a page at night on the same one. Its
 sentences are `CALL_ID` for what is said and `CALL_ID_CHOICE` for each answer; a price is written behind it by itself. `F` and its button on a pad go
 to the first answer. A call ends a run at high speed, and `ThinkPause` can stop the clock until it is answered.
+
+**A call waits until the hall is quiet**: at its hour no belt may be jammed, nobody else may ring and no gate may close before it is over.
+Else it tries again every five seconds, up to a minute before the end of the day, and then on another day. With `about` it means the
+first plane to leave for which every answer still does something, with `belt` the one behind its desks; `{flight}` and `{hall}` in its sentences are filled with it. The
+telephone hangs in the hall (`PhoneView`), rings (`telephone` in `content/sounds.json`) and has a sign that is seen from everywhere.
+
+**People on shift.** `content/incidents.json` says what each of them does, an airport's `shift` has the `seats` and the `people` with a
+`since`, which is a `when`. `Command::Shift { people }` chooses them at night; while nobody was chosen the first ones come.
+Each can be called once a day with `Command::Decide` and the place that `World::pointed(id, cell)` gives for a field. In the interface
+that is `ShiftBook`, `ShiftPage` and `ShiftDesk`: the page calls, the next press in the hall sends them, the note at the pointer says
+before what would come of it, and the clock stands still until then. Their sentences are `PERSON_ID` with `_SAYS`, `_JOB`, `_POINT`
+and `_DOES`. The example `decisions` of the prover says how often each person and each answer is the best.
 
 **Stories** go on over several airports. `content/stories.json` has the steps of each by name. A step is an incident with the
 `airport` where it happens; its `id` is that of the story and its own, `quiet_passenger` and `postcard` make `quiet_passenger_postcard`.
@@ -371,6 +383,10 @@ changes nothing.
 | `close_desks` | `seconds`, `hall` | nobody checks in, then everybody who waited |
 | `crowd` | `bags`, `share`, `flight` | so many more bags at once; `share` 4 is a quarter of a big plane when that is more |
 | `bring` | `flight`, `bag` | the last bag of the flight has a ribbon and a look of its own (`RibbonView`). Where it ends is remembered as the id of the incident with `_home`, `_kept` (lost and found) or `_missed`, and the report says `RIBBON_ID_END`. A diverter can ask for it (`Condition::Marked`) |
+| `fewer`, `sooner` | `bags` or `seconds`, `flight` | of those who have not checked in yet so many stay away, or all come sooner |
+| `carry` | `bags`, `seconds`, `cell` | takes bags of one flight off a belt and brings them to its gate |
+| `rush` | `seconds`, `cell` | a belt runs twice as fast, and a dead motor on it lives again |
+| `sit` | `seconds`, `cell` | nothing passes there |
 | `money`, `stamps` | `amount` (less than nothing is a price), `count` | the till, the stamps |
 | `flag` | `flag` | the airport remembers it, and a `when` can ask for it |
 

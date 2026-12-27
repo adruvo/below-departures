@@ -32,18 +32,19 @@ static func is_now(airport: Airport, effect: Dictionary) -> bool:
 	return airport.is_day() and tick >= Fields.number(effect, "from") and not is_past
 
 
-## Everything that is not over yet.
+## Everything that is not over yet. What the player asks the people on shift for is no trouble.
 static func to_warn_of(airport: Airport) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	for incident: Dictionary in airport.sim.incidents():
-		if not Fields.flag(incident, "is_over"):
+		if not (Fields.flag(incident, "is_over") or Fields.flag(incident, "is_person")):
 			found.append(incident)
 	return found
 
 
-## Names of all that happens today and that anybody knows of.
+## Names of all that happens today and that anybody knows of, without the people on shift.
 static func names(airport: Airport) -> PackedStringArray:
 	var found: PackedStringArray = []
 	for incident: Dictionary in airport.sim.incidents():
-		found.append(str(incident["id"]))
+		if not Fields.flag(incident, "is_person"):
+			found.append(str(incident["id"]))
 	return found

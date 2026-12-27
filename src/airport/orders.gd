@@ -134,6 +134,20 @@ func decide(incident: String, choice: String) -> StringName:
 	return _give({"do": "decide", "incident": incident, "choice": choice})
 
 
+## Who stands in the hall tomorrow.
+func choose_shift(people: PackedStringArray) -> StringName:
+	return _give({"do": "shift", "people": people})
+
+
+## Calls somebody on shift to a place that `pointed` of the simulation has named.
+func send(person: String, pointed: Dictionary) -> StringName:
+	var command: Dictionary = {"do": "decide", "incident": person, "choice": "go"}
+	for whom: String in ["flight", "hall", "cell"]:
+		if pointed.get(whom) != null:
+			command[whom] = pointed[whom]
+	return _give(command)
+
+
 func undo() -> StringName:
 	return _give({"do": "undo"})
 

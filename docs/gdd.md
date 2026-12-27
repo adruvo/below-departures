@@ -174,6 +174,27 @@ Fair means: known the night before, never so late that a bag cannot make it (a s
 would leave less than 25 seconds is not drawn), and with an answer that costs no stamp. The solver bot
 wins every contract with trouble switched on and only ever replaces the smoking belt during the day.
 
+### Hands by day
+
+The day has decisions of its own, few and never in the middle of a jam. All of them are orders with an hour, so a day can be judged and
+played again.
+
+**People on shift**, from Alpine Halt on. Two stand in the hall, chosen the night before. Each does one thing once a day, when the
+player calls and points: no wages, no levels, no moods. The note at the pointer says what will come of it, the clock waits, and
+somebody walks there. A good hand saves a few bags, never a machine that is too small.
+
+| Who | Once a day | Comes with |
+| --- | --- | --- |
+| Gustav Rehn, mechanic | a belt runs twice as fast for 40 s, a dead motor lives again | Alpine Halt, "Smoke below" |
+| Bo Larkin, runner | up to 10 bags of one flight from a belt to its gate in 15 s | Alpine Halt, forty dogs |
+| Ines Vidal, gate desk | one gate stays open 20 s longer, the next plane there comes 20 s later | Alpine Halt, "Cheese or rescue" |
+| Harold, goose | nothing passes one belt for 20 s | Alpine Halt, when he has a job there |
+| Mrs Pell, check-in | the desks of one hall close for 25 s | Costa Mirage, day 5 |
+
+**The telephone**, from Costa Mirage on. At most one call a day so far, never when a belt is jammed or a gate is about to close. It hangs in
+the hall, is seen and heard, and rings for 15 seconds. Each answer says its price before it is chosen. Not picking up is always
+allowed and changes nothing.
+
 ## Airports
 
 | # | Place | New idea |

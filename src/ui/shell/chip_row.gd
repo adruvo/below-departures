@@ -22,11 +22,14 @@ const CHIPS: Dictionary[String, Array] = {
 	"floors": ["TOOL_FLOORS", &"show_floor"],
 	"works": ["TOOL_WORKS", &"show_works"],
 	"shelf": ["TOOL_SHELF", &"show_shelf"],
+	"shift": ["TOOL_SHIFT", &"show_shift"],
 	"show_me": ["TOOL_ADVICE", &"show_advice"],
 }
 
 var _port: Port
 var _chips: Dictionary[String, Button] = {}
+## So many people on shift can still be called today.
+var _badge: Badge
 
 
 func set_up(port: Port) -> void:
@@ -46,6 +49,9 @@ func set_up(port: Port) -> void:
 	_add("works", port.open.bind(&"works"))
 	if port.read.shelf.is_there():
 		_add("shelf", port.open.bind(&"shelf"))
+	_add("shift", port.open.bind(&"shift"))
+	_badge = Badge.new()
+	_chips["shift"].add_child(_badge)
 	_add("show_me", port.open.bind(&"advice"))
 	port.hand.changed.connect(_show_state)
 	stage.changed.connect(_show_state)
@@ -106,6 +112,8 @@ func _show_state() -> void:
 func _on_changed(what: StringName) -> void:
 	if what == AirportReader.TILL:
 		_chips["works"].visible = _port.read.till.has_works
+		_chips["shift"].visible = _port.read.shift.is_there()
+		_badge.count = _port.read.shift.waiting()
 		# Everything is read for it, and by day the money changes with every bag.
 		if not _port.read.clock.is_day:
 			_chips["show_me"].visible = _port.read.reports.has_advice()

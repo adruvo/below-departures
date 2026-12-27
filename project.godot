@@ -197,6 +197,10 @@ show_shelf={
 "deadzone": 0.4,
 "events": [Object(InputEventKey,"physical_keycode":79)]
 }
+show_shift={
+"deadzone": 0.4,
+"events": [Object(InputEventKey,"physical_keycode":80)]
+}
 show_advice={
 "deadzone": 0.4,
 "events": [Object(InputEventKey,"physical_keycode":78)]

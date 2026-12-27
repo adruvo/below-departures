@@ -37,6 +37,7 @@ const TOOLS: PackedStringArray = [
 	"contract",
 	"works",
 	"shelf",
+	"shift",
 	"show_me",
 ]
 
@@ -220,6 +221,8 @@ func _tools() -> PackedStringArray:
 				is_there = _port.read.till.has_works
 			"shelf":
 				is_there = _port.read.shelf.is_there()
+			"shift":
+				is_there = _port.read.shift.is_there()
 			"show_me":
 				is_there = _port.read.reports.has_advice()
 		if is_there:

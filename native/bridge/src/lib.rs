@@ -14,6 +14,7 @@ mod model_room;
 mod planning;
 mod scribe;
 mod sharing;
+mod shift;
 
 use std::sync::Arc;
 

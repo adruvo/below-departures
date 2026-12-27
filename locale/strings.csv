@@ -426,8 +426,10 @@ CAPTION_SPECIAL_BAG,Light bells: handle with care ({bag}),Ľahké zvonce: zaobch
 CAPTION_DAY_STARTS,Four strokes going up: the airport opens,Štyri údery nahor: letisko otvára
 CAPTION_DAY_ENDS,Four strokes going down: the airport closes,Štyri údery nadol: letisko zatvára
 CAPTION_TAKEOFF,Engines: {flight} takes off,Motory: {flight} vzlieta
+CAPTION_TELEPHONE,The telephone rings,Zvoní telefón
 CAPTION_LANDING,Engines: {flight} has landed,Motory: {flight} pristál
 CAPTION_GOAL,The whole band plays: goal reached,Hrá celá kapela: cieľ je dosiahnutý
+CAPTION_GOOSE,A goose has said something,Hus niečo povedala
 CAPTION_ATTENTION,Announcement: {line},Hlásenie: {line}
 ANNOUNCE_PUDDLETON_LAST_CALL,Last call for {city}. The door closes when the kettle boils.,"Posledná výzva: {city}. Dvere zatvárame, keď zovrie kanvica."
 ANNOUNCE_PUDDLETON_GATE_CHANGE,{flight} now leaves from gate {gate}. It is the other one.,{flight} dnes odletí z východu {gate}. Teda z toho druhého.
@@ -1277,6 +1279,11 @@ PERSON_PUDDLE_HOPPER,Maud Finch,Maud Finch
 PERSON_PUDDLE_HOPPER_SAYS,"Two gates, one of me. Be gentle.","Dva východy, ja jedna. Buďte jemní."
 PERSON_GREY_GOOSE,Edmund Gander,Edmund Gander
 PERSON_GREY_GOOSE_SAYS,The geese fly free. It is a matter of principle.,Husi lietajú zadarmo. Je to vec zásady.
+PERSON_GUSTAV_REHN,"Gustav Rehn, mechanic","Gustav Rehn, mechanik"
+PERSON_GUSTAV_REHN_SAYS,It will do that once. Do not get used to it.,Urobí to raz. Nezvykaj si.
+PERSON_GUSTAV_REHN_JOB,"One belt runs twice as fast for 40 s. If its motor is dead, it lives again.","Jeden pás ide 40 s dvakrát rýchlejšie. Ak má mŕtvy motor, znova ožije."
+PERSON_GUSTAV_REHN_POINT,Gustav: point at a belt.,Gustav: ukáž na pás.
+PERSON_GUSTAV_REHN_DOES,Gustav makes this belt run twice as fast for 40 s.,Gustav tento pás na 40 s dvakrát zrýchli.
 PERSON_ROYAL_TEACUP,Lady Philippa Wren,Lady Philippa Wren
 PERSON_ROYAL_TEACUP_SAYS,It rattled once. In 1987.,Raz to zahrkotalo. V roku 1987.
 PERSON_PARCEL_PIGEON,Walter Coombe,Walter Coombe
@@ -1289,14 +1296,34 @@ PERSON_SNOWSHOE_AIR,Britt Halvorsen,Britt Halvorsen
 PERSON_SNOWSHOE_AIR_SAYS,Snow is just slow water.,Sneh je len pomalá voda.
 PERSON_HUSKY_HOP,Jonas Rask,Jonas Rask
 PERSON_HUSKY_HOP_SAYS,They have discussed it.,Prebrali to medzi sebou.
+PERSON_HAROLD,"Harold, goose","Harold, hus"
+PERSON_HAROLD_SAYS,...,...
+PERSON_HAROLD_JOB,Sits on one belt for 20 s. Nothing passes.,Sadne si na 20 s na jeden pás. Nič neprejde.
+PERSON_HAROLD_POINT,Harold: point at a belt.,Harold: ukáž na pás.
+PERSON_HAROLD_DOES,Harold sits down here for 20 s. Everything behind him waits.,Harold si sem na 20 s sadne. Všetko za ním počká.
 PERSON_CHALET_CARGO,Margrit Zumstein,Margrit Zumstein
 PERSON_CHALET_CARGO_SAYS,It is not the smell. It is the cheese.,To nie je zápach. To je syr.
 PERSON_BRUNO,Bruno's Circus,Brunov cirkus
 PERSON_BRUNO_SAYS,"Eleven clowns, one suitcase. You will see.","Jedenásť klaunov, jeden kufor. Uvidíte."
+PERSON_BO_LARKIN,"Bo Larkin, runner","Bo Larkin, behá s kuframi"
+PERSON_BO_LARKIN_SAYS,Ten. Eleven is a different job.,Desať. Jedenásť je iné povolanie.
+PERSON_BO_LARKIN_JOB,Carries up to 10 bags of one flight from a belt to its gate. Takes 15 s.,Odnesie najviac 10 kufrov jedného letu z pásu k jeho bráne. Trvá to 15 s.
+PERSON_BO_LARKIN_POINT,Bo: point at a belt with bags on it.,"Bo: ukáž na pás, na ktorom sú kufre."
+PERSON_BO_LARKIN_DOES,Bo carries {bags} bags of {flight} to the gate. At the gate in 15 s.,Bo odnesie k bráne kufre letu {flight}: {bags}. Pri bráne bude o 15 s.
 PERSON_FONDUE_CLUB,The Fondue Club,Klub fondue
 PERSON_FONDUE_CLUB_SAYS,Our table is twelve metres long. It stands in your hall until we fly.,"Náš stôl má dvanásť metrov. Kým neodletíme, stojí v tvojej hale."
 PERSON_MOUNTAIN_RESCUE,Mountain Rescue,Horská služba
 PERSON_MOUNTAIN_RESCUE_SAYS,Never everything on one rope. Never everything on one belt.,Nikdy všetko na jednom lane. Nikdy všetko na jednom páse.
+PERSON_MRS_PELL,"Mrs Pell, check-in","Pani Pellová, odbavenie"
+PERSON_MRS_PELL_SAYS,"One moment, dear. The system.","Momentík, zlatko. Systém."
+PERSON_MRS_PELL_JOB,"Closes the desks of one hall for 25 s. The bags come afterwards, evenly.","Zavrie na 25 s pulty jednej haly. Kufre prídu potom, rovnomerne."
+PERSON_MRS_PELL_POINT,Mrs Pell: point at the opening of a hall.,Pani Pellová: ukáž na otvor haly.
+PERSON_MRS_PELL_DOES,Mrs Pell closes the desks of {hall} for 25 s.,"Pani Pellová zavrie na 25 s pulty, {hall}."
+PERSON_INES_VIDAL,"Ines Vidal, gate desk","Ines Vidal, pult pri bráne"
+PERSON_INES_VIDAL_SAYS,I can look for my pen for exactly twenty seconds.,Svoje pero viem hľadať presne dvadsať sekúnd.
+PERSON_INES_VIDAL_JOB,Keeps one gate open 20 s longer. The next plane there comes 20 s later.,Podrží jednu bránu otvorenú o 20 s dlhšie. Ďalšie lietadlo tam príde o 20 s neskôr.
+PERSON_INES_VIDAL_POINT,Ines: point at a gate.,Ines: ukáž na bránu.
+PERSON_INES_VIDAL_DOES,Ines keeps the gate of {flight} open 20 s longer.,Ines podrží bránu letu {flight} otvorenú o 20 s dlhšie.
 SETTINGS_PART_KEYS,One key for each part,Každý diel má vlastný kláves
 ACTION_SHOW_TROUBLE,Go to the worst trouble,Ísť k najhoršiemu problému
 ACTION_SHOW_BLUEPRINTS,Blueprints,Plány
@@ -1416,6 +1443,9 @@ SETTINGS_SAMPLE,Looks like this,Vyzerá to takto
 SETTINGS_RULE_PAUSE,Stop the clock for rules and calls,Zastaviť čas pri pravidlách a hovoroch
 CALL_TITLE,Somebody is waiting for an answer,Niekto čaká na odpoveď
 CALL_PRICE,{answer} ({money}),{answer} ({money})
+CALL_PHONE_TEST,"""Is this the baggage hall? We are testing the loudspeakers. May we call the people for {flight}?""",„Je to hala s batožinou? Skúšame rozhlas. Môžeme zavolať ľudí na let {flight}?“
+CALL_PHONE_TEST_YES,Yes: all their bags come 2 minutes sooner.,Áno: všetky ich kufre prídu o 2 minúty skôr.
+CALL_PHONE_TEST_NO,No. Nothing happens.,Nie. Nič sa nestane.
 MENU_NOW,Now,Teraz
 MENU_LEAVES,Leaves,Odlet
 MENU_TO,To,Kam
@@ -1599,6 +1629,7 @@ BOARD_UNBEATEN_PRICE,Nobody has built it cheaper,Lacnejšie to nemá nikto
 BOARD_UNBEATEN_ROOM,Nobody has used fewer fields,Menej polí nemá nikto
 BOARD_UNBEATEN_TIME,Nobody has been faster,Rýchlejšie to nemá nikto
 TOOL_SHELF,Lost and found,Straty a nálezy
+TOOL_SHIFT,People on shift,Ľudia na zmene
 TOOL_ADVICE,The advice once more,Rada ešte raz
 ACTION_SHOW_SHELF,Lost and found,Straty a nálezy
 ACTION_SHOW_ADVICE,The advice once more,Rada ešte raz
@@ -1606,6 +1637,15 @@ SHELF_TITLE,Lost and found,Straty a nálezy
 SHELF_TEXT,"What nobody has asked for yet, and what somebody has heard of.",Čo si ešte nikto nevypýtal a o čom už niekto počul.
 SHELF_CLOSE,Back downstairs,Späť dole
 SHELF_GIVE_BACK,Give it back,Vrátiť majiteľovi
+SHIFT_TITLE,People on shift,Ľudia na zmene
+SHIFT_TEXT_NIGHT,"Choose who comes tomorrow. Each of them does one thing, once a day, when you call.","Vyber, kto zajtra príde. Každý urobí jednu vec, raz za deň, keď zavoláš."
+SHIFT_TEXT_DAY,"Each of them does one thing, once a day. Call, then point. The clock waits.","Každý urobí jednu vec, raz za deň. Zavolaj a ukáž kam. Hodiny počkajú."
+SHIFT_TAKE,Take on shift,Vziať na zmenu
+SHIFT_COUNT,{count} of {seats} places taken,Obsadené miesta: {count} z {seats}
+SHIFT_COMES,Comes tomorrow,Zajtra príde
+SHIFT_CALL,Call,Zavolať
+SHIFT_CLOSE,Back to the hall,Späť do haly
+SHIFT_WAS_CALLED,Done for today,Na dnes hotovo
 RULE_MARKED,the one with the ribbon,kus so stužkou
 EVENING_RUMOUR,"Tobias, lost and found","Tobias, straty a nálezy"
 REPORT_FOUND,New on the shelf: {thing},Nové na polici: {thing}
@@ -1682,8 +1722,28 @@ CALL_CLASS_CARD,"A card from Miss Okoro's class with twenty-eight signatures: ""
 CALL_CLASS_CARD_HANG,Hang it up,Zavesiť
 CALL_CLASS_CARD_BLIND,"A card from Miss Okoro's class with twenty-eight signatures: ""We looked through the window for an hour. It is a very good floor.""","Pohľadnica od triedy slečny Okoro, dvadsaťosem podpisov: „Hodinu sme sa pozerali cez okno. Je to veľmi dobrá podlaha.“"
 CALL_CLASS_CARD_BLIND_HANG,Hang it up,Zavesiť
+CALL_CAPTAIN,"""This is the captain of {flight}. Twelve of my passengers are still in the pool.""",„Tu kapitán letu {flight}. Dvanásť mojich cestujúcich je ešte v bazéne.“
+CALL_CAPTAIN_LEAVE,Leave without them: up to 12 bags fewer.,Odletieť bez nich: najviac o 12 kufrov menej.
+CALL_CAPTAIN_WAIT,"Wait: gate open 20 s longer, next plane there 20 s later. The parking costs.","Počkať: brána otvorená o 20 s dlhšie, ďalšie lietadlo o 20 s neskôr. Státie niečo stojí."
 CALL_HAROLD_WORKS,"Harold has come along from Puddleton. He sits on the counter, and people are polite to him. What is his job?",Harold prišiel z Puddletonu s tebou. Sedí na pulte a ľudia sú k nemu slušní. Čo bude robiť?
 CALL_HAROLD_WORKS_STAMPS,He guards the stamps: one more,Stráži pečiatky: o jednu viac
 CALL_HAROLD_WORKS_TILL,He guards the till,Stráži pokladňu
 CALL_GREY_KEPT,"Ms Grey's report has arrived. One line: ""Floor inspected. It is a floor."" On the back, by hand: ""Good work.""",Prišla správa pani Greyovej. Jeden riadok: „Podlaha skontrolovaná. Je to podlaha.“ Zozadu rukou: „Dobrá práca.“
 CALL_GREY_KEPT_SIGN,File it,Založiť
+CALL_GUSTAV_JOINS,Gustav Rehn has repaired belts longer than there have been belts here. From tomorrow he works for you.,"Gustav Rehn opravuje pásy dlhšie, než tu nejaké sú. Od zajtra robí u teba."
+CALL_GUSTAV_JOINS_WELCOME,"Welcome, Gustav","Vitaj, Gustav"
+CALL_BO_JOINS,"Bo Larkin runs. Nobody asked Bo to, so far. From tomorrow it is a job.",Bo Larkin behá. Zatiaľ o to nikto nežiadal. Od zajtra je to práca.
+CALL_BO_JOINS_WELCOME,"Welcome, Bo","Vitaj, Bo"
+CALL_BEST_MAN,"""I am the best man. The rings are in a suitcase for {flight}. I do not know which one.""",„Som svedok. Prstene sú v kufri na let {flight}. Neviem v ktorom.“
+CALL_BEST_MAN_SEARCH,"Let him search: the belt of {hall} stands still for 45 s, he pays.","Nech hľadá: pás, {hall}, 45 s stojí, on platí."
+CALL_BEST_MAN_NEW,Send him two new rings. The bride sends you a stamp.,Poslať mu dva nové prstene. Nevesta pošle pečiatku.
+CALL_INES_JOINS,Ines Vidal closes gates on time. She can also close them a little later. From tomorrow she does it for you.,Ines Vidal zatvára brány načas. Vie to aj o niečo neskôr. Od zajtra to robí pre teba.
+CALL_INES_JOINS_WELCOME,"Welcome, Ines","Vitaj, Ines"
+CALL_ICE_CART,"""I sell ice cream. May I stand next to the queue for {flight}? People will stay longer, and buy more to take home.""",„Predávam zmrzlinu. Môžem stáť pri rade na let {flight}? Ľudia sa zdržia a nakúpia si domov.“
+CALL_ICE_CART_NO,No ice today.,Dnes bez zmrzliny.
+CALL_ICE_CART_YES,"Yes, for the rent: 40 more bags at once.","Áno, za nájom: o 40 kufrov viac naraz."
+CALL_MRS_PELL_JOINS,"Mrs Pell has worked at check-in since the first suitcase. When it is too much downstairs, tell her. She will blame the system.","Pani Pellová sedí na odbavení od prvého kufra. Keď je toho dole priveľa, povedz jej. Zvalí to na systém."
+CALL_MRS_PELL_JOINS_WELCOME,"Welcome, Mrs Pell","Vitajte, pani Pellová"
+CALL_EARLY_SHIP,"""The ship is early. The people for {flight} are on the quay. When do you want them?""",„Loď je tu skôr. Ľudia na let {flight} stoja na nábreží. Kedy ich chcete?“
+CALL_EARLY_SHIP_NOW,Now: all their bags come 4 minutes sooner.,Hneď: všetky ich kufre prídu o 4 minúty skôr.
+CALL_EARLY_SHIP_LATER,"They wait: desks of {hall} closed for 60 s, then all at once.","Počkajú: pulty na 60 s zavreté ({hall}), potom všetci naraz."

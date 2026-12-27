@@ -3,7 +3,7 @@ extends RefCounted
 ## Who waits for an answer right now. There is only one at a time: the next one has to wait.
 ##
 ## The words are CALL_ID for what is said and CALL_ID_ANSWER for each answer. A step of a story has
-## the name of the story and its own in its ID.
+## the name of the story and its own in its ID. {flight} and {hall} are those that a call is about.
 
 ## By the first of these parts that stands in the hall.
 const REMARKS: Dictionary[String, String] = {
@@ -20,6 +20,10 @@ const FACES: Dictionary[String, String] = {
 	"class": "miss_okoro",
 	"harold": "harold",
 	"grey": "ms_grey",
+	"gustav": "gustav_rehn",
+	"bo": "bo_larkin",
+	"ines": "ines_vidal",
+	"mrs": "mrs_pell",
 }
 
 ## Null while nobody asks anything.
@@ -63,7 +67,8 @@ func _call(incident: Dictionary) -> CallNow:
 	var call: CallNow = CallNow.new()
 	call.id = str(incident["id"])
 	var key: String = "CALL_" + call.id.to_upper()
-	call.words = _tr(key).format({"remark": _tr(_remark())})
+	var about: Dictionary = _about(incident)
+	call.words = _tr(key).format(about)
 	var story: String = call.id.get_slice("_", 0)
 	call.face = PeopleText.face(FACES[story]) if FACES.has(story) else null
 	if incident.has("until"):
@@ -72,12 +77,23 @@ func _call(incident: Dictionary) -> CallNow:
 	for choice: Dictionary in Fields.list(incident, "choices"):
 		var answer: AnswerNow = AnswerNow.new()
 		answer.id = str(choice["id"])
-		answer.words = _tr("%s_%s" % [key, answer.id.to_upper()])
+		answer.words = _tr("%s_%s" % [key, answer.id.to_upper()]).format(about)
 		for effect: Dictionary in Fields.list(choice, "effects"):
 			if effect["do"] == "money":
 				answer.price -= Fields.whole(effect, "amount")
 		call.answers.append(answer)
 	return call
+
+
+## What the words of a call may name.
+func _about(incident: Dictionary) -> Dictionary:
+	var about: Dictionary = {"remark": _tr(_remark())}
+	var whom: Dictionary = Fields.group(incident, "on")
+	if whom.has("flight"):
+		about["flight"] = str(_airport.flight_defs[Fields.whole(whom, "flight")]["code"])
+	if whom.has("hall"):
+		about["hall"] = Halls.title(_airport, Fields.whole(whom, "hall"))
+	return about
 
 
 ## Somebody who knows cellars says something true about this one.

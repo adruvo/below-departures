@@ -23,6 +23,10 @@ const BREAK: float = 18.0
 const PARTY: int = 4
 ## So soon after the last flight they sit down where it is light.
 const UNWIND: float = 6.0
+## So long somebody works on a belt that is to run faster, and stands at one to load up.
+const RUSH: float = 6.0
+const LOAD_UP: float = 1.5
+const SIDES: Array[Vector2i] = [Vector2i.DOWN, Vector2i.UP, Vector2i.LEFT, Vector2i.RIGHT]
 const COFFEE: String = "people/coffee"
 const BOX: String = "people/box"
 const BROOM: String = "people/broom"
@@ -30,6 +34,8 @@ const SPANNER: String = "people/spanner"
 
 var workers: Array[Figure] = []
 var figures: Figures
+## One of them is a goose.
+var goose: GooseView = GooseView.new()
 
 var _airport: Airport
 var _decor: DecorView
@@ -55,6 +61,8 @@ func set_up(stage: ViewStage) -> void:
 	_grid.update()
 	figures = Figures.inside(AABB(Vector3.ZERO, Vector3(airport.size.x, 1.5, airport.size.y)))
 	add_child(figures)
+	add_child(goose)
+	goose.set_up(stage)
 	rebuild()
 	var count: int = mini(ceili(_open.size() / FIELDS_PER_WORKER), MOST)
 	for look: int in LOOKS:
@@ -95,13 +103,19 @@ func refresh_land() -> void:
 	rebuild()
 
 
-## A motor fails: somebody goes there.
+## A motor fails, or somebody on shift was called: one of them goes there.
 func handle(event: Dictionary) -> void:
+	goose.handle(event)
 	if event["type"] == "day_ended":
 		_quiet = QUIET - UNWIND
 	if event["type"] != "incident" or event["stage"] != "begins":
 		return
 	var effect: Dictionary = event["effect"]
+	if effect["do"] == "carry":
+		_carry(Fields.cell(event), Fields.whole(effect, "flight"))
+		return
+	if effect["do"] == "rush":
+		_call_to(Fields.cell(event), RUSH)
 	if effect["do"] != "stop_belt":
 		return
 	var ticks: float = Fields.number(effect, "until") - Fields.number(effect, "at")
@@ -109,6 +123,7 @@ func handle(event: Dictionary) -> void:
 
 
 func move(moment: ViewMoment) -> void:
+	goose.move(moment)
 	if moment.seconds > 0.0:
 		figures.pass_time(moment.seconds)
 		_book.pass_to(figures.clock)
@@ -199,8 +214,8 @@ func _is_shut_between(worker: Figure) -> bool:
 	return false
 
 
-## The nearest one goes to a broken belt and works there until it runs again.
-func _call_to(cell: Vector2i, seconds: float) -> void:
+## The nearest one goes to a belt and works there, then does what `then` says.
+func _call_to(cell: Vector2i, seconds: float, then: Callable = _send) -> void:
 	if workers.is_empty() or Floors.of(cell) > 0:
 		return
 	var spot: Vector2 = _middle(cell)
@@ -209,19 +224,39 @@ func _call_to(cell: Vector2i, seconds: float) -> void:
 		return here.distance_squared_to(spot) < other.at(figures.clock).distance_squared_to(spot)
 	var near: Array[Figure] = workers.duplicate()
 	near.sort_custom(by_distance)
-	for side: Vector2i in [Vector2i.DOWN, Vector2i.UP, Vector2i.LEFT, Vector2i.RIGHT]:
+	for side: Vector2i in SIDES:
 		var post: Vector2i = cell + side
 		if not _is_free(post):
 			continue
 		var looks: float = -Vector2(-side).angle()
 		for worker: Figure in near:
-			if _go(worker, post, "", _work.bind(worker, looks, Figure.Pose.MEND, SPANNER, seconds)):
+			var work: Callable = _work.bind(worker, looks, Figure.Pose.MEND, SPANNER, seconds, then)
+			if _go(worker, post, "", work):
 				return
+
+
+## The nearest one takes bags off a belt and brings them to a gate.
+func _carry(cell: Vector2i, flight: int) -> void:
+	for state: Dictionary in _airport.flights():
+		if Fields.whole(state, "id") == flight:
+			_call_to(cell, LOAD_UP, _bring.bind(_airport.chute_cell(Fields.whole(state, "stand"))))
+
+
+func _bring(worker: Figure, gate: Vector2i) -> void:
+	for side: Vector2i in SIDES:
+		if _is_free(gate + side) and _go(worker, gate + side, BOX, _rest.bind(worker)):
+			return
+	_send(worker)
 
 
 ## Stands there and does something. Then it goes on.
 func _work(
-	worker: Figure, looks: float, does: Figure.Pose, tool_for_it: String, seconds: float
+	worker: Figure,
+	looks: float,
+	does: Figure.Pose,
+	tool_for_it: String,
+	seconds: float,
+	then: Callable = _send
 ) -> void:
 	worker.way.clear()
 	_ways.erase(worker)
@@ -230,7 +265,7 @@ func _work(
 		worker.held = figures.take(tool_for_it)
 	worker.settle(looks, does, figures.clock)
 	figures.show_figure(worker)
-	figures.call_later(worker, seconds, _send.bind(worker))
+	figures.call_later(worker, seconds, then.bind(worker))
 
 
 func _rest(worker: Figure) -> void:

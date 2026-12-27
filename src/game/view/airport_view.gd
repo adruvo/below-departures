@@ -40,6 +40,7 @@ var halls: HallPlateView = HallPlateView.new()
 var works: WorksView = WorksView.new()
 var signs: SpeakingSigns = SpeakingSigns.new()
 var flight_marks: FlightMarks = FlightMarks.new()
+var phone: PhoneView = PhoneView.new()
 var joy: CelebrationView = CelebrationView.new()
 var keepers: KeeperView = KeeperView.new()
 ## What the start and the end of a day leave to the next pictures.
@@ -63,6 +64,7 @@ var _layers: Array[ViewLayer] = [
 	RampView.new(),
 	CrowdView.new(),
 	CrewView.new(),
+	phone,
 	WeatherView.new(),
 	CourtView.new(),
 	FindsView.new(),
@@ -272,15 +274,13 @@ func show_floor(wanted: int) -> void:
 
 
 func _fade_floors(delta: float) -> void:
-	if _floor_share != float(floor):
-		_floor_share = move_toward(_floor_share, float(floor), delta * FLOOR_SPEED)
-		RenderingServer.global_shader_parameter_set(&"shown_floor", _floor_share)
+	_floor_share = move_toward(_floor_share, float(floor), delta * FLOOR_SPEED)
+	RenderingServer.global_shader_parameter_set(&"shown_floor", _floor_share)
 
 
 ## The further away, the coarser models may get without anybody seeing it.
 func _set_detail(distance: float) -> void:
-	var far: float = clampf(inverse_lerp(NEAR_DETAIL, FAR_DETAIL, distance), 0.0, 1.0)
-	get_viewport().mesh_lod_threshold = lerpf(1.0, 4.0, far)
+	get_viewport().mesh_lod_threshold = clampf(remap(distance, NEAR_DETAIL, FAR_DETAIL, 1, 4), 1, 4)
 
 
 ## The start of every visit: the machine with its gates and check-in halls, filling the screen.

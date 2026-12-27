@@ -3,7 +3,7 @@
 use godot::prelude::*;
 use sim::flight::Phase;
 use sim::grid::Cell;
-use sim::incident::{Choice, Effect, Incident};
+use sim::incident::{Choice, Effect, Incident, Target};
 
 use crate::SimWorld;
 use crate::convert::{to_dictionary, to_variant};
@@ -41,6 +41,11 @@ struct IncidentView<'a> {
     #[serde(skip_serializing_if = "Option::is_none")]
     place: Option<Cell>,
     is_over: bool,
+    /// Somebody on shift, who says nothing before the player calls.
+    is_person: bool,
+    /// Whom a call is about.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    on: Option<Target>,
     /// What can be answered right now, and until which tick.
     #[serde(skip_serializing_if = "Option::is_none")]
     choices: Option<&'a [Choice]>,
@@ -64,13 +69,19 @@ impl SimWorld {
         let world = self.world();
         let effects = world.effects.iter().filter(|active| active.by == incident.id);
         let effects: Vec<&Effect> = effects.map(|active| &active.effect).collect();
-        let asks = world.question(&incident.id);
+        let is_person =
+            |def: &sim::incident::IncidentDef| def.asks.as_ref().is_some_and(|asks| asks.all_day);
+        let def = world.content.incident(&incident.id);
+        let is_person = def.is_some_and(is_person);
+        let asks = world.question(&incident.id).filter(|_| !is_person);
         IncidentView {
             id: &incident.id,
-            story: world.content.incident(&incident.id).and_then(|def| def.story.as_deref()),
+            story: def.and_then(|def| def.story.as_deref()),
             place: effects.iter().find_map(|effect| world.place_of(effect)),
             effects,
             is_over: world.is_incident_over(&incident.id),
+            is_person,
+            on: incident.on,
             choices: asks.map(|asks| &asks.choices[..]),
             until: incident.rings.map(|(_, until)| until).filter(|_| asks.is_some()),
             answer: incident.answer.as_deref(),
@@ -180,7 +191,8 @@ impl SimWorld {
 
     /// What happens today, as far as anybody knows of it: `id`, `story`, `effects` with ticks of the day
     /// (`sim::incident::Effect`), `place` where there is one, `is_over`. While somebody waits for an
-    /// answer `choices` and `until` (not for a page at night), afterwards `answer`.
+    /// answer `choices` and `until` (not for a page at night), afterwards `answer`. `is_person` for somebody on
+    /// shift, `on` for the flight and the hall that a call is about.
     #[func]
     fn incidents(&self) -> Array<Variant> {
         let world = self.world();

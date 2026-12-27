@@ -5,6 +5,7 @@ const IN_WHEEL: Dictionary[StringName, String] = {
 	&"redo": "redo",
 	&"show_blueprints": "blueprint",
 	&"show_shelf": "shelf",
+	&"show_shift": "shift",
 	&"show_advice": "show_me",
 }
 ## With a pad the button that builds opens the label of the part below it.

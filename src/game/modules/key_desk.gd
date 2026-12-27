@@ -21,6 +21,7 @@ func join(new_game: Game) -> void:
 		&"show_blueprints": game.ui().blueprints.toggle,
 		&"show_works": game.pages.open_works,
 		&"show_shelf": game.pages.open_shelf,
+		&"show_shift": game.shift.open,
 		&"show_advice": game.guide.show_place,
 		&"build_menu": game.link.open_wheel,
 	}
@@ -38,7 +39,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Escape first puts things away, then opens the menu.
 func _on_escape() -> void:
-	if game.tool.mode != BuildTool.Mode.SELECT:
+	if game.shift.is_pointing():
+		game.shift.stop()
+	elif game.tool.mode != BuildTool.Mode.SELECT:
 		game.tool.cancel()
 	else:
 		game.pages.open_pause()

@@ -31,6 +31,7 @@ const REMAPPABLE_ACTIONS: Array[StringName] = [
 	&"open_label",
 	&"show_works",
 	&"show_shelf",
+	&"show_shift",
 	&"show_advice",
 	&"show_late",
 	&"show_floor",
