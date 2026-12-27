@@ -1444,7 +1444,6 @@ SETTINGS_OFF,Off,Nie
 SETTINGS_SAMPLE,Looks like this,Vyzerá to takto
 SETTINGS_RULE_PAUSE,Stop the clock for rules and calls,Zastaviť čas pri pravidlách a hovoroch
 CALL_TITLE,Somebody is waiting for an answer,Niekto čaká na odpoveď
-CALL_PRICE,{answer} ({money}),{answer} ({money})
 CALL_PHONE_TEST,"""Is this the baggage hall? We are testing the loudspeakers. May we call the people for {flight}?""",„Je to hala s batožinou? Skúšame rozhlas. Môžeme zavolať ľudí na let {flight}?“
 CALL_PHONE_TEST_NO,No. Nothing happens.,Nie. Nič sa nestane.
 CALL_PHONE_TEST_YES,"Yes: all their bags come 2 minutes sooner, and 15 more from people who had not heard.","Áno: všetky ich kufre prídu o 2 minúty skôr a k nim 15 od ľudí, ktorí nič nepočuli."

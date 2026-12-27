@@ -81,9 +81,8 @@ func _add(call: CallNow, answer: AnswerNow) -> void:
 	button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	button.text = answer.words
 	if answer.price != 0:
-		button.text = tr("CALL_PRICE").format(
-			{"answer": answer.words, "money": Amounts.signed(-answer.price)}
-		)
+		# On a line of its own, or a narrow card breaks it between the sign and the sum.
+		button.text = "%s\n%s" % [answer.words, Amounts.signed(-answer.price)]
 	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	button.custom_minimum_size.x = WIDTH
 	button.disabled = not answer.is_affordable
