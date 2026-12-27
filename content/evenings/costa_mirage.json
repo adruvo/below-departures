@@ -1,7 +1,7 @@
 {
   "airport": "costa_mirage",
-  "load": 2600,
-  "rooms": [600, 1000, 1300, 1500, 1800, 2000, 2000],
+  "load": 3000,
+  "rooms": [600, 1100, 1450, 1700, 2050, 2300, 2300],
   "farewells": ["first_charter", "cruise_crowd", "beach_towels", "silver_season", "kids_club", "surf_camp", "sangria_shuttle", "big_wedding"],
   "goal": 11,
   "works": 4,
@@ -31,7 +31,7 @@
       "letter": {
         "contracts": ["pram_parade", "cruise_crowd"],
         "wishes": {"pram_parade": {"kind": "kid_gloves", "pushes": 0}},
-        "hours": {"CR": {"bags": 160}}
+        "hours": {"CR": {"bags": 200}}
       }
     },
     {
@@ -39,7 +39,7 @@
       "letter": {
         "contracts": ["beach_towels", "silver_season"], "parts": ["tower"],
         "wishes": {"beach_towels": {"kind": "off_limits", "strip": [14, 10, 6, 5]}},
-        "hours": {"BT": {"bags": 180}, "GP": {"bags": 180}}
+        "hours": {"BT": {"bags": 220}, "GP": {"bags": 180}}
       }
     },
     {
@@ -47,7 +47,7 @@
       "letter": {
         "contracts": ["kids_club", "surf_camp"],
         "wishes": {"kids_club": {"kind": "apart", "contract": "surf_camp"}},
-        "hours": {"KC": {"bags": 180}, "SU": {"bags": 190}}
+        "hours": {"KC": {"bags": 220}, "SU": {"checkin": [76, 134], "open": 128, "close": 184, "bags": 230}}
       }
     },
     {
@@ -55,17 +55,17 @@
       "letter": {
         "contracts": ["big_wedding", "sangria_shuttle"],
         "wishes": {"big_wedding": {"kind": "last_in", "bag": "box", "percent": 10}},
-        "hours": {"SG": {"bags": 200}}
+        "hours": {"SG": {"bags": 240}}
       }
     },
     {
       "id": "rehearsal_please", "headline": "crossroads", "hands": ["silence", "starve"], "pinned": true, "minutes": 19,
       "letter": {
         "contracts": ["flamenco_night", "all_inclusive"],
-        "hours": {"NF": {"bags": 240}, "AL": {"bags": 260}},
+        "hours": {"NF": {"bags": 310}, "AL": {"bags": 330}},
         "people": [
           {"id": "flamenco_troupe", "wish": {"kind": "silence", "from": 230, "to": 255, "percent": 60}},
-          {"id": "silent_retreat", "wish": {"kind": "thrifty", "most": 63}}
+          {"id": "silent_retreat", "wish": {"kind": "thrifty", "most": 58}}
         ]
       }
     },
@@ -78,7 +78,7 @@
     },
     {
       "id": "everybody_at_sunset", "headline": "finale", "hands": ["split"], "pinned": true, "minutes": 22,
-      "letter": {"contracts": ["last_sunset", "family_mega", "half_board"], "hours": {"SN": {"bags": 280}, "FM": {"bags": 300}, "AM": {"bags": 280}}, "grown": {"NF": 320, "AL": 340}}
+      "letter": {"contracts": ["last_sunset", "family_mega", "half_board"], "hours": {"SN": {"bags": 330}, "FM": {"bags": 350}, "AM": {"bags": 330}}, "grown": {"NF": 320, "AL": 340}}
     }
   ],
   "reserve": [
