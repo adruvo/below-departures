@@ -1,5 +1,5 @@
 //! An average player who is no engineer: one good idea an evening and not always the best one, a wish
-//! forgotten now and then, a repair that comes a day late. The careers of this bot say how long an
+//! forgotten now and then, a repair that comes a day late. What went worst gets mended first. The careers of this bot say how long an
 //! airport lasts, those of [`crate::calendar::play`] only that it can be won.
 
 use std::cmp::Reverse;
@@ -47,7 +47,7 @@ impl Clumsy {
         bot::spend_stamps(world);
         // Land that nobody needs tomorrow waits until there is money for it.
         bot::reach_ground(world);
-        let Some(place) = plan_with(world, slips) else { return };
+        let Some(place) = plan_with(world, slips, sore_point(world).as_deref()) else { return };
         let built = world.apply(bot::rebuild(world, place));
         debug_assert_eq!(built, Ok(()));
     }
@@ -66,9 +66,25 @@ impl Clumsy {
     }
 }
 
-/// A plan with which so many contracts are missed that others keep, or the nearest there is.
-fn plan_with(world: &World, slips: usize) -> Option<Vec<PartSpec>> {
-    let mut plans: Vec<(usize, u32, Vec<PartSpec>)> = Vec::new();
+/// The contract that went worst yesterday. The report says why, and that is what gets mended first.
+fn sore_point(world: &World) -> Option<String> {
+    let missed = world.report()?.contracts.iter().filter(|contract| !contract.met);
+    missed.min_by_key(|contract| contract.percent).map(|contract| contract.contract.clone())
+}
+
+/// A plan and the day it makes.
+struct Draft {
+    place: Vec<PartSpec>,
+    met: usize,
+    delivered: u32,
+    /// What went worst yesterday is still wrong.
+    is_sore: bool,
+}
+
+/// A plan with which so many contracts are missed that others keep, or the nearest there is. One that
+/// mends `sore` goes before all others.
+fn plan_with(world: &World, slips: usize, sore: Option<&str>) -> Option<Vec<PartSpec>> {
+    let mut drafts: Vec<Draft> = Vec::new();
     for (_, place) in drafts::all(world, Mind::Open) {
         let mut trial = world.clone();
         if trial.apply(bot::rebuild(&trial, place.clone())).is_err() {
@@ -76,18 +92,19 @@ fn plan_with(world: &World, slips: usize) -> Option<Vec<PartSpec>> {
         }
         bot::run_day(&mut trial);
         let Some(report) = trial.report() else { continue };
-        let met = report.contracts.iter().filter(|contract| contract.met).count();
-        plans.push((met, report.delivered, place));
+        let missed = report.contracts.iter().filter(|contract| !contract.met);
+        let is_sore = missed.clone().any(|contract| Some(contract.contract.as_str()) == sore);
+        let met = report.contracts.len() - missed.count();
+        drafts.push(Draft { place, met, delivered: report.delivered, is_sore });
     }
-    let best = plans.iter().map(|(met, ..)| *met).max()?;
-    let most = plans.iter().map(|(_, delivered, _)| *delivered).max()?;
-    plans.retain(|(_, delivered, _)| delivered * 100 >= most * PASSABLE);
+    let best = drafts.iter().map(|draft| draft.met).max()?;
+    let most = drafts.iter().map(|draft| draft.delivered).max()?;
+    drafts.retain(|draft| draft.delivered * 100 >= most * PASSABLE);
     // Nobody misses everything.
     let wanted = best.saturating_sub(slips).max(1);
-    let nearest = |(met, delivered, _): &(usize, u32, Vec<PartSpec>)| {
-        (met.abs_diff(wanted), Reverse(*delivered))
-    };
-    plans.into_iter().min_by_key(nearest).map(|(.., place)| place)
+    let nearest =
+        |draft: &Draft| (draft.is_sore, draft.met.abs_diff(wanted), Reverse(draft.delivered));
+    drafts.into_iter().min_by_key(nearest).map(|draft| draft.place)
 }
 
 /// Plays until the goal is reached or `most` days are over.
