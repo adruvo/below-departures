@@ -186,8 +186,8 @@ somebody walks there. A good hand saves a few bags, never a machine that is too 
 | Who | Once a day | Comes with |
 | --- | --- | --- |
 | Gustav Rehn, mechanic | a belt runs twice as fast for 60 s, a dead motor lives again | Alpine Halt, "Smoke below" |
-| Bo Larkin, runner | up to 10 bags of one flight from a belt to its gate in 10 s | Alpine Halt, forty dogs |
-| Ines Vidal, gate desk | one gate stays open 10 s longer, the next plane there comes 10 s later | Alpine Halt, "Cheese or rescue" |
+| Bo Larkin, runner | up to 16 bags of one flight from a belt to its gate in 10 s | Alpine Halt, forty dogs |
+| Ines Vidal, gate desk | one gate stays open 8 s longer, the next plane there comes 8 s later | Alpine Halt, "Cheese or rescue" |
 | Harold, goose | nothing passes one belt for 30 s | Alpine Halt, when he has a job there |
 | Mrs Pell, check-in | the desks of one hall close for 35 s | Costa Mirage, day 5 |
 

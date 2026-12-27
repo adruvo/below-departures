@@ -65,7 +65,7 @@ Properties that failed once are kept in `proptest-regressions`.
 ### The telephone and the people on shift
 
 `native/prover/tests/hands` plays recorded evenings of Costa Mirage with 100 to 250 percent of their bags on to the end once for every
-answer: no answer is the best one in more than 84 of 100 states. The best man is left out, he pays with a stamp. The same is asked of
+answer: no answer is the best one in more than 80 of 100 states. The best man is left out, he pays with a stamp. The same is asked of
 the people on shift, tried every 20 seconds at every gate, hall and long queue; that takes minutes, so it runs only with `--ignored`:
 everybody is the best call somewhere and nobody in more than half, and a machine that is much too small brings at most 15 percent more
 bags away with any of them. The example `decisions` prints every single evening.

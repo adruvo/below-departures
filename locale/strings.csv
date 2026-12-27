@@ -1308,8 +1308,8 @@ PERSON_CHALET_CARGO_SAYS,It is not the smell. It is the cheese.,To nie je zápac
 PERSON_BRUNO,Bruno's Circus,Brunov cirkus
 PERSON_BRUNO_SAYS,"Eleven clowns, one suitcase. You will see.","Jedenásť klaunov, jeden kufor. Uvidíte."
 PERSON_BO_LARKIN,"Bo Larkin, runner","Bo Larkin, behá s kuframi"
-PERSON_BO_LARKIN_SAYS,Ten. Eleven is a different job.,Desať. Jedenásť je iné povolanie.
-PERSON_BO_LARKIN_JOB,Carries up to 10 bags of one flight from a belt to its gate. Takes 10 s.,Odnesie najviac 10 kufrov jedného letu z pásu k jeho bráne. Trvá to 10 s.
+PERSON_BO_LARKIN_SAYS,Sixteen. Seventeen is a different job.,Šestnásť. Sedemnásť je iné povolanie.
+PERSON_BO_LARKIN_JOB,Carries up to 16 bags of one flight from a belt to its gate. Takes 10 s.,Odnesie najviac 16 kufrov jedného letu z pásu k jeho bráne. Trvá to 10 s.
 PERSON_BO_LARKIN_POINT,Bo: point at a belt with bags on it.,"Bo: ukáž na pás, na ktorom sú kufre."
 PERSON_BO_LARKIN_DOES,Bo carries {bags} bags of {flight} to the gate. At the gate in 10 s.,Bo odnesie k bráne kufre letu {flight}: {bags}. Pri bráne bude o 10 s.
 PERSON_FONDUE_CLUB,The Fondue Club,Klub fondue
@@ -1322,10 +1322,10 @@ PERSON_MRS_PELL_JOB,"Closes the desks of one hall for 35 s. The bags come after
 PERSON_MRS_PELL_POINT,Mrs Pell: point at the opening of a hall.,Pani Pellová: ukáž na otvor haly.
 PERSON_MRS_PELL_DOES,Mrs Pell closes the desks of {hall} for 35 s.,"Pani Pellová zavrie na 35 s pulty, {hall}."
 PERSON_INES_VIDAL,"Ines Vidal, gate desk","Ines Vidal, pult pri bráne"
-PERSON_INES_VIDAL_SAYS,I can look for my pen for exactly ten seconds.,Svoje pero viem hľadať presne desať sekúnd.
-PERSON_INES_VIDAL_JOB,Keeps one gate open 10 s longer. The next plane there comes 10 s later.,Podrží jednu bránu otvorenú o 10 s dlhšie. Ďalšie lietadlo tam príde o 10 s neskôr.
+PERSON_INES_VIDAL_SAYS,I can look for my pen for exactly eight seconds.,Svoje pero viem hľadať presne osem sekúnd.
+PERSON_INES_VIDAL_JOB,Keeps one gate open 8 s longer. The next plane there comes 8 s later.,Podrží jednu bránu otvorenú o 8 s dlhšie. Ďalšie lietadlo tam príde o 8 s neskôr.
 PERSON_INES_VIDAL_POINT,Ines: point at a gate.,Ines: ukáž na bránu.
-PERSON_INES_VIDAL_DOES,Ines keeps the gate of {flight} open 10 s longer.,Ines podrží bránu letu {flight} otvorenú o 10 s dlhšie.
+PERSON_INES_VIDAL_DOES,Ines keeps the gate of {flight} open 8 s longer.,Ines podrží bránu letu {flight} otvorenú o 8 s dlhšie.
 SETTINGS_PART_KEYS,One key for each part,Každý diel má vlastný kláves
 ACTION_SHOW_TROUBLE,Go to the worst trouble,Ísť k najhoršiemu problému
 ACTION_SHOW_BLUEPRINTS,Blueprints,Plány

@@ -70,7 +70,7 @@ func test_the_empty_hand_sends_somebody_on_shift() -> void:
 	assert_bool(_game.tool.take_field.call(gate + Vector2i(0, 9))).is_true()
 	assert_bool(_game.shift.is_pointing()).is_true()
 	_game.tool.point_at(gate)
-	assert_str(_game.shift.words()).contains("10 s")
+	assert_str(_game.shift.words()).contains("8 s")
 	assert_bool(_game.tool.take_field.call(gate)).is_true()
 	await _runner.simulate_frames(3)
 	assert_bool(_game.shift.is_pointing()).is_false()

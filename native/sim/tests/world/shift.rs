@@ -48,7 +48,7 @@ fn a_runner_brings_ten_bags_of_one_flight_to_its_gate() {
     let pointed = table.world.pointed("bo_larkin", Cell::new(8, 3)).unwrap();
     let here = table.world.bags.len();
     table.world.apply(call("bo_larkin", pointed.on)).unwrap();
-    assert!((2..=10).contains(&pointed.bags), "{pointed:?}");
+    assert!((2..=16).contains(&pointed.bags), "{pointed:?}");
     assert_eq!(table.world.bags.len(), here - pointed.bags as usize, "they are in his hands");
     assert_eq!(
         table.world.check(&call("bo_larkin", at(8, 4))),
@@ -141,7 +141,7 @@ fn the_player_says_who_stands_there_tomorrow() {
     let door = table.world.pointed("ines_vidal", Cell::new(9, 2)).unwrap();
     let close = table.world.flights.get(door.helps.unwrap()).close;
     table.world.apply(call("ines_vidal", door.on)).unwrap();
-    assert_eq!(table.world.flights.get(door.helps.unwrap()).close, close + seconds(10));
+    assert_eq!(table.world.flights.get(door.helps.unwrap()).close, close + seconds(8));
     let hall = table.world.pointed("mrs_pell", Cell::new(1, 6)).unwrap();
     table.world.apply(call("mrs_pell", hall.on)).unwrap();
     table.run_day();

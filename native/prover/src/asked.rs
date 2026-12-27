@@ -6,6 +6,7 @@ use sim::grid::Cell;
 use sim::incident::{Incident, Target};
 use sim::units::seconds;
 use sim::world::{Time, World};
+use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use crate::bot;
@@ -107,7 +108,8 @@ pub fn calls(night: &World, people: &[&str]) -> Vec<Way> {
         if world.flights.now >= at {
             at += seconds(STEP);
             for (id, found) in people.iter().zip(&mut found) {
-                for cell in places(&mut world) {
+                let laden = laden(&world, id);
+                for cell in places(&mut world).into_iter().chain(laden) {
                     if let Some(way) = called(&world, id, cell)
                         && found.as_ref().is_none_or(|best| way.money > best.money)
                     {
@@ -129,6 +131,21 @@ fn places(world: &mut World) -> Vec<Cell> {
     let airport = &world.content.airport;
     places.extend(airport.stands.iter().chain(&airport.sources).map(|opening| opening.cell));
     places
+}
+
+/// The belts with the most bags in reach for somebody who carries, one for every flight.
+fn laden(world: &World, id: &str) -> Vec<Cell> {
+    let mut most = BTreeMap::<u8, (u32, Cell)>::new();
+    for (_, part) in world.layout.iter() {
+        let cell = part.spec.cell;
+        let Some(pointed) = world.pointed(id, cell) else { continue };
+        let Some(flight) = pointed.helps.filter(|_| pointed.bags > 0) else { continue };
+        let best = most.entry(flight).or_insert((0, cell));
+        if pointed.bags > best.0 {
+            *best = (pointed.bags, cell);
+        }
+    }
+    most.into_values().map(|(_, cell)| cell).collect()
 }
 
 fn called(world: &World, id: &str, cell: Cell) -> Option<Way> {
