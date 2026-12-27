@@ -282,7 +282,7 @@ impl Map<'_> {
 
     /// Whether a sign asks what a bag is or how late, not where it flies.
     pub(super) fn is_about_bags(&self, part: PartId) -> bool {
-        self.spec(part).rule().is_some_and(|rule| !is_blank(rule) && !is_personal(rule))
+        self.spec(part).rule().is_some_and(|rule| !is_blank(rule) && !is_personal(&rule.plain()))
     }
 
     /// Whether a sign is for certain flights or gates.
@@ -294,7 +294,7 @@ impl Map<'_> {
     /// other one is meant.
     pub(super) fn is_taken(&self, part: PartId) -> bool {
         let mut active = self.world.flights.active();
-        match self.spec(part).rule().map(|rule| &rule.condition) {
+        match self.spec(part).rule().filter(|rule| !rule.except).map(|rule| &rule.condition) {
             Some(Condition::Flight { flights }) => active.any(|(id, _)| flights.contains(&id)),
             Some(Condition::Gate { gates }) => active.any(|(_, f)| gates.contains(&f.stand)),
             _ => false,

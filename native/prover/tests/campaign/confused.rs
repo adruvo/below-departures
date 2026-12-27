@@ -401,7 +401,12 @@ impl Hand<'_> {
                 let belts = self.joints().into_iter().filter(is_good).collect();
                 let belt = self.pick(belts)?;
                 self.change(Vec::new(), vec![counter(&belt)])?;
-                Some(truth(&[Cause::GateCut, Cause::DeadEnd], []))
+                let truth = truth(&[Cause::GateCut, Cause::DeadEnd], []);
+                // It may stand on the first belt beside a sign.
+                let beside =
+                    |cell: Cell| Dir::ALL.map(|dir| cell.step(dir)).into_iter().collect::<Vec<_>>();
+                let near: Vec<Cell> = counter(&belt).cells().flat_map(beside).collect();
+                Some(near.into_iter().fold(truth, |truth, cell| truth.or_side(self, cell)))
             }
             Slip::CartTakenAway => {
                 let cart = self.pick(self.specs(|spec| spec.kind == PartKind::CartStart))?;

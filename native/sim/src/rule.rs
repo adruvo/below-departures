@@ -126,6 +126,11 @@ impl Traits for Bag {
 }
 
 impl Rule {
+    /// What it asks about, whether it takes those or everybody else.
+    pub fn plain(&self) -> Self {
+        Self { except: false, ..self.clone() }
+    }
+
     pub fn flights(mut flights: Vec<u8>) -> Self {
         flights.sort_unstable();
         flights.dedup();
