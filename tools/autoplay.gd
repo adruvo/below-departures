@@ -162,12 +162,11 @@ func _walk_night(game: Game) -> void:
 		await _driver.wait(0.5)
 	await _driver.wait(0.6)
 	await _shot("night")
+	# Nobody builds before the evening on which the town comes with its plans.
 	await _driver.key(KEY_K)
 	await _driver.wait(0.6)
-	_expect_node("WorksPage")
-	await _shot("works")
-	await _driver.key(KEY_ESCAPE)
-	await _driver.wait(0.4)
+	if _is_open("WorksPage"):
+		_fail("the building works are open before their evening")
 	game.view.rig.look_at_cell(Vector2(game.airport.size) * 0.5, 95.0, 34.0)
 	await _driver.wait(0.8)
 	await _shot("night_wide")

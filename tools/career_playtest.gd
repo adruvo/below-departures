@@ -269,12 +269,29 @@ func _plan_night(game: Game, wish: String = "") -> void:
 	var unlocks: Array = Fields.list(advice, "unlocks")
 	var group: Variant = null if unlocks.is_empty() else unlocks[0]
 	await _choose("UnlockPage", &"group", group)
+	if game.port.read.evening.is_works_evening():
+		await _choose_what_to_save_for(game)
 	for work: String in Fields.list(advice, "works"):
 		await _build_work(game, work)
 	await _build_landmark(game)
 	var story: StoryHand = StoryHand.new(_driver, game, _shot)
 	await story.look_at_shelf()
 	await story.answer_pages()
+
+
+## The page of the works comes by itself on one evening.
+func _choose_what_to_save_for(game: Game) -> void:
+	if not await _driver.until(_is_open.bind("WorksPage"), PAGE_SECONDS):
+		_fail("the town does not come with its plans")
+		return
+	await _driver.wait(0.5)
+	await _shot("%s_works_evening" % game.airport.id)
+	var page: WorksPage = _find_node("WorksPage")
+	await _driver.press(page.build_button())
+	await _driver.wait(0.5)
+	if _is_open("WorksPage"):
+		await _driver.key(KEY_ESCAPE)
+		await _driver.wait(0.5)
 
 
 ## By a calendar everybody gets a yes, letter after letter.
