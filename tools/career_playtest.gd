@@ -298,6 +298,8 @@ func _choose_what_to_save_for(game: Game) -> void:
 func _sign_letters(game: Game) -> void:
 	if not await _driver.until(_is_open.bind("ContractPage"), PAGE_SECONDS):
 		return
+	var letters: Page = _find_node("ContractPage")
+	await _driver.until(func() -> bool: return letters.is_shown, PAGE_SECONDS)
 	await _driver.wait(0.5)
 	var day: int = Fields.whole(game.airport.sim.books(), "day")
 	await _shot("%s_evening%02d" % [game.airport.id, day])

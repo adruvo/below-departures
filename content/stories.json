@@ -161,7 +161,7 @@
     "works": {
       "airport": "alpine_halt",
       "when": {
-        "card": "forty_dogs"
+        "card": "skis_first"
       },
       "asks": {
         "choices": [
