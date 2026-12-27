@@ -147,6 +147,12 @@ impl Line {
         self.items.front()
     }
 
+    /// How much of the belt, from its end, bags stand on.
+    pub fn stands_along(&self) -> i32 {
+        let last = self.fronts().take(self.standing).last();
+        last.map_or(0, |(_, back)| self.length - back)
+    }
+
     pub fn tail(&self) -> i32 {
         self.tail
     }

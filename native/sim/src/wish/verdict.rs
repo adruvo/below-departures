@@ -17,7 +17,7 @@ pub enum Slip {
     /// It was on a fast belt / on a cart.
     Ran,
     Carted,
-    /// So many seconds after the first bag was in.
+    /// Only so many bags were in when the time after the first one was over.
     Scattered,
     /// The second plane had its share so many seconds after the first / never.
     Behind,

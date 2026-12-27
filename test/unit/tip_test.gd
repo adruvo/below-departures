@@ -27,6 +27,52 @@ func test_what_cost_the_most_is_said_with_its_repair() -> void:
 	assert_str(CauseText.details(_airport, damage)).contains(_airport.clock_text(120.0))
 
 
+func _loss(cause: String, again: int, proof: Dictionary) -> Dictionary:
+	var damage: Dictionary = {
+		"cause": cause,
+		"place": [0, 7],
+		"since": 2400,
+		"flights": [0],
+		"halls": [0],
+		"gate": 0,
+		"bags": 84,
+		"cost": 168
+	}
+	return {"about": "loss", "damage": damage, "again": again, "proof": proof}
+
+
+## The same words twice are no advice, and a number shows that they are true.
+func test_an_advice_goes_deeper_and_proves_itself() -> void:
+	var full: Dictionary = {"waits": 56, "room": 27, "peak": 80}
+	var proof: Dictionary = {"traffic": full, "takes": 0, "idle": null, "work": "used_tower"}
+	var first: String = TipText.sentence(_airport, _loss("rack_full", 0, proof))
+	assert_str(first).contains("56").contains("27").contains(tr("WORK_USED_TOWER"))
+	var second: String = TipText.sentence(_airport, _loss("rack_full", 1, proof))
+	assert_str(second).contains(tr("TIP_AGAIN")).is_not_equal(first)
+	proof["idle"] = [4, 5]
+	assert_str(TipText.sentence(_airport, _loss("rack_full", 0, proof))).contains(tr("TIP_IDLE"))
+	# A belt that could take them all is not the one to change.
+	var quick: Dictionary = {"traffic": full, "takes": 180, "idle": null, "work": null}
+	var queue: String = TipText.sentence(_airport, _loss("too_slow", 0, quick))
+	assert_str(queue).contains(tr("REPAIR_TOO_SLOW_QUEUE"))
+	quick["takes"] = 60
+	assert_str(TipText.sentence(_airport, _loss("too_slow", 0, quick))).contains("80").contains(
+		"60"
+	)
+
+
+## The page of the report and the card in the hall count the same bags.
+func test_an_advice_counts_like_the_report() -> void:
+	var tip: Dictionary = _loss("rack_full", 0, {})
+	tip.erase("proof")
+	var first: Dictionary = Fields.group(tip, "damage")
+	var other: Dictionary = first.duplicate()
+	other["place"] = [0, 6]
+	other["bags"] = 15
+	var whole: Dictionary = TipText.whole(_airport, tip, [first, other])
+	assert_str(TipText.sentence(_airport, whole)).contains("99")
+
+
 func test_a_medal_names_the_next_level_and_a_quiet_belt() -> void:
 	var tip: Dictionary = {
 		"about": "medal",

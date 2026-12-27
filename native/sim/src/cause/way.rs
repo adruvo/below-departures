@@ -24,11 +24,11 @@ pub(crate) struct Ways {
 
 /// The way of one flight from every belt and loop.
 #[derive(Clone, Debug, Default)]
-struct Way {
+pub(super) struct Way {
     /// Ticks from the start of a place to the gate, [`FAR`] where no way leads there.
-    ticks: Vec<u32>,
+    pub(super) ticks: Vec<u32>,
     /// Where to go on, the place itself where the gate is.
-    next: Vec<usize>,
+    pub(super) next: Vec<usize>,
 }
 
 impl Ways {
@@ -76,7 +76,7 @@ impl World {
         cells
     }
 
-    fn way_of(&self, flight: u8) -> Option<&Way> {
+    pub(super) fn way_of(&self, flight: u8) -> Option<&Way> {
         let way = self.known()?.ways.flights.get(usize::from(flight))?;
         Some(way.get_or_init(|| {
             let stand = self.flights.get(flight).stand;

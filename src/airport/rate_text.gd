@@ -7,7 +7,11 @@ extends RefCounted
 static func of_kind(airport: Airport, kind: String) -> String:
 	if kind.is_empty():
 		return ""
-	var rate: int = airport.sim.rate_of(PartCatalog.index_of(kind))
+	var index: int = PartCatalog.index_of(kind)
+	var room: int = airport.sim.room_of(index)
+	if room > 0:
+		return _tr("RATE_HOLDS").format({"room": room})
+	var rate: int = airport.sim.rate_of(index)
 	return _tr("RATE_TAKES").format({"rate": rate}) if rate > 0 else ""
 
 
@@ -27,6 +31,20 @@ static func of_part(part: Dictionary) -> PackedStringArray:
 	if part.get("today") != null:
 		var today: int = Fields.whole(part, "today")
 		lines.append(Counted.text("RATE_TODAY", today).format({"count": today}))
+	return lines
+
+
+## What tomorrow asks of a part, a line for each number: bags that wait in it, bags that come by.
+static func of_tomorrow(traffic: Dictionary) -> PackedStringArray:
+	var lines: PackedStringArray = PackedStringArray()
+	if traffic.is_empty():
+		return lines
+	if traffic.has("before"):
+		lines.append(_tr("RATE_STAYS_EMPTY"))
+	elif Fields.whole(traffic, "waits") > 0:
+		lines.append(_tr("RATE_WAITS").format(traffic))
+	if Fields.whole(traffic, "peak") > 0 and Fields.whole(traffic, "room") == 0:
+		lines.append(_tr("RATE_COMES").format(traffic))
 	return lines
 
 

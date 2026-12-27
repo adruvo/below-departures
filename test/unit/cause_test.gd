@@ -106,7 +106,7 @@ func test_the_same_words_are_said_once() -> void:
 func test_a_repair_knows_the_belt_and_the_gate() -> void:
 	var why: Dictionary = {"cause": "too_slow", "cell": [6, 5], "flights": [0], "halls": [0]}
 	why["gate"] = 0
-	assert_str(CauseText.title(_airport, why)).contains("bags a minute")
+	assert_str(CauseText.title(_airport, why)).contains("queue up")
 	# Puddleton begins with one kind of belt.
 	assert_str(CauseText.repair(_airport, why)).contains("no faster belt")
 	var cut: Dictionary = {

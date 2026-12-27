@@ -608,7 +608,7 @@ fn confuse(airport: &'static str, days: u32, idea: Idea) -> Vec<(Slip, bool, Str
                 known.map_or(0, |known| known.cost)
             };
             let tip = world.report().and_then(|report| report.tip.clone());
-            if let Some(Tip::Loss { damage }) = &tip
+            if let Some(Tip::Loss { damage, .. }) = &tip
                 && usually(damage) * 3 > damage.cost
             {
                 continue;
@@ -617,17 +617,17 @@ fn confuse(airport: &'static str, days: u32, idea: Idea) -> Vec<(Slip, bool, Str
             // before has to name the break itself then.
             let is_warned = truth.crowd.is_some()
                 && warnings.iter().any(|fault| truth.causes.contains(&fault.cause));
-            let is_named = matches!(&tip, Some(Tip::Loss { damage })
+            let is_named = matches!(&tip, Some(Tip::Loss { damage, .. })
                 if truth.fits(damage) || is_warned && damage.why.cause == Cause::Circle);
             let helps = match &tip {
-                Some(Tip::Loss { damage }) if mend(&mut mended, &machine, &damage.why) => {
+                Some(Tip::Loss { damage, .. }) if mend(&mut mended, &machine, &damage.why) => {
                     bot::run_day(&mut mended);
                     lost(&mended) < lost(&world)
                 }
                 _ => true,
             };
             let there = tip.as_ref().and_then(|tip| match tip {
-                Tip::Loss { damage } => world.layout.part_at(damage.why.place).map(|p| &p.spec),
+                Tip::Loss { damage, .. } => world.layout.part_at(damage.why.place).map(|p| &p.spec),
                 Tip::Medal { .. } => None,
             });
             let story = format!(

@@ -241,7 +241,8 @@ impl<'a> Map<'a> {
         let hit = match &rule.condition {
             Condition::None => Answer::sure(false),
             Condition::Kind { kind } => self.is_kind(who, *kind),
-            Condition::Marked => self.is_marked(who),
+            // Whoever asks for the ribbon means the one bag that has it, and nobody is led astray.
+            Condition::Marked => Answer::sure(false),
             Condition::Status { status } => Answer::sure(match status {
                 Status::Unread => !state.read,
                 Status::Unscreened => state.screen == Screen::None,
@@ -275,12 +276,6 @@ impl<'a> Map<'a> {
             yes: arrivals.iter().any(|bag| bag.kind == kind),
             no: arrivals.iter().any(|bag| bag.kind != kind),
         }
-    }
-
-    /// One of the bags of the flight at most.
-    fn is_marked(&self, who: Who) -> Answer {
-        let arrivals = &self.world.flights.get(who.flight).arrivals;
-        Answer { yes: arrivals.iter().any(|bag| bag.marked), no: true }
     }
 
     pub(super) fn is_home(&self, who: Who, state: State, end: Option<End>) -> bool {

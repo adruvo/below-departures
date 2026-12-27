@@ -33,11 +33,15 @@ pub enum Wish {
     Window {},
     /// No bag is ever on a belt faster than the ordinary one, or on a cart.
     Walk {},
-    /// The last bag of each plane is in so many seconds after the first.
-    Together { seconds: u32 },
+    /// So many percent of the bags of each plane are in within so many seconds of the first.
+    Together {
+        #[serde(default = "everybody")]
+        percent: u32,
+        seconds: u32,
+    },
     /// Two flights have so many percent of their bags within so many seconds of each other.
     NeckAndNeck { percent: u32, seconds: u32 },
-    /// Every bag of a kind stands so many seconds without a break on a heated grate.
+    /// Every bag of a kind stands so many seconds without a break on a heated grate or in a tower.
     Nap { bag: BagKind, seconds: u32 },
     /// Every bag is in its plane so many seconds after it came down.
     Prompt { seconds: u32 },
@@ -67,6 +71,11 @@ pub enum Wish {
     Ride { fields: u32 },
     /// No bag stands longer than so many seconds at a time.
     NeverStill { seconds: u32 },
+}
+
+/// Wishes of saves from before there was a share meant all of them.
+fn everybody() -> u32 {
+    100
 }
 
 impl Wish {
@@ -109,6 +118,7 @@ impl Wish {
                 must(contract.flights.len() == 2, "it takes two flights");
                 must(is_share(*percent), "not a percent");
             }
+            Wish::Together { percent, .. } => must(is_share(*percent), "not a percent"),
             Wish::Nap { bag, .. } => {
                 must(brings(*bag), "no such bag");
                 must(!airport.warm.is_empty(), "there is no warm place");
@@ -149,7 +159,6 @@ impl Wish {
                 must(is_other || is_pair, "nobody to stay away from");
             }
             Wish::Walk {}
-            | Wish::Together { .. }
             | Wish::Prompt { .. }
             | Wish::Thrifty { .. }
             | Wish::Lap {}

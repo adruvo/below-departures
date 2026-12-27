@@ -149,6 +149,7 @@ REPORT_LOST,What went wrong,Čo sa pokazilo
 REPORT_NOTHING_LOST,Not one bag lost. Somebody should write that down.,Ani jeden stratený kufor. To by mal niekto zapísať.
 REPORT_FEES,Bags delivered,Doručená batožina
 REPORT_REWARDS,Contracts on target,Splnené zmluvy
+REPORT_REWARDS_HALF,"Contracts on target, half pay below {percent}%","Splnené zmluvy, pod {percent} % za polovicu"
 REPORT_FINES,Fines,Pokuty
 REPORT_CONTRACTS,Contracts,Zmluvy
 REPORT_UNFOLD,The rest of the day,Zvyšok dňa
@@ -245,7 +246,7 @@ CONTRACT_BRASS_BAND_TEXT,Tubas travel flat. The band insists they do not.,"Tuby 
 CONTRACT_EARLY_BIRDS,Early birds,Skoré vtáčatá
 CONTRACT_EARLY_BIRDS_TEXT,They are here long before their gate. Their bags need somewhere to wait.,Prídu dávno pred otvorením. Ich batožina musí niekde počkať.
 CONTRACT_COMMUTERS,Commuters,Dochádzajúci
-CONTRACT_COMMUTERS_TEXT,Two flights at the same minute to two towns that look the same.,"Dva lety v tej istej minúte do dvoch miest, ktoré vyzerajú rovnako."
+CONTRACT_COMMUTERS_TEXT,"Two flights in the same minute, to two towns that look the same.","Dva lety v tej istej minúte do dvoch miest, ktoré vyzerajú rovnako."
 CONTRACT_SWIM_CLUB,Swim club,Plavecký klub
 CONTRACT_SWIM_CLUB_TEXT,"Duffels by the dozen, all but one of them damp.",Samé vaky a všetky až na jeden vlhké.
 CONTRACT_DOUBLE_DECKER,Double decker,Poschodové
@@ -269,7 +270,7 @@ CONTRACT_COCOA_RUN_TEXT,"Up early, off early. The gate opens before most people 
 CONTRACT_SKI_SCHOOL,Ski school,Lyžiarska škola
 CONTRACT_SKI_SCHOOL_TEXT,"Small skis, big bags, nobody knows which is whose.","Malé lyže, veľké tašky a nikto nevie, čo je čie."
 CONTRACT_CHALET_POST,Chalet post,Chatová pošta
-CONTRACT_CHALET_POST_TEXT,Two hundred boxes for villages the road gave up on.,"Dvesto krabíc pre dediny, kam sa už nedá dôjsť."
+CONTRACT_CHALET_POST_TEXT,Two hundred boxes and bags for villages the road gave up on.,"Dvesto krabíc a kufrov pre dediny, kam sa už nedá dôjsť."
 CONTRACT_FONDUE_NIGHT,Fondue night,Večer s fondue
 CONTRACT_FONDUE_NIGHT_TEXT,Everybody comes early and nobody shares a fork.,Všetci prídu priskoro a nikto sa nedelí o vidličku.
 CONTRACT_GONDOLA_SHUTTLE,Gondola shuttle,Kyvadlová lanovka
@@ -477,6 +478,8 @@ TOAST_SAVE_RECOVERED,Save restored from backup.,Uložená hra obnovená zo zálo
 TOAST_SAVE_RESET,The save file was damaged. Starting fresh.,Uložená hra bola poškodená. Začíname odznova.
 TOAST_SAVE_NEWER,This save is from a newer version. It waits for the update.,"Uložená hra je z novšej verzie, počká na aktualizáciu."
 TOAST_SAVE_FAILED,Saving failed.,Ukladanie zlyhalo.
+TOAST_SAVED_UP,The money is there: {work}. The builders come at night.,Peniaze už máš: {work}. Stavbári prídu v noci.
+TOAST_SAVING,From now on the till saves for this: {work},Pokladňa odteraz šetrí na toto: {work}
 TOAST_SETTINGS_RESET,Settings reset.,Nastavenia obnovené.
 TOAST_CONTROLS_RESET,Controls reset.,Ovládanie obnovené.
 TROUBLE_FOG,Fog: every plane from {time} leaves {minutes} minutes later,Hmla: každé lietadlo od {time} odletí o {minutes} minút neskôr
@@ -490,6 +493,7 @@ TROUBLE_STRIKE_ANSWER,Afterwards all bags come at once. Check that nothing narro
 TROUBLE_TEAM,"A football team flies {flight}: {bags} duffels at {time}, all at once","Futbalový tím letí {flight}: {bags} tašiek o {time}, všetky naraz"
 TROUBLE_TEAM_ANSWER,"Split the belt behind that hall, or make it faster.",Rozdeľ pás za touto halou alebo ho zrýchli.
 TIP_TROUBLE_FOG,"Some days have trouble, and the board says so the night before. In fog the planes are late, the bags are not.","Niektoré dni prinesú problém a tabuľa ho večer vopred ohlási. V hmle meškajú lietadlá, batožina nie."
+TIP_TROUBLE_FLAMINGO,The board has news: a flamingo will block a belt tomorrow. Look for something pink and put a new belt there.,Na tabuli je novinka: plameniak zajtra zablokuje pás. Hľadaj niečo ružové a polož tam nový pás.
 TIP_TROUBLE_GATE_CHANGE,The board has news: one flight leaves from another gate. Its bags still follow your old rule.,Na tabuli je novinka: jeden let letí z iného východu. Jeho batožina ide stále podľa starého pravidla.
 TIP_TROUBLE_MOTOR,The board has news: a motor will give up tomorrow. Look for the smoke and put a new belt there.,Na tabuli je novinka: zajtra odíde motor. Hľadaj dym a polož tam nový pás.
 TIP_TROUBLE_STRIKE,"The board has news: one hall stands still for a while tomorrow, and then everybody wants to go at once.",Na tabuli je novinka: jedna hala zajtra chvíľu stojí a potom chcú ísť všetci naraz.
@@ -959,12 +963,14 @@ CAUSE_HELD_TOO_LONG,It let the bags go too late,Pustil kufre príliš neskoro
 REPAIR_HELD_TOO_LONG,"The way {to_gate} takes its time. Click it and pick {seconds} seconds under ""Let bags go early"".",Cesta {to_gate} trvá svoj čas. Klikni naň a pod „Púšťať skôr“ vyber {seconds} s.
 CAUSE_RACK_FULL,{part}: full of bags for {flights},{part}: plno kufrov {of_flights}
 REPAIR_RACK_FULL,"Their gate is still shut, and everybody behind them has to wait. Add a second one on their way, or a longer belt.",Ich východ je ešte zavretý a všetci za nimi čakajú. Pridaj im po ceste druhý alebo dlhší pás.
+REPAIR_RACK_FULL_AGAIN,One line has no room for all of them. Turn one flight off before this place and give it a store of its own.,V jednom rade nie je miesto pre všetkých. Jeden let odkloň ešte pred týmto miestom a daj mu vlastný sklad.
 CAUSE_TOO_EARLY,{flights} came {to_gate} too early,Kufre {of_flights} prišli {to_gate} priskoro
 REPAIR_TOO_EARLY,"Another plane still stood there. Let them wait on the way: a tag reader, and behind it a store that lets them go when their own plane is there.","Stálo tam ešte iné lietadlo. Nech počkajú cestou: čítačka štítkov a za ňou sklad, ktorý ich pustí, keď príde to ich."
-CAUSE_MOTOR,The motor of this belt is broken,Motor tohto pásu je pokazený
+CAUSE_MOTOR,This belt stood still,Tento pás stál
 REPAIR_MOTOR,Lay a new belt over it.,Polož cezeň nový pás.
 CAUSE_LONG_WAY,{flights} need {seconds} seconds from {hall},{hall}: kufre {of_flights} idú až {seconds} s
 REPAIR_LONG_WAY,"Nothing held up the last bags, they just did not make it. A shorter way to {gate}, or faster belts all along it.","Posledné kufre nič nezdržalo, len to nestihli. Pomôže kratšia cesta {to_gate} alebo rýchlejšie pásy po celej dĺžke."
+REPAIR_LONG_WAY_AGAIN,Every bend costs seconds. Lead {flights} straight from {hall} and keep the others off that belt.,Každá zákruta stojí sekundy. Veď {flights} rovno ({hall}) a ostatných na ten pás nepúšťaj.
 HALL_NUMBER,Hall {number},Hala {number}
 HATCH_NUMBER,Hatch {number},Otvor {number}
 REPORT_MORE_CAUSES,and {count} more bags for other reasons,a ďalšie kufre z iných dôvodov: {count}
@@ -996,6 +1002,10 @@ TIP_MEDAL_COMPACT_ONE,"Compact stands at {value}, {medal} needs {goal}: the same
 TIP_MEDAL_COMPACT_FEW,"Compact stands at {value}, {medal} needs {goal}: the same bags on fewer fields. {fields} have to go.","Úspornosť je {value}, {medal} chce {goal}: tie isté kufre na menšej ploche, o {fields} polia."
 RATE_TODAY_ONE,One bag came by today,Dnes prešiel jeden kufor
 RATE_TODAY_FEW,{count} bags came by today,Dnes prešli {count} kufre
+RATE_HOLDS,Holds {room} bags,Pojme {room} kufrov
+RATE_WAITS,"Tomorrow {waits} bags wait here at once, room for {room}","Zajtra tu čaká naraz {waits} kufrov, miesta je pre {room}"
+RATE_COMES,Tomorrow up to {peak} bags a minute,Zajtra až {peak} kufrov za minútu
+RATE_STAYS_EMPTY,Stays empty: the store before it keeps every bag,Ostane prázdny: všetky kufre podrží sklad pred ním
 CAUSE_ADVICE_ONE,One bag lost. {cause}. {repair},Jeden stratený kufor. {cause}. {repair}
 MENU_CAREERS,Careers,Kariéry
 CAREERS_TITLE,Whose bags are we carrying?,Čie kufre dnes nosíme?
@@ -1055,12 +1065,14 @@ REPAIR_TURNED_AWAY,"It begins right beside this tile, and nothing leads into it.
 CAUSE_NO_CROSSING,The belt {to_gate} is cut in two here,Pás {to_gate} je tu prerušený
 REPAIR_NO_CROSSING,"It goes on right behind it. Drag the belt of {flights} straight on, across this one, and they will cross.",Hneď za ním pokračuje. Ťahaj pás letu {flights} rovno ďalej cez tento a skrížia sa.
 REPAIR_NOT_READ_STORE,"It cannot tell which plane they wait for, so it holds nobody. Put a tag reader on the belt before it.","Nevie, na ktoré lietadlo čakajú, a tak nepodrží nikoho. Daj pred neho na pás čítačku štítkov."
-CAUSE_TOO_SLOW_BELT,More than {rate} bags a minute come here,Prichádza sem viac ako {rate} kufrov za minútu
+CAUSE_TOO_SLOW_BELT,The bags queue up on this belt,Na tomto páse stoja kufre v rade
 CAUSE_TOO_SLOW_HALL,The belt at {hall} is too slow,{hall}: pás je pripomalý
 REPAIR_TOO_SLOW_BELT,One faster stretch is not enough. Lay faster belts from here all the way to {gate}.,Jeden rýchlejší kúsok nestačí. Polož rýchlejšie pásy odtiaľto až {to_gate}.
 REPAIR_TOO_SLOW_BEST,There is no faster belt here. Give some of the flights a second belt from {hall}.,Rýchlejší pás tu nemajú. Daj časti letov druhý pás ({hall}).
 REPAIR_TOO_SLOW_SCANNER,"Put a splitter before it and a second one beside it, with a second look of its own.","Daj pred neho rozdeľovač a vedľa druhý, s vlastným druhým pohľadom."
 REPAIR_TOO_SLOW_CROSSING,"Two belts take turns on this tile. Make both faster, or lead one of them around.","Dva pásy sa tu striedajú. Zrýchli oba, alebo jeden veď okolo."
+REPAIR_TOO_SLOW_QUEUE,The belt itself is quick enough. Something behind it stops them: follow the queue to where it begins.,"Pás sám by stačil. Niečo za ním ich zastavuje: choď po rade až tam, kde začína."
+REPAIR_TOO_SLOW_AGAIN,"Faster belts alone are not enough. Give one of the flights a way of its own, all the way from the hall.","Rýchlejšie pásy nestačia. Daj jednému z letov vlastnú cestu, už od haly."
 CAUSE_RACK_MIXED,{flights} block the way for the others,Kufre {of_flights} tu blokujú ostatné
 REPAIR_RACK_MIXED,"It lets bags out only in the order they came. Give {flights} a store of their own, with a diverter before it.","Púšťa kufre len v poradí, v akom prišli. Daj letu {flights} vlastný sklad a pred neho výhybku."
 CAUSE_SHUT_GATE,"{flights} are early, {gate} is still shut","Kufre {of_flights} sú tu skoro, {gate} je ešte zavretý"
@@ -1068,12 +1080,16 @@ CAUSE_BAR_SHUT,A hold bar did not let {flights} go in time,Závora nepustila kuf
 REPAIR_BAR_SHUT,"Let it open earlier, wait for fewer bags, or take it away.","Nech sa otvorí skôr, čaká na menej kufrov, alebo ju zober."
 REPAIR_SHUT_GATE,"They came before it opens and block the belt for the others. Give them room on the stretch that leads only there: a store, or a longer belt.","Prišli, kým sa otvorí, a zapchali pás ostatným. Daj im miesto na úseku, ktorý vedie len tam: sklad alebo dlhší pás."
 REPAIR_SHUT_GATE_BARE,They came before it opens and block the belt for the others. Give them room on the stretch that leads only there: a longer belt with a few bends.,"Prišli, kým sa otvorí, a zapchali pás ostatným. Daj im miesto na úseku, ktorý vedie len tam: dlhší pás s pár zákrutami."
+REPAIR_SHUT_GATE_AGAIN,"They need a place for all of them, on the stretch that only {flights} use and not on the common belt.","Potrebujú miesto pre všetky kusy, a to na úseku, kadiaľ ide len {flights}, nie na spoločnom páse."
 REPAIR_TOO_EARLY_BARE,"Another plane still stood there. Let them travel longer: a belt with a few bends, or a loop they ride until their own plane is there.","Stálo tam ešte iné lietadlo. Nech idú dlhšie: pás s pár zákrutami, alebo okruh, na ktorom krúžia, kým príde to ich."
+REPAIR_TOO_EARLY_AGAIN,"The store has to stand behind the last fork {to_gate}, with a tag reader before it, and big enough for all of them.","Sklad musí stáť až za poslednou odbočkou {to_gate}, pred ním čítačka štítkov, a musí pojať všetky."
 CAUSE_STRAYED,Bags of {flights} ended up here,Tu skončili kufre {of_flights}
 REPAIR_STRAYED,"Every sign on their way is right, so nobody can say why. Watch them come down tomorrow.","Všetky značky po ceste sú správne, takže nik nevie prečo. Zajtra si ich cestu pozri."
 REPAIR_RING_FULL_BARE,"It has more riders than trays. Pull its edge out to make it longer, or lead some flights another way.","Má viac kufrov ako vaničiek. Vytiahni mu okraj, nech je dlhší, alebo niektoré lety veď inokade."
 REPAIR_UPSET_BARE,"Let them wait over a warm grate, or not at all.",Nech čakajú nad teplým roštom alebo vôbec.
 TROUBLE_FOG_ANSWER_BARE,The bags come down on time all the same. Give them a loop or a long branch to wait in.,"Batožina príde načas aj tak. Daj jej okruh alebo dlhú vetvu, kde počká."
+TROUBLE_FLAMINGO,A flamingo lies on a busy belt and inflates itself at {time},Na rušnom páse leží plameniak a o {time} sa nafúkne
+TROUBLE_FLAMINGO_ANSWER,Lay a new belt under it before it does. Too late? A second way keeps the bags moving.,"Polož podeň nový pás skôr, než sa nafúkne. Neskoro? Druhá cesta udrží batožinu v pohybe."
 REPAIR_TOO_WIDE_BARE,"Lead prams past it, with a diverter for prams.","Kočíky veď okolo, výhybkou na kočíky."
 REPAIR_FUSE_BLOWN_BARE,Let less run at once: slower belts or a shorter loop.,Nech toho naraz beží menej: pomalšie pásy alebo kratší okruh.
 CAUSE_CROSSES_ITSELF,The belt crosses itself here,Pás tu križuje sám seba
@@ -1091,6 +1107,7 @@ WORK_SKI_DEPOT,Ski depot,Lyžiareň
 WORK_SKI_DEPOT_TEXT,"A tower that kept skis all summer. A hundred places, a crane and one lost glove.","Veža, v ktorej celé leto spali lyže. Sto miest, žeriav a jedna stratená rukavica."
 WORKS_CHOICE_YARD,"The scrap yard sells two things that still run, and there is one lorry.","Zberný dvor predáva dve veci, čo ešte fungujú. Nákladné auto je však len jedno."
 WORKS_CHOICE_CABLE,"Everything up here comes by cable car, and the big cabin goes up once a year.",Hore sa všetko vozí lanovkou a veľká kabína ide raz za rok.
+WORKS_CHOOSE_AND_SAVE,Choose one and save for it.,Vyber si jedno a šetri naň.
 GATE_KEPT,"kept for {flight}, {from} to {to}","drží sa pre {flight}, {from} až {to}"
 DAILY_YOU_BEFORE,"You, an earlier try","Ty, skorší pokus"
 DAILY_REBUILD,Once more with my machine,Ešte raz s mojím strojom
@@ -1104,6 +1121,12 @@ ERROR_TAPED,Behind the tape nothing is built today,Za páskou sa dnes nestavia
 ERROR_DAY_OFF,It has a day off tomorrow,Zajtra má voľno
 BUILD_TURNS,Turns {count} of your belts,Otočí tvoje pásy: {count}
 TIP_GATE_RULE,"From here on a diverter can name a gate instead of a flight. New ones do so by themselves: whoever leaves from that gate finds the way, also tomorrow.","Odteraz môže výhybka poznať východ, nie iba let. Nové to robia samy: kto z toho východu letí, trafí aj zajtra."
+TIP_WAITS,"{waits} bags wait there at once, and it holds {room}.",Naraz tam čaká {waits} kufrov a miesta je pre {room}.
+TIP_WORK,"{work}, under Building works, is made for this: ${cost}.",Presne na to je {work} medzi stavbami: ${cost}.
+TIP_COMING,"In the busiest minute {peak} bags come there, and it takes {takes}.",V najhustejšej minúte tam príde {peak} kufrov a zvládne {takes}.
+TIP_IDLE,"Another store stays empty all day, because the one before it keeps every bag. Take the first one away.","Ďalší sklad je celý deň prázdny, lebo všetky kufre podrží ten pred ním. Ten prvý zbúraj."
+TIP_AGAIN,The same trouble again.,Zasa to isté.
+TILL_SAVING,{work}: {money} of {cost},{work}: {money} z {cost}
 CLOCK_FASTEST,"16x while all bags are moving, 8x while some are stuck","16x, kým sa všetky kufre hýbu. Keď niekde stoja, 8x"
 NEED_EARLY,"Bags from {first}, gate open from {gate}. Until then a store has to hold them, or they block the belt or board the wrong plane","Kufre od {first}, východ až od {gate}. Dovtedy ich musí podržať sklad, inak zablokujú pás alebo odletia zlým lietadlom"
 NEED_EARLY_BARE,"Bags from {first}, gate open from {gate}. Until then they have to go round, or they block the belt or board the wrong plane","Kufre od {first}, východ až od {gate}. Dovtedy musia krúžiť, inak zablokujú pás alebo odletia zlým lietadlom"
@@ -1118,13 +1141,13 @@ WISH_WALK_SAYS,"No running, please.",Prosíme nebehať.
 WISH_WALK_RULE,"No bag is ever on a fast belt, an express belt or a cart.","Žiaden kufor nejde po rýchlom ani expresnom páse, ani vozíkom."
 WISH_TOGETHER,All or nobody,Všetci alebo nikto
 WISH_TOGETHER_SAYS,We board together or not at all.,Nastupujeme spolu alebo vôbec.
-WISH_TOGETHER_RULE,The last bag is in the plane within {seconds} s of the first.,Posledný kufor je v lietadle do {seconds} s po prvom.
+WISH_TOGETHER_RULE,{percent}% of the bags are in the plane within {seconds} s of the first.,{percent} % kufrov je v lietadle do {seconds} s po prvom.
 WISH_NECK_AND_NECK,Neck and neck,Bok po boku
 WISH_NECK_AND_NECK_SAYS,Neither of us wants to be second.,Ani jeden z nás nechce byť druhý.
 WISH_NECK_AND_NECK_RULE,Both planes have {percent}% of their bags within {seconds} s of each other.,Obe lietadlá majú {percent} % kufrov najviac {seconds} s po sebe.
 WISH_NAP,A nap,Zdriemnutie
 WISH_NAP_SAYS,They get cross without it.,Bez neho sú nevrlé.
-WISH_NAP_RULE,{kind}: each of them stands on a warm grate for {seconds} s without a break.,{kind}: každý kus stojí {seconds} s bez prestávky na teplom rošte.
+WISH_NAP_RULE,{kind}: each of them stands on a warm grate or in a tower for {seconds} s without a break.,{kind}: každý kus stojí {seconds} s bez prestávky na teplom rošte alebo vo veži.
 WISH_PROMPT,From desk to wing,Od pultu ku krídlu
 WISH_PROMPT_SAYS,Is it there yet?,Už je to tam?
 WISH_PROMPT_RULE,Every bag is in its plane within {seconds} s of coming down.,"Každý kufor je v lietadle do {seconds} s, odkedy prišiel z haly."
@@ -1178,10 +1201,10 @@ SLIP_NO_GLASS,{bag} saw no window. No belt runs over one.,{bag}: bez okna. Ponad
 SLIP_OFF_GLASS,{bag} took a way without a window.,{bag}: táto cesta nevedie ponad okno.
 SLIP_RAN,{bag} was on a fast belt.,{bag}: odtiaľto ide pás prirýchlo.
 SLIP_CARTED,{bag} rode on a cart.,{bag}: ďalej sa išlo vozíkom.
-SLIP_SCATTERED,{bag} was in {count} s after the first.,{bag}: v lietadle {count} s po prvom.
+SLIP_SCATTERED,Only {count} bags were in when the time was over. The next one was {bag}.,"Keď čas vypršal, dnu bolo len {count} kufrov. Ďalší v poradí: {bag}."
 SLIP_BEHIND,The second plane had its share {count} s after the first.,Druhé lietadlo malo svoj diel {count} s po prvom.
 SLIP_NEVER_FULL,One of the two planes left with {count}% of its bags.,Jedno z lietadiel odletelo s {count} % kufrov.
-SLIP_NO_NAP,{bag} never stood on a warm grate.,{bag}: ani chvíľa na teplom rošte.
+SLIP_NO_NAP,{bag} never stood anywhere warm.,{bag}: ani chvíľa v teple.
 SLIP_SHORT_NAP,{bag} slept for {count} s only.,{bag}: spánok len {count} s.
 SLIP_HELD_UP,{bag} was under way for {count} s and stood here the longest.,"{bag}: na ceste {count} s, najdlhšie státie bolo tu."
 SLIP_LONG_WAY,"{bag} was under way for {count} s. Nothing held it up, the way is too long.","{bag}: na ceste {count} s. Nič nezdržalo, cesta je pridlhá."
@@ -1211,17 +1234,17 @@ EVENING_MISS_OKOROS_CLASS_TEXT,Ninety bags fly to camp. Their owners stand upsta
 EVENING_THREE_HOURS_EARLY,They are three hours early,Prišli o tri hodiny skôr
 EVENING_THREE_HOURS_EARLY_TEXT,These passengers do not trust the bus. Their bags come down before their gate opens and need a place to wait.,"Títo cestujúci neveria autobusu. Ich kufre prídu skôr, ako sa otvorí východ, a potrebujú kde čakať."
 EVENING_ONE_SLOT_TWO_PEOPLE,"One slot, two people","Jedno miesto, dvaja ľudia"
-EVENING_ONE_SLOT_TWO_PEOPLE_TEXT,"There is room for one more plane at this hour, and two people have asked. The other one flies from somewhere else.",V tejto hodine je miesto pre jedno lietadlo a pýtali sa dvaja. Ten druhý poletí odinakiaľ.
+EVENING_ONE_SLOT_TWO_PEOPLE_TEXT,"There is room for one more plane at this hour, and two people have asked. The other one has to wait.",V tejto hodine je miesto pre jedno lietadlo a pýtali sa dvaja. Ten druhý musí počkať.
 EVENING_TWO_PLANES_ONE_MINUTE,"Two planes, one minute","Dve lietadlá, jedna minúta"
-EVENING_TWO_PLANES_ONE_MINUTE_TEXT,Two planes want to be full in the same few seconds. A football team checks in on the same day. Nobody has told them.,Dve lietadlá chcú byť plné v tých istých sekundách. V ten istý deň sa odbavuje futbalový tím. Nikto mu to nepovedal.
+EVENING_TWO_PLANES_ONE_MINUTE_TEXT,"Two planes leave in the same minute, and both want to be full in the same few seconds.",Dve lietadlá odlietajú v tej istej minúte a obe chcú byť plné v tých istých sekundách.
 EVENING_GOOSE_NOT_FLYING,The goose is not flying,Hus neletí
-EVENING_GOOSE_NOT_FLYING_TEXT,Seventy-six crates go to the goose fair. One goose has changed its mind.,Na husací trh letí sedemdesiatšesť prepraviek. Jedna hus si to rozmyslela.
+EVENING_GOOSE_NOT_FLYING_TEXT,Seventy-six bags and crates go to the goose fair. One goose has changed its mind.,Na husací trh letí sedemdesiatšesť kufrov a prepraviek. Jedna hus si to rozmyslela.
 EVENING_FLAMINGO,The flamingo,Plameniak
-EVENING_FLAMINGO_TEXT,Everybody flies tomorrow. Somebody's flamingo will inflate itself on the busiest belt and stay there. The bags need another way.,Zajtra letia všetci. Niečí plameniak sa nafúkne na najrušnejšom páse a zostane tam. Kufre potrebujú inú cestu.
+EVENING_FLAMINGO_TEXT,It is the biggest day of the season. Somebody's flamingo will inflate itself on a busy belt and stay there for a while. The bags need another way.,Je najväčší deň sezóny. Niečí plameniak sa nafúkne na rušnom páse a chvíľu tam zostane. Kufre potrebujú inú cestu.
 EVENING_WET_PAINT,Wet paint,Čerstvo natreté
 EVENING_WET_PAINT_TEXT,"Two strips of floor were painted tonight. Until tomorrow night nothing new goes up there, and what stands there stands still.","Dva pruhy podlahy dnes natreli. Do zajtra večera tam nič nové nepostavíš a čo tam stojí, to stojí."
 EVENING_TWINS,The twins' convention,Zjazd dvojčiat
-EVENING_TWINS_TEXT,"Thirty pairs of twins, one hall, two planes. They have done everything together so far.","Tridsať párov dvojčiat, jedna hala, dve lietadlá. Doteraz robili všetko spolu."
+EVENING_TWINS_TEXT,"Sixty pairs of twins, one hall, two planes. They have done everything together so far.","Šesťdesiat párov dvojčiat, jedna hala, dve lietadlá. Doteraz robili všetko spolu."
 EVENING_NOBODY_FLIES_UNSEEN,Nobody flies unseen,Nikto neletí bez kontroly
 EVENING_NOBODY_FLIES_UNSEEN_TEXT,"Every bag goes through a scanner here. Those it does not like need a second look, and then the way back to the others.","Tu ide každý kufor cez skener. Tie, čo sa mu nepozdávajú, potrebujú druhú kontrolu a potom cestu späť k ostatným."
 EVENING_FORTY_DOGS,Forty dogs need a nap,Štyridsať psov si chce zdriemnuť
@@ -1229,7 +1252,7 @@ EVENING_FORTY_DOGS_TEXT,Jonas Rask speaks for the dogs. They ask for a warm grat
 EVENING_SMOKE_BELOW,Smoke below,Dole sa dymí
 EVENING_SMOKE_BELOW_TEXT,"A motor will stop tomorrow, and the board knows when. A new belt or a way around. Waiting does not help.",Zajtra sa zastaví motor a tabuľa vie kedy. Nový pás alebo cesta okolo. Čakanie nepomôže.
 EVENING_CHEESE_OR_RESCUE,Cheese or rescue,Syr alebo záchranári
-EVENING_CHEESE_OR_RESCUE_TEXT,One slot in the evening. The Fondue Club wants to board as one. Mountain Rescue wants to be gone.,Jedno miesto večer. Klub fondue chce nastúpiť naraz. Horská služba chce byť preč.
+EVENING_CHEESE_OR_RESCUE_TEXT,One slot in the evening. The Fondue Club needs a piece of your floor for its table. Mountain Rescue needs two ways to the gate.,Jedno miesto večer. Klub fondue potrebuje kus podlahy na svoj stôl. Horská služba potrebuje k východu dve cesty.
 EVENING_SKIS_FIRST,Skis go in first,Lyže idú prvé
 EVENING_SKIS_FIRST_TEXT,"A race team packs its plane by length. They come in two ways and leave in one order.","Pretekársky tím si balí lietadlo podľa dĺžky. Prídu dvomi cestami a odídu v jednom poradí."
 EVENING_RED_TAPE,Red tape,Červená páska
@@ -1246,7 +1269,6 @@ EVENING_BRINGS,They bring something along: {part},Niečo so sebou prinesú: {par
 EVENING_GO_ON,To the floor,Na podlahu
 EVENING_LAST_LETTERS,Nobody new,Nikto nový
 EVENING_LAST_LETTERS_TEXT,Everybody has written by now. Those who still wait for a good day ask until they have had one.,"Napísali už všetci. Komu to ešte nevyšlo, ten sa pýta, kým to nevyjde."
-EVENING_ASKS_AGAIN,They heard a no once. They ask again.,Raz už počuli nie. Pýtajú sa znova.
 EVENING_ELSEWHERE,We fly from somewhere else now. The belts are slower and the tea is better.,Teraz lietame odinakiaľ. Pásy sú pomalšie a čaj je lepší.
 PERSON_PUDDLE_HOPPER,Maud Finch,Maud Finch
 PERSON_PUDDLE_HOPPER_SAYS,"Two gates, one of me. Be gentle.","Dva východy, ja jedna. Buďte jemní."
@@ -1269,9 +1291,9 @@ PERSON_CHALET_CARGO_SAYS,It is not the smell. It is the cheese.,To nie je zápac
 PERSON_BRUNO,Bruno's Circus,Brunov cirkus
 PERSON_BRUNO_SAYS,"Eleven clowns, one suitcase. You will see.","Jedenásť klaunov, jeden kufor. Uvidíte."
 PERSON_FONDUE_CLUB,The Fondue Club,Klub fondue
-PERSON_FONDUE_CLUB_SAYS,Nobody starts before everybody sits.,"Nikto nezačína, kým nesedia všetci."
+PERSON_FONDUE_CLUB_SAYS,Our table is twelve metres long. It stands in your hall until we fly.,"Náš stôl má dvanásť metrov. Kým neodletíme, stojí v tvojej hale."
 PERSON_MOUNTAIN_RESCUE,Mountain Rescue,Horská služba
-PERSON_MOUNTAIN_RESCUE_SAYS,We hope nobody needs us. Hurry.,"Dúfame, že nás nikto nepotrebuje. Ponáhľajte sa."
+PERSON_MOUNTAIN_RESCUE_SAYS,Never everything on one rope. Never everything on one belt.,Nikdy všetko na jednom lane. Nikdy všetko na jednom páse.
 SETTINGS_PART_KEYS,One key for each part,Každý diel má vlastný kláves
 ACTION_SHOW_TROUBLE,Go to the worst trouble,Ísť k najhoršiemu problému
 ACTION_SHOW_BLUEPRINTS,Blueprints,Plány
@@ -1326,16 +1348,48 @@ REPORT_TONIGHT,Tonight,Dnes večer
 REPORT_TAKE,Take one,Vziať jeden
 REPORT_OF,of {percent}%,z {percent}%
 LETTER_BAGS,Bags,Kufre
+LETTER_BACK_PERCENT,Last time {percent}% of our bags came along.,Minule s nami letelo {percent} % kufrov.
+LETTER_BACK_NO,The last answer was no.,Posledná odpoveď bola nie.
+LETTER_BACK_CONTENT,It went well once. We remember that.,Raz to vyšlo. To si pamätáme.
 LETTER_LEAVES,Leaves,Odlet
 LETTER_HALLS,From,Odkiaľ
 LETTER_SIGN,Sign,Podpísať
 LETTER_SIGNED,SIGNED,PODPÍSANÉ
+LETTER_AGAIN_FIRST_LIGHT,The pilots now ask for a window. They have heard of ours.,Piloti teraz chcú okno. Počuli o našom.
+LETTER_AGAIN_FIRST_SNOW,Somebody has put a snowman in the hall. It stays. Build around it.,Niekto postavil v hale snehuliaka. Zostáva. Stavia sa okolo neho.
+LETTER_AGAIN_MAIL_RUN,"The pigeon saw how boxes are pushed. Once is enough, it writes.","Holub videl, ako sa krabice postrkujú. Raz stačí, píše."
+LETTER_AGAIN_SCHOOL_TRIP,The children want to walk beside their bags this time. Slow belts only.,Deti chcú tentoraz ísť popri svojich taškách. Len pomalé pásy.
+LETTER_AGAIN_SWIM_CLUB,The trainer counts them through the glass. All of them.,Tréner si ich prepočíta cez sklo. Všetky.
+LETTER_AGAIN_SKI_SCHOOL,"One belt stood still, and a hundred children told us. Two ways, please.","Jeden pás zastal a povedalo nám to sto detí. Radšej dve cesty, prosím."
+LETTER_AGAIN_EARLY_BIRDS,They have three hours. They would like to look at something.,Majú tri hodiny. Radi by sa na niečo pozerali.
+LETTER_AGAIN_EVENING_MAIL,"Two planes, two post offices, two opinions. Keep the boxes apart.","Dve lietadlá, dve pošty, dva názory. Krabice nech idú od seba."
+LETTER_AGAIN_BRASS_BAND,The tuba has a dent. One push is an accident. Two are an opinion.,Tuba má priehlbinu. Jedno strčenie je nehoda. Dve sú názor.
+LETTER_AGAIN_COMMUTERS,The two towns no longer speak. Their bags will not share a belt either.,Tie dve mestá sa už nerozprávajú. Ani ich kufre nechcú spoločný pás.
+LETTER_AGAIN_COCOA_RUN,"If it spills on one belt, the other half still gets cocoa.","Ak sa na jednom páse vyleje, druhá polovica kakao dostane."
+LETTER_AGAIN_CHALET_POST,"There was one road to the village, and it is closed. The post would like two belts.",Do dediny viedla jedna cesta a je zavretá. Pošta by chcela dva pásy.
+LETTER_AGAIN_GOOSE_FAIR,Geese do not run for anybody.,Husi sa kvôli nikomu neponáhľajú.
+LETTER_AGAIN_GONDOLA_SHUTTLE,"A gondola has two cabins, in case one gets stuck. They want belts like that.","Lanovka má dve kabíny, keby jedna uviazla. Také chcú aj pásy."
+LETTER_AGAIN_GRAND_SLALOM,"Half of the team takes the other belt. If one half gets stuck, the other half still races.","Polovica tímu pôjde druhým pásom. Ak jedna uviazne, druhá aj tak preteká."
+LETTER_AGAIN_DOUBLE_DECKER,Upstairs does not travel with downstairs. Their bags do not either.,Horná paluba necestuje s dolnou. Ani ich kufre.
+LETTER_AGAIN_HOLIDAY_RUSH,They want to wave to their suitcases.,Chcú svojim kufrom zamávať.
+LETTER_AGAIN_HUSKY_EXPRESS,"The dogs have slept. They board last now, to be out first.","Psy sú vyspaté. Teraz nastupujú posledné, aby boli prvé vonku."
+LETTER_AGAIN_LAST_CALL,They have stopped running. They expect the same of their bags.,Prestali behať. To isté čakajú od svojich kufrov.
+LETTER_AGAIN_LAST_LIFT,The lift man has put his chair in the hall. Nobody moves it.,Lanovkár si dal do haly stoličku. Nikto ju neposunie.
+LETTER_AGAIN_NIGHT_OWLS,One push wakes half of them. A second one wakes the rest.,Jedno strčenie zobudí polovicu. Druhé aj zvyšok.
+LETTER_AGAIN_RACE_WEEKEND,The team lost by the length of a ski. This time the skis go in at the very end.,Tím prehral o dĺžku lyže. Tentoraz idú lyže dnu až celkom nakoniec.
+LETTER_AGAIN_REINDEER_FAIR,The reindeer do not like to climb over suitcases. They want their places first.,Soby nerady lezú cez kufre. Chcú si sadnúť prvé.
+LETTER_THIRD_PERCENT,This is letter number {letters}. The last time it was {percent}%.,Toto je list číslo {letters}. Naposledy to bolo {percent} %.
+LETTER_THIRD_NO,This is letter number {letters}. The answer was always no.,Toto je list číslo {letters}. Odpoveď bola vždy nie.
+LETTER_TOMORROW,On the board for tomorrow,Zajtra už na tabuli
+LETTER_GUEST,{flights}: for one day only,{flights}: len na jeden deň
 UNLOCK_TAKE,Take this one,Vziať toto
 WORKS_BUILD_FOR,Build for {cost},Postaviť za {cost}
 WORKS_PAINT_FOR,Paint for {cost},Natrieť za {cost}
 WORKS_SHORT,{money} short,chýba {money}
 WORKS_SEE,See it in place,Pozrieť na mieste
 WORKS_STANDS,BUILT,STOJÍ
+WORKS_SAVE_FOR,Save for it,Šetriť naň
+WORKS_SAVING,You are saving for it,Šetríš naň
 EFFECT_STAND,One more gate,O východ viac
 EFFECT_MACHINE,{part} at no cost,{part} zadarmo
 EFFECT_RADAR,Late gates are known {seconds} s sooner,Neskoré východy poznáš o {seconds} s skôr
@@ -1542,7 +1596,9 @@ BOARD_UNBEATEN_PRICE,Nobody has built it cheaper,Lacnejšie to nemá nikto
 BOARD_UNBEATEN_ROOM,Nobody has used fewer fields,Menej polí nemá nikto
 BOARD_UNBEATEN_TIME,Nobody has been faster,Rýchlejšie to nemá nikto
 TOOL_SHELF,Lost and found,Straty a nálezy
+TOOL_ADVICE,The advice once more,Rada ešte raz
 ACTION_SHOW_SHELF,Lost and found,Straty a nálezy
+ACTION_SHOW_ADVICE,The advice once more,Rada ešte raz
 SHELF_TITLE,Lost and found,Straty a nálezy
 SHELF_TEXT,"What nobody has asked for yet, and what somebody has heard of.",Čo si ešte nikto nevypýtal a o čom už niekto počul.
 SHELF_CLOSE,Back downstairs,Späť dole

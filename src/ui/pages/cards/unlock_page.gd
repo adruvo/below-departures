@@ -44,6 +44,8 @@ func _add_offer(offer: PartOffer) -> void:
 		PartCatalog.explanation(kind),
 		size.y < LOW
 	)
+	if not offer.rate.is_empty():
+		card.add_note(offer.rate, "held", Tokens.INK_SOFT)
 	card.show_button("UNLOCK_TAKE")
 	card.button().set_meta(&"group", offer.group)
 	card.wanted.connect(_unlock.bind(offer.group))

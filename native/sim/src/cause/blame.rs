@@ -281,8 +281,8 @@ impl World {
         // Nothing ever moves on again on a belt that leads nowhere.
         let is_stuck = line.end == LineEnd::Dead && line.standing > 0;
         // In a queue that creeps there is room for a bag now and then.
-        let is_short = line.length <= SHORT;
-        let creeps = line.standing > 0 && (is_short || line.tail() < TILE * 2);
+        let is_long = line.length <= SHORT || line.stands_along() * 2 > line.length;
+        let creeps = line.standing > 0 && (is_long || line.tail() < TILE * 2);
         // The bit of a belt in front of a junction has no room for a bag of its own.
         let creeps = creeps || (line.items().is_empty() && line.length < TILE);
         if is_stuck || creeps {

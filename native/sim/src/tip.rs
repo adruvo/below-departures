@@ -4,11 +4,13 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::cause::{Cause, Damage};
+use crate::books::works::{Gives, WorkDef};
+use crate::cause::{Cause, Damage, Traffic};
 use crate::content::Content;
 use crate::grid::Cell;
 use crate::line::Line;
 use crate::part::PartKind;
+use crate::rates;
 use crate::report::Report;
 use crate::units::{SPEED_BELT, TILE};
 use crate::world::World;
@@ -34,7 +36,15 @@ pub enum Medal {
 #[serde(tag = "about", rename_all = "snake_case")]
 pub enum Tip {
     /// Most of the damage has this cause.
-    Loss { damage: Damage },
+    Loss {
+        damage: Damage,
+        /// So many evenings before this one it was the same cause: whoever hears it again needs to
+        /// hear more.
+        #[serde(default)]
+        again: u8,
+        #[serde(default)]
+        proof: Proof,
+    },
     /// The nearest medal. `value` has to become `goal` for the next `level`.
     Medal {
         medal: Medal,
@@ -48,6 +58,19 @@ pub enum Tip {
     },
 }
 
+/// Numbers of the day that show the advice is right, and what else would help.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Proof {
+    /// What the day asked of the place.
+    pub traffic: Traffic,
+    /// Bags a minute it takes, 0 for what never holds anybody up.
+    pub takes: u32,
+    /// A store or tower that stayed empty because another one before it keeps all bags.
+    pub idle: Option<Cell>,
+    /// A building work that answers this, not built yet.
+    pub work: Option<String>,
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct QuietBelt {
     pub cell: Cell,
@@ -56,8 +79,9 @@ pub struct QuietBelt {
 }
 
 impl Tip {
-    /// Looks at the day that has just ended. `None` when there is nothing left to improve.
-    pub(crate) fn find(world: &World, report: &Report) -> Option<Self> {
+    /// Looks at the day that has just ended. `last` is what was said the evening before. `None` when
+    /// there is nothing left to improve.
+    pub(crate) fn find(world: &mut World, report: &Report, last: Option<&Self>) -> Option<Self> {
         let mended: u32 = open_or_mended(report, true).map(|damage| damage.bags).sum();
         let lost = report.losses.values().sum::<u32>().saturating_sub(mended);
         let is_let_down = report.contracts.iter().any(|contract| !contract.met);
@@ -65,7 +89,11 @@ impl Tip {
         let worst = open_or_mended(report, false).next();
         let is_plan =
             worst.is_some_and(|damage| damage.why.cause.is_plan() && damage.bags >= DOZEN);
-        let loss = worst.map(|damage| Tip::Loss { damage: damage.clone() });
+        let loss = worst.map(|damage| Tip::Loss {
+            damage: damage.clone(),
+            again: last.map_or(0, |last| last.said(damage.why.cause)),
+            proof: Proof::of(world, damage),
+        });
         if loss.is_some() && (is_let_down || is_plan || lost * CLEAN > report.planned) {
             return loss;
         }
@@ -82,6 +110,61 @@ impl Tip {
         };
         let quiet = quiet_belt(world, medal, report.delivered);
         Some(Tip::Medal { medal, level, value, goal, fields, quiet })
+    }
+}
+
+impl Tip {
+    /// How many evenings in a row it was this cause, with this tip.
+    fn said(&self, cause: Cause) -> u8 {
+        match self {
+            Tip::Loss { damage, again, .. } if damage.why.cause == cause => again.saturating_add(1),
+            _ => 0,
+        }
+    }
+}
+
+impl Proof {
+    fn of(world: &mut World, damage: &Damage) -> Self {
+        let place = damage.why.place;
+        let kind = world.layout.part_at(place).map(|part| part.spec.kind);
+        let traffic = world.traffic_at(place).unwrap_or_default();
+        let takes = kind.and_then(|kind| rates::of(&world.content, kind)).unwrap_or(0);
+        let helper = match damage.why.cause {
+            Cause::TooSlow if matches!(kind, Some(PartKind::Scanner | PartKind::SecondLook)) => {
+                Some(PartKind::BigScanner)
+            }
+            Cause::RackFull
+            | Cause::RackMixed
+            | Cause::TooEarly
+            | Cause::ShutGate
+            | Cause::Upset => Some(PartKind::Tower),
+            _ => None,
+        };
+        let work = helper.and_then(|part| world.work_with(part)).map(|work| work.id.clone());
+        let is_about_room = helper == Some(PartKind::Tower);
+        let idle = if is_about_room { world.idle_store() } else { None };
+        Self { traffic, takes, idle, work }
+    }
+}
+
+impl World {
+    /// A building work with this machine that can still be had.
+    fn work_with(&self, part: PartKind) -> Option<&WorkDef> {
+        let mut works = self.content.airport.works.iter().filter(|_| self.are_works_open());
+        works.find(|work| {
+            work.gives == Gives::Machine { part }
+                && !self.has_work(&work.id)
+                && self.chosen_instead(&work.id).is_none()
+        })
+    }
+
+    /// The first store that gets nothing because another one before it keeps every bag.
+    fn idle_store(&mut self) -> Option<Cell> {
+        let stores = self.layout.iter().filter(|(_, part)| part.spec.kind.is_store());
+        let mut cells: Vec<Cell> = stores.map(|(_, part)| part.spec.cell).collect();
+        cells.sort_unstable();
+        let is_idle = |cell: &Cell| self.traffic_at(*cell).is_some_and(|one| one.before.is_some());
+        cells.into_iter().find(is_idle)
     }
 }
 

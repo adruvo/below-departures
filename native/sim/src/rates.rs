@@ -9,8 +9,9 @@ use crate::node::{
     CART_BAGS, CART_WAIT_TICKS, GOODS_BAGS, GOODS_TICKS, GOODS_WAIT_TICKS, LIFT_TICKS, SCAN_TICKS,
     SECOND_LOOK_TICKS, TOWER_BAGS, TOWER_TICKS, WRAP_TICKS,
 };
-use crate::part::PartKind;
+use crate::part::{IN_BACK, PartId, PartKind};
 use crate::ring::TRAY_TICKS;
+use crate::shape;
 use crate::units::{SPEED_BELT, SPEED_EXPRESS, SPEED_FAST, TICKS_PER_SECOND};
 use crate::world::World;
 
@@ -39,6 +40,20 @@ pub fn of(content: &Content, kind: PartKind) -> Option<u32> {
         _ => return None,
     };
     Some(bags / STEP * STEP)
+}
+
+/// Bags of an ordinary mix that have room in one early store.
+pub(crate) fn places_of_store(content: &Content) -> u32 {
+    shape::store_length() as u32 / content.ordinary_length()
+}
+
+/// Bags that a part keeps at once, `None` for parts that keep none.
+pub fn room_in(content: &Content, kind: PartKind) -> Option<u32> {
+    match kind {
+        PartKind::Tower => Some(TOWER_BAGS as u32),
+        PartKind::Store => Some(places_of_store(content)),
+        _ => None,
+    }
 }
 
 /// What comes through one opening, or leaves through one gate, on the coming day.
@@ -74,7 +89,8 @@ impl World {
         let Some(id) = self.layout.at(cell) else { return PartUse::default() };
         let part = self.layout.part(id);
         let kind = part.spec.kind;
-        let mut found = PartUse { rate: of(&self.content, kind), ..PartUse::default() };
+        let content = &self.content;
+        let mut found = PartUse { rate: of(content, kind), ..PartUse::default() };
         if kind.is_belt() {
             let lines = part.lines.iter().filter(|line| **line != NO_LINE);
             let passes =
@@ -86,10 +102,17 @@ impl World {
         });
         (found.held, found.room) = match (kind, ring.flatten()) {
             (_, Some(ring)) => (Some(ring.load() as u32), Some(ring.trays.len() as u32)),
-            (PartKind::Tower, _) => (Some(part.node.stock.len() as u32), Some(TOWER_BAGS as u32)),
+            (PartKind::Tower, _) => (Some(part.node.stock.len() as u32), room_in(content, kind)),
+            (PartKind::Store, _) => (Some(self.bags_in_store(id)), room_in(content, kind)),
             _ => (None, None),
         };
         found
+    }
+
+    fn bags_in_store(&self, id: PartId) -> u32 {
+        let Some(line) = self.network.get(self.layout.part(id).lines[IN_BACK]) else { return 0 };
+        let start = line.lanes.iter().find(|lane| lane.part == id).map_or(0, |lane| lane.start);
+        line.fronts().take_while(|(_, front)| *front > start).count() as u32
     }
 
     pub fn forecast(&self) -> Forecast {
@@ -113,7 +136,12 @@ impl World {
     }
 }
 
-fn load_of(mut ticks: Vec<u32>) -> Load {
+fn load_of(ticks: Vec<u32>) -> Load {
+    Load { bags: ticks.len() as u32, peak: busiest_minute(ticks) }
+}
+
+/// The most of these moments within one minute.
+pub(crate) fn busiest_minute(mut ticks: Vec<u32>) -> u32 {
     ticks.sort_unstable();
     let mut first = 0;
     let mut peak = 0;
@@ -123,7 +151,7 @@ fn load_of(mut ticks: Vec<u32>) -> Load {
         }
         peak = peak.max(index - first + 1);
     }
-    Load { bags: ticks.len() as u32, peak: peak as u32 }
+    peak as u32
 }
 
 #[cfg(test)]

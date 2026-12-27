@@ -18,12 +18,14 @@ mod now;
 mod parts;
 mod route;
 mod state;
+mod traffic;
 mod verdict;
 mod wait;
 mod walk;
 mod way;
 
 pub(crate) use route::Knowledge;
+pub use traffic::Traffic;
 pub(crate) use verdict::sort;
 pub use verdict::{Damage, Gone, Verdict};
 pub(crate) use wait::Stop;

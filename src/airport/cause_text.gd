@@ -46,8 +46,10 @@ static func touched(airport: Airport, why: Dictionary) -> String:
 
 
 ## What to do about it.
-static func repair(airport: Airport, why: Dictionary) -> String:
-	var text: String = _say("REPAIR_" + _key(why), airport, why)
+## `ending` asks for another one, where there is one: see `TipText`.
+static func repair(airport: Airport, why: Dictionary, ending: String = "") -> String:
+	var key: String = "REPAIR_" + _key(why)
+	var text: String = _say(_first([key + ending, key]), airport, why)
 	if not why.has("also"):
 		return text
 	return text + " " + _say("REPAIR_ALSO", airport, why)
@@ -81,12 +83,12 @@ static func details(airport: Airport, damage: Dictionary) -> String:
 
 
 ## The number of bags, the cause and the repair, for the one thing to do tomorrow.
-static func advice(airport: Airport, damage: Dictionary) -> String:
+static func advice(airport: Airport, damage: Dictionary, ending: String = "") -> String:
 	var bags: int = Fields.whole(damage, "bags")
 	var words: Dictionary = {
 		"bags": bags,
 		"cause": title(airport, damage),
-		"repair": repair(airport, damage),
+		"repair": repair(airport, damage, ending),
 	}
 	return Counted.text("CAUSE_ADVICE", bags).format(words)
 

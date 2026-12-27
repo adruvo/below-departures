@@ -323,7 +323,7 @@ impl World {
         let (kind, cell) = (part.spec.kind, part.spec.cell);
         let now = self.flights.now;
         let is_lifted = kind == PartKind::GoodsLift && part.node.away > 0;
-        let warm = self.layout.is_warm(cell);
+        let warm = kind == PartKind::Tower || self.layout.is_warm(cell);
         for stowed in part.node.stock.iter().filter(|_| !is_lifted) {
             let bag = self.bags.get_mut(stowed.bag);
             if let Some(trace) = &mut bag.trace {

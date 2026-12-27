@@ -141,20 +141,20 @@ fn a_belt_that_is_made_faster_under_a_bag_is_no_walk() {
 
 #[test]
 fn all_or_nobody() {
-    let mut content = wished(Wish::Together { seconds: 30 });
+    let mut content = wished(Wish::Together { percent: 90, seconds: 30 });
     early(&mut content);
     assert_eq!(judge(content.clone(), with_rack), (Outcome::Kept, None));
     // As they come, over 52 seconds.
-    let (outcome, first) = judge(wished(Wish::Together { seconds: 30 }), direct(Belt));
+    let (outcome, first) = judge(wished(Wish::Together { percent: 90, seconds: 15 }), direct(Belt));
     let (slip, place, count) = first.unwrap();
     assert_eq!((outcome, slip, place), (Outcome::Broken, Slip::Scattered, cell(8, 0)));
-    assert!((31..50).contains(&count), "{count} s");
+    assert!((5..36).contains(&count), "{count} bags");
 }
 
 /// Two planes of one airline that leave at different hours: each of them is all or nobody.
 #[test]
 fn all_or_nobody_is_said_of_a_plane() {
-    let mut content = two_airlines(Wish::Together { seconds: 30 });
+    let mut content = two_airlines(Wish::Together { percent: 90, seconds: 30 });
     content.airport.contracts.truncate(1);
     content.airport.contracts[0].flights.push("GG".into());
     content.airport.signed.truncate(1);
@@ -188,6 +188,14 @@ fn a_nap() {
     assert_eq!((outcome, slip), (Outcome::Broken, Slip::ShortNap));
     assert!(place.x == 8 && (10..40).contains(&count), "{place:?} {count}");
     assert_eq!(judge(nap(20), direct(Belt)).1.unwrap().0, Slip::NoNap);
+    // A tower is warm inside, wherever it stands.
+    let mut content = nap(90);
+    content.airport.warm = vec![Area { x: 20, y: 11, w: 1, h: 1 }];
+    let tower = |table: &mut Table| {
+        table.belts(Belt, &[(1, 5), (2, 5), (2, 8), (8, 8), (8, 1)]);
+        table.place(vec![at(Reader, 2, 6, Dir::South), at(PartKind::Tower, 3, 8, Dir::East)]);
+    };
+    assert_eq!(judge(content, tower), (Outcome::Kept, None));
 }
 
 #[test]
@@ -611,7 +619,7 @@ fn a_fulfilled_wish_is_written_into_the_books_once() {
 fn a_save_in_the_middle_of_the_day_knows_every_record() {
     let all = [
         Wish::Window {},
-        Wish::Together { seconds: 30 },
+        Wish::Together { percent: 90, seconds: 30 },
         Wish::Spread { percent: 60 },
         Wish::Thrifty { most: 1 },
         Wish::Silence { from: 20, to: 60, percent: 10 },

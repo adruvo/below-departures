@@ -245,6 +245,9 @@ impl Flow<'_> {
         };
         bag.flight = bag.home();
         let flight = self.flights.get_mut(bag.flight);
+        // Whoever leads the one with the ribbon to the counter has done what it wanted.
+        let is_kept = bag.marked && result == Err(Loss::GivenUp);
+        let result = if is_kept { Ok(()) } else { result };
         match result.and(bag.harm.map_or(Ok(()), |harm| Err(harm.reason))) {
             Ok(()) => {
                 let ticks = now - bag.born;
@@ -254,9 +257,12 @@ impl Flow<'_> {
                 self.events.push(Event::Delivered { flight, bag: kind, serial, cell, ticks });
                 self.motions.push(Motion { cell, what: MotionKind::Loaded });
                 if bag.marked {
-                    self.events.push(Event::Marked { flight, end: End::Home, cell });
+                    let end = if is_kept { End::Kept } else { End::Home };
+                    self.events.push(Event::Marked { flight, end, cell });
                 }
-                self.saw_boarding(&bag, cell);
+                if !is_kept {
+                    self.saw_boarding(&bag, cell);
+                }
             }
             Err(reason) => {
                 flight.lost += 1;

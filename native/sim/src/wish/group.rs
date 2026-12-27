@@ -35,10 +35,12 @@ impl Watched {
     pub(super) fn look_at_last_load(&self, flights: &Flights) -> Option<Breach> {
         let load = self.loads.last()?;
         match &self.wish {
-            Wish::Together { seconds: most } => {
-                let after = load.at - self.loads_of(load.flight).next()?.at;
-                let count = after.div_ceil(TICKS_PER_SECOND);
-                (after > seconds(*most)).then(|| breach(Slip::Scattered, load).count(count))
+            Wish::Together { percent, seconds: most } => {
+                let in_time = self.in_time(load.flight, *most);
+                let is_over = self.loads_of(load.flight).count() > in_time;
+                let is_short = in_time < share(flights.get(load.flight).arrivals.len(), *percent);
+                let short = || breach(Slip::Scattered, load).count(in_time as u32);
+                (is_over && is_short).then(short)
             }
             Wish::NeckAndNeck { percent, seconds: most } => {
                 let mine = self.reached(flights, load.flight, *percent)?;
@@ -60,6 +62,12 @@ impl Watched {
         }
     }
 
+    /// Bags that got into a plane within so many seconds of its first one.
+    fn in_time(&self, flight: u8, most: u32) -> usize {
+        let Some(first) = self.loads_of(flight).next() else { return 0 };
+        self.loads_of(flight).filter(|load| load.at - first.at <= seconds(most)).count()
+    }
+
     /// The bag that brought a flight to so many percent.
     fn reached(&self, flights: &Flights, flight: u8, percent: u32) -> Option<&Load> {
         let needed = share(flights.get(flight).arrivals.len(), percent).max(1);
@@ -77,6 +85,15 @@ impl Watched {
                 let loaded = self.loads_of(flight).count() * 100;
                 let count = loaded / flights.get(flight).arrivals.len().max(1);
                 Some(Breach::new(Slip::NeverFull, last.gate, close).count(count as u32))
+            }
+            Wish::Together { percent, seconds: most } => {
+                let wrong = |flight: &u8| {
+                    let in_time = self.in_time(*flight, *most);
+                    let is_short = in_time < share(flights.get(*flight).arrivals.len(), *percent);
+                    let last = self.loads_of(*flight).next_back().filter(|_| is_short)?;
+                    Some(breach(Slip::Scattered, last).count(in_time as u32))
+                };
+                self.flights.iter().find_map(wrong)
             }
             Wish::LastIn { bag, percent } => {
                 let wrong = |flight: &u8| {
@@ -147,6 +164,10 @@ impl Watched {
                 let there = self.flights.iter();
                 let there = there.filter(|id| self.reached(flights, **id, *percent).is_some());
                 (there.count() as u32, self.flights.len() as u32)
+            }
+            Wish::Together { seconds: most, .. } => {
+                let in_time = self.flights.iter().map(|flight| self.in_time(*flight, *most));
+                (in_time.sum::<usize>() as u32, bags(&|_| true))
             }
             Wish::LastIn { bag, percent } => {
                 let last = self.flights.iter().flat_map(|flight| self.last_of(*flight, *percent));

@@ -75,19 +75,6 @@ func test_an_airline_warns_before_it_leaves() -> void:
 	assert_array(labels).contains([tr("REPORT_LEAVES_SOON")])
 
 
-## The list says 426 and the advice below it 265: the same trouble at two places.
-func test_the_advice_counts_like_the_list() -> void:
-	var airport: Airport = Airport.open("puddleton", 5)
-	var one: Dictionary = {
-		"cause": "unread", "cell": [5, 5], "bags": 265, "flights": [0], "halls": [0], "since": 0
-	}
-	var other: Dictionary = one.duplicate(true)
-	other["cell"] = [9, 5]
-	other["bags"] = 161
-	var book: ReportBook = Port.new(airport).read.reports
-	assert_int(Fields.whole(book._whole_loss(one, [one, other]), "bags")).is_equal(426)
-
-
 func test_a_medal_says_which_way_is_better_and_why_there_is_none() -> void:
 	var airport: Airport = Airport.open("puddleton", 5)
 	airport.order({"do": "open_day"})

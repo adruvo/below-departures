@@ -3,16 +3,18 @@
 use std::collections::BTreeSet;
 
 use serde_json::Value;
+use sim::cause::Cause;
+use sim::event::Loss;
 use sim::grid::{Cell, Dir};
 use sim::incident::{Effect, EffectDef, End};
 use sim::keepsake::{Deed, found, returned};
-use sim::part::PartKind;
+use sim::part::{Config, PartKind};
 use sim::rule::{Condition, Rule};
 use sim::world::World;
 use sim::{Command, CommandError};
 
 use crate::calendar::{day, evening_of};
-use crate::table::{at, content, read};
+use crate::table::{at, belts, content, read};
 
 fn lay(world: &mut World, cell: Cell) {
     let place = vec![at(PartKind::Belt, cell.x, cell.y, Dir::East)];
@@ -44,6 +46,28 @@ fn the_airport_remembers_what_became_of_a_ribbon() {
     let ribbons = &world.report().unwrap().ribbons;
     assert_eq!(ribbons.len(), 1);
     assert_eq!(ribbons[0].end, End::Home);
+}
+
+/// The counter is where Harold wants to be: nobody pays for it, and no sign calls it a mistake.
+#[test]
+fn whoever_stays_as_it_wished_is_no_loss() {
+    let (_, mut world) = evening_of("puddleton", "yellow_circle");
+    let ribbon = Rule { condition: Condition::Marked, except: false, full: false };
+    let mut sign = at(PartKind::Diverter, 4, 9, Dir::East);
+    sign.config = Config::Rule(ribbon);
+    let mut place = belts(PartKind::Belt, &[(1, 5), (1, 9), (8, 9), (8, 1)]);
+    place.retain(|part| part.cell != sign.cell);
+    place.extend([sign, at(PartKind::LostFound, 4, 10, Dir::South)]);
+    world.apply(Command::Edit { remove: Vec::new(), place }).unwrap();
+    assert!(world.faults().iter().all(|fault| fault.cause != Cause::SentAway));
+    day(&mut world);
+    let report = world.report().unwrap();
+    assert_eq!(report.ribbons[0].end, End::Kept);
+    assert_eq!(report.losses.get(&Loss::GivenUp), None);
+    assert!(report.damages.iter().all(|damage| damage.why.place != Cell::new(4, 9)));
+    let gg = world.content.flight_id("GG").unwrap();
+    let flight = report.flights.iter().find(|flight| flight.flight == gg).unwrap();
+    assert_eq!(flight.loaded, 1, "the others go to the wrong gate");
 }
 
 #[test]
