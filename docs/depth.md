@@ -33,12 +33,14 @@ person at the crossroads, measured with the example `calendars`:
 
 | Calendar | Bags on the day of the finale | Comb | Trunk | Loop | Hold | Isles |
 | --- | --- | --- | --- | --- | --- | --- |
-| Puddleton, 12 of 14 contracts | 1,218 or 1,260 (load 1,226) | **day 8 to 11** | 3 of 12 | 4 to 5 of 12 | 6 of 12 | 3 of 12 |
-| Alpine Halt, 9 of 11 contracts | 1,676 (load 1,735) | **day 8 to 9** | 5 to 6 of 9 | 3 to 6 of 9 | 2 to 5 of 9 | 5 to 6 of 9 |
+| Puddleton, 8 of 14 contracts | 1,156 (load 1,160) | **day 8** | 3 of 8 | 5 of 8 | 4 of 8 | 3 of 8 |
+| Alpine Halt, 10 of 11 contracts | 1,798 (load 1,735) | **day 7** | 7 of 10 | 0 of 10 | 5 to 6 of 10 | 7 of 10 |
 
-The comb was measured over six seeds with either person: twelve of twelve careers at each airport, eight of them by day 10 at Puddleton and all by day 9 at Alpine Halt. A bot that
-misses something on the finale reaches the goal on a quiet day after it, with 102 to 104 percent of the load at Puddleton and 96 at
-Alpine Halt. All of it with half the reward from the fourth good day on.
+All of it with half the reward from the fourth good day on, and on every day below 80 percent.
+
+That bot makes no mistakes. An average player does (`prover::clumsy`: one plan an evening, half of the first ones miss a contract or two). Six
+careers of that player: **Puddleton is won on day 7 to 10, 8.3 on average, Alpine Halt on day 7 to 9, 8.0 on average.** Before 2026-12-27 nobody of them
+won Puddleton in 14 days.
 
 There are no towers and no carts for sale at either, so trunk and isles are what their friends make of it with belts alone.
 

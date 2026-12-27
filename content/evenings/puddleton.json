@@ -62,7 +62,7 @@
     },
     {
       "id": "flamingo", "headline": "finale", "hands": ["strengthen"], "pinned": true, "minutes": 20,
-      "letter": {"contracts": ["double_decker", "holiday_rush", "night_owls"], "hours": {"DD": {"bags": 112}, "DE": {"bags": 110}}, "grown": {"LC": 124}},
+      "letter": {"contracts": ["double_decker", "holiday_rush", "night_owls"], "hours": {"DD": {"bags": 120}, "DE": {"bags": 116}}, "grown": {"LC": 124}},
       "incidents": ["flamingo"]
     }
   ],

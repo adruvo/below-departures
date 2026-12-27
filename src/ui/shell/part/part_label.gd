@@ -229,9 +229,7 @@ func _with_key(button: Button, action: StringName) -> Button:
 
 
 func _show_numbers(lines: PackedStringArray) -> void:
-	var text: String = "\n".join(lines)
-	if text != _numbers.text:
-		_numbers.text = text
+	_numbers.text = "\n".join(lines)
 	_numbers.visible = not lines.is_empty()
 	if _numbers.size.x >= _numbers.custom_minimum_size.x:
 		_numbers.custom_minimum_size.y = maxf(_numbers.custom_minimum_size.y, _numbers.size.y)

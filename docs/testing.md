@@ -97,7 +97,7 @@ Whoever only moves code about must not change a line of it. When a rule or the c
 
 ```
 cargo test --release -p prover --test recorded -- --ignored judge_again   the same orders, new days
-cargo test --release -p prover --test recorded -- --ignored play_again    new orders too, about 5 minutes
+cargo test --release -p prover --test recorded -- --ignored play_again    new orders too, about 5 minutes; RUNS=career_puddleton,... only these
 ```
 
 and the reason goes into this table with the change:
@@ -110,6 +110,7 @@ and the reason goes into this table with the change:
 | 2026-12-24 | 3, judged again | only `words`, on ten days: nobody is sent to a mistake that is mended by now |
 | 2026-12-24 | 2 schedules, played again | nobody can build works or take gifts on the schedule of a day any more, and these two had |
 | 2026-12-25 | 1, judged again | something is found on the shelf after a day at Puddleton; no bag and no coin is different (rules 2) |
+| 2026-12-27 | 2 careers, played again, the rest judged again | evenings are quiet once and not twice, whoever comes back wants something else, building works have their evening, a day below 80 percent pays half, Alpine Halt sells no part twice; the advice names other causes (rules 3) |
 
 `damage.rs` beside it spoils saves of three of these airports in 900 ways: a number out of range, an entry twice or
 gone. Each file is refused, or it can be played for two days with every bag accounted for. Once 1,800 and once
