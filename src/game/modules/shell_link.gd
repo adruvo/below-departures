@@ -228,6 +228,8 @@ func _on_page_wanted(page: StringName) -> void:
 			game.pages.open_works()
 		&"shelf":
 			game.pages.open_shelf()
+		&"advice":
+			game.guide.show_place()
 		&"blueprints":
 			_shell.blueprints.toggle()
 		&"gate_plan":
@@ -255,6 +257,8 @@ func _take_tool(id: String) -> void:
 			game.pages.open_works()
 		"shelf":
 			game.pages.open_shelf()
+		"show_me":
+			game.guide.show_place()
 
 
 func _on_tool_wanted(wanted: StringName) -> void:

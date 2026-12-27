@@ -135,9 +135,17 @@ anything may stand on it, but whoever stands below sees the bags that cross it.
 
 Puddleton and Alpine Halt have a calendar: seven evenings with a headline, two contracts each in one letter, and one thing in the
 hall that is only so that night (glass, tape, a machine that is out). A contract pays in full for three good
-days, then half. An evening that failed asks again, and between the evenings a reserve card may come. At the crossroads two people
-want one slot, and who gets it comes back at the finale. The rating counts every contract
-that was on target once; it is reached when the last card is on the table, on a day with 80 percent or more.
+days, then half. On a day below 80 percent all of them pay half. The evening after it is quiet, but never two in a row unless
+not even half of the bags got away. The rating counts
+every contract that was on target once; it is reached with the number in the calendar, when the last card is on the table, on a day with 80
+percent or more. **Nobody writes the same letter twice**: whoever comes back remembers how many bags came along the last time and wishes for
+something else (`again` in the calendar), and at a crossroads the other one of the two asks. Whoever has just left does not write the next
+evening. What was not dealt from the reserve comes after the last card. An airport takes nothing of an earlier one: no wish and no card with new
+parts comes twice.
+
+**One evening is for the building works** (`works` in the calendar, the fifth at Puddleton and the third at Alpine Halt). Before it nobody
+builds. On it the town comes with its two plans, the player chooses one and saves for it, and the label of the till shows how much is there.
+The advice of the night names the work that would have helped.
 
 **One bag with a ribbon** belongs to somebody. It may be sorted by its ribbon, the report says what became of it, and a later letter
 or page remembers it: a trolley of quills, a violin, a class on a visit, a goose. **Twelve things to find** lie on the shelf of the

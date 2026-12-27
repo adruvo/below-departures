@@ -9,6 +9,9 @@ const ICON: float = 26.0
 const COUNT_SECONDS: float = 0.45
 ## From the money to the stamps, and on to the contracts.
 const STEP: float = 20.0
+## The line below the money: how much of what the player saves for is there.
+const SAVED_TOP: float = 44.0
+const SAVED_HEIGHT: float = 5.0
 
 var _port: Port
 var _money: float = -1.0
@@ -43,11 +46,25 @@ func contracts_text() -> String:
 	return "%d/%d" % [till.met, till.goal]
 
 
+## "Used tower: $1,240 of $3,500", "" when the player saves for nothing.
+func saving_text() -> String:
+	var till: TillNow = _port.read.till
+	if till.saving.is_empty():
+		return ""
+	var words: Dictionary = {
+		"work": till.saving,
+		"money": Amounts.money(mini(till.money, till.saving_cost)),
+		"cost": Amounts.money(till.saving_cost),
+	}
+	return tr("TILL_SAVING").format(words)
+
+
 func _on_changed(what: StringName) -> void:
 	if what != AirportReader.TILL:
 		return
 	var till: TillNow = _port.read.till
 	accessibility_name = "%s, %d" % [Amounts.money(till.money), till.stamps]
+	tooltip_text = saving_text() if not till.saving.is_empty() else tr("TOOL_CONTRACTS")
 	if _tween != null:
 		_tween.kill()
 	if _money < 0.0 or not is_inside_tree() or Juice.reduced_motion:
@@ -82,6 +99,7 @@ func _draw() -> void:
 	var till: TillNow = _port.read.till
 	var x: float = 42.0
 	_write(Vector2(x, 38.0), Amounts.money(roundi(_money)), 30, Tokens.INK)
+	_draw_saved(x, _width(Amounts.money(till.money), 30))
 	x += _width(Amounts.money(till.money), 30) + STEP
 	draw_texture_rect(Ui.icon("stamp"), Rect2(x, 15.0, ICON, ICON), false)
 	_write(Vector2(x + ICON + 8.0, 37.0), str(till.stamps), 26, Tokens.INK)
@@ -90,6 +108,16 @@ func _draw() -> void:
 	x += ICON + 8.0 + _width(str(till.stamps), 26) + STEP
 	draw_texture_rect(Ui.icon("contract"), Rect2(x, 15.0, ICON, ICON), false, Tokens.INK_SOFT)
 	_write(Vector2(x + ICON + 6.0, 36.0), contracts_text(), 22, Tokens.INK_SOFT)
+
+
+func _draw_saved(left: float, width: float) -> void:
+	var till: TillNow = _port.read.till
+	if till.saving.is_empty():
+		return
+	var whole: Rect2 = Rect2(left, SAVED_TOP, width, SAVED_HEIGHT)
+	draw_rect(whole, Tokens.PAPER_LINE)
+	whole.size.x *= clampf(_money / maxf(till.saving_cost, 1.0), 0.0, 1.0)
+	draw_rect(whole, Tokens.good() if till.has_saved_up() else Tokens.KRAFT)
 
 
 func _write(at: Vector2, text: String, font_size: int, ink: Color) -> void:

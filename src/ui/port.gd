@@ -3,7 +3,8 @@ extends RefCounted
 ## All that a screen gets: what is, what can be ordered, what the hand holds and what the picture
 ## shows. Nothing in here knows the simulation or the game around it.
 
-## A page is to be opened: "pause", "contracts", "works", "shelf" or "blueprints".
+## A page is to be opened: "pause", "contracts", "works", "shelf",
+## "advice" or "blueprints".
 signal page_wanted(page: StringName)
 
 var read: AirportReader

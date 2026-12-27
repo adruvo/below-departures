@@ -21,6 +21,7 @@ func join(new_game: Game) -> void:
 		&"show_blueprints": game.ui().blueprints.toggle,
 		&"show_works": game.pages.open_works,
 		&"show_shelf": game.pages.open_shelf,
+		&"show_advice": game.guide.show_place,
 		&"build_menu": game.link.open_wheel,
 	}
 

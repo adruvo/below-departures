@@ -106,6 +106,11 @@ func build(work: String) -> StringName:
 	return _give({"do": "build", "work": work})
 
 
+## What the money is meant for from now on.
+func save_for(work: String) -> StringName:
+	return _give({"do": "save_for", "work": work})
+
+
 func can_build(work: String) -> StringName:
 	return _ask({"do": "build", "work": work})
 

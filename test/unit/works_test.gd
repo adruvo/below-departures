@@ -2,6 +2,8 @@ extends GdUnitTestSuite
 
 ## Building works, the colours of the house, and what comes along from the last airport.
 
+const NOTHING: String = '{"card":"","signed":[],"refused":[]}'
+
 var _content: Control
 var _layer: Node
 
@@ -53,6 +55,40 @@ func test_a_work_is_chosen_and_paid_and_the_airline_calls() -> void:
 	assert_array(built).is_equal([true])
 	assert_array(Fields.list(airport.sim.books(), "offers")).contains(["air_show"])
 	assert_str(WorkCatalog.waiting_airline(airport, "used_tower")).is_equal("Grey Goose Air")
+
+
+## The page comes by itself on one evening. Whoever has no money yet chooses, and the till shows it.
+func test_the_town_comes_once_with_its_plans() -> void:
+	var airport: Airport = Airport.open("puddleton", 1)
+	assert_bool(AirportReader.new(airport).till.has_works).is_false()
+	var saved: String = airport.sim.save_text()
+	var played: PackedStringArray = [NOTHING, NOTHING, NOTHING, NOTHING]
+	saved = saved.replace('"played":[]', '"played":[%s]' % ",".join(played))
+	airport = Airport.open("puddleton", 1, saved)
+	var port: Port = Port.new(airport)
+	assert_bool(port.read.till.has_works and port.read.evening.is_works_evening()).is_true()
+	var page: WorksPage = await _show_works(airport)
+	page.button_of("milk_cart").pressed.emit()
+	assert_str(page.build_button().text).is_equal(tr("WORKS_SAVE_FOR"))
+	page.build_button().pressed.emit()
+	port.read.look_at_all()
+	assert_str(port.read.till.saving_id).is_equal("milk_cart")
+	assert_bool(port.read.evening.is_works_evening()).is_false()
+	var tag: PurseTag = auto_free(PurseTag.new())
+	add_child(tag)
+	tag.set_up(port)
+	assert_str(tag.saving_text()).contains(Amounts.money(3500))
+
+
+## "Its contract is on your desk": then it lies there.
+func test_an_airline_that_calls_lies_on_the_desk() -> void:
+	var airport: Airport = _rich("puddleton")
+	var page: WorksPage = await _show_works(airport)
+	page.button_of("used_tower").pressed.emit()
+	page.build_button().pressed.emit()
+	assert_bool(page.has_called).is_true()
+	var offers: Array[Letter] = AirportReader.new(airport).contracts.offers()
+	assert_bool(offers.any(func(offer: Letter) -> bool: return offer.id == "air_show")).is_true()
 
 
 func test_the_second_of_two_works_takes_stamps() -> void:
@@ -170,6 +206,11 @@ func _show_works(airport: Airport) -> WorksPage:
 func _rich(id: String) -> Airport:
 	var saved: String = Airport.open(id, 1).sim.save_text()
 	saved = RegEx.create_from_string('"money":\\d+').sub(saved, '"money":90000')
+	# The evening of the building works lies behind.
+	var played: PackedStringArray = []
+	played.resize(6)
+	played.fill(NOTHING)
+	saved = saved.replace('"played":[]', '"played":[%s]' % ",".join(played))
 	return Airport.open(id, 1, saved.replace('"finished":false', '"finished":true'))
 
 

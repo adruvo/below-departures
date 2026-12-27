@@ -10,6 +10,8 @@ signal next_airport_pressed
 ## The schedule of the day once more, from the empty hall or with the same machine.
 signal day_again_pressed(with_machine: bool)
 signal menu_pressed
+## The town comes with its plans tonight.
+signal works_wanted
 
 ## The band of every airport once more, for as long as the last page stands.
 const ENDING_MUSIC: StringName = &"everybody_home"
@@ -142,7 +144,14 @@ func _after_contract() -> void:
 	if can_sign():
 		Events.toast_requested.emit("TOAST_CONTRACTS_WAIT")
 	if can_unlock():
-		_open(UnlockPage.create(_port), finished.emit)
+		_open(UnlockPage.create(_port), _after_unlock)
+	else:
+		_after_unlock()
+
+
+func _after_unlock() -> void:
+	if _port.read.evening.is_works_evening():
+		works_wanted.emit()
 	else:
 		finished.emit()
 

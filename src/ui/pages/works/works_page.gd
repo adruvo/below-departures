@@ -17,8 +17,11 @@ const SHORT_WHY: float = 110.0
 const EVEN: float = 1.12
 
 var chosen: WorkNow
+var has_called: bool = false
 
 var _port: Port
+## The town comes with its plans for the first time tonight.
+var _is_first_time: bool = false
 var _money: Label
 var _says: Label
 var _colors: HFlowContainer
@@ -36,6 +39,7 @@ static func create(port: Port) -> WorksPage:
 	var page: WorksPage = WorksPage.new()
 	page.name = "WorksPage"
 	page._port = port
+	page._is_first_time = port.read.evening.is_works_evening()
 	page.width = WIDTH
 	page.align = Vector2(0.5, 0.35)
 	return page
@@ -213,6 +217,8 @@ func _say_question(rivals: Array[WorkNow]) -> void:
 		_says.text = "WORKS_DAY"
 	elif not rivals.is_empty():
 		_says.text = "WORKS_CHOICE_" + rivals[0].choice.to_upper()
+		if _is_first_time:
+			_says.text = "%s %s" % [tr(_says.text), tr("WORKS_CHOOSE_AND_SAVE")]
 		for work: WorkNow in rivals:
 			if work.stamps > 0:
 				_says.text = tr("WORKS_CHOSEN").format({"stamps": work.stamps})
@@ -253,11 +259,30 @@ func _show_way_on() -> void:
 		_why.text = tr("WORKS_SHORT").format({"money": money})
 	var words: String = "WORKS_BUILD_FOR" if chosen.livery < 0 else "WORKS_PAINT_FOR"
 	_build_it.text = tr(words).format({"cost": Amounts.money(chosen.cost)})
+	if refusal == &"too_expensive":
+		var is_chosen: bool = _port.read.till.saving_id == chosen.id
+		_build_it.disabled = is_chosen
+		_build_it.text = tr("WORKS_SAVING" if is_chosen else "WORKS_SAVE_FOR")
 	_see.visible = chosen.has_model
 
 
 func _order() -> void:
+	if chosen.short_of > 0:
+		_save_for_it()
+		return
 	_answer(_port.orders.build(chosen.id), chosen)
+
+
+func _save_for_it() -> void:
+	if not _port.orders.save_for(chosen.id).is_empty():
+		Audio.play(&"ui_error")
+		return
+	Audio.play(&"ui_confirm")
+	Events.toast_requested.emit(tr("TOAST_SAVING").format({"work": chosen.title}))
+	if _is_first_time:
+		finish()
+	else:
+		_show_way_on()
 
 
 func _answer(refusal: StringName, work: WorkNow) -> void:
@@ -268,6 +293,7 @@ func _answer(refusal: StringName, work: WorkNow) -> void:
 	Audio.play(&"stamp")
 	built.emit()
 	if not work.airline.is_empty():
+		has_called = true
 		Events.toast_requested.emit("WORKS_CALLED")
 	_fill()
 

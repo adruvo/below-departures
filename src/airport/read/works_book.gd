@@ -16,6 +16,19 @@ func _init(airport: Airport) -> void:
 	_models = Fields.group(look, "works") if look.has("works") else {}
 
 
+## What the money is meant for: `place` is that of a work in the file of the airport, or -1.
+func look(till: TillNow, place: int, is_open: bool) -> void:
+	till.has_works = is_open and not WorkCatalog.of(_airport).is_empty()
+	till.saving = ""
+	till.saving_id = ""
+	till.saving_cost = 0
+	if place >= 0:
+		var fields: Dictionary = Fields.list(_airport.map, "works")[place]
+		till.saving_id = fields["id"]
+		till.saving = TranslationServer.translate(WorkCatalog.title(till.saving_id))
+		till.saving_cost = Fields.whole(fields, "cost")
+
+
 ## Everything on offer or built, but of a building that grows in stages only one.
 func all() -> Array[WorkNow]:
 	var works: Array[WorkNow] = []

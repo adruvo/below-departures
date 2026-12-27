@@ -15,6 +15,7 @@ func join(new_game: Game) -> void:
 	_flow.next_airport_pressed.connect(_on_next_airport)
 	_flow.day_again_pressed.connect(_on_day_again)
 	_flow.menu_pressed.connect(SceneRouter.go_to_menu)
+	_flow.works_wanted.connect(_on_works_wanted)
 	game.airport.happened.connect(_on_event)
 
 
@@ -73,6 +74,9 @@ func back_to_building() -> void:
 	if not _flow.wanted_part.is_empty():
 		game.tool.take_part(_flow.wanted_part)
 	game.keeper.store()
+	if game.port.read.till.has_saved_up():
+		var words: Dictionary = {"work": game.port.read.till.saving}
+		Events.toast_requested.emit(tr("TOAST_SAVED_UP").format(words))
 	TillHelp.offer(game.airport, game.desk, game.keeper.store)
 
 
@@ -81,6 +85,16 @@ func _on_event(event: Dictionary) -> void:
 		game.view.pace.level = 0
 		game.tool.put_away()
 		game.view.errands.add(_flow.begin)
+
+
+func _on_works_wanted() -> void:
+	var page: WorksPage = game.pages.open_works()
+	page.done.connect(_on_works_done.bind(page))
+
+
+func _on_works_done(page: WorksPage) -> void:
+	if not page.has_called:
+		back_to_building()
 
 
 func _on_unpacked() -> void:

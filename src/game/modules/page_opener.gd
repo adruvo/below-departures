@@ -10,13 +10,22 @@ func begin() -> void:
 	Rescue.tell_about_changes.call_deferred(game.airport, game.desk)
 
 
-func open_works() -> void:
-	if WorkCatalog.of(game.airport).is_empty():
-		return
+## Null while nobody builds here.
+func open_works() -> WorksPage:
+	if not game.port.read.till.has_works:
+		return null
 	var works: WorksPage = WorksPage.create(game.port)
 	works.look_wanted.connect(_show_model)
 	works.built.connect(on_work_built)
+	works.done.connect(_answer_call.bind(works))
 	game.desk.open(works)
+	return works
+
+
+## An airline that called because of a work: its contract is the next thing on the desk.
+func _answer_call(works: WorksPage) -> void:
+	if works.has_called:
+		game.night.open_contracts()
 
 
 ## What lies in the lost and found.

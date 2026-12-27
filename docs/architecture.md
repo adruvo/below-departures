@@ -108,10 +108,19 @@ bags from that evening on, so that a hard evening in the middle can be smaller a
 20 seeds and both people at the crossroads every day has room. `Calendar::deal(seed)` is the hand of a career. Pinned evenings keep their
 place, the others are shuffled, up to two come from the reserve, never beside a new part, and beside a letter with a wish only when that wish was tried with them
 (`beside`); no headline twice in a row, three different ones in any five evenings.
-`Diary::tonight` gives the next card, or a quiet evening after a day below 80 percent. `Calendar::night` finds room: whoever has
+`Diary::tonight` gives the next card, or a quiet evening after a day below 80 percent, but never two of them in a row unless it was below 50 (`JAMMED`). `Calendar::night` finds room: whoever has
 fulfilled the contract leaves in peace when somebody new needs the room, nobody else does, and a contract that finds no room asks
 again. So no day has more than 105 percent of `load`, the bags of the day of the goal. A contract that left after bad days asks again as
-well, one on each evening and all of them for the last.
+well, one on each evening and all of them for the last, but not on the evening after it left (`resting`). After the last card come the
+cards of the reserve that were not dealt, and two open contracts a night.
+
+`Diary::asked` counts the letters of a contract. From the second one on `Calendar::write_again` gives it the wish and the hours of `again`, and `check`
+refuses a calendar in which somebody would ask for the same thing twice. At a crossroads `World::people_for` then gives the one who did not have the slot.
+`ContractBook` puts the words of a return together: what is remembered (`LETTER_BACK_*`, `LETTER_THIRD_*`) and why the wish is another one
+(`LETTER_AGAIN_<CONTRACT>`).
+
+`works` is the evening from which on `World::are_works_open`; `is_works_evening` lets `NightFlow` open the page of the works once. The work the
+player saves for is `books.saving`, set by the command `save_for`, and nothing but a reminder: `PurseTag` draws it.
 
 `World::career` starts a calendar, `World::new` does not. What the player has seen, signed and refused is `books.diary`; **a save without a
 diary goes on as it began**, with three letters an evening, its goal and full pay. The airport of tonight is

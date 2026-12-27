@@ -79,7 +79,6 @@ func _init(airport: Airport) -> void:
 	plans = PlanBook.new(airport)
 	calls = CallBook.new(airport)
 	till.goal = Fields.whole(airport.map, "goal")
-	till.has_works = not WorkCatalog.of(airport).is_empty()
 	airport.books_changed.connect(_on_books_changed)
 	airport.happened.connect(_on_event)
 	look_at_all()
@@ -137,6 +136,7 @@ func _look_at_till() -> void:
 	till.met = numbers[2]
 	clock.day = numbers[3]
 	till.is_endless = numbers[4] > 0
+	works.look(till, numbers[6], numbers[7] > 0)
 	changed.emit(TILL)
 	_left[SHOP] = 0.0
 

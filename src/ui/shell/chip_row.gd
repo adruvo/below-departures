@@ -22,6 +22,7 @@ const CHIPS: Dictionary[String, Array] = {
 	"floors": ["TOOL_FLOORS", &"show_floor"],
 	"works": ["TOOL_WORKS", &"show_works"],
 	"shelf": ["TOOL_SHELF", &"show_shelf"],
+	"show_me": ["TOOL_ADVICE", &"show_advice"],
 }
 
 var _port: Port
@@ -42,15 +43,16 @@ func set_up(port: Port) -> void:
 	_add("late", stage.overlay_wanted.emit.bind(Stage.LATE))
 	if stage.floors > 1:
 		_add("floors", stage.floor_wanted.emit)
-	if port.read.till.has_works:
-		_add("works", port.open.bind(&"works"))
+	_add("works", port.open.bind(&"works"))
 	if port.read.shelf.is_there():
 		_add("shelf", port.open.bind(&"shelf"))
+	_add("show_me", port.open.bind(&"advice"))
 	port.hand.changed.connect(_show_state)
 	stage.changed.connect(_show_state)
 	port.read.changed.connect(_on_changed)
 	_show_state()
 	_on_changed(AirportReader.MACHINE)
+	_on_changed(AirportReader.TILL)
 
 
 func _draw() -> void:
@@ -102,6 +104,11 @@ func _show_state() -> void:
 
 
 func _on_changed(what: StringName) -> void:
+	if what == AirportReader.TILL:
+		_chips["works"].visible = _port.read.till.has_works
+		# Everything is read for it, and by day the money changes with every bag.
+		if not _port.read.clock.is_day:
+			_chips["show_me"].visible = _port.read.reports.has_advice()
 	if what == AirportReader.MACHINE:
 		_chips["undo"].disabled = not _port.read.machine.can_undo
 		_chips["redo"].disabled = not _port.read.machine.can_redo
