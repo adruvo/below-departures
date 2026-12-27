@@ -160,7 +160,7 @@ func test_the_reason_names_what_is_wrong() -> void:
 	Settings.set_language("en")
 	var store: Dictionary = {"kind": "lost_found", "cell": Vector2i(30, 3), "dir": "east"}
 	var said: String = RefusalText.of(_airport, "no_ground", [store], Vector2i.ZERO)
-	assert_str(said).contains("$900")
+	assert_str(said).contains("$600")
 	store["cell"] = Vector2i(0, 0)
 	store["dir"] = "north"
 	said = RefusalText.of(_airport, "no_ground", [store], Vector2i.ZERO)

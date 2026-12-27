@@ -9,6 +9,7 @@ use crate::shape::{BeltShape, belt_shape};
 
 mod drag;
 mod guess;
+mod renew;
 mod ring;
 mod trail;
 
@@ -39,7 +40,8 @@ pub fn route(from: Cell, to: Cell, across_first: bool) -> Vec<Cell> {
 
 /// Belts along `path`. `fallback` is the direction of a single tile.
 ///
-/// - Crossing a belt at a right angle makes a crossing.
+/// - Crossing a belt at a right angle makes a crossing, unless that belt ended there or the new one
+///   ends right behind it: then the two join.
 /// - Ending on something that takes bags connects to it and leaves it alone.
 /// - Starting on the loose end of a belt continues it.
 /// - Starting on the side of a running belt puts a diverter there, also where it bends: what was
@@ -56,6 +58,7 @@ fn lay(
     path: &[Cell],
     fallback: Dir,
 ) -> (Vec<PartSpec>, Option<Cell>) {
+    let path = without_stub(layout, path);
     let mut place = Vec::new();
     for (index, cell) in path.iter().enumerate() {
         let came = index.checked_sub(1).and_then(|before| path[before].dir_to(*cell));
@@ -77,7 +80,11 @@ fn lay(
         }
         let straight = came.is_none() || goes.is_none() || came == goes;
         if spec.kind.is_belt() {
-            let crossing = came == goes && came.is_some_and(|came| can_cross(layout, spec, came));
+            let ends_here =
+                layout.taker(spec.exits()[0]).is_none() && !path.contains(&cell.step(spec.dir));
+            let crossing = came == goes
+                && !ends_here
+                && came.is_some_and(|came| can_cross(layout, spec, came));
             if crossing {
                 let mirror = came == Some(spec.dir.left());
                 place.push(PartSpec::new(PartKind::Crossing, *cell, spec.dir).mirrored(mirror));
@@ -94,6 +101,19 @@ fn lay(
         }
     }
     (place, None)
+}
+
+/// Whoever draws a belt to another one easily gets a field too far. The bit behind it would lead
+/// nowhere, so the way ends on the belt.
+fn without_stub<'a>(layout: &Layout, path: &'a [Cell]) -> &'a [Cell] {
+    let [.., before, belt, last] = path else { return path };
+    let (Some(came), Some(goes)) = (before.dir_to(*belt), belt.dir_to(*last)) else { return path };
+    let is_stub = layout.at(*last).is_none() && layout.at(last.step(goes)).is_none();
+    let joins = layout.part_at(*belt).is_some_and(|part| {
+        let spec = &part.spec;
+        spec.kind.is_belt() && came == goes && can_cross(layout, spec, came)
+    });
+    if is_stub && joins { &path[..path.len() - 1] } else { path }
 }
 
 /// Whether a drag goes across a belt and leaves it as it is. The belt that is dragged on may have

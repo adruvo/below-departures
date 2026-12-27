@@ -264,7 +264,7 @@ fn wish() -> impl Strategy<Value = Wish> {
     prop::sample::select(vec![
         Wish::Window {},
         Wish::Walk {},
-        Wish::Together { seconds: 20 },
+        Wish::Together { percent: 90, seconds: 20 },
         Wish::NeckAndNeck { percent: 50, seconds: 5 },
         Wish::Prompt { seconds: 30 },
         Wish::FirstIn { bag, percent: 90 },

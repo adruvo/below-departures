@@ -32,6 +32,16 @@ func test_parts_say_how_many_bags_a_minute_they_take() -> void:
 	assert_str(RateText.of_load({"bags": 20, "peak": 9})).contains("9")
 
 
+func test_a_store_says_how_much_it_holds_and_what_waits_for_it() -> void:
+	assert_str(RateText.of_kind(_airport, "store")).contains("Holds")
+	var words: PackedStringArray = RateText.of_tomorrow({"waits": 56, "room": 27, "peak": 40})
+	assert_int(words.size()).is_equal(1)
+	assert_str(words[0]).contains("56").contains("27")
+	assert_str(RateText.of_tomorrow({"waits": 0, "room": 0, "peak": 40})[0]).contains("40")
+	var empty: Dictionary = {"waits": 0, "room": 100, "peak": 40, "before": [3, 4]}
+	assert_str(RateText.of_tomorrow(empty)[0]).contains("empty")
+
+
 func test_words_follow_their_number() -> void:
 	Settings.set_language("sk")
 	assert_str(Counted.text("RATE_TODAY", 1)).contains("jeden kufor")

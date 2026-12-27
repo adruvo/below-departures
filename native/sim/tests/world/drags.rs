@@ -173,3 +173,51 @@ fn a_belt_to_a_gate_gives_an_old_diverter_its_rule() {
     let day = table.world.check(&Command::OpenDay);
     assert_eq!(day, Ok(()));
 }
+
+/// A belt that ended there had no way on to keep, so the two join.
+#[test]
+fn a_line_over_the_end_of_another_joins_it() {
+    let mut table = Table::new(bare());
+    table.belts(BELT, &[(8, 9), (8, 5)]);
+    let over = drag(&table.world, &[(4, 5), (12, 5)]);
+    build(&mut table, over);
+    assert_eq!((spec(&table, 8, 5).kind, spec(&table, 8, 5).dir), (BELT, Dir::East));
+    // One that goes on is crossed.
+    table.belts(BELT, &[(10, 9), (10, 6)]);
+    table.belts(BELT, &[(14, 9), (14, 2)]);
+    let over = drag(&table.world, &[(12, 5), (18, 5)]);
+    build(&mut table, over);
+    assert_eq!(spec(&table, 14, 5).kind, PartKind::Crossing);
+}
+
+#[test]
+fn a_belt_drawn_a_field_too_far_ends_on_the_other() {
+    let mut table = Table::new(bare());
+    table.belts(BELT, &[(8, 9), (8, 2)]);
+    let far = drag(&table.world, &[(4, 5), (9, 5)]);
+    build(&mut table, far);
+    assert_eq!(spec(&table, 8, 5).kind, BELT);
+    assert!(table.world.layout.at(Cell::new(9, 5)).is_none());
+}
+
+#[test]
+fn a_better_belt_keeps_the_way_and_the_machines_on_it() {
+    let mut table = Table::new(bare());
+    table.belts(BELT, &[(1, 9), (8, 9), (8, 2)]);
+    table.place(vec![at(PartKind::Reader, 4, 9, Dir::East)]);
+    let fast = |samples: &[(i16, i16)], world: &World| {
+        let samples: Vec<Cell> = samples.iter().map(|(x, y)| Cell::new(*x, *y)).collect();
+        let path = planner::follow(&samples, false);
+        planner::drag(&world.layout, PartKind::FastBelt, &path, Dir::North)
+    };
+    let corner = fast(&[(8, 9)], &table.world);
+    assert_eq!(corner.place.len(), 14, "the whole stretch, without the reader");
+    build(&mut table, corner);
+    assert_eq!(spec(&table, 4, 9).kind, PartKind::Reader);
+    assert_eq!(spec(&table, 2, 9).dir, Dir::East);
+    assert_eq!((spec(&table, 8, 9).kind, spec(&table, 8, 9).dir), (PartKind::FastBelt, Dir::North));
+    // Against the bags and over the reader, with a belt of the same kind: a new motor for each.
+    let back = fast(&[(6, 9), (2, 9)], &table.world);
+    assert_eq!((back.stop, back.problem, back.place.len()), (None, None, 4));
+    assert!(back.place.iter().all(|part| part.dir == Dir::East));
+}

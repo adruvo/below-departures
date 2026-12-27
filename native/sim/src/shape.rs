@@ -241,6 +241,11 @@ const STORE_LEGS: [(i32, i32, i32); 7] = [
     (5400, 0, 3840),
 ];
 
+/// How long the way of a bag through a store is.
+pub(crate) fn store_length() -> i32 {
+    STORE_LEGS.iter().map(|(.., length)| length).sum()
+}
+
 fn store_lanes(spec: &PartSpec) -> Vec<Lane> {
     let (entry, front) = (spec.entries()[0], spec.exits()[0]);
     let start = edge(spec.cell, spec.dir.back());

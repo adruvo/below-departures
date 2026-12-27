@@ -38,6 +38,9 @@ func _ready() -> void:
 	for size_name: String in ["normal_font_size", "bold_font_size"]:
 		_sentence.add_theme_font_size_override(size_name, Tokens.TEXT)
 	_sentence.add_theme_color_override("default_color", Tokens.INK)
+	# Room for a second line from the start: the buttons below stay where they are.
+	var font: Font = get_theme_font(&"font", &"PaperBody")
+	_sentence.custom_minimum_size.y = 2.0 * font.get_height(Tokens.TEXT)
 
 
 func show_preview(preview: RulePreview, is_blank: bool) -> void:

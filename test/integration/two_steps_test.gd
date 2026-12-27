@@ -116,6 +116,24 @@ func test_a_rule_is_two_steps_away() -> void:
 	assert_str(_rule_at(cell)).is_not_equal(before)
 
 
+## Buttons that move under the mouse are pressed by mistake.
+func test_the_label_holds_still_while_answers_are_picked() -> void:
+	_game.tool.look_at_part(_some_diverter())
+	await _runner.simulate_frames(6)
+	var label: PartLabel = _game.ui().part
+	var frame: Rect2 = label.get_global_rect()
+	for question: StringName in [&"kind", &"flight", &"status"]:
+		label.sheet.ask(question)
+		await _runner.simulate_frames(4)
+		assert_vector(label.get_global_rect().size).is_equal(frame.size)
+		for index: int in 2:
+			label.sheet.answers()[index].pressed.emit()
+			await _runner.simulate_frames(4)
+			assert_vector(label.get_global_rect().size).is_equal(frame.size)
+			assert_vector(label.get_global_rect().position).is_equal(frame.position)
+	label.close()
+
+
 func test_a_rule_is_two_steps_away_without_a_mouse() -> void:
 	var cell: Vector2i = _some_diverter()
 	_game.tool.point_at(cell)

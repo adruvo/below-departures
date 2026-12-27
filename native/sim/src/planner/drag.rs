@@ -6,7 +6,7 @@ use crate::grid::{Cell, Dir};
 use crate::layout::Layout;
 use crate::part::{PartKind, PartSpec};
 
-use super::lay;
+use super::{lay, renew};
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Drag {
@@ -27,6 +27,13 @@ pub fn drag(layout: &Layout, kind: PartKind, path: &[Cell], fallback: Dir) -> Dr
     let start = path.first().and_then(|cell| layout.at(*cell));
     let inside = path.iter().take_while(|cell| start.is_some() && layout.at(**cell) == start);
     let path = &path[inside.count().saturating_sub(1)..];
+    let old = match path {
+        [cell] => renew::stretch(layout, kind, *cell),
+        _ => renew::retrace(layout, kind, path),
+    };
+    if let Some(place) = old {
+        return Drag { place, ..Drag::default() };
+    }
     let barriers = path.iter().map(|cell| barrier(layout, *cell));
     let blocked = barriers.enumerate().skip(1).find_map(|(index, why)| Some((index, why?)));
     let (end, stop) = blocked.map_or((path.len(), None), |(index, why)| (index, Some(why)));

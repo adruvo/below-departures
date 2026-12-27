@@ -12,6 +12,7 @@ const SHORT_WIDTH: float = 432.0
 const PICTURE: float = 72.0
 const SHORT_PICTURE: float = 52.0
 const LOOK_SECONDS: float = 0.5
+const MENDED: float = 0.35
 
 ## Null while it is closed.
 var part: PartNow
@@ -232,6 +233,8 @@ func _show_numbers(lines: PackedStringArray) -> void:
 	if text != _numbers.text:
 		_numbers.text = text
 	_numbers.visible = not lines.is_empty()
+	if _numbers.size.x >= _numbers.custom_minimum_size.x:
+		_numbers.custom_minimum_size.y = maxf(_numbers.custom_minimum_size.y, _numbers.size.y)
 
 
 ## What is wrong comes first, and what to do about it.
@@ -257,7 +260,8 @@ func _fit() -> void:
 	if part == null:
 		return
 	if sheet != null:
-		sheet.fit(room - get_combined_minimum_size().y + sheet.answers_height())
+		for _round: int in RuleSheet.LEAVES:
+			sheet.fit(room - get_combined_minimum_size().y + sheet.answers_height())
 	else:
 		settings.fit(room - get_combined_minimum_size().y + settings.height())
 	reset_size()
@@ -287,7 +291,8 @@ func _on_rule(rule: SortRule) -> void:
 func _on_flip() -> void:
 	if _port.orders.flip(part.cell).is_empty():
 		Audio.play(&"place")
-		_reload()
+		if sheet == null:
+			_reload()
 
 
 func _on_remove() -> void:
@@ -340,5 +345,7 @@ func _on_changed(what: StringName) -> void:
 	part = now
 	if sheet != null:
 		sheet.show_as(now.rule)
+		_fault.modulate.a = 1.0 if _port.read.parts.fault_of(part.cell) != null else MENDED
+		return
 	_show_fault()
 	_fit()

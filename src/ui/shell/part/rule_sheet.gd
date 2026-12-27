@@ -7,6 +7,8 @@ signal changed(rule: SortRule)
 ## The answers need another height than before.
 signal rewrapped
 
+## Asked so often it has put away all it can do without, see `fit`.
+const LEAVES: int = 4
 const LOOK_SECONDS: float = 0.5
 const GAP: int = 11
 const MOST_DIGITS: int = 10
@@ -34,6 +36,8 @@ var _line: Control = Control.new()
 var _preview: PreviewStrip
 ## There is so little room that the look at the last bags is left out.
 var _is_cramped: bool = false
+## The rows of the question with the most answers: another question moves nothing.
+var _most_rows: int = 0
 var _until_look: float = 0.0
 
 
@@ -87,6 +91,8 @@ func _build() -> void:
 	_full_hint = Ui.paragraph(self, SortRule.FULL_HINT, &"PaperNote", _width)
 	_preview = PreviewStrip.new(_port)
 	add_child(_preview)
+	for one: StringName in _port.read.parts.questions():
+		_most_rows = maxi(_most_rows, _rows_of(one))
 	_list_answers()
 	_show_rule()
 
@@ -101,13 +107,16 @@ func ask(by: StringName) -> void:
 ## first, then the look at the last bags.
 func fit(most: float) -> void:
 	var row: float = AnswerButton.SIZE.y + GAP
-	var needed: float = _inside.get_combined_minimum_size().y + 12.0
+	var rest: float = _inside.get_combined_minimum_size().y - _answers.size.y
+	var needed: float = maxf(_most_rows * row - GAP, _answers.size.y) + rest + 12.0
 	if most < minf(needed, GOOD_ROWS * row):
 		if _line.visible:
 			_line.visible = false
 		elif _preview.visible:
 			_is_cramped = true
 			_preview.visible = false
+		else:
+			_full_hint.visible = false
 	PartSettings.fit_scroll(_scroll, needed, maxf(most, LEAST_ROWS * row))
 
 
@@ -194,16 +203,32 @@ func _process(delta: float) -> void:
 
 func _list_answers() -> void:
 	Ui.clear(_answers)
-	var options: Array[RuleOption] = _port.read.parts.options(question)
-	var columns: int = floori((_width - 12.0 + GAP) / (AnswerButton.SIZE.x + GAP))
-	var width: float = floorf((_width - 12.0 + GAP) / columns - GAP)
-	for option: RuleOption in options:
-		var is_narrow: bool = option.flight != null or option.by == SortRule.GATE
-		var button: AnswerButton = AnswerButton.create(
-			option, rule.has(option), width if is_narrow else 0.0
-		)
+	for option: RuleOption in _port.read.parts.options(question):
+		var button: AnswerButton = _button_for(option)
 		button.pressed.connect(_on_pressed.bind(option))
 		_answers.add_child(button)
+
+
+func _button_for(option: RuleOption) -> AnswerButton:
+	var columns: int = floori((_width - 12.0 + GAP) / (AnswerButton.SIZE.x + GAP))
+	var width: float = floorf((_width - 12.0 + GAP) / columns - GAP)
+	var is_narrow: bool = option.flight != null or option.by == SortRule.GATE
+	return AnswerButton.create(option, rule.has(option), width if is_narrow else 0.0)
+
+
+func _rows_of(one: StringName) -> int:
+	var rows: int = 1
+	var right: float = 0.0
+	for option: RuleOption in _port.read.parts.options(one):
+		var button: AnswerButton = _button_for(option)
+		add_child(button)
+		var width: float = button.get_combined_minimum_size().x
+		button.free()
+		if right > 0.0 and right + width > _width - 12.0:
+			rows += 1
+			right = 0.0
+		right += width + GAP
+	return rows
 
 
 func _on_pressed(option: RuleOption) -> void:
@@ -226,7 +251,8 @@ func _show_rule() -> void:
 	_full.queue_redraw()
 	# Everybody except nobody is no rule.
 	_except.disabled = rule.full and rule.by == SortRule.NONE
-	_full_hint.visible = rule.full and not is_short
+	_full_hint.visible = _full.visible and not is_short and not _is_cramped
+	_full_hint.modulate.a = 1.0 if rule.full else 0.0
 	var flights: Array[FlightNow] = []
 	var words: PackedStringArray = PackedStringArray()
 	for option: RuleOption in _port.read.parts.options(rule.by):

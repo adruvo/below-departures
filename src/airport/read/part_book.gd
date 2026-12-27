@@ -42,7 +42,7 @@ func at(cell: Vector2i) -> PartNow:
 	part.title = PartCatalog.title(part.kind)
 	part.explanation = PartCatalog.explanation(part.kind)
 	part.sold_as = PartCatalog.sold_as(part.kind)
-	part.numbers = RateText.of_part(fields)
+	part.numbers = numbers_of(cell)
 	part.can_flip = _can_flip(part.kind)
 	if PartCatalog.has_trait(part.kind, PartCatalog.RULE):
 		part.rule = SortRule.read(RuleText.rule_of(fields))
@@ -73,7 +73,12 @@ static func _can_flip(kind: String) -> bool:
 
 func numbers_of(cell: Vector2i) -> PackedStringArray:
 	var fields: Dictionary = _airport.sim.part_at(cell)
-	return RateText.of_part(fields) if not fields.is_empty() else PackedStringArray()
+	if fields.is_empty():
+		return PackedStringArray()
+	var lines: PackedStringArray = RateText.of_part(fields)
+	if not _airport.is_day():
+		lines.append_array(RateText.of_tomorrow(_airport.sim.traffic_at(cell)))
+	return lines
 
 
 ## What is wrong with a part and what to do about it, null when nothing is.
