@@ -208,11 +208,15 @@ func test_the_gates_a_flight_may_get_fit_into_their_box() -> void:
 
 
 func test_trouble_is_on_the_list_the_night_before() -> void:
-	for days: int in range(4, 16, 2):
+	var incident: Dictionary = {}
+	for days: int in range(4, 16):
 		_open("puddleton", days)
-		if not _airport.sim.incidents().is_empty():
+		# Somebody who asks has a card, not a line on the board.
+		for one: Dictionary in _airport.sim.incidents():
+			if not one.has("choices"):
+				incident = one
+		if not incident.is_empty():
 			break
-	var incident: Dictionary = _airport.sim.incidents()[0]
 	assert_str(_board.news().text()).is_equal(TroubleText.sentence(_airport, incident))
 	assert_bool(_board.news_sign().visible).is_false()
 	# A folded board is too narrow for words: a sign says that there are some, and what they are.
