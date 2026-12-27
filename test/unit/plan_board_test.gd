@@ -160,6 +160,9 @@ func test_the_lines_shrink_before_the_list_is_scrolled() -> void:
 	_board.room = 900.0
 	assert_float(_board.get_combined_minimum_size().y).is_less_equal(900.0)
 	_board.room = 480.0
+	# The news knows its height a frame later.
+	for frame: int in 2:
+		await get_tree().process_frame
 	assert_float(_board.get_combined_minimum_size().y).is_less_equal(480.0)
 
 
