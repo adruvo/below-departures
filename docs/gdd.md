@@ -136,7 +136,7 @@ anything may stand on it, but whoever stands below sees the bags that cross it.
 
 ### Evenings, stories and finds
 
-Puddleton, Alpine Halt and Costa Mirage have a calendar: seven or eight evenings with a headline, two contracts each in one letter, and one thing in the
+Puddleton, Alpine Halt, Costa Mirage and Old Harbour have a calendar: seven or eight evenings with a headline, two contracts each in one letter, and one thing in the
 hall that is only so that night (glass, tape, a machine that is out). A contract pays in full for three good
 days, then half. On a day below 80 percent all of them pay half. The evening after it is quiet, but never two in a row unless
 not even half of the bags got away. The rating counts
@@ -150,6 +150,11 @@ parts comes twice.
 lie where the short way would be, two groups of children must not share a belt, the rings go in last, the dancers want a quiet hall while two
 flights check in, and the sleeping prams wake when they stand for more than seven seconds. The holding bar comes on the evening of the dancers,
 because a belt that stands draws nothing. Ships ring on the telephone from the first day on.
+
+**Old Harbour asks how a bag gets down.** Two floors, and every way between them is a push, a wait or money. The violinist allows one push, a Mr
+Smith wants no belt to carry more than 55 of a hundred of his pouches, so there are two ways down, the tram drivers keep theirs upstairs until the
+gate opens and the chess club wants to be in the plane 34 seconds after the desk. The orchestra travels in twos, instrument and case by turns, and
+one night the cellar by the harbour wall is under water. The foil comes with the first oysters.
 
 **One evening is for the building works** (`works` in the calendar, the fifth at Puddleton and the third at Alpine Halt). Before it nobody
 builds. On it the town comes with its two plans, the player chooses one and saves for it, and the label of the till shows how much is there.

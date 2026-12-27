@@ -53,7 +53,7 @@
         "hours": {"TR": {"checkin": [290, 372], "bags": 190}, "FM": {"bags": 170}},
         "people": [
           {"id": "tram_drivers", "wish": {"kind": "upstairs"}},
-          {"id": "chess_club", "wish": {"kind": "prompt", "seconds": 45}, "hours": {"TR": {"open": 286}}}
+          {"id": "chess_club", "wish": {"kind": "prompt", "seconds": 34}, "hours": {"TR": {"checkin": [290, 372], "open": 286, "bags": 190}}}
         ]
       }
     },
@@ -68,7 +68,7 @@
       "id": "high_water", "headline": "rule", "hands": ["shrink", "gather"], "minutes": 18,
       "letter": {
         "contracts": ["old_lantern", "night_mail"],
-        "wishes": {"night_mail": {"kind": "together", "percent": 80, "seconds": 40}},
+        "wishes": {"night_mail": {"kind": "together", "percent": 80, "seconds": 22}},
         "hours": {"NM": {"bags": 180}, "OL": {"bags": 190}}
       },
       "day": {"tape": [[0, 24, 14, 4]]}

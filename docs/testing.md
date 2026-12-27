@@ -96,7 +96,7 @@ is the best we know, not the best there is.
 
 `native/prover/tests/recorded/runs` holds 23 runs with every order that was given: the eight airports from
 the first day to their goal, six evenings of somebody who clicks everywhere, eight schedules and a visit. Each is
-played again and every one of its 152 days has to end as it did when it was recorded, on Linux and on Windows.
+played again and every one of its 150 days has to end as it did when it was recorded, on Linux and on Windows.
 A line of `hashes.txt` is a day: `outcome` is everything that happened with its tick, the books, the machine, the
 report and the board of tomorrow; `words` is what the player is told about causes and tips. Flights and gates go
 in by name, so the hashes survive another format of the saves and another order in the content files.
@@ -119,7 +119,7 @@ and the reason goes into this table with the change:
 | 2026-12-24 | 2 schedules, played again | nobody can build works or take gifts on the schedule of a day any more, and these two had |
 | 2026-12-25 | 1, judged again | something is found on the shelf after a day at Puddleton; no bag and no coin is different (rules 2) |
 | 2026-12-27 | 2 careers, played again, the rest judged again | evenings are quiet once and not twice, whoever comes back wants something else, building works have their evening, a day below 80 percent pays half, Alpine Halt sells no part twice; the advice names other causes (rules 3) |
-| 2026-12-27 | 1 career, played again | Costa Mirage has a calendar with letters, calls and wishes of its own, so the old career orders cards that are not sold any more |
+| 2026-12-27 | 2 careers, played again | Costa Mirage and Old Harbour have calendars with letters, calls and wishes of their own, so the old careers order cards that are not sold any more |
 
 `advice.rs` beside it asks for the advice after every recorded day (`prover::advised`): of 18 evenings with bags that were not in time the
 words from before the trial helped on 6, the advice of today helps on 15 and says on 3 that nothing small does. Over careers of the average player

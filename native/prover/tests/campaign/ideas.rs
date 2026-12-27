@@ -69,6 +69,8 @@ const PUZZLES: [Puzzle; 6] = [
 
 /// The day of the finale that sends nobody home: percent of its bags.
 const GREAT: u32 = 80;
+/// Without a calendar nobody leaves, so the last contract comes later.
+const FREE: u32 = 20;
 const FINALES: [&str; 2] = ["everybody_at_sunset", "the_last_aria"];
 
 /// A career that starts with this work of the building as a present.
@@ -291,7 +293,9 @@ fn a_machine_carried_over_from_the_airport_before_never_wins() {
             .map(|puzzle| {
                 scope.spawn(move || {
                     let nights = puzzle.win.iter();
-                    nights.map(|idea| last_night(puzzle.airport, *idea, puzzle.days)).collect()
+                    nights
+                        .map(|idea| last_night(puzzle.airport, *idea, puzzle.days.max(FREE)))
+                        .collect()
                 })
             })
             .collect();

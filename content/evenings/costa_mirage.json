@@ -65,7 +65,7 @@
         "hours": {"NF": {"bags": 350}, "AL": {"bags": 360}},
         "people": [
           {"id": "flamenco_troupe", "wish": {"kind": "silence", "from": 230, "to": 255, "percent": 60}},
-          {"id": "silent_retreat", "wish": {"kind": "thrifty", "most": 58}}
+          {"id": "silent_retreat", "wish": {"kind": "thrifty", "most": 55}}
         ]
       }
     },
