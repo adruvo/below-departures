@@ -62,7 +62,7 @@ func test_a_career_never_shows_a_key_instead_of_words() -> void:
 		assert_int(wishes).is_greater(1)
 
 
-## Dogs in a letter: how many, and how many warm places. The board of the night says it until they are there.
+## Dogs in a letter: how many, and how many warm places.
 func test_a_letter_warns_of_what_the_hall_cannot_take() -> void:
 	var airport: Airport = Airport.open("alpine_halt", 4)
 	var read: AirportReader = AirportReader.new(airport)
@@ -70,11 +70,11 @@ func test_a_letter_warns_of_what_the_hall_cannot_take() -> void:
 	for evening: int in EVENINGS:
 		for letter: Letter in read.contracts.offers():
 			var catches: String = " ".join(letter.catches)
-			if catches.contains(tr("OUTLOOK_BEDS").get_slice("}", 1)):
+			if catches.contains(tr("OUTLOOK_BEDS").get_slice("}", 1).get_slice("{", 0)):
 				warned.append(letter.id)
 				assert_str(catches).not_contains(tr("NEED_PET_CRATE"))
 			if letter.id == "ski_school":
-				assert_str(catches).contains(tr("OUTLOOK_RUSH").get_slice("}", 4))
+				assert_str(catches).contains(tr("OUTLOOK_RUSH").get_slice("}", 2).get_slice("{", 0))
 		_play(airport)
 		read.look_at_all()
 	assert_array(warned).contains(["husky_express"])
