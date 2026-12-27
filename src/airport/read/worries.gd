@@ -35,6 +35,7 @@ func look(power: PowerNow, faults: Array[Dictionary]) -> bool:
 			_announce(incident)
 	if not _airport.is_day():
 		# The night begins with what is announced: that is news, a mistake has its mark.
+		_look_ahead()
 		_add_faults(faults)
 	_forget_words()
 	var next: WorryNow = _choose()
@@ -43,6 +44,19 @@ func look(power: PowerNow, faults: Array[Dictionary]) -> bool:
 	var is_news: bool = next != worst and (next == null or not next.reads_like(worst))
 	worst = next
 	return is_news
+
+
+## What tomorrow asks for and the hall does not have yet.
+func _look_ahead() -> void:
+	var outlook: Dictionary = _airport.sim.outlook_now()
+	var lines: PackedStringArray = OutlookText.lines(_airport, outlook)
+	var places: Array[Vector2i] = OutlookText.places(outlook)
+	for index: int in lines.size():
+		var worry: WorryNow = WorryNow.new()
+		worry.kind = WorryNow.Kind.AHEAD
+		worry.title = lines[index]
+		worry.cell = places[index]
+		list.append(worry)
 
 
 func _add_faults(faults: Array[Dictionary]) -> void:

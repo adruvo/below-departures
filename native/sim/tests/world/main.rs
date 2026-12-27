@@ -18,6 +18,7 @@ mod invariants;
 mod joins;
 mod machines;
 mod order;
+mod outlook;
 mod parts;
 mod planning;
 mod previews;

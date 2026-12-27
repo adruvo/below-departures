@@ -145,7 +145,11 @@ parts comes twice.
 
 **One evening is for the building works** (`works` in the calendar, the fifth at Puddleton and the third at Alpine Halt). Before it nobody
 builds. On it the town comes with its two plans, the player chooses one and saves for it, and the label of the till shows how much is there.
-The advice of the night names the work that would have helped.
+The advice of the night names the work that would have helped. A bad day before that evening does not put it off: that is when it helps.
+
+**A letter warns of what nobody sees in it** (`outlook`): a hall whose busiest minute is more than one scanner takes, with both numbers and
+how many scanners it needs, and animals that are down before their gate opens, with their number, the stores they fill and the stores that
+stand over a warm grate now. Until it is built the board of the night says the same.
 
 **One bag with a ribbon** belongs to somebody. It may be sorted by its ribbon, the report says what became of it, and a later letter
 or page remembers it: a trolley of quills, a violin, a class on a visit, a goose. **Twelve things to find** lie on the shelf of the

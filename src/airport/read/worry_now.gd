@@ -2,7 +2,7 @@ class_name WorryNow
 extends RefCounted
 ## One thing that goes wrong or is about to, in words, with the place to go to.
 
-enum Kind { ANNOUNCED, FAULT, QUEUE, MOTOR, DARK }
+enum Kind { ANNOUNCED, FAULT, QUEUE, MOTOR, DARK, AHEAD }
 
 var kind: Kind = Kind.QUEUE
 var title: String = ""

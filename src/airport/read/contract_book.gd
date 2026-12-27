@@ -103,6 +103,10 @@ func _add_wish(letter: Letter, wish: Dictionary) -> void:
 
 
 func _note(letter: Letter, offer: Dictionary) -> void:
+	var outlook: Dictionary = _airport.sim.outlook(letter.id, letter.person_id)
+	if outlook.has("beds"):
+		letter.catches.erase(_tr("NEED_PET_CRATE"))
+	letter.catches.append_array(OutlookText.lines(_airport, outlook))
 	if Fields.whole(offer, "letters") > 1:
 		letter.story = _story_of_return(letter, offer)
 	for other: String in Fields.list(offer, "leaving"):

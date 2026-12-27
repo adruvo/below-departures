@@ -135,6 +135,19 @@ impl SimWorld {
         })
     }
 
+    /// What signing this one would bring down tomorrow and the hall cannot take, `person` empty where only one
+    /// asks.
+    #[func]
+    fn outlook(&self, contract: GString, person: GString) -> VarDictionary {
+        to_dictionary(&self.world().outlook(&contract.to_string(), &person.to_string()))
+    }
+
+    /// The same for everybody who has signed for tomorrow, as the hall is now.
+    #[func]
+    fn outlook_now(&self) -> VarDictionary {
+        to_dictionary(&self.world().outlook_now())
+    }
+
     /// Everything that lies in the lost and found, or could: found or given back at any airport, or mentioned
     /// at this one.
     #[func]

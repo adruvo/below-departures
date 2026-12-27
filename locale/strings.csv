@@ -1019,6 +1019,8 @@ OPENING_TITLE,Open like this?,Naozaj otvoriť?
 OPENING_ANYWAY,Open anyway,Aj tak otvoriť
 OPENING_SHOW,Show me,Ukáž mi to
 OPENING_MORE,and {count} more,a ďalšie: {count}
+OUTLOOK_BEDS,{animals} animals are down before their gate opens. With the other bags of their plane they fill {stores} stores over a warm grate. {warm} stand there now.,"Zvieratá prídu skôr, než im otvoria východ: {animals}. S ostatnými kuframi svojho letu zaplnia sklady nad teplým roštom: {stores}. Stojí ich tam {warm}."
+OUTLOOK_RUSH,"{hall} brings up to {peak} bags a minute, one scanner takes {takes}. It needs {scanners} side by side.","{hall} prinesie až {peak} kufrov za minútu, jeden skener zvládne {takes}. Treba ich vedľa seba {scanners}."
 HELP_TITLE,The till is empty,Pokladňa je prázdna
 HELP_TEXT,"The town would rather have an airport than a very large cupboard. It lends you {money}. One stamp goes back to it, the next one if you have none.","Mesto chce radšej letisko ako veľmi veľkú skriňu. Požičia ti {money}. Vezme si za to jednu pečiatku, a ak žiadnu nemáš, tak najbližšiu."
 HELP_TAKE,Take the money,Vziať peniaze

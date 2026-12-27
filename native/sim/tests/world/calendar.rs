@@ -179,6 +179,8 @@ fn one_evening_is_for_the_building_works() {
     assert_eq!(world.check(&save("used_tower")), Err(CommandError::NotNow));
     let (content, mut world) = evening_of("puddleton", "two_planes_one_minute");
     assert!(world.is_works_evening());
+    world.books.diary.as_mut().unwrap().is_quiet = true;
+    assert!(world.is_works_evening(), "a bad day is when it helps most");
     assert_eq!(world.check(&save("a_castle")), Err(CommandError::NothingThere));
     world.apply(save("used_tower")).unwrap();
     assert!(!world.is_works_evening());

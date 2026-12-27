@@ -32,7 +32,7 @@
       "letter": {
         "contracts": ["husky_express", "cocoa_run"],
         "wishes": {"husky_express": {"kind": "nap", "bag": "pet_crate", "seconds": 35}},
-        "hours": {"HU": {"checkin": [104, 150], "open": 210, "close": 256}}
+        "hours": {"HU": {"checkin": [104, 148], "open": 222, "close": 268}}
       }
     },
     {

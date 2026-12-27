@@ -179,7 +179,6 @@ impl World {
         };
         let mut works = self.content.airport.works.iter().filter(|work| work.choice.is_some());
         calendar.works == diary.played.len() + 1
-            && !diary.is_quiet
             && self.time == Time::Night
             && self.books.saving.is_none()
             && works.clone().next().is_some()

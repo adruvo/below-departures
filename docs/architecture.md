@@ -52,7 +52,7 @@ and commands give the same day, on every machine.
 | `gates` | which gate a flight gets, and that nobody moves one the player chose |
 | `share` | codes of blueprints and airports, with the gates and the day of the host |
 | `tip` | the one thing worth improving, for the night report |
-| `rates` | bags a minute of every part, what tomorrow asks of every hall and gate |
+| `rates`, `outlook` | bags a minute of every part, what tomorrow asks of every hall and gate, and what a letter would bring that the hall cannot take |
 | `desks`, `animals` | how bags come down and what the board announces; who freezes in a crate |
 | `heat`, `audit` | where bags stand; proof that none is lost or doubled |
 | `save/` | what a save holds, whether it can be played, what becomes of it in a changed game |
