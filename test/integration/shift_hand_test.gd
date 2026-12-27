@@ -28,6 +28,7 @@ func before_test() -> void:
 
 func after_test() -> void:
 	DevTools.force_automated = false
+	InputHints.set_device(InputGlyphs.Device.KEYBOARD)
 	get_tree().paused = false
 	Settings.set_reduced_motion(false)
 	Save.data = SaveMigrations.defaults()
@@ -78,6 +79,21 @@ func test_the_empty_hand_sends_somebody_on_shift() -> void:
 	assert_bool(_game.view.pace.paused).is_false()
 
 
+func test_somebody_is_sent_with_a_pad_alone() -> void:
+	_game.port.orders.choose_shift(["ines_vidal"])
+	await _open_day(5)
+	InputHints.set_device(InputGlyphs.Device.GAMEPAD, InputGlyphs.Family.XBOX)
+	var page: ShiftPage = _game.shift.open()
+	while not page.is_shown:
+		await get_tree().process_frame
+	await _pad(JOY_BUTTON_A)
+	assert_bool(_game.shift.is_pointing()).is_true()
+	await _look_at(_good_gate())
+	await _pad(JOY_BUTTON_A)
+	assert_bool(_game.shift.is_pointing()).is_false()
+	assert_int(_game.reader.shift.waiting()).is_equal(0)
+
+
 func test_another_tool_ends_the_call() -> void:
 	await _open_day(5)
 	_game.shift.point_for("gustav_rehn")
@@ -116,6 +132,21 @@ func test_a_goose_sits_where_it_was_put() -> void:
 	event["stage"] = "ends"
 	goose.handle(event)
 	assert_object(goose._goose).is_null()
+
+
+func _pad(button: JoyButton) -> void:
+	for is_pressed: bool in [true, false]:
+		var event: InputEventJoypadButton = InputEventJoypadButton.new()
+		event.button_index = button
+		event.pressed = is_pressed
+		_game.get_viewport().push_input(event)
+		await _runner.simulate_frames(2)
+
+
+func _look_at(cell: Vector2i) -> void:
+	_game.view.rig.look_at_cell(Vector2(cell), 24.0, AirportView.START_YAW)
+	_game.view.rig.cut()
+	await _runner.simulate_frames(2)
 
 
 func _good_gate() -> Vector2i:
