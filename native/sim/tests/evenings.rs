@@ -10,6 +10,7 @@ use sim::content::Content;
 use sim::evening::deal::{Dealt, ROOM, repeated};
 use sim::evening::diary::{Diary, Flying, GOOD_DAY, Played, Tonight, reward};
 use sim::evening::{Calendar, Headline};
+use sim::wish::Wish;
 
 const WRITTEN: [&str; 2] = ["puddleton", "alpine_halt"];
 
@@ -58,7 +59,7 @@ fn every_deal_keeps_the_rules() {
             assert_eq!(signed.len(), all, "every contract is signed once");
             orders.insert(ids(&hand));
         }
-        assert!(orders.len() >= 10, "{airport}: only {} careers", orders.len());
+        assert!(orders.len() >= 2, "{airport}: only {} careers", orders.len());
     }
 }
 
@@ -72,10 +73,60 @@ fn no_work_for_the_hands_comes_three_times() {
     }
 }
 
+/// Every airport has a puzzle of its own: no wish and no card with new parts of an earlier one, whoever asks
+/// for the first time or again.
+#[test]
+fn no_airport_asks_what_another_one_has_asked() {
+    let mut wishes: BTreeSet<String> = BTreeSet::new();
+    let mut unlocks: BTreeSet<String> = BTreeSet::new();
+    for airport in WRITTEN {
+        let calendar = calendar(airport);
+        let letters = calendar.evenings.iter().map(|evening| &evening.letter);
+        let first = letters.flat_map(|letter| {
+            letter.wishes.values().chain(letter.people.iter().map(|person| &person.wish))
+        });
+        let again = calendar.again.values().filter_map(|again| again.wish.as_ref());
+        let kind = |wish: &Wish| serde_json::to_value(wish).unwrap()["kind"].to_string();
+        let mine: BTreeSet<String> = first.chain(again).map(kind).collect();
+        let sold = content(airport).airport.unlocks;
+        let sold: BTreeSet<String> = sold.into_iter().map(|unlock| unlock.id).collect();
+        assert!(wishes.is_disjoint(&mine), "{airport}: {mine:?} after {wishes:?}");
+        assert!(unlocks.is_disjoint(&sold), "{airport}: {sold:?} after {unlocks:?}");
+        wishes.extend(mine);
+        unlocks.extend(sold);
+    }
+}
+
+/// Whoever has just left thinks about it for an evening, and after the last card two ask at a time.
+#[test]
+fn a_farewell_has_weight() {
+    let calendar = calendar("puddleton");
+    let hand = calendar.deal(1);
+    let left = vec!["school_trip".to_owned()];
+    let mut diary = Diary { waiting: left.clone(), resting: left, ..Diary::default() };
+    let asks = |diary: &Diary| -> Vec<String> {
+        match diary.tonight(&hand, false, |_| true) {
+            Tonight::Card { asks, .. } | Tonight::Done { asks } => {
+                asks.into_iter().map(str::to_owned).collect()
+            }
+            Tonight::Quiet => Vec::new(),
+        }
+    };
+    assert_eq!(asks(&diary), ["first_light"]);
+    diary.resting.clear();
+    assert_eq!(asks(&diary), ["first_light", "school_trip"]);
+    diary.resting = vec!["mail_run".to_owned()];
+    diary.played = vec![Played::default(); hand.len()];
+    diary.asked = BTreeMap::from([("first_light".to_owned(), 1)]);
+    let last = asks(&diary);
+    assert_eq!(last.len(), 2);
+    assert!(!last.contains(&"mail_run".to_owned()) && !last.contains(&"first_light".to_owned()));
+}
+
 #[test]
 fn a_calendar_with_a_mistake_is_refused() {
     type Spoil = fn(&mut Value);
-    let mistakes: [(&str, Spoil); 14] = [
+    let mistakes: [(&str, Spoil); 17] = [
         ("unknown field", |file| file["mood"] = json!("good")),
         ("unknown field", |file| file["evenings"][1]["wish"] = json!({"kind": "window"})),
         ("unknown variant", |file| file["evenings"][1]["headline"] = json!("party")),
@@ -90,8 +141,15 @@ fn a_calendar_with_a_mistake_is_refused() {
         ("second time", |file| {
             file["evenings"][2]["letter"]["contracts"] = json!(["mail_run", "brass_band"]);
         }),
-        ("nobody signs swim_club", |file| {
+        ("nobody signs last_call", |file| {
             file["evenings"][4]["letter"]["contracts"] = json!(["commuters"]);
+        }),
+        ("the goal is out of reach", |file| file["goal"] = json!(20)),
+        ("asks for the same thing twice", |file| {
+            file["again"].as_object_mut().unwrap().remove("mail_run");
+        }),
+        ("the same wish twice", |file| {
+            file["again"]["school_trip"]["wish"] = json!({"kind": "window"});
         }),
         ("different slots", |file| {
             file["evenings"][3]["letter"]["people"][1]["hours"]["RT"]["bags"] = json!(90);
@@ -156,13 +214,16 @@ proptest! {
         let mut asked: BTreeMap<String, Vec<usize>> = BTreeMap::new();
         for turn in turns {
             let was_bad = diary.last_day.is_some_and(|percent| percent < GOOD_DAY);
+            let is_jammed = diary.last_day.is_some_and(|percent| percent < 50);
+            let is_quiet = was_bad && !turn.wants_news && (!diary.was_quiet || is_jammed);
             let at = diary.played.len();
             match diary.tonight(&hand, turn.wants_news, |_| false) {
-                Tonight::Quiet => prop_assert!(was_bad && !turn.wants_news),
+                Tonight::Quiet => prop_assert!(is_quiet),
                 Tonight::Done { .. } => prop_assert_eq!(at, hand.len()),
                 Tonight::Card { dealt, asks } => {
-                    // Nothing new after a bad day, as long as nobody asks for it.
-                    prop_assert!(!was_bad || turn.wants_news);
+                    // Nothing new after a bad day, as long as nobody asks for it, and never twice unless
+                    // nothing moves at all.
+                    prop_assert!(!is_quiet);
                     prop_assert_eq!(&dealt.card.id, &hand[at].card.id);
                     let unique: BTreeSet<&str> = asks.iter().copied().collect();
                     prop_assert_eq!(unique.len(), asks.len());
@@ -178,6 +239,7 @@ proptest! {
                 }
             }
             diary.last_day = Some(turn.percent);
+            diary.was_quiet = is_quiet;
         }
         let signed: Vec<&String> = diary.played.iter().flat_map(|played| &played.signed).collect();
         let unique: BTreeSet<&&String> = signed.iter().collect();

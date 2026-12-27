@@ -3,24 +3,37 @@
   "load": 1735,
   "rooms": [1821, 1821, 1821, 1821, 1400, 1650],
   "farewells": ["first_snow", "cocoa_run", "husky_express"],
+  "goal": 10,
+  "works": 3,
+  "again": {
+    "first_snow": {"wish": {"kind": "off_limits", "strip": [20, 10, 6, 5]}},
+    "ski_school": {"wish": {"kind": "spread", "percent": 60}},
+    "chalet_post": {"wish": {"kind": "spread", "percent": 60}},
+    "husky_express": {"wish": {"kind": "last_in", "bag": "pet_crate", "percent": 10}},
+    "cocoa_run": {"wish": {"kind": "spread", "percent": 60}},
+    "gondola_shuttle": {"wish": {"kind": "spread", "percent": 60}},
+    "race_weekend": {"wish": {"kind": "last_in", "bag": "skis", "percent": 10}},
+    "reindeer_fair": {"wish": {"kind": "first_in", "bag": "pet_crate", "percent": 60}},
+    "last_lift": {"wish": {"kind": "off_limits", "strip": [20, 10, 6, 5]}},
+    "grand_slalom": {"wish": {"kind": "spread", "percent": 60}}
+  },
   "evenings": [
     {
       "id": "nobody_flies_unseen", "headline": "open", "hands": ["screen"], "pinned": true, "minutes": 17,
       "letter": {"contracts": ["first_snow"]}
     },
     {
-      "id": "forty_dogs", "headline": "client", "hands": ["hold"], "minutes": 16,
+      "id": "smoke_below", "headline": "news", "hands": ["repair"], "pinned": true, "minutes": 16,
+      "letter": {"contracts": ["ski_school", "chalet_post"], "hours": {"SS": {"bags": 140}}},
+      "incidents": ["motor"]
+    },
+    {
+      "id": "forty_dogs", "headline": "client", "hands": ["hold"], "pinned": true, "minutes": 16,
       "letter": {
         "contracts": ["husky_express", "cocoa_run"],
-        "parts": ["store"],
         "wishes": {"husky_express": {"kind": "nap", "bag": "pet_crate", "seconds": 35}},
         "hours": {"HU": {"checkin": [104, 150], "open": 210, "close": 256}}
       }
-    },
-    {
-      "id": "smoke_below", "headline": "news", "hands": ["repair"], "minutes": 16,
-      "letter": {"contracts": ["ski_school", "chalet_post"]},
-      "incidents": ["motor"]
     },
     {
       "id": "cheese_or_rescue", "headline": "crossroads", "hands": ["gather", "hurry"], "pinned": true, "minutes": 16,
@@ -29,12 +42,12 @@
         "hours": {"GA": {"bags": 120}, "GB": {"bags": 110}},
         "people": [
           {
-            "id": "fondue_club", "wish": {"kind": "together", "seconds": 48},
+            "id": "fondue_club", "wish": {"kind": "off_limits", "strip": [20, 10, 6, 5]},
             "hours": {"FN": {"checkin": [290, 366], "open": 340, "close": 420, "bags": 120}}
           },
           {
-            "id": "mountain_rescue", "wish": {"kind": "prompt", "seconds": 32},
-            "hours": {"FN": {"checkin": [290, 366], "open": 290, "close": 420, "bags": 120}}
+            "id": "mountain_rescue", "wish": {"kind": "spread", "percent": 60},
+            "hours": {"FN": {"checkin": [290, 366], "open": 340, "close": 420, "bags": 120}}
           }
         ]
       }
@@ -54,7 +67,7 @@
     },
     {
       "id": "before_the_avalanche", "headline": "finale", "hands": ["hurry"], "pinned": true, "minutes": 20,
-      "letter": {"contracts": ["grand_slalom"], "grown": {"GA": 170, "GB": 160}},
+      "letter": {"contracts": ["grand_slalom"], "grown": {"GA": 170, "GB": 160, "SS": 180}},
       "day": {"sooner": {"after": 260, "seconds": 30}}
     }
   ],

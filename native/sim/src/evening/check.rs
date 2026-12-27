@@ -18,6 +18,7 @@ impl Calendar {
         let mut problems = Vec::new();
         self.check_cards(&mut problems);
         self.check_contracts(content, &mut problems);
+        self.check_returns(content, &mut problems);
         if problems.is_empty() {
             self.check_hours(content, &mut problems);
         }
@@ -125,6 +126,37 @@ impl Calendar {
         }
     }
 
+    /// Everybody who may ask once more wants something else then.
+    fn check_returns(&self, content: &Content, problems: &mut Vec<String>) {
+        let all = || self.evenings.iter().flat_map(|evening| &evening.letter.contracts);
+        if self.goal == 0 || self.goal > all().count() {
+            problems.push("the goal is out of reach".into());
+        }
+        for id in all().filter(|id| !self.is_crossroads(id)) {
+            let first = self.letter_of(id).and_then(|letter| letter.wishes.get(id));
+            match self.again.get(id) {
+                None => problems.push(format!("{id} asks for the same thing twice")),
+                Some(again) if again.wish.as_ref() == first => {
+                    problems.push(format!("{id} has the same wish twice"));
+                }
+                Some(again) => {
+                    let bags = |flights: &Content| bags_of(flights, id);
+                    let mut there = content.clone();
+                    self.write_again(&mut there, &BTreeSet::from([id.clone()]));
+                    let is_mine = |code: &String| {
+                        content.contract(id).is_some_and(|one| one.flights.contains(code))
+                    };
+                    if !again.hours.keys().all(is_mine) || bags(&there) > bags(content) {
+                        problems.push(format!("{id} comes back with more than it had"));
+                    }
+                }
+            }
+        }
+        if let Some(id) = self.again.keys().find(|id| !all().any(|one| one == *id)) {
+            problems.push(format!("{id} never asked"));
+        }
+    }
+
     /// Whoever is chosen at the crossroads and whichever cards were dealt, all flights fit on the board and all
     /// wishes make sense.
     fn check_hours(&self, content: &Content, problems: &mut Vec<String>) {
@@ -133,6 +165,9 @@ impl Calendar {
                 evening.letter.people.get(choice).map(|person| person.id.as_str())
             });
             problems.extend(airport.check());
+            let mut later = airport.clone();
+            self.write_again(&mut later, &self.again.keys().cloned().collect());
+            problems.extend(later.check().iter().map(|why| format!("the second time: {why}")));
             for evening in self.evenings.iter().chain(&self.reserve) {
                 let mut there = airport.clone();
                 let is_new = |guest: &&FlightDef| content.flight_id(&guest.code).is_none();

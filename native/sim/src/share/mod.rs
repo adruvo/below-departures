@@ -67,7 +67,7 @@ pub enum Shared {
         tomorrow: Option<Tomorrow>,
         /// Where the airport goes by a calendar.
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        eve: Option<Eve>,
+        eve: Option<Box<Eve>>,
     },
 }
 

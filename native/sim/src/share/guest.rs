@@ -46,7 +46,7 @@ impl World {
             parts: own_parts(&self.layout),
             gates: gates.collect(),
             tomorrow: Some(tomorrow),
-            eve: self.tonight(),
+            eve: self.tonight().map(Box::new),
         }
         .with_names_used()
     }
@@ -115,7 +115,7 @@ impl World {
         let content = content.dealt(GUEST, 0).expect("the content was checked");
         let seed = tomorrow.map_or(seed, |tomorrow| tomorrow.seed);
         let mut world = Self::bare(Arc::new(content), seed);
-        world.visited = eve;
+        world.visited = eve.map(|eve| *eve);
         world
             .books
             .parts

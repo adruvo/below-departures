@@ -183,7 +183,11 @@ impl Refs for Damage {
 impl Refs for Tip {
     fn refs(&mut self, see: &mut impl FnMut(Ref) -> bool) -> bool {
         match self {
-            Tip::Loss { damage } => damage.refs(see),
+            Tip::Loss { damage, proof, .. } => {
+                proof.idle = proof.idle.filter(|cell| see(Ref::Cell(*cell)));
+                proof.traffic.before = proof.traffic.before.filter(|cell| see(Ref::Cell(*cell)));
+                damage.refs(see)
+            }
             Tip::Medal { quiet, .. } => quiet.is_none_or(|quiet| see(Ref::Cell(quiet.cell))),
         }
     }

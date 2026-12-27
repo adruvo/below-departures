@@ -40,7 +40,9 @@ pub fn evening_of(airport: &str, wanted: &str) -> (Arc<Content>, World) {
     let calendar = content.calendar.clone().unwrap();
     for seed in 0..400 {
         let hand = calendar.deal(seed);
-        let Some(place) = hand.iter().position(|dealt| dealt.card.id == wanted) else { continue };
+        let later = calendar.reserve.iter().position(|card| card.id == wanted && seed > 200);
+        let place = hand.iter().position(|dealt| dealt.card.id == wanted);
+        let Some(place) = place.or(later.map(|_| hand.len())) else { continue };
         let world = World::career(Arc::clone(&content), seed);
         let mut file: Value = serde_json::from_str(&world.to_json()).unwrap();
         let played = hand[..place].iter().map(|dealt| Played {
@@ -48,7 +50,10 @@ pub fn evening_of(airport: &str, wanted: &str) -> (Arc<Content>, World) {
             signed: dealt.letter.contracts.clone(),
             refused: Vec::new(),
         });
-        let played: Vec<Played> = played.collect();
+        // What was never dealt comes after the last card, one a night.
+        let before = calendar.reserve.iter().take(later.unwrap_or(0));
+        let before = before.map(|card| Played { card: card.id.clone(), ..Played::default() });
+        let played: Vec<Played> = played.chain(before).collect();
         // A bad day lies behind, and the player wants the news all the same.
         file["books"]["diary"] = json!({"played": played, "last_day": 10, "is_quiet": true});
         file["books"]["day"] = (place + 1).into();
@@ -109,12 +114,79 @@ fn one_of_two_people_gets_the_slot() {
     assert_eq!(world.apply(sign("nobody")), Err(CommandError::NotOffered));
     world.apply(sign("bruno")).unwrap();
     let wish = |world: &World| world.content.contract("tea_time").unwrap().wish.clone();
-    assert_eq!(wish(&world), Some(Wish::Together { seconds: 32 }));
+    assert_eq!(wish(&world), Some(Wish::Together { percent: 90, seconds: 32 }));
     let opens = |world: &World| world.flights.get(world.content.flight_id("RT").unwrap()).open;
     assert_eq!(opens(&world), 94 * 20);
     day(&mut world);
     let again = World::from_json(content, &world.to_json()).unwrap();
     assert_eq!((wish(&again), opens(&again)), (wish(&world), 94 * 20), "tomorrow and after a save");
+}
+
+/// The slot of the crossroads is free again: the other one comes, and has another wish.
+#[test]
+fn the_other_one_asks_when_the_slot_is_free_again() {
+    let (content, mut world) = evening_of("puddleton", "one_slot_two_people");
+    let sign = Command::SignFor { contract: "tea_time".into(), person: "bruno".into() };
+    world.apply(sign).unwrap();
+    assert!(world.people_for("tea_time").is_empty(), "somebody has it");
+    let mut file: Value = serde_json::from_str(&world.to_json()).unwrap();
+    let signed = file["books"]["signed"].as_array_mut().unwrap();
+    signed.retain(|signed| signed["contract"] != "tea_time");
+    let world = World::from_json(content, &file.to_string()).unwrap();
+    let people = world.people_for("tea_time").iter().map(|one| one.id.clone()).collect::<Vec<_>>();
+    assert_eq!(people, ["royal_teacup"]);
+}
+
+#[test]
+fn whoever_comes_back_wants_something_else() {
+    let (_, mut world) = evening_of("puddleton", "miss_okoros_class");
+    world.apply(Command::Refuse { contract: "school_trip".into() }).unwrap();
+    let wish = |world: &World| world.content.contract("school_trip").unwrap().wish.clone();
+    assert_eq!(wish(&world), Some(Wish::Window {}));
+    for _ in 0..6 {
+        day(&mut world);
+        if world.check(&Command::HearNews).is_ok() {
+            world.apply(Command::HearNews).unwrap();
+        }
+        if world.books.offers.contains(&"school_trip".to_owned()) {
+            assert_eq!(world.books.diary.as_ref().unwrap().letters_of("school_trip"), 2);
+            assert_eq!(wish(&world), Some(Wish::Walk {}));
+            return;
+        }
+    }
+    panic!("the class never asked again");
+}
+
+#[test]
+fn nobody_new_comes_while_nothing_moves() {
+    let (_, mut world) = career("puddleton");
+    let quiet = (0..8).map(|_| {
+        day(&mut world);
+        world.books.diary.as_ref().unwrap().is_quiet
+    });
+    let quiet: Vec<bool> = quiet.collect();
+    assert_eq!(quiet, [true; 8], "nobody has built anything");
+}
+
+/// The town comes with its plans once. Before that nobody builds, and afterwards the money has a name.
+#[test]
+fn one_evening_is_for_the_building_works() {
+    let (_, world) = evening_of("puddleton", "three_hours_early");
+    let build = Command::Build { work: "used_tower".into() };
+    let save = |work: &str| Command::SaveFor { work: Some(work.into()) };
+    assert!(!world.is_works_evening());
+    assert_eq!(world.check(&build), Err(CommandError::NotNow));
+    assert_eq!(world.check(&save("used_tower")), Err(CommandError::NotNow));
+    let (content, mut world) = evening_of("puddleton", "two_planes_one_minute");
+    assert!(world.is_works_evening());
+    assert_eq!(world.check(&save("a_castle")), Err(CommandError::NothingThere));
+    world.apply(save("used_tower")).unwrap();
+    assert!(!world.is_works_evening());
+    let mut world = World::from_json(content, &world.to_json()).unwrap();
+    assert_eq!(world.books.saving.as_deref(), Some("used_tower"));
+    world.books.money = 5000;
+    world.apply(build).unwrap();
+    assert_eq!(world.books.saving, None, "it stands");
 }
 
 #[test]

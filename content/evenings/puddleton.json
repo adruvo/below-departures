@@ -1,8 +1,25 @@
 {
   "airport": "puddleton",
-  "load": 1226,
-  "rooms": [300, 500, 600, 900, 900, 1040],
+  "load": 1160,
+  "rooms": [300, 500, 600, 900, 900, 1100],
   "farewells": ["early_birds", "tea_time", "commuters", "evening_mail", "goose_fair"],
+  "goal": 8,
+  "works": 5,
+  "again": {
+    "first_light": {"wish": {"kind": "window"}},
+    "mail_run": {"wish": {"kind": "kid_gloves", "pushes": 1}},
+    "school_trip": {"wish": {"kind": "walk"}},
+    "early_birds": {"wish": {"kind": "window"}},
+    "brass_band": {"wish": {"kind": "kid_gloves", "pushes": 1}},
+    "commuters": {"wish": {"kind": "apart", "contract": "commuters"}},
+    "swim_club": {"wish": {"kind": "window"}},
+    "goose_fair": {"wish": {"kind": "walk"}},
+    "evening_mail": {"wish": {"kind": "apart", "contract": "evening_mail"}},
+    "double_decker": {"wish": {"kind": "apart", "contract": "double_decker"}},
+    "holiday_rush": {"wish": {"kind": "window"}},
+    "last_call": {"wish": {"kind": "walk"}},
+    "night_owls": {"wish": {"kind": "kid_gloves", "pushes": 1}}
+  },
   "evenings": [
     {
       "id": "yellow_circle", "headline": "open", "hands": ["lay"], "pinned": true, "minutes": 12,
@@ -26,37 +43,36 @@
         "hours": {"RT": {"open": 94, "close": 160}},
         "people": [
           {"id": "royal_teacup", "wish": {"kind": "walk"}},
-          {"id": "bruno", "wish": {"kind": "together", "seconds": 32}}
+          {"id": "bruno", "wish": {"kind": "together", "percent": 90, "seconds": 32}}
         ]
       }
     },
     {
       "id": "two_planes_one_minute", "headline": "news", "hands": ["split"], "minutes": 15,
       "letter": {
-        "contracts": ["commuters", "swim_club"],
+        "contracts": ["commuters", "last_call"],
         "from": 5,
-        "wishes": {"commuters": {"kind": "neck_and_neck", "percent": 95, "seconds": 8}},
-        "hours": {"CM": {"bags": 90}, "CN": {"open": 194, "close": 240, "bags": 90}}
-      },
-      "incidents": ["team"]
+        "wishes": {"commuters": {"kind": "neck_and_neck", "percent": 95, "seconds": 7}},
+        "hours": {"CM": {"open": 180, "close": 226, "bags": 90}, "CN": {"checkin": [94, 150], "open": 164, "bags": 90}, "LC": {"bags": 80}}
+      }
     },
     {
       "id": "goose_not_flying", "headline": "story", "hands": ["trace"], "pinned": true, "minutes": 15,
-      "letter": {"contracts": ["goose_fair", "evening_mail"]}
+      "letter": {"contracts": ["goose_fair", "evening_mail", "swim_club"]}
     },
     {
       "id": "flamingo", "headline": "finale", "hands": ["strengthen"], "pinned": true, "minutes": 20,
-      "letter": {"contracts": ["double_decker", "holiday_rush", "last_call", "night_owls"]},
-      "incidents": ["motor"]
+      "letter": {"contracts": ["double_decker", "holiday_rush", "night_owls"], "hours": {"DD": {"bags": 112}, "DE": {"bags": 110}}, "grown": {"LC": 124}},
+      "incidents": ["flamingo"]
     }
   ],
   "reserve": [
     {
-      "id": "wet_paint", "headline": "rule", "hands": ["reroute"], "beside": ["miss_okoros_class", "two_planes_one_minute"], "minutes": 14,
+      "id": "wet_paint", "headline": "rule", "hands": ["reroute"], "minutes": 14,
       "day": {"tape": [[10, 3, 2, 3], [30, 3, 2, 3]]}
     },
     {
-      "id": "twins", "headline": "guest", "hands": ["pairs"], "beside": ["miss_okoros_class", "two_planes_one_minute"], "minutes": 15,
+      "id": "twins", "headline": "guest", "hands": ["pairs"], "minutes": 15,
       "guests": [
         {
           "code": "TI", "number": "TI 2", "to": "Twin Peaks", "color": "8b5cf6", "symbol": 9, "airline": "grey_goose",

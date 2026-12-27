@@ -22,6 +22,19 @@ func _init(airport: Airport, board: FlightBoard, evening: EveningBook, shelf: Sh
 	_shelf = shelf
 
 
+## Whether the last day has left an advice about a place in the hall.
+func has_advice() -> bool:
+	var report: Variant = _airport.sim.books().get("report")
+	if not report is Dictionary:
+		return false
+	var page: Dictionary = report
+	var tip: Variant = page.get("tip")
+	if not tip is Dictionary:
+		return false
+	var advice: Dictionary = tip
+	return TipText.has_place(advice)
+
+
 func last_day() -> DayReport:
 	var books: Dictionary = _airport.sim.books()
 	var fields: Dictionary = Fields.group(books, "report")
@@ -32,6 +45,10 @@ func last_day() -> DayReport:
 	report.fees = Fields.whole(fields, "income")
 	report.rewards = Fields.whole(fields, "rewards")
 	report.fines = Fields.whole(fields, "fines")
+	var evening: Dictionary = _airport.sim.evening()
+	if not evening.is_empty():
+		var good: int = Fields.whole(evening, "good_day")
+		report.half_below = good if report.delivered * 100 < report.planned * good else 0
 	report.is_goal_new = Fields.flag(fields, "goal_is_new")
 	report.is_goal_reached = Fields.flag(fields, "goal_reached")
 	if Fields.flag(books, "endless"):
@@ -135,25 +152,12 @@ static func _medal_number(name: String, value: float) -> String:
 	return "%.1f%%" % (value / 10.0) if name == "on_time" else str(int(value))
 
 
-## The list above has one line for all places with the same trouble. The advice counts like it.
-func _whole_loss(damage: Dictionary, damages: Array) -> Dictionary:
-	var whole: Dictionary = damage.duplicate()
-	var title: String = CauseText.title(_airport, damage)
-	for group: Dictionary in CauseText.grouped(_airport, damages):
-		if CauseText.title(_airport, group) == title:
-			whole["bags"] = group["bags"]
-	return whole
-
-
 func _add_tip(report: DayReport, found: Variant, damages: Array) -> void:
 	report.tip = _tr("TIP_NOTHING_LEFT")
 	if found is not Dictionary:
 		return
 	var tip: Dictionary = found
-	if tip["about"] == "loss":
-		tip = tip.duplicate()
-		tip["damage"] = _whole_loss(Fields.group(tip, "damage"), damages)
-	report.tip = TipText.sentence(_airport, tip)
+	report.tip = TipText.sentence(_airport, TipText.whole(_airport, tip, damages))
 	if TipText.has_place(tip):
 		report.tip_cell = TipText.place(tip)
 	report.tip_part = TipText.part(_airport, tip)

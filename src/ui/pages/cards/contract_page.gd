@@ -76,6 +76,7 @@ func _build() -> void:
 func _write_card() -> void:
 	_line(_evening.title, &"CaseTitle")
 	_story = _line(_evening.story, &"CaseBody")
+	_name_flights()
 	var heard: PackedStringArray = []
 	if not _evening.rumour.is_empty():
 		heard.append(_evening.rumour)
@@ -87,6 +88,19 @@ func _write_card() -> void:
 		changes.append(tr("EVENING_BRINGS").format({"part": tr(PartCatalog.title(part))}))
 	if not changes.is_empty():
 		_add_slip(TableSlip.create("", changes))
+
+
+## Whoever flies tomorrow in any case, so that nobody comes as a surprise.
+func _name_flights() -> void:
+	if _evening.flying.is_empty():
+		return
+	var row: HBoxContainer = Ui.row(_words, 12)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	Ui.label(row, "LETTER_TOMORROW", &"CaseSmall")
+	row.add_child(PlateRow.create(_evening.flying))
+	if not _evening.guests.is_empty():
+		var names: String = ", ".join(_evening.guests)
+		Ui.label(row, tr("LETTER_GUEST").format({"flights": names}), &"CaseSmall", false)
 
 
 func _line(text: String, look: StringName) -> Label:

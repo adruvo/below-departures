@@ -11,7 +11,7 @@ use crate::cause::{Gone, Holdups, Knowledge};
 use crate::command::{Command, CommandError};
 use crate::content::Content;
 use crate::evening::night::Eve;
-use crate::event::{Event, Loss, Motion};
+use crate::event::{Event, Motion};
 use crate::flight::{Flights, Phase};
 use crate::flow::Flow;
 use crate::fuse::Fuse;
@@ -194,6 +194,7 @@ impl World {
                 Ok(())
             }
             Command::Build { work } => self.check_work(work),
+            Command::SaveFor { work } => self.check_saving(work.as_deref()),
             Command::Paint { livery } => self.check_paint(*livery),
             Command::Pack { gift } => self.check_pack(*gift),
             Command::Take { gift } => self.check_gift(*gift),
@@ -241,6 +242,7 @@ impl World {
                 self.layout.own_parcel(*parcel);
             }
             Command::Build { work } => self.build_work(work),
+            Command::SaveFor { work } => self.books.saving.clone_from(work),
             Command::Paint { livery } => self.books.livery = *livery,
             Command::Pack { gift } => self.pack(*gift),
             Command::Take { gift } => self.take_gift(*gift),
@@ -347,8 +349,7 @@ impl World {
             self.wishes.lose(&gone.bag, &self.flights);
             let Gone { bag, reason, cell } = gone;
             if bag.marked {
-                let end = if reason == Loss::GivenUp { End::Kept } else { End::Missed };
-                self.events.push(Event::Marked { flight: bag.flight, end, cell });
+                self.events.push(Event::Marked { flight: bag.flight, end: End::Missed, cell });
             }
             self.events.push(Event::Lost { flight: bag.flight, reason, cell, why });
         }

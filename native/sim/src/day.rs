@@ -148,8 +148,9 @@ impl World {
         let day = self.books.day;
         let slowest = self.heat.hottest(&self.layout);
         let tiles = self.tiles();
+        let last = self.books.report.take().and_then(|report| report.tip);
         let report = self.books.close_day(&self.content, &self.flights, tiles, slowest);
-        let tip = Tip::find(self, &report);
+        let tip = Tip::find(self, &report, last.as_ref());
         let wishes = self.close_wishes(&report);
         if let Some(report) = &mut self.books.report {
             report.tip = tip;

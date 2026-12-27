@@ -27,6 +27,7 @@ func test_a_career_never_shows_a_key_instead_of_words() -> void:
 		var airport: Airport = Airport.open(CALENDARS[place], 4)
 		var read: AirportReader = AirportReader.new(airport)
 		var titles: Dictionary[String, bool] = {}
+		var letters: Dictionary[String, bool] = {}
 		var wishes: int = 0
 		for evening: int in EVENINGS:
 			var book: EveningBook = read.evening
@@ -34,6 +35,12 @@ func test_a_career_never_shows_a_key_instead_of_words() -> void:
 			titles[tonight.title] = true
 			var said: PackedStringArray = [tonight.title, tonight.story, tonight.rumour]
 			for letter: Letter in read.contracts.offers():
+				# Nobody writes the same letter twice.
+				var whole: String = " ".join(
+					[letter.id, letter.story, letter.says, letter.wish_rule]
+				)
+				assert_dict(letters).not_contains_keys([whole])
+				letters[whole] = true
 				said.append_array([letter.title, letter.story, letter.person, letter.says])
 				said.append_array([letter.wish, letter.wish_rule])
 				said.append_array(letter.notes)
@@ -96,6 +103,21 @@ func test_one_of_two_people_gets_the_slot() -> void:
 	var signed: Array[Letter] = AirportReader.new(airport).contracts.signed()
 	var is_there: Callable = func(letter: Letter) -> bool: return letter.id == letters[1].letter.id
 	assert_bool(signed.any(is_there)).is_true()
+
+
+## A guest is no surprise: whoever flies tomorrow in any case stands above the letters.
+func test_the_page_names_whoever_flies_tomorrow() -> void:
+	var airport: Airport = Airport.open("puddleton", 4)
+	_play(airport)
+	var evening: EveningNow = AirportReader.new(airport).evening.tonight()
+	assert_int(evening.flying.size()).is_greater(1)
+	var page: ContractPage = await _open(airport)
+	var rows: Array[Node] = page.find_children("*", "PlateRow", true, false)
+	assert_int(rows.size()).is_equal(page.sheets.size() + 1)
+	var slip: TableSlip = auto_free(TableSlip.create("", ["Somebody has heard something"]))
+	add_child(slip)
+	slip.fit(300.0)
+	assert_float(slip.size.x).is_less_equal(300.0)
 
 
 func test_a_verdict_leads_to_the_place() -> void:
@@ -164,7 +186,7 @@ func _open(airport: Airport) -> ContractPage:
 
 func test_a_wish_reads_the_same_way_in_every_place() -> void:
 	var airport: Airport = Airport.open("puddleton", 4)
-	var wish: Dictionary = {"kind": "together", "seconds": 32}
+	var wish: Dictionary = {"kind": "together", "percent": 90, "seconds": 32}
 	assert_str(WishText.title(wish)).is_equal(tr("WISH_TOGETHER"))
 	assert_str(WishText.rule(airport, "tea_time", wish)).contains("32")
 	assert_str(WishText.count(wish, 3, 80)).contains("80")

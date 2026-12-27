@@ -150,7 +150,7 @@ impl World {
         if self.has_work(id) {
             return Err(CommandError::NothingThere);
         }
-        if self.time != Time::Night {
+        if self.time != Time::Night || !self.are_works_open() {
             return Err(CommandError::NotNow);
         }
         if work.after.as_ref().is_some_and(|after| !self.has_work(after)) {
@@ -160,6 +160,39 @@ impl World {
             return Err(CommandError::Chosen);
         }
         if work.cost > self.books.money { Err(CommandError::TooExpensive) } else { Ok(()) }
+    }
+
+    /// Whether anybody builds here yet: a calendar says from which evening on.
+    pub fn are_works_open(&self) -> bool {
+        let diary = self.books.diary.as_ref();
+        let evening = diary.map(|diary| diary.played.len() + 1);
+        let from = self.base.calendar.as_ref().map_or(0, |calendar| calendar.works);
+        evening.is_none_or(|evening| evening >= from)
+    }
+
+    /// The evening on which the town comes with its plans: one of those that rule each other out is to be
+    /// chosen, and saved for.
+    pub fn is_works_evening(&self) -> bool {
+        let Some((calendar, diary)) = self.base.calendar.as_ref().zip(self.books.diary.as_ref())
+        else {
+            return false;
+        };
+        let mut works = self.content.airport.works.iter().filter(|work| work.choice.is_some());
+        calendar.works == diary.played.len() + 1
+            && !diary.is_quiet
+            && self.time == Time::Night
+            && self.books.saving.is_none()
+            && works.clone().next().is_some()
+            && works.all(|work| !self.has_work(&work.id))
+    }
+
+    pub(crate) fn check_saving(&self, id: Option<&str>) -> Result<(), CommandError> {
+        let Some(id) = id else { return Ok(()) };
+        self.content.work(id).ok_or(CommandError::NothingThere)?;
+        if self.has_work(id) {
+            return Err(CommandError::NothingThere);
+        }
+        if self.are_works_open() { Ok(()) } else { Err(CommandError::NotNow) }
     }
 
     pub(crate) fn check_paint(&self, livery: u8) -> Result<(), CommandError> {
@@ -182,6 +215,7 @@ impl World {
 
     pub(crate) fn finish_work(&mut self, id: &str, gives: Gives) {
         self.books.works.push(id.to_owned());
+        self.books.saving.take_if(|saving| saving == id);
         self.books.call_airlines(&self.content, id);
         match gives {
             Gives::Machine { .. } => self.books.parts.extend(gives.parts()),

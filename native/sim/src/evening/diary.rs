@@ -14,6 +14,12 @@ pub const GOOD_DAY: u32 = 80;
 pub const FULL_DAYS: u32 = 3;
 /// A refused airline asks again after so many cards.
 const LATER: usize = 2;
+/// So many ask on an evening after the last card.
+const LAST_ASKS: usize = 2;
+/// So many ask on any evening, the new ones among them.
+const MOST_ASKS: usize = 3;
+/// Below so many percent the hall is one great jam, and new planes would only bury it.
+const JAMMED: u32 = 50;
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -40,6 +46,18 @@ pub struct Diary {
     /// Who got the slot at a crossroads, by contract.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub people: BTreeMap<String, String>,
+    /// Letters that each contract has written so far.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub asked: BTreeMap<String, u32>,
+    /// Percent of each contract on the last day it flew.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub percents: BTreeMap<String, u32>,
+    /// They left after the last day, and nobody who has just left writes the next evening.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub resting: Vec<String>,
+    /// The last evening was a quiet one. The next is not, however the day was.
+    #[serde(default)]
+    pub was_quiet: bool,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -64,7 +82,7 @@ pub enum Tonight<'a> {
         asks: Vec<&'a str>,
     },
     /// All cards are played. Whoever was never on target asks until it is, so that no goal gets out of
-    /// reach.
+    /// reach: a few at a time, and those first who have written least.
     Done { asks: Vec<&'a str> },
 }
 
@@ -91,23 +109,32 @@ impl Diary {
         wants_news: bool,
         is_open: impl Fn(&str) -> bool,
     ) -> Tonight<'a> {
-        if self.last_day.is_some_and(|percent| percent < GOOD_DAY) && !wants_news {
+        let is_bad = self.last_day.is_some_and(|percent| percent < GOOD_DAY);
+        let is_jammed = self.last_day.is_some_and(|percent| percent < JAMMED);
+        if is_bad && (!self.was_quiet || is_jammed) && !wants_news {
             return Tonight::Quiet;
         }
         let all = hand.iter().flat_map(|dealt| &dealt.letter.contracts).map(String::as_str);
         // One at a time: an airport that has just lost four of them could not carry all four. For the last
-        // day everybody is invited who finds room.
+        // day everybody is invited who finds room, but never more than a few with the new ones.
         let is_last = self.played.len() + 1 >= hand.len();
         let most = if is_last { usize::MAX } else { 1 };
-        let waiting = self.waiting.iter().filter(|id| !self.asks_again(id)).take(most);
-        let friends = self.friends.iter().filter(|_| is_last);
+        let is_resting = |id: &str| self.resting.iter().any(|one| one == id);
+        let waiting = self.waiting.iter().filter(|id| !self.asks_again(id) && !is_resting(id));
+        let waiting = waiting.take(most);
+        let friends = self.friends.iter().filter(|id| is_last && !is_resting(id));
         let known = |id: &String| all.clone().find(|known| known == id);
         let back = all.clone().filter(|id| self.asks_again(id));
         let back = back.chain(waiting.chain(friends).filter_map(known));
         let Some(dealt) = hand.get(self.played.len()) else {
-            return Tonight::Done { asks: all.clone().filter(|id| is_open(id)).collect() };
+            let mut asks: Vec<&str> =
+                all.clone().filter(|id| is_open(id) && !is_resting(id)).collect();
+            asks.sort_by_key(|id| self.letters_of(id));
+            asks.truncate(LAST_ASKS);
+            return Tonight::Done { asks };
         };
         let tonight = dealt.letter.contracts.iter().map(String::as_str);
+        let back = back.take(MOST_ASKS.saturating_sub(dealt.letter.contracts.len()));
         Tonight::Card { dealt: *dealt, asks: tonight.chain(back).collect() }
     }
 
@@ -131,6 +158,17 @@ impl Diary {
                 self.waiting.push((*contract).to_owned());
             }
         }
+    }
+
+    /// Letters that a contract has written so far, with the one of tonight.
+    pub fn letters_of(&self, contract: &str) -> u32 {
+        self.asked.get(contract).copied().unwrap_or(0)
+    }
+
+    /// Contracts that asked before.
+    pub(crate) fn again(&self) -> BTreeSet<String> {
+        let more = self.asked.iter().filter(|(_, letters)| **letters > 1);
+        more.map(|(id, _)| id.clone()).collect()
     }
 
     /// Everybody who was sent away once comes back once.

@@ -56,6 +56,10 @@ pub enum Command {
     Build {
         work: String,
     },
+    /// Which of them the money is meant for, nothing for none.
+    SaveFor {
+        work: Option<String>,
+    },
     /// Colours of the house that were paid before, or 0 for the bare ones.
     Paint {
         livery: u8,
@@ -104,6 +108,7 @@ pub enum OrderKind {
     Unlock,
     BuyParcel,
     Build,
+    SaveFor,
     Paint,
     Pack,
     Take,
@@ -130,6 +135,7 @@ impl Command {
             Command::Unlock { .. } => OrderKind::Unlock,
             Command::BuyParcel { .. } => OrderKind::BuyParcel,
             Command::Build { .. } => OrderKind::Build,
+            Command::SaveFor { .. } => OrderKind::SaveFor,
             Command::Paint { .. } => OrderKind::Paint,
             Command::Pack { .. } => OrderKind::Pack,
             Command::Take { .. } => OrderKind::Take,

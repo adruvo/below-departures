@@ -26,7 +26,7 @@ impl Books {
     fn is_calendar_won(&self, calendar: &Calendar, diary: &Diary) -> bool {
         let cards = diary.played.len() + usize::from(diary.tonight.is_some());
         cards >= calendar.evenings.len()
-            && calendar.fulfilled(|id| self.has_fulfilled(id)) >= calendar.goal()
+            && calendar.fulfilled(|id| self.has_fulfilled(id)) >= calendar.goal
     }
 
     /// Closes the day: judges the contracts, pays rewards, writes the report.

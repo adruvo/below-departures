@@ -53,6 +53,9 @@ pub struct Books {
     /// Building works, in the order they were paid.
     #[serde(default)]
     pub works: Vec<String>,
+    /// The one that the player saves for.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub saving: Option<String>,
     /// The colours of the house plus one, 0 for bare metal.
     #[serde(default)]
     pub livery: u8,
@@ -95,6 +98,7 @@ impl Books {
             finished: false,
             medals: [0; 3],
             works: Vec::new(),
+            saving: None,
             livery: 0,
             gifts: Vec::new(),
             packed: Vec::new(),

@@ -3,8 +3,8 @@
 use godot::prelude::*;
 use serde::Serialize;
 use sim::content::FlightDef;
-use sim::evening::diary::FULL_DAYS;
 use sim::evening::Hands;
+use sim::evening::diary::{FULL_DAYS, GOOD_DAY};
 use sim::keepsake::{self, Deed};
 use sim::part::PartKind;
 use sim::wish::{Progress, Wish};
@@ -32,6 +32,12 @@ struct Tonight<'a> {
     left: &'a [String],
     /// So many good days a contract pays in full.
     full_days: u32,
+    /// Below so many percent of all bags they pay half.
+    good_day: u32,
+    /// Flights that come for the one day tomorrow.
+    guests: &'a [String],
+    /// Tonight one of the building works is to be chosen.
+    is_works_evening: bool,
 }
 
 /// Somebody who would like the slot.
@@ -49,8 +55,12 @@ struct Offer<'a> {
     people: Vec<Person<'a>>,
     /// Contracts whose airlines would go home content to make room.
     leaving: Vec<String>,
-    /// It has heard a no before.
-    asks_again: bool,
+    /// Letters it has written so far, with this one.
+    letters: u32,
+    /// Percent of its bags on the last day it flew, nothing when it never did.
+    percent: Option<u32>,
+    /// It was on target once.
+    was_content: bool,
 }
 
 #[derive(Serialize)]
@@ -97,9 +107,12 @@ impl SimWorld {
             place: (diary.played.len() + 1).min(cards),
             cards,
             fulfilled: calendar.fulfilled(|id| world.books.has_fulfilled(id)),
-            goal: calendar.goal(),
+            goal: calendar.goal,
             left: &diary.left,
             full_days: FULL_DAYS,
+            good_day: GOOD_DAY,
+            guests: &world.content.airport.guests,
+            is_works_evening: world.is_works_evening(),
         })
     }
 
@@ -112,13 +125,13 @@ impl SimWorld {
             wish: &one.wish,
             flights: world.hours_for(&contract, &one.id),
         });
-        let was_refused = world.books.diary.as_ref().is_some_and(|diary| {
-            diary.played.iter().any(|played| played.refused.contains(&contract))
-        });
+        let diary = world.books.diary.as_ref();
         to_dictionary(&Offer {
             people: people.collect(),
             leaving: world.farewells_for(&contract),
-            asks_again: was_refused,
+            letters: diary.map_or(1, |diary| diary.letters_of(&contract)),
+            percent: diary.and_then(|diary| diary.percents.get(&contract).copied()),
+            was_content: world.books.has_fulfilled(&contract),
         })
     }
 

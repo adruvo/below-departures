@@ -56,6 +56,7 @@ func unlocks() -> Array[PartOffer]:
 		offer.group = group
 		var sold: Dictionary = groups[group]
 		offer.kinds = PackedStringArray(Fields.list(sold, "parts"))
+		offer.rate = RateText.of_kind(_airport, offer.kinds[0])
 		offers_now.append(offer)
 	return offers_now
 
@@ -102,11 +103,26 @@ func _add_wish(letter: Letter, wish: Dictionary) -> void:
 
 
 func _note(letter: Letter, offer: Dictionary) -> void:
-	if Fields.flag(offer, "asks_again"):
-		letter.notes.append(_tr("EVENING_ASKS_AGAIN"))
+	if Fields.whole(offer, "letters") > 1:
+		letter.story = _story_of_return(letter, offer)
 	for other: String in Fields.list(offer, "leaving"):
 		var words: Dictionary = {"contract": _tr(ContractText.title(other))}
 		letter.notes.append(_tr("EVENING_MAKES_ROOM").format(words))
+
+
+## Whoever asks again remembers the last time, and tells why the wish is another one.
+func _story_of_return(letter: Letter, offer: Dictionary) -> String:
+	var letters: int = Fields.whole(offer, "letters")
+	var has_flown: bool = offer.get("percent") != null
+	var key: String = "LETTER_THIRD_" if letters > 2 else "LETTER_BACK_"
+	key += "PERCENT" if has_flown else "NO"
+	if Fields.flag(offer, "was_content") and letters == 2:
+		key = "LETTER_BACK_CONTENT"
+	var words: Dictionary = {"letters": letters, "percent": offer.get("percent")}
+	var story: PackedStringArray = [_tr(key).format(words)]
+	if letter.person_id.is_empty():
+		story.append(_tr("LETTER_AGAIN_" + letter.id.to_upper()))
+	return " ".join(story)
 
 
 ## `flights` as they fly for this letter, or as they are known.

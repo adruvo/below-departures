@@ -4,7 +4,7 @@
 //! [`diary`] says what comes tonight. None of these touches a world: whoever plays a calendar takes the
 //! [`Calendar::content`] of an evening and signs what the letter says. [`night`] does that for a [`crate::World`].
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -117,6 +117,17 @@ pub struct Letter {
     pub people: Vec<Person>,
 }
 
+/// How a contract flies that asks for the second time: whoever comes back wants something else.
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Again {
+    /// Nothing beside its bags without one.
+    #[serde(default)]
+    pub wish: Option<Wish>,
+    #[serde(default)]
+    pub hours: BTreeMap<String, Hours>,
+}
+
 /// What is otherwise on the one day after an evening.
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -180,7 +191,14 @@ pub struct Calendar {
     /// Contracts whose airlines leave in peace when there is no more room, the first ones first.
     pub farewells: Vec<String>,
     pub evenings: Vec<Evening>,
-    /// Cards that may come in place of one that is not pinned.
+    /// Contracts that have to be fulfilled once.
+    pub goal: usize,
+    /// Building works can be had from this evening on, counted from 1: before that nobody has missed one.
+    #[serde(default)]
+    pub works: usize,
+    /// What the airlines want that ask once more, by contract.
+    pub again: BTreeMap<String, Again>,
+    /// Cards that may come in place of one that is not pinned. Those that did not come after the last one.
     #[serde(default)]
     pub reserve: Vec<Evening>,
 }
@@ -201,10 +219,29 @@ impl Calendar {
         self.evenings.iter().chain(&self.reserve).find(|evening| evening.id == id)
     }
 
-    /// Contracts that have to be fulfilled once: all but two.
-    pub fn goal(&self) -> usize {
-        let contracts = self.evenings.iter().map(|evening| evening.letter.contracts.len());
-        contracts.sum::<usize>().saturating_sub(SPARE)
+    /// The letter in which a contract asks for the first time.
+    pub fn letter_of(&self, contract: &str) -> Option<&Letter> {
+        let mut letters = self.evenings.iter().map(|evening| &evening.letter);
+        letters.find(|letter| letter.contracts.iter().any(|id| id == contract))
+    }
+
+    /// Whether two people want the slot of this contract.
+    pub fn is_crossroads(&self, contract: &str) -> bool {
+        self.letter_of(contract).is_some_and(|letter| {
+            !letter.people.is_empty() && letter.contracts.first().is_some_and(|id| id == contract)
+        })
+    }
+
+    /// Writes down how the contracts fly that asked before.
+    pub(crate) fn write_again(&self, content: &mut Content, again: &BTreeSet<String>) {
+        for (id, change) in self.again.iter().filter(|(id, _)| again.contains(*id)) {
+            let wishes = change.wish.iter().map(|wish| (id.clone(), wish.clone())).collect();
+            let letter = Letter { wishes, hours: change.hours.clone(), ..Letter::default() };
+            let contracts = &mut content.airport.contracts;
+            let mine = contracts.iter_mut().find(|contract| contract.id == *id);
+            mine.into_iter().for_each(|contract| contract.wish = None);
+            letter.write_into(content, None);
+        }
     }
 }
 
@@ -217,8 +254,6 @@ impl Evening {
 
 /// Seconds that the last bag has at least where a plane leaves sooner.
 const WAY: u32 = 20;
-/// So many contracts may stay open.
-const SPARE: usize = 2;
 
 impl Letter {
     /// Writes the wishes and hours of this letter into the airport. `person` is who was chosen where two

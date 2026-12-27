@@ -10,5 +10,8 @@ var is_quiet: bool = false
 var left: PackedStringArray = []
 ## Parts that somebody brings along.
 var parts: PackedStringArray = []
+## Planes that fly tomorrow whatever the player signs, and those that come for this one day only.
+var flying: Array[FlightNow] = []
+var guests: PackedStringArray = []
 ## What somebody has heard of a thing that could be found here, empty on most evenings.
 var rumour: String = ""

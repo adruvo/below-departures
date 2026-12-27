@@ -40,6 +40,10 @@ impl Books {
     ) -> Vec<ContractReport> {
         let mut contracts = Vec::new();
         let has_diary = self.diary.is_some();
+        let (planned, loaded) = flights.iter().fold((0, 0), |(planned, loaded), flight| {
+            (planned + flight.planned, loaded + flight.loaded)
+        });
+        let is_bad = has_diary && loaded * 100 < planned * diary::GOOD_DAY;
         for signed in &mut self.signed {
             let Some(contract) = content.contract(&signed.contract) else { continue };
             let percent = percent_of(content, contract, flights);
@@ -47,6 +51,8 @@ impl Books {
             signed.missed = if signed.met { 0 } else { signed.missed + 1 };
             let full = contract.reward;
             let reward = if has_diary { diary::reward(full, signed.good.into()) } else { full };
+            // Nobody pays for a day of queues as if nothing had happened.
+            let reward = if is_bad { reward / 2 } else { reward };
             signed.good = signed.good.saturating_add(signed.met.into());
             let stamps = if signed.met && !signed.stamped { contract.stamps } else { 0 };
             signed.stamped |= signed.met;

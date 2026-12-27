@@ -305,6 +305,20 @@ impl SimWorld {
         rates::of(&self.world().content, kind).map_or(-1, i64::from)
     }
 
+    /// Bags that a part keeps at once, 0 for parts that keep none.
+    #[func]
+    fn room_of(&self, kind: i64) -> i64 {
+        let kind = PartKind::ALL[kind as usize];
+        rates::room_in(&self.world().content, kind).map_or(0, i64::from)
+    }
+
+    /// What the day asks of a place, empty where nothing stands: see `sim::cause::Traffic`.
+    #[func]
+    fn traffic_at(&mut self, cell: Vector2i) -> VarDictionary {
+        let traffic = self.world_mut().traffic_at(planning::cell(cell));
+        traffic.map_or_else(VarDictionary::new, |traffic| to_dictionary(&traffic))
+    }
+
     /// What the town pays when the till is empty, 0 while nobody needs to ask.
     #[func]
     fn help_offered(&self) -> i64 {

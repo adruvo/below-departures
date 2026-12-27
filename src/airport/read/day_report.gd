@@ -19,6 +19,8 @@ var more_met: int = 0
 var medals: Array[MedalDay] = []
 var fees: int = 0
 var rewards: int = 0
+## The day was so bad that the airlines pay half: below so many percent, 0 when they pay it all.
+var half_below: int = 0
 var fines: int = 0
 ## Percent of bags more than in the beginning, and the best day. Only of an airport that stays open.
 var growth: int = -1

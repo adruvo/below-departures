@@ -200,7 +200,10 @@ func _add_till(parent: Control) -> void:
 		_line(parent, "REPORT_RECORD", Amounts.number(report.record))
 		_line(parent, "REPORT_GROWTH", "+%d%%" % report.growth)
 	_line(parent, "REPORT_FEES", "+" + Amounts.money(report.fees))
-	_line(parent, "REPORT_REWARDS", "+" + Amounts.money(report.rewards))
+	var pays: String = tr("REPORT_REWARDS")
+	if report.half_below > 0:
+		pays = tr("REPORT_REWARDS_HALF").format({"percent": report.half_below})
+	_line(parent, pays, "+" + Amounts.money(report.rewards))
 	if report.fines > 0:
 		_line(parent, "REPORT_FINES", Amounts.money(-report.fines), Tokens.bad())
 	parent.add_child(PaperRule.create(false, Tokens.INK))

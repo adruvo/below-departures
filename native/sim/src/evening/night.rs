@@ -1,7 +1,7 @@
 //! A career that goes by a calendar: which card lies on the table tonight, who gets which answer, and the
 //! airport as it is on the day after it.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
@@ -31,6 +31,9 @@ pub struct Eve {
     /// Who got a slot, by contract.
     #[serde(default)]
     pub people: BTreeMap<String, String>,
+    /// Contracts that asked before.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub again: BTreeSet<String>,
 }
 
 impl Calendar {
@@ -49,7 +52,8 @@ impl Calendar {
                 evening.letter.grow(&mut content);
             }
         }
-        content.airport.goal = self.goal() as u32;
+        self.write_again(&mut content, &eve.again);
+        content.airport.goal = self.goal as u32;
         // What goes wrong is written on the cards, until the last of them was played.
         if !eve.is_over {
             content.airport.troubles = None;
@@ -100,7 +104,10 @@ impl World {
             return;
         }
         let hand = calendar.deal(self.seed);
-        let dealt = match diary.tonight(&hand, wants_news, |id| !self.books.has_fulfilled(id)) {
+        // What did not come in between comes after the last card.
+        let mut later = calendar.reserve.iter().filter(|card| !diary.has_seen(&card.id));
+        let later = later.next();
+        let card = match diary.tonight(&hand, wants_news, |id| !self.books.has_fulfilled(id)) {
             Tonight::Quiet => {
                 diary.is_quiet = true;
                 self.books.offers.clear();
@@ -108,26 +115,32 @@ impl World {
                 return;
             }
             Tonight::Card { dealt, asks } => {
-                self.invite(&calendar, &mut diary, &asks, dealt.card.guest_bags());
-                Some(dealt)
+                self.invite(&calendar, &mut diary, &asks, Some(dealt.card));
+                let base = Arc::clone(&self.base);
+                dealt.letter.parts.iter().for_each(|part| self.books.receive(&base, *part));
+                Some(dealt.card)
             }
             Tonight::Done { asks } => {
-                self.invite(&calendar, &mut diary, &asks, 0);
-                None
+                self.invite(&calendar, &mut diary, &asks, later);
+                later
             }
         };
-        let card = dealt.map(|dealt| dealt.card.id.clone()).unwrap_or_default();
+        let card = card.map(|card| card.id.clone()).unwrap_or_default();
         diary.tonight = Some(Played { card, ..Played::default() });
         self.books.diary = Some(diary);
-        let base = Arc::clone(&self.base);
-        let parts = dealt.map(|dealt| dealt.letter.parts.as_slice()).unwrap_or_default();
-        parts.iter().for_each(|part| self.books.receive(&base, *part));
         self.take_content();
     }
 
     /// Finds out who may ask tonight. Whoever has to make room for guests leaves at once.
-    fn invite(&mut self, calendar: &Calendar, diary: &mut Diary, asks: &[&str], guests: u32) {
-        let content = Arc::clone(&self.content);
+    fn invite(
+        &mut self,
+        calendar: &Calendar,
+        diary: &mut Diary,
+        asks: &[&str],
+        card: Option<&Evening>,
+    ) {
+        let guests = card.map_or(0, Evening::guest_bags);
+        let content = self.content_with(diary, asks, card);
         // Whoever waited for a building work calls as soon as it stands.
         let called = content.airport.contracts.iter().filter(|contract| {
             contract.needs.as_ref().is_some_and(|work| self.books.works.contains(work))
@@ -145,9 +158,23 @@ impl World {
         let flying = self.flying(&content);
         let night = calendar.night(place, &flying, guests, &asks);
         diary.answer(&night, &[]);
+        for contract in &night.coming {
+            *diary.asked.entry((*contract).to_owned()).or_default() += 1;
+        }
         self.books.offers = night.coming.iter().map(|id| (*id).to_owned()).collect();
         diary.left = calendar.night(place, &flying, guests, &[]).leaving();
         diary.left.iter().for_each(|id| self.leave(id));
+    }
+
+    /// The airport after this card: planes can have more bags on it, and whoever asks again has other hours.
+    fn content_with(&self, diary: &Diary, asks: &[&str], card: Option<&Evening>) -> Arc<Content> {
+        let mut diary = diary.clone();
+        let card = card.map(|card| card.id.clone()).unwrap_or_default();
+        diary.tonight = Some(Played { card, ..Played::default() });
+        for contract in asks {
+            *diary.asked.entry((*contract).to_owned()).or_default() += 1;
+        }
+        Books { diary: Some(diary), ..self.books.clone() }.content_of(&self.base)
     }
 
     /// The airport of tonight, after something about it has changed.
@@ -180,17 +207,20 @@ impl World {
         calendar.night(diary.played.len(), &flying, guests, &[ask]).leaving()
     }
 
-    /// The two who want the slot of a contract, nobody where it is given or there is only one.
+    /// The two who want the slot of a contract, nobody where it is given or there is only one. When it is
+    /// free again only the one asks who did not have it the last time.
     pub fn people_for(&self, contract: &str) -> Vec<&Person> {
         let Some(diary) = &self.books.diary else { return Vec::new() };
         let Some(calendar) = &self.base.calendar else { return Vec::new() };
-        if diary.people.contains_key(contract) {
+        if self.books.has_signed(contract) || !calendar.is_crossroads(contract) {
             return Vec::new();
         }
-        let mut letters = calendar.evenings.iter().map(|evening| &evening.letter);
-        let letter =
-            letters.find(|letter| letter.contracts.first().is_some_and(|id| id == contract));
-        letter.map(|letter| Diary::people(letter, &self.books.memory.flags)).unwrap_or_default()
+        let letter = calendar.letter_of(contract);
+        let mut people = letter
+            .map(|letter| Diary::people(letter, &self.books.memory.flags))
+            .unwrap_or_default();
+        people.retain(|one| diary.people.get(contract) != Some(&one.id));
+        people
     }
 
     /// The flights of a contract as they would be if this one got the slot.
@@ -299,10 +329,14 @@ impl World {
             gone.partition(|id| self.books.has_fulfilled(id));
         let Some(diary) = &mut self.books.diary else { return };
         diary.let_down(&let_down);
+        diary.resting = let_down.iter().chain(&friends).map(|id| (*id).to_owned()).collect();
         diary.friends.extend(friends.into_iter().map(str::to_owned));
         diary.last_day = Some(report.delivered * 100 / report.planned.max(1));
         diary.played.extend(diary.tonight.take());
-        diary.is_quiet = false;
+        for line in &report.contracts {
+            diary.percents.insert(line.contract.clone(), line.percent);
+        }
+        diary.was_quiet = std::mem::take(&mut diary.is_quiet);
     }
 }
 
@@ -312,7 +346,12 @@ impl Books {
         let diary = self.diary.as_ref()?;
         let card = diary.tonight.as_ref().map(|played| played.card.clone());
         let is_over = diary.played.len() >= calendar.evenings.len();
-        Some(Eve { card: card.filter(|id| !id.is_empty()), is_over, people: diary.people.clone() })
+        Some(Eve {
+            card: card.filter(|id| !id.is_empty()),
+            is_over,
+            people: diary.people.clone(),
+            again: diary.again(),
+        })
     }
 
     /// The airport as it is for these books.

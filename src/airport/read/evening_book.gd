@@ -23,6 +23,8 @@ func tonight() -> EveningNow:
 	for contract: String in Fields.list(fields, "left"):
 		evening.left.append(_tr(ContractText.title(contract)))
 	evening.parts = PackedStringArray(Fields.list(fields, "parts"))
+	evening.flying = _board.flights.duplicate()
+	evening.guests = PackedStringArray(Fields.list(fields, "guests"))
 	var card: String = fields["card"]
 	if evening.is_quiet:
 		card = "quiet"
@@ -34,6 +36,12 @@ func tonight() -> EveningNow:
 		if thing["airport"] == _airport.id and thing["card"] == card and not thing["is_found"]:
 			evening.rumour = _tr("KEEPSAKE_%s_HINT" % str(thing["id"]).to_upper())
 	return evening
+
+
+## Whether one of the building works is to be chosen tonight, for the first time.
+func is_works_evening() -> bool:
+	var fields: Dictionary = _airport.sim.evening()
+	return not fields.is_empty() and Fields.flag(fields, "is_works_evening")
 
 
 ## Reads the wishes of the day again. True when something else is to be shown.

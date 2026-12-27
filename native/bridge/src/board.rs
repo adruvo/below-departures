@@ -51,10 +51,12 @@ struct IncidentView<'a> {
 }
 
 #[derive(serde::Serialize)]
-struct FailingView {
+struct FailingView<'a> {
     cell: Cell,
     at: u32,
     until: u32,
+    /// The incident that does it.
+    by: &'a str,
 }
 
 impl SimWorld {
@@ -154,6 +156,8 @@ impl SimWorld {
     fn till(&self) -> PackedInt32Array {
         let books = &self.world().books;
         let met = books.counted(&self.world().content);
+        let works = &self.world().content.airport.works;
+        let saving = works.iter().position(|work| books.saving.as_ref() == Some(&work.id));
         [
             books.money as i32,
             books.stamps as i32,
@@ -161,6 +165,8 @@ impl SimWorld {
             books.day as i32,
             i32::from(books.endless.is_on),
             books.parts.len() as i32,
+            saving.map_or(-1, |place| place as i32),
+            i32::from(self.world().are_works_open()),
         ]
         .into_iter()
         .collect()
@@ -185,7 +191,7 @@ impl SimWorld {
     /// Belts whose motor smokes or stands still.
     #[func]
     fn failing(&self) -> Array<Variant> {
-        let view = |(cell, at, until)| to_variant(&FailingView { cell, at, until });
+        let view = |(cell, at, until, by)| to_variant(&FailingView { cell, at, until, by });
         self.world().failing().map(view).collect()
     }
 
