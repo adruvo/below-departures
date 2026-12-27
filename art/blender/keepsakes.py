@@ -1,5 +1,5 @@
-"""The shelf of the lost-and-found office, the twelve finds of the first two airports that stand on it, and
-the things of the small stories on the floor. Run by Blender without a window, writes
+"""The shelf of the lost-and-found office, the twelve finds of the first two airports that stand on it (the
+next twelve are in `finds_sea.py`), and the things of the small stories on the floor. Run by Blender without a window, writes
 assets/models/keepsakes.glb.
 
 The front of everything is -y, which Godot sees as +z. A find stands on its own ground and fits into a
@@ -819,4 +819,6 @@ STORIES = (shelf, ribbon, quill_trolley, violin_case, crate_eleven, tape_post, t
 
 
 if __name__ == "__main__":
-    export("keepsakes", triangles([build() for build in (*FINDS, *STORIES)]))
+    from finds_sea import SEA_FINDS
+
+    export("keepsakes", triangles([build() for build in (*FINDS, *SEA_FINDS, *STORIES)]))

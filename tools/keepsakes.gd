@@ -10,7 +10,7 @@ const PhotoStudio = preload("res://tools/photo_studio.gd")
 const MODELS: String = "keepsakes/%s"
 const FINDS_DIR: String = "res://assets/textures/finds"
 const FIND_SIZE: int = 384
-## Names of the models, in the order in which they are found: six at Puddleton, six at Alpine Halt.
+## Names of the models, in the order in which they are found: six at each airport.
 const FINDS: PackedStringArray = [
 	"sandwich",
 	"left_shoe",
@@ -24,6 +24,18 @@ const FINDS: PackedStringArray = [
 	"slope_map",
 	"forty_mittens",
 	"page_two",
+	"bottle_message",
+	"sun_hat_horse",
+	"one_ring",
+	"late_guide",
+	"bucket_sand",
+	"page_three",
+	"ship_bottle",
+	"tuning_fork",
+	"diving_helmet",
+	"this_side_up",
+	"invisible_menu",
+	"page_four",
 ]
 ## The way from which a find is seen, where another one shows more of it.
 const FROM: Dictionary[String, Vector3] = {
@@ -63,6 +75,17 @@ const PEOPLE: PackedStringArray = [
 	"ines_vidal",
 	"gustav_rehn",
 	"mrs_pell",
+	"consuelo_prado",
+	"dez_hale",
+	"marchetti_sisters",
+	"flamenco_troupe",
+	"silent_retreat",
+	"nell_tregenza",
+	"benedetto_fusco",
+	"mr_smith",
+	"marnie_pike",
+	"tram_drivers",
+	"chess_club",
 ]
 ## Everybody is taken from the same place: a little from above and a little from one side.
 const PEOPLE_TURN: float = -78.0

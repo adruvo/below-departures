@@ -32,9 +32,9 @@ def on_face(yaw, pitch, lift=0.0):
     return HEAD + Vector((math.cos(b) * math.cos(a) * (0.1 + lift), math.cos(b) * math.sin(a) * (0.1 + lift), math.sin(b) * (0.105 + lift)))
 
 
-def bust(name, coat, skin, shirt=None, wide=1.0):
-    """Shoulders, neck and head."""
-    m = Model(name)
+def bust(name, coat, skin, shirt=None, wide=1.0, m=None):
+    """Shoulders, neck and head. With `m` somebody else is there already."""
+    m = m or Model(name)
     rings = []
     for z, deep, half in ((0.3, 0.092, 0.128), (0.42, 0.096, 0.132), (0.5, 0.094, 0.137), (0.545, 0.084, 0.132), (0.575, 0.066, 0.108), (0.592, 0.05, 0.072), (0.6, 0.04, 0.045)):
         rings.append([(x, y * wide, z) for x, y in oval((0, 0), (deep, half), 2.5, 28)])
@@ -1050,4 +1050,6 @@ EVERYBODY = (maud_finch, edmund_gander, philippa_wren, walter_coombe, ada_klein,
 
 
 if __name__ == "__main__":
-    export("signers", triangles([build() for build in EVERYBODY]), "out/portraits")
+    from signers_sea import SEA_PEOPLE
+
+    export("signers", triangles([build() for build in (*EVERYBODY, *SEA_PEOPLE)]), "out/portraits")
