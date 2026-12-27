@@ -38,7 +38,7 @@ func _open() -> Game:
 
 func test_the_day_is_tried_again_while_the_report_is_read() -> void:
 	var game: Game = await _open()
-	var desk: AdviceDesk = AdviceDesk.new()
+	var desk: AdviceDesk = auto_free(AdviceDesk.new())
 	desk.game = game
 	desk.begin()
 	game.airport.order({"do": "open_day"})
