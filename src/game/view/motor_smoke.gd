@@ -1,15 +1,25 @@
 class_name MotorSmoke
 extends Node3D
-## Smoke over a tired motor, and a sign that is seen from everywhere.
+## Smoke over a tired motor, or a thing on the belt that grows when it stops, and a sign that is
+## seen from everywhere.
 
 const SMOKE_HEIGHT: float = 0.62
 const ICON_HEIGHT: float = 0.9
 const ICON_SIZE: float = 1.1
 const READING_DISTANCE: float = 32.0
+const THING_HEIGHT: float = 0.5
+## A thing on the belt before the belt stands still and afterwards, and how fast it grows.
+const SMALL: float = 0.55
+const LARGE: float = 2.1
+const GROWTH: float = 3.0
+
+## The second of the day at which the belt stands still.
+var stops_at: float = 0.0
 
 var _smoke: GPUParticles3D = _new_smoke()
 var _icon: Sprite3D = Sprite3D.new()
 var _cell: Vector2i
+var _thing: MeshInstance3D
 
 
 func _init() -> void:
@@ -25,10 +35,16 @@ func _init() -> void:
 	put_out()
 
 
-func put_on(cell: Vector2i) -> void:
+func put_on(cell: Vector2i, thing: String = "") -> void:
 	_cell = cell
 	_smoke.position = Floors.spot(cell, SMOKE_HEIGHT)
-	_smoke.emitting = true
+	_smoke.emitting = thing.is_empty()
+	if not thing.is_empty() and _thing == null:
+		_thing = Prop.single(self, thing, Vector3.ZERO)
+		_thing.scale = Vector3.ONE * SMALL
+	if _thing != null:
+		_thing.visible = not thing.is_empty()
+		_thing.position = Floors.spot(cell, THING_HEIGHT)
 	visible = true
 
 
@@ -38,13 +54,17 @@ func put_out() -> void:
 
 
 ## Smoke on the floor that is not on show is only told by the sign.
-func move(moment: ViewMoment, time: float) -> void:
+func move(moment: ViewMoment, time: float, now: float) -> void:
 	_smoke.speed_scale = clampf(moment.tempo, 0.0, 2.0)
 	if visible:
 		var far: float = maxf(1.0, moment.distance / READING_DISTANCE)
 		_icon.scale = Vector3.ONE * far
 		_icon.position = Floors.spot(_cell, ICON_HEIGHT + 0.12 * sin(time * 3.0))
 		_smoke.visible = Floors.of(_cell) == moment.floor
+		if _thing != null:
+			var wanted: float = LARGE if now >= stops_at else SMALL
+			var grown: float = 1.0 if Juice.reduced_motion else minf(moment.seconds * GROWTH, 1.0)
+			_thing.scale = Vector3.ONE * lerpf(_thing.scale.x, wanted, grown)
 
 
 static func _new_smoke() -> GPUParticles3D:

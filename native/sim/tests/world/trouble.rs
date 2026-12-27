@@ -54,7 +54,9 @@ fn is_over(world: &World) -> bool {
 
 /// The belt that smokes, when it stops and when it runs again.
 fn failing(table: &Table) -> (Cell, u32, u32) {
-    table.world.failing().next().expect("a belt smokes from the morning")
+    let (cell, at, until, _) =
+        table.world.failing().next().expect("a belt smokes from the morning");
+    (cell, at, until)
 }
 
 #[test]
@@ -91,9 +93,15 @@ fn a_changed_gate_is_fixed_and_only_for_one_day() {
 }
 
 #[test]
-fn a_broken_motor_stops_its_belt_until_it_is_mended() {
-    let mut table = table_with("motor");
+fn a_belt_stands_still_until_it_is_mended_or_free_again() {
+    ["motor", "flamingo"].into_iter().for_each(stops_a_belt);
+}
+
+fn stops_a_belt(kind: &str) {
+    let mut table = table_with(kind);
     table.open();
+    // The hall shows what the letter has promised.
+    assert_eq!(table.world.failing().next().map(|(.., by)| by), Some(kind));
     let (cell, at, until) = failing(&table);
     let line = |table: &Table| {
         let part = table.world.layout.part_at(cell).expect("the belt is there");
@@ -109,7 +117,7 @@ fn a_broken_motor_stops_its_belt_until_it_is_mended() {
     assert!(line(&table) > stood);
     table.run_day();
     let stages = [Stage::Soon, Stage::Begins, Stage::Ends];
-    assert_eq!(told(&table), stages.map(|stage| ("motor", stage)));
+    assert_eq!(told(&table), stages.map(|stage| (kind, stage)));
 }
 
 #[test]
@@ -246,7 +254,7 @@ fn the_tip_points_at_the_place_of_the_biggest_loss() {
     table.open();
     table.run_day();
     let tip = table.world.report().and_then(|report| report.tip.clone());
-    let Some(Tip::Loss { damage }) = tip else { panic!("{tip:?}") };
+    let Some(Tip::Loss { damage, .. }) = tip else { panic!("{tip:?}") };
     let gg = table.world.content.flight_id("GG").unwrap();
     assert_eq!((damage.why.cause, damage.why.flights), (Cause::GateCut, vec![gg]));
     assert!(damage.bags > 10);

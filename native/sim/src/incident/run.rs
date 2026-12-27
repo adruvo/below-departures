@@ -195,10 +195,12 @@ impl World {
         }
     }
 
-    /// Belts whose motor smokes or stands still, with the ticks at which it stops and runs again.
-    pub fn failing(&self) -> impl Iterator<Item = (Cell, u32, u32)> {
+    /// Belts whose motor smokes or stands still, with the ticks at which it stops and runs again and the incident that does it.
+    pub fn failing(&self) -> impl Iterator<Item = (Cell, u32, u32, &str)> {
         self.effects.iter().filter_map(|active| match active.effect {
-            Effect::StopBelt { cell, at, until } => cell.map(|cell| (cell, at, until)),
+            Effect::StopBelt { cell, at, until } => {
+                cell.map(|cell| (cell, at, until, active.by.as_str()))
+            }
             _ => None,
         })
     }
@@ -209,7 +211,7 @@ impl World {
 
     /// The lines that stand still because a motor is broken or has a day off, and where that is.
     pub(crate) fn stopped_lines(&self) -> Vec<(LineId, Cell)> {
-        let broken = self.failing().filter(|(_, at, _)| *at <= self.flights.now);
+        let broken = self.failing().filter(|(_, at, ..)| *at <= self.flights.now);
         let broken = broken.filter_map(|(cell, ..)| Some((self.line_at(cell)?, cell)));
         broken.chain(self.still_lines()).collect()
     }

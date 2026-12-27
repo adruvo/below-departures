@@ -1,8 +1,8 @@
 class_name TroubleView
 extends ViewLayer
 ## Makes the trouble of the day visible where it is: a sign at the gate that moved, smoke over a
-## tired motor, pickets in front of closed desks. Fog and football teams are up to the light and
-## the crowd.
+## tired motor or what lies on the belt instead, pickets in front of closed desks. Fog and football
+## teams are up to the light and the crowd.
 
 const PICKETS: int = 6
 const PICKET_LOOKS: int = 3
@@ -10,6 +10,8 @@ const PICKET_AWAY: float = 1.75
 const PICKET_GAP: float = 0.8
 const PICKET_BEAT: float = 5.0
 const SIGN_HEIGHT: float = 2.7
+## What lies on a belt instead of the smoke of its motor, by incident.
+const OBSTACLES: Dictionary[String, String] = {"flamingo": "finds/flamingo_ring"}
 
 var _airport: Airport
 var _gate_sign: Node3D = Node3D.new()
@@ -49,7 +51,9 @@ func rebuild() -> void:
 	for index: int in _smokes.size():
 		if index < failing.size():
 			var belt: Dictionary = failing[index]
-			_smokes[index].put_on(Fields.cell(belt))
+			var obstacle: String = OBSTACLES.get(belt["by"], "")
+			_smokes[index].put_on(Fields.cell(belt), obstacle)
+			_smokes[index].stops_at = Fields.number(belt, "at") / Airport.TICKS_PER_SECOND
 		else:
 			_smokes[index].put_out()
 	_closed = closed_desks(_airport)
@@ -69,7 +73,7 @@ func handle(event: Dictionary) -> void:
 func move(moment: ViewMoment) -> void:
 	_time += moment.seconds
 	for smoke: MotorSmoke in _smokes:
-		smoke.move(moment, _time)
+		smoke.move(moment, _time, _airport.now())
 	if _picket_hall.visible:
 		_walk_pickets()
 

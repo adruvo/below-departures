@@ -1,4 +1,5 @@
 {
+  "flamingo": {"effects": [{"do": "stop_belt", "seconds": 60}]},
   "fog": {"effects": [{"do": "later", "seconds": 24}]},
   "gate_change": {"effects": [{"do": "other_gate"}]},
   "motor": {"effects": [{"do": "stop_belt", "seconds": 40}]},
