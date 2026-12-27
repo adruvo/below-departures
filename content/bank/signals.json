@@ -9,5 +9,7 @@
   "plane_door": {"takes": 2, "gain": -11.34, "seconds": 1.18},
   "takeoff": {"takes": 2, "gain": -12.28, "seconds": 7.0},
   "landing": {"takes": 2, "gain": -17.55, "seconds": 5.0},
-  "firework": {"takes": 3, "gain": -4.19, "seconds": 1.57}
+  "firework": {"takes": 3, "gain": -4.19, "seconds": 1.57},
+  "telephone": {"takes": 2, "gain": -12.32, "seconds": 1.76},
+  "goose": {"takes": 3, "gain": -13.54, "seconds": 0.24}
 }

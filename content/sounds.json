@@ -37,6 +37,8 @@
     "special_bag": {"rank": "airport", "caption": "CAPTION_SPECIAL_BAG", "instrument": "vibes_gong", "steps": [2, 7, 4], "spacing": 2, "waits": true},
     "day_starts": {"rank": "airport", "caption": "CAPTION_DAY_STARTS", "instrument": "gong", "steps": [-5, 0, 2, 7], "waits": true},
     "day_ends": {"rank": "airport", "caption": "CAPTION_DAY_ENDS", "instrument": "gong", "steps": [7, 2, 0, -5], "waits": true},
+    "telephone": {"rank": "airport", "caption": "CAPTION_TELEPHONE", "gap": 1.5},
+    "goose": {"rank": "airport", "caption": "CAPTION_GOOSE"},
     "plane_door": {"rank": "airport", "told_by": "gate_closes", "gap": 1.0, "level": -3},
     "takeoff": {"rank": "airport", "caption": "CAPTION_TAKEOFF", "gap": 7.1},
     "landing": {"rank": "airport", "caption": "CAPTION_LANDING", "gap": 6.0},
@@ -56,7 +58,10 @@
     "load": {"rank": "machine", "motion": 11, "weight": 2.0, "voice": "bass"},
     "lift": {"rank": "machine", "motion": 13, "weight": 2.0},
     "cart_go": {"rank": "machine", "motion": 14, "weight": 3.0},
-    "cart_stop": {"rank": "machine", "motion": 15, "weight": 3.0}
+    "cart_stop": {"rank": "machine", "motion": 15, "weight": 3.0},
+    "rebooked": {"rank": "machine", "motion": 20, "weight": 1.6},
+    "wrapping": {"rank": "machine", "motion": 21, "weight": 1.8},
+    "wrapped": {"rank": "machine", "motion": 22, "weight": 1.2}
   },
   "menu": ["before_departures"],
   "stages": {

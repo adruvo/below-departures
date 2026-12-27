@@ -86,6 +86,37 @@ def load(dice, index):
     )
 
 
+def wrapping(dice, index):
+    """Foil goes round a case: a roll that runs, and a rustle that comes round three times."""
+    rustle = air(dice, 1.1, 2200, 9500, lambda time: (0.35 + 0.65 * np.sin(np.pi * 3 * time) ** 2) * np.sin(np.pi * time) ** 0.5)
+    grains = np.minimum(dice.random.random(len(rustle)) ** 9 * 2.2, 1)
+    return mix(
+        (0, motor(dice, 1.1, 210 + index * 8, 236, bump, 0.2), -11),
+        (0, rustle * grains[:, None]),
+        (0, rustle, -13),
+    )
+
+
+def wrapped(dice, index):
+    """The foil is torn off and pressed down."""
+    return mix(
+        (0, air(dice, 0.16, 1800, 9000, lambda time: time**1.5 * (1 - time) ** 0.3), -4),
+        (0.15, tap("slap", dice, 0.04, 4 + index, 900, 7000), -4),
+        (0.2, tap("cajon_mid", dice, 0.09, 5, 180), -3),
+    )
+
+
+def rebooked(dice, index):
+    """A needle printer writes a line, and a hand slaps the new tag on."""
+    needles = [(number * 0.021, tap("claves_soft", dice, 0.014, 7 + (number * 5 + index) % 4, 2200), -5 - 3 * (number % 3 == 1)) for number in range(16)]
+    return mix(
+        *needles,
+        (0.0, motor(dice, 0.36, 520, 560, bump, 0.15), -17),
+        (0.44, tap("slap", dice, 0.05, -4, 300, 5000), 1),
+        (0.445, tap("cajon_mid", dice, 0.1, 3 + index * 0.4, 170), 0),
+    )
+
+
 def lift(dice, _):
     def shape(time):
         return np.minimum(time / 0.1, 1) * np.minimum((1 - time) / 0.12, 1).clip(0) ** 0.7
@@ -136,6 +167,9 @@ MACHINE = {
     "lift": Sound(3, -31, lift, (150, 6)),
     "cart_go": Sound(3, -27, cart_go),
     "cart_stop": Sound(3, -28, cart_stop, (110, 3)),
+    "wrapping": Sound(3, -31, wrapping, (210, 2)),
+    "wrapped": Sound(3, -29, wrapped, (180, 3)),
+    "rebooked": Sound(4, -29, rebooked, (170, 3)),
 }
 
 

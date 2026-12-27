@@ -6,7 +6,7 @@ airport, and stand in content/sounds.json.
 
 import numpy as np
 from strokes import Sound, air, bump, mix, motor, short, tap, write_table
-from studio import RATE, eq, hit, tone
+from studio import RATE, bell_eq, eq, hit, tone
 
 
 def alarm(dice, _):
@@ -133,6 +133,30 @@ def firework(dice, index):
     )
 
 
+def telephone(dice, index):
+    """The old one on the wall: a clapper between two bells, once long, and the wood it hangs on."""
+    strokes = []
+    for number in range(24):
+        note = (88, 91)[number % 2]
+        strokes.append((0.02 + number * 0.044, short(tone("glock", note, 0.2, dice, 1, 0.2), 0.24), -1.5 * (number % 2) - index))
+        strokes.append((0.02 + number * 0.044, tap("wood", dice, 0.03, 3, 900, 6000), -15))
+    return mix(*strokes, (1.06, short(tone("glock", 88, 0.8, dice, 1, 0.6), 0.7), -3))
+
+
+def goose(dice, index):
+    """One word, and it is a no."""
+    seconds = 0.24
+    count = int(seconds * RATE)
+    time = np.linspace(0, 1, count)
+    pitch = (430 + 25 * index) * (1 + 0.22 * np.sin(np.pi * time**0.6)) * (1 - 0.16 * time)
+    phase = 2 * np.pi * np.cumsum(pitch) / RATE
+    reed = sum(np.sin(phase * partial + dice.random.random()) / partial**0.55 for partial in range(1, 15))
+    throat = bell_eq(bell_eq(np.stack([reed, reed], 1), 1150, 11, 0.7), 2700, 7, 0.8)
+    shape = np.minimum(time / 0.06, 1) * (1 - time) ** 0.7
+    breath = air(dice, seconds, 1200, 6000, lambda now: np.minimum(now / 0.05, 1) * (1 - now))
+    return mix((0, eq(throat, 350, 6500) * shape[:, None]), (0, breath, -16))
+
+
 SIGNALS = {
     "alarm": Sound(2, -21, alarm),
     "harmed": Sound(3, -23, harmed, (150, 7)),
@@ -145,6 +169,8 @@ SIGNALS = {
     "takeoff": Sound(2, -26, takeoff),
     "landing": Sound(2, -30, landing),
     "firework": Sound(3, -26, firework, (60, 3)),
+    "telephone": Sound(2, -21, telephone),
+    "goose": Sound(3, -24, goose),
 }
 
 

@@ -10,5 +10,8 @@
   "load": {"takes": 6, "gain": -6.69, "seconds": 0.3},
   "lift": {"takes": 3, "gain": -18.63, "seconds": 1.14},
   "cart_go": {"takes": 3, "gain": -17.12, "seconds": 0.93},
-  "cart_stop": {"takes": 3, "gain": -11.73, "seconds": 0.82}
+  "cart_stop": {"takes": 3, "gain": -11.73, "seconds": 0.82},
+  "wrapping": {"takes": 3, "gain": -15.51, "seconds": 1.1},
+  "wrapped": {"takes": 3, "gain": -14.85, "seconds": 0.29},
+  "rebooked": {"takes": 4, "gain": -9.48, "seconds": 0.54}
 }
