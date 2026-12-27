@@ -110,7 +110,8 @@ impl World {
         let incident = self.incident(id).filter(|incident| incident.answer.is_none())?;
         let is_open = match incident.rings {
             Some((from, until)) => {
-                self.time == Time::Day && (from..until).contains(&self.flights.now)
+                // In the first tick it is still open whether the hall is quiet enough.
+                self.time == Time::Day && (from + 1..until).contains(&self.flights.now)
             }
             None if self.content.incident(id)?.asks.as_ref()?.all_day => self.time == Time::Day,
             None => self.time == Time::Night,

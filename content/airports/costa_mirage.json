@@ -98,10 +98,10 @@
   "troubles": {"from_day": 4, "every": 2, "kinds": ["team", "strike", "motor", "fog"]},
   "shift": {"seats": 2, "people": [{"id": "gustav_rehn"}, {"id": "bo_larkin"}, {"id": "ines_vidal"}, {"id": "harold", "since": {"seen": ["harold_works"]}}, {"id": "mrs_pell", "since": {"day": 5}}]},
   "incidents": {
-    "phone_test": {"when": {"day": 1}, "asks": {"rings": {"at": 90, "seconds": 15}, "about": "gate", "choices": [{"id": "yes", "effects": [{"do": "sooner", "seconds": 120}, {"do": "money", "amount": 20}]}, {"id": "no"}]}},
-    "captain": {"when": {"day": 2}, "asks": {"rings": {"at": 110, "seconds": 15}, "about": "gate", "choices": [{"id": "wait", "effects": [{"do": "later", "seconds": 20}, {"do": "money", "amount": -80}]}, {"id": "leave", "effects": [{"do": "fewer", "bags": 12}]}]}},
+    "phone_test": {"when": {"day": 1}, "asks": {"rings": {"at": 90, "seconds": 15}, "about": "gate", "choices": [{"id": "yes", "effects": [{"do": "sooner", "seconds": 120}, {"do": "crowd", "bags": 15}, {"do": "money", "amount": 20}]}, {"id": "no"}]}},
+    "captain": {"when": {"day": 2}, "asks": {"rings": {"at": 110, "seconds": 15}, "about": "gate", "choices": [{"id": "wait", "effects": [{"do": "later", "seconds": 20}]}, {"id": "leave", "effects": [{"do": "fewer", "bags": 12}]}]}},
     "best_man": {"when": {"day": 5}, "asks": {"rings": {"at": 130, "seconds": 15}, "about": "belt", "choices": [{"id": "search", "effects": [{"do": "sit", "seconds": 45}, {"do": "money", "amount": 120}]}, {"id": "new", "effects": [{"do": "money", "amount": -400}, {"do": "stamps", "count": 1}]}]}},
-    "early_ship": {"when": {"day": 7}, "asks": {"rings": {"at": 100, "seconds": 15}, "about": "gate", "choices": [{"id": "now", "effects": [{"do": "sooner", "seconds": 240}, {"do": "money", "amount": 90}]}, {"id": "later", "effects": [{"do": "close_desks", "seconds": 60}, {"do": "money", "amount": 80}]}]}},
+    "early_ship": {"when": {"day": 7}, "asks": {"rings": {"at": 100, "seconds": 15}, "about": "gate", "choices": [{"id": "now", "effects": [{"do": "sooner", "seconds": 240}, {"do": "crowd", "bags": 30}, {"do": "money", "amount": 60}]}, {"id": "later", "effects": [{"do": "close_desks", "seconds": 60}, {"do": "money", "amount": 80}]}]}},
     "ice_cart": {"when": {"day": 8}, "asks": {"rings": {"at": 90, "seconds": 15}, "about": "gate", "choices": [{"id": "yes", "effects": [{"do": "crowd", "bags": 40}, {"do": "money", "amount": 60}]}, {"id": "no"}]}},
     "mrs_pell_joins": {"when": {"day": 5}, "asks": {"choices": [{"id": "welcome"}]}}
   },

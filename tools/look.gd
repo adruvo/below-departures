@@ -27,7 +27,7 @@ extends "res://tools/playtest.gd"
 ##   close        closes every page
 ##   room         opens the Model Room          board:ID opens a board of it, with the machine of a
 ##                bot when ",1" stands behind the name
-##   call         somebody rings and waits for an answer
+##   call         somebody rings and waits for an answer (ring: runs until it is a real call)
 ##   set:a=b      size=1280x800, scale=1.5, language=sk, longer=1 (or 0) from now on
 
 const LookPages := preload("res://tools/look_pages.gd")
@@ -173,6 +173,8 @@ func _do(verb: String, object: String) -> void:
 			_run_day(object.to_float())
 		"dark":
 			_run_until_dark()
+		"ring":
+			_run_until_call(game)
 		"end":
 			_run_day(INF)
 			await _driver.wait(3.0)
@@ -282,6 +284,13 @@ func _run_until_dark() -> void:
 	var airport: Airport = _game().airport
 	while airport.is_day() and Fields.number(airport.sim.fuse(), "dark") <= 0.0:
 		airport.run(1)
+
+
+## Somebody rings by themselves, not before the first second they may.
+func _run_until_call(game: Game) -> void:
+	while game.airport.is_day() and game.reader.calls.now == null:
+		game.airport.run(5)
+		game.reader.look_at_all()
 
 
 func _press(text: String) -> void:

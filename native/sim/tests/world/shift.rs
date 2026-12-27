@@ -167,7 +167,11 @@ fn a_call_waits_for_a_quiet_hall() {
         table.belts(Belt, if is_jammed { &[(1, 5), (4, 5)] } else { &[(1, 5), (8, 5), (8, 1)] });
         table.open();
         assert!(!table.world.books.memory.seen.contains("captain"), "nobody has heard it yet");
-        table.run(seconds(55));
+        for _ in 0..seconds(55) {
+            table.run(1);
+            let has_rung = table.world.books.memory.seen.contains("captain");
+            assert!(has_rung || table.world.question("captain").is_none(), "asks before it rings");
+        }
         table
     };
     let jammed = ringing(true);

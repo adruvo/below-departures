@@ -1446,8 +1446,8 @@ SETTINGS_RULE_PAUSE,Stop the clock for rules and calls,Zastaviť čas pri pravid
 CALL_TITLE,Somebody is waiting for an answer,Niekto čaká na odpoveď
 CALL_PRICE,{answer} ({money}),{answer} ({money})
 CALL_PHONE_TEST,"""Is this the baggage hall? We are testing the loudspeakers. May we call the people for {flight}?""",„Je to hala s batožinou? Skúšame rozhlas. Môžeme zavolať ľudí na let {flight}?“
-CALL_PHONE_TEST_YES,Yes: all their bags come 2 minutes sooner.,Áno: všetky ich kufre prídu o 2 minúty skôr.
 CALL_PHONE_TEST_NO,No. Nothing happens.,Nie. Nič sa nestane.
+CALL_PHONE_TEST_YES,"Yes: all their bags come 2 minutes sooner, and 15 more from people who had not heard.","Áno: všetky ich kufre prídu o 2 minúty skôr a k nim 15 od ľudí, ktorí nič nepočuli."
 MENU_NOW,Now,Teraz
 MENU_LEAVES,Leaves,Odlet
 MENU_TO,To,Kam
@@ -1727,7 +1727,7 @@ CALL_CLASS_CARD_BLIND,"A card from Miss Okoro's class with twenty-eight signatur
 CALL_CLASS_CARD_BLIND_HANG,Hang it up,Zavesiť
 CALL_CAPTAIN,"""This is the captain of {flight}. Twelve of my passengers are still in the pool.""",„Tu kapitán letu {flight}. Dvanásť mojich cestujúcich je ešte v bazéne.“
 CALL_CAPTAIN_LEAVE,Leave without them: up to 12 bags fewer.,Odletieť bez nich: najviac o 12 kufrov menej.
-CALL_CAPTAIN_WAIT,"Wait: gate open 20 s longer, next plane there 20 s later. The parking costs.","Počkať: brána otvorená o 20 s dlhšie, ďalšie lietadlo o 20 s neskôr. Státie niečo stojí."
+CALL_CAPTAIN_WAIT,"Wait: gate open 20 s longer, next plane there 20 s later.","Počkať: brána otvorená o 20 s dlhšie, ďalšie lietadlo o 20 s neskôr."
 CALL_HAROLD_WORKS,"Harold has come along from Puddleton. He sits on the counter, and people are polite to him. What is his job?",Harold prišiel z Puddletonu s tebou. Sedí na pulte a ľudia sú k nemu slušní. Čo bude robiť?
 CALL_HAROLD_WORKS_STAMPS,He guards the stamps: one more,Stráži pečiatky: o jednu viac
 CALL_HAROLD_WORKS_TILL,He guards the till,Stráži pokladňu
@@ -1748,5 +1748,5 @@ CALL_ICE_CART_YES,"Yes, for the rent: 40 more bags at once.","Áno, za nájom: o
 CALL_MRS_PELL_JOINS,"Mrs Pell has worked at check-in since the first suitcase. When it is too much downstairs, tell her. She will blame the system.","Pani Pellová sedí na odbavení od prvého kufra. Keď je toho dole priveľa, povedz jej. Zvalí to na systém."
 CALL_MRS_PELL_JOINS_WELCOME,"Welcome, Mrs Pell","Vitajte, pani Pellová"
 CALL_EARLY_SHIP,"""The ship is early. The people for {flight} are on the quay. When do you want them?""",„Loď je tu skôr. Ľudia na let {flight} stoja na nábreží. Kedy ich chcete?“
-CALL_EARLY_SHIP_NOW,Now: all their bags come 4 minutes sooner.,Hneď: všetky ich kufre prídu o 4 minúty skôr.
 CALL_EARLY_SHIP_LATER,"They wait: desks of {hall} closed for 60 s, then all at once.","Počkajú: pulty na 60 s zavreté ({hall}), potom všetci naraz."
+CALL_EARLY_SHIP_NOW,"Now: all their bags come 4 minutes sooner, and 30 more from the shop on board.",Hneď: všetky ich kufre prídu o 4 minúty skôr a k nim 30 z obchodu na lodi.
