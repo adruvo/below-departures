@@ -93,6 +93,7 @@
   "signed": ["two_floors"],
   "built": [],
   "troubles": {"from_day": 4, "every": 2, "kinds": ["gate_change", "fog", "motor", "strike"]},
+  "shift": {"seats": 2, "people": [{"id": "gustav_rehn"}, {"id": "bo_larkin"}, {"id": "ines_vidal"}, {"id": "harold", "since": {"seen": ["harold_works"]}}, {"id": "mrs_pell"}]},
   "goal": 13,
   "medals": {"on_time": [920, 960, 990], "compact": [280, 350, 450], "energy": [240, 180, 140]}
 }

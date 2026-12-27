@@ -98,6 +98,12 @@ impl Content {
                 problems.push(format!("incident {id} never happens"));
             }
         }
+        for one in self.airport.shift.iter().flat_map(|shift| &shift.people) {
+            let asks = self.incident(&one.id).and_then(|def| def.asks.as_ref());
+            if !asks.is_some_and(|asks| asks.all_day && asks.about.is_some()) {
+                problems.push(format!("nobody knows what {} does on shift", one.id));
+            }
+        }
         let has_turn = |id: &&String| self.incident(id).is_some_and(|def| def.when.is_none());
         let unknown = kinds().filter(|id| !has_turn(id));
         problems.extend(unknown.map(|id| format!("incident {id} cannot take turns")));

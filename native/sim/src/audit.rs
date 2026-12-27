@@ -65,6 +65,9 @@ impl World {
         for id in self.bags.ids() {
             *here.entry(self.bags.get(id).home()).or_insert(0) += 1;
         }
+        for bag in self.in_hands() {
+            *here.entry(bag.home()).or_insert(0) += 1;
+        }
         for (id, flight) in self.flights.active() {
             let here = here.get(&id).copied().unwrap_or(0);
             let known = here + flight.loaded + flight.lost;

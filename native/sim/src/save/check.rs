@@ -76,6 +76,15 @@ impl Save {
                 is_in_day(from) && is_in_day(until)
             }
             Effect::Crowd { at, bags, .. } => is_in_day(at) && bags <= LARGEST_CROWD,
+            Effect::Fewer { from, bags, .. } => is_in_day(from) && bags <= LARGEST_CROWD,
+            Effect::Sooner { from, by, .. } => is_in_day(from) && is_in_day(by),
+            Effect::Carry { until, most, ref bags, .. } => {
+                let is_real = |bag: &crate::bag::Bag| {
+                    bag.serial < self.next_serial && (1..=LONGEST_BAG).contains(&bag.length)
+                };
+                is_in_day(until) && most <= LARGEST_CROWD && bags.iter().all(is_real)
+            }
+            Effect::Rush { until, .. } | Effect::Sit { until, .. } => is_in_day(until),
             Effect::OtherGate { .. }
             | Effect::Bring { .. }
             | Effect::Money { .. }

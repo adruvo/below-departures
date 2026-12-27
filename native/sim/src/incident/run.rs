@@ -20,9 +20,12 @@ impl World {
     }
 
     /// Somebody has answered, by day or at night.
-    pub(super) fn start_effect(&mut self, by: &str, effect: Effect) {
+    pub(super) fn start_effect(&mut self, by: &str, mut effect: Effect) {
         if self.books.settle(&effect) {
             return;
+        }
+        if let Effect::Carry { cell, until, most, bags, .. } = &mut effect {
+            *bags = self.lift_off(*cell, *most as usize, *until);
         }
         self.add_effect(by, effect.clone());
         if self.time == Time::Night {
@@ -34,6 +37,20 @@ impl World {
         }
         if let Effect::OtherGate { flight, to, .. } = effect {
             self.flights.get_mut(flight).stand = to;
+        }
+        if let Effect::Rush { cell, .. } = effect {
+            let line = self.line_at(cell);
+            let dead: Vec<Cell> = self.failing().map(|(cell, ..)| cell).collect();
+            for cell in dead {
+                if self.line_at(cell) == line {
+                    self.mend(cell);
+                }
+            }
+        }
+        if let Effect::Carry { cell, .. } | Effect::Rush { cell, .. } | Effect::Sit { cell, .. } =
+            effect
+        {
+            self.tell(self.effects.len() - 1, Stage::Begins, cell);
         }
         self.pick_belts();
     }
@@ -141,6 +158,14 @@ impl World {
                 Effect::Later { from, .. } => (from, None),
                 Effect::CloseDesks { from, until, .. } => (from, Some(until)),
                 Effect::Crowd { at, bags, .. } => (at, Some(crowd_until(at, bags))),
+                Effect::Carry { cell, until, .. }
+                | Effect::Rush { cell, until }
+                | Effect::Sit { cell, until } => {
+                    if now == until {
+                        self.tell(at, Stage::Ends, cell);
+                    }
+                    continue;
+                }
                 _ => continue,
             };
             let cell = self.place_of(&self.effects[at].effect).unwrap_or_default();
@@ -160,9 +185,13 @@ impl World {
             Effect::OtherGate { to, .. } => Some(airport.stands[usize::from(*to)].cell),
             Effect::StopBelt { cell, .. } => *cell,
             Effect::CloseDesks { hall: closed, .. } => Some(hall(*closed)),
-            Effect::Crowd { flight, .. } | Effect::Bring { flight, .. } => {
-                Some(hall(self.flights.get(*flight).source))
+            Effect::Carry { cell, .. } | Effect::Rush { cell, .. } | Effect::Sit { cell, .. } => {
+                Some(*cell)
             }
+            Effect::Crowd { flight, .. }
+            | Effect::Fewer { flight, .. }
+            | Effect::Sooner { flight, .. }
+            | Effect::Bring { flight, .. } => Some(hall(self.flights.get(*flight).source)),
             _ => None,
         }
     }
@@ -179,7 +208,14 @@ impl World {
             Effect::StopBelt { cell, .. } => now > 0 && cell.is_none(),
             Effect::CloseDesks { until, .. } => now >= *until,
             Effect::Crowd { at, bags, .. } => now >= crowd_until(*at, *bags),
-            Effect::Money { .. } | Effect::Stamps { .. } | Effect::Flag { .. } => true,
+            Effect::Carry { until, .. }
+            | Effect::Rush { until, .. }
+            | Effect::Sit { until, .. } => now >= *until,
+            Effect::Fewer { .. }
+            | Effect::Sooner { .. }
+            | Effect::Money { .. }
+            | Effect::Stamps { .. }
+            | Effect::Flag { .. } => true,
         }
     }
 
@@ -213,7 +249,7 @@ impl World {
     pub(crate) fn stopped_lines(&self) -> Vec<(LineId, Cell)> {
         let broken = self.failing().filter(|(_, at, ..)| *at <= self.flights.now);
         let broken = broken.filter_map(|(cell, ..)| Some((self.line_at(cell)?, cell)));
-        broken.chain(self.still_lines()).collect()
+        broken.chain(self.sat_on()).chain(self.still_lines()).collect()
     }
 
     /// The lines over a part that stands still all day, and those that end at one.

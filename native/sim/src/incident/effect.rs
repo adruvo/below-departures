@@ -3,7 +3,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::bag::BagKind;
+use crate::bag::{Bag, BagKind};
 use crate::flight::{Arrival, FLAGGED_PERCENT, Flight};
 use crate::grid::Cell;
 use crate::incident::question::Target;
@@ -50,6 +50,37 @@ pub enum EffectDef {
         share: Option<u32>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         flight: Option<u8>,
+    },
+    /// So many of a flight who have not checked in yet stay away.
+    Fewer {
+        bags: u32,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        flight: Option<u8>,
+    },
+    /// Everybody of a flight who has not checked in yet comes sooner.
+    Sooner {
+        seconds: u32,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        flight: Option<u8>,
+    },
+    /// Somebody carries bags of one flight from a belt to its gate.
+    Carry {
+        bags: u32,
+        seconds: u32,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        cell: Option<Cell>,
+    },
+    /// A belt runs twice as fast, and a dead motor on it lives again.
+    Rush {
+        seconds: u32,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        cell: Option<Cell>,
+    },
+    /// Somebody sits down on a belt, and nothing passes.
+    Sit {
+        seconds: u32,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        cell: Option<Cell>,
     },
     /// The last bag of a flight has a ribbon. What becomes of it is remembered, see [`End`].
     Bring {
@@ -125,6 +156,33 @@ pub enum Effect {
         at: u32,
         bags: u32,
     },
+    Fewer {
+        flight: u8,
+        from: u32,
+        bags: u32,
+    },
+    Sooner {
+        flight: u8,
+        from: u32,
+        by: u32,
+    },
+    /// Until then the bags are in their hands.
+    Carry {
+        flight: u8,
+        cell: Cell,
+        until: u32,
+        most: u32,
+        #[serde(default)]
+        bags: Vec<Bag>,
+    },
+    Rush {
+        cell: Cell,
+        until: u32,
+    },
+    Sit {
+        cell: Cell,
+        until: u32,
+    },
     Bring {
         flight: u8,
         bag: BagKind,
@@ -157,6 +215,9 @@ impl Effect {
         match self {
             Effect::OtherGate { flight, .. }
             | Effect::Crowd { flight, .. }
+            | Effect::Fewer { flight, .. }
+            | Effect::Sooner { flight, .. }
+            | Effect::Carry { flight, .. }
             | Effect::Bring { flight, .. } => Some(*flight),
             Effect::Later { flight, .. } => *flight,
             _ => None,
@@ -170,9 +231,14 @@ impl EffectDef {
         match &mut self {
             EffectDef::Later { flight, .. }
             | EffectDef::OtherGate { flight, .. }
+            | EffectDef::Fewer { flight, .. }
+            | EffectDef::Sooner { flight, .. }
             | EffectDef::Crowd { flight, .. } => *flight = flight.or(target.flight),
             EffectDef::CloseDesks { hall, .. } => *hall = hall.or(target.hall),
-            EffectDef::StopBelt { cell, .. } => *cell = cell.or(target.cell),
+            EffectDef::StopBelt { cell, .. }
+            | EffectDef::Carry { cell, .. }
+            | EffectDef::Rush { cell, .. }
+            | EffectDef::Sit { cell, .. } => *cell = cell.or(target.cell),
             EffectDef::Bring { .. }
             | EffectDef::Money { .. }
             | EffectDef::Stamps { .. }
@@ -210,8 +276,13 @@ impl Effect {
             | Effect::OtherGate { .. }
             | Effect::CloseDesks { .. }
             | Effect::Crowd { .. }
+            | Effect::Fewer { .. }
+            | Effect::Sooner { .. }
             | Effect::Bring { .. } => true,
             Effect::StopBelt { .. }
+            | Effect::Carry { .. }
+            | Effect::Rush { .. }
+            | Effect::Sit { .. }
             | Effect::Money { .. }
             | Effect::Stamps { .. }
             | Effect::Flag { .. } => false,
@@ -261,6 +332,18 @@ impl Effect {
                     source: flight.source,
                 }));
                 flight.arrivals.sort_by_key(|bag| bag.tick);
+            }
+            Effect::Fewer { flight: theirs, from, bags } if theirs == id => {
+                let first = flight.arrivals.partition_point(|bag| bag.tick < from);
+                let left = flight.arrivals.len().saturating_sub(bags as usize).max(first);
+                flight.arrivals.truncate(left);
+            }
+            Effect::Sooner { flight: theirs, from, by } if theirs == id => {
+                let mut free = from;
+                for bag in flight.arrivals.iter_mut().filter(|bag| bag.tick >= from) {
+                    bag.tick = (bag.tick.saturating_sub(by)).max(free);
+                    free = bag.tick + RUSH_TICKS;
+                }
             }
             Effect::Bring { flight: theirs, bag } if theirs == id => {
                 let last = flight.arrivals.last().map_or(0, |last| last.tick);

@@ -50,6 +50,8 @@ pub struct Flow<'a> {
     pub passers: &'a mut Passers,
     /// Lines with a broken motor, and where that is.
     pub stopped: Vec<(LineId, Cell)>,
+    /// Lines that run twice as fast.
+    pub rushed: Vec<LineId>,
     pub wishes: &'a mut Wishes,
     /// Whether somebody upstairs finds a later plane for late bags.
     pub rebooks: bool,
@@ -74,6 +76,9 @@ impl Flow<'_> {
             let id = self.network.order[index];
             if is_whole || self.stopped.iter().all(|(line, _)| *line != id) {
                 self.step_line(id);
+                if self.rushed.contains(&id) {
+                    self.step_line(id);
+                }
             } else {
                 self.halt_line(id);
             }
@@ -92,6 +97,17 @@ impl Flow<'_> {
         *self.energy += u64::from(rings);
         self.step_keepers();
         self.step_watchers();
+    }
+
+    /// Somebody has carried them to their gate.
+    pub fn hand_in(&mut self, bags: Vec<BagId>) {
+        for id in bags {
+            let flight = self.bags.get(id).flight;
+            let stand = self.flights.get(flight).stand;
+            let is_open = self.flights.open_at(stand) == Some(flight);
+            let cell = self.content.airport.stands[usize::from(stand)].cell;
+            self.leave(id, cell, if is_open { Ok(()) } else { Err(Loss::Late) });
+        }
     }
 
     fn halt_line(&mut self, id: LineId) {

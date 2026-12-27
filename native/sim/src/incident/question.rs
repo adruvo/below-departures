@@ -14,6 +14,10 @@ use crate::world::{Time, World};
 
 /// More than so many are no choice, they are a list.
 const MOST_CHOICES: usize = 3;
+/// When the hall is not quiet a call tries again after so long.
+const CALL_AGAIN: u32 = seconds(5);
+/// Nobody rings so shortly before the end.
+const LAST_CALL: u32 = seconds(60);
 /// The answer of somebody who did not pick up.
 pub const SILENCE: &str = "silence";
 
@@ -23,16 +27,35 @@ pub struct Question {
     /// When it rings. Without hours it is a page: it is asked at night, until the airport opens.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub rings: Option<Ring>,
+    /// Somebody on shift: waits as long as the airport is open, and says nothing on their own.
+    #[serde(default, skip_serializing_if = "is_not")]
+    pub all_day: bool,
+    /// What it is about: whom a call means, or where the player has to point.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub about: Option<About>,
     pub choices: Vec<Choice>,
     /// What happens when nobody answers. That is always allowed.
     #[serde(default)]
     pub silence: Vec<EffectDef>,
 }
 
+const fn is_not(flag: &bool) -> bool {
+    !*flag
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum About {
+    Belt,
+    /// The flight whose door is open there, or the next one.
+    Gate,
+    Hall,
+}
+
 #[derive(Clone, Copy, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Ring {
-    /// Second of the day, and for how long.
+    /// The first second of the day at which it may be, and for how long. It waits until the hall is quiet.
     pub at: u32,
     pub seconds: u32,
 }
@@ -89,6 +112,7 @@ impl World {
             Some((from, until)) => {
                 self.time == Time::Day && (from..until).contains(&self.flights.now)
             }
+            None if self.content.incident(id)?.asks.as_ref()?.all_day => self.time == Time::Day,
             None => self.time == Time::Night,
         };
         self.content.incident(id)?.asks.as_ref().filter(|_| is_open)
@@ -101,15 +125,21 @@ impl World {
         on: Target,
     ) -> Result<(), CommandError> {
         self.incident(id).ok_or(CommandError::NothingThere)?;
-        let choices = &self.question(id).ok_or(CommandError::NotNow)?.choices;
-        let choice = choices.iter().find(|one| one.id == choice);
+        let asks = self.question(id).ok_or(CommandError::NotNow)?;
+        let choice = asks.choices.iter().find(|one| one.id == choice);
         let effects = &choice.ok_or(CommandError::NothingThere)?.effects;
         // Whoever points at somebody wants something to come of it.
-        if on != Target::default() && self.outcome(id, effects, on).contains(&None) {
+        let is_pointed = on != Target::default() || asks.all_day;
+        if is_pointed && self.outcome(id, effects, on, self.now()).contains(&None) {
             return Err(CommandError::NothingThere);
         }
         let price = effects.iter().map(EffectDef::price).sum::<u32>();
         if price > self.books.money { Err(CommandError::TooExpensive) } else { Ok(()) }
+    }
+
+    /// The tick of the day, while there is one.
+    fn now(&self) -> Option<u32> {
+        (self.time == Time::Day).then_some(self.flights.now)
     }
 
     /// Somebody has answered. From now on it is as if the day had been planned like that.
@@ -121,16 +151,24 @@ impl World {
 
     /// For each thing that is wanted whom it hits, `None` when that is nobody. An answer in the middle of
     /// a day may come too late for somebody.
-    fn outcome(&self, id: &str, wanted: &[EffectDef], on: Target) -> Vec<Option<Vec<Effect>>> {
+    pub(super) fn outcome(
+        &self,
+        id: &str,
+        wanted: &[EffectDef],
+        on: Target,
+        now: Option<u32>,
+    ) -> Vec<Option<Vec<Effect>>> {
         let place = self.incidents.iter().position(|incident| incident.id == id);
         let parts = [11, u64::from(self.books.day), place.unwrap_or(0) as u64];
         let mut rng = Rng::stream(self.seed, &parts);
-        let now = (self.time == Time::Day).then_some(self.flights.now);
         wanted.iter().map(|wanted| self.aim(&wanted.clone().on(on), now, &mut rng)).collect()
     }
 
     fn answer(&mut self, id: &str, answer: &str, effects: &[EffectDef], on: Target) {
-        let found = self.outcome(id, effects, on).into_iter().flatten().flatten();
+        // Whoever answers a call means the one it is about.
+        let whom = self.incident(id).and_then(|incident| incident.on);
+        let on = if on == Target::default() { whom.unwrap_or_default() } else { on };
+        let found = self.outcome(id, effects, on, self.now()).into_iter().flatten().flatten();
         for effect in found.collect::<Vec<_>>() {
             self.start_effect(id, effect);
         }
@@ -161,18 +199,70 @@ impl World {
     /// Somebody rings, or gives up.
     pub(super) fn watch_questions(&mut self) {
         let now = self.flights.now;
-        for at in 0..self.incidents.len() {
-            let incident = &self.incidents[at];
-            let Some((from, until)) = incident.rings.filter(|_| incident.answer.is_none()) else {
-                continue;
-            };
-            let id = incident.id.clone();
+        let open = self.incidents.iter().filter(|incident| incident.answer.is_none());
+        let rings = open.filter_map(|one| Some((one.id.clone(), one.rings?)));
+        for (id, (from, until)) in rings.collect::<Vec<_>>() {
             if now == from {
-                self.events.push(Event::Rings { incident: id });
+                self.ring(&id, until);
             } else if now >= until {
                 self.hang_up(&id);
             }
         }
+    }
+
+    /// Nobody rings in the middle of a jam: then a little later, or on another day.
+    fn ring(&mut self, id: &str, until: u32) {
+        let whom = if self.is_calm(id, until) { self.whom(id, until) } else { None };
+        let last = self.content.day_ticks().saturating_sub(LAST_CALL);
+        let Some(incident) = self.incidents.iter_mut().find(|incident| incident.id == id) else {
+            return;
+        };
+        if let Some(whom) = whom {
+            incident.on = Some(whom).filter(|whom| *whom != Target::default());
+            self.books.memory.seen.insert(id.to_owned());
+            self.events.push(Event::Rings { incident: id.to_owned() });
+        } else if until + CALL_AGAIN > last {
+            self.incidents.retain(|incident| incident.id != id);
+        } else if let Some((from, until)) = &mut incident.rings {
+            *from += CALL_AGAIN;
+            *until += CALL_AGAIN;
+        }
+    }
+
+    /// The player has little to do: no belt is jammed, nobody else waits and no door closes meanwhile.
+    fn is_calm(&self, id: &str, until: u32) -> bool {
+        let now = self.flights.now;
+        let is_other = |incident: &&Incident| {
+            let rings = incident.rings.is_some_and(|(from, until)| (from..until).contains(&now));
+            incident.id != id && incident.answer.is_none() && rings
+        };
+        let closes = |flight: &crate::flight::Flight| (now..until).contains(&flight.close);
+        self.jams().is_empty()
+            && !self.incidents.iter().any(|incident| is_other(&incident))
+            && !self.flights.active().any(|(_, flight)| closes(flight))
+    }
+
+    /// Whom a call is about: the first plane to leave for which every answer still means something.
+    fn whom(&self, id: &str, until: u32) -> Option<Target> {
+        let asks = self.content.incident(id)?.asks.as_ref()?;
+        if asks.about.is_none() {
+            return Some(Target::default());
+        }
+        let mut flights: Vec<_> = self.flights.active().collect();
+        flights.retain(|(_, flight)| flight.close > until);
+        flights.sort_by_key(|(_, flight)| flight.close);
+        let is_belt = asks.about == Some(About::Belt);
+        let ons = flights.into_iter().map(|(id, flight)| {
+            // The first belt behind the desks.
+            let desk = &self.content.airport.sources[usize::from(flight.source)];
+            let cell = Some(desk.cell.step(desk.dir)).filter(|_| is_belt);
+            Target { flight: Some(id), hall: Some(flight.source), cell }
+        });
+        ons.into_iter().find(|on| {
+            asks.choices
+                .iter()
+                .all(|choice| !self.outcome(id, &choice.effects, *on, Some(until)).contains(&None))
+        })
     }
 }
 

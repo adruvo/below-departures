@@ -145,6 +145,14 @@ impl World {
         works.filter(|work| self.has_work(&work.id)).map(|work| work.gives)
     }
 
+    pub(crate) fn check_parcel(&self, parcel: usize) -> Result<(), CommandError> {
+        let info = self.content.airport.parcels.get(parcel).ok_or(CommandError::NothingThere)?;
+        if self.layout.owns_parcel(parcel) {
+            return Err(CommandError::NothingThere);
+        }
+        if info.cost > self.books.money { Err(CommandError::TooExpensive) } else { Ok(()) }
+    }
+
     pub(crate) fn check_work(&self, id: &str) -> Result<(), CommandError> {
         let work = self.content.work(id).ok_or(CommandError::NothingThere)?;
         if self.has_work(id) {

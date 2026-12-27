@@ -22,7 +22,7 @@ use crate::books::{Gift, works::WorkDef};
 use crate::content::stories::{Stories, steps_at};
 use crate::evening::Calendar;
 use crate::grid::{Area, Cell, Dir};
-use crate::incident::{EffectDef, IncidentDef, Troubles};
+use crate::incident::{EffectDef, IncidentDef, Shift, Troubles};
 use crate::keepsake::Keepsakes;
 use crate::part::{PartKind, PartSpec};
 use crate::scenario::{Play, Scenario};
@@ -275,6 +275,9 @@ pub struct Airport {
     pub built: Vec<PartSpec>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub troubles: Option<Troubles>,
+    /// Who helps by day, one thing each.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub shift: Option<Shift>,
     /// What only happens here.
     #[serde(default)]
     pub incidents: BTreeMap<String, IncidentDef>,

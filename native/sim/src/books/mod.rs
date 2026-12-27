@@ -56,6 +56,9 @@ pub struct Books {
     /// The one that the player saves for.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub saving: Option<String>,
+    /// Who stands in the hall tomorrow, nothing while nobody was chosen: see [`crate::incident::Shift`].
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub shift: Option<Vec<String>>,
     /// The colours of the house plus one, 0 for bare metal.
     #[serde(default)]
     pub livery: u8,
@@ -99,6 +102,7 @@ impl Books {
             medals: [0; 3],
             works: Vec::new(),
             saving: None,
+            shift: None,
             livery: 0,
             gifts: Vec::new(),
             packed: Vec::new(),

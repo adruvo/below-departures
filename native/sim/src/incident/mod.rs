@@ -15,8 +15,10 @@
 
 mod aim;
 mod effect;
+mod hands;
 mod question;
 mod run;
+mod shift;
 mod when;
 
 use serde::{Deserialize, Serialize};
@@ -25,7 +27,8 @@ use crate::rng::Rng;
 use crate::world::{Time, World};
 
 pub use effect::{Active, Effect, EffectDef, End};
-pub use question::{Choice, Question, Ring, SILENCE, Target};
+pub use question::{About, Choice, Question, Ring, SILENCE, Target};
+pub use shift::{Colleague, Pointed, Shift};
 pub use when::When;
 
 /// So many a day come because their time has come, besides the one whose turn it is.
@@ -63,7 +66,7 @@ pub struct IncidentDef {
 }
 
 /// An incident of the day that is on the board.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Incident {
     pub id: String,
     /// Ticks of the day between which somebody waits for an answer.
@@ -72,6 +75,9 @@ pub struct Incident {
     /// What was chosen, or [`SILENCE`].
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub answer: Option<String>,
+    /// Whom a call is about. Decided when it rings.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub on: Option<Target>,
 }
 
 impl IncidentDef {
@@ -141,13 +147,16 @@ impl World {
     pub(crate) fn begin_incidents(&mut self) {
         self.close_pages();
         for incident in &self.incidents {
-            if self.content.incident(&incident.id).is_some_and(IncidentDef::is_once) {
+            let is_once = self.content.incident(&incident.id).is_some_and(IncidentDef::is_once);
+            // A call has happened when somebody has heard it.
+            if is_once && incident.rings.is_none() {
                 self.books.memory.seen.insert(incident.id.clone());
             }
         }
         for active in &self.effects {
             self.books.settle(&active.effect);
         }
+        self.begin_shift();
     }
 
     fn whose_turn(&self) -> Vec<String> {
@@ -177,7 +186,7 @@ impl World {
             effects.extend(found);
         }
         let rings = def.asks.and_then(|asks| asks.hours());
-        self.incidents.push(Incident { id: id.to_owned(), rings, answer: None });
+        self.incidents.push(Incident { id: id.to_owned(), rings, ..Incident::default() });
         effects.into_iter().for_each(|effect| self.add_effect(id, effect));
         true
     }

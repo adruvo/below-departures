@@ -79,6 +79,12 @@
   "signed": ["first_snow"],
   "built": [],
   "troubles": {"from_day": 4, "every": 2, "kinds": ["motor", "fog", "team"]},
+  "shift": {"seats": 2, "people": [{"id": "gustav_rehn", "since": {"card": "smoke_below"}}, {"id": "bo_larkin", "since": {"card": "forty_dogs"}}, {"id": "ines_vidal", "since": {"card": "cheese_or_rescue"}}, {"id": "harold", "since": {"seen": ["harold_works"], "card": "skis_first"}}]},
+  "incidents": {
+    "gustav_joins": {"when": {"card": "smoke_below"}, "asks": {"choices": [{"id": "welcome"}]}},
+    "bo_joins": {"when": {"card": "forty_dogs"}, "asks": {"choices": [{"id": "welcome"}]}},
+    "ines_joins": {"when": {"card": "cheese_or_rescue"}, "asks": {"choices": [{"id": "welcome"}]}}
+  },
   "evenings": true,
   "goal": 10,
   "medals": {"on_time": [920, 960, 990], "compact": [280, 330, 380], "energy": [175, 152, 135]}

@@ -112,6 +112,7 @@
   ],
   "signed": ["first_caravan"],
   "troubles": {"from_day": 4, "every": 2, "kinds": ["strike", "gate_change", "motor", "team"]},
+  "shift": {"seats": 3, "people": [{"id": "gustav_rehn"}, {"id": "bo_larkin"}, {"id": "ines_vidal"}, {"id": "harold", "since": {"seen": ["harold_works"]}}, {"id": "mrs_pell"}]},
   "goal": 17,
   "medals": {"on_time": [920, 960, 990], "compact": [450, 700, 900], "energy": [165, 110, 75]}
 }

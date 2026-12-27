@@ -60,6 +60,10 @@ pub enum Command {
     SaveFor {
         work: Option<String>,
     },
+    /// Who stands in the hall tomorrow, by their names in [`crate::incident::Shift`].
+    Shift {
+        people: Vec<String>,
+    },
     /// Colours of the house that were paid before, or 0 for the bare ones.
     Paint {
         livery: u8,
@@ -109,6 +113,7 @@ pub enum OrderKind {
     BuyParcel,
     Build,
     SaveFor,
+    Shift,
     Paint,
     Pack,
     Take,
@@ -136,6 +141,7 @@ impl Command {
             Command::BuyParcel { .. } => OrderKind::BuyParcel,
             Command::Build { .. } => OrderKind::Build,
             Command::SaveFor { .. } => OrderKind::SaveFor,
+            Command::Shift { .. } => OrderKind::Shift,
             Command::Paint { .. } => OrderKind::Paint,
             Command::Pack { .. } => OrderKind::Pack,
             Command::Take { .. } => OrderKind::Take,

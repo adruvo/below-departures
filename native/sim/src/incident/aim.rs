@@ -46,6 +46,31 @@ impl World {
                 self.closed_desks(at, seconds(*length), *hall)
             }
             EffectDef::Crowd { bags, share, flight } => self.crowds(at, *bags, *share, *flight),
+            EffectDef::Fewer { bags, flight } => self.waiting(at, *flight, |flight, from, left| {
+                (left >= *bags).then_some(Effect::Fewer { flight, from, bags: *bags })
+            }),
+            EffectDef::Sooner { seconds: by, flight } => {
+                self.waiting(at, *flight, |flight, from, _| {
+                    Some(Effect::Sooner { flight, from, by: seconds(*by) })
+                })
+            }
+            EffectDef::Carry { bags, seconds: length, cell } => {
+                let (cell, until) = ((*cell)?, at? + seconds(*length));
+                let armful = self.armful(cell, *bags as usize, until)?;
+                let most = armful.bags.len() as u32;
+                let flight = armful.flight;
+                vec![Effect::Carry { flight, cell, until, most, bags: Vec::new() }]
+            }
+            EffectDef::Rush { seconds: length, cell } => {
+                let cell = (*cell)?;
+                self.line_at(cell)?;
+                vec![Effect::Rush { cell, until: at? + seconds(*length) }]
+            }
+            EffectDef::Sit { seconds: length, cell } => {
+                let cell = (*cell)?;
+                self.line_at(cell)?;
+                vec![Effect::Sit { cell, until: at? + seconds(*length) }]
+            }
             EffectDef::Bring { flight, bag } => {
                 let effect = Effect::Bring { flight: *flight, bag: *bag };
                 self.flights.get(*flight).active.then_some(effect).into_iter().collect()
@@ -106,6 +131,24 @@ impl World {
             })
             .filter(|(id, _, stand)| is_free(*id, *stand))
             .map(|(flight, from, to)| Effect::OtherGate { flight, from, to })
+            .collect()
+    }
+
+    /// Flights of which somebody has not checked in yet, with how many.
+    fn waiting(
+        &self,
+        at: Option<u32>,
+        wanted: Option<u8>,
+        make: impl Fn(u8, u32, u32) -> Option<Effect>,
+    ) -> Vec<Effect> {
+        let from = at.unwrap_or(0);
+        let flights = self.flights.active();
+        let flights = flights.filter(|(id, _)| wanted.is_none_or(|wanted| wanted == *id));
+        flights
+            .filter_map(|(id, flight)| {
+                let left = flight.arrivals.iter().filter(|bag| bag.tick >= from).count() as u32;
+                if left == 0 { None } else { make(id, from, left) }
+            })
             .collect()
     }
 

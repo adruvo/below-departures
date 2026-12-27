@@ -228,6 +228,12 @@ impl Refs for Active {
             Effect::Crowd { flight, .. }
             | Effect::Bring { flight, .. }
             | Effect::Later { flight: Some(flight), .. } => see(Ref::Flight(flight)),
+            // Whoever carries them has them, whatever became of the belt.
+            Effect::Carry { flight, bags, .. } => bags.refs(see) && see(Ref::Flight(flight)),
+            Effect::Rush { cell, .. } | Effect::Sit { cell, .. } => cell.refs(see),
+            Effect::Fewer { flight, .. } | Effect::Sooner { flight, .. } => {
+                see(Ref::Flight(flight))
+            }
             Effect::StopBelt { cell: belt, .. } => {
                 if belt.as_mut().is_some_and(|cell| !see(Ref::Cell(*cell))) {
                     *belt = None;

@@ -4,7 +4,6 @@
 use std::sync::Arc;
 
 use sim::content::Content;
-use sim::grid::Cell;
 use sim::incident::{Effect, SILENCE, Target};
 use sim::part::PartKind::Belt;
 use sim::replay::Replay;
@@ -182,62 +181,6 @@ fn a_day_with_answers_can_be_saved_and_played_again() {
         assert_eq!(again.time, Time::Night);
         assert_eq!(again.books, table.world.books, "{effect}");
     }
-}
-
-/// Ines holds one door a day, whichever the player points at. She is there on every day once she was hired.
-#[test]
-fn a_person_on_shift_does_one_thing_a_day_when_the_player_says_so() {
-    let mut table = table(
-        r#"{
-        "hire": {"when": {"day": 1}, "asks": {"choices": [
-            {"id": "ines", "effects": [{"do": "flag", "flag": "ines"}]}]}},
-        "ines": {"when": {"flags": ["ines"]}, "again": true, "asks": {
-            "rings": {"at": 0, "seconds": 100}, "choices": [
-            {"id": "hold", "effects": [{"do": "later", "seconds": 20}]}]}}
-        }"#,
-    );
-    table.world.apply(decide("hire", "ines")).unwrap();
-    table.open();
-    table.run_day();
-    for _ in 2..4 {
-        let flight = table.world.content.flight_id("PH");
-        let hold = |flight| Command::Decide {
-            incident: "ines".into(),
-            choice: "hold".into(),
-            on: Target { flight, ..Target::default() },
-        };
-        assert_eq!(table.world.check(&hold(flight)), Err(CommandError::NotNow));
-        table.open();
-        table.run(seconds(20));
-        let close = table.world.flights.get(flight.unwrap()).close;
-        assert_eq!(table.world.check(&hold(Some(90))), Err(CommandError::NothingThere));
-        table.world.apply(hold(flight)).unwrap();
-        assert_eq!(table.world.flights.get(flight.unwrap()).close, close + seconds(20));
-        assert_eq!(table.world.check(&hold(flight)), Err(CommandError::NotNow), "once a day");
-        table.run_day();
-    }
-}
-
-/// A goose sits on the belt somebody points at, and nothing passes until it gets up.
-#[test]
-fn a_goose_sits_where_the_player_wants() {
-    let mut table = table(
-        r#"{"harold": {"when": {"day": 1}, "again": true, "asks": {"rings": {"at": 0, "seconds": 90},
-            "choices": [{"id": "sit", "effects": [{"do": "stop_belt", "seconds": 20}]}]}}}"#,
-    );
-    table.open();
-    table.run(seconds(20));
-    let sit = |x, y| Command::Decide {
-        incident: "harold".into(),
-        choice: "sit".into(),
-        on: Target { cell: Some(Cell::new(x, y)), ..Target::default() },
-    };
-    assert_eq!(table.world.check(&sit(4, 1)), Err(CommandError::NothingThere), "no belt");
-    table.world.apply(sit(8, 3)).unwrap();
-    let belts = |table: &Table| table.world.failing().map(|(cell, ..)| cell).collect::<Vec<_>>();
-    assert_eq!(belts(&table), [Cell::new(8, 3)]);
-    table.run(seconds(21));
-    assert_eq!(belts(&table), []);
 }
 
 /// The quiet passenger: a page on the first evening, and what was said there decides which step comes at

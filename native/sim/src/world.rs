@@ -182,19 +182,10 @@ impl World {
             Command::Unlock { group } => {
                 self.books.clone().unlock(&self.content, self.seed, *group)
             }
-            Command::BuyParcel { parcel } => {
-                let info = self.content.airport.parcels.get(*parcel);
-                let info = info.ok_or(CommandError::NothingThere)?;
-                if self.layout.owns_parcel(*parcel) {
-                    return Err(CommandError::NothingThere);
-                }
-                if info.cost > self.books.money {
-                    return Err(CommandError::TooExpensive);
-                }
-                Ok(())
-            }
+            Command::BuyParcel { parcel } => self.check_parcel(*parcel),
             Command::Build { work } => self.check_work(work),
             Command::SaveFor { work } => self.check_saving(work.as_deref()),
+            Command::Shift { people } => self.check_shift(people),
             Command::Paint { livery } => self.check_paint(*livery),
             Command::Pack { gift } => self.check_pack(*gift),
             Command::Take { gift } => self.check_gift(*gift),
@@ -243,6 +234,7 @@ impl World {
             }
             Command::Build { work } => self.build_work(work),
             Command::SaveFor { work } => self.books.saving.clone_from(work),
+            Command::Shift { people } => self.books.shift = Some(people.clone()),
             Command::Paint { livery } => self.books.livery = *livery,
             Command::Pack { gift } => self.pack(*gift),
             Command::Take { gift } => self.take_gift(*gift),
@@ -290,6 +282,7 @@ impl World {
         self.check_in();
         let stopped = self.stopped_lines();
         let rebooks = self.rebooks();
+        let (brought, rushed) = (self.hand_over(), self.rushed_lines());
         let before = self.books.today.energy;
         let mut flow = Flow {
             network: &mut self.network,
@@ -306,9 +299,11 @@ impl World {
             heat: &mut self.heat,
             passers: &mut self.passers,
             stopped,
+            rushed,
             wishes: &mut self.wishes,
             rebooks,
         };
+        flow.hand_in(brought);
         if !self.fuse.is_dark() {
             flow.step();
         }
