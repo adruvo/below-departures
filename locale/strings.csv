@@ -1209,7 +1209,7 @@ WISH_RIDE,A ride on the cart,Jazda na vozíku
 WISH_RIDE_SAYS,We were promised a ride.,Sľúbili nám jazdu.
 WISH_RIDE_RULE,Every bag rides {fields} fields on one cart.,Každý kufor prejde na jednom vozíku {fields} polí.
 WISH_NEVER_STILL,Never still,Nikdy nestáť
-WISH_NEVER_STILL_SAYS,It curdles.,Zrazí sa to.
+WISH_NEVER_STILL_SAYS,It is happiest on the move.,Najlepšie mu je v pohybe.
 WISH_NEVER_STILL_RULE,No bag stands for more than {seconds} s at a time.,Žiaden kufor nestojí dlhšie ako {seconds} s v kuse.
 WISH_COUNT,{kept} of {all},{kept} z {all}
 WISH_AMOUNT,"{kept}, at most {all}","{kept}, najviac {all}"
@@ -1310,8 +1310,6 @@ EVENING_FAREWELL,"{contract}: they take their planes home tonight, content. The 
 EVENING_FIRST_VIOLINIST,The first violinist,Prvá huslistka
 EVENING_FIRST_VIOLINIST_TEXT,"She has a seat and a solo. Instruments must not drop, and one push is all she allows.",Má miesto aj sólo. Nástroje nesmú spadnúť a dovolí najviac jedno strčenie.
 EVENING_MAKES_ROOM,{contract} makes room and leaves content. It stays counted.,{contract} uvoľní miesto a odíde v dobrom. Ráta sa ďalej.
-EVENING_MARKET_DAY,Market day,Trhový deň
-EVENING_MARKET_DAY_TEXT,"Stalls will stand on eight by six fields of your floor. The machine is the same as today, only smaller.","Na ôsmich krát šiestich poliach podlahy budú stáť stánky. Stroj je ten istý ako dnes, len menší."
 EVENING_BRINGS,They bring something along: {part},Niečo so sebou prinesú: {part}
 EVENING_BADLY_FOLDED,"Dearly loved, badly folded","Milované, zle zložené"
 EVENING_BADLY_FOLDED_TEXT,"Prams are too wide for a store, and their owners do not want them pushed at all. Lead them straight to the gate, beside everybody else.","Kočíky sú na sklad príliš široké a ich majitelia nechcú, aby do nich niečo strčilo. Veď ich rovno k východu, mimo ostatných."
@@ -1322,7 +1320,7 @@ EVENING_GAVE_UP,{contract} has had enough and flies from somewhere else. It may 
 EVENING_LAST_LETTERS,Nobody new,Nikto nový
 EVENING_LAST_LETTERS_TEXT,Everybody has written by now. Those who still wait for a good day ask until they have had one.,"Napísali už všetci. Komu to ešte nevyšlo, ten sa pýta, kým to nevyjde."
 EVENING_LOST_GIRAFFE,One lost giraffe,Jedna stratená žirafa
-EVENING_LOST_GIRAFFE_TEXT,"Two hundred small bags, and a soft giraffe is in one of them. The children will only fly when they have seen them all go by.","Dvesto malých tašiek a v jednej je plyšová žirafa. Deti poletia, až keď ich všetky uvidia prejsť."
+EVENING_LOST_GIRAFFE_TEXT,"Two hundred small bags, and a soft giraffe is in one of them. The surfers fly at the same time. Their boards are wet, so they need belts of their own.","Dvesto malých tašiek a v jednej je plyšová žirafa. V tom istom čase letia surferi. Dosky majú mokré, preto potrebujú vlastné pásy."
 EVENING_ELSEWHERE,We fly from somewhere else now. The belts are slower and the tea is better.,Teraz lietame odinakiaľ. Pásy sú pomalšie a čaj je lepší.
 EVENING_EVERYBODY_AT_SUNSET,Everybody at sunset,Všetci pri západe slnka
 EVENING_EVERYBODY_AT_SUNSET_TEXT,The whole beach leaves in one golden hour. No single belt can carry that. A full one can send the rest to the next.,Celá pláž odchádza v jednej zlatej hodine. Jediný pás to neunesie. Plný však môže poslať zvyšok na ďalší.
@@ -1358,6 +1356,8 @@ PERSON_CHALET_CARGO,Margrit Zumstein,Margrit Zumstein
 PERSON_CHALET_CARGO_SAYS,It is not the smell. It is the cheese.,To nie je zápach. To je syr.
 PERSON_CHESS_CLUB,The Chess Club,Šachový klub
 PERSON_CHESS_CLUB_SAYS,From the desk to the plane in one move. The clock is running.,Od pultu do lietadla jedným ťahom. Hodiny bežia.
+PERSON_CONSUELO_PRADO,Consuelo Prado,Consuelo Prado
+PERSON_CONSUELO_PRADO_SAYS,Yesterday's sunset was a seven.,Včerajší západ slnka bol za sedem.
 PERSON_BRUNO,Bruno's Circus,Brunov cirkus
 PERSON_BRUNO_SAYS,"Eleven clowns, one suitcase. You will see.","Jedenásť klaunov, jeden kufor. Uvidíte."
 PERSON_BO_LARKIN,"Bo Larkin, runner","Bo Larkin, behá s kuframi"
@@ -1365,6 +1365,8 @@ PERSON_BO_LARKIN_SAYS,Sixteen. Seventeen is a different job.,Šestnásť. Sedemn
 PERSON_BO_LARKIN_JOB,Carries up to 16 bags of one flight from a belt to its gate. Takes 10 s.,Odnesie najviac 16 kufrov jedného letu z pásu k jeho bráne. Trvá to 10 s.
 PERSON_BO_LARKIN_POINT,Bo: point at a belt with bags on it.,"Bo: ukáž na pás, na ktorom sú kufre."
 PERSON_BO_LARKIN_DOES,Bo carries {bags} bags of {flight} to the gate. At the gate in 10 s.,Bo odnesie k bráne kufre letu {flight}: {bags}. Pri bráne bude o 10 s.
+PERSON_BENEDETTO_FUSCO,Benedetto Fusco,Benedetto Fusco
+PERSON_BENEDETTO_FUSCO_SAYS,"Quietly, please! That is a cello!","Potichu, prosím! To je violončelo!"
 PERSON_FONDUE_CLUB,The Fondue Club,Klub fondue
 PERSON_FONDUE_CLUB_SAYS,Our table is twelve metres long. It stands in your hall until we fly.,"Náš stôl má dvanásť metrov. Kým neodletíme, stojí v tvojej hale."
 PERSON_FLAMENCO_TROUPE,The Dancers,Tanečníci
@@ -1376,6 +1378,12 @@ PERSON_MRS_PELL_SAYS,"One moment, dear. The system.","Momentík, zlatko. Systém
 PERSON_MRS_PELL_JOB,"Closes the desks of one hall for 35 s. The bags come afterwards, evenly.","Zavrie na 35 s pulty jednej haly. Kufre prídu potom, rovnomerne."
 PERSON_MRS_PELL_POINT,Mrs Pell: point at the opening of a hall.,Pani Pellová: ukáž na otvor haly.
 PERSON_MRS_PELL_DOES,Mrs Pell closes the desks of {hall} for 35 s.,"Pani Pellová zavrie na 35 s pulty, {hall}."
+PERSON_MR_SMITH,A Mr Smith,Istý pán Smith
+PERSON_MR_SMITH_SAYS,There is no bag. It must not be late.,Žiadny kufor nie je. A nesmie meškať.
+PERSON_MARCHETTI_SISTERS,Pia and Gia Marchetti,Pia a Gia Marchettiové
+PERSON_MARCHETTI_SISTERS_SAYS,"""Yes."" ""No."" ""Yes, then.""",„Áno.“ „Nie.“ „Tak áno.“
+PERSON_MARNIE_PIKE,Big Marnie Pike,Veľká Marnie Pike
+PERSON_MARNIE_PIKE_SAYS,"If it drips, it is fresh.","Ak to kvapká, je to čerstvé."
 PERSON_INES_VIDAL,"Ines Vidal, gate desk","Ines Vidal, pult pri bráne"
 PERSON_INES_VIDAL_SAYS,I can look for my pen for exactly eight seconds.,Svoje pero viem hľadať presne osem sekúnd.
 PERSON_INES_VIDAL_JOB,Keeps one gate open 8 s longer. The next plane there comes 8 s later.,Podrží jednu bránu otvorenú o 8 s dlhšie. Ďalšie lietadlo tam príde o 8 s neskôr.
@@ -1383,6 +1391,10 @@ PERSON_INES_VIDAL_POINT,Ines: point at a gate.,Ines: ukáž na bránu.
 PERSON_INES_VIDAL_DOES,Ines keeps the gate of {flight} open 8 s longer.,Ines podrží bránu letu {flight} otvorenú o 8 s dlhšie.
 PERSON_TRAM_DRIVERS,The Tram Drivers,Vodiči električiek
 PERSON_TRAM_DRIVERS_SAYS,We never leave before the bell. Our bags stay upstairs until then.,Neodchádzame pred zvončekom. Kufre dovtedy zostanú hore.
+PERSON_DEZ_HALE,Dez Hale,Dez Hale
+PERSON_DEZ_HALE_SAYS,No stress. But on time.,Žiadny stres. Ale načas.
+PERSON_NELL_TREGENZA,Nell Tregenza,Nell Tregenza
+PERSON_NELL_TREGENZA_SAYS,Mind the step. There is no step.,"Pozor, schod. Schod tu nie je."
 SETTINGS_PART_KEYS,One key for each part,Každý diel má vlastný kláves
 ACTION_SHOW_TROUBLE,Go to the worst trouble,Ísť k najhoršiemu problému
 ACTION_SHOW_BLUEPRINTS,Blueprints,Plány
@@ -1817,6 +1829,8 @@ EVENING_A_MR_SMITH,A Mr Smith,Istý pán Smith
 EVENING_A_MR_SMITH_TEXT,"No belt may carry more than six tenths of his pouches. He does not say why. Wet boxes come along too, and somebody has invented foil.","Žiadny pás nesmie viezť viac než šesť desatín jeho vakov. Prečo, nepovie. Prídu aj mokré debny a niekto vymyslel fóliu."
 EVENING_HIGH_WATER,High water,Vysoká voda
 EVENING_HIGH_WATER_TEXT,"The cellar by the harbour wall is under water tomorrow. The same bags, less floor. And the clocks of the night mail walk.","Pivnica pri prístavnom múre bude zajtra pod vodou. Tie isté kufre, menej podlahy. A hodiny v nočnej pošte chodia krokom."
+EVENING_KEEP_THEM_ROLLING,Keep them rolling,Nech sa kotúľajú
+EVENING_KEEP_THEM_ROLLING_TEXT,"Eighty prams are asleep. One that stands still wakes up, and then it wakes the others. And their gate does not open for a while.","Osemdesiat kočíkov spí. Ktorý zastane, ten sa zobudí a zobudí aj ostatné. A ich východ sa ešte chvíľu neotvorí."
 REPORT_FOUND,New on the shelf: {thing},Nové na polici: {thing}
 KEEPSAKE_SANDWICH,"A sandwich, one of twelve","Chlebík, jeden z dvanástich"
 KEEPSAKE_SANDWICH_LABEL,Still good. Nobody will test this.,Ešte dobrý. Nikto to nebude skúšať.
@@ -1825,6 +1839,9 @@ KEEPSAKE_LEFT_SHOE,"A left shoe, size 47","Ľavá topánka, číslo 47"
 KEEPSAKE_LEFT_SHOE_LABEL,The right one has never been reported.,Pravú nikto nikdy nenahlásil.
 KEEPSAKE_LEFT_SHOE_HINT,Something lies behind the first pillar. I have put a chalk cross there. A belt would bring it out.,Za prvým stĺpom niečo leží. Dal som tam krížik kriedou. Pás by to vyniesol.
 KEEPSAKE_LEFT_SHOE_OWNER,"Its owner had kept the right one, just in case.",Majiteľ si pravú pre istotu nechal.
+KEEPSAKE_LATE_GUIDE,A guide to being late,Príručka meškania
+KEEPSAKE_LATE_GUIDE_LABEL,Overdue since 2009.,Vrátiť do roku 2009.
+KEEPSAKE_LATE_GUIDE_HINT,The library has been asking for a book for years. After the great evening I will look under the last seat.,Knižnica už roky pýta jednu knihu. Po veľkom večere pozriem pod posledné sedadlo.
 KEEPSAKE_SECOND_TROPHY,A trophy for second place,Pohár za druhé miesto
 KEEPSAKE_SECOND_TROPHY_LABEL,Engraved in advance.,Vyryté vopred.
 KEEPSAKE_SECOND_TROPHY_HINT,"The swim club is looking for a trophy. When their contract is on target, they will tell us which one.","Plavecký klub hľadá pohár. Keď splníme ich zmluvu, povedia nám ktorý."
@@ -1852,12 +1869,48 @@ KEEPSAKE_COW_BELL_HINT,"One of the bags rings. If the second look opens ten on o
 KEEPSAKE_SLOPE_MAP,"A map of the slope, wrong way up","Mapa svahu, hore nohami"
 KEEPSAKE_SLOPE_MAP_LABEL,Explains a great deal.,Veľa vysvetľuje.
 KEEPSAKE_SLOPE_MAP_HINT,"A corner of paper looks out from under Ms Grey's tape. If nothing of ours stands there, I can pull it out.","Spod pásky pani Greyovej trčí roh papiera. Ak tam nebude stáť nič naše, vytiahnem ho."
+KEEPSAKE_SUN_HAT_HORSE,A sun hat for a horse,Slnečný klobúk pre koňa
+KEEPSAKE_SUN_HAT_HORSE_LABEL,Two holes. Correctly placed.,Dve diery. Na správnom mieste.
+KEEPSAKE_SUN_HAT_HORSE_HINT,"Something with two holes lies under the towels. If nobody builds on them, I may look.","Pod uterákmi leží niečo s dvoma dierami. Ak na nich nikto nič nepostaví, smiem sa pozrieť."
+KEEPSAKE_SUN_HAT_HORSE_OWNER,The horse of the ice cart has put it on. It looks better on the horse.,Dal si ho kôň od zmrzlinového vozíka. Pristane mu viac než nám.
+KEEPSAKE_SHIP_BOTTLE,"A ship in a bottle, with a leak","Loď vo fľaši, zateká"
+KEEPSAKE_SHIP_BOTTLE_LABEL,The bottle is fine.,Fľaša je v poriadku.
+KEEPSAKE_SHIP_BOTTLE_HINT,The captain of the harbour owns a ship that never left. After the last aria the shelf may have it.,"Kapitán prístavu má loď, ktorá nikdy nevyplávala. Po poslednej árii ju dá na policu."
 KEEPSAKE_FORTY_MITTENS,"Forty identical mittens, all left","Štyridsať rovnakých palčiakov, všetky ľavé"
 KEEPSAKE_FORTY_MITTENS_LABEL,The dogs were not surprised.,Psy neboli prekvapené.
 KEEPSAKE_FORTY_MITTENS_HINT,"The dogs guard a sack. When they have had their nap, they will let me look.","Psy strážia vrece. Keď si zdriemnu, nechajú ma nazrieť."
 KEEPSAKE_PAGE_TWO,"Page two, K. Brandt","Strana dva, K. Brandt"
 KEEPSAKE_PAGE_TWO_LABEL,"""Animals and scanners: ask the animals first.""",„Zvieratá a skenery: najprv sa spýtaj zvierat.“
 KEEPSAKE_PAGE_TWO_HINT,Paper rustles behind the warm grate on the right. I have put a chalk cross there. A belt would shake it loose.,Za teplým roštom vpravo šuští papier. Dal som tam krížik kriedou. Pás by ho vytriasol.
+KEEPSAKE_PAGE_THREE,"Page three, K. Brandt","Strana tri, K. Brandt"
+KEEPSAKE_PAGE_THREE_LABEL,"""They all come at noon. Let them. You have until sunset.""",„Všetci prídu na obed. Nech prídu. Máš čas do západu slnka.“
+KEEPSAKE_PAGE_THREE_HINT,Paper is stuck behind the pillar between the two lower halls. I have put a chalk cross there. Lay a belt and it comes loose.,Za stĺpom medzi dvoma dolnými halami je zaseknutý papier. Dal som tam krížik kriedou. Polož pás a uvoľní sa.
+KEEPSAKE_PAGE_FOUR,"Page four, K. Brandt","Strana štyri, K. Brandt"
+KEEPSAKE_PAGE_FOUR_LABEL,"""I left it broken on purpose. How else would you look at it?""",„Pokazené som to nechal schválne. Ako inak by si sa na to pozrel?“
+KEEPSAKE_PAGE_FOUR_HINT,"Upstairs, behind the far pillar, a page sticks to the wall. I have put a chalk cross there. A belt would bring it along.","Hore, za vzdialeným stĺpom, sa lepí na stenu list papiera. Dal som tam krížik kriedou. Pás by ho vzal so sebou."
+KEEPSAKE_BOTTLE_MESSAGE,A message in a bottle,Odkaz vo fľaši
+KEEPSAKE_BOTTLE_MESSAGE_LABEL,Please send more bottles.,"Pošlite, prosím, ďalšie fľaše."
+KEEPSAKE_BOTTLE_MESSAGE_HINT,The tide pushed a bottle under the floor behind the last pillar. I have put a chalk cross there. A belt would shake it out.,Príliv zatlačil fľašu pod podlahu za posledným stĺpom. Dal som tam krížik kriedou. Pás by ju vytriasol.
+KEEPSAKE_BUCKET_SAND,"A bucket, full of sand",Vedierko plné piesku
+KEEPSAKE_BUCKET_SAND_LABEL,He wanted to fly the beach home. The bucket was over the limit.,Chcel si odviezť pláž domov. Vedierko malo nadváhu.
+KEEPSAKE_BUCKET_SAND_HINT,"A boy on the pram flight has packed a castle. If none of their bags is lost, he will leave it here as thanks.","Chlapec z letu s kočíkmi si zbalil hrad. Ak sa im nestratí ani jeden kufor, nechá ho tu ako poďakovanie."
+KEEPSAKE_ONE_RING,One ring,Jeden prsteň
+KEEPSAKE_ONE_RING_LABEL,See: the other ring.,Pozri: druhý prsteň.
+KEEPSAKE_ONE_RING_HINT,"One of the boxes has rung twice. If the rings are loaded last, I will be there to look.","Jedna zo škatúľ dvakrát zacinkala. Ak sa prstene naložia ako posledné, budem pri tom."
+KEEPSAKE_ONE_RING_OWNER,They came for it by ship. The other one was already on.,Prišli si poň loďou. Ten druhý už mali na ruke.
+KEEPSAKE_TUNING_FORK,A tuning fork,Ladička
+KEEPSAKE_TUNING_FORK_LABEL,It hums when Marnie shouts.,"Keď Marnie kričí, bzučí."
+KEEPSAKE_TUNING_FORK_HINT,"Something hums in the orchestra's cases. If they are carried the way they ask, they will let me look for it.","V kufríkoch orchestra niečo bzučí. Ak ich ponesieme tak, ako prosia, dovolia mi to nájsť."
+KEEPSAKE_THIS_SIDE_UP,"A box, this side up on all sides","Škatuľa, touto stranou hore na všetkých stranách"
+KEEPSAKE_THIS_SIDE_UP_LABEL,We tried.,Skúšali sme to.
+KEEPSAKE_THIS_SIDE_UP_HINT,"One box of the fish market has an arrow on every side. If none of theirs is lost, it is the one that nobody dares to put down.","Jedna škatuľa z rybieho trhu má šípku na každej strane. Ak sa žiadna nestratí, bude to tá, ktorú sa nikto neodváži položiť."
+KEEPSAKE_INVISIBLE_MENU,A menu in invisible ink,Jedálny lístok neviditeľným atramentom
+KEEPSAKE_INVISIBLE_MENU_LABEL,Mr Smith recommends page two.,Pán Smith odporúča stranu dva.
+KEEPSAKE_INVISIBLE_MENU_HINT,"Mr Smith says there is no menu. If his pouches travel the way he likes, there will be one.","Pán Smith vraví, že žiadny jedálny lístok nie je. Ak jeho vaky pôjdu tak, ako chce, bude."
+KEEPSAKE_DIVING_HELMET,A diving helmet,Potápačská prilba
+KEEPSAKE_DIVING_HELMET_LABEL,Occupied until recently.,Donedávna obývaná.
+KEEPSAKE_DIVING_HELMET_HINT,"Something in the kettle crates knocks back. When Kettle Wharf is on target, I will open it.","Niečo v debnách s kotlíkmi odpovedá na klopanie. Keď splníme zmluvu Kotlíkového nábrežia, otvorím to."
+KEEPSAKE_DIVING_HELMET_OWNER,The diver thanks you. The tenant has moved to the fountain.,Potápač ďakuje. Nájomník sa presťahoval do fontány.
 TROUBLE_QUILL_FIRST,A brown trolley with a ribbon comes last of all bags of {flight},Hnedý kufor so stužkou príde ako posledný z letu {flight}
 TROUBLE_QUILL_FIRST_ANSWER,Mr Quill always checks in last. His trolley flies like every other bag.,Pán Quill podáva vždy posledný. Jeho kufor letí ako každý iný.
 TROUBLE_QUILL_AGAIN,Mr Quill again: his brown trolley comes last of all bags of {flight},Zase pán Quill: jeho hnedý kufor príde ako posledný z letu {flight}

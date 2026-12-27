@@ -69,6 +69,8 @@ pub enum Hands {
     Stack,
     Carry,
     Shrink,
+    /// Nothing may stand, so it has to ride.
+    Round,
     /// The hall draws little for a while, or all day.
     Silence,
     Starve,

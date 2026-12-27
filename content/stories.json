@@ -57,6 +57,19 @@
           "bag": "trolley"
         }
       ]
+    },
+    "beach": {
+      "airport": "costa_mirage",
+      "when": {
+        "card": "ship_in_sight"
+      },
+      "effects": [
+        {
+          "do": "bring",
+          "flight": "FF",
+          "bag": "trolley"
+        }
+      ]
     }
   },
   "violin": {
@@ -139,6 +152,35 @@
         "choices": [
           {
             "id": "hang"
+          }
+        ]
+      }
+    },
+    "beach": {
+      "airport": "costa_mirage",
+      "when": {
+        "card": "lost_giraffe",
+        "flags": [
+          "class_saw_the_bags"
+        ]
+      },
+      "asks": {
+        "choices": [
+          {
+            "id": "ice",
+            "effects": [
+              {
+                "do": "money",
+                "amount": -40
+              },
+              {
+                "do": "stamps",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "id": "wave"
           }
         ]
       }
@@ -328,6 +370,61 @@
                 "count": 1
               }
             ]
+          }
+        ]
+      }
+    }
+  },
+  "quiet_costa": {
+    "shell": {
+      "airport": "costa_mirage",
+      "when": {
+        "quiet": true
+      },
+      "asks": {
+        "choices": [
+          {
+            "id": "sell",
+            "effects": [
+              {
+                "do": "money",
+                "amount": 200
+              }
+            ]
+          },
+          {
+            "id": "keep",
+            "effects": [
+              {
+                "do": "stamps",
+                "count": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "radio": {
+      "airport": "costa_mirage",
+      "when": {
+        "quiet": true,
+        "seen": [
+          "quiet_costa_shell"
+        ]
+      },
+      "asks": {
+        "choices": [
+          {
+            "id": "rent",
+            "effects": [
+              {
+                "do": "money",
+                "amount": 250
+              }
+            ]
+          },
+          {
+            "id": "stay"
           }
         ]
       }

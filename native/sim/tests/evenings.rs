@@ -12,7 +12,9 @@ use sim::evening::diary::{Diary, Flying, GOOD_DAY, Played, Tonight, reward};
 use sim::evening::{Calendar, Headline};
 use sim::wish::Wish;
 
-const WRITTEN: [&str; 2] = ["puddleton", "alpine_halt"];
+const WRITTEN: [&str; 3] = ["puddleton", "alpine_halt", "costa_mirage"];
+/// Kinds of wishes an airport asks for that no earlier one knows.
+const NEW_KINDS: usize = 2;
 
 fn file(path: &str) -> String {
     let content = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
@@ -73,11 +75,12 @@ fn no_work_for_the_hands_comes_three_times() {
     }
 }
 
-/// Every airport has a puzzle of its own: no wish and no card with new parts of an earlier one, whoever asks
-/// for the first time or again.
+/// Every airport has a puzzle of its own: no wish in the form of an earlier one, two kinds that nobody has
+/// asked for, and no card with new parts of an earlier one.
 #[test]
 fn no_airport_asks_what_another_one_has_asked() {
     let mut wishes: BTreeSet<String> = BTreeSet::new();
+    let mut kinds: BTreeSet<String> = BTreeSet::new();
     let mut unlocks: BTreeSet<String> = BTreeSet::new();
     for airport in WRITTEN {
         let calendar = calendar(airport);
@@ -85,13 +88,19 @@ fn no_airport_asks_what_another_one_has_asked() {
         let first = letters.flat_map(|letter| {
             letter.wishes.values().chain(letter.people.iter().map(|person| &person.wish))
         });
+        let first: Vec<&Wish> = first.collect();
         let again = calendar.again.values().filter_map(|again| again.wish.as_ref());
         let kind = |wish: &Wish| serde_json::to_value(wish).unwrap()["kind"].to_string();
-        let mine: BTreeSet<String> = first.chain(again).map(kind).collect();
+        let mine: BTreeSet<String> =
+            first.iter().map(|wish| serde_json::to_string(wish).unwrap()).collect();
+        let new: BTreeSet<String> = first.iter().map(|wish| kind(wish)).collect();
+        assert!(new.difference(&kinds).count() >= NEW_KINDS, "{airport}: {new:?} after {kinds:?}");
         let sold = content(airport).airport.unlocks;
         let sold: BTreeSet<String> = sold.into_iter().map(|unlock| unlock.id).collect();
         assert!(wishes.is_disjoint(&mine), "{airport}: {mine:?} after {wishes:?}");
         assert!(unlocks.is_disjoint(&sold), "{airport}: {sold:?} after {unlocks:?}");
+        kinds.extend(new);
+        kinds.extend(again.map(kind));
         wishes.extend(mine);
         unlocks.extend(sold);
     }

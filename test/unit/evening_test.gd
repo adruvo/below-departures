@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 ## Evenings by a calendar on the table of the player: the card, the letters with a wish and a face,
 ## two people for one slot, the count of the day and the verdict of the report.
 
-const CALENDARS: PackedStringArray = ["puddleton", "alpine_halt"]
+const CALENDARS: PackedStringArray = ["puddleton", "alpine_halt", "costa_mirage"]
 const EVENINGS: int = 9
 
 

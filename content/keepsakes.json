@@ -10,5 +10,11 @@
   "cow_bell": {"airport": "alpine_halt", "card": "cheese_or_rescue", "deed": {"do": "open", "bags": 10}},
   "slope_map": {"airport": "alpine_halt", "card": "red_tape", "deed": {"do": "clear_tape"}},
   "forty_mittens": {"airport": "alpine_halt", "card": "forty_dogs", "deed": {"do": "please", "contract": "husky_express"}},
-  "page_two": {"airport": "alpine_halt", "card": "skis_first", "deed": {"do": "lay", "area": [32, 1, 2, 2]}}
+  "page_two": {"airport": "alpine_halt", "card": "skis_first", "deed": {"do": "lay", "area": [32, 1, 2, 2]}},
+  "bottle_message": {"airport": "costa_mirage", "card": "ship_in_sight", "deed": {"do": "lay", "area": [54, 11, 2, 3]}},
+  "bucket_sand": {"airport": "costa_mirage", "card": "badly_folded", "deed": {"do": "lose_none", "contract": "pram_parade"}},
+  "sun_hat_horse": {"airport": "costa_mirage", "card": "towels_on_the_floor", "deed": {"do": "please", "contract": "beach_towels"}, "owner": "costa_mirage"},
+  "page_three": {"airport": "costa_mirage", "card": "lost_giraffe", "deed": {"do": "lay", "area": [24, 28, 2, 2]}},
+  "one_ring": {"airport": "costa_mirage", "card": "box_with_the_rings", "deed": {"do": "please", "contract": "big_wedding"}, "owner": "old_harbour"},
+  "late_guide": {"airport": "costa_mirage", "card": "everybody_at_sunset", "deed": {"do": "goal"}}
 }

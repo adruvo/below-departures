@@ -48,12 +48,10 @@
     {"id": "g6", "cell": [58, 0], "dir": "north"},
     {"id": "g7", "cell": [6, 0], "dir": "north"}
   ],
-  "parts": ["belt", "fast_belt", "crossing", "reader", "diverter", "splitter", "store", "lost_found"],
-  "arrives": {"full_ahead": 6, "keep_order": 4},
+  "parts": ["belt", "fast_belt", "express_belt", "crossing", "reader", "diverter", "splitter", "store", "sorter_track", "sorter_exit", "lost_found"],
+  "arrives": {"full_ahead": 2, "keep_order": 5, "hold_bar": 6},
   "unlocks": [
-    {"id": "tower", "parts": ["tower"]},
-    {"id": "express_belt", "parts": ["express_belt"]},
-    {"id": "sorter_track", "parts": ["sorter_track", "sorter_exit"]}
+    {"id": "tower", "parts": ["tower"]}
   ],
   "flights": [
     {"code": "SB", "number": "SB 10", "to": "Sandy Bottom", "color": "a7fb0f", "symbol": 22, "airline": "sunny_side", "source": "hall_1", "stand": "g1", "checkin": [6, 50], "open": 40, "close": 94, "bags": 120, "mix": {"trolley": 5, "duffel": 4}},
@@ -93,6 +91,7 @@
     {"id": "moonlight_prams", "airline": "costa_breeze", "flights": ["PN"], "day": 7, "target": 90, "reward": 120, "stamps": 1},
     {"id": "carnival", "airline": "costa_breeze", "flights": ["CV", "CW"], "day": 1, "target": 95, "reward": 900, "stamps": 1, "needs": "new_gate"}
   ],
+  "evenings": true,
   "signed": ["first_charter"],
   "built": [],
   "troubles": {"from_day": 4, "every": 2, "kinds": ["team", "strike", "motor", "fog"]},
@@ -101,10 +100,10 @@
     "phone_test": {"when": {"day": 1}, "asks": {"rings": {"at": 90, "seconds": 15}, "about": "gate", "choices": [{"id": "yes", "effects": [{"do": "sooner", "seconds": 120}, {"do": "crowd", "bags": 15}, {"do": "money", "amount": 20}]}, {"id": "no"}]}},
     "captain": {"when": {"day": 2}, "asks": {"rings": {"at": 110, "seconds": 15}, "about": "gate", "choices": [{"id": "wait", "effects": [{"do": "later", "seconds": 20}]}, {"id": "leave", "effects": [{"do": "fewer", "bags": 12}]}]}},
     "best_man": {"when": {"day": 5}, "asks": {"rings": {"at": 130, "seconds": 15}, "about": "belt", "choices": [{"id": "search", "effects": [{"do": "sit", "seconds": 45}, {"do": "money", "amount": 120}]}, {"id": "new", "effects": [{"do": "money", "amount": -400}, {"do": "stamps", "count": 1}]}]}},
-    "early_ship": {"when": {"day": 7}, "asks": {"rings": {"at": 100, "seconds": 15}, "about": "gate", "choices": [{"id": "now", "effects": [{"do": "sooner", "seconds": 240}, {"do": "crowd", "bags": 30}, {"do": "money", "amount": 60}]}, {"id": "later", "effects": [{"do": "close_desks", "seconds": 60}, {"do": "money", "amount": 80}]}]}},
-    "ice_cart": {"when": {"day": 8}, "asks": {"rings": {"at": 90, "seconds": 15}, "about": "gate", "choices": [{"id": "yes", "effects": [{"do": "crowd", "bags": 40}, {"do": "money", "amount": 60}]}, {"id": "no"}]}},
+    "early_ship": {"when": {"day": 6}, "asks": {"rings": {"at": 100, "seconds": 15}, "about": "gate", "choices": [{"id": "now", "effects": [{"do": "sooner", "seconds": 240}, {"do": "crowd", "bags": 30}, {"do": "money", "amount": 60}]}, {"id": "later", "effects": [{"do": "close_desks", "seconds": 60}, {"do": "money", "amount": 80}]}]}},
+    "ice_cart": {"when": {"day": 3}, "asks": {"rings": {"at": 90, "seconds": 15}, "about": "gate", "choices": [{"id": "yes", "effects": [{"do": "crowd", "bags": 40}, {"do": "money", "amount": 60}]}, {"id": "no"}]}},
     "mrs_pell_joins": {"when": {"day": 5}, "asks": {"choices": [{"id": "welcome"}]}}
   },
-  "goal": 15,
+  "goal": 11,
   "medals": {"on_time": [940, 980, 999], "compact": [320, 560, 800], "energy": [195, 155, 115]}
 }
