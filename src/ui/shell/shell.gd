@@ -279,7 +279,7 @@ func _arrange() -> void:
 	_arrange_sides()
 
 
-## The case and its chips in the middle, or to the right of the note. Without room it lies over them.
+## The case and its chips in the middle, or right of the note. Without room it lies over them.
 func _arrange_bottom() -> void:
 	case.reset_size()
 	chips.reset_size()

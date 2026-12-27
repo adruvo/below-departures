@@ -455,6 +455,7 @@ day. Everywhere: the crew has a coffee together after two minutes without a jam.
 - Twelve finds that nobody came for, each with one joke that is read at the size of a thumb: the sandwich with a tag,
   one left shoe, the cup for the second place, the flamingo that is tired. They stand on the floor at 0, look to the
   viewer and are at most half a field wide, one third deep. Pictures for the pages: `assets/textures/finds`.
+- Twelve more came from the sea, for Costa Mirage and Old Harbour (`finds_sea.py`, built by the same script).
 - The shelf has twelve places, four by three (`PLACES`): x -0.78, -0.26, 0.26 and 0.78, z 0.02, height 1.24 for the
   open row on top, then 0.72 and 0.2. The tall finds belong on top.
 - What the stories need: the trolley case of Quill, the violin case, crate eleven with its goose, a ribbon that is tied
@@ -469,6 +470,7 @@ day. Everywhere: the crew has a coffee together after two minutes without a jam.
   with a face. One light, one eye a little above and aside, the head always at the same height, cut below the chest.
 - Three things tell them apart at 96 pixels: the outline of the hat, the colour of the coat and one thing in
   the hand. The face adds one mood, not more.
+- The people of Costa Mirage and Old Harbour stand in `signers_sea.py`, built by the same script.
 - The models are not in the game. After a change: `signers.py` in Blender, then `tools\build_keepsakes.cmd`.
 
 ### What is in the way
