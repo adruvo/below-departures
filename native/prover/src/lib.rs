@@ -17,6 +17,7 @@ pub mod boards;
 pub mod bot;
 pub mod calendar;
 pub mod canvas;
+pub mod clumsy;
 pub mod comb;
 pub mod copy;
 pub mod drafts;

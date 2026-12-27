@@ -44,11 +44,24 @@ pub fn play_from(world: World, choice: usize, mind: Mind, most: usize) -> Career
 
 /// The same, and every night `touch` has the last word before the airport opens.
 pub fn play_with(
-    mut world: World,
+    world: World,
     choice: usize,
     mind: Mind,
     most: usize,
     touch: impl Fn(&mut World),
+) -> Career {
+    play_as(world, choice, most, |world| {
+        bot::settle_in(world, mind);
+        touch(world);
+    })
+}
+
+/// The same with somebody else at the board: `settle_in` is a whole night, after the letters.
+pub fn play_as(
+    mut world: World,
+    choice: usize,
+    most: usize,
+    mut settle_in: impl FnMut(&mut World),
 ) -> Career {
     let mut days = Vec::new();
     let mut fulfilled = BTreeSet::new();
@@ -61,8 +74,7 @@ pub fn play_with(
         let coming = sign_all(&mut world, choice);
         let diary = world.books.diary.clone().unwrap_or_default();
         let card = diary.tonight.map(|played| played.card).filter(|card| !card.is_empty());
-        bot::settle_in(&mut world, mind);
-        touch(&mut world);
+        settle_in(&mut world);
         bot::run_day(&mut world);
         let Some(report) = world.report().cloned() else { break };
         let met = report.contracts.iter().filter(|contract| contract.met);

@@ -21,11 +21,12 @@
   bags that need care, `gates.rs` who leaves from where, `career.rs` the nights between the days, `works.rs` what buildings change, `endless.rs` and `scenarios.rs`
   schedules and their judge, `wishes.rs` a machine that fulfils and one that breaks every wish, `invariants.rs` holds the properties (proptest): no bag is lost or doubled, the same commands give the same day, a save goes
   on exactly like the original, undo restores the layout.
-- `native/sim/tests/evenings.rs`: the calendars. 500 deals keep the rules, 14 kinds of mistakes are refused, and any way
-  a career can go keeps the diary in order (proptest): nothing new after a bad day unless somebody asks, nobody asks three times.
+- `native/sim/tests/evenings.rs`: the calendars. 500 deals keep the rules, 17 kinds of mistakes are refused, and any way
+  a career can go keeps the diary in order (proptest): nothing new after a bad day unless somebody asks or the last evening was quiet already, nobody asks three times.
+  No airport asks for what an earlier one has asked.
 - `native/prover/tests/wishes`: every wish of `cases.json` in two ways. `machines/` keeps at least two different machines for each,
   found by the bot and played again in a second. `plain_machines_miss_the_wishes` builds all plans of the bot with six seeds, and at
-  least 66 percent (two of the three kinds of belts, for the wish to walk) of those on target have to miss the wish. `every_wish_can_be_fulfilled_beside_whoever_was_dealt` takes the wishes of
+  least 66 percent (two of the three kinds of belts, for the wish to walk; 33 for the wish to be together at Puddleton, which has to be fair) of those on target have to miss the wish. `every_wish_can_be_fulfilled_beside_whoever_was_dealt` takes the wishes of
   the calendars: beside every company of airlines that a deal of 300 seeds can bring together, one kept machine keeps the
   wish and is on target. For the other airports a wish is proven beside some or all of the airlines of the day, see `Company`.
   When an hour or a rule changes: `cargo run --release -p prover --example wishes -- keep [EVENING]` looks for the machines
@@ -36,7 +37,10 @@
   still win.
 - `native/prover/tests/campaign/calendars.rs`: a bot with the money and stamps of a player wins both calendars, with
   either person at the crossroads, and the day of the finale has 95 to 105 percent of the bags. The example `calendars` prints every
-  day of such careers; with the name of a machine it may build only that one, and `stay` looks for contracts that fit on the last day.
+  day of such careers; with the name of a machine it may build only that one, `clumsy` lets an average player play, and `stay` looks for contracts that fit on the last day.
+- `prover::clumsy` is that average player: one plan an evening and only half of the first tries as good as it gets, one or two contracts missed in the
+  others, repaired a day later, no land before it is needed. The rate of mistakes was set after the diary of a stranger. `an_average_player_reaches_the_goal_in_time` in `calendars.rs` holds
+  what decisions.md asks for: eight to nine evenings on average.
 - `native/prover/tests/snapshot.rs`: threads that share a big picture leave no bag out.
 - `native/prover/tests/parts`: every newer part on nights of the recorded careers (`src/evening.rs`), three times the best
   answer and three times a mistake. Whoever records the careers again looks for new places with `examples/small_answers.rs`.

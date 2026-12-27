@@ -236,7 +236,7 @@ fn prepare_for(world: &mut World, offer: Option<String>, mind: Mind) -> Vec<Stri
     build_best(world, mind)
 }
 
-fn spend_stamps(world: &mut World) {
+pub(crate) fn spend_stamps(world: &mut World) {
     while world.books.stamps > 0 {
         let choices = world.books.choices(&world.content, world.seed);
         let rank = |group: &usize| {
@@ -252,13 +252,18 @@ fn spend_stamps(world: &mut World) {
 
 /// Buys land and moves flights so that every gate of tomorrow can be reached.
 pub fn prepare_ground(world: &mut World) {
-    reach_halls(world);
-    reach_stands(world);
+    reach_ground(world);
     // Piers are bought when a flight leaves from there.
     let is_whole = world.content.airport.piers.is_empty();
     if is_whole && world.books.parts.contains(&PartKind::SorterTrack) {
         buy_all_land(world);
     }
+}
+
+/// The land without which nobody could fly, and no more.
+pub fn reach_ground(world: &mut World) {
+    reach_halls(world);
+    reach_stands(world);
 }
 
 /// A sorter loop needs room.
@@ -312,15 +317,15 @@ fn reach_stands(world: &mut World) {
     // Whoever stands at the gate of somebody else goes out of the way first, so it takes some rounds.
     for flight in flights.repeat(4) {
         let home = content.airport.flights[usize::from(flight)].stand;
-        if world.flights.get(flight).stand == home {
-            continue;
-        }
         let opening = &content.airport.stands[usize::from(home)];
         let below = opening.cell.step(opening.dir.back());
         let parcel = content.airport.parcels.iter().position(|parcel| parcel.area.contains(below));
         if let Some(parcel) = parcel.filter(|_| !world.layout.is_usable(below)) {
             // Too dear today: the flight stays where it is.
             let _ = world.apply(Command::BuyParcel { parcel });
+        }
+        if world.flights.get(flight).stand == home {
+            continue;
         }
         make_way(world, flight, home);
         // Somebody who cannot go anywhere else stays, and so does this one.

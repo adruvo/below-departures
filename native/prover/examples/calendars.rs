@@ -1,5 +1,6 @@
 //! Plays the calendars of `content/evenings` and prints every day:
-//! `cargo run --release -p prover --example calendars -- [AIRPORT] [SEEDS] [IDEA]`. With `stay AIRPORT` it looks
+//! `cargo run --release -p prover --example calendars -- [AIRPORT] [SEEDS] [IDEA]`. The idea `clumsy`
+//! is no machine but an average player, see `prover::clumsy`; `lost` lets nobody sign for a week first. With `stay AIRPORT` it looks
 //! for contracts that may still fly on the last day: every choice with the right number of bags, and how
 //! many of them a bot with enough money keeps on target.
 
@@ -8,6 +9,7 @@ use std::sync::{Arc, Mutex};
 
 use prover::bot::{self, Mind};
 use prover::calendar::{self, Career};
+use prover::clumsy;
 use prover::machine::Idea;
 use sim::content::Content;
 use sim::evening::Calendar;
@@ -26,6 +28,7 @@ fn main() {
     }
     let only = words.first().map_or("", String::as_str);
     let seeds: u64 = words.get(1).and_then(|word| word.parse().ok()).unwrap_or(5);
+    let player = words.get(2).map_or("", String::as_str);
     let known =
         words.get(2).and_then(|name| Idea::ALL.into_iter().find(|(known, _)| known == name));
     let mind = known.map_or(Mind::Open, |(_, idea)| Mind::Only(idea));
@@ -41,7 +44,15 @@ fn main() {
                 {
                     let content = Arc::new(Content::read(id, read).expect("content is valid"));
                     let calendar = content.calendar.clone().expect("it has a calendar");
-                    let career = calendar::play(content, seed, choice, mind, MOST);
+                    let career = match player {
+                        "clumsy" => clumsy::play(content, seed, choice, MOST),
+                        "lost" => {
+                            let mut world = World::career(content, seed);
+                            (0..MOST / 2).for_each(|_| bot::run_day(&mut world));
+                            calendar::play_from(world, choice, mind, MOST * 2)
+                        }
+                        _ => calendar::play(content, seed, choice, mind, MOST),
+                    };
                     println!("{}", tell(id, seed, choice, &calendar, &career));
                 }
             });
@@ -103,7 +114,7 @@ fn tell(id: &str, seed: u64, choice: usize, calendar: &Calendar, career: &Career
         career.is_won,
         career.days.len(),
         career.fulfilled.len(),
-        calendar.goal(),
+        calendar.goal,
     );
     for day in &career.days {
         let card = day.card.as_deref().unwrap_or("(quiet)");

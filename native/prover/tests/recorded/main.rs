@@ -109,9 +109,10 @@ fn judge_again() {
 #[test]
 #[ignore = "writes runs and hashes.txt"]
 fn play_again() {
+    // Names or beginnings of names with a comma between them, all runs without any.
     let only = std::env::var("RUNS").unwrap_or_default();
     let days = for_each(|name| {
-        if !name.starts_with(&only) {
+        if !only.split(',').any(|only| name.starts_with(only)) {
             return kept(name).days(name);
         }
         let played = PLAYED.iter().find(|played| played.name == name).expect("it is in the list");

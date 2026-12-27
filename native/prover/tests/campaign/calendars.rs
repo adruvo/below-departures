@@ -6,7 +6,9 @@ use std::thread;
 
 use prover::bot::{self, Mind};
 use prover::calendar::{self, Career};
+use prover::clumsy;
 use sim::evening::Calendar;
+use sim::evening::diary::GOOD_DAY;
 use sim::world::World;
 
 use crate::content;
@@ -91,4 +93,42 @@ fn nobody_gets_stuck_after_a_bad_week() {
         ways.into_iter().filter_map(|way| way.join().expect("the bot plays on").err()).collect()
     });
     assert!(stuck.is_empty(), "{stuck:?}");
+}
+
+/// Careers of an average player at each airport.
+const PLAYERS: u64 = 6;
+/// Evenings such a player needs on average, times ten, and the most for one of them.
+const EVENINGS: std::ops::RangeInclusive<usize> = 70..=95;
+const LONGEST: usize = 10;
+
+/// An airport ends while there is still something new: whoever plays with mistakes gets there in eight to
+/// nine evenings.
+#[test]
+fn an_average_player_reaches_the_goal_in_time() {
+    for airport in ["puddleton", "alpine_halt"] {
+        let there = content(airport);
+        let careers: Vec<Career> = thread::scope(|scope| {
+            let play = |seed| {
+                let there = Arc::clone(&there);
+                scope.spawn(move || clumsy::play(there, seed, (seed % 2) as usize, MOST))
+            };
+            let careers: Vec<_> = (1..=PLAYERS).map(play).collect();
+            careers.into_iter().map(|career| career.join().expect("they play on")).collect()
+        });
+        let evenings: Vec<usize> = careers.iter().map(|career| career.days.len()).collect();
+        println!("{airport}: {evenings:?} evenings");
+        assert!(careers.iter().all(|career| career.is_won), "{airport}: {evenings:?}");
+        let average = evenings.iter().sum::<usize>() * 10 / evenings.len();
+        assert!(EVENINGS.contains(&average), "{airport}: {evenings:?}");
+        assert!(evenings.iter().all(|evenings| *evenings <= LONGEST), "{airport}: {evenings:?}");
+        // A bad day hurts: nobody pays in full for it.
+        for day in careers.iter().flat_map(|career| &career.days) {
+            let report = &day.report;
+            let is_bad = report.delivered * 100 < report.planned * GOOD_DAY;
+            for line in report.contracts.iter().filter(|_| is_bad) {
+                let full = there.contract(&line.contract).map_or(0, |contract| contract.reward);
+                assert!(line.reward <= full / 2, "{airport}: {line:?} on a bad day");
+            }
+        }
+    }
 }
