@@ -100,6 +100,7 @@ const PLAYERS: u64 = 6;
 /// Evenings such a player needs on average, times ten, and the most for one of them.
 const EVENINGS: std::ops::RangeInclusive<usize> = 70..=95;
 const LONGEST: usize = 10;
+const DOGS: &str = "husky_express";
 
 /// An airport ends while there is still something new: whoever plays with mistakes gets there in eight to
 /// nine evenings.
@@ -121,6 +122,20 @@ fn an_average_player_reaches_the_goal_in_time() {
         let average = evenings.iter().sum::<usize>() * 10 / evenings.len();
         assert!(EVENINGS.contains(&average), "{airport}: {evenings:?}");
         assert!(evenings.iter().all(|evenings| *evenings <= LONGEST), "{airport}: {evenings:?}");
+        // Forty dogs are asked for once more at most, by more than half of them.
+        if airport == "alpine_halt" {
+            let pleased = |career: &&Career| {
+                let mut asked = career.days.iter().skip_while(|day| {
+                    day.report.contracts.iter().all(|line| line.contract != DOGS)
+                });
+                asked.by_ref().take(2).any(|day| {
+                    day.report.contracts.iter().any(|line| line.contract == DOGS && line.met)
+                })
+            };
+            let happy = careers.iter().filter(pleased).count();
+            println!("{happy} of {PLAYERS} please the dogs at the first or second try");
+            assert!(happy * 2 > careers.len());
+        }
         // A bad day hurts: nobody pays in full for it.
         for day in careers.iter().flat_map(|career| &career.days) {
             let report = &day.report;

@@ -97,6 +97,14 @@ impl Evening {
         Some(Self { world, contract: contract.to_owned(), flights, wish })
     }
 
+    /// Tonight, with the money and the parts there are. `None` when `contract` wishes for nothing.
+    pub fn tonight(world: &World, contract: &str) -> Option<Self> {
+        let known = world.content.contract(contract)?;
+        let wish = known.wish.clone()?;
+        let flights = known.flights.iter().filter_map(|id| world.content.flight_id(id)).collect();
+        Some(Self { world: world.clone(), contract: contract.to_owned(), flights, wish })
+    }
+
     /// The day on `place`, `None` when nobody can build that.
     pub fn play(&self, place: Vec<PartSpec>) -> Option<Trial> {
         self.play_in(self.world.clone(), place)

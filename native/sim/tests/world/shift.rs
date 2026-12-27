@@ -58,7 +58,7 @@ fn a_runner_brings_ten_bags_of_one_flight_to_its_gate() {
     table.run(seconds(5));
     let content = Arc::clone(&table.world.content);
     let mut loaded = World::from_json(content, &table.world.to_json()).unwrap();
-    table.run(seconds(9));
+    table.run(seconds(4));
     let loaded_by_now = |world: &World| world.flights.get(pointed.helps.unwrap()).loaded;
     assert_eq!(loaded_by_now(&table.world), 0);
     table.run(seconds(1) + 1);
@@ -101,7 +101,7 @@ fn nothing_passes_where_a_goose_sits() {
     let arrived = |table: &Table| table.delivered("PH") + table.lost().len();
     table.run(1);
     let before = arrived(&table);
-    table.run(seconds(19));
+    table.run(seconds(29));
     assert_eq!(arrived(&table), before);
     table.run(seconds(10));
     assert!(arrived(&table) > before, "it gets up again");
@@ -132,7 +132,7 @@ fn the_player_says_who_stands_there_tomorrow() {
     table.world.apply(shift(&["ines_vidal", "mrs_pell"])).unwrap();
     table.open();
     assert_eq!(table.world.check(&shift(&[])), Err(CommandError::NotNow));
-    table.run(seconds(20));
+    table.run(seconds(5));
     assert_eq!(
         table.world.check(&call("bo_larkin", at(8, 3))),
         Err(CommandError::NotNow).or(Err(CommandError::NothingThere))
@@ -141,7 +141,7 @@ fn the_player_says_who_stands_there_tomorrow() {
     let door = table.world.pointed("ines_vidal", Cell::new(9, 2)).unwrap();
     let close = table.world.flights.get(door.helps.unwrap()).close;
     table.world.apply(call("ines_vidal", door.on)).unwrap();
-    assert_eq!(table.world.flights.get(door.helps.unwrap()).close, close + seconds(20));
+    assert_eq!(table.world.flights.get(door.helps.unwrap()).close, close + seconds(10));
     let hall = table.world.pointed("mrs_pell", Cell::new(1, 6)).unwrap();
     table.world.apply(call("mrs_pell", hall.on)).unwrap();
     table.run_day();

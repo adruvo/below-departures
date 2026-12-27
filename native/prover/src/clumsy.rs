@@ -13,6 +13,7 @@ use sim::world::World;
 use crate::bot::{self, Mind};
 use crate::calendar::{self, Career};
 use crate::drafts;
+use crate::wished::Evening;
 
 /// The number of these players among the streams of chance.
 const STREAM: u64 = 77;
@@ -47,9 +48,16 @@ impl Clumsy {
         bot::spend_stamps(world);
         // Land that nobody needs tomorrow waits until there is money for it.
         bot::reach_ground(world);
-        let Some(place) = plan_with(world, slips, sore_point(world).as_deref()) else { return };
-        let built = world.apply(bot::rebuild(world, place));
-        debug_assert_eq!(built, Ok(()));
+        let sore = sore_point(world);
+        // What the letter warns of is heard on a good evening. After a bad one the report has said what to mend.
+        let heard = sore.clone().or_else(|| warned_of(world).filter(|_| slips == 0));
+        let place = heard
+            .and_then(|contract| with_wish(world, &contract))
+            .or_else(|| plan_with(world, slips, sore.as_deref()));
+        if let Some(place) = place {
+            let built = world.apply(bot::rebuild(world, place));
+            debug_assert_eq!(built, Ok(()));
+        }
     }
 
     /// So many contracts are missed tomorrow that a better plan would keep.
@@ -70,6 +78,19 @@ impl Clumsy {
 fn sore_point(world: &World) -> Option<String> {
     let missed = world.report()?.contracts.iter().filter(|contract| !contract.met);
     missed.min_by_key(|contract| contract.percent).map(|contract| contract.contract.clone())
+}
+
+/// The contract whose animals have too few warm places, as the board says it at night.
+fn warned_of(world: &World) -> Option<String> {
+    world.outlook_now().beds?;
+    let mut signed = world.books.signed.iter().map(|signed| signed.contract.clone());
+    signed.find(|contract| world.outlook_of(contract).beds.is_some())
+}
+
+/// A machine that does what this contract wishes for, if it wishes for anything.
+fn with_wish(world: &World, contract: &str) -> Option<Vec<PartSpec>> {
+    let found = Evening::tonight(world, contract)?.machines(1);
+    found.into_iter().next().map(|found| found.place)
 }
 
 /// A plan and the day it makes.

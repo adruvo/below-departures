@@ -13,7 +13,7 @@ use crate::bot;
 /// Seconds between two moments at which somebody could be called.
 const STEP: u32 = 20;
 /// The places that hold up most are worth a try.
-const PLACES: usize = 3;
+const PLACES: usize = 5;
 
 /// How a day went after one way to decide.
 #[derive(Clone, Debug, PartialEq, Eq)]

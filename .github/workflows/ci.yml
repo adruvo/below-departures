@@ -81,6 +81,9 @@ jobs:
           - of: old machines
             suite: campaign
             tests: "ideas::no_ ideas::a_machine"
+          - of: the day
+            suite: hands
+            tests: ""
     runs-on: ubuntu-latest
     timeout-minutes: 45
     defaults:

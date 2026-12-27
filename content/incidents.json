@@ -1,22 +1,22 @@
 {
   "bo_larkin": {
-    "asks": {"all_day": true, "about": "belt", "choices": [{"id": "go", "effects": [{"do": "carry", "bags": 10, "seconds": 15}]}]}
+    "asks": {"all_day": true, "about": "belt", "choices": [{"id": "go", "effects": [{"do": "carry", "bags": 10, "seconds": 10}]}]}
   },
   "flamingo": {"effects": [{"do": "stop_belt", "seconds": 60}]},
   "fog": {"effects": [{"do": "later", "seconds": 24}]},
   "gate_change": {"effects": [{"do": "other_gate"}]},
   "gustav_rehn": {
-    "asks": {"all_day": true, "about": "belt", "choices": [{"id": "go", "effects": [{"do": "rush", "seconds": 40}]}]}
+    "asks": {"all_day": true, "about": "belt", "choices": [{"id": "go", "effects": [{"do": "rush", "seconds": 60}]}]}
   },
   "harold": {
-    "asks": {"all_day": true, "about": "belt", "choices": [{"id": "go", "effects": [{"do": "sit", "seconds": 20}]}]}
+    "asks": {"all_day": true, "about": "belt", "choices": [{"id": "go", "effects": [{"do": "sit", "seconds": 30}]}]}
   },
   "ines_vidal": {
-    "asks": {"all_day": true, "about": "gate", "choices": [{"id": "go", "effects": [{"do": "later", "seconds": 20}]}]}
+    "asks": {"all_day": true, "about": "gate", "choices": [{"id": "go", "effects": [{"do": "later", "seconds": 10}]}]}
   },
   "motor": {"effects": [{"do": "stop_belt", "seconds": 40}]},
   "mrs_pell": {
-    "asks": {"all_day": true, "about": "hall", "choices": [{"id": "go", "effects": [{"do": "close_desks", "seconds": 25}]}]}
+    "asks": {"all_day": true, "about": "hall", "choices": [{"id": "go", "effects": [{"do": "close_desks", "seconds": 35}]}]}
   },
   "strike": {"effects": [{"do": "close_desks", "seconds": 30}]},
   "team": {"effects": [{"do": "crowd", "bags": 15, "share": 4}]}

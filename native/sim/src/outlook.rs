@@ -61,17 +61,25 @@ impl World {
         if tomorrow.apply(order).is_err() {
             return Outlook::default();
         }
-        let Some(flights) = self.content.contract(&contract).map(|found| &found.flights) else {
-            return Outlook::default();
-        };
-        let ids: Vec<u8> = flights.iter().filter_map(|code| self.content.flight_id(code)).collect();
-        Outlook { rushes: tomorrow.rushes(&ids), beds: tomorrow.beds(&ids) }
+        tomorrow.outlook_of(&contract)
+    }
+
+    /// The same for a contract that is signed.
+    pub fn outlook_of(&self, contract: &str) -> Outlook {
+        let ids = self.flights_of(contract);
+        Outlook { rushes: self.rushes(&ids), beds: self.beds(&ids) }
     }
 
     /// The same for everybody who has signed for tomorrow.
     pub fn outlook_now(&self) -> Outlook {
         let ids: Vec<u8> = self.flights.active().map(|(id, _)| id).collect();
         Outlook { rushes: self.rushes(&ids), beds: self.beds(&ids) }
+    }
+
+    fn flights_of(&self, contract: &str) -> Vec<u8> {
+        let flights = self.content.contract(contract).map(|found| &found.flights);
+        let ids = flights.into_iter().flatten().filter_map(|code| self.content.flight_id(code));
+        ids.collect()
     }
 
     /// The halls these flights use, while there are fewer scanners than all halls need together.

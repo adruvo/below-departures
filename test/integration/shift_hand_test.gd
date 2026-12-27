@@ -60,7 +60,7 @@ func test_the_empty_hand_sends_somebody_on_shift() -> void:
 	assert_bool(_game.shift.is_pointing()).is_true()
 	_game.tool.point_at(gate)
 	await _runner.simulate_frames(2)
-	assert_str(_game.port.hand.sight).contains("20 s")
+	assert_str(_game.port.hand.sight).contains("10 s")
 	_game.tool.press()
 	await _runner.simulate_frames(3)
 	assert_bool(_game.shift.is_pointing()).is_false()
