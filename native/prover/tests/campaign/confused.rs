@@ -191,7 +191,9 @@ impl Hand<'_> {
                 let before: Vec<Cell> = feeders
                     .map(|(part, port)| {
                         let feeder = &self.world.layout.part(part).spec;
-                        if feeder.kind.is_belt() { port.cell } else { feeder.cell }
+                        // The hole is behind the far end of a store.
+                        let is_long = feeder.kind.is_belt() || feeder.kind.is_store();
+                        if is_long { port.cell } else { feeder.cell }
                     })
                     .collect();
                 self.change(vec![belt.cell], Vec::new())?;
