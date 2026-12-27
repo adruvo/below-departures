@@ -1252,8 +1252,6 @@ EVENING_MISS_OKOROS_CLASS,Miss Okoro's class,Trieda slečny Okoro
 EVENING_MISS_OKOROS_CLASS_TEXT,Ninety bags fly to camp. Their owners stand upstairs at the window in the floor and would like to wave.,Deväťdesiat kufrov letí do tábora. Ich majitelia stoja hore pri okne v podlahe a chceli by im zamávať.
 EVENING_THREE_HOURS_EARLY,They are three hours early,Prišli o tri hodiny skôr
 EVENING_THREE_HOURS_EARLY_TEXT,These passengers do not trust the bus. Their bags come down before their gate opens and need a place to wait.,"Títo cestujúci neveria autobusu. Ich kufre prídu skôr, ako sa otvorí východ, a potrebujú kde čakať."
-EVENING_THROUGH_THE_GLASS,Through the glass,Cez sklo
-EVENING_THROUGH_THE_GLASS_TEXT,The orchestra stands on the glass floor and counts. Every case has to go by below.,Orchester stojí na sklenenej podlahe a počíta. Popod ňu musí prejsť každý kufrík.
 EVENING_THE_LAST_ARIA,The last aria,Posledná ária
 EVENING_THE_LAST_ARIA_TEXT,The opera goes on tour with everything it owns. They sing while you load it.,"Opera ide na turné so všetkým, čo má. Kým nakladáš, spievajú."
 EVENING_ONE_SLOT_TWO_PEOPLE,"One slot, two people","Jedno miesto, dvaja ľudia"
@@ -1492,15 +1490,15 @@ LETTER_AGAIN_SURF_CAMP_OTHER,They want to see their bags ride.,"Chcú vidieť, a
 LETTER_AGAIN_SANGRIA_SHUTTLE,"There are bottles in it, wrapped in bathing suits. One push at most.",Sú v tom fľaše zabalené do plaviek. Najviac jedno strčenie.
 LETTER_AGAIN_SANGRIA_SHUTTLE_OTHER,"Red on one belt, white on the other.","Červené na jednom páse, biele na druhom."
 LETTER_AGAIN_SANDBANK_SHUTTLE,"They have been stuck before. Two ways, please.","Už raz uviazli. Dve cesty, prosím."
-LETTER_AGAIN_SANDBANK_SHUTTLE_OTHER,They like to see that something moves.,"Radi vidia, že sa niečo hýbe."
-LETTER_AGAIN_STATE_VISIT,The state would like to see its pouches. Officially.,Štát by rád videl svoje vaky. Oficiálne.
-LETTER_AGAIN_STATE_VISIT_OTHER,A vase has been given as a present. One push at most.,Darovali si vázu. Najviac jedno strčenie.
+LETTER_AGAIN_SANDBANK_SHUTTLE_OTHER,They were stuck together once. Since then they go together.,Raz spolu uviazli. Odvtedy chodia spolu.
+LETTER_AGAIN_STATE_VISIT,A vase has been given as a present. One push at most.,Darovali si vázu. Najviac jedno strčenie.
+LETTER_AGAIN_STATE_VISIT_OTHER,Two countries sit in one plane. Neither wants to be there first.,V jednom lietadle sedia dve krajiny. Ani jedna nechce prísť prvá.
 LETTER_AGAIN_EARLY_BIRDS,They have three hours. They would like to look at something.,Majú tri hodiny. Radi by sa na niečo pozerali.
 LETTER_AGAIN_EARLY_BIRDS_OTHER,"They have packed their breakfast, eggs and all. One push at most.",Zbalili si raňajky aj s vajíčkami. Najviac jedno strčenie.
 LETTER_AGAIN_EVENING_MAIL,"Two planes, two post offices, two opinions. Keep the boxes apart.","Dve lietadlá, dve pošty, dva názory. Krabice nech idú od seba."
 LETTER_AGAIN_EVENING_MAIL_OTHER,A parcel says fragile on all six sides. One push at most.,Na jednom balíku je krehké na všetkých šiestich stranách. Najviac jedno strčenie.
-LETTER_AGAIN_EMBASSY_ROW,A man in a grey coat stands at the glass and counts.,Pri skle stojí muž v sivom kabáte a počíta.
-LETTER_AGAIN_EMBASSY_ROW_OTHER,Something in it is asleep. One push at most.,Niečo v tom spí. Najviac jedno strčenie.
+LETTER_AGAIN_EMBASSY_ROW,His pouches do not know each other. They would like to arrive in the same minute.,Jeho vaky sa nepoznajú. Radi by prišli v tej istej minúte.
+LETTER_AGAIN_EMBASSY_ROW_OTHER,The ministry has seen the bill for the power. It has questions.,Ministerstvo videlo účet za prúd. Má otázky.
 LETTER_AGAIN_BRASS_BAND,The tuba has a dent. One push is an accident. Two are an opinion.,Tuba má priehlbinu. Jedno strčenie je nehoda. Dve sú názor.
 LETTER_AGAIN_BRASS_BAND_OTHER,"The tuba gets sick on fast belts. The player says so, not the tuba.","Tube je na rýchlych pásoch zle. Vraví to hráč, nie tuba."
 LETTER_AGAIN_BEACH_TOWELS,They have reserved a place at the window. With towels.,Obsadili si miesto pri okne. Uterákmi.
@@ -1524,15 +1522,15 @@ LETTER_AGAIN_GRAND_SLALOM,"Half of the team takes the other belt. If one half ge
 LETTER_AGAIN_GRAND_SLALOM_OTHER,The podium is stored in the hall. Nobody builds on it.,V hale je uskladnený stupeň víťazov. Nestavia sa naň.
 LETTER_AGAIN_DOUBLE_DECKER,Upstairs does not travel with downstairs. Their bags do not either.,Horná paluba necestuje s dolnou. Ani ich kufre.
 LETTER_AGAIN_DOUBLE_DECKER_OTHER,The upper deck would like a view for the bags too.,Horná paluba by dopriala výhľad aj kufrom.
-LETTER_AGAIN_DRY_DOCK,Ship parts have waited for years. They do not hurry now.,Diely lode čakali roky. Teraz sa neponáhľajú.
-LETTER_AGAIN_DRY_DOCK_OTHER,The master wants to see each crate once more.,Majster chce každú debnu ešte raz vidieť.
+LETTER_AGAIN_DRY_DOCK,The master wants to see each crate once more.,Majster chce každú debnu ešte raz vidieť.
+LETTER_AGAIN_DRY_DOCK_OTHER,A figurehead is in it. She has been pushed by the sea for years. Once more is enough.,Je v tom drevená panna z provy. More do nej strkalo roky. Raz ešte stačí.
 LETTER_AGAIN_HOLIDAY_RUSH,They want to wave to their suitcases.,Chcú svojim kufrom zamávať.
 LETTER_AGAIN_HOLIDAY_RUSH_OTHER,This year somebody has packed a sandcastle.,Tento rok niekto zbalil hrad z piesku.
 LETTER_AGAIN_HUSKY_EXPRESS,"The dogs have slept. They board last now, to be out first.","Psy sú vyspaté. Teraz nastupujú posledné, aby boli prvé vonku."
 LETTER_AGAIN_HUSKY_EXPRESS_OTHER,One of them has six puppies in its crate now. One push at most.,Jedna fenka má teraz v prepravke šesť šteniat. Najviac jedno strčenie.
 LETTER_AGAIN_HALF_BOARD,In every second bag there is a melon. One push at most.,V každom druhom kufri je melón. Najviac jedno strčenie.
 LETTER_AGAIN_HALF_BOARD_OTHER,"Half board, half the bags on each belt.","Polpenzia, na každom páse polovica."
-LETTER_AGAIN_HARBOUR_BELLS,The ringer wants to see the bells pass. He has only ever heard them.,Zvonár chce zvony vidieť prejsť. Doteraz ich len počul.
+LETTER_AGAIN_HARBOUR_BELLS,Load the bells the way they ring: all at once.,"Naložte zvony tak, ako zvonia: všetky naraz."
 LETTER_AGAIN_HARBOUR_BELLS_OTHER,The big one and the small ones do not get on.,Veľký s malými nevychádza.
 LETTER_AGAIN_LAST_CALL,They have stopped running. They expect the same of their bags.,Prestali behať. To isté čakajú od svojich kufrov.
 LETTER_AGAIN_LAST_CALL_OTHER,They only believe that a bag is coming when they see it.,"Že kufor ide, uveria, až keď ho vidia."
@@ -1541,7 +1539,7 @@ LETTER_AGAIN_LAST_LIFT_OTHER,Last year one stuck box closed the valley. This tim
 LETTER_AGAIN_LAST_SUNSET,"One more photo, this time of the bags.","Ešte jedna fotka, tentoraz kufrov."
 LETTER_AGAIN_LAST_SUNSET_OTHER,The sun goes down once. They would rather have two ways.,Slnko zapadne raz. Radšej chcú dve cesty.
 LETTER_AGAIN_LAST_ARIA,"The scenery goes left, the singers' bags go right.","Kulisy idú vľavo, kufre spevákov vpravo."
-LETTER_AGAIN_LAST_ARIA_OTHER,She sings better when she can see her bags.,"Spieva lepšie, keď vidí svoje kufre."
+LETTER_AGAIN_LAST_ARIA_OTHER,A crown of glass is in it. One push at most.,Je v tom sklenená koruna. Najviac jedno strčenie.
 LETTER_AGAIN_NIGHT_OWLS,One push wakes half of them. A second one wakes the rest.,Jedno strčenie zobudí polovicu. Druhé aj zvyšok.
 LETTER_AGAIN_NIGHT_OWLS_OTHER,"Fast belts hum. They can hear it upstairs, they say.",Rýchle pásy bzučia. Vraj to počuť až hore.
 LETTER_AGAIN_NIGHT_MAIL,"If one belt sleeps, the other half of the mail still arrives.","Ak jeden pás zaspí, druhá polovica pošty aj tak príde."
@@ -1562,11 +1560,11 @@ LETTER_AGAIN_PHILHARMONIA,A string has snapped since. They blame the second push
 LETTER_AGAIN_PHILHARMONIA_OTHER,"Strings left, brass right. As on the stage.","Sláčiky vľavo, plechy vpravo. Ako na javisku."
 LETTER_AGAIN_KIDS_CLUB,Somebody has packed a jar with a jellyfish. One push at most.,Niekto zbalil pohár s medúzou. Najviac jedno strčenie.
 LETTER_AGAIN_KIDS_CLUB_OTHER,"Two groups, two flags. They want two belts.","Dve skupiny, dve vlajky. Chcú dva pásy."
-LETTER_AGAIN_KETTLE_WHARF,The tea is still in the pots. Slow belts.,Čaj je ešte v kanviciach. Pomalé pásy.
-LETTER_AGAIN_KETTLE_WHARF_OTHER,One lid is loose. One push at most.,Jedno viečko je voľné. Najviac jedno strčenie.
-LETTER_AGAIN_TWO_FLOORS,They live on the third floor and like to look down.,Bývajú na treťom poschodí a radi sa pozerajú dolu.
+LETTER_AGAIN_KETTLE_WHARF,One lid is loose. One push at most.,Jedno viečko je voľné. Najviac jedno strčenie.
+LETTER_AGAIN_KETTLE_WHARF_OTHER,"Milk on one belt, sugar on the other. Tea comes later.","Mlieko na jednom páse, cukor na druhom. Čaj príde neskôr."
+LETTER_AGAIN_TWO_FLOORS,"One floor does not speak to the other. Two ways, please.","Jedno poschodie sa s druhým nerozpráva. Dve cesty, prosím."
 LETTER_AGAIN_TWO_FLOORS_OTHER,There is a barometer in it. It falls by itself.,Je v tom barometer. Padá aj sám.
-LETTER_AGAIN_OPERA_SEASON,The wardrobe mistress does not believe in lists. She wants to see it all.,Kostymérka neverí zoznamom. Chce všetko vidieť.
+LETTER_AGAIN_OPERA_SEASON,The curtain rises once. By then everything has to be there.,Opona sa zdvihne raz. Dovtedy musí byť všetko na mieste.
 LETTER_AGAIN_OPERA_SEASON_OTHER,The tenor and the bass share no belt.,Tenor a bas sa o pás nedelia.
 LETTER_AGAIN_OYSTER_BOAT,"Two boats, two captains, two belts.","Dve lode, dvaja kapitáni, dva pásy."
 LETTER_AGAIN_OYSTER_BOAT_OTHER,Oysters close when they are pushed. Once is fine.,Ustrice sa po strčení zavrú. Raz to znesú.
@@ -1826,11 +1824,13 @@ SHIFT_WAS_CALLED,Done for today,Na dnes hotovo
 RULE_MARKED,the one with the ribbon,kus so stužkou
 EVENING_RUMOUR,"Tobias, lost and found","Tobias, straty a nálezy"
 EVENING_A_MR_SMITH,A Mr Smith,Istý pán Smith
-EVENING_A_MR_SMITH_TEXT,"No belt may carry more than six tenths of his pouches. He does not say why. Wet boxes come along too, and somebody has invented foil.","Žiadny pás nesmie viezť viac než šesť desatín jeho vakov. Prečo, nepovie. Prídu aj mokré debny a niekto vymyslel fóliu."
+EVENING_A_MR_SMITH_TEXT,"No belt may carry more than fifty-five of a hundred of his pouches. He does not say why. Wet boxes come along too, and somebody has invented foil.","Žiadny pás nesmie viezť viac než päťdesiatpäť zo sto jeho vakov. Prečo, nepovie. Prídu aj mokré debny a niekto vymyslel fóliu."
 EVENING_HIGH_WATER,High water,Vysoká voda
-EVENING_HIGH_WATER_TEXT,"The cellar by the harbour wall is under water tomorrow. The same bags, less floor. And the clocks of the night mail walk.","Pivnica pri prístavnom múre bude zajtra pod vodou. Tie isté kufre, menej podlahy. A hodiny v nočnej pošte chodia krokom."
+EVENING_HIGH_WATER_TEXT,"The cellar by the harbour wall is under water tomorrow. The same bags, less floor. And the clocks of the night mail want to be loaded together, so that they strike together.","Pivnica pri prístavnom múre bude zajtra pod vodou. Tie isté kufre, menej podlahy. A hodiny z nočnej pošty chcú naložiť naraz, aby naraz aj odbíjali."
 EVENING_KEEP_THEM_ROLLING,Keep them rolling,Nech sa kotúľajú
 EVENING_KEEP_THEM_ROLLING_TEXT,"Eighty prams are asleep. One that stands still wakes up, and then it wakes the others. And their gate does not open for a while.","Osemdesiat kočíkov spí. Ktorý zastane, ten sa zobudí a zobudí aj ostatné. A ich východ sa ešte chvíľu neotvorí."
+EVENING_IN_TWOS,In twos,Po dvoch
+EVENING_IN_TWOS_TEXT,"The orchestra travels in twos. Every instrument wants the case of its player right behind it, or they quarrel all the way.","Orchester cestuje po dvoch. Za každým nástrojom chce ísť kufor jeho hráča, inak sa celou cestou hádajú."
 REPORT_FOUND,New on the shelf: {thing},Nové na polici: {thing}
 KEEPSAKE_SANDWICH,"A sandwich, one of twelve","Chlebík, jeden z dvanástich"
 KEEPSAKE_SANDWICH_LABEL,Still good. Nobody will test this.,Ešte dobrý. Nikto to nebude skúšať.

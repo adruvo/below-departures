@@ -531,6 +531,8 @@ fn machines(airport: &'static str, days: u32, idea: Idea) -> World {
 #[test]
 fn the_report_names_the_real_mistake() {
     let places = [
+        // On the first day not all the land is bought.
+        ("puddleton", 1, Idea::Comb),
         ("puddleton", 6, Idea::Comb),
         ("puddleton", 8, Idea::Loop),
         ("alpine_halt", 7, Idea::Comb),

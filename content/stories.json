@@ -70,6 +70,19 @@
           "bag": "trolley"
         }
       ]
+    },
+    "harbour": {
+      "airport": "old_harbour",
+      "when": {
+        "card": "two_floors_no_stairs"
+      },
+      "effects": [
+        {
+          "do": "bring",
+          "flight": "LT",
+          "bag": "trolley"
+        }
+      ]
     }
   },
   "violin": {
@@ -118,6 +131,37 @@
         "choices": [
           {
             "id": "keep"
+          }
+        ]
+      }
+    },
+    "owner": {
+      "airport": "old_harbour",
+      "when": {
+        "card": "first_violinist",
+        "flags": [
+          "violin_on_shelf"
+        ]
+      },
+      "asks": {
+        "choices": [
+          {
+            "id": "give",
+            "effects": [
+              {
+                "do": "stamps",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "id": "fee",
+            "effects": [
+              {
+                "do": "money",
+                "amount": 300
+              }
+            ]
           }
         ]
       }
@@ -425,6 +469,69 @@
           },
           {
             "id": "stay"
+          }
+        ]
+      }
+    }
+  },
+  "quiet_harbour": {
+    "cat": {
+      "airport": "old_harbour",
+      "when": {
+        "quiet": true
+      },
+      "asks": {
+        "choices": [
+          {
+            "id": "bring",
+            "effects": [
+              {
+                "do": "money",
+                "amount": 250
+              }
+            ]
+          },
+          {
+            "id": "stay",
+            "effects": [
+              {
+                "do": "money",
+                "amount": -40
+              },
+              {
+                "do": "stamps",
+                "count": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "clock": {
+      "airport": "old_harbour",
+      "when": {
+        "quiet": true,
+        "seen": [
+          "quiet_harbour_cat"
+        ]
+      },
+      "asks": {
+        "choices": [
+          {
+            "id": "set",
+            "effects": [
+              {
+                "do": "money",
+                "amount": -60
+              },
+              {
+                "do": "stamps",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "id": "leave"
           }
         ]
       }

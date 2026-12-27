@@ -7,7 +7,7 @@ use crate::content;
 #[test]
 fn an_advice_brings_more_bags_than_untried_words() {
     let mut all = Vec::new();
-    for airport in ["puddleton", "alpine_halt", "costa_mirage"] {
+    for airport in ["puddleton", "alpine_halt", "costa_mirage", "old_harbour"] {
         for seed in 1..=2 {
             all.extend(advised::career(content(airport), seed));
         }

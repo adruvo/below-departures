@@ -1,7 +1,7 @@
 {
   "airport": "costa_mirage",
-  "load": 3000,
-  "rooms": [600, 1100, 1450, 1700, 2050, 2300, 2300],
+  "load": 3150,
+  "rooms": [600, 1100, 1450, 1700, 2100, 2500, 2500],
   "farewells": ["first_charter", "cruise_crowd", "beach_towels", "silver_season", "kids_club", "surf_camp", "sangria_shuttle", "big_wedding"],
   "goal": 11,
   "works": 4,
@@ -62,7 +62,7 @@
       "id": "rehearsal_please", "headline": "crossroads", "hands": ["silence", "starve"], "pinned": true, "minutes": 19,
       "letter": {
         "contracts": ["flamenco_night", "all_inclusive"],
-        "hours": {"NF": {"bags": 310}, "AL": {"bags": 330}},
+        "hours": {"NF": {"bags": 350}, "AL": {"bags": 360}},
         "people": [
           {"id": "flamenco_troupe", "wish": {"kind": "silence", "from": 230, "to": 255, "percent": 60}},
           {"id": "silent_retreat", "wish": {"kind": "thrifty", "most": 58}}
@@ -78,7 +78,7 @@
     },
     {
       "id": "everybody_at_sunset", "headline": "finale", "hands": ["split"], "pinned": true, "minutes": 22,
-      "letter": {"contracts": ["last_sunset", "family_mega", "half_board"], "hours": {"SN": {"bags": 330}, "FM": {"bags": 350}, "AM": {"bags": 330}}, "grown": {"NF": 320, "AL": 340}}
+      "letter": {"contracts": ["last_sunset", "family_mega", "half_board"], "hours": {"SN": {"bags": 330}, "FM": {"bags": 380}, "AM": {"bags": 350}}, "grown": {"KC": 250, "SG": 270, "WD": 270}}
     }
   ],
   "reserve": [

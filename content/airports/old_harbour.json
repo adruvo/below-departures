@@ -46,13 +46,9 @@
     {"id": "g3", "cell": [32, 0], "dir": "north"},
     {"id": "g4", "cell": [39, 0], "dir": "north"}
   ],
-  "parts": ["belt", "fast_belt", "crossing", "reader", "diverter", "splitter", "scanner", "second_look", "lost_found", "lift", "spiral", "store"],
-  "arrives": {"full_ahead": 1},
-  "unlocks": [
-    {"id": "tower", "parts": ["tower"]},
-    {"id": "express_belt", "parts": ["express_belt"]},
-    {"id": "sorter_track", "parts": ["sorter_track", "sorter_exit"]}
-  ],
+  "parts": ["belt", "fast_belt", "express_belt", "crossing", "reader", "diverter", "splitter", "scanner", "second_look", "lost_found", "lift", "spiral", "store", "tower", "sorter_track", "sorter_exit"],
+  "arrives": {"full_ahead": 1, "keep_order": 1, "hold_bar": 1, "foil_wrapper": 3},
+  "unlocks": [],
   "flights": [
     {"code": "LT", "number": "LT 1", "to": "Lighthouse Point", "color": "eb005f", "symbol": 3, "airline": "harbour_hopper", "source": "hall_1", "stand": "g1", "checkin": [8, 84], "open": 52, "close": 130, "bags": 60, "mix": {"trolley": 5, "cabin": 4, "duffel": 2}},
     {"code": "FG", "number": "FG 8", "to": "Foghorn Bay", "color": "2f7de1", "symbol": 12, "airline": "harbour_hopper", "source": "hall_2", "stand": "g2", "checkin": [20, 100], "open": 64, "close": 150, "bags": 60, "mix": {"trolley": 5, "duffel": 4, "cabin": 2}},
@@ -90,10 +86,18 @@
     {"id": "harbour_bells", "airline": "harbour_hopper", "flights": ["HB"], "day": 7, "target": 90, "reward": 200, "stamps": 1},
     {"id": "regatta", "airline": "harbour_hopper", "flights": ["RG"], "day": 1, "target": 95, "reward": 700, "stamps": 1, "needs": "goods_lift"}
   ],
+  "evenings": true,
   "signed": ["two_floors"],
   "built": [],
   "troubles": {"from_day": 4, "every": 2, "kinds": ["gate_change", "fog", "motor", "strike"]},
   "shift": {"seats": 2, "people": [{"id": "gustav_rehn"}, {"id": "bo_larkin"}, {"id": "ines_vidal"}, {"id": "harold", "since": {"seen": ["harold_works"]}}, {"id": "mrs_pell"}]},
-  "goal": 13,
+  "incidents": {
+    "early_tide": {"when": {"day": 1}, "asks": {"rings": {"at": 90, "seconds": 15}, "about": "gate", "choices": [{"id": "yes", "effects": [{"do": "sooner", "seconds": 150}, {"do": "crowd", "bags": 10}, {"do": "money", "amount": 40}]}, {"id": "no"}]}},
+    "grey_coat": {"when": {"day": 2}, "asks": {"rings": {"at": 120, "seconds": 15}, "about": "belt", "choices": [{"id": "show", "effects": [{"do": "sit", "seconds": 30}, {"do": "money", "amount": 150}]}, {"id": "send_away"}]}},
+    "wedding_cake": {"when": {"day": 3}, "asks": {"rings": {"at": 110, "seconds": 15}, "about": "gate", "choices": [{"id": "wait", "effects": [{"do": "later", "seconds": 25}, {"do": "stamps", "count": 1}]}, {"id": "no"}]}},
+    "grand_piano": {"when": {"day": 5}, "asks": {"rings": {"at": 100, "seconds": 15}, "about": "gate", "choices": [{"id": "move", "effects": [{"do": "close_desks", "seconds": 60}, {"do": "money", "amount": 120}]}, {"id": "stay", "effects": [{"do": "money", "amount": -80}]}]}},
+    "oyster_stall": {"when": {"day": 6}, "asks": {"rings": {"at": 90, "seconds": 15}, "about": "gate", "choices": [{"id": "yes", "effects": [{"do": "crowd", "bags": 30}, {"do": "money", "amount": 80}]}, {"id": "no"}]}}
+  },
+  "goal": 11,
   "medals": {"on_time": [920, 960, 990], "compact": [280, 350, 450], "energy": [240, 180, 140]}
 }

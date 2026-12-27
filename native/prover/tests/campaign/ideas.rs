@@ -2,7 +2,8 @@
 
 use std::thread;
 
-use prover::bot::{self, Career, Mind};
+use prover::bot::{self, Mind};
+use prover::calendar::{self, Day};
 use prover::copy;
 use prover::machine::Idea;
 use sim::content::Content;
@@ -24,14 +25,14 @@ struct Puzzle {
 const PUZZLES: [Puzzle; 6] = [
     Puzzle {
         airport: "costa_mirage",
-        days: 18,
+        days: 14,
         seeds: &[1, 2],
         win: &[Idea::Trunk, Idea::Loop],
         lose: &[Idea::Comb],
     },
     Puzzle {
         airport: "old_harbour",
-        days: 20,
+        days: 14,
         seeds: &[1, 2],
         win: &[Idea::Comb, Idea::Trunk],
         lose: &[Idea::Loop],
@@ -66,17 +67,48 @@ const PUZZLES: [Puzzle; 6] = [
     },
 ];
 
-fn tell(airport: &str, seed: u64, idea: Idea, career: &Career) -> String {
-    let books = &career.world.books;
-    let last = career.reports.last().map(|report| [report.on_time, report.compact, report.energy]);
-    format!(
-        "{airport} seed {seed} with {idea:?}: day {}, finished {}, {} contracts, medals {:?} for {last:?}, open {} minutes",
-        career.reports.len(),
-        books.finished,
+/// The day of the finale that sends nobody home: percent of its bags.
+const GREAT: u32 = 80;
+const FINALES: [&str; 2] = ["everybody_at_sunset", "the_last_aria"];
+
+/// A career that starts with this work of the building as a present.
+fn with(mut world: World, gift: Option<&str>) -> World {
+    world.books.works.extend(gift.map(str::to_owned));
+    world
+}
+
+/// Plays one career. Where evenings are dealt from a calendar, an idea wins when it reaches the goal and the crowd
+/// of the finale is not too much for it at the first try.
+fn end_of(puzzle: &Puzzle, seed: u64, idea: Idea, gift: Option<&str>) -> (World, bool, String) {
+    let airport = content(puzzle.airport);
+    let days = puzzle.days as usize;
+    let (world, wins, told) = if airport.calendar.is_some() {
+        let start = with(World::career(airport, seed), gift);
+        let career = calendar::play_from(start, 0, Mind::Only(idea), days);
+        let is_finale = |day: &&Day| day.card.as_deref().is_some_and(|it| FINALES.contains(&it));
+        let finale = career
+            .days
+            .iter()
+            .find(is_finale)
+            .map_or(0, |day| day.report.delivered * 100 / day.report.planned.max(1));
+        let told = format!("day {}, {finale}% at the finale", career.days.len());
+        (career.world, career.is_won && finale >= GREAT, told)
+    } else {
+        let start = with(World::new(airport, seed), gift);
+        let career = bot::play_from(start, None, Mind::Only(idea), puzzle.days);
+        let told = format!("day {}", career.reports.len());
+        let wins = career.world.books.finished;
+        (career.world, wins, told)
+    };
+    let (books, last) = (&world.books, world.report());
+    let last = last.map(|report| [report.on_time, report.compact, report.energy]);
+    let line = format!(
+        "{} seed {seed} with {idea:?}: {told}, wins {wins}, {} contracts, medals {:?} for {last:?}",
+        puzzle.airport,
         books.signed.len(),
         books.medals,
-        career.open_ticks / 1200,
-    )
+    );
+    (world, wins, line)
 }
 
 /// How one career ended.
@@ -96,16 +128,13 @@ fn outcomes(puzzle: &Puzzle) -> Vec<Outcome> {
             .flat_map(|(idea, wins)| puzzle.seeds.iter().map(move |seed| (idea, wins, *seed)))
             .map(|(idea, wins, seed)| {
                 scope.spawn(move || {
-                    let airport = content(puzzle.airport);
-                    let career = bot::play(airport, seed, None, Mind::Only(idea), puzzle.days);
-                    let line = tell(puzzle.airport, seed, idea, &career);
+                    let (world, is_won, line) = end_of(puzzle, seed, idea, None);
                     println!("{line}");
-                    let books = &career.world.books;
                     Outcome {
                         line,
-                        is_as_promised: books.finished == wins,
-                        finished: books.finished,
-                        medals: books.medals,
+                        is_as_promised: is_won == wins,
+                        finished: is_won,
+                        medals: world.books.medals,
                     }
                 })
             })
@@ -179,12 +208,9 @@ fn no_building_work_brings_an_old_machine_back() {
             })
             .map(|(puzzle, work, idea)| {
                 scope.spawn(move || {
-                    let mut world = World::new(content(puzzle.airport), 1);
-                    world.books.works.push(work.clone());
-                    let career = bot::play_from(world, None, Mind::Only(idea), puzzle.days);
-                    let line = format!("{work}: {}", tell(puzzle.airport, 1, idea, &career));
-                    println!("{line}");
-                    career.world.books.finished.then_some(line)
+                    let (_, is_won, line) = end_of(puzzle, 1, idea, Some(&work));
+                    println!("{work}: {line}");
+                    is_won.then(|| format!("{work}: {line}"))
                 })
             })
             .collect();

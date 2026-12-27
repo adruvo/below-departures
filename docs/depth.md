@@ -96,14 +96,18 @@ Seed 1. The day of the goal, or how many contracts it got to before the days in 
 
 | Airport | Comb | Trunk | Loop | Hold | Carts | Isles | Mix |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Costa Mirage (18) | 12 of 15 | **day 18** | **day 15** |  |  |  |  |
-| Old Harbour City (20) | **day 14** | **day 18** | 10 of 13 |  |  |  |  |
+| Costa Mirage (14) | 74% at the finale, day 10 | **day 8**, 93% | **day 9**, 95% |  |  |  |  |
+| Old Harbour City (14) | **day 8**, 100% | **day 9**, 96% | not in 14 days |  |  |  |  |
 | Fogmoor International (18) | 6 of 15 | 7 of 15 | **day 15** | **day 15** |  |  |  |
 | Dune Gate Hub (22) | 1 of 17 | 1 of 17 | 1 of 17 | 1 of 17 | **day 17** | **day 17** |  |
 | Aurora North (18) | 11 of 15 | **day 15** | 7 of 15 | 1 of 15 | **day 15** | 7 of 15 |  |
 | Meridian Intercontinental (22) | 4 of 16 | 9 of 16 | 11 of 16 | 12 of 16 | 1 of 16 | 1 of 16 | **day 16** / **day 17** |
 
-**Why each one loses.** The comb: at Costa Mirage the ducts, at Fogmoor there is no rack, at Dune Gate the
+Costa Mirage and Old Harbour have a calendar since 2026-12-27, so the idea plays the evenings of a player. It wins when it reaches the
+goal and at least 80 percent of the bags of the finale are in their planes at the first try. The comb of the first two airports gets to the
+goal at Costa Mirage as well, after its finale went wrong once.
+
+**Why each one loses.** The comb: at Costa Mirage the crowd of the finale, which checks in long before the gates open, at Fogmoor there is no rack, at Dune Gate the
 road, at Aurora North forty heated racks are the whole fuse. The trunk: at Fogmoor no store that waits for a
 name, at Dune Gate the road. The loop: at Old Harbour City trays tip instruments and wet boxes, and there is
 no room for a ring around the harbour wall; at Dune Gate the road; at Aurora North a ring draws power for every
