@@ -50,6 +50,9 @@ static func _loss(airport: Airport, tip: Dictionary) -> String:
 	var ending: String = "_AGAIN" if is_again else ""
 	if is_slow and not is_crowded:
 		ending = "_QUEUE"
+	if damage["cause"] == "motor":
+		# It runs again by now.
+		ending = "_OVER"
 	var texts: PackedStringArray = [CauseText.advice(airport, damage, ending)]
 	if is_again:
 		texts.insert(0, _tr("TIP_AGAIN"))

@@ -487,7 +487,7 @@ TROUBLE_FOG_ANSWER,The bags come down on time all the same. Give them a rack or 
 TROUBLE_GATE_CHANGE,{flight} leaves from gate {to} instead of gate {from},{flight} letí z východu {to} namiesto východu {from}
 TROUBLE_GATE_CHANGE_ANSWER,"Add the flight to the rule that leads to its new gate, and take it out of the old one.","Pridaj let do pravidla, ktoré vedie k novému východu, a vyhoď ho zo starého."
 TROUBLE_MOTOR,A belt motor smokes in the morning and stops at {time},Motor jedného pásu od rána dymí a o {time} zastane
-TROUBLE_MOTOR_ANSWER,Draw a new belt over the smoking one before it stops. Too late? A second way keeps the bags moving.,"Natiahni cez dymiaci pás nový, kým nezastane. Neskoro? Druhá cesta udrží batožinu v pohybe."
+TROUBLE_MOTOR_ANSWER,"Draw a new belt over the smoke in time, or a second way around.",Natiahni cez dym načas nový pás alebo druhú cestu okolo.
 TROUBLE_STRIKE,Strike at the desks of hall {hall} from {time} to {until},Štrajk pri pultoch v hale {hall} od {time} do {until}
 TROUBLE_STRIKE_ANSWER,Afterwards all bags come at once. Check that nothing narrow follows this hall.,"Potom príde všetka batožina naraz. Skontroluj, či za halou nie je úzke miesto."
 TROUBLE_TEAM,"A football team flies {flight}: {bags} duffels at {time}, all at once","Futbalový tím letí {flight}: {bags} tašiek o {time}, všetky naraz"
@@ -968,6 +968,7 @@ CAUSE_TOO_EARLY,{flights} came {to_gate} too early,Kufre {of_flights} prišli {t
 REPAIR_TOO_EARLY,"Another plane still stood there. Let them wait on the way: a tag reader, and behind it a store that lets them go when their own plane is there.","Stálo tam ešte iné lietadlo. Nech počkajú cestou: čítačka štítkov a za ňou sklad, ktorý ich pustí, keď príde to ich."
 CAUSE_MOTOR,This belt stood still,Tento pás stál
 REPAIR_MOTOR,Lay a new belt over it.,Polož cezeň nový pás.
+REPAIR_MOTOR_OVER,"It runs again. A new belt in time would have saved them, or a second way around.",Už zase ide. Zachránil by ich nový pás načas alebo druhá cesta okolo.
 CAUSE_LONG_WAY,{flights} need {seconds} seconds from {hall},{hall}: kufre {of_flights} idú až {seconds} s
 REPAIR_LONG_WAY,"Nothing held up the last bags, they just did not make it. A shorter way to {gate}, or faster belts all along it.","Posledné kufre nič nezdržalo, len to nestihli. Pomôže kratšia cesta {to_gate} alebo rýchlejšie pásy po celej dĺžke."
 REPAIR_LONG_WAY_AGAIN,Every bend costs seconds. Lead {flights} straight from {hall} and keep the others off that belt.,Každá zákruta stojí sekundy. Veď {flights} rovno ({hall}) a ostatných na ten pás nepúšťaj.
@@ -1089,7 +1090,7 @@ REPAIR_RING_FULL_BARE,"It has more riders than trays. Pull its edge out to make 
 REPAIR_UPSET_BARE,"Let them wait over a warm grate, or not at all.",Nech čakajú nad teplým roštom alebo vôbec.
 TROUBLE_FOG_ANSWER_BARE,The bags come down on time all the same. Give them a loop or a long branch to wait in.,"Batožina príde načas aj tak. Daj jej okruh alebo dlhú vetvu, kde počká."
 TROUBLE_FLAMINGO,A flamingo lies on a busy belt and inflates itself at {time},Na rušnom páse leží plameniak a o {time} sa nafúkne
-TROUBLE_FLAMINGO_ANSWER,Lay a new belt under it before it does. Too late? A second way keeps the bags moving.,"Polož podeň nový pás skôr, než sa nafúkne. Neskoro? Druhá cesta udrží batožinu v pohybe."
+TROUBLE_FLAMINGO_ANSWER,"Lay a new belt there in time, or a second way around.",Polož tam načas nový pás alebo druhú cestu okolo.
 REPAIR_TOO_WIDE_BARE,"Lead prams past it, with a diverter for prams.","Kočíky veď okolo, výhybkou na kočíky."
 REPAIR_FUSE_BLOWN_BARE,Let less run at once: slower belts or a shorter loop.,Nech toho naraz beží menej: pomalšie pásy alebo kratší okruh.
 CAUSE_CROSSES_ITSELF,The belt crosses itself here,Pás tu križuje sám seba

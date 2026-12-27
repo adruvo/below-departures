@@ -55,6 +55,9 @@ func test_an_advice_goes_deeper_and_proves_itself() -> void:
 	var quick: Dictionary = {"traffic": full, "takes": 180, "idle": null, "work": null}
 	var queue: String = TipText.sentence(_airport, _loss("too_slow", 0, quick))
 	assert_str(queue).contains(tr("REPAIR_TOO_SLOW_QUEUE"))
+	# What stood still for an hour is not broken tomorrow.
+	var stood: String = TipText.sentence(_airport, _loss("motor", 0, quick))
+	assert_str(stood).contains(tr("REPAIR_MOTOR_OVER"))
 	quick["takes"] = 60
 	assert_str(TipText.sentence(_airport, _loss("too_slow", 0, quick))).contains("80").contains(
 		"60"
