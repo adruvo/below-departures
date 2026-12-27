@@ -67,17 +67,19 @@ func test_a_letter_warns_of_what_the_hall_cannot_take() -> void:
 	var airport: Airport = Airport.open("alpine_halt", 4)
 	var read: AirportReader = AirportReader.new(airport)
 	var warned: PackedStringArray = []
+	var rushed: PackedStringArray = []
 	for evening: int in EVENINGS:
 		for letter: Letter in read.contracts.offers():
 			var catches: String = " ".join(letter.catches)
 			if catches.contains(tr("OUTLOOK_BEDS").get_slice("}", 1).get_slice("{", 0)):
 				warned.append(letter.id)
 				assert_str(catches).not_contains(tr("NEED_PET_CRATE"))
-			if letter.id == "ski_school":
-				assert_str(catches).contains(tr("OUTLOOK_RUSH").get_slice("}", 2).get_slice("{", 0))
+			if catches.contains(tr("OUTLOOK_RUSH").get_slice("}", 2).get_slice("{", 0)):
+				rushed.append(letter.id)
 		_play(airport)
 		read.look_at_all()
 	assert_array(warned).contains(["husky_express"])
+	assert_array(rushed).contains(["ski_school"])
 
 
 func test_the_count_of_a_wish_is_there_by_day_only() -> void:

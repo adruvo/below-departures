@@ -46,15 +46,23 @@ func look(power: PowerNow, faults: Array[Dictionary]) -> bool:
 	return is_news
 
 
-## What tomorrow asks for and the hall does not have yet.
+## What tomorrow asks for and the hall does not have yet: warm places, and scanners where most is
+## missing. The letters say it for every hall.
 func _look_ahead() -> void:
 	var outlook: Dictionary = _airport.sim.outlook_now()
+	var rushes: Array = Fields.list(outlook, "rushes")
+	rushes.sort_custom(
+		func(one: Dictionary, other: Dictionary) -> bool: return one["peak"] > other["peak"]
+	)
+	outlook["rushes"] = rushes.slice(0, 1)
 	var lines: PackedStringArray = OutlookText.lines(_airport, outlook)
+	var titles: PackedStringArray = OutlookText.titles(_airport, outlook)
 	var places: Array[Vector2i] = OutlookText.places(outlook)
 	for index: int in lines.size():
 		var worry: WorryNow = WorryNow.new()
 		worry.kind = WorryNow.Kind.AHEAD
-		worry.title = lines[index]
+		worry.title = titles[index]
+		worry.detail = lines[index]
 		worry.cell = places[index]
 		list.append(worry)
 

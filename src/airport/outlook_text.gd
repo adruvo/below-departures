@@ -16,6 +16,17 @@ static func lines(airport: Airport, outlook: Dictionary) -> PackedStringArray:
 	return found
 
 
+## The same in a few words, for a board without room.
+static func titles(airport: Airport, outlook: Dictionary) -> PackedStringArray:
+	var found: PackedStringArray = PackedStringArray()
+	if outlook.has("beds"):
+		found.append(_tr("OUTLOOK_BEDS_TITLE"))
+	for rush: Dictionary in Fields.list(outlook, "rushes"):
+		var hall: String = Halls.title(airport, Fields.whole(rush, "hall"))
+		found.append(_tr("OUTLOOK_RUSH_TITLE").format({"hall": hall}))
+	return found
+
+
 ## Where to look for each of them.
 static func places(outlook: Dictionary) -> Array[Vector2i]:
 	var found: Array[Vector2i] = []
