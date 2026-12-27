@@ -52,6 +52,8 @@ static func of_tomorrow(traffic: Dictionary) -> PackedStringArray:
 static func of_load(load: Dictionary) -> String:
 	if Fields.whole(load, "bags") == 0:
 		return ""
+	if Fields.whole(load, "flight") > 0:
+		return _tr("RATE_DOOR").format(load)
 	return _tr("RATE_ASKS").format({"peak": Fields.whole(load, "peak")})
 
 

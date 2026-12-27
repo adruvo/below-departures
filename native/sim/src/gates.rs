@@ -121,7 +121,14 @@ impl World {
     fn gate_for(&self, id: u8) -> Option<u8> {
         let is_late = self.flights.get(id).announced > 0;
         let led = if is_late { Vec::new() } else { self.led_gates(id) };
-        let open = self.open_gates(id);
+        let mut open = self.open_gates(id);
+        // Animals that have to wait go where the floor is warm.
+        if self.waits_with_animals(id) {
+            let warm = self.warm_gates();
+            if open.iter().any(|gate| warm.contains(gate)) {
+                open.retain(|gate| warm.contains(gate));
+            }
+        }
         let pier = self.content.pier_of(self.content.airport.flights[usize::from(id)].stand);
         let is_led = |stand: &&u8| led.contains(stand) && pier.contains(stand);
         let is_ready = |stand: &&u8| is_late && self.is_reachable(**stand);

@@ -8,12 +8,55 @@ static func lines(airport: Airport, outlook: Dictionary) -> PackedStringArray:
 	var found: PackedStringArray = PackedStringArray()
 	if outlook.has("beds"):
 		found.append(_tr("OUTLOOK_BEDS").format(Fields.group(outlook, "beds")))
+	if outlook.has("cold"):
+		found.append(_tr("OUTLOOK_COLD").format(_cold(airport, Fields.group(outlook, "cold"))))
 	for rush: Dictionary in Fields.list(outlook, "rushes"):
 		var words: Dictionary = rush.merged(
 			{"hall": Halls.title(airport, Fields.whole(rush, "hall"))}, true
 		)
 		found.append(_tr("OUTLOOK_RUSH").format(words))
+	for door: Dictionary in doors(outlook):
+		found.append(_tr("OUTLOOK_DOOR").format(_door(airport, door)))
 	return found
+
+
+## How long so many ticks are on the clock in the hall.
+static func minutes_of(airport: Airport, ticks: float) -> int:
+	var clock: Array = Fields.list(airport.map, "clock")
+	var from: float = clock[0]
+	var to: float = clock[1]
+	var share: float = ticks / Airport.TICKS_PER_SECOND / Fields.number(airport.map, "day_seconds")
+	return roundi(share * (to - from))
+
+
+## Flights with more bags than a plain belt loads.
+static func doors(outlook: Dictionary) -> Array:
+	return Fields.list(outlook, "doors") if outlook.has("doors") else []
+
+
+static func _door(airport: Airport, door: Dictionary) -> Dictionary:
+	return (
+		door
+		. merged(
+			{
+				"flight": str(airport.flight_defs[Fields.whole(door, "flight")]["code"]),
+				"gate": Fields.whole(door, "gate") + 1,
+				"minutes": minutes_of(airport, Fields.number(door, "open")),
+			},
+			true
+		)
+	)
+
+
+static func _cold(airport: Airport, cold: Dictionary) -> Dictionary:
+	var warm: PackedStringArray = []
+	for gate: int in Fields.list(cold, "warm"):
+		warm.append(str(gate + 1))
+	return {
+		"flight": str(airport.flight_defs[Fields.whole(cold, "flight")]["code"]),
+		"gate": Fields.whole(cold, "gate") + 1,
+		"warm": ", ".join(warm),
+	}
 
 
 ## The same in a few words, for a board without room.
@@ -21,19 +64,27 @@ static func titles(airport: Airport, outlook: Dictionary) -> PackedStringArray:
 	var found: PackedStringArray = PackedStringArray()
 	if outlook.has("beds"):
 		found.append(_tr("OUTLOOK_BEDS_TITLE"))
+	if outlook.has("cold"):
+		found.append(_tr("OUTLOOK_COLD_TITLE"))
 	for rush: Dictionary in Fields.list(outlook, "rushes"):
 		var hall: String = Halls.title(airport, Fields.whole(rush, "hall"))
 		found.append(_tr("OUTLOOK_RUSH_TITLE").format({"hall": hall}))
+	for door: Dictionary in doors(outlook):
+		found.append(_tr("OUTLOOK_DOOR_TITLE").format(_door(airport, door)))
 	return found
 
 
 ## Where to look for each of them.
-static func places(outlook: Dictionary) -> Array[Vector2i]:
+static func places(airport: Airport, outlook: Dictionary) -> Array[Vector2i]:
 	var found: Array[Vector2i] = []
 	if outlook.has("beds"):
 		found.append(Fields.cell(Fields.group(outlook, "beds"), "cell"))
+	if outlook.has("cold"):
+		found.append(airport.chute_cell(Fields.whole(Fields.group(outlook, "cold"), "gate")))
 	for rush: Dictionary in Fields.list(outlook, "rushes"):
 		found.append(Fields.cell(rush, "cell"))
+	for door: Dictionary in doors(outlook):
+		found.append(airport.chute_cell(Fields.whole(door, "gate")))
 	return found
 
 

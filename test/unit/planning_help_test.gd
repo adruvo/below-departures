@@ -29,7 +29,9 @@ func test_parts_say_how_many_bags_a_minute_they_take() -> void:
 	var loop: Dictionary = {"kind": "sorter_track", "held": 7, "room": 40}
 	assert_str(RateText.of_part(loop)[0]).contains("7").contains("40")
 	assert_str(RateText.of_load({"bags": 0, "peak": 9})).is_empty()
-	assert_str(RateText.of_load({"bags": 20, "peak": 9})).contains("9")
+	assert_str(RateText.of_load({"bags": 20, "peak": 9, "flight": 0})).contains("9")
+	var door: Dictionary = {"bags": 240, "peak": 9, "flight": 200, "plain": 130}
+	assert_str(RateText.of_load(door)).contains("200").contains("130")
 
 
 func test_a_store_says_how_much_it_holds_and_what_waits_for_it() -> void:

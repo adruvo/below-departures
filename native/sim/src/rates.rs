@@ -42,6 +42,11 @@ pub fn of(content: &Content, kind: PartKind) -> Option<u32> {
     Some(bags / STEP * STEP)
 }
 
+/// Bags of an ordinary mix that a part lets through in so many ticks.
+pub(crate) fn loads(content: &Content, kind: PartKind, ticks: u32) -> u32 {
+    of(content, kind).unwrap_or(0) * ticks / MINUTE / STEP * STEP
+}
+
 /// Bags of an ordinary mix that have room in one early store.
 pub(crate) fn places_of_store(content: &Content) -> u32 {
     shape::store_length() as u32 / content.ordinary_length()
@@ -62,6 +67,10 @@ pub struct Load {
     pub bags: u32,
     /// Most bags within one minute.
     pub peak: u32,
+    /// Of a gate: bags of its largest flight, and how many of them one plain belt loads while the door is
+    /// open.
+    pub flight: u32,
+    pub plain: u32,
 }
 
 /// Tomorrow by opening and by gate. A gate gets its bags in the time its flight boards; those of
@@ -131,13 +140,17 @@ impl World {
             let boarding = flight.close.saturating_sub(flight.open).max(1);
             gate.bags += bags;
             gate.peak = gate.peak.max(bags * MINUTE / boarding.max(MINUTE));
+            if bags > gate.flight {
+                gate.flight = bags;
+                gate.plain = self.door(id).plain;
+            }
         }
         Forecast { halls: halls.into_iter().map(load_of).collect(), gates }
     }
 }
 
 fn load_of(ticks: Vec<u32>) -> Load {
-    Load { bags: ticks.len() as u32, peak: busiest_minute(ticks) }
+    Load { bags: ticks.len() as u32, peak: busiest_minute(ticks), ..Load::default() }
 }
 
 /// The most of these moments within one minute.
@@ -162,7 +175,7 @@ mod tests {
     fn the_busiest_minute_is_found_wherever_it_lies() {
         let mut ticks: Vec<u32> = (0..10).map(|bag| bag * 600).collect();
         ticks.extend((0..30).map(|bag| 5_500 + bag * 10));
-        assert_eq!(load_of(ticks), Load { bags: 40, peak: 32 });
+        assert_eq!(load_of(ticks), Load { bags: 40, peak: 32, ..Load::default() });
         assert_eq!(load_of(Vec::new()), Load::default());
     }
 }

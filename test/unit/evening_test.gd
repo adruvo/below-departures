@@ -62,6 +62,56 @@ func test_a_career_never_shows_a_key_instead_of_words() -> void:
 		assert_int(wishes).is_greater(1)
 
 
+## Whoever may write again, for whatever reason, has words for it in both languages.
+func test_every_letter_that_can_come_again_has_its_text() -> void:
+	for language: String in ["en", "sk"]:
+		Settings.set_language(language)
+		for id: String in ["puddleton", "alpine_halt", "costa_mirage", "old_harbour"]:
+			var airport: Airport = Airport.open(id, 1)
+			if airport.sim.evening().is_empty():
+				continue
+			for contract: Dictionary in Fields.list(airport.map, "contracts"):
+				var name: String = str(contract["id"])
+				if _is_crossroads(airport, name):
+					continue
+				var turns: Array = [null] if contract.has("needs") else [null, "other", "plain"]
+				for turn: Variant in turns:
+					var key: String = ContractBook.again_key(name, turn)
+					(
+						assert_bool(StringTable.has(key))
+						. override_failure_message("%s has no %s" % [language, key])
+						. is_true()
+					)
+	Settings.set_language("en")
+
+
+func _is_crossroads(airport: Airport, id: String) -> bool:
+	var path: String = "res://content/evenings/%s.json" % airport.id
+	var file: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	for evening: Dictionary in file["evenings"]:
+		var letter: Dictionary = evening["letter"]
+		if letter.has("people") and letter["contracts"][0] == id:
+			return true
+	return false
+
+
+## How long a door is open and what gets through it, before anybody signs.
+func test_a_letter_says_how_many_bags_a_belt_loads() -> void:
+	Settings.set_language("en")
+	var airport: Airport = Airport.open("alpine_halt", 1)
+	var door: Dictionary = {
+		"flight": 0, "gate": 3, "open": 1280, "bags": 280, "plain": 130, "fast": 260
+	}
+	var outlook: Dictionary = {"rushes": [], "doors": [door]}
+	var lines: PackedStringArray = OutlookText.lines(airport, outlook)
+	assert_int(lines.size()).is_equal(1)
+	for number: String in ["130", "260", "280", "gate 4"]:
+		assert_str(lines[0]).contains(number)
+	assert_array(OutlookText.places(airport, outlook)).contains([airport.chute_cell(3)])
+	outlook = {"rushes": [], "cold": {"flight": 0, "gate": 1, "warm": [0, 2]}}
+	assert_str(OutlookText.lines(airport, outlook)[0]).contains("gate 2").contains("1, 3")
+
+
 ## Dogs in a letter: how many, and how many warm places.
 func test_a_letter_warns_of_what_the_hall_cannot_take() -> void:
 	var airport: Airport = Airport.open("alpine_halt", 4)

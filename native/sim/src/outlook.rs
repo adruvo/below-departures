@@ -1,6 +1,6 @@
 //! What a letter would bring down tomorrow, against what the hall can take: told before anybody signs.
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use crate::bag::Nature;
 use crate::command::Command;
@@ -14,6 +14,8 @@ use crate::world::World;
 
 /// A queue before the scanner takes up so many percent more than it lets through.
 const SLACK: u32 = 110;
+/// A grate so many fields from a gate belongs to it.
+const AT_THE_GATE: u16 = 3;
 
 /// An opening that one scanner is not enough for.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -40,12 +42,45 @@ pub struct Beds {
     pub cell: Cell,
 }
 
-/// The two things nobody sees in a letter before it is too late.
+/// How long the gate of a flight is open, and what gets through it in that time.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Door {
+    pub gate: u8,
+    pub bags: u32,
+    /// Ticks.
+    pub open: u32,
+    /// Bags that one plain belt loads while it is open.
+    pub plain: u32,
+}
+
+/// A flight with more bags than one plain belt loads.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct Tight {
+    pub flight: u8,
+    #[serde(flatten)]
+    pub door: Door,
+    /// Bags that a fast belt loads in the same time.
+    pub fast: u32,
+}
+
+/// Animals that leave from a gate without a warm grate.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct Cold {
+    pub flight: u8,
+    pub gate: u8,
+    /// Gates that have one.
+    pub warm: Vec<u8>,
+}
+
+/// What nobody sees in a letter before it is too late.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
 pub struct Outlook {
     pub rushes: Vec<Rush>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub beds: Option<Beds>,
+    pub doors: Vec<Tight>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cold: Option<Cold>,
 }
 
 impl World {
@@ -66,14 +101,69 @@ impl World {
 
     /// The same for a contract that is signed.
     pub fn outlook_of(&self, contract: &str) -> Outlook {
-        let ids = self.flights_of(contract);
-        Outlook { rushes: self.rushes(&ids), beds: self.beds(&ids) }
+        self.outlook_for(&self.flights_of(contract))
     }
 
     /// The same for everybody who has signed for tomorrow.
     pub fn outlook_now(&self) -> Outlook {
         let ids: Vec<u8> = self.flights.active().map(|(id, _)| id).collect();
-        Outlook { rushes: self.rushes(&ids), beds: self.beds(&ids) }
+        self.outlook_for(&ids)
+    }
+
+    fn outlook_for(&self, ids: &[u8]) -> Outlook {
+        Outlook {
+            rushes: self.rushes(ids),
+            beds: self.beds(ids),
+            doors: ids.iter().filter_map(|id| self.tight(*id)).collect(),
+            cold: ids.iter().find_map(|id| self.cold(*id)),
+        }
+    }
+
+    pub fn door(&self, id: u8) -> Door {
+        let flight = self.flights.get(id);
+        let open = flight.close.saturating_sub(flight.open);
+        Door {
+            gate: flight.stand,
+            bags: flight.arrivals.len() as u32,
+            open,
+            plain: rates::loads(&self.content, PartKind::Belt, open),
+        }
+    }
+
+    fn tight(&self, id: u8) -> Option<Tight> {
+        let door = self.door(id);
+        let fast = rates::loads(&self.content, PartKind::FastBelt, door.open);
+        (door.bags > door.plain).then_some(Tight { flight: id, door, fast })
+    }
+
+    fn cold(&self, id: u8) -> Option<Cold> {
+        let warm = self.warm_gates();
+        let gate = self.flights.get(id).stand;
+        let is_cold = self.waits_with_animals(id) && !warm.is_empty() && !warm.contains(&gate);
+        is_cold.then_some(Cold { flight: id, gate, warm })
+    }
+
+    /// Whether animals of a flight are down so early that they lose their patience on a cold floor.
+    pub(crate) fn waits_with_animals(&self, id: u8) -> bool {
+        let flight = self.flights.get(id);
+        self.content.airport.cold
+            && flight.arrivals.iter().any(|bag| {
+                bag.tick + PATIENCE_TICKS < flight.open
+                    && self.content.bag(bag.kind).nature == Nature::Alive
+            })
+    }
+
+    /// Gates with a warm grate right below them.
+    pub(crate) fn warm_gates(&self) -> Vec<u8> {
+        let airport = &self.content.airport;
+        let is_warm = |gate: &crate::content::Opening| {
+            let cells = airport.warm.iter().flat_map(|area| area.cells());
+            cells.into_iter().any(|cell| {
+                cell.x.abs_diff(gate.cell.x) + cell.y.abs_diff(gate.cell.y) <= AT_THE_GATE
+            })
+        };
+        let gates = airport.stands.iter().enumerate().filter(|(_, gate)| is_warm(gate));
+        gates.map(|(gate, _)| gate as u8).collect()
     }
 
     fn flights_of(&self, contract: &str) -> Vec<u8> {
