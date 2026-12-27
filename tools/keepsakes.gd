@@ -59,6 +59,10 @@ const PEOPLE: PackedStringArray = [
 	"harold",
 	"ms_grey",
 	"tobias",
+	"bo_larkin",
+	"ines_vidal",
+	"gustav_rehn",
+	"mrs_pell",
 ]
 ## Everybody is taken from the same place: a little from above and a little from one side.
 const PEOPLE_TURN: float = -78.0

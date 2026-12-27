@@ -859,6 +859,142 @@ def ms_grey():
     return m
 
 
+def bo_larkin():
+    """Runs with ten. Eleven is a different job."""
+    vest, shirt, ginger = "f08a24", "e9eef2", "b8552a"
+    m = bust("bo_larkin", shirt, ROSY, None, 0.94)
+    # The vest of the hall over a white shirt.
+    rings = []
+    for z, deep, half in ((0.298, 0.099, 0.134), (0.42, 0.103, 0.138), (0.5, 0.101, 0.137), (0.555, 0.086, 0.1)):
+        rings.append([(x, y * 0.94, z) for x, y in oval((0, 0), (deep, half), 2.5, 28)])
+    loft(m, rings, vest, "cloth")
+    for z in (0.36, 0.44):
+        band = [(math.cos(math.tau * s / 28), math.sin(math.tau * s / 28)) for s in range(28)]
+        hose(m, [(0.105 * abs(c) ** 0.8 * (1 if c > 0 else -1), 0.132 * abs(s) ** 0.8 * (1 if s > 0 else -1), z) for c, s in band], [0.008] * 28, "eef3d2", "strap", 6, 1.6, closed=True, steps=1)
+    face(m, ROSY, ginger, 0.9, -0.5, "wide", 2, 0.9)
+    laugh(m, ROSY)
+    # Hair that has been running as well.
+    cap_of(m, ginger, 42, -30, 0.11)
+    for step in range(7):
+        a = math.radians(-66 + step * 22)
+        top = HEAD + Vector((0.055 + 0.02 * math.cos(a), 0.085 * math.sin(a), 0.085))
+        hose(m, [top, top + Vector((-0.02, 0.008 * math.sin(a), 0.035)), top + Vector((-0.06, 0.02 * math.sin(a), 0.05))], [0.024, 0.02, 0.004], ginger, "cloth", 8)
+    # A band around the head, for the sweat.
+    ring = [tuple(HEAD + Vector((math.cos(math.tau * s / 24) * 0.112 - 0.002, math.sin(math.tau * s / 24) * 0.111, 0.05 + 0.01 * math.cos(math.tau * s / 24)))) for s in range(24)]
+    hose(m, ring, [0.0125] * 24, "2f7fbf", "cloth", 8, 1.5, closed=True, steps=1)
+    # Two cases of the ten.
+    for side, color, strap in ((-1, "3d7f8a", "e6d7ae"), (1, "b23f35", "3a2b22")):
+        m.at(0.115, side * 0.205, 0.345, side * 14)
+        m.box((0, 0, 0), (0.075, 0.13, 0.17), color, "shell", 0.014)
+        m.box((0.002, 0, 0.035), (0.078, 0.134, 0.014), strap, "strap", 0.002)
+        hose(m, [(0, -0.03, 0.084), (0, -0.026, 0.108), (0, 0.026, 0.108), (0, 0.03, 0.084)], [0.006] * 4, DARK, "shell", 7)
+        m.at()
+        arm(m, side, shirt, ROSY, (0.122, side * 0.2, 0.452), (0.03, side * 0.2, 0.4))
+    return m
+
+
+def ines_vidal():
+    """Closes gates. Can look for her pen for exactly twenty seconds."""
+    navy, wine, black = "27406b", "a3324a", "221a1c"
+    m = bust("ines_vidal", navy, BROWN, WHITE, 0.88)
+    face(m, BROWN, black, 0.35, 0.1, "open", 4, 0.8)
+    cap_of(m, black, 40, -34, 0.11)
+    m.ball((-0.095, 0, 0.77), (0.085, 0.09, 0.085), black, "shell", 16)
+    # The pen. It has been there all the time.
+    m.tube((-0.1, -0.075, 0.755), (-0.075, 0.098, 0.812), 0.0062, "e8b63a", "shell", 8)
+    m.tube((-0.075, 0.098, 0.812), (-0.0725, 0.113, 0.817), 0.0062, "3a2b22", "shell", 8, 0.001)
+    # The small hat of the gates.
+    m.at(0.01, 0, 0.79, 0, -8, 5)
+    lathe(m, [(0.0, -0.004), (0.082, 0.0), (0.086, 0.006), (0.078, 0.036), (0.0, 0.042)], navy, "cloth", 32)
+    lathe(m, [(0.0865, 0.004), (0.0885, 0.008), (0.0868, 0.016), (0.085, 0.017)], GOLD, "cloth", 32)
+    m.at()
+    collar(m, WHITE, 0.022)
+    # The scarf with a knot at the side.
+    ring = [(math.cos(math.tau * s / 14) * 0.058 + 0.004, math.sin(math.tau * s / 14) * 0.063, 0.603 - 0.008 * math.cos(math.tau * s / 14)) for s in range(14)]
+    hose(m, ring, [0.014] * 14, wine, "cloth", 9, closed=True, steps=2)
+    hose(m, [(0.055, 0.035, 0.598), (0.092, 0.058, 0.572), (0.102, 0.075, 0.53)], [0.012, 0.017, 0.022], wine, "cloth", 9, 0.6)
+    hose(m, [(0.055, 0.035, 0.598), (0.098, 0.036, 0.568), (0.11, 0.03, 0.528)], [0.012, 0.016, 0.02], wine, "cloth", 9, 0.6)
+    for side in (-1, 1):
+        m.ball((0.004, side * 0.114, 0.668), (0.014, 0.014, 0.014), GOLD, "shell", 10)
+        lapel = panel(m, (0.099, side * 0.05, 0.47), (0.066, 0.2), side * 10, -5)
+        lapel.patch([(0.5 - side * 0.5, 0.0), (0.5 + side * 0.4, 0.62), (0.5 + side * 0.2, 0.98), (0.5 - side * 0.02, 0.98)], "1d3154", lift=0.003)
+    # The hand that says: one moment.
+    arm(m, -1, navy, BROWN, (0.13, -0.178, 0.545), (0.05, -0.2, 0.42))
+    for finger in range(4):
+        y = -0.202 + finger * 0.016
+        hose(m, [(0.134, y, 0.56), (0.138, y - 0.001 + finger * 0.001, 0.596), (0.134, y - 0.002 + finger * 0.002, 0.622 - 0.006 * abs(finger - 1.6))], [0.0095, 0.009, 0.007], BROWN, "cloth", 8)
+    arm(m, 1, navy, BROWN)
+    return m
+
+
+def gustav_rehn():
+    """Can wake a motor. It will do that once."""
+    blue, grey, oil = "3f5f86", "9a968e", "37322d"
+    m = bust("gustav_rehn", blue, TAN, "c9b48a", 1.08)
+    face(m, TAN, grey, -0.1, 0.35, "narrow", 0, 1.3)
+    beard(m, grey, 0.018, 0.2)
+    moustache(m, grey, 1.05, 1.3, 1.35)
+    cap_of(m, grey, 24, -40, 0.108)
+    # A flat cap, older than the belts.
+    m.at(0.012, 0, 0.765, 0, 4)
+    rows = []
+    for reach, z in ((0.0, -0.004), (0.112, -0.002), (0.128, 0.012), (0.124, 0.034), (0.09, 0.056), (0.0, 0.062)):
+        rows.append([(math.cos(math.tau * s / 32) * max(reach, 0.001) * 1.02 + 0.01, math.sin(math.tau * s / 32) * max(reach, 0.001) * 0.95, z - 0.012 * math.cos(math.tau * s / 32) * (z > 0.02)) for s in range(32)])
+    loft(m, rows, "5b5348", "cloth")
+    hose(m, [(0.098, -0.075, 0.0), (0.142, -0.045, -0.006), (0.152, 0, -0.008), (0.142, 0.045, -0.006), (0.098, 0.075, 0.0)], [0.012, 0.015, 0.016, 0.015, 0.012], "4a4339", "cloth", 8, 0.5)
+    m.at()
+    # A smear he has not noticed since Tuesday.
+    m.ball(on_face(48, -4, -0.004), (0.018, 0.04, 0.014), oil, "cloth", 8)
+    for side in (-1, 1):
+        hose(m, [(0.02, side * 0.075, 0.578), (0.085, side * 0.07, 0.53), (0.106, side * 0.066, 0.43)], [0.012] * 3, "2f4766", "cloth", 8, 0.5)
+        m.ball((0.112, side * 0.066, 0.45), (0.012, 0.022, 0.022), BRASS, "shell", 10)
+    pocket = panel(m, (0.107, 0, 0.385), (0.11, 0.075), 0, -2)
+    pocket.body("34506f", 1, 1, thick=0.004)
+    m.tube((0.113, -0.02, 0.37), (0.113, -0.02, 0.45), 0.006, "d9b23c", "shell", 8)
+    # The spanner, held like a pen.
+    a, b = Vector((0.128, -0.19, 0.4)), Vector((0.128, -0.16, 0.6))
+    m.tube(a, b, 0.0105, STEEL, "shell", 10)
+    for side in (-1, 1):
+        hose(m, [b, b + Vector((0, side * 0.026, 0.016)), b + Vector((0, side * 0.024 + 0.006, 0.046))], [0.011, 0.012, 0.008], STEEL, "shell", 8)
+    arm(m, -1, blue, TAN, (0.13, -0.184, 0.46), (0.045, -0.21, 0.385))
+    arm(m, 1, blue, TAN)
+    return m
+
+
+def mrs_pell():
+    """Can stop a queue with one sentence about the system."""
+    lilac, silver, rim = "9a7fb0", "dcdce2", "8c2f52"
+    m = bust("mrs_pell", lilac, FAIR, "f6efe2", 0.98)
+    face(m, FAIR, "a9a6ad", 0.75, -0.9, "open", 2, 0.9)
+    # A wave that was set on Friday and holds until Friday.
+    cap_of(m, silver, 36, -46, 0.114, "cloth", 0.7)
+    for ring_at, (reach, z, size, count) in enumerate(((0.112, 0.735, 0.03, 13), (0.095, 0.785, 0.031, 11), (0.055, 0.815, 0.032, 7))):
+        for step in range(count):
+            a = math.tau * (step + 0.5 * (ring_at % 2)) / count
+            if ring_at == 0 and math.cos(a) > 0.45:
+                continue
+            m.ball((math.cos(a) * reach - 0.006, math.sin(a) * reach, z), (size * 1.9, size * 1.9, size * 1.7), silver, "cloth", 12)
+    glasses(m, rim, 0.031, 0.0046)
+    # The chain of the glasses, and pearls.
+    for side in (-1, 1):
+        hose(m, [(0.0, side * 0.113, 0.705), (0.0, side * 0.122, 0.65), (0.03, side * 0.1, 0.6)], [0.0028] * 3, GOLD, "shell", 6)
+        m.ball((0.006, side * 0.113, 0.662), (0.018, 0.018, 0.018), "f7f0e6", "shell", 10)
+    for step in range(13):
+        a = math.radians(-84 + step * 14)
+        m.ball((math.cos(a) * 0.09 + 0.01, math.sin(a) * 0.082, 0.582 - 0.03 * math.cos(a)), (0.017, 0.017, 0.017), "f7f0e6", "shell", 10)
+    for side in (-1, 1):
+        lapel = panel(m, (0.1, side * 0.055, 0.46), (0.06, 0.2), side * 10, -5)
+        lapel.patch([(0.5 - side * 0.5, 0.0), (0.5 + side * 0.4, 0.62), (0.5 + side * 0.2, 0.98), (0.5 - side * 0.02, 0.98)], "866a9d", lift=0.003)
+    # The handset. The system is on the line.
+    a, b = Vector((0.03, 0.132, 0.735)), Vector((0.085, 0.118, 0.615))
+    hose(m, [a, a.lerp(b, 0.5) + Vector((0.012, 0.035, 0)), b], [0.014, 0.012, 0.014], "b8392f", "shell", 10)
+    m.ball(a, (0.04, 0.036, 0.046), "b8392f", "shell", 14)
+    m.ball(b, (0.044, 0.036, 0.04), "b8392f", "shell", 14)
+    arm(m, 1, lilac, FAIR, (0.072, 0.16, 0.655), (0.05, 0.215, 0.5))
+    arm(m, -1, lilac, FAIR)
+    return m
+
+
 def tobias():
     """Lost and found. The hats are not his, not one of them."""
     moss, mustard = "56683f", "c9962f"
@@ -910,7 +1046,7 @@ def tobias():
     return m
 
 
-EVERYBODY = (maud_finch, edmund_gander, philippa_wren, walter_coombe, ada_klein, reto_aebischer, britt_halvorsen, jonas_rask, margrit_zumstein, bruno, fondue_club, mountain_rescue, miss_okoro, albert_quill, harold, ms_grey, tobias)
+EVERYBODY = (maud_finch, edmund_gander, philippa_wren, walter_coombe, ada_klein, reto_aebischer, britt_halvorsen, jonas_rask, margrit_zumstein, bruno, fondue_club, mountain_rescue, miss_okoro, albert_quill, harold, ms_grey, tobias, bo_larkin, ines_vidal, gustav_rehn, mrs_pell)
 
 
 if __name__ == "__main__":
