@@ -146,7 +146,8 @@ func _still_true(rule: Dictionary) -> Dictionary:
 
 func _flights_gone() -> Array[int]:
 	var gone: Array[int] = []
+	gone.assign(range(_airport.flight_defs.size()))
 	for flight: Dictionary in _airport.flights():
-		if flight["phase"] == "gone":
-			gone.append(Fields.whole(flight, "id"))
+		if flight["phase"] != "gone":
+			gone.erase(Fields.whole(flight, "id"))
 	return gone

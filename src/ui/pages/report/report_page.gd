@@ -68,6 +68,12 @@ func more_button() -> Button:
 	return _more
 
 
+func _on_changed(what: StringName) -> void:
+	if what == AirportReader.ADVICE and _note != null:
+		_port.read.reports.look_at_advice(report)
+		_add_note()
+
+
 func _exit_tree() -> void:
 	_port.stage.eye = Stage.MIDDLE
 
@@ -87,16 +93,17 @@ func _steps() -> Array[Callable]:
 
 
 func _read() -> void:
+	_port.read.changed.connect(_on_changed)
 	if report == null:
 		report = _port.read.reports.last_day()
 
 
-## The day that ends the game or an airport is a good day, whatever else went wrong.
+## The day that ends the game or an airport says so, also when much of it went wrong.
 func _headline() -> String:
 	if _is_ending:
 		return "REPORT_TITLE_HOME"
 	if report.is_goal_new:
-		return "REPORT_TITLE_GOAL"
+		return "REPORT_TITLE_GOAL" if report.is_fine() else "REPORT_TITLE_GOAL_ROUGH"
 	return "REPORT_TITLE_GOOD" if report.all_met() else "REPORT_TITLE_BAD"
 
 

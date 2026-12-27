@@ -38,10 +38,15 @@ func begin() -> void:
 		return
 	Audio.play(&"goal")
 	Audio.music.hold(Audio.seconds_of(&"goal"))
-	goal_celebrated.emit()
-	var moment: GoalMoment = GoalMoment.create(
-		_airport.id, "ENDING_SMALL" if is_ending else "GOAL_SMALL"
-	)
+	var words: String = "GOAL_SMALL"
+	if is_ending:
+		words = "ENDING_SMALL"
+	elif not _port.read.reports.last_day().is_fine():
+		words = "GOAL_SMALL_ROUGH"
+	# No confetti for a day on which every fifth bag stayed behind.
+	if words != "GOAL_SMALL_ROUGH":
+		goal_celebrated.emit()
+	var moment: GoalMoment = GoalMoment.create(_airport.id, words)
 	moment.done.connect(_after_moment)
 	_desk.open(moment)
 	# The whole screen belongs to the world now. Nobody builds during a feast.

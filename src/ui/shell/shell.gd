@@ -2,15 +2,13 @@ class_name Shell
 extends Control
 ## The interface over the running airport. Everything lies at the edges, the middle is the hall.
 ##
-## The places are worked out here from the width there is, not by containers: only the shell knows
-## that the rail gets what purse and clock leave, and where the note finds room.
+## The places are worked out here: only the shell knows what purse and clock leave.
 
-## Below this width there is only room for what is needed most.
+## Below this width only what is needed most has room. Panels at the sides begin under the rail.
 const TIGHT: float = 1600.0
 const TOP: float = 14.0
 const BOTTOM: float = 16.0
 const GAP: float = 14.0
-## Panels at the sides begin under the rail.
 const SIDE_TOP: float = 96.0
 
 var purse: PurseTag = PurseTag.new()
@@ -325,7 +323,9 @@ func _arrange_sides() -> void:
 		table.fit(_room_below(SIDE_TOP))
 		var most: float = size.x - table.size.x - Tokens.EDGE
 		table.position = Vector2(clampf(rail.position.x, 0.0, maxf(most, 0.0)), SIDE_TOP - 6.0)
-	note.set_aside([case.drawer, table, part].any(_is_over_note))
+	# One paper after the other at night: what comes tomorrow is the last.
+	var is_later: bool = plan.visible and (call.visible or hint.visible)
+	note.set_aside(is_later or [case.drawer, table, part].any(_is_over_note))
 
 
 ## The slip with the gates lies beside the line it is about.

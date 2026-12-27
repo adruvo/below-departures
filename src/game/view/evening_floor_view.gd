@@ -10,7 +10,7 @@ const SPAN: String = "keepsakes/tape_span"
 const APART: int = 2
 
 ## Lines of a chalk cross, in fields.
-const CHALK: Vector2 = Vector2(0.86, 0.06)
+const CHALK: Vector2 = Vector2(1.5, 0.13)
 const CHALK_HEIGHT: float = 0.012
 
 var _airport: Airport
@@ -84,7 +84,7 @@ func _mark_places() -> void:
 	_crosses = Node3D.new()
 	add_child(_crosses)
 	var chalk: StandardMaterial3D = StandardMaterial3D.new()
-	chalk.albedo_color = Color(Tokens.PAPER, 0.8)
+	chalk.albedo_color = Color(Tokens.PAPER, 0.95)
 	chalk.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	chalk.roughness = 1.0
 	var line: PlaneMesh = PlaneMesh.new()

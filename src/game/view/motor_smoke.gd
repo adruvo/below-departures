@@ -19,6 +19,8 @@ var stops_at: float = 0.0
 var _smoke: GPUParticles3D = _new_smoke()
 var _icon: Sprite3D = Sprite3D.new()
 var _cell: Vector2i
+## Where the sign stands when something lies on the belt: behind it, so that both can be seen.
+var _beside: Vector3 = Vector3.ZERO
 var _thing: MeshInstance3D
 
 
@@ -39,6 +41,7 @@ func put_on(cell: Vector2i, thing: String = "") -> void:
 	_cell = cell
 	_smoke.position = Floors.spot(cell, SMOKE_HEIGHT)
 	_smoke.emitting = thing.is_empty()
+	_beside = Vector3.ZERO if thing.is_empty() else Vector3(0.0, 0.0, -1.1)
 	if not thing.is_empty() and _thing == null:
 		_thing = Prop.single(self, thing, Vector3.ZERO)
 		_thing.scale = Vector3.ONE * SMALL
@@ -59,7 +62,7 @@ func move(moment: ViewMoment, time: float, now: float) -> void:
 	if visible:
 		var far: float = maxf(1.0, moment.distance / READING_DISTANCE)
 		_icon.scale = Vector3.ONE * far
-		_icon.position = Floors.spot(_cell, ICON_HEIGHT + 0.12 * sin(time * 3.0))
+		_icon.position = Floors.spot(_cell, ICON_HEIGHT + 0.12 * sin(time * 3.0)) + _beside
 		_smoke.visible = Floors.of(_cell) == moment.floor
 		if _thing != null:
 			var wanted: float = LARGE if now >= stops_at else SMALL

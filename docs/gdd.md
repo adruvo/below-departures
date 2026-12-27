@@ -67,6 +67,9 @@ stream would otherwise need a detour round the whole hall. **Several flights in 
 from the second airport on. Dragging a belt out of the side of another one, or straight on from a bend, puts a
 diverter there by itself, and out of a loop an exit, because that is what the player means.
 
+A drag is laid as it was drawn: only a tremble of one field is smoothed. Who begins where the last belt ended draws the same belt on. A
+part that was not turned by hand looks to the belt it touches.
+
 **When the way ahead is full** is a switch on any rule of a diverter or an exit, from the sixth evening at Costa Mirage on. Bags
 go straight on, and only once the belt ahead has stood for a second they leave here, everybody or the flights that are named. It
 goes straight on again as soon as that has room. On a full loop it takes one tray in five. A pointer on the machine shows where
@@ -150,6 +153,11 @@ The advice of the night names the work that would have helped. A bad day before 
 **A letter warns of what nobody sees in it** (`outlook`): a hall whose busiest minute is more than one scanner takes, with both numbers and
 how many scanners it needs, and animals that are down before their gate opens, with their number, the stores they fill and the stores that
 stand over a warm grate now. Until it is built the board of the night says the same.
+
+It also says when a door is not open long enough for one plain belt, with both numbers (the board over the gate has them too), and when
+animals that have to wait would leave from a gate without a warm grate; the tower gives them a warm one when it is free. Hours are only
+mentioned when the bags wait longer than any so far. What is only nice to look at (pond, rink, slide) makes every airline stand one more bad day
+in a row, two at most.
 
 **One bag with a ribbon** belongs to somebody. It may be sorted by its ribbon, the report says what became of it, and a later letter
 or page remembers it: a trolley of quills, a violin, a class on a visit, a goose. **Twelve things to find** lie on the shelf of the

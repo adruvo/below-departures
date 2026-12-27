@@ -120,6 +120,10 @@ and the reason goes into this table with the change:
 | 2026-12-25 | 1, judged again | something is found on the shelf after a day at Puddleton; no bag and no coin is different (rules 2) |
 | 2026-12-27 | 2 careers, played again, the rest judged again | evenings are quiet once and not twice, whoever comes back wants something else, building works have their evening, a day below 80 percent pays half, Alpine Halt sells no part twice; the advice names other causes (rules 3) |
 
+`advice.rs` beside it asks for the advice after every recorded day (`prover::advised`): of 18 evenings with bags that were not in time the
+words from before the trial helped on 6, the advice of today helps on 15 and says on 3 that nothing small does. Over careers of the average player
+(`tests/campaign/advice.rs`, `cargo run --release -p prover --example advice`) it was 26 of 59 and is 48 of 48.
+
 `damage.rs` beside it spoils saves of three of these airports in 900 ways: a number out of range, an entry twice or
 gone. Each file is refused, or it can be played for two days with every bag accounted for. Once 1,800 and once
 18,000 were tried.

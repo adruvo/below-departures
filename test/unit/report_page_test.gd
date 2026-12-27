@@ -49,6 +49,10 @@ func test_the_day_an_airport_is_won_does_not_say_that_people_wait() -> void:
 	page.report.contracts = [ContractDay.new()]
 	assert_str(page._headline()).is_equal("REPORT_TITLE_BAD")
 	page.report.is_goal_new = true
+	page.report.planned = 100
+	page.report.delivered = 80
+	assert_str(page._headline()).is_equal("REPORT_TITLE_GOAL_ROUGH")
+	page.report.delivered = 95
 	assert_str(page._headline()).is_equal("REPORT_TITLE_GOAL")
 
 

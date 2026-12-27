@@ -84,6 +84,13 @@ not sure of it does not say. Bags that went astray before the player mended the 
 part (`FaultView`), its panel, the late view and the report all show this one answer; `CauseText` has the
 words and the repair that fits.
 
+**Advice is tried before it is given.** `World.morning` keeps the evening before the day (not saved). `World::seek_advice` lays each
+idea of `cause/advice` into the hall of that evening (`cause/trial`: faster belts all the way, fast belts in the bends, stores where the way is
+straight, an earlier `lead`, two scanners, a way alone) and plays the same day again. Only what brings at least five bags and fifteen percent of the
+lost ones is said, the cheapest of those that save nearly the most; `Nothing` says honestly that none of it helps. A mistake in the plan
+(`Cause::is_about_time` is false) needs no trial. The bridge class `Adviser` does it on a thread of its own, `AdviceDesk` starts it when the
+day ends, and `ReportPage` writes it down when `ADVICE` comes. Two of the ideas (`Scanner`, `Apart`) are directions, not a list of parts: no button.
+
 **Wishes.** A contract may have one `Wish` beside its percent: past a window, never on a fast belt, all of them within
 40 seconds. It is data in the airport file and changes nothing about the day; a property test plays the same whims with
 and without one and compares the saves. Only the bags of such a contract carry a `Trace`: facts with a place and a tick, written where
@@ -118,6 +125,9 @@ cards of the reserve that were not dealt, and two open contracts a night.
 refuses a calendar in which somebody would ask for the same thing twice. At a crossroads `World::people_for` then gives the one who did not have the slot.
 `ContractBook` puts the words of a return together: what is remembered (`LETTER_BACK_*`, `LETTER_THIRD_*`) and why the wish is another one
 (`LETTER_AGAIN_<CONTRACT>`).
+
+`Diary::told` keeps every wish with its evening. Whoever asks again has the wish of `again`, the one of `or` when somebody has asked for the first kind
+within three evenings, or none (`Diary::turns`). `When::quiet` lets a step of a story come on an evening without news.
 
 `works` is the evening from which on `World::are_works_open`; `is_works_evening` lets `NightFlow` open the page of the works once. The work the
 player saves for is `books.saving`, set by the command `save_for`, and nothing but a reminder: `PurseTag` draws it.
