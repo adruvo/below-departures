@@ -48,3 +48,20 @@ static func names(airport: Airport) -> PackedStringArray:
 		if not Fields.flag(incident, "is_person"):
 			found.append(str(incident["id"]))
 	return found
+
+
+## Whether somebody on shift does it.
+static func is_person(airport: Airport, id: String) -> bool:
+	return Fields.flag(_find(airport, id), "is_person")
+
+
+## Whether the player has asked for it, on the telephone or by a call. Then it is no surprise.
+static func was_asked_for(airport: Airport, id: String) -> bool:
+	return _find(airport, id).get("answer") != null
+
+
+static func _find(airport: Airport, id: String) -> Dictionary:
+	for incident: Dictionary in airport.sim.incidents():
+		if incident["id"] == id:
+			return incident
+	return {"is_person": false}

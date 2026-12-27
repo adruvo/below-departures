@@ -22,6 +22,10 @@ func is_there() -> bool:
 	return not _airport.sim.colleagues().is_empty()
 
 
+func is_day() -> bool:
+	return _airport.is_day()
+
+
 func seats() -> int:
 	return _airport.sim.shift_seats()
 

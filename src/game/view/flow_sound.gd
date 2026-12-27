@@ -186,7 +186,8 @@ func _on_event(event: Dictionary) -> void:
 			var bag: String = tr("BAG_" + str(event["bag"]).to_upper())
 			Audio.play(&"special_bag", _view.rig.seen_at(Fields.cell(event)), {"bag": bag})
 		"incident":
-			if event["stage"] == "begins":
+			var is_wished: bool = Incidents.was_asked_for(_view.airport, str(event["incident"]))
+			if event["stage"] == "begins" and not is_wished:
 				Audio.play(&"trouble_begins")
 				_announce_trouble(event)
 		"day_started":

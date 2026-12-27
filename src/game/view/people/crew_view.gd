@@ -116,9 +116,16 @@ func handle(event: Dictionary) -> void:
 		return
 	if effect["do"] == "rush":
 		_call_to(Fields.cell(event), RUSH)
-	if effect["do"] != "stop_belt":
+	# Harold sits there himself.
+	var is_search: bool = (
+		effect["do"] == "sit" and not Incidents.is_person(_airport, str(event["incident"]))
+	)
+	if effect["do"] != "stop_belt" and not is_search:
 		return
-	var ticks: float = Fields.number(effect, "until") - Fields.number(effect, "at")
+	var now: float = _airport.now() * Airport.TICKS_PER_SECOND
+	var ticks: float = (
+		Fields.number(effect, "until") - (now if is_search else Fields.number(effect, "at"))
+	)
 	_call_to(Fields.cell(event), ticks / Airport.TICKS_PER_SECOND)
 
 

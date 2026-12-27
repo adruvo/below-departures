@@ -71,6 +71,9 @@ func test_somebody_is_called_once_a_day() -> void:
 	var pointed: Dictionary = _airport.sim.pointed("ines_vidal", gate)
 	assert_str(String(_port.orders.send("ines_vidal", pointed))).is_empty()
 	assert_int(book.waiting()).is_equal(0)
+	assert_bool(Incidents.is_person(_airport, "ines_vidal")).is_true()
+	assert_bool(Incidents.was_asked_for(_airport, "ines_vidal")).is_true()
+	assert_bool(Incidents.was_asked_for(_airport, "nobody")).is_false()
 	assert_str(book.outlook("ines_vidal", gate)).is_empty()
 	# What the player asked for is no trouble that is announced.
 	assert_array(Array(Incidents.names(_airport))).not_contains(["ines_vidal"])

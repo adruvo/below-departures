@@ -8,6 +8,7 @@ extends "res://tools/playtest.gd"
 ## good third longer, `pad` shows the buttons of a pad, `safe` the colour-safe palette.
 ## Every shot goes to the path of --look and its own name.
 ##
+##   click:x,y    presses a tile
 ##   cut:x,y      takes the part away          open         opens the airport
 ##   part:x,y     selects the part             run:seconds  lets the day run, end to its last second
 ##   hover:x,y    points at a tile             late, heat   shows the overlay
@@ -116,6 +117,8 @@ func _do(verb: String, object: String) -> void:
 			game.tool.selected.emit(game.airport.sim.part_at(_cell(object)))
 		"hover":
 			await _driver.move(_screen(game, _cell(object)))
+		"click":
+			await _driver.click(_screen(game, _cell(object)))
 		"sign":
 			await _driver.move(_sign_place(game, object.to_int()))
 		"near":

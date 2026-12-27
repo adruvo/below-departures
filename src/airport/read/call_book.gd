@@ -88,7 +88,8 @@ func _call(incident: Dictionary) -> CallNow:
 ## What the words of a call may name.
 func _about(incident: Dictionary) -> Dictionary:
 	var about: Dictionary = {"remark": _tr(_remark())}
-	var whom: Dictionary = Fields.group(incident, "on")
+	# Not every call is about a plane.
+	var whom: Dictionary = incident.get("on", {})
 	if whom.has("flight"):
 		about["flight"] = str(_airport.flight_defs[Fields.whole(whom, "flight")]["code"])
 	if whom.has("hall"):

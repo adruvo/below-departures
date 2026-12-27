@@ -6,7 +6,9 @@ extends BoardPage
 ## Somebody was called and wants to know where to.
 signal called(who: String)
 
-const WIDTH: float = 1240.0
+## The board is as wide as its cards, and this for its edges.
+const EDGES: float = 130.0
+const LEAST_WIDTH: float = 780.0
 
 var _port: Port
 var _cards: HFlowContainer
@@ -17,7 +19,8 @@ static func create(port: Port) -> ShiftPage:
 	var page: ShiftPage = ShiftPage.new()
 	page.name = "ShiftPage"
 	page._port = port
-	page.width = WIDTH
+	var cards: float = port.read.shift.people().size() * (ShiftCard.WIDTH + Tokens.GAP)
+	page.width = maxf(cards + EDGES, LEAST_WIDTH)
 	return page
 
 
@@ -30,7 +33,7 @@ func card_of(id: String) -> ShiftCard:
 
 
 func _build() -> void:
-	var is_day: bool = _port.read.clock.is_day
+	var is_day: bool = _port.read.shift.is_day()
 	_title("SHIFT_TITLE", "SHIFT_TEXT_DAY" if is_day else "SHIFT_TEXT_NIGHT")
 	_cards = Ui.flow(body, Tokens.GAP)
 	_count = Ui.label(foot, "", &"PaperNote", false)
@@ -45,7 +48,7 @@ func _build() -> void:
 
 func _fill() -> void:
 	Ui.clear(_cards)
-	var is_day: bool = _port.read.clock.is_day
+	var is_day: bool = _port.read.shift.is_day()
 	var on: int = 0
 	for who: ColleagueNow in _port.read.shift.people():
 		var card: ShiftCard = ShiftCard.create(who, is_day)
