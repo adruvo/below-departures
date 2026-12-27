@@ -19,7 +19,7 @@ func before_test() -> void:
 	Save.use_path(dir.path_join("save.json"))
 	Save.store.delete_all()
 	Save.data = SaveMigrations.defaults()
-	Career.keep(Airport.open(AIRPORT, 3))
+	Career.keep(_fourth_day())
 	_runner = scene_runner(GAME)
 	await _runner.simulate_frames(3)
 	_game = _runner.scene() as Game
@@ -33,9 +33,20 @@ func after_test() -> void:
 	Save.data = SaveMigrations.defaults()
 
 
+## On the first days of an airport nobody has a reason to ring.
+func _fourth_day() -> Airport:
+	var airport: Airport = Airport.open(AIRPORT, 3)
+	for past: int in 3:
+		BotPlayer.prepare(airport)
+		airport.order({"do": "open_day"})
+		while airport.is_day():
+			airport.run(200)
+	return airport
+
+
 func _open_day(second: int) -> void:
 	_game.day.begin_day()
-	while _game.airport.now() < second:
+	while _game.airport.is_day() and _game.airport.now() < second:
 		_game.airport.run(10)
 	_game.reader.look_at_all()
 	await _runner.simulate_frames(3)
@@ -49,7 +60,7 @@ func test_the_empty_hand_sends_somebody_on_shift() -> void:
 	while not page.is_shown:
 		await get_tree().process_frame
 	assert_bool(_game.view.pace.paused).override_failure_message("the clock waits").is_true()
-	page.first.pressed.emit()
+	(page.first as Button).pressed.emit()
 	await _runner.simulate_frames(3)
 	assert_bool(_game.shift.is_pointing()).is_true()
 	assert_bool(_game.view.pace.paused).is_true()
@@ -59,9 +70,8 @@ func test_the_empty_hand_sends_somebody_on_shift() -> void:
 	assert_bool(_game.tool.take_field.call(gate + Vector2i(0, 9))).is_true()
 	assert_bool(_game.shift.is_pointing()).is_true()
 	_game.tool.point_at(gate)
-	await _runner.simulate_frames(2)
-	assert_str(_game.port.hand.sight).contains("10 s")
-	_game.tool.press()
+	assert_str(_game.shift.words()).contains("10 s")
+	assert_bool(_game.tool.take_field.call(gate)).is_true()
 	await _runner.simulate_frames(3)
 	assert_bool(_game.shift.is_pointing()).is_false()
 	assert_int(_game.reader.shift.waiting()).is_equal(0)
@@ -79,7 +89,7 @@ func test_the_telephone_rings_in_the_hall() -> void:
 	var phone: PhoneView = _game.view.phone
 	await _open_day(80)
 	assert_bool(phone.is_ringing).is_false()
-	while _game.reader.calls.now == null and _game.airport.now() < 150.0:
+	while _game.reader.calls.now == null and _game.airport.is_day():
 		_game.airport.run(10)
 		_game.reader.look_at_all()
 	await _runner.simulate_frames(3)
@@ -94,7 +104,7 @@ func test_the_telephone_rings_in_the_hall() -> void:
 func test_a_goose_sits_where_it_was_put() -> void:
 	var goose: GooseView = _game.view.find_children("", "GooseView", true, false)[0]
 	var event: Dictionary = {
-		"type": "incident", "stage": "begins", "cell": Vector2i(4, 4), "effect": {"do": "sit"}
+		"type": "incident", "stage": "begins", "cell": [4, 4], "effect": {"do": "sit"}
 	}
 	goose.handle(event)
 	assert_object(goose._goose).is_not_null()

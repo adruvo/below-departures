@@ -82,5 +82,5 @@ func test_the_page_calls_by_day() -> void:
 	var called: Array[String] = []
 	page.called.connect(func(who: String) -> void: called.append(who))
 	assert_object(page.first).is_same(page.card_of("gustav_rehn").button)
-	page.first.pressed.emit()
+	(page.first as Button).pressed.emit()
 	assert_array(called).is_equal(["gustav_rehn"])

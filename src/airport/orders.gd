@@ -136,7 +136,7 @@ func decide(incident: String, choice: String) -> StringName:
 
 ## Who stands in the hall tomorrow.
 func choose_shift(people: PackedStringArray) -> StringName:
-	return _give({"do": "shift", "people": people})
+	return _give({"do": "shift", "people": Array(people)})
 
 
 ## Calls somebody on shift to a place that `pointed` of the simulation has named.

@@ -229,12 +229,14 @@ impl World {
         }
     }
 
-    /// The player has little to do: no belt is jammed, nobody else waits and no door closes meanwhile.
+    /// The player has little to do: no belt is jammed, nobody else has called today and no door closes
+    /// meanwhile.
     fn is_calm(&self, id: &str, until: u32) -> bool {
         let now = self.flights.now;
         let is_other = |incident: &&Incident| {
             let rings = incident.rings.is_some_and(|(from, until)| (from..until).contains(&now));
-            incident.id != id && incident.answer.is_none() && rings
+            let has_rung = incident.rings.is_some() && incident.answer.is_some();
+            incident.id != id && (has_rung || rings)
         };
         let closes = |flight: &crate::flight::Flight| (now..until).contains(&flight.close);
         self.jams().is_empty()

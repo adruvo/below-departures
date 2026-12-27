@@ -38,9 +38,14 @@ person at the crossroads, measured with the example `calendars`:
 
 All of it with half the reward from the fourth good day on, and on every day below 80 percent.
 
-That bot makes no mistakes. An average player does (`prover::clumsy`: one plan an evening, half of the first ones miss a contract or two). Six
-careers of that player: **Puddleton is won on day 7 to 10, 8.3 on average, Alpine Halt on day 7 to 9, 8.0 on average.** Before 2026-12-27 nobody of them
-won Puddleton in 14 days.
+That bot makes no mistakes. An average player does (`prover::clumsy`: one plan an evening, half of the first ones miss a contract or two; what went
+worst is mended first, and the warnings of the board are heard on a good evening). Six careers of that player: **Puddleton is won on day 8 to 10, 8.5 on
+average, Alpine Halt on day 8 to 10, 8.6 on average.** Before 2026-12-27 nobody of them won Puddleton in 14 days.
+
+The forty dogs were the evening nobody survived: 0 percent, because they came down through the same opening as two other flights, stood in the
+queue before the scanner on cold belts, and with 16 duffels needed four warm stores where three stood. Now they come when that opening is free, there
+are as many of them and fewer duffels, and they sleep for 45 seconds instead of 35. Two of three plain machines still miss that wish; more than half of the average
+players keep it at the first or second try (`native/prover/tests/campaign`), the others get 75 to 85 percent.
 
 There are no towers and no carts for sale at either, so trunk and isles are what their friends make of it with belts alone.
 

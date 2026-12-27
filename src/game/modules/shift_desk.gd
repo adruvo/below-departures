@@ -60,11 +60,6 @@ func words() -> String:
 	return TranslationServer.translate("PERSON_%s_POINT" % _who.to_upper())
 
 
-## Whether the pointer is where something would come of it.
-func is_good_place() -> bool:
-	return not game.port.read.shift.outlook(_who, game.tool.meant_cell()).is_empty()
-
-
 func _on_closed() -> void:
 	_page = null
 	game.keeper.store()
@@ -73,7 +68,8 @@ func _on_closed() -> void:
 func _on_field(cell: Vector2i) -> bool:
 	if not is_pointing():
 		return _take_field.call(cell)
-	if not is_good_place():
+	# Nothing comes of this place.
+	if game.port.read.shift.outlook(_who, cell).is_empty():
 		Audio.play(&"ui_error")
 		return true
 	var refusal: StringName = game.port.orders.send(_who, game.airport.sim.pointed(_who, cell))

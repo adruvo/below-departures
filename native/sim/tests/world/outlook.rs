@@ -37,14 +37,14 @@ fn a_letter_names_the_minute_that_one_scanner_cannot_take() {
 fn a_letter_with_animals_counts_them_and_the_warm_places() {
     let (_, mut world) = evening_of("alpine_halt", "forty_dogs");
     let beds = world.outlook("husky_express", "").beds.unwrap();
-    assert_eq!((beds.stores, beds.warm), (4, 0));
+    assert_eq!((beds.stores, beds.warm), (3, 0));
     assert!((35..45).contains(&beds.animals), "{beds:?}");
     world.apply(Command::SignContract { contract: "husky_express".to_owned() }).unwrap();
     // One over the grate, one half beside it.
     let store = |x, y| at(PartKind::Store, x, y, Dir::East);
     lay(&mut world, vec![store(27, 3), store(23, 5)]);
     assert_eq!(world.outlook_now().beds.unwrap().warm, 1);
-    lay(&mut world, vec![store(28, 4), store(27, 5), store(28, 6)]);
+    lay(&mut world, vec![store(28, 4), store(27, 5)]);
     assert_eq!(world.outlook_now().beds, None);
 }
 

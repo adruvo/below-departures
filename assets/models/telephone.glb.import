@@ -3,10 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
+uid="uid://d4bmkwdvyi52k"
+path="res://.godot/imported/telephone.glb-33cf36f2587ad5e0e77971a0995aadb7.scn"
 
 [deps]
 
 source_file="res://assets/models/telephone.glb"
+dest_files=["res://.godot/imported/telephone.glb-33cf36f2587ad5e0e77971a0995aadb7.scn"]
 
 [params]
 

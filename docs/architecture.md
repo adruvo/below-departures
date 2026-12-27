@@ -349,7 +349,7 @@ The interface shows whoever waits on one card beside the clock (`CallNow`, `Call
 sentences are `CALL_ID` for what is said and `CALL_ID_CHOICE` for each answer; a price is written behind it by itself. `F` and its button on a pad go
 to the first answer. A call ends a run at high speed, and `ThinkPause` can stop the clock until it is answered.
 
-**A call waits until the hall is quiet**: at its hour no belt may be jammed, nobody else may ring and no gate may close before it is over.
+**A call waits until the hall is quiet**: at its hour no belt may be jammed, nobody else may have called today and no gate may close before it is over.
 Else it tries again every five seconds, up to a minute before the end of the day, and then on another day. With `about` it means the
 first plane to leave for which every answer still does something, with `belt` the one behind its desks; `{flight}` and `{hall}` in its sentences are filled with it. The
 telephone hangs in the hall (`PhoneView`), rings (`telephone` in `content/sounds.json`) and has a sign that is seen from everywhere.
