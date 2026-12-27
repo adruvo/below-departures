@@ -195,3 +195,39 @@ func test_a_new_belt_goes_over_the_one_that_smokes() -> void:
 	tool.press()
 	tool.release()
 	assert_int(airport.sim.failing().size()).is_equal(smoking.size() - 1)
+
+
+## Every field the hand went over, down, along and up again, field by field and in jumps.
+func test_a_belt_lies_where_it_was_drawn() -> void:
+	var path: Array[Vector2i] = [Vector2i(3, 9)]
+	for step: Vector2i in [
+		Vector2i.DOWN, Vector2i.DOWN, Vector2i.RIGHT, Vector2i.RIGHT, Vector2i.RIGHT, Vector2i.UP
+	]:
+		path.append(path[-1] + step)
+	_tool.take_part("belt")
+	_tool.point_at(path[0])
+	_tool.press()
+	for cell: Vector2i in path.slice(1):
+		_tool.point_at(cell)
+	assert_array(_tool.plan.map(Fields.cell)).is_equal(path)
+	_tool.release()
+	for cell: Vector2i in path:
+		assert_str(_kind_at(cell.x, cell.y)).is_equal("belt")
+	# It goes on from its end, whatever that touches, and makes no diverter there.
+	assert_vector(_tool._belt.end).is_equal(path[-1])
+	assert_str(str(_airport.sim.part_at(path[-1])["dir"])).is_equal("north")
+	_drag(path[-1], path[-1] + Vector2i(3, 0))
+	assert_str(_kind_at(path[-1].x, path[-1].y)).is_equal("belt")
+	assert_bool(BeltHand.branches_off("belt", _tool.plan)).is_false()
+
+
+## A machine looks to the belt that leads up to it, unless the player has turned it.
+func test_a_machine_turns_to_the_belt_it_touches() -> void:
+	_tool.take_part("belt")
+	_drag(Vector2i(3, 9), Vector2i(6, 9))
+	_tool.take_part("reader")
+	_tool.dir = 1
+	_tool.point_at(Vector2i(7, 9))
+	assert_str(str(_tool.plan[0]["dir"])).is_equal("east")
+	_tool.rotate()
+	assert_str(str(_tool.plan[0]["dir"])).is_not_equal("east")

@@ -25,7 +25,7 @@ fn hand_over(specs: Vec<PartSpec>) -> Array<Variant> {
 #[godot_api(secondary)]
 impl SimWorld {
     /// Belts of a drag that was seen at these fields: `place`, `stop` and `problem` as an error of
-    /// a command or "", `turns`, and with a `stop` the field `stop_at`. See `sim::planner::drag`.
+    /// a command or "", `last` is where the belt before it ended, `turns`, and with a `stop` the field `stop_at`. See `sim::planner::drag`.
     #[func]
     fn plan_drag(
         &self,
@@ -33,11 +33,13 @@ impl SimWorld {
         samples: Array<Vector2i>,
         turned: bool,
         dir: i64,
+        last: Vector2i,
     ) -> VarDictionary {
         let samples: Vec<Cell> = samples.iter_shared().map(cell).collect();
-        let path = planner::follow(&samples, turned);
+        let layout = &self.world().layout;
+        let path = planner::trace(layout, &samples, turned);
         let dir = Dir::from_index(dir as usize);
-        let drag = planner::drag(&self.world().layout, kind_of(kind), &path, dir);
+        let drag = planner::drag(layout, kind_of(kind), &path, dir, Some(cell(last)));
         let turns = drag.turns.iter().map(|at| Vector2i::new(at.x.into(), at.y.into()));
         let field = |at: Cell| Vector2i::new(at.x.into(), at.y.into());
         vdict! {
@@ -150,10 +152,12 @@ impl SimWorld {
         dir: i64,
         mirror: bool,
         is_chosen: bool,
+        is_turned: bool,
     ) -> Array<Variant> {
         let dir = Dir::from_index(dir as usize);
         let spec = planner::machine(&self.world().layout, kind_of(kind), cell(at), dir, mirror);
         let spec = if is_chosen { spec.mirrored(mirror) } else { spec };
+        let spec = if is_turned { spec } else { planner::facing(&self.world().layout, spec) };
         hand_over(vec![spec])
     }
 

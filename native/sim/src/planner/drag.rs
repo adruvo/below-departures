@@ -6,7 +6,7 @@ use crate::grid::{Cell, Dir};
 use crate::layout::Layout;
 use crate::part::{PartKind, PartSpec};
 
-use super::{lay, renew};
+use super::{follow, lay, renew, takes_from};
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Drag {
@@ -21,8 +21,20 @@ pub struct Drag {
     pub turns: Vec<Cell>,
 }
 
-/// Belts along `path`, see [`super::belts`].
-pub fn drag(layout: &Layout, kind: PartKind, path: &[Cell], fallback: Dir) -> Drag {
+/// The fields of a drag on this floor, see [`super::follow`].
+pub fn trace(layout: &Layout, samples: &[Cell], turned: bool) -> Vec<Cell> {
+    follow(samples, turned, |cell| layout.at(cell).is_none() && barrier(layout, cell).is_none())
+}
+
+/// Belts along `path`, see [`super::belts`]. `last` is where the player's last belt ended: whoever begins
+/// there draws the same belt on and wants no diverter.
+pub fn drag(
+    layout: &Layout,
+    kind: PartKind,
+    path: &[Cell],
+    fallback: Dir,
+    last: Option<Cell>,
+) -> Drag {
     // Whoever begins on a long machine means its end.
     let start = path.first().and_then(|cell| layout.at(*cell));
     let inside = path.iter().take_while(|cell| start.is_some() && layout.at(**cell) == start);
@@ -36,9 +48,19 @@ pub fn drag(layout: &Layout, kind: PartKind, path: &[Cell], fallback: Dir) -> Dr
     }
     let barriers = path.iter().map(|cell| barrier(layout, *cell));
     let blocked = barriers.enumerate().skip(1).find_map(|(index, why)| Some((index, why?)));
-    let (end, stop) = blocked.map_or((path.len(), None), |(index, why)| (index, Some(why)));
-    let (place, machine) = lay(layout, kind, &path[..end], fallback);
-    let stop_at = machine.or_else(|| path.get(end).copied());
+    let (stop_index, stop) = blocked.map_or((path.len(), None), |(index, why)| (index, Some(why)));
+    let (mut place, machine) = lay(layout, kind, &path[..stop_index], fallback);
+    if let (Some(first), [from, to, ..]) = (place.first_mut(), path)
+        && last == Some(*from)
+        && first.cell == *from
+        && first.kind == PartKind::Diverter
+    {
+        *first = PartSpec::new(kind, *from, from.dir_to(*to).unwrap_or(fallback));
+    }
+    if machine.is_none() && stop.is_none() {
+        turn_to_door(layout, &mut place);
+    }
+    let stop_at = machine.or_else(|| path.get(stop_index).copied());
     let stop = if machine.is_some() { Some(CommandError::InTheWay) } else { stop };
     let is_loose = path.len() > 1 && !leads_out(layout, &place, path[0], path[1]);
     let problem = is_loose.then_some(CommandError::NoJoin);
@@ -49,6 +71,25 @@ pub fn drag(layout: &Layout, kind: PartKind, path: &[Cell], fallback: Dir) -> Dr
     });
     let turns = turns.map(|spec| spec.cell).collect();
     Drag { place, stop, stop_at, problem, turns }
+}
+
+/// A belt that ends beside the door of a gate or a machine leads into it, though the hand stopped a field
+/// before it.
+fn turn_to_door(layout: &Layout, place: &mut [PartSpec]) {
+    let Some(last) = place.last_mut().filter(|spec| spec.kind.is_belt()) else { return };
+    if layout.at(last.cell).is_some() || layout.taker(last.exits()[0]).is_some() {
+        return;
+    }
+    let is_door = |dir: &Dir| {
+        let next = last.cell.step(*dir);
+        layout.part_at(next).is_some_and(|part| {
+            !part.spec.kind.is_belt() && takes_from(&part.spec, next, dir.back())
+        })
+    };
+    let mut doors = Dir::ALL.into_iter().filter(is_door);
+    if let (Some(door), None) = (doors.next(), doors.next()) {
+        last.dir = door;
+    }
 }
 
 /// Why no belt can lie here, whatever stands there now.

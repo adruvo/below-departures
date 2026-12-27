@@ -13,7 +13,7 @@ mod renew;
 mod ring;
 mod trail;
 
-pub use drag::{Drag, drag};
+pub use drag::{Drag, drag, trace};
 pub use ring::{RingPlan, ring, ring_over};
 pub use trail::follow;
 
@@ -209,6 +209,24 @@ fn arrival(layout: &Layout, belt: &PartSpec, kind: PartKind) -> Option<Dir> {
         BeltShape::CurveRight if turns => Some(belt.dir.left()),
         _ => None,
     }
+}
+
+/// A machine for a free field: one that nobody turned looks to the belt that leads up to it, or else to one
+/// that waits for bags in front of it.
+pub fn facing(layout: &Layout, spec: PartSpec) -> PartSpec {
+    if spec.cells().any(|cell| layout.at(cell).is_some()) || spec.kind.is_belt() {
+        return spec;
+    }
+    let fits = |spec: &PartSpec| spec.cells().all(|cell| layout.at(cell).is_none());
+    let is_fed = |spec: &PartSpec| {
+        fits(spec) && spec.entries().iter().any(|port| layout.feeder(*port).is_some())
+    };
+    let is_awaited = |spec: &PartSpec| {
+        fits(spec) && spec.exits().iter().any(|port| layout.taker(*port).is_some())
+    };
+    let ways = || (0..4).map(|turns| turned(&spec, turns));
+    let both = ways().find(|spec| is_fed(spec) && is_awaited(spec));
+    both.or_else(|| ways().find(is_fed)).or_else(|| ways().find(is_awaited)).unwrap_or(spec)
 }
 
 fn towards_its_feeder(layout: &Layout, spec: PartSpec) -> PartSpec {

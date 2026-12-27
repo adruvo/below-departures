@@ -14,7 +14,13 @@ const BELT: PartKind = PartKind::Belt;
 
 fn drag(world: &World, samples: &[(i16, i16)]) -> Drag {
     let samples: Vec<Cell> = samples.iter().map(|(x, y)| Cell::new(*x, *y)).collect();
-    planner::drag(&world.layout, BELT, &planner::follow(&samples, false), Dir::East)
+    planner::drag(
+        &world.layout,
+        BELT,
+        &planner::trace(&world.layout, &samples, false),
+        Dir::East,
+        None,
+    )
 }
 
 fn build(table: &mut Table, drag: Drag) {
@@ -207,8 +213,8 @@ fn a_better_belt_keeps_the_way_and_the_machines_on_it() {
     table.place(vec![at(PartKind::Reader, 4, 9, Dir::East)]);
     let fast = |samples: &[(i16, i16)], world: &World| {
         let samples: Vec<Cell> = samples.iter().map(|(x, y)| Cell::new(*x, *y)).collect();
-        let path = planner::follow(&samples, false);
-        planner::drag(&world.layout, PartKind::FastBelt, &path, Dir::North)
+        let path = planner::trace(&world.layout, &samples, false);
+        planner::drag(&world.layout, PartKind::FastBelt, &path, Dir::North, None)
     };
     let corner = fast(&[(8, 9)], &table.world);
     assert_eq!(corner.place.len(), 14, "the whole stretch, without the reader");
@@ -220,4 +226,71 @@ fn a_better_belt_keeps_the_way_and_the_machines_on_it() {
     let back = fast(&[(6, 9), (2, 9)], &table.world);
     assert_eq!((back.stop, back.problem, back.place.len()), (None, None, 4));
     assert!(back.place.iter().all(|part| part.dir == Dir::East));
+}
+
+/// Around a tape in one drag: every field lies where the hand was, and each belt leads to the next one.
+#[test]
+fn a_belt_lies_where_it_was_drawn() {
+    let world = World::new(bare().into(), 1);
+    for shape in [
+        vec![(4, 4), (4, 6), (12, 6), (12, 4)],
+        vec![(4, 4), (4, 5), (12, 5), (12, 4)],
+        vec![(4, 8), (9, 8), (9, 7), (4, 7), (4, 6), (9, 6)],
+        vec![(4, 4), (8, 4), (8, 5), (9, 5), (9, 9)],
+    ] {
+        let place = drag(&world, &shape).place;
+        let samples: Vec<Cell> = shape.iter().map(|(x, y)| Cell::new(*x, *y)).collect();
+        let mut drawn = vec![samples[0]];
+        for corner in &samples[1..] {
+            while drawn[drawn.len() - 1] != *corner {
+                let at = drawn[drawn.len() - 1];
+                let dir = match ((corner.x - at.x).signum(), (corner.y - at.y).signum()) {
+                    (1, _) => Dir::East,
+                    (-1, _) => Dir::West,
+                    (_, 1) => Dir::South,
+                    _ => Dir::North,
+                };
+                drawn.push(at.step(dir));
+            }
+        }
+        let cells: Vec<Cell> = place.iter().map(|spec| spec.cell).collect();
+        assert_eq!(cells, drawn);
+        let leads_on = place.windows(2).all(|pair| pair[0].cell.step(pair[0].dir) == pair[1].cell);
+        assert!(leads_on, "{shape:?}");
+    }
+}
+
+/// The end of a belt that happens to touch another one is no place for a diverter: the same belt goes on.
+#[test]
+fn a_belt_is_drawn_on_from_where_it_ended() {
+    let mut table = Table::new(bare());
+    table.belts(BELT, &[(4, 9), (16, 9)]);
+    table.belts(BELT, &[(4, 5), (10, 5), (10, 8)]);
+    let path = [Cell::new(10, 8), Cell::new(11, 8), Cell::new(12, 8)];
+    let layout = &table.world.layout;
+    let first = |last| planner::drag(layout, BELT, &path, Dir::East, last).place[0].clone();
+    assert_eq!(first(None).kind, PartKind::Diverter, "from any other belt it branches off");
+    let on = first(Some(path[0]));
+    assert_eq!((on.kind, on.dir), (BELT, Dir::East));
+}
+
+#[test]
+fn a_belt_that_ends_beside_a_door_leads_into_it() {
+    let world = World::new(bare().into(), 1);
+    let gate = world.content.airport.stands[0].cell;
+    let below = gate.step(Dir::South);
+    let from = (below.x - 5, below.y);
+    let place = drag(&world, &[from, (below.x, below.y)]).place;
+    assert_eq!(place.last().map(|spec| (spec.cell, spec.dir)), Some((below, Dir::North)));
+}
+
+#[test]
+fn a_machine_looks_to_the_belt_it_touches() {
+    let mut table = Table::new(bare());
+    table.belts(BELT, &[(4, 5), (8, 5)]);
+    let layout = &table.world.layout;
+    let scanner = |x, y, dir| planner::facing(layout, at(PartKind::Scanner, x, y, dir)).dir;
+    assert_eq!(scanner(9, 5, Dir::South), Dir::East);
+    assert_eq!(scanner(9, 5, Dir::East), Dir::East);
+    assert_eq!(scanner(9, 10, Dir::South), Dir::South, "nothing is near");
 }

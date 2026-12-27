@@ -177,6 +177,9 @@ func _right(button: InputEventMouseButton) -> void:
 
 
 func _mouse_moved(motion: InputEventMouseMotion) -> void:
+	# A quick hand goes over several fields within one frame. Each of them belongs to the belt.
+	if _tool.is_dragging and InputHints.device == InputGlyphs.Device.KEYBOARD:
+		_tool.point_at(_field_at(motion.position))
 	if motion.position.distance_to(_pressed_at) > DRAG_START:
 		_moved = true
 	if _pan_from != Vector3.INF and _moved:
@@ -193,7 +196,11 @@ func _point() -> void:
 	if InputHints.device == InputGlyphs.Device.KEYBOARD:
 		at = InputHints.pointer
 	_view.keepers.rails.pointer = _rig.point_above(at, RailView.HEIGHT)
-	var floor_at: Vector3 = _rig.floor_point(at)
-	var field: Vector2i = Vector2i(floori(floor_at.x), floori(floor_at.z))
+	Input.use_accumulated_input = not _tool.is_dragging
 	_tool.read_sign(_view.signs.sign_at(at) if _tool.mode == BuildTool.Mode.SELECT else null)
-	_tool.point_at(Floors.on(_view.floor, field))
+	_tool.point_at(_field_at(at))
+
+
+func _field_at(screen: Vector2) -> Vector2i:
+	var there: Vector3 = _rig.floor_point(screen)
+	return Floors.on(_view.floor, Vector2i(floori(there.x), floori(there.z)))

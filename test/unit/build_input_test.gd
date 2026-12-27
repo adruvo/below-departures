@@ -74,7 +74,7 @@ func test_the_floor_does_not_slip_away_under_a_hand_that_builds() -> void:
 		rig._process(0.016)
 		_input._point()
 	assert_vector(_tool.cell).is_equal(meant)
-	assert_int(_tool._trail.size()).is_equal(1)
+	assert_int(_tool._belt.trail.size()).is_equal(1)
 	_button(false)
 	assert_bool(rig.is_at_rest()).is_true()
 
@@ -86,3 +86,39 @@ func test_a_flight_that_the_player_steers_goes_on_under_a_click() -> void:
 	var wanted: float = rig.distance
 	_button(true)
 	assert_float(rig.distance).is_equal(wanted)
+
+
+## A U and a staircase, with a quick mouse and by moving the picture under the middle, as a pad does.
+func test_a_drawn_belt_keeps_its_path_by_mouse_and_by_pad() -> void:
+	var shapes: Array = [
+		[Vector2i(8, 12), Vector2i(8, 16), Vector2i(10, 16), Vector2i(10, 12)],
+		[Vector2i(8, 12), Vector2i(12, 12), Vector2i(12, 14), Vector2i(9, 14), Vector2i(9, 17)],
+	]
+	var rig: CameraRig = _input._rig
+	for shape: Array in shapes:
+		var path: Array[Vector2i] = [shape[0]]
+		for corner: Vector2i in shape.slice(1):
+			while path[-1] != corner:
+				path.append(path[-1] + (corner - path[-1]).sign())
+		for is_pad: bool in [false, true]:
+			InputHints.device = (
+				InputGlyphs.Device.GAMEPAD if is_pad else InputGlyphs.Device.KEYBOARD
+			)
+			rig.look_at_cell(Vector2(10.0, 14.0), 24.0, 0.0)
+			rig.cut()
+			_tool.take_part("belt")
+			_tool.point_at(path[0])
+			_tool.press()
+			for cell: Vector2i in path.slice(1):
+				if is_pad:
+					rig.look_at_cell(Vector2(cell) + Vector2(0.5, 0.5), 24.0, 0.0)
+					rig.cut()
+					_input._point()
+				else:
+					var motion: InputEventMouseMotion = InputEventMouseMotion.new()
+					motion.position = rig.camera.unproject_position(Floors.spot(cell, 0.1))
+					_input._unhandled_input(motion)
+			assert_array(_tool.plan.map(Fields.cell)).is_equal(path)
+			_tool.put_away()
+	InputHints.device = InputGlyphs.Device.KEYBOARD
+	Input.use_accumulated_input = true
