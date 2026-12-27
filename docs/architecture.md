@@ -225,7 +225,7 @@ content, so a board touches only the rows that did.
 Orders are built in `src/airport/orders.gd` and nowhere else. Each gives a `Refusal` (`&""` when it is fine) and has a twin that only
 asks: `can_...`. Those of today: `build(edit)`, `configure(cell, rule)`, `move_flight(flight, gate)`, `sign_contract(contract)`,
 `unlock(group)`, `buy_land(parcel)`, `build_work(work)`, `paint(livery)`, `pack(gift)`, `take(gift)`, `ask_for_help()`, `stay_open()`, `open_day()`,
-`undo()`, `redo()`. New with incidents: `decide(incident, choice, target)`, for a telephone call, a person on shift and a page of a story. Which of them exist
+`undo()`, `redo()`, `choose_shift(people)`, `send(person, pointed)`. New with incidents: `decide(incident, choice, target)`, for a telephone call, a person on shift and a page of a story. Which of them exist
 in a mode is asked of the ruleset (`not_here`), a screen hides the button when `ScenarioNow` says so and decides nothing itself.
 
 **A report of a problem** (`HandIn`). The game sends nothing by itself. `Save.make_report(airport.sim)` puts a folder together,

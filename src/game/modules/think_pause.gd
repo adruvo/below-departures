@@ -33,8 +33,10 @@ func _listen(pace: Pace) -> bool:
 	if is_ringing and not _is_ringing:
 		pace.level = 0
 		pace.is_running_ahead = false
+	# A table has no telephone.
+	if is_ringing != _is_ringing:
+		game.view.phone.is_ringing = is_ringing
 	_is_ringing = is_ringing
-	game.view.phone.is_ringing = is_ringing
 	return is_ringing
 
 

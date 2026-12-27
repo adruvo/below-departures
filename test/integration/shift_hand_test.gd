@@ -102,10 +102,11 @@ func test_the_telephone_rings_in_the_hall() -> void:
 
 
 func test_a_goose_sits_where_it_was_put() -> void:
+	await _open_day(5)
 	var goose: GooseView = _game.view.find_children("", "GooseView", true, false)[0]
 	var event: Dictionary = {
 		"type": "incident",
-		"incident": "harold",
+		"incident": "gustav_rehn",
 		"stage": "begins",
 		"cell": [4, 4],
 		"effect": {"do": "sit"}

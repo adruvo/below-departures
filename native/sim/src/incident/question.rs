@@ -257,7 +257,7 @@ impl World {
         let ons = flights.into_iter().map(|(id, flight)| {
             // The first belt behind the desks.
             let desk = &self.content.airport.sources[usize::from(flight.source)];
-            let cell = Some(desk.cell.step(desk.dir)).filter(|_| is_belt);
+            let cell = is_belt.then(|| desk.cell.step(desk.dir));
             Target { flight: Some(id), hall: Some(flight.source), cell }
         });
         ons.into_iter().find(|on| {

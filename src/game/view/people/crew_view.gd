@@ -35,7 +35,7 @@ const SPANNER: String = "people/spanner"
 var workers: Array[Figure] = []
 var figures: Figures
 ## One of them is a goose.
-var goose: GooseView = GooseView.new()
+var goose: GooseView
 
 var _airport: Airport
 var _decor: DecorView
@@ -61,6 +61,7 @@ func set_up(stage: ViewStage) -> void:
 	_grid.update()
 	figures = Figures.inside(AABB(Vector3.ZERO, Vector3(airport.size.x, 1.5, airport.size.y)))
 	add_child(figures)
+	goose = GooseView.new()
 	add_child(goose)
 	goose.set_up(stage)
 	rebuild()

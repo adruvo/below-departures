@@ -111,11 +111,13 @@ func _show_state() -> void:
 
 func _on_changed(what: StringName) -> void:
 	if what == AirportReader.TILL:
-		_chips["works"].visible = _port.read.till.has_works
+		var is_day: bool = _port.read.clock.is_day
+		# Nobody builds while planes wait.
+		_chips["works"].visible = _port.read.till.has_works and not is_day
 		_chips["shift"].visible = _port.read.shift.is_there()
 		_badge.count = _port.read.shift.waiting()
 		# Everything is read for it, and by day the money changes with every bag.
-		if not _port.read.clock.is_day:
+		if not is_day:
 			_chips["show_me"].visible = _port.read.reports.has_advice()
 	if what == AirportReader.MACHINE:
 		_chips["undo"].disabled = not _port.read.machine.can_undo

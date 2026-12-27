@@ -58,7 +58,7 @@ func test_every_find_has_its_picture() -> void:
 
 
 func test_everybody_who_signs_has_a_face() -> void:
-	assert_int(Keepsakes.PEOPLE.size()).is_equal(17)
+	assert_int(Keepsakes.PEOPLE.size()).is_equal(21)
 	for id: String in Keepsakes.PEOPLE:
 		_expect_picture(Keepsakes.PEOPLE_DIR, id, Keepsakes.PEOPLE_SIZE)
 

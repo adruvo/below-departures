@@ -1634,6 +1634,7 @@ TOOL_SHELF,Lost and found,Straty a nálezy
 TOOL_SHIFT,People on shift,Ľudia na zmene
 TOOL_ADVICE,The advice once more,Rada ešte raz
 ACTION_SHOW_SHELF,Lost and found,Straty a nálezy
+ACTION_SHOW_SHIFT,People on shift,Ľudia na zmene
 ACTION_SHOW_ADVICE,The advice once more,Rada ešte raz
 SHELF_TITLE,Lost and found,Straty a nálezy
 SHELF_TEXT,"What nobody has asked for yet, and what somebody has heard of.",Čo si ešte nikto nevypýtal a o čom už niekto počul.

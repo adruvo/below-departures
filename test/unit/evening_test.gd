@@ -79,9 +79,9 @@ func test_a_letter_warns_of_what_the_hall_cannot_take() -> void:
 		_play(airport)
 		read.look_at_all()
 	assert_array(warned).contains(["husky_express"])
-	assert_array(rushed).contains(["ski_school"])
+	assert_array(rushed).contains(["gondola_shuttle", "last_lift"])
 	# Nothing to say where nothing is missing.
-	assert_array(Array(OutlookText.lines(airport, {}))).is_empty()
+	assert_array(Array(OutlookText.lines(airport, {"rushes": []}))).is_empty()
 
 
 func test_the_count_of_a_wish_is_there_by_day_only() -> void:

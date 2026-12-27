@@ -191,7 +191,7 @@ somebody walks there. A good hand saves a few bags, never a machine that is too 
 | Harold, goose | nothing passes one belt for 30 s | Alpine Halt, when he has a job there |
 | Mrs Pell, check-in | the desks of one hall close for 35 s | Costa Mirage, day 5 |
 
-**The telephone**, from Costa Mirage on. At most one call a day so far, never when a belt is jammed or a gate is about to close. It hangs in
+**The telephone**, from Costa Mirage on. At most one call a day, never when a belt is jammed or a gate is about to close. It hangs in
 the hall, is seen and heard, and rings for 15 seconds. Each answer says its price before it is chosen. Not picking up is always
 allowed and changes nothing.
 

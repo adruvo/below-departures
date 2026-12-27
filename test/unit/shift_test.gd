@@ -63,6 +63,8 @@ func test_somebody_is_called_once_a_day() -> void:
 	var book: ShiftBook = _port.read.shift
 	assert_int(book.waiting()).is_equal(1)
 	assert_int(book.people().size()).is_equal(1)
+	var ines: ColleagueNow = book.people()[0]
+	assert_bool(ines.is_waiting).is_true()
 	var gate: Vector2i = Vector2i(-1, -1)
 	for stand: int in _airport.stand_count():
 		if not book.outlook("ines_vidal", _airport.chute_cell(stand)).is_empty():
