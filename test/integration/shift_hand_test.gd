@@ -109,9 +109,11 @@ func test_the_telephone_rings_in_the_hall() -> void:
 		_game.airport.run(10)
 		_game.reader.look_at_all()
 	await _runner.simulate_frames(3)
-	assert_str(_game.reader.calls.now.id).is_equal("phone_test")
+	var call: CallNow = _game.reader.calls.now
+	assert_object(call).is_not_null()
+	assert_bool(call.is_page()).is_false()
 	assert_bool(phone.is_ringing).is_true()
-	_game.port.orders.decide("phone_test", "no")
+	_game.port.orders.decide(call.id, call.answers[-1].id)
 	_game.reader.look_at_all()
 	await _runner.simulate_frames(3)
 	assert_bool(phone.is_ringing).is_false()

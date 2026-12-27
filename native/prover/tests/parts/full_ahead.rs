@@ -34,12 +34,12 @@ fn one_flight_gives_way_where_a_scanner_is_missing() {
     is_best(&world, old, new);
 }
 
-/// Three halls share two trunks of slower belts, and everybody may change over.
+/// The trunks have slower belts, and who comes to a jam changes over. No flight and no split does better there.
 #[test]
 fn two_trunks_help_each_other_out() {
-    let world = slower(&night("costa_mirage", 13), EXPRESS, FAST);
-    let old = "put splitter 15,18 south left";
-    let new = "put diverter 25,23 north\nrule 25,23 full";
+    let world = slower(&night("costa_mirage", 10), EXPRESS, FAST);
+    let old = "put diverter 25,7 north\nrule 25,7 flights SB";
+    let new = "put diverter 25,7 north\nrule 25,7 full";
     is_best(&world, old, new);
 }
 

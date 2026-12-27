@@ -47,6 +47,12 @@ func set_up(port: Port) -> void:
 	_on_changed(AirportReader.SHOP)
 
 
+## On a small screen the tiles stand closer, so that more of the hall is seen.
+func set_tight(is_tight: bool) -> void:
+	var gap: int = Tokens.GAP_SMALL / 2 if is_tight else Tokens.GAP_SMALL
+	_row.add_theme_constant_override("separation", gap)
+
+
 func tile_of(group: StringName) -> ToolTile:
 	return _tiles.get(group)
 

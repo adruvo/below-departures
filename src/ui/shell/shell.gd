@@ -267,6 +267,7 @@ func _arrange() -> void:
 	_is_stale = false
 	purse.set_short(is_tight())
 	clock.set_short(is_tight())
+	case.set_tight(is_tight())
 	purse.position = Vector2(Tokens.EDGE, TOP)
 	power.reset_size()
 	power.position = Vector2(Tokens.EDGE, TOP + PurseTag.HEIGHT + 8.0)
@@ -278,8 +279,7 @@ func _arrange() -> void:
 	_arrange_sides()
 
 
-## The case and its chips in the middle, or as far to the right as the note needs it. They stay
-## there when it comes and goes. Without room for both the note lies over them.
+## The case and its chips in the middle, or to the right of the note. Without room it lies over them.
 func _arrange_bottom() -> void:
 	case.reset_size()
 	chips.reset_size()

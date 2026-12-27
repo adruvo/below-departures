@@ -35,12 +35,15 @@ person at the crossroads, measured with the example `calendars`:
 | --- | --- | --- | --- | --- | --- | --- |
 | Puddleton, 8 of 14 contracts | 1,156 (load 1,160) | **day 8** | 3 of 8 | 5 of 8 | 4 of 8 | 3 of 8 |
 | Alpine Halt, 10 of 11 contracts | 1,798 (load 1,735) | **day 7** | 7 of 10 | 0 of 10 | 5 to 6 of 10 | 7 of 10 |
+| Costa Mirage, 11 of 15 contracts | 3,150 (load 3,150) | day 9 or 10, finale 74 to 77% | **day 8** | **day 9** |  |  |
+| Old Harbour, 11 of 15 contracts | 1,870 (load 1,950) | **day 8** | **day 9** | not in 14 days |  |  |
 
 All of it with half the reward from the fourth good day on, and on every day below 80 percent.
 
 That bot makes no mistakes. An average player does (`prover::clumsy`: one plan an evening, half of the first ones miss a contract or two; what went
 worst is mended first, and the warnings of the board are heard on a good evening). Six careers of that player: **Puddleton is won on day 8 to 10, 8.5 on
-average, Alpine Halt on day 8 or 9, 8.5 on average.** Before 2026-12-27 nobody of them won Puddleton in 14 days.
+average, Alpine Halt on day 8 or 9, 8.5 on average, Costa Mirage and Old Harbour on day 8.** That is the evening of the finale, the first one on
+which they can be won. Before 2026-12-27 nobody of them won Puddleton in 14 days.
 
 The forty dogs were the evening nobody survived: 0 percent, because they came down through the same opening as two other flights, stood in the
 queue before the scanner on cold belts, and with 16 duffels needed four warm stores where three stood. Now they come when that opening is free, there
