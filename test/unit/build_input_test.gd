@@ -88,7 +88,7 @@ func test_a_flight_that_the_player_steers_goes_on_under_a_click() -> void:
 	assert_float(rig.distance).is_equal(wanted)
 
 
-## A U and a staircase, with a quick mouse and by moving the picture under the middle, as a pad does.
+## A U and a staircase, by a quick mouse and by moving the picture under the middle, as a pad does.
 func test_a_drawn_belt_keeps_its_path_by_mouse_and_by_pad() -> void:
 	var shapes: Array = [
 		[Vector2i(8, 12), Vector2i(8, 16), Vector2i(10, 16), Vector2i(10, 12)],
