@@ -87,6 +87,7 @@ impl Books {
             goal_is_new,
             damages: today.damages,
             tip: None,
+            advice: None,
             opened: today.opened,
             ribbons: today.ribbons,
             found: Vec::new(),

@@ -79,6 +79,11 @@ fn everybody() -> u32 {
 }
 
 impl Wish {
+    /// Whether both ask for the same kind of thing.
+    pub fn is_like(&self, other: &Wish) -> bool {
+        std::mem::discriminant(self) == std::mem::discriminant(other)
+    }
+
     /// Whether it asks something of bags of this kind.
     pub fn concerns(&self, kind: BagKind) -> bool {
         match self {

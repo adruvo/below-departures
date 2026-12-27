@@ -4,7 +4,7 @@ use godot::prelude::*;
 use serde::Serialize;
 use sim::content::FlightDef;
 use sim::evening::Hands;
-use sim::evening::diary::{FULL_DAYS, GOOD_DAY};
+use sim::evening::diary::{FULL_DAYS, GOOD_DAY, Turn};
 use sim::keepsake::{self, Deed};
 use sim::part::PartKind;
 use sim::wish::{Progress, Wish};
@@ -59,6 +59,8 @@ struct Offer<'a> {
     letters: u32,
     /// Percent of its bags on the last day it flew, nothing when it never did.
     percent: Option<u32>,
+    /// Which of its wishes it has when it asks again, nothing for the first.
+    turn: Option<Turn>,
     /// It was on target once.
     was_content: bool,
 }
@@ -131,6 +133,7 @@ impl SimWorld {
             leaving: world.farewells_for(&contract),
             letters: diary.map_or(1, |diary| diary.letters_of(&contract)),
             percent: diary.and_then(|diary| diary.percents.get(&contract).copied()),
+            turn: diary.and_then(|diary| diary.turns.get(&contract).copied()),
             was_content: world.books.has_fulfilled(&contract),
         })
     }

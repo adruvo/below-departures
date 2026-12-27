@@ -4,6 +4,7 @@ use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
 
+use crate::books::works::Gives;
 use crate::books::{Books, OFFERS};
 use crate::command::CommandError;
 use crate::content::{Content, ContractDef};
@@ -16,6 +17,8 @@ use crate::world::World;
 /// An airline that was let down this many days in a row takes its flights away. It may ask
 /// again later. Without this an airport that took on too much could never get up again.
 pub const PATIENCE: u8 = 3;
+/// Nobody waits for ever, however nice it is upstairs.
+const MOST_PATIENCE: usize = 2;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Signed {
@@ -43,6 +46,7 @@ impl Books {
         let (planned, loaded) = flights.iter().fold((0, 0), |(planned, loaded), flight| {
             (planned + flight.planned, loaded + flight.loaded)
         });
+        let patience = self.patience(content);
         let is_bad = has_diary && loaded * 100 < planned * diary::GOOD_DAY;
         for signed in &mut self.signed {
             let Some(contract) = content.contract(&signed.contract) else { continue };
@@ -63,20 +67,27 @@ impl Books {
                 met: signed.met,
                 reward: if signed.met { reward } else { 0 },
                 stamps,
-                days_left: PATIENCE.saturating_sub(signed.missed),
+                days_left: patience.saturating_sub(signed.missed),
                 wish: None,
             });
         }
         self.money += contracts.iter().map(|contract| contract.reward).sum::<u32>();
         self.earn_stamps(contracts.iter().map(|contract| contract.stamps).sum());
-        self.let_down_airlines_leave();
+        self.let_down_airlines_leave(patience);
         contracts
     }
 
+    /// Bad days in a row that an airline stands. One more for everything the people upstairs can look at.
+    pub fn patience(&self, content: &Content) -> u8 {
+        let is_nice = |id: &&String| content.work(id).is_some_and(|work| work.gives == Gives::Look);
+        let nice = self.works.iter().filter(is_nice).count();
+        PATIENCE + nice.min(MOST_PATIENCE) as u8
+    }
+
     /// The last contract stays: an airport needs a flight to earn its way back.
-    fn let_down_airlines_leave(&mut self) {
+    fn let_down_airlines_leave(&mut self, patience: u8) {
         while self.signed.len() > 1
-            && let Some(index) = self.signed.iter().position(|signed| signed.missed >= PATIENCE)
+            && let Some(index) = self.signed.iter().position(|signed| signed.missed >= patience)
         {
             let left = self.signed.remove(index);
             if left.stamped {

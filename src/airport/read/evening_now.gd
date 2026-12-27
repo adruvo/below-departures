@@ -6,6 +6,8 @@ var title: String = ""
 var story: String = ""
 ## The same planes again. The player may ask for news all the same.
 var is_quiet: bool = false
+## Contracts that ended with the last day, because too many bad ones came one after the other.
+var gave_up: PackedStringArray = []
 ## Contracts whose airlines took their planes home tonight, content.
 var left: PackedStringArray = []
 ## Parts that somebody brings along.

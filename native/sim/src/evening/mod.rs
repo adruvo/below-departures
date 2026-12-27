@@ -10,10 +10,12 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::content::{Content, FlightDef, Names};
+use crate::evening::diary::Turn;
 use crate::grid::Area;
 use crate::part::PartKind;
 use crate::wish::Wish;
 
+mod again;
 pub mod check;
 pub mod deal;
 pub mod diary;
@@ -64,6 +66,12 @@ pub enum Hands {
     Separate,
     Pairs,
     Shape,
+    Stack,
+    Carry,
+    Shrink,
+    /// The hall draws little for a while, or all day.
+    Silence,
+    Starve,
 }
 
 /// The hours of a flight from this evening on, where they are not those of the airport.
@@ -124,8 +132,21 @@ pub struct Again {
     /// Nothing beside its bags without one.
     #[serde(default)]
     pub wish: Option<Wish>,
+    /// When somebody else has asked for that lately.
+    #[serde(default)]
+    pub or: Option<Wish>,
     #[serde(default)]
     pub hours: BTreeMap<String, Hours>,
+}
+
+impl Again {
+    pub fn wish_at(&self, turn: Option<Turn>) -> Option<&Wish> {
+        match turn {
+            None => self.wish.as_ref(),
+            Some(Turn::Other) => self.or.as_ref(),
+            Some(Turn::Plain) => None,
+        }
+    }
 }
 
 /// What is otherwise on the one day after an evening.
@@ -233,9 +254,15 @@ impl Calendar {
     }
 
     /// Writes down how the contracts fly that asked before.
-    pub(crate) fn write_again(&self, content: &mut Content, again: &BTreeSet<String>) {
+    pub(crate) fn write_again(
+        &self,
+        content: &mut Content,
+        again: &BTreeSet<String>,
+        turns: &BTreeMap<String, Turn>,
+    ) {
         for (id, change) in self.again.iter().filter(|(id, _)| again.contains(*id)) {
-            let wishes = change.wish.iter().map(|wish| (id.clone(), wish.clone())).collect();
+            let wish = change.wish_at(turns.get(id).copied()).into_iter();
+            let wishes = wish.map(|wish| (id.clone(), wish.clone())).collect();
             let letter = Letter { wishes, hours: change.hours.clone(), ..Letter::default() };
             let contracts = &mut content.airport.contracts;
             let mine = contracts.iter_mut().find(|contract| contract.id == *id);

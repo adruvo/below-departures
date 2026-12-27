@@ -1,10 +1,10 @@
 //! Mistakes in a calendar: a contract nobody signs, two planes on one stand, a goal day with too many bags.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use crate::content::{Content, FlightDef};
 use crate::evening::deal::{self, Dealt, ROOM};
-use crate::evening::diary::Flying;
+use crate::evening::diary::{Flying, Turn};
 use crate::evening::{Calendar, Evening, Headline};
 
 /// Least percent of [`Calendar::load`] on the day of the goal.
@@ -136,13 +136,22 @@ impl Calendar {
             let first = self.letter_of(id).and_then(|letter| letter.wishes.get(id));
             match self.again.get(id) {
                 None => problems.push(format!("{id} asks for the same thing twice")),
-                Some(again) if again.wish.as_ref() == first => {
+                Some(again)
+                    if [&again.wish, &again.or]
+                        .iter()
+                        .any(|one| one.is_some() && one.as_ref() == first)
+                        || again
+                            .wish
+                            .as_ref()
+                            .zip(again.or.as_ref())
+                            .is_some_and(|(one, or)| one.is_like(or)) =>
+                {
                     problems.push(format!("{id} has the same wish twice"));
                 }
                 Some(again) => {
                     let bags = |flights: &Content| bags_of(flights, id);
                     let mut there = content.clone();
-                    self.write_again(&mut there, &BTreeSet::from([id.clone()]));
+                    self.write_again(&mut there, &BTreeSet::from([id.clone()]), &BTreeMap::new());
                     let is_mine = |code: &String| {
                         content.contract(id).is_some_and(|one| one.flights.contains(code))
                     };
@@ -165,9 +174,14 @@ impl Calendar {
                 evening.letter.people.get(choice).map(|person| person.id.as_str())
             });
             problems.extend(airport.check());
-            let mut later = airport.clone();
-            self.write_again(&mut later, &self.again.keys().cloned().collect());
-            problems.extend(later.check().iter().map(|why| format!("the second time: {why}")));
+            let ids: BTreeSet<String> = self.again.keys().cloned().collect();
+            let others = ids.iter().map(|id| (id.clone(), Turn::Other)).collect();
+            for turns in [BTreeMap::new(), others] {
+                let mut later = airport.clone();
+                self.write_again(&mut later, &ids, &turns);
+                let wrong = later.check().into_iter();
+                problems.extend(wrong.map(|why| format!("the second time: {why}")));
+            }
             for evening in self.evenings.iter().chain(&self.reserve) {
                 let mut there = airport.clone();
                 let is_new = |guest: &&FlightDef| content.flight_id(&guest.code).is_none();

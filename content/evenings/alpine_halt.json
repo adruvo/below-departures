@@ -6,16 +6,16 @@
   "goal": 10,
   "works": 3,
   "again": {
-    "first_snow": {"wish": {"kind": "off_limits", "strip": [20, 10, 6, 5]}},
-    "ski_school": {"wish": {"kind": "spread", "percent": 60}},
-    "chalet_post": {"wish": {"kind": "spread", "percent": 60}},
-    "husky_express": {"wish": {"kind": "last_in", "bag": "pet_crate", "percent": 10}},
-    "cocoa_run": {"wish": {"kind": "spread", "percent": 60}},
-    "gondola_shuttle": {"wish": {"kind": "spread", "percent": 60}},
-    "race_weekend": {"wish": {"kind": "last_in", "bag": "skis", "percent": 10}},
-    "reindeer_fair": {"wish": {"kind": "first_in", "bag": "pet_crate", "percent": 60}},
-    "last_lift": {"wish": {"kind": "off_limits", "strip": [20, 10, 6, 5]}},
-    "grand_slalom": {"wish": {"kind": "spread", "percent": 60}}
+    "first_snow": {"wish": {"kind": "off_limits", "strip": [20, 10, 6, 5]}, "or": {"kind": "spread", "percent": 60}},
+    "ski_school": {"wish": {"kind": "spread", "percent": 60}, "or": {"kind": "off_limits", "strip": [20, 10, 6, 5]}},
+    "chalet_post": {"wish": {"kind": "spread", "percent": 60}, "or": {"kind": "off_limits", "strip": [20, 10, 6, 5]}},
+    "husky_express": {"wish": {"kind": "last_in", "bag": "pet_crate", "percent": 10}, "or": {"kind": "kid_gloves", "pushes": 1}},
+    "cocoa_run": {"wish": {"kind": "spread", "percent": 60}, "or": {"kind": "kid_gloves", "pushes": 1}},
+    "gondola_shuttle": {"wish": {"kind": "spread", "percent": 60}, "or": {"kind": "off_limits", "strip": [20, 10, 6, 5]}},
+    "race_weekend": {"wish": {"kind": "last_in", "bag": "skis", "percent": 10}, "or": {"kind": "spread", "percent": 60}},
+    "reindeer_fair": {"wish": {"kind": "first_in", "bag": "pet_crate", "percent": 60}, "or": {"kind": "kid_gloves", "pushes": 1}},
+    "last_lift": {"wish": {"kind": "off_limits", "strip": [20, 10, 6, 5]}, "or": {"kind": "spread", "percent": 60}},
+    "grand_slalom": {"wish": {"kind": "spread", "percent": 60}, "or": {"kind": "off_limits", "strip": [20, 10, 6, 5]}}
   },
   "evenings": [
     {

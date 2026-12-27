@@ -10,7 +10,7 @@ use crate::books::{Books, Signed};
 use crate::command::CommandError;
 use crate::content::{Content, FlightDef};
 use crate::evening::check::bags_of;
-use crate::evening::diary::{Diary, Flying, Played, Tonight};
+use crate::evening::diary::{Diary, Flying, Played, Tonight, Turn};
 use crate::evening::{Calendar, Evening, Person};
 use crate::event::Event;
 use crate::flight::Flight;
@@ -34,6 +34,9 @@ pub struct Eve {
     /// Contracts that asked before.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub again: BTreeSet<String>,
+    /// Those of them who do not have the first wish of their entry.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub turns: BTreeMap<String, Turn>,
 }
 
 impl Calendar {
@@ -52,7 +55,7 @@ impl Calendar {
                 evening.letter.grow(&mut content);
             }
         }
-        self.write_again(&mut content, &eve.again);
+        self.write_again(&mut content, &eve.again, &eve.turns);
         content.airport.goal = self.goal as u32;
         // What goes wrong is written on the cards, until the last of them was played.
         if !eve.is_over {
@@ -144,6 +147,8 @@ impl World {
         // Whoever waited for a building work calls as soon as it stands.
         let called = content.airport.contracts.iter().filter(|contract| {
             contract.needs.as_ref().is_some_and(|work| self.books.works.contains(work))
+                // A machine that came along in the van brings nobody before the hall can carry them.
+                && diary.played.len() + 1 >= calendar.works
         });
         let asks = asks.iter().copied().chain(called.map(|contract| contract.id.as_str()));
         let asks: Vec<Flying> = asks
@@ -161,6 +166,7 @@ impl World {
         for contract in &night.coming {
             *diary.asked.entry((*contract).to_owned()).or_default() += 1;
         }
+        self.choose_wishes(calendar, diary, &content, &night.coming);
         self.books.offers = night.coming.iter().map(|id| (*id).to_owned()).collect();
         diary.left = calendar.night(place, &flying, guests, &[]).leaving();
         diary.left.iter().for_each(|id| self.leave(id));
@@ -351,6 +357,7 @@ impl Books {
             is_over,
             people: diary.people.clone(),
             again: diary.again(),
+            turns: diary.turns.clone(),
         })
     }
 

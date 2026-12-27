@@ -4,6 +4,7 @@ extends RefCounted
 
 ## Bags that come so many seconds before their gate opens need a place to wait.
 const LONG_WAIT: float = 20.0
+const CLEARLY_LONGER: float = 15.0
 ## Kinds of bags that some part cannot take, each with a line of its own on the card.
 const DEMANDING: PackedStringArray = ["instrument", "pram", "skis", "pet_crate", "pouch", "wet_box"]
 
@@ -31,29 +32,39 @@ static func needs(airport: Airport, flights: Array) -> PackedStringArray:
 
 
 static func _comes_early(flight: Dictionary) -> bool:
-	return Fields.number(flight, "open") - Fields.list(flight, "checkin")[0] >= LONG_WAIT
+	return _wait_of(flight) >= LONG_WAIT
 
 
-## Whether a day with such bags went well here.
-static func _knows_early_bags(airport: Airport) -> bool:
+## Seconds between the first bag and the gate.
+static func _wait_of(flight: Dictionary) -> float:
+	return Fields.number(flight, "open") - Fields.list(flight, "checkin")[0]
+
+
+## The longest wait that went well here once.
+static func _longest_mastered(airport: Airport) -> float:
+	var longest: float = 0.0
 	for signed: Dictionary in Fields.list(airport.sim.books(), "signed"):
 		if not Fields.flag(signed, "stamped"):
 			continue
 		var contract: Dictionary = airport.contract(str(signed["contract"]))
 		for code: String in Fields.list(contract, "flights"):
-			if _comes_early(airport.flight_defs[airport.flight_index(code)]):
-				return true
-	return false
+			var flight: Dictionary = airport.flight_defs[airport.flight_index(code)]
+			longest = maxf(longest, _wait_of(flight))
+	return longest
 
 
+## "" for a wait that is not longer than one the player has solved.
 static func _early_line(airport: Airport, flight: Dictionary) -> String:
+	var mastered: float = _longest_mastered(airport)
+	if mastered >= LONG_WAIT and _wait_of(flight) < mastered + CLEARLY_LONGER:
+		return ""
 	var first: float = Fields.list(flight, "checkin")[0]
 	var times: Dictionary = {
 		"first": airport.clock_text(first),
 		"gate": airport.clock_text(Fields.number(flight, "open"))
 	}
 	# Whoever has managed it once needs no advice, only the times.
-	if _knows_early_bags(airport):
+	if mastered >= LONG_WAIT:
 		return TranslationServer.translate("NEED_EARLY_KNOWN").format(times)
 	var is_for_sale: bool = Fields.list(airport.map, "unlocks").any(
 		func(group: Dictionary) -> bool: return Fields.list(group, "parts").has("store")
@@ -67,7 +78,7 @@ static func _early_line(airport: Airport, flight: Dictionary) -> String:
 
 
 static func _add(lines: PackedStringArray, line: String) -> void:
-	if not lines.has(line):
+	if not line.is_empty() and not lines.has(line):
 		lines.append(line)
 
 

@@ -18,6 +18,9 @@ var _port: Port
 var _evening: EveningNow
 ## Letters that lie below the others.
 var _pile: Array[Letter] = []
+## Letters without an answer that lie below the others now.
+var _aside: Array[Letter] = []
+var _back: Button
 var _skip: Button
 ## What the evening is about, null without a calendar.
 var _story: Label
@@ -66,6 +69,7 @@ func _build() -> void:
 	else:
 		_write_card()
 	_skip = Ui.button(foot, "", &"LooseButton", _put_aside)
+	_back = Ui.button(foot, "LETTERS_BACK", &"LooseButton", _turn_back)
 	_name_way_on()
 	first = _skip
 	if _evening != null and _evening.is_quiet:
@@ -84,6 +88,8 @@ func _write_card() -> void:
 	var changes: PackedStringArray = []
 	for contract: String in _evening.left:
 		changes.append(tr("EVENING_FAREWELL").format({"contract": contract}))
+	for contract: String in _evening.gave_up:
+		changes.append(tr("EVENING_GAVE_UP").format({"contract": contract}))
 	for part: String in _evening.parts:
 		changes.append(tr("EVENING_BRINGS").format({"part": tr(PartCatalog.title(part))}))
 	if not changes.is_empty():
@@ -133,6 +139,7 @@ func _turn_over() -> void:
 
 
 func _name_way_on() -> void:
+	_back.visible = not _aside.is_empty()
 	if not _pile.is_empty():
 		_skip.text = Counted.text("LETTERS_BELOW", _pile.size()).format({"count": _pile.size()})
 	elif _evening != null and (sheets.is_empty() or _is_all_said()):
@@ -190,6 +197,26 @@ func _put_aside() -> void:
 	if _pile.is_empty():
 		finish()
 		return
+	_aside.append_array(_unanswered())
+	_lay_out_letters()
+
+
+## Those that were put aside come back to the table.
+func _turn_back() -> void:
+	_pile = _aside + _unanswered() + _pile
+	_aside = []
+	_lay_out_letters()
+
+
+func _unanswered() -> Array[Letter]:
+	var letters: Array[Letter] = []
+	for sheet: ContractLetter in sheets:
+		if not sheet.is_answered:
+			letters.append(sheet.letter)
+	return letters
+
+
+func _lay_out_letters() -> void:
 	_clear_sheets()
 	for place: int in mini(_pile.size(), MOST):
 		_turn_over()

@@ -204,5 +204,133 @@
         ]
       }
     }
+  },
+  "quiet_puddleton": {
+    "sign": {
+      "airport": "puddleton",
+      "when": {
+        "quiet": true
+      },
+      "asks": {
+        "choices": [
+          {
+            "id": "collector",
+            "effects": [
+              {
+                "do": "money",
+                "amount": 150
+              }
+            ]
+          },
+          {
+            "id": "museum",
+            "effects": [
+              {
+                "do": "stamps",
+                "count": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "lamp": {
+      "airport": "puddleton",
+      "when": {
+        "quiet": true,
+        "seen": [
+          "quiet_puddleton_sign"
+        ]
+      },
+      "asks": {
+        "choices": [
+          {
+            "id": "mend",
+            "effects": [
+              {
+                "do": "money",
+                "amount": -60
+              },
+              {
+                "do": "flag",
+                "flag": "lamp_mended"
+              }
+            ]
+          },
+          {
+            "id": "leave"
+          }
+        ]
+      }
+    }
+  },
+  "quiet_alpine": {
+    "stove": {
+      "airport": "alpine_halt",
+      "when": {
+        "quiet": true
+      },
+      "asks": {
+        "choices": [
+          {
+            "id": "rent",
+            "effects": [
+              {
+                "do": "money",
+                "amount": 300
+              }
+            ]
+          },
+          {
+            "id": "tea",
+            "effects": [
+              {
+                "do": "money",
+                "amount": -80
+              },
+              {
+                "do": "stamps",
+                "count": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "sledge": {
+      "airport": "alpine_halt",
+      "when": {
+        "quiet": true,
+        "seen": [
+          "quiet_alpine_stove"
+        ]
+      },
+      "asks": {
+        "choices": [
+          {
+            "id": "sell",
+            "effects": [
+              {
+                "do": "money",
+                "amount": 250
+              }
+            ]
+          },
+          {
+            "id": "lend",
+            "effects": [
+              {
+                "do": "flag",
+                "flag": "sledge_lent"
+              },
+              {
+                "do": "stamps",
+                "count": 1
+              }
+            ]
+          }
+        ]
+      }
+    }
   }
 }

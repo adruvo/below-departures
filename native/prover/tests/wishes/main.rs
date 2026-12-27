@@ -132,13 +132,15 @@ fn the_calendars_ask_for_what_was_tried() {
             }
         }
         for (contract, again) in &calendar.again {
-            let Some(wish) = &again.wish else { continue };
-            wishes += 1;
-            let is_it = |case: &Case| {
-                is_return(case)
-                    && (&case.airport[..], &case.contract, &case.wish) == (airport, contract, wish)
-            };
-            assert!(cases.iter().any(is_it), "{contract} again: {wish:?} was never tried");
+            for wish in again.wish.iter().chain(&again.or) {
+                wishes += 1;
+                let is_it = |case: &Case| {
+                    is_return(case)
+                        && (&case.airport[..], &case.contract, &case.wish)
+                            == (airport, contract, wish)
+                };
+                assert!(cases.iter().any(is_it), "{contract} again: {wish:?} was never tried");
+            }
         }
         let tried = cases.iter().filter(|case| case.airport == airport).count();
         assert_eq!(wishes, tried, "{airport}: wishes that nobody has");

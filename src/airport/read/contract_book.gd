@@ -2,6 +2,9 @@ class_name ContractBook
 extends RefCounted
 ## The contracts of an airport: what is offered tonight and what was signed.
 
+## Ways to begin a second letter.
+const VOICES: int = 4
+
 var _airport: Airport
 var _board: FlightBoard
 
@@ -122,11 +125,31 @@ func _story_of_return(letter: Letter, offer: Dictionary) -> String:
 	key += "PERCENT" if has_flown else "NO"
 	if Fields.flag(offer, "was_content") and letters == 2:
 		key = "LETTER_BACK_CONTENT"
+	if letters == 2:
+		key += _voice_of(letter.id)
 	var words: Dictionary = {"letters": letters, "percent": offer.get("percent")}
 	var story: PackedStringArray = [_tr(key).format(words)]
 	if letter.person_id.is_empty():
-		story.append(_tr("LETTER_AGAIN_" + letter.id.to_upper()))
+		story.append(_tr(again_key(letter.id, offer.get("turn"))))
 	return " ".join(story)
+
+
+## Why somebody writes again, `turn` as in sim::evening::diary::Turn.
+static func again_key(id: String, turn: Variant) -> String:
+	if turn == "plain":
+		return "LETTER_AGAIN_PLAIN"
+	return "LETTER_AGAIN_" + id.to_upper() + ("_OTHER" if turn == "other" else "")
+
+
+## Not everybody says it in the same words: the ending of the text that this one uses.
+func _voice_of(id: String) -> String:
+	var place: int = 0
+	for contract: Dictionary in Fields.list(_airport.map, "contracts"):
+		if contract["id"] == id:
+			break
+		place += 1
+	var voice: int = place % VOICES
+	return "" if voice == 0 else "_%d" % (voice + 1)
 
 
 ## `flights` as they fly for this letter, or as they are known.

@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::evening::deal::{Dealt, ROOM};
 use crate::evening::{Calendar, Letter, Person};
+use crate::wish::Wish;
 
 /// Below so many percent of all bags nobody wants to hear news.
 pub const GOOD_DAY: u32 = 80;
@@ -20,6 +21,8 @@ const LAST_ASKS: usize = 2;
 const MOST_ASKS: usize = 3;
 /// Below so many percent the hall is one great jam, and new planes would only bury it.
 const JAMMED: u32 = 50;
+/// Nobody asks again for what somebody else has asked for within so many evenings.
+const NIGHTS: u32 = 3;
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -49,6 +52,12 @@ pub struct Diary {
     /// Letters that each contract has written so far.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub asked: BTreeMap<String, u32>,
+    /// What the contracts want that asked again: the first wish of their entry without a note here.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub turns: BTreeMap<String, Turn>,
+    /// Wishes that were told lately, with the day of the evening.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub told: Vec<(u32, Wish)>,
     /// Percent of each contract on the last day it flew.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub percents: BTreeMap<String, u32>,
@@ -58,6 +67,16 @@ pub struct Diary {
     /// The last evening was a quiet one. The next is not, however the day was.
     #[serde(default)]
     pub was_quiet: bool,
+}
+
+/// Which of its wishes somebody has who asks again.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Turn {
+    /// The second one: the first was told by somebody else lately.
+    Other,
+    /// None at all: both were told lately.
+    Plain,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -158,6 +177,12 @@ impl Diary {
                 self.waiting.push((*contract).to_owned());
             }
         }
+    }
+
+    /// Whether somebody has asked for the same kind of thing within the last three evenings.
+    pub(crate) fn has_heard(&self, day: u32, wish: &Wish) -> bool {
+        let lately = self.told.iter().filter(|(told, _)| told + NIGHTS > day);
+        lately.into_iter().any(|(_, told)| told.is_like(wish))
     }
 
     /// Letters that a contract has written so far, with the one of tonight.

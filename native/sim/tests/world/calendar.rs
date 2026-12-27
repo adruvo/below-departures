@@ -137,6 +137,16 @@ fn the_other_one_asks_when_the_slot_is_free_again() {
     assert_eq!(people, ["royal_teacup"]);
 }
 
+/// No kind of wish comes twice within three evenings, but for the two at a crossroads.
+fn assert_told_once(world: &World) {
+    let told = &world.books.diary.as_ref().unwrap().told;
+    for (index, (day, wish)) in told.iter().enumerate() {
+        for (later, other) in &told[index + 1..] {
+            assert!(!wish.is_like(other) || later - day >= 3, "{wish:?} on {day} and {later}");
+        }
+    }
+}
+
 #[test]
 fn whoever_comes_back_wants_something_else() {
     let (_, mut world) = evening_of("puddleton", "miss_okoros_class");
@@ -150,7 +160,10 @@ fn whoever_comes_back_wants_something_else() {
         }
         if world.books.offers.contains(&"school_trip".to_owned()) {
             assert_eq!(world.books.diary.as_ref().unwrap().letters_of("school_trip"), 2);
-            assert_eq!(wish(&world), Some(Wish::Walk {}));
+            // Not the window again, and nothing that somebody else has just asked for.
+            let now = wish(&world);
+            assert!(now.is_none_or(|now| !now.is_like(&Wish::Window {})));
+            assert_told_once(&world);
             return;
         }
     }
@@ -166,6 +179,23 @@ fn nobody_new_comes_while_nothing_moves() {
     });
     let quiet: Vec<bool> = quiet.collect();
     assert_eq!(quiet, [true; 8], "nobody has built anything");
+}
+
+/// Without news there is still something small to decide, the next time something else.
+#[test]
+fn a_quiet_evening_asks_one_small_thing() {
+    for (airport, first, second) in [
+        ("puddleton", "quiet_puddleton_sign", "quiet_puddleton_lamp"),
+        ("alpine_halt", "quiet_alpine_stove", "quiet_alpine_sledge"),
+    ] {
+        let (_, mut world) = career(airport);
+        for asked in [first, second] {
+            day(&mut world);
+            assert!(world.books.diary.as_ref().unwrap().is_quiet);
+            assert!(world.question(asked).is_some(), "{asked} is not asked");
+        }
+        assert!(world.question(first).is_none(), "{first} is asked twice");
+    }
 }
 
 /// The town comes with its plans once. Before that nobody builds, and afterwards the money has a name.

@@ -23,6 +23,9 @@ pub struct When {
     /// This card of the calendar is on the table or was, see [`crate::evening::Calendar`].
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub card: Option<String>,
+    /// Only on an evening without news.
+    #[serde(default)]
+    pub quiet: bool,
     #[serde(default)]
     pub flags: Vec<String>,
     /// Not when one of these is set.
@@ -41,6 +44,7 @@ impl When {
                 .card
                 .as_ref()
                 .is_none_or(|card| books.diary.as_ref().is_some_and(|diary| diary.has_seen(card)))
+            && (!self.quiet || books.diary.as_ref().is_some_and(|diary| diary.is_quiet))
             && self.flags.iter().all(|flag| memory.flags.contains(flag))
             && !self.unless.iter().any(|flag| memory.flags.contains(flag))
     }

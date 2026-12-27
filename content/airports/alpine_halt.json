@@ -74,7 +74,7 @@
     {"id": "race_weekend", "airline": "edelwings", "flights": ["RW"], "day": 5, "target": 88, "reward": 150, "stamps": 1},
     {"id": "grand_slalom", "airline": "edelwings", "flights": ["GS"], "day": 6, "target": 88, "reward": 150, "stamps": 1},
     {"id": "last_lift", "airline": "chalet_cargo", "flights": ["LL"], "day": 6, "target": 88, "reward": 160, "stamps": 1},
-    {"id": "winter_games", "airline": "edelwings", "flights": ["WG"], "day": 1, "target": 95, "reward": 500, "stamps": 1, "needs": "big_eye"}
+    {"id": "winter_games", "airline": "edelwings", "flights": ["WG"], "day": 1, "target": 90, "reward": 500, "stamps": 1, "needs": "big_eye"}
   ],
   "signed": ["first_snow"],
   "built": [],

@@ -22,6 +22,7 @@ func tonight() -> EveningNow:
 	evening.is_quiet = Fields.flag(fields, "is_quiet")
 	for contract: String in Fields.list(fields, "left"):
 		evening.left.append(_tr(ContractText.title(contract)))
+	evening.gave_up = _gave_up()
 	evening.parts = PackedStringArray(Fields.list(fields, "parts"))
 	evening.flying = _board.flights.duplicate()
 	evening.guests = PackedStringArray(Fields.list(fields, "guests"))
@@ -36,6 +37,21 @@ func tonight() -> EveningNow:
 		if thing["airport"] == _airport.id and thing["card"] == card and not thing["is_found"]:
 			evening.rumour = _tr("KEEPSAKE_%s_HINT" % str(thing["id"]).to_upper())
 	return evening
+
+
+func _gave_up() -> PackedStringArray:
+	var gone: PackedStringArray = []
+	var books: Dictionary = _airport.sim.books()
+	if not books.get("report") is Dictionary:
+		return gone
+	var signed: Array = Fields.list(books, "signed").map(
+		func(contract: Dictionary) -> String: return contract["contract"]
+	)
+	for line: Dictionary in Fields.list(Fields.group(books, "report"), "contracts"):
+		var is_over: bool = Fields.whole(line, "days_left") == 0
+		if is_over and not signed.has(str(line["contract"])):
+			gone.append(_tr(ContractText.title(str(line["contract"]))))
+	return gone
 
 
 ## Whether one of the building works is to be chosen tonight, for the first time.

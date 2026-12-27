@@ -4,7 +4,7 @@
 
 use crate::bag::Bag;
 use crate::books::Books;
-use crate::cause::{Damage, Fault, Spot, Verdict};
+use crate::cause::{Advice, Damage, Fault, Spot, Verdict};
 use crate::command::Command;
 use crate::content::Numbers;
 use crate::flight::FlightState;
@@ -193,6 +193,12 @@ impl Refs for Tip {
     }
 }
 
+impl Refs for Advice {
+    fn refs(&mut self, see: &mut impl FnMut(Ref) -> bool) -> bool {
+        see(Ref::Cell(self.place))
+    }
+}
+
 impl Refs for FlightReport {
     fn refs(&mut self, see: &mut impl FnMut(Ref) -> bool) -> bool {
         see(Ref::Flight(&mut self.flight))
@@ -207,7 +213,10 @@ impl Refs for Report {
         self.contracts.iter_mut().for_each(|report| {
             report.wish.refs(see);
         });
-        self.flights.refs(see) && self.damages.refs(see) && self.tip.refs(see)
+        self.flights.refs(see)
+            && self.damages.refs(see)
+            && self.tip.refs(see)
+            && self.advice.refs(see)
     }
 }
 

@@ -6,19 +6,19 @@
   "goal": 8,
   "works": 5,
   "again": {
-    "first_light": {"wish": {"kind": "window"}},
-    "mail_run": {"wish": {"kind": "kid_gloves", "pushes": 1}},
-    "school_trip": {"wish": {"kind": "walk"}},
-    "early_birds": {"wish": {"kind": "window"}},
-    "brass_band": {"wish": {"kind": "kid_gloves", "pushes": 1}},
-    "commuters": {"wish": {"kind": "apart", "contract": "commuters"}},
-    "swim_club": {"wish": {"kind": "window"}},
-    "goose_fair": {"wish": {"kind": "walk"}},
-    "evening_mail": {"wish": {"kind": "apart", "contract": "evening_mail"}},
-    "double_decker": {"wish": {"kind": "apart", "contract": "double_decker"}},
-    "holiday_rush": {"wish": {"kind": "window"}},
-    "last_call": {"wish": {"kind": "walk"}},
-    "night_owls": {"wish": {"kind": "kid_gloves", "pushes": 1}}
+    "first_light": {"wish": {"kind": "window"}, "or": {"kind": "kid_gloves", "pushes": 1}},
+    "mail_run": {"wish": {"kind": "kid_gloves", "pushes": 1}, "or": {"kind": "walk"}},
+    "school_trip": {"wish": {"kind": "walk"}, "or": {"kind": "kid_gloves", "pushes": 1}},
+    "early_birds": {"wish": {"kind": "window"}, "or": {"kind": "kid_gloves", "pushes": 1}},
+    "brass_band": {"wish": {"kind": "kid_gloves", "pushes": 1}, "or": {"kind": "walk"}},
+    "commuters": {"wish": {"kind": "apart", "contract": "commuters"}, "or": {"kind": "window"}},
+    "swim_club": {"wish": {"kind": "window"}, "or": {"kind": "kid_gloves", "pushes": 1}},
+    "goose_fair": {"wish": {"kind": "walk"}, "or": {"kind": "kid_gloves", "pushes": 1}},
+    "evening_mail": {"wish": {"kind": "apart", "contract": "evening_mail"}, "or": {"kind": "kid_gloves", "pushes": 1}},
+    "double_decker": {"wish": {"kind": "apart", "contract": "double_decker"}, "or": {"kind": "window"}},
+    "holiday_rush": {"wish": {"kind": "window"}, "or": {"kind": "kid_gloves", "pushes": 1}},
+    "last_call": {"wish": {"kind": "walk"}, "or": {"kind": "window"}},
+    "night_owls": {"wish": {"kind": "kid_gloves", "pushes": 1}, "or": {"kind": "walk"}}
   },
   "evenings": [
     {

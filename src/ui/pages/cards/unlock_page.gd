@@ -32,7 +32,8 @@ func _steps() -> Array[Callable]:
 
 
 func _build() -> void:
-	_title("UNLOCK_TITLE", "UNLOCK_TEXT")
+	var is_choice: bool = _port.read.contracts.unlocks().size() > 1
+	_title("UNLOCK_TITLE", "UNLOCK_TEXT" if is_choice else "UNLOCK_TEXT_LAST")
 	first = Ui.button(foot, "UNLOCK_LATER", &"LooseButton", finish)
 
 
