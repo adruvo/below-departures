@@ -24,28 +24,29 @@ Six sentences, all different. "Home" is the idea a player finds there first.
 | Old Harbour City | ... a pair of careful hands on two floors: what waits, waits where it is dry | halls upstairs, gates downstairs, and from the fourth evening on water on the lower floor, where racks and towers stand still; wet cardboard, glass, sealed pouches |
 | Fogmoor International | ... a carousel: nothing waits, everything goes round until its gate has a name | gates are called late; no rack and no tower for sale here |
 | Dune Gate Hub | ... a ferry: small islands, and carts between them | four roads for tractors cut the hall, no belt crosses them; bags from the wall in between |
-| Aurora North | ... one fuse: what runs when is the puzzle | a fuse of 200 units on the first evening, more with every contract up to 1,200; what runs draws, what stands does not |
+| Aurora North | ... one fuse: what runs when is the puzzle | a fuse of 800 units on the first evening and 1,000 on the last, two hours of the fourth and one and a half of the seventh with three fifths of it; what runs draws, what stands does not; bars that shut when the wires are warm |
 | Meridian Intercontinental | ... a city: every pier is a quarter with a machine of its own | four piers with four demands, a road through the middle |
 
 Puddleton and Alpine Halt come before that. They teach belts, signs, racks and special bags, and a comb of
 racks in front of the gates wins both. That stays so with their calendars (`content/evenings`). Fourteen days, seeds 1 and 2, either
 person at the crossroads, measured with the example `calendars`:
 
-| Calendar | Bags on the day of the finale | Comb | Trunk | Loop | Hold | Isles | Loft |
-| --- | --- | --- | --- | --- | --- | --- | --- |
+| Calendar | Bags on the day of the finale | Comb | Trunk | Loop | Hold | Isles | Loft | Shifts | Carts |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Puddleton, 8 of 14 contracts | 1,156 (load 1,160) | **day 8** | 3 of 8 | 5 of 8 | 4 of 8 | 3 of 8 |  |
 | Alpine Halt, 10 of 11 contracts | 1,798 (load 1,735) | **day 7** | 7 of 10 | 0 of 10 | 5 to 6 of 10 | 7 of 10 |  |
 | Costa Mirage, 15 of 15 contracts | 3,150 (load 3,150) | later than day 10, finale 74 to 77% | **day 9** | **day 10 or 12**, 95 to 100% |  |  |  |
 | Old Harbour, 12 of 15 contracts | 1,820 to 2,020 (load 1,950) | day 11 or later, finale 61 to 76% | **day 8 or 9** | not in 14 days |  |  | **day 8**, 87 to 91% |
 | Fogmoor, 15 of 15 contracts | 1,830 to 1,870 (load 1,800) | not in 14 days | not in 14 days | **day 8**, 98% | **day 8**, 98 to 99% |  |  |
+| Aurora North, 15 of 17 contracts | 2,060 (load 2,100) | 11 to 13 of 15 on day 10, three seeds | late in half of six careers, day 9, 9 and 10, with blackouts; the others 12 to 13 of 15 on day 10 | 0 of 15 | 0 of 15 | 0 of 15 |  | **day 8**, 85 to 94% | **day 8**, 94% |
 
 The bot also furnishes the hall upstairs: every night it tries each piece in front of each hall and keeps what helps (`prover::hall`).
 All of it with half the reward from the fourth good day on, and on every day below 80 percent.
 
 That bot makes no mistakes. An average player does (`prover::clumsy`: one plan an evening, half of the first ones miss a contract or two; what went
 worst is mended first, and the warnings of the board are heard on a good evening). Not everybody has the same hand: a third of them is careful, a third
-in a hurry. Six careers: **Puddleton is won on day 8, 10, 8, 8, 8, 10, Alpine Halt on day 8, 8, 8, 8, 9, 8, Costa Mirage on day 9, 8, 9, 10, 10, 9, Old Harbour on
-day 9, 9, 9, 8, 9, 8, Fogmoor on day 8, 8, 8, 9, 8, 9.** Day 8 is the evening of the finale, the first one on which they can be won, and whoever takes longer has missed somebody: at Costa Mirage
+in a hurry. Six careers: **Puddleton is won on day 8, 10, 8, 7, 8, 10, Alpine Halt on day 8, 8, 8, 8, 9, 8, Costa Mirage on day 9, 8, 9, 9, 10, 9, Old Harbour on
+day 9, 9, 8, 8, 9, 8, Fogmoor on day 8, 8, 8, 9, 8, 9, Aurora North on day 8, 8, 8, 10, 10, 8.** Day 8 is the evening of the finale, the first one on which they can be won, and whoever takes longer has missed somebody: at Costa Mirage
 everybody who ever wrote has to be pleased once, and the night prams rarely are at the first try. Kids Club and
 Surf Camp, who are too many at once for a loop, come back with fewer bags after they left.
 
@@ -70,6 +71,13 @@ to be safe: Night Heath checks in up to 86 seconds before its gate opens and Las
 knows carries that alone. The hold gets 11 of its 12 contracts and the loop 10; with a signpost that takes one flight to the next hall both carry 98 percent. All fifteen contracts that have
 ever written count for the goal, so a miss on the last evening costs one more. That is what an average player learns there: the report names the hall, and the answer is upstairs.
 With the radar or a seventh gate a trunk gets there in the end, on day 13 or 14, because every repeated goal day brings one contract more. Its goal day stays at 80 to 84 percent.
+
+**Aurora North is a puzzle of time on one wire.** Every plan of an average player needs 104 to 175 percent of the fuse at its busiest moment from the second evening on (before, 11 to 19 percent). Two
+machines answer it. Shifts is a trunk with three bars across its long belts that watch the fuse: bags stand while the wires cool, and the fuse blows once in eight evenings. Carts have so little
+that runs that they stay near the line, and the hours without power find them with empty belts. The same trunk without bars goes dark on the evening of the cable, up to four times when the fast belts are frozen, and
+each time for longer, 25, 50 and 75 seconds: those evenings bring 30 to 64 percent of the bags. **It is not shut out:** with three of six deals, those without the frozen belts among them, it still reaches the goal on day 9 or 10, late and
+with blackouts. Whatever stopped it there stopped the average player as well, so it stands neither with the winners nor with the losers. What the game says about the bars is heard: all six average players had some on their
+third or fourth evening, after the letter that brings them or the report of a dark one.
 
 The forty dogs were the evening nobody survived: 0 percent, because they came down through the same opening as two other flights, stood in the
 queue before the scanner on cold belts, and with 16 duffels needed four warm stores where three stood. Now they come when that opening is free, there
@@ -107,6 +115,7 @@ There are no towers and no carts for sale at either, so trunk and isles are what
 | Hold | no store at all: the loop folds up below the gates and early bags ride on it |
 | Carts | towers behind check-in, sorted there, a cart to every part of the hall, short belts to the gates |
 | Isles | the same with a small loop in every part |
+| Shifts | a trunk with bars across its long belts that shut while the fuse is warm |
 | Loft | racks on the upper floor, a stack above every gate that fills one rack after the other, a way down behind each, and a counter for late bags in front of every gate |
 | Mix | a machine for each pier of Meridian, in two versions |
 
@@ -120,7 +129,7 @@ A bot that may only build one of them plays a whole career with the money, stamp
 | Old Harbour City | Trunk, Loft | Comb, Loop |
 | Fogmoor International | Loop, Hold | Comb, Trunk |
 | Dune Gate Hub | Carts, Isles | Comb, Trunk, Loop, Hold |
-| Aurora North | Trunk, Carts | Comb, Loop, Hold, Isles |
+| Aurora North | Shifts, Carts (a trunk without bars gets there late) | Comb, Loop, Hold, Isles |
 | Meridian Intercontinental | Mix, both versions | every single idea |
 
 Seed 1. The day of the goal, or how many contracts it got to before the days in brackets were over.
@@ -131,7 +140,7 @@ Seed 1. The day of the goal, or how many contracts it got to before the days in 
 | Old Harbour City (14) | 61% at the finale | **day 8**, 94% | not in 14 days |  |  |  |  |
 | Fogmoor International (14) | not in 14 days | not in 14 days, 82% | **day 8**, 98% | **day 8**, 99% |  |  |  |
 | Dune Gate Hub (22) | 1 of 17 | 1 of 17 | 1 of 17 | 1 of 17 | **day 17** | **day 17** |  |
-| Aurora North (18) | 11 of 15 | **day 15** | 7 of 15 | 1 of 15 | **day 15** | 7 of 15 |  |
+| Aurora North (10; Shifts **day 8**) | 13 of 15 | 13 of 15 | 0 of 15 | 0 of 15 | **day 8** | 0 of 15 |  |
 | Meridian Intercontinental (22) | 4 of 16 | 9 of 16 | 11 of 16 | 12 of 16 | 1 of 16 | 1 of 16 | **day 16** / **day 17** |
 
 Costa Mirage, Old Harbour and Fogmoor have a calendar, so the idea plays the evenings of a player. It has lost when it does not reach the goal within ten

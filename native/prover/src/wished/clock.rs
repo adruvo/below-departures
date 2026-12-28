@@ -5,11 +5,13 @@ use sim::part::PartKind;
 use sim::wish::Wish;
 
 use super::block::{Piece, When};
-use super::cookbook::{All, FERRY, racks, riders, towers};
+use super::cookbook::{All, FERRY, racks, racks_ahead, riders, towers};
 use super::recipe::{Recipe, Stage};
 
 /// Fields a cart rides that flies over a quiet place.
 const FAR: i16 = 14;
+/// Racks that open so many seconds before the gate.
+const EARLY: u32 = 15;
 
 pub(super) fn recipes(all: &All, best: PartKind, wish: &Wish) -> Vec<Recipe> {
     let through = |piece: Piece| vec![Stage::Through(piece)];
@@ -27,15 +29,25 @@ pub(super) fn recipes(all: &All, best: PartKind, wish: &Wish) -> Vec<Recipe> {
                 all("a loop and a bar for a team", best, &|guest| {
                     vec![Stage::Through(riders(guest.bags(), When::Open)), ten.clone()]
                 }),
-                all("racks and an express cart", best, &|guest| {
-                    vec![
-                        Stage::Through(racks(guest.bags())),
-                        Stage::Through(Piece::Cart { fields: FERRY }),
-                    ]
-                }),
             ]
         }
         Wish::Show { from, .. } => vec![
+            all("racks and the glass behind them", best, &|guest| {
+                vec![Stage::Through(racks(guest.bags())), Stage::Over]
+            }),
+            all("towers and the glass behind them", best, &|guest| {
+                vec![Stage::Through(towers(guest.bags())), Stage::Over]
+            }),
+            all("racks that open early and the glass", best, &|guest| {
+                vec![Stage::Through(racks_ahead(guest.bags(), EARLY)), Stage::Over]
+            }),
+            all("towers, a cart and the glass", best, &|guest| {
+                vec![
+                    Stage::Through(towers(guest.bags())),
+                    Stage::Through(Piece::Cart { fields: FERRY }),
+                    Stage::Over,
+                ]
+            }),
             all("a bar for the hour and the glass", best, &|_| {
                 vec![bar(Until::Hour(*from)), Stage::Over]
             }),

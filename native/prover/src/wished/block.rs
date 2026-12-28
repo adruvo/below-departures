@@ -20,8 +20,8 @@ const ROW: i16 = 40;
 const UPSTAIRS: i16 = Cell::new(0, ROW).other_floor().y;
 /// Fields a rack is long.
 const RACK: i16 = 5;
-/// Fields on which a team of ten stands.
-const QUEUE: i16 = 7;
+/// The last field of a row in front of a bar: a team of ten stands in three of them.
+const QUEUE: i16 = 3;
 
 /// When bags that wait may go on.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -146,10 +146,14 @@ pub(super) fn draw(world: &World, piece: Piece, belt: PartKind) -> Block {
             Block::new(canvas, (0, ROW), &[east(fields + 2)])
         }
         Piece::Bar { until } => {
-            canvas.lay(belt, &[(0, ROW), (QUEUE, ROW)]);
-            let bar = PartSpec::new(PartKind::HoldBar, Cell::new(QUEUE, ROW), Dir::East);
+            let (back, on) = (ROW + 1, ROW + 2);
+            canvas.lay(
+                belt,
+                &[(0, ROW), (QUEUE, ROW), (QUEUE, back), (0, back), (0, on), (QUEUE + 1, on)],
+            );
+            let bar = PartSpec::new(PartKind::HoldBar, Cell::new(QUEUE + 1, on), Dir::East);
             canvas.put(PartSpec { config: Config::Hold(until), ..bar });
-            Block::new(canvas, (0, ROW), &[east(QUEUE + 1)])
+            Block::new(canvas, (0, ROW), &[(QUEUE + 2, on, Dir::East)])
         }
         Piece::Slide { fragile } => {
             canvas.extend(screened::way_down(belt, (0, UPSTAIRS), fragile));

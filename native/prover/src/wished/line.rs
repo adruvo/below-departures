@@ -91,7 +91,7 @@ pub(super) fn draw(
         floor = pen.floor;
     }
     let place = floor.canvas.finish();
-    let is_for_sale = |part: &PartSpec| world.books.parts.contains(&part.kind);
+    let is_for_sale = |part: &PartSpec| world.sells(part.kind);
     place.iter().all(is_for_sale).then_some(place)
 }
 

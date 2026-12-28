@@ -33,7 +33,7 @@ pub(super) fn towers(bags: usize) -> Piece {
 }
 
 /// The same, and they open so many seconds before their gate does.
-fn racks_ahead(bags: usize, lead: u32) -> Piece {
+pub(super) fn racks_ahead(bags: usize, lead: u32) -> Piece {
     Piece::Racks { count: bags.div_ceil(RACK).max(2), lead }
 }
 

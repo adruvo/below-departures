@@ -56,8 +56,7 @@
         "kind": "window"
       },
       "or": {
-        "kind": "spread",
-        "percent": 50
+        "kind": "walk"
       }
     },
     "sled_race": {
@@ -70,9 +69,7 @@
     },
     "reindeer": {
       "wish": {
-        "kind": "teams",
-        "bags": 10,
-        "percent": 70
+        "kind": "walk"
       },
       "or": {
         "kind": "window"
@@ -108,8 +105,7 @@
     },
     "glacier_lodge": {
       "wish": {
-        "kind": "spread",
-        "percent": 50
+        "kind": "walk"
       },
       "or": {
         "kind": "window"
@@ -134,9 +130,7 @@
     },
     "kennel_club": {
       "wish": {
-        "kind": "teams",
-        "bags": 10,
-        "percent": 70
+        "kind": "window"
       },
       "or": {
         "kind": "walk"
@@ -232,6 +226,17 @@
             "bags": 10,
             "percent": 80
           }
+        },
+        "hours": {
+          "SL": {
+            "bags": 100,
+            "checkin": [
+              150,
+              228
+            ],
+            "open": 212,
+            "close": 298
+          }
         }
       },
       "stays": {
@@ -294,7 +299,10 @@
         "contracts": [
           "glacier_lodge",
           "compass_rock"
-        ]
+        ],
+        "grown": {
+          "SL": 180
+        }
       },
       "stays": {
         "fuse": 950
@@ -333,8 +341,8 @@
             "id": "cruise_guests",
             "wish": {
               "kind": "show",
-              "from": 305,
-              "to": 345
+              "from": 285,
+              "to": 375
             }
           }
         ]
