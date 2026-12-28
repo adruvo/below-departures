@@ -321,9 +321,7 @@ fn by_cart(
     let cart = || Stage::Through(Piece::Cart { fields: FERRY });
     vec![
         all("a cart", belt, &|_| vec![cart()]),
-        all("towers and a cart", belt, &|guest| {
-            vec![Stage::Through(towers(guest.bags())), cart()]
-        }),
+        all("towers and a cart", belt, &|guest| vec![Stage::Through(towers(guest.bags())), cart()]),
         all("racks and a cart", belt, &|guest| vec![Stage::Through(racks(guest.bags())), cart()]),
         all("a loop until all are there and a cart", belt, &|guest| {
             vec![Stage::Through(riders(guest.bags(), guest.when_all_are_there())), cart()]

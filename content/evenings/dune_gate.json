@@ -1,0 +1,295 @@
+{
+  "airport": "dune_gate",
+  "load": 2500,
+  "rooms": [
+    400,
+    800,
+    1150,
+    1500,
+    1800,
+    2100,
+    2300
+  ],
+  "farewells": [
+    "first_caravan",
+    "falcon_rock",
+    "quiet_oasis",
+    "tea_house",
+    "mirror_dunes",
+    "camel_market",
+    "lattice_bay",
+    "date_harvest",
+    "shade_garden",
+    "brass_lantern",
+    "ruby_fort"
+  ],
+  "goal": 15,
+  "works": 4,
+  "again": {
+    "first_caravan": {
+      "wish": {
+        "kind": "window"
+      },
+      "or": {
+        "kind": "kid_gloves",
+        "pushes": 1
+      }
+    },
+    "falcon_rock": {
+      "wish": {
+        "kind": "window"
+      },
+      "or": {
+        "kind": "kid_gloves",
+        "pushes": 1
+      }
+    },
+    "quiet_oasis": {
+      "wish": {
+        "kind": "window"
+      },
+      "or": {
+        "kind": "kid_gloves",
+        "pushes": 1
+      }
+    },
+    "tea_house": {
+      "wish": {
+        "kind": "window"
+      },
+      "or": {
+        "kind": "kid_gloves",
+        "pushes": 1
+      }
+    },
+    "mirror_dunes": {
+      "wish": {
+        "kind": "window"
+      },
+      "or": {
+        "kind": "kid_gloves",
+        "pushes": 1
+      }
+    },
+    "camel_market": {
+      "wish": {
+        "kind": "window"
+      },
+      "or": {
+        "kind": "kid_gloves",
+        "pushes": 1
+      }
+    },
+    "lattice_bay": {
+      "wish": {
+        "kind": "window"
+      },
+      "or": {
+        "kind": "kid_gloves",
+        "pushes": 1
+      }
+    },
+    "date_harvest": {
+      "wish": {
+        "kind": "window"
+      },
+      "or": {
+        "kind": "kid_gloves",
+        "pushes": 1
+      }
+    },
+    "shade_garden": {
+      "wish": {
+        "kind": "window"
+      },
+      "or": {
+        "kind": "kid_gloves",
+        "pushes": 1
+      }
+    },
+    "brass_lantern": {
+      "wish": {
+        "kind": "window"
+      },
+      "or": {
+        "kind": "kid_gloves",
+        "pushes": 1
+      }
+    },
+    "ruby_fort": {
+      "wish": {
+        "kind": "window"
+      },
+      "or": {
+        "kind": "kid_gloves",
+        "pushes": 1
+      }
+    },
+    "silk_corner": {
+      "wish": {
+        "kind": "window"
+      },
+      "or": {
+        "kind": "kid_gloves",
+        "pushes": 1
+      }
+    },
+    "night_bazaar": {
+      "wish": {
+        "kind": "window"
+      },
+      "or": {
+        "kind": "kid_gloves",
+        "pushes": 1
+      }
+    },
+    "khamsin": {
+      "wish": {
+        "kind": "window"
+      },
+      "or": {
+        "kind": "kid_gloves",
+        "pushes": 1
+      }
+    },
+    "star_lattice": {
+      "wish": {
+        "kind": "window"
+      },
+      "or": {
+        "kind": "kid_gloves",
+        "pushes": 1
+      }
+    },
+    "last_caravan": {
+      "wish": {
+        "kind": "window"
+      },
+      "or": {
+        "kind": "kid_gloves",
+        "pushes": 1
+      }
+    }
+  },
+  "evenings": [
+    {
+      "id": "small_islands",
+      "headline": "open",
+      "hands": [
+        "ferry"
+      ],
+      "pinned": true,
+      "minutes": 18,
+      "letter": {
+        "contracts": [
+          "first_caravan"
+        ]
+      }
+    },
+    {
+      "id": "the_falcon_does_not_wait",
+      "headline": "client",
+      "hands": [
+        "hurry"
+      ],
+      "pinned": true,
+      "minutes": 17,
+      "letter": {
+        "contracts": [
+          "falcon_rock",
+          "quiet_oasis"
+        ]
+      }
+    },
+    {
+      "id": "somebody_comes_home",
+      "headline": "homeward",
+      "hands": [
+        "reverse"
+      ],
+      "pinned": true,
+      "minutes": 19,
+      "letter": {
+        "contracts": [
+          "tea_house",
+          "mirror_dunes"
+        ]
+      }
+    },
+    {
+      "id": "roadworks",
+      "headline": "news",
+      "hands": [
+        "ferry"
+      ],
+      "minutes": 17,
+      "letter": {
+        "contracts": [
+          "camel_market",
+          "lattice_bay"
+        ]
+      }
+    },
+    {
+      "id": "a_caravan_with_builders",
+      "headline": "client",
+      "hands": [
+        "ferry"
+      ],
+      "pinned": true,
+      "minutes": 18,
+      "letter": {
+        "contracts": [
+          "date_harvest",
+          "shade_garden"
+        ]
+      }
+    },
+    {
+      "id": "whose_silk_is_it",
+      "headline": "crossroads",
+      "hands": [
+        "pack"
+      ],
+      "pinned": true,
+      "minutes": 18,
+      "letter": {
+        "contracts": [
+          "brass_lantern",
+          "ruby_fort"
+        ]
+      }
+    },
+    {
+      "id": "twenty_eight_minus_one",
+      "headline": "story",
+      "hands": [
+        "gather"
+      ],
+      "minutes": 18,
+      "letter": {
+        "contracts": [
+          "silk_corner",
+          "night_bazaar"
+        ]
+      }
+    },
+    {
+      "id": "khamsin",
+      "headline": "finale",
+      "hands": [
+        "ferry"
+      ],
+      "pinned": true,
+      "minutes": 23,
+      "letter": {
+        "contracts": [
+          "khamsin",
+          "star_lattice",
+          "last_caravan"
+        ]
+      }
+    }
+  ],
+  "reserve": []
+}

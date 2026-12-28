@@ -28,19 +28,28 @@ impl Plan<'_> {
         let family = &airport.stands[usize::from(stand)];
         let inward = family.dir.back();
         let last = family.cell.offset(inward, 2);
-        // On the belt to the family, or beside it. A station is two fields long, its front is at the belt.
-        let sides = [Dir::North, Dir::South].map(|side| (last.offset(side, 2), side.back()));
-        let mut ends = [(last.offset(inward, 2), family.dir)].into_iter().chain(sides);
-        let has_room = |(cell, dir): &(Cell, Dir)| {
-            self.is_free(*cell) && self.is_free(cell.step(*dir))
+        // On the belt to the family, beside it, or one row over with a short belt of its own.
+        // A station is two fields long, its front is at the belt.
+        let sides = [Dir::North, Dir::South];
+        let beside = sides.map(|side| (last.offset(side, 2), side.back(), None));
+        let over = sides.map(|side| {
+            let row = last.step(side);
+            (row.offset(inward, 2), family.dir, Some(PartSpec::new(self.belt, row, side.back())))
+        });
+        let mut ends =
+            [(last.offset(inward, 2), family.dir, None)].into_iter().chain(beside).chain(over);
+        let has_room = |(cell, dir, corner): &(Cell, Dir, Option<PartSpec>)| {
+            let corner = corner.as_ref().map(|belt| belt.cell);
+            [*cell, cell.step(*dir)].into_iter().chain(corner).all(|cell| self.is_free(cell))
         };
-        let Some((end, faces)) = ends.find(has_room) else { return };
+        let Some((end, faces, corner)) = ends.find(has_room) else { return };
         let Some((start, dir)) = self.leave_hatch(x, flights, rings) else { return };
         let stations = planner::cart(start, end, 0).into_iter().map(|station| {
             let dir = if station.kind == PartKind::CartStart { dir } else { faces };
             PartSpec { dir, ..station }
         });
         self.canvas.extend(stations.collect::<Vec<_>>());
+        self.canvas.extend(corner);
         let mut cell = last;
         while cell != family.cell {
             if self.canvas.at(cell).is_none() {

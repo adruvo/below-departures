@@ -21,6 +21,9 @@ use super::{End, Hatch, Pier, Plan};
 /// Carts arrive here, two fields long, and leave to the north.
 const DOCK: i16 = LOOP_BOTTOM + 2;
 
+/// Fields between a loop and a cart.
+const QUEUE: i16 = 2;
+
 impl Plan<'_> {
     pub(super) fn ferry(&mut self, parts: &[Pier], ends: &[End], rings: bool) {
         for pier in parts {
@@ -165,7 +168,15 @@ impl Plan<'_> {
             let kind = if rings { PartKind::SorterExit } else { PartKind::Diverter };
             let door = PartSpec::new(kind, Cell::new(x, LOOP_BOTTOM), Dir::West);
             self.canvas.put(door.mirrored(true).with_rule(self.rule_for(pier)));
-            self.fly(Cell::new(x, LOOP_BOTTOM + 1), Dir::South, to);
+            // A loop does not wait for a cart: what finds no room at the exit goes round once more.
+            let queue = Cell::new(x, LOOP_BOTTOM + 1);
+            let start = queue.offset(Dir::South, QUEUE);
+            let has_room = |cell: &Cell| self.is_free(*cell);
+            let has_queue = rings && [start, start.step(Dir::South)].iter().all(has_room);
+            if has_queue {
+                self.canvas.lay(self.belt, &[(x, queue.y), (x, start.y)]);
+            }
+            self.fly(if has_queue { start } else { queue }, Dir::South, to);
         }
     }
 
