@@ -240,7 +240,7 @@ allowed and changes nothing.
 | 3 | Costa Mirage | holiday peaks, early store |
 | 4 | Old Harbour City | tight odd-shaped basement, two floors, bags that must not be pushed or dropped |
 | 5 | Fogmoor International | gates are called late: rules by gate, sorter loops, nothing to store in |
-| 6 | Dune Gate Hub | roads for tractors that no belt crosses, transfers out of the wall, express carts |
+| 6 | Dune Gate Hub | roads for tractors that no belt crosses, express carts, planes that come home, a road that you choose to close |
 | 7 | Aurora North | cold, and one fuse for everything that runs |
 | 8 | Meridian Intercontinental | everything: four piers with four demands, twenty gates, 26,000 bags on a full day |
 
@@ -375,7 +375,7 @@ contract only when the plan for tomorrow can carry it.
 | Aurora North, carts | 15 | 79 | 399 | 99.5% |
 | Meridian Intercontinental, a machine for each pier | 16 | 183 | 936 (1,364 on day 14) | 99.7% |
 
-These careers have trouble in them.
+These careers have trouble in them. They were measured before the airports up to Dune Gate had evenings; since then each of those is over on day 8 to 10.
 
 ### What is left to want
 
