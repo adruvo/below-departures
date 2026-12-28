@@ -35,16 +35,17 @@ person at the crossroads, measured with the example `calendars`:
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Puddleton, 8 of 14 contracts | 1,156 (load 1,160) | **day 8** | 3 of 8 | 5 of 8 | 4 of 8 | 3 of 8 |  |
 | Alpine Halt, 10 of 11 contracts | 1,798 (load 1,735) | **day 7** | 7 of 10 | 0 of 10 | 5 to 6 of 10 | 7 of 10 |  |
-| Costa Mirage, 15 of 15 contracts | 3,150 (load 3,150) | later than day 10, finale 74 to 77% | **day 8 or 9** | **day 9** |  |  |  |
-| Old Harbour, 12 of 15 contracts | 1,820 to 2,020 (load 1,950) | day 11 or later, finale 61 to 76% | **day 8 or 9** | not in 14 days |  |  | **day 9 to 11** |
+| Costa Mirage, 15 of 15 contracts | 3,150 (load 3,150) | later than day 10, finale 74 to 77% | **day 9** | **day 10 or 12**, 95 to 100% |  |  |  |
+| Old Harbour, 12 of 15 contracts | 1,820 to 2,020 (load 1,950) | day 11 or later, finale 61 to 76% | **day 8 or 9** | not in 14 days |  |  | **day 8**, 87 to 91% |
 
 All of it with half the reward from the fourth good day on, and on every day below 80 percent.
 
 That bot makes no mistakes. An average player does (`prover::clumsy`: one plan an evening, half of the first ones miss a contract or two; what went
 worst is mended first, and the warnings of the board are heard on a good evening). Not everybody has the same hand: a third of them is careful, a third
-in a hurry. Six careers: **Puddleton is won on day 8, 10, 8, 8, 8, 10, Alpine Halt on day 8, 8, 8, 8, 9, 8, Costa Mirage on day 9, 8, 9, 9, 10, 9, Old Harbour on
-day 8, 9, 8, 8, 9, 8.** Day 8 is the evening of the finale, the first one on which they can be won, and whoever takes longer has missed somebody: at Costa Mirage
-everybody who ever wrote has to be pleased once, and the night prams rarely are at the first try.
+in a hurry. Six careers: **Puddleton is won on day 8, 10, 8, 8, 8, 10, Alpine Halt on day 8, 8, 8, 8, 9, 8, Costa Mirage on day 9, 8, 9, 10, 10, 9, Old Harbour on
+day 8, 9, 9, 8, 10, 8.** Day 8 is the evening of the finale, the first one on which they can be won, and whoever takes longer has missed somebody: at Costa Mirage
+everybody who ever wrote has to be pleased once, and the night prams rarely are at the first try. Kids Club and
+Surf Camp, who are too many at once for a loop, come back with fewer bags after they left.
 
 **How new the winner is.** The machine that wins an airport is laid over the next one in the place where most of it fits, and the parts that do not
 stand there already are counted (`cargo run --release -p prover --example novelty`, seed 1, against the winner before that comes closest).
@@ -97,7 +98,7 @@ There are no towers and no carts for sale at either, so trunk and isles are what
 | Hold | no store at all: the loop folds up below the gates and early bags ride on it |
 | Carts | towers behind check-in, sorted there, a cart to every part of the hall, short belts to the gates |
 | Isles | the same with a small loop in every part |
-| Loft | racks on the upper floor, a stack above every gate that fills one rack after the other, and a way down behind each |
+| Loft | racks on the upper floor, a stack above every gate that fills one rack after the other, a way down behind each, and a counter for late bags in front of every gate |
 | Mix | a machine for each pier of Meridian, in two versions |
 
 A bot that may only build one of them plays a whole career with the money, stamps and offers of a player.
@@ -117,7 +118,7 @@ Seed 1. The day of the goal, or how many contracts it got to before the days in 
 
 | Airport | Comb | Trunk | Loop | Hold | Carts | Isles | Mix |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Costa Mirage (14) | 74% at the finale | **day 8**, 93% | **day 9**, 95% |  |  |  |  |
+| Costa Mirage (14) | 74% at the finale | **day 9**, 94% | **day 12**, 95% |  |  |  |  |
 | Old Harbour City (14) | 61% at the finale | **day 8**, 94% | not in 14 days |  |  |  |  |
 | Fogmoor International (18) | 6 of 15 | 7 of 15 | **day 15** | **day 15** |  |  |  |
 | Dune Gate Hub (22) | 1 of 17 | 1 of 17 | 1 of 17 | 1 of 17 | **day 17** | **day 17** |  |
@@ -125,7 +126,7 @@ Seed 1. The day of the goal, or how many contracts it got to before the days in 
 | Meridian Intercontinental (22) | 4 of 16 | 9 of 16 | 11 of 16 | 12 of 16 | 1 of 16 | 1 of 16 | **day 16** / **day 17** |
 
 Costa Mirage and Old Harbour have a calendar, so the idea plays the evenings of a player. It has lost when it does not reach the goal within ten
-days and the crowd of the finale was too much for it at the first try (less than 80 percent of the bags). At Old Harbour the loft wins as well, on day 9 to 11.
+days and the crowd of the finale was too much for it at the first try (less than 80 percent of the bags). At Old Harbour the loft wins as well, on day 8.
 
 **Why each one loses.** The comb: at Costa Mirage the crowd of the finale, which checks in long before the gates open, at Old Harbour City the water below the gates, at Fogmoor there is no rack, at Dune Gate the
 road, at Aurora North forty heated racks are the whole fuse. The trunk: at Fogmoor no store that waits for a
