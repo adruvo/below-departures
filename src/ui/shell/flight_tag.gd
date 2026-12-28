@@ -130,7 +130,7 @@ func _draw_foot() -> void:
 	var x: float = 7.0
 	# Several gates and a time leave no room for the plane.
 	if _width_of(font, gate) + _width_of(font, _right) < WIDTH - GATE_LEFT - 17.0:
-		draw_texture_rect(Ui.icon("plane"), Rect2(x, HEAD + 7.0, PLANE, PLANE), false, ink)
+		draw_texture_rect(Ui.icon("home" if flight.is_homeward() else "plane"), Rect2(x, HEAD + 7.0, PLANE, PLANE), false, ink)
 		x = GATE_LEFT
 	draw_string(font, Vector2(x, line), gate, HORIZONTAL_ALIGNMENT_LEFT, -1, FOOT_SIZE, ink)
 	draw_string(

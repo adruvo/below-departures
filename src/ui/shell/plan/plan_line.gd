@@ -49,7 +49,7 @@ func fit(height: float) -> void:
 	if written == _written:
 		return
 	_written = written
-	accessibility_name = "%s %s %s %s" % [flight.id, flight.closes_text, flight.to, gate_text()]
+	accessibility_name = "%s %s %s %s" % [flight.id, flight.closes_text, flight.where(), gate_text()]
 	queue_redraw()
 
 
@@ -121,7 +121,7 @@ func _draw_destination(baseline: float) -> void:
 		width -= PlanColumns.SIGN
 		_draw_sign(start + width + 4.0)
 	var line: TextLine = TextLine.new()
-	line.add_string(flight.to, get_theme_font(&"font", &"PaperSmall"), Tokens.TEXT)
+	line.add_string(flight.where(), get_theme_font(&"font", &"PaperSmall"), Tokens.TEXT)
 	line.width = width
 	line.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	line.draw(get_canvas_item(), Vector2(start, baseline - line.get_line_ascent()), Tokens.INK)

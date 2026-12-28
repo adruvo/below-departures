@@ -71,6 +71,11 @@ func is_homeward() -> bool:
 	return gate >= first_family
 
 
+## Where it goes, or where its people come from.
+func where() -> String:
+	return tr("FLIGHT_COMES_FROM").format({"to": to}) if is_homeward() else to
+
+
 ## "4", "A" for a carousel, "4-6" while it may be any of these, or "?".
 func gate_text() -> String:
 	if gate >= 0:

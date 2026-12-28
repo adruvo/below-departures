@@ -1,7 +1,8 @@
 class_name HallWalls
 extends Node3D
 ## The walls behind the pit, in the north and in the west, with their lamps. The walls of a look
-## take turns, and only a plain one stands behind a gate or an opening.
+## take turns, and only a plain one stands behind a gate or an opening. Beside a carousel is the
+## window behind which the families wait.
 
 const WALL: float = 4.0
 ## Height of the lamps, and fields from one to the next.
@@ -29,11 +30,14 @@ func set_up(airport: Airport, look: AirportLook, yard: float) -> void:
 			gates.append(airport.source_cell(source).x + 0.5)
 		elif airport.outwards(source) == Vector2.LEFT:
 			openings.append(Floors.flat(airport.source_cell(source)).y + 0.5)
+	var families: Array[float] = []
 	for stand: int in range(Doors.gates(airport), airport.stand_count()):
 		if airport.way_out(stand) == Vector2.LEFT:
 			openings.append(airport.chute_cell(stand).y + 0.5)
+			families.append(openings[-1] + WALL * 0.5)
+			_places[look.word("wall_family")] = [] as Array[Transform3D]
 	_build_north(size.x, yard, gates)
-	_build_west(size.y, openings)
+	_build_west(size.y, openings, families)
 	for model: String in _places:
 		var list: Array[Transform3D] = _places[model]
 		Prop.many(self, model, list)
@@ -53,7 +57,7 @@ func _build_north(length: float, yard: float, gates: Array[float]) -> void:
 		_places[_wall(count + index, at.x, gates)].append(Prop.turned(at, -90.0))
 
 
-func _build_west(length: float, openings: Array[float]) -> void:
+func _build_west(length: float, openings: Array[float], families: Array[float]) -> void:
 	var count: int = roundi(length / WALL)
 	# A look with walls for every pier starts with those of the first one, and the west side is hers.
 	var walls_of_it: int = mini(_look.walls.size(), roundi(_look.number("pier", "", 4000.0) / WALL))
@@ -63,6 +67,8 @@ func _build_west(length: float, openings: Array[float]) -> void:
 		var basis: Basis = Basis.from_scale(Vector3(1.0, 1.0, stretch))
 		var at: Vector3 = Vector3(0.0, 0.0, (index + 0.5) * WALL * stretch)
 		var model: String = _wall(first + index % walls_of_it, at.z, openings)
+		if families.any(func(middle: float) -> bool: return absf(middle - at.z) < WALL * 0.5):
+			model = _look.word("wall_family")
 		_places[model].append(Transform3D(basis, at))
 
 

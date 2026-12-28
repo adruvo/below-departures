@@ -2187,7 +2187,7 @@ PERSON_THE_BRIDE_SAYS,The dress changes carts for nobody.,Šaty nebudú prestupo
 PERSON_IDRIS_AND_SONS,"Idris and Sons, shoes","Idris a synovia, topánky"
 PERSON_IDRIS_AND_SONS_SAYS,On a long ride the left ones leave the right ones.,Na dlhej jazde sa ľavé rozídu s pravými.
 CALL_WHICH_ROAD,"""We dig tomorrow, that is settled. Where, you may choose. The city pays for the morning.""","„Zajtra kopeme, to je isté. Kde, to si vyber. Za ráno mesto platí.“"
-CALL_WHICH_ROAD_WEST,"Road {road} in the west, from {time} to {until}. The city pays you 250.","Cesta {road} na západe, od {time} do {until}. Mesto ti zaplatí 250."
+CALL_WHICH_ROAD_WEST,"Road {road} in the west, from {time} to {until}.","Cesta {road} na západe, od {time} do {until}."
 CALL_WHICH_ROAD_EAST,"Road {road} in the east, from {time} to {until}.","Cesta {road} na východe, od {time} do {until}."
 TROUBLE_WHICH_ROAD,Road {road} is dug up from {time} to {until}. No cart gets across,Cesta {road} je rozkopaná od {time} do {until}. Neprejde žiadny vozík
 TROUBLE_WHICH_ROAD_ANSWER,"Send across before that what has to cross, or give it a rack to wait in.","Čo musí cez cestu, pošli skôr, alebo tomu daj regál na čakanie."
@@ -2291,3 +2291,4 @@ TROUBLE_CAMELS_ON_THE_ROAD_ANSWER,They have gone. What waited behind them comes 
 TIP_TROUBLE_CAMELS_ON_THE_ROAD,"Bags for the far side wait until the camels get up. Give them room.","Kufre na druhú stranu čakajú, kým ťavy vstanú. Daj im miesto."
 EVENING_PICNIC_IN_THE_DUNES,A picnic in the dunes,Piknik v dunách
 EVENING_PICNIC_IN_THE_DUNES_TEXT,"Sixty people have heard how quiet it is out there and all want to see it. One more plane tomorrow, from gate 1.","Šesťdesiat ľudí počulo, aké je tam ticho, a všetci to chcú vidieť. Zajtra o jedno lietadlo viac, z východu 1."
+FLIGHT_COMES_FROM,from {to},z {to}
