@@ -66,7 +66,7 @@ impl Plan<'_> {
             let row = (LOOP_TOP..LOOP_BOTTOM + 3).find(is_high)?;
             self.canvas.put(PartSpec::new(PartKind::Reader, Cell::new(x, 1), Dir::South));
             if self.canvas.at(Cell::new(x, LOOP_TOP)).is_none() {
-                self.canvas.lay(self.belt, &[(x, 2), (x, row - 1)]);
+                self.canvas.lay(self.belt, &[(x, 2), (x, row)]);
                 return Some((Cell::new(x, row), Dir::South));
             }
             let goal = if rings { LOOP_TOP } else { LOOP_BOTTOM };

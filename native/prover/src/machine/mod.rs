@@ -291,7 +291,9 @@ fn draw(world: &World, idea: Idea, belt: PartKind, size: &Size, depth: i16) -> V
         }
     }
     let carts = [Idea::Carts, Idea::Isles];
-    if clusters(world).iter().any(|cluster| carts.contains(&idea.at(world, cluster.whole.number))) {
+    let uses_carts = |cluster: &Cluster| carts.contains(&idea.at(world, cluster.whole.number));
+    // Tomorrow may bring people home and nobody leaves.
+    if carts.contains(&idea) || clusters(world).iter().any(uses_carts) {
         plan.bring_home(idea == Idea::Isles);
     }
     plan.canvas.finish()

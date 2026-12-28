@@ -166,10 +166,10 @@ much, every machine that wins in turn:
 | Costa Mirage, Loop | Old Harbour City | 0 of 12 | a belt that ends in front of nothing |
 | Old Harbour City, Loft | Fogmoor International | 2 of 15 | a gate no belt reaches |
 | Old Harbour City, Trunk | Fogmoor International | 1 of 15 | a gate no belt reaches |
-| Fogmoor International, Loop | Dune Gate Hub | 0 of 17 | a hall no belt leaves |
-| Fogmoor International, Hold | Dune Gate Hub | 0 of 17 | a hall no belt leaves |
-| Dune Gate Hub, Carts | Aurora North | 1 of 15 | a belt that ends in front of nothing |
-| Dune Gate Hub, Isles | Aurora North | 0 of 15 | a belt that ends in front of nothing |
+| Fogmoor International, Loop | Dune Gate Hub | 0 of 15 | a hall no belt leaves |
+| Fogmoor International, Hold | Dune Gate Hub | 0 of 15 | a hall no belt leaves |
+| Dune Gate Hub, Carts | Aurora North | 8 of 15 | a gate no belt reaches |
+| Dune Gate Hub, Isles | Aurora North | 5 of 15 | the fuse |
 | Aurora North, Trunk | Meridian Intercontinental | 0 of 16 | a hall no belt leaves |
 | Aurora North, Carts | Meridian Intercontinental | 0 of 16 | a hall no belt leaves |
 

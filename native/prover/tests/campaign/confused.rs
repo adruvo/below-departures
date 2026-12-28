@@ -387,7 +387,13 @@ impl Hand<'_> {
                 let crossing = self.pick(self.specs(|spec| spec.kind == PartKind::Crossing))?;
                 let belt = PartSpec::new(PartKind::Belt, crossing.cell, crossing.dir);
                 self.change(Vec::new(), vec![belt])?;
-                let astray = [Cause::SentAway, Cause::NoExit, Cause::GateCut, Cause::DeadEnd];
+                let astray = [
+                    Cause::NoCrossing,
+                    Cause::SentAway,
+                    Cause::NoExit,
+                    Cause::GateCut,
+                    Cause::DeadEnd,
+                ];
                 // Who still gets home meets the others there: two streams on one belt.
                 Some(truth(&astray, []).or_crowd(crossing.cell))
             }
