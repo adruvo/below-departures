@@ -130,9 +130,6 @@ fn pier(world: &World, stands: &[u8]) -> Option<Pier> {
     Some(Pier { number: 0, reach: (first - 1, last + 2), gates, halls, hatches })
 }
 
-fn from(
-    flight: &sim::flight::Flight,
-    hall: usize,
-) -> impl Iterator<Item = &sim::flight::Arrival> {
+fn from(flight: &sim::flight::Flight, hall: usize) -> impl Iterator<Item = &sim::flight::Arrival> {
     flight.arrivals.iter().filter(move |bag| usize::from(bag.source) == hall)
 }

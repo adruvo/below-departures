@@ -323,9 +323,7 @@ fn a_machine_carried_over_from_the_airport_before_never_wins() {
             .map(|puzzle| {
                 scope.spawn(move || {
                     let nights = puzzle.win.iter();
-                    nights
-                        .map(|idea| last_night(puzzle.airport, *idea, puzzle.days))
-                        .collect()
+                    nights.map(|idea| last_night(puzzle.airport, *idea, puzzle.days)).collect()
                 })
             })
             .collect();

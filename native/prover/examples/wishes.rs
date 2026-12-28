@@ -38,9 +38,7 @@ fn main() {
     let mut cases = Case::read(&text, content).expect("the cases are valid");
     // Names of single cases may follow each other, with commas.
     let is_named = |case: &Case| only.split(',').any(|name| name == case.name());
-    cases.retain(|case| {
-        case.evening == only || case.airport.starts_with(only) || is_named(case)
-    });
+    cases.retain(|case| case.evening == only || case.airport.starts_with(only) || is_named(case));
     let next = Mutex::new(cases.into_iter());
     std::thread::scope(|scope| {
         for _ in 0..THREADS {
