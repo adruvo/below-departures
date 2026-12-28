@@ -69,6 +69,7 @@ way down of its own. No price and no reward was changed for it.
 to be safe: Night Heath checks in up to 86 seconds before its gate opens and Last Lamp 104, both in hall 3, in which Will o Wisp is waiting already. No floor plan the bot
 knows carries that alone. The hold gets 11 of its 12 contracts and the loop 10; with a signpost that takes one flight to the next hall both carry 98 percent. All fifteen contracts that have
 ever written count for the goal, so a miss on the last evening costs one more. That is what an average player learns there: the report names the hall, and the answer is upstairs.
+With the radar or a seventh gate a trunk gets there in the end, on day 13 or 14, because every repeated goal day brings one contract more. Its goal day stays at 80 to 84 percent.
 
 The forty dogs were the evening nobody survived: 0 percent, because they came down through the same opening as two other flights, stood in the
 queue before the scanner on cold belts, and with 16 duffels needed four warm stores where three stood. Now they come when that opening is free, there
