@@ -108,6 +108,12 @@ contract whose wish was kept, and that pays its `thanks` once. A step of a story
 want one slot, the choice of the evening decides which wish the contract carries from then on. A new kind of question is a new variant of `Wish`
 with a `Slip` for each way to miss it, a check in `Wish::problems` and a test in `tests/world/wishes.rs`.
 
+**Upstairs.** `airport.upstairs` offers the pieces that may stand in front of the desks of a hall, each with a price and its first evening.
+`Books.upstairs` holds what stands there as `Stall { hall, piece, flight }`, two at most in a hall and one of each kind; the order `upstairs` sets
+all of it at once, by night only, and can be taken back. No piece has a day of its own: `Flights::schedule` deals the bags as ever, then `walk_upstairs`
+moves the arrivals of a flight (tea, signpost) and `stand_in_line` those of a hall (rope), so the number of bags never changes and saves need nothing
+but the books. `World::wave(hall)` is the wave the page shows, already with everything that stands there. On the side of Godot `HallBook` reads it and `HallPage` shows it.
+
 **Evenings.** `content/evenings/<airport>.json` is a `Calendar`: evenings with a headline, the work it gives the hands, a letter
 (contracts, their wishes, other hours, parts they bring along, two people at a crossroads), incidents, guests for one evening and rules
 of the day (tape, parts that rest, planes that leave sooner). `stays` in an evening is for good: `damp` puts water on parts of the floor from that night on, where
@@ -233,8 +239,8 @@ holds a picture of one moment. Things are named by their id from the content (`f
 never in every frame; only `ClockNow` is written each frame, into the same object. `FlightNow` has a `stamp` that changes with its
 content, so a board touches only the rows that did.
 
-Orders are built in `src/airport/orders.gd` and nowhere else. Each gives a `Refusal` (`&""` when it is fine) and has a twin that only
-asks: `can_...`. Those of today: `build(edit)`, `configure(cell, rule)`, `move_flight(flight, gate)`, `sign_contract(contract)`,
+Orders are built in `src/airport/orders.gd` and nowhere else. Each gives a `Refusal` (`&""` when it is fine) and, where a page asks
+first, has a twin that only asks: `can_...`. Those of today: `build(edit)`, `configure(cell, rule)`, `move_flight(flight, gate)`, `sign_contract(contract)`,
 `unlock(group)`, `buy_land(parcel)`, `build_work(work)`, `paint(livery)`, `pack(gift)`, `take(gift)`, `ask_for_help()`, `stay_open()`, `open_day()`,
 `undo()`, `redo()`, `choose_shift(people)`, `send(person, pointed)`. New with incidents: `decide(incident, choice, target)`, for a telephone call, a person on shift and a page of a story. Which of them exist
 in a mode is asked of the ruleset (`not_here`), a screen hides the button when `ScenarioNow` says so and decides nothing itself.

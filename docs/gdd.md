@@ -123,11 +123,11 @@ missed wish costs nothing and stays open for every later day.
 
 | Asks for | Wishes |
 | --- | --- |
-| the way | past a window in the floor; never on a fast belt; once around on a loop; so many fields on one cart; never on one belt with somebody else |
-| the clock | all of them within some seconds; two planes neck and neck; from the hall to the wing in some seconds; a nap on a warm grate; never standing still |
+| the way | past a window in the floor; past none of them; never on a fast belt; once around on a loop; so many fields on one cart; never on one belt with somebody else |
+| the clock | all of them within some seconds; two planes neck and neck; almost everybody in before the first bag of somebody else; from the hall to the wing in some seconds; a nap on a warm grate; never standing still |
 | the order at the gate | these first; those last; two kinds that take turns |
 | the arms | at most so many pushes for each bag |
-| the hall | silence for half a minute; little power for each bag; the marked floor stays empty; no belt carries more than its share; nobody comes down before the gate opens |
+| the hall | silence for half a minute; little power for each bag; the marked floor stays empty; no belt carries more than its share; nobody comes down before the gate opens; never more than so many of them in the hall at once |
 
 A plain machine that wins the day misses the wish in at least seven of ten plans, and two different machines can fulfil it
 (measured, see [testing.md](testing.md)). The evening names the first bag that broke it, the place and the reason. When the plane went without too many
@@ -136,7 +136,7 @@ anything may stand on it, but whoever stands below sees the bags that cross it.
 
 ### Evenings, stories and finds
 
-Puddleton, Alpine Halt, Costa Mirage and Old Harbour have a calendar: seven or eight evenings with a headline, two contracts each in one letter, and one thing in the
+Puddleton, Alpine Halt, Costa Mirage, Old Harbour and Fogmoor have a calendar: seven or eight evenings with a headline, two contracts each in one letter, and one thing in the
 hall that is only so that night (glass, tape, a machine that is out). At Old Harbour one thing stays: the water of the fourth evening. A contract pays in full for three good
 days, then half. On a day below 80 percent all of them pay half. The evening after it is quiet, but never two in a row unless
 not even half of the bags got away. The rating counts
@@ -208,6 +208,16 @@ somebody walks there. A good hand saves a few bags, never a machine that is too 
 | Ines Vidal, gate desk | one gate stays open 8 s longer, the next plane there comes 8 s later | Alpine Halt, "Cheese or rescue" |
 | Harold, goose | nothing passes one belt for 30 s | Alpine Halt, when he has a job there |
 | Mrs Pell, check-in | the desks of one hall close for 35 s | Costa Mirage, day 5 |
+
+**Upstairs**, at Fogmoor. The hall above decides when and where bags come down, so it can be furnished too: a click on an opening in the
+wall opens the page of its hall, with the wave of tomorrow and two free places in front of the desks. Everything is paid like a machine and given
+back for the full price.
+
+| Piece | What it does | From evening |
+| --- | --- | --- |
+| Tea stall | every third passenger checks in 25 s later | 2 |
+| Rope queue | never more than two bags a second in this hall | 3 |
+| Signpost | one flight checks in at the next hall | 5 |
 
 **The telephone**, from Costa Mirage on. At most one call a day, never when a belt is jammed or a gate is about to close. It hangs in
 the hall, is seen and heard, and rings for 15 seconds. Each answer says its price before it is chosen. Not picking up is always
