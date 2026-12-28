@@ -1276,7 +1276,7 @@ EVENING_THE_LAST_ARIA_TEXT,The opera goes on tour with everything it owns. They 
 EVENING_THE_CLOCKS_GO_BACK,The clocks go back,Hodiny sa vracajú
 EVENING_THE_CLOCKS_GO_BACK_TEXT,One hour happens twice tomorrow. Red boxes and cotton mill stand at the same desk at the same time. A signpost can send one of them next door.,Jedna hodina bude zajtra dvakrát. Červené búdky a pradiareň stoja naraz pri tom istom pulte. Smerovník vie jedných poslať vedľa.
 EVENING_THICKEST_FOG,The thickest fog in forty years,Najhustejšia hmla za štyridsať rokov
-EVENING_THICKEST_FOG_TEXT,"Tomorrow the tower names a gate only five seconds before it opens. Everybody will come anyway. The heath sends its boxes a few at a time, and the last lamp wants to pass the window.","Zajtra veža povie východ až päť sekúnd pred otvorením. Aj tak prídu všetci. Vresovisko posiela krabice po troche a posledná lampa chce prejsť popri okne."
+EVENING_THICKEST_FOG_TEXT,"Tomorrow the tower names a gate only five seconds before it opens. So everybody comes early, to be safe, and Night Heath earliest of all. Its boxes want to come down a few at a time, and the last lamp wants to pass the window.","Zajtra veža povie východ až päť sekúnd pred otvorením. Preto prídu všetci pre istotu skôr a Nočné vresovisko úplne prvé. Jeho krabice chcú dolu chodiť po troche a posledná lampa chce prejsť popri okne."
 EVENING_ONE_SLOT_TWO_PEOPLE,"One slot, two people","Jedno miesto, dvaja ľudia"
 EVENING_ONE_SLOT_TWO_PEOPLE_TEXT,"There is room for one more plane at this hour, and two people have asked. The other one has to wait.",V tejto hodine je miesto pre jedno lietadlo a pýtali sa dvaja. Ten druhý musí počkať.
 EVENING_ONE_HEAVY_THING,One heavy thing,Jedna ťažká vec
@@ -1306,7 +1306,7 @@ EVENING_TRAM_ON_THE_LINE_TEXT,"It stands in front of one hall and nobody has the
 EVENING_NOBODY_FLIES_UNSEEN,Nobody flies unseen,Nikto neletí bez kontroly
 EVENING_NOBODY_FLIES_UNSEEN_TEXT,"Every bag goes through a scanner here. Those it does not like need a second look, and then the way back to the others.","Tu ide každý kufor cez skener. Tie, čo sa mu nepozdávajú, potrebujú druhú kontrolu a potom cestu späť k ostatným."
 EVENING_NOBODY_KNOWS_THE_GATE,Nobody knows the gate,Nikto nepozná východ
-EVENING_NOBODY_KNOWS_THE_GATE_TEXT,The tower names a gate fourteen seconds before it opens. There is no rack for sale here. Keep the bags moving until somebody calls them.,"Veža povie východ štrnásť sekúnd pred otvorením. Regály tu nepredávajú. Nechaj kufre krúžiť, kým ich niekto nezavolá."
+EVENING_NOBODY_KNOWS_THE_GATE_TEXT,The tower names a gate nine seconds before it opens. There is no rack for sale here. Keep the bags moving until somebody calls them.,"Veža povie východ deväť sekúnd pred otvorením. Regály tu nepredávajú. Nechaj kufre krúžiť, kým ich niekto nezavolá."
 EVENING_FORTY_DOGS,Forty dogs need a nap,Štyridsať psov si chce zdriemnuť
 EVENING_FORTY_DOGS_TEXT,Jonas Rask speaks for the dogs. They ask for a warm grate and some peace before they fly.,Jonas Rask hovorí za psov. Prosia o teplý rošt a trochu pokoja pred letom.
 EVENING_SMOKE_BELOW,Smoke below,Dole sa dymí
@@ -1411,7 +1411,7 @@ PERSON_FLAMENCO_TROUPE_SAYS,We need to hear our feet. Your belts are louder.,Mus
 PERSON_MOUNTAIN_RESCUE,Mountain Rescue,Horská služba
 PERSON_MOUNTAIN_RESCUE_SAYS,Never everything on one rope. Never everything on one belt.,Nikdy všetko na jednom lane. Nikdy všetko na jednom páse.
 PERSON_MOOR_MUTUAL,Moor Mutual,Vresovisková poisťovňa
-PERSON_MOOR_MUTUAL_SAYS,One accident should not have more than fifty bags.,V jednej nehode nemá byť viac ako päťdesiat kufrov.
+PERSON_MOOR_MUTUAL_SAYS,One accident should not have more than sixty bags.,V jednej nehode nemá byť viac ako šesťdesiat kufrov.
 PERSON_MOOR_AIR,Fergus Fen,Fergus Fen
 PERSON_MOOR_AIR_SAYS,The sheep were here first.,Ovce tu boli prvé.
 PERSON_MRS_PELL,"Mrs Pell, check-in","Pani Pellová, odbavenie"
