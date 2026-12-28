@@ -177,6 +177,9 @@ func _stop(kind: RampTrip.Kind, gate: int) -> float:
 func _send_truck(
 	course: PlaneCourse, kind: RampTrip.Kind, bay: Vector2, stay: float, from: float
 ) -> void:
+	# After a change of the plan the one that is under way does it.
+	if _has_come(course, kind):
+		return
 	var x: float = course.column + bay.x + BEND
 	var pieces: Array[Vector2] = [
 		Vector2(QUARTER * BEND, BEND), Vector2(bay.y - RampPlaces.REAR_ROAD - BEND, 0.0)
@@ -205,6 +208,13 @@ func _send_truck(
 			return
 
 
+func _has_come(course: PlaneCourse, kind: RampTrip.Kind) -> bool:
+	for trip: RampTrip in trips:
+		if trip.kind == kind and trip.course != null and trip.course.flight == course.flight:
+			return true
+	return false
+
+
 func _leave_bay(trip: RampTrip, way: RampWay, home: RoadWish, back: float) -> void:
 	trip.add_stay(home.begins - back)
 	trip.add_way(way, home.begins - back, home.begins, true)
@@ -212,6 +222,8 @@ func _leave_bay(trip: RampTrip, way: RampWay, home: RoadWish, back: float) -> vo
 
 ## In front of the nose, pushes, and home over the road behind.
 func _send_tractor(course: PlaneCourse, from: float) -> void:
+	if _has_come(course, RampTrip.Kind.TRACTOR):
+		return
 	var x: float = course.column - FRONT_BEND
 	var stop: float = RampPlaces.PLANE + RampPlaces.TRACTOR
 	var pieces: Array[Vector2] = [
