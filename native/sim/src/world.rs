@@ -267,6 +267,11 @@ impl World {
         if self.is_gate_fixed(flight) || self.flights.get(flight).announced > 0 {
             return Err(CommandError::GateFixed);
         }
+        if self.content.airport.stands[usize::from(stand)].reclaim
+            != self.content.comes_home(flight)
+        {
+            return Err(CommandError::WrongDoor);
+        }
         if !self.is_stand_built(stand) {
             return Err(CommandError::NothingThere);
         }
@@ -287,6 +292,7 @@ impl World {
         self.watch_incidents();
         self.check_in();
         let stopped = self.stopped_lines();
+        let closed = self.closed_carts();
         let rebooks = self.rebooks();
         let (brought, rushed) = (self.hand_over(), self.rushed_lines());
         let before = self.books.today.energy;
@@ -306,6 +312,7 @@ impl World {
             passers: &mut self.passers,
             ease: self.ease,
             stopped,
+            closed,
             rushed,
             wishes: &mut self.wishes,
             rebooks,

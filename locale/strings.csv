@@ -1102,6 +1102,8 @@ REPAIR_TOO_SLOW_CROSSING,"Two belts take turns on this tile. Make both faster, o
 CAUSE_RACK_MIXED,{flights} block the way for the others,Kufre {of_flights} tu blokujú ostatné
 REPAIR_RACK_MIXED,"It lets bags out only in the order they came. Give {flights} a store of their own, with a diverter before it.","Púšťa kufre len v poradí, v akom prišli. Daj letu {flights} vlastný sklad a pred neho výhybku."
 CAUSE_SHUT_GATE,"{flights} are early, {gate} is still shut","Kufre {of_flights} sú tu skoro, {gate} je ešte zavretý"
+CAUSE_ROAD_CLOSED,No cart got across the closed road,Cez zatvorenú cestu neprešiel žiadny vozík
+REPAIR_ROAD_CLOSED,"Wait with a rack in front of the cart, or use another hall while the road is closed.","Daj pred vozík regál, alebo kým je cesta zatvorená, použi inú halu."
 CAUSE_BAR_SHUT,A hold bar did not let {flights} go in time,Závora nepustila kufre {of_flights} včas
 REPAIR_BAR_SHUT,"Let it open earlier, wait for fewer bags, or take it away.","Nech sa otvorí skôr, čaká na menej kufrov, alebo ju zober."
 REPAIR_SHUT_GATE,"They came before it opens and block the belt for the others. Give them room on the stretch that leads only there: a store, or a longer belt.","Prišli, kým sa otvorí, a zapchali pás ostatným. Daj im miesto na úseku, ktorý vedie len tam: sklad alebo dlhší pás."
@@ -1215,6 +1217,12 @@ WISH_LAP_RULE,"Every bag rides once around, on a sorter loop or on a circle of b
 WISH_PAIRS,Left and right,Ľavá a pravá
 WISH_PAIRS_SAYS,One shoe is no use to anybody.,Jedna topánka nie je nikomu na nič.
 WISH_PAIRS_RULE,"{kind} and {other} take turns at the gate, at most {percent}% out of turn.","{kind} a {other} sa pri východe striedajú, mimo poradia najviac {percent} %."
+WISH_OWN_CART,A cart of our own,Vlastný vozík
+WISH_OWN_CART_SAYS,We do not share a seat.,Nesedíme s cudzími.
+WISH_OWN_CART_RULE,Every bag takes a cart. No bag of another flight is on it.,Každý kufor ide vozíkom. Kufor iného letu na ňom nie je.
+WISH_FEW_CARTS,No empty seats,Žiadne prázdne miesta
+WISH_FEW_CARTS_SAYS,We pay by the cart.,Platíme za každý vozík.
+WISH_FEW_CARTS_RULE,No more than {carts} carts leave with our bags. Ten fit on one.,S našimi kuframi odíde najviac {carts} vozíkov. Na jeden sa ich zmestí desať.
 WISH_RIDE,A ride on the cart,Jazda na vozíku
 WISH_RIDE_SAYS,We were promised a ride.,Sľúbili nám jazdu.
 WISH_RIDE_RULE,Every bag rides {fields} fields on one cart.,Každý kufor prejde na jednom vozíku {fields} polí.
@@ -1260,6 +1268,8 @@ SLIP_HALF_ROUND,{bag} left the loop before it was once around.,{bag}: z okruhu v
 SLIP_NO_CART,{bag} never rode on a cart.,{bag}: ani raz na vozíku.
 SLIP_SHORT_RIDE,{bag} rode {count} fields at most.,{bag}: najdlhšia jazda mala {count} polí.
 SLIP_STOOD,{bag} stood for {count} s.,{bag}: státie {count} s.
+SLIP_COMPANY,{bag} shared a cart with another flight.,{bag}: na vozíku bol aj kufor iného letu.
+SLIP_MORE_CARTS,{bag} left on cart number {count}.,{bag}: odišiel na vozíku číslo {count}.
 SLIP_SEEN,{bag} was seen through the glass.,{bag}: bolo ho vidieť cez sklo.
 SLIP_TOO_MANY,{bag} came when {count} of them were in the hall.,{bag}: v hale ich bolo naraz {count}.
 EVENING_QUIET,Quiet tomorrow,Zajtra pokoj

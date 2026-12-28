@@ -79,6 +79,9 @@ impl World {
     /// for the hall of the flight. One with a late call keeps its pier, whoever owns that.
     fn is_offered(&self, id: u8, stand: u8) -> bool {
         let airport = &self.content.airport;
+        if airport.stands[usize::from(stand)].reclaim != self.flights.get(id).homeward {
+            return false;
+        }
         let parcel = |opening: &Opening, dir: Dir| {
             let below = opening.cell.step(dir);
             airport.parcels.iter().position(|parcel| parcel.area.contains(below))

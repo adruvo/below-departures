@@ -10,8 +10,9 @@
 use serde::{Deserialize, Serialize};
 
 use crate::bag::BagKind;
-use crate::content::{Content, ContractDef};
+use crate::content::{Content, ContractDef, FlightDef};
 use crate::grid::{Area, Cell};
+use crate::node::CART_BAGS;
 
 mod group;
 pub(crate) mod judge;
@@ -69,6 +70,10 @@ pub enum Wish {
     Pairs { bags: [BagKind; 2], percent: u32 },
     /// Every bag rides on a cart for so many fields without getting off.
     Ride { fields: u32 },
+    /// No bag shares a cart with a bag of another flight.
+    OwnCart {},
+    /// No more carts than this leave with one of its bags on them.
+    FewCarts { carts: u32 },
     /// No bag stands longer than so many seconds at a time.
     NeverStill { seconds: u32 },
     /// No bag passes a window in the floor.
@@ -168,6 +173,10 @@ impl Wish {
                 must((1..=LARGEST_STRIP).contains(&strip.cells().count()), "no such strip");
                 must(ends && !strip.cells().any(is_opening), "the strip is in the way");
             }
+            Wish::FewCarts { carts } => {
+                let bags: u32 = flights().map(FlightDef::all_bags).sum();
+                must(carts * CART_BAGS as u32 >= bags, "no cart is as full as that");
+            }
             Wish::KidGloves { pushes } => must(*pushes <= 1, "no gloves at all"),
             Wish::Spread { percent } => must(is_share(*percent), "not a percent"),
             Wish::Upstairs {} => {
@@ -184,6 +193,7 @@ impl Wish {
             | Wish::Thrifty { .. }
             | Wish::Lap {}
             | Wish::Ride { .. }
+            | Wish::OwnCart {}
             | Wish::NeverStill { .. } => {}
         }
         problems

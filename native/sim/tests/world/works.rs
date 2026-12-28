@@ -94,6 +94,7 @@ fn the_radar_and_the_crew_give_time() {
         cell: Cell::new(12, 0),
         dir: Dir::South,
         hatch: true,
+        reclaim: false,
     });
     let source = content.airport.sources.len() as u8 - 1;
     let ph = flight(&mut content, "PH");
@@ -165,6 +166,7 @@ fn a_new_gate_brings_the_airline_that_waited_for_it() {
         cell: Cell::new(3, 0),
         dir: Dir::North,
         hatch: false,
+        reclaim: false,
     });
     let code = "AS".to_owned();
     flight(&mut content, &code).stand = 5;

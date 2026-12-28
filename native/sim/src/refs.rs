@@ -249,7 +249,8 @@ impl Refs for Active {
                 }
                 true
             }
-            Effect::Later { flight: None, .. }
+            Effect::CloseRoad { .. }
+            | Effect::Later { flight: None, .. }
             | Effect::Money { .. }
             | Effect::Stamps { .. }
             | Effect::Flag { .. } => true,

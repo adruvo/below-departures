@@ -31,6 +31,12 @@ impl Content {
         self.airport.flights.iter().position(|flight| flight.code == code).map(|id| id as u8)
     }
 
+    /// Whether a flight lands here full and its bags go to the people, not to a plane.
+    pub fn comes_home(&self, flight: u8) -> bool {
+        let stand = self.airport.flights[usize::from(flight)].stand;
+        self.airport.stands[usize::from(stand)].reclaim
+    }
+
     /// The stands a flight of `stand` may be sent to by the tower.
     pub fn pier_of(&self, stand: u8) -> Vec<u8> {
         let mine = self.airport.piers.iter().find(|pier| pier.contains(&stand));

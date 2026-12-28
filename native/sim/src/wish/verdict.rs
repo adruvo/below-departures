@@ -55,6 +55,10 @@ pub enum Slip {
     /// Never on a cart / so many fields at most.
     NoCart,
     ShortRide,
+    /// On a cart with a bag of another flight.
+    Company,
+    /// The first cart too many, the one with this number.
+    MoreCarts,
     /// It stood for so many seconds.
     Stood,
     /// It passed a window.
@@ -66,7 +70,7 @@ pub enum Slip {
 }
 
 impl Slip {
-    pub const ALL: [Slip; 30] = [
+    pub const ALL: [Slip; 32] = [
         Slip::NoGlass,
         Slip::OffGlass,
         Slip::Ran,
@@ -93,6 +97,8 @@ impl Slip {
         Slip::HalfRound,
         Slip::NoCart,
         Slip::ShortRide,
+        Slip::Company,
+        Slip::MoreCarts,
         Slip::Stood,
         Slip::Seen,
         Slip::TooMany,

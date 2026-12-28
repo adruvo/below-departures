@@ -18,6 +18,7 @@ use crate::yard::{self, Bank, TOWER, Yard};
 use self::piers::{Cluster, Hatch, Pier, clusters};
 
 mod ferry;
+mod home;
 mod loft;
 mod piers;
 pub(crate) mod ring;
@@ -288,6 +289,10 @@ fn draw(world: &World, idea: Idea, belt: PartKind, size: &Size, depth: i16) -> V
             _ if pier.hatches.is_empty() => plan.trunks(&pier, &ends, TRUNK_ROW, true),
             _ => plan.trunks(&pier, &ends, TRUNK_ROW_WITH_HATCHES, true),
         }
+    }
+    let carts = [Idea::Carts, Idea::Isles];
+    if clusters(world).iter().any(|cluster| carts.contains(&idea.at(world, cluster.whole.number))) {
+        plan.bring_home(idea == Idea::Isles);
     }
     plan.canvas.finish()
 }

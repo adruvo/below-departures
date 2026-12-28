@@ -11,6 +11,7 @@ use crate::heat::SAMPLE_TICKS;
 use crate::layout::Layout;
 use crate::line::{LaneRef, LineEnd, LineId, NO_LINE};
 use crate::network::Network;
+use crate::node::Stowed;
 use crate::part::{OUT_FRONT, PartId, PartKind, SLOTS};
 use crate::report::Report;
 use crate::ring::Ring;
@@ -139,6 +140,24 @@ impl Flow<'_> {
         if let Some(trace) = &mut self.bags.get_mut(bag).trace {
             trace.ride.get_or_insert(mark);
             trace.longest_ride = trace.longest_ride.max(Some(fields.into()));
+        }
+    }
+
+    /// A cart leaves with everything that got on.
+    pub(crate) fn saw_departure(&mut self, load: &[Stowed], part: PartId) {
+        if self.wishes.is_empty() {
+            return;
+        }
+        let mark = Mark { cell: self.layout.part(part).spec.cell, at: self.flights.now };
+        let bags: Vec<Bag> = load.iter().map(|one| self.bags.get(one.bag).clone()).collect();
+        self.wishes.depart(&bags, mark);
+        for stowed in load {
+            let flight = self.bags.get(stowed.bag).home();
+            let is_shared = bags.iter().any(|other| other.home() != flight);
+            let Some(trace) = &mut self.bags.get_mut(stowed.bag).trace else { continue };
+            if is_shared {
+                trace.company.get_or_insert(mark);
+            }
         }
     }
 

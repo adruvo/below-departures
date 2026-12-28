@@ -128,7 +128,7 @@ impl Plan<'_> {
         }
     }
 
-    fn is_free(&self, cell: Cell) -> bool {
+    pub(super) fn is_free(&self, cell: Cell) -> bool {
         self.world.layout.is_usable(cell) && self.canvas.at(cell).is_none()
     }
 

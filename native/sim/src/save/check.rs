@@ -75,6 +75,11 @@ impl Save {
             Effect::StopBelt { at: from, until, .. } | Effect::CloseDesks { from, until, .. } => {
                 is_in_day(from) && is_in_day(until)
             }
+            Effect::CloseRoad { road, from, until } => {
+                usize::from(road) < content.airport.tunnels.len()
+                    && is_in_day(from)
+                    && is_in_day(until)
+            }
             Effect::Crowd { at, bags, .. } => is_in_day(at) && bags <= LARGEST_CROWD,
             Effect::Fewer { from, bags, .. } => is_in_day(from) && bags <= LARGEST_CROWD,
             Effect::Sooner { from, by, .. } => is_in_day(from) && is_in_day(by),

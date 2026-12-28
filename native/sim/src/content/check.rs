@@ -66,6 +66,15 @@ impl Content {
         if airport.troubles.as_ref().is_some_and(|plan| plan.every == 0 || plan.kinds.is_empty()) {
             problems.push("trouble without a kind or a rhythm".into());
         }
+        let is_mixed = |pier: &Vec<u8>| {
+            let waits = |stand: &u8| airport.stands.get(usize::from(*stand)).map(|at| at.reclaim);
+            pier.iter().any(|stand| waits(stand) != waits(&pier[0]))
+        };
+        if airport.stands.iter().any(|stand| stand.reclaim)
+            && (airport.piers.is_empty() || airport.piers.iter().any(is_mixed))
+        {
+            problems.push("families do not wait among the gates".into());
+        }
         let mut stands: Vec<u8> = airport.piers.concat();
         stands.sort_unstable();
         if !stands.is_empty() && !stands.into_iter().eq(0..airport.stands.len() as u8) {
@@ -142,8 +151,13 @@ impl Content {
                     problems.push(format!("flight {code}: transfer that cannot arrive"));
                 }
             }
-            if airport.sources.get(flight.source as usize).is_some_and(|opening| opening.hatch) {
-                problems.push(format!("flight {code}: checks in at a hatch"));
+            let lands = airport.sources.get(flight.source as usize).map(|place| place.hatch);
+            let is_awaited = airport.stands.get(flight.stand as usize).map(|place| place.reclaim);
+            if lands != is_awaited {
+                problems.push(format!("flight {code}: from a hatch to a family, or neither"));
+            }
+            if lands == Some(true) && (flight.announce.is_some() || !flight.transfers.is_empty()) {
+                problems.push(format!("flight {code}: who comes home has nowhere else to go"));
             }
             if flight.bags == 0 || flight.mix.values().sum::<u32>() == 0 {
                 problems.push(format!("flight {code}: nothing to load"));

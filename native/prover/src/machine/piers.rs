@@ -46,7 +46,9 @@ pub(super) fn clusters(world: &World) -> Vec<Cluster> {
     let all: Vec<Vec<u8>> = if airport.piers.is_empty() {
         vec![(0..airport.stands.len() as u8).collect()]
     } else {
-        airport.piers.clone()
+        let is_family =
+            |pier: &Vec<u8>| pier.iter().all(|stand| airport.stands[usize::from(*stand)].reclaim);
+        airport.piers.iter().filter(|pier| !is_family(pier)).cloned().collect()
     };
     let used = |(number, stands): (usize, &Vec<u8>)| {
         pier(world, stands).map(|pier| Pier { number, ..pier })

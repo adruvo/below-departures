@@ -82,6 +82,12 @@ pub enum EffectDef {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         cell: Option<Cell>,
     },
+    /// No cart sets out over a road between two seconds of the day.
+    CloseRoad {
+        road: u8,
+        from: u32,
+        until: u32,
+    },
     /// The last bag of a flight has a ribbon. What becomes of it is remembered, see [`End`].
     Bring {
         flight: u8,
@@ -183,6 +189,11 @@ pub enum Effect {
         cell: Cell,
         until: u32,
     },
+    CloseRoad {
+        road: u8,
+        from: u32,
+        until: u32,
+    },
     Bring {
         flight: u8,
         bag: BagKind,
@@ -239,7 +250,8 @@ impl EffectDef {
             | EffectDef::Carry { cell, .. }
             | EffectDef::Rush { cell, .. }
             | EffectDef::Sit { cell, .. } => *cell = cell.or(target.cell),
-            EffectDef::Bring { .. }
+            EffectDef::CloseRoad { .. }
+            | EffectDef::Bring { .. }
             | EffectDef::Money { .. }
             | EffectDef::Stamps { .. }
             | EffectDef::Flag { .. } => {}
@@ -283,6 +295,7 @@ impl Effect {
             | Effect::Carry { .. }
             | Effect::Rush { .. }
             | Effect::Sit { .. }
+            | Effect::CloseRoad { .. }
             | Effect::Money { .. }
             | Effect::Stamps { .. }
             | Effect::Flag { .. } => false,
@@ -298,12 +311,14 @@ impl Effect {
                 if flight.announced > 0 {
                     flight.announced += delay;
                 }
+                flight.land_later(delay);
             }
             // Its door may be open already.
             Effect::Later { flight: Some(late), from, delay } if late == id => {
                 flight.close += delay;
                 if flight.open >= from {
                     flight.open += delay;
+                    flight.land_later(delay);
                 }
                 if flight.announced > from {
                     flight.announced += delay;

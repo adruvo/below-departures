@@ -322,6 +322,7 @@ impl World {
                     behind(OUT_FRONT)
                 }
             }
+            PartKind::CartStart if self.is_way_closed(id) => found(Cause::RoadClosed),
             PartKind::CartStart => {
                 let end = part.spec.partner().and_then(|cell| self.layout.part_at(cell));
                 let line = end.map(|end| end.lines[OUT_FRONT]).filter(|line| *line != NO_LINE);

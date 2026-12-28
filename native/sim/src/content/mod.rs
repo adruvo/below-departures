@@ -86,6 +86,9 @@ pub struct Opening {
     /// Bags come in from the apron, from planes that have just landed.
     #[serde(default)]
     pub hatch: bool,
+    /// Families wait here for those who come home. The door is their patience.
+    #[serde(default)]
+    pub reclaim: bool,
 }
 
 /// Parts that one stamp unlocks together.

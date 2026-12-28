@@ -46,6 +46,12 @@ static func _words(airport: Airport, effect: Dictionary) -> Dictionary:
 				"time": _time(airport, effect, "from"),
 				"until": _time(airport, effect, "until"),
 			}
+		"close_road":
+			return {
+				"road": Fields.whole(effect, "road") + 1,
+				"time": _time(airport, effect, "from"),
+				"until": _time(airport, effect, "until"),
+			}
 		"crowd":
 			return {
 				"flight": _flight(airport, effect),

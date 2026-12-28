@@ -396,6 +396,7 @@ fn connecting_bags_come_in_at_the_hatch_and_were_screened_before() {
         cell: Cell::new(12, 0),
         dir: Dir::South,
         hatch: true,
+        reclaim: false,
     });
     let hatch = content.airport.sources.len() as u8 - 1;
     let ph = flight(&mut content, "PH");
@@ -406,4 +407,54 @@ fn connecting_bags_come_in_at_the_hatch_and_were_screened_before() {
     table.open();
     table.run_day();
     assert_eq!(table.delivered("PH"), 12);
+}
+
+/// A plane from the south lands on the apron, and its bags go to the family by the west wall.
+fn coming_home() -> Content {
+    let mut content = bare();
+    let opening = |id: &str, cell: Cell, dir: Dir, hatch: bool| Opening {
+        id: id.into(),
+        cell,
+        dir,
+        hatch,
+        reclaim: !hatch,
+    };
+    let airport = &mut content.airport;
+    airport.sources.push(opening("hatch", Cell::new(12, 0), Dir::South, true));
+    airport.piers = vec![(0..airport.stands.len() as u8).collect()];
+    for (id, y) in [("family_1", 9), ("family_2", 11)] {
+        airport.piers.push(Vec::new());
+        airport.stands.push(opening(id, Cell::new(0, y), Dir::West, false));
+    }
+    let families = airport.stands.len() as u8 - 2;
+    airport.piers.retain(|pier| !pier.is_empty());
+    airport.piers.push(vec![families, families + 1]);
+    let hatch = airport.sources.len() as u8 - 1;
+    let ph = flight(&mut content, "PH");
+    (ph.source, ph.stand, ph.bags) = (hatch, families, 20);
+    (ph.checkin, ph.open, ph.close) = ((50, 58), 50, 110);
+    content
+}
+
+#[test]
+fn who_comes_home_gets_the_bags_from_the_hatch() {
+    let content = coming_home();
+    let family = content.airport.stands.len() as u8 - 2;
+    let mut table = Table::new(content);
+    assert!(table.world.flights.get(0).homeward);
+    assert_eq!(table.world.flights.get(0).stand, family, "nobody sends a family to a gate");
+    table.belts(BELT, &[(12, 1), (12, 9), (1, 9)]);
+    table.open();
+    table.run_day();
+    assert_eq!(table.delivered("PH"), 20);
+}
+
+#[test]
+fn a_family_waits_at_the_other_opening_but_never_at_a_gate() {
+    let content = coming_home();
+    let family = content.airport.stands.len() as u8 - 2;
+    let table = Table::new(content);
+    let go = |stand: u8| table.world.check(&Command::MoveFlight { flight: 0, stand });
+    assert_eq!(go(0), Err(CommandError::WrongDoor));
+    assert_eq!(go(family + 1), Ok(()));
 }

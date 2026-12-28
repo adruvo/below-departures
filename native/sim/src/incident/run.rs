@@ -156,7 +156,9 @@ impl World {
                     continue;
                 }
                 Effect::Later { from, .. } => (from, None),
-                Effect::CloseDesks { from, until, .. } => (from, Some(until)),
+                Effect::CloseDesks { from, until, .. } | Effect::CloseRoad { from, until, .. } => {
+                    (from, Some(until))
+                }
                 Effect::Crowd { at, bags, .. } => (at, Some(crowd_until(at, bags))),
                 Effect::Carry { cell, until, .. }
                 | Effect::Rush { cell, until }
@@ -185,6 +187,10 @@ impl World {
             Effect::OtherGate { to, .. } => Some(airport.stands[usize::from(*to)].cell),
             Effect::StopBelt { cell, .. } => *cell,
             Effect::CloseDesks { hall: closed, .. } => Some(hall(*closed)),
+            Effect::CloseRoad { road, .. } => {
+                let area = airport.tunnels[usize::from(*road)];
+                Some(Cell::new(area.x + area.w / 2, area.y + area.h / 2))
+            }
             Effect::Carry { cell, .. } | Effect::Rush { cell, .. } | Effect::Sit { cell, .. } => {
                 Some(*cell)
             }
@@ -206,7 +212,7 @@ impl World {
             | Effect::Bring { flight, .. } => now >= self.flights.get(*flight).close,
             // The night before nobody knows yet which belt it will be.
             Effect::StopBelt { cell, .. } => now > 0 && cell.is_none(),
-            Effect::CloseDesks { until, .. } => now >= *until,
+            Effect::CloseDesks { until, .. } | Effect::CloseRoad { until, .. } => now >= *until,
             Effect::Crowd { at, bags, .. } => now >= crowd_until(*at, *bags),
             Effect::Carry { until, .. }
             | Effect::Rush { until, .. }
