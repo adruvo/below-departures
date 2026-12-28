@@ -389,7 +389,7 @@
           "night_mail": {
             "kind": "together",
             "percent": 80,
-            "seconds": 22
+            "seconds": 30
           }
         },
         "hours": {

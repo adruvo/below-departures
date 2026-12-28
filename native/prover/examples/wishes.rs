@@ -4,7 +4,7 @@
 //! ```text
 //! cargo run --release -p prover --example wishes -- plans [EVENING|AIRPORT]
 //! cargo run --release -p prover --example wishes -- machines [EVENING|AIRPORT] [draw]
-//! cargo run --release -p prover --example wishes -- keep [EVENING|AIRPORT]
+//! cargo run --release -p prover --example wishes -- keep [EVENING|AIRPORT|CASE,CASE]
 //! cargo run --release -p prover --example wishes -- seconds=20,25,30 A4
 //! cargo run --release -p prover --example wishes -- fair [EVENING|AIRPORT]
 //! ```
@@ -36,7 +36,11 @@ fn main() {
     let file = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/wishes/cases.json");
     let text = std::fs::read_to_string(file).expect("the cases exist");
     let mut cases = Case::read(&text, content).expect("the cases are valid");
-    cases.retain(|case| case.evening == only || case.airport.starts_with(only));
+    // Names of single cases may follow each other, with commas.
+    let is_named = |case: &Case| only.split(',').any(|name| name == case.name());
+    cases.retain(|case| {
+        case.evening == only || case.airport.starts_with(only) || is_named(case)
+    });
     let next = Mutex::new(cases.into_iter());
     std::thread::scope(|scope| {
         for _ in 0..THREADS {
