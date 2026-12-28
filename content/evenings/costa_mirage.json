@@ -11,8 +11,8 @@
     "cruise_crowd": {"wish": {"kind": "spread", "percent": 60}, "or": {"kind": "kid_gloves", "pushes": 1}},
     "beach_towels": {"wish": {"kind": "window"}, "or": {"kind": "spread", "percent": 60}},
     "silver_season": {"wish": {"kind": "walk"}, "or": {"kind": "kid_gloves", "pushes": 1}},
-    "kids_club": {"wish": {"kind": "kid_gloves", "pushes": 1}, "or": {"kind": "spread", "percent": 60}},
-    "surf_camp": {"wish": {"kind": "spread", "percent": 60}, "or": {"kind": "window"}},
+    "kids_club": {"wish": {"kind": "kid_gloves", "pushes": 1}, "or": {"kind": "spread", "percent": 60}, "hours": {"KC": {"bags": 160}}},
+    "surf_camp": {"wish": {"kind": "spread", "percent": 60}, "or": {"kind": "window"}, "hours": {"SU": {"bags": 160}}},
     "big_wedding": {"wish": {"kind": "kid_gloves", "pushes": 1}, "or": {"kind": "window"}},
     "sangria_shuttle": {"wish": {"kind": "kid_gloves", "pushes": 1}, "or": {"kind": "spread", "percent": 60}},
     "all_inclusive": {"wish": {"kind": "spread", "percent": 60}, "or": {"kind": "window"}},
@@ -78,7 +78,7 @@
     },
     {
       "id": "everybody_at_sunset", "headline": "finale", "hands": ["split"], "pinned": true, "minutes": 22,
-      "letter": {"contracts": ["last_sunset", "family_mega", "half_board"], "hours": {"SN": {"bags": 330}, "FM": {"bags": 380}, "AM": {"bags": 350}}, "grown": {"KC": 250, "SG": 270, "WD": 270}}
+      "letter": {"contracts": ["last_sunset", "family_mega", "half_board"], "hours": {"SN": {"bags": 330}, "FM": {"bags": 380}, "AM": {"bags": 350}}, "grown": {"SG": 270, "WD": 270}}
     }
   ],
   "reserve": [

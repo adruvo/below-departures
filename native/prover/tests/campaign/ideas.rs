@@ -73,6 +73,9 @@ const GREAT: u32 = 80;
 const IN_TIME: usize = 10;
 /// Without a calendar nobody leaves, so the last contract comes later.
 const FREE: u32 = 20;
+/// Nor does it make room for anybody: a goal counts all who ever flew, this is as many as fly in one
+/// day.
+const AT_ONCE: u32 = 12;
 const FINALES: [&str; 2] = ["everybody_at_sunset", "the_last_aria"];
 
 /// A career that starts with this work of the building as a present.
@@ -257,7 +260,9 @@ fn no_idea_rules_the_second_half() {
 
 /// The world on its last night, with the machine that wins the next day.
 fn last_night(airport: &str, idea: Idea, days: u32) -> World {
-    let mut before = World::new(content(airport), 1);
+    let mut there: Content = (*content(airport)).clone();
+    there.airport.goal = there.airport.goal.min(AT_ONCE);
+    let mut before = World::new(there.into(), 1);
     for _ in 0..days {
         bot::prepare(&mut before, None, Mind::Only(idea));
         let mut after = before.clone();
