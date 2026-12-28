@@ -33,7 +33,7 @@ fn main() {
         words.get(2).and_then(|name| Idea::ALL.into_iter().find(|(known, _)| known == name));
     let most: usize = words.get(3).and_then(|word| word.parse().ok()).unwrap_or(MOST);
     let mind = known.map_or(Mind::Open, |(_, idea)| Mind::Only(idea));
-    let airports = ["puddleton", "alpine_halt", "costa_mirage", "old_harbour", "fogmoor"]
+    let airports = ["puddleton", "alpine_halt", "costa_mirage", "old_harbour", "fogmoor", "aurora_north"]
         .into_iter()
         .filter(|id| id.starts_with(only));
     let careers =
@@ -125,9 +125,11 @@ fn tell(id: &str, seed: u64, choice: usize, calendar: &Calendar, career: &Career
         let missed: Vec<String> =
             missed.map(|contract| format!("{} {}", contract.contract, contract.percent)).collect();
         text += &format!(
-            "  {card:22} {:4} bags {:3}% {} contracts, missed {missed:?} money {} came {:?} left {:?}\n",
+            "  {card:22} {:4} bags {:3}% power {}% {} out {} contracts, missed {missed:?} money {} came {:?} left {:?}\n",
             day.report.planned,
             day.report.delivered * 100 / day.report.planned.max(1),
+            day.power.0,
+            day.power.1,
             day.report.contracts.len(),
             day.money,
             day.coming,

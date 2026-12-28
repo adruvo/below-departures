@@ -20,6 +20,8 @@ use crate::wished::Evening;
 const STREAM: u64 = 77;
 /// Percent of the bags of the best plan. A hall that is one great jam nobody opens the doors with.
 const PASSABLE: u32 = 90;
+/// Percent of all bags that have to fly. Nobody gives a whole evening away for one wish.
+const SOBER: u32 = 75;
 /// Not everybody has the same hand. Careful, like most, in a hurry.
 const HANDS: [Hand; 3] = [
     Hand { first_try: [65, 30, 5] },
@@ -69,6 +71,7 @@ impl Clumsy {
         let heard = sore.clone().or_else(|| warned_of(world).filter(|_| slips == 0));
         let place = heard
             .and_then(|contract| with_wish(world, &contract))
+            .filter(|place| is_sober(world, place))
             .or_else(|| Self::plan_with(world, slips, sore.as_deref()));
         if let Some(place) = place {
             let built = world.apply(bot::rebuild(world, place));
@@ -137,6 +140,16 @@ fn warned_of(world: &World) -> Option<String> {
 fn with_wish(world: &World, contract: &str) -> Option<Vec<PartSpec>> {
     let found = Evening::tonight(world, contract)?.machines(1);
     found.into_iter().next().map(|found| found.place)
+}
+
+/// Whether the hall still works for everybody else.
+fn is_sober(world: &World, place: &[PartSpec]) -> bool {
+    let mut trial = world.clone();
+    if trial.apply(bot::rebuild(&trial, place.to_vec())).is_err() {
+        return false;
+    }
+    bot::run_day(&mut trial);
+    trial.report().is_some_and(|report| report.delivered * 100 >= report.planned * SOBER)
 }
 
 /// A plan and the day it makes.

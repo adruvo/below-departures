@@ -8,6 +8,7 @@ use sim::wish::Wish;
 use sim::world::World;
 
 use super::block::{Piece, When};
+use super::clock;
 use super::recipe::{First, Guest, Line, Recipe, Stage};
 use crate::yard;
 
@@ -21,13 +22,13 @@ const LAP_ON_BELTS: u32 = 30;
 const LOADED_A_SECOND: u32 = 3;
 const HEAD_START: u32 = 5;
 /// The least that a cart is worth it for.
-const FERRY: i16 = 8;
+pub(super) const FERRY: i16 = 8;
 
-fn racks(bags: usize) -> Piece {
+pub(super) fn racks(bags: usize) -> Piece {
     racks_ahead(bags, 0)
 }
 
-fn towers(bags: usize) -> Piece {
+pub(super) fn towers(bags: usize) -> Piece {
     towers_ahead(bags, 0)
 }
 
@@ -40,7 +41,7 @@ fn towers_ahead(bags: usize, lead: u32) -> Piece {
     Piece::Towers { count: bags.div_ceil(TOWER), lead }
 }
 
-fn riders(bags: usize, when: When) -> Piece {
+pub(super) fn riders(bags: usize, when: When) -> Piece {
     Piece::Loop { bends: yard::bends(bags), when }
 }
 
@@ -274,6 +275,9 @@ pub(super) fn recipes(world: &World, wish: &Wish, flights: &[u8]) -> Vec<Recipe>
             all("a line of its own with towers", best, &|guest| through(towers(guest.bags()))),
             all("a cart", best, &|_| through(Piece::Cart { fields: FERRY })),
         ],
+        Wish::Dim { .. } | Wish::Hush { .. } | Wish::Show { .. } | Wish::Teams { .. } => {
+            clock::recipes(&all, best, wish)
+        }
         Wish::Thrifty { .. } => {
             // One slow belt is too slow for a big plane.
             let halves = |name: &'static str, store: &dyn Fn(usize) -> Piece| {
@@ -324,7 +328,7 @@ fn two_soft_ways(guest: &Guest, belt: PartKind) -> Line {
     line
 }
 
-type All<'a> = dyn Fn(&'static str, PartKind, &dyn Fn(&Guest) -> Vec<Stage>) -> Recipe + 'a;
+pub(super) type All<'a> = dyn Fn(&'static str, PartKind, &dyn Fn(&Guest) -> Vec<Stage>) -> Recipe + 'a;
 
 /// Two lanes, and one of them goes first: by the merge in front of the gate, or because the other one waits until
 /// the first has gone.

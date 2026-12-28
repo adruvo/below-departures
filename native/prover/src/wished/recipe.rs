@@ -101,6 +101,11 @@ impl Guest<'_> {
         When::Closing(close.saturating_sub(second.max(self.flight.open / TICKS_PER_SECOND)))
     }
 
+    /// The same, and it may be before the gate opens.
+    pub(super) fn from(&self, second: u32) -> When {
+        When::Closing((self.flight.close / TICKS_PER_SECOND).saturating_sub(second))
+    }
+
     pub(super) fn fragile(&self) -> Option<BagKind> {
         let is_fragile = |kind: &BagKind| self.world.content.bag(*kind).nature == Nature::Fragile;
         self.kinds().into_iter().find(is_fragile)

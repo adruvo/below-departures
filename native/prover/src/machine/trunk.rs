@@ -1,7 +1,8 @@
 //! One main belt a hall past all gates, with a diverter for each of them.
 
 use sim::grid::{Cell, Dir};
-use sim::part::{PartKind, PartSpec};
+use sim::hold::Until;
+use sim::part::{Config, PartKind, PartSpec};
 use sim::planner;
 use sim::rule::Rule;
 
@@ -46,6 +47,9 @@ impl Plan<'_> {
             self.canvas.lay(belt, &[(out, trunk.row), (out, lost)]);
             self.canvas.put(PartSpec::new(PartKind::LostFound, Cell::new(out, lost), Dir::South));
         }
+        if let Some(warm) = self.warm {
+            self.bars(&trunks, first, warm);
+        }
         for (stand, x) in &pier.gates {
             for (index, trunk) in trunks.iter().enumerate() {
                 let column = x + index as i16;
@@ -64,6 +68,19 @@ impl Plan<'_> {
                 self.cart(hatch, ends, bottom, index as i16);
             } else if hatch.is_here {
                 self.long_way_round(hatch, &trunks, bottom + 1 + index as i16);
+            }
+        }
+    }
+
+    /// In front of the first gate, where there is room to wait behind it.
+    fn bars(&mut self, trunks: &[Trunk], first: i16, warm: u32) {
+        let east = trunks.iter().filter(|trunk| trunk.dir == Dir::East);
+        for (trunk, warm) in east.zip((warm..=90).step_by(10)) {
+            let cell = Cell::new(first - 1, trunk.row);
+            let is_straight = trunk.start < cell.x;
+            if is_straight {
+                let bar = PartSpec::new(PartKind::HoldBar, cell, Dir::East);
+                self.canvas.put(PartSpec { config: Config::Hold(Until::Fuse(warm)), ..bar });
             }
         }
     }

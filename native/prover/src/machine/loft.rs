@@ -102,7 +102,7 @@ fn draw(world: &World, belt: PartKind, size: &Size, racks: Racks) -> Option<Vec<
     let deck = deck(world)?;
     let is_upstairs = |hall: &usize| world.content.airport.sources[*hall].cell.is_upstairs();
     let by_gate = world.flights.active().any(|(_, flight)| flight.announced > 0);
-    let mut plan = Plan { world, canvas: Canvas::default(), belt, by_gate };
+    let mut plan = Plan { world, canvas: Canvas::default(), belt, by_gate, warm: None };
     let mut fragile = None;
     // A stack keeps its place on evenings on which its neighbour is not needed.
     let mut places: Vec<i16> = world.content.airport.stands.iter().map(|one| one.cell.x).collect();
