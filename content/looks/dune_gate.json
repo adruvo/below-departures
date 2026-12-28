@@ -1,6 +1,7 @@
 {
   "walls": ["dune/wall_screen", "dune/wall_tiles", "dune/wall_majlis", "dune/wall_lanterns", "dune/wall_niche", "dune/wall_carpets", "dune/wall_falcons", "dune/wall_twin", "dune/wall_screen", "dune/wall_fountain", "dune/wall_tiles", "dune/wall_shelf", "dune/wall_twin", "dune/wall_lanterns", "dune/wall_niche", "dune/wall_carpets"],
   "walls_with_furniture": ["dune/wall_majlis", "dune/wall_falcons", "dune/wall_fountain", "dune/wall_shelf"],
+  "wall_family": "dune/wall_family",
   "wall_plain": "dune/wall_plain",
   "wall_lamp": "",
   "pillar": "dune/pillar",
@@ -110,7 +111,7 @@
   "growth": {"models": ["dune/scrub"], "fields": 26},
   "scenery": [
     {"model": "dune/gate", "from": "west", "at": [22.0, -36.5], "turn": 90, "size": 1.15},
-    {"model": "dune/village", "from": "east", "at": [-16.0, -39.0], "turn": 0, "size": 1.25},
+    {"model": "dune/welcome", "from": "yard", "at": [2.1, 12.9], "turn": 0}, {"model": "dune/village", "from": "east", "at": [-16.0, -39.0], "turn": 0, "size": 1.25},
     {"model": "dune/camel", "from": "west", "at": [31.5, -31.2], "turn": 165},
     {"model": "dune/camel", "from": "west", "at": [34.6, -31.8], "turn": 172, "size": 1.08},
     {"model": "dune/camel", "from": "west", "at": [37.6, -31.0], "turn": 160, "size": 0.95},
@@ -240,7 +241,7 @@
   "marks": {
     "ink": "f6e4bd", "gain": 2.4,
     "zones": [
-      {"area": [11.4, 6, 9.6, 5], "letter": "A", "name": "FLOOR_SORTING"},
+      {"area": [11.4, 6, 9.6, 5], "name": "FLOOR_SORTING"},
       {"area": [31.2, 6.6, 8, 5], "name": "FLOOR_STORAGE"},
       {"area": [56, 6.6, 9, 5], "name": "FLOOR_EARLY"}
     ],

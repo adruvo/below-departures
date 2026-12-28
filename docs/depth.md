@@ -40,13 +40,16 @@ person at the crossroads, measured with the example `calendars`:
 | Fogmoor, 15 of 15 contracts | 1,830 to 1,870 (load 1,800) | not in 14 days | not in 14 days | **day 8**, 98% | **day 8**, 98 to 99% |  |  |
 | Aurora North, 15 of 17 contracts | 2,060 (load 2,100) | 11 to 14 of 15 on day 10, six seeds | late in half of six careers, day 9, 9 and 10, with blackouts; the others 12 to 13 of 15 on day 10 | 0 of 15 | 0 of 15 | 0 of 15 |  | **day 8**, 85 to 94% | **day 8**, 94% |
 
+At Dune Gate the Carts belong into that table as well: with 15 of 16 contracts and 2,440 bags on the day of the finale (load 2,500) the **Carts win on day 8 or 9** (99% at the
+finale), the **Isles on day 8 to 10** (92%), and Comb, Trunk, Loop and Hold please nobody in 14 days: not one of their belts gets across a road.
+
 The bot also furnishes the hall upstairs: every night it tries each piece in front of each hall and keeps what helps (`prover::hall`).
 All of it with half the reward from the fourth good day on, and on every day below 80 percent.
 
 That bot makes no mistakes. An average player does (`prover::clumsy`: one plan an evening, half of the first ones miss a contract or two; what went
 worst is mended first, and the warnings of the board are heard on a good evening). Not everybody has the same hand: a third of them is careful, a third
 in a hurry. Six careers: **Puddleton is won on day 8, 10, 8, 7, 8, 10, Alpine Halt on day 8, 8, 8, 8, 9, 8, Costa Mirage on day 9, 8, 9, 9, 10, 9, Old Harbour on
-day 9, 9, 8, 8, 9, 8, Fogmoor on day 8, 8, 8, 9, 8, 9, Aurora North on day 9, 8, 9, 9, 9, 8.** Day 8 is the evening of the finale, the first one on which they can be won, and whoever takes longer has missed somebody: at Costa Mirage
+day 9, 9, 8, 8, 9, 8, Fogmoor on day 8, 8, 8, 9, 8, 9, Dune Gate on day 8 six times, Aurora North on day 9, 8, 9, 9, 9, 8.** Day 8 is the evening of the finale, the first one on which they can be won, and whoever takes longer has missed somebody: at Costa Mirage
 everybody who ever wrote has to be pleased once, and the night prams rarely are at the first try. Kids Club and
 Surf Camp, who are too many at once for a loop, come back with fewer bags after they left.
 
@@ -60,7 +63,15 @@ stand there already are counted (`cargo run --release -p prover --example novelt
 | Costa Mirage | Trunk, Loop | Comb | Trunk 88%, Loop 90% (68 and 86% against the trunk of Alpine Halt, which did not win) |
 | Old Harbour | Trunk, Loft | Comb, Loop | Trunk 74% against the trunk of Costa Mirage, Loft 91% |
 | Fogmoor | Loop, Hold | Comb, Trunk | Loop 93%, Hold 88% against the trunk of Old Harbour |
+| Dune Gate | Carts, Isles | Comb, Trunk, Loop, Hold | Carts 88% against the hold of Fogmoor, Isles 65% against its loop: an island is a small loop, the carts between them are new |
 | Aurora North | Shifts, Carts | Comb, Loop, Hold, Isles; a trunk without bars is late | Shifts 84%, Carts 79%, both against the hold of Fogmoor |
+
+**Dune Gate has two questions of its own.** *How do people come home?* Four of the sixteen contracts bring bags from the hatches to a carousel at the far end of the hall, fifteen are the goal, so
+nobody gets there without a way back. *Which road may be dug up?* Played with four finished machines at 100 and 130 percent of the bags, closing the west road in the morning
+saved up to 42 bags more in two cases, closing the east road at noon up to 375 more in six (`native/prover/tests/parts/roads.rs`). The city pays for the first answer, so it is not a free one.
+
+**What stayed out of Dune Gate: the tidal belt**, one belt that runs west in the morning and east at noon. It needs a floor that is too narrow for two belts, and there is none: the way home crosses the
+roads, only carts do that, a cart reaches 4 to 100 fields and turns round by itself, and not a third of the floor is used. A second line was always as good and cheaper to understand.
 
 **Old Harbour is a puzzle of two floors.** Until 2026-12-28 the comb of the first two airports won there on day 8, for the third time in a row. Now the harbour comes in on
 the fourth evening and stays: racks and towers in the water stand still, and a comb has its racks exactly there, below the gates. What is left of it on dry ground
@@ -140,11 +151,11 @@ Seed 1. The day of the goal, or how many contracts it got to before the days in 
 | Costa Mirage (14) | 74% at the finale | **day 9**, 94% | **day 12**, 95% |  |  |  |  |
 | Old Harbour City (14) | 61% at the finale | **day 8**, 94% | not in 14 days |  |  |  |  |
 | Fogmoor International (14) | not in 14 days | not in 14 days, 82% | **day 8**, 98% | **day 8**, 99% |  |  |  |
-| Dune Gate Hub (22) | 1 of 17 | 1 of 17 | 1 of 17 | 1 of 17 | **day 17** | **day 17** |  |
+| Dune Gate Hub (14) | 0 of 15 | 0 of 15 | 0 of 15 | 0 of 15 | **day 8**, 99% | **day 8**, 92% |  |
 | Aurora North (10; Shifts **day 8**) | 13 of 15 | 13 of 15 | 0 of 15 | 0 of 15 | **day 8** | 0 of 15 |  |
 | Meridian Intercontinental (22) | 4 of 16 | 9 of 16 | 11 of 16 | 12 of 16 | 1 of 16 | 1 of 16 | **day 16** / **day 17** |
 
-Costa Mirage, Old Harbour and Fogmoor have a calendar, so the idea plays the evenings of a player. It has lost when it does not reach the goal within ten
+Costa Mirage, Old Harbour, Fogmoor and Dune Gate have a calendar, so the idea plays the evenings of a player. It has lost when it does not reach the goal within ten
 days and the crowd of the finale was too much for it at the first try (less than 80 percent of the bags). At Old Harbour the loft wins as well, on day 8.
 
 **Why each one loses.** The comb: at Costa Mirage the crowd of the finale, which checks in long before the gates open, at Old Harbour City the water below the gates, at Fogmoor there is no rack, at Dune Gate the
@@ -165,10 +176,10 @@ much, every machine that wins in turn:
 | Costa Mirage, Loop | Old Harbour City | 0 of 12 | a belt that ends in front of nothing |
 | Old Harbour City, Loft | Fogmoor International | 2 of 15 | a gate no belt reaches |
 | Old Harbour City, Trunk | Fogmoor International | 1 of 15 | a gate no belt reaches |
-| Fogmoor International, Loop | Dune Gate Hub | 0 of 17 | a hall no belt leaves |
-| Fogmoor International, Hold | Dune Gate Hub | 0 of 17 | a hall no belt leaves |
-| Dune Gate Hub, Carts | Aurora North | 1 of 15 | a belt that ends in front of nothing |
-| Dune Gate Hub, Isles | Aurora North | 0 of 15 | a belt that ends in front of nothing |
+| Fogmoor International, Loop | Dune Gate Hub | 0 of 15 | a hall no belt leaves |
+| Fogmoor International, Hold | Dune Gate Hub | 0 of 15 | a hall no belt leaves |
+| Dune Gate Hub, Carts | Aurora North | 8 of 15 | a gate no belt reaches |
+| Dune Gate Hub, Isles | Aurora North | 5 of 15 | the fuse |
 | Aurora North, Trunk | Meridian Intercontinental | 0 of 16 | a hall no belt leaves |
 | Aurora North, Carts | Meridian Intercontinental | 0 of 16 | a hall no belt leaves |
 

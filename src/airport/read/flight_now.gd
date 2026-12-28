@@ -23,6 +23,8 @@ var phase: Phase = Phase.EXPECTED
 var gate: int = NOBODY_KNOWS
 var first_gate: int = NOBODY_KNOWS
 var last_gate: int = NOBODY_KNOWS
+## The first place that is a carousel and no gate, see [Doors].
+var first_family: int = 99
 ## Seconds since the airport opened, and the same on the clock in the hall.
 var opens: float = 0.0
 var closes: float = 0.0
@@ -64,10 +66,20 @@ func share() -> float:
 	return 0.0 if planned == 0 else float(loaded) / planned
 
 
-## "4", "4-6" while it may be any of these, or "?".
+## Whether it brings people home instead of taking them away.
+func is_homeward() -> bool:
+	return gate >= first_family
+
+
+## Where it goes, or where its people come from.
+func where() -> String:
+	return tr("FLIGHT_COMES_FROM").format({"to": to}) if is_homeward() else to
+
+
+## "4", "A" for a carousel, "4-6" while it may be any of these, or "?".
 func gate_text() -> String:
 	if gate >= 0:
-		return str(gate + 1)
+		return Doors.letter(gate, first_family)
 	if first_gate < 0:
 		return "?"
 	if first_gate == last_gate:

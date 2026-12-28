@@ -1,0 +1,4 @@
+[
+	{"evening": "D7", "airport": "dune_gate", "contract": "brass_lantern", "wish": {"kind": "last_in", "bag": "cabin", "percent": 10}, "tonight": ["brass_lantern", "ruby_fort"], "before": ["mirror_dunes", "camel_market", "lattice_bay", "date_harvest", "shade_garden"], "hours": {"BR": {"open": 304, "close": 360, "alone": true}}},
+	{"evening": "D8", "airport": "dune_gate", "contract": "night_bazaar", "wish": {"kind": "first_in", "bag": "box", "percent": 90}, "tonight": ["night_bazaar"], "before": ["first_caravan", "falcon_rock", "quiet_oasis", "tea_house", "camel_market", "lattice_bay"], "hours": {"NI": {"open": 394, "close": 456, "alone": true}}}
+]

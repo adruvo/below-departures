@@ -46,7 +46,7 @@ const PUZZLES: [Puzzle; 6] = [
     },
     Puzzle {
         airport: "dune_gate",
-        days: 22,
+        days: 14,
         seeds: &[1, 2],
         win: &[Idea::Carts, Idea::Isles],
         lose: &[Idea::Comb, Idea::Trunk, Idea::Loop, Idea::Hold],
@@ -72,8 +72,8 @@ const PUZZLES: [Puzzle; 6] = [
 const GREAT: u32 = 90;
 /// Whoever has not reached the goal of a calendar by then has built the wrong machine.
 const IN_TIME: usize = 10;
-const FINALES: [&str; 4] =
-    ["everybody_at_sunset", "the_last_aria", "thickest_fog", "sun_comes_back"];
+const FINALES: [&str; 5] =
+    ["everybody_at_sunset", "the_last_aria", "thickest_fog", "khamsin", "sun_comes_back"];
 
 /// A career that starts with this work of the building as a present.
 fn with(mut world: World, gift: Option<&str>) -> World {

@@ -54,7 +54,7 @@ pub struct Watched {
     /// Flights that should not leave with anybody before its own bags are in.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     rivals: Vec<u8>,
-    /// The most of its bags that were in the hall at once.
+    /// The most of its bags that were in the hall at once, or the carts they took.
     #[serde(default, skip_serializing_if = "is_nobody")]
     pub(super) crowd: u32,
     /// Bags that got away as it was wished.

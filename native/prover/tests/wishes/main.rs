@@ -113,7 +113,7 @@ fn plain_machines_miss_the_wishes() {
 fn the_calendars_ask_for_what_was_tried() {
     let cases = cases();
     for airport in
-        ["puddleton", "alpine_halt", "costa_mirage", "old_harbour", "fogmoor", "aurora_north"]
+        ["puddleton", "alpine_halt", "costa_mirage", "old_harbour", "fogmoor", "dune_gate", "aurora_north"]
     {
         let calendar = content(airport).calendar.expect("it has a calendar");
         let mut wishes = 0;
@@ -154,7 +154,7 @@ fn the_calendars_ask_for_what_was_tried() {
 #[test]
 fn every_wish_can_be_fulfilled_beside_whoever_was_dealt() {
     let problems = problems(|case| {
-        if !["puddleton", "alpine_halt", "costa_mirage", "old_harbour", "fogmoor", "aurora_north"]
+        if !["puddleton", "alpine_halt", "costa_mirage", "old_harbour", "fogmoor", "dune_gate", "aurora_north"]
             .contains(&case.airport.as_str())
             || is_return(case)
         {

@@ -6,8 +6,9 @@ use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
 
+use crate::command::CommandError;
 use crate::content::Opening;
-use crate::flight::Flight;
+use crate::flight::{Flight, Phase};
 use crate::grid::Dir;
 use crate::rng::Rng;
 use crate::world::World;
@@ -29,6 +30,32 @@ pub enum Berth {
 const PUSHES: u32 = 2;
 
 impl World {
+    pub(crate) fn check_move(&self, flight: u8, stand: u8) -> Result<(), CommandError> {
+        let known = (flight as usize) < self.flights.list.len()
+            && (stand as usize) < self.content.airport.stands.len();
+        if !known {
+            return Err(CommandError::NothingThere);
+        }
+        if !matches!(self.flights.phase(flight), Phase::Off | Phase::Expected) {
+            return Err(CommandError::NotNow);
+        }
+        if self.is_gate_fixed(flight) || self.flights.get(flight).announced > 0 {
+            return Err(CommandError::GateFixed);
+        }
+        if self.content.airport.stands[usize::from(stand)].reclaim
+            != self.content.comes_home(flight)
+        {
+            return Err(CommandError::WrongDoor);
+        }
+        if !self.is_stand_built(stand) {
+            return Err(CommandError::NothingThere);
+        }
+        if !self.is_reachable(stand) {
+            return Err(CommandError::NoGround);
+        }
+        if self.flights.fits(flight, stand) { Ok(()) } else { Err(CommandError::StandTaken) }
+    }
+
     /// Finds a gate for everybody on the board who has none, or whose gate is taken or closed.
     pub(crate) fn deal_gates(&mut self) {
         // Whoever is new takes no place before it got one.
@@ -79,6 +106,9 @@ impl World {
     /// for the hall of the flight. One with a late call keeps its pier, whoever owns that.
     fn is_offered(&self, id: u8, stand: u8) -> bool {
         let airport = &self.content.airport;
+        if airport.stands[usize::from(stand)].reclaim != self.flights.get(id).homeward {
+            return false;
+        }
         let parcel = |opening: &Opening, dir: Dir| {
             let below = opening.cell.step(dir);
             airport.parcels.iter().position(|parcel| parcel.area.contains(below))

@@ -16,7 +16,7 @@ static func lines(airport: Airport, outlook: Dictionary) -> PackedStringArray:
 		)
 		found.append(_tr("OUTLOOK_RUSH").format(words))
 	for door: Dictionary in doors(outlook):
-		found.append(_tr("OUTLOOK_DOOR").format(_door(airport, door)))
+		found.append(_tr(_door_key(airport, door)).format(_door(airport, door)))
 	return found
 
 
@@ -34,13 +34,18 @@ static func doors(outlook: Dictionary) -> Array:
 	return Fields.list(outlook, "doors") if outlook.has("doors") else []
 
 
+static func _door_key(airport: Airport, door: Dictionary) -> String:
+	var is_family: bool = Doors.is_family(airport, Fields.whole(door, "gate"))
+	return "OUTLOOK_DOOR_HOME" if is_family else "OUTLOOK_DOOR"
+
+
 static func _door(airport: Airport, door: Dictionary) -> Dictionary:
 	return (
 		door
 		. merged(
 			{
 				"flight": str(airport.flight_defs[Fields.whole(door, "flight")]["code"]),
-				"gate": Fields.whole(door, "gate") + 1,
+				"gate": Doors.short(airport, Fields.whole(door, "gate")),
 				"minutes": minutes_of(airport, Fields.number(door, "open")),
 			},
 			true
@@ -51,10 +56,10 @@ static func _door(airport: Airport, door: Dictionary) -> Dictionary:
 static func _cold(airport: Airport, cold: Dictionary) -> Dictionary:
 	var warm: PackedStringArray = []
 	for gate: int in Fields.list(cold, "warm"):
-		warm.append(str(gate + 1))
+		warm.append(Doors.short(airport, gate))
 	return {
 		"flight": str(airport.flight_defs[Fields.whole(cold, "flight")]["code"]),
-		"gate": Fields.whole(cold, "gate") + 1,
+		"gate": Doors.short(airport, Fields.whole(cold, "gate")),
 		"warm": ", ".join(warm),
 	}
 

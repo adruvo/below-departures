@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 ## Things that come to light by a deed, the shelf they lie on, and the bag with the ribbon.
 
 const FIND_AIRPORTS: PackedStringArray = [
-	"puddleton", "alpine_halt", "costa_mirage", "old_harbour", "fogmoor", "aurora_north"
+	"puddleton", "alpine_halt", "costa_mirage", "old_harbour", "fogmoor", "dune_gate", "aurora_north"
 ]
 
 

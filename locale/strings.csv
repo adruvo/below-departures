@@ -579,7 +579,7 @@ CONTRACT_WIND_TOWER_TEXT,Built to catch the breeze. It mostly catches hats.,"Pos
 CONTRACT_BRASS_LANTERN,Brass lantern,Mosadzný lampáš
 CONTRACT_BRASS_LANTERN_TEXT,Rub it and a man asks whether you have packed it yourself.,"Pošúchaj ho a niekto sa spýta, či si ho balil sám."
 CONTRACT_SILK_CORNER,Silk corner,Hodvábny roh
-CONTRACT_SILK_CORNER_TEXT,"A hundred and forty suitcases, all of them lighter than they look.","Stoštyridsať kufrov a každý je ľahší, než vyzerá."
+CONTRACT_SILK_CORNER_TEXT,"A hundred and thirty suitcases come home, all of them heavier than they left.","Stotridsať kufrov sa vracia domov a každý je ťažší, než keď odchádzal."
 CONTRACT_NIGHT_BAZAAR,Night bazaar,Nočný bazár
 CONTRACT_NIGHT_BAZAAR_TEXT,"Opens when the heat goes home. So do the shoppers, all at once.","Otvára, keď horúčava ide domov. Kupujúci potom idú tiež, všetci naraz."
 CONTRACT_ORANGE_DUSK,Orange dusk,Oranžový súmrak
@@ -1104,6 +1104,8 @@ REPAIR_TOO_SLOW_CROSSING,"Two belts take turns on this tile. Make both faster, o
 CAUSE_RACK_MIXED,{flights} block the way for the others,Kufre {of_flights} tu blokujú ostatné
 REPAIR_RACK_MIXED,"It lets bags out only in the order they came. Give {flights} a store of their own, with a diverter before it.","Púšťa kufre len v poradí, v akom prišli. Daj letu {flights} vlastný sklad a pred neho výhybku."
 CAUSE_SHUT_GATE,"{flights} are early, {gate} is still shut","Kufre {of_flights} sú tu skoro, {gate} je ešte zavretý"
+CAUSE_ROAD_CLOSED,No cart got across the closed road,Cez zatvorenú cestu neprešiel žiadny vozík
+REPAIR_ROAD_CLOSED,"Give them room to wait in front of the cart, or use another hall while the road is closed.","Daj im miesto pred vozíkom, alebo kým je cesta zatvorená, použi inú halu."
 CAUSE_BAR_SHUT,A hold bar did not let {flights} go in time,Závora nepustila kufre {of_flights} včas
 REPAIR_BAR_SHUT,"Let it open earlier, wait for fewer bags, or take it away.","Nech sa otvorí skôr, čaká na menej kufrov, alebo ju zober."
 REPAIR_SHUT_GATE,"They came before it opens and block the belt for the others. Give them room on the stretch that leads only there: a store, or a longer belt.","Prišli, kým sa otvorí, a zapchali pás ostatným. Daj im miesto na úseku, ktorý vedie len tam: sklad alebo dlhší pás."
@@ -1218,6 +1220,12 @@ WISH_LAP_RULE,"Every bag rides once around, on a sorter loop or on a circle of b
 WISH_PAIRS,Left and right,Ľavá a pravá
 WISH_PAIRS_SAYS,One shoe is no use to anybody.,Jedna topánka nie je nikomu na nič.
 WISH_PAIRS_RULE,"{kind} and {other} take turns at the gate, at most {percent}% out of turn.","{kind} a {other} sa pri východe striedajú, mimo poradia najviac {percent} %."
+WISH_OWN_CART,A cart of our own,Vlastný vozík
+WISH_OWN_CART_SAYS,We do not share a seat.,Nesedíme s cudzími.
+WISH_OWN_CART_RULE,Every bag takes a cart. No bag of another flight is on it.,Každý kufor ide vozíkom. Kufor iného letu na ňom nie je.
+WISH_SHORT_HOPS,Short hops,Krátke skoky
+WISH_SHORT_HOPS_SAYS,The boxes slide on long rides.,Na dlhých jazdách sa škatule šmýkajú.
+WISH_SHORT_HOPS_RULE,No cart takes our bags further than {fields} fields at a time.,Žiadny vozík neodvezie naše kufre naraz ďalej ako {fields} polí.
 WISH_RIDE,A ride on the cart,Jazda na vozíku
 WISH_RIDE_SAYS,We were promised a ride.,Sľúbili nám jazdu.
 WISH_RIDE_RULE,Every bag rides {fields} fields on one cart.,Každý kufor prejde na jednom vozíku {fields} polí.
@@ -1275,6 +1283,8 @@ SLIP_HALF_ROUND,{bag} left the loop before it was once around.,{bag}: z okruhu v
 SLIP_NO_CART,{bag} never rode on a cart.,{bag}: ani raz na vozíku.
 SLIP_SHORT_RIDE,{bag} rode {count} fields at most.,{bag}: najdlhšia jazda mala {count} polí.
 SLIP_STOOD,{bag} stood for {count} s.,{bag}: státie {count} s.
+SLIP_COMPANY,{bag} shared a cart with another flight.,{bag}: na vozíku bol aj kufor iného letu.
+SLIP_LONG_RIDE,{bag} rode {count} fields in one go.,{bag}: naraz prešiel na vozíku {count} polí.
 SLIP_SEEN,{bag} was seen through the glass.,{bag}: bolo ho vidieť cez sklo.
 SLIP_TOO_MANY,{bag} came when {count} of them were in the hall.,{bag}: v hale ich bolo naraz {count}.
 SLIP_TOO_BRIGHT,"The hall drew {count} units at once, most of them here.","Hala brala naraz {count} jednotiek, najviac tu."
@@ -2270,6 +2280,132 @@ CALL_LOST_WALKERS_NO,Show them the bus. Nothing changes.,Ukázať im autobus. Ni
 CALL_LADDER_ON_APRON,"""We have lost a ladder in the fog. It leans on the plane of {flight}, we think. Can the plane wait?""",„V hmle sa nám stratil rebrík. Asi je opretý o lietadlo {flight}. Môže počkať?“
 CALL_LADDER_ON_APRON_WAIT,It waits: its doors open and close 20 s later.,Počká: dvere sa otvoria aj zatvoria o 20 s neskôr.
 CALL_LADDER_ON_APRON_HURRY,It leaves on time. You buy them a new ladder.,Odletí načas. Kúpiš im nový rebrík.
+EVENING_SMALL_ISLANDS,Small islands,Malé ostrovy
+EVENING_SMALL_ISLANDS_TEXT,Four roads run through your hall and no belt may cross them. Carts may. Decide what has to cross and leave the rest at home.,"Cez tvoju halu vedú štyri cesty a žiadny pás cez ne nesmie. Vozíky smú. Rozhodni, čo musí na druhú stranu, a zvyšok nechaj doma."
+EVENING_THE_FALCON_DOES_NOT_WAIT,The falcon does not wait,Sokol nečaká
+EVENING_THE_FALCON_DOES_NOT_WAIT_TEXT,Captain Zafar brings falcons and their luggage. A falcon that shares a cart with strangers bites the strangers. He wants carts of his own.,"Kapitán Zafar vezie sokoly a ich batožinu. Sokol, ktorý ide vo vozíku s cudzími, cudzích ďobe. Kapitán chce vlastné vozíky."
+EVENING_SOMEBODY_COMES_HOME,Somebody comes home,Niekto sa vracia domov
+EVENING_SOMEBODY_COMES_HOME_TEXT,"The first plane that lands full. Its bags come out of a hatch and want to go to the people, who wait at the carousel by the wall. Not for long.","Prvé lietadlo, ktoré priletí plné. Kufre vyjdú z poklopu a chcú k ľuďom, čo čakajú pri karuseli pri stene. Nečakajú dlho."
+EVENING_ROADWORKS,Roadworks,Rozkopaná cesta
+EVENING_ROADWORKS_TEXT,"One of the four roads will be dug up tomorrow, and no cart gets across while they dig. Which one, and when, is up to you.","Zajtra rozkopú jednu zo štyroch ciest a kým kopú, neprejde cez ňu žiadny vozík. Ktorú a kedy, to je na tebe."
+EVENING_A_CARAVAN_WITH_BUILDERS,A caravan with builders,Karavána so stavbármi
+EVENING_A_CARAVAN_WITH_BUILDERS_TEXT,"Builders are travelling with the caravan and have time until the weekend. They build one thing, and you choose it. The second plane home lands on the other side.",S karavánou cestujú stavbári a majú čas do víkendu. Postavia jednu vec a vyberieš ju ty. Druhé lietadlo s ľuďmi domov pristane na opačnej strane.
+EVENING_WHOSE_SILK_IS_IT,Whose silk is it,Čí je to hodváb
+EVENING_WHOSE_SILK_IS_IT_TEXT,One slot in the afternoon and two who want it. The wedding dress must cross the hall in one long ride. The shoe merchants allow only short ones.,Jedno miesto popoludní a dvaja záujemcovia. Svadobné šaty musia prejsť halu jednou dlhou jazdou. Obchodníci s topánkami dovolia len krátke.
+EVENING_TWENTY_EIGHT_MINUS_ONE,Twenty-eight minus one,Dvadsaťosem bez jedného
+EVENING_TWENTY_EIGHT_MINUS_ONE_TEXT,Miss Okoro's class comes home and counts itself at the carousel. The night bazaar leaves while they count.,"Trieda slečny Okoro sa vracia domov a pri karuseli sa počíta. Kým sa počítajú, odlieta nočný bazár."
+EVENING_KHAMSIN,Khamsin,Chamsín
+EVENING_KHAMSIN_TEXT,The wind comes from the west and closes two roads. Then it turns and closes the other two. The planes fly all the same.,Vietor príde od západu a zavrie dve cesty. Potom sa otočí a zavrie zvyšné dve. Lietadlá letia aj tak.
+PERSON_THE_BRIDE,The bride's family,Rodina nevesty
+PERSON_THE_BRIDE_SAYS,The dress changes carts for nobody.,Šaty nebudú prestupovať pre nikoho.
+PERSON_IDRIS_AND_SONS,"Idris and Sons, shoes","Idris a synovia, topánky"
+PERSON_IDRIS_AND_SONS_SAYS,On a long ride the left ones leave the right ones.,Na dlhej jazde sa ľavé rozídu s pravými.
+CALL_WHICH_ROAD,"""We dig tomorrow, that is settled. Where, you may choose. The city pays for the morning.""","„Zajtra kopeme, to je isté. Kde, to si vyber. Za ráno mesto platí.“"
+CALL_WHICH_ROAD_WEST,"Road {road} in the west, from {time} to {until}.","Cesta {road} na západe, od {time} do {until}."
+CALL_WHICH_ROAD_EAST,"Road {road} in the east, from {time} to {until}.","Cesta {road} na východe, od {time} do {until}."
+TROUBLE_WHICH_ROAD,Road {road} is dug up from {time} to {until}. No cart gets across,Cesta {road} je rozkopaná od {time} do {until}. Neprejde žiadny vozík
+TROUBLE_WHICH_ROAD_ANSWER,"Send across before that what has to cross, or give it a rack to wait in.","Čo musí cez cestu, pošli skôr, alebo tomu daj regál na čakanie."
+TIP_TROUBLE_WHICH_ROAD,One road is closed for a while tomorrow. Look which flights cross it at that time.,"Jedna cesta je zajtra chvíľu zatvorená. Pozri, ktoré lety cez ňu vtedy idú."
+TROUBLE_KHAMSIN_WIND,Khamsin: from {time} to {until} no cart crosses roads 1 and 2. Then the wind turns and closes roads 3 and 4 for as long,Chamsín: od {time} do {until} neprejde vozík cez cesty 1 a 2. Potom sa vietor otočí a rovnako dlho zavrie cesty 3 a 4
+TROUBLE_KHAMSIN_WIND_ANSWER,Everything arrives at once when a road opens. Two streams that share a belt then block each other.,"Keď sa cesta otvorí, príde všetko naraz. Dva prúdy na jednom páse sa vtedy navzájom zablokujú."
+TIP_TROUBLE_KHAMSIN_WIND,The wind closes two roads and then the other two. Give the bags that wait a place of their own.,"Vietor zavrie dve cesty a potom zvyšné dve. Kufrom, ktoré čakajú, daj vlastné miesto."
+ERROR_WRONG_DOOR,"Passengers do not board at a carousel, and families do not wait at a gate.",Pri karuseli sa nenastupuje a rodiny nečakajú pri východe.
+LETTER_AGAIN_FIRST_CARAVAN,They liked the carts and want a long ride this time.,Vozíky sa im páčili a tentoraz chcú dlhú jazdu.
+LETTER_AGAIN_FIRST_CARAVAN_OTHER,"A caravan rests before every road. Short rides, please.",Karavána si pred každou cestou oddýchne. Prosia krátke jazdy.
+LETTER_AGAIN_FALCON_ROCK,The falcon likes to look down. Its luggage should pass the glass.,Sokol sa rád díva dolu. Jeho batožina má prejsť cez sklo.
+LETTER_AGAIN_FALCON_ROCK_OTHER,On a long ride the falcon wants to fly itself. Short ones.,Na dlhej jazde chce sokol letieť sám. Len krátke.
+LETTER_AGAIN_QUIET_OASIS,"Long rides make noise. Short ones, please.",Dlhé jazdy robia hluk. Prosia krátke.
+LETTER_AGAIN_QUIET_OASIS_OTHER,One sound is better than two hundred. All bags close together.,Jeden zvuk je lepší než dvesto. Všetky kufre tesne po sebe.
+LETTER_AGAIN_TEA_HOUSE,The tea should go home in one ride. It has been poured often enough.,Čaj má ísť domov jednou jazdou. Prelievali ho už dosť.
+LETTER_AGAIN_TEA_HOUSE_OTHER,"The water is already hot. Quickly, please.",Voda už vrie. Prosia rýchlo.
+LETTER_AGAIN_MIRROR_DUNES,One road at a time. The driver does not trust the horizon.,Vždy len cez jednu cestu. Vodič neverí obzoru.
+LETTER_AGAIN_MIRROR_DUNES_OTHER,"Get in, look out, get out. They want one long ride.","Nastúpiť, pozerať, vystúpiť. Chcú jednu dlhú jazdu."
+LETTER_AGAIN_CAMEL_MARKET,A camel walks all day without a break. The luggage should ride like that.,Ťava ide celý deň bez prestávky. Batožina má ísť rovnako.
+LETTER_AGAIN_CAMEL_MARKET_OTHER,A camel stops whenever it likes. So should the cart.,"Ťava zastane, kedy chce. Vozík nech tiež."
+LETTER_AGAIN_LATTICE_BAY,They build windows. They want to see one used.,"Vyrábajú okná. Chcú vidieť, že sa niektoré používa."
+LETTER_AGAIN_LATTICE_BAY_OTHER,"This time there is glass in the bags. Load it once, not twice.","Tentoraz je v kufroch sklo. Naložiť raz, nie dvakrát."
+LETTER_AGAIN_DATE_HARVEST,"Dates stick to everything beside them. A cart of their own, please.",Datle sa prilepia na všetko vedľa. Prosia vlastný vozík.
+LETTER_AGAIN_DATE_HARVEST_OTHER,Dates that are shaken too long are jam. Short rides.,"Datle, ktoré sa dlho trasú, sú lekvár. Krátke jazdy."
+LETTER_AGAIN_SHADE_GARDEN,The prams roll by themselves on long rides. Short ones only.,Kočíky sa na dlhej jazde rozbehnú samy. Len krátke.
+LETTER_AGAIN_SHADE_GARDEN_OTHER,The children want to see the prams go by below.,"Deti chcú vidieť, ako dolu idú kočíky."
+LETTER_AGAIN_BRASS_LANTERN,What comes out of a lantern should not meet strangers.,"Čo vyjde z lampáša, nemá stretnúť cudzích."
+LETTER_AGAIN_BRASS_LANTERN_OTHER,"Three wishes, and this is one: all of them nearly at once.",Majú tri želania a toto je jedno: takmer všetky naraz.
+LETTER_AGAIN_RUBY_FORT,Who changes carts gets robbed. That is nine hundred years of experience.,"Kto prestupuje, toho okradnú. Je to skúsenosť za deväťsto rokov."
+LETTER_AGAIN_RUBY_FORT_OTHER,"A treasure wants to be seen. Behind glass, of course.","Poklad chce byť videný. Samozrejme, za sklom."
+LETTER_AGAIN_SILK_CORNER,Miss Okoro says that twenty-eight noses will be at the glass. Give them something to see.,"Slečna Okoro vraví, že na skle bude dvadsaťosem nosov. Nech je na čo pozerať."
+LETTER_AGAIN_SILK_CORNER_OTHER,A bag is as easily seasick as its child. Short rides.,Kufor je rovnako chúlostivý ako jeho dieťa. Krátke jazdy.
+LETTER_AGAIN_NIGHT_BAZAAR,The stalls are packed as they stood. Please do not unload them on the way.,"Stánky sú zbalené tak, ako stáli. Cestou ich, prosím, neprekladajte."
+LETTER_AGAIN_NIGHT_BAZAAR_OTHER,The bazaar opens for everybody at once. So should the hold.,Bazár sa otvorí pre všetkých naraz. Kufre majú prísť rovnako.
+LETTER_AGAIN_KHAMSIN,"Before the wind comes back, everything at once.","Kým sa vietor vráti, všetko naraz."
+LETTER_AGAIN_KHAMSIN_OTHER,"After the wind they want to see that everything is still there. Over the glass, please.","Po vetre chcú vidieť, že je všetko ešte tu. Prosia ponad sklo."
+LETTER_AGAIN_STAR_LATTICE,"The sky is clear for half an hour. All telescopes together, please.","Obloha je jasná pol hodiny. Všetky ďalekohľady spolu, prosia."
+LETTER_AGAIN_STAR_LATTICE_OTHER,"A telescope counts every bump. Short rides, please.",Ďalekohľad počíta každý hrboľ. Prosia krátke jazdy.
+LETTER_AGAIN_LAST_CARAVAN,The last camel is tired. Short rides.,Posledná ťava je unavená. Krátke jazdy.
+LETTER_AGAIN_LAST_CARAVAN_OTHER,"They want to see the last bag go. Over the glass, please.","Chcú vidieť, ako odchádza posledný kufor. Prosia ponad sklo."
+CAUSE_GATE_HOME,carousel {gate},karusel {gate}
+CAUSE_TO_GATE_HOME,to carousel {gate},ku karuselu {gate}
+CAUSE_AT_GATE_HOME,at carousel {gate},pri karuseli {gate}
+LAND_GATE_HOME,carousel {gate},karusel {gate}
+GATE_NUMBER_HOME,Carousel {gate},Karusel {gate}
+GATE_PLAN_CLASH_HOME,Carousel {gate}: {why},Karusel {gate}: {why}
+GATE_WRONG_HOME,People wait here for their bags,Ľudia tu čakajú na kufre
+GATE_WRONG_GATE,This plane brings people home,Toto lietadlo vezie ľudí domov
+FLIGHT_FROM_HOME,Lands {time},Letí {time}
+FLIGHT_OPEN_HOME,They wait,Čakajú
+FLIGHT_CLOSING_HOME,Leaving,Odchádzajú
+FLIGHT_CLOSED_HOME,Went home,Doma
+FLIGHT_GONE_HOME,Went home,Doma
+BOARD_ROW_TIP_HOME,"Home from {to}, bags out of {hall}. {loaded} of {planned} bags with their people","Domov z: {to}, kufre z: {hall}. U ľudí {loaded} z {planned} ks"
+BOARD_LINE_TIP_HOME,"Home from {to}, bags out of {hall}. Click it, drag it to another carousel","Domov z: {to}, kufre z: {hall}. Klikni alebo potiahni let k inému karuselu"
+GATE_BLOCK_TIP_HOME,"Home from {to}, people wait from {from} to {until}","Domov z: {to}, ľudia čakajú od {from} do {until}"
+OUTLOOK_DOOR_HOME,"{flight}: people wait at carousel {gate} for {minutes} minutes. A plain belt brings about {plain} bags in that time, a fast one about {fast}. {bags} come.","{flight}: ľudia čakajú pri karuseli {gate} {minutes} minút. Obyčajný pás za ten čas privezie asi {plain} kufrov, rýchly asi {fast}. Príde {bags}."
+CAPTION_GATE_OPENS_HOME,Gong: carousel {gate} turns for {flight},Gong: karusel {gate} sa točí pre {flight}
+CAPTION_GATE_CLOSES_HOME,Gong breaks off: people from {flight} go home without their bags,Gong sa preruší: ľudia z letu {flight} idú domov bez kufrov
+CALL_TEA_ON_THE_ROAD,"""The drivers have boiled water in the middle of the road. If you let them drink it, the first glass is yours.""","„Vodiči si varia vodu uprostred cesty. Ak ich necháš dopiť, prvý pohár je tvoj.“"
+CALL_TEA_ON_THE_ROAD_YES,Let them: no cart crosses road {road} from {time} to {until}. They pay for the peace.,Nechať ich: od {time} do {until} neprejde cez cestu {road} žiadny vozík. Za pokoj zaplatia.
+CALL_TEA_ON_THE_ROAD_NO,They have to move. Nothing changes.,Musia uhnúť. Nič sa nezmení.
+CALL_EARLY_FALCON,"""The falcon has been ready since four. I am only his pilot. May our people check in for {flight} at once?""",„Sokol je pripravený od štvrtej. Ja som len jeho pilot. Môžu sa naši ľudia na {flight} odbaviť hneď?“
+CALL_EARLY_FALCON_YES,"Yes: their bags come 20 s sooner, and the Captain speaks well of you.",Áno: ich kufre prídu o 20 s skôr a kapitán ťa pochváli.
+CALL_EARLY_FALCON_NO,The falcon can wait. Nothing changes.,Sokol počká. Nič sa nezmení.
+CALL_WRONG_CAROUSEL,"""There are nineteen of us, we wait for our bags from {flight}, and this seems to be the kitchen.""","„Je nás devätnásť, čakáme na kufre z {flight} a toto vyzerá ako kuchyňa.“"
+CALL_WRONG_CAROUSEL_WALK,Walk them over: the carousel opens and closes 20 s later.,Priviesť ich: karusel sa otvorí aj zatvorí o 20 s neskôr.
+CALL_WRONG_CAROUSEL_TAXI,Send them home by taxi and their bags after them: 19 bags fewer.,Poslať ich domov taxíkom a kufre za nimi: o 19 kufrov menej.
+CALL_DATES_OR_FLIGHT,"""Twelve from {flight} are still eating dates. Shall I tell them that the plane leaves?""","„Dvanásti z letu {flight} ešte jedia datle. Mám im povedať, že lietadlo odlieta?“"
+CALL_DATES_OR_FLIGHT_STAY,"Let them eat, you pay the dates: 12 bags fewer.","Nech jedia, datle zaplatíš: o 12 kufrov menej."
+CALL_DATES_OR_FLIGHT_FLY,Tell them: 12 bags come at once.,Povedať im: 12 kufrov príde naraz.
+CALL_BRIDE_IN_THE_SOUK,"""The bride is still in the souk. Her dress is not. Can {flight} wait?""",„Nevesta je ešte na trhu. Jej šaty už nie. Môže {flight} počkať?“
+CALL_BRIDE_IN_THE_SOUK_WAIT,It waits: its doors open and close 20 s later.,Počká: dvere sa otvoria aj zatvoria o 20 s neskôr.
+CALL_BRIDE_IN_THE_SOUK_FETCH,It leaves on time. You pay the fastest taxi in town.,Odletí načas. Zaplatíš najrýchlejší taxík v meste.
+CALL_YUSUF_IS_READY,"""Yusuf here, from the carts. I have a free hour and a crank that fits your belt.""","„Tu Yusuf od vozíkov. Mám voľnú hodinu a kľuku, čo pasuje na tvoj pás.“"
+CALL_YUSUF_IS_READY_YES,Let him turn it: this belt runs twice as fast for 40 s.,Nech krúti: tento pás pôjde 40 s dvojnásobnou rýchlosťou.
+CALL_YUSUF_IS_READY_NO,Send him home to his family. He will tell everybody.,Poslať ho domov k rodine. Povie to všetkým.
+KEEPSAKE_PAGE_SIX,"Page six, K. Brandt","Strana šesť, K. Brandt"
+KEEPSAKE_PAGE_SIX_LABEL,"""Never argue with a road. Fly over.""",„S cestou sa nehádaj. Preleť ju.“
+KEEPSAKE_PAGE_SIX_HINT,"Paper is stuck under the kerb of the third road, on the west side. I have put a chalk cross there. A belt would shake it loose.","Pod obrubníkom tretej cesty, na západnej strane, je zaseknutý papier. Dal som tam krížik kriedou. Pás by ho uvoľnil."
+KEEPSAKE_SIDEWAYS_HOURGLASS,An hourglass that runs sideways,"Presýpacie hodiny, ktoré idú nabok"
+KEEPSAKE_SIDEWAYS_HOURGLASS_LABEL,Accurate twice a day.,Dvakrát denne idú presne.
+KEEPSAKE_SIDEWAYS_HOURGLASS_HINT,The Captain wants to give us something that measures patience. First his falcon has to get its wish.,"Kapitán nám chce dať niečo, čo meria trpezlivosť. Najprv však musí mať jeho sokol, čo si želal."
+KEEPSAKE_CLAPPER_BOARD,"A clapper board, take 94","Filmová klapka, záber 94"
+KEEPSAKE_CLAPPER_BOARD_LABEL,They used take 1.,Použili záber 1.
+KEEPSAKE_CLAPPER_BOARD_HINT,"A film crew flies to Mirror Dunes. When the contract is on target, they leave behind what they no longer need.","Do Mirror Dunes letí filmový štáb. Keď splníme zmluvu, nechá tu, čo už nepotrebuje."
+KEEPSAKE_CAMEL_PASS,A camel's boarding pass,Palubný lístok ťavy
+KEEPSAKE_CAMEL_PASS_LABEL,Window seat. Both humps.,Miesto pri okne. Oba hrby.
+KEEPSAKE_CAMEL_PASS_HINT,"One passenger to Camel Market chews on its ticket. When their contract is on target, we may keep the rest.","Jeden pasažier do Camel Market si žuje lístok. Keď ich zmluvu splníme, nechá nám zvyšok."
+KEEPSAKE_SMALL_CARPET,"A carpet, 40 by 40 centimetres","Koberec, 40 krát 40 centimetrov"
+KEEPSAKE_SMALL_CARPET_LABEL,Flies. Not far.,Lieta. Nie ďaleko.
+KEEPSAKE_SMALL_CARPET_HINT,"A rug dealer is on the plane from Date Palm. If his flight is a good one, he leaves a sample.","V lietadle z Date Palm letí predavač kobercov. Ak jeho zmluvu splníme, nechá nám vzorku."
+KEEPSAKE_WISE_TOOTH,A tooth in a velvet box,Zub v zamatovej škatuľke
+KEEPSAKE_WISE_TOOTH_LABEL,It was a wisdom tooth. It knew.,Bol to zub múdrosti. Vedel to.
+KEEPSAKE_WISE_TOOTH_HINT,"Somebody on the flight to Ruby Fort carries a tooth. If none of their bags is lost, it finds its way to us by itself.","Niekto na lete do Ruby Fort vezie zub. Ak sa žiadny ich kufor nestratí, príde k nám sám."
+KEEPSAKE_WISE_TOOTH_OWNER,The sultan's uncle had asked it for advice for forty years. He missed that.,Sultánov strýko sa ho štyridsať rokov pýtal na radu. To mu chýbalo.
+EVENING_CAMELS_ON_THE_ROAD,Camels on the road,Ťavy na ceste
+EVENING_CAMELS_ON_THE_ROAD_TEXT,"Twenty camels have chosen road 3 for their rest. They get up when they get up, which is always at the same time.","Dvadsať tiav si na odpočinok vybralo cestu 3. Vstanú, keď vstanú, a to je vždy v rovnaký čas."
+TROUBLE_CAMELS_ON_THE_ROAD,Camels lie on road 3: no cart crosses it from {time} to {until},Na ceste 3 ležia ťavy: od {time} do {until} cez ňu neprejde vozík
+TROUBLE_CAMELS_ON_THE_ROAD_ANSWER,They have gone. What waited behind them comes all at once.,"Odišli. Čo za nimi čakalo, príde naraz."
+TIP_TROUBLE_CAMELS_ON_THE_ROAD,"Bags for the far side wait until the camels get up. Give them room.","Kufre na druhú stranu čakajú, kým ťavy vstanú. Daj im miesto."
+EVENING_PICNIC_IN_THE_DUNES,A picnic in the dunes,Piknik v dunách
+EVENING_PICNIC_IN_THE_DUNES_TEXT,"Sixty people have heard how quiet it is out there and all want to see it. One more plane tomorrow, from gate 1.","Šesťdesiat ľudí počulo, aké je tam ticho, a všetci to chcú vidieť. Zajtra o jedno lietadlo viac, z východu 1."
+FLIGHT_COMES_FROM,from {to},z {to}
 CALL_KETTLE_OR_CREW,"""The kettle upstairs is on, for the whole crew. It takes a fifth of your power. Somebody has asked whether you knew.""","„Hore je zapnutá kanvica pre celú partiu. Berie ti pätinu prúdu. Niekto sa pýtal, či o tom vieš.“"
 CALL_KETTLE_OR_CREW_TEA,"Let it boil: a fifth less power for 40 s, and the crew speaks well of you.",Nechať zovrieť: 40 s o pätinu menej prúdu a partia ťa pochváli.
 CALL_KETTLE_OR_CREW_NO,Pull the plug. Everybody will know who it was.,"Vytiahnuť zástrčku. Všetci budú vedieť, kto to bol."

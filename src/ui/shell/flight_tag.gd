@@ -86,7 +86,7 @@ func _words() -> String:
 
 
 func _get_tooltip(_at_position: Vector2) -> String:
-	return tr("BOARD_ROW_TIP").format(
+	return tr("BOARD_ROW_TIP_HOME" if flight.is_homeward() else "BOARD_ROW_TIP").format(
 		{"to": flight.to, "hall": flight.halls, "loaded": flight.loaded, "planned": flight.planned}
 	)
 
@@ -130,7 +130,8 @@ func _draw_foot() -> void:
 	var x: float = 7.0
 	# Several gates and a time leave no room for the plane.
 	if _width_of(font, gate) + _width_of(font, _right) < WIDTH - GATE_LEFT - 17.0:
-		draw_texture_rect(Ui.icon("plane"), Rect2(x, HEAD + 7.0, PLANE, PLANE), false, ink)
+		var icon: Texture2D = Ui.icon("home" if flight.is_homeward() else "plane")
+		draw_texture_rect(icon, Rect2(x, HEAD + 7.0, PLANE, PLANE), false, ink)
 		x = GATE_LEFT
 	draw_string(font, Vector2(x, line), gate, HORIZONTAL_ALIGNMENT_LEFT, -1, FOOT_SIZE, ink)
 	draw_string(

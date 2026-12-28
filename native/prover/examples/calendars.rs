@@ -34,7 +34,7 @@ fn main() {
     let most: usize = words.get(3).and_then(|word| word.parse().ok()).unwrap_or(MOST);
     let mind = known.map_or(Mind::Open, |(_, idea)| Mind::Only(idea));
     let airports =
-        ["puddleton", "alpine_halt", "costa_mirage", "old_harbour", "fogmoor", "aurora_north"]
+        ["puddleton", "alpine_halt", "costa_mirage", "old_harbour", "fogmoor", "dune_gate", "aurora_north"]
             .into_iter()
             .filter(|id| id.starts_with(only));
     let careers =

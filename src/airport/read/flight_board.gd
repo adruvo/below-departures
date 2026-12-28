@@ -102,6 +102,7 @@ func _write(flight: FlightNow, row: PackedInt32Array) -> void:
 		flight.halls = Halls.of_flight(_airport, flight.index, true, flight.hall)
 	flight.phase = row[PHASE] as FlightNow.Phase
 	flight.gate = row[GATE]
+	flight.first_family = Doors.gates(_airport)
 	flight.first_gate = row[FIRST]
 	flight.last_gate = row[LAST]
 	if flight.opens != row[OPENS] / TICKS or flight.opens_text.is_empty():

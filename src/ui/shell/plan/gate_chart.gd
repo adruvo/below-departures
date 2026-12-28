@@ -222,7 +222,7 @@ func _send(block: GateBlock, gate: int) -> void:
 
 
 func _clash(choice: GateChoice) -> String:
-	return tr("GATE_PLAN_CLASH").format({"gate": choice.gate + 1, "why": choice.words})
+	return _port.read.gates.clash(choice.gate, choice.words)
 
 
 func _warn(why: String) -> void:
@@ -248,7 +248,7 @@ func _input(event: InputEvent) -> void:
 	if digit == GateDigits.NONE or _meant() == null:
 		return
 	get_viewport().set_input_as_handled()
-	_type(_digits.type(digit, _port.read.gates.count))
+	_type(_digits.type(digit, _port.read.gates.numbered))
 
 
 ## The block below the pointer, or else the one in focus.
@@ -297,7 +297,7 @@ func _draw() -> void:
 		draw_string(
 			number,
 			at,
-			str(gate + 1),
+			_port.read.gates.name_of(gate),
 			HORIZONTAL_ALIGNMENT_CENTER,
 			ChartAxis.LEFT - 22.0,
 			font_size,

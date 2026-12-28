@@ -12,6 +12,7 @@ use crate::grid::Cell;
 
 mod advice;
 mod blame;
+mod circle;
 mod map;
 mod mend;
 mod naming;
@@ -114,10 +115,12 @@ pub enum Cause {
     Strayed,
     /// A hold bar was still shut.
     BarShut,
+    /// No cart gets across a road for now.
+    RoadClosed,
 }
 
 impl Cause {
-    pub const ALL: [Cause; 40] = [
+    pub const ALL: [Cause; 41] = [
         Cause::HallCut,
         Cause::GateClosed,
         Cause::Taped,
@@ -158,6 +161,7 @@ impl Cause {
         Cause::Mended,
         Cause::Strayed,
         Cause::BarShut,
+        Cause::RoadClosed,
     ];
 
     /// Seen in the plan, before a single bag comes down.

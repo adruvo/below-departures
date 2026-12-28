@@ -218,6 +218,8 @@ func test_every_text_is_used() -> void:
 	for index: int in range(1, rows.size()):
 		var key: String = rows[index][0]
 		var is_used: bool = whole.has(key.trim_suffix("_ONE").trim_suffix("_FEW"))
+		# A carousel has its own words beside those of a gate, see Doors.
+		is_used = is_used or whole.has(key.trim_suffix("_HOME"))
 		# A setting has its explanation beside it, see PictureSheet.
 		is_used = is_used or (key.ends_with("_HINT") and whole.has(key.trim_suffix("_HINT")))
 		for beginning: String in beginnings:

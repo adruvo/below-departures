@@ -72,6 +72,10 @@ pub enum Wish {
     Pairs { bags: [BagKind; 2], percent: u32 },
     /// Every bag rides on a cart for so many fields without getting off.
     Ride { fields: u32 },
+    /// No bag shares a cart with a bag of another flight.
+    OwnCart {},
+    /// No cart takes one of its bags further than so many fields.
+    ShortHops { fields: u32 },
     /// No bag stands longer than so many seconds at a time.
     NeverStill { seconds: u32 },
     /// No bag passes a window in the floor.
@@ -194,6 +198,7 @@ impl Wish {
                 must((1..=LARGEST_STRIP).contains(&strip.cells().count()), "no such strip");
                 must(ends && !strip.cells().any(is_opening), "the strip is in the way");
             }
+            Wish::ShortHops { fields } => must(*fields > 1, "no cart is as short as that"),
             Wish::KidGloves { pushes } => must(*pushes <= 1, "no gloves at all"),
             Wish::Spread { percent } => must(is_share(*percent), "not a percent"),
             Wish::Upstairs {} => {
@@ -210,6 +215,7 @@ impl Wish {
             | Wish::Thrifty { .. }
             | Wish::Lap {}
             | Wish::Ride { .. }
+            | Wish::OwnCart {}
             | Wish::NeverStill { .. } => {}
         }
         problems

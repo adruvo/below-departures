@@ -8,10 +8,28 @@ const TICKS: float = Airport.TICKS_PER_SECOND
 
 ## "Fog: every plane from 12:40 leaves 48 minutes later".
 static func sentence(airport: Airport, incident: Dictionary) -> String:
-	var words: Dictionary = {}
-	for effect: Dictionary in Fields.list(incident, "effects"):
-		words.merge(_words(airport, effect))
+	var words: Dictionary = numbers(airport, Fields.list(incident, "effects"))
 	return _tr("TROUBLE_" + str(incident["id"]).to_upper()).format(words)
+
+
+## When, where and how much, for the gaps in a sentence. The first effect that knows a word has it.
+static func numbers(airport: Airport, effects: Array) -> Dictionary:
+	var words: Dictionary = {}
+	for effect: Dictionary in effects:
+		words.merge(_words(airport, effect))
+	return words
+
+
+## The same of an answer nobody has given yet: its times are still seconds of the day.
+static func of_road(airport: Airport, effects: Array) -> Dictionary:
+	for effect: Dictionary in effects:
+		if effect["do"] == "close_road":
+			return {
+				"road": Fields.whole(effect, "road") + 1,
+				"time": airport.clock_text(Fields.number(effect, "from")),
+				"until": airport.clock_text(Fields.number(effect, "until")),
+			}
+	return {}
 
 
 ## Key of the sentence that says what helps.
@@ -35,14 +53,20 @@ static func _words(airport: Airport, effect: Dictionary) -> Dictionary:
 		"other_gate":
 			return {
 				"flight": _flight(airport, effect),
-				"from": Fields.whole(effect, "from") + 1,
-				"to": Fields.whole(effect, "to") + 1,
+				"from": Doors.short(airport, Fields.whole(effect, "from")),
+				"to": Doors.short(airport, Fields.whole(effect, "to")),
 			}
 		"stop_belt":
 			return {"time": _time(airport, effect, "at")}
 		"close_desks":
 			return {
 				"hall": Fields.whole(effect, "hall") + 1,
+				"time": _time(airport, effect, "from"),
+				"until": _time(airport, effect, "until"),
+			}
+		"close_road":
+			return {
+				"road": Fields.whole(effect, "road") + 1,
 				"time": _time(airport, effect, "from"),
 				"until": _time(airport, effect, "until"),
 			}

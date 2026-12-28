@@ -82,6 +82,12 @@ pub enum EffectDef {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         cell: Option<Cell>,
     },
+    /// No cart sets out over a road between two seconds of the day.
+    CloseRoad {
+        road: u8,
+        from: u32,
+        until: u32,
+    },
     /// A belt runs on another wire and takes nothing of the power here.
     Spare {
         seconds: u32,
@@ -194,6 +200,11 @@ pub enum Effect {
         cell: Cell,
         until: u32,
     },
+    CloseRoad {
+        road: u8,
+        from: u32,
+        until: u32,
+    },
     Spare {
         cell: Cell,
         until: u32,
@@ -259,7 +270,8 @@ impl EffectDef {
             | EffectDef::Rush { cell, .. }
             | EffectDef::Spare { cell, .. }
             | EffectDef::Sit { cell, .. } => *cell = cell.or(target.cell),
-            EffectDef::Bring { .. }
+            EffectDef::CloseRoad { .. }
+            | EffectDef::Bring { .. }
             | EffectDef::Power { .. }
             | EffectDef::Money { .. }
             | EffectDef::Stamps { .. }
@@ -306,6 +318,7 @@ impl Effect {
             | Effect::Sit { .. }
             | Effect::Spare { .. }
             | Effect::Power { .. }
+            | Effect::CloseRoad { .. }
             | Effect::Money { .. }
             | Effect::Stamps { .. }
             | Effect::Flag { .. } => false,
@@ -321,12 +334,14 @@ impl Effect {
                 if flight.announced > 0 {
                     flight.announced += delay;
                 }
+                flight.land_later(delay);
             }
             // Its door may be open already.
             Effect::Later { flight: Some(late), from, delay } if late == id => {
                 flight.close += delay;
                 if flight.open >= from {
                     flight.open += delay;
+                    flight.land_later(delay);
                 }
                 if flight.announced > from {
                     flight.announced += delay;

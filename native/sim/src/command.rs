@@ -212,6 +212,8 @@ pub enum CommandError {
     /// No part of this machine may go.
     Stays,
     StandTaken,
+    /// Families wait there, or it is a gate and somebody comes home.
+    WrongDoor,
     /// The gate change on the board is not for the player to decide.
     GateFixed,
     NothingToUndo,
@@ -246,6 +248,7 @@ impl CommandError {
             CommandError::EnoughChanged => "enough_changed",
             CommandError::Stays => "stays",
             CommandError::StandTaken => "stand_taken",
+            CommandError::WrongDoor => "wrong_door",
             CommandError::GateFixed => "gate_fixed",
             CommandError::NothingToUndo => "nothing_to_undo",
         }

@@ -31,6 +31,8 @@ pub struct Arrival {
 pub struct Flight {
     /// Flies today.
     pub active: bool,
+    /// Has landed here: its bags go from the hatch to the people who wait for them.
+    pub homeward: bool,
     pub airline: String,
     pub source: u8,
     pub stand: u8,
@@ -92,6 +94,13 @@ impl Flight {
 }
 
 impl Flight {
+    /// Whoever comes home brings the bags along.
+    pub(crate) fn land_later(&mut self, delay: u32) {
+        if self.homeward {
+            self.arrivals.iter_mut().for_each(|bag| bag.tick += delay);
+        }
+    }
+
     /// Bags between the desk and the door.
     pub fn inside(&self) -> u32 {
         (self.next as u32).saturating_sub(self.loaded + self.lost)
@@ -109,6 +118,7 @@ impl Flights {
             .iter()
             .map(|def| Flight {
                 active: false,
+                homeward: content.airport.stands[usize::from(def.stand)].reclaim,
                 airline: def.airline.clone(),
                 source: def.source,
                 stand: def.stand,
@@ -239,6 +249,11 @@ impl Flights {
         } else {
             Phase::Gone
         }
+    }
+
+    /// Flights whose passengers still stand at a desk of this airport some time today.
+    pub(crate) fn checked_in_here(&self) -> impl Iterator<Item = (u8, &Flight)> {
+        self.active().filter(|(_, flight)| !flight.homeward)
     }
 
     /// Whether `id` could load at `stand` without meeting another flight there.

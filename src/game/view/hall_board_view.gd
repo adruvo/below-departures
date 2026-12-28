@@ -142,7 +142,7 @@ func _show(row: Row, state: Dictionary) -> void:
 	row.time.say(_airport.clock_text(close), 5)
 	row.to.say(str(flight["to"]), TO_LETTERS)
 	var is_known: bool = Fields.flag(state, "is_known")
-	row.gate.say(str(Fields.whole(state, "stand") + 1).lpad(2) if is_known else " ?", 2)
+	row.gate.say(_gate_of(state).lpad(2) if is_known else " ?", 2)
 	row.status.say(FlightStatus.text(_airport, state), STATUS_LETTERS)
 	row.status.label.modulate = StatusInk.of(FlightStatus.tone(_airport, state))
 	var color: Color = _airport.flight_color(row.flight)
@@ -151,6 +151,10 @@ func _show(row: Row, state: Dictionary) -> void:
 	row.symbol.modulate = FlightColors.ink_on(color)
 	row.code.text = str(flight["code"])
 	row.code.modulate = FlightColors.ink_on(color)
+
+
+func _gate_of(state: Dictionary) -> String:
+	return Doors.short(_airport, Fields.whole(state, "stand"))
 
 
 func _new_row(y: float) -> Row:

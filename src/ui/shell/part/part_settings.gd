@@ -172,7 +172,7 @@ func _add_hold() -> void:
 			_add_amounts(HoldNow.COUNTS, func(count: int) -> String: return str(count))
 		HoldNow.GATE:
 			var gates: PackedInt32Array = range(_port.read.parts.gate_count())
-			_add_amounts(gates, func(gate: int) -> String: return str(gate + 1))
+			_add_amounts(gates, _port.read.gates.name_of)
 		HoldNow.FUSE:
 			_add_amounts(HoldNow.WARMTHS, func(warm: int) -> String: return "%d%%" % warm)
 		HoldNow.HOUR:

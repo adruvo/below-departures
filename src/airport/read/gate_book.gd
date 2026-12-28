@@ -9,6 +9,8 @@ const REASONS: Dictionary[String, String] = {
 const HOUR: int = 60
 
 var count: int = 0
+## How many of them are gates and have a number. Behind them come carousels.
+var numbered: int = 0
 
 var _airport: Airport
 
@@ -16,6 +18,7 @@ var _airport: Airport
 func _init(airport: Airport) -> void:
 	_airport = airport
 	count = airport.stand_count()
+	numbered = Doors.gates(airport)
 
 
 ## All gates for one flight, by number.
@@ -42,10 +45,23 @@ func choice(flight: FlightNow, gate: int) -> GateChoice:
 		made.words = _who_is_there(flight, gate)
 	else:
 		made.state = GateChoice.State.CLOSED
-		made.words = _tr(
-			REASONS[problem] if REASONS.has(problem) else "ERROR_" + problem.to_upper()
-		)
+		made.words = _tr(_reason(problem, gate))
 	return made
+
+
+## "7", or "A" for a carousel.
+func name_of(gate: int) -> String:
+	return Doors.short(_airport, gate)
+
+
+## "Gate 7: free", or what stands in the way there.
+func clash(gate: int, why: String) -> String:
+	return Doors.words(_airport, "GATE_PLAN_CLASH", gate, {"why": why})
+
+
+## "Gate 7".
+func title_of(gate: int) -> String:
+	return Doors.title(_airport, gate)
 
 
 ## Why nobody can leave from a gate at all, empty when it stands on land of the airport.
@@ -90,6 +106,12 @@ func hours(flights: Array[FlightNow]) -> Dictionary[float, String]:
 		found[seconds] = "%d:00" % (hour % 24)
 		hour += 1
 	return found
+
+
+func _reason(problem: String, gate: int) -> String:
+	if problem == "wrong_door":
+		return "GATE_WRONG_HOME" if gate >= numbered else "GATE_WRONG_GATE"
+	return REASONS[problem] if REASONS.has(problem) else "ERROR_" + problem.to_upper()
 
 
 func _who_is_there(mine: FlightNow, gate: int) -> String:

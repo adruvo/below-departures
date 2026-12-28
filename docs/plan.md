@@ -70,6 +70,7 @@ Added since:
 - the clock runs ahead to the next thing that needs the player
 - the end: Homecoming at Meridian and the page with the whole journey
 - Fogmoor International, Dune Gate Hub, Aurora North and Meridian Intercontinental are complete
+- Dune Gate Hub by evenings: planes that come home to a carousel, a road that you choose to close, the wind of the last evening
 - yards: four late halls go around a garden that fills up with landmarks, Meridian is one full hall
 - the scripted player has won all eight airports with mouse and keyboard, each with the machine its rules
   ask for: day 10, 10, 15, 13, 15, 17, 15 and 16, and Homecoming at Meridian on day 26. Dune Gate went on

@@ -91,7 +91,7 @@ func _input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	if _meant >= 0:
-		_send(_digits.type(digit, _port.read.gates.count))
+		_send(_digits.type(digit, _port.read.gates.numbered))
 
 
 func _send(gate: int) -> void:

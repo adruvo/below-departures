@@ -146,9 +146,11 @@ impl Flow<'_> {
         if !part.node.carts.is_empty() {
             self.travel(id, trip_ticks(from, to), to);
         }
-        if self.is_filled(id, CART_BAGS, CART_WAIT_TICKS) {
+        if !self.closed.contains(&id) && self.is_filled(id, CART_BAGS, CART_WAIT_TICKS) {
             let node = &mut self.layout.part_mut(id).node;
             let load = std::mem::take(&mut node.stock);
+            self.saw_departure(&load, id);
+            let node = &mut self.layout.part_mut(id).node;
             node.carts.push(Cart { gone: 0, load });
             node.away = CART_GAP_TICKS;
             self.note(id, MotionKind::CartLeft);

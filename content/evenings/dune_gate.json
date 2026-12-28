@@ -1,0 +1,40 @@
+{
+  "airport": "dune_gate",
+  "load": 2500,
+  "rooms": [400, 800, 1150, 1500, 1800, 2100, 2300],
+  "farewells": ["first_caravan", "falcon_rock", "quiet_oasis", "tea_house", "mirror_dunes", "camel_market", "lattice_bay", "date_harvest", "shade_garden", "brass_lantern", "ruby_fort"],
+  "goal": 15,
+  "works": 4,
+  "again": {
+    "first_caravan": {"wish": {"kind": "ride", "fields": 20}, "or": {"kind": "short_hops", "fields": 24}},
+    "falcon_rock": {"wish": {"kind": "window"}, "or": {"kind": "short_hops", "fields": 24}},
+    "quiet_oasis": {"wish": {"kind": "short_hops", "fields": 24}, "or": {"kind": "together", "percent": 75, "seconds": 40}},
+    "tea_house": {"wish": {"kind": "ride", "fields": 45}, "or": {"kind": "prompt", "seconds": 45}},
+    "mirror_dunes": {"wish": {"kind": "short_hops", "fields": 24}, "or": {"kind": "ride", "fields": 30}},
+    "camel_market": {"wish": {"kind": "ride", "fields": 30}, "or": {"kind": "short_hops", "fields": 24}},
+    "lattice_bay": {"wish": {"kind": "window"}, "or": {"kind": "ride", "fields": 30}},
+    "date_harvest": {"wish": {"kind": "own_cart"}, "or": {"kind": "short_hops", "fields": 24}},
+    "shade_garden": {"wish": {"kind": "short_hops", "fields": 24}, "or": {"kind": "window"}},
+    "brass_lantern": {"wish": {"kind": "own_cart"}, "or": {"kind": "together", "percent": 80, "seconds": 35}},
+    "ruby_fort": {"wish": {"kind": "ride", "fields": 16}, "or": {"kind": "window"}},
+    "silk_corner": {"wish": {"kind": "window"}, "or": {"kind": "short_hops", "fields": 24}},
+    "night_bazaar": {"wish": {"kind": "ride", "fields": 30}, "or": {"kind": "together", "percent": 80, "seconds": 35}},
+    "khamsin": {"wish": {"kind": "together", "percent": 75, "seconds": 40}, "or": {"kind": "window"}},
+    "star_lattice": {"wish": {"kind": "together", "percent": 80, "seconds": 35}, "or": {"kind": "short_hops", "fields": 24}},
+    "last_caravan": {"wish": {"kind": "short_hops", "fields": 24}, "or": {"kind": "window"}}
+  },
+  "evenings": [
+    {"id": "small_islands", "headline": "open", "hands": ["ferry"], "pinned": true, "minutes": 18, "letter": {"contracts": ["first_caravan"]}},
+    {"id": "the_falcon_does_not_wait", "headline": "client", "hands": ["hurry"], "pinned": true, "minutes": 17, "letter": {"contracts": ["falcon_rock", "quiet_oasis"], "wishes": {"falcon_rock": {"kind": "own_cart"}}}},
+    {"id": "somebody_comes_home", "headline": "homeward", "hands": ["reverse"], "pinned": true, "minutes": 19, "letter": {"contracts": ["tea_house", "mirror_dunes"]}},
+    {"id": "roadworks", "headline": "news", "hands": ["ferry"], "minutes": 17, "letter": {"contracts": ["camel_market", "lattice_bay"]}},
+    {"id": "a_caravan_with_builders", "headline": "client", "hands": ["ferry"], "pinned": true, "minutes": 18, "letter": {"contracts": ["date_harvest", "shade_garden"]}},
+    {"id": "whose_silk_is_it", "headline": "crossroads", "hands": ["pack"], "pinned": true, "minutes": 18, "letter": {"contracts": ["brass_lantern", "ruby_fort"], "people": [{"id": "the_bride", "wish": {"kind": "ride", "fields": 30}}, {"id": "idris_and_sons", "wish": {"kind": "short_hops", "fields": 24}}], "hours": {"BR": {"checkin": [140, 274]}}}},
+    {"id": "twenty_eight_minus_one", "headline": "story", "hands": ["gather"], "minutes": 18, "letter": {"contracts": ["silk_corner", "night_bazaar"]}},
+    {"id": "khamsin", "headline": "finale", "hands": ["ferry"], "pinned": true, "minutes": 23, "letter": {"contracts": ["khamsin", "star_lattice", "last_caravan"]}}
+  ],
+  "reserve": [
+    {"id": "camels_on_the_road", "headline": "news", "hands": ["ferry"], "minutes": 16},
+    {"id": "picnic_in_the_dunes", "headline": "guest", "hands": ["gather"], "minutes": 15, "guests": [{"code": "PI", "number": "PI 4", "to": "Picnic Dunes", "color": "c1b508", "symbol": 10, "airline": "oasis_link", "source": "hall_1", "stand": "g1", "checkin": [196, 250], "open": 246, "close": 310, "bags": 60, "mix": {"trolley": 1}}]}
+  ]
+}

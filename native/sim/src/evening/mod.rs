@@ -34,6 +34,8 @@ pub enum Headline {
     Part,
     /// Two people want one slot.
     Crossroads,
+    /// The first plane that lands full.
+    Homeward,
     /// Something happens tomorrow, and it is known tonight.
     News,
     Story,
@@ -75,6 +77,12 @@ pub enum Hands {
     /// The hall draws little for a while, or all day.
     Silence,
     Starve,
+    /// Islands, and only carts between them.
+    Ferry,
+    /// Two streams on one floor, one against the other.
+    Reverse,
+    /// What rides together.
+    Pack,
 }
 
 /// The hours of a flight from this evening on, where they are not those of the airport.

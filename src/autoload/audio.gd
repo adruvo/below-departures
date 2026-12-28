@@ -86,7 +86,8 @@ func seconds_of(sound: StringName) -> float:
 	return bank.seconds(desk.stage.recording(sound))
 
 
-## `where` in the picture as in `captioned`; `words` fill the caption.
+## `where` in the picture as in `captioned`; `words` fill the caption, and an `ending` among them
+## picks another one.
 func play(
 	sound: StringName, where: Vector2 = Vector2.ZERO, words: Dictionary = {}, louder: float = 0.0
 ) -> void:
@@ -100,7 +101,7 @@ func play(
 		seconds += bank.seconds(sound) if not rule.is_phrase() else 1.0
 		_trouble_left = maxf(_trouble_left, seconds)
 	if not rule.caption.is_empty():
-		captioned.emit(tr(rule.caption).format(words), where)
+		captioned.emit(tr(rule.caption + str(words.get("ending", ""))).format(words), where)
 
 
 ## Ends every sound, and waits until the mixer has let go of it. What still plays when the engine

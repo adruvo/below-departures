@@ -12,8 +12,8 @@ use sim::evening::diary::{Diary, Flying, GOOD_DAY, Played, Tonight, reward};
 use sim::evening::{Calendar, Headline};
 use sim::wish::Wish;
 
-const WRITTEN: [&str; 6] =
-    ["puddleton", "alpine_halt", "costa_mirage", "old_harbour", "fogmoor", "aurora_north"];
+const WRITTEN: [&str; 7] =
+    ["puddleton", "alpine_halt", "costa_mirage", "old_harbour", "fogmoor", "dune_gate", "aurora_north"];
 /// Kinds of wishes an airport asks for that no earlier one knows.
 const NEW_KINDS: usize = 2;
 

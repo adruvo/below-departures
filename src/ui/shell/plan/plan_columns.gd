@@ -42,7 +42,7 @@ func fit(flights: Array[FlightNow], control: Control, narrow: bool) -> void:
 		)
 		for flight: FlightNow in flights:
 			if column == TO:
-				var words: float = _width(body, flight.to, Tokens.TEXT) + SIGN
+				var words: float = _width(body, flight.where(), Tokens.TEXT) + SIGN
 				width = maxf(width, minf(words, MOST_TO))
 			elif column == HALL:
 				width = maxf(width, _width(mono, flight.halls, Tokens.TEXT))
