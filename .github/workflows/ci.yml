@@ -41,7 +41,11 @@ jobs:
           cargo clippy --locked --all-targets -- -D warnings
           cargo clippy --locked --all-targets --package bridge --features tools -- -D warnings
       - name: Tests and properties
-        run: "cargo test --locked --release -- --skip contracts:: --skip ideas:: --skip plain_machines"
+        # What is left out here plays whole careers. Each of these names stands in a line of the proofs below.
+        run: >-
+          cargo test --locked --release --
+          --skip contracts:: --skip ideas:: --skip plain_machines
+          --skip calendars:: --skip finds:: --skip advice:: --skip confused:: --skip quiet::
       - name: The credits name every library in the game
         run: python3 ../tools/build_credits.py --check
 
@@ -81,6 +85,12 @@ jobs:
           - of: old machines
             suite: campaign
             tests: "ideas::no_ ideas::a_machine"
+          - of: players
+            suite: campaign
+            tests: "calendars:: finds::"
+          - of: reports
+            suite: campaign
+            tests: "advice:: confused:: quiet::"
           - of: the day
             suite: hands
             tests: ""

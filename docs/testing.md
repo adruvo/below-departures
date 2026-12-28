@@ -376,7 +376,7 @@ One step of the rules with the same machine: 0.24 ms (`cargo bench -p prover`, 4
 
 `.github/workflows/ci.yml`, on every push to `main` and on pull requests:
 
-1. **rules**: format, clippy, tests, recorded runs; **proofs**: the careers of the solver bot on three machines, because one
+1. **rules**: format, clippy, tests, recorded runs; **proofs**: whole careers of the bots in seven jobs of their own, because one
    machine needs more than half an hour for them
 2. **library**: the simulation for Windows and Linux, with and without the solver bot; the recorded runs once more on Windows.
    **supply**: `cargo deny` with `native/deny.toml` (licences, sources, known holes)
