@@ -1,58 +1,54 @@
-//! Which piece upstairs helps on a real day, and which one harms? Tries every one of them in front of every hall,
-//! where today's machine runs on slower belts and where yesterday's machine has to do today's flights.
-//! `cargo run --release -p prover --example upstairs_answers -- fogmoor 6 7 8`
+//! Which piece upstairs helps on a real evening, and which one harms? Plays the calendar of an airport with one
+//! idea and tries every piece in front of every hall on every night.
+//! `cargo run --release -p prover --example upstairs_answers -- fogmoor hold 1`
+
+use std::cell::RefCell;
+use std::sync::Arc;
 
 use sim::Command;
-use sim::part::{PartKind, PartSpec};
-use sim::upstairs::Piece;
 use sim::world::World;
 
-use prover::{evening, hall};
+use prover::bot::Mind;
+use prover::machine::Idea;
+use prover::{calendar, evening, hall};
+
+const MOST: usize = 9;
 
 fn main() {
     let words: Vec<String> = std::env::args().skip(1).collect();
-    for day in &words[1..] {
-        let day: u32 = day.parse().expect("a day");
-        let built = evening::with_upstairs(evening::before(&words[0], day));
-        let old = evening::with_upstairs(evening::unprepared(&words[0], day));
-        let name = format!("{} {day}", words[0]);
-        look_at(&format!("{name} as built"), &built);
-        look_at(&format!("{name} unprepared"), &old);
-        for (from, to) in
-            [(PartKind::ExpressBelt, PartKind::FastBelt), (PartKind::FastBelt, PartKind::Belt)]
-        {
-            look_at(&format!("{name} {from:?} as {to:?}"), &slower(&built, from, to));
-        }
-    }
-}
-
-fn slower(world: &World, from: PartKind, to: PartKind) -> World {
-    let of_kind = world.layout.iter().filter(|(_, part)| part.spec.kind == from);
-    let place: Vec<PartSpec> =
-        of_kind.map(|(_, part)| PartSpec { kind: to, ..part.spec.clone() }).collect();
-    let mut world = world.clone();
-    let _ = world.apply(Command::Edit { remove: Vec::new(), place });
-    world
-}
-
-fn look_at(name: &str, world: &World) {
-    let (_, plain) = evening::play(world);
-    println!("{name}: {} of {}, met {}", plain.delivered, plain.planned, plain.met);
-    let mut found = Vec::new();
-    for stall in hall::choices(world) {
-        let mut world = world.clone();
-        if world.apply(Command::Upstairs { stalls: vec![stall.clone()] }).is_ok() {
-            let (_, outcome) = evening::play(&world);
-            found.push((stall, outcome.delivered, outcome.met));
-        }
-    }
-    for piece in Piece::ALL {
-        let mut mine: Vec<_> = found.iter().filter(|(stall, ..)| stall.piece == piece).collect();
-        mine.sort_by_key(|(_, delivered, _)| std::cmp::Reverse(*delivered));
-        let ends = mine.first().into_iter().chain(mine.last());
-        for (stall, delivered, met) in ends {
-            let code = stall.flight.as_deref().unwrap_or("");
-            println!("    {piece:?} hall {} {code}: {delivered}, met {met}", stall.hall + 1);
+    let idea = Idea::ALL.into_iter().find(|(name, _)| *name == words[1]).expect("an idea").1;
+    let seed = words[2].parse().expect("a seed");
+    let nights = RefCell::new(Vec::new());
+    let start = World::career(Arc::new(evening::content(&words[0])), seed);
+    calendar::play_with(start, 0, Mind::Only(idea), MOST, |world| {
+        nights.borrow_mut().push(world.clone());
+    });
+    for (night, mut world) in nights.into_inner().into_iter().enumerate() {
+        let _ = world.apply(Command::Upstairs { stalls: Vec::new() });
+        let (_, plain) = evening::play(&world);
+        println!(
+            "night {}: {} of {}, met {}",
+            night + 1,
+            plain.delivered,
+            plain.planned,
+            plain.met
+        );
+        for stall in hall::choices(&world) {
+            let mut trial = world.clone();
+            if trial.apply(Command::Upstairs { stalls: vec![stall.clone()] }).is_err() {
+                continue;
+            }
+            let (_, day) = evening::play(&trial);
+            let more = i64::from(day.delivered) - i64::from(plain.delivered);
+            if more.abs() >= 10 || day.met != plain.met {
+                let flight = stall.flight.as_deref().unwrap_or("");
+                println!(
+                    "  {:?} hall {} {flight}: {more:+}, met {}",
+                    stall.piece,
+                    stall.hall + 1,
+                    day.met
+                );
+            }
         }
     }
 }
