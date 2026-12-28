@@ -233,26 +233,25 @@ each flight and the new sign. The tests are in `native/prover/tests/parts`, bags
 | | Costa Mirage 13, slower belts: two trunks help each other | 3,103 | 3,103 | **3,110** |
 | | Dune Gate 15, slower belts: too much for the trunk all day | 1,562 | **2,428**, a flight with its own belt | 2,033 |
 | | Dune Gate 8, slower belts: two equal ways | 1,108 | **1,279**, a splitter | 1,108 |
-| | Aurora North 7, slow belts: the side leads past the gates | 834 | **868**, a splitter | 325 |
+| | Aurora North 6, slow belts: a second way round, which only takes some when it always takes some | 798 | **812**, a splitter | 798 or less |
 | Bar that watches the fuse | Aurora North, the evening of the cable, trunk: three bars | 454, dark four times | - | **949**, never dark |
 | | Aurora North, long goodbyes: the same three | 969, dark twice | - | **1,337**, never dark |
 | | Aurora North, the green sky: the same three | 1,433, dark twice | - | **1,778**, never dark |
 | | Aurora North, the evening of the cable: shut from 40 percent on already | **949** | - | 892 |
 | | Aurora North, long goodbyes: shut from 40 percent on, it holds back the right ones | 1,337 | - | **1,478** |
 | | Aurora North, the dog race, and the last evening: the fuse is whole | **660** and **2,003** | - | 660 and 2,003 for 360 dollars more |
-| Hold bar | Aurora North 4: groups of twenty at the first trunk | 105 power, silver | - | **97, gold**, the same 600 bags |
-| | Aurora North 7: three bars that wait for their gates | 106, silver | - | **94, gold**, the same 1,090 bags |
-| | Aurora North 9, express belts: the house has too little power for them | 853 | - | **1,126** |
+| Hold bar | Aurora North 4: a trunk that stands until noon, two halls that wait for their gates | 117 power, silver | - | **100, gold**, the same 620 bags |
+| | Aurora North 5, express belts: the house has too little power for them, one bar lets ten go at once | 245 | - | **790**, all |
 | | Meridian 8, slower belts: bags for shut gates stay off a trunk | 5,051 | - | **5,098** |
-| | Aurora North 14: a bar for one gate on the belt of all | **2,460** | - | 1,612 |
-| | Aurora North 7: a bar that opens at noon | **1,090** | - | 662 |
-| | Aurora North 6: tied to a belt that is always busy | **920** | - | 530 |
-| Rebooking counter, in dollars of profit | Aurora North 16: three trunks end, a belt leads back to all gates | 7,529 | 7,523, the belt back alone | **7,559** |
-| | Aurora North 15, slower belts: a contract more, too | 6,283 | 6,180 | **6,682** |
-| | Aurora North 13, slower belts | 5,867 | 5,859 | **5,931** |
-| | Aurora North 16, all belts one class slower: the trunks are full all day | **5,940** | 5,187 | 4,871 |
-| | Aurora North 9, slow belts: the same | **984** | 937 | 528 |
-| | Aurora North 12, slower belts: a loop that does not reach the gate of the next plane | **2,680** | - | 1,129 |
+| | Aurora North 14: a bar for one gate on the belt of all | **2,460** | - | 1,927 |
+| | Aurora North 7: a bar that opens at noon | **1,100** | - | 240 |
+| | Aurora North 6: tied to a belt that is always busy | **930** | - | 370 |
+| Rebooking counter, in dollars of profit | Old Harbour 10, belts one class slower: 65 bags get another plane | 3,286 | - | **3,410** |
+| | Meridian 7, the same: 48 bags | 5,276 | - | **5,369** |
+| | Meridian 6, the same: 41 bags | 4,009 | - | **4,091** |
+| | Old Harbour 8, slow belts: everybody is late already, and the new tags take their room | **1,744** | - | 1,368 |
+| | Old Harbour 7, the same | **1,638** | - | 1,453 |
+| | Meridian 13, belts one class slower: nine new tags cost a contract | **18,388** | - | 17,674 |
 | Foil wrapper | Meridian 6, a loop, the wrapper in a lane of its own | 3,454 bags, 4 contracts, $5,246 | - | **3,624, 6, $7,592** |
 | | Meridian 7, the same | 4,068, 5, $6,521 | - | **4,232, 7, $8,846** |
 | | Meridian 9, the same | 5,684, 5, $7,162 | - | **5,792, 7, $9,646** |
@@ -268,7 +267,8 @@ peak. A way that is too narrow all day needs a second one that is used from the 
 
 `examples/bar_answers.rs` puts a bar on every few fields with everything it can wait for. Of some 22,000 bars at Aurora North and Meridian
 half lost bags, a fifth saved power, and one in fourteen brought more bags, nearly all of them in halls that draw more than the
-house has. In a hall that works it saves 2 to 5 percent each, and no bar ever beat the machine built for the day.
+house has. In a hall that works it saves 2 to 5 percent each, and no bar ever beat the machine built for the day. That was before
+the calendar of Aurora North and before bars could watch the fuse: on its evenings with little power three of them double the day, see above.
 
 Barred belts are no cheap racks. A comb at Aurora North whose racks were replaced by belts with a bar for the gate missed the goal on both seeds
 like the one with racks. It was the better comb on 11 of 20 nights, for 20 to 35 percent less power, but on 12 of 20 when all those
