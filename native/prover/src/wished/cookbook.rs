@@ -274,6 +274,7 @@ pub(super) fn recipes(world: &World, wish: &Wish, flights: &[u8]) -> Vec<Recipe>
             all("a line of its own with towers", best, &|guest| through(towers(guest.bags()))),
             all("a cart", best, &|_| through(Piece::Cart { fields: FERRY })),
         ],
+        Wish::OwnCart {} | Wish::FewCarts { .. } => by_cart(&all, best),
         Wish::Thrifty { .. } => {
             // One slow belt is too slow for a big plane.
             let halves = |name: &'static str, store: &dyn Fn(usize) -> Piece| {
@@ -310,6 +311,24 @@ pub(super) fn recipes(world: &World, wish: &Wish, flights: &[u8]) -> Vec<Recipe>
             ]
         }
     }
+}
+
+/// One cart, with whatever fills it in front of it.
+fn by_cart(
+    all: &dyn Fn(&'static str, PartKind, &dyn Fn(&Guest) -> Vec<Stage>) -> Recipe,
+    belt: PartKind,
+) -> Vec<Recipe> {
+    let cart = || Stage::Through(Piece::Cart { fields: FERRY });
+    vec![
+        all("a cart", belt, &|_| vec![cart()]),
+        all("towers and a cart", belt, &|guest| {
+            vec![Stage::Through(towers(guest.bags())), cart()]
+        }),
+        all("racks and a cart", belt, &|guest| vec![Stage::Through(racks(guest.bags())), cart()]),
+        all("a loop until all are there and a cart", belt, &|guest| {
+            vec![Stage::Through(riders(guest.bags(), guest.when_all_are_there())), cart()]
+        }),
+    ]
 }
 
 /// Everybody goes by turns down two ways, and no arm pushes anybody.

@@ -11,9 +11,6 @@ use sim::rule::Rule;
 use super::Plan;
 use super::ring::{LOOP_BOTTOM, LOOP_TOP};
 
-/// Fields between a family and the cart that comes in: room for a second one on the same belt.
-const LANDINGS: [i16; 4] = [3, 6, 9, 12];
-
 impl Plan<'_> {
     pub(super) fn bring_home(&mut self, rings: bool) {
         let mut landed: BTreeMap<(u8, u8), Vec<u8>> = BTreeMap::new();
@@ -30,16 +27,21 @@ impl Plan<'_> {
         let x = airport.sources[usize::from(source)].cell.x;
         let family = &airport.stands[usize::from(stand)];
         let inward = family.dir.back();
-        let mut ends = LANDINGS.into_iter().map(|far| family.cell.offset(inward, far));
-        let has_room = |cell: &Cell| self.is_free(*cell) && self.is_free(cell.step(inward));
-        let Some(end) = ends.find(has_room) else { return };
+        let last = family.cell.offset(inward, 2);
+        // On the belt to the family, or beside it. A station is two fields long, its front is at the belt.
+        let sides = [Dir::North, Dir::South].map(|side| (last.offset(side, 2), side.back()));
+        let mut ends = [(last.offset(inward, 2), family.dir)].into_iter().chain(sides);
+        let has_room = |(cell, dir): &(Cell, Dir)| {
+            self.is_free(*cell) && self.is_free(cell.step(*dir))
+        };
+        let Some((end, faces)) = ends.find(has_room) else { return };
         let Some((start, dir)) = self.leave_hatch(x, flights, rings) else { return };
         let stations = planner::cart(start, end, 0).into_iter().map(|station| {
-            let dir = if station.kind == PartKind::CartStart { dir } else { family.dir };
+            let dir = if station.kind == PartKind::CartStart { dir } else { faces };
             PartSpec { dir, ..station }
         });
         self.canvas.extend(stations.collect::<Vec<_>>());
-        let mut cell = end.step(family.dir);
+        let mut cell = last;
         while cell != family.cell {
             if self.canvas.at(cell).is_none() {
                 self.canvas.put(PartSpec::new(self.belt, cell, family.dir));
