@@ -73,6 +73,7 @@ impl World {
             self.schedule_flight(&guest);
         }
         self.deal_gates();
+        self.stand_in_line();
     }
 
     pub(crate) fn schedule(&mut self, contract: &str) {
@@ -85,6 +86,7 @@ impl World {
         let content = Arc::clone(&self.content);
         let Some(id) = content.flight_id(code) else { return };
         self.flights.schedule(&content, id, self.seed, &self.books);
+        self.walk_upstairs(id);
         self.help_flight(id);
         self.trouble_flight(id);
     }

@@ -191,6 +191,7 @@ impl World {
             Command::SaveFor { work } => self.check_saving(work.as_deref()),
             Command::Shift { people } => self.check_shift(people),
             Command::Paint { livery } => self.check_paint(*livery),
+            Command::Upstairs { stalls } => self.check_upstairs(stalls),
             Command::Pack { gift } => self.check_pack(*gift),
             Command::Take { gift } => self.check_gift(*gift),
             Command::AskForHelp => {
@@ -240,6 +241,7 @@ impl World {
             Command::SaveFor { work } => self.books.saving.clone_from(work),
             Command::Shift { people } => self.books.shift = Some(people.clone()),
             Command::Paint { livery } => self.books.livery = *livery,
+            Command::Upstairs { .. } => self.change_plan(command, Direction::Forward),
             Command::Pack { gift } => self.pack(*gift),
             Command::Take { gift } => self.take_gift(*gift),
             Command::AskForHelp => self.books.take_help(&self.content),

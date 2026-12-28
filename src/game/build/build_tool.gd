@@ -18,6 +18,8 @@ signal selected(part: Dictionary)
 signal copied(parts: Array)
 ## The player pointed at land that is for sale.
 signal land_pressed(parcel: int)
+## The player pointed at an opening that bags come out of.
+signal hall_pressed(hall: int)
 
 enum Mode { SELECT, PART, ERASE, COPY, PASTE }
 
@@ -177,6 +179,8 @@ func press() -> void:
 			selected.emit(PartCatalog.box_owner(_airport, cell) if part.is_empty() else part)
 			if parcel >= 0:
 				land_pressed.emit(parcel)
+			elif not part.is_empty() and str(part["kind"]) == "source":
+				look_at_hall(cell)
 		Mode.PASTE:
 			_place()
 		Mode.PART when PartCatalog.lay_of(kind) == PartCatalog.Lay.CLICK:
@@ -192,6 +196,12 @@ func open_with_key() -> void:
 	is_by_key = true
 	press()
 	is_by_key = false
+
+
+func look_at_hall(at: Vector2i) -> void:
+	for hall: int in _airport.source_count():
+		if _airport.source_cell(hall) == at:
+			hall_pressed.emit(hall)
 
 
 ## Looks at the part a sign speaks about. A second click on the same sign means the field below it.

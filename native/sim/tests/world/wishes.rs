@@ -449,6 +449,60 @@ fn not_with_them() {
 }
 
 #[test]
+fn nobody_sees_them() {
+    let mut content = wished(Wish::Unseen {});
+    content.airport.glass = (2..8).map(|x| cell(x, 5)).collect();
+    let (outcome, first) = judge(content.clone(), direct(Belt));
+    let first = first.map(|(slip, cell, _)| (slip, cell));
+    assert_eq!((outcome, first), (Outcome::Broken, Some((Slip::Seen, cell(2, 5)))));
+    let around = |table: &mut Table| {
+        table.belts(Belt, &[(1, 5), (1, 7), (9, 7), (9, 3), (8, 3), (8, 1)]);
+    };
+    assert_eq!(judge(content.clone(), around), (Outcome::Kept, None));
+    content.airport.glass.clear();
+    assert_eq!(mistakes(&content).len(), 1);
+}
+
+#[test]
+fn not_all_at_once() {
+    let bags = |bags: u32| wished(Wish::Trickle { bags });
+    let (outcome, first) = judge(bags(1), direct(Belt));
+    let (slip, _, count) = first.expect("two of them meet");
+    assert_eq!((outcome, slip, count), (Outcome::Broken, Slip::TooMany, 2));
+    let all = to_all(&bags(1));
+    assert_eq!(judge(bags(all - 1), direct(Belt)), (Outcome::Kept, None));
+    assert_eq!(mistakes(&bags(all)).len(), 1, "everybody may come: that is no wish");
+}
+
+/// Bags of the plane that has the wish.
+fn to_all(content: &Content) -> u32 {
+    let code = &content.airport.contracts[0].flights[0];
+    content.airport.flights.iter().find(|flight| flight.code == *code).unwrap().bags
+}
+
+#[test]
+fn ahead_of_them() {
+    let mut content = two_airlines(Wish::Before { contract: "other".into(), percent: 90 });
+    flight(&mut content, "GG").source = 1;
+    let (open, close) = (content.airport.flights[0].open, content.airport.flights[0].close);
+    let two_belts = |table: &mut Table| {
+        direct(Belt)(table);
+        table.belts(Belt, &[(1, 12), (16, 12), (16, 1)]);
+    };
+    let mut together = content.clone();
+    let other = flight(&mut together, "GG");
+    (other.open, other.close) = (open, close);
+    let (outcome, first) = judge(together, two_belts);
+    assert_eq!((outcome, first.unwrap().0), (Outcome::Broken, Slip::Overtaken));
+    let other = flight(&mut content, "GG");
+    (other.open, other.close) = (close + 1, close + 60);
+    assert_eq!(judge(content.clone(), two_belts), (Outcome::Kept, None));
+    let own = content.airport.contracts[0].id.clone();
+    content.airport.contracts[0].wish = Some(Wish::Before { contract: own, percent: 90 });
+    assert_eq!(mistakes(&content).len(), 1);
+}
+
+#[test]
 fn neck_and_neck() {
     let mut content = two_airlines(Wish::NeckAndNeck { percent: 95, seconds: 10 });
     content.airport.contracts.truncate(1);

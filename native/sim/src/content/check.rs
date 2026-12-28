@@ -9,6 +9,7 @@ use crate::grid::Cell;
 use crate::keepsake::Keepsake;
 use crate::part::PartKind;
 use crate::units::{HALF, LONGEST_BAG};
+use crate::upstairs;
 use crate::wish;
 
 impl Content {
@@ -189,6 +190,7 @@ impl Content {
             }
         }
         problems.extend(wish::check_windows(self));
+        problems.extend(upstairs::problems(self));
         for id in &self.airport.signed {
             if self.contract(id).is_none() {
                 problems.push(format!("signed contract {id} does not exist"));

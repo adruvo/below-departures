@@ -1,5 +1,7 @@
 //! What the boards ask for: flights, queues, what goes wrong and how much is coming.
 
+use std::collections::BTreeMap;
+
 use godot::prelude::*;
 use sim::flight::Phase;
 use sim::grid::Cell;
@@ -212,5 +214,18 @@ impl SimWorld {
     #[func]
     fn forecast(&self) -> VarDictionary {
         to_dictionary(&self.world().forecast())
+    }
+
+    /// Bags of the coming day at a hall, one number for every ten seconds.
+    #[func]
+    fn wave(&self, hall: i64) -> PackedInt32Array {
+        let wave = u8::try_from(hall).map(|hall| self.world().wave(hall)).unwrap_or_default();
+        wave.into_iter().map(|bags| bags as i32).collect()
+    }
+
+    /// What may stand in front of the desks tonight: every piece with its price.
+    #[func]
+    fn pieces(&self) -> VarDictionary {
+        to_dictionary(&self.world().pieces().collect::<BTreeMap<_, _>>())
     }
 }

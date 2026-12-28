@@ -9,6 +9,7 @@ use crate::content::Content;
 use crate::evening::diary::Diary;
 use crate::part::PartKind;
 use crate::report::{Report, Tally};
+use crate::upstairs::Stall;
 
 mod contracts;
 mod day;
@@ -62,6 +63,9 @@ pub struct Books {
     /// The colours of the house plus one, 0 for bare metal.
     #[serde(default)]
     pub livery: u8,
+    /// What stands in front of the desks, see [`crate::upstairs`].
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub upstairs: Vec<Stall>,
     /// What was brought along from the airport before.
     #[serde(default)]
     pub gifts: Vec<Gift>,
@@ -104,6 +108,7 @@ impl Books {
             saving: None,
             shift: None,
             livery: 0,
+            upstairs: Vec::new(),
             gifts: Vec::new(),
             packed: Vec::new(),
             endless: Endless::default(),

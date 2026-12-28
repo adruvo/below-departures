@@ -57,10 +57,16 @@ pub enum Slip {
     ShortRide,
     /// It stood for so many seconds.
     Stood,
+    /// It passed a window.
+    Seen,
+    /// It came when so many of its plane were in the hall already.
+    TooMany,
+    /// The other plane had its first bag when only so many percent were in.
+    Overtaken,
 }
 
 impl Slip {
-    pub const ALL: [Slip; 27] = [
+    pub const ALL: [Slip; 30] = [
         Slip::NoGlass,
         Slip::OffGlass,
         Slip::Ran,
@@ -88,6 +94,9 @@ impl Slip {
         Slip::NoCart,
         Slip::ShortRide,
         Slip::Stood,
+        Slip::Seen,
+        Slip::TooMany,
+        Slip::Overtaken,
     ];
 }
 

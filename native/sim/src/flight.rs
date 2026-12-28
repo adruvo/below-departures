@@ -91,6 +91,13 @@ impl Flight {
     }
 }
 
+impl Flight {
+    /// Bags between the desk and the door.
+    pub fn inside(&self) -> u32 {
+        (self.next as u32).saturating_sub(self.loaded + self.lost)
+    }
+}
+
 impl Flights {
     /// An airport opens with the timetable as it is printed.
     pub fn new(content: &Content) -> Self {
@@ -124,6 +131,7 @@ impl Flights {
         let def = &content.airport.flights[id as usize];
         let flight = &mut self.list[id as usize];
         flight.active = true;
+        flight.source = def.source;
         flight.open = seconds(def.open);
         flight.close = seconds(def.close);
         flight.announced =

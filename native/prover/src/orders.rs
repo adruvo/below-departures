@@ -14,6 +14,7 @@
 //! ring 4,2 7,5 clockwise          a sorter loop between two corners, or `back`
 //! exit 7,3 left                   an exit on a loop
 //! gate LC 4                       a click on the board
+//! up 1 tea_stall 2 signpost EB    all that stands in front of the desks of the first and the second hall
 //! ```
 
 use serde::de::DeserializeOwned;
@@ -23,6 +24,7 @@ use sim::order::Order;
 use sim::part::{Config, PartKind, PartSpec};
 use sim::planner;
 use sim::rule::{Condition, Rule, Status, TravelClass};
+use sim::upstairs::{Piece, Stall};
 use sim::world::World;
 use sim::{Command, CommandError};
 
@@ -133,6 +135,24 @@ fn read(world: &World, line: &str) -> Vec<Command> {
         ["gate", code, gate] => {
             let stand = number::<u8>(gate) - 1;
             vec![Command::MoveFlight { flight: flight(world, code), stand }]
+        }
+        ["up", ref words @ ..] => {
+            let is_hall = |word: &&str| word.parse::<u8>().is_ok();
+            let mut stalls: Vec<Stall> = Vec::new();
+            for word in words {
+                match stalls.last_mut() {
+                    _ if is_hall(word) => {
+                        let hall = number::<u8>(word) - 1;
+                        stalls.push(Stall { hall, piece: Piece::TeaStall, flight: None });
+                    }
+                    Some(stall) if word.contains('_') || *word == "signpost" => {
+                        stall.piece = named(word);
+                    }
+                    Some(stall) => stall.flight = Some((*word).to_owned()),
+                    None => panic!("no hall: {line}"),
+                }
+            }
+            vec![Command::Upstairs { stalls }]
         }
         _ => panic!("no such order: {line}"),
     }

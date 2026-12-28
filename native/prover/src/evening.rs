@@ -10,6 +10,7 @@ use sim::Command;
 use sim::books::works::{Gives, WorkDef};
 use sim::content::Content;
 use sim::replay::Logged;
+use sim::upstairs::{Offer, Piece};
 use sim::world::World;
 
 use crate::bot;
@@ -60,6 +61,13 @@ fn replayed(airport: &str, day: u32, keeps: impl Fn(&Command) -> bool) -> World 
     assert_eq!(world.books.day, day, "the career of {airport} was shorter");
     world.drain_events();
     world.drain_motions();
+    world
+}
+
+/// The same night with room for something in front of the desks.
+pub fn with_upstairs(mut world: World) -> World {
+    let offers = Piece::ALL.map(|piece| (piece, Offer { cost: 0, from: 1 }));
+    Arc::make_mut(&mut world.content).airport.upstairs = offers.into();
     world
 }
 

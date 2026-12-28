@@ -45,6 +45,12 @@ pub struct Watched {
     /// Flights its bags should not meet.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     strangers: Vec<u8>,
+    /// Flights that should not leave with anybody before its own bags are in.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    rivals: Vec<u8>,
+    /// The most of its bags that were in the hall at once.
+    #[serde(default, skip_serializing_if = "is_nobody")]
+    pub(super) crowd: u32,
     /// Bags that got away as it was wished.
     pub(super) kept: u32,
     pub first: Option<Breach>,
@@ -80,6 +86,10 @@ pub struct Wishes {
     all: Vec<Watched>,
 }
 
+fn is_nobody(crowd: &u32) -> bool {
+    *crowd == 0
+}
+
 impl Watched {
     fn new(content: &Content, contract: &str, wish: &Wish) -> Self {
         let flights = |id: &str| -> Vec<u8> {
@@ -90,11 +100,17 @@ impl Watched {
             Wish::Apart { contract } => flights(contract),
             _ => Vec::new(),
         };
+        let rivals = match wish {
+            Wish::Before { contract, .. } => flights(contract),
+            _ => Vec::new(),
+        };
         Self {
             contract: contract.to_owned(),
             wish: wish.clone(),
             flights: flights(contract),
             strangers,
+            rivals,
+            crowd: 0,
             kept: 0,
             first: None,
             loads: Vec::new(),
@@ -198,8 +214,34 @@ impl Wishes {
         }
     }
 
+    /// A bag stands at its desk, the last one that its flight has counted.
+    pub(crate) fn come(&mut self, bag: &Bag, desk: Cell, flights: &Flights) {
+        let Some(watched) = self.watched(bag.home()) else { return };
+        let Wish::Trickle { bags } = watched.wish else { return };
+        let inside = flights.get(bag.home()).inside();
+        watched.crowd = watched.crowd.max(inside);
+        if inside > bags {
+            watched.slip(Breach::new(Slip::TooMany, desk, flights.now).of(bag).count(inside));
+        }
+    }
+
+    /// The first bag of a rival is in its plane.
+    fn overtake(&mut self, bag: &Bag, at: Boarding, flights: &Flights) {
+        for watched in self.all.iter_mut().filter(|one| one.rivals.contains(&bag.home())) {
+            let Wish::Before { percent, .. } = watched.wish else { continue };
+            let mine = || watched.flights.iter().map(|flight| flights.get(*flight));
+            let all: usize = mine().map(|flight| flight.arrivals.len()).sum();
+            let loaded: u32 = mine().map(|flight| flight.loaded).sum();
+            let count = loaded * 100 / (all as u32).max(1);
+            if count < percent {
+                watched.slip(Breach::new(Slip::Overtaken, at.gate, at.now).of(bag).count(count));
+            }
+        }
+    }
+
     /// A bag is in its plane. The flight has counted it already.
     pub(crate) fn board(&mut self, bag: &Bag, at: Boarding, flights: &Flights) {
+        self.overtake(bag, at, flights);
         let Some(trace) = &bag.trace else { return };
         let Some(watched) = self.watched(bag.home()) else { return };
         let Who { serial, kind, flight } = bag.into();
@@ -294,6 +336,7 @@ impl Refs for Load {
 impl Refs for Watched {
     fn refs(&mut self, see: &mut impl FnMut(Ref) -> bool) -> bool {
         self.strangers.retain_mut(|flight| see(Ref::Flight(flight)));
+        self.rivals.retain_mut(|flight| see(Ref::Flight(flight)));
         self.first.refs(see);
         if self.house.loudest.is_some_and(|(_, cell, _)| !see(Ref::Cell(cell))) {
             self.house.loudest = None;

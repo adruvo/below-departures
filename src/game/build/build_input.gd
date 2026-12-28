@@ -169,7 +169,10 @@ func _sign_under(sign: FloatingSign, at: Vector2) -> FloatingSign:
 
 func _look(at: Vector2) -> void:
 	var sign: FloatingSign = _sign_at(at)
-	if sign == null:
+	var hall: int = _view.halls.hall_at(at) if sign == null else -1
+	if hall >= 0:
+		_tool.look_at_hall(_view.airport.source_cell(hall))
+	elif sign == null:
 		_tool.press()
 	else:
 		_tool.look_at_part(sign.stands_for)

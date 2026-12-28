@@ -47,11 +47,10 @@
     {"id": "g6", "cell": [60, 0], "dir": "north"},
     {"id": "g7", "cell": [24, 0], "dir": "north"}
   ],
-  "parts": ["belt", "fast_belt", "crossing", "reader", "diverter", "splitter", "scanner", "second_look", "sorter_track", "sorter_exit", "lost_found"],
-  "arrives": {"full_ahead": 1, "keep_order": 1},
-  "unlocks": [
-    {"id": "express_belt", "parts": ["express_belt"]}
-  ],
+  "parts": ["belt", "fast_belt", "crossing", "reader", "diverter", "splitter", "express_belt", "scanner", "second_look", "sorter_track", "sorter_exit", "lost_found"],
+  "arrives": {"full_ahead": 1, "keep_order": 1, "hold_bar": 1},
+  "upstairs": {"tea_stall": {"cost": 600, "from": 2}, "rope_queue": {"cost": 900, "from": 3}, "signpost": {"cost": 1200, "from": 5}},
+  "unlocks": [],
   "flights": [
     {"code": "MO", "number": "MO 12", "to": "Mossbridge", "color": "c1b508", "symbol": 1, "airline": "moor_air", "source": "hall_1", "stand": "g1", "checkin": [6, 86], "open": 56, "close": 120, "bags": 90, "mix": {"trolley": 5, "cabin": 3, "duffel": 1}, "announce": 14},
     {"code": "PT", "number": "PT 49", "to": "Peatholm", "color": "8b5cf6", "symbol": 8, "airline": "moor_air", "source": "hall_2", "stand": "g2", "checkin": [17, 107], "open": 77, "close": 141, "bags": 90, "mix": {"trolley": 4, "duffel": 4}, "announce": 14},
@@ -93,9 +92,17 @@
     {"id": "last_lamp", "airline": "moor_air", "flights": ["LA"], "day": 7, "target": 90, "reward": 240, "stamps": 1},
     {"id": "royal_visit", "airline": "capital_union", "flights": ["RV"], "day": 1, "target": 95, "reward": 900, "stamps": 1, "needs": "new_gate"}
   ],
+  "evenings": true,
   "signed": ["first_fog"],
   "troubles": {"from_day": 4, "every": 2, "kinds": ["fog", "team", "motor", "strike"]},
   "shift": {"seats": 3, "people": [{"id": "gustav_rehn"}, {"id": "bo_larkin"}, {"id": "ines_vidal"}, {"id": "harold", "since": {"seen": ["harold_works"]}}, {"id": "mrs_pell"}]},
-  "goal": 15,
+  "incidents": {
+    "lost_walkers": {"when": {"day": 1}, "asks": {"rings": {"at": 80, "seconds": 15}, "about": "gate", "choices": [{"id": "yes", "effects": [{"do": "crowd", "bags": 15}, {"do": "money", "amount": 60}]}, {"id": "no"}]}},
+    "big_kettle": {"when": {"day": 2}, "asks": {"rings": {"at": 100, "seconds": 15}, "about": "belt", "choices": [{"id": "yes", "effects": [{"do": "stop_belt", "seconds": 20}, {"do": "money", "amount": 150}]}, {"id": "no"}]}},
+    "sheep_in_hall": {"when": {"day": 3}, "asks": {"rings": {"at": 110, "seconds": 15}, "about": "belt", "choices": [{"id": "walk", "effects": [{"do": "sit", "seconds": 25}, {"do": "stamps", "count": 1}]}, {"id": "catch", "effects": [{"do": "money", "amount": -60}]}]}},
+    "ladder_on_apron": {"when": {"day": 5}, "asks": {"rings": {"at": 120, "seconds": 15}, "about": "gate", "choices": [{"id": "wait", "effects": [{"do": "later", "seconds": 20}, {"do": "stamps", "count": 1}]}, {"id": "hurry", "effects": [{"do": "money", "amount": -40}]}]}},
+    "ministry_visit": {"when": {"day": 6}, "asks": {"rings": {"at": 140, "seconds": 15}, "about": "hall", "choices": [{"id": "yes", "effects": [{"do": "close_desks", "seconds": 40}, {"do": "money", "amount": 200}]}, {"id": "no"}]}}
+  },
+  "goal": 12,
   "medals": {"on_time": [920, 960, 990], "compact": [330, 420, 520], "energy": [680, 560, 430]}
 }

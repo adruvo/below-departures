@@ -22,5 +22,11 @@
   "invisible_menu": {"airport": "old_harbour", "card": "a_mr_smith", "deed": {"do": "please", "contract": "embassy_row"}},
   "diving_helmet": {"airport": "old_harbour", "card": "high_water", "deed": {"do": "meet", "contract": "kettle_wharf"}, "owner": "old_harbour"},
   "this_side_up": {"airport": "old_harbour", "card": "one_heavy_thing", "deed": {"do": "lose_none", "contract": "fish_market"}},
-  "ship_bottle": {"airport": "old_harbour", "card": "the_last_aria", "deed": {"do": "goal"}}
+  "ship_bottle": {"airport": "old_harbour", "card": "the_last_aria", "deed": {"do": "goal"}},
+  "page_five": {"airport": "fogmoor", "card": "nobody_knows_the_gate", "deed": {"do": "lay", "area": [27, 15, 2, 3]}},
+  "form_one": {"airport": "fogmoor", "card": "a_cup_of_tea_first", "deed": {"do": "meet", "contract": "ministry_mail"}},
+  "shy_lantern": {"airport": "fogmoor", "card": "one_lap_of_honour", "deed": {"do": "please", "contract": "sheep_fair"}},
+  "key_to_the_moor": {"airport": "fogmoor", "card": "a_light_on_the_hill", "deed": {"do": "lose_none", "contract": "lantern_cross"}, "owner": "fogmoor"},
+  "long_pullover": {"airport": "fogmoor", "card": "the_clocks_go_back", "deed": {"do": "meet", "contract": "cotton_mill"}},
+  "jar_of_fog": {"airport": "fogmoor", "card": "thickest_fog", "deed": {"do": "goal"}}
 }

@@ -86,7 +86,6 @@ func _introduce(index: int) -> FlightNow:
 	flight.index = index
 	flight.id = StringName(str(definition["code"]))
 	flight.to = str(definition["to"])
-	flight.halls = Halls.of_flight(_airport, index, true)
 	flight.symbol = _airport.flight_symbol(index)
 	_paint(flight)
 	return flight
@@ -98,7 +97,9 @@ func _paint(flight: FlightNow) -> void:
 
 
 func _write(flight: FlightNow, row: PackedInt32Array) -> void:
-	flight.hall = row[HALL]
+	if flight.hall != row[HALL] or flight.halls.is_empty():
+		flight.hall = row[HALL]
+		flight.halls = Halls.of_flight(_airport, flight.index, true, flight.hall)
 	flight.phase = row[PHASE] as FlightNow.Phase
 	flight.gate = row[GATE]
 	flight.first_gate = row[FIRST]

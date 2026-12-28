@@ -28,6 +28,7 @@ use crate::part::{PartKind, PartSpec};
 use crate::scenario::{Play, Scenario};
 use crate::share::checksum;
 use crate::units::seconds;
+use crate::upstairs::Offers;
 use crate::wish::Wish;
 
 pub use names::Names;
@@ -262,6 +263,9 @@ pub struct Airport {
     /// Parts and settings that come by themselves, with the day from which on they are there.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub arrives: BTreeMap<Novelty, u32>,
+    /// What may stand in front of the desks, see [`crate::upstairs`].
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub upstairs: Offers,
     /// What stamps buy, one group for each.
     pub unlocks: Vec<Unlock>,
     pub flights: Vec<FlightDef>,

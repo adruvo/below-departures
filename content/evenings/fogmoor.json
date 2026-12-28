@@ -1,0 +1,368 @@
+{
+  "airport": "fogmoor",
+  "load": 1800,
+  "rooms": [
+    220,
+    460,
+    700,
+    980,
+    1250,
+    1450,
+    1650
+  ],
+  "farewells": [
+    "first_fog",
+    "heather_line",
+    "ministry_mail",
+    "old_capital",
+    "sheep_fair",
+    "lantern_cross",
+    "standing_stones",
+    "cotton_mill",
+    "red_boxes"
+  ],
+  "goal": 12,
+  "works": 4,
+  "again": {
+    "first_fog": {
+      "wish": {
+        "kind": "window"
+      },
+      "or": {
+        "kind": "walk"
+      }
+    },
+    "heather_line": {
+      "wish": {
+        "kind": "trickle",
+        "bags": 60
+      },
+      "or": {
+        "kind": "unseen"
+      }
+    },
+    "ministry_mail": {
+      "wish": {
+        "kind": "kid_gloves",
+        "pushes": 1
+      },
+      "or": {
+        "kind": "spread",
+        "percent": 60
+      }
+    },
+    "sheep_fair": {
+      "wish": {
+        "kind": "together",
+        "percent": 80,
+        "seconds": 40
+      },
+      "or": {
+        "kind": "window"
+      }
+    },
+    "old_capital": {
+      "wish": {
+        "kind": "spread",
+        "percent": 60
+      },
+      "or": {
+        "kind": "unseen"
+      }
+    },
+    "standing_stones": {
+      "wish": {
+        "kind": "kid_gloves",
+        "pushes": 1
+      },
+      "or": {
+        "kind": "walk"
+      }
+    },
+    "lantern_cross": {
+      "wish": {
+        "kind": "window"
+      },
+      "or": {
+        "kind": "lap"
+      }
+    },
+    "red_boxes": {
+      "wish": {
+        "kind": "trickle",
+        "bags": 75
+      },
+      "or": {
+        "kind": "kid_gloves",
+        "pushes": 1
+      }
+    },
+    "cotton_mill": {
+      "wish": {
+        "kind": "spread",
+        "percent": 60
+      },
+      "or": {
+        "kind": "kid_gloves",
+        "pushes": 1
+      }
+    },
+    "will_o_wisp": {
+      "wish": {
+        "kind": "lap"
+      },
+      "or": {
+        "kind": "window"
+      }
+    },
+    "radar_crew": {
+      "wish": {
+        "kind": "unseen"
+      },
+      "or": {
+        "kind": "spread",
+        "percent": 60
+      }
+    },
+    "ministry_east": {
+      "wish": {
+        "kind": "spread",
+        "percent": 60
+      },
+      "or": {
+        "kind": "kid_gloves",
+        "pushes": 1
+      }
+    },
+    "ministry_west": {
+      "wish": {
+        "kind": "unseen"
+      },
+      "or": {
+        "kind": "kid_gloves",
+        "pushes": 1
+      }
+    },
+    "night_heath": {
+      "wish": {
+        "kind": "kid_gloves",
+        "pushes": 1
+      },
+      "or": {
+        "kind": "spread",
+        "percent": 60
+      }
+    },
+    "last_lamp": {
+      "wish": {
+        "kind": "window"
+      },
+      "or": {
+        "kind": "spread",
+        "percent": 60
+      }
+    }
+  },
+  "evenings": [
+    {
+      "id": "nobody_knows_the_gate",
+      "headline": "open",
+      "hands": [
+        "round"
+      ],
+      "pinned": true,
+      "minutes": 19,
+      "letter": {
+        "contracts": [
+          "first_fog"
+        ]
+      }
+    },
+    {
+      "id": "a_cup_of_tea_first",
+      "headline": "part",
+      "hands": [
+        "shape"
+      ],
+      "pinned": true,
+      "minutes": 18,
+      "letter": {
+        "contracts": [
+          "heather_line",
+          "ministry_mail"
+        ],
+        "hours": {
+          "HE": {
+            "checkin": [
+              59,
+              125
+            ],
+            "bags": 170
+          },
+          "BG": {
+            "bags": 110
+          }
+        }
+      }
+    },
+    {
+      "id": "one_lap_of_honour",
+      "headline": "client",
+      "hands": [
+        "round"
+      ],
+      "pinned": true,
+      "minutes": 18,
+      "letter": {
+        "contracts": [
+          "sheep_fair",
+          "old_capital"
+        ],
+        "wishes": {
+          "sheep_fair": {
+            "kind": "lap"
+          }
+        }
+      }
+    },
+    {
+      "id": "a_light_on_the_hill",
+      "headline": "story",
+      "hands": [
+        "reroute"
+      ],
+      "pinned": true,
+      "minutes": 18,
+      "letter": {
+        "contracts": [
+          "standing_stones",
+          "lantern_cross"
+        ]
+      }
+    },
+    {
+      "id": "the_clocks_go_back",
+      "headline": "news",
+      "hands": [
+        "split"
+      ],
+      "pinned": true,
+      "minutes": 19,
+      "letter": {
+        "contracts": [
+          "red_boxes",
+          "cotton_mill"
+        ],
+        "hours": {
+          "PB": {
+            "checkin": [
+              185,
+              275
+            ],
+            "bags": 170
+          },
+          "CO": {
+            "hall": 2,
+            "bags": 170
+          }
+        }
+      }
+    },
+    {
+      "id": "ghosts_or_insurers",
+      "headline": "crossroads",
+      "hands": [
+        "detour",
+        "shape"
+      ],
+      "pinned": true,
+      "minutes": 19,
+      "letter": {
+        "contracts": [
+          "will_o_wisp",
+          "radar_crew"
+        ],
+        "people": [
+          {
+            "id": "ghost_walk",
+            "wish": {
+              "kind": "unseen"
+            }
+          },
+          {
+            "id": "moor_mutual",
+            "wish": {
+              "kind": "trickle",
+              "bags": 60
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "after_you",
+      "headline": "client",
+      "hands": [
+        "hold"
+      ],
+      "minutes": 18,
+      "letter": {
+        "contracts": [
+          "ministry_east",
+          "ministry_west"
+        ],
+        "wishes": {
+          "ministry_east": {
+            "kind": "before",
+            "contract": "ministry_west",
+            "percent": 90
+          }
+        }
+      }
+    },
+    {
+      "id": "thickest_fog",
+      "headline": "finale",
+      "hands": [
+        "hold"
+      ],
+      "pinned": true,
+      "minutes": 22,
+      "letter": {
+        "contracts": [
+          "night_heath",
+          "last_lamp"
+        ]
+      },
+      "day": {
+        "announce": 10
+      }
+    }
+  ],
+  "reserve": [
+    {
+      "id": "sheep_on_the_runway",
+      "headline": "news",
+      "hands": [
+        "hold"
+      ],
+      "minutes": 16,
+      "incidents": [
+        "fog"
+      ]
+    },
+    {
+      "id": "one_clear_evening",
+      "headline": "breather",
+      "hands": [
+        "slow"
+      ],
+      "minutes": 15,
+      "day": {
+        "rests": [
+          "fast_belt"
+        ]
+      }
+    }
+  ]
+}

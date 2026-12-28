@@ -60,6 +60,9 @@ pub(super) fn state(wish: &Wish, bag: &Bag, trace: &Trace, open: u32, now: u32) 
                 Breach { spot: rest.why, ..breach.count(rest.ticks() / TICKS_PER_SECOND) }
             }))
         }
+        Wish::Unseen {} => {
+            broken(trace.window.map(|mark| Breach::new(Slip::Seen, mark.cell, mark.at)))
+        }
         Wish::Apart { .. } => {
             broken(trace.met.map(|mark| Breach::new(Slip::Shared, mark.cell, mark.at)))
         }

@@ -11,6 +11,7 @@ const SIZE: Vector2 = Vector2(2.3, 0.72)
 const LINE: float = 0.5
 const NAME: float = 0.5
 const LOAD: float = 0.4
+const STALLS: float = 0.34
 ## Share of a plate that letters may take.
 const INSIDE: float = 0.9
 ## The plate turns with the camera and must not cut into the wall behind it.
@@ -24,6 +25,8 @@ class Plate:
 	var cell: Vector2i
 	var below: MeshInstance3D
 	var words: Label3D
+	## What stands upstairs in front of the desks, where something can.
+	var stalls: Label3D
 	var title: Label3D
 
 
@@ -31,6 +34,7 @@ class Plate:
 var is_wanted: bool = true
 
 var _airport: Airport
+var _book: HallBook
 ## So far in front of its opening each of them hangs.
 var _away: float = FROM_WALL
 var _height: float = HEIGHT
@@ -44,6 +48,7 @@ var _language: String = ""
 
 func set_up(stage: ViewStage) -> void:
 	_airport = stage.airport
+	_book = HallBook.new(_airport, null)
 	# On a table no wall is behind them.
 	if stage.look.is_table():
 		_away = 0.0
@@ -84,6 +89,9 @@ func refresh() -> void:
 		plate.visible = Floors.of(plate.cell) == _floor
 		var load: Dictionary = loads[hall] if is_night else {}
 		_show_load(plate, hall, load)
+		plate.stalls.text = _book.words(hall) if is_night else ""
+		(plate.stalls.get_parent() as Node3D).visible = not plate.stalls.text.is_empty()
+		Prop.fit(plate.stalls, STALLS, SIZE.x * INSIDE)
 
 
 ## Half a name says nothing.
@@ -97,16 +105,32 @@ func _hide_when_cut(plate: Plate) -> void:
 	plate.visible = is_there and Floors.of(plate.cell) == _floor
 
 
+## The hall whose plate is at a place of the picture, or -1.
+func hall_at(at: Vector2) -> int:
+	for hall: int in _plates.size():
+		var plate: Plate = _plates[hall]
+		if plate.is_visible_in_tree() and _box_of(plate).has_point(at):
+			return hall
+	return -1
+
+
 ## Where the plates are in the picture: no other sign lies on them.
 func boxes() -> Array[Rect2]:
 	var there: Array[Rect2] = []
 	for plate: Plate in _plates:
 		if plate.is_visible_in_tree() and not _camera.is_position_behind(plate.global_position):
-			var side: Vector3 = plate.global_basis * Vector3(SIZE.x, SIZE.y, 0.0) * 0.5
-			var from: Vector2 = _camera.unproject_position(plate.global_position - side)
-			var to: Vector2 = _camera.unproject_position(plate.global_position + side)
-			there.append(Rect2(from, Vector2.ZERO).expand(to))
+			there.append(_box_of(plate))
 	return there
+
+
+func _box_of(plate: Plate) -> Rect2:
+	var top: Vector3 = plate.global_basis * Vector3(SIZE.x, SIZE.y, 0.0) * 0.5
+	var low: float = SIZE.y * 0.5 + (2.0 * LINE if not plate.stalls.text.is_empty() else 0.0)
+	var bottom: Vector3 = plate.global_basis * Vector3(-SIZE.x * 0.5, -low, 0.0)
+	var from: Vector2 = _camera.unproject_position(plate.global_position + bottom)
+	return Rect2(from, Vector2.ZERO).expand(
+		_camera.unproject_position(plate.global_position + top)
+	)
 
 
 func words_of(hall: int) -> String:
@@ -145,6 +169,12 @@ func _new_plate(hall: int) -> Plate:
 	var down: float = -(SIZE.y + LINE) * 0.5
 	plate.below.position.y = down
 	plate.words = Prop.text(plate, "", Vector3(0.0, down, 0.03), LOAD)
+	var sheet: MeshInstance3D = _solid(
+		SignParts.plate(plate, 0.0, Vector2(SIZE.x, LINE), Tokens.KRAFT)
+	)
+	sheet.position.y = down - LINE
+	plate.stalls = Prop.text(sheet, "", Vector3(0.0, 0.0, 0.03), STALLS)
+	plate.stalls.modulate = Tokens.INK
 	return plate
 
 

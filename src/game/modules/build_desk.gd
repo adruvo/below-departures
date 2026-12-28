@@ -15,6 +15,7 @@ func join(new_game: Game) -> void:
 	tool.removed.connect(func(_count: int, _money: int) -> void: Audio.play(&"erase"))
 	tool.refused.connect(func(_problem: String) -> void: Audio.play(&"ui_error"))
 	tool.flip_refused.connect(_on_flip_refused)
+	tool.hall_pressed.connect(func(hall: int) -> void: game.pages.open_hall(hall))
 	tool.land_pressed.connect(LandSale.ask.bind(game.airport, game.desk, game.view.refresh_land))
 
 

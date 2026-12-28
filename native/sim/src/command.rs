@@ -6,6 +6,7 @@ use crate::books::{Gift, Memory};
 use crate::grid::Cell;
 use crate::incident::Target;
 use crate::part::{Config, PartSpec};
+use crate::upstairs::Stall;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "do", rename_all = "snake_case")]
@@ -68,6 +69,10 @@ pub enum Command {
     Paint {
         livery: u8,
     },
+    /// What stands in front of the desks from now on, all of it, see [`crate::upstairs`].
+    Upstairs {
+        stalls: Vec<Stall>,
+    },
     /// After the goal: pays for something that comes along to the next airport.
     Pack {
         gift: Gift,
@@ -115,6 +120,7 @@ pub enum OrderKind {
     SaveFor,
     Shift,
     Paint,
+    Upstairs,
     Pack,
     Take,
     AskForHelp,
@@ -143,6 +149,7 @@ impl Command {
             Command::SaveFor { .. } => OrderKind::SaveFor,
             Command::Shift { .. } => OrderKind::Shift,
             Command::Paint { .. } => OrderKind::Paint,
+            Command::Upstairs { .. } => OrderKind::Upstairs,
             Command::Pack { .. } => OrderKind::Pack,
             Command::Take { .. } => OrderKind::Take,
             Command::AskForHelp => OrderKind::AskForHelp,

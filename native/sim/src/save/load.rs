@@ -135,6 +135,7 @@ impl World {
         for guest in self.content.airport.guests.clone() {
             self.schedule_flight(&guest);
         }
+        self.stand_in_line();
         self.flights.now = now;
         let content = Arc::clone(&self.content);
         for (flight, def) in self.flights.list.iter_mut().zip(&content.airport.flights) {

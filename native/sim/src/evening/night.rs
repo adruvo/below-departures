@@ -271,6 +271,7 @@ impl World {
         self.schedule(contract);
         self.go_on_with_stories();
         self.deal_gates();
+        self.stand_in_line();
         self.events.push(Event::ContractSigned { contract: contract.to_owned() });
     }
 

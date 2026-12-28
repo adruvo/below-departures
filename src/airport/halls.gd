@@ -23,11 +23,15 @@ static func is_wing(airport: Airport, source: int) -> bool:
 	)
 
 
-## Everywhere the bags of a flight come down: "Hall 3 + Hatch 2", or "3+H2" in short.
-static func of_flight(airport: Airport, flight: int, is_short: bool = false) -> String:
+## Everywhere the bags of a flight come down: "Hall 3 + Hatch 2", or "3+H2" in short. `hall` is the
+## one a signpost sends it to, if there is one.
+static func of_flight(
+	airport: Airport, flight: int, is_short: bool = false, hall: int = -1
+) -> String:
 	var definition: Dictionary = airport.flight_defs[flight]
+	var source: int = hall if hall >= 0 else Fields.whole(definition, "source")
 	var name_of: Callable = short if is_short else title
-	var names: PackedStringArray = [name_of.call(airport, Fields.whole(definition, "source"))]
+	var names: PackedStringArray = [name_of.call(airport, source)]
 	for transfer: Dictionary in _transfers(definition):
 		var hatch: String = name_of.call(airport, Fields.whole(transfer, "source"))
 		if not names.has(hatch):

@@ -47,6 +47,7 @@ var shelf: ShelfBook
 var plans: PlanBook
 var calls: CallBook
 var shift: ShiftBook
+var halls: HallBook
 
 var _airport: Airport
 var _left: Dictionary[StringName, float] = {}
@@ -81,6 +82,7 @@ func _init(airport: Airport) -> void:
 	plans = PlanBook.new(airport)
 	calls = CallBook.new(airport)
 	shift = ShiftBook.new(airport)
+	halls = HallBook.new(airport, board)
 	till.goal = Fields.whole(airport.map, "goal")
 	airport.books_changed.connect(_on_books_changed)
 	airport.happened.connect(_on_event)

@@ -54,6 +54,7 @@ pub mod share;
 pub mod tip;
 pub mod trace;
 pub mod units;
+pub mod upstairs;
 pub mod wish;
 pub mod world;
 

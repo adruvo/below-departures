@@ -230,6 +230,11 @@ impl World {
                 flight_state.berth = Berth::Chosen;
                 Command::MoveFlight { flight: *flight, stand: before }
             }
+            Command::Upstairs { stalls } => {
+                let before = self.books.upstairs.clone();
+                self.set_upstairs(stalls);
+                Command::Upstairs { stalls: before }
+            }
             _ => return,
         };
         self.history.record(direction, inverse);

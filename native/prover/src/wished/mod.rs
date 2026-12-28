@@ -182,9 +182,14 @@ impl Evening {
             Wish::NeverStill { .. } | Wish::Lap {} => {
                 world.books.parts.retain(|part| ![Store, Tower].contains(part));
             }
-            Wish::OffLimits { strip } => {
+            Wish::OffLimits { .. } | Wish::Unseen {} => {
                 let mut content = (*world.content).clone();
-                content.airport.solid.push(*strip);
+                let glass = content.airport.glass.iter().map(|cell| Area::of(*cell));
+                let closed: Vec<Area> = match &self.wish {
+                    Wish::OffLimits { strip } => vec![*strip],
+                    _ => glass.collect(),
+                };
+                content.airport.solid.extend(closed);
                 let mut there = World::new(Arc::new(content), world.seed);
                 there.books = world.books.clone();
                 bot::prepare_ground(&mut there);

@@ -268,7 +268,7 @@ pub(super) fn recipes(world: &World, wish: &Wish, flights: &[u8]) -> Vec<Recipe>
                 through(round(guest.bags(), When::Open))
             }),
         ],
-        Wish::Apart { .. } => vec![
+        Wish::Unseen {} | Wish::Trickle { .. } | Wish::Before { .. } | Wish::Apart { .. } => vec![
             all("a line of its own", best, &|_| Vec::new()),
             all("a loop of its own", best, &|guest| through(riders(guest.bags(), When::Open))),
             all("a line of its own with towers", best, &|guest| through(towers(guest.bags()))),

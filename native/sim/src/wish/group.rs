@@ -182,6 +182,7 @@ impl Watched {
             Wish::Silence { percent, .. } => (self.house.percent(), *percent),
             Wish::Thrifty { most } => (self.energy_each(), *most),
             Wish::Spread { percent } => (self.busiest(flights), *percent),
+            Wish::Trickle { bags } => (self.crowd, *bags),
             Wish::OffLimits { strip } => {
                 let of = strip.cells().count() as u32;
                 (of - self.house.built.min(of), of)

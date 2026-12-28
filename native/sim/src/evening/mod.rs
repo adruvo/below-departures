@@ -163,6 +163,9 @@ pub struct DayRules {
     pub rests: Vec<PartKind>,
     #[serde(default)]
     pub sooner: Option<Sooner>,
+    /// Seconds before its door opens that a flight gets its gate, for all that wait for one anyway.
+    #[serde(default)]
+    pub announce: Option<u32>,
 }
 
 /// What is otherwise from an evening on, until the last bag.
@@ -334,6 +337,10 @@ impl DayRules {
         let airport = &mut content.airport;
         airport.tape.extend(&self.tape);
         airport.rests.extend(&self.rests);
+        if let Some(seconds) = self.announce {
+            let late = airport.flights.iter_mut().filter_map(|flight| flight.announce.as_mut());
+            late.for_each(|before| *before = seconds);
+        }
         let Some(sooner) = self.sooner else { return };
         for flight in airport.flights.iter_mut().filter(|flight| flight.open > sooner.after) {
             flight.open -= sooner.seconds;

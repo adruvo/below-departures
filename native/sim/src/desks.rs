@@ -44,11 +44,10 @@ impl World {
     pub(crate) fn check_in(&mut self) {
         let now = self.flights.now;
         for id in 0..self.flights.list.len() {
-            let flight = &mut self.flights.list[id];
-            while flight.active
-                && let Some(arrival) = flight.arrivals.get(flight.next)
-                && arrival.tick <= now
-            {
+            loop {
+                let flight = &mut self.flights.list[id];
+                let next = flight.arrivals.get(flight.next).filter(|_| flight.active);
+                let Some(arrival) = next.filter(|arrival| arrival.tick <= now) else { break };
                 let length = self.content.bag(arrival.kind).length;
                 let source = arrival.source;
                 let is_transfer = self.content.airport.sources[usize::from(source)].hatch;
@@ -63,7 +62,11 @@ impl World {
                     ..Bag::new(arrival.kind, id as u8, source, length)
                 };
                 flight.next += 1;
-                self.queues[usize::from(source)].push_back(self.bags.check_in(bag));
+                let bag = self.bags.check_in(bag);
+                self.queues[usize::from(source)].push_back(bag);
+                // One at a time: whoever counts the bags of a flight counts this one last.
+                let desk = self.content.airport.sources[usize::from(source)].cell;
+                self.wishes.come(self.bags.get(bag), desk, &self.flights);
             }
         }
         let mut came_down = Vec::new();

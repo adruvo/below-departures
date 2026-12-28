@@ -83,6 +83,19 @@
           "bag": "trolley"
         }
       ]
+    },
+    "fog": {
+      "airport": "fogmoor",
+      "when": {
+        "card": "nobody_knows_the_gate"
+      },
+      "effects": [
+        {
+          "do": "bring",
+          "flight": "PT",
+          "bag": "trolley"
+        }
+      ]
     }
   },
   "violin": {
@@ -532,6 +545,168 @@
           },
           {
             "id": "leave"
+          }
+        ]
+      }
+    }
+  },
+  "stones": {
+    "first": {
+      "airport": "fogmoor",
+      "when": {
+        "card": "a_light_on_the_hill"
+      },
+      "asks": {
+        "choices": [
+          {
+            "id": "back",
+            "effects": [
+              {
+                "do": "money",
+                "amount": -60
+              },
+              {
+                "do": "stamps",
+                "count": 1
+              },
+              {
+                "do": "flag",
+                "flag": "stone_went_home"
+              }
+            ]
+          },
+          {
+            "id": "museum",
+            "effects": [
+              {
+                "do": "money",
+                "amount": 250
+              },
+              {
+                "do": "flag",
+                "flag": "stone_sold"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "hum": {
+      "airport": "fogmoor",
+      "when": {
+        "card": "thickest_fog",
+        "flags": [
+          "stone_went_home"
+        ]
+      },
+      "asks": {
+        "choices": [
+          {
+            "id": "listen",
+            "effects": [
+              {
+                "do": "stamps",
+                "count": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "four_more": {
+      "airport": "fogmoor",
+      "when": {
+        "card": "thickest_fog",
+        "flags": [
+          "stone_sold"
+        ]
+      },
+      "asks": {
+        "choices": [
+          {
+            "id": "buy_back",
+            "effects": [
+              {
+                "do": "money",
+                "amount": -300
+              },
+              {
+                "do": "stamps",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "id": "sell",
+            "effects": [
+              {
+                "do": "money",
+                "amount": 120
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "quiet_fogmoor": {
+    "phone": {
+      "airport": "fogmoor",
+      "when": {
+        "quiet": true
+      },
+      "asks": {
+        "choices": [
+          {
+            "id": "answer",
+            "effects": [
+              {
+                "do": "money",
+                "amount": -40
+              },
+              {
+                "do": "stamps",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "id": "ring"
+          }
+        ]
+      }
+    },
+    "lamp": {
+      "airport": "fogmoor",
+      "when": {
+        "quiet": true,
+        "seen": [
+          "quiet_fogmoor_phone"
+        ]
+      },
+      "asks": {
+        "choices": [
+          {
+            "id": "lend",
+            "effects": [
+              {
+                "do": "money",
+                "amount": 200
+              }
+            ]
+          },
+          {
+            "id": "light",
+            "effects": [
+              {
+                "do": "money",
+                "amount": -60
+              },
+              {
+                "do": "stamps",
+                "count": 1
+              }
+            ]
           }
         ]
       }

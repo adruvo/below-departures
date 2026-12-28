@@ -29,5 +29,6 @@ mod signals;
 mod stories;
 mod table;
 mod trouble;
+mod upstairs;
 mod wishes;
 mod works;

@@ -28,6 +28,20 @@ func _answer_call(works: WorksPage) -> void:
 		game.night.open_contracts()
 
 
+## What stands in front of the desks of a hall. Null where nothing can.
+func open_hall(hall: int) -> HallPage:
+	if not game.port.read.halls.is_open(hall):
+		return null
+	var page: HallPage = HallPage.create(game.port, hall)
+	page.done.connect(
+		func() -> void:
+			game.view.halls.refresh()
+			game.keeper.store()
+	)
+	game.desk.open(page)
+	return page
+
+
 ## What lies in the lost and found.
 func open_shelf() -> void:
 	if not game.port.read.shelf.is_there():

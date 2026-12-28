@@ -120,6 +120,11 @@ func paint(livery: int) -> StringName:
 	return _give({"do": "paint", "livery": livery})
 
 
+## All that stands in front of the desks from now on, see [HallBook].
+func set_upstairs(stalls: Array) -> StringName:
+	return _give({"do": "upstairs", "stalls": stalls})
+
+
 ## Whoever stays gets a little more to do every day.
 func stay_open() -> StringName:
 	return _give({"do": "stay_open"})

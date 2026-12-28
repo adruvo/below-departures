@@ -71,6 +71,12 @@ pub enum Wish {
     Ride { fields: u32 },
     /// No bag stands longer than so many seconds at a time.
     NeverStill { seconds: u32 },
+    /// No bag passes a window in the floor.
+    Unseen {},
+    /// Never more than so many bags of a plane between the desk and the door.
+    Trickle { bags: u32 },
+    /// So many percent of its bags are in before the first one of that contract gets into its plane.
+    Before { contract: String, percent: u32 },
 }
 
 /// Wishes of saves from before there was a share meant all of them.
@@ -118,7 +124,17 @@ impl Wish {
         let brings = |kind: BagKind| flights().any(|flight| flight.mix.contains_key(&kind));
         let is_share = |percent: u32| (1..=100).contains(&percent);
         match self {
-            Wish::Window {} => must(!airport.glass.is_empty(), "there is no window"),
+            Wish::Window {} | Wish::Unseen {} => {
+                must(!airport.glass.is_empty(), "there is no window");
+            }
+            Wish::Trickle { bags } => {
+                must(flights().all(|flight| (1..flight.bags).contains(bags)), "all may come");
+            }
+            Wish::Before { contract: other, percent } => {
+                let is_other = *other != contract.id && content.contract(other).is_some();
+                must(is_other, "nobody to be ahead of");
+                must(is_share(*percent), "not a percent");
+            }
             Wish::NeckAndNeck { percent, .. } => {
                 must(contract.flights.len() == 2, "it takes two flights");
                 must(is_share(*percent), "not a percent");
