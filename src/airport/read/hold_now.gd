@@ -1,23 +1,32 @@
 class_name HoldNow
 extends RefCounted
-## What a hold bar waits for, as a typed thing: one of four, and how much of it.
+## What a hold bar waits for, as a typed thing: one of five, and how much of it.
 
 const BAGS: StringName = &"bags"
 const HOUR: StringName = &"hour"
 const GATE: StringName = &"gate"
 const FIELD: StringName = &"field"
+const FUSE: StringName = &"fuse"
 ## What can be picked, in the order of the choices, with the text of each.
 const TITLES: Dictionary[StringName, String] = {
-	BAGS: "HOLD_BY_BAGS", HOUR: "HOLD_BY_HOUR", GATE: "HOLD_BY_GATE", FIELD: "HOLD_BY_FIELD"
+	BAGS: "HOLD_BY_BAGS",
+	HOUR: "HOLD_BY_HOUR",
+	GATE: "HOLD_BY_GATE",
+	FIELD: "HOLD_BY_FIELD",
+	FUSE: "HOLD_BY_FUSE",
 }
 const TITLE: String = "HOLD_TITLE"
 const HINT: String = "HOLD_HINT"
 const COUNTS: PackedInt32Array = [4, 10, 20, 40]
+## How warm the fuse may be, in percent.
+const WARMTHS: PackedInt32Array = [20, 40, 60, 80]
+## What a bar has to learn before it can watch a fuse.
+const WATCHES: StringName = &"watch_fuse"
 ## Seconds of the day between two hours that can be picked.
 const HOUR_STEP: int = 30
 
 var by: StringName = BAGS
-## Bags, a second of the day, or the place of a gate in the airport file.
+## Bags, a second of the day, the place of a gate in the airport file, or percent.
 var number: int = 10
 ## The field it is tied to.
 var cell: Vector2i
@@ -66,12 +75,15 @@ func short(airport: Airport) -> String:
 			return _tr("RULE_GATES").format({"gates": number + 1})
 		FIELD:
 			return _tr("HOLD_SHORT_FIELD")
+		FUSE:
+			return _tr("HOLD_SHORT_FUSE").format({"percent": number})
 	return Counted.text("HOLD_SHORT_BAGS", number).format({"bags": number})
 
 
 ## A whole sentence for the panel.
 func sentence(airport: Airport) -> String:
-	var words: Dictionary = {"bags": number, "gate": number + 1, "time": airport.clock_text(number)}
+	var time: String = airport.clock_text(number)
+	var words: Dictionary = {"bags": number, "gate": number + 1, "time": time, "percent": number}
 	return _tr("HOLD_SENTENCE_" + String(by).to_upper()).format(words)
 
 

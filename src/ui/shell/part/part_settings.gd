@@ -156,6 +156,8 @@ func _add_hold() -> void:
 	Ui.label(_column, HoldNow.TITLE, &"PaperLead")
 	var row: HFlowContainer = Ui.flow(_column, 10)
 	for by: StringName in HoldNow.TITLES:
+		if by == HoldNow.FUSE and not _port.read.parts.knows(HoldNow.WATCHES) and now.by != by:
+			continue
 		if by == HoldNow.FIELD:
 			var tie: Button = _button(row, HoldNow.TITLES[by], by == now.by)
 			tie.pressed.connect(field_wanted.emit)
@@ -171,6 +173,8 @@ func _add_hold() -> void:
 		HoldNow.GATE:
 			var gates: PackedInt32Array = range(_port.read.parts.gate_count())
 			_add_amounts(gates, func(gate: int) -> String: return str(gate + 1))
+		HoldNow.FUSE:
+			_add_amounts(HoldNow.WARMTHS, func(warm: int) -> String: return "%d%%" % warm)
 		HoldNow.HOUR:
 			_add_hour()
 		HoldNow.FIELD:

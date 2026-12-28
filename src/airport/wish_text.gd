@@ -4,7 +4,7 @@ extends RefCounted
 ## what went wrong with the first bag that broke it. For the fields see sim::wish.
 
 ## Wishes that count an amount with a limit instead of bags.
-const AMOUNTS: PackedStringArray = ["thrifty", "silence", "spread"]
+const AMOUNTS: PackedStringArray = ["thrifty", "silence", "spread", "dim"]
 ## Fields of a wish that are a time of the day.
 const HOURS: PackedStringArray = ["from", "to"]
 const PLAIN: PackedStringArray = ["seconds", "percent", "most", "fields"]

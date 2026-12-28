@@ -124,6 +124,8 @@ func hold_begins_with(by: StringName) -> int:
 			return HoldNow.COUNTS[1]
 		HoldNow.HOUR:
 			return snappedi(int(last_hour() * 0.5), HoldNow.HOUR_STEP)
+		HoldNow.FUSE:
+			return HoldNow.WARMTHS[1]
 	return 0
 
 

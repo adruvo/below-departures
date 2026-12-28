@@ -28,5 +28,11 @@
   "shy_lantern": {"airport": "fogmoor", "card": "one_lap_of_honour", "deed": {"do": "please", "contract": "sheep_fair"}},
   "key_to_the_moor": {"airport": "fogmoor", "card": "a_light_on_the_hill", "deed": {"do": "lose_none", "contract": "lantern_cross"}, "owner": "fogmoor"},
   "long_pullover": {"airport": "fogmoor", "card": "the_clocks_go_back", "deed": {"do": "meet", "contract": "cotton_mill"}},
-  "jar_of_fog": {"airport": "fogmoor", "card": "thickest_fog", "deed": {"do": "goal"}}
+  "jar_of_fog": {"airport": "fogmoor", "card": "thickest_fog", "deed": {"do": "goal"}},
+  "page_seven": {"airport": "aurora_north", "card": "one_fuse", "deed": {"do": "lay", "area": [17, 9, 2, 2]}},
+  "bear_lamp": {"airport": "aurora_north", "card": "count_the_candles", "deed": {"do": "please", "contract": "midnight_sun"}},
+  "dog_sock": {"airport": "aurora_north", "card": "teams_of_ten", "deed": {"do": "please", "contract": "sled_race"}, "owner": "aurora_north"},
+  "ice_cube": {"airport": "aurora_north", "card": "the_cable", "deed": {"do": "lose_none", "contract": "ice_cores"}},
+  "silence_tape": {"airport": "aurora_north", "card": "brandts_fuse_box", "deed": {"do": "lose_none", "contract": "whale_song"}},
+  "unsent_postcard": {"airport": "aurora_north", "card": "long_goodbyes", "deed": {"do": "meet", "contract": "glacier_lodge"}}
 }

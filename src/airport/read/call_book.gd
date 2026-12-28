@@ -24,6 +24,10 @@ const FACES: Dictionary[String, String] = {
 	"bo": "bo_larkin",
 	"ines": "ines_vidal",
 	"mrs": "mrs_pell",
+	"sigrid": "sigrid_aas",
+	"seals": "runa_berg",
+	"late": "sunniva_dahl",
+	"space": "friends_of_the_dark",
 }
 
 ## Null while nobody asks anything.

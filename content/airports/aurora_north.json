@@ -9,7 +9,8 @@
   "fee": 1,
   "power": 1200,
   "first_power": 200,
-  "energy": {"store": 24, "sorter_track": 30, "sorter_exit": 32},
+  "dark_seconds": 25,
+  "energy": {"belt": 3, "fast_belt": 8, "express_belt": 12, "store": 30, "sorter_track": 30, "sorter_exit": 32},
   "parcels": [
     { "id": "home", "area": [0, 0, 62, 13], "cost": 0 },
     { "id": "land_1", "area": [0, 20, 21, 12], "cost": 4000 },
@@ -27,7 +28,7 @@
   ],
   "glass": [[22, 10], [23, 10], [24, 10], [25, 10], [22, 11], [23, 11], [24, 11], [25, 11]],
   "works": [
-    {"id": "well", "cost": 9000, "choice": "ship", "gives": {"what": "power", "power": 450}},
+    {"id": "well", "cost": 9000, "choice": "ship", "gives": {"what": "power", "power": 200}},
     {"id": "batteries", "cost": 9000, "choice": "ship", "gives": {"what": "batteries", "seconds": 12}},
     {"id": "new_gate", "cost": 12000, "gives": {"what": "stand", "stand": "g7"}},
     {"id": "rebooking", "cost": 1500, "gives": {"what": "rebooking"}},
@@ -53,13 +54,10 @@
     {"id": "g6", "cell": [56, 0], "dir": "north"},
     {"id": "g7", "cell": [20, 0], "dir": "north"}
   ],
-  "parts": ["belt", "fast_belt", "crossing", "reader", "diverter", "splitter", "store", "tower", "lost_found"],
-  "arrives": {"full_ahead": 1, "keep_order": 1, "hold_bar": 3},
-  "unlocks": [
-    {"id": "express_belt", "parts": ["express_belt"]},
-    {"id": "sorter_track", "parts": ["sorter_track", "sorter_exit"]},
-    {"id": "cart_start", "parts": ["cart_start", "cart_end"]}
-  ],
+  "parts": ["belt", "fast_belt", "crossing", "reader", "diverter", "splitter", "express_belt", "store", "tower", "sorter_track", "sorter_exit", "cart_start", "cart_end", "lost_found"],
+  "arrives": {"full_ahead": 1, "keep_order": 1, "hold_bar": 1, "watch_fuse": 3},
+  "upstairs": {"goodbye": {"cost": 900, "with": "long_goodbyes"}},
+  "unlocks": [],
   "flights": [
     {"code": "NP", "number": "NP 12", "to": "North Pier", "color": "c1b508", "symbol": 1, "airline": "polar_post", "source": "hall_1", "stand": "g1", "checkin": [6, 72], "open": 50, "close": 112, "bags": 80, "mix": {"box": 5, "duffel": 3}},
     {"code": "HU", "number": "HU 49", "to": "Husky Point", "color": "8b5cf6", "symbol": 8, "airline": "icebreaker_air", "source": "hall_2", "stand": "g2", "checkin": [14, 90], "open": 66, "close": 130, "bags": 80, "mix": {"pet_crate": 3, "duffel": 5, "trolley": 2}},
@@ -70,9 +68,9 @@
     {"code": "RE", "number": "RE 40", "to": "Reindeer Hill", "color": "fe82b6", "symbol": 19, "airline": "icebreaker_air", "source": "hall_1", "stand": "g1", "checkin": [96, 186], "open": 164, "close": 228, "bags": 160, "mix": {"pet_crate": 4, "duffel": 3, "trolley": 3}},
     {"code": "PO", "number": "PO 77", "to": "Polar Night", "color": "8d2f03", "symbol": 2, "airline": "midnight_sun", "source": "hall_2", "stand": "g2", "checkin": [108, 200], "open": 178, "close": 242, "bags": 170, "mix": {"cabin": 6, "trolley": 3}},
     {"code": "ST", "number": "ST 17", "to": "Steam Vents", "color": "2fb36b", "symbol": 9, "airline": "midnight_sun", "source": "hall_3", "stand": "g3", "checkin": [122, 216], "open": 194, "close": 258, "bags": 170, "mix": {"trolley": 5, "wet_box": 3}},
-    {"code": "WH", "number": "WH 54", "to": "Whale Song", "color": "a7fb0f", "symbol": 16, "airline": "icebreaker_air", "source": "hall_1", "stand": "g4", "checkin": [138, 232], "open": 210, "close": 274, "bags": 170, "mix": {"duffel": 5, "cabin": 3, "pet_crate": 2}},
-    {"code": "CO", "number": "CO 91", "to": "Compass Rock", "color": "f97316", "symbol": 23, "airline": "polar_post", "source": "hall_2", "stand": "g5", "checkin": [156, 250], "open": 228, "close": 292, "bags": 170, "mix": {"box": 7, "trolley": 2}},
-    {"code": "SL", "number": "SL 31", "to": "Sled Race", "color": "14b8a6", "symbol": 21, "airline": "icebreaker_air", "source": "hall_3", "stand": "g6", "checkin": [172, 268], "open": 246, "close": 310, "bags": 180, "mix": {"pet_crate": 4, "duffel": 5}},
+    {"code": "WH", "number": "WH 54", "to": "Whale Song", "color": "a7fb0f", "symbol": 16, "airline": "icebreaker_air", "source": "hall_1", "stand": "g4", "checkin": [146, 240], "open": 218, "close": 282, "bags": 170, "mix": {"duffel": 5, "cabin": 3, "pet_crate": 2}},
+    {"code": "CO", "number": "CO 91", "to": "Compass Rock", "color": "f97316", "symbol": 23, "airline": "polar_post", "source": "hall_2", "stand": "g5", "checkin": [172, 266], "open": 244, "close": 308, "bags": 170, "mix": {"box": 7, "trolley": 2}},
+    {"code": "SL", "number": "SL 31", "to": "Sled Race", "color": "14b8a6", "symbol": 21, "airline": "icebreaker_air", "source": "hall_3", "stand": "g6", "checkin": [192, 288], "open": 266, "close": 330, "bags": 180, "mix": {"pet_crate": 4, "duffel": 5}},
     {"code": "AU", "number": "AU 68", "to": "Aurora Cruise", "color": "2f7de1", "symbol": 13, "airline": "midnight_sun", "source": "hall_1", "stand": "g1", "checkin": [208, 330], "open": 304, "close": 376, "bags": 230, "mix": {"trolley": 5, "cabin": 3, "pet_crate": 2}},
     {"code": "FJ", "number": "FJ 8", "to": "Fjord Ferry", "color": "ec4899", "symbol": 20, "airline": "icebreaker_air", "source": "hall_2", "stand": "g2", "checkin": [222, 346], "open": 320, "close": 392, "bags": 230, "mix": {"duffel": 5, "trolley": 3, "pet_crate": 2}},
     {"code": "OB", "number": "OB 45", "to": "Observatory", "color": "b93004", "symbol": 3, "airline": "polar_post", "source": "hall_3", "stand": "g3", "checkin": [238, 362], "open": 336, "close": 408, "bags": 220, "mix": {"instrument": 2, "box": 6, "cabin": 2}},
@@ -101,9 +99,17 @@
     {"id": "long_light", "airline": "midnight_sun", "flights": ["LL"], "day": 7, "target": 90, "reward": 250, "stamps": 1},
     {"id": "expedition", "airline": "polar_post", "flights": ["EX"], "day": 1, "target": 95, "reward": 900, "stamps": 1, "needs": "new_gate"}
   ],
+  "evenings": true,
   "signed": ["first_light"],
   "troubles": {"from_day": 4, "every": 2, "kinds": ["motor", "fog", "team", "strike"]},
-  "shift": {"seats": 3, "people": [{"id": "gustav_rehn"}, {"id": "bo_larkin"}, {"id": "ines_vidal"}, {"id": "harold", "since": {"seen": ["harold_works"]}}, {"id": "mrs_pell"}]},
+  "shift": {"seats": 3, "people": [{"id": "gustav_rehn"}, {"id": "bo_larkin"}, {"id": "ines_vidal"}, {"id": "harold", "since": {"seen": ["harold_works"]}}, {"id": "mrs_pell"}, {"id": "sigrid_aas", "since": {"card": "the_cable"}}]},
+  "incidents": {
+    "kettle_or_crew": {"when": {"day": 1}, "asks": {"rings": {"at": 60, "seconds": 15}, "choices": [{"id": "tea", "effects": [{"do": "power", "seconds": 40, "percent": 80}, {"do": "stamps", "count": 1}]}, {"id": "no"}]}},
+    "warm_socket": {"when": {"day": 2}, "asks": {"rings": {"at": 120, "seconds": 15}, "choices": [{"id": "lend", "effects": [{"do": "power", "seconds": 30, "percent": 75}, {"do": "money", "amount": 200}]}, {"id": "no"}]}},
+    "seals_asleep": {"when": {"day": 3}, "asks": {"rings": {"at": 110, "seconds": 15}, "about": "gate", "choices": [{"id": "wait", "effects": [{"do": "later", "seconds": 20}, {"do": "stamps", "count": 1}]}, {"id": "herring", "effects": [{"do": "money", "amount": -60}]}]}},
+    "late_post": {"when": {"day": 5}, "asks": {"rings": {"at": 130, "seconds": 15}, "about": "gate", "choices": [{"id": "take", "effects": [{"do": "crowd", "bags": 15}, {"do": "money", "amount": 150}]}, {"id": "back"}]}},
+    "space_rhythm": {"when": {"day": 7}, "asks": {"rings": {"at": 170, "seconds": 15}, "about": "belt", "choices": [{"id": "stop", "effects": [{"do": "stop_belt", "seconds": 20}, {"do": "money", "amount": 180}]}, {"id": "no"}]}}
+  },
   "goal": 15,
   "medals": {"on_time": [920, 960, 990], "compact": [420, 650, 900], "energy": [180, 135, 100]}
 }
