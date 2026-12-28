@@ -12,6 +12,7 @@ use crate::grid::Cell;
 
 mod advice;
 mod blame;
+mod circle;
 mod map;
 mod mend;
 mod naming;

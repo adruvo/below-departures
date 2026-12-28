@@ -49,7 +49,9 @@ func fit(height: float) -> void:
 	if written == _written:
 		return
 	_written = written
-	accessibility_name = "%s %s %s %s" % [flight.id, flight.closes_text, flight.where(), gate_text()]
+	accessibility_name = (
+		"%s %s %s %s" % [flight.id, flight.closes_text, flight.where(), gate_text()]
+	)
 	queue_redraw()
 
 
