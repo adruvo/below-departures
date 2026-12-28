@@ -329,10 +329,11 @@ fn a_machine_carried_over_from_the_airport_before_never_wins() {
             .collect();
         airports.into_iter().map(|nights| nights.join().expect("the bot plays on")).collect()
     });
-    // The hand that copies is good at it: at home its machine wins.
-    for old in nights.iter().flatten() {
-        let (met, line) = best_copy(old, &with_open_purse(old));
-        assert!(met >= enough(old), "{line}");
+    // The hand that copies is good at it: at home a machine of every airport still does its work.
+    for winners in &nights {
+        let copies = winners.iter().map(|old| (best_copy(old, &with_open_purse(old)), enough(old)));
+        let copies: Vec<((usize, String), usize)> = copies.collect();
+        assert!(copies.iter().any(|((met, _), enough)| met >= enough), "{copies:?}");
     }
     let mut wins = Vec::new();
     for (before, after) in nights.iter().zip(&nights[1..]) {

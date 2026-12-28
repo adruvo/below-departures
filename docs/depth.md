@@ -142,9 +142,9 @@ much, every machine that wins in turn:
 
 | From, machine | To | Contracts it fulfils | What stops it |
 | --- | --- | --- | --- |
-| Costa Mirage, Trunk | Old Harbour City | 0 of 13 | a belt that ends in front of nothing |
-| Costa Mirage, Loop | Old Harbour City | 0 of 13 | a belt that ends in front of nothing |
-| Old Harbour City, Loft | Fogmoor International | 0 of 15 | a belt that ends in front of nothing |
+| Costa Mirage, Trunk | Old Harbour City | 0 of 12 | a gate no belt reaches |
+| Costa Mirage, Loop | Old Harbour City | 0 of 12 | a belt that ends in front of nothing |
+| Old Harbour City, Loft | Fogmoor International | 2 of 15 | a gate no belt reaches |
 | Old Harbour City, Trunk | Fogmoor International | 1 of 15 | a gate no belt reaches |
 | Fogmoor International, Loop | Dune Gate Hub | 0 of 17 | a hall no belt leaves |
 | Fogmoor International, Hold | Dune Gate Hub | 0 of 17 | a hall no belt leaves |
@@ -153,8 +153,10 @@ much, every machine that wins in turn:
 | Aurora North, Trunk | Meridian Intercontinental | 0 of 16 | a hall no belt leaves |
 | Aurora North, Carts | Meridian Intercontinental | 0 of 16 | a hall no belt leaves |
 
-As a control the same machine is copied into its own airport: there it must win everything, so the test does
-not succeed because copying is broken.
+As a control the same machine is copied into its own airport: from Fogmoor on it wins everything there. With a calendar the last
+day has fewer contracts than the goal, so a machine is good enough with two of three of them: the loop of Costa Mirage fulfils 11 of 13, the
+trunk of Old Harbour 10 of 12. The loft is copied badly (6 of 12), its way over two floors is more than the copying hand understands, so its
+row says less than the others.
 
 ## What the newer parts are good for, and when not
 
