@@ -137,7 +137,7 @@ anything may stand on it, but whoever stands below sees the bags that cross it.
 ### Evenings, stories and finds
 
 Puddleton, Alpine Halt, Costa Mirage and Old Harbour have a calendar: seven or eight evenings with a headline, two contracts each in one letter, and one thing in the
-hall that is only so that night (glass, tape, a machine that is out). A contract pays in full for three good
+hall that is only so that night (glass, tape, a machine that is out). At Old Harbour one thing stays: the water of the fourth evening. A contract pays in full for three good
 days, then half. On a day below 80 percent all of them pay half. The evening after it is quiet, but never two in a row unless
 not even half of the bags got away. The rating counts
 every contract that was on target once; it is reached with the number in the calendar, when the last card is on the table, on a day with 80

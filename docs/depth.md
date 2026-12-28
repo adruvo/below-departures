@@ -31,19 +31,35 @@ Puddleton and Alpine Halt come before that. They teach belts, signs, racks and s
 racks in front of the gates wins both. That stays so with their calendars (`content/evenings`). Fourteen days, seeds 1 and 2, either
 person at the crossroads, measured with the example `calendars`:
 
-| Calendar | Bags on the day of the finale | Comb | Trunk | Loop | Hold | Isles |
-| --- | --- | --- | --- | --- | --- | --- |
-| Puddleton, 8 of 14 contracts | 1,156 (load 1,160) | **day 8** | 3 of 8 | 5 of 8 | 4 of 8 | 3 of 8 |
-| Alpine Halt, 10 of 11 contracts | 1,798 (load 1,735) | **day 7** | 7 of 10 | 0 of 10 | 5 to 6 of 10 | 7 of 10 |
-| Costa Mirage, 11 of 15 contracts | 3,150 (load 3,150) | day 9 or 10, finale 74 to 77% | **day 8** | **day 9** |  |  |
-| Old Harbour, 11 of 15 contracts | 1,870 (load 1,950) | **day 8** | **day 9** | not in 14 days |  |  |
+| Calendar | Bags on the day of the finale | Comb | Trunk | Loop | Hold | Isles | Loft |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Puddleton, 8 of 14 contracts | 1,156 (load 1,160) | **day 8** | 3 of 8 | 5 of 8 | 4 of 8 | 3 of 8 |  |
+| Alpine Halt, 10 of 11 contracts | 1,798 (load 1,735) | **day 7** | 7 of 10 | 0 of 10 | 5 to 6 of 10 | 7 of 10 |  |
+| Costa Mirage, 15 of 15 contracts | 3,150 (load 3,150) | later than day 10, finale 74 to 77% | **day 8 or 9** | **day 9** |  |  |  |
+| Old Harbour, 12 of 15 contracts | 1,820 to 2,020 (load 1,950) | day 11 or later, finale 61 to 76% | **day 8 or 9** | not in 14 days |  |  | **day 9 to 11** |
 
 All of it with half the reward from the fourth good day on, and on every day below 80 percent.
 
 That bot makes no mistakes. An average player does (`prover::clumsy`: one plan an evening, half of the first ones miss a contract or two; what went
-worst is mended first, and the warnings of the board are heard on a good evening). Six careers of that player: **Puddleton is won on day 8 to 10, 8.5 on
-average, Alpine Halt on day 8 or 9, 8.5 on average, Costa Mirage and Old Harbour on day 8.** That is the evening of the finale, the first one on
-which they can be won. Before 2026-12-27 nobody of them won Puddleton in 14 days.
+worst is mended first, and the warnings of the board are heard on a good evening). Not everybody has the same hand: a third of them is careful, a third
+in a hurry. Six careers: **Puddleton is won on day 8, 10, 8, 8, 8, 10, Alpine Halt on day 8, 8, 8, 8, 9, 8, Costa Mirage on day 9, 8, 9, 9, 10, 9, Old Harbour on
+day 8, 9, 8, 8, 9, 8.** Day 8 is the evening of the finale, the first one on which they can be won, and whoever takes longer has missed somebody: at Costa Mirage
+everybody who ever wrote has to be pleased once, and the night prams rarely are at the first try.
+
+**How new the winner is.** The machine that wins an airport is laid over the next one in the place where most of it fits, and the parts that do not
+stand there already are counted (`cargo run --release -p prover --example novelty`, seed 1, against the winner before that comes closest).
+
+| Airport | Wins | Loses | Parts of the winner that are new |
+| --- | --- | --- | --- |
+| Puddleton | Comb | Trunk, Loop, Hold, Isles | all, it is the first |
+| Alpine Halt | Comb | Trunk, Loop, Hold, Isles | 89% |
+| Costa Mirage | Trunk, Loop | Comb | Trunk 88%, Loop 90% (68 and 86% against the trunk of Alpine Halt, which did not win) |
+| Old Harbour | Trunk, Loft | Comb, Loop | Trunk 74% against the trunk of Costa Mirage, Loft 91% |
+
+**Old Harbour is a puzzle of two floors.** Until 2026-12-28 the comb of the first two airports won there on day 8, for the third time in a row. Now the harbour comes in on
+the fourth evening and stays: racks and towers in the water stand still, and a comb has its racks exactly there, below the gates. What is left of it on dry ground
+carries 61 to 76 percent of the finale. The trunk puts its towers on the dry platform in front of hall 3 and upstairs behind the desks, the loft moves all racks upstairs and gives every gate a
+way down of its own. No price and no reward was changed for it.
 
 The forty dogs were the evening nobody survived: 0 percent, because they came down through the same opening as two other flights, stood in the
 queue before the scanner on cold belts, and with 16 duffels needed four warm stores where three stood. Now they come when that opening is free, there
@@ -101,21 +117,19 @@ Seed 1. The day of the goal, or how many contracts it got to before the days in 
 
 | Airport | Comb | Trunk | Loop | Hold | Carts | Isles | Mix |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Costa Mirage (14) | 74% at the finale, day 10 | **day 8**, 93% | **day 9**, 95% |  |  |  |  |
-| Old Harbour City (14) | **day 8**, 100% | **day 9**, 96% | not in 14 days |  |  |  |  |
+| Costa Mirage (14) | 74% at the finale | **day 8**, 93% | **day 9**, 95% |  |  |  |  |
+| Old Harbour City (14) | 61% at the finale | **day 8**, 94% | not in 14 days |  |  |  |  |
 | Fogmoor International (18) | 6 of 15 | 7 of 15 | **day 15** | **day 15** |  |  |  |
 | Dune Gate Hub (22) | 1 of 17 | 1 of 17 | 1 of 17 | 1 of 17 | **day 17** | **day 17** |  |
 | Aurora North (18) | 11 of 15 | **day 15** | 7 of 15 | 1 of 15 | **day 15** | 7 of 15 |  |
 | Meridian Intercontinental (22) | 4 of 16 | 9 of 16 | 11 of 16 | 12 of 16 | 1 of 16 | 1 of 16 | **day 16** / **day 17** |
 
-Costa Mirage and Old Harbour have a calendar since 2026-12-27, so the idea plays the evenings of a player. It wins when it reaches the
-goal and at least 80 percent of the bags of the finale are in their planes at the first try. The comb of the first two airports gets to the
-goal at Costa Mirage as well, after its finale went wrong once.
+Costa Mirage and Old Harbour have a calendar, so the idea plays the evenings of a player. It has lost when it does not reach the goal within ten
+days and the crowd of the finale was too much for it at the first try (less than 80 percent of the bags). At Old Harbour the loft wins as well, on day 9 to 11.
 
-**Why each one loses.** The comb: at Costa Mirage the crowd of the finale, which checks in long before the gates open, at Fogmoor there is no rack, at Dune Gate the
+**Why each one loses.** The comb: at Costa Mirage the crowd of the finale, which checks in long before the gates open, at Old Harbour City the water below the gates, at Fogmoor there is no rack, at Dune Gate the
 road, at Aurora North forty heated racks are the whole fuse. The trunk: at Fogmoor no store that waits for a
-name, at Dune Gate the road. The loop: at Old Harbour City trays tip instruments and wet boxes, and there is
-no room for a ring around the harbour wall; at Dune Gate the road; at Aurora North a ring draws power for every
+name, at Dune Gate the road. The loop: at Old Harbour City trays tip instruments and wet boxes; at Dune Gate the road; at Aurora North a ring draws power for every
 tray that moves. At Meridian each pier has another reason, and one idea falls over at one of them.
 
 ## A layout copied from the airport before
@@ -129,7 +143,7 @@ much, every machine that wins in turn:
 | --- | --- | --- | --- |
 | Costa Mirage, Trunk | Old Harbour City | 0 of 13 | a belt that ends in front of nothing |
 | Costa Mirage, Loop | Old Harbour City | 0 of 13 | a belt that ends in front of nothing |
-| Old Harbour City, Comb | Fogmoor International | 0 of 15 | a belt that ends in front of nothing |
+| Old Harbour City, Loft | Fogmoor International | 0 of 15 | a belt that ends in front of nothing |
 | Old Harbour City, Trunk | Fogmoor International | 1 of 15 | a gate no belt reaches |
 | Fogmoor International, Loop | Dune Gate Hub | 0 of 17 | a hall no belt leaves |
 | Fogmoor International, Hold | Dune Gate Hub | 0 of 17 | a hall no belt leaves |

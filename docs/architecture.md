@@ -110,7 +110,8 @@ with a `Slip` for each way to miss it, a check in `Wish::problems` and a test in
 
 **Evenings.** `content/evenings/<airport>.json` is a `Calendar`: evenings with a headline, the work it gives the hands, a letter
 (contracts, their wishes, other hours, parts they bring along, two people at a crossroads), incidents, guests for one evening and rules
-of the day (tape, parts that rest, planes that leave sooner). `grown` in a letter lets flights of earlier letters bring more
+of the day (tape, parts that rest, planes that leave sooner). `stays` in an evening is for good: `damp` puts water on parts of the floor from that night on, where
+racks and towers stand still and no new ones are built (`layout/day_off.rs`). `grown` in a letter lets flights of earlier letters bring more
 bags from that evening on, so that a hard evening in the middle can be smaller and the last day stays as big. `Calendar::read` refuses a file with a mistake, and that means also: with
 20 seeds and both people at the crossroads every day has room. `Calendar::deal(seed)` is the hand of a career. Pinned evenings keep their
 place, the others are shuffled, up to two come from the reserve, never beside a new part, and beside a letter with a wish only when that wish was tried with them
