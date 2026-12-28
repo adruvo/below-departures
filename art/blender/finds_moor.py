@@ -129,8 +129,8 @@ def key_to_the_moor():
     """There is no gate. There is a key."""
     m = Model("key_to_the_moor")
     # A stone from the moor with moss on it, and the key leans there.
-    m.ball((0.03, 0.05, 0.085), (0.24, 0.15, 0.2), "7d827c", "cloth", 16)
-    m.ball((-0.06, 0.06, 0.05), (0.15, 0.13, 0.12), "6d726d", "cloth", 14)
+    m.ball((0.03, 0.05, 0.095), (0.24, 0.15, 0.2), "7d827c", "cloth", 16)
+    m.ball((-0.06, 0.06, 0.056), (0.15, 0.13, 0.12), "6d726d", "cloth", 14)
     for x, y, z, size in ((0.04, 0.035, 0.178, 0.09), (0.09, 0.03, 0.15, 0.06), (-0.08, 0.02, 0.1, 0.055)):
         m.ball((x, y, z), (size, size * 0.8, size * 0.32), "6f8a45", "cloth", 10)
     m.at(-0.02, -0.045, 0.02, 0, -13, 9)
