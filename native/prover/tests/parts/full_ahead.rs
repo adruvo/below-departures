@@ -52,20 +52,20 @@ fn a_trunk_gives_way_in_front_of_the_gates() {
 }
 
 /// The way ahead is never quite full, only always too slow. Whoever waits for a jam comes too late: a
-/// flight that has a way of its own from the start brings hundreds of bags more.
+/// flight that has a way of its own from the start brings more bags.
 #[test]
 fn a_flight_of_its_own_belt_beats_it_when_the_trunk_is_too_slow_all_day() {
-    let world = slower(&night("dune_gate", 15), EXPRESS, FAST);
-    let old = "belt fast_belt 46,2 47,2\nput diverter 45,2 south left\nrule 45,2 flights TE";
-    let new = "put fast_belt 46,4 north\nput diverter 46,5 west\nrule 46,5 full";
+    let world = slower(&night("dune_gate", 10), EXPRESS, FAST);
+    let old = "put fast_belt 64,4 north\nput diverter 64,5 west\nrule 64,5 flights RU";
+    let new = "put fast_belt 64,4 north\nput diverter 64,5 west\nrule 64,5 full";
     is_a_mistake(&world, old, new);
 }
 
 #[test]
 fn an_even_split_beats_it_between_two_equal_ways() {
-    let world = slower(&night("dune_gate", 8), EXPRESS, FAST);
-    let old = "put fast_belt 47,4 north\nput splitter 47,5 west";
-    let new = "put fast_belt 47,4 north\nput diverter 47,5 west\nrule 47,5 full";
+    let world = slower(&night("dune_gate", 10), EXPRESS, FAST);
+    let old = "belt fast_belt 62,4 60,4\nput splitter 63,4 south";
+    let new = "belt fast_belt 62,4 60,4\nput diverter 63,4 south\nrule 63,4 full";
     is_a_mistake(&world, old, new);
 }
 
