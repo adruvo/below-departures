@@ -154,8 +154,8 @@ much, every machine that wins in turn:
 | Aurora North, Carts | Meridian Intercontinental | 0 of 16 | a hall no belt leaves |
 
 As a control the same machine is copied into its own airport: from Fogmoor on it wins everything there. With a calendar the last
-day has fewer contracts than the goal, so a machine is good enough with two of three of them: the loop of Costa Mirage fulfils 11 of 13, the
-trunk of Old Harbour 10 of 12. The loft is copied badly (6 of 12), its way over two floors is more than the copying hand understands, so its
+day has fewer contracts than the goal, so a machine is good enough with two of three of them: the loop of Costa Mirage fulfils 11, the
+trunk of Old Harbour 10. The loft is copied badly (6), its way over two floors is more than the copying hand understands, so its
 row says less than the others.
 
 ## What the newer parts are good for, and when not
