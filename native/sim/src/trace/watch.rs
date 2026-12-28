@@ -170,9 +170,9 @@ impl Flow<'_> {
         }
     }
 
-    /// A bag is in its plane.
+    /// A bag is in its plane. Also those that nobody asked for may have been too early for somebody.
     pub(crate) fn saw_boarding(&mut self, bag: &Bag, gate: Cell) {
-        if bag.trace.is_none() {
+        if self.wishes.is_empty() {
             return;
         }
         let glass = &self.content.airport.glass;

@@ -15,7 +15,7 @@ fn main() {
     let seeds: u64 = words.get(1).and_then(|word| word.parse().ok()).unwrap_or(3);
     let start = Instant::now();
     let mut all: Vec<Said> = Vec::new();
-    for airport in ["puddleton", "alpine_halt", "costa_mirage", "old_harbour"]
+    for airport in ["puddleton", "alpine_halt", "costa_mirage", "old_harbour", "fogmoor"]
         .into_iter()
         .filter(|id| id.starts_with(only))
     {

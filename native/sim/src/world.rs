@@ -396,7 +396,5 @@ fn direction_of(command: &Command) -> Direction {
 }
 
 fn fixed(kind: PartKind, opening: &crate::content::Opening, id: usize) -> PartSpec {
-    let mut spec = PartSpec::new(kind, opening.cell, opening.dir);
-    spec.config = Config::Fixed(id as u8);
-    spec
+    PartSpec { config: Config::Fixed(id as u8), ..PartSpec::new(kind, opening.cell, opening.dir) }
 }

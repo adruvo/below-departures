@@ -33,7 +33,7 @@ fn main() {
         words.get(2).and_then(|name| Idea::ALL.into_iter().find(|(known, _)| known == name));
     let most: usize = words.get(3).and_then(|word| word.parse().ok()).unwrap_or(MOST);
     let mind = known.map_or(Mind::Open, |(_, idea)| Mind::Only(idea));
-    let airports = ["puddleton", "alpine_halt", "costa_mirage", "old_harbour"]
+    let airports = ["puddleton", "alpine_halt", "costa_mirage", "old_harbour", "fogmoor"]
         .into_iter()
         .filter(|id| id.starts_with(only));
     let careers =

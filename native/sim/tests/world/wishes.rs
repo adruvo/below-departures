@@ -484,14 +484,15 @@ fn to_all(content: &Content) -> u32 {
 fn ahead_of_them() {
     let mut content = two_airlines(Wish::Before { contract: "other".into(), percent: 90 });
     flight(&mut content, "GG").source = 1;
-    let (open, close) = (content.airport.flights[0].open, content.airport.flights[0].close);
+    let first = &content.airport.flights[0];
+    let (checkin, open, close) = (first.checkin, first.open, first.close);
     let two_belts = |table: &mut Table| {
         direct(Belt)(table);
-        table.belts(Belt, &[(1, 12), (16, 12), (16, 1)]);
+        table.belts(Belt, &[(1, 12), (5, 12), (5, 7), (16, 7), (16, 1)]);
     };
     let mut together = content.clone();
     let other = flight(&mut together, "GG");
-    (other.open, other.close) = (open, close);
+    (other.checkin, other.open, other.close) = (checkin, open, close);
     let (outcome, first) = judge(together, two_belts);
     assert_eq!((outcome, first.unwrap().0), (Outcome::Broken, Slip::Overtaken));
     let other = flight(&mut content, "GG");

@@ -9,6 +9,7 @@ use std::sync::Arc;
 
 use sim::Command;
 use sim::content::Content;
+use sim::grid::Area;
 use sim::part::{PartKind, PartSpec};
 use sim::wish::{Outcome, Wish, WishReport};
 use sim::world::World;
@@ -184,7 +185,7 @@ impl Evening {
             }
             Wish::OffLimits { .. } | Wish::Unseen {} => {
                 let mut content = (*world.content).clone();
-                let glass = content.airport.glass.iter().map(|cell| Area::of(*cell));
+                let glass = content.airport.glass.iter().map(|cell| (cell.x, cell.y, 1, 1).into());
                 let closed: Vec<Area> = match &self.wish {
                     Wish::OffLimits { strip } => vec![*strip],
                     _ => glass.collect(),
