@@ -17,6 +17,11 @@ pub(super) struct Strip {
     south: bool,
 }
 
+/// A way out of the building, seen as a hall in the same wall.
+fn inward(stand: &Opening) -> Opening {
+    Opening { dir: stand.dir.back(), ..stand.clone() }
+}
+
 impl Strip {
     pub(super) fn before<'a>(halls: impl Iterator<Item = &'a Opening>) -> Self {
         let mut strip = Self::default();
@@ -46,6 +51,10 @@ impl Strip {
         for hall in airport.sources.iter_mut().filter(|hall| self.covers(hall)) {
             hall.cell = hall.cell.offset(hall.dir, HEAD);
         }
+        // Families wait in the same walls.
+        for family in airport.stands.iter_mut().filter(|stand| self.covers(&inward(stand))) {
+            family.cell = family.cell.offset(family.dir.back(), HEAD);
+        }
         airport.size.0 -= HEAD * (i16::from(self.west) + i16::from(self.east));
         airport.size.1 -= HEAD * i16::from(self.south);
         if !self.west {
@@ -71,8 +80,21 @@ impl Strip {
         planner::moved(place, origin, origin.offset(Dir::East, HEAD * i16::from(self.west)), 0)
     }
 
+    /// Belts over the strip to a family.
+    pub(super) fn bridge_home(
+        self,
+        family: &Opening,
+        belt: PartKind,
+    ) -> impl Iterator<Item = PartSpec> {
+        self.bridge(&inward(family), belt).map(|spec| PartSpec { dir: spec.dir.back(), ..spec })
+    }
+
     /// Belts over the strip in front of a hall.
-    pub(super) fn bridge(self, hall: &Opening, belt: PartKind) -> impl Iterator<Item = PartSpec> {
+    pub(super) fn bridge(
+        self,
+        hall: &Opening,
+        belt: PartKind,
+    ) -> impl Iterator<Item = PartSpec> + use<> {
         let fields = if self.covers(hall) { HEAD } else { 0 };
         let (cell, dir) = (hall.cell, hall.dir);
         (1..=fields).map(move |step| PartSpec::new(belt, cell.offset(dir, step), dir))

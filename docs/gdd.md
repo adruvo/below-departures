@@ -137,7 +137,7 @@ anything may stand on it, but whoever stands below sees the bags that cross it.
 
 ### Evenings, stories and finds
 
-Puddleton, Alpine Halt, Costa Mirage, Old Harbour, Fogmoor and Aurora North have a calendar: seven or eight evenings with a headline, two contracts each in one letter, and one thing in the
+Puddleton, Alpine Halt, Costa Mirage, Old Harbour, Fogmoor, Dune Gate and Aurora North have a calendar: seven or eight evenings with a headline, two contracts each in one letter, and one thing in the
 hall that is only so that night (glass, tape, a machine that is out). At Old Harbour one thing stays: the water of the fourth evening. A contract pays in full for three good
 days, then half. On a day below 80 percent all of them pay half. The evening after it is quiet, but never two in a row unless
 not even half of the bags got away. The rating counts
@@ -222,6 +222,14 @@ back for the full price.
 | Signpost | one flight checks in at the next hall | 5 |
 | Goodbye corner, only at Aurora North | the bags of one flight all come within a minute, shortly before its gate opens | 6 |
 
+**Homeward**, at Dune Gate, from the third evening on. Every fourth contract brings people home: their bags come out of the wall in the middle of the
+hall and have to get to a carousel at its far end, A in the west or B in the east, where the families wait. They land in a quarter of a minute, not in
+one, and the way leads across two or three roads against the stream of everything else. Four of the sixteen contracts are such flights and fifteen are
+the goal, so nobody finishes the airport without a way back.
+
+**News by choice**, at Dune Gate. On the fourth evening the city asks which road it may dig up: the first one in the morning, for which it pays, or the last
+one at noon. Every machine has another right answer. On the last evening the wind closes two roads and then the other two, for half a minute each.
+
 **The telephone**, from Costa Mirage on. At most one call a day, never when a belt is jammed or a gate is about to close. It hangs in
 the hall, is seen and heard, and rings for 15 seconds. Each answer says its price before it is chosen. Not picking up is always
 allowed and changes nothing.
@@ -235,7 +243,7 @@ allowed and changes nothing.
 | 3 | Costa Mirage | holiday peaks, early store |
 | 4 | Old Harbour City | tight odd-shaped basement, two floors, bags that must not be pushed or dropped |
 | 5 | Fogmoor International | gates are called late: rules by gate, sorter loops, nothing to store in |
-| 6 | Dune Gate Hub | roads for tractors that no belt crosses, transfers out of the wall, express carts |
+| 6 | Dune Gate Hub | roads for tractors that no belt crosses, express carts, planes that come home, a road that you choose to close |
 | 7 | Aurora North | cold, and one fuse for everything that runs |
 | 8 | Meridian Intercontinental | everything: four piers with four demands, twenty gates, 26,000 bags on a full day |
 
@@ -370,7 +378,7 @@ contract only when the plan for tomorrow can carry it.
 | Aurora North, carts | 15 | 79 | 399 | 99.5% |
 | Meridian Intercontinental, a machine for each pier | 16 | 183 | 936 (1,364 on day 14) | 99.7% |
 
-These careers have trouble in them.
+These careers have trouble in them. They were measured before the airports up to Dune Gate had evenings; since then each of those is over on day 8 to 10.
 
 ### What is left to want
 

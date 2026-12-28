@@ -53,6 +53,14 @@ pub(super) fn draw(
     for (hall, _) in airport.sources.iter().enumerate().filter(|(hall, _)| is_shared(*hall)) {
         floor.put(strip.bridge(&airport.sources[hall], belt));
     }
+    for stand in airport.stands.iter().enumerate().filter_map(|(index, stand)| {
+        let is_awaited = |(_, flight): (u8, &sim::flight::Flight)| {
+            flight.homeward && usize::from(flight.stand) == index
+        };
+        world.flights.active().any(is_awaited).then_some(stand)
+    }) {
+        floor.put(strip.bridge_home(stand, belt));
+    }
     // Halls first: their signs stand where nothing else can.
     let mut starts = Vec::new();
     for (index, line) in recipe.lines.iter().enumerate() {

@@ -146,7 +146,7 @@ func send(flight: FlightNow, gate: int) -> void:
 	var words: String = choice.words
 	if not flight.fixed.is_empty():
 		words = tr(Orders.words(flight.fixed)) if flight.fixed != &"unknown" else words
-	_port.hand.answered.emit(tr("GATE_PLAN_CLASH").format({"gate": gate + 1, "why": words}), true)
+	_port.hand.answered.emit(_port.read.gates.clash(gate, words), true)
 
 
 func _is_narrow() -> bool:
@@ -315,7 +315,7 @@ func _input(event: InputEvent) -> void:
 	if _fold.get_focus_mode_with_override() == Control.FOCUS_NONE or _flight_meant() == null:
 		return
 	get_viewport().set_input_as_handled()
-	_type(_digits.type(digit, _port.read.gates.count))
+	_type(_digits.type(digit, _port.read.gates.numbered))
 
 
 func _process(delta: float) -> void:

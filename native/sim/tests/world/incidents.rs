@@ -4,12 +4,13 @@
 use std::sync::Arc;
 
 use sim::content::Content;
+use sim::grid::{Area, Cell};
 use sim::incident::{Effect, SILENCE, Target};
 use sim::part::PartKind::Belt;
 use sim::replay::Replay;
 use sim::units::seconds;
 use sim::world::{Time, World};
-use sim::{Command, CommandError, Event};
+use sim::{Command, CommandError, Event, planner};
 
 use crate::table::{Table, bare, read};
 
@@ -287,4 +288,40 @@ fn a_file_with_a_mistake_is_not_played() {
         };
         assert!(Content::read("puddleton", text).is_err(), "{incidents}");
     }
+}
+
+/// The night before somebody asks when to dig. Whoever says nothing gets the morning.
+const DIGGERS: &str = r#"{"diggers": {
+    "when": {"day": 1},
+    "asks": {"choices": [
+        {"id": "early", "effects": [{"do": "close_road", "road": 0, "from": 0, "until": 70}]},
+        {"id": "late", "effects": [{"do": "close_road", "road": 0, "from": 70, "until": 140}]}
+    ], "silence": [{"do": "close_road", "road": 0, "from": 0, "until": 70}]}
+}}"#;
+
+#[test]
+fn no_cart_crosses_a_road_that_is_dug_up() {
+    let first_ride = |choice: Option<&str>| {
+        let mut content = with(DIGGERS);
+        content.airport.tunnels = vec![Area { x: 11, y: 7, w: 2, h: 5 }];
+        let mut table = Table::new(content);
+        table.belts(Belt, &[(1, 5), (1, 9), (2, 9)]);
+        table.place(planner::cart(Cell::new(3, 9), Cell::new(15, 9), 0));
+        table.belts(Belt, &[(17, 9), (18, 9), (18, 3), (8, 3), (8, 1)]);
+        let asks = table.world.question("diggers").expect("it is a page of the night");
+        assert_eq!(asks.choices.len(), 2);
+        if let Some(choice) = choice {
+            table.world.apply(decide("diggers", choice)).unwrap();
+        }
+        table.open();
+        (1..200).find(|_| {
+            table.run(seconds(1));
+            let start = table.world.layout.part_at(Cell::new(3, 9)).unwrap();
+            !start.node.carts.is_empty()
+        })
+    };
+    let (late, early) = (first_ride(Some("late")).unwrap(), first_ride(Some("early")).unwrap());
+    assert!(late < 40, "{late}");
+    assert!((70..75).contains(&early), "{early}");
+    assert_eq!(first_ride(None), Some(early), "silence means the morning");
 }

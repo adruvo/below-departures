@@ -151,7 +151,7 @@ fn whatever_a_story_waits_for_can_happen() {
         }
     }
     for airport in
-        ["puddleton", "alpine_halt", "costa_mirage", "old_harbour", "fogmoor", "aurora_north"]
+        ["puddleton", "alpine_halt", "costa_mirage", "old_harbour", "fogmoor", "dune_gate", "aurora_north"]
     {
         for contract in &content(airport).airport.contracts {
             for thanks in &contract.thanks {

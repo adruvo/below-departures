@@ -108,6 +108,16 @@ contract whose wish was kept, and that pays its `thanks` once. A step of a story
 want one slot, the choice of the evening decides which wish the contract carries from then on. A new kind of question is a new variant of `Wish`
 with a `Slip` for each way to miss it, a check in `Wish::problems` and a test in `tests/world/wishes.rs`.
 
+**Planes that come home.** A stand with `"reclaim": true` is a carousel, in every airport file behind the gates. A flight whose own stand is one comes
+home: its bags enter through a hatch, `open` and `close` say how long its people wait, and only another carousel can take it (`CommandError::WrongDoor`).
+Everything else, contracts, causes and wishes, works as for a plane that leaves. The player never sees a number for it: `Doors` (`src/airport/doors.gd`)
+gives gates their numbers and carousels letters, and takes the text that ends in `_HOME` where one exists. `Parking` finds the plane of such a flight the
+nearest gate that nobody needs at that time.
+
+**Closed roads.** The effect `close_road` names a tunnel of the airport and two seconds of the day. No cart sets out over it in that time, one that is on its
+way arrives. `Trace` keeps the farthest ride of every bag and from where, so the wishes `ride` (at least so many fields at once) and `short_hops` (at most
+so many, with `Slip::LongRide`) are judged from the same number. A bag that is late behind a closed road has the cause `road_closed`.
+
 **Upstairs.** `airport.upstairs` offers the pieces that may stand in front of the desks of a hall, each with a price and the evening whose letter brings it (`with`).
 `Books.upstairs` holds what stands there as `Stall { hall, piece, flight }`, two at most in a hall and one of each kind; the order `upstairs` sets
 all of it at once, by night only, and can be taken back. No piece has a day of its own: `Flights::schedule` deals the bags as ever, then `walk_upstairs`

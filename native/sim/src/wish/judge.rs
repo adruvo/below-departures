@@ -37,6 +37,12 @@ pub(super) fn state(wish: &Wish, bag: &Bag, trace: &Trace, open: u32, now: u32) 
         Wish::Show { .. } => done(trace.shown.is_some()),
         Wish::Lap {} => done(trace.lap.is_some()),
         Wish::Ride { fields } => done(trace.longest_ride >= Some(*fields)),
+        Wish::ShortHops { fields } => {
+            let far = trace.longest_ride.zip(trace.far_from).filter(|(far, _)| far > fields);
+            broken(
+                far.map(|(far, from)| Breach::new(Slip::LongRide, from.cell, from.at).count(far)),
+            )
+        }
         Wish::Nap { seconds: least, .. } => {
             done(trace.warmest.is_some_and(|rest| rest.ticks() >= seconds(*least)))
         }
@@ -64,6 +70,9 @@ pub(super) fn state(wish: &Wish, bag: &Bag, trace: &Trace, open: u32, now: u32) 
         Wish::Unseen {} => {
             broken(trace.window.map(|mark| Breach::new(Slip::Seen, mark.cell, mark.at)))
         }
+        Wish::OwnCart {} => {
+            broken(trace.company.map(|mark| Breach::new(Slip::Company, mark.cell, mark.at)))
+        }
         Wish::Apart { .. } => {
             broken(trace.met.map(|mark| Breach::new(Slip::Shared, mark.cell, mark.at)))
         }
@@ -88,6 +97,8 @@ pub(super) fn missing(wish: &Wish, bag: &Bag, trace: &Trace, at: Boarding) -> Op
             Some(fields) => here(Slip::ShortRide).count(fields),
             None => here(Slip::NoCart),
         },
+        // Whoever walks has no cart of their own.
+        Wish::OwnCart {} if trace.ride.is_none() => here(Slip::NoCart),
         Wish::Lap {} => match trace.aboard {
             Some(mark) => Breach { cell: mark.cell, ..here(Slip::HalfRound) },
             None => here(Slip::NoLoop),

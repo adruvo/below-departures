@@ -1,5 +1,6 @@
 //! An order costs nothing and saves no bag. It is for those who are asked for one: the wishes of the calendars, on
-//! every machine with towers the bot builds without having heard of them.
+//! every machine with towers the bot builds without having heard of them. `asked.json` has two more that no letter
+//! of Dune Gate writes today, on two evenings of it.
 
 use std::path::Path;
 
@@ -9,6 +10,9 @@ use sim::bag::BagKind::{Box, Cabin};
 use sim::content::Content;
 use sim::order::Order::{self, First, Last};
 use sim::part::{Config, PartKind, PartSpec};
+
+const LETTERS: &str = "tests/wishes/cases.json";
+const MORE: &str = "tests/parts/asked.json";
 
 fn file(path: &str) -> String {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
@@ -24,8 +28,8 @@ fn content(airport: &str) -> Content {
 
 /// Of the machines that bring their contract its percent: how many fulfil the wish as they are, and with
 /// each of the orders in all towers.
-fn kept(name: &str, orders: [Order; 2]) -> (usize, usize, [usize; 2]) {
-    let cases = Case::read(&file("tests/wishes/cases.json"), content).expect("they are valid");
+fn kept(from: &str, name: &str, orders: [Order; 2]) -> (usize, usize, [usize; 2]) {
+    let cases = Case::read(&file(from), content).expect("they are valid");
     let case = cases.iter().find(|case| case.name() == name).expect("somebody wishes for it");
     let evening =
         case.evening(content(&case.airport), Company::Nobody, 1).expect("it is an evening");
@@ -51,22 +55,22 @@ fn kept(name: &str, orders: [Order; 2]) -> (usize, usize, [usize; 2]) {
 }
 
 /// The right order does it in most halls, the wrong one in none.
-fn asks_for(name: &str, right: Order, wrong: Order) {
-    let (met, before, [with, against]) = kept(name, [right, wrong]);
+fn asks_for(from: &str, name: &str, right: Order, wrong: Order) {
+    let (met, before, [with, against]) = kept(from, name, [right, wrong]);
     assert!(before == 0 && against == 0 && with * 2 > met, "{with} of {met}, {before}, {against}");
 }
 
 #[test]
 fn boxes_of_the_wedding_go_last() {
-    asks_for("C5_big_wedding_last_in", Last(Box), First(Box));
+    asks_for(LETTERS, "C5_big_wedding_last_in", Last(Box), First(Box));
 }
 
 #[test]
 fn cabin_bags_of_the_lantern_go_last() {
-    asks_for("D7_brass_lantern_last_in", Last(Cabin), First(Cabin));
+    asks_for(MORE, "D7_brass_lantern_last_in", Last(Cabin), First(Cabin));
 }
 
 #[test]
 fn boxes_of_the_bazaar_go_first() {
-    asks_for("D8_night_bazaar_first_in", First(Box), Last(Box));
+    asks_for(MORE, "D8_night_bazaar_first_in", First(Box), Last(Box));
 }

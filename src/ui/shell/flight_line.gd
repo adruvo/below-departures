@@ -57,19 +57,20 @@ func refresh() -> void:
 
 
 func status_text() -> String:
+	var ending: String = "_HOME" if flight.is_homeward() else ""
 	match flight.phase:
 		FlightNow.Phase.GONE:
-			return tr("FLIGHT_GONE")
+			return tr("FLIGHT_GONE" + ending)
 		FlightNow.Phase.CLOSED:
-			return tr("FLIGHT_CLOSED")
+			return tr("FLIGHT_CLOSED" + ending)
 		FlightNow.Phase.OPEN:
 			var left: float = _reader.seconds_to(flight)
 			if left < FlightStatus.CLOSING_SECONDS:
-				return "%s %d" % [tr("FLIGHT_CLOSING"), ceili(left)]
-			return tr("FLIGHT_OPEN")
+				return "%s %d" % [tr("FLIGHT_CLOSING" + ending), ceili(left)]
+			return tr("FLIGHT_OPEN" + ending)
 	if flight.checked_in > 0:
 		return tr("FLIGHT_CHECKIN")
-	return tr("FLIGHT_FROM").format({"time": flight.opens_text})
+	return tr("FLIGHT_FROM" + ending).format({"time": flight.opens_text})
 
 
 func _flaps(cells: int, column: String) -> FlapText:

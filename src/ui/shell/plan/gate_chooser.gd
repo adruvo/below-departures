@@ -1,7 +1,7 @@
 class_name GateChooser
 extends PanelContainer
-## The gates a flight of tomorrow can leave from, on a slip beside its line. What cannot be picked
-## is there too and says why.
+## The gates a flight of tomorrow can leave from, on a slip beside its line, or the carousels of one
+## that comes home. What cannot be picked is there too and says why.
 
 signal chosen(flight: FlightNow, gate: int)
 
@@ -17,6 +17,7 @@ var flight: FlightNow
 var _port: Port
 var _title: Label
 var _gates: GridContainer
+var _buttons: Dictionary[int, Button] = {}
 
 
 func set_up(port: Port) -> void:
@@ -39,9 +40,11 @@ func toggle(wanted: FlightNow) -> void:
 	flight = wanted
 	_title.text = tr("GATE_LIST_TITLE").format({"flight": flight.id})
 	Ui.clear(_gates)
-	_gates.columns = 1 if _port.read.gates.count <= MOST_ROWS else 2
+	_buttons.clear()
 	for choice: GateChoice in _port.read.gates.choices(flight):
-		_add(choice)
+		if (choice.gate >= flight.first_family) == flight.is_homeward():
+			_add(choice)
+	_gates.columns = 1 if _buttons.size() <= MOST_ROWS else 2
 	visible = true
 	reset_size()
 	if InputHints.device == InputGlyphs.Device.GAMEPAD:
@@ -54,7 +57,7 @@ func close() -> void:
 
 
 func gate_button(gate: int) -> Button:
-	return _gates.get_child(gate) as Button
+	return _buttons[gate]
 
 
 ## Before the keys of the game, which would open the menu.
@@ -67,18 +70,19 @@ func _shortcut_input(event: InputEvent) -> void:
 func _add(choice: GateChoice) -> void:
 	var is_mine: bool = choice.state == GateChoice.State.MINE
 	var button: Button = Ui.button(_gates, "", &"RowButton", _choose.bind(choice.gate))
+	_buttons[choice.gate] = button
 	button.custom_minimum_size = Vector2(WIDTH, Tokens.TARGET)
 	button.disabled = not is_mine and not choice.can_be_taken()
 	var row: HBoxContainer = Ui.row(button, 8)
 	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 8)
-	var number: Label = Ui.label(row, str(choice.gate + 1), &"PaperNumber", false)
+	var number: Label = Ui.label(row, _port.read.gates.name_of(choice.gate), &"PaperNumber", false)
 	number.custom_minimum_size.x = NUMBER
 	number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var words: Label = Ui.label(row, choice.words, &"PaperSmall", false)
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	words.clip_text = true
 	words.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	button.accessibility_name = "%d, %s" % [choice.gate + 1, choice.words]
+	button.accessibility_name = "%s, %s" % [_port.read.gates.name_of(choice.gate), choice.words]
 	if is_mine:
 		number.add_theme_stylebox_override("normal", MaterialStyles.box(Tokens.GO, 6))
 	elif choice.can_be_taken():
@@ -94,7 +98,7 @@ func _choose(gate: int) -> void:
 
 
 func _focus_first() -> void:
-	for button: Button in _gates.get_children():
+	for button: Button in _buttons.values():
 		if not button.disabled:
 			UiOverlay.focus(button)
 			return

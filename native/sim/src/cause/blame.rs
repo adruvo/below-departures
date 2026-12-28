@@ -214,26 +214,6 @@ impl World {
         }
     }
 
-    /// Everybody waits for the next one. The sign belongs where bags of two belts meet and have only
-    /// one to go on, else where they cross, and always at the same place.
-    fn name_circle(&self, lines: &[LineId]) -> Spot {
-        let end = |id: &LineId| end_of(self.network.line(*id));
-        let at = |id: &LineId| match self.network.line(*id).end {
-            LineEnd::Node(part) => self.layout.part(part).spec.cell,
-            _ => end(id),
-        };
-        let meets = |id: &LineId| match self.network.line(*id).end {
-            LineEnd::Node(part) => match self.layout.part(part).spec.kind {
-                kind if kind.is_belt() => 0,
-                PartKind::Crossing => 1,
-                _ => 2,
-            },
-            _ => 2,
-        };
-        let cell = lines.iter().map(|id| (meets(id), at(id))).min().map(|(_, cell)| cell);
-        Spot::new(Cause::Circle, cell.expect("a circle has belts"))
-    }
-
     fn look_ahead(&self, id: LineId) -> Look {
         let line = self.network.line(id);
         let here = |cause: Cause| Look::Found(Spot::new(cause, end_of(line)));
@@ -313,15 +293,14 @@ impl World {
         match part.spec.kind {
             PartKind::Chute => self.look_at_gate(bag, cell),
             PartKind::Store => {
-                let keeps = self.bags.get(bag).read
-                    && self.flights.is_waiting(self.bags.get(bag).flight, part.spec.lead());
-                if keeps {
-                    let flight = self.bags.get(bag).flight;
-                    Look::Found(Spot::new(Cause::RackFull, cell).of(flight))
+                let waits = self.bags.get(bag);
+                if waits.read && self.flights.is_waiting(waits.flight, part.spec.lead()) {
+                    Look::Found(Spot::new(Cause::RackFull, cell).of(waits.flight))
                 } else {
                     behind(OUT_FRONT)
                 }
             }
+            PartKind::CartStart if self.is_way_closed(id) => found(Cause::RoadClosed),
             PartKind::CartStart => {
                 let end = part.spec.partner().and_then(|cell| self.layout.part_at(cell));
                 let line = end.map(|end| end.lines[OUT_FRONT]).filter(|line| *line != NO_LINE);

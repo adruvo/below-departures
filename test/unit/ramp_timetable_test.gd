@@ -134,9 +134,20 @@ func test_a_new_plan_leaves_alone_what_is_under_way() -> void:
 func _day_of(id: String) -> Array[PlaneCourse]:
 	var airport: Airport = Airport.open(id, 1)
 	var courses: Array[PlaneCourse] = []
+	var states: Array[Dictionary] = []
+	for flight: Dictionary in airport.flight_defs:
+		var state: Dictionary = flight.duplicate()
+		state["hall"] = flight["source"]
+		state["phase"] = "expected"
+		for time: String in ["open", "close"]:
+			state[time] = Fields.number(flight, time) * Airport.TICKS_PER_SECOND
+		states.append(state)
+	var gates: PackedInt32Array = Parking.of(airport, states)
 	for index: int in airport.flight_defs.size():
 		var flight: Dictionary = airport.flight_defs[index]
-		var stand: int = Fields.whole(flight, "stand")
+		var stand: int = gates[index]
+		if stand == Parking.NOWHERE:
+			continue
 		var course: PlaneCourse = PlaneCourse.create(
 			RampPlaces.column(airport.chute_cell(stand)), airport.size.x
 		)

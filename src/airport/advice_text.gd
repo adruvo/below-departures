@@ -19,8 +19,8 @@ static func sentence(airport: Airport, damage: Dictionary, advice: Dictionary) -
 		"seconds": Fields.whole(advice, "seconds"),
 		"count": stores,
 		"flights": CauseText.flights(airport, damage),
-		"to_gate": CauseText.to_gate(damage),
-		"at_gate": _tr("CAUSE_AT_GATE").format({"gate": Fields.whole(door, "gate") + 1}),
+		"to_gate": CauseText.to_gate(airport, damage),
+		"at_gate": _at_gate(airport, door),
 		"bends": Fields.whole(advice, "bends"),
 		"bags": Fields.whole(door, "bags"),
 		"plain": Fields.whole(door, "plain"),
@@ -40,6 +40,11 @@ static func sentence(airport: Airport, damage: Dictionary, advice: Dictionary) -
 ## The part to begin with, "" when one alone does not help.
 static func part(advice: Dictionary) -> String:
 	return str(advice["part"]) if PARTS.has(str(advice["idea"])) and advice.has("part") else ""
+
+
+## There is not always a door in the advice.
+static func _at_gate(airport: Airport, door: Dictionary) -> String:
+	return Doors.words(airport, "CAUSE_AT_GATE", Fields.whole(door, "gate"))
 
 
 static func _tr(key: String) -> String:

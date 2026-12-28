@@ -8,8 +8,7 @@ use sim::bag::BagKind;
 use sim::content::Content;
 use sim::grid::{Area, Cell, Dir, UPSTAIRS};
 use sim::part::PartKind::{
-    Belt, CartEnd, CartStart, Diverter, ExpressBelt, FastBelt, Reader, SorterExit, Spiral,
-    Splitter, Store,
+    Belt, Diverter, ExpressBelt, FastBelt, Reader, SorterExit, Spiral, Splitter, Store,
 };
 use sim::part::{Config, PartKind, PartSpec};
 use sim::rule::{Condition, Rule, Status};
@@ -577,19 +576,52 @@ fn never_still() {
 #[test]
 fn a_ride_on_the_cart() {
     let content = wished(Wish::Ride { fields: 12 });
-    let by_cart = |table: &mut Table| {
-        table.belts(Belt, &[(1, 5), (1, 9), (2, 9)]);
-        let partner = |cell: Cell| Config::Partner(cell);
-        table.place(vec![
-            PartSpec { config: partner(cell(15, 9)), ..at(CartStart, 3, 9, Dir::East) },
-            PartSpec { config: partner(cell(3, 9)), ..at(CartEnd, 15, 9, Dir::East) },
-        ]);
-        table.belts(Belt, &[(17, 9), (18, 9), (18, 3), (8, 3), (8, 1)]);
-    };
     assert_eq!(judge(content.clone(), by_cart), (Outcome::Kept, None));
     assert_eq!(judge(content, direct(Belt)).1, Some((Slip::NoCart, cell(8, 0), 0)));
     let longer = wished(Wish::Ride { fields: 13 });
     assert_eq!(judge(longer, by_cart).1, Some((Slip::ShortRide, cell(8, 0), 12)));
+}
+
+/// PH on a cart, at the desk every second or so. Whoever gets on waits for two seconds.
+fn by_cart(table: &mut Table) {
+    table.belts(Belt, &[(1, 5), (1, 9), (2, 9)]);
+    table.place(planner::cart(cell(3, 9), cell(15, 9), 0));
+    table.belts(Belt, &[(17, 9), (18, 9), (18, 3), (8, 3), (8, 1)]);
+}
+
+#[test]
+fn one_road_at_a_time() {
+    let hops = |fields| wished(Wish::ShortHops { fields });
+    assert_eq!(judge(hops(12), by_cart), (Outcome::Kept, None));
+    assert_eq!(judge(hops(11), direct(Belt)), (Outcome::Kept, None), "nobody has to ride");
+    let (outcome, first) = judge(hops(11), by_cart);
+    assert_eq!((outcome, first), (Outcome::Broken, Some((Slip::LongRide, cell(3, 9), 12))));
+    assert_eq!(mistakes(&hops(1)).len(), 1, "a station is two fields long");
+}
+
+#[test]
+fn a_cart_of_our_own() {
+    let content = wished(Wish::OwnCart {});
+    assert_eq!(judge(content.clone(), by_cart), (Outcome::Kept, None));
+    assert_eq!(judge(content, direct(Belt)).1, Some((Slip::NoCart, cell(8, 0), 0)));
+    // Somebody else checks in at the same hall and gets on.
+    let mut shared = bare();
+    let ph = flight(&mut shared, "PH").clone();
+    let gg = flight(&mut shared, "GG");
+    (gg.source, gg.stand, gg.checkin) = (ph.source, 1, ph.checkin);
+    (gg.open, gg.close) = (ph.open, ph.close);
+    shared.airport.contracts[0].wish = Some(Wish::OwnCart {});
+    let gg = to_flight(&shared, "GG");
+    let (_, first) = judge(shared, |table| {
+        by_cart(table);
+        table.place(vec![
+            at(Reader, 18, 6, Dir::North),
+            at(Diverter, 16, 3, Dir::West).mirrored(true).with_rule(gg.clone()),
+            at(Belt, 16, 2, Dir::North),
+            at(Belt, 16, 1, Dir::North),
+        ]);
+    });
+    assert_eq!(first.map(|(slip, place, _)| (slip, place)), Some((Slip::Company, cell(3, 9))));
 }
 
 #[test]

@@ -53,6 +53,8 @@ pub struct Flow<'a> {
     pub warmth: u32,
     /// Lines with a broken motor, and where that is.
     pub stopped: Vec<(LineId, Cell)>,
+    /// Carts that wait at a closed road.
+    pub closed: Vec<PartId>,
     /// Lines that run twice as fast.
     pub rushed: Vec<LineId>,
     /// Lines on a wire of somebody else.

@@ -69,8 +69,9 @@ func _stop_at(height: float) -> void:
 
 
 func _get_tooltip(_at_position: Vector2) -> String:
-	var words: String = tr("GATE_BLOCK_TIP").format(
-		{"to": flight.to, "from": flight.opens_text, "until": flight.closes_text}
+	var words: String = (
+		tr("GATE_BLOCK_TIP_HOME" if flight.is_homeward() else "GATE_BLOCK_TIP")
+		. format({"to": flight.to, "from": flight.opens_text, "until": flight.closes_text})
 	)
 	return words if is_free() else "%s\n%s" % [words, tr(Orders.words(flight.fixed))]
 

@@ -58,11 +58,11 @@ func _init() -> void:
 func set_up(stage: ViewStage) -> void:
 	_airport = stage.airport
 	var last: float = 0.0
-	for stand: int in _airport.stand_count():
+	_open.resize(Doors.gates(_airport))
+	for stand: int in _open.size():
 		_columns.append(RampPlaces.column(_airport.chute_cell(stand)))
 		last = maxf(last, _columns[-1])
-	_open.resize(_airport.stand_count())
-	_busy.resize(_airport.stand_count())
+	_busy.resize(_open.size())
 	_is_snowy = stage.look.number("cover", "land", 0.0) > 0.0
 	_stands.set_up(_airport)
 	_life.set_up(stage)
@@ -75,14 +75,14 @@ func set_up(stage: ViewStage) -> void:
 			"returned":
 				_returned = SimWorld.bag_kinds().find(str(find["bag"]))
 	_vehicles.set_up()
-	_people.set_up(_airport.stand_count(), _airport.size.x)
+	_people.set_up(_open.size(), _airport.size.x)
 	_rides.set_up()
 	refresh_books()
 	_start_day()
 
 
 func refresh_books() -> void:
-	var built: PackedByteArray = _airport.sim.built_stands()
+	var built: PackedByteArray = _airport.sim.built_stands().slice(0, _open.size())
 	_stands.show_built(built)
 	_life.show_built(built)
 
@@ -90,9 +90,9 @@ func refresh_books() -> void:
 func handle(event: Dictionary) -> void:
 	var stand: int = event.get("stand", 0)
 	match str(event["type"]):
-		"chute_opened":
+		"chute_opened" when stand < _open.size():
 			_open[stand] = 1
-		"chute_closed":
+		"chute_closed" when stand < _open.size():
 			_open[stand] = 0
 		"delivered":
 			_load(event)
@@ -142,8 +142,9 @@ func _start_day() -> void:
 		_vehicles.follow(null)
 		return
 	for flight: Dictionary in _airport.sim.flights():
-		if str(flight["phase"]) == "open":
-			_open[Fields.whole(flight, "stand")] = 1
+		var stand: int = Fields.whole(flight, "stand")
+		if str(flight["phase"]) == "open" and stand < _open.size():
+			_open[stand] = 1
 	_plan_again()
 	if _clock > DRIFT:
 		# The day runs already: its planes are there at once, vehicles when their timetable is made.
@@ -194,9 +195,10 @@ func _plan_again() -> void:
 	# Nobody else reads the courses while they change.
 	if _maker.is_started():
 		_take_plan()
-	for flight: Dictionary in flights:
-		if str(flight["phase"]) != "off":
-			kept.append(_course_of(flight))
+	var gates: PackedInt32Array = Parking.of(_airport, flights)
+	for index: int in flights.size():
+		if str(flights[index]["phase"]) != "off" and gates[index] != Parking.NOWHERE:
+			kept.append(_course_of(flights[index], gates[index]))
 	_coming = kept
 	if _table == null:
 		_start_maker(-INF, 0.0, [])
@@ -243,9 +245,8 @@ func _get_ready_to_board() -> void:
 	_look_who_is_near()
 
 
-func _course_of(flight: Dictionary) -> PlaneCourse:
+func _course_of(flight: Dictionary, stand: int) -> PlaneCourse:
 	var id: int = Fields.whole(flight, "id")
-	var stand: int = Fields.whole(flight, "stand")
 	var column: float = RampPlaces.column(_airport.chute_cell(stand))
 	var course: PlaneCourse = null
 	for known: PlaneCourse in _courses:
@@ -261,9 +262,10 @@ func _course_of(flight: Dictionary) -> PlaneCourse:
 	return course
 
 
+## Whoever comes home gets off, and nobody gets on.
 func _note_bags(flight: Dictionary) -> void:
 	var boarding: Boarding = _boardings.get(Fields.whole(flight, "id"))
-	if boarding != null:
+	if boarding != null and not Doors.is_family(_airport, Fields.whole(flight, "stand")):
 		boarding.share = (
 			Fields.number(flight, "loaded") / maxf(Fields.number(flight, "planned"), 1.0)
 		)

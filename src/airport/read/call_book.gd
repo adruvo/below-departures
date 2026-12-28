@@ -16,6 +16,9 @@ const REMARKS: Dictionary[String, String] = {
 ## Who speaks in which story.
 const FACES: Dictionary[String, String] = {
 	"quill": "albert_quill",
+	"yusuf": "yusuf_haddad",
+	"bride": "the_bride",
+	"early": "rashid_zafar",
 	"violin": "tobias",
 	"class": "miss_okoro",
 	"harold": "harold",
@@ -81,8 +84,11 @@ func _call(incident: Dictionary) -> CallNow:
 	for choice: Dictionary in Fields.list(incident, "choices"):
 		var answer: AnswerNow = AnswerNow.new()
 		answer.id = str(choice["id"])
-		answer.words = _tr("%s_%s" % [key, answer.id.to_upper()]).format(about)
-		for effect: Dictionary in Fields.list(choice, "effects"):
+		var effects: Array = Fields.list(choice, "effects")
+		var words: Dictionary = TroubleText.of_road(_airport, effects)
+		words.merge(about, true)
+		answer.words = _tr("%s_%s" % [key, answer.id.to_upper()]).format(words)
+		for effect: Dictionary in effects:
 			if effect["do"] == "money":
 				answer.price -= Fields.whole(effect, "amount")
 		call.answers.append(answer)

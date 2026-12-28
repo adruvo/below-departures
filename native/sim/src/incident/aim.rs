@@ -71,6 +71,13 @@ impl World {
                 self.line_at(cell)?;
                 vec![Effect::Sit { cell, until: at? + seconds(*length) }]
             }
+            EffectDef::CloseRoad { road, from, until } => {
+                let (from, until) = (seconds(*from), seconds(*until));
+                let is_there = usize::from(*road) < self.content.airport.tunnels.len();
+                let is_ahead = until > at.unwrap_or(0);
+                let effect = Effect::CloseRoad { road: *road, from, until };
+                (is_there && is_ahead).then_some(effect).into_iter().collect()
+            }
             EffectDef::Spare { seconds: length, cell } => {
                 let cell = (*cell)?;
                 self.line_at(cell)?;
@@ -151,7 +158,7 @@ impl World {
         make: impl Fn(u8, u32, u32) -> Option<Effect>,
     ) -> Vec<Effect> {
         let from = at.unwrap_or(0);
-        let flights = self.flights.active();
+        let flights = self.flights.checked_in_here();
         let flights = flights.filter(|(id, _)| wanted.is_none_or(|wanted| wanted == *id));
         flights
             .filter_map(|(id, flight)| {
@@ -163,7 +170,7 @@ impl World {
 
     fn closed_desks(&self, at: Option<u32>, length: u32, hall: Option<u8>) -> Vec<Effect> {
         let defs = &self.content.airport.flights;
-        let starts = self.flights.active().flat_map(|(id, flight)| {
+        let starts = self.flights.checked_in_here().flat_map(|(id, flight)| {
             let (first, last) = desk_ticks(&defs[usize::from(id)]);
             let starts = match at {
                 Some(now) => vec![now],
@@ -185,7 +192,7 @@ impl World {
         share: Option<u32>,
         wanted: Option<u8>,
     ) -> Vec<Effect> {
-        let flights = self.flights.active();
+        let flights = self.flights.checked_in_here();
         let flights = flights.filter(|(id, _)| wanted.is_none_or(|wanted| wanted == *id));
         flights
             .filter_map(|(id, flight)| {

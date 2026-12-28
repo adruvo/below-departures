@@ -252,6 +252,7 @@ impl Refs for Active {
                 true
             }
             Effect::Power { .. }
+            | Effect::CloseRoad { .. }
             | Effect::Later { flight: None, .. }
             | Effect::Money { .. }
             | Effect::Stamps { .. }

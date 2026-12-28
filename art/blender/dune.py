@@ -12,6 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from kit import DARK, STEEL, Model, export, line  # noqa: E402
+from machines import person  # noqa: E402
 from craft import arch, around, cloth, cushion, flat, front, lathe, lattice, prism, star, wall_around  # noqa: E402
 
 EARTH = ("b99c76", "ac8e69", "c3a780", "a58561", "b69670")
@@ -124,6 +125,71 @@ def wall_screen():
     lattice(m, 0.15, (-half, low), (half, low + 2.7), 0.41, WALNUT, "wood", 0.4, is_inside)
     m.box((0.16, 0, 0.52), (0.12, half * 2, 0.46), PALE, "cloth", 0.02)
     del outline
+    return m
+
+
+def wall_family():
+    """A wide window beside a carousel. Behind it people wait for those who come home."""
+    m = base("family", False)
+    half, spring, rise, low = 1.5, 2.0, 0.75, 0.62
+    outline = arch(half, spring, rise, 7, low)
+    wall_around(m, outline, 2.0, 3.84, 0.0, 0.2, EARTH[2], "cloth", 0.3, 0.0)
+    m.box((0.1, 0, (0.3 + low) / 2), (0.2, half * 2, low - 0.3), EARTH[1], "cloth", 0)
+    around(m, outline, 0.13, 0.18, 0.25, PALE, "cloth", 0.0)
+    m.box((0.2, 0, low), (0.2, half * 2 + 0.2, 0.09), PALE, "cloth", 0.02)
+    # The room: a warm wall, a floor, and tiles at the height of the eyes.
+    front(m, 0.006, 0, 1.75, half * 2, 2.1, "f2dcae", "cloth")
+    for step in range(12):
+        y = -1.43 + step * 0.26
+        m.face([(0.012, y - 0.11, 1.2), (0.012, y, 1.09), (0.012, y + 0.11, 1.2), (0.012, y, 1.31)], (TURQUOISE, COBALT)[step % 2], "shell")
+    # The back of the carousel: a rim, and the bags that have come by already.
+    m.box((0.05, 0, low + 0.1), (0.16, half * 2, 0.1), DARK, "rubber", 0.02)
+    m.box((0.12, 0, low + 0.09), (0.03, half * 2, 0.13), STEEL, "metal", 0.006)
+    for y, wide, tall, color in ((-1.15, 0.36, 0.26, "2f7d78"), (-0.3, 0.3, 0.34, "b5562a"), (0.78, 0.42, 0.24, "6b4a7a")):
+        m.box((0.05, y, low + 0.15 + tall / 2), (0.12, wide, tall), color, "shell", 0.03)
+        m.box((0.05, y, low + 0.17 + tall), (0.03, wide * 0.36, 0.03), DARK, "rubber", 0.008)
+    # Grandmother, a father, and one who has grown since.
+    for y, size, coat, skin, hair, arms in ((-0.72, 1.0, "8f4a2c", "a86b42", "cfcac0", 0), (0.2, 1.14, "2f6f8a", "a86b42", "2a1f1c", 1), (1.12, 0.74, "e0a030", "c98a58", "3a2a22", 2)):
+        foot = low + 0.2
+        front(m, 0.026, y, foot + 0.34 * size, 0.46 * size, 0.62 * size, coat, "cloth")
+        m.ball((0.03, y, foot + 0.62 * size), (0.06, 0.46 * size, 0.16 * size), coat, "cloth", 12)
+        m.ball((0.04, y, foot + 0.9 * size), (0.08, 0.34 * size, 0.36 * size), skin, "cloth", 14)
+        m.ball((0.025, y, foot + 0.98 * size), (0.08, 0.37 * size, 0.28 * size), hair, "cloth", 12)
+        for side in (-1, 1):
+            m.ball((0.082, y + side * 0.07 * size, foot + 0.9 * size), (0.012, 0.035 * size, 0.05 * size), "2a2c33", "shell", 7)
+        if arms == 1:
+            # A sign with a heart: nobody has to be able to read it.
+            m.box((0.09, y, foot + 0.4), (0.02, 0.6, 0.36), IVORY, "cloth", 0.01)
+            for side in (-1, 1):
+                m.ball((0.103, y + side * 0.052, foot + 0.44), (0.012, 0.13, 0.12), "c8402f", "cloth", 12)
+                m.ball((0.09, y + side * 0.3, foot + 0.4), (0.06, 0.1, 0.1), skin, "cloth", 9)
+            m.face([(0.106, y - 0.112, foot + 0.425), (0.106, y, foot + 0.27), (0.106, y + 0.112, foot + 0.425)], "c8402f", "cloth")
+        if arms == 2:
+            m.tube((0.03, y + 0.2, foot + 0.6), (0.05, y + 0.27, foot + 0.98), 0.035, coat, "cloth", 7)
+            m.ball((0.05, y + 0.27, foot + 1.0), (0.05, 0.09, 0.09), skin, "cloth", 9)
+            m.tube((0.05, y + 0.27, foot + 1.0), (0.05, y + 0.2, foot + 1.32), 0.006, IVORY, "cloth", 4)
+            m.ball((0.06, y + 0.2, foot + 1.46), (0.1, 0.25, 0.3), "2f9e5b", "shell", 14)
+    lantern_at(m, 0.28, -1.78, 2.55, 0.8)
+    lantern_at(m, 0.28, 1.78, 2.55, 0.8)
+    del outline
+    return m
+
+
+def welcome():
+    """The same family beside the carousel in the east, where there is no wall between. They look to -x."""
+    m = Model("welcome")
+    m.box((0, 0, 0.012), (1.1, 2.3, 0.024), "9b2c3f", "cloth", 0.01)
+    m.box((0, 0, 0.016), (0.94, 2.14, 0.024), "c9822b", "cloth", 0.01)
+    skins = ("a86b42", "a86b42", "c98a58")
+    person(m, 0.0, -0.72, 172, "8f4a2c", "5a3324", skins[0], "cfcac0", style="bun")
+    person(m, 0.12, 0.0, 180, "2f6f8a", "2c3340", skins[1], "2a1f1c")
+    person(m, -0.06, 0.74, 188, "e0a030", "3e6f8e", skins[2], "3a2a22", style="short")
+    m.box((-0.12, 0.0, 0.42), (0.02, 0.5, 0.3), IVORY, "cloth", 0.01)
+    for side in (-1, 1):
+        m.ball((-0.132, side * 0.044, 0.452), (0.014, 0.11, 0.1), "c8402f", "cloth", 12)
+    m.face([(-0.136, 0.095, 0.44), (-0.136, 0.0, 0.31), (-0.136, -0.095, 0.44)], "c8402f", "cloth")
+    m.tube((-0.12, 0.9, 0.34), (-0.1, 0.96, 1.05), 0.006, IVORY, "cloth", 4)
+    m.ball((-0.1, 0.96, 1.2), (0.25, 0.25, 0.3), "2f9e5b", "shell", 14)
     return m
 
 
@@ -783,9 +849,9 @@ def court_door():
 
 
 def models():
-    for build in (wall_plain, wall_niche, wall_screen, wall_twin, wall_tiles, wall_lanterns, wall_majlis, wall_shelf, wall_falcons, wall_fountain, wall_carpets):
+    for build in (wall_plain, wall_niche, wall_screen, wall_family, wall_twin, wall_tiles, wall_lanterns, wall_majlis, wall_shelf, wall_falcons, wall_fountain, wall_carpets):
         yield build()
-    for build in (pillar, lamp, screen_front, bench, potted_palm, floor_lantern, rug, divan, tea_table, pouf, jars, carpet_rolls, date_baskets, falcon_perch, fountain, tent, star_screen, sand_heap, stone_blocks):
+    for build in (welcome, pillar, lamp, screen_front, bench, potted_palm, floor_lantern, rug, divan, tea_table, pouf, jars, carpet_rolls, date_baskets, falcon_perch, fountain, tent, star_screen, sand_heap, stone_blocks):
         yield build()
     yield dune("dune_long", 22.0, 2.6, 3)
     yield dune("dune_small", 11.0, 1.5, 5)

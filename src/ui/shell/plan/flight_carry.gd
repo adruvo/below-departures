@@ -39,7 +39,7 @@ func move_to(new_flight: FlightNow, at: Vector2) -> void:
 	_note.visible = gate >= 0
 	if gate >= 0:
 		_choice = _port.read.gates.choice(flight, gate)
-		_gate.text = tr("GATE_NUMBER").format({"gate": gate + 1})
+		_gate.text = _port.read.gates.title_of(gate)
 		_words.text = _choice.words
 		var is_bad: bool = _choice.state > GateChoice.State.FREE
 		_words.add_theme_color_override(

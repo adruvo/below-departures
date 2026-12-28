@@ -11,14 +11,15 @@ const CLOSING_SECONDS: float = 15.0
 static func text(airport: Airport, state: Dictionary) -> String:
 	var phase: String = state["phase"]
 	var left: float = _seconds_left(airport, state)
+	var ending: String = "_HOME" if Doors.is_family(airport, Fields.whole(state, "stand")) else ""
 	if phase == "open" and left < CLOSING_SECONDS:
-		return "%s %d" % [_say("FLIGHT_CLOSING"), ceili(left)]
+		return "%s %d" % [_say("FLIGHT_CLOSING" + ending), ceili(left)]
 	if phase == "expected" or phase == "arrived":
 		if phase == "expected" and airport.is_day() and Fields.whole(state, "checked_in") > 0:
 			return _say("FLIGHT_CHECKIN")
 		var open: float = Fields.number(state, "open") / Airport.TICKS_PER_SECOND
-		return _say("FLIGHT_FROM").format({"time": airport.clock_text(open)})
-	return _say("FLIGHT_" + phase.to_upper())
+		return _say("FLIGHT_FROM" + ending).format({"time": airport.clock_text(open)})
+	return _say("FLIGHT_" + phase.to_upper() + ending)
 
 
 static func tone(airport: Airport, state: Dictionary) -> Tone:

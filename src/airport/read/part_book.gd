@@ -152,7 +152,7 @@ func options(by: StringName) -> Array[RuleOption]:
 				found.append(option)
 		SortRule.GATE:
 			for gate: int in _airport.stand_count():
-				found.append(_numbered(by, gate, str(gate + 1)))
+				found.append(_numbered(by, gate, Doors.short(_airport, gate)))
 		SortRule.TIME:
 			for seconds: int in SECONDS:
 				found.append(_numbered(by, seconds, _seconds_text(seconds)))
