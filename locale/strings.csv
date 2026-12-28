@@ -1276,7 +1276,7 @@ EVENING_THE_LAST_ARIA_TEXT,The opera goes on tour with everything it owns. They 
 EVENING_THE_CLOCKS_GO_BACK,The clocks go back,Hodiny sa vracajú
 EVENING_THE_CLOCKS_GO_BACK_TEXT,One hour happens twice tomorrow. Red boxes and cotton mill stand at the same desk at the same time. A signpost can send one of them next door.,Jedna hodina bude zajtra dvakrát. Červené búdky a pradiareň stoja naraz pri tom istom pulte. Smerovník vie jedných poslať vedľa.
 EVENING_THICKEST_FOG,The thickest fog in forty years,Najhustejšia hmla za štyridsať rokov
-EVENING_THICKEST_FOG_TEXT,"Tomorrow the tower names a gate only five seconds before it opens. So everybody comes early, to be safe, and Night Heath earliest of all. Its boxes want to come down a few at a time, and the last lamp wants to pass the window.","Zajtra veža povie východ až päť sekúnd pred otvorením. Preto prídu všetci pre istotu skôr a Nočné vresovisko úplne prvé. Jeho krabice chcú dolu chodiť po troche a posledná lampa chce prejsť popri okne."
+EVENING_THICKEST_FOG_TEXT,"Tomorrow the tower names a gate only five seconds before it opens. So everybody comes early, to be safe, and Night Heath earliest of all.","Zajtra veža povie východ až päť sekúnd pred otvorením. Preto prídu všetci pre istotu skôr a Nočné vresovisko úplne prvé."
 EVENING_ONE_SLOT_TWO_PEOPLE,"One slot, two people","Jedno miesto, dvaja ľudia"
 EVENING_ONE_SLOT_TWO_PEOPLE_TEXT,"There is room for one more plane at this hour, and two people have asked. The other one has to wait.",V tejto hodine je miesto pre jedno lietadlo a pýtali sa dvaja. Ten druhý musí počkať.
 EVENING_ONE_HEAVY_THING,One heavy thing,Jedna ťažká vec
@@ -1284,7 +1284,7 @@ EVENING_ONE_HEAVY_THING_TEXT,One slot in the evening. The tram drivers want thei
 EVENING_ONE_LAP_OF_HONOUR,One lap of honour,Jedno čestné kolo
 EVENING_ONE_LAP_OF_HONOUR_TEXT,A sheep has won a prize. Its luggage wishes to go once around the ring before it boards. The old capital only wishes to leave.,Jedna ovca vyhrala cenu. Jej kufre chcú pred nástupom raz dokola. Staré hlavné mesto chce len odletieť.
 EVENING_ONE_CLEAR_EVENING,One clear evening,Jeden jasný večer
-EVENING_ONE_CLEAR_EVENING_TEXT,No fog. People go outside to look at the gates. The fast belts are taken apart and oiled for a day.,Bez hmly. Ľudia sa chodia pozerať na východy. Rýchle pásy sú na deň rozobraté a mažú sa.
+EVENING_ONE_CLEAR_EVENING_TEXT,No fog. The tower sees every plane from far away and names each gate a whole minute before it opens. Enjoy it.,Bez hmly. Veža vidí každé lietadlo z diaľky a každý východ povie celú minútu vopred. Užite si to.
 EVENING_TWO_PLANES_ONE_MINUTE,"Two planes, one minute","Dve lietadlá, jedna minúta"
 EVENING_TWO_PLANES_ONE_MINUTE_TEXT,"Two planes leave in the same minute, and both want to be full in the same few seconds.",Dve lietadlá odlietajú v tej istej minúte a obe chcú byť plné v tých istých sekundách.
 EVENING_TWO_FLOORS_NO_STAIRS,"Two floors, no stairs","Dve poschodia, žiadne schody"
@@ -1411,7 +1411,7 @@ PERSON_FLAMENCO_TROUPE_SAYS,We need to hear our feet. Your belts are louder.,Mus
 PERSON_MOUNTAIN_RESCUE,Mountain Rescue,Horská služba
 PERSON_MOUNTAIN_RESCUE_SAYS,Never everything on one rope. Never everything on one belt.,Nikdy všetko na jednom lane. Nikdy všetko na jednom páse.
 PERSON_MOOR_MUTUAL,Moor Mutual,Vresovisková poisťovňa
-PERSON_MOOR_MUTUAL_SAYS,One accident should not have more than sixty bags.,V jednej nehode nemá byť viac ako šesťdesiat kufrov.
+PERSON_MOOR_MUTUAL_SAYS,One accident should not have more than seventy-five bags.,V jednej nehode nemá byť viac ako sedemdesiatpäť kufrov.
 PERSON_MOOR_AIR,Fergus Fen,Fergus Fen
 PERSON_MOOR_AIR_SAYS,The sheep were here first.,Ovce tu boli prvé.
 PERSON_MRS_PELL,"Mrs Pell, check-in","Pani Pellová, odbavenie"
@@ -1602,7 +1602,7 @@ LETTER_AGAIN_LAST_SUNSET_OTHER,The sun goes down once. They would rather have tw
 LETTER_AGAIN_LAST_ARIA,"The scenery goes left, the singers' bags go right.","Kulisy idú vľavo, kufre spevákov vpravo."
 LETTER_AGAIN_LAST_ARIA_OTHER,A crown of glass is in it. One push at most.,Je v tom sklenená koruna. Najviac jedno strčenie.
 LETTER_AGAIN_LANTERN_CROSS,The lanterns are for seeing and for being seen.,"Lampáše sú na to, aby bolo vidieť. A aby bolo vidieť ich."
-LETTER_AGAIN_LANTERN_CROSS_OTHER,Once around in the dark. It is a tradition.,Raz dokola potme. Je to tradícia.
+LETTER_AGAIN_LANTERN_CROSS_OTHER,Lantern glass is thin this year.,Sklo na lampášoch je tento rok tenké.
 LETTER_AGAIN_NIGHT_OWLS,One push wakes half of them. A second one wakes the rest.,Jedno strčenie zobudí polovicu. Druhé aj zvyšok.
 LETTER_AGAIN_NIGHT_OWLS_OTHER,"Fast belts hum. They can hear it upstairs, they say.",Rýchle pásy bzučia. Vraj to počuť až hore.
 LETTER_AGAIN_NIGHT_MAIL,"If one belt sleeps, the other half of the mail still arrives.","Ak jeden pás zaspí, druhá polovica pošty aj tak príde."
@@ -1619,7 +1619,7 @@ LETTER_AGAIN_REGATTA,The boats have turned round. They will try the harbour once
 LETTER_AGAIN_RED_BOXES,One telephone box after the other. They remember queues.,Jedna búdka za druhou. Rady si pamätajú.
 LETTER_AGAIN_RED_BOXES_OTHER,There is glass in every wall of it. One push at most.,V každej stene je sklo. Najviac jedno strčenie.
 LETTER_AGAIN_WINTER_GAMES,The torch is still lit. The skis are waiting in the van.,Oheň stále horí. Lyže čakajú v dodávke.
-LETTER_AGAIN_WILL_O_WISP,They went around once and liked it.,Raz dokola sa im páčilo.
+LETTER_AGAIN_WILL_O_WISP,"They hold hands now, so that nobody gets lost.","Držia sa za ruky, aby sa nikto nestratil."
 LETTER_AGAIN_WILL_O_WISP_OTHER,Tonight they want to be seen. It is their night off.,Dnes chcú byť videné. Majú voľno.
 LETTER_AGAIN_AIR_SHOW,The pilots have practised. They hope the basement has too.,"Piloti trénovali. Dúfajú, že aj pivnica."
 LETTER_AGAIN_ALL_INCLUSIVE,"They have paid for everything, also for a second belt.","Zaplatili si všetko, aj druhý pás."

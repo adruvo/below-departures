@@ -35,10 +35,19 @@
     "heather_line": {
       "wish": {
         "kind": "trickle",
-        "bags": 60
+        "bags": 75
       },
       "or": {
         "kind": "unseen"
+      },
+      "hours": {
+        "HE": {
+          "checkin": [
+            85,
+            173
+          ],
+          "bags": 100
+        }
       }
     },
     "ministry_mail": {
@@ -48,7 +57,7 @@
       },
       "or": {
         "kind": "spread",
-        "percent": 60
+        "percent": 50
       }
     },
     "sheep_fair": {
@@ -64,7 +73,7 @@
     "old_capital": {
       "wish": {
         "kind": "spread",
-        "percent": 60
+        "percent": 50
       },
       "or": {
         "kind": "unseen"
@@ -84,7 +93,8 @@
         "kind": "window"
       },
       "or": {
-        "kind": "lap"
+        "kind": "kid_gloves",
+        "pushes": 1
       }
     },
     "red_boxes": {
@@ -100,7 +110,7 @@
     "cotton_mill": {
       "wish": {
         "kind": "spread",
-        "percent": 60
+        "percent": 50
       },
       "or": {
         "kind": "kid_gloves",
@@ -109,7 +119,9 @@
     },
     "will_o_wisp": {
       "wish": {
-        "kind": "lap"
+        "kind": "together",
+        "percent": 80,
+        "seconds": 40
       },
       "or": {
         "kind": "window"
@@ -121,13 +133,13 @@
       },
       "or": {
         "kind": "spread",
-        "percent": 60
+        "percent": 50
       }
     },
     "ministry_east": {
       "wish": {
         "kind": "spread",
-        "percent": 60
+        "percent": 50
       },
       "or": {
         "kind": "kid_gloves",
@@ -150,7 +162,7 @@
       },
       "or": {
         "kind": "spread",
-        "percent": 60
+        "percent": 50
       }
     },
     "last_lamp": {
@@ -160,7 +172,7 @@
       },
       "or": {
         "kind": "spread",
-        "percent": 60
+        "percent": 50
       }
     }
   },
@@ -223,6 +235,14 @@
           "sheep_fair": {
             "kind": "lap"
           }
+        },
+        "hours": {
+          "SH": {
+            "checkin": [
+              84,
+              174
+            ]
+          }
         }
       }
     },
@@ -232,7 +252,6 @@
       "hands": [
         "reroute"
       ],
-      "pinned": true,
       "minutes": 18,
       "letter": {
         "contracts": [
@@ -294,10 +313,19 @@
             "id": "moor_mutual",
             "wish": {
               "kind": "trickle",
-              "bags": 60
+              "bags": 75
             }
           }
-        ]
+        ],
+        "hours": {
+          "WI": {
+            "checkin": [
+              247,
+              337
+            ],
+            "bags": 140
+          }
+        }
       }
     },
     {
@@ -333,16 +361,7 @@
         "contracts": [
           "night_heath",
           "last_lamp"
-        ],
-        "wishes": {
-          "night_heath": {
-            "kind": "trickle",
-            "bags": 60
-          },
-          "last_lamp": {
-            "kind": "window"
-          }
-        }
+        ]
       },
       "day": {
         "announce": 5
@@ -365,13 +384,11 @@
       "id": "one_clear_evening",
       "headline": "breather",
       "hands": [
-        "slow"
+        "reroute"
       ],
       "minutes": 15,
       "day": {
-        "rests": [
-          "fast_belt"
-        ]
+        "announce": 60
       }
     }
   ]

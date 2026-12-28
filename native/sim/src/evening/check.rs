@@ -76,6 +76,7 @@ impl Calendar {
             must(known.len() == letter.contracts.len(), "a contract that does not exist");
             let mut pieces = content.airport.upstairs.values();
             let brings_piece = pieces.any(|offer| offer.with.as_ref() == Some(&evening.id));
+            must(evening.pinned || !brings_piece, "it brings a piece and may be left out");
             let brings = !letter.parts.is_empty() || brings_piece;
             let brings = brings || evening.headline != Headline::Part;
             must(brings, "nothing new to build with");

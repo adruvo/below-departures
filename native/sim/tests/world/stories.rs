@@ -150,7 +150,7 @@ fn whatever_a_story_waits_for_can_happen() {
             }
         }
     }
-    for airport in ["puddleton", "alpine_halt", "costa_mirage", "old_harbour"] {
+    for airport in ["puddleton", "alpine_halt", "costa_mirage", "old_harbour", "fogmoor"] {
         for contract in &content(airport).airport.contracts {
             for thanks in &contract.thanks {
                 if let EffectDef::Flag { flag } = thanks {
