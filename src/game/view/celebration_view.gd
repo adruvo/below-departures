@@ -74,7 +74,7 @@ func _pop(stand: int, flight: int) -> void:
 func show_goal() -> void:
 	_show_left = SHOW_SECONDS
 	_until_rocket = 0.0
-	for stand: int in _airport.stand_count():
+	for stand: int in Doors.gates(_airport):
 		_pop(stand, stand % _airport.flight_defs.size())
 
 

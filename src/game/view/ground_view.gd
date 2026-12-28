@@ -156,7 +156,7 @@ func _build_floor(size: Vector2) -> void:
 	)
 	_floor.set_shader_parameter("warm", ImageTexture.create_from_image(warm))
 	var gates: PackedVector2Array = PackedVector2Array()
-	for stand: int in _airport.stand_count():
+	for stand: int in Doors.gates(_airport):
 		gates.append(Vector2(_airport.chute_cell(stand)) + Vector2(0.5, 0.5))
 	_floor.set_shader_parameter("gate_count", gates.size())
 	gates.resize(MOST)
@@ -237,13 +237,14 @@ func _paint_gate_numbers() -> void:
 	paint.set_shader_parameter("paint", _look.color("lane_letters", "floor"))
 	for stand: int in _airport.stand_count():
 		var number: TextMesh = TextMesh.new()
-		number.text = str(stand + 1)
+		number.text = Doors.short(_airport, stand)
 		number.font = Prop.get_font()
 		number.font_size = 128
 		number.pixel_size = NUMBER_HEIGHT / 128.0
 		number.depth = 0.0
 		var cell: Vector2 = Vector2(_airport.chute_cell(stand))
-		var at: Vector3 = Vector3(cell.x + 0.5, PAINT_ABOVE, cell.y + NUMBER_AWAY)
+		var away: Vector2 = cell - _airport.way_out(stand) * NUMBER_AWAY
+		var at: Vector3 = Vector3(away.x + 0.5, PAINT_ABOVE, away.y)
 		_mesh(number, paint, at).rotation_degrees.x = -90.0
 
 
@@ -296,7 +297,7 @@ func _build_plateau(size: Vector2) -> void:
 func _apron_material(size: Vector2) -> ShaderMaterial:
 	var material: ShaderMaterial = Materials.fresh("apron")
 	var stands: PackedVector4Array = PackedVector4Array()
-	for stand: int in _airport.stand_count():
+	for stand: int in Doors.gates(_airport):
 		stands.append(Vector4(_airport.chute_cell(stand).x + 0.5, 0.0, 0.0, 0.0))
 	material.set_shader_parameter("stand_count", stands.size())
 	stands.resize(MOST)

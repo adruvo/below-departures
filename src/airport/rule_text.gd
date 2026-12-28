@@ -67,7 +67,7 @@ static func short(airport: Airport, rule: Dictionary) -> String:
 		"gate":
 			var gates: PackedStringArray = PackedStringArray()
 			for stand: int in Fields.list(rule, "gates"):
-				gates.append(str(stand + 1))
+				gates.append(Doors.short(airport, stand))
 			return _tr("RULE_GATES").format({"gates": ", ".join(gates)})
 		"airline":
 			return str(airport.airlines[rule["airline"]]["name"])

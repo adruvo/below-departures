@@ -89,7 +89,8 @@ func _call_the_last(delta: float) -> void:
 		return
 	_until_look = LOOK_EVERY
 	for state: Dictionary in _view.airport.flights():
-		if state["phase"] != "open":
+		var stand: int = Fields.whole(state, "stand")
+		if state["phase"] != "open" or Doors.is_family(_view.airport, stand):
 			continue
 		var closes: float = Fields.number(state, "close") / Airport.TICKS_PER_SECOND
 		var left: float = (closes - _view.airport.now()) / _speed_now()
@@ -107,7 +108,7 @@ func _announce_trouble(event: Dictionary) -> void:
 		Audio.announce(Announcer.TROUBLE)
 		return
 	var flight: Dictionary = _view.airport.flight_defs[Fields.whole(effect, "flight")]
-	var gate: int = Fields.whole(effect, "to") + 1
+	var gate: String = Doors.short(_view.airport, Fields.whole(effect, "to"))
 	Audio.announce(Announcer.GATE_CHANGE, {"flight": flight["code"], "gate": gate})
 
 
@@ -207,5 +208,7 @@ func _medals_now() -> Array:
 func _say_at_gate(sound: StringName, event: Dictionary) -> void:
 	var stand: int = Fields.whole(event, "stand")
 	var flight: Dictionary = _view.airport.flight_defs[Fields.whole(event, "flight")]
-	var words: Dictionary = {"gate": stand + 1, "flight": flight["code"]}
+	var words: Dictionary = {"gate": Doors.short(_view.airport, stand), "flight": flight["code"]}
+	if Doors.is_family(_view.airport, stand) and sound in [&"gate_opens", &"gate_closes"]:
+		words["ending"] = "_HOME"
 	Audio.play(sound, _view.rig.seen_at(_view.airport.chute_cell(stand)), words)

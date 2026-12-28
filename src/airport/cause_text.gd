@@ -105,8 +105,8 @@ static func what_happened(airport: Airport, damage: Dictionary) -> String:
 
 
 ## The gate of these bags, as it stands behind a verb of motion.
-static func to_gate(why: Dictionary) -> String:
-	return _gate(why, "gate", "TO_")
+static func to_gate(airport: Airport, why: Dictionary) -> String:
+	return _gate(airport, why, "gate", "TO_")
 
 
 ## Damages that read the same are one: the first keeps its place and time, the bags add up.
@@ -254,10 +254,10 @@ static func _first(keys: PackedStringArray) -> String:
 
 
 ## `way` is "", "TO_" or "AT_": many languages bend the word for it.
-static func _gate(why: Dictionary, field: String, way: String = "") -> String:
+static func _gate(airport: Airport, why: Dictionary, field: String, way: String = "") -> String:
 	if why.get(field) == null:
 		return _tr("CAUSE_%sTHEIR_GATE" % way)
-	return _tr("CAUSE_%sGATE" % way).format({"gate": Fields.whole(why, field) + 1})
+	return Doors.words(airport, "CAUSE_%sGATE" % way, Fields.whole(why, field))
 
 
 static func _say(plain: String, airport: Airport, why: Dictionary) -> String:
@@ -273,11 +273,11 @@ static func _say(plain: String, airport: Airport, why: Dictionary) -> String:
 		"flights": who if not who.is_empty() else _tr("CAUSE_SOME_FLIGHTS"),
 		"of_flights": who if not who.is_empty() else _tr("CAUSE_OF_SOME_FLIGHTS"),
 		"hall": _halls(airport, why),
-		"gate": _gate(why, "gate"),
-		"to_gate": _gate(why, "gate", "TO_"),
-		"at_gate": _gate(why, "gate", "AT_"),
-		"other": _gate(why, "other"),
-		"to_other": _gate(why, "other", "TO_"),
+		"gate": _gate(airport, why, "gate"),
+		"to_gate": _gate(airport, why, "gate", "TO_"),
+		"at_gate": _gate(airport, why, "gate", "AT_"),
+		"other": _gate(airport, why, "other"),
+		"to_other": _gate(airport, why, "other", "TO_"),
 		"seconds": seconds,
 		"rate": rate,
 		"part": _part(airport, why),

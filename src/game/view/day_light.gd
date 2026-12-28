@@ -139,7 +139,7 @@ func set_up(airport: Airport, look: AirportLook) -> void:
 		_aurora.set_up(size.x, look)
 	if look.is_table():
 		return
-	for number: int in airport.stand_count():
+	for number: int in Doors.gates(airport):
 		var stand: Vector2i = airport.chute_cell(number)
 		var spot: SpotLight3D = SpotLight3D.new()
 		spot.light_color = look.color_or("mast", "light", MAST)

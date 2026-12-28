@@ -107,7 +107,7 @@ func _walk_pickets() -> void:
 func _hang_gate_sign(change: Dictionary) -> void:
 	var flight: int = Fields.whole(change, "flight")
 	var code: String = str(_airport.flight_defs[flight]["code"])
-	var gate: int = Fields.whole(change, "to") + 1
+	var gate: String = Doors.short(_airport, Fields.whole(change, "to"))
 	var cell: Vector2i = _airport.chute_cell(Fields.whole(change, "from"))
 	var board: MeshInstance3D = Prop.single(
 		_gate_sign, "gate_notice", Vector3(cell.x + 0.5, SIGN_HEIGHT, cell.y + 0.9)

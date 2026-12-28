@@ -71,14 +71,14 @@ func _add(choice: GateChoice) -> void:
 	button.disabled = not is_mine and not choice.can_be_taken()
 	var row: HBoxContainer = Ui.row(button, 8)
 	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 8)
-	var number: Label = Ui.label(row, str(choice.gate + 1), &"PaperNumber", false)
+	var number: Label = Ui.label(row, _port.read.gates.name_of(choice.gate), &"PaperNumber", false)
 	number.custom_minimum_size.x = NUMBER
 	number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var words: Label = Ui.label(row, choice.words, &"PaperSmall", false)
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	words.clip_text = true
 	words.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	button.accessibility_name = "%d, %s" % [choice.gate + 1, choice.words]
+	button.accessibility_name = "%s, %s" % [_port.read.gates.name_of(choice.gate), choice.words]
 	if is_mine:
 		number.add_theme_stylebox_override("normal", MaterialStyles.box(Tokens.GO, 6))
 	elif choice.can_be_taken():

@@ -48,7 +48,7 @@ var _marshals: PackedByteArray = PackedByteArray()
 
 
 func set_up(airport: Airport) -> void:
-	var stands: int = airport.stand_count()
+	var stands: int = Doors.gates(airport)
 	for stand: int in stands:
 		_build(stand, airport.chute_cell(stand), airport.size.x)
 	_stairs = _hidden("stairs", stands)

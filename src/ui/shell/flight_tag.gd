@@ -86,7 +86,7 @@ func _words() -> String:
 
 
 func _get_tooltip(_at_position: Vector2) -> String:
-	return tr("BOARD_ROW_TIP").format(
+	return tr("BOARD_ROW_TIP_HOME" if flight.is_homeward() else "BOARD_ROW_TIP").format(
 		{"to": flight.to, "hall": flight.halls, "loaded": flight.loaded, "planned": flight.planned}
 	)
 

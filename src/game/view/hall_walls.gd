@@ -21,7 +21,7 @@ func set_up(airport: Airport, look: AirportLook, yard: float) -> void:
 		var empty: Array[Transform3D] = []
 		_places[model] = empty
 	var gates: Array[float] = []
-	for stand: int in airport.stand_count():
+	for stand: int in Doors.gates(airport):
 		gates.append(airport.chute_cell(stand).x + 0.5)
 	var openings: Array[float] = []
 	for source: int in airport.source_count():
@@ -29,6 +29,9 @@ func set_up(airport: Airport, look: AirportLook, yard: float) -> void:
 			gates.append(airport.source_cell(source).x + 0.5)
 		elif airport.outwards(source) == Vector2.LEFT:
 			openings.append(Floors.flat(airport.source_cell(source)).y + 0.5)
+	for stand: int in range(Doors.gates(airport), airport.stand_count()):
+		if airport.way_out(stand) == Vector2.LEFT:
+			openings.append(airport.chute_cell(stand).y + 0.5)
 	_build_north(size.x, yard, gates)
 	_build_west(size.y, openings)
 	for model: String in _places:

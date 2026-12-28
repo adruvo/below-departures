@@ -65,7 +65,8 @@ func _get_tooltip(_at_position: Vector2) -> String:
 	if not flight.fixed.is_empty():
 		var is_unknown: bool = flight.fixed == &"unknown"
 		return tr("BOARD_STAND_UNKNOWN" if is_unknown else Orders.words(flight.fixed))
-	return tr("BOARD_LINE_TIP").format({"to": flight.to, "hall": flight.halls})
+	var key: String = "BOARD_LINE_TIP_HOME" if flight.is_homeward() else "BOARD_LINE_TIP"
+	return tr(key).format({"to": flight.to, "hall": flight.halls})
 
 
 func _gui_input(event: InputEvent) -> void:

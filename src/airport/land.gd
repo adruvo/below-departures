@@ -29,7 +29,7 @@ static func openings(airport: Airport, parcel: int) -> PackedStringArray:
 	var names: PackedStringArray = PackedStringArray()
 	for stand: int in airport.stand_count():
 		if area.has_point(Vector2(airport.chute_cell(stand))):
-			names.append(TranslationServer.translate("LAND_GATE").format({"gate": stand + 1}))
+			names.append(Doors.words(airport, "LAND_GATE", stand))
 	for hall: int in airport.source_count():
 		if area.has_point(Vector2(airport.source_cell(hall))):
 			names.append(Halls.title(airport, hall))
