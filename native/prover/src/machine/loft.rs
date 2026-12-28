@@ -13,7 +13,7 @@
 
 use sim::grid::{Cell, Dir};
 use sim::part::{PartKind, PartSpec};
-use sim::rule::{Condition, Rule};
+use sim::rule::{Condition, Rule, Status};
 use sim::world::World;
 
 use super::{End, Idea, LEADS, Plan, Size, TRUNK_ROW, clusters, size};
@@ -31,6 +31,8 @@ const RACK_LENGTH: i16 = 5;
 const BEHIND: i16 = 4;
 /// Column in which the halls come together, behind their scanners and readers.
 const GATHER: i16 = 11;
+/// Row in front of the gates where a counter takes whoever is late.
+const LATE: i16 = 6;
 
 /// The upper floor above the lower one, from its first row to its last.
 struct Deck {
@@ -155,6 +157,11 @@ fn draw(world: &World, belt: PartKind, size: &Size, racks: Racks) -> Option<Vec<
             let beside = if is_last { x - 1 } else { x + 1 };
             let way = [(landing.x, landing.y), (beside, landing.y), (beside, 1), (*x, 1)];
             plan.canvas.lay(belt, &way);
+            // Whoever missed the plane would stand in front of the shut door, and all others behind.
+            let sign = PartSpec::new(PartKind::Diverter, Cell::new(beside, LATE), Dir::North);
+            plan.canvas.put(sign.mirrored(true).with_rule(Rule::status(Status::Late)));
+            let counter = Cell::new(beside - 1, LATE);
+            plan.canvas.put(PartSpec::new(PartKind::LostFound, counter, Dir::West));
         }
     }
     Some(plan.canvas.finish())
