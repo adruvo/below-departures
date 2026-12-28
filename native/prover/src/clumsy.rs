@@ -13,6 +13,7 @@ use sim::world::World;
 use crate::bot::{self, Mind};
 use crate::calendar::{self, Career};
 use crate::drafts;
+use crate::hall;
 use crate::wished::Evening;
 
 /// The number of these players among the streams of chance.
@@ -72,6 +73,10 @@ impl Clumsy {
         if let Some(place) = place {
             let built = world.apply(bot::rebuild(world, place));
             debug_assert_eq!(built, Ok(()));
+        }
+        // After a bad day somebody goes upstairs and looks at the desks.
+        if sore.is_some() {
+            hall::furnish(world);
         }
     }
 

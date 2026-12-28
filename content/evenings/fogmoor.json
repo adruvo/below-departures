@@ -21,7 +21,7 @@
     "cotton_mill",
     "red_boxes"
   ],
-  "goal": 12,
+  "goal": 15,
   "works": 4,
   "again": {
     "first_fog": {
@@ -155,7 +155,8 @@
     },
     "last_lamp": {
       "wish": {
-        "kind": "window"
+        "kind": "kid_gloves",
+        "pushes": 1
       },
       "or": {
         "kind": "spread",
@@ -263,7 +264,7 @@
           },
           "CO": {
             "hall": "hall_2",
-            "bags": 170
+            "bags": 140
           }
         }
       }
@@ -332,10 +333,19 @@
         "contracts": [
           "night_heath",
           "last_lamp"
-        ]
+        ],
+        "wishes": {
+          "night_heath": {
+            "kind": "trickle",
+            "bags": 60
+          },
+          "last_lamp": {
+            "kind": "window"
+          }
+        }
       },
       "day": {
-        "announce": 10
+        "announce": 5
       }
     }
   ],

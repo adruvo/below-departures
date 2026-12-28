@@ -11,6 +11,7 @@ use sim::part::{PartKind, PartSpec};
 use sim::report::Report;
 use sim::world::{Time, World};
 
+use crate::hall;
 use crate::machine::Idea;
 use crate::{calendar, drafts};
 
@@ -151,6 +152,7 @@ pub fn settle_in(world: &mut World, mind: Mind) {
     spend_stamps(world);
     prepare_ground(world);
     let most = build_best(world, mind).len();
+    hall::furnish(world);
     spend_rest(world, mind, most);
 }
 

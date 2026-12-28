@@ -4,10 +4,10 @@
 
 use sim::Command;
 use sim::part::{PartKind, PartSpec};
-use sim::upstairs::{Piece, Stall};
+use sim::upstairs::Piece;
 use sim::world::World;
 
-use prover::evening;
+use prover::{evening, hall};
 
 fn main() {
     let words: Vec<String> = std::env::args().skip(1).collect();
@@ -39,7 +39,7 @@ fn look_at(name: &str, world: &World) {
     let (_, plain) = evening::play(world);
     println!("{name}: {} of {}, met {}", plain.delivered, plain.planned, plain.met);
     let mut found = Vec::new();
-    for stall in stalls(world) {
+    for stall in hall::choices(world) {
         let mut world = world.clone();
         if world.apply(Command::Upstairs { stalls: vec![stall.clone()] }).is_ok() {
             let (_, outcome) = evening::play(&world);
@@ -55,23 +55,4 @@ fn look_at(name: &str, world: &World) {
             println!("    {piece:?} hall {} {code}: {delivered}, met {met}", stall.hall + 1);
         }
     }
-}
-
-fn stalls(world: &World) -> Vec<Stall> {
-    let airport = &world.content.airport;
-    let mut all = Vec::new();
-    for hall in 0..airport.sources.len() as u8 {
-        for piece in [Piece::TeaStall, Piece::RopeQueue] {
-            all.push(Stall { hall, piece, flight: None });
-        }
-        for (_, def) in
-            world.flights.active().map(|(id, _)| (id, &airport.flights[usize::from(id)]))
-        {
-            if def.source == hall {
-                let flight = Some(def.code.clone());
-                all.push(Stall { hall, piece: Piece::Signpost, flight });
-            }
-        }
-    }
-    all
 }

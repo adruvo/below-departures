@@ -133,6 +133,10 @@ fn tell(id: &str, seed: u64, choice: usize, calendar: &Calendar, career: &Career
             day.coming,
             day.left,
         );
+        for stall in &day.upstairs {
+            let flight = stall.flight.as_deref().unwrap_or("");
+            text += &format!("      upstairs {:?} hall {} {flight}\n", stall.piece, stall.hall + 1);
+        }
         for damage in day.report.damages.iter().take(2) {
             text += &format!("      {damage:?}\n");
         }

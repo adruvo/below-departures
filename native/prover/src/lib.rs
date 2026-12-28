@@ -25,6 +25,7 @@ pub mod copy;
 pub mod drafts;
 pub mod evening;
 pub mod grand;
+pub mod hall;
 pub mod machine;
 pub mod orders;
 pub mod picture;

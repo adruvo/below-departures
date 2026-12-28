@@ -7,6 +7,7 @@ use std::sync::Arc;
 use sim::Command;
 use sim::content::Content;
 use sim::report::Report;
+use sim::upstairs::Stall;
 use sim::world::World;
 
 use crate::bot::{self, Mind};
@@ -20,6 +21,8 @@ pub struct Day {
     pub left: Vec<String>,
     pub report: Report,
     pub money: u32,
+    /// What stood in front of the desks.
+    pub upstairs: Vec<Stall>,
 }
 
 #[derive(Clone, Debug)]
@@ -75,11 +78,19 @@ pub fn play_as(
         let diary = world.books.diary.clone().unwrap_or_default();
         let card = diary.tonight.map(|played| played.card).filter(|card| !card.is_empty());
         settle_in(&mut world);
+        let upstairs = world.books.upstairs.clone();
         bot::run_day(&mut world);
         let Some(report) = world.report().cloned() else { break };
         let met = report.contracts.iter().filter(|contract| contract.met);
         fulfilled.extend(met.map(|contract| contract.contract.clone()));
-        days.push(Day { card, coming, left: diary.left, report, money: world.books.money });
+        days.push(Day {
+            card,
+            coming,
+            left: diary.left,
+            report,
+            money: world.books.money,
+            upstairs,
+        });
     }
     let is_won = world.books.finished;
     Career { world, days, fulfilled, is_won }
