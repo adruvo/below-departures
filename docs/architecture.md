@@ -108,7 +108,7 @@ contract whose wish was kept, and that pays its `thanks` once. A step of a story
 want one slot, the choice of the evening decides which wish the contract carries from then on. A new kind of question is a new variant of `Wish`
 with a `Slip` for each way to miss it, a check in `Wish::problems` and a test in `tests/world/wishes.rs`.
 
-**Upstairs.** `airport.upstairs` offers the pieces that may stand in front of the desks of a hall, each with a price and its first evening.
+**Upstairs.** `airport.upstairs` offers the pieces that may stand in front of the desks of a hall, each with a price and the evening whose letter brings it (`with`).
 `Books.upstairs` holds what stands there as `Stall { hall, piece, flight }`, two at most in a hall and one of each kind; the order `upstairs` sets
 all of it at once, by night only, and can be taken back. No piece has a day of its own: `Flights::schedule` deals the bags as ever, then `walk_upstairs`
 moves the arrivals of a flight (tea, signpost) and `stand_in_line` those of a hall (rope), so the number of bags never changes and saves need nothing

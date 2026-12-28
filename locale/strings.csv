@@ -550,12 +550,8 @@ CONTRACT_MINISTRY_EAST,Ministry East,Ministerstvo Východ
 CONTRACT_MINISTRY_EAST_TEXT,Sends everything to Ministry West.,Všetko posiela na Ministerstvo Západ.
 CONTRACT_MINISTRY_WEST,Ministry West,Ministerstvo Západ
 CONTRACT_MINISTRY_WEST_TEXT,Sends everything back.,Všetko posiela späť.
-CONTRACT_FLOOD_MEADOW,Flood meadow,Zaplavená lúka
-CONTRACT_FLOOD_MEADOW_TEXT,"Duffels, wellingtons and one very optimistic picnic basket.","Vaky, gumáky a jeden veľmi optimistický piknikový kôš."
 CONTRACT_NIGHT_HEATH,Night heath,Nočné vresovisko
 CONTRACT_NIGHT_HEATH_TEXT,"Parcels that travel after dark, because that is when the moor is quiet.","Balíky, ktoré cestujú po zotmení, lebo vtedy je na vresovisku ticho."
-CONTRACT_GREYHOUND_HALT,Greyhound Halt,Zastávka Chrt
-CONTRACT_GREYHOUND_HALT_TEXT,"Fast dogs, slow fog, two hundred and seventy bags.","Rýchle psy, pomalá hmla, dvestosedemdesiat kufrov."
 CONTRACT_LAST_LAMP,Last lamp,Posledná lampa
 CONTRACT_LAST_LAMP_TEXT,After this flight somebody turns the light off. Make sure it is not you.,Po tomto lete niekto zhasne. Nech to nie si ty.
 CONTRACT_FIRST_CARAVAN,First caravan,Prvá karavána

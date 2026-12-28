@@ -13,7 +13,7 @@ const COST: u32 = 400;
 fn hall() -> Content {
     let mut content = bare();
     content.airport.upstairs =
-        Piece::ALL.map(|piece| (piece, Offer { cost: COST, from: 1 })).into();
+        Piece::ALL.map(|piece| (piece, Offer { cost: COST, with: None })).into();
     content
 }
 
@@ -106,8 +106,13 @@ fn what_cannot_stand_there() {
     table.open();
     assert_eq!(put(&mut table, vec![tea()]), Err(CommandError::NotNow));
     let mut early = hall();
-    early.airport.upstairs.insert(Piece::TeaStall, Offer { cost: COST, from: 2 });
-    assert_eq!(put(&mut Table::new(early), vec![tea()]), Err(CommandError::Locked));
+    early
+        .airport
+        .upstairs
+        .insert(Piece::TeaStall, Offer { cost: COST, with: Some("later".into()) });
+    let mut table = Table::new(early);
+    table.world.books.diary = Some(sim::evening::diary::Diary::default());
+    assert_eq!(put(&mut table, vec![tea()]), Err(CommandError::Locked));
     assert_eq!(put(&mut Table::new(bare()), vec![tea()]), Err(CommandError::Locked));
 }
 

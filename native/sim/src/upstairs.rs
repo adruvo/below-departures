@@ -36,12 +36,14 @@ impl Piece {
     pub const ALL: [Piece; 3] = [Piece::TeaStall, Piece::RopeQueue, Piece::Signpost];
 }
 
-/// What a piece costs, and from which evening on it is there.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+/// What a piece costs, and with which evening it comes.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Offer {
     pub cost: u32,
-    pub from: u32,
+    /// The evening whose letter brings it. There from the start without one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub with: Option<String>,
 }
 
 pub type Offers = BTreeMap<Piece, Offer>;
@@ -79,8 +81,15 @@ impl World {
     pub fn pieces(&self) -> impl Iterator<Item = (Piece, u32)> {
         let offers = self.content.airport.upstairs.iter();
         offers
-            .filter(|(_, offer)| offer.from <= self.books.day)
+            .filter(|(_, offer)| offer.with.as_ref().is_none_or(|evening| self.was_dealt(evening)))
             .map(|(piece, offer)| (*piece, offer.cost))
+    }
+
+    /// Whether an evening of the calendar has been played or is on the table. Without a calendar all have.
+    fn was_dealt(&self, evening: &str) -> bool {
+        self.books.diary.as_ref().is_none_or(|diary| {
+            diary.played.iter().chain(&diary.tonight).any(|played| played.card == evening)
+        })
     }
 
     /// Bags that check in at a hall tomorrow, in steps of [`WAVE`] ticks.

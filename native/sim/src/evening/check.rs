@@ -74,7 +74,10 @@ impl Calendar {
                 letter.contracts.iter().filter_map(|id| content.contract(id)).collect();
             must(!letter.contracts.is_empty(), "nobody signs anything");
             must(known.len() == letter.contracts.len(), "a contract that does not exist");
-            let brings = !letter.parts.is_empty() || evening.headline != Headline::Part;
+            let mut pieces = content.airport.upstairs.values();
+            let brings_piece = pieces.any(|offer| offer.with.as_ref() == Some(&evening.id));
+            let brings = !letter.parts.is_empty() || brings_piece;
+            let brings = brings || evening.headline != Headline::Part;
             must(brings, "nothing new to build with");
             let is_sold = |part| content.airport.unlocks.iter().any(|one| one.parts.contains(part));
             must(letter.parts.iter().all(is_sold), "a part that is not for sale here");

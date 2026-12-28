@@ -66,7 +66,7 @@ fn replayed(airport: &str, day: u32, keeps: impl Fn(&Command) -> bool) -> World 
 
 /// The same night with room for something in front of the desks.
 pub fn with_upstairs(mut world: World) -> World {
-    let offers = Piece::ALL.map(|piece| (piece, Offer { cost: 0, from: 1 }));
+    let offers = Piece::ALL.map(|piece| (piece, Offer { cost: 0, with: None }));
     Arc::make_mut(&mut world.content).airport.upstairs = offers.into();
     world
 }

@@ -49,7 +49,7 @@
   ],
   "parts": ["belt", "fast_belt", "crossing", "reader", "diverter", "splitter", "express_belt", "scanner", "second_look", "sorter_track", "sorter_exit", "lost_found"],
   "arrives": {"full_ahead": 1, "keep_order": 1, "hold_bar": 1},
-  "upstairs": {"tea_stall": {"cost": 600, "from": 2}, "rope_queue": {"cost": 900, "from": 3}, "signpost": {"cost": 1200, "from": 5}},
+  "upstairs": {"tea_stall": {"cost": 600, "with": "a_cup_of_tea_first"}, "rope_queue": {"cost": 900, "with": "one_lap_of_honour"}, "signpost": {"cost": 1200, "with": "the_clocks_go_back"}},
   "unlocks": [],
   "flights": [
     {"code": "MO", "number": "MO 12", "to": "Mossbridge", "color": "c1b508", "symbol": 1, "airline": "moor_air", "source": "hall_1", "stand": "g1", "checkin": [6, 86], "open": 56, "close": 120, "bags": 90, "mix": {"trolley": 5, "cabin": 3, "duffel": 1}, "announce": 14},
@@ -66,9 +66,7 @@
     {"code": "WI", "number": "WI 31", "to": "Will o Wisp", "color": "14b8a6", "symbol": 21, "airline": "grey_goose", "source": "hall_3", "stand": "g6", "checkin": [227, 317], "open": 287, "close": 351, "bags": 150, "mix": {"duffel": 5, "trolley": 4}, "announce": 14},
     {"code": "MI", "number": "MI 68", "to": "Ministry East", "color": "2f7de1", "symbol": 13, "airline": "capital_union", "source": "hall_1", "stand": "g1", "checkin": [252, 342], "open": 312, "close": 386, "bags": 180, "mix": {"cabin": 6, "trolley": 3}, "announce": 14},
     {"code": "ME", "number": "ME 8", "to": "Ministry West", "color": "ec4899", "symbol": 20, "airline": "capital_union", "source": "hall_2", "stand": "g2", "checkin": [277, 367], "open": 337, "close": 411, "bags": 180, "mix": {"cabin": 6, "trolley": 3}, "announce": 14},
-    {"code": "FL", "number": "FL 45", "to": "Flood Meadow", "color": "b93004", "symbol": 3, "airline": "moor_air", "source": "hall_3", "stand": "g3", "checkin": [302, 392], "open": 362, "close": 436, "bags": 180, "mix": {"trolley": 5, "duffel": 4}, "announce": 14},
     {"code": "NI", "number": "NI 82", "to": "Night Heath", "color": "5db10a", "symbol": 10, "airline": "bracken_mail", "source": "hall_1", "stand": "g4", "checkin": [327, 417], "open": 387, "close": 461, "bags": 180, "mix": {"box": 6, "trolley": 3}, "announce": 14},
-    {"code": "GH", "number": "GH 22", "to": "Greyhound Halt", "color": "a3d12e", "symbol": 17, "airline": "grey_goose", "source": "hall_2", "stand": "g5", "checkin": [352, 442], "open": 412, "close": 486, "bags": 180, "mix": {"trolley": 5, "cabin": 4}, "announce": 14},
     {"code": "LA", "number": "LA 59", "to": "Last Lamp", "color": "c1b508", "symbol": 24, "airline": "moor_air", "source": "hall_3", "stand": "g6", "checkin": [377, 467], "open": 437, "close": 511, "bags": 180, "mix": {"trolley": 5, "duffel": 3, "cabin": 2}, "announce": 14},
     {"code": "RV", "number": "RV 1", "to": "Palace Green", "color": "ce570a", "symbol": 4, "airline": "capital_union", "source": "hall_2", "stand": "g7", "checkin": [290, 380], "open": 350, "close": 424, "bags": 160, "mix": {"cabin": 5, "pouch": 1, "trolley": 3}, "priority": 40}
   ],
@@ -86,9 +84,7 @@
     {"id": "will_o_wisp", "airline": "grey_goose", "flights": ["WI"], "day": 5, "target": 88, "reward": 220, "stamps": 1},
     {"id": "ministry_east", "airline": "capital_union", "flights": ["MI"], "day": 6, "target": 90, "reward": 240, "stamps": 1},
     {"id": "ministry_west", "airline": "capital_union", "flights": ["ME"], "day": 6, "target": 90, "reward": 240, "stamps": 1},
-    {"id": "flood_meadow", "airline": "moor_air", "flights": ["FL"], "day": 6, "target": 88, "reward": 240, "stamps": 1},
     {"id": "night_heath", "airline": "bracken_mail", "flights": ["NI"], "day": 7, "target": 88, "reward": 240, "stamps": 1},
-    {"id": "greyhound_halt", "airline": "grey_goose", "flights": ["GH"], "day": 7, "target": 90, "reward": 240, "stamps": 1},
     {"id": "last_lamp", "airline": "moor_air", "flights": ["LA"], "day": 7, "target": 90, "reward": 240, "stamps": 1},
     {"id": "royal_visit", "airline": "capital_union", "flights": ["RV"], "day": 1, "target": 95, "reward": 900, "stamps": 1, "needs": "new_gate"}
   ],
