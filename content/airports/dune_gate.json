@@ -122,5 +122,5 @@
   },
   "evenings": true,
   "goal": 15,
-  "medals": {"on_time": [920, 960, 990], "compact": [450, 700, 900], "energy": [165, 110, 75]}
+  "medals": {"on_time": [920, 960, 990], "compact": [450, 680, 800], "energy": [165, 110, 75]}
 }

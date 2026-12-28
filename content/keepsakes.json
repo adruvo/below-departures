@@ -32,7 +32,7 @@
   "page_six": {"airport": "dune_gate", "card": "small_islands", "deed": {"do": "lay", "area": [55, 8, 2, 2]}},
   "sideways_hourglass": {"airport": "dune_gate", "card": "the_falcon_does_not_wait", "deed": {"do": "please", "contract": "falcon_rock"}},
   "clapper_board": {"airport": "dune_gate", "card": "somebody_comes_home", "deed": {"do": "meet", "contract": "mirror_dunes"}},
-  "camel_pass": {"airport": "dune_gate", "card": "roadworks", "deed": {"do": "clean_day", "contract": "camel_market"}},
+  "camel_pass": {"airport": "dune_gate", "card": "roadworks", "deed": {"do": "meet", "contract": "camel_market"}},
   "small_carpet": {"airport": "dune_gate", "card": "a_caravan_with_builders", "deed": {"do": "meet", "contract": "date_harvest"}},
   "wise_tooth": {"airport": "dune_gate", "card": "whose_silk_is_it", "deed": {"do": "lose_none", "contract": "ruby_fort"}, "owner": "dune_gate"}
 }
