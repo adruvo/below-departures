@@ -33,8 +33,8 @@ use crate::upstairs::Offers;
 use crate::wish::Wish;
 
 pub use names::Names;
-pub use opening::Opening;
 pub(crate) use names::Numbers;
+pub use opening::Opening;
 
 /// Flights fit into rules and stands; more would not fit on a board either.
 pub const MOST_FLIGHTS: usize = 96;

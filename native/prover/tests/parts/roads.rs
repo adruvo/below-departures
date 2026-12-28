@@ -47,7 +47,10 @@ fn each_road_is_the_better_one_for_somebody() {
         for (index, night) in nights(idea).iter().enumerate() {
             for percent in [100, 130] {
                 let answers = [after(night, "west", percent), after(night, "east", percent)];
-                println!("{idea:?} {index} at {percent}%: west {}, east {}", answers[0], answers[1]);
+                println!(
+                    "{idea:?} {index} at {percent}%: west {}, east {}",
+                    answers[0], answers[1]
+                );
                 west += u32::from(answers[0] > answers[1]);
                 east += u32::from(answers[1] > answers[0]);
             }

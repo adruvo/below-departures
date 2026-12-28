@@ -252,7 +252,7 @@ impl Flights {
     }
 
     /// Flights whose passengers still stand at a desk of this airport some time today.
-    pub(crate) fn from_desks(&self) -> impl Iterator<Item = (u8, &Flight)> {
+    pub(crate) fn checked_in_here(&self) -> impl Iterator<Item = (u8, &Flight)> {
         self.active().filter(|(_, flight)| !flight.homeward)
     }
 

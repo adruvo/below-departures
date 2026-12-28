@@ -149,7 +149,7 @@ impl World {
         make: impl Fn(u8, u32, u32) -> Option<Effect>,
     ) -> Vec<Effect> {
         let from = at.unwrap_or(0);
-        let flights = self.flights.from_desks();
+        let flights = self.flights.checked_in_here();
         let flights = flights.filter(|(id, _)| wanted.is_none_or(|wanted| wanted == *id));
         flights
             .filter_map(|(id, flight)| {
@@ -161,7 +161,7 @@ impl World {
 
     fn closed_desks(&self, at: Option<u32>, length: u32, hall: Option<u8>) -> Vec<Effect> {
         let defs = &self.content.airport.flights;
-        let starts = self.flights.from_desks().flat_map(|(id, flight)| {
+        let starts = self.flights.checked_in_here().flat_map(|(id, flight)| {
             let (first, last) = desk_ticks(&defs[usize::from(id)]);
             let starts = match at {
                 Some(now) => vec![now],
@@ -183,7 +183,7 @@ impl World {
         share: Option<u32>,
         wanted: Option<u8>,
     ) -> Vec<Effect> {
-        let flights = self.flights.from_desks();
+        let flights = self.flights.checked_in_here();
         let flights = flights.filter(|(id, _)| wanted.is_none_or(|wanted| wanted == *id));
         flights
             .filter_map(|(id, flight)| {

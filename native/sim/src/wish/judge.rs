@@ -38,7 +38,9 @@ pub(super) fn state(wish: &Wish, bag: &Bag, trace: &Trace, open: u32, now: u32) 
         Wish::Ride { fields } => done(trace.longest_ride >= Some(*fields)),
         Wish::ShortHops { fields } => {
             let far = trace.longest_ride.zip(trace.far_from).filter(|(far, _)| far > fields);
-            broken(far.map(|(far, from)| Breach::new(Slip::LongRide, from.cell, from.at).count(far)))
+            broken(
+                far.map(|(far, from)| Breach::new(Slip::LongRide, from.cell, from.at).count(far)),
+            )
         }
         Wish::Nap { seconds: least, .. } => {
             done(trace.warmest.is_some_and(|rest| rest.ticks() >= seconds(*least)))

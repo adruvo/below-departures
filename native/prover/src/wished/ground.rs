@@ -90,7 +90,11 @@ impl Strip {
     }
 
     /// Belts over the strip in front of a hall.
-    pub(super) fn bridge(self, hall: &Opening, belt: PartKind) -> impl Iterator<Item = PartSpec> + use<> {
+    pub(super) fn bridge(
+        self,
+        hall: &Opening,
+        belt: PartKind,
+    ) -> impl Iterator<Item = PartSpec> + use<> {
         let fields = if self.covers(hall) { HEAD } else { 0 };
         let (cell, dir) = (hall.cell, hall.dir);
         (1..=fields).map(move |step| PartSpec::new(belt, cell.offset(dir, step), dir))

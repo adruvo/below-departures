@@ -106,7 +106,9 @@ const DOGS: &str = "husky_express";
 /// nine evenings.
 #[test]
 fn an_average_player_reaches_the_goal_in_time() {
-    for airport in ["puddleton", "alpine_halt", "costa_mirage", "old_harbour", "fogmoor", "dune_gate"] {
+    for airport in
+        ["puddleton", "alpine_halt", "costa_mirage", "old_harbour", "fogmoor", "dune_gate"]
+    {
         let there = content(airport);
         let careers: Vec<Career> = thread::scope(|scope| {
             let play = |seed| {

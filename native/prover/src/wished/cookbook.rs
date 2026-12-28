@@ -313,9 +313,12 @@ pub(super) fn recipes(world: &World, wish: &Wish, flights: &[u8]) -> Vec<Recipe>
     }
 }
 
+/// The stages of the way of every guest.
+type Ways<'a> = &'a dyn Fn(&Guest) -> Vec<Stage>;
+
 /// One cart, with whatever fills it in front of it.
 fn by_cart(
-    all: &dyn Fn(&'static str, PartKind, &dyn Fn(&Guest) -> Vec<Stage>) -> Recipe,
+    all: &dyn Fn(&'static str, PartKind, Ways<'_>) -> Recipe,
     belt: PartKind,
 ) -> Vec<Recipe> {
     let cart = || Stage::Through(Piece::Cart { fields: FERRY });
