@@ -98,6 +98,6 @@
     "grand_piano": {"when": {"day": 5}, "asks": {"rings": {"at": 100, "seconds": 15}, "about": "gate", "choices": [{"id": "move", "effects": [{"do": "close_desks", "seconds": 60}, {"do": "money", "amount": 120}]}, {"id": "stay", "effects": [{"do": "money", "amount": -80}]}]}},
     "oyster_stall": {"when": {"day": 6}, "asks": {"rings": {"at": 90, "seconds": 15}, "about": "gate", "choices": [{"id": "yes", "effects": [{"do": "crowd", "bags": 30}, {"do": "money", "amount": 80}]}, {"id": "no"}]}}
   },
-  "goal": 11,
+  "goal": 12,
   "medals": {"on_time": [920, 960, 990], "compact": [280, 350, 450], "energy": [240, 180, 140]}
 }

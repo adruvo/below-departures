@@ -165,6 +165,8 @@ pub enum CommandError {
     Pillar,
     /// Behind tape for a day.
     Taped,
+    /// Nothing that keeps bags stands in the water.
+    Damp,
     /// Machines of this kind do not run today.
     DayOff,
     /// Nothing leaves the part on the side where a belt was to begin.
@@ -214,6 +216,7 @@ impl CommandError {
             CommandError::NoGround => "no_ground",
             CommandError::Pillar => "pillar",
             CommandError::Taped => "taped",
+            CommandError::Damp => "damp",
             CommandError::DayOff => "day_off",
             CommandError::NoJoin => "no_join",
             CommandError::CutsExit => "cuts_exit",

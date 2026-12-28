@@ -1,5 +1,5 @@
 //! Plays the calendars of `content/evenings` and prints every day:
-//! `cargo run --release -p prover --example calendars -- [AIRPORT] [SEEDS] [IDEA]`. The idea `clumsy`
+//! `cargo run --release -p prover --example calendars -- [AIRPORT] [SEEDS] [IDEA] [DAYS]`. The idea `clumsy`
 //! is no machine but an average player, see `prover::clumsy`; `lost` lets nobody sign for a week first. With `stay AIRPORT` it looks
 //! for contracts that may still fly on the last day: every choice with the right number of bags, and how
 //! many of them a bot with enough money keeps on target.
@@ -31,6 +31,7 @@ fn main() {
     let player = words.get(2).map_or("", String::as_str);
     let known =
         words.get(2).and_then(|name| Idea::ALL.into_iter().find(|(known, _)| known == name));
+    let most: usize = words.get(3).and_then(|word| word.parse().ok()).unwrap_or(MOST);
     let mind = known.map_or(Mind::Open, |(_, idea)| Mind::Only(idea));
     let airports = ["puddleton", "alpine_halt", "costa_mirage", "old_harbour"]
         .into_iter()
@@ -47,13 +48,13 @@ fn main() {
                     let content = Arc::new(Content::read(id, read).expect("content is valid"));
                     let calendar = content.calendar.clone().expect("it has a calendar");
                     let career = match player {
-                        "clumsy" => clumsy::play(content, seed, choice, MOST),
+                        "clumsy" => clumsy::play(content, seed, choice, most),
                         "lost" => {
                             let mut world = World::career(content, seed);
                             (0..MOST / 2).for_each(|_| bot::run_day(&mut world));
                             calendar::play_from(world, choice, mind, MOST * 2)
                         }
-                        _ => calendar::play(content, seed, choice, mind, MOST),
+                        _ => calendar::play(content, seed, choice, mind, most),
                     };
                     println!("{}", tell(id, seed, choice, &calendar, &career));
                 }

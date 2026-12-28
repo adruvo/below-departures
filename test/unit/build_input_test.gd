@@ -37,6 +37,29 @@ func test_a_click_on_the_floor_looks_at_it() -> void:
 	assert_int(_looks).is_equal(1)
 
 
+## The triangle over a mistake floats above other machines. Those still take their own clicks.
+func test_a_warning_does_not_take_the_click_of_the_part_below() -> void:
+	var at: Vector2 = Vector2(200.0, 200.0)
+	var mark: FloatingSign = FaultView.Mark.new(Vector2i(1, 1))
+	assert_bool(mark.is_alarm).is_true()
+	mark.free()
+	assert_object(_input._sign_under(_sign(true), at)).is_not_null()
+	var field: Vector2i = _input._field_at(at)
+	assert_str(_airport.order({"do": "edit", "place": [_belt(field)]})).is_empty()
+	assert_object(_input._sign_under(_sign(true), at)).is_null()
+	assert_object(_input._sign_under(_sign(false), at)).is_not_null()
+
+
+func _sign(is_alarm: bool) -> FloatingSign:
+	var sign: FloatingSign = auto_free(FloatingSign.new())
+	sign.is_alarm = is_alarm
+	return sign
+
+
+func _belt(cell: Vector2i) -> Dictionary:
+	return {"kind": "belt", "cell": [cell.x, cell.y], "dir": "east"}
+
+
 ## A panel that is built anew by its own button lets the end of that click through to the floor.
 func test_the_end_of_a_click_on_a_panel_is_not_meant_for_the_floor() -> void:
 	_button(false)

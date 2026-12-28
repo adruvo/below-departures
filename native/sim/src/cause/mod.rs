@@ -44,6 +44,8 @@ pub enum Cause {
     GateClosed,
     /// The way leads over ground that is taped off, or over a machine with a day off.
     Taped,
+    /// What keeps the bags stands in the water.
+    Soaked,
     /// No belt leads to the gate from where the bags come down.
     GateCut,
     /// The belt turns off or passes by, and the one that goes on to the gate begins beside it.
@@ -115,10 +117,11 @@ pub enum Cause {
 }
 
 impl Cause {
-    pub const ALL: [Cause; 39] = [
+    pub const ALL: [Cause; 40] = [
         Cause::HallCut,
         Cause::GateClosed,
         Cause::Taped,
+        Cause::Soaked,
         Cause::GateCut,
         Cause::TurnedAway,
         Cause::NoCrossing,

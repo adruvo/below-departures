@@ -15,6 +15,7 @@ class Mark:
 	func _init(at: Vector2i) -> void:
 		super()
 		stands_for = at
+		is_alarm = true
 		extent = PLATE
 		reading_distance = READING_DISTANCE
 		_home = Floors.spot(at, HEIGHT)

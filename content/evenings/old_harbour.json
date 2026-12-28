@@ -1,91 +1,455 @@
 {
   "airport": "old_harbour",
   "load": 1950,
-  "rooms": [360, 680, 920, 1200, 1350, 1550, 1650],
-  "farewells": ["two_floors", "dry_dock", "oyster_boat", "kettle_wharf", "sandbank_shuttle", "embassy_row", "opera_season", "fish_market"],
-  "goal": 11,
+  "rooms": [
+    360,
+    680,
+    920,
+    1200,
+    1350,
+    1550,
+    1650
+  ],
+  "farewells": [
+    "two_floors",
+    "dry_dock",
+    "oyster_boat",
+    "kettle_wharf",
+    "sandbank_shuttle",
+    "embassy_row",
+    "opera_season",
+    "fish_market"
+  ],
+  "goal": 12,
   "works": 5,
   "again": {
-    "two_floors": {"wish": {"kind": "spread", "percent": 60}, "or": {"kind": "kid_gloves", "pushes": 1}},
-    "opera_season": {"wish": {"kind": "together", "percent": 80, "seconds": 40}, "or": {"kind": "spread", "percent": 60}},
-    "dry_dock": {"wish": {"kind": "window"}, "or": {"kind": "kid_gloves", "pushes": 1}},
-    "embassy_row": {"wish": {"kind": "together", "percent": 80, "seconds": 40}, "or": {"kind": "thrifty", "most": 160}},
-    "oyster_boat": {"wish": {"kind": "spread", "percent": 60}, "or": {"kind": "kid_gloves", "pushes": 1}},
-    "kettle_wharf": {"wish": {"kind": "kid_gloves", "pushes": 1}, "or": {"kind": "spread", "percent": 60}},
-    "sandbank_shuttle": {"wish": {"kind": "spread", "percent": 60}, "or": {"kind": "together", "percent": 80, "seconds": 40}},
-    "fish_market": {"wish": {"kind": "kid_gloves", "pushes": 1}, "or": {"kind": "spread", "percent": 60}},
-    "philharmonia": {"wish": {"kind": "kid_gloves", "pushes": 1}, "or": {"kind": "spread", "percent": 60}},
-    "state_visit": {"wish": {"kind": "kid_gloves", "pushes": 1}, "or": {"kind": "together", "percent": 80, "seconds": 40}},
-    "old_lantern": {"wish": {"kind": "kid_gloves", "pushes": 1}, "or": {"kind": "window"}},
-    "night_mail": {"wish": {"kind": "spread", "percent": 60}, "or": {"kind": "kid_gloves", "pushes": 1}},
-    "last_aria": {"wish": {"kind": "spread", "percent": 60}, "or": {"kind": "kid_gloves", "pushes": 1}},
-    "harbour_bells": {"wish": {"kind": "together", "percent": 80, "seconds": 40}, "or": {"kind": "spread", "percent": 60}}
+    "two_floors": {
+      "wish": {
+        "kind": "spread",
+        "percent": 60
+      },
+      "or": {
+        "kind": "kid_gloves",
+        "pushes": 1
+      }
+    },
+    "opera_season": {
+      "wish": {
+        "kind": "together",
+        "percent": 80,
+        "seconds": 40
+      },
+      "or": {
+        "kind": "spread",
+        "percent": 60
+      }
+    },
+    "dry_dock": {
+      "wish": {
+        "kind": "window"
+      },
+      "or": {
+        "kind": "kid_gloves",
+        "pushes": 1
+      }
+    },
+    "embassy_row": {
+      "wish": {
+        "kind": "together",
+        "percent": 80,
+        "seconds": 40
+      },
+      "or": {
+        "kind": "thrifty",
+        "most": 160
+      }
+    },
+    "oyster_boat": {
+      "wish": {
+        "kind": "spread",
+        "percent": 60
+      },
+      "or": {
+        "kind": "kid_gloves",
+        "pushes": 1
+      }
+    },
+    "kettle_wharf": {
+      "wish": {
+        "kind": "kid_gloves",
+        "pushes": 1
+      },
+      "or": {
+        "kind": "spread",
+        "percent": 60
+      }
+    },
+    "sandbank_shuttle": {
+      "wish": {
+        "kind": "spread",
+        "percent": 60
+      },
+      "or": {
+        "kind": "together",
+        "percent": 80,
+        "seconds": 40
+      }
+    },
+    "fish_market": {
+      "wish": {
+        "kind": "kid_gloves",
+        "pushes": 1
+      },
+      "or": {
+        "kind": "spread",
+        "percent": 60
+      }
+    },
+    "philharmonia": {
+      "wish": {
+        "kind": "kid_gloves",
+        "pushes": 1
+      },
+      "or": {
+        "kind": "spread",
+        "percent": 60
+      }
+    },
+    "state_visit": {
+      "wish": {
+        "kind": "kid_gloves",
+        "pushes": 1
+      },
+      "or": {
+        "kind": "together",
+        "percent": 80,
+        "seconds": 40
+      }
+    },
+    "old_lantern": {
+      "wish": {
+        "kind": "kid_gloves",
+        "pushes": 1
+      },
+      "or": {
+        "kind": "window"
+      }
+    },
+    "night_mail": {
+      "wish": {
+        "kind": "spread",
+        "percent": 60
+      },
+      "or": {
+        "kind": "kid_gloves",
+        "pushes": 1
+      }
+    },
+    "last_aria": {
+      "wish": {
+        "kind": "spread",
+        "percent": 60
+      },
+      "or": {
+        "kind": "kid_gloves",
+        "pushes": 1
+      }
+    },
+    "harbour_bells": {
+      "wish": {
+        "kind": "together",
+        "percent": 80,
+        "seconds": 40
+      },
+      "or": {
+        "kind": "spread",
+        "percent": 60
+      }
+    }
   },
   "evenings": [
     {
-      "id": "two_floors_no_stairs", "headline": "open", "hands": ["carry"], "pinned": true, "minutes": 19,
-      "letter": {"contracts": ["two_floors"]}
-    },
-    {
-      "id": "first_violinist", "headline": "story", "hands": ["carry", "detour"], "pinned": true, "minutes": 17,
+      "id": "two_floors_no_stairs",
+      "headline": "open",
+      "hands": [
+        "carry"
+      ],
+      "pinned": true,
+      "minutes": 19,
       "letter": {
-        "contracts": ["opera_season", "dry_dock"],
-        "wishes": {"opera_season": {"kind": "kid_gloves", "pushes": 1}}
-      }
-    },
-    {
-      "id": "a_mr_smith", "headline": "client", "hands": ["split"], "pinned": true, "minutes": 17,
-      "letter": {
-        "contracts": ["embassy_row", "oyster_boat"],
-        "wishes": {"embassy_row": {"kind": "spread", "percent": 55}},
-        "hours": {"OY": {"bags": 145}}
-      }
-    },
-    {
-      "id": "tower_changes_its_mind", "headline": "news", "hands": ["reroute"], "minutes": 17,
-      "letter": {"contracts": ["kettle_wharf", "sandbank_shuttle"], "hours": {"KW": {"bags": 190}, "SB": {"bags": 190}}},
-      "incidents": ["gate_change"]
-    },
-    {
-      "id": "one_heavy_thing", "headline": "crossroads", "hands": ["hold", "hurry"], "pinned": true, "minutes": 19,
-      "letter": {
-        "contracts": ["tram_strikers", "fish_market"],
-        "hours": {"TR": {"checkin": [290, 372], "bags": 190}, "FM": {"bags": 170}},
-        "people": [
-          {"id": "tram_drivers", "wish": {"kind": "upstairs"}},
-          {"id": "chess_club", "wish": {"kind": "prompt", "seconds": 34}, "hours": {"TR": {"checkin": [290, 372], "open": 286, "bags": 190}}}
+        "contracts": [
+          "two_floors"
         ]
       }
     },
     {
-      "id": "in_twos", "headline": "client", "hands": ["pairs"], "minutes": 17,
+      "id": "first_violinist",
+      "headline": "story",
+      "hands": [
+        "carry",
+        "detour"
+      ],
+      "pinned": true,
+      "minutes": 17,
       "letter": {
-        "contracts": ["philharmonia", "state_visit"],
-        "wishes": {"philharmonia": {"kind": "pairs", "bags": ["instrument", "trolley"], "percent": 35}}
+        "contracts": [
+          "opera_season",
+          "dry_dock"
+        ],
+        "wishes": {
+          "opera_season": {
+            "kind": "kid_gloves",
+            "pushes": 1
+          }
+        },
+        "hours": {
+          "OP": {
+            "open": 122
+          }
+        }
       }
     },
     {
-      "id": "high_water", "headline": "rule", "hands": ["shrink", "gather"], "minutes": 18,
+      "id": "a_mr_smith",
+      "headline": "client",
+      "hands": [
+        "split"
+      ],
+      "pinned": true,
+      "minutes": 17,
       "letter": {
-        "contracts": ["old_lantern", "night_mail"],
-        "wishes": {"night_mail": {"kind": "together", "percent": 80, "seconds": 22}},
-        "hours": {"NM": {"bags": 180}, "OL": {"bags": 190}}
-      },
-      "day": {"tape": [[0, 24, 14, 4]]}
+        "contracts": [
+          "embassy_row",
+          "oyster_boat"
+        ],
+        "wishes": {
+          "embassy_row": {
+            "kind": "spread",
+            "percent": 55
+          }
+        },
+        "hours": {
+          "OY": {
+            "bags": 145
+          },
+          "AM": {
+            "open": 86
+          }
+        }
+      }
     },
     {
-      "id": "the_last_aria", "headline": "finale", "hands": ["carry"], "pinned": true, "minutes": 22,
-      "letter": {"contracts": ["last_aria", "harbour_bells"], "grown": {"TR": 210, "NM": 200, "OL": 200}}
+      "id": "high_water",
+      "headline": "rule",
+      "hands": [
+        "shrink",
+        "carry"
+      ],
+      "minutes": 18,
+      "letter": {
+        "contracts": [
+          "kettle_wharf",
+          "sandbank_shuttle"
+        ],
+        "hours": {
+          "KW": {
+            "bags": 170
+          },
+          "SB": {
+            "bags": 170
+          }
+        }
+      },
+      "day": {
+        "tape": [
+          [
+            0,
+            24,
+            14,
+            4
+          ]
+        ]
+      },
+      "pinned": true,
+      "stays": {
+        "damp": [
+          [
+            0,
+            0,
+            44,
+            12
+          ],
+          [
+            18,
+            12,
+            26,
+            16
+          ],
+          [
+            0,
+            24,
+            18,
+            4
+          ]
+        ]
+      }
+    },
+    {
+      "id": "one_heavy_thing",
+      "headline": "crossroads",
+      "hands": [
+        "hold",
+        "hurry"
+      ],
+      "pinned": true,
+      "minutes": 19,
+      "letter": {
+        "contracts": [
+          "tram_strikers",
+          "fish_market"
+        ],
+        "hours": {
+          "TR": {
+            "checkin": [
+              290,
+              372
+            ],
+            "bags": 190,
+            "open": 350
+          },
+          "FM": {
+            "bags": 170,
+            "open": 180
+          }
+        },
+        "people": [
+          {
+            "id": "tram_drivers",
+            "wish": {
+              "kind": "upstairs"
+            }
+          },
+          {
+            "id": "chess_club",
+            "wish": {
+              "kind": "prompt",
+              "seconds": 34
+            },
+            "hours": {
+              "TR": {
+                "checkin": [
+                  290,
+                  372
+                ],
+                "open": 286,
+                "bags": 190
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "in_twos",
+      "headline": "client",
+      "hands": [
+        "pairs"
+      ],
+      "minutes": 17,
+      "letter": {
+        "contracts": [
+          "philharmonia",
+          "state_visit"
+        ],
+        "wishes": {
+          "philharmonia": {
+            "kind": "pairs",
+            "bags": [
+              "instrument",
+              "trolley"
+            ],
+            "percent": 35
+          }
+        }
+      }
+    },
+    {
+      "id": "tower_changes_its_mind",
+      "headline": "news",
+      "hands": [
+        "reroute"
+      ],
+      "minutes": 17,
+      "letter": {
+        "contracts": [
+          "old_lantern",
+          "night_mail"
+        ],
+        "wishes": {
+          "night_mail": {
+            "kind": "together",
+            "percent": 80,
+            "seconds": 22
+          }
+        },
+        "hours": {
+          "NM": {
+            "bags": 180
+          },
+          "OL": {
+            "bags": 190
+          }
+        }
+      },
+      "incidents": [
+        "gate_change"
+      ]
+    },
+    {
+      "id": "the_last_aria",
+      "headline": "finale",
+      "hands": [
+        "carry"
+      ],
+      "pinned": true,
+      "minutes": 22,
+      "letter": {
+        "contracts": [
+          "last_aria",
+          "harbour_bells"
+        ],
+        "grown": {
+          "TR": 210,
+          "NM": 200,
+          "OL": 200
+        }
+      }
     }
   ],
   "reserve": [
     {
-      "id": "tram_on_the_line", "headline": "news", "hands": ["shape"], "minutes": 16,
-      "incidents": ["strike"]
+      "id": "tram_on_the_line",
+      "headline": "news",
+      "hands": [
+        "shape"
+      ],
+      "minutes": 16,
+      "incidents": [
+        "strike"
+      ]
     },
     {
-      "id": "slow_tide", "headline": "breather", "hands": ["slow"], "minutes": 15,
-      "day": {"rests": ["fast_belt"]}
+      "id": "slow_tide",
+      "headline": "breather",
+      "hands": [
+        "slow"
+      ],
+      "minutes": 15,
+      "day": {
+        "rests": [
+          "fast_belt"
+        ]
+      }
     }
   ]
 }

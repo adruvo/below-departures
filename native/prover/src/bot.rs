@@ -266,8 +266,8 @@ pub fn reach_ground(world: &mut World) {
     reach_stands(world);
 }
 
-/// A sorter loop needs room.
-fn buy_all_land(world: &mut World) {
+/// All the land there is money for: a sorter loop needs room, and stores a dry floor.
+pub(crate) fn buy_all_land(world: &mut World) {
     for parcel in 0..world.content.airport.parcels.len() {
         // What is owned or too dear stays as it is.
         let command = Command::BuyParcel { parcel };

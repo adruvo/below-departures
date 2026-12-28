@@ -10,6 +10,8 @@ const NOTHING: Vector2i = Vector2i(-1000, -1000)
 
 ## The part it speaks about, for a click on the sign.
 var stands_for: Vector2i = NOTHING
+## It warns of the part and says nothing that can be changed: what lies beneath it goes first.
+var is_alarm: bool = false
 ## Room it needs in front of the camera, before it grows with the distance.
 var extent: Vector2 = Vector2.ZERO
 ## The distance at which it has its natural size, and how much it may shrink and grow.

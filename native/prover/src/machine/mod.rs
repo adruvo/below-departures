@@ -16,6 +16,7 @@ use crate::comb::{self, Fan, Style};
 use crate::yard::{self, Bank, TOWER, Yard};
 
 mod ferry;
+mod loft;
 pub(crate) mod ring;
 mod trunk;
 
@@ -35,6 +36,8 @@ pub enum Idea {
     Carts,
     /// The same with a small sorter loop in each part.
     Isles,
+    /// Racks upstairs, a stack above every gate with a way down of its own.
+    Loft,
     /// Every pier has a machine of its own, see [`MIXES`].
     Mix(usize),
 }
@@ -47,13 +50,14 @@ pub const MIXES: [[Idea; 4]; 2] = [
 
 impl Idea {
     /// Every one there is, with the name the examples know it by.
-    pub const ALL: [(&str, Idea); 8] = [
+    pub const ALL: [(&str, Idea); 9] = [
         ("comb", Idea::Comb),
         ("trunk", Idea::Trunk),
         ("loop", Idea::Loop),
         ("hold", Idea::Hold),
         ("carts", Idea::Carts),
         ("isles", Idea::Isles),
+        ("loft", Idea::Loft),
         ("mix", Idea::Mix(0)),
         ("mix2", Idea::Mix(1)),
     ];
@@ -89,6 +93,11 @@ impl Idea {
             Idea::Loop | Idea::Hold => has(&PartKind::SorterTrack),
             Idea::Carts => has(&PartKind::CartStart),
             Idea::Isles => has(&PartKind::CartStart) && has(&PartKind::SorterTrack),
+            Idea::Loft => {
+                let is_upstairs =
+                    world.content.airport.sources.iter().any(|hall| hall.cell.is_upstairs());
+                is_upstairs && has(&PartKind::Store) && has(&PartKind::Splitter)
+            }
             Idea::Mix(_) => !world.content.airport.piers.is_empty(),
         }
     }
@@ -144,6 +153,10 @@ pub fn plans(world: &World, idea: Idea) -> Vec<Vec<PartSpec>> {
     let mut plans: Vec<Vec<PartSpec>> = Vec::new();
     if !idea.has_all(world) {
         return plans;
+    }
+    if idea == Idea::Loft {
+        let known: Vec<PartKind> = belts.into_iter().filter(has).take(2).collect();
+        return loft::plans(world, &known);
     }
     for belt in belts.into_iter().filter(has).take(2) {
         let deepest = deepest(world, idea);

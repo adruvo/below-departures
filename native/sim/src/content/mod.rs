@@ -242,6 +242,9 @@ pub struct Airport {
     /// Ground that is taped off. Nothing new is built there, and what stands there stands still.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub tape: Vec<Area>,
+    /// Ground under a hand of water. Belts run there on their feet, nothing that keeps bags does.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub damp: Vec<Area>,
     /// Parts that stand still everywhere.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub rests: Vec<PartKind>,

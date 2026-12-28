@@ -25,6 +25,9 @@ pub struct Eve {
     /// The card before the day, `None` on a quiet evening.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub card: Option<String>,
+    /// The cards that were on the table, that of tonight among them.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub seen: Vec<String>,
     /// All cards are played.
     #[serde(default)]
     pub is_over: bool,
@@ -60,6 +63,9 @@ impl Calendar {
         // What goes wrong is written on the cards, until the last of them was played.
         if !eve.is_over {
             content.airport.troubles = None;
+        }
+        for card in eve.seen.iter().filter_map(|id| self.card(id)) {
+            content.airport.damp.extend(&card.stays.damp);
         }
         if let Some(card) = eve.card.as_ref().and_then(|id| self.card(id)) {
             card.day.write_into(&mut content);
@@ -352,7 +358,9 @@ impl Books {
         let diary = self.diary.as_ref()?;
         let card = diary.tonight.as_ref().map(|played| played.card.clone());
         let is_over = diary.played.len() >= calendar.evenings.len();
+        let seen = diary.played.iter().chain(&diary.tonight).map(|played| played.card.clone());
         Some(Eve {
+            seen: seen.collect(),
             card: card.filter(|id| !id.is_empty()),
             is_over,
             people: diary.people.clone(),

@@ -153,6 +153,8 @@ REPORT_REWARDS_HALF,"Contracts on target, half pay below {percent}%","Splnené z
 REPORT_FINES,Fines,Pokuty
 REPORT_CONTRACTS,Contracts,Zmluvy
 REPORT_UNFOLD,The rest of the day,Zvyšok dňa
+REPORT_UNFOLD_BAGS,"The rest of the day, {bags} more bags lost","Zvyšok dňa, ďalších stratených kufrov: {bags}"
+REPORT_UNFOLD_BAGS_ONE,"The rest of the day, one more bag lost","Zvyšok dňa, ešte jeden stratený kufor"
 REPORT_FOLD,Less,Menej
 REPORT_MORE_MET,and {count} more on target,a ďalšie na cieli: {count}
 REPORT_LEAVES_SOON,One more day like this and they will fly from somewhere else.,Ešte jeden taký deň a budú lietať odinakiaľ.
@@ -909,6 +911,7 @@ CAUSE_ADVICE,{bags} bags lost. {cause}. {repair},Stratené kufre: {bags}. {cause
 CAUSE_GATE,gate {gate},východ {gate}
 CAUSE_THEIR_GATE,their gate,ich východ
 CAUSE_SOME_FLIGHTS,some flights,niektoré lety
+CAUSE_SOAKED,{part} stands in the water,{part}: stojí vo vode
 CAUSE_TO_GATE,to gate {gate},k východu {gate}
 CAUSE_AT_GATE,at gate {gate},pri východe {gate}
 CAUSE_TO_THEIR_GATE,to their gate,k ich východu
@@ -1117,6 +1120,7 @@ REPAIR_NO_RULE_GATE,"It leads to {gate}. Click it, choose ""Gate"" and pick {gat
 REPAIR_NO_EXIT_GATE,"This one leads to {gate}. Click it, choose ""Gate"" and add {gate}.","Táto vedie {to_gate}. Klikni na ňu, zvoľ „Východ“ a pridaj {gate}."
 REPAIR_SENT_AWAY_GATE,It does not lead to {gate}. Click it and take {gate} off its list.,Nevedie {to_gate}. Klikni naň a vyhoď {gate} z jeho zoznamu.
 REPAIR_SENT_AWAY_EXCEPT,"""Everything except these"" is on, so all the others leave here. Click it and turn that off.","Je zapnuté „Všetko okrem týchto“, takže tu odbočia všetci ostatní. Klikni naň a vypni to."
+REPAIR_SOAKED,"Belts do not mind, but nothing that keeps bags works down here any more. Move it upstairs or to the dry platform. You get the full price back.","Pásom to neprekáža, ale nič, v čom kufre čakajú, tu dole už nefunguje. Presuňte to hore alebo na suchú plošinu. Vráti sa vám plná cena."
 REPAIR_ALSO,The exit that leads to {gate} does not let them out either: add them there as well.,Nepustí ich ani výhybka {to_gate}: pridaj ich aj tam.
 HINT_SOON,The airport is open. The first bags are on their way down.,Letisko je otvorené. Prvé kufre už idú dolu.
 PART_PAID,paid,zaplatené
@@ -1138,6 +1142,7 @@ ERROR_TOO_SMALL,"Drag a rectangle, at least two fields each way","Potiahni obdĺ
 ERROR_HOUSE,This belongs to the house and stays,Toto patrí k budove a zostane tu
 ERROR_TAPED,Behind the tape nothing is built today,Za páskou sa dnes nestavia
 ERROR_DAY_OFF,It has a day off tomorrow,Zajtra má voľno
+ERROR_DAMP,Nothing that keeps bags stands in the water,"Vo vode nestojí nič, v čom kufre čakajú"
 BUILD_TURNS,Turns {count} of your belts,Otočí tvoje pásy: {count}
 TIP_GATE_RULE,"From here on a diverter can name a gate instead of a flight. New ones do so by themselves: whoever leaves from that gate finds the way, also tomorrow.","Odteraz môže výhybka poznať východ, nie iba let. Nové to robia samy: kto z toho východu letí, trafí aj zajtra."
 TIP_WAITS,"{waits} bags wait there at once, and it holds {room}.",Naraz tam čaká {waits} kufrov a miesta je pre {room}.
@@ -1273,7 +1278,7 @@ EVENING_TWINS_TEXT,"Sixty pairs of twins, one hall, two planes. They have done e
 EVENING_TOWELS_ON_THE_FLOOR,Towels on the floor,Uteráky na podlahe
 EVENING_TOWELS_ON_THE_FLOOR_TEXT,"The first guests have put their towels down, also down here. In return the town lends you a tower: a hundred bags on sixteen fields.","Prví hostia si položili uteráky, aj tu dole. Mesto ti za to požičia vežu: sto kufrov na šestnástich poliach."
 EVENING_TOWER_CHANGES_ITS_MIND,The tower changes its mind,Veža si to rozmyslela
-EVENING_TOWER_CHANGES_ITS_MIND_TEXT,One flight leaves from another gate tomorrow. The board says so tonight. The belts do not know it yet.,Jeden let zajtra odletí z iného východu. Tabuľa to vie už dnes. Pásy ešte nie.
+EVENING_TOWER_CHANGES_ITS_MIND_TEXT,"One flight leaves from another gate tomorrow. The board says so tonight. The belts do not know it yet. And the clocks of the night mail want to be loaded together, so that they strike together.","Jeden let zajtra odletí z iného východu. Tabuľa to vie už dnes. Pásy ešte nie. A hodiny z nočnej pošty chcú naložiť naraz, aby naraz aj odbíjali."
 EVENING_TRAM_ON_THE_LINE,A tram on the line,Električka na trati
 EVENING_TRAM_ON_THE_LINE_TEXT,"It stands in front of one hall and nobody has the key. The people wait, and then they come together.",Stojí pred jednou halou a nikto nemá kľúč. Ľudia počkajú a potom prídu spolu.
 EVENING_NOBODY_FLIES_UNSEEN,Nobody flies unseen,Nikto neletí bez kontroly
@@ -1826,7 +1831,7 @@ EVENING_RUMOUR,"Tobias, lost and found","Tobias, straty a nálezy"
 EVENING_A_MR_SMITH,A Mr Smith,Istý pán Smith
 EVENING_A_MR_SMITH_TEXT,"No belt may carry more than fifty-five of a hundred of his pouches. He does not say why. Wet boxes come along too, and somebody has invented foil.","Žiadny pás nesmie viezť viac než päťdesiatpäť zo sto jeho vakov. Prečo, nepovie. Prídu aj mokré debny a niekto vymyslel fóliu."
 EVENING_HIGH_WATER,High water,Vysoká voda
-EVENING_HIGH_WATER_TEXT,"The cellar by the harbour wall is under water tomorrow. The same bags, less floor. And the clocks of the night mail want to be loaded together, so that they strike together.","Pivnica pri prístavnom múre bude zajtra pod vodou. Tie isté kufre, menej podlahy. A hodiny z nočnej pošty chcú naložiť naraz, aby naraz aj odbíjali."
+EVENING_HIGH_WATER_TEXT,"The harbour has come into the lower hall, and it stays. Belts have feet and do not mind. Stores and towers do: from tomorrow on they stand upstairs, or on the dry platform in front of hall 3.","Prístav vošiel do dolnej haly a už zostane. Pásy majú nohy a neprekáža im to. Skladom a vežiam áno: od zajtra stoja hore, alebo na suchej plošine pred halou 3."
 EVENING_KEEP_THEM_ROLLING,Keep them rolling,Nech sa kotúľajú
 EVENING_KEEP_THEM_ROLLING_TEXT,"Eighty prams are asleep. One that stands still wakes up, and then it wakes the others. And their gate does not open for a while.","Osemdesiat kočíkov spí. Ktorý zastane, ten sa zobudí a zobudí aj ostatné. A ich východ sa ešte chvíľu neotvorí."
 EVENING_IN_TWOS,In twos,Po dvoch

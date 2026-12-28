@@ -1,7 +1,7 @@
 class_name EveningFloorView
 extends ViewLayer
 ## What the calendar does to the floor: the windows that passengers look down through, there every
-## day, and the red tape around ground that is closed until tomorrow night.
+## day, the red tape around ground that is closed until tomorrow night, and water that stays.
 
 const GLASS: String = "keepsakes/glass_field"
 const POST: String = "keepsakes/tape_post"
@@ -12,11 +12,15 @@ const APART: int = 2
 ## Lines of a chalk cross, in fields.
 const CHALK: Vector2 = Vector2(1.5, 0.13)
 const CHALK_HEIGHT: float = 0.012
+## Above the paint and below every belt.
+const WATER_HEIGHT: float = 0.03
 
 var _airport: Airport
 var _tape: Node3D
 var _crosses: Node3D
 var _taped: Array[Rect2i] = []
+var _water: Node3D
+var _damp: Array[Rect2i] = []
 
 
 func set_up(stage: ViewStage) -> void:
@@ -34,7 +38,8 @@ func set_up(stage: ViewStage) -> void:
 
 
 func refresh_books() -> void:
-	var areas: Array[Rect2i] = tape(_airport)
+	_refresh_water()
+	var areas: Array[Rect2i] = areas_of(_airport, "tape")
 	if areas == _taped:
 		return
 	_taped = areas
@@ -57,13 +62,35 @@ static func glass(airport: Airport) -> Array[Vector2i]:
 	return cells
 
 
-## Ground that is taped off tonight and tomorrow.
-static func tape(airport: Airport) -> Array[Rect2i]:
+## Ground that is taped off tonight and tomorrow ("tape"), or under water ("damp").
+static func areas_of(airport: Airport, what: String) -> Array[Rect2i]:
 	var areas: Array[Rect2i] = []
-	if airport.map.has("tape"):
-		for area: Array in Fields.list(airport.map, "tape"):
+	if airport.map.has(what):
+		for area: Array in Fields.list(airport.map, what):
 			areas.append(Rect2i(Fields.area(area)))
 	return areas
+
+
+func _refresh_water() -> void:
+	var areas: Array[Rect2i] = areas_of(_airport, "damp")
+	if areas == _damp:
+		return
+	_damp = areas
+	if _water != null:
+		_water.queue_free()
+	_water = Node3D.new()
+	add_child(_water)
+	for area: Rect2i in areas:
+		var pool: MeshInstance3D = MeshInstance3D.new()
+		var surface: PlaneMesh = PlaneMesh.new()
+		surface.size = area.size
+		surface.material = Materials.fresh("shallow_water")
+		pool.mesh = surface
+		var middle: Vector2 = Vector2(area.position) + Vector2(area.size) * 0.5
+		pool.position = Vector3(middle.x, WATER_HEIGHT, middle.y)
+		pool.set_instance_shader_parameter("half_size", Vector2(area.size) * 0.5)
+		pool.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_water.add_child(pool)
 
 
 ## Where a belt would bring something to light, as far as somebody has heard of it.

@@ -51,3 +51,13 @@ func all_met() -> bool:
 
 func balance() -> int:
 	return fees + rewards - fines
+
+
+## The button over everything but the worst loss, with the bags nobody would look for behind a fold.
+func words_for_the_rest() -> String:
+	var bags: int = other_bags
+	for loss: LossNow in losses.slice(1):
+		bags += loss.bags
+	if bags == 0:
+		return "REPORT_UNFOLD"
+	return Counted.text("REPORT_UNFOLD_BAGS", bags).format({"bags": bags})

@@ -165,6 +165,15 @@ pub struct DayRules {
     pub sooner: Option<Sooner>,
 }
 
+/// What is otherwise from an evening on, until the last bag.
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Stays {
+    /// Ground under a hand of water: nothing that keeps bags stands there.
+    #[serde(default)]
+    pub damp: Vec<Area>,
+}
+
 /// Gates that open after this second open and close so many seconds sooner.
 #[derive(Clone, Copy, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -197,6 +206,8 @@ pub struct Evening {
     pub incidents: Vec<String>,
     #[serde(default)]
     pub day: DayRules,
+    #[serde(default)]
+    pub stays: Stays,
     /// Minutes for plan, day and report, as the author thinks.
     pub minutes: u32,
 }

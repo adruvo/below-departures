@@ -155,9 +155,20 @@ func _left(button: InputEventMouseButton) -> void:
 		_tool.release()
 
 
-## A sign stands for the machine it speaks about.
+## A sign stands for the machine it speaks about. A warning never takes the click from another part
+## beneath it.
+func _sign_at(at: Vector2) -> FloatingSign:
+	return _sign_under(_view.signs.sign_at(at), at)
+
+
+func _sign_under(sign: FloatingSign, at: Vector2) -> FloatingSign:
+	if sign != null and sign.is_alarm and not _view.airport.sim.part_at(_field_at(at)).is_empty():
+		return null
+	return sign
+
+
 func _look(at: Vector2) -> void:
-	var sign: FloatingSign = _view.signs.sign_at(at)
+	var sign: FloatingSign = _sign_at(at)
 	if sign == null:
 		_tool.press()
 	else:
@@ -197,7 +208,7 @@ func _point() -> void:
 		at = InputHints.pointer
 	_view.keepers.rails.pointer = _rig.point_above(at, RailView.HEIGHT)
 	Input.use_accumulated_input = not _tool.is_dragging
-	_tool.read_sign(_view.signs.sign_at(at) if _tool.mode == BuildTool.Mode.SELECT else null)
+	_tool.read_sign(_sign_at(at) if _tool.mode == BuildTool.Mode.SELECT else null)
 	_tool.point_at(_field_at(at))
 
 

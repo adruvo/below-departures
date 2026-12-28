@@ -258,7 +258,7 @@ func _build_tip() -> void:
 func _fold_rest() -> void:
 	if body.get_combined_minimum_size().y <= room_for_sheet():
 		return
-	_more = Ui.button(foot, "REPORT_UNFOLD", &"PlainButton", _toggle_rest)
+	_more = Ui.button(foot, report.words_for_the_rest(), &"PlainButton", _toggle_rest)
 	foot.move_child(_more, 0)
 	_rest = Ui.column(body, Tokens.GAP)
 	_rest.visible = false
@@ -274,7 +274,7 @@ func _fold_rest() -> void:
 
 func _toggle_rest() -> void:
 	_rest.visible = not _rest.visible
-	_more.text = "REPORT_FOLD" if _rest.visible else "REPORT_UNFOLD"
+	_more.text = "REPORT_FOLD" if _rest.visible else report.words_for_the_rest()
 	Audio.play(&"ui_confirm")
 
 

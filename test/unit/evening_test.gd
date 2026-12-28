@@ -217,7 +217,22 @@ func test_ground_is_taped_off_for_one_day() -> void:
 	add_child(floor_view)
 	floor_view.set_up(ViewStage.of(airport))
 	assert_int(EveningFloorView.glass(airport).size()).is_equal(8)
-	assert_int(EveningFloorView.tape(airport).size()).is_equal(0)
+	assert_int(EveningFloorView.areas_of(airport, "tape").size()).is_equal(0)
+	assert_int(EveningFloorView.areas_of(airport, "damp").size()).is_equal(0)
+	airport.map["damp"] = [[0, 0, 4, 6], [6, 0, 2, 2]]
+	floor_view.refresh_books()
+	assert_int(floor_view._water.get_child_count()).is_equal(2)
+
+
+func test_what_is_folded_away_says_how_many_bags_it_hides() -> void:
+	var report: DayReport = DayReport.new()
+	assert_str(report.words_for_the_rest()).is_equal("REPORT_UNFOLD")
+	for bags: int in [22, 4]:
+		var loss: LossNow = LossNow.new()
+		loss.bags = bags
+		report.losses.append(loss)
+	report.other_bags = 20
+	assert_str(report.words_for_the_rest()).contains("24")
 
 
 ## The first evening of a career on which one of the letters is like that.

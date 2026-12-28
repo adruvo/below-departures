@@ -3,6 +3,7 @@
 use crate::bag::BagKind;
 use crate::cause::Cause;
 use crate::grid::Cell;
+use crate::layout::Layout;
 
 /// What is known of the bags that are followed. `None` stands for some of each.
 #[derive(Clone, Copy, Debug)]
@@ -67,9 +68,13 @@ impl State {
     }
 }
 
-/// Why a machine stands: nobody runs it today, or its motor has given up.
-pub(super) const fn stopped(is_still: bool) -> Cause {
-    if is_still { Cause::Taped } else { Cause::Motor }
+/// Why a machine stands: it is in the water, nobody runs it today, or its motor has given up.
+pub(super) fn stopped(layout: &Layout, cell: Cell) -> Cause {
+    match cell {
+        _ if layout.is_soaked(cell) => Cause::Soaked,
+        _ if layout.is_still(cell) => Cause::Taped,
+        _ => Cause::Motor,
+    }
 }
 
 /// How the bags of a state end up when nothing takes them on.
@@ -80,7 +85,7 @@ pub(super) enum End {
     /// Track that leads nowhere, at its open end.
     OpenRing(Cell),
     /// Nothing moves here today.
-    Still(Cell),
+    Still(Cause, Cell),
     Found,
     Rides,
 }
@@ -89,7 +94,7 @@ impl End {
     /// Where the first of them stand because nothing moves there today, with its name.
     pub(super) fn still(lost: &[(State, Option<Self>)]) -> Option<(Cause, Cell)> {
         lost.iter().find_map(|(_, end)| match end {
-            Some(Self::Still(cell)) => Some((Cause::Taped, *cell)),
+            Some(Self::Still(cause, cell)) => Some((*cause, *cell)),
             _ => None,
         })
     }

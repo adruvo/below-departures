@@ -260,8 +260,8 @@ fn the_tip_points_at_the_place_of_the_biggest_loss() {
     assert!(damage.bags > 10);
 }
 
-#[test]
-fn after_a_clean_day_the_tip_is_about_the_nearest_medal() {
+/// The tip after a day without a loss, with a belt on which nobody comes along or without one.
+fn tip_of_a_clean_day(has_idle_belt: bool) -> Option<Tip> {
     let mut content = bare();
     content.airport.medals.on_time = [1, 2, 3];
     content.airport.medals.energy = [9000, 9000, 9000];
@@ -271,18 +271,27 @@ fn after_a_clean_day_the_tip_is_about_the_nearest_medal() {
     }
     let mut table = Table::new(content);
     table.belts(Belt, &[(1, 5), (8, 5), (8, 1)]);
-    // Nobody ever comes along here.
-    table.belts(Belt, &[(12, 12), (20, 12)]);
+    if has_idle_belt {
+        table.belts(Belt, &[(12, 12), (20, 12)]);
+    }
     table.open();
     table.run_day();
-    let tip = table.world.report().and_then(|report| report.tip.clone());
     assert_eq!(table.lost(), []);
+    table.world.report().and_then(|report| report.tip.clone())
+}
+
+#[test]
+fn after_a_clean_day_the_tip_is_about_the_nearest_medal() {
+    let tip = tip_of_a_clean_day(true);
     let Some(Tip::Medal { medal: Medal::Compact, level: 3, fields, quiet: Some(quiet), .. }) = tip
     else {
         panic!("{tip:?}")
     };
     assert_eq!((quiet.cell.y, quiet.bags), (12, 0));
     assert!(fields > 0);
+    // Every belt that lies there is needed: nobody is told to take fields away.
+    let tip = tip_of_a_clean_day(false);
+    assert!(!matches!(tip, Some(Tip::Medal { medal: Medal::Compact, .. })), "{tip:?}");
 }
 
 /// A save of version 6 knew one trouble of five kinds.

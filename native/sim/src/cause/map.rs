@@ -4,7 +4,7 @@ use std::collections::HashMap;
 
 use super::naming::is_personal;
 use super::parts::{end_of_line, open_end};
-use super::state::{Answer, End, Phase, Screen, State, Who};
+use super::state::{Answer, End, Phase, Screen, State, Who, stopped};
 use crate::bag::{BagKind, Nature};
 use crate::grid::Cell;
 use crate::hold::Until;
@@ -124,7 +124,7 @@ impl<'a> Map<'a> {
             next.push((State { phase: later, ..state }, None));
         }
         if let Some(cell) = self.still.get(&state.spot) {
-            return (next, Some(End::Still(*cell)));
+            return (next, Some(End::Still(stopped(&self.world.layout, *cell), *cell)));
         }
         if state.spot >= self.lines {
             for (line, part) in self.ways(state.spot) {

@@ -132,6 +132,9 @@ impl World {
             if self.layout.is_taped(cell) {
                 return Err(CommandError::Taped);
             }
+            if spec.kind.is_store() && self.layout.is_damp(cell) {
+                return Err(CommandError::Damp);
+            }
             if !self.layout.is_usable(cell) {
                 return Err(CommandError::NoGround);
             }

@@ -99,7 +99,11 @@ impl Tip {
         }
         let medals = open_medals(&world.content, report).into_iter();
         // What keeps that one away is a loss, or nothing that is still wrong.
-        let mut medals = medals.filter(|(medal, ..)| *medal != Medal::OnTime || loss.is_some());
+        let medals = medals.filter(|(medal, ..)| *medal != Medal::OnTime || loss.is_some());
+        // Fields can only go where a long belt lies idle. One on which bags wait has earned its room.
+        let mut medals = medals.filter(|(medal, ..)| {
+            *medal != Medal::Compact || quiet_belt(world, *medal, report.delivered).is_some()
+        });
         let (medal, level, value, goal) = medals.next()?;
         if medal == Medal::OnTime {
             return loss;

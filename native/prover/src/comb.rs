@@ -163,7 +163,7 @@ fn groups_at(world: &World, style: Style, stand: u8) -> Vec<Group> {
 }
 
 /// Whether bags of the next flight come before the one before it has left.
-fn wait_together(world: &World, flights: &[u8]) -> bool {
+pub(crate) fn wait_together(world: &World, flights: &[u8]) -> bool {
     flights.windows(2).any(|pair| {
         let next = world.flights.get(pair[1]);
         let first = next.arrivals.first().map_or(next.open, |arrival| arrival.tick);

@@ -48,6 +48,10 @@ impl Clumsy {
         bot::spend_stamps(world);
         // Land that nobody needs tomorrow waits until there is money for it.
         bot::reach_ground(world);
+        // With water on the floor everybody looks for a dry place.
+        if !world.content.airport.damp.is_empty() {
+            bot::buy_all_land(world);
+        }
         let sore = sore_point(world);
         // What the letter warns of is heard on a good evening. After a bad one the report has said what to mend.
         let heard = sore.clone().or_else(|| warned_of(world).filter(|_| slips == 0));

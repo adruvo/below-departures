@@ -6,7 +6,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sim::content::{Content, Names};
-use sim::evening::Hours;
+use sim::evening::{self, Hours};
 use sim::wish::Wish;
 
 use super::Evening;
@@ -106,8 +106,19 @@ impl Case {
             card.day.write_into(&mut content);
             content.airport.guests = card.guests.iter().map(|one| one.code.clone()).collect();
         }
+        let calendar = content.calendar.clone();
+        for card in calendar.iter().flat_map(|calendar| self.cards_so_far(&calendar.evenings)) {
+            content.airport.damp.extend(&card.stays.damp);
+        }
         let problems = content.check_evening(&content.airport.signed);
         if problems.is_empty() { Ok(content) } else { Err(problems.join("\n")) }
+    }
+
+    /// The cards that were on the table by then. Whoever asks for the second time comes after all of them.
+    fn cards_so_far<'a>(&self, all: &'a [evening::Evening]) -> &'a [evening::Evening] {
+        let is_mine = |card: &evening::Evening| card.letter.contracts.contains(&self.contract);
+        let own = all.iter().position(is_mine).filter(|_| !self.evening.ends_with('R'));
+        own.map_or(all, |own| &all[..=own])
     }
 
     /// How hard the wish is for whoever has not heard of it, over so many seeds.

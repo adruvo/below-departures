@@ -236,6 +236,41 @@ fn what_stands_behind_tape_stands_still_for_a_day() {
 }
 
 #[test]
+fn nothing_that_keeps_bags_stands_in_the_water_and_the_water_stays() {
+    let (_, mut world) = evening_of("old_harbour", "high_water");
+    world.books.money = 100_000;
+    let one =
+        |kind, x, y| Command::Edit { remove: Vec::new(), place: vec![at(kind, x, y, Dir::East)] };
+    for _ in 0..2 {
+        for kind in [PartKind::Store, PartKind::Tower] {
+            assert_eq!(world.check(&one(kind, 20, 6)), Err(CommandError::Damp));
+            assert_eq!(world.check(&one(kind, 4, 13)), Ok(()), "the platform is dry");
+            assert_eq!(world.check(&one(kind, 13, 1010)), Ok(()), "upstairs it is dry");
+        }
+        assert_eq!(world.check(&one(PartKind::Belt, 20, 6)), Ok(()), "belts have feet");
+        day(&mut world);
+    }
+    let (_, dry) = evening_of("old_harbour", "a_mr_smith");
+    assert_eq!(dry.check(&one(PartKind::Store, 20, 6)), Ok(()));
+}
+
+#[test]
+fn a_store_from_before_the_water_is_named_in_the_plan() {
+    let (content, mut world) = evening_of("old_harbour", "a_mr_smith");
+    world.books.money = 100_000;
+    let store = Cell::new(20, 6);
+    let place = vec![at(PartKind::Store, store.x, store.y, Dir::East)];
+    world.apply(Command::Edit { remove: Vec::new(), place }).unwrap();
+    assert!(!world.layout.is_still(store));
+    let mut file: Value = serde_json::from_str(&world.to_json()).unwrap();
+    let tonight = file["books"]["diary"]["tonight"].clone();
+    file["books"]["diary"]["played"].as_array_mut().unwrap().push(tonight);
+    file["books"]["diary"]["tonight"]["card"] = json!("high_water");
+    let world = World::from_json(content, &file.to_string()).unwrap();
+    assert!(world.layout.is_still(store), "it works no more, and it is not gone");
+}
+
+#[test]
 fn belts_with_a_day_off_carry_nothing() {
     let (_, mut world) = evening_of("alpine_halt", "sunday");
     world.books.parts.insert(PartKind::ExpressBelt);

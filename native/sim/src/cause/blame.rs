@@ -238,7 +238,7 @@ impl World {
         let line = self.network.line(id);
         let here = |cause: Cause| Look::Found(Spot::new(cause, end_of(line)));
         if let Some((_, cell)) = self.stopped_lines().into_iter().find(|(line, _)| *line == id) {
-            return Look::Found(Spot::new(stopped(self.layout.is_still(cell)), cell));
+            return Look::Found(Spot::new(stopped(&self.layout, cell), cell));
         }
         match line.end {
             LineEnd::Dead => self.look_at_dead_end(line),
