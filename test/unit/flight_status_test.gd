@@ -12,6 +12,7 @@ func before_test() -> void:
 func _state(phase: String, close: float, checked_in: int = 0) -> Dictionary:
 	return {
 		"phase": phase,
+		"stand": 0,
 		"open": 600,
 		"close": int(close * Airport.TICKS_PER_SECOND),
 		"checked_in": checked_in,

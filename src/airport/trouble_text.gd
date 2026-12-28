@@ -20,6 +20,18 @@ static func numbers(airport: Airport, effects: Array) -> Dictionary:
 	return words
 
 
+## The same of an answer nobody has given yet: its times are still seconds of the day.
+static func of_road(airport: Airport, effects: Array) -> Dictionary:
+	for effect: Dictionary in effects:
+		if effect["do"] == "close_road":
+			return {
+				"road": Fields.whole(effect, "road") + 1,
+				"time": airport.clock_text(Fields.number(effect, "from")),
+				"until": airport.clock_text(Fields.number(effect, "until")),
+			}
+	return {}
+
+
 ## Key of the sentence that says what helps.
 static func answer_key(airport: Airport, incident: Dictionary) -> String:
 	return CauseText.for_sale(airport, "TROUBLE_%s_ANSWER" % str(incident["id"]).to_upper())

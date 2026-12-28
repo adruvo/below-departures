@@ -1103,7 +1103,7 @@ CAUSE_RACK_MIXED,{flights} block the way for the others,Kufre {of_flights} tu bl
 REPAIR_RACK_MIXED,"It lets bags out only in the order they came. Give {flights} a store of their own, with a diverter before it.","Púšťa kufre len v poradí, v akom prišli. Daj letu {flights} vlastný sklad a pred neho výhybku."
 CAUSE_SHUT_GATE,"{flights} are early, {gate} is still shut","Kufre {of_flights} sú tu skoro, {gate} je ešte zavretý"
 CAUSE_ROAD_CLOSED,No cart got across the closed road,Cez zatvorenú cestu neprešiel žiadny vozík
-REPAIR_ROAD_CLOSED,"Wait with a rack in front of the cart, or use another hall while the road is closed.","Daj pred vozík regál, alebo kým je cesta zatvorená, použi inú halu."
+REPAIR_ROAD_CLOSED,"Give them room to wait in front of the cart, or use another hall while the road is closed.","Daj im miesto pred vozíkom, alebo kým je cesta zatvorená, použi inú halu."
 CAUSE_BAR_SHUT,A hold bar did not let {flights} go in time,Závora nepustila kufre {of_flights} včas
 REPAIR_BAR_SHUT,"Let it open earlier, wait for fewer bags, or take it away.","Nech sa otvorí skôr, čaká na menej kufrov, alebo ju zober."
 REPAIR_SHUT_GATE,"They came before it opens and block the belt for the others. Give them room on the stretch that leads only there: a store, or a longer belt.","Prišli, kým sa otvorí, a zapchali pás ostatným. Daj im miesto na úseku, ktorý vedie len tam: sklad alebo dlhší pás."

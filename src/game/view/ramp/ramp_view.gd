@@ -195,10 +195,10 @@ func _plan_again() -> void:
 	# Nobody else reads the courses while they change.
 	if _maker.is_started():
 		_take_plan()
-	for flight: Dictionary in flights:
-		var stand: int = Parking.of(_airport, flight, flights)
-		if str(flight["phase"]) != "off" and stand != Parking.NOWHERE:
-			kept.append(_course_of(flight, stand))
+	var gates: PackedInt32Array = Parking.of(_airport, flights)
+	for index: int in flights.size():
+		if str(flights[index]["phase"]) != "off" and gates[index] != Parking.NOWHERE:
+			kept.append(_course_of(flights[index], gates[index]))
 	_coming = kept
 	if _table == null:
 		_start_maker(-INF, 0.0, [])

@@ -81,7 +81,7 @@ func _call(incident: Dictionary) -> CallNow:
 		var answer: AnswerNow = AnswerNow.new()
 		answer.id = str(choice["id"])
 		var effects: Array = Fields.list(choice, "effects")
-		var words: Dictionary = TroubleText.numbers(_airport, effects)
+		var words: Dictionary = TroubleText.of_road(_airport, effects)
 		words.merge(about, true)
 		answer.words = _tr("%s_%s" % [key, answer.id.to_upper()]).format(words)
 		for effect: Dictionary in effects:
