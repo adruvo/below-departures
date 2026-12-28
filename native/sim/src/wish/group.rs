@@ -20,14 +20,14 @@ fn share(planned: usize, percent: u32) -> usize {
     (planned * percent as usize).div_ceil(100)
 }
 
-fn breach(slip: Slip, load: &Load) -> Breach {
+pub(super) fn breach(slip: Slip, load: &Load) -> Breach {
     let bag = Who { serial: load.serial, kind: load.kind, flight: load.flight };
     Breach { bag: Some(bag), ..Breach::new(slip, load.gate, load.at) }
 }
 
 impl Watched {
     /// Bags of a flight in the order they were loaded.
-    fn loads_of(&self, flight: u8) -> impl DoubleEndedIterator<Item = &Load> + Clone {
+    pub(super) fn loads_of(&self, flight: u8) -> impl DoubleEndedIterator<Item = &Load> + Clone {
         self.loads.iter().filter(move |load| load.flight == flight)
     }
 
@@ -77,6 +77,7 @@ impl Watched {
     /// What only shows when all planes have left.
     pub(super) fn look_back(&self, flights: &Flights) -> Option<Breach> {
         match &self.wish {
+            Wish::Teams { bags, percent } => self.loose_team(*bags, *percent),
             Wish::NeckAndNeck { percent, .. } => {
                 let empty = |flight: &&u8| self.reached(flights, **flight, *percent).is_none();
                 let flight = *self.flights.iter().find(empty)?;
@@ -183,6 +184,9 @@ impl Watched {
             Wish::Thrifty { most } => (self.energy_each(), *most),
             Wish::Spread { percent } => (self.busiest(flights), *percent),
             Wish::Trickle { bags } => (self.crowd, *bags),
+            Wish::Dim { most } => (self.house.peak, *most),
+            Wish::Teams { bags: size, .. } => (self.in_teams(*size), bags(&|_| true)),
+            Wish::Hush { from, to, .. } => (self.house.still / TICKS_PER_SECOND, to - from),
             Wish::OffLimits { strip } => {
                 let of = strip.cells().count() as u32;
                 (of - self.house.built.min(of), of)

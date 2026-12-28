@@ -2,6 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::arrival::Setting;
 use crate::grid::Cell;
 use crate::part::{Config, PartKind, PartSpec};
 use crate::units::seconds;
@@ -9,6 +10,10 @@ use crate::world::World;
 
 /// The most bags a bar counts, and the fewest: one alone is no group.
 pub const COUNTS: std::ops::RangeInclusive<u32> = 2..=40;
+/// How warm a fuse may be for a bar that watches it, in percent of what makes it blow.
+pub const WARMTH: std::ops::RangeInclusive<u32> = 10..=90;
+/// So long the first bag of a group has stood before the bar goes up: a group is no group without a pause.
+pub const PAUSE_TICKS: u32 = seconds(3);
 /// A group that does not fill up goes after its first bag has stood this long.
 pub const GROUP_TICKS: u32 = seconds(30);
 /// A bar may wait for a field on which another one stands that waits for a field. No longer chain
@@ -26,6 +31,8 @@ pub enum Until {
     Gate(u8),
     /// No bag is on this field.
     Field(Cell),
+    /// The fuse is no warmer than so many percent. It stands shut from there until half of that.
+    Fuse(u32),
 }
 
 impl Default for Until {
@@ -57,6 +64,7 @@ impl World {
     pub(crate) fn can_wait_for(&self, cell: Cell, until: Until) -> bool {
         match until {
             Until::Bags(count) => COUNTS.contains(&count),
+            Until::Fuse(percent) => WARMTH.contains(&percent) && self.knows(Setting::WatchFuse),
             Until::Hour(second) => seconds(second) <= self.content.day_ticks(),
             Until::Gate(stand) => usize::from(stand) < self.content.airport.stands.len(),
             Until::Field(field) => {

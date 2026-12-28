@@ -7,6 +7,7 @@ mod calendar;
 mod care;
 mod career;
 mod causes;
+mod clock;
 mod desks;
 mod drags;
 mod endless;

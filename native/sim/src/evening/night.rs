@@ -65,7 +65,7 @@ impl Calendar {
             content.airport.troubles = None;
         }
         for card in eve.seen.iter().filter_map(|id| self.card(id)) {
-            content.airport.damp.extend(&card.stays.damp);
+            card.stays.write_into(&mut content);
         }
         if let Some(card) = eve.card.as_ref().and_then(|id| self.card(id)) {
             card.day.write_into(&mut content);

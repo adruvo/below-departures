@@ -34,6 +34,7 @@ pub(super) fn state(wish: &Wish, bag: &Bag, trace: &Trace, open: u32, now: u32) 
     };
     match wish {
         Wish::Window {} => done(trace.window.is_some()),
+        Wish::Show { .. } => done(trace.shown.is_some()),
         Wish::Lap {} => done(trace.lap.is_some()),
         Wish::Ride { fields } => done(trace.longest_ride >= Some(*fields)),
         Wish::Nap { seconds: least, .. } => {
@@ -79,6 +80,10 @@ pub(super) fn missing(wish: &Wish, bag: &Bag, trace: &Trace, at: Boarding) -> Op
     let here = |slip: Slip| Breach::new(slip, at.gate, at.now);
     let breach = match wish {
         Wish::Window {} => here(if at.has_glass { Slip::OffGlass } else { Slip::NoGlass }),
+        Wish::Show { .. } => match trace.window {
+            Some(mark) => Breach { cell: mark.cell, ..here(Slip::OffShow) },
+            None => here(if at.has_glass { Slip::OffGlass } else { Slip::NoGlass }),
+        },
         Wish::Ride { .. } => match trace.longest_ride {
             Some(fields) => here(Slip::ShortRide).count(fields),
             None => here(Slip::NoCart),

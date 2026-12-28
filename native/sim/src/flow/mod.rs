@@ -49,10 +49,14 @@ pub struct Flow<'a> {
     pub heat: &'a mut Heat,
     pub passers: &'a mut Passers,
     pub(crate) ease: Ease,
+    /// How hot the fuse is, 1000 blows it.
+    pub warmth: u32,
     /// Lines with a broken motor, and where that is.
     pub stopped: Vec<(LineId, Cell)>,
     /// Lines that run twice as fast.
     pub rushed: Vec<LineId>,
+    /// Lines on a wire of somebody else.
+    pub spared: Vec<LineId>,
     pub wishes: &'a mut Wishes,
     /// Whether somebody upstairs finds a later plane for late bags.
     pub rebooks: bool,
@@ -142,7 +146,9 @@ impl Flow<'_> {
         let line = self.network.line_mut(id);
         line.advance(pace, limit);
         line.watch();
-        *self.energy += u64::from(line.draw());
+        if !self.spared.contains(&id) {
+            *self.energy += u64::from(line.draw());
+        }
         self.refuse_wide(id);
     }
 

@@ -103,6 +103,7 @@ fn until() -> impl Strategy<Value = Until> {
         (0u32..300).prop_map(Until::Hour),
         (0u8..3).prop_map(Until::Gate),
         cell().prop_map(Until::Field),
+        (0u32..100).prop_map(Until::Fuse),
     ]
 }
 
@@ -263,6 +264,10 @@ fn wish() -> impl Strategy<Value = Wish> {
     let strip = Area { x: 10, y: 9, w: 4, h: 5 };
     prop::sample::select(vec![
         Wish::Window {},
+        Wish::Dim { most: 60 },
+        Wish::Teams { bags: 5, percent: 50 },
+        Wish::Hush { area: strip, from: 20, to: 40 },
+        Wish::Show { from: 1, to: 60 },
         Wish::Walk {},
         Wish::Together { percent: 90, seconds: 20 },
         Wish::NeckAndNeck { percent: 50, seconds: 5 },

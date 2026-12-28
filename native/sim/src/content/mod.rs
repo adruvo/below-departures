@@ -21,6 +21,7 @@ use crate::bag::{BagKind, Nature};
 use crate::books::{Gift, works::WorkDef};
 use crate::content::stories::{Stories, steps_at};
 use crate::evening::Calendar;
+use crate::fuse::Spell;
 use crate::grid::{Area, Cell, Dir};
 use crate::incident::{EffectDef, IncidentDef, Shift, Troubles};
 use crate::keepsake::Keepsakes;
@@ -222,6 +223,12 @@ pub struct Airport {
     /// What there is of it on the first evening. Every further contract brings its share of the rest.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub first_power: Option<u32>,
+    /// Seconds until a blown fuse has been changed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dark_seconds: Option<u32>,
+    /// Hours of today in which there is less of it, or more.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub spells: Vec<Spell>,
     /// Parts that take another amount of energy here than elsewhere.
     #[serde(default)]
     pub energy: BTreeMap<PartKind, u32>,

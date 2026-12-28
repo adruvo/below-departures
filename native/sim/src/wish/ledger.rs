@@ -34,6 +34,12 @@ pub struct House {
     pub(super) loudest: Option<(u32, Cell, u32)>,
     /// Fields of the strip that something stood on, at the worst.
     pub(super) built: u32,
+    /// The most that was drawn at once.
+    #[serde(default, skip_serializing_if = "is_nobody")]
+    pub(super) peak: u32,
+    /// Ticks in which nothing moved where it should be still.
+    #[serde(default, skip_serializing_if = "is_nobody")]
+    pub(super) still: u32,
 }
 
 /// The wish of one contract on one day.

@@ -6,7 +6,7 @@ use std::collections::BTreeSet;
 use crate::books::Books;
 use crate::books::endless::MOST_GROWTH;
 use crate::content::Content;
-use crate::fuse::DARK_TICKS;
+use crate::fuse::dark_ticks;
 use crate::incident::Effect;
 use crate::layout::Layout;
 use crate::refs::{Ref, Refs};
@@ -69,7 +69,7 @@ impl Save {
         let is_in_day = |tick: u32| tick <= longest;
         must(self.clock <= MOST && is_in_day(self.now), "time")?;
         must(self.time == Time::Day || (self.now == 0 && self.bags.is_empty()), "time")?;
-        must(self.fuse.dark <= DARK_TICKS, "fuse")?;
+        must(self.fuse.dark <= dark_ticks(content), "fuse")?;
         let is_possible = |effect: &Effect| match *effect {
             Effect::Later { from, delay, .. } => is_in_day(from) && is_in_day(delay),
             Effect::StopBelt { at: from, until, .. } | Effect::CloseDesks { from, until, .. } => {
@@ -84,7 +84,10 @@ impl Save {
                 };
                 is_in_day(until) && most <= LARGEST_CROWD && bags.iter().all(is_real)
             }
-            Effect::Rush { until, .. } | Effect::Sit { until, .. } => is_in_day(until),
+            Effect::Rush { until, .. }
+            | Effect::Sit { until, .. }
+            | Effect::Spare { until, .. } => is_in_day(until),
+            Effect::Power { percent, until } => is_in_day(until) && percent <= 200,
             Effect::OtherGate { .. }
             | Effect::Bring { .. }
             | Effect::Money { .. }

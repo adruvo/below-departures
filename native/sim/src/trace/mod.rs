@@ -81,6 +81,9 @@ pub struct Trace {
     /// The first window in the floor it passed.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub window: Option<Mark>,
+    /// The first one it passed while somebody stood there to see it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub shown: Option<Mark>,
     /// The first time it came from the upper floor to the lower one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sank: Option<Mark>,

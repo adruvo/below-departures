@@ -289,7 +289,9 @@ impl World {
         let stopped = self.stopped_lines();
         let rebooks = self.rebooks();
         let (brought, rushed) = (self.hand_over(), self.rushed_lines());
+        let spared = self.spared_lines();
         let before = self.books.today.energy;
+        let warmth = self.fuse_warmth();
         let mut flow = Flow {
             network: &mut self.network,
             layout: &mut self.layout,
@@ -305,8 +307,10 @@ impl World {
             heat: &mut self.heat,
             passers: &mut self.passers,
             ease: self.ease,
+            warmth,
             stopped,
             rushed,
+            spared,
             wishes: &mut self.wishes,
             rebooks,
         };

@@ -160,6 +160,7 @@ impl World {
                 Effect::Crowd { at, bags, .. } => (at, Some(crowd_until(at, bags))),
                 Effect::Carry { cell, until, .. }
                 | Effect::Rush { cell, until }
+                | Effect::Spare { cell, until }
                 | Effect::Sit { cell, until } => {
                     if now == until {
                         self.tell(at, Stage::Ends, cell);
@@ -185,9 +186,10 @@ impl World {
             Effect::OtherGate { to, .. } => Some(airport.stands[usize::from(*to)].cell),
             Effect::StopBelt { cell, .. } => *cell,
             Effect::CloseDesks { hall: closed, .. } => Some(hall(*closed)),
-            Effect::Carry { cell, .. } | Effect::Rush { cell, .. } | Effect::Sit { cell, .. } => {
-                Some(*cell)
-            }
+            Effect::Carry { cell, .. }
+            | Effect::Rush { cell, .. }
+            | Effect::Spare { cell, .. }
+            | Effect::Sit { cell, .. } => Some(*cell),
             Effect::Crowd { flight, .. }
             | Effect::Fewer { flight, .. }
             | Effect::Sooner { flight, .. }
@@ -210,6 +212,8 @@ impl World {
             Effect::Crowd { at, bags, .. } => now >= crowd_until(*at, *bags),
             Effect::Carry { until, .. }
             | Effect::Rush { until, .. }
+            | Effect::Spare { until, .. }
+            | Effect::Power { until, .. }
             | Effect::Sit { until, .. } => now >= *until,
             Effect::Fewer { .. }
             | Effect::Sooner { .. }

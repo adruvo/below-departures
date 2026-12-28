@@ -88,6 +88,16 @@ impl World {
         rushed.collect()
     }
 
+    /// The lines that take nothing of the power here.
+    pub(crate) fn spared_lines(&self) -> Vec<LineId> {
+        let now = self.flights.now;
+        let spared = self.effects.iter().filter_map(|active| match active.effect {
+            Effect::Spare { cell, until } if now < until => self.line_at(cell),
+            _ => None,
+        });
+        spared.collect()
+    }
+
     /// Where somebody sits, with the line below them.
     pub(super) fn sat_on(&self) -> impl Iterator<Item = (LineId, Cell)> {
         self.effects.iter().filter_map(|active| match active.effect {

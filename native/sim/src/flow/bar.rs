@@ -3,7 +3,7 @@
 use super::{Flow, Verdict};
 use crate::event::MotionKind;
 use crate::grid::Cell;
-use crate::hold::{GROUP_TICKS, Until};
+use crate::hold::{GROUP_TICKS, PAUSE_TICKS, Until};
 use crate::line::NO_LINE;
 use crate::part::{IN_BACK, PartId};
 use crate::units::{TICKS_PER_SECOND, TILE};
@@ -18,6 +18,8 @@ impl Flow<'_> {
             Some(Until::Hour(second)) => self.flights.now >= second * TICKS_PER_SECOND,
             Some(Until::Gate(stand)) => self.is_needed_now(stand),
             Some(Until::Field(cell)) => self.is_free(cell),
+            // Shut it waits until there is room for more than a moment.
+            Some(Until::Fuse(percent)) => self.warmth <= percent * if was_open { 10 } else { 5 },
         };
         if is_open != was_open {
             self.layout.part_mut(id).node.turn = u8::from(is_open);
@@ -42,7 +44,8 @@ impl Flow<'_> {
         }
         node.away = 0;
         node.wait = if is_first_there { node.wait + 1 } else { 0 };
-        if waiting >= count || (is_first_there && (is_full || node.wait >= GROUP_TICKS)) {
+        let is_ready = waiting >= count || is_full;
+        if (is_ready && node.wait >= PAUSE_TICKS) || node.wait >= GROUP_TICKS {
             node.away = waiting.min(count) as u32;
             node.wait = 0;
         }

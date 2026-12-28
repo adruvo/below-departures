@@ -82,6 +82,17 @@ pub enum EffectDef {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         cell: Option<Cell>,
     },
+    /// A belt runs on another wire and takes nothing of the power here.
+    Spare {
+        seconds: u32,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        cell: Option<Cell>,
+    },
+    /// So many percent of the usual power for a while.
+    Power {
+        seconds: u32,
+        percent: u32,
+    },
     /// The last bag of a flight has a ribbon. What becomes of it is remembered, see [`End`].
     Bring {
         flight: u8,
@@ -183,6 +194,14 @@ pub enum Effect {
         cell: Cell,
         until: u32,
     },
+    Spare {
+        cell: Cell,
+        until: u32,
+    },
+    Power {
+        percent: u32,
+        until: u32,
+    },
     Bring {
         flight: u8,
         bag: BagKind,
@@ -238,8 +257,10 @@ impl EffectDef {
             EffectDef::StopBelt { cell, .. }
             | EffectDef::Carry { cell, .. }
             | EffectDef::Rush { cell, .. }
+            | EffectDef::Spare { cell, .. }
             | EffectDef::Sit { cell, .. } => *cell = cell.or(target.cell),
             EffectDef::Bring { .. }
+            | EffectDef::Power { .. }
             | EffectDef::Money { .. }
             | EffectDef::Stamps { .. }
             | EffectDef::Flag { .. } => {}
@@ -283,6 +304,8 @@ impl Effect {
             | Effect::Carry { .. }
             | Effect::Rush { .. }
             | Effect::Sit { .. }
+            | Effect::Spare { .. }
+            | Effect::Power { .. }
             | Effect::Money { .. }
             | Effect::Stamps { .. }
             | Effect::Flag { .. } => false,

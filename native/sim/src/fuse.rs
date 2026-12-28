@@ -5,10 +5,12 @@
 use serde::{Deserialize, Serialize};
 
 use crate::cause::{Cause, Spot};
+use crate::content::Content;
 use crate::event::Event;
 use crate::grid::Cell;
+use crate::incident::Effect;
 use crate::units::{TICKS_PER_SECOND, seconds};
-use crate::world::World;
+use crate::world::{Time, World};
 
 /// Twice the limit blows the fuse after so many seconds, one and a half times after double of it.
 pub(crate) const PATIENCE: u32 = 6;
@@ -40,7 +42,43 @@ impl Fuse {
     }
 }
 
+/// Hours of a day with less power than on others, or more.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Spell {
+    pub from: u32,
+    pub to: u32,
+    /// So much of it there is.
+    pub percent: u32,
+}
+
+/// Ticks until somebody has changed a fuse.
+pub fn dark_ticks(content: &Content) -> u32 {
+    content.airport.dark_seconds.map_or(DARK_TICKS, seconds)
+}
+
 impl World {
+    /// How hot the fuse is, 0 where there is none and 1000 when it blows.
+    pub fn fuse_warmth(&self) -> u32 {
+        self.power_now().map_or(0, |limit| self.fuse.heat_permille(limit, self.fuse_patience()))
+    }
+
+    /// What the building can give at this hour. By night it is what it gives on most of the day.
+    pub fn power_now(&self) -> Option<u32> {
+        let limit = self.power_limit()?;
+        let now = self.flights.now / TICKS_PER_SECOND;
+        let is_day = self.time == Time::Day;
+        let mut spells = self.content.airport.spells.iter();
+        let is_now = |spell: &&Spell| is_day && (spell.from..spell.to).contains(&now);
+        let planned = spells.find(is_now).map_or(100, |spell| spell.percent);
+        let now = self.flights.now;
+        let asked = self.effects.iter().filter_map(|active| match active.effect {
+            Effect::Power { percent, until } if now < until => Some(percent),
+            _ => None,
+        });
+        Some(asked.fold(limit * planned / 100, |limit, percent| limit * percent / 100))
+    }
+
     /// Counts the power of the last tick. Returns whether the fuse blows.
     fn heat_fuse(&mut self, draw: u32, limit: u32) -> bool {
         let most = limit * seconds(self.fuse_patience());
@@ -54,7 +92,7 @@ impl World {
 
     /// Watches the fuse after a tick in which everything drew `draw`.
     pub(crate) fn watch_fuse(&mut self, draw: u32) {
-        let Some(limit) = self.power_limit() else { return };
+        let Some(limit) = self.power_now() else { return };
         if self.fuse.is_dark() {
             self.fuse.dark -= 1;
             if self.fuse.dark == 0 {
@@ -66,13 +104,14 @@ impl World {
             return;
         }
         let cell = self.hungriest();
+        let dark = dark_ticks(&self.content);
         self.fuse =
-            Fuse { dark: DARK_TICKS, heat: 0, draw: 0, blown: self.fuse.blown + 1, ..self.fuse };
+            Fuse { dark, heat: 0, draw: 0, blown: self.fuse.blown + 1, ..self.fuse };
         self.events.push(Event::FuseBlown { cell });
         let (now, spot) = (self.flights.now, Spot::new(Cause::FuseBlown, cell));
         let below: Vec<_> = self.bags.ids().collect();
         for id in below {
-            self.bags.get_mut(id).waits.add(spot, now, DARK_TICKS, false);
+            self.bags.get_mut(id).waits.add(spot, now, dark, false);
         }
     }
 

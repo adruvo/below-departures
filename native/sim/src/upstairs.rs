@@ -20,6 +20,9 @@ const TEA: u32 = seconds(25);
 pub const WAVE: u32 = seconds(10);
 /// The least time between two people at a rope.
 const STEP: u32 = TICKS_PER_SECOND / 2;
+/// So long before the door opens the first one lets go of the dog, and so long it takes at least until the last does.
+const LAST_HUG: u32 = seconds(8);
+const HUGS: u32 = seconds(40);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -30,10 +33,18 @@ pub enum Piece {
     RopeQueue,
     /// One flight goes to the next hall.
     Signpost,
+    /// The people of one flight say goodbye until its door opens, and then all check in.
+    Goodbye,
 }
 
 impl Piece {
-    pub const ALL: [Piece; 3] = [Piece::TeaStall, Piece::RopeQueue, Piece::Signpost];
+    pub const ALL: [Piece; 4] =
+        [Piece::TeaStall, Piece::RopeQueue, Piece::Signpost, Piece::Goodbye];
+
+    /// Whether it is there for the people of one flight.
+    pub fn is_for_one(self) -> bool {
+        matches!(self, Piece::Signpost | Piece::Goodbye)
+    }
 }
 
 /// What a piece costs, and with which evening it comes.
@@ -54,7 +65,7 @@ pub type Offers = BTreeMap<Piece, Offer>;
 pub struct Stall {
     pub hall: u8,
     pub piece: Piece,
-    /// Whom a signpost sends to the next hall, by the code of the flight.
+    /// Whom a signpost sends to the next hall or who says goodbye, by the code of the flight.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub flight: Option<String>,
 }
@@ -140,8 +151,8 @@ impl World {
                 let known = airport.flights.iter().find(|flight| flight.code == *code);
                 known.is_some_and(|flight| flight.source == stall.hall)
             };
-            let is_sign = stall.piece == Piece::Signpost;
-            if new(stall) && stall.flight.as_ref().is_some_and(is_known) != is_sign {
+            let is_for_one = stall.piece.is_for_one();
+            if new(stall) && stall.flight.as_ref().is_some_and(is_known) != is_for_one {
                 return Err(CommandError::WrongConfig);
             }
         }
@@ -163,8 +174,14 @@ impl World {
         let flight = self.flights.get_mut(id);
         let stalls = &self.books.upstairs;
         let is_theirs =
-            |stall: &&Stall| stall.hall == def.source && stall.flight.as_ref() == Some(&def.code);
-        if let Some(sign) = stalls.iter().find(is_theirs) {
+            |stall: &Stall| stall.hall == def.source && stall.flight.as_ref() == Some(&def.code);
+        let theirs = |piece: Piece| {
+            stalls.iter().find(|stall| stall.piece == piece && is_theirs(stall))
+        };
+        if theirs(Piece::Goodbye).is_some() {
+            say_goodbye(flight);
+        }
+        if let Some(sign) = theirs(Piece::Signpost) {
             let next = next_hall(&self.content, sign.hall);
             let here = flight.arrivals.iter_mut().filter(|bag| bag.source == sign.hall);
             here.for_each(|bag| bag.source = next);
@@ -194,6 +211,20 @@ impl World {
                 free = turn + STEP;
             }
         }
+    }
+}
+
+/// Nobody checks in long before the door opens. Whoever came first is still the first.
+fn say_goodbye(flight: &mut Flight) {
+    let start = flight.open.saturating_sub(LAST_HUG);
+    let ticks = || flight.arrivals.iter().map(|bag| bag.tick);
+    let (Some(first), Some(last)) = (ticks().min(), ticks().max()) else { return };
+    if first >= start {
+        return;
+    }
+    let (span, whole) = (last.max(start + HUGS) - start, (last - first).max(1));
+    for bag in &mut flight.arrivals {
+        bag.tick = start + (u64::from(bag.tick - first) * u64::from(span) / u64::from(whole)) as u32;
     }
 }
 

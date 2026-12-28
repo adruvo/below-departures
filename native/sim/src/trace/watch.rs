@@ -15,6 +15,7 @@ use crate::part::{OUT_FRONT, PartId, PartKind, SLOTS};
 use crate::report::Report;
 use crate::ring::Ring;
 use crate::units::SPEED_BELT;
+use crate::wish::clock::Hall;
 use crate::wish::judge::Boarding;
 use crate::wish::{Progress, WishReport, Wishes};
 use crate::world::World;
@@ -232,6 +233,9 @@ impl World {
         }
         let mut wishes = std::mem::take(&mut self.wishes);
         wishes.watch_house(&self.layout, self.flights.now, draw, || self.hungriest());
+        let is_dark = self.fuse.is_dark();
+        let hall = Hall { layout: &self.layout, network: &self.network, bags: &self.bags, is_dark };
+        wishes.watch_clock(&hall, self.flights.now, self.fuse.draw, || self.hungriest());
         self.wishes = wishes;
     }
 
@@ -252,6 +256,7 @@ impl World {
     /// Bags on glass, looked at every tick: at top speed they are over it in four.
     fn see_windows(&mut self) {
         let now = self.flights.now;
+        let is_show = self.wishes.is_show(now);
         let Self { content, layout, network, bags, .. } = self;
         for cell in &content.airport.glass {
             let Some(part) = layout.part_at(*cell) else { continue };
@@ -275,7 +280,11 @@ impl World {
             }
             for bag in on_glass {
                 if let Some(trace) = &mut bags.get_mut(bag).trace {
-                    trace.window.get_or_insert(Mark { cell: *cell, at: now });
+                    let mark = Mark { cell: *cell, at: now };
+                    trace.window.get_or_insert(mark);
+                    if is_show {
+                        trace.shown.get_or_insert(mark);
+                    }
                 }
             }
         }
