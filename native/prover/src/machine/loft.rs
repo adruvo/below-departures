@@ -5,7 +5,7 @@
 //!   way down      way down        upper floor
 //!   +-<-<-<-+     +-<-<-<-+       gather
 //!   # # # # #     # # # # #       racks, two halves for flights that wait together
-//!   +-S-S-S-+     +-S-S-S-+       share
+//!   +-F-F-F-+     +-F-F-F-+       signs for a full way ahead: one rack after the other
 //!  ----D------------D------- lost and found
 //! ```
 //!
@@ -13,7 +13,7 @@
 
 use sim::grid::{Cell, Dir};
 use sim::part::{PartKind, PartSpec};
-use sim::rule::Rule;
+use sim::rule::{Condition, Rule};
 use sim::world::World;
 
 use super::{End, Idea, LEADS, Plan, Size, TRUNK_ROW, clusters, size};
@@ -58,22 +58,35 @@ pub(super) fn plans(world: &World, belts: &[PartKind]) -> Vec<Vec<PartSpec>> {
     let mut plans: Vec<Vec<PartSpec>> = Vec::new();
     for belt in belts {
         for lead in LEADS {
-            let affordable = CHOICES.into_iter().find_map(|racks| {
-                let mut size = size(world, Idea::Trunk, *belt, lead);
-                loop {
-                    let place = draw(world, *belt, &size, racks)?;
-                    if world.check(&bot::rebuild(world, place.clone())).is_ok() {
-                        return Some(place);
-                    }
-                    if !size.shrink() {
-                        return None;
-                    }
+            let sizes = sizes(size(world, Idea::Trunk, *belt, lead));
+            let can = |size: &Size, racks: Racks| {
+                let place = draw(world, *belt, size, racks)?;
+                world.check(&bot::rebuild(world, place.clone())).is_ok().then_some(place)
+            };
+            // A small purse pays for racks or for scanners. The day says which was right.
+            let racks_first = CHOICES
+                .into_iter()
+                .find_map(|racks| sizes.iter().find_map(|size| can(size, racks)));
+            let yards_first = sizes
+                .iter()
+                .find_map(|size| CHOICES.into_iter().find_map(|racks| can(size, racks)));
+            for plan in [racks_first, yards_first].into_iter().flatten() {
+                if !plans.contains(&plan) {
+                    plans.push(plan);
                 }
-            });
-            plans.extend(affordable.filter(|plan| !plans.contains(plan)));
+            }
         }
     }
     plans
+}
+
+/// The halls as they should be, and every smaller way down to the smallest.
+fn sizes(mut size: Size) -> Vec<Size> {
+    let mut sizes = vec![size.clone()];
+    while size.shrink() {
+        sizes.push(size.clone());
+    }
+    sizes
 }
 
 fn deck(world: &World) -> Option<Deck> {
@@ -127,7 +140,9 @@ fn draw(world: &World, belt: PartKind, size: &Size, racks: Racks) -> Option<Vec<
         let first = above.iter().map(|hall| world.content.airport.sources[*hall].cell.y).min()?;
         let place_of = |x: i16| places.iter().position(|place| *place == x);
         let end = feed(pier.gates.last().and_then(|(_, x)| place_of(*x))?) + HALF;
-        // The counter is two fields wide, and the wall is right below.
+        // The counter is two fields wide, and the wall is right below and beside it.
+        let is_floor = |x: &i16| world.layout.is_ground(Cell::new(*x + 1, main - 1));
+        let end = (feed(0)..=end).rev().find(is_floor)?;
         plan.canvas.lay(belt, &[(GATHER, first), (GATHER, main), (end, main), (end, main - 1)]);
         let counter = Cell::new(end, main - 1);
         plan.canvas.put(PartSpec::new(PartKind::LostFound, counter, Dir::North));
@@ -143,6 +158,11 @@ fn draw(world: &World, belt: PartKind, size: &Size, racks: Racks) -> Option<Vec<
         }
     }
     Some(plan.canvas.finish())
+}
+
+/// Bags take the other way while the one ahead stands still.
+fn when_full() -> Rule {
+    Rule { condition: Condition::None, except: false, full: true }
 }
 
 /// Column in which the bags of a gate come together, counted from the west.
@@ -173,9 +193,9 @@ impl Plan<'_> {
         } else {
             last
         };
-        // Behind the last stack the belt goes on to the counter.
-        let is_last = self.canvas.at(Cell::new(last + 1, main)).is_none();
-        let last = if is_last { last.min(feed + HALF - 1) } else { last };
+        // Behind the last stack stands the counter.
+        let is_free = |x: &i16| self.canvas.at(Cell::new(*x, main - 1)).is_none();
+        let last = (first..=last).rev().find(is_free).unwrap_or(first);
         let is_open = |x: i16| (gather..main).all(|y| is_floor(x, y));
         let groups: Vec<Vec<u8>> = if comb::wait_together(self.world, &flights) {
             (0..2).map(|half| flights.iter().copied().skip(half).step_by(2).collect()).collect()
@@ -210,7 +230,10 @@ impl Plan<'_> {
                 let dir = if x == door { Dir::North } else { out };
                 let share = match (x == *outermost, open.contains(&x)) {
                     (true, _) => PartSpec::new(self.belt, cell, Dir::North),
-                    (_, true) => PartSpec::new(PartKind::Splitter, cell, dir),
+                    // A splitter would let bags out on the main belt below.
+                    (_, true) => PartSpec::new(PartKind::Diverter, cell, dir)
+                        .mirrored((x == door) == (out == Dir::West))
+                        .with_rule(when_full()),
                     _ => PartSpec::new(self.belt, cell, out),
                 };
                 self.canvas.put(share);
@@ -230,7 +253,7 @@ impl Plan<'_> {
 
     /// Behind the racks: down, careful with what would break. Says where the bags arrive.
     fn way_down(&mut self, deck: &Deck, feed: i16, fragile: Option<sim::bag::BagKind>) -> Cell {
-        let row = Cell::new(0, deck.top + 1).other_floor().y;
+        let row = Cell::new(0, deck.top + BEHIND - 3).other_floor().y;
         self.canvas.lay(self.belt, &[(feed, row + 2), (feed, row), (feed + 1, row)]);
         self.canvas.extend(screened::way_down(self.belt, (feed + 1, row), fragile));
         Cell::new(feed + 4, row).downstairs()

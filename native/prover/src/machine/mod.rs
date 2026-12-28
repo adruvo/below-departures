@@ -140,6 +140,7 @@ struct Plan<'a> {
 }
 
 /// What a plan is drawn with. It gets smaller until the money is enough.
+#[derive(Clone)]
 struct Size {
     yards: Vec<Yard>,
     /// Bends of the big loop of each pier where early bags ride on it.
@@ -258,6 +259,9 @@ fn deepest(world: &World, idea: Idea) -> i16 {
 
 /// The plan of an idea with everything it could wish for, whether it can be built or not.
 pub fn sketches(world: &World, idea: Idea) -> Vec<Vec<PartSpec>> {
+    if idea == Idea::Loft {
+        return plans(world, idea);
+    }
     let belt = PartKind::ExpressBelt;
     let deepest = deepest(world, idea);
     let draw = |lead: u32| draw(world, idea, belt, &size(world, idea, belt, lead), deepest);

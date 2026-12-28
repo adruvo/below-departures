@@ -1,5 +1,5 @@
 //! Draws the plans of one kind of machine as text, with the reason when one cannot be built, and plays the day on it.
-//! `cargo run -p prover --example sketch -- fogmoor loop 6` signs the first six contracts first, `-- fogmoor loop royal_visit` only that one,
+//! `cargo run -p prover --example sketch -- fogmoor loop 6` signs the first six contracts first, `-- fogmoor loop royal_visit,moor_farm` only those,
 //! `-- fogmoor loop 20835` plays the schedule of a day.
 
 use std::path::Path;
@@ -22,8 +22,13 @@ fn main() {
     let count: usize = if word(2).is_empty() { 1 } else { word(2).parse().unwrap_or(0) };
     let mut content = content(airport);
     content.airport.money = 10_000_000;
+    let calendar = content.calendar.clone();
+    let evenings = calendar.iter().flat_map(|calendar| &calendar.evenings);
+    content.airport.damp = evenings.flat_map(|card| card.stays.damp.clone()).collect();
     content.airport.parcels.iter_mut().for_each(|parcel| parcel.cost = 0);
-    let named = |index: usize, id: &str| if count > 0 { index < count } else { id == word(2) };
+    let named = |index: usize, id: &str| {
+        if count > 0 { index < count } else { word(2).split(',').any(|one| one == id) }
+    };
     let contracts = content.airport.contracts.iter().enumerate();
     content.airport.signed = contracts
         .filter(|(index, contract)| named(*index, &contract.id))
