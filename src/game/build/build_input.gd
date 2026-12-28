@@ -171,7 +171,7 @@ func _look(at: Vector2) -> void:
 	var sign: FloatingSign = _sign_at(at)
 	var hall: int = _view.halls.hall_at(at) if sign == null else -1
 	if hall >= 0:
-		_tool.look_at_hall(_view.airport.source_cell(hall))
+		_tool.selected.emit(_view.airport.sim.part_at(_view.airport.source_cell(hall)))
 	elif sign == null:
 		_tool.press()
 	else:

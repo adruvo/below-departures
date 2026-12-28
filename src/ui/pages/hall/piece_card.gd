@@ -1,7 +1,7 @@
 class_name PieceCard
 extends PanelContainer
-## One thing that may stand in front of the desks: what it does, what it costs, and a button that puts
-## it up or away. A signpost has a button for every flight instead.
+## One thing that may stand in front of the desks: what it does, what it costs, and a button that
+## puts it up or away. A signpost has a button for every flight instead.
 
 ## Wanted up, with a flight or without one, or away.
 signal wanted(is_up: bool, flight: String)

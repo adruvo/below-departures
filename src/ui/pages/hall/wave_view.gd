@@ -62,6 +62,4 @@ func _draw_belt(height: float) -> void:
 	var font: Font = get_theme_font(&"font", &"PaperSmall")
 	var letters: int = get_theme_font_size(&"font_size", &"PaperSmall")
 	var at: Vector2 = Vector2(0.0, height - 6.0)
-	draw_string(
-		font, at, tr("HALL_BELT"), HORIZONTAL_ALIGNMENT_RIGHT, size.x, letters, Tokens.INK
-	)
+	draw_string(font, at, tr("HALL_BELT"), HORIZONTAL_ALIGNMENT_RIGHT, size.x, letters, Tokens.INK)

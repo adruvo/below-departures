@@ -15,7 +15,7 @@ func join(new_game: Game) -> void:
 	tool.removed.connect(func(_count: int, _money: int) -> void: Audio.play(&"erase"))
 	tool.refused.connect(func(_problem: String) -> void: Audio.play(&"ui_error"))
 	tool.flip_refused.connect(_on_flip_refused)
-	tool.hall_pressed.connect(func(hall: int) -> void: game.pages.open_hall(hall))
+	tool.selected.connect(_on_selected)
 	tool.land_pressed.connect(LandSale.ask.bind(game.airport, game.desk, game.view.refresh_land))
 
 
@@ -28,6 +28,12 @@ func advance(_delta: float) -> void:
 func is_blocked() -> bool:
 	var shell: Shell = game.ui()
 	return shell.focus_behavior_recursive == Control.FOCUS_BEHAVIOR_DISABLED or shell.is_choosing()
+
+
+## An opening in the wall has no switches: what is upstairs in front of it is what one can change.
+func _on_selected(part: Dictionary) -> void:
+	if str(part.get("kind", "")) == "source":
+		game.pages.open_hall(game.port.read.halls.at(part["cell"]))
 
 
 func _on_flip_refused() -> void:

@@ -27,10 +27,6 @@ func buy_land(parcel: int) -> StringName:
 	return _give({"do": "buy_parcel", "parcel": parcel})
 
 
-func can_buy_land(parcel: int) -> StringName:
-	return _ask({"do": "buy_parcel", "parcel": parcel})
-
-
 func set_rule(cell: Vector2i, rule: SortRule) -> StringName:
 	return _configure(cell, {"rule": rule.to_fields()})
 

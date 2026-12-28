@@ -128,9 +128,7 @@ func _box_of(plate: Plate) -> Rect2:
 	var low: float = SIZE.y * 0.5 + (2.0 * LINE if not plate.stalls.text.is_empty() else 0.0)
 	var bottom: Vector3 = plate.global_basis * Vector3(-SIZE.x * 0.5, -low, 0.0)
 	var from: Vector2 = _camera.unproject_position(plate.global_position + bottom)
-	return Rect2(from, Vector2.ZERO).expand(
-		_camera.unproject_position(plate.global_position + top)
-	)
+	return Rect2(from, Vector2.ZERO).expand(_camera.unproject_position(plate.global_position + top))
 
 
 func words_of(hall: int) -> String:
