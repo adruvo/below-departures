@@ -1050,7 +1050,8 @@ EVERYBODY = (maud_finch, edmund_gander, philippa_wren, walter_coombe, ada_klein,
 
 
 if __name__ == "__main__":
+    from signers_dune import DUNE_PEOPLE
     from signers_moor import MOOR_PEOPLE
     from signers_sea import SEA_PEOPLE
 
-    export("signers", triangles([build() for build in (*EVERYBODY, *SEA_PEOPLE, *MOOR_PEOPLE)]), "out/portraits")
+    export("signers", triangles([build() for build in (*EVERYBODY, *SEA_PEOPLE, *MOOR_PEOPLE, *DUNE_PEOPLE)]), "out/portraits")

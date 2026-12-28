@@ -819,7 +819,8 @@ STORIES = (shelf, ribbon, quill_trolley, violin_case, crate_eleven, tape_post, t
 
 
 if __name__ == "__main__":
+    from finds_dune import DUNE_FINDS
     from finds_moor import MOOR_FINDS
     from finds_sea import SEA_FINDS
 
-    export("keepsakes", triangles([build() for build in (*FINDS, *SEA_FINDS, *MOOR_FINDS, *STORIES)]))
+    export("keepsakes", triangles([build() for build in (*FINDS, *SEA_FINDS, *MOOR_FINDS, *DUNE_FINDS, *STORIES)]))

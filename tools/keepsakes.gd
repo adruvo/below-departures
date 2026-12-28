@@ -40,6 +40,12 @@ const FINDS: PackedStringArray = [
 	"form_one",
 	"long_pullover",
 	"jar_of_fog",
+	"page_six",
+	"sideways_hourglass",
+	"clapper_board",
+	"camel_pass",
+	"small_carpet",
+	"wise_tooth",
 	"key_to_the_moor",
 	"page_five",
 ]
@@ -97,6 +103,13 @@ const PEOPLE: PackedStringArray = [
 	"ewan_reed",
 	"ghost_walk",
 	"moor_mutual",
+	"salma_idris",
+	"omar_nasser",
+	"layla_karim",
+	"rashid_zafar",
+	"yusuf_haddad",
+	"the_bride",
+	"idris_and_sons",
 ]
 ## Everybody is taken from the same place: a little from above and a little from one side.
 const PEOPLE_TURN: float = -78.0
