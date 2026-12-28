@@ -39,7 +39,8 @@ func test_a_click_on_the_floor_looks_at_it() -> void:
 
 ## The triangle over a mistake floats above other machines. Those still take their own clicks.
 func test_a_warning_does_not_take_the_click_of_the_part_below() -> void:
-	var at: Vector2 = Vector2(200.0, 200.0)
+	var at: Vector2 = _spot_on_free_ground()
+	assert_vector(at).is_not_equal(Vector2.INF)
 	var mark: FloatingSign = FaultView.Mark.new(Vector2i(1, 1))
 	assert_bool(mark.is_alarm).is_true()
 	mark.free()
@@ -54,6 +55,16 @@ func _sign(is_alarm: bool) -> FloatingSign:
 	var sign: FloatingSign = auto_free(FloatingSign.new())
 	sign.is_alarm = is_alarm
 	return sign
+
+
+func _spot_on_free_ground() -> Vector2:
+	var size: Vector2 = get_viewport().get_visible_rect().size
+	for y: int in range(20, int(size.y), 40):
+		for x: int in range(20, int(size.x), 40):
+			var belt: Dictionary = _belt(_input._field_at(Vector2(x, y)))
+			if _airport.sim.check({"do": "edit", "place": [belt]}).is_empty():
+				return Vector2(x, y)
+	return Vector2.INF
 
 
 func _belt(cell: Vector2i) -> Dictionary:

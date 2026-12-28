@@ -12,7 +12,7 @@ uniform vec3 glint : source_color = vec3(0.86, 0.95, 0.92);
 instance uniform vec2 half_size = vec2(1.0);
 
 const float COVER = 0.46;
-const float RIM = 0.35;
+const float SHORE = 0.35;
 
 varying vec3 at;
 varying vec2 local;
@@ -31,7 +31,7 @@ void fragment() {
 	// Where two waves meet, a thin bright line.
 	float line = smoothstep(0.055, 0.0, abs(wave - 0.75));
 	vec2 from_rim = half_size - abs(local);
-	float edge = smoothstep(0.0, RIM, min(from_rim.x, from_rim.y));
-	ALBEDO = mix(deep, glint, line * 0.55) * shade_of(at);
-	ALPHA = edge * (COVER + line * 0.22);
+	float edge = smoothstep(0.0, SHORE, min(from_rim.x, from_rim.y));
+	ALBEDO = mix(deep, glint, line * 0.26) * shade_of(at);
+	ALPHA = edge * (COVER + line * 0.08);
 }

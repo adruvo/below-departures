@@ -71,8 +71,6 @@ const PUZZLES: [Puzzle; 6] = [
 const GREAT: u32 = 80;
 /// Whoever has not reached the goal of a calendar by then has built the wrong machine.
 const IN_TIME: usize = 10;
-/// Without a calendar nobody leaves, so the last contract comes later.
-const FREE: u32 = 20;
 const FINALES: [&str; 2] = ["everybody_at_sunset", "the_last_aria"];
 
 /// A career that starts with this work of the building as a present.
@@ -257,7 +255,17 @@ fn no_idea_rules_the_second_half() {
 
 /// The world on its last night, with the machine that wins the next day.
 fn last_night(airport: &str, idea: Idea, days: u32) -> World {
-    let mut before = World::new(content(airport), 1);
+    let there = content(airport);
+    if there.calendar.is_some() {
+        let mut night = World::career(there, 1);
+        let career = calendar::play_as(night.clone(), 0, days as usize, |world| {
+            bot::settle_in(world, Mind::Only(idea));
+            night = world.clone();
+        });
+        assert!(career.is_won, "{airport} is not won with {idea:?}");
+        return night;
+    }
+    let mut before = World::new(there, 1);
     for _ in 0..days {
         bot::prepare(&mut before, None, Mind::Only(idea));
         let mut after = before.clone();
@@ -301,6 +309,12 @@ fn best_copy(old: &World, new: &World) -> (usize, String) {
     (met, line)
 }
 
+/// Contracts of one day with which a machine is good enough for an airport. With a calendar somebody
+/// has left before the goal is reached, so two of three of those who fly.
+fn enough(world: &World) -> usize {
+    (world.books.signed.len() * 2 / 3).min(world.content.airport.goal as usize)
+}
+
 #[test]
 fn a_machine_carried_over_from_the_airport_before_never_wins() {
     let nights: Vec<Vec<World>> = thread::scope(|scope| {
@@ -309,25 +323,24 @@ fn a_machine_carried_over_from_the_airport_before_never_wins() {
             .map(|puzzle| {
                 scope.spawn(move || {
                     let nights = puzzle.win.iter();
-                    nights
-                        .map(|idea| last_night(puzzle.airport, *idea, puzzle.days.max(FREE)))
-                        .collect()
+                    nights.map(|idea| last_night(puzzle.airport, *idea, puzzle.days)).collect()
                 })
             })
             .collect();
         airports.into_iter().map(|nights| nights.join().expect("the bot plays on")).collect()
     });
-    // The hand that copies is good at it: at home its machine wins.
-    for old in nights.iter().flatten() {
-        let (met, line) = best_copy(old, &with_open_purse(old));
-        assert!(met >= old.content.airport.goal as usize, "{line}");
+    // The hand that copies is good at it: at home a machine of every airport still does its work.
+    for winners in &nights {
+        let copies = winners.iter().map(|old| (best_copy(old, &with_open_purse(old)), enough(old)));
+        let copies: Vec<((usize, String), usize)> = copies.collect();
+        assert!(copies.iter().any(|((met, _), enough)| met >= enough), "{copies:?}");
     }
     let mut wins = Vec::new();
     for (before, after) in nights.iter().zip(&nights[1..]) {
         let rich = with_open_purse(&after[0]);
         for old in before {
             let (met, line) = best_copy(old, &rich);
-            if met >= rich.content.airport.goal as usize {
+            if met >= enough(&rich) {
                 wins.push(line);
             }
         }

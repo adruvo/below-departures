@@ -385,13 +385,6 @@
           "old_lantern",
           "night_mail"
         ],
-        "wishes": {
-          "night_mail": {
-            "kind": "together",
-            "percent": 80,
-            "seconds": 22
-          }
-        },
         "hours": {
           "NM": {
             "bags": 180
