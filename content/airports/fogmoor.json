@@ -100,5 +100,5 @@
     "ministry_visit": {"when": {"day": 6}, "asks": {"rings": {"at": 140, "seconds": 15}, "about": "hall", "choices": [{"id": "yes", "effects": [{"do": "close_desks", "seconds": 40}, {"do": "money", "amount": 200}]}, {"id": "no"}]}}
   },
   "goal": 12,
-  "medals": {"on_time": [920, 960, 990], "compact": [330, 420, 520], "energy": [680, 560, 430]}
+  "medals": {"on_time": [920, 960, 990], "compact": [260, 340, 450], "energy": [680, 560, 430]}
 }

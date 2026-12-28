@@ -37,13 +37,15 @@ person at the crossroads, measured with the example `calendars`:
 | Alpine Halt, 10 of 11 contracts | 1,798 (load 1,735) | **day 7** | 7 of 10 | 0 of 10 | 5 to 6 of 10 | 7 of 10 |  |
 | Costa Mirage, 15 of 15 contracts | 3,150 (load 3,150) | later than day 10, finale 74 to 77% | **day 9** | **day 10 or 12**, 95 to 100% |  |  |  |
 | Old Harbour, 12 of 15 contracts | 1,820 to 2,020 (load 1,950) | day 11 or later, finale 61 to 76% | **day 8 or 9** | not in 14 days |  |  | **day 8**, 87 to 91% |
+| Fogmoor, 15 of 15 contracts | 1,830 to 1,870 (load 1,800) | not in 14 days | not in 14 days | **day 8**, 98% | **day 8**, 98 to 99% |  |  |
 
+The bot also furnishes the hall upstairs: every night it tries each piece in front of each hall and keeps what helps (`prover::hall`).
 All of it with half the reward from the fourth good day on, and on every day below 80 percent.
 
 That bot makes no mistakes. An average player does (`prover::clumsy`: one plan an evening, half of the first ones miss a contract or two; what went
 worst is mended first, and the warnings of the board are heard on a good evening). Not everybody has the same hand: a third of them is careful, a third
 in a hurry. Six careers: **Puddleton is won on day 8, 10, 8, 8, 8, 10, Alpine Halt on day 8, 8, 8, 8, 9, 8, Costa Mirage on day 9, 8, 9, 10, 10, 9, Old Harbour on
-day 8, 9, 9, 8, 10, 8.** Day 8 is the evening of the finale, the first one on which they can be won, and whoever takes longer has missed somebody: at Costa Mirage
+day 9, 9, 9, 8, 9, 8, Fogmoor on day 8, 8, 8, 9, 8, 9.** Day 8 is the evening of the finale, the first one on which they can be won, and whoever takes longer has missed somebody: at Costa Mirage
 everybody who ever wrote has to be pleased once, and the night prams rarely are at the first try. Kids Club and
 Surf Camp, who are too many at once for a loop, come back with fewer bags after they left.
 
@@ -56,11 +58,17 @@ stand there already are counted (`cargo run --release -p prover --example novelt
 | Alpine Halt | Comb | Trunk, Loop, Hold, Isles | 89% |
 | Costa Mirage | Trunk, Loop | Comb | Trunk 88%, Loop 90% (68 and 86% against the trunk of Alpine Halt, which did not win) |
 | Old Harbour | Trunk, Loft | Comb, Loop | Trunk 74% against the trunk of Costa Mirage, Loft 91% |
+| Fogmoor | Loop, Hold | Comb, Trunk | Loop 93%, Hold 88% against the trunk of Old Harbour |
 
 **Old Harbour is a puzzle of two floors.** Until 2026-12-28 the comb of the first two airports won there on day 8, for the third time in a row. Now the harbour comes in on
 the fourth evening and stays: racks and towers in the water stand still, and a comb has its racks exactly there, below the gates. What is left of it on dry ground
 carries 61 to 76 percent of the finale. The trunk puts its towers on the dry platform in front of hall 3 and upstairs behind the desks, the loft moves all racks upstairs and gives every gate a
 way down of its own. No price and no reward was changed for it.
+
+**Fogmoor is a puzzle of when.** There is no rack for sale, the tower names a gate nine seconds before it opens, and on the last evening five. Everybody comes early then,
+to be safe: Night Heath checks in up to 86 seconds before its gate opens and Last Lamp 104, both in hall 3, in which Will o Wisp is waiting already. No floor plan the bot
+knows carries that alone. The hold gets 11 of its 12 contracts and the loop 10; with a signpost that takes one flight to the next hall both carry 98 percent. All fifteen contracts that have
+ever written count for the goal, so a miss on the last evening costs one more. That is what an average player learns there: the report names the hall, and the answer is upstairs.
 
 The forty dogs were the evening nobody survived: 0 percent, because they came down through the same opening as two other flights, stood in the
 queue before the scanner on cold belts, and with 16 duffels needed four warm stores where three stood. Now they come when that opening is free, there
@@ -120,12 +128,12 @@ Seed 1. The day of the goal, or how many contracts it got to before the days in 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Costa Mirage (14) | 74% at the finale | **day 9**, 94% | **day 12**, 95% |  |  |  |  |
 | Old Harbour City (14) | 61% at the finale | **day 8**, 94% | not in 14 days |  |  |  |  |
-| Fogmoor International (18) | 6 of 15 | 7 of 15 | **day 15** | **day 15** |  |  |  |
+| Fogmoor International (14) | not in 14 days | not in 14 days, 82% | **day 8**, 98% | **day 8**, 99% |  |  |  |
 | Dune Gate Hub (22) | 1 of 17 | 1 of 17 | 1 of 17 | 1 of 17 | **day 17** | **day 17** |  |
 | Aurora North (18) | 11 of 15 | **day 15** | 7 of 15 | 1 of 15 | **day 15** | 7 of 15 |  |
 | Meridian Intercontinental (22) | 4 of 16 | 9 of 16 | 11 of 16 | 12 of 16 | 1 of 16 | 1 of 16 | **day 16** / **day 17** |
 
-Costa Mirage and Old Harbour have a calendar, so the idea plays the evenings of a player. It has lost when it does not reach the goal within ten
+Costa Mirage, Old Harbour and Fogmoor have a calendar, so the idea plays the evenings of a player. It has lost when it does not reach the goal within ten
 days and the crowd of the finale was too much for it at the first try (less than 80 percent of the bags). At Old Harbour the loft wins as well, on day 8.
 
 **Why each one loses.** The comb: at Costa Mirage the crowd of the finale, which checks in long before the gates open, at Old Harbour City the water below the gates, at Fogmoor there is no rack, at Dune Gate the
@@ -153,10 +161,35 @@ much, every machine that wins in turn:
 | Aurora North, Trunk | Meridian Intercontinental | 0 of 16 | a hall no belt leaves |
 | Aurora North, Carts | Meridian Intercontinental | 0 of 16 | a hall no belt leaves |
 
-As a control the same machine is copied into its own airport: from Fogmoor on it wins everything there. With a calendar the last
+As a control the same machine is copied into its own airport: from Dune Gate on it wins everything there. With a calendar the last
 day has fewer contracts than the goal, so a machine is good enough with two of three of them: the loop of Costa Mirage fulfils 11, the
-trunk of Old Harbour 10. The loft is copied badly (6), its way over two floors is more than the copying hand understands, so its
+trunk of Old Harbour 10, the loop and the hold of Fogmoor 12. The loft is copied badly (6), its way over two floors is more than the copying hand understands, so its
 row says less than the others.
+
+## Upstairs, and what stayed out
+
+One piece in front of one hall on an evening of the calendar at Fogmoor, seed 1, everything else unchanged. The tests are in
+`native/prover/tests/parts/upstairs.rs`; `cargo run --release -p prover --example upstairs_answers -- fogmoor hold 1` prints every night.
+
+| Piece | Evening and machine | Bags | Contracts |
+| --- | --- | --- | --- |
+| Tea stall | A cup of tea first, trunk, hall 1: the best piece that night | +14 | +1 |
+| | The thickest fog, hold, hall 3: the last third runs into the closing door | -26 | -2 |
+| Rope queue | The clocks go back, loop, hall 1: the best piece that night | +22 | 0 |
+| | The thickest fog, hold, hall 2: three planes, and two bags a second are too few | -336 | -3 |
+| Signpost | The thickest fog, hold, Will o Wisp to the next hall | +89 | +1 |
+| | The thickest fog, loop, Last Lamp to the next hall | +129 | +1 |
+| | The thickest fog, hold, Ministry West to the next hall | -143 | -3 |
+
+The signpost is by far the strongest. Tea and rope are small help on small evenings, and in a full hall they are a trap.
+
+The plan had ten pieces. Seven were not built, and so not measured; each would need its own proof first:
+
+- **Bag drop** (a third comes sooner) and **second counter** (all in half the time) make the wave earlier or higher. At Fogmoor the early
+  and high wave is the problem, so they could only ever be the mistake.
+- **Photo wall** (flights of one hall one after the other) does nearly what the hours of the flights do already.
+- **Fast lane** needs bags with priority. Only the royal visit has any.
+- **Play corner**, **weighing scale** and **goodbye corner** are for prams, long bags and animals. None of them flies from Fogmoor.
 
 ## What the newer parts are good for, and when not
 
