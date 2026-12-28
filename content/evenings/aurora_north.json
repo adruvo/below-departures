@@ -40,14 +40,12 @@
         "percent": 50
       },
       "or": {
-        "kind": "kid_gloves",
-        "pushes": 1
+        "kind": "walk"
       }
     },
     "ice_cores": {
       "wish": {
-        "kind": "kid_gloves",
-        "pushes": 1
+        "kind": "walk"
       },
       "or": {
         "kind": "window"
@@ -64,8 +62,7 @@
     },
     "sled_race": {
       "wish": {
-        "kind": "kid_gloves",
-        "pushes": 1
+        "kind": "walk"
       },
       "or": {
         "kind": "window"
@@ -87,8 +84,8 @@
         "percent": 50
       },
       "or": {
-        "kind": "kid_gloves",
-        "pushes": 1
+        "kind": "dim",
+        "most": 850
       }
     },
     "steam_vents": {
@@ -102,8 +99,7 @@
     },
     "whale_song": {
       "wish": {
-        "kind": "kid_gloves",
-        "pushes": 1
+        "kind": "walk"
       },
       "or": {
         "kind": "spread",
@@ -121,8 +117,7 @@
     },
     "compass_rock": {
       "wish": {
-        "kind": "kid_gloves",
-        "pushes": 1
+        "kind": "walk"
       },
       "or": {
         "kind": "window"
@@ -144,8 +139,7 @@
         "percent": 70
       },
       "or": {
-        "kind": "kid_gloves",
-        "pushes": 1
+        "kind": "walk"
       }
     },
     "long_light": {
@@ -159,8 +153,8 @@
     },
     "observatory": {
       "wish": {
-        "kind": "kid_gloves",
-        "pushes": 1
+        "kind": "dim",
+        "most": 850
       },
       "or": {
         "kind": "spread",
@@ -173,8 +167,7 @@
         "percent": 50
       },
       "or": {
-        "kind": "kid_gloves",
-        "pushes": 1
+        "kind": "walk"
       }
     }
   },
