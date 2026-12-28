@@ -239,9 +239,9 @@ impl Refs for Active {
             | Effect::Later { flight: Some(flight), .. } => see(Ref::Flight(flight)),
             // Whoever carries them has them, whatever became of the belt.
             Effect::Carry { flight, bags, .. } => bags.refs(see) && see(Ref::Flight(flight)),
-            Effect::Rush { cell, .. }
-            | Effect::Sit { cell, .. }
-            | Effect::Spare { cell, .. } => cell.refs(see),
+            Effect::Rush { cell, .. } | Effect::Sit { cell, .. } | Effect::Spare { cell, .. } => {
+                cell.refs(see)
+            }
             Effect::Fewer { flight, .. } | Effect::Sooner { flight, .. } => {
                 see(Ref::Flight(flight))
             }

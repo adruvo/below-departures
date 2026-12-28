@@ -112,7 +112,9 @@ fn plain_machines_miss_the_wishes() {
 #[test]
 fn the_calendars_ask_for_what_was_tried() {
     let cases = cases();
-    for airport in ["puddleton", "alpine_halt", "costa_mirage", "old_harbour", "fogmoor", "aurora_north"] {
+    for airport in
+        ["puddleton", "alpine_halt", "costa_mirage", "old_harbour", "fogmoor", "aurora_north"]
+    {
         let calendar = content(airport).calendar.expect("it has a calendar");
         let mut wishes = 0;
         let plain = calendar.evenings.iter().map(|evening| (&evening.letter, None));

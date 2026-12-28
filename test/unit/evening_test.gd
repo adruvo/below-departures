@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 ## two people for one slot, the count of the day and the verdict of the report.
 
 const CALENDARS: PackedStringArray = [
-	"puddleton", "alpine_halt", "costa_mirage", "old_harbour", "fogmoor"
+	"puddleton", "alpine_halt", "costa_mirage", "old_harbour", "fogmoor", "aurora_north"
 ]
 const EVENINGS: int = 9
 
@@ -68,7 +68,7 @@ func test_a_career_never_shows_a_key_instead_of_words() -> void:
 func test_every_letter_that_can_come_again_has_its_text() -> void:
 	for language: String in ["en", "sk"]:
 		Settings.set_language(language)
-		for id: String in ["puddleton", "alpine_halt", "costa_mirage", "old_harbour", "fogmoor"]:
+		for id: String in ["puddleton", "alpine_halt", "costa_mirage", "old_harbour", "fogmoor", "aurora_north"]:
 			var airport: Airport = Airport.open(id, 1)
 			if airport.sim.evening().is_empty():
 				continue

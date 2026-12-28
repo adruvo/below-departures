@@ -175,9 +175,8 @@ impl World {
         let stalls = &self.books.upstairs;
         let is_theirs =
             |stall: &Stall| stall.hall == def.source && stall.flight.as_ref() == Some(&def.code);
-        let theirs = |piece: Piece| {
-            stalls.iter().find(|stall| stall.piece == piece && is_theirs(stall))
-        };
+        let theirs =
+            |piece: Piece| stalls.iter().find(|stall| stall.piece == piece && is_theirs(stall));
         if theirs(Piece::Goodbye).is_some() {
             say_goodbye(flight);
         }
@@ -224,7 +223,8 @@ fn say_goodbye(flight: &mut Flight) {
     }
     let (span, whole) = (last.max(start + HUGS) - start, (last - first).max(1));
     for bag in &mut flight.arrivals {
-        bag.tick = start + (u64::from(bag.tick - first) * u64::from(span) / u64::from(whole)) as u32;
+        bag.tick =
+            start + (u64::from(bag.tick - first) * u64::from(span) / u64::from(whole)) as u32;
     }
 }
 

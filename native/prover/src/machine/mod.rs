@@ -156,7 +156,7 @@ pub fn plans(world: &World, idea: Idea) -> Vec<Vec<PartSpec>> {
             Idea::Shifts => {
                 let leads = |warm: i16| LEADS.into_iter().map(move |lead| (lead, warm));
                 WARMTHS.into_iter().flat_map(leads).collect()
-            },
+            }
             Idea::Comb => (1..=deepest).rev().map(|depth| (0, depth)).collect(),
             _ => LEADS.into_iter().map(|lead| (lead, deepest)).collect(),
         };

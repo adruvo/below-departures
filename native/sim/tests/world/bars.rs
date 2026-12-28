@@ -43,8 +43,11 @@ fn bags_go_in_groups() {
     assert!(table.bags_at(13, 5).is_empty(), "nobody goes alone");
     table.world.drain_motions();
     table.run_day();
+    // The other flight comes down the same belt. Two groups never pass in one go.
+    let all = table.world.report().unwrap().planned as usize;
     let groups = openings(&mut table);
-    assert!((4..=6).contains(&groups), "twenty bags in fours: {groups}");
+    let fours = all.div_ceil(4);
+    assert!((fours..=fours + 1).contains(&groups), "{all} bags in fours: {groups}");
     assert_eq!(table.delivered("PH"), 20);
 }
 

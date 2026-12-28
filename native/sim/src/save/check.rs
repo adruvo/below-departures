@@ -69,7 +69,7 @@ impl Save {
         let is_in_day = |tick: u32| tick <= longest;
         must(self.clock <= MOST && is_in_day(self.now), "time")?;
         must(self.time == Time::Day || (self.now == 0 && self.bags.is_empty()), "time")?;
-        must(self.fuse.dark <= dark_ticks(content), "fuse")?;
+        must(self.fuse.dark <= dark_ticks(content, self.fuse.blown), "fuse")?;
         let is_possible = |effect: &Effect| match *effect {
             Effect::Later { from, delay, .. } => is_in_day(from) && is_in_day(delay),
             Effect::StopBelt { at: from, until, .. } | Effect::CloseDesks { from, until, .. } => {

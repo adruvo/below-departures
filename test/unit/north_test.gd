@@ -42,3 +42,18 @@ func test_marked_ground_is_framed_with_the_name_of_the_wish() -> void:
 	var places: Dictionary[Rect2i, String] = WishFloorView.places_of(airport)
 	assert_dict(places).contains_key_value(Rect2i(30, 1, 14, 10), tr("WISH_HUSH"))
 	assert_str(WishText.rule(airport, signed, hush)).not_contains("{")
+
+
+## The report names the bar as soon as it has learnt to look at the fuse, and not a day sooner.
+func test_after_a_dark_evening_the_report_names_the_bar() -> void:
+	var why: Dictionary = {"cause": "fuse_blown", "place": Vector2i(7, 25), "flights": [], "halls": []}
+	var airport: Airport = Airport.open(AIRPORT, 1)
+	assert_str(CauseText.repair(airport, why)).is_not_equal(tr("REPAIR_FUSE_BLOWN_WATCH"))
+	while not Fields.list(airport.sim.books(), "settings").has("watch_fuse"):
+		assert_int(Fields.whole(airport.sim.books(), "day")).is_less(5)
+		BotPlayer.prepare(airport)
+		assert_str(airport.order({"do": "open_day"})).is_empty()
+		while airport.is_day():
+			airport.run(400)
+	assert_str(CauseText.repair(airport, why)).is_equal(tr("REPAIR_FUSE_BLOWN_WATCH"))
+	assert_str(CauseText.helper(airport, why)).is_equal("hold_bar")

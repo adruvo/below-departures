@@ -20,7 +20,7 @@ const TALL: PackedStringArray = ["single_ski", "second_trophy", "cow_bell"]
 
 
 func test_every_find_stands_on_the_ground_and_fits_the_shelf() -> void:
-	assert_int(Keepsakes.FINDS.size()).is_equal(30)
+	assert_int(Keepsakes.FINDS.size()).is_equal(36)
 	for find: String in Keepsakes.FINDS:
 		var box: AABB = ModelLibrary.building(Keepsakes.MODELS % find).get_aabb()
 		assert_float(box.position.y).override_failure_message(find).is_between(-0.012, 0.012)
@@ -58,7 +58,7 @@ func test_every_find_has_its_picture() -> void:
 
 
 func test_everybody_who_signs_has_a_face() -> void:
-	assert_int(Keepsakes.PEOPLE.size()).is_equal(37)
+	assert_int(Keepsakes.PEOPLE.size()).is_equal(43)
 	for id: String in Keepsakes.PEOPLE:
 		_expect_picture(Keepsakes.PEOPLE_DIR, id, Keepsakes.PEOPLE_SIZE)
 

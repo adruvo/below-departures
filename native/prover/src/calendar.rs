@@ -11,6 +11,7 @@ use sim::upstairs::Stall;
 use sim::world::World;
 
 use crate::bot::{self, Mind};
+use crate::clumsy::watches_the_fuse;
 
 /// One day of such a career.
 #[derive(Clone, Debug)]
@@ -25,6 +26,8 @@ pub struct Day {
     pub upstairs: Vec<Stall>,
     /// How much of the fuse was used at the busiest moment, in percent, and how often it blew. 0 where power does not matter.
     pub power: (u32, u32),
+    /// Hold bars that watch the fuse.
+    pub bars: usize,
 }
 
 #[derive(Clone, Debug)]
@@ -82,6 +85,7 @@ pub fn play_as(
         settle_in(&mut world);
         let upstairs = world.books.upstairs.clone();
         let limit = world.power_limit();
+        let bars = world.layout.iter().filter(|(_, part)| watches_the_fuse(&part.spec)).count();
         bot::run_day(&mut world);
         let fuse = world.fuse;
         let power = limit.map_or((0, 0), |limit| (fuse.peak * 100 / limit.max(1), fuse.blown));
@@ -96,6 +100,7 @@ pub fn play_as(
             money: world.books.money,
             upstairs,
             power,
+            bars,
         });
     }
     let is_won = world.books.finished;

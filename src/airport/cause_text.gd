@@ -14,6 +14,8 @@ const STEPS: Dictionary[String, Vector2i] = {
 }
 const SCANNERS: PackedStringArray = ["scanner", "second_look", "big_scanner"]
 ## The part that mends a cause. "faster" is the best belt, where a slower one lies.
+const FUSE: String = "fuse_blown"
+const HOLD_BAR: String = "hold_bar"
 const HELPERS: Dictionary[String, String] = {
 	"hall_cut": "belt",
 	"gate_cut": "belt",
@@ -54,14 +56,25 @@ static func touched(airport: Airport, why: Dictionary) -> String:
 static func repair(airport: Airport, why: Dictionary, ending: String = "") -> String:
 	var key: String = "REPAIR_" + _key(why)
 	var text: String = _say(_first([key + ending, key]), airport, why)
+	if str(why["cause"]) == FUSE and _can_watch(airport):
+		text = _say(key + "_WATCH", airport, why)
 	if not why.has("also"):
 		return text
 	return text + " " + _say("REPAIR_ALSO", airport, why)
 
 
+## Whether a hold bar can stand here and look at the fuse.
+static func _can_watch(airport: Airport) -> bool:
+	var books: Dictionary = airport.sim.books()
+	var is_sold: bool = Fields.list(books, "parts").has(HOLD_BAR)
+	return is_sold and Fields.list(books, "settings").has(String(HoldNow.WATCHES))
+
+
 ## The part that mends it, "" when none does or it is not sold here.
 static func helper(airport: Airport, why: Dictionary) -> String:
 	var kind: String = HELPERS.get(str(why["cause"]), "")
+	if str(why["cause"]) == FUSE and _can_watch(airport):
+		kind = HOLD_BAR
 	if kind == "faster":
 		if SCANNERS.has(_kind(airport, why)):
 			kind = "splitter"

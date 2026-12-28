@@ -722,7 +722,7 @@ HOLD_HINT,Belts behind a shut bar stand still and draw no power.,Pásy za zavret
 LEAD_TITLE,Let bags go early,Púšťať skôr
 LEAD_TEXT,So many seconds before the gate opens. For a long way to the gate.,Toľko sekúnd pred otvorením východu. Keď je k nemu ďaleko.
 BOARD_STAND_UNKNOWN,The tower names one of these gates shortly before the flight opens,Veža určí jeden z týchto východov tesne pred začiatkom nakladania
-POWER_TIP,"What everything that moves takes right now, and what the building gives. Too much for too long, and the fuse below gives up: everything stands still for eight seconds. Every contract you sign brings a little more power.","Koľko práve berie všetko, čo sa hýbe, a koľko dá budova. Priveľa pridlho a poistka pod tým to vzdá: všetko na osem sekúnd zastane. S každou zmluvou, čo podpíšeš, prúdu trochu pribudne."
+POWER_TIP,"What everything that moves takes right now, and what the building gives. The thin line below is the heat of the fuse: when it is full, the light goes out and everything stands still.","Koľko práve berie všetko, čo sa hýbe, a koľko dá budova. Tenká čiara pod tým je teplo poistky: keď je plná, zhasne svetlo a všetko zastane."
 PART_LEFT,{count} left,ešte {count}
 GOAL_TEXT_FOGMOOR,"The fog is still there. Nobody minds any more. South of here, in the desert, people change planes in ten minutes and their bags would like to do the same.","Hmla je tu stále. Už nikomu nevadí. Na juhu, v púšti, ľudia prestupujú za desať minút a ich kufre by to chceli stihnúť tiež."
 GOAL_TEXT_DUNE_GATE,"The caravan moves on, and every bag moves with it. Far up north somebody has just turned off the last heater to save power. Take a warm coat.","Karavána ide ďalej a každý kufor s ňou. Ďaleko na severe práve niekto vypol posledný ohrievač, aby ušetril prúd. Vezmi si teplý kabát."
@@ -1118,6 +1118,7 @@ TROUBLE_FLAMINGO,A flamingo lies on a busy belt and inflates itself at {time},Na
 TROUBLE_FLAMINGO_ANSWER,"Lay a new belt there in time, or a second way around.",Polož tam načas nový pás alebo druhú cestu okolo.
 REPAIR_TOO_WIDE_BARE,"Lead prams past it, with a diverter for prams.","Kočíky veď okolo, výhybkou na kočíky."
 REPAIR_FUSE_BLOWN_BARE,Let less run at once: slower belts or a shorter loop.,Nech toho naraz beží menej: pomalšie pásy alebo kratší okruh.
+REPAIR_FUSE_BLOWN_WATCH,"A hold bar can watch the fuse. Put one across a long belt and choose ""Fuse"": it lets nothing on while the wires are hot.","Závora vie strážiť poistku. Daj ju cez dlhý pás a vyber „Poistka“: kým sú drôty horúce, nič ďalej nepustí."
 CAUSE_CROSSES_ITSELF,The belt crosses itself here,Pás tu križuje sám seba
 REPAIR_CROSSES_ITSELF,"Every bag needs this tile twice, and the belts wait for each other. Lead this one so that it does not come back here.","Každý kufor potrebuje toto pole dvakrát a pásy čakajú na seba. Veď ho tak, aby sa sem nevracal."
 REPAIR_NO_RULE_GATE,"It leads to {gate}. Click it, choose ""Gate"" and pick {gate}.","Vedie {to_gate}. Klikni naň, zvoľ „Východ“ a vyber {gate}."
@@ -1986,13 +1987,13 @@ EVENING_KEEP_THEM_ROLLING_TEXT,"Eighty prams are asleep. One that stands still w
 EVENING_IN_TWOS,In twos,Po dvoch
 EVENING_IN_TWOS_TEXT,"The orchestra travels in twos. Every instrument wants the case of its player right behind it, or they quarrel all the way.","Orchester cestuje po dvoch. Za každým nástrojom chce ísť kufor jeho hráča, inak sa celou cestou hádajú."
 EVENING_ONE_FUSE,One fuse,Jedna poistka
-EVENING_ONE_FUSE_TEXT,"Everything up here hangs on one wire. Belts draw power while a bag moves on them, and none while they are empty or stand. If the fuse blows, it is dark for a while: the new one is kept in a very cold shed.","Všetko tu visí na jednom drôte. Pás berie prúd, kým sa na ňom hýbe kufor. Prázdny alebo stojaci neberie nič. Keď poistka vyhorí, je chvíľu tma: náhradná je vo veľmi studenej kôlni."
+EVENING_ONE_FUSE_TEXT,"Everything up here hangs on one wire. Belts draw power while a bag moves on them, and none while they are empty or stand. If the fuse blows, it is dark for a while: the new one is kept in a very cold shed, and the one after that further back.","Všetko tu visí na jednom drôte. Pás berie prúd, kým sa na ňom hýbe kufor. Prázdny alebo stojaci neberie nič. Keď poistka vyhorí, je chvíľu tma: náhradná je vo veľmi studenej kôlni a tá ďalšia ešte hlbšie."
 EVENING_COUNT_THE_CANDLES,Count the candles,Rátať sviečky
 EVENING_COUNT_THE_CANDLES_TEXT,"Mr Lund sells the dark. His guests have paid for it, so the hall must not shine too brightly. The ice cores only want to be somewhere cold.","Pán Lund predáva tmu. Jeho hostia si ju zaplatili, takže hala nesmie priveľmi svietiť. Ľadové jadrá chcú byť len niekde v chlade."
 EVENING_TEAMS_OF_TEN,Teams of ten,Záprahy po desať
 EVENING_TEAMS_OF_TEN_TEXT,"The sled race flies out, ten dogs to a sled. The new hold bars are here as well: they can wait for ten bags, and they have learned to look at the fuse.","Preteky záprahov odlietajú, desať psov na sane. Prišli aj nové závory: vedia počkať na desať kufrov a naučili sa pozerať na poistku."
 EVENING_THE_CABLE,The cable,Kábel
-EVENING_THE_CABLE_TEXT,"From noon to two the cable under the sea is mended, and the station has little more than half its power. Everybody knew. Nobody packed for it.",Od poludnia do druhej opravujú kábel pod morom a stanica má len o niečo viac ako polovicu prúdu. Vedeli to všetci. Nikto si na to nezbalil.
+EVENING_THE_CABLE_TEXT,"From noon to two the cable under the sea is mended, and the station has little more than half its power. Everybody knew. Nobody packed for it. A few hold bars that watch the fuse would know what to do.","Od poludnia do druhej opravujú kábel pod morom a stanica má len o niečo viac ako polovicu prúdu. Vedeli to všetci. Nikto si na to nezbalil. Pár závor, čo strážia poistku, by si poradilo."
 EVENING_BRANDTS_FUSE_BOX,Brandt's fuse box,Brandtova skrinka
 EVENING_BRANDTS_FUSE_BOX_TEXT,"Behind the coal cellar they have found an old fuse box with the initials K. B. There is room in it for one thing: a wire to the hot well, or batteries. In the evening the ship takes the workmen home.",Za uhoľnou pivnicou našli starú skrinku s iniciálami K. B. Zmestí sa do nej jedna vec: drôt k horúcemu prameňu alebo batérie. Večer loď odvezie robotníkov domov.
 EVENING_LONG_GOODBYES,Long goodbyes,Dlhé lúčenie

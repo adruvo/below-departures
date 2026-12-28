@@ -328,7 +328,8 @@ fn two_soft_ways(guest: &Guest, belt: PartKind) -> Line {
     line
 }
 
-pub(super) type All<'a> = dyn Fn(&'static str, PartKind, &dyn Fn(&Guest) -> Vec<Stage>) -> Recipe + 'a;
+pub(super) type All<'a> =
+    dyn Fn(&'static str, PartKind, &dyn Fn(&Guest) -> Vec<Stage>) -> Recipe + 'a;
 
 /// Two lanes, and one of them goes first: by the merge in front of the gate, or because the other one waits until
 /// the first has gone.

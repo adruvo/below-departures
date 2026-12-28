@@ -39,7 +39,8 @@
   either person at the crossroads, and the day of the finale has 95 to 105 percent of the bags. The example `calendars` prints every
   day of such careers; with the name of a machine it may build only that one, `clumsy` lets an average player play, and `stay` looks for contracts that fit on the last day.
 - `prover::clumsy` is that average player: one plan an evening and only half of the first tries as good as it gets, one or two contracts missed in the
-  others, repaired a day later, no land before it is needed. A third of the players is careful, a third in a hurry. The rate of mistakes was set after the diary of a stranger. `an_average_player_reaches_the_goal_in_time` in `calendars.rs` holds
+  others, repaired a day later, no land before it is needed. Nobody builds for one wish when less than three of four bags would fly, and after a dark evening
+  this player does what the report says: bars that watch the fuse. A third of the players is careful, a third in a hurry. The rate of mistakes was set after the diary of a stranger. `an_average_player_reaches_the_goal_in_time` in `calendars.rs` holds
   what decisions.md asks for: eight to nine evenings on average.
 - The example `novelty` counts how much of the machine that wins an airport stood in the one before, `sketch` draws a machine and plays its day, with the water of
   the evenings.

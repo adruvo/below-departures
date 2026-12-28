@@ -96,9 +96,8 @@ impl Watched {
     fn teams(&self, flight: u8) -> Vec<Vec<&Load>> {
         let mut teams: Vec<Vec<&Load>> = Vec::new();
         for load in self.loads_of(flight) {
-            let is_next = |team: &&mut Vec<&Load>| {
-                team.last().is_some_and(|last| load.at - last.at < PAUSE)
-            };
+            let is_next =
+                |team: &&mut Vec<&Load>| team.last().is_some_and(|last| load.at - last.at < PAUSE);
             match teams.last_mut().filter(is_next) {
                 Some(team) => team.push(load),
                 None => teams.push(vec![load]),

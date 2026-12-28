@@ -201,7 +201,7 @@ fn an_electrician_hangs_a_belt_on_another_wire() {
     let content = Arc::clone(&table.world.content);
     let mut loaded = World::from_json(content, &table.world.to_json()).unwrap();
     table.run(55 * 20);
-    assert!(table.world.effects.is_empty(), "after a minute it is over");
+    assert!(table.world.is_incident_over("sigrid_aas"), "after a minute it is over");
     loaded.run_until(table.world.clock);
     assert_eq!(loaded.to_json(), table.world.to_json());
 }

@@ -16,6 +16,8 @@ use crate::world::{Time, World};
 pub(crate) const PATIENCE: u32 = 6;
 /// How long it is dark.
 pub const DARK_TICKS: u32 = seconds(8);
+/// A shed is only so deep.
+const MOST_TIMES: u32 = 3;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default, Serialize, Deserialize)]
 pub struct Fuse {
@@ -52,9 +54,11 @@ pub struct Spell {
     pub percent: u32,
 }
 
-/// Ticks until somebody has changed a fuse.
-pub fn dark_ticks(content: &Content) -> u32 {
-    content.airport.dark_seconds.map_or(DARK_TICKS, seconds)
+/// Ticks until somebody has changed the fuse for the so many-th time of a day. Where the shed is far away the next one
+/// lies further back.
+pub fn dark_ticks(content: &Content, blown: u32) -> u32 {
+    let times = blown.clamp(1, MOST_TIMES);
+    content.airport.dark_seconds.map_or(DARK_TICKS, |dark| seconds(dark) * times)
 }
 
 impl World {
@@ -104,9 +108,9 @@ impl World {
             return;
         }
         let cell = self.hungriest();
-        let dark = dark_ticks(&self.content);
-        self.fuse =
-            Fuse { dark, heat: 0, draw: 0, blown: self.fuse.blown + 1, ..self.fuse };
+        let blown = self.fuse.blown + 1;
+        let dark = dark_ticks(&self.content, blown);
+        self.fuse = Fuse { dark, heat: 0, draw: 0, blown, ..self.fuse };
         self.events.push(Event::FuseBlown { cell });
         let (now, spot) = (self.flights.now, Spot::new(Cause::FuseBlown, cell));
         let below: Vec<_> = self.bags.ids().collect();

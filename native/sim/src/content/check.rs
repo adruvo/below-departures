@@ -58,8 +58,7 @@ impl Content {
         if airport.first_power > airport.power {
             problems.push("the first evening has more power than there is".into());
         }
-        let is_spell =
-            |spell: &Spell| spell.from < spell.to && (1..=200).contains(&spell.percent);
+        let is_spell = |spell: &Spell| spell.from < spell.to && (1..=200).contains(&spell.percent);
         let is_dead = airport.power.is_none() && !airport.spells.is_empty();
         if is_dead || !airport.spells.iter().all(is_spell) {
             problems.push("other power at hours that do not exist".into());
