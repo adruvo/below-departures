@@ -8,7 +8,7 @@
   "again": {
     "first_caravan": {"wish": {"kind": "ride", "fields": 20}, "or": {"kind": "short_hops", "fields": 24}},
     "falcon_rock": {"wish": {"kind": "window"}, "or": {"kind": "short_hops", "fields": 24}},
-    "quiet_oasis": {"wish": {"kind": "short_hops", "fields": 24}, "or": {"kind": "together", "percent": 80, "seconds": 35}},
+    "quiet_oasis": {"wish": {"kind": "short_hops", "fields": 24}, "or": {"kind": "together", "percent": 75, "seconds": 40}},
     "tea_house": {"wish": {"kind": "ride", "fields": 45}, "or": {"kind": "prompt", "seconds": 45}},
     "mirror_dunes": {"wish": {"kind": "short_hops", "fields": 24}, "or": {"kind": "ride", "fields": 30}},
     "camel_market": {"wish": {"kind": "ride", "fields": 30}, "or": {"kind": "short_hops", "fields": 24}},
@@ -16,10 +16,10 @@
     "date_harvest": {"wish": {"kind": "own_cart"}, "or": {"kind": "short_hops", "fields": 24}},
     "shade_garden": {"wish": {"kind": "short_hops", "fields": 24}, "or": {"kind": "window"}},
     "brass_lantern": {"wish": {"kind": "own_cart"}, "or": {"kind": "together", "percent": 80, "seconds": 35}},
-    "ruby_fort": {"wish": {"kind": "ride", "fields": 20}, "or": {"kind": "window"}},
+    "ruby_fort": {"wish": {"kind": "ride", "fields": 16}, "or": {"kind": "window"}},
     "silk_corner": {"wish": {"kind": "window"}, "or": {"kind": "short_hops", "fields": 24}},
     "night_bazaar": {"wish": {"kind": "ride", "fields": 30}, "or": {"kind": "together", "percent": 80, "seconds": 35}},
-    "khamsin": {"wish": {"kind": "together", "percent": 80, "seconds": 35}, "or": {"kind": "window"}},
+    "khamsin": {"wish": {"kind": "together", "percent": 75, "seconds": 40}, "or": {"kind": "window"}},
     "star_lattice": {"wish": {"kind": "together", "percent": 80, "seconds": 35}, "or": {"kind": "short_hops", "fields": 24}},
     "last_caravan": {"wish": {"kind": "short_hops", "fields": 24}, "or": {"kind": "window"}}
   },

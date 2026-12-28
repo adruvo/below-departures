@@ -136,7 +136,7 @@ anything may stand on it, but whoever stands below sees the bags that cross it.
 
 ### Evenings, stories and finds
 
-Puddleton, Alpine Halt, Costa Mirage, Old Harbour and Fogmoor have a calendar: seven or eight evenings with a headline, two contracts each in one letter, and one thing in the
+Puddleton, Alpine Halt, Costa Mirage, Old Harbour, Fogmoor and Dune Gate have a calendar: seven or eight evenings with a headline, two contracts each in one letter, and one thing in the
 hall that is only so that night (glass, tape, a machine that is out). At Old Harbour one thing stays: the water of the fourth evening. A contract pays in full for three good
 days, then half. On a day below 80 percent all of them pay half. The evening after it is quiet, but never two in a row unless
 not even half of the bags got away. The rating counts
@@ -218,6 +218,14 @@ back for the full price.
 | Tea stall | every third passenger checks in 25 s later | 2 |
 | Rope queue | never more than two bags a second in this hall | 3 |
 | Signpost | one flight checks in at the next hall | 5 |
+
+**Homeward**, at Dune Gate, from the third evening on. Every fourth contract brings people home: their bags come out of the wall in the middle of the
+hall and have to get to a carousel at its far end, A in the west or B in the east, where the families wait. They land in a quarter of a minute, not in
+one, and the way leads across two or three roads against the stream of everything else. Four of the sixteen contracts are such flights and fifteen are
+the goal, so nobody finishes the airport without a way back.
+
+**News by choice**, at Dune Gate. On the fourth evening the city asks which road it may dig up: the first one in the morning, for which it pays, or the last
+one at noon. Every machine has another right answer. On the last evening the wind closes two roads and then the other two, for half a minute each.
 
 **The telephone**, from Costa Mirage on. At most one call a day, never when a belt is jammed or a gate is about to close. It hangs in
 the hall, is seen and heard, and rings for 15 seconds. Each answer says its price before it is chosen. Not picking up is always
