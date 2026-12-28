@@ -56,7 +56,7 @@ const PUZZLES: [Puzzle; 6] = [
         days: 14,
         seeds: &[1, 2],
         win: &[Idea::Shifts, Idea::Carts],
-        // A trunk without bars gets there late, after three dark evenings: neither an answer nor lost.
+        // A trunk without bars gets there late, after dark evenings, in half of the careers: neither an answer nor lost.
         lose: &[Idea::Comb, Idea::Loop, Idea::Hold, Idea::Isles],
     },
     Puzzle {
