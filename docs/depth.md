@@ -21,7 +21,7 @@ Six sentences, all different. "Home" is the idea a player finds there first.
 | Airport | Here the machine is ... | What asks for it |
 | --- | --- | --- |
 | Costa Mirage | ... a stomach: it takes the whole evening in within minutes and digests it for hours | 2,000 bags in one wave; ducts keep racks away from half of the gates |
-| Old Harbour City | ... a pair of careful hands: it carries down gently and never pushes twice | halls upstairs, gates downstairs, glass, wet cardboard, sealed pouches; the harbour wall |
+| Old Harbour City | ... a pair of careful hands on two floors: what waits, waits where it is dry | halls upstairs, gates downstairs, and from the fourth evening on water on the lower floor, where racks and towers stand still; wet cardboard, glass, sealed pouches |
 | Fogmoor International | ... a carousel: nothing waits, everything goes round until its gate has a name | gates are called late; no rack and no tower for sale here |
 | Dune Gate Hub | ... a ferry: small islands, and carts between them | four roads for tractors cut the hall, no belt crosses them; bags from the wall in between |
 | Aurora North | ... one fuse: what runs when is the puzzle | a fuse of 200 units on the first evening, more with every contract up to 1,200; what runs draws, what stands does not |
@@ -58,6 +58,7 @@ There are no towers and no carts for sale at either, so trunk and isles are what
 | --- | --- | --- |
 | Road for tractors | asphalt with kerbs and tractors on it, sunk into the floor | nothing stands on it and no belt or loop crosses it; a cart flies over |
 | Fuse | a gauge with a groove, then a dark hall with red lamps | everything that runs draws; above the limit the wires heat, after 6 seconds the lights are out for 8 |
+| Water on the floor | a shallow, moving sheet of water from an evening on, with dry stone in front of one hall | racks and towers do not stand in it, and those that do stand still; belts have feet |
 | Low ceiling | ducts over a marked piece of floor | racks, towers and carts do not fit, belts do |
 | Not for sale here | the part is missing in the build bar, and the night card of the airport says so | Fogmoor has no racks, Costa Mirage no carts, Dune Gate and Aurora North have their own sets |
 | Tower | a glazed high rack with a crane: 100 bags on 4 x 4 fields | waiting moves away from the gate |
@@ -80,6 +81,7 @@ There are no towers and no carts for sale at either, so trunk and isles are what
 | Hold | no store at all: the loop folds up below the gates and early bags ride on it |
 | Carts | towers behind check-in, sorted there, a cart to every part of the hall, short belts to the gates |
 | Isles | the same with a small loop in every part |
+| Loft | racks on the upper floor, a stack above every gate that fills one rack after the other, and a way down behind each |
 | Mix | a machine for each pier of Meridian, in two versions |
 
 A bot that may only build one of them plays a whole career with the money, stamps and offers of a player.
@@ -89,7 +91,7 @@ A bot that may only build one of them plays a whole career with the money, stamp
 | Airport | reaches the goal | does not |
 | --- | --- | --- |
 | Costa Mirage | Trunk, Loop | Comb |
-| Old Harbour City | Comb, Trunk | Loop |
+| Old Harbour City | Trunk, Loft | Comb, Loop |
 | Fogmoor International | Loop, Hold | Comb, Trunk |
 | Dune Gate Hub | Carts, Isles | Comb, Trunk, Loop, Hold |
 | Aurora North | Trunk, Carts | Comb, Loop, Hold, Isles |

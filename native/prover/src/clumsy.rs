@@ -17,16 +17,26 @@ use crate::wished::Evening;
 
 /// The number of these players among the streams of chance.
 const STREAM: u64 = 77;
-/// So many percent of the first tries are as good as it gets, miss one contract, miss two. The rest miss
-/// three.
-const FIRST_TRY: [u32; 3] = [50, 35, 10];
 /// Percent of the bags of the best plan. A hall that is one great jam nobody opens the doors with.
 const PASSABLE: u32 = 90;
+/// Not everybody has the same hand. Careful, like most, in a hurry.
+const HANDS: [Hand; 3] = [
+    Hand { first_try: [65, 30, 5] },
+    Hand { first_try: [50, 35, 10] },
+    Hand { first_try: [35, 35, 20] },
+];
+
+#[derive(Clone, Copy, Debug)]
+struct Hand {
+    /// So many percent of the first tries are as good as it gets, miss one contract, miss two. The rest miss three.
+    first_try: [u32; 3],
+}
 
 /// Somebody who plays like that. The same seed makes the same mistakes.
 #[derive(Clone, Debug)]
 pub struct Clumsy {
     rng: Rng,
+    hand: Hand,
     /// Who flew the last time, and how often in a row.
     known: Vec<String>,
     tries: usize,
@@ -34,7 +44,8 @@ pub struct Clumsy {
 
 impl Clumsy {
     pub fn new(seed: u64) -> Self {
-        Self { rng: Rng::stream(seed, &[STREAM]), known: Vec::new(), tries: 0 }
+        let hand = HANDS[seed as usize % HANDS.len()];
+        Self { rng: Rng::stream(seed, &[STREAM]), hand, known: Vec::new(), tries: 0 }
     }
 
     /// The whole night of such a player, after the letters.
@@ -57,7 +68,7 @@ impl Clumsy {
         let heard = sore.clone().or_else(|| warned_of(world).filter(|_| slips == 0));
         let place = heard
             .and_then(|contract| with_wish(world, &contract))
-            .or_else(|| plan_with(world, slips, sore.as_deref()));
+            .or_else(|| Self::plan_with(world, slips, sore.as_deref()));
         if let Some(place) = place {
             let built = world.apply(bot::rebuild(world, place));
             debug_assert_eq!(built, Ok(()));
@@ -68,13 +79,39 @@ impl Clumsy {
     fn slips(&mut self) -> usize {
         let roll = self.rng.below(100);
         let mut most = 0;
-        for (slips, chance) in FIRST_TRY.into_iter().enumerate() {
+        for (slips, chance) in self.hand.first_try.into_iter().enumerate() {
             most += chance;
             if roll < most {
                 return slips;
             }
         }
-        FIRST_TRY.len()
+        self.hand.first_try.len()
+    }
+
+    /// A plan with which so many contracts are missed that others keep, or the nearest there is. One that
+    /// mends `sore` goes before all others.
+    fn plan_with(world: &World, slips: usize, sore: Option<&str>) -> Option<Vec<PartSpec>> {
+        let mut drafts: Vec<Draft> = Vec::new();
+        for (_, place) in drafts::all(world, Mind::Open) {
+            let mut trial = world.clone();
+            if trial.apply(bot::rebuild(&trial, place.clone())).is_err() {
+                continue;
+            }
+            bot::run_day(&mut trial);
+            let Some(report) = trial.report() else { continue };
+            let missed = report.contracts.iter().filter(|contract| !contract.met);
+            let is_sore = missed.clone().any(|contract| Some(contract.contract.as_str()) == sore);
+            let met = report.contracts.len() - missed.count();
+            drafts.push(Draft { place, met, delivered: report.delivered, is_sore });
+        }
+        let best = drafts.iter().map(|draft| draft.met).max()?;
+        let most = drafts.iter().map(|draft| draft.delivered).max()?;
+        drafts.retain(|draft| draft.delivered * 100 >= most * PASSABLE);
+        // Nobody misses everything.
+        let wanted = best.saturating_sub(slips).max(1);
+        let nearest =
+            |draft: &Draft| (draft.is_sore, draft.met.abs_diff(wanted), Reverse(draft.delivered));
+        drafts.into_iter().min_by_key(nearest).map(|draft| draft.place)
     }
 }
 
@@ -104,32 +141,6 @@ struct Draft {
     delivered: u32,
     /// What went worst yesterday is still wrong.
     is_sore: bool,
-}
-
-/// A plan with which so many contracts are missed that others keep, or the nearest there is. One that
-/// mends `sore` goes before all others.
-fn plan_with(world: &World, slips: usize, sore: Option<&str>) -> Option<Vec<PartSpec>> {
-    let mut drafts: Vec<Draft> = Vec::new();
-    for (_, place) in drafts::all(world, Mind::Open) {
-        let mut trial = world.clone();
-        if trial.apply(bot::rebuild(&trial, place.clone())).is_err() {
-            continue;
-        }
-        bot::run_day(&mut trial);
-        let Some(report) = trial.report() else { continue };
-        let missed = report.contracts.iter().filter(|contract| !contract.met);
-        let is_sore = missed.clone().any(|contract| Some(contract.contract.as_str()) == sore);
-        let met = report.contracts.len() - missed.count();
-        drafts.push(Draft { place, met, delivered: report.delivered, is_sore });
-    }
-    let best = drafts.iter().map(|draft| draft.met).max()?;
-    let most = drafts.iter().map(|draft| draft.delivered).max()?;
-    drafts.retain(|draft| draft.delivered * 100 >= most * PASSABLE);
-    // Nobody misses everything.
-    let wanted = best.saturating_sub(slips).max(1);
-    let nearest =
-        |draft: &Draft| (draft.is_sore, draft.met.abs_diff(wanted), Reverse(draft.delivered));
-    drafts.into_iter().min_by_key(nearest).map(|draft| draft.place)
 }
 
 /// Plays until the goal is reached or `most` days are over.

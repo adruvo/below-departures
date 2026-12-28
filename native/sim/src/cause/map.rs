@@ -2,8 +2,7 @@
 
 use std::collections::HashMap;
 
-use super::naming::is_personal;
-use super::parts::{end_of_line, open_end};
+use super::parts::{end_of_line, is_personal, open_end};
 use super::state::{Answer, End, Phase, Screen, State, Who, stopped};
 use crate::bag::{BagKind, Nature};
 use crate::grid::Cell;

@@ -2,6 +2,7 @@
 
 use super::map::Map;
 use super::mend::Near;
+use super::parts::{is_blank, is_personal};
 use super::state::{CLOSE, End, FAR, Phase, Screen, State, Who};
 use super::walk::{Mistake, Walk};
 use super::{Cause, Fault};
@@ -9,7 +10,7 @@ use crate::grid::Cell;
 use crate::layout::Part;
 use crate::line::{LineEnd, LineId, NO_LINE};
 use crate::part::{PartId, PartKind, PartSpec};
-use crate::rule::{Condition, Rule};
+use crate::rule::Condition;
 
 impl Map<'_> {
     /// Open signs on the way of bags that get home all the same.
@@ -158,6 +159,13 @@ impl Map<'_> {
         let stops_short = lost
             .iter()
             .any(|(_, end)| matches!(end, Some(End::Dead(cell)) if distance(*cell, gate) <= CLOSE));
+        // The sign of the flight sends it out, and the belt behind it ends at a counter. Then nobody forgot it on the
+        // sign of somebody else.
+        let is_shown_out = states().any(|state| {
+            let mut signs = self.deciders(state.spot).into_iter();
+            is_named(state) && signs.any(|part| self.leads_to_counter(part))
+        });
+        let is_for_others = |part: PartId| is_shown_out && self.is_taken(part);
         let turned_off = |is_enough: bool| {
             let passed = states().filter(|_| !is_broken_off && !stops_short);
             let mut signs = passed.filter_map(|state| {
@@ -175,6 +183,9 @@ impl Map<'_> {
                 *cause == Cause::NoRule && first.0 == Cause::NoExit && !self.is_taken(*part)
             };
             let (cause, part) = signs.find(is_free).unwrap_or(first);
+            if cause == Cause::NoExit && is_for_others(part) {
+                return None;
+            }
             // A sign before it does name the flight, but cannot read the bags.
             let unread = states().filter(|_| cause == Cause::NoExit).find_map(|state| {
                 let signs = self.deciders(state.spot).into_iter();
@@ -203,6 +214,7 @@ impl Map<'_> {
                 .flat_map(|state| self.sides(state.spot).into_iter().map(move |way| (state, way)))
                 .filter(|(_, (_, next))| near[*next].is_close(is_enough))
                 .filter(|(state, (part, _))| !self.answer(*part, who, *state).yes)
+                .filter(|(_, (part, _))| !is_for_others(*part))
                 .min_by_key(|(state, (part, next))| {
                     let cause = self.sign_fault(*part, who, *state);
                     let is_about_bags = self.is_about_bags(*part);
@@ -288,6 +300,13 @@ impl Map<'_> {
     /// Whether a sign is for certain flights or gates.
     fn names(&self, part: PartId) -> bool {
         self.spec(part).rule().is_some_and(is_personal)
+    }
+
+    /// Whether a counter stands at the end of the belt at the side of a sign.
+    fn leads_to_counter(&self, part: PartId) -> bool {
+        let line = self.lane(part, self.spec(part).exit_side().0);
+        let end = line.and_then(|line| self.world.network.get(line as LineId)).map(|line| line.end);
+        matches!(end, Some(LineEnd::Node(part)) if self.spec(part).kind == PartKind::LostFound)
     }
 
     /// Whether a sign already names somebody who flies today. Of two that lead to the same gate the
@@ -376,25 +395,6 @@ impl Map<'_> {
         });
         starts.collect()
     }
-}
-
-/// A rule nobody has filled in.
-pub(super) fn is_blank(rule: &Rule) -> bool {
-    match &rule.condition {
-        Condition::None => !rule.full,
-        Condition::Flight { flights } => flights.is_empty(),
-        Condition::Gate { gates } => gates.is_empty(),
-        _ => false,
-    }
-}
-
-/// A rule about flights, not about what a bag is or how late it is.
-pub(super) fn is_personal(rule: &Rule) -> bool {
-    !(rule.except || rule.full)
-        && matches!(
-            rule.condition,
-            Condition::Flight { .. } | Condition::Gate { .. } | Condition::Airline { .. }
-        )
 }
 
 /// Whether bags end somewhere else than at their gate, not only nowhere.

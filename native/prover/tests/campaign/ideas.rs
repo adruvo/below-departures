@@ -34,8 +34,8 @@ const PUZZLES: [Puzzle; 6] = [
         airport: "old_harbour",
         days: 14,
         seeds: &[1, 2],
-        win: &[Idea::Comb, Idea::Trunk],
-        lose: &[Idea::Loop],
+        win: &[Idea::Trunk, Idea::Loft],
+        lose: &[Idea::Comb, Idea::Loop],
     },
     Puzzle {
         airport: "fogmoor",
@@ -69,6 +69,8 @@ const PUZZLES: [Puzzle; 6] = [
 
 /// The day of the finale that sends nobody home: percent of its bags.
 const GREAT: u32 = 80;
+/// Whoever has not reached the goal of a calendar by then has built the wrong machine.
+const IN_TIME: usize = 10;
 /// Without a calendar nobody leaves, so the last contract comes later.
 const FREE: u32 = 20;
 const FINALES: [&str; 2] = ["everybody_at_sunset", "the_last_aria"];
@@ -79,12 +81,20 @@ fn with(mut world: World, gift: Option<&str>) -> World {
     world
 }
 
-/// Plays one career. Where evenings are dealt from a calendar, an idea wins when it reaches the goal and the crowd
-/// of the finale is not too much for it at the first try.
-fn end_of(puzzle: &Puzzle, seed: u64, idea: Idea, gift: Option<&str>) -> (World, bool, String) {
+/// How a career went. Where evenings are dealt from a calendar an idea may be neither: it reaches the goal, late.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum End {
+    Won,
+    Late,
+    Lost,
+}
+
+/// Plays one career. An idea has lost a calendar when the crowd of the finale is too much for it at the first try and
+/// it does not reach the goal in time.
+fn end_of(puzzle: &Puzzle, seed: u64, idea: Idea, gift: Option<&str>) -> (World, End, String) {
     let airport = content(puzzle.airport);
     let days = puzzle.days as usize;
-    let (world, wins, told) = if airport.calendar.is_some() {
+    let (world, end, told) = if airport.calendar.is_some() {
         let start = with(World::career(airport, seed), gift);
         let career = calendar::play_from(start, 0, Mind::Only(idea), days);
         let is_finale = |day: &&Day| day.card.as_deref().is_some_and(|it| FINALES.contains(&it));
@@ -94,23 +104,29 @@ fn end_of(puzzle: &Puzzle, seed: u64, idea: Idea, gift: Option<&str>) -> (World,
             .find(is_finale)
             .map_or(0, |day| day.report.delivered * 100 / day.report.planned.max(1));
         let told = format!("day {}, {finale}% at the finale", career.days.len());
-        (career.world, career.is_won && finale >= GREAT, told)
+        let is_in_time = career.days.len() <= IN_TIME || finale >= GREAT;
+        let end = match career.is_won {
+            true if is_in_time => End::Won,
+            true => End::Late,
+            false => End::Lost,
+        };
+        (career.world, end, told)
     } else {
         let start = with(World::new(airport, seed), gift);
         let career = bot::play_from(start, None, Mind::Only(idea), puzzle.days);
         let told = format!("day {}", career.reports.len());
-        let wins = career.world.books.finished;
-        (career.world, wins, told)
+        let end = if career.world.books.finished { End::Won } else { End::Lost };
+        (career.world, end, told)
     };
     let (books, last) = (&world.books, world.report());
     let last = last.map(|report| [report.on_time, report.compact, report.energy]);
     let line = format!(
-        "{} seed {seed} with {idea:?}: {told}, wins {wins}, {} contracts, medals {:?} for {last:?}",
+        "{} seed {seed} with {idea:?}: {told}, {end:?}, {} contracts, medals {:?} for {last:?}",
         puzzle.airport,
         books.signed.len(),
         books.medals,
     );
-    (world, wins, line)
+    (world, end, line)
 }
 
 /// How one career ended.
@@ -130,12 +146,12 @@ fn outcomes(puzzle: &Puzzle) -> Vec<Outcome> {
             .flat_map(|(idea, wins)| puzzle.seeds.iter().map(move |seed| (idea, wins, *seed)))
             .map(|(idea, wins, seed)| {
                 scope.spawn(move || {
-                    let (world, is_won, line) = end_of(puzzle, seed, idea, None);
+                    let (world, end, line) = end_of(puzzle, seed, idea, None);
                     println!("{line}");
                     Outcome {
                         line,
-                        is_as_promised: is_won == wins,
-                        finished: is_won,
+                        is_as_promised: end != if wins { End::Lost } else { End::Won },
+                        finished: end != End::Lost,
                         medals: world.books.medals,
                     }
                 })
@@ -210,9 +226,9 @@ fn no_building_work_brings_an_old_machine_back() {
             })
             .map(|(puzzle, work, idea)| {
                 scope.spawn(move || {
-                    let (_, is_won, line) = end_of(puzzle, 1, idea, Some(&work));
+                    let (_, end, line) = end_of(puzzle, 1, idea, Some(&work));
                     println!("{work}: {line}");
-                    is_won.then(|| format!("{work}: {line}"))
+                    (end == End::Won).then(|| format!("{work}: {line}"))
                 })
             })
             .collect();

@@ -156,7 +156,7 @@ pub fn plans(world: &World, idea: Idea) -> Vec<Vec<PartSpec>> {
         return plans;
     }
     if idea == Idea::Loft {
-        let known: Vec<PartKind> = belts.into_iter().filter(has).take(2).collect();
+        let known: Vec<PartKind> = belts.into_iter().filter(has).take(1).collect();
         return loft::plans(world, &known);
     }
     for belt in belts.into_iter().filter(has).take(2) {

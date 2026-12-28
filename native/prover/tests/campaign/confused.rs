@@ -543,6 +543,9 @@ fn the_report_names_the_real_mistake() {
         ("costa_mirage", 6, Idea::Trunk),
         ("costa_mirage", 9, Idea::Loop),
         ("old_harbour", 9, Idea::Comb),
+        // On the first day there is little of everything, and one mistake looks like another.
+        ("old_harbour", 1, Idea::Comb),
+        ("costa_mirage", 1, Idea::Comb),
         ("fogmoor", 9, Idea::Hold),
         ("fogmoor", 9, Idea::Loop),
         ("dune_gate", 9, Idea::Carts),

@@ -3,7 +3,6 @@
 use std::collections::{BTreeSet, HashSet};
 
 use super::map::Map;
-use super::naming::is_blank;
 use super::state::Who;
 use super::walk::Walk;
 use super::{Cause, Fault};
@@ -11,6 +10,7 @@ use crate::grid::Cell;
 use crate::layout::{Layout, Part};
 use crate::line::{Line, LineEnd, LineId};
 use crate::part::{OUT_FRONT, PartKind, PartSpec, Port};
+use crate::rule::{Condition, Rule};
 use crate::world::World;
 
 /// Nothing takes the bags at the side exit of a part. Says whether something would on the other
@@ -30,6 +30,25 @@ pub const fn has_side_exit(kind: PartKind) -> bool {
         kind,
         PartKind::Diverter | PartKind::Scanner | PartKind::BigScanner | PartKind::SorterExit
     )
+}
+
+/// A rule nobody has filled in.
+pub(super) fn is_blank(rule: &Rule) -> bool {
+    match &rule.condition {
+        Condition::None => !rule.full,
+        Condition::Flight { flights } => flights.is_empty(),
+        Condition::Gate { gates } => gates.is_empty(),
+        _ => false,
+    }
+}
+
+/// A rule about flights, not about what a bag is or how late it is.
+pub(super) fn is_personal(rule: &Rule) -> bool {
+    !(rule.except || rule.full)
+        && matches!(
+            rule.condition,
+            Condition::Flight { .. } | Condition::Gate { .. } | Condition::Airline { .. }
+        )
 }
 
 impl Map<'_> {
