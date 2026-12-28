@@ -274,7 +274,7 @@ pub(super) fn recipes(world: &World, wish: &Wish, flights: &[u8]) -> Vec<Recipe>
             all("a line of its own with towers", best, &|guest| through(towers(guest.bags()))),
             all("a cart", best, &|_| through(Piece::Cart { fields: FERRY })),
         ],
-        Wish::OwnCart {} | Wish::FewCarts { .. } => by_cart(&all, best),
+        Wish::OwnCart {} | Wish::ShortHops { .. } => by_cart(&all, best),
         Wish::Thrifty { .. } => {
             // One slow belt is too slow for a big plane.
             let halves = |name: &'static str, store: &dyn Fn(usize) -> Piece| {
@@ -321,6 +321,7 @@ fn by_cart(
     let cart = || Stage::Through(Piece::Cart { fields: FERRY });
     vec![
         all("a cart", belt, &|_| vec![cart()]),
+        all("two carts", belt, &|_| vec![cart(), cart()]),
         all("towers and a cart", belt, &|guest| vec![Stage::Through(towers(guest.bags())), cart()]),
         all("racks and a cart", belt, &|guest| vec![Stage::Through(racks(guest.bags())), cart()]),
         all("a loop until all are there and a cart", belt, &|guest| {

@@ -57,8 +57,8 @@ pub enum Slip {
     ShortRide,
     /// On a cart with a bag of another flight.
     Company,
-    /// The first cart too many, the one with this number.
-    MoreCarts,
+    /// A cart took it too far.
+    LongRide,
     /// It stood for so many seconds.
     Stood,
     /// It passed a window.
@@ -98,7 +98,7 @@ impl Slip {
         Slip::NoCart,
         Slip::ShortRide,
         Slip::Company,
-        Slip::MoreCarts,
+        Slip::LongRide,
         Slip::Stood,
         Slip::Seen,
         Slip::TooMany,

@@ -10,9 +10,8 @@
 use serde::{Deserialize, Serialize};
 
 use crate::bag::BagKind;
-use crate::content::{Content, ContractDef, FlightDef};
+use crate::content::{Content, ContractDef};
 use crate::grid::{Area, Cell};
-use crate::node::CART_BAGS;
 
 mod group;
 pub(crate) mod judge;
@@ -72,8 +71,8 @@ pub enum Wish {
     Ride { fields: u32 },
     /// No bag shares a cart with a bag of another flight.
     OwnCart {},
-    /// No more carts than this leave with one of its bags on them.
-    FewCarts { carts: u32 },
+    /// No cart takes one of its bags further than so many fields.
+    ShortHops { fields: u32 },
     /// No bag stands longer than so many seconds at a time.
     NeverStill { seconds: u32 },
     /// No bag passes a window in the floor.
@@ -173,10 +172,7 @@ impl Wish {
                 must((1..=LARGEST_STRIP).contains(&strip.cells().count()), "no such strip");
                 must(ends && !strip.cells().any(is_opening), "the strip is in the way");
             }
-            Wish::FewCarts { carts } => {
-                let bags: u32 = flights().map(FlightDef::all_bags).sum();
-                must(carts * CART_BAGS as u32 >= bags, "no cart is as full as that");
-            }
+            Wish::ShortHops { fields } => must(*fields > 1, "no cart is as short as that"),
             Wish::KidGloves { pushes } => must(*pushes <= 1, "no gloves at all"),
             Wish::Spread { percent } => must(is_share(*percent), "not a percent"),
             Wish::Upstairs {} => {

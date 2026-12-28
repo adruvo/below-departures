@@ -72,6 +72,9 @@ pub struct Trace {
     /// The longest one, in fields from station to station.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub longest_ride: Option<u32>,
+    /// Where that one began.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub far_from: Option<Mark>,
     /// The first cart it shared with a bag of another flight.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub company: Option<Mark>,

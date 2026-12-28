@@ -12,7 +12,7 @@ use crate::command::{Command, CommandError};
 use crate::content::Content;
 use crate::evening::night::Eve;
 use crate::event::{Event, Motion};
-use crate::flight::{Flights, Phase};
+use crate::flight::Flights;
 use crate::flow::Flow;
 use crate::fuse::Fuse;
 use crate::heat::Heat;
@@ -253,32 +253,6 @@ impl World {
         let layout = &self.layout;
         let has_rule = |cell| layout.part_at(cell).is_some_and(|part| part.spec.kind.has_rule());
         self.passers.keep(has_rule);
-    }
-
-    pub(crate) fn check_move(&self, flight: u8, stand: u8) -> Result<(), CommandError> {
-        let known = (flight as usize) < self.flights.list.len()
-            && (stand as usize) < self.content.airport.stands.len();
-        if !known {
-            return Err(CommandError::NothingThere);
-        }
-        if !matches!(self.flights.phase(flight), Phase::Off | Phase::Expected) {
-            return Err(CommandError::NotNow);
-        }
-        if self.is_gate_fixed(flight) || self.flights.get(flight).announced > 0 {
-            return Err(CommandError::GateFixed);
-        }
-        if self.content.airport.stands[usize::from(stand)].reclaim
-            != self.content.comes_home(flight)
-        {
-            return Err(CommandError::WrongDoor);
-        }
-        if !self.is_stand_built(stand) {
-            return Err(CommandError::NothingThere);
-        }
-        if !self.is_reachable(stand) {
-            return Err(CommandError::NoGround);
-        }
-        if self.flights.fits(flight, stand) { Ok(()) } else { Err(CommandError::StandTaken) }
     }
 
     /// One tick. Does nothing at night.

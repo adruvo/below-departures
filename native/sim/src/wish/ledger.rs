@@ -11,7 +11,7 @@ use crate::content::Content;
 use crate::flight::Flights;
 use crate::grid::Cell;
 use crate::refs::{Ref, Refs};
-use crate::trace::{LineKey, Mark, Trace};
+use crate::trace::{LineKey, Trace};
 
 /// A bag that got into its plane.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -222,21 +222,6 @@ impl Wishes {
         watched.crowd = watched.crowd.max(inside);
         if inside > bags {
             watched.slip(Breach::new(Slip::TooMany, desk, flights.now).of(bag).count(inside));
-        }
-    }
-
-    /// A cart leaves with these bags.
-    pub(crate) fn depart(&mut self, load: &[Bag], mark: Mark) {
-        for watched in &mut self.all {
-            let Wish::FewCarts { carts } = watched.wish else { continue };
-            let Some(bag) = load.iter().find(|bag| watched.flights.contains(&bag.home())) else {
-                continue;
-            };
-            watched.crowd += 1;
-            if watched.crowd > carts {
-                let count = watched.crowd;
-                watched.slip(Breach::new(Slip::MoreCarts, mark.cell, mark.at).of(bag).count(count));
-            }
         }
     }
 

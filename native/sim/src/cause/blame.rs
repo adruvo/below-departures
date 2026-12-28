@@ -313,11 +313,9 @@ impl World {
         match part.spec.kind {
             PartKind::Chute => self.look_at_gate(bag, cell),
             PartKind::Store => {
-                let keeps = self.bags.get(bag).read
-                    && self.flights.is_waiting(self.bags.get(bag).flight, part.spec.lead());
-                if keeps {
-                    let flight = self.bags.get(bag).flight;
-                    Look::Found(Spot::new(Cause::RackFull, cell).of(flight))
+                let waits = self.bags.get(bag);
+                if waits.read && self.flights.is_waiting(waits.flight, part.spec.lead()) {
+                    Look::Found(Spot::new(Cause::RackFull, cell).of(waits.flight))
                 } else {
                     behind(OUT_FRONT)
                 }

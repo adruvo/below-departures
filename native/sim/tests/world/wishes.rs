@@ -590,11 +590,13 @@ fn by_cart(table: &mut Table) {
 }
 
 #[test]
-fn no_empty_seats() {
-    assert_eq!(judge(wished(Wish::FewCarts { carts: 12 }), by_cart), (Outcome::Kept, None));
-    let (outcome, first) = judge(wished(Wish::FewCarts { carts: 2 }), by_cart);
-    assert_eq!((outcome, first), (Outcome::Broken, Some((Slip::MoreCarts, cell(3, 9), 3))));
-    assert_eq!(mistakes(&wished(Wish::FewCarts { carts: 1 })).len(), 1, "twelve bags, ten seats");
+fn one_road_at_a_time() {
+    let hops = |fields| wished(Wish::ShortHops { fields });
+    assert_eq!(judge(hops(12), by_cart), (Outcome::Kept, None));
+    assert_eq!(judge(hops(11), direct(Belt)), (Outcome::Kept, None), "nobody has to ride");
+    let (outcome, first) = judge(hops(11), by_cart);
+    assert_eq!((outcome, first), (Outcome::Broken, Some((Slip::LongRide, cell(3, 9), 12))));
+    assert_eq!(mistakes(&hops(1)).len(), 1, "a station is two fields long");
 }
 
 #[test]

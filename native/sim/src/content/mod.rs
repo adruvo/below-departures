@@ -7,6 +7,7 @@ mod guests;
 pub mod index;
 mod lookup;
 mod names;
+mod opening;
 mod stories;
 
 use std::collections::BTreeMap;
@@ -21,7 +22,7 @@ use crate::bag::{BagKind, Nature};
 use crate::books::{Gift, works::WorkDef};
 use crate::content::stories::{Stories, steps_at};
 use crate::evening::Calendar;
-use crate::grid::{Area, Cell, Dir};
+use crate::grid::{Area, Cell};
 use crate::incident::{EffectDef, IncidentDef, Shift, Troubles};
 use crate::keepsake::Keepsakes;
 use crate::part::{PartKind, PartSpec};
@@ -32,6 +33,7 @@ use crate::upstairs::Offers;
 use crate::wish::Wish;
 
 pub use names::Names;
+pub use opening::Opening;
 pub(crate) use names::Numbers;
 
 /// Flights fit into rules and stands; more would not fit on a board either.
@@ -75,20 +77,6 @@ pub struct Parcel {
     pub area: Area,
     /// 0: the airport owns it from the start.
     pub cost: u32,
-}
-
-#[derive(Clone, Debug, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Opening {
-    pub id: String,
-    pub cell: Cell,
-    pub dir: Dir,
-    /// Bags come in from the apron, from planes that have just landed.
-    #[serde(default)]
-    pub hatch: bool,
-    /// Families wait here for those who come home. The door is their patience.
-    #[serde(default)]
-    pub reclaim: bool,
 }
 
 /// Parts that one stamp unlocks together.
