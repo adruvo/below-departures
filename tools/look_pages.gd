@@ -21,6 +21,8 @@ static func make(name: String, game: Game) -> Page:
 			return WorksPage.create(port)
 		"shelf":
 			return ShelfPage.create(port)
+		"hall":
+			return HallPage.create(port, 0)
 		"unlock":
 			return UnlockPage.create(port)
 		"plan":

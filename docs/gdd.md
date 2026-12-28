@@ -215,7 +215,7 @@ somebody walks there. A good hand saves a few bags, never a machine that is too 
 wall opens the page of its hall, with the wave of tomorrow and two free places in front of the desks. Everything is paid like a machine and given
 back for the full price.
 
-| Piece | What it does | From evening |
+| Piece | What it does | Comes with evening |
 | --- | --- | --- |
 | Tea stall | every third passenger checks in 25 s later | 2 |
 | Rope queue | never more than two bags a second in this hall | 3 |

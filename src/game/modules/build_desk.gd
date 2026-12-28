@@ -33,7 +33,8 @@ func is_blocked() -> bool:
 ## An opening in the wall has no switches: what is upstairs in front of it is what one can change.
 func _on_selected(part: Dictionary) -> void:
 	if str(part.get("kind", "")) == "source":
-		game.pages.open_hall(game.port.read.halls.at(part["cell"]))
+		var cell: Vector2i = part["cell"]
+		game.pages.open_hall(game.port.read.halls.at(cell))
 
 
 func _on_flip_refused() -> void:

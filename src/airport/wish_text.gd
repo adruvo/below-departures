@@ -29,10 +29,12 @@ static func rule(airport: Airport, contract: String, wish: Dictionary) -> String
 			words[field] = airport.clock_text(Fields.number(wish, field))
 	if wish.has("bag"):
 		words["kind"] = _kind(str(wish["bag"]))
-	if wish.has("bags"):
+	if wish.get("bags") is Array:
 		var kinds: Array = Fields.list(wish, "bags")
 		words["kind"] = _kind(str(kinds[0]))
 		words["other"] = _kind(str(kinds[1]))
+	elif wish.has("bags"):
+		words["bags"] = Fields.whole(wish, "bags")
 	var key: String = _key(wish) + "_RULE"
 	if wish.has("pushes"):
 		key += "_ONCE" if Fields.whole(wish, "pushes") > 0 else "_NEVER"

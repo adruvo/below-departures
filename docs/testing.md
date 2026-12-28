@@ -98,7 +98,7 @@ is the best we know, not the best there is.
 
 `native/prover/tests/recorded/runs` holds 23 runs with every order that was given: the eight airports from
 the first day to their goal, six evenings of somebody who clicks everywhere, eight schedules and a visit. Each is
-played again and every one of its 155 days has to end as it did when it was recorded, on Linux and on Windows.
+played again and every one of its 151 days has to end as it did when it was recorded, on Linux and on Windows.
 A line of `hashes.txt` is a day: `outcome` is everything that happened with its tick, the books, the machine, the
 report and the board of tomorrow; `words` is what the player is told about causes and tips. Flights and gates go
 in by name, so the hashes survive another format of the saves and another order in the content files.

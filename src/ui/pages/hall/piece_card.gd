@@ -17,6 +17,7 @@ static func create(new_piece: PieceNow, flights: Array[FlightNow], is_room: bool
 	card.piece = new_piece
 	card.theme_type_variation = &"PaperInset"
 	card.custom_minimum_size.x = WIDTH
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card._build(flights, is_room)
 	return card
 
