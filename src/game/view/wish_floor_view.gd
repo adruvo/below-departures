@@ -1,7 +1,7 @@
 class_name WishFloorView
 extends ViewLayer
-## Ground that a wish is about, framed with chalk: where nothing may stand all day, or where nothing may move for
-## a while. The name of the wish is written into the frame.
+## Ground that a wish is about, framed with chalk: where nothing may stand all day, or where
+## nothing may move for a while. The name of the wish is written into the frame.
 
 ## Above the paint of the floor and below every belt.
 const HEIGHT: float = 0.014

@@ -28,7 +28,6 @@ use crate::keepsake::Keepsakes;
 use crate::part::{PartKind, PartSpec};
 use crate::scenario::{Play, Scenario};
 use crate::share::checksum;
-use crate::units::seconds;
 use crate::upstairs::Offers;
 use crate::wish::Wish;
 
@@ -393,15 +392,5 @@ impl Content {
     /// what this version has no more.
     pub const fn revision(&self) -> u32 {
         self.revision
-    }
-
-    /// Another number whenever the same orders may give another day: scores of one edition can be
-    /// compared and proven.
-    pub fn edition(&self) -> u32 {
-        checksum(&[self.revision.to_le_bytes(), crate::RULES.to_le_bytes()].concat())
-    }
-
-    pub fn day_ticks(&self) -> u32 {
-        seconds(self.airport.day_seconds)
     }
 }

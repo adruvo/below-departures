@@ -21,8 +21,7 @@ const START_YAW: float = FirstLook.SOUTH
 const FLOOR_SPEED: float = 4.0
 ## Microseconds a frame for the steps of a clock that runs ahead.
 const AHEAD_BUDGET: int = 9000
-## A new picture of all bags is made in so many frames. From the steps of a beat to the moment it is
-## shown there are three of them at 120 frames a second; a slow machine does all of it in the last.
+## A new picture of all bags is made in so many of the three frames of a beat at 120 a second.
 const ROUNDS: int = 2
 ## No colours of the house: everything stays as it was built.
 const BARE: Color = Color(0.0, 0.0, 0.0, 0.0)

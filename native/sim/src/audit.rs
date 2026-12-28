@@ -1,4 +1,4 @@
-//! Checks that nothing got lost: every bag is in exactly one place and no two bags overlap.
+//! Counts what is there, and checks that nothing got lost: every bag is in exactly one place and no two bags overlap.
 
 use std::collections::BTreeMap;
 
@@ -7,6 +7,12 @@ use crate::line::NO_LINE;
 use crate::world::World;
 
 impl World {
+    /// Cells covered by the player's parts.
+    pub fn tiles(&self) -> u32 {
+        let parts = self.layout.iter().filter(|(_, part)| !part.spec.kind.is_fixed());
+        parts.map(|(_, part)| part.spec.cells().count() as u32).sum()
+    }
+
     /// The first thing that is wrong, `Ok` when all is well. Used by tests and by the replay
     /// tool; costs one look at every bag.
     pub fn audit(&self) -> Result<(), String> {

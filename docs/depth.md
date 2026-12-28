@@ -38,7 +38,7 @@ person at the crossroads, measured with the example `calendars`:
 | Costa Mirage, 15 of 15 contracts | 3,150 (load 3,150) | later than day 10, finale 74 to 77% | **day 9** | **day 10 or 12**, 95 to 100% |  |  |  |
 | Old Harbour, 12 of 15 contracts | 1,820 to 2,020 (load 1,950) | day 11 or later, finale 61 to 76% | **day 8 or 9** | not in 14 days |  |  | **day 8**, 87 to 91% |
 | Fogmoor, 15 of 15 contracts | 1,830 to 1,870 (load 1,800) | not in 14 days | not in 14 days | **day 8**, 98% | **day 8**, 98 to 99% |  |  |
-| Aurora North, 15 of 17 contracts | 2,060 (load 2,100) | 11 to 13 of 15 on day 10, three seeds | late in half of six careers, day 9, 9 and 10, with blackouts; the others 12 to 13 of 15 on day 10 | 0 of 15 | 0 of 15 | 0 of 15 |  | **day 8**, 85 to 94% | **day 8**, 94% |
+| Aurora North, 15 of 17 contracts | 2,060 (load 2,100) | 11 to 14 of 15 on day 10, six seeds | late in half of six careers, day 9, 9 and 10, with blackouts; the others 12 to 13 of 15 on day 10 | 0 of 15 | 0 of 15 | 0 of 15 |  | **day 8**, 85 to 94% | **day 8**, 94% |
 
 The bot also furnishes the hall upstairs: every night it tries each piece in front of each hall and keeps what helps (`prover::hall`).
 All of it with half the reward from the fourth good day on, and on every day below 80 percent.
@@ -46,7 +46,7 @@ All of it with half the reward from the fourth good day on, and on every day bel
 That bot makes no mistakes. An average player does (`prover::clumsy`: one plan an evening, half of the first ones miss a contract or two; what went
 worst is mended first, and the warnings of the board are heard on a good evening). Not everybody has the same hand: a third of them is careful, a third
 in a hurry. Six careers: **Puddleton is won on day 8, 10, 8, 7, 8, 10, Alpine Halt on day 8, 8, 8, 8, 9, 8, Costa Mirage on day 9, 8, 9, 9, 10, 9, Old Harbour on
-day 9, 9, 8, 8, 9, 8, Fogmoor on day 8, 8, 8, 9, 8, 9, Aurora North on day 8, 8, 8, 10, 10, 8.** Day 8 is the evening of the finale, the first one on which they can be won, and whoever takes longer has missed somebody: at Costa Mirage
+day 9, 9, 8, 8, 9, 8, Fogmoor on day 8, 8, 8, 9, 8, 9, Aurora North on day 9, 8, 9, 9, 9, 8.** Day 8 is the evening of the finale, the first one on which they can be won, and whoever takes longer has missed somebody: at Costa Mirage
 everybody who ever wrote has to be pleased once, and the night prams rarely are at the first try. Kids Club and
 Surf Camp, who are too many at once for a loop, come back with fewer bags after they left.
 
@@ -60,6 +60,7 @@ stand there already are counted (`cargo run --release -p prover --example novelt
 | Costa Mirage | Trunk, Loop | Comb | Trunk 88%, Loop 90% (68 and 86% against the trunk of Alpine Halt, which did not win) |
 | Old Harbour | Trunk, Loft | Comb, Loop | Trunk 74% against the trunk of Costa Mirage, Loft 91% |
 | Fogmoor | Loop, Hold | Comb, Trunk | Loop 93%, Hold 88% against the trunk of Old Harbour |
+| Aurora North | Shifts, Carts | Comb, Loop, Hold, Isles; a trunk without bars is late | Shifts 84%, Carts 79%, both against the hold of Fogmoor |
 
 **Old Harbour is a puzzle of two floors.** Until 2026-12-28 the comb of the first two airports won there on day 8, for the third time in a row. Now the harbour comes in on
 the fourth evening and stays: racks and towers in the water stand still, and a comb has its racks exactly there, below the gates. What is left of it on dry ground
@@ -147,7 +148,7 @@ Costa Mirage, Old Harbour and Fogmoor have a calendar, so the idea plays the eve
 days and the crowd of the finale was too much for it at the first try (less than 80 percent of the bags). At Old Harbour the loft wins as well, on day 8.
 
 **Why each one loses.** The comb: at Costa Mirage the crowd of the finale, which checks in long before the gates open, at Old Harbour City the water below the gates, at Fogmoor there is no rack, at Dune Gate the
-road, at Aurora North forty heated racks are the whole fuse. The trunk: at Fogmoor no store that waits for a
+road, at Aurora North twenty heated racks are the whole fuse. The trunk: at Fogmoor no store that waits for a
 name, at Dune Gate the road. The loop: at Old Harbour City trays tip instruments and wet boxes; at Dune Gate the road; at Aurora North a ring draws power for every
 tray that moves. At Meridian each pier has another reason, and one idea falls over at one of them.
 
@@ -191,15 +192,21 @@ One piece in front of one hall on an evening of the calendar at Fogmoor, seed 1,
 | | The thickest fog, loop, Last Lamp to the next hall | +129 | +1 |
 | | The thickest fog, hold, Ministry West to the next hall | -143 | -3 |
 
+| Goodbye corner | Aurora North, long goodbyes, Shifts, hall 3 for Steam Vents: the best piece that night | +87 | +3 |
+| | the same evening, for the Ice Core Camp: its gate closes before the last kiss | -218 | -2 |
+
 The signpost is by far the strongest. Tea and rope are small help on small evenings, and in a full hall they are a trap.
 
-The plan had ten pieces. Seven were not built, and so not measured; each would need its own proof first:
+The goodbye corner is made for the evening with one plane too many at once: of eleven flights of that evening three gain by it and eight lose.
+Its tests are in `north.rs` beside the others.
+
+The plan had ten pieces. Six were not built, and so not measured; each would need its own proof first:
 
 - **Bag drop** (a third comes sooner) and **second counter** (all in half the time) make the wave earlier or higher. At Fogmoor the early
   and high wave is the problem, so they could only ever be the mistake.
 - **Photo wall** (flights of one hall one after the other) does nearly what the hours of the flights do already.
 - **Fast lane** needs bags with priority. Only the royal visit has any.
-- **Play corner**, **weighing scale** and **goodbye corner** are for prams, long bags and animals. None of them flies from Fogmoor.
+- **Play corner** and **weighing scale** are for prams and long bags. Neither flies from Fogmoor or Aurora North.
 
 ## What the newer parts are good for, and when not
 
@@ -216,6 +223,12 @@ each flight and the new sign. The tests are in `native/prover/tests/parts`, bags
 | | Dune Gate 15, slower belts: too much for the trunk all day | 1,562 | **2,428**, a flight with its own belt | 2,033 |
 | | Dune Gate 8, slower belts: two equal ways | 1,108 | **1,279**, a splitter | 1,108 |
 | | Aurora North 7, slow belts: the side leads past the gates | 834 | **868**, a splitter | 325 |
+| Bar that watches the fuse | Aurora North, the evening of the cable, trunk: three bars | 454, dark four times | - | **949**, never dark |
+| | Aurora North, long goodbyes: the same three | 969, dark twice | - | **1,337**, never dark |
+| | Aurora North, the green sky: the same three | 1,433, dark twice | - | **1,778**, never dark |
+| | Aurora North, the evening of the cable: shut from 40 percent on already | **949** | - | 892 |
+| | Aurora North, long goodbyes: shut from 40 percent on, it holds back the right ones | 1,337 | - | **1,478** |
+| | Aurora North, the dog race, and the last evening: the fuse is whole | **660** and **2,003** | - | 660 and 2,003 for 360 dollars more |
 | Hold bar | Aurora North 4: groups of twenty at the first trunk | 105 power, silver | - | **97, gold**, the same 600 bags |
 | | Aurora North 7: three bars that wait for their gates | 106, silver | - | **94, gold**, the same 1,090 bags |
 | | Aurora North 9, express belts: the house has too little power for them | 853 | - | **1,126** |

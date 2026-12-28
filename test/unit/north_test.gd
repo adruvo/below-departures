@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 
-## What only Aurora North has: a bar that looks at the fuse, a corner for goodbyes, and ground on which nothing may
-## move while somebody listens.
+## What only Aurora North has: a bar that looks at the fuse, a corner for goodbyes, and ground on
+## which nothing may move while somebody listens.
 
 const AIRPORT: String = "aurora_north"
 
@@ -46,7 +46,9 @@ func test_marked_ground_is_framed_with_the_name_of_the_wish() -> void:
 
 ## The report names the bar as soon as it has learnt to look at the fuse, and not a day sooner.
 func test_after_a_dark_evening_the_report_names_the_bar() -> void:
-	var why: Dictionary = {"cause": "fuse_blown", "place": Vector2i(7, 25), "flights": [], "halls": []}
+	var why: Dictionary = {
+		"cause": "fuse_blown", "place": Vector2i(7, 25), "flights": [], "halls": []
+	}
 	var airport: Airport = Airport.open(AIRPORT, 1)
 	assert_str(CauseText.repair(airport, why)).is_not_equal(tr("REPAIR_FUSE_BLOWN_WATCH"))
 	while not Fields.list(airport.sim.books(), "settings").has("watch_fuse"):

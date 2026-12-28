@@ -797,7 +797,7 @@ WORK_COURTYARD_TEXT,"A fountain, shade and tea. The best place to miss a plane."
 WORK_LIVERY_COBALT,Cobalt,Kobalt
 WORK_LIVERY_SAND,Sand,Piesok
 WORK_WELL,A deeper well,Hlbší vrt
-WORK_WELL_TEXT,Hot water from two kilometres down. The fuse holds a third more.,Horúca voda z dvoch kilometrov. Poistka znesie o tretinu viac.
+WORK_WELL_TEXT,Hot water from two kilometres down. The fuse holds a tenth more.,Horúca voda z dvoch kilometrov. Poistka znesie o desatinu viac.
 WORK_GREENHOUSE,Greenhouse,Skleník
 WORK_GREENHOUSE_TEXT,"Tomatoes at eighty degrees north, with a view of the ice.",Paradajky na osemdesiatej rovnobežke s výhľadom na ľad.
 WORK_LIVERY_ICE,Ice,Ľad
@@ -1075,7 +1075,7 @@ WORKS_CHOICE_SITE,"One piece of land is left beside the runway, and three people
 WORK_UNDERPASS,The underpass,Podjazd
 WORK_UNDERPASS_TEXT,"One road goes below the floor. Where it ran, belts may cross.","Jedna cesta pôjde popod podlahu. Kadiaľ viedla, tade môžu ísť pásy."
 WORK_BATTERIES,Batteries,Batérie
-WORK_BATTERIES_TEXT,They swallow a rush. The fuse holds three times as long before it gives up.,"Prehltnú každú špičku. Poistka vydrží trikrát dlhšie, kým to vzdá."
+WORK_BATTERIES_TEXT,They swallow a rush. The fuse holds twice as long before it gives up.,"Prehltnú každú špičku. Poistka vydrží dvakrát dlhšie, kým to vzdá."
 WORK_GREAT_RADAR,The great radar,Veľký radar
 WORK_GREAT_RADAR_TEXT,Sees planes before they have taken off. Every late gate is called eight seconds sooner.,"Vidí lietadlá skôr, než vzlietnu. Každý neskorý východ sa dozvieš o osem sekúnd skôr."
 WORK_BOILER_HOUSE,The boiler house,Kotolňa

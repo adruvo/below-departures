@@ -361,15 +361,6 @@ impl World {
         }
     }
 
-    /// Cells covered by the player's parts.
-    pub fn tiles(&self) -> u32 {
-        self.layout
-            .iter()
-            .filter(|(_, part)| !part.spec.kind.is_fixed())
-            .map(|(_, part)| part.spec.cells().count() as u32)
-            .sum()
-    }
-
     pub fn report(&self) -> Option<&Report> {
         self.books.report.as_ref()
     }

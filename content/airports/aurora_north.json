@@ -10,7 +10,7 @@
   "power": 1200,
   "first_power": 200,
   "dark_seconds": 25,
-  "energy": {"belt": 3, "fast_belt": 8, "express_belt": 12, "store": 30, "sorter_track": 30, "sorter_exit": 32},
+  "energy": {"belt": 3, "fast_belt": 8, "express_belt": 12, "store": 44, "sorter_track": 30, "sorter_exit": 32},
   "parcels": [
     { "id": "home", "area": [0, 0, 62, 13], "cost": 0 },
     { "id": "land_1", "area": [0, 20, 21, 12], "cost": 4000 },
@@ -28,8 +28,8 @@
   ],
   "glass": [[22, 10], [23, 10], [24, 10], [25, 10], [22, 11], [23, 11], [24, 11], [25, 11]],
   "works": [
-    {"id": "well", "cost": 9000, "choice": "ship", "gives": {"what": "power", "power": 200}},
-    {"id": "batteries", "cost": 9000, "choice": "ship", "gives": {"what": "batteries", "seconds": 12}},
+    {"id": "well", "cost": 9000, "choice": "ship", "gives": {"what": "power", "power": 100}},
+    {"id": "batteries", "cost": 9000, "choice": "ship", "gives": {"what": "batteries", "seconds": 6}},
     {"id": "new_gate", "cost": 12000, "gives": {"what": "stand", "stand": "g7"}},
     {"id": "rebooking", "cost": 1500, "gives": {"what": "rebooking"}},
     {"id": "greenhouse", "cost": 10000, "gives": {"what": "look"}},

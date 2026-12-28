@@ -68,7 +68,9 @@ func test_a_career_never_shows_a_key_instead_of_words() -> void:
 func test_every_letter_that_can_come_again_has_its_text() -> void:
 	for language: String in ["en", "sk"]:
 		Settings.set_language(language)
-		for id: String in ["puddleton", "alpine_halt", "costa_mirage", "old_harbour", "fogmoor", "aurora_north"]:
+		for id: String in [
+			"puddleton", "alpine_halt", "costa_mirage", "old_harbour", "fogmoor", "aurora_north"
+		]:
 			var airport: Airport = Airport.open(id, 1)
 			if airport.sim.evening().is_empty():
 				continue

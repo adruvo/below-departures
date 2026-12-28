@@ -252,8 +252,8 @@ superfluous. Which rules ask for it and which tests keep it: [depth.md](depth.md
 - **Meridian Intercontinental: a city.** Every pier is a quarter with a machine of its own.
 
 **An airport asks its question by the second evening.** At Dune Gate a road lies between every hall and every
-gate from the first bag on. Aurora North begins with 200 units, which a small loop takes alone, and
-every contract brings a share of the 1,200. At Meridian the second pier calls on the second evening, and
+gate from the first bag on. Aurora North has one fuse of 800 units,
+which the plan of the second evening already fills. At Meridian the second pier calls on the second evening, and
 the first one alone has work for four or five. Puddleton says on the contract card that bags come before their
 gate opens, until a day with such bags went well.
 
@@ -305,7 +305,7 @@ are gone for this career. All of them stand in the world afterwards.
 | Old Harbour City | heavy thing that fits down the harbour stairs | a goods lift, or a big scanner |
 | Fogmoor International | dry hill on the moor | a radar that hears the gates 6 seconds sooner, or one more gate |
 | Dune Gate Hub | caravan with builders | a quicker loading crew, one more gate, or a way below one road |
-| Aurora North | ship before the ice closes | a warm well with 200 more power, or batteries that carry the fuse for 12 seconds |
+| Aurora North | ship before the ice closes | a warm well with 100 more power, or batteries that carry the fuse for 6 seconds more |
 | Meridian Intercontinental | piece of land beside the runway | a way below the road, a radar for the whole country, or a boiler house: the pipes over the first pier are gone |
 
 At Meridian each of the three costs 80,000 and turns the finished machine into another one. The wings there
