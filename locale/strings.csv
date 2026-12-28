@@ -1678,7 +1678,7 @@ LETTER_AGAIN_OLD_LANTERN,The glass of the lamp is older than the airport.,Sklo l
 LETTER_AGAIN_OLD_LANTERN_OTHER,A lamp likes to be seen.,Lampa sa rada ukáže.
 LETTER_AGAIN_OLD_CAPITAL,The old capital was lost once because everything was in one place.,"Staré hlavné mesto raz padlo, lebo bolo všetko na jednom mieste."
 LETTER_AGAIN_OLD_CAPITAL_OTHER,The crown jewels are in one of them. Do not show us which.,V jednom sú korunovačné klenoty. Neukazujte nám v ktorom.
-LETTER_AGAIN_MIDNIGHT_SUN,"Half of the guests want to sleep, the other half to stay up. Two belts.","Polovica hostí chce spať, druhá bdieť. Dva pásy."
+LETTER_AGAIN_MIDNIGHT_SUN,"They have paid for the sun, not for the plug. Little power for their bags.","Zaplatili za slnko, nie za zásuvku. Na ich kufre len málo prúdu."
 LETTER_AGAIN_MIDNIGHT_SUN_OTHER,"Somebody has packed the sun in glass. No fast belts, please.","Niekto si zbalil slnko do skla. Prosíme, žiadne rýchle pásy."
 LETTER_AGAIN_ICE_CORES,It has not hurried for ten thousand years. No fast belts now either.,Desaťtisíc rokov sa neponáhľal. Žiadne rýchle pásy ani teraz.
 LETTER_AGAIN_ICE_CORES_OTHER,The ice wants to see where it lives now.,"Ľad chce vidieť, kde teraz býva."
@@ -1688,25 +1688,25 @@ LETTER_AGAIN_SLED_RACE,The dogs have won. From now on they walk: no fast belts.,
 LETTER_AGAIN_SLED_RACE_OTHER,"The dogs would like to see the finish once more, through the glass.","Psy by chceli ešte raz vidieť cieľ, cez sklo."
 LETTER_AGAIN_REINDEER,They have walked here from the north. They would like to walk on: no fast belts.,Prišli sem pešo zo severu. Radi by pešo aj ďalej: žiadne rýchle pásy.
 LETTER_AGAIN_REINDEER_OTHER,They heard that there is a window with nothing green behind it. They want to be sure.,"Počuli o okne, za ktorým nie je nič zelené. Chcú mať istotu."
-LETTER_AGAIN_POLAR_NIGHT,In the dark everybody goes a way of their own. Two will do.,V tme ide každý svojou cestou. Stačia dve.
+LETTER_AGAIN_POLAR_NIGHT,"It is dark for ten more weeks. They would like to see something before that, even if it is a window.","Tma potrvá ešte desať týždňov. Dovtedy by radi niečo videli, hoci aj okno."
 LETTER_AGAIN_POLAR_NIGHT_OTHER,They carry candles and would like to see them. As little light as possible.,Vezú sviečky a radi by ich aj videli. Čo najmenej svetla.
 LETTER_AGAIN_STEAM_VENTS,After the steam they would like to see something clearly.,Po toľkej pare by radi niečo videli jasne.
-LETTER_AGAIN_STEAM_VENTS_OTHER,"If all of the hot water goes one way, somebody gets burnt. Two belts.","Keď ide všetka horúca voda jednou cestou, niekto sa popáli. Dva pásy."
+LETTER_AGAIN_STEAM_VENTS_OTHER,"They heat a whole valley for nothing and shake their heads at your meter. Little power, please.",Celé údolie vykúria zadarmo a nad tvojím elektromerom krútia hlavou. Prosia o málo prúdu.
 LETTER_AGAIN_WHALE_SONG,A fast belt hums in B flat. The microphones cannot stand it.,Rýchly pás bzučí v béčku. Mikrofóny to neznesú.
-LETTER_AGAIN_WHALE_SONG_OTHER,A whale sings with two voices. They ask for two belts.,Veľryba spieva dvoma hlasmi. Prosia o dva pásy.
+LETTER_AGAIN_WHALE_SONG_OTHER,A whale crosses an ocean on one breakfast. Their bags should manage on as little.,Veľryba prepláva oceán na jedny raňajky. Ich kufrom má tiež stačiť málo prúdu.
 LETTER_AGAIN_GLACIER_LODGE,A glacier needs a year for one belt. The slow ones will do.,Ľadovcu trvá jeden pás rok. Stačia tie pomalé.
 LETTER_AGAIN_GLACIER_LODGE_OTHER,The guests of the lodge pay for a view. Their bags do too.,Hostia chaty platia za výhľad. Ich kufre tiež.
 LETTER_AGAIN_COMPASS_ROCK,"On a fast belt the needles go round and round. The slow ones, please.",Na rýchlom páse sa strelky točia dokola. Radšej tie pomalé.
 LETTER_AGAIN_COMPASS_ROCK_OTHER,They would like to check through the glass that north is still there.,"Cez sklo by si radi overili, že sever je stále tam."
 LETTER_AGAIN_FJORD_FERRY,"A ferry without a window is a box, they say.","Trajekt bez okna je krabica, vravia."
-LETTER_AGAIN_FJORD_FERRY_OTHER,Port and starboard do not share a belt.,Ľavobok a pravobok nechcú spoločný pás.
+LETTER_AGAIN_FJORD_FERRY_OTHER,The captain finds every harbour in the dark. Too much light only confuses the crew.,Kapitán nájde každý prístav potme. Priveľa svetla len mätie posádku.
 LETTER_AGAIN_KENNEL_CLUB,"The judges want to see how they walk. Past the window, please.","Porota chce vidieť, ako kráčajú. Okolo okna, prosím."
-LETTER_AGAIN_KENNEL_CLUB_OTHER,"They have just been combed, and a fast belt makes wind.",Práve ich učesali a rýchly pás robí vietor.
+LETTER_AGAIN_KENNEL_CLUB_OTHER,"Dogs sleep badly in a bright hall, and tomorrow is the show. As little light as possible.",Psy v jasnej hale zle spia a zajtra je výstava. Čo najmenej svetla.
 LETTER_AGAIN_LONG_LIGHT,"Eleven minutes of sun, and they want to spend one of them at the window.",Jedenásť minút slnka a jednu z nich chcú stráviť pri okne.
-LETTER_AGAIN_LONG_LIGHT_OTHER,Those who leave and those who only look go on two belts.,"Tí, čo odlietajú, a tí, čo sa len pozerajú, idú dvoma pásmi."
+LETTER_AGAIN_LONG_LIGHT_OTHER,They have saved light all year. They ask you to save a little power for one evening.,"Celý rok šetrili svetlom. Jeden večer teraz môžeš šetriť ty, prúdom."
 LETTER_AGAIN_OBSERVATORY,The telescope has seen something bright. It was your hall.,Ďalekohľad zazrel niečo jasné. Bola to tvoja hala.
-LETTER_AGAIN_OBSERVATORY_OTHER,"Two telescopes, two opinions, two belts.","Dva ďalekohľady, dva názory, dva pásy."
-LETTER_AGAIN_GREENHOUSE,Tomatoes and cucumbers have quarrelled. Two belts.,Paradajky a uhorky sa pohádali. Dva pásy.
+LETTER_AGAIN_OBSERVATORY_OTHER,They have looked up for thirty years. Once they would like to look down.,Tridsať rokov pozerajú hore. Raz by sa radi pozreli dolu.
+LETTER_AGAIN_GREENHOUSE,The lamps of the tomatoes need the power. Take little of it for the boxes.,Prúd potrebujú lampy nad paradajkami. Na debny ho použi len málo.
 LETTER_AGAIN_GREENHOUSE_OTHER,The first tomato of the year. It gets sick on fast belts.,Prvá paradajka v roku. Na rýchlych pásoch jej býva zle.
 LETTER_THIRD_PERCENT,This is letter number {letters}. The last time it was {percent}%.,Toto je list číslo {letters}. Naposledy to bolo {percent} %.
 LETTER_THIRD_NO,This is letter number {letters}. The answer was always no.,Toto je list číslo {letters}. Odpoveď bola vždy nie.
