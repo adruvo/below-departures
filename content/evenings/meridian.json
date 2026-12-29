@@ -3,7 +3,7 @@
   "load": 10060,
   "rooms": [420, 1360, 2680, 3810, 5200, 6420, 7830],
   "farewells": [],
-  "goal": 16,
+  "goal": 17,
   "works": 4,
   "again": {
     "opening_night": {},

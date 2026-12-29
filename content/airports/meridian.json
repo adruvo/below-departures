@@ -102,7 +102,7 @@
     ["g16", "g17", "g18", "g19", "g20"]
   ],
   "parts": ["belt", "fast_belt", "express_belt", "crossing", "reader", "diverter", "splitter", "store", "tower", "sorter_track", "sorter_exit", "lost_found", "box_machine"],
-  "arrives": {"full_ahead": 1, "keep_order": 1, "hold_bar": 1, "foil_wrapper": 1},
+  "arrives": {"full_ahead": 1, "keep_order": 1, "hold_bar": 1},
   "unlocks": [
     {"id": "cart_start", "parts": ["cart_start", "cart_end"]}
   ],
@@ -149,7 +149,7 @@
     {"code": "CU", "number": "CU 47", "to": "Capital Union", "color": "fe82b6", "symbol": 10, "airline": "capital_union", "source": "hall_12", "stand": "g17", "checkin": [240, 370], "open": 380, "close": 406, "bags": 270, "mix": {"cabin": 60, "trolley": 30}, "priority": 8},
     {"code": "HU", "number": "HU 75", "to": "Husky Point", "color": "b24dc8", "symbol": 12, "airline": "icebreaker_air", "source": "hall_12", "stand": "g19", "checkin": [330, 460], "open": 470, "close": 494, "bags": 250, "mix": {"trolley": 50, "duffel": 30}},
     {"code": "LT", "number": "LT 15", "to": "Last Light", "color": "7a4a2b", "symbol": 3, "airline": "midnight_sun", "source": "hall_10", "stand": "g16", "checkin": [420, 550], "open": 560, "close": 585, "bags": 260, "mix": {"cabin": 60, "trolley": 30, "pet_crate": 10}, "priority": 8},
-    {"code": "PU", "number": "PU 1", "to": "Puddleton", "color": "ffba81", "symbol": 7, "airline": "puddle_hopper", "source": "hall_8", "stand": "g13", "checkin": [60, 300], "open": 70, "close": 540, "bags": 100, "mix": {"trolley": 60, "cabin": 30}, "like": "KA"},
+    {"code": "PU", "number": "PU 1", "to": "Puddleton", "color": "ffba81", "symbol": 7, "airline": "puddle_hopper", "source": "hall_8", "stand": "g13", "checkin": [60, 300], "open": 70, "close": 575, "bags": 100, "mix": {"trolley": 60, "cabin": 30}, "like": "KA"},
     {"code": "AH", "number": "AH 2", "to": "Alpine Halt", "color": "56c6f0", "symbol": 14, "airline": "edelwings", "source": "hall_2", "stand": "g3", "checkin": [64, 304], "open": 74, "close": 384, "bags": 100, "mix": {"duffel": 50, "trolley": 30, "skis": 6}, "like": "NH"},
     {"code": "CM", "number": "CM 3", "to": "Costa Mirage", "color": "8d2f03", "symbol": 27, "airline": "costa_breeze", "source": "hall_4", "stand": "g6", "checkin": [68, 308], "open": 78, "close": 388, "bags": 100, "mix": {"trolley": 60, "duffel": 30, "pram": 6}, "like": "CS"},
     {"code": "OH", "number": "OH 4", "to": "Old Harbour City", "color": "2f7de1", "symbol": 25, "airline": "harbour_hopper", "source": "hall_5", "stand": "g7", "checkin": [72, 312], "open": 82, "close": 392, "bags": 100, "mix": {"trolley": 50, "cabin": 30, "instrument": 6}, "like": "SI"},
@@ -180,7 +180,7 @@
   "signed": ["opening_night"],
   "troubles": {"from_day": 4, "every": 2, "kinds": ["fog", "motor", "gate_change", "team", "strike"]},
   "shift": {"seats": 3, "people": [{"id": "gustav_rehn"}, {"id": "bo_larkin"}, {"id": "ines_vidal"}, {"id": "harold", "since": {"seen": ["harold_works"]}}, {"id": "mrs_pell"}]},
-  "goal": 16,
+  "goal": 17,
   "medals": {"on_time": [920, 960, 990], "compact": [600, 850, 1050], "energy": [400, 310, 230]},
   "evenings": true
 }
