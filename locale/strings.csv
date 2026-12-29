@@ -1133,6 +1133,8 @@ WORK_MILK_CART_TEXT,"It brought the milk, now it brings the bags: ten at a time,
 WORK_SKI_DEPOT,Ski depot,Lyžiareň
 WORK_SKI_DEPOT_TEXT,"A tower that kept skis all summer. A hundred places, a crane and one lost glove.","Veža, v ktorej celé leto spali lyže. Sto miest, žeriav a jedna stratená rukavica."
 WORKS_CHOICE_YARD,"The scrap yard sells two things that still run, and there is one lorry.","Zberný dvor predáva dve veci, čo ešte fungujú. Nákladné auto je však len jedno."
+WORKS_CHOICE_EARLY_WING,The first two piers want a wing each. There are builders for one.,Prvé dve móla chcú po jednom krídle. Stavbárov je len na jedno.
+WORKS_CHOICE_LATE_WING,The last two piers want a wing each. There are builders for one.,Posledné dve móla chcú po jednom krídle. Stavbárov je len na jedno.
 WORKS_CHOICE_CABLE,"Everything up here comes by cable car, and the big cabin goes up once a year.",Hore sa všetko vozí lanovkou a veľká kabína ide raz za rok.
 WORKS_CHOOSE_AND_SAVE,Choose one and save for it.,Vyber si jedno a šetri naň.
 GATE_KEPT,"kept for {flight}, {from} to {to}","drží sa pre {flight}, {from} až {to}"

@@ -14,6 +14,7 @@ use std::sync::Mutex;
 use std::thread;
 
 use miniz_oxide::inflate::decompress_to_vec;
+use prover::evening;
 use prover::wished::{Case, Kept};
 use sim::content::Content;
 use sim::evening::Letter;
@@ -112,9 +113,7 @@ fn plain_machines_miss_the_wishes() {
 #[test]
 fn the_calendars_ask_for_what_was_tried() {
     let cases = cases();
-    for airport in
-        ["puddleton", "alpine_halt", "costa_mirage", "old_harbour", "fogmoor", "dune_gate"]
-    {
+    for airport in evening::airports() {
         let calendar = content(airport).calendar.expect("it has a calendar");
         let mut wishes = 0;
         let plain = calendar.evenings.iter().map(|evening| (&evening.letter, None));
@@ -154,10 +153,7 @@ fn the_calendars_ask_for_what_was_tried() {
 #[test]
 fn every_wish_can_be_fulfilled_beside_whoever_was_dealt() {
     let problems = problems(|case| {
-        if !["puddleton", "alpine_halt", "costa_mirage", "old_harbour", "fogmoor"]
-            .contains(&case.airport.as_str())
-            || is_return(case)
-        {
+        if is_return(case) {
             return Ok(());
         }
         let machines = kept(case)?;

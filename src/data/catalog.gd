@@ -22,7 +22,7 @@ static func airports() -> PackedStringArray:
 static func demo() -> PackedStringArray:
 	var found: PackedStringArray = []
 	for id: String in airports():
-		if _entry(id).get("demo", false) == true:
+		if is_same(_entry(id).get("demo"), true):
 			found.append(id)
 	return found
 

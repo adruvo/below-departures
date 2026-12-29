@@ -50,7 +50,7 @@ static func remember(data: Dictionary, world: String, saved: Dictionary) -> void
 		var shelf: Array = _shelf(data)
 		home = shelf[career]
 		data["shelf"] = shelf
-	var was_finished: bool = books.get("finished", false) == true
+	var was_finished: bool = is_same(books.get("finished"), true)
 	var medals_then: Array = []
 	if books.get("medals") is Array:
 		medals_then = books["medals"]
@@ -174,7 +174,7 @@ static func day(data: Dictionary, airport: String) -> int:
 
 
 static func is_finished(data: Dictionary, airport: String) -> bool:
-	return _airport(data, airport).get("finished", false) == true
+	return is_same(_airport(data, airport).get("finished"), true)
 
 
 ## Bronze 1, silver 2, gold 3 for on time, compact and energy.
@@ -190,7 +190,7 @@ static func medals(data: Dictionary, airport: String) -> PackedInt32Array:
 
 ## Whether the great contract of an airport was on target once.
 static func has_star(data: Dictionary, airport: String) -> bool:
-	return _airport(data, airport).get("star", false) == true
+	return is_same(_airport(data, airport).get("star"), true)
 
 
 ## Bags that ever left from an airport in the right plane.
@@ -230,7 +230,7 @@ static func store_blueprints(data: Dictionary, blueprints_now: Array[Dictionary]
 ## Whether the schedule of `date` was left in the middle.
 static func has_begun_daily(data: Dictionary, date: int) -> bool:
 	var daily: Dictionary = _part(data, "daily")
-	return _int_of(daily.get("date")) == date and daily.get("begun", false) == true
+	return _int_of(daily.get("date")) == date and is_same(daily.get("begun"), true)
 
 
 ## The machine of the last evening of this schedule as a code, "" before the first one.

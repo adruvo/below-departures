@@ -79,7 +79,7 @@ static func keep_draft(data: Dictionary, board: String, code: String) -> void:
 
 ## Whether somebody asked what is wrong with the machine. Its slip says so then.
 static func was_told(data: Dictionary, board: String) -> bool:
-	return _entry(data, board).get("asked", false) == true
+	return is_same(_entry(data, board).get("asked"), true)
 
 
 static func mark_told(data: Dictionary, board: String) -> void:

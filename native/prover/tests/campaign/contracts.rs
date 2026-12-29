@@ -4,6 +4,7 @@ use std::sync::Arc;
 use std::thread;
 
 use prover::bot::{self, Aim, Mind};
+use prover::evening;
 use prover::machine::Idea;
 use sim::content::ContractDef;
 
@@ -108,16 +109,8 @@ fn every_contract_of_the_second_half_can_be_won() {
 
 #[test]
 fn every_great_contract_can_be_won() {
-    let airports = [
-        "puddleton",
-        "alpine_halt",
-        "costa_mirage",
-        "old_harbour",
-        "fogmoor",
-        "dune_gate",
-        "aurora_north",
-    ];
-    for airport in airports {
+    // The great one of Meridian is the end of the game, see below.
+    for airport in evening::everywhere().into_iter().filter(|id| *id != "meridian") {
         each_contract_can_be_met_alone(airport, PURSE, |contract| contract.needs.is_some());
     }
 }

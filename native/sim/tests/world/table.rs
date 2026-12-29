@@ -4,6 +4,7 @@ use std::path::Path;
 use std::sync::Arc;
 
 use sim::arrival::{Novelty, Setting};
+use sim::content::index::Index;
 use sim::content::{Content, FlightDef};
 use sim::grid::{Area, Cell, Dir};
 use sim::line::NO_LINE;
@@ -154,4 +155,10 @@ pub fn at(kind: PartKind, x: i16, y: i16, dir: Dir) -> PartSpec {
 
 pub fn to_flight(content: &Content, code: &str) -> Rule {
     Rule::flights(vec![content.flight_id(code).expect("flight exists")])
+}
+
+/// The names of all airports.
+pub fn airports() -> Vec<String> {
+    let index = Index::read(&read("index.json")).expect("the index is valid");
+    index.airports.into_iter().map(|entry| entry.id).collect()
 }

@@ -6,6 +6,7 @@ use std::thread;
 
 use prover::bot::Mind;
 use prover::calendar;
+use prover::evening;
 use sim::Command;
 use sim::grid::Dir;
 use sim::keepsake::{Deed, found};
@@ -47,9 +48,7 @@ fn finds(airport: &str, seed: u64) -> BTreeSet<String> {
 #[test]
 fn whoever_follows_the_rumours_finds_everything() {
     let mut missing = Vec::new();
-    for airport in
-        ["puddleton", "alpine_halt", "costa_mirage", "old_harbour", "fogmoor", "dune_gate"]
-    {
+    for airport in evening::airports() {
         let all: BTreeSet<String> = thread::scope(|scope| {
             let careers = SEEDS.map(|seed| scope.spawn(move || finds(airport, seed)));
             careers

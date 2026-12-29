@@ -7,6 +7,7 @@ use std::thread;
 use prover::bot::{self, Mind};
 use prover::calendar::{self, Career};
 use prover::clumsy;
+use prover::evening;
 use sim::evening::Calendar;
 use sim::evening::diary::GOOD_DAY;
 use sim::world::World;
@@ -106,9 +107,7 @@ const DOGS: &str = "husky_express";
 /// nine evenings.
 #[test]
 fn an_average_player_reaches_the_goal_in_time() {
-    for airport in
-        ["puddleton", "alpine_halt", "costa_mirage", "old_harbour", "fogmoor", "dune_gate"]
-    {
+    for airport in evening::airports() {
         let there = content(airport);
         let careers: Vec<Career> = thread::scope(|scope| {
             let play = |seed| {

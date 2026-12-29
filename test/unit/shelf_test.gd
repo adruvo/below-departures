@@ -2,10 +2,6 @@ extends GdUnitTestSuite
 
 ## Things that come to light by a deed, the shelf they lie on, and the bag with the ribbon.
 
-const FIND_AIRPORTS: PackedStringArray = [
-	"puddleton", "alpine_halt", "costa_mirage", "old_harbour", "fogmoor"
-]
-
 
 func before_test() -> void:
 	Settings.use_path(create_temp_dir("shelf").path_join("settings.cfg"))
@@ -23,7 +19,7 @@ func after() -> void:
 func test_every_thing_has_its_words_and_its_picture() -> void:
 	for language: String in ["en", "sk"]:
 		Settings.set_language(language)
-		for id: String in FIND_AIRPORTS:
+		for id: String in KeyFamilies.with_calendar():
 			var airport: Airport = Airport.open(id, 1)
 			for fields: Dictionary in airport.sim.keepsakes():
 				var key: String = "KEEPSAKE_" + str(fields["id"]).to_upper()

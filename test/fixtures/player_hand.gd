@@ -1,9 +1,10 @@
 class_name PlayerHand
 extends RefCounted
-## Somebody at the real game: mouse and pad, press by press through the whole tree. What only works when
-## a test calls it is of no use to a player.
+## Somebody at the real game: mouse and pad, press by press through the whole tree. What only works
+## when a test calls it is of no use to a player.
 
 const GAME: String = "res://src/game/game.tscn"
+const PAGES_AT_MOST: int = 12
 ## A page needs so many frames at most to be there.
 const PATIENCE: int = 240
 ## The smallest screen the game promises: what fits here fits everywhere.
@@ -56,14 +57,29 @@ static func play_on(airport: Airport, evening: int) -> void:
 			airport.run(400)
 
 
-## Opens the game with this airport in the save. The pages that wait there are closed.
-func sit_down(airport: Airport) -> void:
+## An airport with so much money that it is no question.
+static func rich(airport: Airport) -> Airport:
+	var saved: String = airport.sim.save_text()
+	saved = RegEx.create_from_string('"money":\\d+').sub(saved, '"money":900000')
+	return Airport.open(airport.id, 1, saved)
+
+
+## The same after its goal: whoever comes from there may bring something along.
+static func finished(airport: Airport) -> Airport:
+	var saved: String = rich(airport).sim.save_text().replace('"finished":false', '"finished":true')
+	return Airport.open(airport.id, 1, saved)
+
+
+## Opens the game with this airport in the save. The pages that wait there are closed unless
+## `clears` is false.
+func sit_down(airport: Airport, clears: bool = true) -> void:
 	Career.keep(airport)
 	(Engine.get_main_loop() as SceneTree).root.size = SCREEN
 	_runner = _suite.scene_runner(GAME)
 	await frames(3)
 	game = _runner.scene() as Game
-	await clear_desk()
+	if clears:
+		await clear_desk()
 
 
 func clear_desk() -> void:
@@ -99,19 +115,27 @@ func page() -> Page:
 
 
 func click(at: Vector2) -> void:
+	await _move(at)
+	await _hold(true, at)
+	await _hold(false, at)
+
+
+func _move(at: Vector2) -> void:
 	var move: InputEventMouseMotion = InputEventMouseMotion.new()
 	move.position = at
 	move.global_position = at
 	_push(move)
 	await frames(2)
-	for is_pressed: bool in [true, false]:
-		var event: InputEventMouseButton = InputEventMouseButton.new()
-		event.button_index = MOUSE_BUTTON_LEFT
-		event.pressed = is_pressed
-		event.position = at
-		event.global_position = at
-		_push(event)
-		await frames(2)
+
+
+func _hold(is_pressed: bool, at: Vector2) -> void:
+	var event: InputEventMouseButton = InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = is_pressed
+	event.position = at
+	event.global_position = at
+	_push(event)
+	await frames(2)
 
 
 ## Clicks what lies on the screen. It has to be there, whole and not below something else.
@@ -125,7 +149,23 @@ func click_on(control: Control) -> void:
 ## Brings a field to the middle of the picture and clicks it.
 func click_field(cell: Vector2i) -> void:
 	await look_at(cell)
-	await click(game.view.rig.camera.unproject_position(Floors.spot(cell, 0.0)))
+	await click(_seen(cell))
+
+
+## Pulls from one field to another, over every field between them.
+func drag_fields(from: Vector2i, to: Vector2i) -> void:
+	await look_at((from + to) / 2)
+	await _move(_seen(from))
+	await _hold(true, _seen(from))
+	var way: Vector2i = to - from
+	var steps: int = maxi(absi(way.x), absi(way.y))
+	for step: int in range(1, steps + 1):
+		await _move(_seen(from + Vector2i((Vector2(way) * step / steps).round())))
+	await _hold(false, _seen(to))
+
+
+func _seen(cell: Vector2i) -> Vector2:
+	return game.view.rig.camera.unproject_position(Floors.spot(cell, 0.0))
 
 
 func look_at(cell: Vector2i, distance: float = 24.0) -> void:
@@ -133,6 +173,83 @@ func look_at(cell: Vector2i, distance: float = 24.0) -> void:
 	game.view.rig.look_at_cell(Vector2(Floors.flat(cell)), distance, AirportView.START_YAW)
 	game.view.rig.cut()
 	await frames(2)
+
+
+## Presses everything on a page that can be pressed, the way on last, and is done when the page is
+## gone or nothing is left. Gives how many presses that were.
+func press_all(of: Control) -> int:
+	var pressed: Dictionary[PackedInt32Array, bool] = {}
+	while is_instance_valid(of) and not of.is_queued_for_deletion() and _is_there(of):
+		var next: BaseButton = _next_of(of, pressed)
+		if next == null:
+			break
+		pressed[_place_of(next)] = true
+		var scroll: ScrollContainer = _scroll_of(next)
+		if scroll != null:
+			scroll.ensure_control_visible(next)
+			await frames(2)
+		await click_on(next)
+	return pressed.size()
+
+
+## A page is there while it lies on top, the label of a part while it is open.
+func _is_there(what: Control) -> bool:
+	return top() == what if what is Page else what.is_visible_in_tree() and top() == null
+
+
+## Every page that lies there, one after the other, with everything on it pressed. Gives their
+## names.
+func read_all() -> PackedStringArray:
+	var seen: PackedStringArray = []
+	for count: int in PAGES_AT_MOST:
+		if top() == null:
+			await frames(20)
+		if top() == null:
+			return seen
+		var there: Page = await page()
+		var script: Script = there.get_script()
+		seen.append(script.get_global_name())
+		there.show_all()
+		await press_all(there)
+		if is_instance_valid(there) and top() == there:
+			there.finish()
+		await frames(4)
+	return seen
+
+
+func _next_of(of: Control, pressed: Dictionary[PackedInt32Array, bool]) -> BaseButton:
+	var last: BaseButton
+	for button: BaseButton in of.find_children("*", "BaseButton", true, false):
+		if button.disabled or pressed.has(_place_of(button)):
+			continue
+		if not button.is_visible_in_tree() or not button.can_process():
+			continue
+		if not _is_in_foot(of, button):
+			return button
+		last = button
+	return last
+
+
+## Where it stands in the tree: a page that is filled anew after a press has new buttons in the same
+## places.
+static func _place_of(node: Node) -> PackedInt32Array:
+	var place: PackedInt32Array = []
+	while node != null and not node is Page and not node is PartLabel:
+		place.append(node.get_index())
+		node = node.get_parent()
+	return place
+
+
+static func _is_in_foot(of: Control, button: BaseButton) -> bool:
+	var foot: Node = of.get("foot")
+	return foot != null and foot.is_ancestor_of(button)
+
+
+static func _scroll_of(control: Control) -> ScrollContainer:
+	var above: Node = control.get_parent()
+	while above != null and not above is ScrollContainer:
+		above = above.get_parent()
+	return above as ScrollContainer
 
 
 func pad(button: JoyButton) -> void:

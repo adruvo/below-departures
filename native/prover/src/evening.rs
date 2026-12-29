@@ -9,6 +9,7 @@ use serde::Deserialize;
 use sim::Command;
 use sim::books::works::{Gives, WorkDef};
 use sim::content::Content;
+use sim::content::index::Index;
 use sim::replay::Logged;
 use sim::upstairs::{Offer, Piece};
 use sim::world::World;
@@ -20,10 +21,24 @@ struct Kept {
     orders: Vec<Logged>,
 }
 
-pub fn content(airport: &str) -> Content {
+fn file(path: &str) -> String {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
-    let read = |path: &str| std::fs::read_to_string(root.join(path)).expect("content files exist");
-    Content::read(airport, read).expect("content is valid")
+    std::fs::read_to_string(root.join(path)).expect("content files exist")
+}
+
+pub fn content(airport: &str) -> Content {
+    Content::read(airport, file).expect("content is valid")
+}
+
+/// Every airport, in the order of a career. The names live as long as the program that asks.
+pub fn everywhere() -> Vec<&'static str> {
+    let index = Index::read(&file("index.json")).expect("the index is valid");
+    index.airports.into_iter().map(|entry| &*entry.id.leak()).collect()
+}
+
+/// Those that are played by evenings.
+pub fn airports() -> Vec<&'static str> {
+    everywhere().into_iter().filter(|id| content(id).calendar.is_some()).collect()
 }
 
 /// The night before `day` in the recorded career of an airport, everything built and not yet opened.

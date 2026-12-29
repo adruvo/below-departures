@@ -94,6 +94,24 @@ cargo run --release -p prover --example boards -- knot tries=20000 keep     and 
 The bot (`prover::boards::search`) changes a machine a little, plays the day and keeps what helps. It knows nothing about ideas. What it finds
 is the best we know, not the best there is.
 
+### By hand
+
+A bot gives orders below the interface. That a player gets there too is what `test/integration/*_click_test.gd` are for:
+`PlayerHand` sits at the real game on the smallest screen, moves the mouse, presses the pad and sees only what is on top.
+
+- `evening_click_test`: a night, a day and an evening of every airport with a calendar, everything pressed on every page that comes,
+  every caller answered;
+- `parts_click_test`: every part that is for sale anywhere taken from its tile, laid, opened, and every answer of its label pressed.
+  `test_nothing_was_left_out` fails when a new part has no airport there;
+- `arrival_click_test`: what is brought along, land, stamps for parts; `machine_click_test`: copy, keep, lay again, undo, erase;
+- `hall_page_click_test`: the hall upstairs by its plate, its opening and the pad.
+
+New content with a page, a part or a call of its own is not finished before one of these has clicked it.
+
+`keys_test` knows every text whose key is put together while the game runs (`KeyFamilies`) and asks for all of them in both languages.
+A list of airports is never written by hand in a test: `Catalog.airports()`, `KeyFamilies.with_calendar()`, in Rust
+`evening::airports()`.
+
 ### Recorded runs
 
 `native/prover/tests/recorded/runs` holds 23 runs with every order that was given: the eight airports from
