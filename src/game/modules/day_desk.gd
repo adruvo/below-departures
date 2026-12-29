@@ -28,7 +28,7 @@ func open_day() -> void:
 	if worries.is_empty() or game.guide.is_leading() or Session.is_board():
 		begin_day()
 		return
-	var dialog: ConfirmDialog = OpeningCheck.dialog(game.airport, worries)
+	var dialog: ConfirmDialog = _opening.dialog(game.airport, worries)
 	game.desk.open(dialog)
 	dialog.finished.connect(
 		func(is_sure: bool) -> void:

@@ -12,9 +12,6 @@ const WORDS: float = 130.0
 const FLAPS: float = 88.0
 ## Below this the thing for tomorrow lies on the sheet.
 const LEAST_BESIDE: float = 1500.0
-## How far from the edge the note lies, and how high over the bottom.
-const NOTE_EDGE: float = 130.0
-const NOTE_LOW: float = 230.0
 const PLACE_HIGH: float = 0.4
 
 var report: DayReport
@@ -292,6 +289,9 @@ func _add_note() -> void:
 	)
 	if is_beside:
 		add_child(_note)
+		_place_note()
+		# Its words know how high they are only in the next frame.
+		_place_note.call_deferred()
 	else:
 		var sheet_of_it: VBoxContainer = body if _rest == null else _rest
 		sheet_of_it.add_child(_note)
@@ -308,14 +308,14 @@ func _fit() -> void:
 		return
 	if _is_beside() != (_note.get_parent() == self):
 		_add_note()
-	if _note.get_parent() != self:
+	_place_note()
+
+
+## Low beside the clipboard, so that the place in the hall is seen above it.
+func _place_note() -> void:
+	if _note == null or _note.get_parent() != self:
 		return
-	_note.reset_size()
-	var free: float = board.position.x + board.size.x
-	var left: float = maxf(free + 40.0, size.x - NOTE_EDGE - _note.size.x)
-	_note.position = Vector2(
-		minf(left, size.x - _note.size.x - 20.0), size.y - NOTE_LOW - _note.size.y
-	)
+	_note.lie_beside(board.position.x + board.size.x, size)
 
 
 func _on_shown() -> void:

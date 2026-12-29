@@ -114,12 +114,40 @@ func test_a_hall_without_a_way_is_asked_about_until_it_is_waved_through() -> voi
 	var check: OpeningCheck = OpeningCheck.new()
 	var worries: Array[Dictionary] = check.worries(_airport)
 	assert_array(worries).is_not_empty()
-	var dialog: ConfirmDialog = auto_free(OpeningCheck.dialog(_airport, worries))
+	var dialog: ConfirmDialog = auto_free(check.dialog(_airport, worries))
 	assert_object(dialog).is_not_null()
 	check.wave_through(worries)
 	assert_array(check.worries(_airport)).is_empty()
 	BotPlayer.prepare(_airport)
 	assert_array(check.worries(_airport)).is_empty()
+
+
+## A new mistake stands before the known ones, the dearest first, each with its number of bags.
+func test_what_is_new_and_dear_is_asked_about_first() -> void:
+	var check: OpeningCheck = OpeningCheck.new()
+	var known: Array[Dictionary] = [_fault("too_slow", 1, 90)]
+	check.wave_through(known)
+	var faults: Array[Dictionary] = [
+		_fault("dead_end", 3, 176), _fault("too_slow", 1, 90), _fault("gate_cut", 5, 4)
+	]
+	var dialog: ConfirmDialog = auto_free(check.dialog(_airport, faults))
+	var lines: PackedStringArray = dialog._message.split("\n")
+	assert_str(lines[0]).contains("176")
+	assert_str(lines[1]).contains("4 bags")
+	assert_str(lines[2]).contains("90")
+	assert_bool(check.is_news(faults[1])).is_false()
+
+
+func _fault(cause: String, column: int, bags: int) -> Dictionary:
+	return {
+		"cause": cause,
+		"place": [column, 7],
+		"cell": [column, 7],
+		"flights": [0],
+		"halls": [0],
+		"gate": 0,
+		"bags": bags
+	}
 
 
 func test_what_is_too_large_is_drawn_smaller_and_what_fits_is_left_alone() -> void:

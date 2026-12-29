@@ -64,6 +64,11 @@ func unlocks() -> Array[PartOffer]:
 	return offers_now
 
 
+## What the town gives for a stamp tonight, 0 when it takes none.
+func stamp_price() -> int:
+	return _airport.sim.stamp_price()
+
+
 ## Stamps the airport is meant to earn.
 func goal() -> int:
 	return Fields.whole(_airport.map, "goal")

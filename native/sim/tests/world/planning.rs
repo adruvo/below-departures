@@ -189,6 +189,21 @@ fn a_big_scanner_has_two_sides() {
 }
 
 #[test]
+fn a_stamp_that_buys_nothing_else_goes_back_to_the_town_for_money() {
+    let mut table = Table::new(content("old_harbour"));
+    assert_eq!(table.world.check(&Command::TradeStamp), Err(CommandError::NotOffered));
+    table.world.books.stamps = 1;
+    let money = table.world.books.money;
+    table.world.apply(Command::TradeStamp).unwrap();
+    let price = Books::stamp_price(&table.world.content);
+    assert_eq!((table.world.books.money, table.world.books.stamps), (money + price, 0));
+    // At Puddleton a stamp still buys parts.
+    let mut table = Table::new(content("puddleton"));
+    table.world.books.stamps = 1;
+    assert_eq!(table.world.check(&Command::TradeStamp), Err(CommandError::NotOffered));
+}
+
+#[test]
 fn the_town_helps_an_airport_that_is_broke_and_takes_the_next_stamp() {
     let mut table = Table::new(content("puddleton"));
     assert_eq!(table.world.check(&Command::AskForHelp), Err(CommandError::NotOffered));

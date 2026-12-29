@@ -20,6 +20,7 @@ mod now;
 mod parts;
 mod route;
 mod state;
+mod stay;
 mod traffic;
 mod trial;
 mod verdict;

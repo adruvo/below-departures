@@ -7,7 +7,6 @@ const MOST_CAUSES: int = 4
 ## Contracts that are listed one by one, unless more of them failed.
 const MOST_CONTRACTS: int = 5
 const MEDALS: PackedStringArray = ["on_time", "compact", "energy"]
-const GOLD: int = 3
 
 ## Somebody still looks for an advice, see `AdviceDesk`.
 var is_thinking: bool = false
@@ -138,7 +137,7 @@ func _add_medals(report: DayReport, fields: Dictionary) -> void:
 		if name == "energy" and medal.level == 0 and is_enough:
 			# A machine that carries little is no saving one.
 			medal.next = _tr("MEDAL_IDLE")
-		elif medal.level < GOLD:
+		elif medal.level < DayReport.GOLD:
 			var step: float = Fields.list(limits, name)[medal.level]
 			var text: String = "MEDAL_NEXT_LESS" if name == "energy" else "MEDAL_NEXT"
 			medal.next = _tr(text).format(
@@ -161,9 +160,9 @@ func look_at_advice(report: DayReport) -> void:
 
 
 func _add_tip(report: DayReport, fields: Dictionary) -> void:
-	report.tip = _tr("TIP_NOTHING_LEFT")
 	var found: Variant = fields.get("tip")
 	if found is not Dictionary:
+		report.tip = report.praise()
 		return
 	var tip: Dictionary = found
 	tip = TipText.whole(_airport, tip, fields)

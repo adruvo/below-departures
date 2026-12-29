@@ -8,6 +8,9 @@ signal part_wanted(kind: String)
 const WIDTH: float = 520.0
 const TILT: float = -0.6
 const PICTURE: float = 72.0
+## How far from the edge it lies beside the clipboard, and how high over the bottom.
+const EDGE: float = 130.0
+const LOW: float = 230.0
 
 var _take: Button
 
@@ -27,6 +30,13 @@ static func create(report: DayReport, cost: int, is_loose: bool) -> TipNote:
 	if not report.tip_part.is_empty() and cost >= 0:
 		note._add_part(words, report.tip_part, cost)
 	return note
+
+
+## `free` is where the clipboard ends.
+func lie_beside(free: float, room: Vector2) -> void:
+	reset_size()
+	var left: float = maxf(free + 40.0, room.x - EDGE - size.x)
+	position = Vector2(minf(left, room.x - size.x - 20.0), room.y - LOW - size.y)
 
 
 func take_button() -> Button:

@@ -47,7 +47,7 @@
     {"id": "g4", "cell": [39, 0], "dir": "north"}
   ],
   "parts": ["belt", "fast_belt", "express_belt", "crossing", "reader", "diverter", "splitter", "scanner", "second_look", "lost_found", "lift", "spiral", "store", "tower", "sorter_track", "sorter_exit"],
-  "arrives": {"full_ahead": 1, "keep_order": 1, "hold_bar": 1, "foil_wrapper": 3},
+  "arrives": {"full_ahead": 1, "keep_order": 1, "hold_bar": 1, "foil_wrapper": 5},
   "unlocks": [],
   "flights": [
     {"code": "LT", "number": "LT 1", "to": "Lighthouse Point", "color": "eb005f", "symbol": 3, "airline": "harbour_hopper", "source": "hall_1", "stand": "g1", "checkin": [8, 84], "open": 52, "close": 130, "bags": 60, "mix": {"trolley": 5, "cabin": 4, "duffel": 2}},

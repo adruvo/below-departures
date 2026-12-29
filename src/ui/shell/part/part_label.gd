@@ -211,6 +211,8 @@ func _build_foot(page: Control) -> void:
 	var foot: HBoxContainer = Ui.row(page, 10)
 	if part.can_flip:
 		_flip = _with_key(Ui.button(foot, "PANEL_MIRROR", &"PlainButton", _on_flip), &"rotate_part")
+	elif part.can_turn:
+		_flip = _with_key(Ui.button(foot, "PANEL_TURN", &"PlainButton", _on_flip), &"rotate_part")
 	if part.can_be_removed():
 		_with_key(Ui.button(foot, "PANEL_REMOVE", &"PlainButton", _on_remove), &"remove")
 	var between: Control = Control.new()
@@ -244,14 +246,7 @@ func _show_fault() -> void:
 		sheet.hide_preview(_is_short and worry != null)
 	if worry == null:
 		return
-	var slip: PanelContainer = Ui.panel(_fault, &"TroubleNote")
-	var row: HBoxContainer = Ui.row(slip, 14)
-	Ui.picture(row, Ui.icon("warning"), 34.0)
-	var words: VBoxContainer = Ui.column(row, 2)
-	for line: Array in [[worry.title, &"PaperStrong"], [worry.detail, &"PaperSmall"]]:
-		var look: StringName = line[1]
-		var label: Label = Ui.paragraph(words, str(line[0]), look, _width() - 100.0)
-		label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	FaultSlip.put_on(_fault, worry, _width() - 100.0)
 
 
 func _fit() -> void:
@@ -287,10 +282,15 @@ func _on_rule(rule: SortRule) -> void:
 
 
 func _on_flip() -> void:
-	if _port.orders.flip(part.cell).is_empty():
+	if not _port.orders.flip(part.cell).is_empty():
+		Audio.play(&"ui_error")
+	else:
 		Audio.play(&"place")
 		if sheet == null:
 			_reload()
+		else:
+			_show_fault()
+			_fit()
 
 
 func _on_remove() -> void:

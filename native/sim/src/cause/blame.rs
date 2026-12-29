@@ -14,6 +14,8 @@ use crate::world::World;
 
 /// One in so many trays with a bag that does not belong there is enough to blame it.
 const MANY: usize = 4;
+/// Late bags never leave a loop again, so fewer of them are enough: they will be more.
+const STAY: usize = 6;
 /// Belts can run in a circle of their own.
 const FAR_ENOUGH: usize = 64;
 /// Between two parts so close together a queue at the second one reaches back to the first.
@@ -369,11 +371,7 @@ impl World {
         }
         let bag = self.bags.get(bag);
         Look::Found(if self.flights.is_late(bag.flight) {
-            // It is in the way because it was late itself.
-            let why = self.judge_late(bag);
-            let flight = why.flights.first().copied();
-            let is_theirs = matches!(why.cause, Cause::ShutGate | Cause::RackMixed);
-            Spot { flight: flight.filter(|_| is_theirs), ..Spot::new(why.cause, why.place) }
+            self.behind_late(bag, cell)
         } else {
             Spot::new(Cause::ShutGate, cell).of(bag.flight)
         })
@@ -397,7 +395,7 @@ impl World {
             return Look::Found(Spot::most_of(&lost));
         }
         let missed = riders.iter().filter(is_late).count();
-        if missed * MANY >= ring.tiles.len() {
+        if missed * STAY >= ring.tiles.len() {
             return Look::Found(Spot::new(Cause::MissedBags, cell));
         }
         // Riders that were turned away at a full exit know what filled it.

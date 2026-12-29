@@ -104,10 +104,11 @@ impl Tip {
         let mut medals = medals.filter(|(medal, ..)| {
             *medal != Medal::Compact || quiet_belt(world, *medal, report.delivered).is_some()
         });
-        let (medal, level, value, goal) = medals.next()?;
-        if medal == Medal::OnTime {
+        // The few that were lost are told when no medal has anything to say.
+        let Some((medal, level, value, goal)) = medals.next().filter(|one| one.0 != Medal::OnTime)
+        else {
             return loss;
-        }
+        };
         let fields = match medal {
             Medal::Compact => world.tiles().saturating_sub(report.delivered * 100 / goal.max(1)),
             _ => 0,

@@ -10,6 +10,10 @@ const SPLIT_SIDES: Dictionary[String, String] = {
 	"": "SIDE_TURNS", "front": "SIDE_FRONT", "left": "SIDE_LEFT", "right": "SIDE_RIGHT"
 }
 const SECONDS: PackedInt32Array = [10, 20, 30, 45, 60]
+## Parts without another side that can be turned where they stand.
+const TURNABLE: PackedStringArray = [
+	"lift", "spiral", "second_look", "lost_found", "store", "tower", "foil_wrapper", "hold_bar"
+]
 const CHECKS: PackedStringArray = ["unscreened", "cleared", "suspicious"]
 ## The questions in the order of their tabs.
 const TITLES: Dictionary[StringName, String] = {
@@ -44,6 +48,7 @@ func at(cell: Vector2i) -> PartNow:
 	part.sold_as = PartCatalog.sold_as(part.kind)
 	part.numbers = numbers_of(cell)
 	part.can_flip = _can_flip(part.kind)
+	part.can_turn = TURNABLE.has(part.kind)
 	if PartCatalog.has_trait(part.kind, PartCatalog.RULE):
 		part.rule = SortRule.read(RuleText.rule_of(fields))
 	part.hold = HoldNow.read(fields)

@@ -11,7 +11,7 @@ use super::Fault;
 use super::map::Map;
 use super::state::{Key, Who};
 use super::way::Ways;
-use crate::bag::{Bag, BagKind};
+use crate::bag::{Bag, BagKind, Nature};
 use crate::world::{Time, World};
 
 /// Everything the plan does wrong today.
@@ -61,12 +61,12 @@ impl Knowledge {
 
     /// The mistake this very bag runs into.
     pub(crate) fn of_bag(&self, bag: &Bag) -> Option<&Fault> {
-        let fault = self.of(bag.flight, bag.source)?;
-        if !fault.partial {
-            return Some(fault);
-        }
-        let key = (bag.flight, bag.source, bag.kind, bag.priority, bag.flagged);
-        self.singles.get(&key)?.as_ref()
+        self.of_key((bag.flight, bag.source, bag.kind, bag.priority, bag.flagged))
+    }
+
+    fn of_key(&self, key: Key) -> Option<&Fault> {
+        let fault = self.of(key.0, key.1)?;
+        if fault.partial { self.singles.get(&key)?.as_ref() } else { Some(fault) }
     }
 }
 
@@ -108,6 +108,23 @@ impl World {
         faults.sort_by_key(|fault| (fault.partial, fault.cause, fault.cell));
         blind.sort_by_key(|fault| fault.cell);
         Knowledge { faults, singles, spares, blind, ways: Ways::new(self.flights.list.len()) }
+    }
+
+    /// So many bags of the day run into a mistake, and so many of its flights are pouches that nobody may
+    /// open.
+    pub fn bags_of(&mut self, fault: &Fault) -> (u32, u32) {
+        self.know();
+        let (mut lost, mut sealed) = (0, 0);
+        for id in &fault.flights {
+            for bag in &self.flights.get(*id).arrivals {
+                let key = (*id, bag.source, bag.kind, bag.priority, bag.flagged);
+                let theirs = self.known().and_then(|known| known.of_key(key));
+                let is_it = |one: &Fault| (one.cause, one.cell) == (fault.cause, fault.cell);
+                lost += u32::from(theirs.is_some_and(is_it));
+                sealed += u32::from(self.content.bag(bag.kind).nature == Nature::Sealed);
+            }
+        }
+        (lost, sealed)
     }
 
     /// Every kind of bag that comes from there, one after the other.

@@ -100,7 +100,9 @@ func test_an_advice_counts_like_the_report() -> void:
 	var other: Dictionary = first.duplicate()
 	other["place"] = [0, 6]
 	other["bags"] = 15
-	var whole: Dictionary = TipText.whole(_airport, tip, {"damages": [first, other]})
+	var whole: Dictionary = TipText.whole(
+		_airport, tip, {"damages": [first, other], "planned": 320, "delivered": 221}
+	)
 	assert_str(TipText.sentence(_airport, whole)).contains("99")
 
 
@@ -157,3 +159,40 @@ func test_after_the_night_the_view_shows_the_place() -> void:
 	assert_str(hint.current()).is_equal(TipText.sentence(airport, tip))
 	improvement.put_away()
 	assert_bool(improvement.is_shown()).is_false()
+
+
+## Three golds are praised only when there are three, and a lost bag is never passed over.
+func test_praise_says_only_what_is_true() -> void:
+	var report: DayReport = DayReport.new()
+	report.planned = 320
+	report.delivered = 320
+	for level: int in [3, 3, 1]:
+		var medal: MedalDay = MedalDay.new()
+		medal.level = level
+		report.medals.append(medal)
+	assert_str(report.praise()).is_equal(tr("TIP_NOTHING_LOST"))
+	report.medals[2].level = 3
+	assert_str(report.praise()).is_equal(tr("TIP_NOTHING_LEFT"))
+	report.delivered = 316
+	assert_str(report.praise()).contains("4 bags")
+
+
+## Pouches go around, the others of the same flight need a scanner: both are said by number.
+func test_pouches_and_the_others_are_told_apart_by_number() -> void:
+	var harbour: Airport = Airport.open("old_harbour", 5)
+	var codes: Array = harbour.flight_defs.map(
+		func(flight: Dictionary) -> String: return flight["code"]
+	)
+	var fault: Dictionary = {
+		"cause": "not_screened",
+		"place": [9, 1],
+		"flights": [codes.find("AM")],
+		"halls": [0],
+		"gate": 3,
+		"bags": 34,
+		"sealed": 46
+	}
+	assert_str(CauseText.repair(harbour, fault)).contains("46 pouches").contains("34 other")
+	assert_str(CauseText.title(harbour, fault)).not_contains("{")
+	fault["flights"] = [codes.find("LT")]
+	assert_str(CauseText.repair(harbour, fault)).not_contains("pouch")

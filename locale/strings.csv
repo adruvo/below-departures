@@ -7,6 +7,7 @@ MENU_AIRPORTS,Airports,Letiská
 MENU_WHERE,"{airport}, day {day}","{airport}, deň {day}"
 MENU_ON_TIME,"{airport}, {percent}% on time yesterday","{airport}, včera načas {percent}%"
 SIGNED_NEW,new,nová
+STAMP_TRADE,Give a stamp back: {money},Vrátiť pečiatku: {money}
 SIGNED_HALF,pays half now,už platí polovicu
 NEW_GAME_TITLE,Start this career over?,Začať túto kariéru odznova?
 NEW_GAME_TEXT,All your airports start again from day one. Your blueprints stay.,Všetky letiská začnú znova od prvého dňa. Plány ostanú.
@@ -76,6 +77,7 @@ BLUEPRINTS_EMPTY,Copy part of your machine and it can be kept here.,Skopíruj ku
 BLUEPRINTS_KEEP,Keep the last copy,Odložiť poslednú kópiu
 BLUEPRINTS_LINE,"{parts} parts, {cost}","{parts} dielov, {cost}"
 PANEL_MIRROR,Other side,Druhá strana
+PANEL_TURN,Turn,Otočiť
 PANEL_REMOVE,Remove,Odstrániť
 SIDE_MERGE_TITLE,Who goes first?,Kto má prednosť?
 SIDE_SPLIT_TITLE,Which exit first?,Ktorý výstup najprv?
@@ -179,6 +181,7 @@ CONTRACTS_TITLE,Who flies from here tomorrow?,Kto odtiaľto zajtra poletí?
 CONTRACTS_TEXT,"One a night. It pays every day it is on target, the stamp comes once.","Jedna za noc. Platí každý deň, keď ju splníš, pečiatku dostaneš raz."
 CONTRACTS_TARGET,{percent}% on time,{percent}% včas
 CONTRACTS_SKIP,Not tonight,Dnes nie
+LETTERS_REST,The rest can wait,Ostatné počkajú
 LETTER_WISH,A wish: {wish},Želanie: {wish}
 LETTER_HALF,"{count} good days, then half","{count} dobrých dní, potom polovica"
 LETTER_HALF_ONE,"{count} good day, then half","{count} dobrý deň, potom polovica"
@@ -187,6 +190,9 @@ LETTERS_BELOW,{count} more letters,Ešte {count} listov
 LETTERS_BELOW_ONE,{count} more letter,Ešte {count} list
 LETTERS_BELOW_FEW,{count} more letters,Ešte {count} listy
 LETTERS_BACK,Back to the first letters,Späť k prvým listom
+LETTERS_LEAVE,Leave {count} letters without an answer?,Nechať {count} listov bez odpovede?
+LETTERS_LEAVE_FEW,Leave {count} letters without an answer?,Nechať {count} listy bez odpovede?
+LETTERS_LEAVE_ONE,Leave a letter without an answer?,Nechať list bez odpovede?
 UNLOCK_TITLE,Spend a stamp,Minúť pečiatku
 UNLOCK_TEXT,Pick one. The others come back another night.,Vyber jedno. Ostatné sa vrátia inokedy.
 UNLOCK_TEXT_LAST,The last one there is. The stamp is yours either way.,"Posledné, čo je na výber. Pečiatka ti inak zostane."
@@ -213,7 +219,7 @@ TIP_BAG_SKIS,"Skis take no curve at top speed: one pair slows the whole express 
 TIP_BAG_PET_CRATE,Animals do not like to stand in the cold. Let them wait over a heated grate.,Zvieratá neznášajú státie v zime. Nech čakajú nad vyhrievaným roštom.
 TIP_BAG_PRAM,"Prams are too wide for a rack. Lead them past it, with a diverter for prams.","Kočík sa do regálu nezmestí. Veď ho okolo, výhybkou na kočíky."
 TIP_BAG_INSTRUMENT,"Instruments break when they drop: off a tray, down a spiral. Belts and lifts are gentle.","Nástroj sa pádom rozbije, z vozíka aj zo špirály. Pás a výťah sú šetrné."
-TIP_BAG_POUCH,A diplomatic pouch needs no scanner and must never be opened. Lead it around security.,Diplomatická pošta nepotrebuje skener a nikto ju nesmie otvoriť. Veď ju mimo kontroly.
+TIP_BAG_POUCH,"A diplomatic pouch must never be opened, so it goes around security. The other bags of its flight still need a scanner: a diverter for the shape parts them.","Diplomatickú poštu nesmie nikto otvoriť, preto ide mimo kontroly. Ostatné kufre letu skener potrebujú: rozdelí ich výhybka podľa tvaru."
 TIP_BAG_WET_BOX,A wet box takes one push of an arm. The second one goes through the cardboard.,"Mokrá krabica znesie jedno postrčenie ramenom, druhé prejde kartónom."
 TIP_NIGHT,"The board shows tomorrow. Build as long as you like, then open the airport.","Tabuľa ukazuje zajtrajšok. Stavaj, ako dlho chceš, potom otvor letisko."
 TIP_FLOORS,"Check-in is upstairs, the gates are downstairs. Look at the other floor and join the two with a spiral or a lift.","Odbavenie je hore, východy dole. Pozri sa na druhé poschodie a spoj ich špirálou alebo výťahom."
@@ -261,7 +267,7 @@ CONTRACT_GOOSE_FAIR_TEXT,The geese fly free. Their luggage does not.,Husi letia 
 CONTRACT_EVENING_MAIL,Evening mail,Večerná pošta
 CONTRACT_EVENING_MAIL_TEXT,Everything somebody forgot to send before lunch.,"Všetko, čo niekto zabudol poslať pred obedom."
 CONTRACT_HOLIDAY_RUSH,Holiday rush,Dovolenkový nápor
-CONTRACT_HOLIDAY_RUSH_TEXT,"Two hundred and seventy suitcases, one inflatable flamingo.",Dvestosedemdesiat kufrov a jeden nafukovací plameniak.
+CONTRACT_HOLIDAY_RUSH_TEXT,"More suitcases than beds, and one inflatable flamingo.",Viac kufrov ako postelí a jeden nafukovací plameniak.
 CONTRACT_LAST_CALL,Last call,Posledná výzva
 CONTRACT_LAST_CALL_TEXT,"Checks in late, leaves on time, apologises to nobody.","Príde neskoro, odletí načas a nikomu sa neospravedlní."
 CONTRACT_NIGHT_OWLS,Night owls,Nočné sovy
@@ -275,7 +281,7 @@ CONTRACT_COCOA_RUN_TEXT,"Up early, off early. The gate opens before most people 
 CONTRACT_SKI_SCHOOL,Ski school,Lyžiarska škola
 CONTRACT_SKI_SCHOOL_TEXT,"Small skis, big bags, nobody knows which is whose.","Malé lyže, veľké tašky a nikto nevie, čo je čie."
 CONTRACT_CHALET_POST,Chalet post,Chatová pošta
-CONTRACT_CHALET_POST_TEXT,Two hundred boxes and bags for villages the road gave up on.,"Dvesto krabíc a kufrov pre dediny, kam sa už nedá dôjsť."
+CONTRACT_CHALET_POST_TEXT,Boxes and bags for villages the road gave up on.,"Krabice a kufre pre dediny, kam sa už nedá dôjsť."
 CONTRACT_FONDUE_NIGHT,Fondue night,Večer s fondue
 CONTRACT_FONDUE_NIGHT_TEXT,Everybody comes early and nobody shares a fork.,Všetci prídu priskoro a nikto sa nedelí o vidličku.
 CONTRACT_GONDOLA_SHUTTLE,Gondola shuttle,Kyvadlová lanovka
@@ -297,7 +303,7 @@ CONTRACT_CRUISE_CROWD_TEXT,The ship docks once. Everybody is here at the same mi
 CONTRACT_BEACH_TOWELS,Beach towels,Plážové uteráky
 CONTRACT_BEACH_TOWELS_TEXT,They came three hours early to be first. All of them.,"Prišli o tri hodiny skôr, aby boli prví. Všetci."
 CONTRACT_KIDS_CLUB,Kids club,Detský klub
-CONTRACT_KIDS_CLUB_TEXT,Two hundred small bags and one lost giraffe.,Dvesto malých tašiek a jedna stratená žirafa.
+CONTRACT_KIDS_CLUB_TEXT,"Small bags by the busload, and one lost giraffe.",Malé tašky po celých autobusoch a jedna stratená žirafa.
 CONTRACT_SILVER_SEASON,Silver season,Strieborná sezóna
 CONTRACT_SILVER_SEASON_TEXT,Packed on Monday for a flight on Friday.,"Zbalené v pondelok, odlet v piatok."
 CONTRACT_SURF_CAMP,Surf camp,Surfový tábor
@@ -309,7 +315,7 @@ CONTRACT_BIG_WEDDING_TEXT,One box has the rings. Nobody knows which.,V jednej kr
 CONTRACT_HALF_BOARD,Half board,Polpenzia
 CONTRACT_HALF_BOARD_TEXT,"Breakfast, dinner and a very full evening.","Raňajky, večera a veľmi plný večer."
 CONTRACT_FAMILY_MEGA,Big family,Veľká rodina
-CONTRACT_FAMILY_MEGA_TEXT,Three hundred cousins on one booking.,Tristo bratrancov na jednej rezervácii.
+CONTRACT_FAMILY_MEGA_TEXT,All the cousins on one booking.,Všetci bratranci na jednej rezervácii.
 CONTRACT_ALL_INCLUSIVE,All inclusive,Všetko v cene
 CONTRACT_ALL_INCLUSIVE_TEXT,"Everything is included, above all the luggage.","Všetko je v cene, najmä batožina."
 CONTRACT_FLAMENCO_NIGHT,Flamenco night,Noc flamenca
@@ -510,6 +516,10 @@ ERROR_GATE_FIXED,The tower gave this flight its gate for tomorrow,Východ tohto 
 REPORT_TIP,ONE THING FOR TOMORROW,JEDNA VEC NA ZAJTRA
 REPORT_MEDALS_LATER,They count once the airport has reached its target rating.,"Počítajú sa, keď letisko dosiahne cieľové hodnotenie."
 TIP_NOTHING_LEFT,Nothing. Three gold medals and not a bag out of place. Go and look at the planes.,Nič. Tri zlaté medaily a všetko na svojom mieste. Choď sa pozerať na lietadlá.
+TIP_NOTHING_LOST,Not a bag was lost. The machine can stay as it is.,"Nestratil sa ani jeden kufor. Stroj môže ostať, ako je."
+TIP_ALL_MENDED,"{bags} bags stayed behind today, for reasons that are mended by now.","{bags} kufrov dnes ostalo, ale dôvody sú už opravené."
+TIP_ALL_MENDED_FEW,"{bags} bags stayed behind today, for reasons that are mended by now.","{bags} kufre dnes ostali, ale dôvody sú už opravené."
+TIP_ALL_MENDED_ONE,"One bag stayed behind today, for a reason that is mended by now.","Jeden kufor dnes ostal, ale dôvod je už opravený."
 MEDAL_LEVEL_1,bronze,bronz
 MEDAL_LEVEL_2,silver,striebro
 MEDAL_LEVEL_3,gold,zlato
@@ -527,7 +537,7 @@ GOAL_TEXT_OLD_HARBOUR,"Two floors, one cellar, no diplomatic incident. Up on the
 CONTRACT_FIRST_FOG,First fog,Prvá hmla
 CONTRACT_FIRST_FOG_TEXT,Two flights and one question mark. The tower says where they leave when the tower can see them.,"Dva lety a jeden otáznik. Veža povie, odkiaľ letia, keď ich sama uvidí."
 CONTRACT_MINISTRY_MAIL,Ministry mail,Ministerská pošta
-CONTRACT_MINISTRY_MAIL_TEXT,"A hundred and fifty boxes of forms, in triplicate, for a village with one letterbox.",Stopäťdesiat krabíc tlačív v troch kópiách pre dedinu s jednou schránkou.
+CONTRACT_MINISTRY_MAIL_TEXT,"Boxes of forms, in triplicate, for a village with one letterbox.",Krabice tlačív v troch kópiách pre dedinu s jednou schránkou.
 CONTRACT_HEATHER_LINE,Heather line,Vresová linka
 CONTRACT_HEATHER_LINE_TEXT,"Purple hills, purple luggage tags, and a gate that is anybody's guess.","Fialové kopce, fialové štítky a východ, ktorý nikto neuhádne."
 CONTRACT_OLD_CAPITAL,Old capital,Staré hlavné mesto
@@ -825,7 +835,7 @@ CONTRACT_WINTER_GAMES_TEXT,"Nine nations, one plane, and security wants to see e
 CONTRACT_REGATTA,The regatta,Regata
 CONTRACT_REGATTA_TEXT,"Sails, trumpets and wet socks, all of it from the upper floor.","Plachty, trúbky a mokré ponožky, a všetko z horného poschodia."
 CONTRACT_ROYAL_VISIT,Royal visit,Kráľovská návšteva
-CONTRACT_ROYAL_VISIT_TEXT,"Two hundred and eighty suitcases full of hats. The gate is known for once, the fog will be there anyway.","Dvestoosemdesiat kufrov plných klobúkov. Východ je tentoraz známy, hmla bude aj tak."
+CONTRACT_ROYAL_VISIT_TEXT,"Suitcases full of hats, one for every occasion. The gate is known for once, the fog will be there anyway.","Kufre plné klobúkov, jeden na každú príležitosť. Východ je tentoraz známy, hmla bude aj tak."
 CONTRACT_SULTANS_GUESTS,The sultan's guests,Sultánovi hostia
 CONTRACT_SULTANS_GUESTS_TEXT,"They change planes once in their life, and they expect it to work.","Prestupujú raz za život a čakajú, že to vyjde."
 CONTRACT_EXPEDITION,Expedition,Expedícia
@@ -950,6 +960,9 @@ CAUSE_SENT_AWAY,{flights} turn off here by mistake,Kufre {of_flights} tu odboči
 REPAIR_SENT_AWAY,They belong to {gate}. Click it and take {flights} off its list.,Patria {to_gate}. Klikni naň a vyhoď {flights} z jeho zoznamu.
 CAUSE_NOT_SCREENED,Nobody screened the bags of {flights},Kufre {of_flights} neprešli kontrolou
 REPAIR_NOT_SCREENED,Somewhere a way leads past the scanners. Put one on it.,Niekde vedie cesta mimo skenerov. Postav na ňu jeden.
+CAUSE_NOT_SCREENED_POUCH,{flights} from {hall}: what is no pouch gets to {gate} without a scanner,"{flights}, {hall}: čo nie je pošta, príde bez skenera ({gate})"
+REPAIR_NOT_SCREENED_POUCH,"{sealed} pouches go around security, {bags} other bags need a scanner. A diverter with Shape: Diplomatic pouch in front of the scanner parts them.","{sealed} vakov pošty ide mimo kontroly, {bags} ďalších kufrov potrebuje skener. Rozdelí ich výhybka „Tvar: Diplomatická pošta“ pred skenerom."
+REPAIR_NOT_SCREENED_POUCH_LOST,"The pouches go around security, everything else needs a scanner. A diverter with Shape: Diplomatic pouch in front of the scanner parts them.","Pošta ide mimo kontroly, všetko ostatné potrebuje skener. Rozdelí ich výhybka „Tvar: Diplomatická pošta“ pred skenerom."
 CAUSE_NO_SECOND_LOOK,Suspicious bags have nowhere to go,Podozrivé kufre nemajú kam ísť
 REPAIR_NO_SECOND_LOOK,"Lead the side of the scanner through a second look, then back to the belt.",Bok skenera veď cez druhý pohľad a potom späť na pás.
 CAUSE_TOO_LONG,Skis do not fit on a tray,Lyže sa nezmestia do vaničky
@@ -964,8 +977,10 @@ CAUSE_UPSET,Animals got too cold here,Zvieratám tu bola zima
 REPAIR_UPSET,"Let them wait over a warm grate or in a tower, or not at all.","Nech čakajú nad teplým roštom, vo veži, alebo vôbec."
 CAUSE_OPENED,Diplomatic pouches were opened,Niekto otvoril diplomatickú poštu
 REPAIR_OPENED,"Lead them around security, with a diverter for pouches.","Veď ju mimo kontroly, výhybkou na diplomatickú poštu."
-CAUSE_MISSED_BAGS,Late bags keep riding the loop,V okruhu krúžia zmeškané kufre
-REPAIR_MISSED_BAGS,"They take the trays of the others. Add an exit for ""State: Late"" with a lost and found behind it.",Berú vaničky ostatným. Pridaj výstup so „Stav: Neskoro“ a za neho straty a nálezy.
+CAUSE_MISSED_BAGS,Late bags of {flights} never leave the loop,Zmeškané kufre {of_flights} neodídu z okruhu
+REPAIR_MISSED_BAGS,Their plane is gone and they take the trays of the others. Add an exit for State: Late with a lost and found behind it.,Ich lietadlo je preč a berú vaničky ostatným. Pridaj výstup so „Stav: Neskoro“ a za neho straty a nálezy.
+CAUSE_MISSED_BAGS_CHUTE,Late bags of {flights} stand in front of {gate} for good,Zmeškané kufre {of_flights} ostali stáť: {gate}
+REPAIR_MISSED_BAGS_CHUTE,"Their plane is gone, nobody takes them away, and everybody behind them waits. Put a diverter with State: Late before the gate and a lost and found at its side.","Ich lietadlo je preč, nik ich neodnesie a všetci za nimi stoja. Pred východ daj výhybku so „Stav: Neskoro“ a k jej boku straty a nálezy."
 CAUSE_RING_FULL,The loop is full,Okruh je plný
 REPAIR_RING_FULL,"It has more riders than trays. Keep early bags in a store before it, or lead some flights another way.",Má viac kufrov ako vaničiek. Skoré kufre nechaj pred ním v sklade alebo niektoré lety veď inokade.
 CAUSE_EXIT_FULL,This exit is blocked,Tento výstup je upchatý
@@ -1012,7 +1027,7 @@ NEED_INSTRUMENT,Instruments break on loops and spirals,Nástroje sa na okruhoch 
 NEED_PRAM,Prams are too wide for racks,Kočíky sa nezmestia do regálov
 NEED_SKIS,Skis fit on no loop and slow down fast curves,Lyže sa nezmestia na okruh a spomalia rýchle zákruty
 NEED_PET_CRATE,Animals must not wait in the cold,Zvieratá nesmú čakať v zime
-NEED_POUCH,Nobody may open a pouch: lead it around security,Poštu nesmie nikto otvoriť: veď ju mimo kontroly
+NEED_POUCH,"Nobody may open a pouch: its pouches go around security, the rest of its bags through a scanner","Poštu nesmie nikto otvoriť: vaky veď mimo kontroly, ostatné kufre letu cez skener"
 NEED_WET_BOX,Wet boxes burst at the second push,Mokré krabice sa pri druhom postrčení roztrhnú
 MEDAL_NEXT,{medal} from {goal},{medal} od {goal}
 MEDAL_NEXT_LESS,{medal} at {goal} or less,{medal} pri {goal} a menej
@@ -1037,6 +1052,10 @@ OPENING_TITLE,Open like this?,Naozaj otvoriť?
 OPENING_ANYWAY,Open anyway,Aj tak otvoriť
 OPENING_SHOW,Show me,Ukáž mi to
 OPENING_MORE,and {count} more,a ďalšie: {count}
+OPENING_BAGS,{bags} bags: {cause},{bags} kufrov: {cause}
+OPENING_BAGS_FEW,{bags} bags: {cause},{bags} kufre: {cause}
+OPENING_BAGS_ONE,One bag: {cause},Jeden kufor: {cause}
+OPENING_NEW,New: {line},Nové: {line}
 OUTLOOK_BEDS,{animals} animals are down before their gate opens. With the other bags of their plane they fill {stores} stores over a warm grate. {warm} stand there now.,"Zvieratá prídu skôr, než im otvoria východ: {animals}. S ostatnými kuframi svojho letu zaplnia sklady nad teplým roštom: {stores}. Stojí ich tam {warm}."
 OUTLOOK_BEDS_TITLE,Too few warm places,Málo teplých miest
 OUTLOOK_RUSH,"{hall} brings up to {peak} bags a minute, one scanner takes {takes}. It needs {scanners} side by side.","{hall} prinesie až {peak} kufrov za minútu, jeden skener zvládne {takes}. Treba ich vedľa seba {scanners}."
@@ -1311,7 +1330,7 @@ EVENING_THICKEST_FOG_TEXT,"Tomorrow the tower names a gate only five seconds bef
 EVENING_ONE_SLOT_TWO_PEOPLE,"One slot, two people","Jedno miesto, dvaja ľudia"
 EVENING_ONE_SLOT_TWO_PEOPLE_TEXT,"There is room for one more plane at this hour, and two people have asked. The other one has to wait.",V tejto hodine je miesto pre jedno lietadlo a pýtali sa dvaja. Ten druhý musí počkať.
 EVENING_ONE_HEAVY_THING,One heavy thing,Jedna ťažká vec
-EVENING_ONE_HEAVY_THING_TEXT,One slot in the evening. The tram drivers want their bags upstairs until the gate opens. The chess club has a clock and presses it.,"Jedno miesto večer. Vodiči električiek chcú mať kufre hore, kým sa neotvorí východ. Šachový klub má hodiny a stláča ich."
+EVENING_ONE_HEAVY_THING_TEXT,"One slot in the evening. The tram drivers want their bags upstairs until the gate opens. The chess club has a clock and presses it. Oysters come early in wet boxes, and somebody has invented foil.","Jedno miesto večer. Vodiči električiek chcú mať kufre hore, kým sa neotvorí východ. Šachový klub má hodiny a stláča ich. Skoro ráno prídu ustrice v mokrých debnách a niekto vymyslel fóliu."
 EVENING_ONE_LAP_OF_HONOUR,One lap of honour,Jedno čestné kolo
 EVENING_ONE_LAP_OF_HONOUR_TEXT,A sheep has won a prize. Its luggage wishes to go once around the ring before it boards. The old capital only wishes to leave.,Jedna ovca vyhrala cenu. Jej kufre chcú pred nástupom raz dokola. Staré hlavné mesto chce len odletieť.
 EVENING_ONE_CLEAR_EVENING,One clear evening,Jeden jasný večer
@@ -1368,7 +1387,7 @@ EVENING_SLOW_TIDE,Slow tide,Pomalý odliv
 EVENING_SLOW_TIDE_TEXT,The harbour saves power for a day. Fast belts stand still tomorrow.,Prístav deň šetrí prúdom. Rýchle pásy zajtra stoja.
 EVENING_FAREWELL,"{contract}: they take their planes home tonight, content. The contract stays counted.","{contract}: dnes večer si berú lietadlá domov, spokojní. Zmluva sa ráta ďalej."
 EVENING_FIRST_VIOLINIST,The first violinist,Prvá huslistka
-EVENING_FIRST_VIOLINIST_TEXT,"She has a seat and a solo. Instruments must not drop, and one push is all she allows.",Má miesto aj sólo. Nástroje nesmú spadnúť a dovolí najviac jedno strčenie.
+EVENING_FIRST_VIOLINIST_TEXT,"She has a seat and a solo. Her cello must not drop, so it takes the lift. A lift has careful hands and is slow: forty bags a minute.","Má miesto aj sólo. Jej violončelo nesmie spadnúť, preto pôjde výťahom. Výťah má opatrné ruky a je pomalý: štyridsať kufrov za minútu."
 EVENING_MAKES_ROOM,{contract} makes room and leaves content. It stays counted.,{contract} uvoľní miesto a odíde v dobrom. Ráta sa ďalej.
 EVENING_BRINGS,They bring something along: {part},Niečo so sebou prinesú: {part}
 EVENING_BADLY_FOLDED,"Dearly loved, badly folded","Milované, zle zložené"
@@ -1382,7 +1401,7 @@ EVENING_GHOSTS_OR_INSURERS_TEXT,One slot in the evening. The ghosts must not be 
 EVENING_LAST_LETTERS,Nobody new,Nikto nový
 EVENING_LAST_LETTERS_TEXT,Everybody has written by now. Those who still wait for a good day ask until they have had one.,"Napísali už všetci. Komu to ešte nevyšlo, ten sa pýta, kým to nevyjde."
 EVENING_LOST_GIRAFFE,One lost giraffe,Jedna stratená žirafa
-EVENING_LOST_GIRAFFE_TEXT,"Two hundred small bags, and a soft giraffe is in one of them. The surfers fly at the same time. Their boards are wet, so they need belts of their own.","Dvesto malých tašiek a v jednej je plyšová žirafa. V tom istom čase letia surferi. Dosky majú mokré, preto potrebujú vlastné pásy."
+EVENING_LOST_GIRAFFE_TEXT,"Small bags by the busload, and a soft giraffe is in one of them. The surfers fly at the same time. Their boards are wet, so they need belts of their own.","Malé tašky po celých autobusoch a v jednej je plyšová žirafa. V tom istom čase letia surferi. Dosky majú mokré, preto potrebujú vlastné pásy."
 EVENING_ELSEWHERE,We fly from somewhere else now. The belts are slower and the tea is better.,Teraz lietame odinakiaľ. Pásy sú pomalšie a čaj je lepší.
 EVENING_EVERYBODY_AT_SUNSET,Everybody at sunset,Všetci pri západe slnka
 EVENING_EVERYBODY_AT_SUNSET_TEXT,The whole beach leaves in one golden hour. No single belt can carry that. A full one can send the rest to the next.,Celá pláž odchádza v jednej zlatej hodine. Jediný pás to neunesie. Plný však môže poslať zvyšok na ďalší.
@@ -1562,7 +1581,7 @@ LETTER_AGAIN_FIRST_FOG,They want to see their bags once more before the fog does
 LETTER_AGAIN_FIRST_FOG_OTHER,No hurry. Nobody can see where they are going anyway.,"Netreba sa ponáhľať. Aj tak nikto nevidí, kam ide."
 LETTER_AGAIN_FISH_MARKET,"The scales are in it, the ones for weighing. One push at most.",Sú v tom váhy. Najviac jedno strčenie.
 LETTER_AGAIN_FISH_MARKET_OTHER,"Fresh on one belt, very fresh on the other.","Čerstvé na jednom páse, veľmi čerstvé na druhom."
-LETTER_AGAIN_FAMILY_MEGA,Three hundred cousins do not fit on one belt. They have tried it at home.,Tristo bratrancov sa na jeden pás nezmestí. Skúsili to doma.
+LETTER_AGAIN_FAMILY_MEGA,So many cousins do not fit on one belt. They have tried it at home.,Toľko bratrancov sa na jeden pás nezmestí. Skúsili to doma.
 LETTER_AGAIN_FAMILY_MEGA_OTHER,Aunt Rosa has baked. One push at most.,Teta Rosa piekla. Najviac jedno strčenie.
 LETTER_AGAIN_MAIL_RUN,"The pigeon saw how boxes are pushed. Once is enough, it writes.","Holub videl, ako sa krabice postrkujú. Raz stačí, píše."
 LETTER_AGAIN_MAIL_RUN_OTHER,The pigeon has slowed down. It wants its boxes slow as well.,Holub spomalil. Aj krabice chce pomaly.
@@ -1734,7 +1753,7 @@ WORKS_STANDS,BUILT,STOJÍ
 WORKS_SAVE_FOR,Save for it,Šetriť naň
 WORKS_SAVING,You are saving for it,Šetríš naň
 EFFECT_STAND,One more gate,O východ viac
-EFFECT_MACHINE,{part} at no cost,{part} zadarmo
+EFFECT_MACHINE,Comes with it: {part},Dostaneš: {part}
 EFFECT_RADAR,Late gates are known {seconds} s sooner,Neskoré východy poznáš o {seconds} s skôr
 EFFECT_CREW,Connecting bags are down {seconds} s sooner,Prestupné kufre sú dole o {seconds} s skôr
 EFFECT_POWER,The fuse holds {power} more,Poistka znesie o {power} viac
@@ -1963,11 +1982,12 @@ ADVICE_SKIS,"Skis crawl round your {bends} bends, and one pair slows the whole e
 ADVICE_SOONER,"Tried on the same day: with ""Let bags go early"" at {seconds} seconds the stores get {gain} more on board.",Skúsené na tom istom dni: sklady s „Púšťať skôr“ na {seconds} sekúnd dostanú na palubu o {gain} viac.
 ADVICE_SCANNER,"Tried on the same day: the scanner is the slowest piece. Two side by side, each with a second look, get {gain} more on board.","Skúsené na tom istom dni: najpomalší je skener. Dva vedľa seba, každý s druhým pohľadom, dostanú na palubu o {gain} viac."
 ADVICE_DOOR,"The door {at_gate} is open for {minutes} minutes. A plain belt loads about {plain} bags in that time, and {bags} came.",Dvere {at_gate} sú otvorené {minutes} minút. Obyčajný pás za ten čas naloží asi {plain} kufrov a prišlo ich {bags}.
-ADVICE_BELTS,"Tried on the same day: {part}, all the way {to_gate}, gets {gain} more on board.",Skúsené na tom istom dni: {part} po celej ceste {to_gate} dostane na palubu o {gain} viac.
+ADVICE_BELTS,"Tried on the same day: {part}, all the way from {hall} {to_gate}, gets {gain} more on board.",Skúsené na tom istom dni: {part} po celej ceste ({hall}) {to_gate} dostane na palubu o {gain} viac.
 ADVICE_BENDS,Tried on the same day: fast belts in the bends and express belts between them get {gain} more on board.,Skúsené na tom istom dni: rýchle pásy v zákrutách a expresné medzi nimi dostanú na palubu o {gain} viac.
 ADVICE_ROOM,"Tried on the same day: stores behind a tag reader, wherever the way {to_gate} runs straight, get {gain} more on board.","Skúsené na tom istom dni: sklady za čítačkou štítkov všade, kde cesta {to_gate} vedie rovno, dostanú na palubu o {gain} viac."
 ADVICE_APART,Tried on the same day: with the belts to themselves {flights} get {gain} more on board. Lead the others another way.,"Skúsené na tom istom dni: keď majú pásy pre seba, {flights} dostanú na palubu o {gain} viac. Ostatných veď inokade."
 ADVICE_NOTHING,"Tried on the same day: faster belts, more stores and earlier doors. None of it helps much on this way. It needs another plan.","Skúsené na tom istom dni: rýchlejšie pásy, viac skladov aj skoršie púšťanie. Na tejto ceste nič z toho veľmi nepomôže. Chce to iný plán."
+ADVICE_NOTHING_FEW,"A good day. Faster belts, more stores and earlier doors were tried, and none of it saves these few.","Dobrý deň. Skúsili sa rýchlejšie pásy, viac skladov aj skoršie púšťanie a týchto pár kusov nezachráni nič."
 ADVICE_COSTS,All of it costs {cost}.,Všetko spolu stojí {cost}.
 ADVICE_PAYS,It even gives {cost} back.,Ešte sa z toho vráti {cost}.
 SHELF_TITLE,Lost and found,Straty a nálezy
@@ -1986,7 +2006,7 @@ SHIFT_WAS_CALLED,Done for today,Na dnes hotovo
 RULE_MARKED,the one with the ribbon,kus so stužkou
 EVENING_RUMOUR,"Tobias, lost and found","Tobias, straty a nálezy"
 EVENING_A_MR_SMITH,A Mr Smith,Istý pán Smith
-EVENING_A_MR_SMITH_TEXT,"No belt may carry more than fifty-five of a hundred of his pouches. He does not say why. Wet boxes come along too, and somebody has invented foil.","Žiadny pás nesmie viezť viac než päťdesiatpäť zo sto jeho vakov. Prečo, nepovie. Prídu aj mokré debny a niekto vymyslel fóliu."
+EVENING_A_MR_SMITH_TEXT,"Three in ten of his bags are pouches, and nobody may open those. The others are ordinary bags with ordinary secrets. The sandbank people are many, and nothing of theirs breaks: a spiral is quicker than three lifts.","Tri z desiatich jeho kufrov sú vaky, ktoré nesmie nikto otvoriť. Ostatné sú bežné kufre s bežnými tajomstvami. Na piesočinu ide veľa ľudí a nič krehké nevezú: špirála je rýchlejšia ako tri výťahy."
 EVENING_A_CUP_OF_TEA_FIRST,A cup of tea first,Najprv šálku čaju
 EVENING_A_CUP_OF_TEA_FIRST_TEXT,"The whole heather line checks in within a minute, all at one desk. From tonight you may put something in front of the desks: a tea stall, for example.","Celá vresová linka sa odbaví za minútu, a to pri jednom pulte. Od dnes môžeš niečo postaviť pred pulty: napríklad stánok s čajom."
 EVENING_A_LIGHT_ON_THE_HILL,A light on the hill,Svetlo na kopci
@@ -1994,11 +2014,11 @@ EVENING_A_LIGHT_ON_THE_HILL_TEXT,"There is room for one thing on the hill: a rad
 EVENING_AFTER_YOU,After you,Až po vás
 EVENING_AFTER_YOU_TEXT,Ministry East boards first. Ministry West has its gate at nearly the same time and must wait until East is done. Both have it in writing.,"Ministerstvo Východ nastupuje prvé. Ministerstvo Západ má východ skoro v tom istom čase a musí počkať, kým Východ skončí. Obe to majú písomne."
 EVENING_HIGH_WATER,High water,Vysoká voda
-EVENING_HIGH_WATER_TEXT,"The harbour has come into the lower hall, and it stays. Belts have feet and do not mind. Stores and towers do: from tomorrow on they stand upstairs, or on the dry platform in front of hall 3.","Prístav vošiel do dolnej haly a už zostane. Pásy majú nohy a neprekáža im to. Skladom a vežiam áno: od zajtra stoja hore, alebo na suchej plošine pred halou 3."
+EVENING_HIGH_WATER_TEXT,"The harbour has come into the lower hall, and it stays. Belts have feet and do not mind. Stores and towers do: from tomorrow on they stand upstairs, or on the dry platform in front of hall 3. The kettles come tomorrow too, with a few violins between them.","Prístav vošiel do dolnej haly a už zostane. Pásy majú nohy a neprekáža im to. Skladom a vežiam áno: od zajtra stoja hore, alebo na suchej plošine pred halou 3. Zajtra prídu aj kanvice a medzi nimi zopár huslí."
 EVENING_KEEP_THEM_ROLLING,Keep them rolling,Nech sa kotúľajú
 EVENING_KEEP_THEM_ROLLING_TEXT,"Eighty prams are asleep. One that stands still wakes up, and then it wakes the others. And their gate does not open for a while.","Osemdesiat kočíkov spí. Ktorý zastane, ten sa zobudí a zobudí aj ostatné. A ich východ sa ešte chvíľu neotvorí."
 EVENING_IN_TWOS,In twos,Po dvoch
-EVENING_IN_TWOS_TEXT,"The orchestra travels in twos. Every instrument wants the case of its player right behind it, or they quarrel all the way.","Orchester cestuje po dvoch. Za každým nástrojom chce ísť kufor jeho hráča, inak sa celou cestou hádajú."
+EVENING_IN_TWOS_TEXT,The orchestra travels in twos. Every instrument wants the case of its player right behind it. The embassy wants the opposite: no belt may carry more than fifty-five of a hundred of its bags. It does not say why.,"Orchester cestuje po dvoch. Za každým nástrojom chce ísť kufor jeho hráča. Veľvyslanectvo chce opak: žiadny pás nesmie viezť viac než päťdesiatpäť zo sto jeho kufrov. Prečo, nepovie."
 EVENING_ONE_FUSE,One fuse,Jedna poistka
 EVENING_ONE_FUSE_TEXT,"Everything up here hangs on one wire. Belts draw power while a bag moves on them, and none while they are empty or stand. If the fuse blows, it is dark for a while: the new one is kept in a very cold shed, and the one after that further back.","Všetko tu visí na jednom drôte. Pás berie prúd, kým sa na ňom hýbe kufor. Prázdny alebo stojaci neberie nič. Keď poistka vyhorí, je chvíľu tma: náhradná je vo veľmi studenej kôlni a tá ďalšia ešte hlbšie."
 EVENING_COUNT_THE_CANDLES,Count the candles,Rátať sviečky
@@ -2194,7 +2214,7 @@ CALL_QUIET_COSTA_SHELL_KEEP,Lay them along the wall. The airlines will see it.,N
 CALL_QUIET_COSTA_RADIO,"The beach bar asks for the old radio in the cellar. It only gets one station, and that one is good.","Plážový bar sa pýta na staré rádio z pivnice. Chytá jedinú stanicu, ale dobrú."
 CALL_QUIET_COSTA_RADIO_RENT,Let it to them,Prenajať im ho
 CALL_QUIET_COSTA_RADIO_STAY,It stays. The belts run better with music.,Zostane tu. S hudbou idú pásy lepšie.
-CALL_QUIET_HARBOUR_CAT,A quiet evening. A ship's cat has moved in under the spiral. Its captain sails tomorrow.,Pokojný večer. Pod špirálu sa nasťahovala lodná mačka. Jej kapitán zajtra odpláva.
+CALL_QUIET_HARBOUR_CAT,A quiet evening. A ship's cat has moved in below the belt from hall 3. Its captain sails tomorrow.,Pokojný večer. Pod pás z haly 3 sa nasťahovala lodná mačka. Jej kapitán zajtra odpláva.
 CALL_QUIET_HARBOUR_CAT_BRING,Bring it back. The captain pays for the taxi and more.,Odniesť ju. Kapitán zaplatí taxík a ešte niečo.
 CALL_QUIET_HARBOUR_CAT_STAY,Buy it a cushion,Kúpiť jej vankúš
 CALL_QUIET_HARBOUR_CLOCK,The clock over the harbour stairs is four minutes slow. The whole street goes by it.,Hodiny nad prístavnými schodmi meškajú štyri minúty. Riadi sa nimi celá ulica.

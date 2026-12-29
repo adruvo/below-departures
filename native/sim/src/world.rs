@@ -198,6 +198,10 @@ impl World {
                 night_only(night)?;
                 self.books.check_help(&self.content)
             }
+            Command::TradeStamp => {
+                night_only(night)?;
+                self.books.check_trade(&self.content, self.seed)
+            }
             Command::Decide { incident, choice, on } => self.check_decision(incident, choice, *on),
             Command::Remember { .. } => self.check_memory(),
             Command::StayOpen => self.check_stay(),
@@ -245,6 +249,7 @@ impl World {
             Command::Pack { gift } => self.pack(*gift),
             Command::Take { gift } => self.take_gift(*gift),
             Command::AskForHelp => self.books.take_help(&self.content),
+            Command::TradeStamp => self.books.trade_stamp(&self.content),
             Command::Decide { incident, choice, on } => self.decide(incident, choice, *on),
             Command::Remember { memory } => self.remember(memory),
             Command::StayOpen => self.books.endless.is_on = true,

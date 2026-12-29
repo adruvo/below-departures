@@ -3,6 +3,9 @@ extends RefCounted
 ## Everything a player can tell an airport to do, and the only place where orders are put together.
 ## Each one gives back why it was refused, `&""` when it was done; its twin `can_...` only asks.
 
+## The way round when a part is turned.
+const DIRS: PackedStringArray = ["east", "south", "west", "north"]
+
 var _airport: Airport
 
 
@@ -52,26 +55,33 @@ func set_hold(cell: Vector2i, hold: HoldNow) -> StringName:
 	return _configure(cell, {"hold": hold.to_fields()})
 
 
-## Turns a part to the other side of its belt.
+## Turns a part to the other side of its belt, and one without another side by a quarter.
 func flip(cell: Vector2i) -> StringName:
 	var part: Dictionary = _airport.sim.part_at(cell)
 	var turned: Dictionary = {}
-	for field: String in ["kind", "cell", "dir", "config"]:
+	for field: String in ["kind", "cell", "dir", "mirror", "config"]:
 		turned[field] = part[field]
-	turned["mirror"] = not Fields.flag(part, "mirror")
+	if PartCatalog.has_trait(str(part["kind"]), PartCatalog.MIRROR):
+		turned["mirror"] = not Fields.flag(part, "mirror")
+	else:
+		var next: int = (DIRS.find(str(part["dir"])) + 1) % DIRS.size()
+		turned["dir"] = DIRS[next]
 	return _give({"do": "edit", "place": [turned]})
+
+
+## Gives a spare stamp back to the town for money.
+func trade_stamp() -> StringName:
+	return _give({"do": "trade_stamp"})
 
 
 func remove(cell: Vector2i) -> StringName:
 	return _give({"do": "edit", "remove": [[cell.x, cell.y]]})
 
 
-func sign_contract(id: String) -> StringName:
-	return _give({"do": "sign_contract", "contract": id})
-
-
-## Signs a contract that two people want, for one of them.
-func sign_for(id: String, person: String) -> StringName:
+## `person` is who gets it when two want the same.
+func sign_contract(id: String, person: String = "") -> StringName:
+	if person.is_empty():
+		return _give({"do": "sign_contract", "contract": id})
 	return _give({"do": "sign_for", "contract": id, "person": person})
 
 

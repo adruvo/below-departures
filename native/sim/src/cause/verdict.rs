@@ -18,6 +18,10 @@ const LONG_WAIT: u32 = seconds(5);
 const SHORT_WAIT: u32 = seconds(1);
 /// Bags let go so many seconds before they need to be are still no crowd at their gate.
 const SPARE: u32 = 5;
+/// How much more a mistake counts than what others suffer behind it. Late bags that stay count even more: they
+/// take the place of all who come after them, and one more exit is all it takes.
+const PLAN: u32 = 2;
+const STAYS: u32 = 2;
 /// Something in the way is blamed before something slow unless it cost this many times less.
 const MOSTLY: u32 = 2;
 
@@ -94,7 +98,11 @@ impl Damage {
 pub(crate) fn sort(damages: &mut [Damage]) {
     let mut sums: BTreeMap<Cause, u32> = BTreeMap::new();
     for damage in damages.iter() {
-        let weight = if damage.why.cause.is_plan() { 2 } else { 1 };
+        let weight = match damage.why.cause {
+            Cause::MissedBags => STAYS,
+            cause if cause.is_plan() => PLAN,
+            _ => 1,
+        };
         *sums.entry(damage.why.cause).or_default() += damage.cost * weight;
     }
     damages.sort_by_key(|damage| {
@@ -225,7 +233,8 @@ impl World {
             let is_reason = |wait: &Wait| wait.spot.cause.is_break() && !is_over(wait);
             bag.waits.longest(least, is_reason)
         };
-        let busy = |least: u32| bag.waits.longest(least, |wait| !wait.spot.cause.is_break());
+        let is_busy = |wait: &Wait| !wait.spot.cause.is_break() && !self.is_easy(wait.spot);
+        let busy = |least: u32| bag.waits.longest(least, is_busy);
         let most = busy(LONG_WAIT).map_or(0, |wait| wait.ticks);
         if let Some(wait) =
             broke(LONG_WAIT).filter(|wait| !is_crowd(wait) && wait.ticks * MOSTLY >= most)
@@ -239,6 +248,10 @@ impl World {
         }
         let of_wait = |least: u32| broke(least).or_else(|| busy(least));
         if let Some(wait) = busy(LONG_WAIT).or_else(|| of_wait(SHORT_WAIT)) {
+            return self.by_wait(bag, wait);
+        }
+        // Nothing else is known, so the hall is named after all.
+        if let Some(wait) = bag.waits.longest(LONG_WAIT, |wait| !is_over(wait)) {
             return self.by_wait(bag, wait);
         }
         let opening = self.content.airport.sources[usize::from(bag.source)].cell;

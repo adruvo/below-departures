@@ -158,7 +158,8 @@ static func flights(airport: Airport, why: Dictionary) -> String:
 	return text
 
 
-static func _halls(airport: Airport, why: Dictionary) -> String:
+## Where these bags come from.
+static func halls(airport: Airport, why: Dictionary) -> String:
 	var names: PackedStringArray = PackedStringArray()
 	for hall: int in Fields.list(why, "halls"):
 		names.append(Halls.title(airport, hall))
@@ -182,12 +183,23 @@ static func _exact(key: String, airport: Airport, why: Dictionary) -> String:
 	if why.get("other") != null:
 		return _first([key + "_OTHER", key])
 	var keys: PackedStringArray = PackedStringArray()
+	if why["cause"] == "not_screened" and _has_pouches(airport, why):
+		keys.append(key + ("_POUCH" if why.has("sealed") else "_POUCH_LOST"))
+		keys.append(key + "_POUCH")
 	if RULE_CAUSES.has(str(why["cause"])):
 		keys.append(key + _rule_ending(airport, why))
 	for ending: String in _place_endings(airport, why):
 		keys.append(key + ending)
 	keys.append(key)
 	return for_sale(airport, _first(keys))
+
+
+## Pouches must go around the scanner that all the others of their flight need.
+static func _has_pouches(airport: Airport, why: Dictionary) -> bool:
+	return Fields.list(why, "flights").any(
+		func(flight: int) -> bool:
+			return Fields.group(airport.flight_defs[flight], "mix").has("pouch")
+	)
 
 
 ## Whether a sign has to be told gates instead of flights: it is one for gates already, or nobody
@@ -217,7 +229,7 @@ static func _place_endings(airport: Airport, why: Dictionary) -> PackedStringArr
 		return ["_STORE"]
 	if SCANNERS.has(kind):
 		return ["_SCANNER"]
-	return ["_CROSSING"] if kind == "crossing" else []
+	return ["_" + kind.to_upper()] if kind in ["crossing", "chute"] else []
 
 
 ## The part right in front of a belt or an opening that leads nowhere: it faces another way.
@@ -285,13 +297,15 @@ static func _say(plain: String, airport: Airport, why: Dictionary) -> String:
 	var words: Dictionary = {
 		"flights": who if not who.is_empty() else _tr("CAUSE_SOME_FLIGHTS"),
 		"of_flights": who if not who.is_empty() else _tr("CAUSE_OF_SOME_FLIGHTS"),
-		"hall": _halls(airport, why),
+		"hall": halls(airport, why),
 		"gate": _gate(airport, why, "gate"),
 		"to_gate": _gate(airport, why, "gate", "TO_"),
 		"at_gate": _gate(airport, why, "gate", "AT_"),
 		"other": _gate(airport, why, "other"),
 		"to_other": _gate(airport, why, "other", "TO_"),
 		"seconds": seconds,
+		"bags": Fields.whole(why, "bags") if why.has("bags") else 0,
+		"sealed": Fields.whole(why, "sealed") if why.has("sealed") else 0,
 		"rate": rate,
 		"part": _part(airport, why),
 		"ahead": _tr(PartCatalog.title(_kind_ahead(airport, why))),

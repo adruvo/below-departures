@@ -9,7 +9,9 @@ static func offer(airport: Airport, desk: PageDesk, on_taken: Callable) -> void:
 	if help == 0 or airport.sim.books()["report"] == null:
 		return
 	var report: Dictionary = Fields.group(airport.sim.books(), "report")
-	var is_working: bool = Fields.whole(report, "delivered") * 2 >= Fields.whole(report, "planned")
+	var is_working: bool = (
+		Fields.whole(report, "delivered") * 5 >= Fields.whole(report, "planned") * 4
+	)
 	if is_working:
 		return
 	var money: Dictionary = {"money": Amounts.money(help)}

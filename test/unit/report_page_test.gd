@@ -121,3 +121,24 @@ func test_the_note_finds_its_place_again_when_the_window_changes() -> void:
 						assert_bool(note.get_global_rect().intersects(button.get_global_rect()))
 						. is_false()
 					)
+
+
+## The advice comes a while after the day, and it may not lie on what the report says first.
+func test_a_late_advice_lies_beside_the_clipboard_too() -> void:
+	var airport: Airport = Airport.open("puddleton", 5)
+	airport.order({"do": "open_day"})
+	while airport.is_day():
+		airport.run(400)
+	var canvas: SubViewport = auto_free(SubViewport.new())
+	canvas.size = Vector2i(1920, 1080)
+	add_child(canvas)
+	var port: Port = Port.new(airport)
+	var page: ReportPage = ReportPage.create(port)
+	canvas.add_child(page)
+	for frame: int in 12:
+		await get_tree().process_frame
+	port.read.changed.emit(AirportReader.ADVICE)
+	for frame: int in 2:
+		await get_tree().process_frame
+	assert_object(page.note().get_parent()).is_same(page)
+	assert_bool(page.note().get_global_rect().intersects(page.board.get_global_rect())).is_false()

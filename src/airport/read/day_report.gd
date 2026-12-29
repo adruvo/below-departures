@@ -3,6 +3,7 @@ extends RefCounted
 ## The last day in words and numbers, as far as anybody can show it.
 
 ## Percent of all bags.
+const GOLD: int = 3
 const FINE: int = 90
 
 ## What became of a bag with a ribbon, in a sentence each.
@@ -51,6 +52,15 @@ func all_met() -> bool:
 
 func balance() -> int:
 	return fees + rewards - fines
+
+
+## Nobody has an advice. Only what is true is said about a day like that.
+func praise() -> String:
+	var lost: int = planned - delivered
+	if lost > 0:
+		return Counted.text("TIP_ALL_MENDED", lost).format({"bags": lost})
+	var is_all_gold: bool = medals.all(func(medal: MedalDay) -> bool: return medal.level == GOLD)
+	return TranslationServer.translate("TIP_NOTHING_LEFT" if is_all_gold else "TIP_NOTHING_LOST")
 
 
 ## The button over everything but the worst loss, with the bags nobody would look for behind a fold.

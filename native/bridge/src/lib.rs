@@ -25,6 +25,7 @@ use picture::snapshot::{Look, Snapshot};
 use sim::Command;
 use sim::bag::BagKind;
 use sim::books::Books;
+use sim::cause::Fault;
 use sim::command::OrderKind;
 use sim::content::Content;
 use sim::part::{PartId, PartKind, PartSpec};
@@ -329,15 +330,34 @@ impl SimWorld {
         if is_offered { i64::from(Books::help(&world.content)) } else { 0 }
     }
 
+    /// What the town gives for a stamp tonight, 0 when it takes none.
+    #[func]
+    fn stamp_price(&self) -> i64 {
+        let world = self.world();
+        let is_wanted = world.check(&Command::TradeStamp).is_ok();
+        if is_wanted { i64::from(Books::stamp_price(&world.content)) } else { 0 }
+    }
+
     #[func]
     fn heat(&self) -> PackedInt32Array {
         self.world().heat.cells.iter().map(|samples| *samples as i32).collect()
     }
 
-    /// Mistakes in the plan, one per cell: see `sim::cause::Fault`.
+    /// Mistakes in the plan, one per cell, and what they cost: see `sim::cause::Fault`. The dearest
+    /// comes first.
     #[func]
     fn faults(&mut self) -> Array<Variant> {
-        self.world_mut().faults().iter().map(to_variant).collect()
+        let world = self.world_mut();
+        let mut faults: Vec<_> =
+            world.faults().into_iter().map(|fault| (world.bags_of(&fault), fault)).collect();
+        faults.sort_by_key(|((bags, _), _)| std::cmp::Reverse(*bags));
+        let tell = |((bags, sealed), fault): &((u32, u32), Fault)| {
+            let mut told = to_dictionary(fault);
+            told.set("bags", i64::from(*bags));
+            told.set("sealed", i64::from(*sealed));
+            told.to_variant()
+        };
+        faults.iter().map(tell).collect()
     }
 
     /// Only where they are, x and y in turn, for the marks that look again all day.

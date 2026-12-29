@@ -368,8 +368,9 @@ impl Hand<'_> {
                 let slow = |spec: PartSpec| PartSpec { kind: PartKind::Belt, ..spec };
                 self.change(Vec::new(), quick.into_iter().map(slow).collect())?;
                 let slow = [Cause::TooSlow, Cause::LongWay, Cause::ExitFull, Cause::HeldTooLong];
-                // Slow belts that cross fill up and wait for each other.
-                Some(truth(&[slow.as_slice(), &[Cause::Circle]].concat(), []))
+                // Slow belts that cross fill up and wait for each other, and what comes too late to a loop without an
+                // exit for it stays there and takes the trays of all others.
+                Some(truth(&[slow.as_slice(), &[Cause::Circle, Cause::MissedBags]].concat(), []))
             }
             Slip::HarpsOnTheLoop => {
                 self.world.network.rings.first()?;

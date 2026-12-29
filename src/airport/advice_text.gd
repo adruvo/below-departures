@@ -7,7 +7,9 @@ const PARTS: PackedStringArray = ["belts", "bends", "room"]
 
 
 ## `advice` as the report keeps it, `damage` what it is about.
-static func sentence(airport: Airport, damage: Dictionary, advice: Dictionary) -> String:
+static func sentence(
+	airport: Airport, damage: Dictionary, advice: Dictionary, is_good_day: bool = false
+) -> String:
 	var door: Dictionary = Fields.group(advice, "door")
 	var idea: String = str(advice["idea"])
 	var cost: int = Fields.whole(advice, "cost")
@@ -19,6 +21,7 @@ static func sentence(airport: Airport, damage: Dictionary, advice: Dictionary) -
 		"seconds": Fields.whole(advice, "seconds"),
 		"count": stores,
 		"flights": CauseText.flights(airport, damage),
+		"hall": CauseText.halls(airport, damage),
 		"to_gate": CauseText.to_gate(airport, damage),
 		"at_gate": _at_gate(airport, door),
 		"bends": Fields.whole(advice, "bends"),
@@ -31,7 +34,15 @@ static func sentence(airport: Airport, damage: Dictionary, advice: Dictionary) -
 		texts.append(_tr("ADVICE_SKIS"))
 	elif words["bags"] > words["plain"] and idea in ["belts", "nothing"]:
 		texts.append(_tr("ADVICE_DOOR"))
-	texts.append(_tr("ADVICE_" + idea.to_upper()))
+	texts.append(
+		_tr(
+			(
+				"ADVICE_NOTHING_FEW"
+				if idea == "nothing" and is_good_day
+				else "ADVICE_" + idea.to_upper()
+			)
+		)
+	)
 	if PARTS.has(idea) and cost != 0:
 		texts.append(_tr("ADVICE_COSTS" if cost > 0 else "ADVICE_PAYS"))
 	return " ".join(texts).format(words)

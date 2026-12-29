@@ -83,6 +83,8 @@ pub enum Command {
     },
     /// The till is empty: the town pays, and takes a stamp for it.
     AskForHelp,
+    /// Gives a stamp back to the town for money, where it has nothing else to buy.
+    TradeStamp,
     /// Answers somebody who asks while the airport is open, see [`crate::incident`].
     Decide {
         incident: String,
@@ -124,6 +126,7 @@ pub enum OrderKind {
     Pack,
     Take,
     AskForHelp,
+    TradeStamp,
     Decide,
     Remember,
     StayOpen,
@@ -153,6 +156,7 @@ impl Command {
             Command::Pack { .. } => OrderKind::Pack,
             Command::Take { .. } => OrderKind::Take,
             Command::AskForHelp => OrderKind::AskForHelp,
+            Command::TradeStamp => OrderKind::TradeStamp,
             Command::Decide { .. } => OrderKind::Decide,
             Command::Remember { .. } => OrderKind::Remember,
             Command::StayOpen => OrderKind::StayOpen,

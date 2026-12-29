@@ -204,7 +204,11 @@
         },
         "hours": {
           "OP": {
+            "bags": 70,
             "open": 122
+          },
+          "DK": {
+            "bags": 50
           }
         }
       }
@@ -213,27 +217,22 @@
       "id": "a_mr_smith",
       "headline": "client",
       "hands": [
-        "split"
+        "split",
+        "hurry"
       ],
       "pinned": true,
       "minutes": 17,
       "letter": {
         "contracts": [
           "embassy_row",
-          "oyster_boat"
+          "sandbank_shuttle"
         ],
-        "wishes": {
-          "embassy_row": {
-            "kind": "spread",
-            "percent": 55
-          }
-        },
         "hours": {
-          "OY": {
-            "bags": 145
-          },
           "AM": {
             "open": 86
+          },
+          "SB": {
+            "bags": 110
           }
         }
       }
@@ -248,16 +247,15 @@
       "minutes": 18,
       "letter": {
         "contracts": [
-          "kettle_wharf",
-          "sandbank_shuttle"
+          "kettle_wharf"
         ],
         "hours": {
           "KW": {
-            "bags": 170
-          },
-          "SB": {
-            "bags": 170
+            "bags": 150
           }
+        },
+        "grown": {
+          "SB": 170
         }
       },
       "day": {
@@ -306,7 +304,7 @@
       "letter": {
         "contracts": [
           "tram_strikers",
-          "fish_market"
+          "oyster_boat"
         ],
         "hours": {
           "TR": {
@@ -317,9 +315,8 @@
             "bags": 190,
             "open": 350
           },
-          "FM": {
-            "bags": 170,
-            "open": 180
+          "OY": {
+            "bags": 145
           }
         },
         "people": [
@@ -359,7 +356,8 @@
       "letter": {
         "contracts": [
           "philharmonia",
-          "state_visit"
+          "state_visit",
+          "fish_market"
         ],
         "wishes": {
           "philharmonia": {
@@ -369,6 +367,16 @@
               "trolley"
             ],
             "percent": 35
+          },
+          "state_visit": {
+            "kind": "spread",
+            "percent": 55
+          }
+        },
+        "hours": {
+          "FM": {
+            "bags": 170,
+            "open": 180
           }
         }
       }

@@ -24,6 +24,8 @@ var hold: HoldNow
 ## Null for a part that hands out nothing by kind.
 var order: TowerOrder
 var can_flip: bool = false
+## It has no other side, but it can be turned where it stands.
+var can_turn: bool = false
 
 
 func can_be_removed() -> bool:

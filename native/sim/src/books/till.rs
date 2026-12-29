@@ -34,6 +34,22 @@ impl Books {
         }
     }
 
+    /// What the town gives for a stamp.
+    pub fn stamp_price(content: &Content) -> u32 {
+        (content.airport.money / 12).next_multiple_of(50)
+    }
+
+    /// While a stamp still buys parts it is worth more than money.
+    pub(crate) fn check_trade(&self, content: &Content, seed: u64) -> Result<(), CommandError> {
+        let is_spare = self.stamps > 0 && self.choices(content, seed).is_empty();
+        if is_spare { Ok(()) } else { Err(CommandError::NotOffered) }
+    }
+
+    pub(crate) fn trade_stamp(&mut self, content: &Content) {
+        self.stamps -= 1;
+        self.money += Self::stamp_price(content);
+    }
+
     /// Stamps go to the town first.
     pub(crate) fn earn_stamps(&mut self, count: u32) {
         let back = count.min(self.owed);

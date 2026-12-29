@@ -26,6 +26,8 @@ var _skip: Button
 var _story: Label
 var _news: Button
 var _left: float = 0.0
+## The player was told that letters without an answer lie here.
+var _was_warned: bool = false
 
 
 static func create(port: Port) -> ContractPage:
@@ -139,22 +141,21 @@ func _turn_over() -> void:
 
 
 func _name_way_on() -> void:
+	_was_warned = false
 	_back.visible = not _aside.is_empty()
 	if not _pile.is_empty():
 		_skip.text = Counted.text("LETTERS_BELOW", _pile.size()).format({"count": _pile.size()})
 	elif _evening != null and (sheets.is_empty() or _is_all_said()):
 		_skip.text = "EVENING_GO_ON"
+	elif sheets.any(func(sheet: ContractLetter) -> bool: return sheet.is_answered):
+		_skip.text = "LETTERS_REST"
 	else:
 		_skip.text = "CONTRACTS_SKIP"
 
 
 func _sign(sheet: ContractLetter) -> void:
 	var letter: Letter = sheet.letter
-	var refusal: StringName = (
-		_port.orders.sign_contract(letter.id)
-		if letter.person_id.is_empty()
-		else _port.orders.sign_for(letter.id, letter.person_id)
-	)
+	var refusal: StringName = _port.orders.sign_contract(letter.id, letter.person_id)
 	if not refusal.is_empty():
 		Audio.play(&"ui_error")
 		return
@@ -225,6 +226,17 @@ func _lay_out_letters() -> void:
 	_name_way_on()
 	_fit.call_deferred()
 	UiOverlay.focus(_next_button())
+
+
+## Nobody throws away a letter by a key pressed once too often: the first press only asks.
+func _leave() -> void:
+	var waiting: int = _pile.size() + _unanswered().size()
+	if waiting == 0 or _was_warned:
+		finish()
+		return
+	_was_warned = true
+	_skip.text = Counted.text("LETTERS_LEAVE", waiting).format({"count": waiting})
+	UiOverlay.focus(_skip)
 
 
 func _hear_news() -> void:

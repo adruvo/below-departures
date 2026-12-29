@@ -2,6 +2,8 @@ class_name TipText
 extends RefCounted
 ## The one thing to improve tomorrow, in words: see sim::tip::Tip.
 
+## Percent of the bags after which nobody is told to begin anew.
+const GOOD_DAY: int = 95
 const LATE: PackedStringArray = [
 	"circle",
 	"ring_full",
@@ -49,6 +51,9 @@ static func whole(airport: Airport, tip: Dictionary, report: Dictionary) -> Dict
 		if CauseText.title(airport, group) == title:
 			damage["bags"] = group["bags"]
 	found["damage"] = damage
+	found["is_good_day"] = (
+		Fields.whole(report, "delivered") * 100 >= Fields.whole(report, "planned") * GOOD_DAY
+	)
 	return found
 
 
@@ -78,7 +83,11 @@ static func _loss(airport: Airport, tip: Dictionary) -> String:
 			texts.append(_tr("TIP_WAITS").format(traffic))
 	if tip.has("advice"):
 		var advice: Dictionary = Fields.group(tip, "advice")
-		texts.append(AdviceText.sentence(airport, damage, advice))
+		texts.append(
+			AdviceText.sentence(
+				airport, damage, advice, tip.has("is_good_day") and Fields.flag(tip, "is_good_day")
+			)
+		)
 		if proof.get("work") != null and advice["idea"] in ["room", "scanner"]:
 			texts.append(_work(airport, str(proof["work"])))
 	return " ".join(texts)

@@ -10,6 +10,7 @@ const MARK: float = 26.0
 var _port: Port
 var _list: VBoxContainer
 var _stay: Button
+var _trade: Button
 
 
 static func create(port: Port) -> SignedPage:
@@ -42,6 +43,7 @@ func _steps() -> Array[Callable]:
 func _build_foot() -> void:
 	_add_growth()
 	_add_news()
+	_add_trade()
 	_push()
 	_way_on("COMMON_BACK")
 
@@ -85,6 +87,27 @@ func _add_news() -> void:
 	if _port.orders.can_hear_news().is_empty():
 		Ui.paragraph(body, "EVENING_QUIET_TEXT", &"PaperBody", 200.0)
 		Ui.button(foot, "EVENING_QUIET_ASK", &"PlainButton", _hear_news)
+
+
+## Stamps that buy nothing else are worth money.
+func _add_trade() -> void:
+	var price: int = _port.read.contracts.stamp_price()
+	if price == 0:
+		return
+	var words: String = tr("STAMP_TRADE").format({"money": Amounts.money(price)})
+	_trade = Ui.button(foot, words, &"PlainButton", _trade_stamp)
+	_trade.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+
+
+func trade_button() -> Button:
+	return _trade
+
+
+func _trade_stamp() -> void:
+	if not _port.orders.trade_stamp().is_empty():
+		return
+	Audio.play(&"stamp")
+	_trade.visible = _port.read.contracts.stamp_price() > 0
 
 
 func _hear_news() -> void:
