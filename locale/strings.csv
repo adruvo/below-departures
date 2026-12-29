@@ -2000,7 +2000,7 @@ SHELF_CLOSE,Back downstairs,Späť dole
 SHELF_GIVE_BACK,Give it back,Vrátiť majiteľovi
 SHIFT_TITLE,People on shift,Ľudia na zmene
 SHIFT_TEXT_NIGHT,"Choose who comes tomorrow. Each of them does one thing, once a day, when you call.","Vyber, kto zajtra príde. Každý urobí jednu vec, raz za deň, keď zavoláš."
-SHIFT_TEXT_DAY,"Each of them does one thing, once a day. Call, then point. The clock waits.","Každý urobí jednu vec, raz za deň. Zavolaj a ukáž kam. Hodiny počkajú."
+SHIFT_TEXT_DAY,"Each of them does one thing, once a day. Call, then point. The clock waits. Who comes tomorrow is chosen at night.","Každý urobí jednu vec, raz za deň. Zavolaj a ukáž kam. Hodiny počkajú. Kto príde zajtra, vyberieš v noci."
 SHIFT_TAKE,Take on shift,Vziať na zmenu
 SHIFT_COUNT,{count} of {seats} places taken,Obsadené miesta: {count} z {seats}
 SHIFT_COMES,Comes tomorrow,Zajtra príde

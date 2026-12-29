@@ -104,6 +104,6 @@
     "ice_cart": {"when": {"day": 3}, "asks": {"rings": {"at": 90, "seconds": 15}, "about": "gate", "choices": [{"id": "yes", "effects": [{"do": "crowd", "bags": 40}, {"do": "money", "amount": 60}]}, {"id": "no"}]}},
     "mrs_pell_joins": {"when": {"day": 5}, "asks": {"choices": [{"id": "welcome"}]}}
   },
-  "goal": 15,
+  "goal": 13,
   "medals": {"on_time": [940, 980, 999], "compact": [320, 560, 800], "energy": [195, 155, 115]}
 }

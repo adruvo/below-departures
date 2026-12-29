@@ -3,7 +3,7 @@
   "load": 3150,
   "rooms": [600, 1100, 1450, 1700, 2100, 2500, 2500],
   "farewells": ["first_charter", "cruise_crowd", "beach_towels", "silver_season", "kids_club", "surf_camp", "sangria_shuttle", "big_wedding"],
-  "goal": 15,
+  "goal": 13,
   "works": 4,
   "again": {
     "first_charter": {"wish": {"kind": "window"}, "or": {"kind": "spread", "percent": 60}},
