@@ -208,4 +208,7 @@ pub enum MotionKind {
     /// A wrapper turns around a bag, and lets it go in foil.
     Wrapping,
     Wrapped,
+    /// A box closes, and comes out.
+    BoxClosing,
+    BoxOut,
 }

@@ -7,8 +7,8 @@ use crate::event::MotionKind;
 use crate::grid::Cell;
 use crate::line::{LineEnd, NO_LINE};
 use crate::node::{
-    CART_BAGS, CART_GAP_TICKS, CART_WAIT_TICKS, Cart, GOODS_BAGS, GOODS_TICKS, GOODS_WAIT_TICKS,
-    Stowed, TOWER_BAGS, TOWER_TICKS,
+    BOX_BAGS, CART_BAGS, CART_GAP_TICKS, CART_WAIT_TICKS, Cart, GOODS_BAGS, GOODS_TICKS,
+    GOODS_WAIT_TICKS, Stowed, TOWER_BAGS, TOWER_TICKS,
 };
 use crate::order::Order;
 use crate::part::{OUT_FRONT, PartId, PartKind};
@@ -34,6 +34,7 @@ impl Flow<'_> {
                 PartKind::Tower => self.step_tower(id),
                 PartKind::CartStart => self.step_cart(id),
                 PartKind::CartEnd => self.unload(id),
+                PartKind::BoxMachine => self.step_packer(id),
                 _ => self.step_goods_lift(id),
             }
         }
@@ -46,6 +47,7 @@ impl Flow<'_> {
         match part.spec.kind {
             PartKind::Tower => count < TOWER_BAGS && part.node.wait == 0,
             PartKind::CartStart => count < CART_BAGS && part.node.away == 0,
+            PartKind::BoxMachine => count < BOX_BAGS && part.node.away == 0,
             _ => count < GOODS_BAGS && part.node.away == 0,
         }
     }
@@ -61,8 +63,11 @@ impl Flow<'_> {
         }
         let part_state = self.layout.part_mut(part);
         part_state.node.stow(bag);
-        if part_state.spec.kind == PartKind::Tower {
-            part_state.node.wait = TOWER_TICKS;
+        match part_state.spec.kind {
+            PartKind::Tower => part_state.node.wait = TOWER_TICKS,
+            // The box waits for the next one from now on.
+            PartKind::BoxMachine => part_state.node.wait = 0,
+            _ => {}
         }
         self.note(part, MotionKind::Stored);
     }
@@ -115,7 +120,7 @@ impl Flow<'_> {
     }
 
     /// Puts a bag from inside a machine onto the belt behind it, when that has room.
-    fn put_out(&mut self, id: PartId, index: usize) -> Option<BagId> {
+    pub(super) fn put_out(&mut self, id: PartId, index: usize) -> Option<BagId> {
         let line = self.lane(id, OUT_FRONT)?;
         if self.room(line, LONGEST_BAG) < 0 || self.overhang(LineEnd::Node(id), LONGEST_BAG) > 0 {
             return None;
@@ -205,7 +210,7 @@ impl Flow<'_> {
         self.layout.part_mut(id).node.away = if away >= 2 * GOODS_TICKS { 0 } else { away + 1 };
     }
 
-    fn use_energy(&mut self, id: PartId) {
+    pub(super) fn use_energy(&mut self, id: PartId) {
         let part = self.layout.part(id);
         let node = &part.node;
         let works = node.away > 0 || !node.stock.is_empty() || !node.carts.is_empty();

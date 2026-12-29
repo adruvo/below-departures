@@ -3,6 +3,7 @@
 mod ahead;
 mod bars;
 mod boards;
+mod boxes;
 mod calendar;
 mod care;
 mod career;

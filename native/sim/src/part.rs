@@ -50,6 +50,8 @@ pub enum PartKind {
     HoldBar,
     /// Wraps what breaks or bursts, see [`crate::bag::Bag::wrapped`].
     FoilWrapper,
+    /// Puts bags of one flight into one box, see [`crate::flow::pack`].
+    BoxMachine,
 }
 
 /// A side of a part, seen from a bag that travels through it.
@@ -122,7 +124,7 @@ pub const LONGEST_LEAD: u32 = 60;
 pub const LONG_LEAD: u32 = 30;
 
 impl PartKind {
-    pub const ALL: [PartKind; 25] = [
+    pub const ALL: [PartKind; 26] = [
         PartKind::Belt,
         PartKind::FastBelt,
         PartKind::ExpressBelt,
@@ -148,6 +150,7 @@ impl PartKind {
         PartKind::Hatch,
         PartKind::HoldBar,
         PartKind::FoilWrapper,
+        PartKind::BoxMachine,
     ];
 
     pub const fn is_belt(self) -> bool {
@@ -172,9 +175,10 @@ impl PartKind {
         matches!(self, PartKind::CartStart | PartKind::CartEnd)
     }
 
-    /// Has bags inside that are on no belt: towers, stations and the goods lift.
+    /// Has bags inside that are on no belt: towers, stations, the goods lift and the box machine.
     pub const fn keeps_bags(self) -> bool {
-        matches!(self, PartKind::Tower | PartKind::GoodsLift) || self.is_station()
+        matches!(self, PartKind::Tower | PartKind::GoodsLift | PartKind::BoxMachine)
+            || self.is_station()
     }
 
     /// Bags wait in it for their gate.
@@ -202,7 +206,7 @@ impl PartKind {
             PartKind::Store => (5, 1),
             PartKind::Tower => (4, 4),
             PartKind::CartStart | PartKind::CartEnd | PartKind::GoodsLift => (2, 1),
-            PartKind::BigScanner => (3, 2),
+            PartKind::BigScanner | PartKind::BoxMachine => (3, 2),
             PartKind::LostFound | PartKind::Spiral => (2, 2),
             _ => (1, 1),
         }

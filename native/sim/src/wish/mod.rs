@@ -9,7 +9,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::bag::BagKind;
+use crate::bag::{BagKind, Nature};
 use crate::content::{Content, ContractDef, FlightDef};
 use crate::grid::{Area, Cell};
 
@@ -92,6 +92,12 @@ pub enum Wish {
     Hush { area: Area, from: u32, to: u32 },
     /// Every bag passes a window in the floor between two times.
     Show { from: u32, to: u32 },
+    /// Every bag travels in a box.
+    Boxed {},
+    /// None does.
+    Loose {},
+    /// Every bag travels in a box, and so many boxes at most close with room in them.
+    Full { boxes: u32 },
 }
 
 /// Wishes of saves from before there was a share meant all of them.
@@ -210,7 +216,15 @@ impl Wish {
                 let is_other = *other != contract.id && content.contract(other).is_some();
                 must(is_other || is_pair, "nobody to stay away from");
             }
+            Wish::Boxed {} | Wish::Full { .. } => {
+                let fits = |flight: &FlightDef| {
+                    let mut natures = flight.mix.keys().map(|kind| content.bag(*kind).nature);
+                    natures.all(|nature| matches!(nature, Nature::Plain | Nature::Soft))
+                };
+                must(flights().all(fits), "not everything fits into a box");
+            }
             Wish::Walk {}
+            | Wish::Loose {}
             | Wish::Prompt { .. }
             | Wish::Thrifty { .. }
             | Wish::Lap {}

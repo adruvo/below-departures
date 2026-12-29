@@ -75,10 +75,15 @@ pub enum Slip {
     Stirred,
     /// It passed a window, at another hour.
     OffShow,
+    /// It travelled in a box / without one.
+    InABox,
+    Unboxed,
+    /// One box too many closed with only so many bags in it.
+    HalfEmpty,
 }
 
 impl Slip {
-    pub const ALL: [Slip; 36] = [
+    pub const ALL: [Slip; 39] = [
         Slip::NoGlass,
         Slip::OffGlass,
         Slip::Ran,
@@ -115,6 +120,9 @@ impl Slip {
         Slip::LooseTeam,
         Slip::Stirred,
         Slip::OffShow,
+        Slip::InABox,
+        Slip::Unboxed,
+        Slip::HalfEmpty,
     ];
 }
 

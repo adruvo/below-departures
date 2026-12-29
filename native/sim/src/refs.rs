@@ -142,6 +142,7 @@ impl Refs for Bag {
         self.waits.refs(see);
         self.mistake.refs(see);
         self.trace.refs(see);
+        self.inside.refs(see);
         let knows_missed = self.missed.as_mut().is_none_or(|missed| see(Ref::Flight(missed)));
         knows_missed && see(Ref::Flight(&mut self.flight)) && see(Ref::Hall(&mut self.source))
     }

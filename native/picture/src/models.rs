@@ -16,7 +16,7 @@ pub const FLOATS: usize = 16;
 
 /// Models of one belt speed: straight, left, right and the merges of 3, 5, 6 and 7.
 const BELT_MODELS: usize = 7;
-const MACHINES: [&str; 35] = [
+const MACHINES: [&str; 36] = [
     "crossing",
     "crossing_mirrored",
     "splitter",
@@ -52,6 +52,7 @@ const MACHINES: [&str; 35] = [
     "sorter_exit_watching_mirrored",
     "hold_bar",
     "foil_wrapper",
+    "box_machine",
 ];
 const CAP: usize = BELT_MODELS * 3 + MACHINES.len();
 
@@ -231,6 +232,7 @@ fn machine(spec: &PartSpec, bend: Option<&Dir>) -> usize {
         PartKind::Hatch => 27,
         PartKind::HoldBar => 33,
         PartKind::FoilWrapper => 34,
+        PartKind::BoxMachine => 35,
         // Belts have their own models, only the crossing is left.
         PartKind::Crossing | PartKind::Belt | PartKind::FastBelt | PartKind::ExpressBelt => {
             mirrored

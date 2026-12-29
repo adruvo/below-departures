@@ -41,6 +41,14 @@ pub struct Rest {
     pub warm: bool,
 }
 
+/// A bag got into a box.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Boxed {
+    pub mark: Mark,
+    /// So many were in it when it closed.
+    pub bags: u32,
+}
+
 /// Where a bag stands.
 #[derive(Clone, Copy)]
 pub(crate) struct Place {
@@ -107,6 +115,9 @@ pub struct Trace {
     pub longest: Option<Rest>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub warmest: Option<Rest>,
+    /// The box it is in, or was.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub boxed: Option<Boxed>,
     /// The first time it was on one belt with somebody it should not meet.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub met: Option<Mark>,
@@ -152,6 +163,36 @@ impl Trace {
         }
     }
 
+    /// What a box went through happened to every one of the bags in it.
+    pub(crate) fn go_on(&mut self, shared: &Trace, many: u64) {
+        for line in &shared.lines {
+            if !self.lines.contains(line) {
+                self.lines.push(*line);
+            }
+        }
+        let pairs = [
+            (&mut self.ran, shared.ran),
+            (&mut self.ride, shared.ride),
+            (&mut self.company, shared.company),
+            (&mut self.window, shared.window),
+            (&mut self.shown, shared.shown),
+            (&mut self.met, shared.met),
+        ];
+        pairs.into_iter().for_each(|(own, mark)| *own = own.or(mark));
+        if self.longest_ride < shared.longest_ride {
+            (self.longest_ride, self.far_from) = (shared.longest_ride, shared.far_from);
+        }
+        self.pushed.extend(&shared.pushed);
+        let longer = |own: Option<Rest>, other: Option<Rest>| {
+            let is_longer = other.map(|rest| rest.ticks()) > own.map(|rest| rest.ticks());
+            if is_longer { other } else { own }
+        };
+        self.rest = shared.rest.or(self.rest);
+        self.longest = longer(self.longest, shared.longest);
+        self.warmest = longer(self.warmest, shared.warmest);
+        self.energy += shared.energy / many.max(1);
+    }
+
     pub(crate) fn board(&mut self, cell: Cell, now: u32) {
         self.aboard = Some(Mark { cell, at: now });
     }
@@ -195,6 +236,9 @@ impl Refs for Trace {
         marks.into_iter().for_each(|mark| {
             mark.refs(see);
         });
+        if self.boxed.is_some_and(|boxed| !see(Ref::Cell(boxed.mark.cell))) {
+            self.boxed = None;
+        }
         [&mut self.rest, &mut self.longest, &mut self.warmest].into_iter().for_each(|rest| {
             rest.refs(see);
         });

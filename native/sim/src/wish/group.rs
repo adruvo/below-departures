@@ -184,6 +184,7 @@ impl Watched {
             Wish::Thrifty { most } => (self.energy_each(), *most),
             Wish::Spread { percent } => (self.busiest(flights), *percent),
             Wish::Trickle { bags } => (self.crowd, *bags),
+            Wish::Full { boxes } => (self.crowd, *boxes),
             Wish::Dim { most } => (self.house.peak, *most),
             Wish::Teams { bags: size, .. } => (self.in_teams(*size), bags(&|_| true)),
             Wish::Hush { from, to, .. } => (self.house.still / TICKS_PER_SECOND, to - from),

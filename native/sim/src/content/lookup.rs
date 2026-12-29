@@ -1,5 +1,6 @@
 //! Finding things of an airport by their name, and what follows from its list of flights.
 
+use crate::bag::{Bag, Nature};
 use crate::incident::IncidentDef;
 use crate::share::checksum;
 use crate::units::seconds;
@@ -7,6 +8,15 @@ use crate::units::seconds;
 use super::{Content, ContractDef};
 
 impl Content {
+    /// What a machine has to respect about this very bag: foil and boxes change that.
+    pub fn nature(&self, bag: &Bag) -> Nature {
+        match bag {
+            _ if bag.is_box() => Nature::Bulky,
+            _ if bag.wrapped => Nature::Plain,
+            _ => self.bag(bag.kind).nature,
+        }
+    }
+
     /// Another number whenever the same orders may give another day: scores of one edition can be
     /// compared and proven.
     pub fn edition(&self) -> u32 {

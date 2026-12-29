@@ -75,7 +75,7 @@ impl Flow<'_> {
         for slot in WAYS_IN {
             let Some(line) = self.lane(part, slot) else { continue };
             let Some(head) = self.network.line(line).head().copied() else { continue };
-            if head.gap <= HALF && head.nature != Nature::Long {
+            if head.gap <= HALF && !matches!(head.nature, Nature::Long | Nature::Bulky) {
                 self.take_off(line);
                 return Some(head.bag);
             }

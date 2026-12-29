@@ -6,6 +6,7 @@ use crate::cause::{Fault, Waits};
 use crate::event::Loss;
 use crate::grid::Cell;
 use crate::trace::Trace;
+use crate::units::BOX_LENGTH;
 
 pub type BagId = u32;
 
@@ -62,6 +63,8 @@ pub enum Nature {
     Sealed,
     /// The second push by an arm is one too many.
     Soft,
+    /// A box full of bags: on no tray, in no rack, in no tower.
+    Bulky,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -124,6 +127,9 @@ pub struct Bag {
     /// Its record, kept only when its airline has a wish.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub trace: Option<Box<Trace>>,
+    /// The bags in it, when this is a box. They travel as one until it is opened.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub inside: Vec<Bag>,
 }
 
 /// A bag that waits for its gate in a rack or tower, or did.
@@ -180,7 +186,48 @@ impl Bag {
             waits: Waits::default(),
             mistake: None,
             trace: None,
+            inside: Vec::new(),
         }
+    }
+
+    /// One box around bags of one flight.
+    pub(crate) fn packed(inside: Vec<Bag>) -> Self {
+        let first = &inside[0];
+        let outside = Self {
+            serial: first.serial,
+            read: true,
+            screening: Screening::Cleared,
+            born: first.born,
+            trace: first.trace.is_some().then(Box::default),
+            ..Self::new(first.kind, first.flight, first.source, BOX_LENGTH)
+        };
+        Self { inside, ..outside }
+    }
+
+    pub fn is_box(&self) -> bool {
+        !self.inside.is_empty()
+    }
+
+    /// How many bags this is.
+    pub fn count(&self) -> u32 {
+        self.inside.len().max(1) as u32
+    }
+
+    /// The bags out of a box, each with what they went through together. A bag stays as it is.
+    pub(crate) fn unpacked(mut self) -> Vec<Bag> {
+        if !self.is_box() {
+            return vec![self];
+        }
+        let mut bags = std::mem::take(&mut self.inside);
+        let many = bags.len() as u64;
+        for bag in &mut bags {
+            bag.waits = self.waits.clone();
+            bag.mistake.clone_from(&self.mistake);
+            if let (Some(own), Some(shared)) = (&mut bag.trace, &self.trace) {
+                own.go_on(shared, many);
+            }
+        }
+        bags
     }
 }
 
@@ -242,6 +289,11 @@ impl Bags {
 
     pub fn len(&self) -> usize {
         self.slots.len() - self.free.len()
+    }
+
+    /// All bags, those in boxes one by one.
+    pub fn count(&self) -> u32 {
+        self.slots.iter().flatten().map(Bag::count).sum()
     }
 
     pub fn is_empty(&self) -> bool {

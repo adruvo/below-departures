@@ -2,7 +2,7 @@
 //! made room. At the end of its line a bag meets a [`LineEnd`]: another line, or a part that
 //! decides (merge, diverter, scanner, chute...).
 
-use crate::bag::{BagId, Bags, Harm, Nature};
+use crate::bag::{Bag, BagId, Bags, Harm, Nature};
 use crate::cause::{Ease, Gone};
 use crate::content::Content;
 use crate::event::{Event, Loss, Motion, MotionKind};
@@ -24,6 +24,7 @@ mod bar;
 mod desk;
 mod judge;
 pub mod keep;
+mod pack;
 mod ring;
 mod watch;
 mod wrap;
@@ -218,7 +219,9 @@ impl Flow<'_> {
     fn refuse_wide(&mut self, id: LineId) {
         let line = self.network.line_mut(id);
         let Some(rack) = line.rack.filter(|_| line.wide_bags > 0) else { return };
-        let is_in_rack = |(item, front): &(Item, i32)| item.nature == Nature::Wide && *front > rack;
+        let is_in_rack = |(item, front): &(Item, i32)| {
+            matches!(item.nature, Nature::Wide | Nature::Bulky) && *front > rack
+        };
         let Some(index) = line.fronts().position(|bag| is_in_rack(&bag)) else { return };
         let Some(item) = line.remove(index) else { return };
         let cell = line.lane_at(rack).cell;
@@ -257,7 +260,13 @@ impl Flow<'_> {
     }
 
     fn leave(&mut self, id: BagId, cell: Cell, result: Result<(), Loss>) {
-        let mut bag = self.bags.remove(id);
+        for bag in self.bags.remove(id).unpacked() {
+            self.part_with(bag, cell, result);
+        }
+    }
+
+    /// One bag is not down here any more.
+    fn part_with(&mut self, mut bag: Bag, cell: Cell, result: Result<(), Loss>) {
         let now = self.flights.now;
         let result = match bag.missed {
             Some(_) if result.is_ok() && bag.harm.is_none() => {

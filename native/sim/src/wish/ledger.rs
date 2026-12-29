@@ -10,8 +10,9 @@ use crate::books::Signed;
 use crate::content::Content;
 use crate::flight::Flights;
 use crate::grid::Cell;
+use crate::node::BOX_BAGS;
 use crate::refs::{Ref, Refs};
-use crate::trace::{LineKey, Trace};
+use crate::trace::{Boxed, LineKey, Trace};
 
 /// A bag that got into its plane.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -54,7 +55,7 @@ pub struct Watched {
     /// Flights that should not leave with anybody before its own bags are in.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     rivals: Vec<u8>,
-    /// The most of its bags that were in the hall at once, or the carts they took.
+    /// The most of its bags that were in the hall at once, or the boxes with room in them.
     #[serde(default, skip_serializing_if = "is_nobody")]
     pub(super) crowd: u32,
     /// Bags that got away as it was wished.
@@ -198,13 +199,24 @@ impl Wishes {
                 index
             }
         };
-        watched.carried[index].1 += 1;
+        watched.carried[index].1 += bag.count();
         let bags = watched.carried[index].1;
         let of: usize = watched.flights.iter().map(|id| flights.get(*id).arrivals.len()).sum();
         if bags * 100 > percent * of as u32 {
             let count = (bags * 100).div_ceil((of as u32).max(1));
             let breach = Breach::new(Slip::Crowded, line.0, flights.now).of(bag).count(count);
             watched.slip(breach);
+        }
+    }
+
+    /// A box around bags of one plane closes, and this is one of them.
+    pub(crate) fn pack(&mut self, bag: &Bag, boxed: Boxed) {
+        let Some(watched) = self.watched(bag.home()) else { return };
+        let Wish::Full { boxes } = watched.wish else { return };
+        watched.crowd += u32::from((boxed.bags as usize) < BOX_BAGS);
+        if watched.crowd > boxes {
+            let breach = Breach::new(Slip::HalfEmpty, boxed.mark.cell, boxed.mark.at);
+            watched.slip(breach.of(bag).count(boxed.bags));
         }
     }
 

@@ -271,7 +271,7 @@ impl Network {
                     continue;
                 }
                 let details = bags.get(bag);
-                line.push(bag, details.length, front, content.bag(details.kind).nature);
+                line.push(bag, details.length, front, content.nature(details));
             }
         }
         homeless

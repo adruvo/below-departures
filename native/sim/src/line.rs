@@ -69,7 +69,7 @@ pub struct Line {
     /// Bags too long to take curves at top speed.
     pub long_bags: u32,
     pub animals: u32,
-    /// Bags too wide for an early store.
+    /// Bags too wide for an early store, and boxes.
     pub wide_bags: u32,
     /// Where the first early store of this line begins.
     pub rack: Option<i32>,
@@ -251,7 +251,7 @@ impl Line {
         match nature {
             Nature::Long => Some(&mut self.long_bags),
             Nature::Alive => Some(&mut self.animals),
-            Nature::Wide => Some(&mut self.wide_bags),
+            Nature::Wide | Nature::Bulky => Some(&mut self.wide_bags),
             Nature::Plain | Nature::Fragile | Nature::Sealed | Nature::Soft => None,
         }
     }

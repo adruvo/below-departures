@@ -94,12 +94,22 @@ impl World {
     }
 
     /// Bags that lost their belt start again at their check-in hall, first in the queue.
-    pub(crate) fn send_back(&mut self, mut bags: Vec<BagId>) {
+    pub(crate) fn send_back(&mut self, bags: Vec<BagId>) {
+        let mut bags: Vec<BagId> = bags.into_iter().flat_map(|id| self.open_box(id)).collect();
         bags.sort_unstable_by_key(|id| std::cmp::Reverse(self.bags.get(*id).serial));
         for id in bags {
             let source = self.bags.get(id).source as usize;
             self.queues[source].push_front(id);
         }
+    }
+
+    /// The bags of a box by themselves again. Any other bag stays what it is.
+    fn open_box(&mut self, id: BagId) -> Vec<BagId> {
+        if !self.bags.get(id).is_box() {
+            return vec![id];
+        }
+        let bags = self.bags.remove(id).unpacked();
+        bags.into_iter().map(|bag| self.bags.insert(bag)).collect()
     }
 
     /// Line that starts at a check-in opening.

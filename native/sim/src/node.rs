@@ -12,7 +12,6 @@ pub const SECOND_LOOK_TICKS: u32 = seconds(4);
 pub const LIFT_TICKS: u32 = 24;
 /// Around once, and cut.
 pub const WRAP_TICKS: u32 = seconds(2);
-/// A new tag for a bag that missed its plane.
 /// Extra time when the bag has to be opened.
 pub const OPENING_TICKS: u32 = seconds(5);
 /// A bag that a chute will never take is carried off by hand after this time.
@@ -33,6 +32,10 @@ pub const CART_BAGS: usize = 10;
 pub const CART_WAIT_TICKS: u32 = seconds(2);
 /// The next cart is at the platform half a second after one left.
 pub const CART_GAP_TICKS: u32 = 10;
+/// Bags in one box, how long an open one waits for the next bag, and how long it takes to close.
+pub const BOX_BAGS: usize = 12;
+pub const BOX_WAIT_TICKS: u32 = seconds(6);
+pub const BOX_TICKS: u32 = 10;
 /// Bags on the platform of a goods lift, how long it waits for more and how long it travels.
 pub const GOODS_BAGS: usize = 4;
 pub const GOODS_WAIT_TICKS: u32 = 16;
@@ -61,6 +64,7 @@ pub struct Cart {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
 pub struct NodeState {
     /// Lane that was used last: way in for merges, way out for splitters. Hold bars: 1 while open.
+    /// Box machines: 1 when somebody of another flight waits.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub turn: u8,
     /// Ticks the bag in the middle has been here. Signs that wait for a full way ahead: how much longer
@@ -69,6 +73,7 @@ pub struct NodeState {
     pub wait: u32,
     /// Goods lifts: ticks since the platform left, 0 while it is at home. Carts: ticks until the
     /// next one is there. Towers: ticks until the crane can hand out the next bag. Hold bars: bags of a group that still go.
+    /// Box machines: ticks until the box that closes is out.
     #[serde(default, skip_serializing_if = "is_zero_ticks")]
     pub away: u32,
     /// Bags inside, in the order they came.

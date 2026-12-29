@@ -40,7 +40,8 @@ impl World {
         let is_sealed = self.content.bag(bag.kind).nature == Nature::Sealed;
         let is_clean = !self.content.airport.security || is_sealed;
         let flight = self.flights.get(bag.flight);
-        (is_clean || bag.screening == Screening::Cleared)
+        !bag.is_box()
+            && (is_clean || bag.screening == Screening::Cleared)
             && (flight.open..flight.close).contains(&until)
     }
 

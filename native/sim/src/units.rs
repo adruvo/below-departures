@@ -15,6 +15,9 @@ pub const SPEED_TRAY: i32 = 600;
 /// Express carts: 15 tiles per second.
 pub const SPEED_CART: i32 = 900;
 
+/// A box with bags in it, one for each field of a belt.
+pub const BOX_LENGTH: i32 = TILE;
+
 /// The longest bag that may exist, spacing included. Bounds every look back along a line.
 pub const LONGEST_BAG: i32 = 2 * TILE;
 /// Arc through a quarter turn: pi / 4 of a tile, rounded to a whole number once.

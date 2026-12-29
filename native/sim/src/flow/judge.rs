@@ -72,6 +72,7 @@ impl Flow<'_> {
             | PartKind::CartEnd => Verdict::Wait,
             PartKind::HoldBar => self.judge_bar(part),
             PartKind::FoilWrapper => self.judge_wrapper(part, bag, gap),
+            PartKind::BoxMachine => self.judge_packer(part, bag, gap),
             PartKind::Belt | PartKind::FastBelt | PartKind::ExpressBelt => {
                 self.judge_merge(part, from)
             }
@@ -233,8 +234,7 @@ impl Flow<'_> {
     }
 
     pub(super) fn nature(&self, id: BagId) -> Nature {
-        let bag = self.bags.get(id);
-        if bag.wrapped { Nature::Plain } else { self.content.bag(bag.kind).nature }
+        self.content.nature(self.bags.get(id))
     }
 
     /// Counts ticks while a bag stands in the middle. True once `needed` are over.
@@ -290,11 +290,12 @@ impl Flow<'_> {
     fn judge_tower(&mut self, part: PartId, bag: BagId, gap: i32) -> Verdict {
         let lead = self.layout.part(part).spec.lead();
         let is_full = self.layout.part(part).node.stock.len() >= TOWER_BAGS;
-        let rides_on = !self.must_wait(bag, lead) && !self.is_out_of_turn(part, bag);
+        let is_box = self.bags.get(bag).is_box();
+        let rides_on = is_box || (!self.must_wait(bag, lead) && !self.is_out_of_turn(part, bag));
         if (is_full || rides_on) && self.is_clear(part) {
             return Verdict::Pass(OUT_FRONT);
         }
-        if gap == 0 && self.has_place(part) { Verdict::Stow } else { Verdict::Wait }
+        if gap == 0 && !is_box && self.has_place(part) { Verdict::Stow } else { Verdict::Wait }
     }
 
     fn judge_second_look(&mut self, part: PartId, bag: BagId, gap: i32) -> Verdict {

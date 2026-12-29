@@ -25,7 +25,7 @@ impl Books {
     pub fn can_go_wrong(&self, content: &Content, nature: Nature) -> bool {
         let has = |kind: PartKind| self.parts.contains(&kind);
         match nature {
-            Nature::Plain => false,
+            Nature::Plain | Nature::Bulky => false,
             Nature::Long => has(PartKind::ExpressBelt) || has(PartKind::SorterTrack),
             Nature::Wide => has(PartKind::Store),
             Nature::Fragile => has(PartKind::SorterExit) || has(PartKind::Spiral),

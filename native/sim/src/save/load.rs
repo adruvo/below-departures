@@ -165,7 +165,7 @@ impl World {
             for (bag, front) in saved.bags {
                 let bag = places.take(bag)?;
                 let details = self.bags.get(bag);
-                let nature = self.content.bag(details.kind).nature;
+                let nature = self.content.nature(details);
                 self.network.line_mut(id).push(bag, details.length, front, nature);
             }
             self.network.line_mut(id).moving = saved.moving;

@@ -255,7 +255,7 @@ impl SimWorld {
 
     #[func]
     fn bag_count(&self) -> i64 {
-        self.world().bags.len() as i64
+        i64::from(self.world().bags.count())
     }
 
     /// Money, stamps, contracts, offers, the last report: see `sim::books::Books`. `parts` has all that

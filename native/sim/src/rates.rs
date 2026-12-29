@@ -6,8 +6,8 @@ use crate::content::Content;
 use crate::grid::Cell;
 use crate::line::NO_LINE;
 use crate::node::{
-    CART_BAGS, CART_WAIT_TICKS, GOODS_BAGS, GOODS_TICKS, GOODS_WAIT_TICKS, LIFT_TICKS, SCAN_TICKS,
-    SECOND_LOOK_TICKS, TOWER_BAGS, TOWER_TICKS, WRAP_TICKS,
+    BOX_BAGS, BOX_TICKS, CART_BAGS, CART_WAIT_TICKS, GOODS_BAGS, GOODS_TICKS, GOODS_WAIT_TICKS,
+    LIFT_TICKS, SCAN_TICKS, SECOND_LOOK_TICKS, TOWER_BAGS, TOWER_TICKS, WRAP_TICKS,
 };
 use crate::part::{IN_BACK, PartId, PartKind};
 use crate::ring::TRAY_TICKS;
@@ -34,6 +34,10 @@ pub fn of(content: &Content, kind: PartKind) -> Option<u32> {
         PartKind::SecondLook => one_by_one(SECOND_LOOK_TICKS),
         PartKind::Lift => one_by_one(LIFT_TICKS),
         PartKind::FoilWrapper => one_by_one(WRAP_TICKS),
+        PartKind::BoxMachine => {
+            let fill = belt(SPEED_FAST);
+            MINUTE * BOX_BAGS as u32 / (MINUTE * BOX_BAGS as u32 / fill + BOX_TICKS)
+        }
         PartKind::Tower => MINUTE / TOWER_TICKS,
         PartKind::CartStart => MINUTE * CART_BAGS as u32 / CART_WAIT_TICKS,
         PartKind::GoodsLift => MINUTE * GOODS_BAGS as u32 / (GOODS_TICKS * 2).max(GOODS_WAIT_TICKS),
@@ -56,6 +60,7 @@ pub(crate) fn places_of_store(content: &Content) -> u32 {
 pub fn room_in(content: &Content, kind: PartKind) -> Option<u32> {
     match kind {
         PartKind::Tower => Some(TOWER_BAGS as u32),
+        PartKind::BoxMachine => Some(BOX_BAGS as u32),
         PartKind::Store => Some(places_of_store(content)),
         _ => None,
     }
@@ -111,7 +116,9 @@ impl World {
         });
         (found.held, found.room) = match (kind, ring.flatten()) {
             (_, Some(ring)) => (Some(ring.load() as u32), Some(ring.trays.len() as u32)),
-            (PartKind::Tower, _) => (Some(part.node.stock.len() as u32), room_in(content, kind)),
+            (PartKind::Tower | PartKind::BoxMachine, _) => {
+                (Some(part.node.stock.len() as u32), room_in(content, kind))
+            }
             (PartKind::Store, _) => (Some(self.bags_in_store(id)), room_in(content, kind)),
             _ => (None, None),
         };
