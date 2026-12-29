@@ -253,7 +253,8 @@ func _letters_again() -> PackedStringArray:
 		for contract: Dictionary in _list(_maps[id], "contracts"):
 			if str(contract["id"]) in forks:
 				continue
-			for turn: Variant in [null] if contract.has("needs") else [null, "other"]:
+			var again: Dictionary = _group(_group(_calendars[id], "again"), str(contract["id"]))
+			for turn: Variant in [null, "other"] if again.has("or") else [null]:
 				keys.append(ContractBook.again_key(str(contract["id"]), turn))
 	return keys
 

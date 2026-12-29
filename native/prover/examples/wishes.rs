@@ -92,17 +92,19 @@ fn plans(case: &Case) -> String {
 fn machines(case: &Case, draws: bool, keeps: bool) {
     let mut names: Vec<&str> = Vec::new();
     let mut kept: Vec<Kept> = Vec::new();
+    // Who asks once more is content with one, see `tests/wishes`.
+    let few = if case.evening.ends_with('R') { 1 } else { FEW };
     let companies = [Company::All, Company::Tonight, Company::Nobody];
     let tries = companies.into_iter().flat_map(|one| (1..=SEEDS).map(move |seed| (one, seed)));
     for (company, seed) in tries {
-        if names.len() >= FEW {
+        if names.len() >= few {
             break;
         }
         let evening = match case.evening(content(&case.airport), company, seed) {
             Ok(evening) => evening,
             Err(why) => return println!("{} {why}", title(case)),
         };
-        for found in evening.machines(ENOUGH) {
+        for found in evening.machines(few) {
             let Trial { others: (met, of), wish, .. } = found.trial;
             if names.contains(&found.name) {
                 continue;

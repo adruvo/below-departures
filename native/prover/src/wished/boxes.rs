@@ -15,12 +15,27 @@ const PACKING: u32 = 45;
 /// Seconds before the door opens in which loose bags come out of their towers.
 const ON_THE_WAY: u32 = 8;
 
+fn packer(guest: &Guest) -> Stage {
+    // Whoever comes while the door is open does not wait.
+    let boxes = guest.bags().div_ceil(BOX_BAGS) as i16;
+    Stage::Through(Piece::Packer { boxes })
+}
+
+/// For wishes that say nothing of boxes: what is asked for, and then the box.
+pub(super) fn beside(all: &All, belt: PartKind, wish: &Wish) -> Vec<Recipe> {
+    match wish {
+        Wish::Window {} => vec![
+            all("over the glass and into boxes", belt, &|guest| vec![Stage::Over, packer(guest)]),
+            all("boxes over the glass", belt, &|guest| vec![packer(guest), Stage::Over]),
+        ],
+        Wish::KidGloves { .. } => {
+            vec![all("into boxes and nobody pushes", belt, &|guest| vec![packer(guest)])]
+        }
+        _ => Vec::new(),
+    }
+}
+
 pub(super) fn recipes(all: &All, belt: PartKind, wish: &Wish) -> Vec<Recipe> {
-    let packer = |guest: &Guest| {
-        // Whoever comes while the door is open does not wait.
-        let boxes = guest.bags().div_ceil(BOX_BAGS) as i16;
-        Stage::Through(Piece::Packer { boxes })
-    };
     let towers = |guest: &Guest, lead: u32| {
         Stage::Through(Piece::Towers { count: guest.bags().div_ceil(TOWER), lead })
     };

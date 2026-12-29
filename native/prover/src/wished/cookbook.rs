@@ -66,7 +66,9 @@ pub(super) fn recipes(world: &World, wish: &Wish, flights: &[u8]) -> Vec<Recipe>
         street: Vec::new(),
     };
     let through = |piece: Piece| vec![Stage::Through(piece)];
-    match wish {
+    // Where doors are short, whoever wants something else has to be packed all the same.
+    let packed = has(&PartKind::BoxMachine).then(|| boxes::beside(&all, best, wish));
+    let plain = match wish {
         Wish::Window {} => vec![
             all("a belt over the glass", best, &|_| vec![Stage::Over]),
             all("a loop over the glass", best, &|_| {
@@ -316,7 +318,8 @@ pub(super) fn recipes(world: &World, wish: &Wish, flights: &[u8]) -> Vec<Recipe>
                 all("a cart", best, &|_| through(Piece::Cart { fields: 8 })),
             ]
         }
-    }
+    };
+    packed.into_iter().flatten().chain(plain).collect()
 }
 
 /// The stages of the way of every guest.

@@ -80,7 +80,9 @@ machine faster: it saves power, keeps early bags off a trunk, and lets two belts
 are warm and opens when half of that has gone, so a trunk with a few bars never blows it. A tie to a field is drawn on the
 floor, and no chain has more than three of them.
 
-The **foil wrapper** is for sale at Meridian from the first day. Whoever stops in it stops the belt, so it wants a lane of its own.
+The **foil wrapper** is for sale at Old Harbour. Whoever stops in it stops the belt, so it wants a lane of its own.
+The **box machine** is for sale at Meridian from the first evening. It packs twelve bags of one flight into a box that takes the room of
+one bag, on the belt and in the door. Bags of another flight wait for another box, so it wants them one flight after the other.
 
 The **rebooking counter** of Aurora North is no part but a building work, bought once: with it every reader gives a late bag the tag of
 the next plane of its airline. The contract of the missed plane has still lost the bag, only half the fee is saved. The bag has to get
@@ -245,7 +247,7 @@ allowed and changes nothing.
 | 5 | Fogmoor International | gates are called late: rules by gate, sorter loops, nothing to store in |
 | 6 | Dune Gate Hub | roads for tractors that no belt crosses, express carts, planes that come home, a road that you choose to close |
 | 7 | Aurora North | cold, and one fuse for everything that runs |
-| 8 | Meridian Intercontinental | everything: four piers with four demands, twenty gates, 26,000 bags on a full day |
+| 8 | Meridian Intercontinental | doors that are open for half the time a belt needs, boxes of twelve, twenty gates, and everybody from the seven airports before |
 
 ### Here the machine is ...
 
@@ -257,12 +259,12 @@ superfluous. Which rules ask for it and which tests keep it: [depth.md](depth.md
 - **Fogmoor International: a carousel.** Nothing waits. Everything goes round until its gate has a name.
 - **Dune Gate Hub: a ferry.** Small islands, and carts between them.
 - **Aurora North: one fuse.** What runs when is the puzzle.
-- **Meridian Intercontinental: a city.** Every pier is a quarter with a machine of its own.
+- **Meridian Intercontinental: a parcel office.** What flies together travels together.
 
 **An airport asks its question by the second evening.** At Dune Gate a road lies between every hall and every
 gate from the first bag on. Aurora North has one fuse of 800 units,
-which the plan of the second evening already fills. At Meridian the second pier calls on the second evening, and
-the first one alone has work for four or five. Puddleton says on the contract card that bags come before their
+which the plan of the second evening already fills. At Meridian the first door of the first evening is
+open for 22 seconds, and 220 bags want in. Puddleton says on the contract card that bags come before their
 gate opens, until a day with such bags went well.
 
 ## Progress and rewards
@@ -314,9 +316,9 @@ are gone for this career. All of them stand in the world afterwards.
 | Fogmoor International | dry hill on the moor | a radar that hears the gates 6 seconds sooner, or one more gate |
 | Dune Gate Hub | caravan with builders | a quicker loading crew, one more gate, or a way below one road |
 | Aurora North | ship before the ice closes | a warm well with 100 more power, or batteries that carry the fuse for 6 seconds more |
-| Meridian Intercontinental | piece of land beside the runway | a way below the road, a radar for the whole country, or a boiler house: the pipes over the first pier are gone |
+| Meridian Intercontinental | piece of land beside the runway | a way below the road, or a boiler house: the pipes over the first pier are gone |
 
-At Meridian each of the three costs 80,000 and turns the finished machine into another one. The wings there
+At Meridian each of the two costs 80,000 and turns the finished machine into another one. The wings there
 exclude each other as well: a second belt for the West or for the Garden, and one for the River or for the East
 (50,000 each), so it is the player who says which two halls get easier. Nobody can have
 all of them, so the last thing one saves up for is a decision and not a list.
@@ -407,7 +409,7 @@ site, two wings and both paints cost 364,000. The bot finishes the dome, wins Ho
 as packing. A bot has no taste, so this shows only that there is something to choose, not that people want it.
 
 **How long the campaign is.** 111 days to all eight goals and 12 open hours if nobody ever touches the clock,
-9 days more to Homecoming.
+one evening more to Homecoming.
 With the clock running ahead a day took 45 to 80 seconds at the first five airports, with five to nine
 stops of eight seconds each: the whole campaign can be watched in about two and a half hours. The rest is
 building. The target of 20 hours means some eight minutes of planning a night on top of that. That is an
@@ -471,12 +473,20 @@ tomorrow.
 
 ## The end
 
-Meridian has its goal like every airport, and then one contract more. **Homecoming** asks for the finished
-dome (160,000 in three steps, seen in the hall and from the apron), and sends seven small planes, one from
-every airport of the campaign. They check in and leave together in the last minutes of the day, on top
-of the full timetable. Whoever gets 90% of their bags away sees the celebration once more and then the last
-page: all eight airports with their days, bags and medals, and the sum of every bag ever carried. It comes
-once. After it Meridian stays open. The bot needs 25 days for it.
+Meridian has its goal like every airport, and then one evening more. **Homecoming** comes after the goal, when the dome stands. The
+airlines give the dome in three steps, for five, ten and sixteen contracts, nobody buys it. The seven small planes of the airports
+before are at their gates, and at the end somebody brings one last bag to the desk: a brown case that has been under way since
+Puddleton. It rides alone.
+
+Then the lights go out. The hall upstairs has a floor of glass, and whoever was helped on the way here comes to look down through it. One warm
+light rides with the bag, the picture goes along, and as it passes, they speak, one after the other, with silence between them. Whose
+wish was never kept comes too, with another line or somebody else in their place. The bag reaches its plane and the light goes up into it, or
+it ends at lost and found. Mr Quill has the last word, and the player writes page eight of the notebook. The scene has a
+small "To the end", whoever moves the picture may leave the bag and go back to it, and it can be watched again from the page of the career.
+
+- The way is known before the bag rides: a copy of the airport runs ahead, and the people stand where it will pass.
+- A bag that stands still for twelve seconds of the airport brings the tools back, so that one can help it. The day ends in any case.
+- Whoever leaves in the middle finds the evening again as it was before the doors opened.
 
 ## After the goal
 

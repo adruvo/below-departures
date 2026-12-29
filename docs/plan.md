@@ -51,8 +51,8 @@ Open:
 - the lead of a tower decides Costa Mirage: with towers that wait for the gate the same machine loses 5% of
   the bags every day and never reaches the goal. The night report names the tower since then; whether people
   understand it is not known
-- in every airport some works exclude each other until stamps are paid, and at Meridian the late money goes into the dome and
-  one of three sites. Whether people want those things is not known (gdd.md, "What is left to want")
+- in every airport some works exclude each other until stamps are paid, and at Meridian the late money goes into wings and
+  one of two sites. Whether people want those things is not known (gdd.md, "What is left to want")
 - the solver bot draws no way from a hall to a gate straight above it when nothing else goes there
   (Meridian, hall 11 to gate 18); no contract needs that now
 - twice in about ten thousand placed parts a click of the scripted player put nothing down (an express belt at
@@ -68,7 +68,8 @@ Added since:
 - the first days of all eight airports are furnished
 - endless mode, the schedule of the day, codes for blueprints and airports, the demo
 - the clock runs ahead to the next thing that needs the player
-- the end: Homecoming at Meridian and the page with the whole journey
+- the end: Homecoming at Meridian, a glass floor over one last bag, page eight and the page with the whole journey
+- Meridian by evenings: doors half as long as a belt needs, a box machine, people from the seven airports before
 - Fogmoor International, Dune Gate Hub, Aurora North and Meridian Intercontinental are complete
 - Dune Gate Hub by evenings: planes that come home to a carousel, a road that you choose to close, the wind of the last evening
 - yards: four late halls go around a garden that fills up with landmarks, Meridian is one full hall

@@ -142,6 +142,7 @@ and the reason goes into this table with the change:
 | 2026-12-27 | 2 careers, played again, the rest judged again | evenings are quiet once and not twice, whoever comes back wants something else, building works have their evening, a day below 80 percent pays half, Alpine Halt sells no part twice; the advice names other causes (rules 3) |
 | 2026-12-27 | 2 careers, played again | Costa Mirage and Old Harbour have calendars with letters, calls and wishes of their own, so the old careers order cards that are not sold any more |
 | 2026-12-29 | 3, played again | Aurora North has a calendar, other power for belts and racks, a longer dark after a blown fuse, and its well and batteries give less; the runs of the other airports did not change |
+| 2026-12-29 | 3, played again | Meridian has a calendar, other flights with short doors, a box machine instead of the foil wrapper, a goal of 17 contracts and another last evening; the runs of the other airports did not change |
 
 `advice.rs` beside it asks for the advice after every recorded day (`prover::advised`): of 18 evenings with bags that were not in time the
 words from before the trial helped on 6, the advice of today helps on 15 and says on 3 that nothing small does. Over careers of the average player
@@ -320,6 +321,11 @@ Later the same day, with the new interface, two runs of five days while other pr
 
 Aurora North, the kept night 12, five days (2026-12-29): start of a day 18 ms, end of a day 29, back to the building 18, new land 11, another gate 8, one step of
 the rules 0.5 ms with 60,000 bags. A night in which nothing was built for four flights ends with 959 lost bags in one tick, each an event of its own: 47 to 60 ms once.
+
+The last evening is measured scene by scene when the night given is that of Homecoming (`--moments=NIGHT airport=meridian`), all 23,800 frames from the first dark
+one to the last word, 1920x1080 (2026-12-29). The worst frame was 1,176 ms at first: the models of seven airports were read when the
+glass came on, and its shader was built with them. Now the models are read beside the game while the lights go down, the glass is drawn unseen while the airport
+loads, and the guests come one group a frame: 7.6 ms at worst, on average the 4.2 ms at which the game is held.
 
 The end of a day is still over its limit now and then when the machine is busy. What it was: the interface read every book at once after each order, although its
 reader looks at one a frame by itself; the clipboard of the night laid out and drew all of its 60 lines in one frame and

@@ -25,7 +25,7 @@ Six sentences, all different. "Home" is the idea a player finds there first.
 | Fogmoor International | ... a carousel: nothing waits, everything goes round until its gate has a name | gates are called late; no rack and no tower for sale here |
 | Dune Gate Hub | ... a ferry: small islands, and carts between them | four roads for tractors cut the hall, no belt crosses them; bags from the wall in between |
 | Aurora North | ... one fuse: what runs when is the puzzle | a fuse of 800 units on the first evening and 1,000 on the last, two hours of the fourth and one and a half of the seventh with three fifths of it; what runs draws, what stands does not; bars that shut when the wires are warm |
-| Meridian Intercontinental | ... a city: every pier is a quarter with a machine of its own | four piers with four demands, a road through the middle |
+| Meridian Intercontinental | ... a parcel office: what flies together travels together | doors half as long as a belt needs for the bags of their flight, a box machine that packs twelve of one flight, a road through the middle |
 
 Puddleton and Alpine Halt come before that. They teach belts, signs, racks and special bags, and a comb of
 racks in front of the gates wins both. That stays so with their calendars (`content/evenings`). Fourteen days, seeds 1 and 2, either
@@ -133,7 +133,9 @@ There are no towers and no carts for sale at either, so trunk and isles are what
 | Isles | the same with a small loop in every part |
 | Shifts | a trunk with bars across its long belts that shut while the fuse is warm |
 | Loft | racks on the upper floor, a stack above every gate that fills one rack after the other, a way down behind each, and a counter for late bags in front of every gate |
-| Mix | a machine for each pier of Meridian, in two versions |
+| Hours | towers let one flight after the other out, a box machine behind each packs it, and one belt a hall brings the boxes past all gates |
+| Doors | everything runs loose to its gate and is packed there; the boxes wait in front of the door |
+| Mix | a machine for each pier of Meridian, in two versions, from the time before its boxes |
 
 A bot that may only build one of them plays a whole career with the money, stamps and offers of a player.
 
@@ -146,7 +148,7 @@ A bot that may only build one of them plays a whole career with the money, stamp
 | Fogmoor International | Loop, Hold | Comb, Trunk |
 | Dune Gate Hub | Carts, Isles | Comb, Trunk, Loop, Hold |
 | Aurora North | Shifts, Carts (a trunk without bars gets there late) | Comb, Loop, Hold, Isles |
-| Meridian Intercontinental | Mix, both versions | every single idea |
+| Meridian Intercontinental | Doors, Hours | Comb, Trunk, Loop, Hold, Isles, Shifts, Carts |
 
 Seed 1. The day of the goal, or how many contracts it got to before the days in brackets were over.
 
@@ -157,15 +159,16 @@ Seed 1. The day of the goal, or how many contracts it got to before the days in 
 | Fogmoor International (14) | not in 14 days | not in 14 days, 82% | **day 8**, 98% | **day 8**, 99% |  |  |  |
 | Dune Gate Hub (14) | 0 of 15 | 0 of 15 | 0 of 15 | 0 of 15 | **day 8**, 99% | **day 8**, 92% |  |
 | Aurora North (10; Shifts **day 8**) | 13 of 15 | 13 of 15 | 0 of 15 | 0 of 15 | **day 8** | 0 of 15 |  |
-| Meridian Intercontinental (22) | 4 of 16 | 9 of 16 | 11 of 16 | 12 of 16 | 1 of 16 | 1 of 16 | **day 16** / **day 17** |
+| Meridian Intercontinental (14; Doors **day 9**, 98%, Hours **day 10**, 73%) | 1 of 17 | 3 of 17 | 1 of 17 | 1 of 17 | 3 of 17 | 3 of 17 |  |
 
-Costa Mirage, Old Harbour, Fogmoor and Dune Gate have a calendar, so the idea plays the evenings of a player. It has lost when it does not reach the goal within ten
+All of them have a calendar, so the idea plays the evenings of a player. It has lost when it does not reach the goal within ten
 days and the crowd of the finale was too much for it at the first try (less than 80 percent of the bags). At Old Harbour the loft wins as well, on day 8.
 
 **Why each one loses.** The comb: at Costa Mirage the crowd of the finale, which checks in long before the gates open, at Old Harbour City the water below the gates, at Fogmoor there is no rack, at Dune Gate the
 road, at Aurora North twenty heated racks are the whole fuse. The trunk: at Fogmoor no store that waits for a
 name, at Dune Gate the road. The loop: at Old Harbour City trays tip instruments and wet boxes; at Dune Gate the road; at Aurora North a ring draws power for every
-tray that moves. At Meridian each pier has another reason, and one idea falls over at one of them.
+tray that moves. At Meridian a door stands open for 20 to 25 seconds and 200 to 260 bags want in: one by one
+no belt is quick enough, whatever feeds it.
 
 ## A layout copied from the airport before
 
@@ -246,22 +249,21 @@ each flight and the new sign. The tests are in `native/prover/tests/parts`, bags
 | | Aurora North, the dog race, and the last evening: there is nearly enough power | 656 and **2,003** | - | **660** and 2,002 for 360 dollars more |
 | Hold bar | Aurora North 4: a trunk that stands until noon, two halls that wait for their gates | 117 power, silver | - | **100, gold**, the same 620 bags |
 | | Aurora North 5, express belts: the house has too little power for them, one bar lets ten go at once | 245 | - | **790**, all |
-| | Meridian 8, slower belts: bags for shut gates stay off a trunk | 5,051 | - | **5,098** |
 | | Aurora North 14: a bar for one gate on the belt of all | **2,460** | - | 1,927 |
 | | Aurora North 7: a bar that opens at noon | **1,100** | - | 240 |
 | | Aurora North 6: tied to a belt that is always busy | **930** | - | 370 |
 | Rebooking counter, in dollars of profit | Old Harbour 10, belts one class slower: 65 bags get another plane | 3,286 | - | **3,410** |
-| | Meridian 7, the same: 48 bags | 5,276 | - | **5,369** |
-| | Meridian 6, the same: 41 bags | 4,009 | - | **4,091** |
 | | Old Harbour 8, slow belts: everybody is late already, and the new tags take their room | **1,744** | - | 1,368 |
 | | Old Harbour 7, the same | **1,638** | - | 1,453 |
-| | Meridian 13, belts one class slower: nine new tags cost a contract | **18,388** | - | 17,674 |
-| Foil wrapper | Meridian 6, a loop, the wrapper in a lane of its own | 3,454 bags, 4 contracts, $5,246 | - | **3,624, 6, $7,592** |
-| | Meridian 7, the same | 4,068, 5, $6,521 | - | **4,232, 7, $8,846** |
-| | Meridian 9, the same | 5,684, 5, $7,162 | - | **5,792, 7, $9,646** |
-| | Meridian 8, a loop, the wrapper on the belt of all | **4,718** | - | 4,608 |
-| | Meridian 10, the same | **6,437** | - | 6,144 |
-| | Meridian 8, a machine without trays, the worst of twenty places | **$10,674** | - | $1,200 |
+| Foil wrapper | Old Harbour 13, a loop, the wrapper in a lane of its own | 1,635 | - | **1,670** and 177 dollars more |
+| | the same evening, the wrapper on the belt of all | **1,635** | - | a third fewer |
+| Box machine | Meridian 2, one behind each hall or at each gate | 412, 0 contracts | - | **900 of 900, 3** |
+| | Meridian 4, the same | 1,030, 0 | - | **2,154 of 2,190, 5** |
+| | Meridian 6, the same | 1,416, 0 | - | **3,388 of 3,400** |
+| | Meridian 8, the same | 1,909, 0 | - | **4,276 of 4,300** |
+| | Meridian 3, one more on a belt that many flights share | **1,590, 3, $3,540** | - | 216, 0, -$2,532 |
+| | Meridian 4, the same | **2,154, 4, $4,520** | - | 698, 1, -$1,726 |
+| | Meridian 5, the same | **2,898, 5, $6,454** | - | 1,578, 3, $864 |
 | Order of a tower, machines that fulfil the wish | Costa Mirage 5, boxes of the wedding last | 0 of 8 | 0 | **8**, boxes last; 0 with boxes first |
 | | Dune Gate 7, cabin cases of the lantern last | 0 of 12 | 0 | **12**, cabin cases last; 0 with them first |
 | | Dune Gate 8, boxes of the bazaar first | 0 of 12 | 0 | **12**, boxes first; 0 with boxes last |
@@ -280,25 +282,30 @@ bars stood open: the bot hangs up more racks than such an evening needs, and the
 
 The rebooking counter is for the few who miss a plane, never for a hall that is too slow: a bag with a new tag needs the way to all gates
 a second time. As a part of the floor it was worth too little to learn, so it is a building work now and the readers do the rest.
-`examples/desk_answers.rs` plays evenings with and without it: machines without a way back past a reader notice nothing, and a hall
-of Meridian 12 with belts that are too slow keeps 1,034 dollars more.
+`examples/desk_answers.rs` plays evenings with and without it: machines without a way back past a reader notice nothing.
 
-The foil wrapper gives a machine back to an airport: trays tip instruments, so a loop at Meridian broke every one of them. A sign for
+The foil wrapper gives a machine back to an airport: trays tip instruments, so a loop breaks every one of them. A sign for
 instruments, a side lane and the wrapper save them all. It takes two seconds for each, some 25 a minute, and a third kind of place is
-as bad as none: before the scanner, where foil sends the bag to the second look. The loop is no winner by it. On day 8 the machine of
-the recorded career, which has no trays under its instruments, earns $2,500 more, and a career with the loop and foil still missed the
-goal after 17 days. Old Harbour does not sell it: there foil alone would let the loop reach the goal on day 14.
+as bad as none: before the scanner, where foil sends the bag to the second look. The best machine of Old Harbour has no trays and does
+not need it. Meridian sold it as well until its boxes came: no machine that wins there tips anything, so it brought no decision and went.
+
+The box machine is what a short door asks for. It closes its box when twelve bags of one flight
+are in it, when a bag of another flight stands before it, or six seconds after the last one, and that box takes the room of one bag on
+the belt and in the door. Where flights arrive mixed it closes one nearly empty box after the other, and everybody behind it stands: the same part that wins the evening behind a tower loses it on a belt of many flights. The numbers
+in the table are of `native/prover/tests/parts/boxes.rs`.
 
 "When full ahead" is an extra choice in the sign and stays one. Its gains are small, so no letter and no lesson announces it.
 
-Two parts were tried with rough rules and left out:
+One part was tried with rough rules and left out:
 
 - **A belt that changes its direction** (tidal). Of all belts that run side by side in opposite directions, on eleven evenings from Costa
   Mirage to Meridian, six fields were never busy at the same time. They are worth 240 dollars together. It needs
   flights that bring bags home before it has work.
-- **A container station.** The busiest gate asks for 222 bags a minute, which one express belt brings. With the way from the door
-  into the hold four times as short for everybody the trunk at Meridian and the comb at Aurora North still missed the goal, and
-  wishes for bags that travel together are fulfilled without it.
+
+A **container station** was left out as well at first. With the way from the door into the hold four times as short the trunk at Meridian
+and the comb at Aurora North still missed the goal, and a wish for bags that travel together was fulfilled without it: as long as a door
+stands open for minutes, a box is only a belt with more steps. The doors of Meridian changed that. They are open for half the time a belt
+needs, the station became the box machine, and now it decides every evening there.
 
 The order was thought of for racks as well, by weight, and with kinds that take turns. In a rack nobody gets past, no airline asks for weight,
 and taking turns fulfilled the wish for pairs on none of 72 machines, so none of these was built. An order never saves a bag: on an evening

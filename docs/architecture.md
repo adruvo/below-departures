@@ -282,12 +282,14 @@ order that comes too early is refused with `locked`.
 | `hold_bar`, one field across a belt | `PartNow.hold` (`HoldNow`): `by` is one of `HoldNow.TITLES`, `number` the bags, the second of the day or the gate, `cell` the tied field; `sentence` is the line for the panel, `short` the sign over the bar | `orders.set_hold(cell, HoldNow.of(by, number))` or `HoldNow.tied_to(field)`. Refused with `wrong_config`: fewer than 2 or more than 40 bags, an hour after the day, a chain of more than 3 ties or one that leads back | `HOLD_TITLE` over the four choices, `HoldNow.COUNTS` for bags, steps of `HOUR_STEP` seconds for the hour, a click on a field of the hall for the tie, `HOLD_HINT` is the hint |
 | `keep_order`, on towers | `PartNow.order` (`TowerOrder`): `by` is one of `TowerOrder.TITLES`, `kind` the bag; `short()` is the sign over the tower | `orders.set_order(cell, TowerOrder.of(by, kind))`; `set_lead` keeps the order. Refused with `wrong_config` on a rack | `TowerOrder.TITLE` over the three choices, the kinds of tonight below (`RuleText.KIND_KEYS`), `TowerOrder.HINT` is the hint |
 | `foil_wrapper`, three fields | nothing to set; `flags` of a bag have 32768 when it is in foil | `orders` as for every part, group "loop" of the bar | `PART_FOIL_WRAPPER_TEXT` is the hint |
+| `box_machine`, 3 x 2 fields | nothing to set. A box is one bag of the picture that counts for all in it | `orders` as for every part | `PART_BOX_MACHINE_TEXT` is the hint |
 
 `TieView` draws every tie on the floor. Sounds and lamps go by motions: `bar_up` (18) and `bar_down` (19) for the pole, a short motor and a
 knock at its end; `way_full` (16) when a sign begins to push bags aside because the way ahead stands, `way_clear` (17)
 when it stops. A soft relay click for each would do, the second one lower. `rebooked` (20) when a
 reader gives a late bag a new tag, the knock of a stamp. `wrapping` (21) when the arm
-of the wrapper starts, a film that is pulled off its roll for two seconds, `wrapped` (22) when it tears.
+of the wrapper starts, a film that is pulled off its roll for two seconds, `wrapped` (22) when it tears. `box_closing` (23) when the lid of the box
+machine comes down, `box_out` (24) when the box is on the belt.
 
 ## Scenarios
 
@@ -362,6 +364,17 @@ place of everything that stands around a hall. The machine that was left on a bo
 
 Still missing: the entries of others at twenty even ranks for the curve (`PlatformBackend` gives the best twenty; until then the page shows our bots and
 says so), and the strip of film.
+
+## The last bag
+
+`SimWorld.farewell()` says where the last bag of Homecoming is. `farewell_ahead(steps)` runs a copy of the world on by so many steps and
+collects the fields it passes, `farewell_known()` gives them back: `FinaleWay` asks for 24 steps a frame while the lights go down, so no frame
+pays for all of it. `FinaleScript` knows only times and lines and can be tested without a picture, `FinaleDesk` turns
+its scenes into light, camera and people, `FinaleLines` writes. `Pace.tempo` lets the ride take as long as the lines need.
+
+`GlassView` is the floor above, `GlassCrowd` puts the groups where the bag is seen through the glass and moves them by its place. The
+global shader uniform `last_bag` holds the place of the light: near it machines and people between the eye and the bag are dithered away
+(`hides_last_bag` in `pit_light.gdshaderinc`). Who comes and what they say stands in `content/finale.json`.
 
 ## Incidents
 

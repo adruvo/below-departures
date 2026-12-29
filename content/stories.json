@@ -132,7 +132,7 @@
         {
           "do": "bring",
           "flight": "PU",
-          "later": 165,
+          "later": 128,
           "bag": "trolley"
         }
       ]
@@ -514,7 +514,7 @@
     "applies": {
       "airport": "meridian",
       "when": {
-        "card": "the_longest_train"
+        "card": "no_air_please"
       },
       "asks": {
         "choices": [
@@ -1268,6 +1268,63 @@
                 "amount": 600
               }
             ]
+          }
+        ]
+      }
+    }
+  },
+  "quiet_meridian": {
+    "print": {
+      "airport": "meridian",
+      "when": {
+        "quiet": true
+      },
+      "asks": {
+        "choices": [
+          {
+            "id": "wipe",
+            "effects": [
+              {
+                "do": "money",
+                "amount": -300
+              },
+              {
+                "do": "stamps",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "id": "leave"
+          }
+        ]
+      }
+    },
+    "queue": {
+      "airport": "meridian",
+      "when": {
+        "quiet": true,
+        "seen": [
+          "quiet_meridian_print"
+        ]
+      },
+      "asks": {
+        "choices": [
+          {
+            "id": "open",
+            "effects": [
+              {
+                "do": "money",
+                "amount": -400
+              },
+              {
+                "do": "stamps",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "id": "join"
           }
         ]
       }

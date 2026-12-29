@@ -61,7 +61,7 @@ There are eight airports, and each of them takes away what carried you through t
 [*]On the moor the tower does not know the gates yet. Your bags have to keep moving without knowing where to.
 [*]In the desert roads run through the hall that no belt may cross. Carts fly over them.
 [*]In the far north the whole station hangs on one fuse. Fast belts are hungry.
-[*]And then there is Meridian: four piers, twelve halls, more than eleven thousand suitcases a day.
+[*]And then there is Meridian: four piers, twelve halls, ten thousand suitcases a day.
 [/list]
 
 [h2]The game tells you why[/h2]
@@ -122,7 +122,7 @@ Letísk je osem a každé ti vezme to, čo ťa nieslo na tom predošlom.
 [*]Na vresovisku veža ešte nepozná východy. Kufre sa musia hýbať, aj keď nevedia kam.
 [*]V púšti vedú halou cesty, cez ktoré pás nesmie. Ponad ne lietajú vozíky.
 [*]Na ďalekom severe visí celá stanica na jednej poistke. Rýchle pásy sú hladné.
-[*]A potom je tu Meridian: štyri móla, dvanásť hál a vyše jedenásťtisíc kufrov za deň.
+[*]A potom je tu Meridian: štyri móla, dvanásť hál a desaťtisíc kufrov za deň.
 [/list]
 
 [h2]Hra ti povie prečo[/h2]

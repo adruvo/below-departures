@@ -175,6 +175,8 @@ chequered rim, a jam has a plate with a picture.
   pram, long skis, pet crate with a goose head, sealed pouch, soaked box.
 - Machines read by their outline and by white parts on dark steel, see the table above. Hazard stripes
   mark ends and caps.
+- The guests of the last evening have models of their own (`art/blender/friends.py`, `assets/models/friends.glb`): one thing each that one knows them by from
+  above, a tuba, a hat as wide as a table, a giraffe. The nameless are the people of the halls, two of their poses are only for here: kneeling and lying on the glass.
 - People are small round figures (`person()` in `art/blender/machines.py`), the crew with vests and helmets; they
   never matter to the rules. Legs with a knee, arms, head and case are numbered (`LIMBS` in `kit.py`), and
   `people.gdshaderinc` moves them: a foot on the ground never slides, cases roll behind, heads turn to the board now
@@ -420,7 +422,7 @@ that much for each of its two parts.
 | fogmoor | `radar`, `flap_board`, `tea_garden`, `moor_farm`, `stone_circle` | the tower with the turning dish (a small mast stands there before); the old flap board on a rug; round tables under lamps; a long roof and sheep behind a dry wall; a ring of old stones in heather |
 | dune_gate | `courtyard`, `tug_crew`, `underpass`, `caravan`, `water_garden` | fountain and rugs; shelter with tea and two tugs; a ramp that leads below the hall; sails, tents and resting camels; two fountains between long channels and palms |
 | aurora_north | `well`, `batteries`, `rebooking`, `greenhouse`, `husky_yard`, `star_station` | hot well with steam; a row of batteries in the snow, with lights that say how full they are; a counter with a stamp and a clerk; the green dome; sleds and huskies; a red station with a dish |
-| meridian | `dome_1` to `dome_3`, `underpass`, `great_radar`, `boiler_house`, `wing_a` to `wing_d` | the great dome in three stages, each instead of the one before; on the one site beside the runway a ramp, a round house with a dish, or a brick house with two copper boilers and the pipes of the hall in its yard, all three on a pier of marble (`site_pier`); carpet, rope and glass vault with the letter of the pier |
+| meridian | `dome_1` to `dome_3`, `underpass`, `boiler_house`, `wing_a` to `wing_d` | the great dome in three stages, each instead of the one before; on the one site beside the runway a ramp or a brick house with two copper boilers and the pipes of the hall in its yard, both on a pier of marble (`site_pier`); carpet, rope and glass vault with the letter of the pier |
 
 `art/blender/works.py` has the first four, the shelter and the rebooking counter, `meridian_wing.py` the wings of Meridian,
 `meridian_site.py` what may stand on its site, the others are in the file of their airport.

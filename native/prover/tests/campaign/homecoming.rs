@@ -73,7 +73,7 @@ fn see_off(world: &mut World, mut meddle: impl FnMut(&mut World, Farewell)) -> V
 
 fn end_of(world: &World) -> Option<String> {
     let flags = world.books.memory.flags.iter();
-    flags.filter_map(|flag| flag.strip_prefix("quill_home_")).last().map(str::to_owned)
+    flags.filter_map(|flag| flag.strip_prefix("quill_home_")).next_back().map(str::to_owned)
 }
 
 #[test]
