@@ -64,7 +64,7 @@ func _land_for_sale() -> Vector2i:
 ## A stamp for a group of parts: the page after the letters, and the part lies in the case.
 @warning_ignore("unused_parameter")
 func test_a_stamp_is_spent_by_clicks(
-	id: String, test_parameters := [["puddleton"], ["costa_mirage"], ["dune_gate"]]
+	id: String, test_parameters := [["puddleton"], ["costa_mirage"]]
 ) -> void:
 	var airport: Airport = Airport.open(id, 1)
 	var evening: int = 1

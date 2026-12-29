@@ -346,6 +346,8 @@ fn towers_that_are_not_to_blame() {
         "costa_4",
         &[
             told(Cause::TooSlow, (0, 27), &["PR", "KC"], two_ways),
+            // Those that missed it for that reason stand before its gate for good.
+            told(Cause::MissedBags, (28, 0), &["PR"], SEEN),
             told(Cause::TooSlow, (30, 31), &["CR"], faster),
         ],
     );

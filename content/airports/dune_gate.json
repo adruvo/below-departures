@@ -107,7 +107,7 @@
   "troubles": {"from_day": 4, "every": 2, "kinds": ["strike", "gate_change", "motor", "team"]},
   "shift": {"seats": 3, "people": [{"id": "gustav_rehn"}, {"id": "bo_larkin"}, {"id": "ines_vidal"}, {"id": "harold", "since": {"seen": ["harold_works"]}}, {"id": "mrs_pell"}]},
   "incidents": {
-    "tea_on_the_road": {"when": {"day": 1}, "asks": {"rings": {"at": 70, "seconds": 15}, "about": "belt", "choices": [{"id": "yes", "effects": [{"do": "close_road", "road": 1, "from": 85, "until": 110}, {"do": "money", "amount": 280}]}, {"id": "no"}]}},
+    "tea_on_the_road": {"when": {"day": 1}, "asks": {"rings": {"at": 70, "seconds": 15}, "about": "belt", "choices": [{"id": "yes", "effects": [{"do": "close_road", "road": 1, "from": 85, "until": 135}, {"do": "money", "amount": 320}]}, {"id": "no"}]}},
     "early_falcon": {"when": {"day": 2}, "asks": {"rings": {"at": 25, "seconds": 15}, "about": "gate", "choices": [{"id": "yes", "effects": [{"do": "sooner", "seconds": 20, "flight": "FA"}, {"do": "stamps", "count": 1}]}, {"id": "no"}]}},
     "wrong_carousel": {"when": {"day": 3}, "asks": {"rings": {"at": 110, "seconds": 15}, "about": "gate", "choices": [{"id": "walk", "effects": [{"do": "later", "seconds": 20, "flight": "TE"}]}, {"id": "taxi", "effects": [{"do": "fewer", "bags": 19, "flight": "TE"}, {"do": "money", "amount": -180}]}]}},
     "which_road": {"when": {"card": "roadworks"}, "asks": {"choices": [{"id": "west", "effects": [{"do": "close_road", "road": 0, "from": 70, "until": 120}, {"do": "money", "amount": 250}]}, {"id": "east", "effects": [{"do": "close_road", "road": 3, "from": 190, "until": 240}]}], "silence": [{"do": "close_road", "road": 0, "from": 70, "until": 120}, {"do": "money", "amount": 250}]}},

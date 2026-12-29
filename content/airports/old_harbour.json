@@ -92,11 +92,11 @@
   "troubles": {"from_day": 4, "every": 2, "kinds": ["gate_change", "fog", "motor", "strike"]},
   "shift": {"seats": 2, "people": [{"id": "gustav_rehn"}, {"id": "bo_larkin"}, {"id": "ines_vidal"}, {"id": "harold", "since": {"seen": ["harold_works"]}}, {"id": "mrs_pell"}]},
   "incidents": {
-    "early_tide": {"when": {"day": 1}, "asks": {"rings": {"at": 90, "seconds": 15}, "about": "gate", "choices": [{"id": "yes", "effects": [{"do": "sooner", "seconds": 150}, {"do": "crowd", "bags": 10}, {"do": "money", "amount": 240}]}, {"id": "no"}]}},
-    "grey_coat": {"when": {"day": 2}, "asks": {"rings": {"at": 120, "seconds": 15}, "about": "belt", "choices": [{"id": "show", "effects": [{"do": "sit", "seconds": 30}, {"do": "money", "amount": 260}]}, {"id": "send_away"}]}},
+    "early_tide": {"when": {"day": 1}, "asks": {"rings": {"at": 90, "seconds": 15}, "about": "gate", "choices": [{"id": "yes", "effects": [{"do": "sooner", "seconds": 150}, {"do": "crowd", "bags": 45}, {"do": "money", "amount": 120}]}, {"id": "no"}]}},
+    "grey_coat": {"when": {"day": 2}, "asks": {"rings": {"at": 120, "seconds": 15}, "about": "belt", "choices": [{"id": "show", "effects": [{"do": "sit", "seconds": 60}, {"do": "money", "amount": 200}]}, {"id": "send_away"}]}},
     "wedding_cake": {"when": {"day": 3}, "asks": {"rings": {"at": 110, "seconds": 15}, "about": "gate", "choices": [{"id": "wait", "effects": [{"do": "later", "seconds": 25}, {"do": "stamps", "count": 1}]}, {"id": "no"}]}},
-    "grand_piano": {"when": {"day": 5}, "asks": {"rings": {"at": 100, "seconds": 15}, "about": "gate", "choices": [{"id": "move", "effects": [{"do": "close_desks", "seconds": 60}, {"do": "money", "amount": 260}]}, {"id": "stay", "effects": [{"do": "money", "amount": -160}]}]}},
-    "oyster_stall": {"when": {"day": 6}, "asks": {"rings": {"at": 90, "seconds": 15}, "about": "gate", "choices": [{"id": "yes", "effects": [{"do": "crowd", "bags": 30}, {"do": "money", "amount": 280}]}, {"id": "no"}]}}
+    "grand_piano": {"when": {"day": 5}, "asks": {"rings": {"at": 100, "seconds": 15}, "about": "gate", "choices": [{"id": "move", "effects": [{"do": "close_desks", "seconds": 120}, {"do": "money", "amount": 80}]}, {"id": "stay", "effects": [{"do": "money", "amount": -60}]}]}},
+    "oyster_stall": {"when": {"day": 6}, "asks": {"rings": {"at": 90, "seconds": 15}, "about": "gate", "choices": [{"id": "yes", "effects": [{"do": "crowd", "bags": 55}, {"do": "money", "amount": 150}]}, {"id": "no"}]}}
   },
   "goal": 12,
   "medals": {"on_time": [920, 960, 990], "compact": [280, 350, 450], "energy": [240, 180, 140]}

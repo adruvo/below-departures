@@ -35,9 +35,9 @@ person at the crossroads, measured with the example `calendars`:
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Puddleton, 8 of 14 contracts | 1,156 (load 1,160) | **day 8** | 3 of 8 | 5 of 8 | 4 of 8 | 3 of 8 |  |
 | Alpine Halt, 10 of 11 contracts | 1,798 (load 1,735) | **day 7** | 7 of 10 | 0 of 10 | 5 to 6 of 10 | 7 of 10 |  |
-| Costa Mirage, 13 of 15 contracts | 3,150 (load 3,150) | later than day 10, finale 74 to 77% | **day 9** | **day 10 or 12**, 95 to 100% |  |  |  |
+| Costa Mirage, 14 of 15 contracts | 3,150 (load 3,150) | day 10 or later, finale 76 to 77% | **day 9** | **day 10 or 12**, 95 to 100% |  |  |  |
 | Old Harbour, 12 of 15 contracts | 1,820 to 2,020 (load 1,950) | day 11 or later, finale 61 to 76% | **day 8 or 9** | not in 14 days |  |  | **day 8**, 87 to 91% |
-| Fogmoor, 14 of 15 contracts | 1,830 to 1,870 (load 1,800) | not in 14 days | not in 14 days | **day 8**, 98% | **day 8**, 98 to 99% |  |  |
+| Fogmoor, 15 of 15 contracts | 1,830 to 1,870 (load 1,800) | not in 14 days | not in 14 days | **day 8**, 98% | **day 8**, 98 to 99% |  |  |
 | Aurora North, 15 of 17 contracts | 2,060 (load 2,100) | 11 to 14 of 15 on day 10, six seeds | late in half of six careers, day 9, 9 and 10, with blackouts; the others 12 to 13 of 15 on day 10 | 0 of 15 | 0 of 15 | 0 of 15 |  | **day 8**, 85 to 94% | **day 8**, 94% |
 
 At Dune Gate the Carts belong into that table as well: with 15 of 16 contracts and 2,440 bags on the day of the finale (load 2,500) the **Carts win on day 8 or 9** (99% at the

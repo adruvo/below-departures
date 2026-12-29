@@ -70,8 +70,9 @@ const PUZZLES: [Puzzle; 6] = [
 
 /// The day of the finale that sends nobody home: percent of its bags.
 const GREAT: u32 = 90;
-/// Whoever has not reached the goal of a calendar by then has built the wrong machine.
-const IN_TIME: usize = 10;
+/// An average player reaches the goal of a calendar on the evening of the finale or on the next one. Whoever needs
+/// longer and lost a part of the crowd at the finale has built the wrong machine.
+const IN_TIME: usize = 9;
 const FINALES: [&str; 5] =
     ["everybody_at_sunset", "the_last_aria", "thickest_fog", "khamsin", "sun_comes_back"];
 

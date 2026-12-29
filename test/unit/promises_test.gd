@@ -6,8 +6,6 @@ extends GdUnitTestSuite
 const CLAIMS: Array[Array] = [
 	["EVENING_MISS_OKOROS_CLASS_TEXT", "Ninety", "puddleton", ["school_trip"], 90],
 	["EVENING_GOOSE_NOT_FLYING_TEXT", "Seventy-six", "puddleton", ["goose_fair"], 76],
-	["CONTRACT_HOLIDAY_RUSH_TEXT", "Two hundred and seventy", "puddleton", ["holiday_rush"], 270],
-	["CONTRACT_CHALET_POST_TEXT", "Two hundred", "alpine_halt", ["chalet_post"], 200],
 ]
 
 

@@ -93,11 +93,11 @@
   "troubles": {"from_day": 4, "every": 2, "kinds": ["fog", "team", "motor", "strike"]},
   "shift": {"seats": 3, "people": [{"id": "gustav_rehn"}, {"id": "bo_larkin"}, {"id": "ines_vidal"}, {"id": "harold", "since": {"seen": ["harold_works"]}}, {"id": "mrs_pell"}]},
   "incidents": {
-    "lost_walkers": {"when": {"day": 1}, "asks": {"rings": {"at": 80, "seconds": 15}, "about": "gate", "choices": [{"id": "yes", "effects": [{"do": "crowd", "bags": 15}, {"do": "money", "amount": 240}]}, {"id": "no"}]}},
-    "big_kettle": {"when": {"day": 2}, "asks": {"rings": {"at": 100, "seconds": 15}, "about": "belt", "choices": [{"id": "yes", "effects": [{"do": "stop_belt", "seconds": 20}, {"do": "money", "amount": 280}]}, {"id": "no"}]}},
+    "lost_walkers": {"when": {"day": 1}, "asks": {"rings": {"at": 80, "seconds": 15}, "about": "gate", "choices": [{"id": "yes", "effects": [{"do": "crowd", "bags": 40}, {"do": "money", "amount": 120}]}, {"id": "no"}]}},
+    "big_kettle": {"when": {"day": 2}, "asks": {"rings": {"at": 100, "seconds": 15}, "about": "belt", "choices": [{"id": "yes", "effects": [{"do": "sit", "seconds": 45}, {"do": "money", "amount": 140}]}, {"id": "no"}]}},
     "sheep_in_hall": {"when": {"day": 3}, "asks": {"rings": {"at": 110, "seconds": 15}, "about": "belt", "choices": [{"id": "walk", "effects": [{"do": "sit", "seconds": 25}, {"do": "stamps", "count": 1}]}, {"id": "catch", "effects": [{"do": "money", "amount": -160}]}]}},
     "ladder_on_apron": {"when": {"day": 5}, "asks": {"rings": {"at": 120, "seconds": 15}, "about": "gate", "choices": [{"id": "wait", "effects": [{"do": "later", "seconds": 20}, {"do": "stamps", "count": 1}]}, {"id": "hurry", "effects": [{"do": "money", "amount": -160}]}]}},
-    "ministry_visit": {"when": {"day": 6}, "asks": {"rings": {"at": 140, "seconds": 15}, "about": "hall", "choices": [{"id": "yes", "effects": [{"do": "close_desks", "seconds": 40}, {"do": "money", "amount": 320}]}, {"id": "no"}]}}
+    "ministry_visit": {"when": {"day": 6}, "asks": {"rings": {"at": 140, "seconds": 15}, "about": "hall", "choices": [{"id": "yes", "effects": [{"do": "close_desks", "seconds": 40}, {"do": "money", "amount": 160}]}, {"id": "no"}]}}
   },
   "goal": 12,
   "medals": {"on_time": [920, 960, 990], "compact": [260, 340, 450], "energy": [680, 560, 430]}

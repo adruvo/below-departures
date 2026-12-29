@@ -71,7 +71,8 @@ Properties that failed once are kept in `proptest-regressions`.
 answer: no answer is the best one in more than 80 of 100 states. The best man is left out, he pays with a stamp. The same is asked of
 the people on shift, tried every 20 seconds at every gate, hall and long queue; that takes minutes, so it runs only with `--ignored`:
 everybody is the best call somewhere and nobody in more than half, and a machine that is much too small brings at most 15 percent more
-bags away with any of them. The example `decisions` prints every single evening.
+bags away with any of them. The example `decisions` prints every single evening. The example `calls` prints what saying yes is worth at any
+airport (`-- fogmoor big_kettle,lost_walkers`): it sets the pay and the size of the trouble.
 
 ### The Model Room
 
@@ -142,7 +143,7 @@ and the reason goes into this table with the change:
 | 2026-12-27 | 2 careers, played again, the rest judged again | evenings are quiet once and not twice, whoever comes back wants something else, building works have their evening, a day below 80 percent pays half, Alpine Halt sells no part twice; the advice names other causes (rules 3) |
 | 2026-12-27 | 2 careers, played again | Costa Mirage and Old Harbour have calendars with letters, calls and wishes of their own, so the old careers order cards that are not sold any more |
 | 2026-12-29 | 3, played again | Aurora North has a calendar, other power for belts and racks, a longer dark after a blown fuse, and its well and batteries give less; the runs of the other airports did not change |
-| 2026-12-29 | 4 careers, played again, the rest judged again | other bags, letters and calls at Costa Mirage and Old Harbour, Dune Gate sells no part twice, towers wait 20 seconds and not 24 because the panel offers no 24; late bags, pouches and warnings have truer words |
+| 2026-12-29 | 5 careers, played again, the rest judged again | calls make more trouble and pay for it, other bags, letters and calls at Costa Mirage and Old Harbour, Dune Gate sells no part twice, towers wait 20 seconds and not 24 because the panel offers no 24; late bags, pouches and warnings have truer words |
 
 `advice.rs` beside it asks for the advice after every recorded day (`prover::advised`): of 18 evenings with bags that were not in time the
 words from before the trial helped on 6, the advice of today helps on 15 and says on 3 that nothing small does. Over careers of the average player

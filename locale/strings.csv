@@ -1781,7 +1781,7 @@ SETTINGS_RULE_PAUSE,Stop the clock for rules and calls,Zastaviť čas pri pravid
 CALL_TITLE,Somebody is waiting for an answer,Niekto čaká na odpoveď
 CALL_PHONE_TEST,"""Is this the baggage hall? We are testing the loudspeakers. May we call the people for {flight}?""",„Je to hala s batožinou? Skúšame rozhlas. Môžeme zavolať ľudí na let {flight}?“
 CALL_PHONE_TEST_NO,No. Nothing happens.,Nie. Nič sa nestane.
-CALL_PHONE_TEST_YES,"Yes: all their bags come 2 minutes sooner, and 15 more from people who had not heard.","Áno: všetky ich kufre prídu o 2 minúty skôr a k nim 15 od ľudí, ktorí nič nepočuli."
+CALL_PHONE_TEST_YES,"Yes: all their bags come 2 minutes sooner, and 45 more from people who had not heard.","Áno: všetky ich kufre prídu o 2 minúty skôr a k nim 45 od ľudí, ktorí nič nepočuli."
 MENU_NOW,Now,Teraz
 MENU_LEAVES,Leaves,Odlet
 MENU_TO,To,Kam
@@ -2265,10 +2265,10 @@ CALL_HAROLD_WORKS_TILL,He guards the till,Stráži pokladňu
 CALL_GREY_KEPT,"Ms Grey's report has arrived. One line: ""Floor inspected. It is a floor."" On the back, by hand: ""Good work.""",Prišla správa pani Greyovej. Jeden riadok: „Podlaha skontrolovaná. Je to podlaha.“ Zozadu rukou: „Dobrá práca.“
 CALL_GREY_KEPT_SIGN,File it,Založiť
 CALL_GREY_COAT,"""I would like to see how such a belt works. No, I do not say who I am. Could you stop one?""","„Rád by som videl, ako taký pás funguje. Nie, nepoviem, kto som. Mohli by ste jeden zastaviť?“"
-CALL_GREY_COAT_SHOW,"Show him: the belt of {hall} stands still for 30 s, he pays in cash.","Ukázať mu: pás, {hall}, 30 s stojí, on platí v hotovosti."
+CALL_GREY_COAT_SHOW,"Show him: the belt of {hall} stands still for 60 s, he pays in cash.","Ukázať mu: pás, {hall}, 60 s stojí, on platí v hotovosti."
 CALL_GREY_COAT_SEND_AWAY,No visitors by day.,Cez deň žiadne návštevy.
 CALL_GRAND_PIANO,"""Somebody has left a grand piano at our desks. We can move it, but then nobody checks in.""","„Niekto nechal pri našich pultoch klavír. Vieme ho odsunúť, ale nikoho zatiaľ neodbavíme.“"
-CALL_GRAND_PIANO_MOVE,"Move it: desks of {hall} closed for 60 s, then all at once. The owner pays.","Odsunúť: pulty na 60 s zavreté ({hall}), potom všetci naraz. Majiteľ platí."
+CALL_GRAND_PIANO_MOVE,"Move it: desks of {hall} closed for 120 s, then all at once. The owner pays.","Odsunúť: pulty na 120 s zavreté ({hall}), potom všetci naraz. Majiteľ platí."
 CALL_GRAND_PIANO_STAY,"It stays until tonight. You pay a pianist, so that it looks meant.","Zostane do večera. Zaplatíš klaviristu, aby to vyzeralo ako úmysel."
 CALL_GUSTAV_JOINS,Gustav Rehn has repaired belts longer than there have been belts here. From tomorrow he works for you.,"Gustav Rehn opravuje pásy dlhšie, než tu nejaké sú. Od zajtra robí u teba."
 CALL_GUSTAV_JOINS_WELCOME,"Welcome, Gustav","Vitaj, Gustav"
@@ -2277,8 +2277,8 @@ CALL_BO_JOINS_WELCOME,"Welcome, Bo","Vitaj, Bo"
 CALL_BEST_MAN,"""I am the best man. The rings are in a suitcase for {flight}. I do not know which one.""",„Som svedok. Prstene sú v kufri na let {flight}. Neviem v ktorom.“
 CALL_BEST_MAN_SEARCH,"Let him search: the belt of {hall} stands still for 45 s, he pays.","Nech hľadá: pás, {hall}, 45 s stojí, on platí."
 CALL_BEST_MAN_NEW,Send him two new rings. The bride sends you a stamp.,Poslať mu dva nové prstene. Nevesta pošle pečiatku.
-CALL_BIG_KETTLE,"""The big kettle upstairs needs a strong socket. Your belt has one. It takes twenty seconds.""",„Veľká kanvica hore potrebuje silnú zásuvku. Tvoj pás ju má. Potrvá to dvadsať sekúnd.“
-CALL_BIG_KETTLE_YES,"Yes: this belt stands for 20 s, and the tea stall pays.",Áno: tento pás bude 20 s stáť a stánok s čajom zaplatí.
+CALL_BIG_KETTLE,"""The big kettle upstairs needs a strong socket. Your belt has one. It takes most of a minute.""",„Veľká kanvica hore potrebuje silnú zásuvku. Tvoj pás ju má. Potrvá to skoro minútu.“
+CALL_BIG_KETTLE_YES,"Yes: this belt stands for 45 s, and the tea stall pays.",Áno: tento pás bude 45 s stáť a stánok s čajom zaplatí.
 CALL_BIG_KETTLE_NO,No. They can drink it cold.,Nie. Môžu ho piť studený.
 CALL_INES_JOINS,Ines Vidal closes gates on time. She can also close them a little later. From tomorrow she does it for you.,Ines Vidal zatvára brány načas. Vie to aj o niečo neskôr. Od zajtra to robí pre teba.
 CALL_INES_JOINS_WELCOME,"Welcome, Ines","Vitaj, Ines"
@@ -2292,15 +2292,15 @@ CALL_MINISTRY_VISIT_YES,Let them count: these desks close for 40 s. They pay for
 CALL_MINISTRY_VISIT_NO,Send them the number. It is on the door.,Poslať im to číslo. Je na dverách.
 CALL_EARLY_SHIP,"""The ship is early. The people for {flight} are on the quay. When do you want them?""",„Loď je tu skôr. Ľudia na let {flight} stoja na nábreží. Kedy ich chcete?“
 CALL_EARLY_SHIP_LATER,"They wait: desks of {hall} closed for 60 s, then all at once.","Počkajú: pulty na 60 s zavreté ({hall}), potom všetci naraz."
-CALL_EARLY_SHIP_NOW,"Now: all their bags come 4 minutes sooner, and 30 more from the shop on board.",Hneď: všetky ich kufre prídu o 4 minúty skôr a k nim 30 z obchodu na lodi.
+CALL_EARLY_SHIP_NOW,"Now: all their bags come 4 minutes sooner, and 60 more from the shop on board.",Hneď: všetky ich kufre prídu o 4 minúty skôr a k nim 60 z obchodu na lodi.
 CALL_EARLY_TIDE,"""The tide is early, and so is the ferry. The people for {flight} are here. May they come in?""",„Príliv je tu skôr a trajekt tiež. Ľudia na let {flight} sú tu. Môžu dnu?“
-CALL_EARLY_TIDE_YES,"Yes: all their bags come 2 and a half minutes sooner, and 10 more from the ferry.",Áno: všetky ich kufre prídu o dve a pol minúty skôr a k nim 10 z trajektu.
+CALL_EARLY_TIDE_YES,"Yes: all their bags come 2 and a half minutes sooner, and 45 more from the ferry.",Áno: všetky ich kufre prídu o dve a pol minúty skôr a k nim 45 z trajektu.
 CALL_EARLY_TIDE_NO,They wait on the quay. Nothing changes.,Počkajú na nábreží. Nič sa nezmení.
 CALL_WEDDING_CAKE,"""There is a cake with four floors on the stairs to {flight}. It moves slowly. Can the plane wait?""",„Na schodoch k letu {flight} je torta so štyrmi poschodiami. Ide pomaly. Môže lietadlo počkať?“
 CALL_WEDDING_CAKE_WAIT,It waits 25 s longer. The bakery sends a stamp.,Počká o 25 s dlhšie. Pekáreň pošle pečiatku.
 CALL_WEDDING_CAKE_NO,It leaves on time. The cake will take the next one.,Odletí načas. Torta poletí ďalším.
 CALL_OYSTER_STALL,"""I have oysters and a small table. May I stand next to the queue for {flight}?""",„Mám ustrice a malý stolík. Môžem stáť pri rade na let {flight}?“
-CALL_OYSTER_STALL_YES,"Yes, for the rent: 30 more bags at once.","Áno, za nájom: o 30 kufrov viac naraz."
+CALL_OYSTER_STALL_YES,"Yes, for the rent: 55 more bags at once.","Áno, za nájom: o 55 kufrov viac naraz."
 CALL_OYSTER_STALL_NO,No oysters in the hall.,V hale žiadne ustrice.
 CALL_STONES_FIRST,"A stone lies on a belt. No tag, and older than flying. The farmer says one is missing in the circle on the moor. The museum pays.","Na páse leží kameň. Bez štítku a starší než lietanie. Farmár vraví, že v kruhu na vresovisku jeden chýba. Múzeum platí."
 CALL_STONES_FIRST_BACK,Drive it back to the moor,Odviezť ho späť na vresovisko
@@ -2313,8 +2313,8 @@ CALL_STONES_HUM_LISTEN,Listen for a while,Chvíľu počúvať
 CALL_SHEEP_IN_HALL,"""One of mine is sitting on your belt. She is not lost. She will get up by herself.""",„Jedna moja sedí na tvojom páse. Nestratila sa. Vstane sama.“
 CALL_SHEEP_IN_HALL_WALK,"Let her sit: nothing passes here for 25 s, and Fergus Fen speaks well of you.",Nechať ju sedieť: 25 s tadiaľto nič neprejde a Fergus Fen ťa pochváli.
 CALL_SHEEP_IN_HALL_CATCH,Have her carried out. That costs something.,Dať ju vyniesť. Niečo to stojí.
-CALL_LOST_WALKERS,"""Fifteen walkers have come out of the fog. They would like to be anywhere else. May they fly with {flight}?""",„Z hmly vyšlo pätnásť turistov. Chceli by byť hocikde inde. Môžu letieť s {flight}?“
-CALL_LOST_WALKERS_YES,"Yes: 15 more bags, and they pay.",Áno: o 15 kufrov viac a zaplatia.
+CALL_LOST_WALKERS,"""Forty walkers have come out of the fog. They would like to be anywhere else. May they fly with {flight}?""",„Z hmly vyšlo štyridsať turistov. Chceli by byť hocikde inde. Môžu letieť s {flight}?“
+CALL_LOST_WALKERS_YES,"Yes: 40 more bags, and they pay.",Áno: o 40 kufrov viac a zaplatia.
 CALL_LOST_WALKERS_NO,Show them the bus. Nothing changes.,Ukázať im autobus. Nič sa nezmení.
 CALL_LADDER_ON_APRON,"""We have lost a ladder in the fog. It leans on the plane of {flight}, we think. Can the plane wait?""",„V hmle sa nám stratil rebrík. Asi je opretý o lietadlo {flight}. Môže počkať?“
 CALL_LADDER_ON_APRON_WAIT,It waits: its doors open and close 20 s later.,Počká: dvere sa otvoria aj zatvoria o 20 s neskôr.
@@ -2460,14 +2460,14 @@ CALL_KETTLE_OR_CREW_NO,Pull the plug. Everybody will know who it was.,"Vytiahnu�
 CALL_SEALS_ASLEEP,"""There are seals asleep on the runway. They look comfortable. The plane to {flight} would have to wait.""",„Na dráhe spia tulene. Vyzerá to pohodlne. Lietadlo {flight} by muselo počkať.“
 CALL_SEALS_ASLEEP_WAIT,"Let them sleep: its doors open and close 20 s later, and Captain Berg is touched.",Nechať ich spať: dvere sa otvoria aj zatvoria o 20 s neskôr a kapitánka Bergová je dojatá.
 CALL_SEALS_ASLEEP_HERRING,Buy herring and walk ahead of them. It costs something.,Kúpiť slede a ísť pred nimi. Niečo to stojí.
-CALL_WARM_SOCKET,"""The greenhouse has no light, and the tomatoes notice. Could you spare half a minute of power? We pay in money. The tomatoes are not ready.""",„Skleník je bez svetla a paradajky si to všimli. Dalo by sa pol minúty prúdu? Platíme peniazmi. Paradajky ešte nie sú.“
-CALL_WARM_SOCKET_LEND,"Lend it: a quarter less power for 30 s, and they pay.",Požičať: 30 s o štvrtinu menej prúdu a zaplatia.
+CALL_WARM_SOCKET,"""The greenhouse has no light, and the tomatoes notice. Could you spare a minute of power? We pay in money. The tomatoes are not ready.""",„Skleník je bez svetla a paradajky si to všimli. Dalo by sa trochu prúdu, tak na minútu? Platíme peniazmi. Paradajky ešte nie sú.“
+CALL_WARM_SOCKET_LEND,"Lend it: a third less power for 45 s, and they pay.",Požičať: 45 s o tretinu menej prúdu a zaplatia.
 CALL_WARM_SOCKET_NO,Not today. They can put on a coat.,Dnes nie. Nech si dajú kabát.
-CALL_LATE_POST,"""Fifteen parcels have thawed out of the wall of the old post room. They are for {flight}, in 1961. It leaves today as well.""","„Zo steny starej pošty sa vyroztápalo pätnásť balíkov. Sú pre {flight}, z roku 1961. Letí aj dnes.“"
-CALL_LATE_POST_TAKE,"Send them: 15 more bags, and Polar Post pays what it owes.","Poslať ich: o 15 kusov viac a Polar Post doplatí, čo dlhuje."
+CALL_LATE_POST,"""Forty parcels have thawed out of the wall of the old post room. They are for {flight}, in 1961. It leaves today as well.""","„Zo steny starej pošty sa vyroztápalo štyridsať balíkov. Sú pre {flight}, z roku 1961. Letí aj dnes.“"
+CALL_LATE_POST_TAKE,"Send them: 40 more bags, and Polar Post pays what it owes.","Poslať ich: o 40 kusov viac a Polar Post doplatí, čo dlhuje."
 CALL_LATE_POST_BACK,Put them back into the wall. Nobody has complained.,Dať ich späť do steny. Nikto sa nesťažoval.
 CALL_SPACE_RHYTHM,"""This is the telescope. We have received a rhythm from space. It goes clack, clack, clack. We think it is your belt. Could it stop, so that we are sure?""","„Tu ďalekohľad. Zachytili sme rytmus z vesmíru. Robí klap, klap, klap. Myslíme si, že je to tvoj pás. Mohol by zastať, nech máme istotu?“"
-CALL_SPACE_RHYTHM_STOP,Stop this belt for 20 s. It was the belt. They pay for the disappointment.,Zastaviť tento pás na 20 s. Bol to on. Sklamanie zaplatia.
+CALL_SPACE_RHYTHM_STOP,Stop this belt for 60 s. It was the belt. They pay for the disappointment.,Zastaviť tento pás na 60 s. Bol to on. Sklamanie zaplatia.
 CALL_SPACE_RHYTHM_NO,Say that it is not yours. They will be happy for years.,"Povedať, že nie je tvoj. Budú šťastní celé roky."
 CALL_LINE_NUMBERS,The telephone in the old fuse box rings. A voice reads out numbers. They are the hours at which your planes leave tomorrow.,"V starej skrinke zvoní telefón. Nejaký hlas číta čísla. Sú to časy, kedy zajtra odlietajú tvoje lietadlá."
 CALL_LINE_NUMBERS_LISTEN,Listen until the end. At the end the voice says good night.,Počúvať do konca. Na konci hlas povie dobrú noc.
