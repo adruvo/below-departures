@@ -106,6 +106,22 @@ def wrapped(dice, index):
     )
 
 
+def box_closing(dice, index):
+    """Three flaps of card fold in, one after the other, and a roll of tape runs over them."""
+    flaps = [(number * 0.09, tap("cajon_slap", dice, 0.08, -4 + number + index * 0.4, 260, 5000), -3 - number) for number in range(3)]
+    return mix(
+        *flaps,
+        (0.3, air(dice, 0.3, 1500, 7000, lambda time: time**0.6 * (1 - time) ** 0.2), -5),
+        (0.6, tap("claves_soft", dice, 0.03, 4, 1400), -4),
+    )
+
+
+def box_out(dice, index):
+    """A heavy box slides out over rollers, and settles on the belt."""
+    rollers = [(number * 0.045, tap("wood_low", dice, 0.05, 3 + (number + index) % 3, 300), -8 - number) for number in range(6)]
+    return mix(*rollers, (0.0, tap("cajon_low", dice, 0.26, -2 + index * 0.4)), (0.24, tap("bassdrum", dice, 0.2, 7), -7))
+
+
 def rebooked(dice, index):
     """A needle printer writes a line, and a hand slaps the new tag on."""
     needles = [(number * 0.021, tap("claves_soft", dice, 0.014, 7 + (number * 5 + index) % 4, 2200), -5 - 3 * (number % 3 == 1)) for number in range(16)]
@@ -169,6 +185,8 @@ MACHINE = {
     "cart_stop": Sound(3, -28, cart_stop, (110, 3)),
     "wrapping": Sound(3, -31, wrapping, (210, 2)),
     "wrapped": Sound(3, -29, wrapped, (180, 3)),
+    "box_closing": Sound(3, -29, box_closing, (120, 3)),
+    "box_out": Sound(3, -26, box_out, (90, 3)),
     "rebooked": Sound(4, -29, rebooked, (170, 3)),
 }
 

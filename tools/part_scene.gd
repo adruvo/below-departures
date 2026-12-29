@@ -38,6 +38,15 @@ const BAGS: Dictionary[String, Array] = {
 	"reader": [["trolley", Vector3(0.05, DECK, 0.0), 0]],
 	"scanner": [["trolley", Vector3(-0.15, DECK, 0.0), 0], ["box", Vector3(2.2, DECK, 0.0), 0]],
 	"foil_wrapper": [["instrument", Vector3(1.0, DECK, 0.0), 0]],
+	"box_machine":
+	[
+		["trolley", Vector3(0.1, DECK, 1.0), 270],
+		["trolley", Vector3(0.7, DECK, 1.0), 270],
+		["cabin", Vector3(1.3, DECK, 1.0), 270],
+		["trolley", Vector3(1.9, DECK, 1.0), 270],
+		["cabin", Vector3(-0.1, DECK, 0.0), 0],
+		["full_box", Vector3(2.0, DECK, 0.0), 0],
+	],
 	"hold_bar": [["trolley", Vector3(-0.35, DECK, 0.0), 0]],
 	"second_look": [["duffel", Vector3(0.0, DECK, 0.0), 0]],
 	"big_scanner": [["trolley", Vector3(-0.1, DECK, 0.0), 0], ["box", Vector3(2.15, DECK, 0.0), 0]],
@@ -102,7 +111,8 @@ func build(part: String) -> void:
 	for bag: Array in BAGS.get(part, []):
 		var place: Vector3 = bag[1]
 		_put(_bag(str(bag[0]), number), place, float(str(bag[2])))
-		number = (number + 1) % FLIGHTS.size()
+		if part != "box_machine":
+			number = (number + 1) % FLIGHTS.size()
 	_paint(part)
 
 

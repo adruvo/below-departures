@@ -31,7 +31,7 @@ func _ready() -> void:
 	position.y = BELT_HEIGHT
 	for level: String in LEVELS:
 		var meshes: Array[Mesh] = []
-		for kind: String in SimWorld.bag_kinds():
+		for kind: String in SimWorld.bag_shapes():
 			meshes.append(ModelLibrary.mesh(ModelLibrary.BAGS, kind + level))
 		_meshes.append(meshes)
 	for mesh: Mesh in _meshes[0]:

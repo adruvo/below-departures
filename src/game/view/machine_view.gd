@@ -23,8 +23,9 @@ const WAY_CLEAR: int = 17
 const BAR_UP: int = 18
 const BAR_DOWN: int = 19
 const WRAPPING: int = 21
+const BOX_CLOSING: int = 23
 const REACTIONS: PackedInt32Array = [
-	READ, PUSHED, SCAN_STARTED, SCAN_ALARM, OPENED, RELEASED, LOADED, LIFTED, WRAPPING
+	READ, PUSHED, SCAN_STARTED, SCAN_ALARM, OPENED, RELEASED, LOADED, LIFTED, WRAPPING, BOX_CLOSING
 ]
 
 ## How far the pointer of a sign turns that sees a full way ahead, and the pole of a bar that opens:

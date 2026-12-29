@@ -365,11 +365,32 @@ def mid_wet_box():
     return m
 
 
+def crate(name, corner, has_planks):
+    """What a box machine makes: twelve bags of one flight in the color of that flight, wide as the belt."""
+    m = Model(name, PAINTS)
+    m.box((0, 0, 0.31), (0.9, 0.76, 0.54), FLIGHT, "cloth", corner)
+    for x in (-0.42, 0.42):
+        for y in (-0.35, 0.35):
+            m.box((x, y, 0.32), (0.09, 0.09, 0.6), CARD, "wood", corner / 2)
+    for z in (0.05, 0.58):
+        for y in (-0.37, 0.37):
+            m.box((0, y, z), (0.92, 0.05, 0.08), CARD, "wood", corner / 2)
+        for x in (-0.44, 0.44):
+            m.box((x, 0, z), (0.05, 0.76, 0.08), CARD, "wood", corner / 2)
+    if has_planks:
+        for y in (-0.385, 0.385):
+            m.box((0, y, 0.315), (0.76, 0.02, 0.07), CARD, "wood", 0.004)
+        for x in (-0.12, 0.12):
+            m.box((x * 2.6, 0, 0.592), (0.05, 0.72, 0.014), DARK, "strap", 0.003)
+    m.plate((0, 0, 0.603), (0.5, 0.5))
+    return m
+
+
 def mid_models():
     return [
         mid_cabin(), mid_trolley(), mid_duffel(), mid_box(),
         mid_instrument(), mid_pram(), mid_skis(), mid_pet_crate(),
-        mid_pouch(), mid_wet_box(),
+        mid_pouch(), mid_wet_box(), crate("full_box_mid", 0, False),
     ]
 
 
@@ -403,6 +424,7 @@ def far_models():
         far("pet_crate", (0.78, 0.57, 0.48), goose),
         far_pouch(),
         far_wet_box(),
+        far("full_box", (0.9, 0.76, 0.6)),
     ]
 
 
@@ -437,5 +459,5 @@ def far_wet_box():
 
 
 if __name__ == "__main__":
-    export("bags", [cabin(), trolley(), duffel(), box(), instrument(), pram(), skis(), pet_crate(), pouch(), wet_box(), *mid_models(), *far_models()])
+    export("bags", [cabin(), trolley(), duffel(), box(), instrument(), pram(), skis(), pet_crate(), pouch(), wet_box(), crate("full_box", 0.02, True), *mid_models(), *far_models()])
     write_paints(PAINTS)

@@ -16,6 +16,7 @@ import express  # noqa: E402
 import foil  # noqa: E402
 import gates  # noqa: E402
 import harbour_lift  # noqa: E402
+import packing  # noqa: E402
 import tower  # noqa: E402
 import vane  # noqa: E402
 from belting import BRASS, GLOW, GRAPHITE, RAY, SHELL, STONE, STOREY, WIDTH, ZINC, bed, leg, offset_path, rail  # noqa: E402
@@ -572,7 +573,7 @@ def models():
     yield lift("lift_down", -1)
     for build in (splitter, reader, second_look, store, track_straight, tray, lost_found, spiral, chute, chute_door, source, cap):
         yield build()
-    for topic in (tower, express, gates, harbour_lift, ducts, bars, foil):
+    for topic in (tower, express, gates, harbour_lift, ducts, bars, foil, packing):
         yield from topic.models()
 
 
