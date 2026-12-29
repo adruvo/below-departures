@@ -4,6 +4,11 @@ extends RefCounted
 ## last bag stands and how much time has passed, and says what to show. Every way to the end is one
 ## that ends: a bag that is stuck is given up when its plane has gone.
 
+signal scene_changed(scene: Scene)
+signal line_changed(key: String)
+## This guest speaks, -1 when nobody does.
+signal guest_spoke(index: int)
+
 enum Scene { NONE, LIGHTS, GLASS, RIDE, END, QUILL, OVER }
 
 const LIGHTS_SECONDS: float = 5.0
@@ -14,11 +19,6 @@ const QUILL_SECONDS: float = 8.0
 const ENDS: Dictionary[String, String] = {
 	"home": "ENDING_HOME", "kept": "ENDING_KEPT", "missed": "ENDING_MISSED"
 }
-
-signal scene_changed(scene: Scene)
-signal line_changed(key: String)
-## This guest speaks, -1 when nobody does.
-signal guest_spoke(index: int)
 
 var scene: Scene = Scene.NONE
 ## How the bag ended, "" while nobody knows.
@@ -61,7 +61,9 @@ func _go_on() -> void:
 		Scene.LIGHTS:
 			_go(Scene.GLASS, GLASS_SECONDS, "ENDING_GLASS")
 		Scene.GLASS:
-			_go(Scene.RIDE, SECONDS_A_GUEST, "ENDING_TROLLEY")
+			scene = Scene.RIDE
+			scene_changed.emit(scene)
+			_let_speak()
 		Scene.RIDE:
 			_let_speak()
 		Scene.END:
@@ -70,12 +72,18 @@ func _go_on() -> void:
 			_go(Scene.OVER, 0.0, "")
 
 
+## First everybody who is there, then the one bag that is not.
 func _let_speak() -> void:
 	_left = SECONDS_A_GUEST
 	var is_there: bool = _next < _guests.size()
 	guest_spoke.emit(_next if is_there else -1)
-	line_changed.emit(_guests[_next].says() if is_there else "ENDING_WAIT")
-	_next += int(is_there)
+	if is_there:
+		line_changed.emit(_guests[_next].says())
+	elif _next == _guests.size():
+		line_changed.emit("ENDING_TROLLEY")
+	elif _next == _guests.size() + 1:
+		line_changed.emit("ENDING_WAIT")
+	_next += 1
 
 
 func _go(next: Scene, seconds: float, line: String) -> void:

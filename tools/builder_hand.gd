@@ -68,7 +68,8 @@ func build(whole_plan: Dictionary) -> int:
 	)
 
 
-## Takes away what is not in the plan. What still stands afterwards is looked at closely and taken away.
+## Takes away what is not in the plan. What still stands afterwards is looked at closely and
+## taken away.
 func _clear(cells: Array) -> void:
 	for is_second: bool in [false, true]:
 		for cell: Array in cells:

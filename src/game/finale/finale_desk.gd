@@ -10,6 +10,8 @@ const VIOLIN_IS_HOME: String = "violin_home"
 const NOBODY: Vector2i = Vector2i(-1, -1)
 ## After so many seconds on one field the last bag is stuck, and the tools come back to help it.
 const STUCK: float = 12.0
+## How fast the picture goes along, and how fast it still may move so that nobody loses the bag.
+const GLIDE: float = 2.5
 
 var _script: FinaleScript
 var _lines: FinaleLines
@@ -54,8 +56,8 @@ func advance(delta: float) -> void:
 	_hush(_still < STUCK)
 	if _bag != NOBODY:
 		game.view.glass.follow(Vector2(_bag) + Vector2(0.5, 0.5))
-	_lines.show_bag(_bag != NOBODY)
-	_follow_bag()
+	_lines.show_way(_place() != Vector2.INF)
+	_go_along(delta)
 
 
 ## Calls `what` once the scene is over, or at once.
@@ -74,24 +76,34 @@ func is_running() -> bool:
 	return _is_possible and _script.is_running()
 
 
-## The camera goes along with the last bag, until the player moves it.
+## The camera goes to whoever speaks and then along with the last bag, until the player moves it.
 func look_at_bag() -> bool:
-	if not is_running() or _bag == NOBODY:
+	var place: Vector2 = _place() if is_running() else Vector2.INF
+	if place == Vector2.INF:
 		return false
 	_is_following = true
-	game.fly_to(_bag)
+	game.fly_to(Vector2i(place))
 	_followed = game.view.rig.target
 	return true
 
 
-func _follow_bag() -> void:
-	if not _is_following or _bag == NOBODY:
+## What there is to look at, INF while there is nothing yet.
+func _place() -> Vector2:
+	if _bag != NOBODY:
+		return Vector2(_bag) + Vector2(0.5, 0.5)
+	return game.view.glass.speaker()
+
+
+func _go_along(delta: float) -> void:
+	var place: Vector2 = _place()
+	if not _is_following or place == Vector2.INF:
 		return
 	var rig: CameraRig = game.view.rig
 	if not rig.target.is_equal_approx(_followed):
 		_is_following = false
 		return
-	rig.target = Vector3(_bag.x + 0.5, rig.target.y, _bag.y + 0.5)
+	var there: Vector3 = Vector3(place.x, rig.target.y, place.y)
+	rig.target = rig.target.lerp(there, 1.0 - exp(-GLIDE * delta))
 	_followed = rig.target
 
 

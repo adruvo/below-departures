@@ -1,8 +1,8 @@
 extends GdUnitTestSuite
 
 ## The last evening by hand: from the last bag to the last page, with a click and with the pad, and
-## once more from the menu. In the worst career there is: nothing stands in the hall, and nobody ever
-## got what they had asked for.
+## once more from the menu. In the worst career there is: nothing stands in the hall, and nobody
+## ever got what they had asked for.
 
 const MENU: String = "res://src/game/menu/main_menu.tscn"
 const FRAMES_AT_MOST: int = 9000
@@ -25,7 +25,7 @@ func test_the_last_evening_with_a_mouse() -> void:
 	var game: Game = _hand.game
 	await _until_scene(FinaleScript.Scene.GLASS)
 	assert_bool(game.view.glass.is_on()).is_true()
-	await _until_bag()
+	await _until_somebody_speaks()
 	var before: Vector3 = game.view.rig.target
 	await _hand.click_on(_lines().follow_button())
 	assert_vector(game.view.rig.target).is_not_equal(before)
@@ -41,7 +41,7 @@ func test_the_last_evening_with_a_mouse() -> void:
 func test_the_last_evening_with_a_pad() -> void:
 	await _sit_down()
 	InputHints.set_device(InputGlyphs.Device.GAMEPAD)
-	await _until_bag()
+	await _until_somebody_speaks()
 	var before: Vector3 = _hand.game.view.rig.target
 	await _hand.pad(JOY_BUTTON_Y)
 	assert_vector(_hand.game.view.rig.target).is_not_equal(before)
@@ -96,12 +96,12 @@ func _until_scene(scene: FinaleScript.Scene) -> void:
 	fail("the evening does not get there")
 
 
-func _until_bag() -> void:
+func _until_somebody_speaks() -> void:
 	for frame: int in FRAMES_AT_MOST:
 		if _lines().visible and _lines().follow_button().is_visible_in_tree():
 			return
 		await _hand.frames(1)
-	fail("the last bag does not come")
+	fail("nobody says a word")
 
 
 func _read_the_end() -> void:

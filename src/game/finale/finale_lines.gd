@@ -1,7 +1,7 @@
 class_name FinaleLines
 extends Control
-## What is said on the last evening, one sentence at a time, low in the picture. Beside it the way to
-## the last bag: the camera goes nowhere on its own.
+## What is said on the last evening, one sentence at a time, low in the picture. Beside it the way
+## to the last bag: the camera goes nowhere on its own.
 
 signal follow_pressed
 
@@ -61,8 +61,8 @@ func follow_button() -> Button:
 	return _follow
 
 
-## There is something to follow only while the bag is on its way.
-func show_bag(is_there: bool) -> void:
+## Whether there is something to look at from close by.
+func show_way(is_there: bool) -> void:
 	_follow.visible = is_there
 
 

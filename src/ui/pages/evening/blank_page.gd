@@ -1,7 +1,7 @@
 class_name BlankPage
 extends Page
-## Page eight of the notebook. There is nothing on it but one word, and it is not in the handwriting of
-## the seven others.
+## Page eight of the notebook. There is nothing on it but one word, and that is not in the
+## handwriting of the seven others.
 
 const SIZE: Vector2 = Vector2(520.0, 700.0)
 ## Nobody turns it with the key that they were pressing anyway.

@@ -883,7 +883,7 @@ ENDING_QUILL,"Mr Quill: ""Brandt was my name when I built the first one. I made 
 ENDING_PAGE,Yours.,Tvoja.
 ENDING_PAGE_NOTE,Page eight. The seven others are full.,Strana osem. Tých sedem predtým je popísaných.
 ENDING_PAGE_TURN,Turn the page,Otočiť stranu
-FINALE_FOLLOW,Follow the bag,Sledovať kufor
+FINALE_FOLLOW,Look closer,Pozrieť zblízka
 FINALE_AGAIN,The last evening,Posledný večer
 FINALE_PUDDLETON_KEPT,"The brass band: ""Not one dent. We play your belts as a march now.""",Dychovka: „Ani jedna preliačina. Tvoje pásy teraz hráme ako pochod.“
 FINALE_PUDDLETON_MISSED,"The brass band: ""The tuba got a dent that day. It has never sounded better.""",Dychovka: „Tuba má odvtedy jamku. Nikdy neznela lepšie.“
@@ -1074,6 +1074,7 @@ OUTLOOK_BEDS_TITLE,Too few warm places,Málo teplých miest
 OUTLOOK_RUSH,"{hall} brings up to {peak} bags a minute, one scanner takes {takes}. It needs {scanners} side by side.","{hall} prinesie až {peak} kufrov za minútu, jeden skener zvládne {takes}. Treba ich vedľa seba {scanners}."
 OUTLOOK_RUSH_TITLE,{hall} needs more scanners,{hall}: málo skenerov
 OUTLOOK_DOOR,"{flight}: gate {gate} is open for {minutes} minutes. A plain belt loads about {plain} bags in that time, a fast one about {fast}. {bags} come.","{flight}: východ {gate} je otvorený {minutes} minút. Obyčajný pás za ten čas naloží asi {plain} kufrov, rýchly asi {fast}. Príde ich {bags}."
+OUTLOOK_DOOR_BOX,"Twelve of them in a box go through it like one.","Dvanásť v jednej debne ním prejde ako jeden."
 OUTLOOK_DOOR_TITLE,{flight}: more bags than one belt loads,"{flight}: viac kufrov, než naloží jeden pás"
 OUTLOOK_COLD,"{flight} has animals that must wait, and gate {gate} has no warm grate. Gates that have one: {warm}. The gate plan can move the flight.","{flight} vezie zvieratá, ktoré budú čakať, a východ {gate} nemá teplý rošt. Majú ho východy: {warm}. Let sa dá presunúť v pláne východov."
 OUTLOOK_COLD_TITLE,Animals at a cold gate,Zvieratá pri studenom východe

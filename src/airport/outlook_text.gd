@@ -2,6 +2,8 @@ class_name OutlookText
 extends RefCounted
 ## What a day brings and the hall cannot take yet, with the numbers of both sides.
 
+const BOXES: String = "box_machine"
+
 
 ## Places for animals first: who has none loses the whole plane.
 static func lines(airport: Airport, outlook: Dictionary) -> PackedStringArray:
@@ -16,8 +18,15 @@ static func lines(airport: Airport, outlook: Dictionary) -> PackedStringArray:
 		)
 		found.append(_tr("OUTLOOK_RUSH").format(words))
 	for door: Dictionary in doors(outlook):
-		found.append(_tr(_door_key(airport, door)).format(_door(airport, door)))
+		var words: String = _tr(_door_key(airport, door)).format(_door(airport, door))
+		found.append(words + (" " + _tr("OUTLOOK_DOOR_BOX") if _wants_boxes(airport, door) else ""))
 	return found
+
+
+## No belt is fast enough for this door, and there is a machine that packs.
+static func _wants_boxes(airport: Airport, door: Dictionary) -> bool:
+	var packs: bool = Fields.list(airport.sim.books(), "parts").has(BOXES)
+	return packs and Fields.number(door, "bags") > Fields.number(door, "fast")
 
 
 ## How long so many ticks are on the clock in the hall.

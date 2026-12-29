@@ -78,6 +78,14 @@ func light(guest: int) -> void:
 	_speaking = guest
 
 
+## Where the group stands that speaks, INF for none.
+func speaker() -> Vector2:
+	if _speaking < 0 or not _is_on:
+		return Vector2.INF
+	var at: Vector3 = _lamps[_speaking].position
+	return Vector2(at.x, at.z)
+
+
 func is_on() -> bool:
 	return _is_on
 
