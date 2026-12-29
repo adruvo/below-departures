@@ -124,6 +124,13 @@ all of it at once, by night only, and can be taken back. No piece has a day of i
 moves the arrivals of a flight (tea, signpost) and `stand_in_line` those of a hall (rope), so the number of bags never changes and saves need nothing
 but the books. `World::wave(hall)` is the wave the page shows, already with everything that stands there. On the side of Godot `HallBook` reads it and `HallPage` shows it.
 
+**Power by the hour.** `airport.spells` (and the `day` of an evening) hold hours with another share of the power; `World::power_limit` is the whole of it, which the
+building works look at, `World::power_now` what there is this second, with everything an answer or a person on shift takes or gives. The effects are `power` (so many percent for
+a while) and `spare` (a belt on another wire, `World::spared_lines`: it runs, and `Flow` does not count it). `dark_seconds` says how long a blown fuse takes to change,
+`Stays.fuse` lets the whole building grow with an evening. A hold bar can wait for the fuse (`Until::Fuse(percent)`, learnt as `watch_fuse`): it shuts from that warmth on
+until half of it is gone. A bar that lets a group pass opens again only after the next group has stood in front of it for three seconds (`hold::PAUSE_TICKS`), so two groups never touch.
+Four wishes look at the clock and the wires, `wish/clock.rs`: `dim`, `teams`, `hush` and `show`. The ground of a `hush` is framed with chalk by `WishFloorView`.
+
 **Evenings.** `content/evenings/<airport>.json` is a `Calendar`: evenings with a headline, the work it gives the hands, a letter
 (contracts, their wishes, other hours, parts they bring along, two people at a crossroads), incidents, guests for one evening and rules
 of the day (tape, parts that rest, planes that leave sooner). `stays` in an evening is for good: `damp` puts water on parts of the floor from that night on, where
@@ -414,6 +421,8 @@ changes nothing.
 | `carry` | `bags`, `seconds`, `cell` | takes bags of one flight off a belt and brings them to its gate |
 | `rush` | `seconds`, `cell` | a belt runs twice as fast, and a dead motor on it lives again |
 | `sit` | `seconds`, `cell` | nothing passes there |
+| `spare` | `seconds`, `cell` | the belt there takes nothing from the fuse |
+| `power` | `seconds`, `percent` | so much of the usual power |
 | `money`, `stamps` | `amount` (less than nothing is a price), `count` | the till, the stamps |
 | `flag` | `flag` | the airport remembers it, and a `when` can ask for it |
 

@@ -67,10 +67,18 @@ pub enum Slip {
     TooMany,
     /// The other plane had its first bag when only so many percent were in.
     Overtaken,
+    /// The hall drew so much at once, and here the most.
+    TooBright,
+    /// It came with so many others and not with a whole team.
+    LooseTeam,
+    /// It moved while everything should have stood still.
+    Stirred,
+    /// It passed a window, at another hour.
+    OffShow,
 }
 
 impl Slip {
-    pub const ALL: [Slip; 32] = [
+    pub const ALL: [Slip; 36] = [
         Slip::NoGlass,
         Slip::OffGlass,
         Slip::Ran,
@@ -103,6 +111,10 @@ impl Slip {
         Slip::Seen,
         Slip::TooMany,
         Slip::Overtaken,
+        Slip::TooBright,
+        Slip::LooseTeam,
+        Slip::Stirred,
+        Slip::OffShow,
     ];
 }
 

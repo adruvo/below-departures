@@ -2,6 +2,12 @@ extends GdUnitTestSuite
 
 ## Somebody rings in the middle of a day: the card says it, an answer ends it, and silence as well.
 
+const LETTERS: PackedStringArray = [
+	"A quiet evening.",
+	"A quiet evening. One sled dog has not flown. It lies on the warm grate and is a crate.",
+	"A quiet evening. The hall is so dark that one can see the stars through the roof.",
+]
+
 var _airport: Airport
 var _port: Port
 
@@ -85,3 +91,29 @@ func test_the_key_for_trouble_goes_to_one_of_them() -> void:
 	_port.read.calls.look(0)
 	_port.read.changed.emit(AirportReader.CALLS)
 	assert_bool(note._key.visible).is_true()
+
+
+## A letter lies whole on the card, with all of its answers, where the card hangs in the game.
+func test_every_answer_lies_on_the_card() -> void:
+	_run_to(Caller.RINGS_AT + 2)
+	var side: FitBox = auto_free(FitBox.new())
+	add_child(side)
+	side.align = Vector2(1.0, 0.0)
+	side.size = Vector2(760, 800)
+	var panels: VBoxContainer = Ui.column(side, 12)
+	var card: CallCard = CallCard.new()
+	card.size_flags_horizontal = Control.SIZE_SHRINK_END
+	panels.add_child(card)
+	card.set_up(_port)
+	var call: CallNow = _port.read.calls.now
+	call.until = INF
+	for words: String in LETTERS:
+		call.words = words
+		call.answers[0].words = "Drive it to its team. They have been counting to ten all day."
+		call.answers[1].words = "Leave it there. It is a good crate."
+		_port.read.changed.emit(AirportReader.CALLS)
+		for frame: int in 4:
+			await get_tree().process_frame
+		var paper: Rect2 = card.get_global_rect()
+		var last: Rect2 = card.answer_button(call.answers.size() - 1).get_global_rect()
+		assert_float(last.end.y).override_failure_message(words).is_less(paper.end.y)

@@ -62,6 +62,25 @@ fn alpine_halt_can_be_won() {
     is_won("alpine_halt");
 }
 
+#[test]
+fn aurora_north_can_be_won() {
+    is_won("aurora_north");
+}
+
+/// Percent of the fuse that is needed at once on an evening in the middle.
+const WARM: u32 = 70;
+
+/// Power is the puzzle of Aurora North, so nobody plays past it: from the second evening on the fuse is nearly full.
+#[test]
+fn the_fuse_of_aurora_north_counts_every_evening() {
+    let (_, careers) = careers("aurora_north");
+    let peaks = careers.iter().flat_map(|career| career.days.iter().skip(1));
+    let mut peaks: Vec<u32> = peaks.map(|day| day.power.0).collect();
+    peaks.sort_unstable();
+    println!("percent of the fuse: {peaks:?}");
+    assert!(peaks[peaks.len() / 2] >= WARM, "{peaks:?}");
+}
+
 /// Somebody signs everything and builds nothing, or says no to everybody, for so many days.
 const LOST_DAYS: usize = 6;
 /// Then somebody who can do it takes over.

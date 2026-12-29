@@ -34,5 +34,11 @@
   "clapper_board": {"airport": "dune_gate", "card": "somebody_comes_home", "deed": {"do": "meet", "contract": "mirror_dunes"}},
   "camel_pass": {"airport": "dune_gate", "card": "roadworks", "deed": {"do": "meet", "contract": "camel_market"}},
   "small_carpet": {"airport": "dune_gate", "card": "a_caravan_with_builders", "deed": {"do": "meet", "contract": "date_harvest"}},
-  "wise_tooth": {"airport": "dune_gate", "card": "whose_silk_is_it", "deed": {"do": "lose_none", "contract": "ruby_fort"}, "owner": "dune_gate"}
+  "wise_tooth": {"airport": "dune_gate", "card": "whose_silk_is_it", "deed": {"do": "lose_none", "contract": "ruby_fort"}, "owner": "dune_gate"},
+  "page_seven": {"airport": "aurora_north", "card": "one_fuse", "deed": {"do": "lay", "area": [17, 9, 2, 2]}},
+  "bear_lamp": {"airport": "aurora_north", "card": "count_the_candles", "deed": {"do": "please", "contract": "midnight_sun"}},
+  "dog_sock": {"airport": "aurora_north", "card": "teams_of_ten", "deed": {"do": "please", "contract": "sled_race"}, "owner": "aurora_north"},
+  "ice_cube": {"airport": "aurora_north", "card": "the_cable", "deed": {"do": "lose_none", "contract": "ice_cores"}},
+  "silence_tape": {"airport": "aurora_north", "card": "brandts_fuse_box", "deed": {"do": "lose_none", "contract": "whale_song"}},
+  "unsent_postcard": {"airport": "aurora_north", "card": "long_goodbyes", "deed": {"do": "meet", "contract": "glacier_lodge"}}
 }

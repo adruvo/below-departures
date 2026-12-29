@@ -1,6 +1,6 @@
 //! Draws the plans of one kind of machine as text, with the reason when one cannot be built, and plays the day on it.
 //! `cargo run -p prover --example sketch -- fogmoor loop 6` signs the first six contracts first, `-- fogmoor loop royal_visit,moor_farm` only those,
-//! `-- fogmoor loop 20835` plays the schedule of a day.
+//! `-- fogmoor loop 20835` plays the schedule of a day, `-- aurora_north trunk 17 900` with a fuse that holds so much.
 
 use std::path::Path;
 use std::sync::Arc;
@@ -8,8 +8,10 @@ use std::sync::Arc;
 use prover::bot;
 use prover::machine::{self, Idea};
 use prover::picture;
+use sim::Command;
 use sim::content::Content;
-use sim::world::World;
+use sim::units::TICKS_PER_SECOND;
+use sim::world::{Time, World};
 
 /// Numbers from here on are days since 1970, not a count of contracts.
 const FIRST_DATE: usize = 10_000;
@@ -22,6 +24,9 @@ fn main() {
     let count: usize = if word(2).is_empty() { 1 } else { word(2).parse().unwrap_or(0) };
     let mut content = content(airport);
     content.airport.money = 10_000_000;
+    if let Ok(fuse) = word(3).parse() {
+        (content.airport.power, content.airport.first_power) = (Some(fuse), None);
+    }
     let calendar = content.calendar.clone();
     let evenings = calendar.iter().flat_map(|calendar| &calendar.evenings);
     content.airport.damp = evenings.flat_map(|card| card.stays.damp.clone()).collect();
@@ -49,10 +54,37 @@ fn main() {
         let built = world.apply(bot::rebuild(&world, place));
         println!("{built:?}");
         if built.is_ok() {
-            bot::run_day(&mut world);
+            let draws = watch(&mut world);
             tell(&world);
+            tell_power(draws);
         }
     }
+}
+
+/// Plays the day and notes what it draws, once a second while somebody works.
+fn watch(world: &mut World) -> Vec<u32> {
+    let mut draws = Vec::new();
+    if world.apply(Command::OpenDay).is_err() {
+        return draws;
+    }
+    while world.time == Time::Day {
+        for _ in 0..TICKS_PER_SECOND {
+            bot::tend(world);
+            world.step();
+            world.drain_events();
+            world.drain_motions();
+        }
+        draws.push(world.fuse.draw);
+    }
+    draws
+}
+
+/// Half of the time and nine tenths of it at most so much, and the mean.
+fn tell_power(mut draws: Vec<u32>) {
+    draws.sort_unstable();
+    let part = |percent: usize| draws.get(draws.len() * percent / 100).copied().unwrap_or(0);
+    let mean = draws.iter().sum::<u32>() / draws.len().max(1) as u32;
+    println!("power: mean {mean}, half {}, nine tenths {}", part(50), part(90));
 }
 
 /// What came of the day.

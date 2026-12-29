@@ -9,9 +9,8 @@ use crate::grid::Cell;
 use crate::incident::question::Target;
 use crate::rng::Rng;
 
-/// Between two bags of a flight when the desks open again.
+/// Between two bags of a flight when the desks open again, and between two people of a crowd.
 pub(super) const RUSH_TICKS: u32 = 5;
-/// Between two people of a crowd.
 pub(super) const CROWD_TICKS: u32 = 7;
 
 /// What is wanted. Whoever is not named is chosen so that the day can still be won.
@@ -88,6 +87,17 @@ pub enum EffectDef {
         from: u32,
         until: u32,
     },
+    /// A belt runs on another wire and takes nothing of the power here.
+    Spare {
+        seconds: u32,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        cell: Option<Cell>,
+    },
+    /// So many percent of the usual power for a while.
+    Power {
+        seconds: u32,
+        percent: u32,
+    },
     /// The last bag of a flight has a ribbon. What becomes of it is remembered, see [`End`].
     Bring {
         flight: u8,
@@ -106,7 +116,7 @@ pub enum EffectDef {
     },
 }
 
-/// Where the bag with the ribbon ended. The airport remembers it as the name of the incident and this.
+/// Where the bag with the ribbon ended, remembered under the name of the incident.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum End {
@@ -194,6 +204,14 @@ pub enum Effect {
         from: u32,
         until: u32,
     },
+    Spare {
+        cell: Cell,
+        until: u32,
+    },
+    Power {
+        percent: u32,
+        until: u32,
+    },
     Bring {
         flight: u8,
         bag: BagKind,
@@ -249,9 +267,11 @@ impl EffectDef {
             EffectDef::StopBelt { cell, .. }
             | EffectDef::Carry { cell, .. }
             | EffectDef::Rush { cell, .. }
+            | EffectDef::Spare { cell, .. }
             | EffectDef::Sit { cell, .. } => *cell = cell.or(target.cell),
             EffectDef::CloseRoad { .. }
             | EffectDef::Bring { .. }
+            | EffectDef::Power { .. }
             | EffectDef::Money { .. }
             | EffectDef::Stamps { .. }
             | EffectDef::Flag { .. } => {}
@@ -295,6 +315,8 @@ impl Effect {
             | Effect::Carry { .. }
             | Effect::Rush { .. }
             | Effect::Sit { .. }
+            | Effect::Spare { .. }
+            | Effect::Power { .. }
             | Effect::CloseRoad { .. }
             | Effect::Money { .. }
             | Effect::Stamps { .. }

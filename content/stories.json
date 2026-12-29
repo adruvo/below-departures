@@ -96,6 +96,19 @@
           "bag": "trolley"
         }
       ]
+    },
+    "north": {
+      "airport": "aurora_north",
+      "when": {
+        "card": "brandts_fuse_box"
+      },
+      "effects": [
+        {
+          "do": "bring",
+          "flight": "ST",
+          "bag": "trolley"
+        }
+      ]
     }
   },
   "violin": {
@@ -707,6 +720,143 @@
                 "count": 1
               }
             ]
+          }
+        ]
+      }
+    }
+  },
+  "line": {
+    "numbers": {
+      "airport": "aurora_north",
+      "when": {
+        "card": "long_goodbyes"
+      },
+      "asks": {
+        "choices": [
+          {
+            "id": "listen",
+            "effects": [
+              {
+                "do": "flag",
+                "flag": "line_was_heard"
+              }
+            ]
+          },
+          {
+            "id": "ask",
+            "effects": [
+              {
+                "do": "flag",
+                "flag": "line_was_asked"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "again": {
+      "airport": "aurora_north",
+      "when": {
+        "card": "sun_comes_back",
+        "flags": [
+          "line_was_heard"
+        ]
+      },
+      "asks": {
+        "choices": [
+          {
+            "id": "thanks",
+            "effects": [
+              {
+                "do": "stamps",
+                "count": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "who": {
+      "airport": "aurora_north",
+      "when": {
+        "card": "sun_comes_back",
+        "flags": [
+          "line_was_asked"
+        ]
+      },
+      "asks": {
+        "choices": [
+          {
+            "id": "runs",
+            "effects": [
+              {
+                "do": "stamps",
+                "count": 1
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "quiet_aurora": {
+    "stars": {
+      "airport": "aurora_north",
+      "when": {
+        "quiet": true
+      },
+      "asks": {
+        "choices": [
+          {
+            "id": "climb",
+            "effects": [
+              {
+                "do": "money",
+                "amount": -40
+              },
+              {
+                "do": "stamps",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "id": "rent",
+            "effects": [
+              {
+                "do": "money",
+                "amount": 120
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "dog": {
+      "airport": "aurora_north",
+      "when": {
+        "quiet": true,
+        "seen": [
+          "quiet_aurora_stars"
+        ]
+      },
+      "asks": {
+        "choices": [
+          {
+            "id": "drive",
+            "effects": [
+              {
+                "do": "money",
+                "amount": -60
+              },
+              {
+                "do": "stamps",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "id": "leave"
           }
         ]
       }

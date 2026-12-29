@@ -13,12 +13,12 @@ impl SimWorld {
     #[func]
     fn fuse(&self) -> VarDictionary {
         let world = self.world();
-        let limit = world.power_limit().unwrap_or(0);
+        let limit = world.power_now().unwrap_or(0);
         vdict! {
             "limit" => i64::from(limit),
             "draw" => i64::from(world.fuse.draw),
             "peak" => i64::from(world.fuse.peak),
-            "heat" => i64::from(world.fuse.heat_permille(limit, world.fuse_patience())),
+            "heat" => i64::from(world.fuse_warmth()),
             "dark" => f64::from(world.fuse.dark) / f64::from(TICKS_PER_SECOND),
         }
     }

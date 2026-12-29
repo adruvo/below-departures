@@ -22,13 +22,13 @@ use crate::bag::{BagKind, Nature};
 use crate::books::{Gift, works::WorkDef};
 use crate::content::stories::{Stories, steps_at};
 use crate::evening::Calendar;
+use crate::fuse::Spell;
 use crate::grid::{Area, Cell};
 use crate::incident::{EffectDef, IncidentDef, Shift, Troubles};
 use crate::keepsake::Keepsakes;
 use crate::part::{PartKind, PartSpec};
 use crate::scenario::{Play, Scenario};
 use crate::share::checksum;
-use crate::units::seconds;
 use crate::upstairs::Offers;
 use crate::wish::Wish;
 
@@ -213,6 +213,12 @@ pub struct Airport {
     /// What there is of it on the first evening. Every further contract brings its share of the rest.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub first_power: Option<u32>,
+    /// Seconds until a blown fuse has been changed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dark_seconds: Option<u32>,
+    /// Hours of today in which there is less of it, or more.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub spells: Vec<Spell>,
     /// Parts that take another amount of energy here than elsewhere.
     #[serde(default)]
     pub energy: BTreeMap<PartKind, u32>,
@@ -377,15 +383,5 @@ impl Content {
     /// what this version has no more.
     pub const fn revision(&self) -> u32 {
         self.revision
-    }
-
-    /// Another number whenever the same orders may give another day: scores of one edition can be
-    /// compared and proven.
-    pub fn edition(&self) -> u32 {
-        checksum(&[self.revision.to_le_bytes(), crate::RULES.to_le_bytes()].concat())
-    }
-
-    pub fn day_ticks(&self) -> u32 {
-        seconds(self.airport.day_seconds)
     }
 }

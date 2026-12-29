@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 
-## What a hold bar waits for: the four choices as a panel gets them and as the rules take them.
+## What a hold bar waits for: the five choices as a panel gets them and as the rules take them.
 
 const BAR: Vector2i = Vector2i(6, 5)
 
@@ -22,6 +22,7 @@ func test_every_choice_goes_to_the_simulation_and_back() -> void:
 		HoldNow.of(HoldNow.HOUR, 60),
 		HoldNow.of(HoldNow.GATE, 1),
 		HoldNow.tied_to(Vector2i(8, 2)),
+		HoldNow.of(HoldNow.FUSE, 80),
 	]
 	(
 		assert_array(choices.map(func(hold: HoldNow) -> StringName: return hold.by))

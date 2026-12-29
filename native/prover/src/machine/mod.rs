@@ -6,6 +6,7 @@
 
 use std::collections::BTreeMap;
 
+use sim::arrival::Setting;
 use sim::grid::{Cell, Dir};
 use sim::part::{PartKind, PartSpec};
 use sim::world::World;
@@ -42,6 +43,8 @@ pub enum Idea {
     Isles,
     /// Racks upstairs, a stack above every gate with a way down of its own.
     Loft,
+    /// A trunk whose belts take a rest: bars in front of the first gate stand shut while the fuse is warm.
+    Shifts,
     /// Every pier has a machine of its own, see [`MIXES`].
     Mix(usize),
 }
@@ -54,7 +57,7 @@ pub const MIXES: [[Idea; 4]; 2] = [
 
 impl Idea {
     /// Every one there is, with the name the examples know it by.
-    pub const ALL: [(&str, Idea); 9] = [
+    pub const ALL: [(&str, Idea); 10] = [
         ("comb", Idea::Comb),
         ("trunk", Idea::Trunk),
         ("loop", Idea::Loop),
@@ -62,6 +65,7 @@ impl Idea {
         ("carts", Idea::Carts),
         ("isles", Idea::Isles),
         ("loft", Idea::Loft),
+        ("shifts", Idea::Shifts),
         ("mix", Idea::Mix(0)),
         ("mix2", Idea::Mix(1)),
     ];
@@ -96,6 +100,7 @@ impl Idea {
             Idea::Comb | Idea::Trunk => true,
             Idea::Loop | Idea::Hold => has(&PartKind::SorterTrack),
             Idea::Carts => has(&PartKind::CartStart),
+            Idea::Shifts => world.sells(PartKind::HoldBar) && world.knows(Setting::WatchFuse),
             Idea::Isles => has(&PartKind::CartStart) && has(&PartKind::SorterTrack),
             Idea::Loft => {
                 let is_upstairs =
@@ -113,6 +118,8 @@ const TRUNK_ROW: i16 = 2;
 const TRUNK_ROW_WITH_HATCHES: i16 = 4;
 /// Tries the bot has for the time towers let bags go before a gate opens.
 const LEADS: [u32; 3] = [12, 24, 4];
+/// And for how warm the fuse may be, in percent, when the first main belt has to wait. The others wait later.
+const WARMTHS: [i16; 3] = [60, 40, 20];
 
 struct Plan<'a> {
     world: &'a World,
@@ -120,6 +127,8 @@ struct Plan<'a> {
     belt: PartKind,
     /// Late gates are on the board only when the bags are below already.
     by_gate: bool,
+    /// Bars that watch the fuse, and how warm it may be for the first.
+    warm: Option<u32>,
 }
 
 /// What a plan is drawn with. It gets smaller until the money is enough.
@@ -145,6 +154,10 @@ pub fn plans(world: &World, idea: Idea) -> Vec<Vec<PartSpec>> {
     for belt in belts.into_iter().filter(has).take(2) {
         let deepest = deepest(world, idea);
         let kinds: Vec<(u32, i16)> = match idea {
+            Idea::Shifts => {
+                let leads = |warm: i16| LEADS.into_iter().map(move |lead| (lead, warm));
+                WARMTHS.into_iter().flat_map(leads).collect()
+            }
             Idea::Comb => (1..=deepest).rev().map(|depth| (0, depth)).collect(),
             _ => LEADS.into_iter().map(|lead| (lead, deepest)).collect(),
         };
@@ -236,6 +249,9 @@ fn size(world: &World, idea: Idea, belt: PartKind, lead: u32) -> Size {
 /// How many racks deep the combs of an idea are at most. Next to other machines the yards need the
 /// ground in the south.
 fn deepest(world: &World, idea: Idea) -> i16 {
+    if idea == Idea::Shifts {
+        return WARMTHS[0];
+    }
     let deepest = comb::deepest(world);
     if matches!(idea, Idea::Mix(_)) { deepest.min(MIXED_DEPTH) } else { deepest }
 }
@@ -265,7 +281,7 @@ struct End {
 
 fn draw(world: &World, idea: Idea, belt: PartKind, size: &Size, depth: i16) -> Vec<PartSpec> {
     let by_gate = world.flights.active().any(|(_, flight)| flight.announced > 0);
-    let mut plan = Plan { world, canvas: Canvas::default(), belt, by_gate };
+    let mut plan = Plan { world, canvas: Canvas::default(), belt, by_gate, warm: None };
     for Cluster { whole: pier, parts } in clusters(world) {
         let mut ends: Vec<End> = Vec::new();
         let is_upstairs = |hall: usize| world.content.airport.sources[hall].cell.is_upstairs();
@@ -285,6 +301,10 @@ fn draw(world: &World, idea: Idea, belt: PartKind, size: &Size, depth: i16) -> V
             }
             Idea::Comb => plan.trunks(&pier, &ends, comb_style(belt, depth).main_row(), false),
             Idea::Carts => plan.ferry(&parts, &ends, false),
+            Idea::Shifts => {
+                plan.warm = Some(depth as u32);
+                plan.trunks(&pier, &ends, TRUNK_ROW, true);
+            }
             Idea::Isles => plan.ferry(&parts, &ends, true),
             _ if pier.hatches.is_empty() => plan.trunks(&pier, &ends, TRUNK_ROW, true),
             _ => plan.trunks(&pier, &ends, TRUNK_ROW_WITH_HATCHES, true),

@@ -5,6 +5,7 @@ use std::collections::BTreeSet;
 
 use crate::bag::BagKind;
 use crate::content::{Content, FlightDef, MOST_FLIGHTS};
+use crate::fuse::Spell;
 use crate::grid::Cell;
 use crate::keepsake::Keepsake;
 use crate::part::PartKind;
@@ -56,6 +57,11 @@ impl Content {
         }
         if airport.first_power > airport.power {
             problems.push("the first evening has more power than there is".into());
+        }
+        let is_spell = |spell: &Spell| spell.from < spell.to && (1..=200).contains(&spell.percent);
+        let is_dead = airport.power.is_none() && !airport.spells.is_empty();
+        if is_dead || !airport.spells.iter().all(is_spell) {
+            problems.push("other power at hours that do not exist".into());
         }
         if airport.goal as usize > airport.contracts.len() || airport.goal == 0 {
             problems.push("the goal needs more contracts than there are".into());

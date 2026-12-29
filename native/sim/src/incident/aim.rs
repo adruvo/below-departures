@@ -78,6 +78,15 @@ impl World {
                 let effect = Effect::CloseRoad { road: *road, from, until };
                 (is_there && is_ahead).then_some(effect).into_iter().collect()
             }
+            EffectDef::Spare { seconds: length, cell } => {
+                let cell = (*cell)?;
+                self.line_at(cell)?;
+                vec![Effect::Spare { cell, until: at? + seconds(*length) }]
+            }
+            EffectDef::Power { seconds: length, percent } => {
+                self.power_limit()?;
+                vec![Effect::Power { percent: *percent, until: at? + seconds(*length) }]
+            }
             EffectDef::Bring { flight, bag } => {
                 let effect = Effect::Bring { flight: *flight, bag: *bag };
                 self.flights.get(*flight).active.then_some(effect).into_iter().collect()

@@ -11,6 +11,7 @@ use serde_json::Value;
 
 use crate::content::{Content, FlightDef, Names};
 use crate::evening::diary::Turn;
+use crate::fuse::Spell;
 use crate::grid::Area;
 use crate::part::PartKind;
 use crate::wish::Wish;
@@ -174,6 +175,9 @@ pub struct DayRules {
     /// Seconds before its door opens that a flight gets its gate, for all that wait for one anyway.
     #[serde(default)]
     pub announce: Option<u32>,
+    /// Hours with less power, or more.
+    #[serde(default)]
+    pub spells: Vec<Spell>,
 }
 
 /// What is otherwise from an evening on, until the last bag.
@@ -183,6 +187,9 @@ pub struct Stays {
     /// Ground under a hand of water: nothing that keeps bags stands there.
     #[serde(default)]
     pub damp: Vec<Area>,
+    /// The fuse of the building holds so much.
+    #[serde(default)]
+    pub fuse: Option<u32>,
 }
 
 /// Gates that open after this second open and close so many seconds sooner.
@@ -339,12 +346,24 @@ impl Letter {
     }
 }
 
+impl Stays {
+    /// Writes them into the airport of this day and of every one after it.
+    pub fn write_into(&self, content: &mut Content) {
+        let airport = &mut content.airport;
+        airport.damp.extend(&self.damp);
+        if self.fuse.is_some() {
+            (airport.power, airport.first_power) = (self.fuse, None);
+        }
+    }
+}
+
 impl DayRules {
     /// Writes them into the airport of this one day.
     pub fn write_into(&self, content: &mut Content) {
         let airport = &mut content.airport;
         airport.tape.extend(&self.tape);
         airport.rests.extend(&self.rests);
+        airport.spells.extend(&self.spells);
         if let Some(seconds) = self.announce {
             let late = airport.flights.iter_mut().filter_map(|flight| flight.announce.as_mut());
             late.for_each(|before| *before = seconds);

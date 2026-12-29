@@ -10,9 +10,10 @@
 use serde::{Deserialize, Serialize};
 
 use crate::bag::BagKind;
-use crate::content::{Content, ContractDef};
+use crate::content::{Content, ContractDef, FlightDef};
 use crate::grid::{Area, Cell};
 
+pub(crate) mod clock;
 mod group;
 pub(crate) mod judge;
 pub mod ledger;
@@ -25,6 +26,8 @@ pub use verdict::{Breach, Outcome, Slip, Who, WishReport};
 const WINDOWS: std::ops::RangeInclusive<usize> = 6..=10;
 /// A strip is a detour, not a wall.
 const LARGEST_STRIP: usize = 60;
+/// Under a telescope there may be more: belts lie there, they only stand for a while.
+const LARGEST_QUIET: usize = 160;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
@@ -81,6 +84,14 @@ pub enum Wish {
     Trickle { bags: u32 },
     /// So many percent of its bags are in before the first one of that contract gets into its plane.
     Before { contract: String, percent: u32 },
+    /// The whole hall never draws more than so much at once.
+    Dim { most: u32 },
+    /// So many percent of its bags are loaded in teams of exactly so many, with a pause between two teams.
+    Teams { bags: u32, percent: u32 },
+    /// Nothing moves on a piece of the floor between two times.
+    Hush { area: Area, from: u32, to: u32 },
+    /// Every bag passes a window in the floor between two times.
+    Show { from: u32, to: u32 },
 }
 
 /// Wishes of saves from before there was a share meant all of them.
@@ -130,6 +141,21 @@ impl Wish {
         match self {
             Wish::Window {} | Wish::Unseen {} => {
                 must(!airport.glass.is_empty(), "there is no window");
+            }
+            Wish::Show { from, to } => {
+                must(!airport.glass.is_empty(), "there is no window");
+                must(from < to && *to < airport.day_seconds, "no such hours");
+                let is_there = |flight: &FlightDef| flight.checkin.1 < *to && *from < flight.close;
+                must(flights().all(is_there), "nobody is there at that hour");
+            }
+            Wish::Hush { area, from, to } => {
+                must(from < to && *to < airport.day_seconds, "no such hours");
+                must((1..=LARGEST_QUIET).contains(&area.cells().count()), "no such place");
+            }
+            Wish::Dim { .. } => must(airport.power.is_some(), "power does not matter here"),
+            Wish::Teams { bags, percent } => {
+                must(flights().all(|flight| (2..flight.bags).contains(bags)), "no such teams");
+                must(is_share(*percent), "not a percent");
             }
             Wish::Trickle { bags } => {
                 must(flights().all(|flight| (1..flight.bags).contains(bags)), "all may come");

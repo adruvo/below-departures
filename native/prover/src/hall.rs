@@ -9,7 +9,7 @@ use crate::bot;
 /// So many bags more are worth a piece on which no contract hangs.
 const WORTH: u32 = 10;
 
-/// Every piece that could stand somewhere tomorrow, a signpost once for every flight of its hall.
+/// Every piece that could stand somewhere tomorrow, a signpost and a goodbye once for every flight of its hall.
 pub fn choices(world: &World) -> Vec<Stall> {
     let airport = &world.content.airport;
     let mut all = Vec::new();
@@ -18,9 +18,11 @@ pub fn choices(world: &World) -> Vec<Stall> {
         all.extend(simple.map(|piece| Stall { hall, piece, flight: None }));
         let flights = world.flights.active().map(|(id, _)| &airport.flights[usize::from(id)]);
         let mine = flights.filter(|flight| flight.source == hall);
-        all.extend(mine.map(|flight| {
-            let flight = Some(flight.code.clone());
-            Stall { hall, piece: Piece::Signpost, flight }
+        all.extend(mine.flat_map(|flight| {
+            [Piece::Signpost, Piece::Goodbye].map(|piece| {
+                let flight = Some(flight.code.clone());
+                Stall { hall, piece, flight }
+            })
         }));
     }
     all

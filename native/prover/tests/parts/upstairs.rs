@@ -15,14 +15,14 @@ use sim::world::World;
 const FINALE: &str = "thickest_fog";
 const MOST: usize = 9;
 
-static LOOP: LazyLock<Vec<World>> = LazyLock::new(|| nights(Idea::Loop));
-static HOLD: LazyLock<Vec<World>> = LazyLock::new(|| nights(Idea::Hold));
-static TRUNK: LazyLock<Vec<World>> = LazyLock::new(|| nights(Idea::Trunk));
+static LOOP: LazyLock<Vec<World>> = LazyLock::new(|| nights("fogmoor", Idea::Loop));
+static HOLD: LazyLock<Vec<World>> = LazyLock::new(|| nights("fogmoor", Idea::Hold));
+static TRUNK: LazyLock<Vec<World>> = LazyLock::new(|| nights("fogmoor", Idea::Trunk));
 
 /// Every night of a career with one idea, everything built and nothing upstairs.
-fn nights(idea: Idea) -> Vec<World> {
+pub(super) fn nights(airport: &str, idea: Idea) -> Vec<World> {
     let nights = RefCell::new(Vec::new());
-    let start = World::career(Arc::new(evening::content("fogmoor")), 1);
+    let start = World::career(Arc::new(evening::content(airport)), 1);
     calendar::play_with(start, 0, Mind::Only(idea), MOST, |world| {
         let mut bare = world.clone();
         let cleared = bare.apply(Command::Upstairs { stalls: Vec::new() });
@@ -32,7 +32,7 @@ fn nights(idea: Idea) -> Vec<World> {
     nights.into_inner()
 }
 
-fn evening_of<'a>(nights: &'a [World], card: &str) -> &'a World {
+pub(super) fn evening_of<'a>(nights: &'a [World], card: &str) -> &'a World {
     let is_it = |world: &&World| {
         let tonight = world.books.diary.as_ref().and_then(|diary| diary.tonight.as_ref());
         tonight.is_some_and(|played| played.card == card)
@@ -48,7 +48,7 @@ fn with(world: &World, hall: u8, piece: Piece, flight: Option<&str>) -> Outcome 
 }
 
 /// Bags and contracts more than without it.
-fn worth(world: &World, hall: u8, piece: Piece, flight: Option<&str>) -> (i64, i64) {
+pub(super) fn worth(world: &World, hall: u8, piece: Piece, flight: Option<&str>) -> (i64, i64) {
     let (plain, day) = (evening::play(world).1, with(world, hall, piece, flight));
     let bags = i64::from(day.delivered) - i64::from(plain.delivered);
     let met = day.met as i64 - plain.met as i64;
@@ -57,7 +57,7 @@ fn worth(world: &World, hall: u8, piece: Piece, flight: Option<&str>) -> (i64, i
 }
 
 /// Nothing else that can stand anywhere that night brings more.
-fn is_the_best(world: &World, hall: u8, piece: Piece, flight: Option<&str>) {
+pub(super) fn is_the_best(world: &World, hall: u8, piece: Piece, flight: Option<&str>) {
     let mine = with(world, hall, piece, flight);
     for other in hall::choices(world).into_iter().filter(|other| other.piece != piece) {
         let mut trial = world.clone();

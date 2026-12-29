@@ -72,8 +72,9 @@ fn an_even_split_beats_it_between_two_equal_ways() {
 /// The side leads bags to gates that are not theirs.
 #[test]
 fn it_sends_bags_where_no_way_leads_on() {
-    let world = slower(&night("aurora_north", 7), FAST, PartKind::Belt);
-    let old = "put splitter 15,2 east";
-    let new = "put diverter 32,1 north left\nrule 32,1 full\nbelt belt 31,1 29,1";
-    is_a_mistake(&world, old, new);
+    let world = slower(&night("aurora_north", 6), FAST, PartKind::Belt);
+    let link = "put belt 12,13 east\nput belt 13,13 east";
+    let old = format!("put splitter 11,13 south left\n{link}");
+    let new = format!("put diverter 11,13 south left\nrule 11,13 full\n{link}");
+    is_a_mistake(&world, &old, &new);
 }

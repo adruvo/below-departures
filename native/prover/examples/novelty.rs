@@ -18,13 +18,14 @@ use sim::world::World;
 
 const DAYS: usize = 14;
 /// Airports in the order of the game with the ideas that win there, the best one first.
-const WINNERS: [(&str, [Idea; 2]); 6] = [
+const WINNERS: [(&str, [Idea; 2]); 7] = [
     ("puddleton", [Idea::Comb, Idea::Comb]),
     ("alpine_halt", [Idea::Comb, Idea::Trunk]),
     ("costa_mirage", [Idea::Trunk, Idea::Loop]),
     ("old_harbour", [Idea::Trunk, Idea::Loft]),
     ("fogmoor", [Idea::Loop, Idea::Hold]),
     ("dune_gate", [Idea::Carts, Idea::Isles]),
+    ("aurora_north", [Idea::Shifts, Idea::Carts]),
 ];
 
 fn main() {

@@ -20,6 +20,7 @@ use crate::machine::Idea;
 
 mod block;
 mod case;
+mod clock;
 mod company;
 mod cookbook;
 mod floor;
@@ -180,6 +181,7 @@ impl Evening {
                 .books
                 .parts
                 .retain(|part| ![FastBelt, ExpressBelt, CartStart, CartEnd].contains(part)),
+            Wish::Dim { .. } => world.books.parts.retain(|part| *part != ExpressBelt),
             Wish::NeverStill { .. } | Wish::Lap {} => {
                 world.books.parts.retain(|part| ![Store, Tower].contains(part));
             }

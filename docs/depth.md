@@ -24,20 +24,21 @@ Six sentences, all different. "Home" is the idea a player finds there first.
 | Old Harbour City | ... a pair of careful hands on two floors: what waits, waits where it is dry | halls upstairs, gates downstairs, and from the fourth evening on water on the lower floor, where racks and towers stand still; wet cardboard, glass, sealed pouches |
 | Fogmoor International | ... a carousel: nothing waits, everything goes round until its gate has a name | gates are called late; no rack and no tower for sale here |
 | Dune Gate Hub | ... a ferry: small islands, and carts between them | four roads for tractors cut the hall, no belt crosses them; bags from the wall in between |
-| Aurora North | ... one fuse: what runs when is the puzzle | a fuse of 200 units on the first evening, more with every contract up to 1,200; what runs draws, what stands does not |
+| Aurora North | ... one fuse: what runs when is the puzzle | a fuse of 800 units on the first evening and 1,000 on the last, two hours of the fourth and one and a half of the seventh with three fifths of it; what runs draws, what stands does not; bars that shut when the wires are warm |
 | Meridian Intercontinental | ... a city: every pier is a quarter with a machine of its own | four piers with four demands, a road through the middle |
 
 Puddleton and Alpine Halt come before that. They teach belts, signs, racks and special bags, and a comb of
 racks in front of the gates wins both. That stays so with their calendars (`content/evenings`). Fourteen days, seeds 1 and 2, either
 person at the crossroads, measured with the example `calendars`:
 
-| Calendar | Bags on the day of the finale | Comb | Trunk | Loop | Hold | Isles | Loft |
-| --- | --- | --- | --- | --- | --- | --- | --- |
+| Calendar | Bags on the day of the finale | Comb | Trunk | Loop | Hold | Isles | Loft | Shifts | Carts |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Puddleton, 8 of 14 contracts | 1,156 (load 1,160) | **day 8** | 3 of 8 | 5 of 8 | 4 of 8 | 3 of 8 |  |
 | Alpine Halt, 10 of 11 contracts | 1,798 (load 1,735) | **day 7** | 7 of 10 | 0 of 10 | 5 to 6 of 10 | 7 of 10 |  |
 | Costa Mirage, 15 of 15 contracts | 3,150 (load 3,150) | later than day 10, finale 74 to 77% | **day 9** | **day 10 or 12**, 95 to 100% |  |  |  |
 | Old Harbour, 12 of 15 contracts | 1,820 to 2,020 (load 1,950) | day 11 or later, finale 61 to 76% | **day 8 or 9** | not in 14 days |  |  | **day 8**, 87 to 91% |
 | Fogmoor, 15 of 15 contracts | 1,830 to 1,870 (load 1,800) | not in 14 days | not in 14 days | **day 8**, 98% | **day 8**, 98 to 99% |  |  |
+| Aurora North, 15 of 17 contracts | 2,060 (load 2,100) | 11 to 14 of 15 on day 10, six seeds | late in half of six careers, day 9, 9 and 10, with blackouts; the others 12 to 13 of 15 on day 10 | 0 of 15 | 0 of 15 | 0 of 15 |  | **day 8**, 85 to 94% | **day 8**, 94% |
 
 At Dune Gate the Carts belong into that table as well: with 15 of 16 contracts and 2,440 bags on the day of the finale (load 2,500) the **Carts win on day 8 or 9** (99% at the
 finale), the **Isles on day 8 to 10** (92%), and Comb, Trunk, Loop and Hold please nobody in 14 days: not one of their belts gets across a road.
@@ -47,8 +48,8 @@ All of it with half the reward from the fourth good day on, and on every day bel
 
 That bot makes no mistakes. An average player does (`prover::clumsy`: one plan an evening, half of the first ones miss a contract or two; what went
 worst is mended first, and the warnings of the board are heard on a good evening). Not everybody has the same hand: a third of them is careful, a third
-in a hurry. Six careers: **Puddleton is won on day 8, 10, 8, 8, 8, 10, Alpine Halt on day 8, 8, 8, 8, 9, 8, Costa Mirage on day 9, 8, 9, 10, 10, 9, Old Harbour on
-day 9, 9, 9, 8, 9, 8, Fogmoor on day 8, 8, 8, 9, 8, 9, Dune Gate on day 8 six times.** Day 8 is the evening of the finale, the first one on which they can be won, and whoever takes longer has missed somebody: at Costa Mirage
+in a hurry. Six careers: **Puddleton is won on day 8, 10, 8, 7, 8, 10, Alpine Halt on day 8, 8, 8, 8, 9, 8, Costa Mirage on day 9, 8, 9, 9, 10, 9, Old Harbour on
+day 9, 9, 8, 8, 9, 8, Fogmoor on day 8, 8, 8, 9, 8, 9, Dune Gate on day 8 six times, Aurora North on day 9, 8, 9, 9, 9, 8.** Day 8 is the evening of the finale, the first one on which they can be won, and whoever takes longer has missed somebody: at Costa Mirage
 everybody who ever wrote has to be pleased once, and the night prams rarely are at the first try. Kids Club and
 Surf Camp, who are too many at once for a loop, come back with fewer bags after they left.
 
@@ -63,10 +64,15 @@ stand there already are counted (`cargo run --release -p prover --example novelt
 | Old Harbour | Trunk, Loft | Comb, Loop | Trunk 74% against the trunk of Costa Mirage, Loft 91% |
 | Fogmoor | Loop, Hold | Comb, Trunk | Loop 93%, Hold 88% against the trunk of Old Harbour |
 | Dune Gate | Carts, Isles | Comb, Trunk, Loop, Hold | Carts 88% against the hold of Fogmoor, Isles 65% against its loop: an island is a small loop, the carts between them are new |
+| Aurora North | Shifts, Carts | Comb, Loop, Hold, Isles; a trunk without bars is late | Shifts 99% against both winners of Dune Gate, Carts 52% against its carts (84 and 79% against the hold of Fogmoor) |
 
 **Dune Gate has two questions of its own.** *How do people come home?* Four of the sixteen contracts bring bags from the hatches to a carousel at the far end of the hall, fifteen are the goal, so
 nobody gets there without a way back. *Which road may be dug up?* Played with four finished machines at 100 and 130 percent of the bags, closing the west road in the morning
 saved up to 42 bags more in two cases, closing the east road at noon up to 375 more in six (`native/prover/tests/parts/roads.rs`). The city pays for the first answer, so it is not a free one.
+
+**Carts win twice in a row, for different reasons.** At Dune Gate they cross a road that may be dug up, and nothing else gets people home. At Aurora North there is no road and nobody
+to bring home: they win since they hardly draw power, while every belt they replace would run all day on a small fuse. Half of the machine stands elsewhere (other halls, other gates, towers that stay
+warm), and half is the same, more than with any other winner. Whoever wants something else has the trunk with bars, of which one part in six is known.
 
 **What stayed out of Dune Gate: the tidal belt**, one belt that runs west in the morning and east at noon. It needs a floor that is too narrow for two belts, and there is none: the way home crosses the
 roads, only carts do that, a cart reaches 4 to 100 fields and turns round by itself, and not a third of the floor is used. A second line was always as good and cheaper to understand.
@@ -81,6 +87,13 @@ to be safe: Night Heath checks in up to 86 seconds before its gate opens and Las
 knows carries that alone. The hold gets 11 of its 12 contracts and the loop 10; with a signpost that takes one flight to the next hall both carry 98 percent. All fifteen contracts that have
 ever written count for the goal, so a miss on the last evening costs one more. That is what an average player learns there: the report names the hall, and the answer is upstairs.
 With the radar or a seventh gate a trunk gets there in the end, on day 13 or 14, because every repeated goal day brings one contract more. Its goal day stays at 80 to 84 percent.
+
+**Aurora North is a puzzle of time on one wire.** Every plan of an average player needs 104 to 175 percent of the fuse at its busiest moment from the second evening on (before, 11 to 19 percent). Two
+machines answer it. Shifts is a trunk with three bars across its long belts that watch the fuse: bags stand while the wires cool, and the fuse blows once in eight evenings. Carts have so little
+that runs that they stay near the line, and the hours without power find them with empty belts. The same trunk without bars goes dark on the evening of the cable, up to four times when the fast belts are frozen, and
+each time for longer, 25, 50 and 75 seconds: those evenings bring 30 to 64 percent of the bags. **It is not shut out:** with three of six deals, those without the frozen belts among them, it still reaches the goal on day 9 or 10, late and
+with blackouts. Whatever stopped it there stopped the average player as well, so it stands neither with the winners nor with the losers. What the game says about the bars is heard: all six average players had some on their
+third or fourth evening, after the letter that brings them or the report of a dark one.
 
 The forty dogs were the evening nobody survived: 0 percent, because they came down through the same opening as two other flights, stood in the
 queue before the scanner on cold belts, and with 16 duffels needed four warm stores where three stood. Now they come when that opening is free, there
@@ -118,6 +131,7 @@ There are no towers and no carts for sale at either, so trunk and isles are what
 | Hold | no store at all: the loop folds up below the gates and early bags ride on it |
 | Carts | towers behind check-in, sorted there, a cart to every part of the hall, short belts to the gates |
 | Isles | the same with a small loop in every part |
+| Shifts | a trunk with bars across its long belts that shut while the fuse is warm |
 | Loft | racks on the upper floor, a stack above every gate that fills one rack after the other, a way down behind each, and a counter for late bags in front of every gate |
 | Mix | a machine for each pier of Meridian, in two versions |
 
@@ -131,7 +145,7 @@ A bot that may only build one of them plays a whole career with the money, stamp
 | Old Harbour City | Trunk, Loft | Comb, Loop |
 | Fogmoor International | Loop, Hold | Comb, Trunk |
 | Dune Gate Hub | Carts, Isles | Comb, Trunk, Loop, Hold |
-| Aurora North | Trunk, Carts | Comb, Loop, Hold, Isles |
+| Aurora North | Shifts, Carts (a trunk without bars gets there late) | Comb, Loop, Hold, Isles |
 | Meridian Intercontinental | Mix, both versions | every single idea |
 
 Seed 1. The day of the goal, or how many contracts it got to before the days in brackets were over.
@@ -142,14 +156,14 @@ Seed 1. The day of the goal, or how many contracts it got to before the days in 
 | Old Harbour City (14) | 61% at the finale | **day 8**, 94% | not in 14 days |  |  |  |  |
 | Fogmoor International (14) | not in 14 days | not in 14 days, 82% | **day 8**, 98% | **day 8**, 99% |  |  |  |
 | Dune Gate Hub (14) | 0 of 15 | 0 of 15 | 0 of 15 | 0 of 15 | **day 8**, 99% | **day 8**, 92% |  |
-| Aurora North (18) | 11 of 15 | **day 15** | 7 of 15 | 1 of 15 | **day 15** | 7 of 15 |  |
+| Aurora North (10; Shifts **day 8**) | 13 of 15 | 13 of 15 | 0 of 15 | 0 of 15 | **day 8** | 0 of 15 |  |
 | Meridian Intercontinental (22) | 4 of 16 | 9 of 16 | 11 of 16 | 12 of 16 | 1 of 16 | 1 of 16 | **day 16** / **day 17** |
 
 Costa Mirage, Old Harbour, Fogmoor and Dune Gate have a calendar, so the idea plays the evenings of a player. It has lost when it does not reach the goal within ten
 days and the crowd of the finale was too much for it at the first try (less than 80 percent of the bags). At Old Harbour the loft wins as well, on day 8.
 
 **Why each one loses.** The comb: at Costa Mirage the crowd of the finale, which checks in long before the gates open, at Old Harbour City the water below the gates, at Fogmoor there is no rack, at Dune Gate the
-road, at Aurora North forty heated racks are the whole fuse. The trunk: at Fogmoor no store that waits for a
+road, at Aurora North twenty heated racks are the whole fuse. The trunk: at Fogmoor no store that waits for a
 name, at Dune Gate the road. The loop: at Old Harbour City trays tip instruments and wet boxes; at Dune Gate the road; at Aurora North a ring draws power for every
 tray that moves. At Meridian each pier has another reason, and one idea falls over at one of them.
 
@@ -168,9 +182,9 @@ much, every machine that wins in turn:
 | Old Harbour City, Trunk | Fogmoor International | 1 of 15 | a gate no belt reaches |
 | Fogmoor International, Loop | Dune Gate Hub | 0 of 15 | a hall no belt leaves |
 | Fogmoor International, Hold | Dune Gate Hub | 0 of 15 | a hall no belt leaves |
-| Dune Gate Hub, Carts | Aurora North | 8 of 15 | a gate no belt reaches |
-| Dune Gate Hub, Isles | Aurora North | 5 of 15 | the fuse |
-| Aurora North, Trunk | Meridian Intercontinental | 0 of 16 | a hall no belt leaves |
+| Dune Gate Hub, Carts | Aurora North | 4 of 15 | a gate no belt reaches |
+| Dune Gate Hub, Isles | Aurora North | 0 of 15 | a belt that ends in front of nothing |
+| Aurora North, Shifts | Meridian Intercontinental | 0 of 16 | a hall no belt leaves |
 | Aurora North, Carts | Meridian Intercontinental | 0 of 16 | a hall no belt leaves |
 
 As a control the same machine is copied into its own airport: from Dune Gate on it wins everything there. With a calendar the last
@@ -193,15 +207,21 @@ One piece in front of one hall on an evening of the calendar at Fogmoor, seed 1,
 | | The thickest fog, loop, Last Lamp to the next hall | +129 | +1 |
 | | The thickest fog, hold, Ministry West to the next hall | -143 | -3 |
 
+| Goodbye corner | Aurora North, long goodbyes, Shifts, hall 3 for Steam Vents: the best piece that night | +86 | +2 |
+| | the same evening, for the Ice Core Camp: its gate closes before the last kiss | -218 | -2 |
+
 The signpost is by far the strongest. Tea and rope are small help on small evenings, and in a full hall they are a trap.
 
-The plan had ten pieces. Seven were not built, and so not measured; each would need its own proof first:
+The goodbye corner is made for the evening with one plane too many at once: of eleven flights of that evening three gain by it and eight lose.
+Its tests are in `north.rs` beside the others.
+
+The plan had ten pieces. Six were not built, and so not measured; each would need its own proof first:
 
 - **Bag drop** (a third comes sooner) and **second counter** (all in half the time) make the wave earlier or higher. At Fogmoor the early
   and high wave is the problem, so they could only ever be the mistake.
 - **Photo wall** (flights of one hall one after the other) does nearly what the hours of the flights do already.
 - **Fast lane** needs bags with priority. Only the royal visit has any.
-- **Play corner**, **weighing scale** and **goodbye corner** are for prams, long bags and animals. None of them flies from Fogmoor.
+- **Play corner** and **weighing scale** are for prams and long bags. Neither flies from Fogmoor or Aurora North.
 
 ## What the newer parts are good for, and when not
 
@@ -217,20 +237,25 @@ each flight and the new sign. The tests are in `native/prover/tests/parts`, bags
 | | Costa Mirage 13, slower belts: two trunks help each other | 3,103 | 3,103 | **3,110** |
 | | Dune Gate 15, slower belts: too much for the trunk all day | 1,562 | **2,428**, a flight with its own belt | 2,033 |
 | | Dune Gate 8, slower belts: two equal ways | 1,108 | **1,279**, a splitter | 1,108 |
-| | Aurora North 7, slow belts: the side leads past the gates | 834 | **868**, a splitter | 325 |
-| Hold bar | Aurora North 4: groups of twenty at the first trunk | 105 power, silver | - | **97, gold**, the same 600 bags |
-| | Aurora North 7: three bars that wait for their gates | 106, silver | - | **94, gold**, the same 1,090 bags |
-| | Aurora North 9, express belts: the house has too little power for them | 853 | - | **1,126** |
+| | Aurora North 6, slow belts: a second way round, which only takes some when it always takes some | 798 | **812**, a splitter | 798 or less |
+| Bar that watches the fuse | Aurora North, the evening of the cable, trunk: three bars | 454, dark four times | - | **952**, never dark |
+| | Aurora North, long goodbyes: the same three | 608, dark twice | - | **1,280**, never dark |
+| | Aurora North, the green sky: the same three | 1,272, dark twice | - | **1,746**, never dark |
+| | Aurora North, the evening of the cable: shut from 40 percent on already | **952** | - | 892 |
+| | Aurora North, long goodbyes: shut from 40 percent on, it holds back the right ones | 1,280 | - | **1,445** |
+| | Aurora North, the dog race, and the last evening: there is nearly enough power | 656 and **2,003** | - | **660** and 2,002 for 360 dollars more |
+| Hold bar | Aurora North 4: a trunk that stands until noon, two halls that wait for their gates | 117 power, silver | - | **100, gold**, the same 620 bags |
+| | Aurora North 5, express belts: the house has too little power for them, one bar lets ten go at once | 245 | - | **790**, all |
 | | Meridian 8, slower belts: bags for shut gates stay off a trunk | 5,051 | - | **5,098** |
-| | Aurora North 14: a bar for one gate on the belt of all | **2,460** | - | 1,612 |
-| | Aurora North 7: a bar that opens at noon | **1,090** | - | 662 |
-| | Aurora North 6: tied to a belt that is always busy | **920** | - | 530 |
-| Rebooking counter, in dollars of profit | Aurora North 16: three trunks end, a belt leads back to all gates | 7,529 | 7,523, the belt back alone | **7,559** |
-| | Aurora North 15, slower belts: a contract more, too | 6,283 | 6,180 | **6,682** |
-| | Aurora North 13, slower belts | 5,867 | 5,859 | **5,931** |
-| | Aurora North 16, all belts one class slower: the trunks are full all day | **5,940** | 5,187 | 4,871 |
-| | Aurora North 9, slow belts: the same | **984** | 937 | 528 |
-| | Aurora North 12, slower belts: a loop that does not reach the gate of the next plane | **2,680** | - | 1,129 |
+| | Aurora North 14: a bar for one gate on the belt of all | **2,460** | - | 1,927 |
+| | Aurora North 7: a bar that opens at noon | **1,100** | - | 240 |
+| | Aurora North 6: tied to a belt that is always busy | **930** | - | 370 |
+| Rebooking counter, in dollars of profit | Old Harbour 10, belts one class slower: 65 bags get another plane | 3,286 | - | **3,410** |
+| | Meridian 7, the same: 48 bags | 5,276 | - | **5,369** |
+| | Meridian 6, the same: 41 bags | 4,009 | - | **4,091** |
+| | Old Harbour 8, slow belts: everybody is late already, and the new tags take their room | **1,744** | - | 1,368 |
+| | Old Harbour 7, the same | **1,638** | - | 1,453 |
+| | Meridian 13, belts one class slower: nine new tags cost a contract | **18,388** | - | 17,674 |
 | Foil wrapper | Meridian 6, a loop, the wrapper in a lane of its own | 3,454 bags, 4 contracts, $5,246 | - | **3,624, 6, $7,592** |
 | | Meridian 7, the same | 4,068, 5, $6,521 | - | **4,232, 7, $8,846** |
 | | Meridian 9, the same | 5,684, 5, $7,162 | - | **5,792, 7, $9,646** |
@@ -246,7 +271,8 @@ peak. A way that is too narrow all day needs a second one that is used from the 
 
 `examples/bar_answers.rs` puts a bar on every few fields with everything it can wait for. Of some 22,000 bars at Aurora North and Meridian
 half lost bags, a fifth saved power, and one in fourteen brought more bags, nearly all of them in halls that draw more than the
-house has. In a hall that works it saves 2 to 5 percent each, and no bar ever beat the machine built for the day.
+house has. In a hall that works it saves 2 to 5 percent each, and no bar ever beat the machine built for the day. That was before
+the calendar of Aurora North and before bars could watch the fuse: on its evenings with little power three of them double the day, see above.
 
 Barred belts are no cheap racks. A comb at Aurora North whose racks were replaced by belts with a bar for the gate missed the goal on both seeds
 like the one with racks. It was the better comb on 11 of 20 nights, for 20 to 35 percent less power, but on 12 of 20 when all those

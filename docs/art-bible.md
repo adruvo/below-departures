@@ -458,7 +458,8 @@ day. Everywhere: the crew has a coffee together after two minutes without a jam.
   one left shoe, the cup for the second place, the flamingo that is tired. They stand on the floor at 0, look to the
   viewer and are at most half a field wide, one third deep. Pictures for the pages: `assets/textures/finds`.
 - Twelve more came from the sea, for Costa Mirage and Old Harbour (`finds_sea.py`), six from the moor, for Fogmoor
-  (`finds_moor.py`), and six from the sand, for Dune Gate (`finds_dune.py`). All are built by the same script.
+  (`finds_moor.py`), six from the sand, for Dune Gate (`finds_dune.py`), and six from the north, for Aurora North (`finds_north.py`).
+  All are built by the same script.
 - The shelf has twelve places, four by three (`PLACES`): x -0.78, -0.26, 0.26 and 0.78, z 0.02, height 1.24 for the
   open row on top, then 0.72 and 0.2. The tall finds belong on top.
 - What the stories need: the trolley case of Quill, the violin case, crate eleven with its goose, a ribbon that is tied
@@ -474,8 +475,7 @@ day. Everywhere: the crew has a coffee together after two minutes without a jam.
 - Three things tell them apart at 96 pixels: the outline of the hat, the colour of the coat and one thing in
   the hand. The face adds one mood, not more.
 - The people of Costa Mirage and Old Harbour stand in `signers_sea.py`, those of Fogmoor in `signers_moor.py`, those of Dune Gate in
-  `signers_dune.py`. All are
-  built by the same script.
+  `signers_dune.py`, those of Aurora North in `signers_north.py`. All are built by the same script.
 - The models are not in the game. After a change: `signers.py` in Blender, then `tools\build_keepsakes.cmd`.
 
 ### What is in the way

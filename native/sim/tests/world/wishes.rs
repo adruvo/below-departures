@@ -20,14 +20,14 @@ use crate::care::only;
 use crate::table::{Table, at, bare, flight, to_flight};
 
 /// PH alone, from its hall in row 5 to its gate at column 8.
-fn wished(wish: Wish) -> Content {
+pub fn wished(wish: Wish) -> Content {
     let mut content = only(BagKind::Trolley, 12);
     content.airport.contracts[0].wish = Some(wish);
     content
 }
 
 /// All bags of PH come early and wait for a gate that opens late.
-fn early(content: &mut Content) {
+pub fn early(content: &mut Content) {
     let ph = flight(content, "PH");
     (ph.checkin, ph.open, ph.close) = ((1, 20), 80, 130);
 }
@@ -45,19 +45,19 @@ fn run(table: &mut Table) -> WishReport {
     table.world.report().unwrap().contracts[0].wish.expect("somebody has a wish")
 }
 
-fn direct(kind: PartKind) -> impl Fn(&mut Table) {
+pub fn direct(kind: PartKind) -> impl Fn(&mut Table) {
     move |table| table.belts(kind, &[(1, 5), (8, 5), (8, 1)])
 }
 
 /// A rack in front of the gate, for bags that were read.
-fn with_rack(table: &mut Table) {
+pub fn with_rack(table: &mut Table) {
     table.belts(Belt, &[(1, 5), (1, 9), (8, 9), (8, 7)]);
     table.place(vec![at(Store, 8, 6, Dir::North), at(Reader, 4, 9, Dir::East)]);
     table.place(vec![at(Belt, 8, 1, Dir::North)]);
 }
 
 /// What came of it, and what is said about the first bag that did not do it.
-fn judge(content: Content, build: impl Fn(&mut Table)) -> (Outcome, Option<(Slip, Cell, u32)>) {
+pub fn judge(content: Content, build: impl Fn(&mut Table)) -> (Outcome, Option<(Slip, Cell, u32)>) {
     let mut table = Table::new(content);
     build(&mut table);
     let report = run(&mut table);
@@ -65,7 +65,7 @@ fn judge(content: Content, build: impl Fn(&mut Table)) -> (Outcome, Option<(Slip
     (report.outcome, report.first.map(slip))
 }
 
-const fn cell(x: i16, y: i16) -> Cell {
+pub const fn cell(x: i16, y: i16) -> Cell {
     Cell::new(x, y)
 }
 

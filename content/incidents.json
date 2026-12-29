@@ -18,6 +18,9 @@
   "mrs_pell": {
     "asks": {"all_day": true, "about": "hall", "choices": [{"id": "go", "effects": [{"do": "close_desks", "seconds": 35}]}]}
   },
+  "sigrid_aas": {
+    "asks": {"all_day": true, "about": "belt", "choices": [{"id": "go", "effects": [{"do": "spare", "seconds": 60}]}]}
+  },
   "strike": {"effects": [{"do": "close_desks", "seconds": 30}]},
   "team": {"effects": [{"do": "crowd", "bags": 15, "share": 4}]}
 }

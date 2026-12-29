@@ -47,7 +47,8 @@ func test_a_career_never_shows_a_key_instead_of_words() -> void:
 				said.append_array(letter.notes)
 				wishes += int(not letter.wish.is_empty())
 				if not letter.wish.is_empty():
-					assert_object(letter.picture).is_not_null()
+					var has_face: bool = letter.picture != null
+					assert_bool(has_face).override_failure_message(letter.id).is_true()
 			_play(airport)
 			for wish: WishNow in _verdicts(read):
 				said.append_array([wish.title, wish.rule, wish.count, wish.slip])

@@ -1,10 +1,22 @@
 //! Finding things of an airport by their name, and what follows from its list of flights.
 
 use crate::incident::IncidentDef;
+use crate::share::checksum;
+use crate::units::seconds;
 
 use super::{Content, ContractDef};
 
 impl Content {
+    /// Another number whenever the same orders may give another day: scores of one edition can be
+    /// compared and proven.
+    pub fn edition(&self) -> u32 {
+        checksum(&[self.revision.to_le_bytes(), crate::RULES.to_le_bytes()].concat())
+    }
+
+    pub fn day_ticks(&self) -> u32 {
+        seconds(self.airport.day_seconds)
+    }
+
     /// Length of a bag, averaged over everything that flies from here.
     pub fn ordinary_length(&self) -> u32 {
         let (mut length, mut bags) = (0, 0);

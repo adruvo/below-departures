@@ -53,9 +53,10 @@ const PUZZLES: [Puzzle; 6] = [
     },
     Puzzle {
         airport: "aurora_north",
-        days: 18,
+        days: 14,
         seeds: &[1, 2],
-        win: &[Idea::Trunk, Idea::Carts],
+        win: &[Idea::Shifts, Idea::Carts],
+        // A trunk without bars gets there late, after dark evenings, in half of the careers: neither an answer nor lost.
         lose: &[Idea::Comb, Idea::Loop, Idea::Hold, Idea::Isles],
     },
     Puzzle {
@@ -71,7 +72,8 @@ const PUZZLES: [Puzzle; 6] = [
 const GREAT: u32 = 90;
 /// Whoever has not reached the goal of a calendar by then has built the wrong machine.
 const IN_TIME: usize = 10;
-const FINALES: [&str; 4] = ["everybody_at_sunset", "the_last_aria", "thickest_fog", "khamsin"];
+const FINALES: [&str; 5] =
+    ["everybody_at_sunset", "the_last_aria", "thickest_fog", "khamsin", "sun_comes_back"];
 
 /// A career that starts with this work of the building as a present.
 fn with(mut world: World, gift: Option<&str>) -> World {

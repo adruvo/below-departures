@@ -108,7 +108,7 @@ impl Case {
         }
         let calendar = content.calendar.clone();
         for card in calendar.iter().flat_map(|calendar| self.cards_so_far(&calendar.evenings)) {
-            content.airport.damp.extend(&card.stays.damp);
+            card.stays.write_into(&mut content);
         }
         let problems = content.check_evening(&content.airport.signed);
         if problems.is_empty() { Ok(content) } else { Err(problems.join("\n")) }

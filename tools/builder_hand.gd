@@ -84,6 +84,7 @@ func _fill_gaps(parts: Array) -> void:
 		await place(part)
 		_game.tool.put_away()
 		await _set_lead(part)
+		await _set_hold(part)
 		await _set_rule(part)
 
 
@@ -140,6 +141,7 @@ func _build_floor(parts: Array) -> void:
 	_game.tool.put_away()
 	for part: Dictionary in parts:
 		await _set_lead(part)
+		await _set_hold(part)
 		await _set_rule(part)
 		if not _has_rule(part):
 			var shown: PartNow = _game.ui().part.part
@@ -401,6 +403,17 @@ func _set_lead(part: Dictionary) -> void:
 		return
 	await _driver.frames(3)
 	await _driver.press(_game.ui().part.settings.lead_button(lead))
+	await _driver.frames(2)
+
+
+## What a bar waits for: first the kind, then how much of it.
+func _set_hold(part: Dictionary) -> void:
+	var cell: Vector2i = Fields.cell(part)
+	if PlanCheck.has_hold(_game.airport.sim.part_at(cell), part) or not await _select(cell):
+		return
+	for amount: bool in [false, true]:
+		await _driver.frames(3)
+		await _driver.press(_game.ui().part.settings.hold_button(HoldNow.read(part), amount))
 	await _driver.frames(2)
 
 

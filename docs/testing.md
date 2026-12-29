@@ -39,7 +39,8 @@
   either person at the crossroads, and the day of the finale has 95 to 105 percent of the bags. The example `calendars` prints every
   day of such careers; with the name of a machine it may build only that one, `clumsy` lets an average player play, and `stay` looks for contracts that fit on the last day.
 - `prover::clumsy` is that average player: one plan an evening and only half of the first tries as good as it gets, one or two contracts missed in the
-  others, repaired a day later, no land before it is needed. A third of the players is careful, a third in a hurry. The rate of mistakes was set after the diary of a stranger. `an_average_player_reaches_the_goal_in_time` in `calendars.rs` holds
+  others, repaired a day later, no land before it is needed. Nobody builds for one wish when less than three of four bags would fly, and after a dark evening
+  this player does what the report says: bars that watch the fuse. A third of the players is careful, a third in a hurry. The rate of mistakes was set after the diary of a stranger. `an_average_player_reaches_the_goal_in_time` in `calendars.rs` holds
   what decisions.md asks for: eight to nine evenings on average.
 - The example `novelty` counts how much of the machine that wins an airport stood in the one before, `sketch` draws a machine and plays its day, with the water of
   the evenings.
@@ -140,6 +141,7 @@ and the reason goes into this table with the change:
 | 2026-12-25 | 1, judged again | something is found on the shelf after a day at Puddleton; no bag and no coin is different (rules 2) |
 | 2026-12-27 | 2 careers, played again, the rest judged again | evenings are quiet once and not twice, whoever comes back wants something else, building works have their evening, a day below 80 percent pays half, Alpine Halt sells no part twice; the advice names other causes (rules 3) |
 | 2026-12-27 | 2 careers, played again | Costa Mirage and Old Harbour have calendars with letters, calls and wishes of their own, so the old careers order cards that are not sold any more |
+| 2026-12-29 | 3, played again | Aurora North has a calendar, other power for belts and racks, a longer dark after a blown fuse, and its well and batteries give less; the runs of the other airports did not change |
 
 `advice.rs` beside it asks for the advice after every recorded day (`prover::advised`): of 18 evenings with bags that were not in time the
 words from before the trial helped on 6, the advice of today helps on 15 and says on 3 that nothing small does. Over careers of the average player
@@ -315,6 +317,9 @@ Later the same day, with the new interface, two runs of five days while other pr
 | back to the building | 54 ms | 22 ms |
 | new land | 22 ms | 22 ms |
 | another gate | 19 ms | 14 ms |
+
+Aurora North, the kept night 12, five days (2026-12-29): start of a day 18 ms, end of a day 29, back to the building 18, new land 11, another gate 8, one step of
+the rules 0.5 ms with 60,000 bags. A night in which nothing was built for four flights ends with 959 lost bags in one tick, each an event of its own: 47 to 60 ms once.
 
 The end of a day is still over its limit now and then when the machine is busy. What it was: the interface read every book at once after each order, although its
 reader looks at one a frame by itself; the clipboard of the night laid out and drew all of its 60 lines in one frame and

@@ -269,7 +269,9 @@ impl World {
         let closed = self.closed_carts();
         let rebooks = self.rebooks();
         let (brought, rushed) = (self.hand_over(), self.rushed_lines());
+        let spared = self.spared_lines();
         let before = self.books.today.energy;
+        let warmth = self.fuse_warmth();
         let mut flow = Flow {
             network: &mut self.network,
             layout: &mut self.layout,
@@ -285,9 +287,11 @@ impl World {
             heat: &mut self.heat,
             passers: &mut self.passers,
             ease: self.ease,
+            warmth,
             stopped,
             closed,
             rushed,
+            spared,
             wishes: &mut self.wishes,
             rebooks,
         };
@@ -336,15 +340,6 @@ impl World {
             }
             self.events.push(Event::Lost { flight: bag.flight, reason, cell, why });
         }
-    }
-
-    /// Cells covered by the player's parts.
-    pub fn tiles(&self) -> u32 {
-        self.layout
-            .iter()
-            .filter(|(_, part)| !part.spec.kind.is_fixed())
-            .map(|(_, part)| part.spec.cells().count() as u32)
-            .sum()
     }
 
     pub fn report(&self) -> Option<&Report> {

@@ -17,10 +17,12 @@ pub enum Setting {
     FullAhead,
     /// Towers may hand out the bags of a flight by kind, see [`crate::order::Order`].
     KeepOrder,
+    /// Bars may stand shut while the fuse is warm, see [`crate::hold::Until::Fuse`].
+    WatchFuse,
 }
 
 impl Setting {
-    pub const ALL: [Setting; 2] = [Setting::FullAhead, Setting::KeepOrder];
+    pub const ALL: [Setting; 3] = [Setting::FullAhead, Setting::KeepOrder, Setting::WatchFuse];
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]

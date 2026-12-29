@@ -29,28 +29,21 @@ fn is_a_mistake(world: &World, bar: &str) {
     assert!(held.delivered + 100 < plain.delivered && held.energy > plain.energy);
 }
 
-/// Twenty bags in one go instead of a belt that runs all day for one after the other.
+/// The long belts stand until noon, and each hall waits for its gate.
 #[test]
-fn groups_of_twenty_earn_the_medal_for_power() {
-    earns_the_medal(4, "put hold_bar 10,4 north\nhold 10,4 bags 20");
-}
-
-#[test]
-fn three_bars_earn_it_on_a_longer_day() {
-    let trunk = "put hold_bar 15,3 east\nhold 15,3 gate 1";
+fn three_bars_earn_the_medal_for_power() {
     let halls =
         "put hold_bar 2,5 north\nhold 2,5 gate 2\nput hold_bar 2,14 north\nhold 2,14 gate 3";
-    earns_the_medal(7, &format!("{trunk}\n{halls}"));
+    earns_the_medal(4, &format!("put hold_bar 20,3 east\nhold 20,3 hour 60\n{halls}"));
 }
 
-/// Express belts draw more than the house has. Bags that wait for their gate leave the power to
-/// those whose gate is open.
+/// Express belts draw more than the house has. A belt that rests between two groups leaves them the power.
 #[test]
-fn bars_keep_the_fuse_in_a_hall_of_express_belts() {
-    let world = slower(&night("aurora_north", 9), FAST, EXPRESS);
+fn one_bar_keeps_the_fuse_in_a_hall_of_express_belts() {
+    let world = slower(&night("aurora_north", 5), FAST, EXPRESS);
     let (plain, held) =
-        (day(&world), day(&changed(&world, "put hold_bar 56,4 east\nhold 56,4 gate 2")));
-    assert!(held.delivered > plain.delivered + 200, "and the fuse blows half as often");
+        (day(&world), day(&changed(&world, "put hold_bar 2,5 north\nhold 2,5 bags 10")));
+    assert!(held.delivered > plain.delivered + 500, "and the fuse blows once and not four times");
 }
 
 /// Two gates share a trunk that is too slow. Bags for a gate that is shut stay off it.
@@ -71,7 +64,7 @@ fn a_bar_for_one_gate_on_the_belt_of_all_is_a_mistake() {
 
 #[test]
 fn a_bar_that_opens_at_noon_is_too_late_for_the_morning() {
-    is_a_mistake(&night("aurora_north", 7), "put hold_bar 10,9 north\nhold 10,9 hour 180");
+    is_a_mistake(&night("aurora_north", 7), "put hold_bar 38,1 north\nhold 38,1 hour 180");
 }
 
 /// The belt it looks at is hardly ever free.

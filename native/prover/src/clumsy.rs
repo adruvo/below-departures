@@ -5,8 +5,10 @@
 use std::cmp::Reverse;
 use std::sync::Arc;
 
+use sim::arrival::Setting;
 use sim::content::Content;
-use sim::part::PartSpec;
+use sim::hold::Until;
+use sim::part::{Config, PartSpec};
 use sim::rng::Rng;
 use sim::world::World;
 
@@ -20,6 +22,8 @@ use crate::wished::Evening;
 const STREAM: u64 = 77;
 /// Percent of the bags of the best plan. A hall that is one great jam nobody opens the doors with.
 const PASSABLE: u32 = 90;
+/// Percent of all bags that have to fly. Nobody gives a whole evening away for one wish.
+const SOBER: u32 = 75;
 /// Not everybody has the same hand. Careful, like most, in a hurry.
 const HANDS: [Hand; 3] = [
     Hand { first_try: [65, 30, 5] },
@@ -69,6 +73,7 @@ impl Clumsy {
         let heard = sore.clone().or_else(|| warned_of(world).filter(|_| slips == 0));
         let place = heard
             .and_then(|contract| with_wish(world, &contract))
+            .filter(|place| is_sober(world, place))
             .or_else(|| Self::plan_with(world, slips, sore.as_deref()));
         if let Some(place) = place {
             let built = world.apply(bot::rebuild(world, place));
@@ -97,6 +102,8 @@ impl Clumsy {
     /// mends `sore` goes before all others.
     fn plan_with(world: &World, slips: usize, sore: Option<&str>) -> Option<Vec<PartSpec>> {
         let mut drafts: Vec<Draft> = Vec::new();
+        // After a dark evening the report names the bar that watches the fuse.
+        let is_warned = world.fuse.blown > 0 && world.knows(Setting::WatchFuse);
         for (_, place) in drafts::all(world, Mind::Open) {
             let mut trial = world.clone();
             if trial.apply(bot::rebuild(&trial, place.clone())).is_err() {
@@ -107,15 +114,17 @@ impl Clumsy {
             let missed = report.contracts.iter().filter(|contract| !contract.met);
             let is_sore = missed.clone().any(|contract| Some(contract.contract.as_str()) == sore);
             let met = report.contracts.len() - missed.count();
-            drafts.push(Draft { place, met, delivered: report.delivered, is_sore });
+            let is_blind = is_warned && !place.iter().any(watches_the_fuse);
+            drafts.push(Draft { place, met, delivered: report.delivered, is_sore, is_blind });
         }
         let best = drafts.iter().map(|draft| draft.met).max()?;
         let most = drafts.iter().map(|draft| draft.delivered).max()?;
         drafts.retain(|draft| draft.delivered * 100 >= most * PASSABLE);
         // Nobody misses everything.
         let wanted = best.saturating_sub(slips).max(1);
-        let nearest =
-            |draft: &Draft| (draft.is_sore, draft.met.abs_diff(wanted), Reverse(draft.delivered));
+        let nearest = |draft: &Draft| {
+            (draft.is_blind, draft.is_sore, draft.met.abs_diff(wanted), Reverse(draft.delivered))
+        };
         drafts.into_iter().min_by_key(nearest).map(|draft| draft.place)
     }
 }
@@ -139,6 +148,16 @@ fn with_wish(world: &World, contract: &str) -> Option<Vec<PartSpec>> {
     found.into_iter().next().map(|found| found.place)
 }
 
+/// Whether the hall still works for everybody else.
+fn is_sober(world: &World, place: &[PartSpec]) -> bool {
+    let mut trial = world.clone();
+    if trial.apply(bot::rebuild(&trial, place.to_vec())).is_err() {
+        return false;
+    }
+    bot::run_day(&mut trial);
+    trial.report().is_some_and(|report| report.delivered * 100 >= report.planned * SOBER)
+}
+
 /// A plan and the day it makes.
 struct Draft {
     place: Vec<PartSpec>,
@@ -146,6 +165,13 @@ struct Draft {
     delivered: u32,
     /// What went worst yesterday is still wrong.
     is_sore: bool,
+    /// The fuse blew yesterday, and nothing here looks at it.
+    is_blind: bool,
+}
+
+/// A bar that shuts when the wires are hot.
+pub fn watches_the_fuse(spec: &PartSpec) -> bool {
+    matches!(spec.config, Config::Hold(Until::Fuse(_)))
 }
 
 /// Plays until the goal is reached or `most` days are over.

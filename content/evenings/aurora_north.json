@@ -1,0 +1,415 @@
+{
+  "airport": "aurora_north",
+  "load": 2100,
+  "rooms": [
+    260,
+    520,
+    840,
+    1150,
+    1450,
+    1700,
+    1900
+  ],
+  "farewells": [
+    "first_light",
+    "seal_bay",
+    "midnight_sun",
+    "reindeer",
+    "ice_cores",
+    "polar_night",
+    "glacier_lodge",
+    "steam_vents",
+    "sled_race",
+    "compass_rock"
+  ],
+  "goal": 15,
+  "works": 5,
+  "again": {
+    "first_light": {
+      "wish": {
+        "kind": "window"
+      },
+      "or": {
+        "kind": "dim",
+        "most": 750
+      }
+    },
+    "midnight_sun": {
+      "wish": {
+        "kind": "thrifty",
+        "most": 85
+      },
+      "or": {
+        "kind": "walk"
+      }
+    },
+    "ice_cores": {
+      "wish": {
+        "kind": "walk"
+      },
+      "or": {
+        "kind": "window"
+      }
+    },
+    "seal_bay": {
+      "wish": {
+        "kind": "window"
+      },
+      "or": {
+        "kind": "walk"
+      }
+    },
+    "sled_race": {
+      "wish": {
+        "kind": "walk"
+      },
+      "or": {
+        "kind": "window"
+      }
+    },
+    "reindeer": {
+      "wish": {
+        "kind": "walk"
+      },
+      "or": {
+        "kind": "window"
+      }
+    },
+    "polar_night": {
+      "wish": {
+        "kind": "window"
+      },
+      "or": {
+        "kind": "dim",
+        "most": 850
+      }
+    },
+    "steam_vents": {
+      "wish": {
+        "kind": "window"
+      },
+      "or": {
+        "kind": "thrifty",
+        "most": 85
+      }
+    },
+    "whale_song": {
+      "wish": {
+        "kind": "walk"
+      },
+      "or": {
+        "kind": "thrifty",
+        "most": 85
+      }
+    },
+    "glacier_lodge": {
+      "wish": {
+        "kind": "walk"
+      },
+      "or": {
+        "kind": "window"
+      }
+    },
+    "compass_rock": {
+      "wish": {
+        "kind": "walk"
+      },
+      "or": {
+        "kind": "window"
+      }
+    },
+    "fjord_ferry": {
+      "wish": {
+        "kind": "window"
+      },
+      "or": {
+        "kind": "dim",
+        "most": 850
+      }
+    },
+    "kennel_club": {
+      "wish": {
+        "kind": "window"
+      },
+      "or": {
+        "kind": "dim",
+        "most": 850
+      }
+    },
+    "long_light": {
+      "wish": {
+        "kind": "window"
+      },
+      "or": {
+        "kind": "thrifty",
+        "most": 85
+      }
+    },
+    "observatory": {
+      "wish": {
+        "kind": "dim",
+        "most": 850
+      },
+      "or": {
+        "kind": "window"
+      }
+    },
+    "greenhouse": {
+      "wish": {
+        "kind": "thrifty",
+        "most": 85
+      },
+      "or": {
+        "kind": "walk"
+      }
+    }
+  },
+  "evenings": [
+    {
+      "id": "one_fuse",
+      "headline": "open",
+      "hands": [
+        "starve"
+      ],
+      "pinned": true,
+      "minutes": 18,
+      "letter": {
+        "contracts": [
+          "first_light"
+        ]
+      },
+      "stays": {
+        "fuse": 800
+      }
+    },
+    {
+      "id": "count_the_candles",
+      "headline": "client",
+      "hands": [
+        "starve"
+      ],
+      "pinned": true,
+      "minutes": 17,
+      "letter": {
+        "contracts": [
+          "midnight_sun",
+          "ice_cores"
+        ],
+        "wishes": {
+          "midnight_sun": {
+            "kind": "dim",
+            "most": 700
+          }
+        }
+      },
+      "stays": {
+        "fuse": 900
+      }
+    },
+    {
+      "id": "teams_of_ten",
+      "headline": "guest",
+      "hands": [
+        "gather"
+      ],
+      "pinned": true,
+      "minutes": 18,
+      "letter": {
+        "contracts": [
+          "sled_race",
+          "seal_bay"
+        ],
+        "wishes": {
+          "sled_race": {
+            "kind": "teams",
+            "bags": 10,
+            "percent": 80
+          }
+        },
+        "hours": {
+          "SL": {
+            "bags": 100,
+            "checkin": [
+              150,
+              228
+            ],
+            "open": 212,
+            "close": 298
+          }
+        }
+      },
+      "stays": {
+        "fuse": 950
+      }
+    },
+    {
+      "id": "the_cable",
+      "headline": "news",
+      "hands": [
+        "starve"
+      ],
+      "pinned": true,
+      "minutes": 17,
+      "letter": {
+        "contracts": [
+          "reindeer",
+          "polar_night"
+        ]
+      },
+      "day": {
+        "spells": [
+          {
+            "from": 122,
+            "to": 184,
+            "percent": 60
+          }
+        ]
+      },
+      "stays": {
+        "fuse": 950
+      }
+    },
+    {
+      "id": "brandts_fuse_box",
+      "headline": "story",
+      "hands": [
+        "reroute"
+      ],
+      "minutes": 18,
+      "letter": {
+        "contracts": [
+          "steam_vents",
+          "whale_song"
+        ]
+      },
+      "stays": {
+        "fuse": 950
+      }
+    },
+    {
+      "id": "long_goodbyes",
+      "headline": "part",
+      "hands": [
+        "shape"
+      ],
+      "pinned": true,
+      "minutes": 17,
+      "letter": {
+        "contracts": [
+          "glacier_lodge",
+          "compass_rock"
+        ],
+        "grown": {
+          "SL": 180
+        }
+      },
+      "stays": {
+        "fuse": 950
+      }
+    },
+    {
+      "id": "northern_lights",
+      "headline": "crossroads",
+      "hands": [
+        "silence",
+        "detour"
+      ],
+      "pinned": true,
+      "minutes": 18,
+      "letter": {
+        "contracts": [
+          "aurora_cruise",
+          "fjord_ferry"
+        ],
+        "people": [
+          {
+            "id": "friends_of_the_dark",
+            "wish": {
+              "kind": "hush",
+              "area": [
+                32,
+                1,
+                10,
+                9
+              ],
+              "from": 300,
+              "to": 312
+            }
+          },
+          {
+            "id": "cruise_guests",
+            "wish": {
+              "kind": "show",
+              "from": 285,
+              "to": 375
+            }
+          }
+        ]
+      },
+      "day": {
+        "spells": [
+          {
+            "from": 290,
+            "to": 330,
+            "percent": 60
+          }
+        ]
+      },
+      "stays": {
+        "fuse": 950
+      }
+    },
+    {
+      "id": "sun_comes_back",
+      "headline": "finale",
+      "hands": [
+        "split"
+      ],
+      "pinned": true,
+      "minutes": 23,
+      "letter": {
+        "contracts": [
+          "kennel_club",
+          "long_light",
+          "observatory",
+          "greenhouse"
+        ]
+      },
+      "stays": {
+        "fuse": 1000
+      }
+    }
+  ],
+  "reserve": [
+    {
+      "id": "low_light",
+      "headline": "rule",
+      "hands": [
+        "slow"
+      ],
+      "minutes": 15,
+      "day": {
+        "rests": [
+          "fast_belt"
+        ]
+      }
+    },
+    {
+      "id": "sauna_is_broken",
+      "headline": "breather",
+      "hands": [
+        "round"
+      ],
+      "minutes": 15,
+      "day": {
+        "spells": [
+          {
+            "from": 0,
+            "to": 469,
+            "percent": 135
+          }
+        ]
+      }
+    }
+  ]
+}

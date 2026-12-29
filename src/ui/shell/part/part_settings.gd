@@ -70,6 +70,15 @@ func lead_button(seconds: int) -> Button:
 	return null
 
 
+## The choice of what a bar waits for, or of how many bags or how warm a fuse.
+func hold_button(hold: HoldNow, is_amount: bool) -> Button:
+	var wanted: String = "%d%%" % hold.number if hold.by == HoldNow.FUSE else str(hold.number)
+	for button: Button in find_children("*", "Button", true, false):
+		if button.text == (wanted if is_amount else HoldNow.TITLES[hold.by]):
+			return button
+	return null
+
+
 ## The next press in the hall is the answer: the label says so.
 func ask_for_field() -> void:
 	_is_picking = true
@@ -156,6 +165,8 @@ func _add_hold() -> void:
 	Ui.label(_column, HoldNow.TITLE, &"PaperLead")
 	var row: HFlowContainer = Ui.flow(_column, 10)
 	for by: StringName in HoldNow.TITLES:
+		if by == HoldNow.FUSE and not _port.read.parts.knows(HoldNow.WATCHES) and now.by != by:
+			continue
 		if by == HoldNow.FIELD:
 			var tie: Button = _button(row, HoldNow.TITLES[by], by == now.by)
 			tie.pressed.connect(field_wanted.emit)
@@ -171,6 +182,8 @@ func _add_hold() -> void:
 		HoldNow.GATE:
 			var gates: PackedInt32Array = range(_port.read.parts.gate_count())
 			_add_amounts(gates, _port.read.gates.name_of)
+		HoldNow.FUSE:
+			_add_amounts(HoldNow.WARMTHS, func(warm: int) -> String: return "%d%%" % warm)
 		HoldNow.HOUR:
 			_add_hour()
 		HoldNow.FIELD:

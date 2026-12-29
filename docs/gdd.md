@@ -76,7 +76,8 @@ goes straight on again as soon as that has room. On a full loop it takes one tra
 bags go now. It is an extra choice of the sign, nothing announces it.
 
 The **hold bar** comes on the third evening at Aurora North, where every moving belt draws from a small mains. It makes no
-machine faster: it saves power, keeps early bags off a trunk, and lets two belts take turns. A tie to a field is drawn on the
+machine faster: it saves power, keeps early bags off a trunk, and lets two belts take turns. There it also learns to watch the fuse: it shuts when the wires
+are warm and opens when half of that has gone, so a trunk with a few bars never blows it. A tie to a field is drawn on the
 floor, and no chain has more than three of them.
 
 The **foil wrapper** is for sale at Meridian from the first day. Whoever stops in it stops the belt, so it wants a lane of its own.
@@ -124,10 +125,10 @@ missed wish costs nothing and stays open for every later day.
 | Asks for | Wishes |
 | --- | --- |
 | the way | past a window in the floor; past none of them; never on a fast belt; once around on a loop; so many fields on one cart; never on one belt with somebody else |
-| the clock | all of them within some seconds; two planes neck and neck; almost everybody in before the first bag of somebody else; from the hall to the wing in some seconds; a nap on a warm grate; never standing still |
+| the clock | all of them within some seconds; two planes neck and neck; almost everybody in before the first bag of somebody else; from the hall to the wing in some seconds; a nap on a warm grate; never standing still; past a window while the sky is green |
 | the order at the gate | these first; those last; two kinds that take turns |
 | the arms | at most so many pushes for each bag |
-| the hall | silence for half a minute; little power for each bag; the marked floor stays empty; no belt carries more than its share; nobody comes down before the gate opens; never more than so many of them in the hall at once |
+| the hall | silence for half a minute; little power for each bag; the marked floor stays empty; no belt carries more than its share; nobody comes down before the gate opens; never more than so many of them in the hall at once; the hall never draws more than so much; nothing moves on a marked floor for a while; loaded in teams of ten with a pause between them |
 
 A plain machine that wins the day misses the wish in at least seven of ten plans, and two different machines can fulfil it
 (measured, see [testing.md](testing.md)). The evening names the first bag that broke it, the place and the reason. When the plane went without too many
@@ -136,7 +137,7 @@ anything may stand on it, but whoever stands below sees the bags that cross it.
 
 ### Evenings, stories and finds
 
-Puddleton, Alpine Halt, Costa Mirage, Old Harbour, Fogmoor and Dune Gate have a calendar: seven or eight evenings with a headline, two contracts each in one letter, and one thing in the
+Puddleton, Alpine Halt, Costa Mirage, Old Harbour, Fogmoor, Dune Gate and Aurora North have a calendar: seven or eight evenings with a headline, two contracts each in one letter, and one thing in the
 hall that is only so that night (glass, tape, a machine that is out). At Old Harbour one thing stays: the water of the fourth evening. A contract pays in full for three good
 days, then half. On a day below 80 percent all of them pay half. The evening after it is quiet, but never two in a row unless
 not even half of the bags got away. The rating counts
@@ -208,8 +209,9 @@ somebody walks there. A good hand saves a few bags, never a machine that is too 
 | Ines Vidal, gate desk | one gate stays open 8 s longer, the next plane there comes 8 s later | Alpine Halt, "Cheese or rescue" |
 | Harold, goose | nothing passes one belt for 30 s | Alpine Halt, when he has a job there |
 | Mrs Pell, check-in | the desks of one hall close for 35 s | Costa Mirage, day 5 |
+| Sigrid Aas, electrician | one belt takes nothing from the fuse for 60 s | Aurora North, "The cable" |
 
-**Upstairs**, at Fogmoor. The hall above decides when and where bags come down, so it can be furnished too: a click on an opening in the
+**Upstairs**, at Fogmoor and Aurora North. The hall above decides when and where bags come down, so it can be furnished too: a click on an opening in the
 wall opens the page of its hall, with the wave of tomorrow and two free places in front of the desks. Everything is paid like a machine and given
 back for the full price.
 
@@ -218,6 +220,7 @@ back for the full price.
 | Tea stall | every third passenger checks in 25 s later | 2 |
 | Rope queue | never more than two bags a second in this hall | 3 |
 | Signpost | one flight checks in at the next hall | 5 |
+| Goodbye corner, only at Aurora North | the bags of one flight all come within a minute, shortly before its gate opens | 6 |
 
 **Homeward**, at Dune Gate, from the third evening on. Every fourth contract brings people home: their bags come out of the wall in the middle of the
 hall and have to get to a carousel at its far end, A in the west or B in the east, where the families wait. They land in a quarter of a minute, not in
@@ -257,8 +260,8 @@ superfluous. Which rules ask for it and which tests keep it: [depth.md](depth.md
 - **Meridian Intercontinental: a city.** Every pier is a quarter with a machine of its own.
 
 **An airport asks its question by the second evening.** At Dune Gate a road lies between every hall and every
-gate from the first bag on. Aurora North begins with 200 units, which a small loop takes alone, and
-every contract brings a share of the 1,200. At Meridian the second pier calls on the second evening, and
+gate from the first bag on. Aurora North has one fuse of 800 units,
+which the plan of the second evening already fills. At Meridian the second pier calls on the second evening, and
 the first one alone has work for four or five. Puddleton says on the contract card that bags come before their
 gate opens, until a day with such bags went well.
 
@@ -310,7 +313,7 @@ are gone for this career. All of them stand in the world afterwards.
 | Old Harbour City | heavy thing that fits down the harbour stairs | a goods lift, or a big scanner |
 | Fogmoor International | dry hill on the moor | a radar that hears the gates 6 seconds sooner, or one more gate |
 | Dune Gate Hub | caravan with builders | a quicker loading crew, one more gate, or a way below one road |
-| Aurora North | ship before the ice closes | a warm well with 450 more power, or batteries that carry the fuse for 12 seconds |
+| Aurora North | ship before the ice closes | a warm well with 100 more power, or batteries that carry the fuse for 6 seconds more |
 | Meridian Intercontinental | piece of land beside the runway | a way below the road, a radar for the whole country, or a boiler house: the pipes over the first pier are gone |
 
 At Meridian each of the three costs 80,000 and turns the finished machine into another one. The wings there

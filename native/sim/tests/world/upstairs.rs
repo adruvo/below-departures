@@ -126,3 +126,22 @@ fn a_save_in_the_middle_of_the_day_knows_who_had_tea() {
     let loaded = World::load(content, table.world.save().clone()).expect("it can be read");
     assert_eq!(ticks(&loaded, 0), ticks(&table.world, 0));
 }
+
+#[test]
+fn whoever_says_goodbye_checks_in_when_the_door_opens() {
+    let mut content = hall();
+    (content.airport.flights[0].checkin, content.airport.flights[0].open) = ((5, 60), 60);
+    let mut table = Table::new(content);
+    let def = table.world.content.airport.flights[0].clone();
+    let ticks = |table: &Table| -> Vec<u32> {
+        table.world.flights.get(0).arrivals.iter().map(|bag| bag.tick).collect()
+    };
+    let before = ticks(&table);
+    let goodbye = Stall { piece: Piece::Goodbye, ..sign(def.source, &def.code) };
+    put(&mut table, vec![goodbye]).unwrap();
+    let after = ticks(&table);
+    assert_eq!(before.len(), after.len());
+    assert!(after.iter().all(|tick| *tick >= seconds(60 - 8)), "nobody before the last hug");
+    assert!(after.windows(2).all(|pair| pair[0] <= pair[1]), "in the order in which they came");
+    assert!(after.iter().max() <= Some(&seconds(60 - 8 + 40 + 1)));
+}

@@ -124,10 +124,13 @@ fn tell(id: &str, seed: u64, choice: usize, calendar: &Calendar, career: &Career
         let missed: Vec<String> =
             missed.map(|contract| format!("{} {}", contract.contract, contract.percent)).collect();
         text += &format!(
-            "  {card:22} {:4} bags {:3}% {} contracts, missed {missed:?} money {} came {:?} left {:?}\n",
+            "  {card:22} {:4} bags {:3}% power {}% {} out {} contracts {} bars, missed {missed:?} money {} came {:?} left {:?}\n",
             day.report.planned,
             day.report.delivered * 100 / day.report.planned.max(1),
+            day.power.0,
+            day.power.1,
             day.report.contracts.len(),
+            day.bars,
             day.money,
             day.coming,
             day.left,
