@@ -34,12 +34,12 @@ fn one_flight_gives_way_where_a_scanner_is_missing() {
     is_best(&world, old, new);
 }
 
-/// The trunks have slower belts, and who comes to a jam changes over. No flight and no split does better there.
+/// The fast belts are plain ones, and who comes to a jam changes over. No flight and no split does better there.
 #[test]
 fn two_trunks_help_each_other_out() {
-    let world = slower(&night("costa_mirage", 10), EXPRESS, FAST);
-    let old = "put diverter 25,7 north\nrule 25,7 flights SB";
-    let new = "put diverter 25,7 north\nrule 25,7 full";
+    let world = slower(&night("costa_mirage", 10), FAST, PartKind::Belt);
+    let old = "put splitter 21,6 north";
+    let new = "put diverter 20,18 north\nrule 20,18 full";
     is_best(&world, old, new);
 }
 
