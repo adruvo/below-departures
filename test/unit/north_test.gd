@@ -33,11 +33,10 @@ func test_marked_ground_is_framed_with_the_name_of_the_wish() -> void:
 	add_child(view)
 	view.set_up(ViewStage.of(airport))
 	assert_dict(WishFloorView.places_of(airport)).is_empty()
-	# The first contract of the night wants silence on a piece of the floor.
-	var signed: String = airport.sim.evening()["letters"][0]["contract"]
-	var hush: Dictionary = {"kind": "hush", "area": [30, 1, 14, 10], "from": 290, "to": 310}
+	# The first contract is signed from the start. Here it wants silence on a piece of the floor.
+	var signed: String = "first_light"
+	var hush: Dictionary = {"kind": "hush", "area": [30, 1, 14, 10], "from": 300, "to": 312}
 	airport.contract(signed)["wish"] = hush
-	assert_str(String(airport.sign_contract(signed))).is_empty()
 	view.refresh_books()
 	var places: Dictionary[Rect2i, String] = WishFloorView.places_of(airport)
 	assert_dict(places).contains_key_value(Rect2i(30, 1, 14, 10), tr("WISH_HUSH"))
@@ -46,9 +45,7 @@ func test_marked_ground_is_framed_with_the_name_of_the_wish() -> void:
 
 ## The report names the bar as soon as it has learnt to look at the fuse, and not a day sooner.
 func test_after_a_dark_evening_the_report_names_the_bar() -> void:
-	var why: Dictionary = {
-		"cause": "fuse_blown", "place": Vector2i(7, 25), "flights": [], "halls": []
-	}
+	var why: Dictionary = {"cause": "fuse_blown", "place": [7, 25], "flights": [], "halls": []}
 	var airport: Airport = Airport.open(AIRPORT, 1)
 	assert_str(CauseText.repair(airport, why)).is_not_equal(tr("REPAIR_FUSE_BLOWN_WATCH"))
 	while not Fields.list(airport.sim.books(), "settings").has("watch_fuse"):

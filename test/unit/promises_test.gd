@@ -34,7 +34,13 @@ func test_two_planes_leave_in_the_same_minute() -> void:
 ## Trouble that a calendar announces has a text for the board, one for the report and a picture.
 func test_every_announced_trouble_has_its_words() -> void:
 	for airport: String in [
-		"puddleton", "alpine_halt", "costa_mirage", "old_harbour", "fogmoor", "dune_gate", "aurora_north"
+		"puddleton",
+		"alpine_halt",
+		"costa_mirage",
+		"old_harbour",
+		"fogmoor",
+		"dune_gate",
+		"aurora_north"
 	]:
 		var calendar: Dictionary = _read("res://content/evenings/%s.json" % airport)
 		for evening: Dictionary in Fields.list(calendar, "evenings"):

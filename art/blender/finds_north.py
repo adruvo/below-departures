@@ -138,10 +138,10 @@ def unsent_postcard():
     """A postcard from the south, unsent. It is warm. I do not like it."""
     m = Model("unsent_postcard")
     # It stands in a snowball, to keep it cool.
-    m.ball((0.0, 0.03, 0.04), (0.3, 0.17, 0.12), SNOW[0], "cloth", 18)
+    m.ball((0.0, 0.03, 0.052), (0.3, 0.17, 0.12), SNOW[0], "cloth", 18)
     m.ball((-0.1, 0.0, 0.028), (0.13, 0.11, 0.075), SNOW[1], "cloth", 14)
     m.ball((0.11, -0.01, 0.025), (0.12, 0.1, 0.066), SNOW[1], "cloth", 14)
-    m.at(0.0, 0.0, 0.058, -5, -4, -8)
+    m.at(0.0, 0.0, 0.07, -5, -4, -8)
     card = Sheet(m, lambda u, v: Vector(((u - 0.5) * 0.36, 0, v * 0.25)), (0.36, 0.25))
     card.body(WHITE, 1, 1, thick=0.004)
     card.patch([(0.03, 0.4), (0.97, 0.4), (0.97, 0.96), (0.03, 0.96)], "8fd0de", lift=0.0026)

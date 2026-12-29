@@ -64,11 +64,15 @@ stand there already are counted (`cargo run --release -p prover --example novelt
 | Old Harbour | Trunk, Loft | Comb, Loop | Trunk 74% against the trunk of Costa Mirage, Loft 91% |
 | Fogmoor | Loop, Hold | Comb, Trunk | Loop 93%, Hold 88% against the trunk of Old Harbour |
 | Dune Gate | Carts, Isles | Comb, Trunk, Loop, Hold | Carts 88% against the hold of Fogmoor, Isles 65% against its loop: an island is a small loop, the carts between them are new |
-| Aurora North | Shifts, Carts | Comb, Loop, Hold, Isles; a trunk without bars is late | Shifts 84%, Carts 79%, both against the hold of Fogmoor |
+| Aurora North | Shifts, Carts | Comb, Loop, Hold, Isles; a trunk without bars is late | Shifts 99% against both winners of Dune Gate, Carts 52% against its carts (84 and 79% against the hold of Fogmoor) |
 
 **Dune Gate has two questions of its own.** *How do people come home?* Four of the sixteen contracts bring bags from the hatches to a carousel at the far end of the hall, fifteen are the goal, so
 nobody gets there without a way back. *Which road may be dug up?* Played with four finished machines at 100 and 130 percent of the bags, closing the west road in the morning
 saved up to 42 bags more in two cases, closing the east road at noon up to 375 more in six (`native/prover/tests/parts/roads.rs`). The city pays for the first answer, so it is not a free one.
+
+**Carts win twice in a row, for different reasons.** At Dune Gate they cross a road that may be dug up, and nothing else gets people home. At Aurora North there is no road and nobody
+to bring home: they win since they hardly draw power, while every belt they replace would run all day on a small fuse. Half of the machine stands elsewhere (other halls, other gates, towers that stay
+warm), and half is the same, more than with any other winner. Whoever wants something else has the trunk with bars, of which one part in six is known.
 
 **What stayed out of Dune Gate: the tidal belt**, one belt that runs west in the morning and east at noon. It needs a floor that is too narrow for two belts, and there is none: the way home crosses the
 roads, only carts do that, a cart reaches 4 to 100 fields and turns round by itself, and not a third of the floor is used. A second line was always as good and cheaper to understand.
@@ -178,9 +182,9 @@ much, every machine that wins in turn:
 | Old Harbour City, Trunk | Fogmoor International | 1 of 15 | a gate no belt reaches |
 | Fogmoor International, Loop | Dune Gate Hub | 0 of 15 | a hall no belt leaves |
 | Fogmoor International, Hold | Dune Gate Hub | 0 of 15 | a hall no belt leaves |
-| Dune Gate Hub, Carts | Aurora North | 8 of 15 | a gate no belt reaches |
-| Dune Gate Hub, Isles | Aurora North | 5 of 15 | the fuse |
-| Aurora North, Trunk | Meridian Intercontinental | 0 of 16 | a hall no belt leaves |
+| Dune Gate Hub, Carts | Aurora North | 4 of 15 | a gate no belt reaches |
+| Dune Gate Hub, Isles | Aurora North | 0 of 15 | a belt that ends in front of nothing |
+| Aurora North, Shifts | Meridian Intercontinental | 0 of 16 | a hall no belt leaves |
 | Aurora North, Carts | Meridian Intercontinental | 0 of 16 | a hall no belt leaves |
 
 As a control the same machine is copied into its own airport: from Dune Gate on it wins everything there. With a calendar the last

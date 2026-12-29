@@ -9,9 +9,8 @@ use crate::grid::Cell;
 use crate::incident::question::Target;
 use crate::rng::Rng;
 
-/// Between two bags of a flight when the desks open again.
+/// Between two bags of a flight when the desks open again, and between two people of a crowd.
 pub(super) const RUSH_TICKS: u32 = 5;
-/// Between two people of a crowd.
 pub(super) const CROWD_TICKS: u32 = 7;
 
 /// What is wanted. Whoever is not named is chosen so that the day can still be won.
@@ -117,7 +116,7 @@ pub enum EffectDef {
     },
 }
 
-/// Where the bag with the ribbon ended. The airport remembers it as the name of the incident and this.
+/// Where the bag with the ribbon ended, remembered under the name of the incident.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum End {
