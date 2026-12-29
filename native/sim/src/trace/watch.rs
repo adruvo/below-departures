@@ -15,6 +15,7 @@ use crate::node::Stowed;
 use crate::part::{OUT_FRONT, PartId, PartKind, SLOTS};
 use crate::report::Report;
 use crate::ring::Ring;
+use crate::scenario::Ruleset;
 use crate::units::SPEED_BELT;
 use crate::wish::clock::Hall;
 use crate::wish::judge::Boarding;
@@ -31,6 +32,7 @@ pub(crate) struct Witness<'a> {
     pub bags: &'a mut Bags,
     pub flights: &'a Flights,
     pub wishes: &'a mut Wishes,
+    pub rules: &'a Ruleset,
 }
 
 impl Witness<'_> {
@@ -39,11 +41,10 @@ impl Witness<'_> {
         let line = self.network.line(line);
         let (first, now) = (&line.lanes[0], self.flights.now);
         let start = &self.layout.part(first.part).spec;
-        // The belt out of the hall has to carry everybody, and so has the one behind its reader: nobody could
-        // part them before. From a reader straight into an arm there is no belt at all.
+        // The belt out of the hall has to carry everybody, and so has the one behind its reader.
         let is_belt = |lane: &LaneRef| self.layout.part(lane.part).spec.kind.is_belt();
-        let is_shared = start.kind.is_fixed() || self.is_first_reader(first.part);
-        let is_way = !is_shared && line.lanes.iter().any(is_belt);
+        let is_free = !self.rules.counts_first_belt && self.is_first_reader(first.part);
+        let is_way = !start.kind.is_fixed() && !is_free && line.lanes.iter().any(is_belt);
         let bag = self.bags.get_mut(id);
         if let Some(trace) = &mut bag.trace {
             if start.kind == PartKind::Source || start.kind == PartKind::Hatch {
@@ -71,14 +72,11 @@ impl Witness<'_> {
     /// Whether the belt that leads into this reader comes straight out of a hall.
     fn is_first_reader(&self, part: PartId) -> bool {
         let spec = &self.layout.part(part).spec;
-        let feeder = (spec.kind == PartKind::Reader)
-            .then(|| self.layout.feeder(spec.entries()[0]))
-            .flatten();
-        let lines = feeder.map_or([NO_LINE; SLOTS], |(before, _)| self.layout.part(before).lines);
-        lines
-            .into_iter()
-            .filter_map(|line| self.network.get(line))
-            .any(|line| self.layout.part(line.lanes[0].part).spec.kind.is_fixed())
+        let feeder = (spec.kind == PartKind::Reader).then(|| self.layout.feeder(spec.entries()[0]));
+        let Some((before, _)) = feeder.flatten() else { return false };
+        let mut lines =
+            self.layout.part(before).lines.iter().filter_map(|line| self.network.get(*line));
+        lines.any(|line| self.layout.part(line.lanes[0].part).spec.kind.is_fixed())
     }
 
     /// A bag got on a loop.
@@ -123,6 +121,7 @@ impl Flow<'_> {
             bags: self.bags,
             flights: self.flights,
             wishes: self.wishes,
+            rules: &self.content.play.rules,
         }
     }
 
@@ -190,6 +189,7 @@ impl Flow<'_> {
             bags: self.bags,
             flights: self.flights,
             wishes: self.wishes,
+            rules: &self.content.play.rules,
         };
         witness.ring(bag, ring, cell);
     }
@@ -240,6 +240,7 @@ impl World {
             bags: &mut self.bags,
             flights: &self.flights,
             wishes: &mut self.wishes,
+            rules: &self.content.play.rules,
         };
         witness.line(bag, line);
     }

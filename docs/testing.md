@@ -142,6 +142,7 @@ and the reason goes into this table with the change:
 | 2026-12-27 | 2 careers, played again, the rest judged again | evenings are quiet once and not twice, whoever comes back wants something else, building works have their evening, a day below 80 percent pays half, Alpine Halt sells no part twice; the advice names other causes (rules 3) |
 | 2026-12-27 | 2 careers, played again | Costa Mirage and Old Harbour have calendars with letters, calls and wishes of their own, so the old careers order cards that are not sold any more |
 | 2026-12-29 | 3, played again | Aurora North has a calendar, other power for belts and racks, a longer dark after a blown fuse, and its well and batteries give less; the runs of the other airports did not change |
+| 2026-12-29 | 4 careers, played again, the rest judged again | other bags, letters and calls at Costa Mirage and Old Harbour, Dune Gate sells no part twice, towers wait 20 seconds and not 24 because the panel offers no 24; late bags, pouches and warnings have truer words |
 
 `advice.rs` beside it asks for the advice after every recorded day (`prover::advised`): of 18 evenings with bags that were not in time the
 words from before the trial helped on 6, the advice of today helps on 15 and says on 3 that nothing small does. Over careers of the average player

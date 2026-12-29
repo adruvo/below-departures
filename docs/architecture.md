@@ -302,6 +302,7 @@ number of a stop). No rule asks which scenario it is.
 | `sells_by_day` | whether a part gives its price back while the airport is open |
 | `scores` | what is compared, in this order: `till`, `bags`, `price`, `room`, `time`, `energy` |
 | `must_win` | who misses the goal, or a wish of a contract, has no scores at all |
+| `counts_first_belt` | `spread` and `apart` count the belt between the first reader of a hall and the first arm too, on the boards of the Model Room; at an airport nobody can avoid that one |
 | `builds_at_night` | nothing is built or moved while the airport is open, so a machine is all there is to a plan |
 | `ends_with_last_bag` | the day is over when the last bag is in its plane |
 | `most_changes`, `keeps_machine` | how far the machine that stood there may be changed: so many fields (`enough_changed`), or no part of it may go (`stays`). Signs can always be set |

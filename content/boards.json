@@ -6,6 +6,7 @@
     "scores": ["price", "room", "time"],
     "must_win": true,
     "builds_at_night": true,
+    "counts_first_belt": true,
     "ends_with_last_bag": true
   },
   "drawers": [

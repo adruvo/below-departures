@@ -55,6 +55,9 @@ pub struct Ruleset {
     /// Nothing is built or moved while the airport is open, so a machine is all there is to a plan.
     #[serde(default, skip_serializing_if = "is_not")]
     pub builds_at_night: bool,
+    /// In a wish about shared belts the one behind the first reader counts as well: a puzzle for arms right behind it.
+    #[serde(default, skip_serializing_if = "is_not")]
+    pub counts_first_belt: bool,
     /// The day is over as soon as the last bag is in its plane.
     #[serde(default, skip_serializing_if = "is_not")]
     pub ends_with_last_bag: bool,
