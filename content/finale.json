@@ -1,0 +1,12 @@
+{
+  "guests": [
+    {"airport": "puddleton", "kept": "pleased_brass_band", "model": "finds/goose"},
+    {"airport": "alpine_halt", "kept": "pleased_husky_express", "model": "finds/husky_crate"},
+    {"airport": "costa_mirage", "kept": "pleased_kids_club", "model": "finds/flamingo_ring"},
+    {"airport": "old_harbour", "kept": "violin_home", "model": "finds/cello_case"},
+    {"airport": "fogmoor", "kept": "stone_went_home", "model": "keepsakes/jar_of_fog"},
+    {"airport": "dune_gate", "kept": "pleased_falcon_rock", "model": "finds/falcon_sits"},
+    {"airport": "aurora_north", "kept": "pleased_observatory", "model": "finds/research_sledge"},
+    {"airport": "meridian", "kept": "pleased_clockwork", "model": "meridian/globe"}
+  ]
+}
