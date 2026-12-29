@@ -302,8 +302,7 @@ impl Flow<'_> {
         if gap > 0 {
             return Verdict::Wait;
         }
-        // One in three flagged bags has to be opened. The serial decides, so it is the same
-        // in every replay.
+        // One in three flagged bags has to be opened. The serial decides, the same in every replay.
         let details = self.bags.get(bag);
         let sealed = self.nature(bag) == Nature::Sealed;
         let opened = sealed || (details.flagged && details.serial.is_multiple_of(3));

@@ -38,10 +38,9 @@ pub const FLAG_TROUBLE: u32 = FLAG_HURRY * 2;
 /// On a high shelf of the lower floor: it does not belong to the deck beside it.
 pub const FLAG_SHELF: u32 = FLAG_TROUBLE * 2;
 /// Wrapped, nothing breaks it any more.
-/// Everything that rides on belts looks like one of these: a kind of bag, or a box around some.
-pub const BOX_SHAPE: usize = BagKind::ALL.len();
-const SHAPES: usize = BOX_SHAPE + 1;
 pub const FLAG_FOIL: u32 = FLAG_SHELF * 2;
+/// Bags look like their kind, and a box around some of them is the last shape.
+const SHAPES: usize = BagKind::ALL.len() + 1;
 /// Numbers per line in [`Snapshot::belts`].
 pub const BELT_VALUES: usize = 3;
 const HURRY_TICKS: u32 = 15 * TICKS_PER_SECOND;
@@ -342,7 +341,7 @@ impl Hand {
         let shivers = bag.cold > PATIENCE_TICKS / 2;
         flags += if bag.harm.is_some() || torn || shivers { FLAG_TROUBLE } else { 0 };
         flags += if bag.wrapped { FLAG_FOIL } else { 0 };
-        let shape = if bag.is_box() { BOX_SHAPE } else { bag.kind.index() };
+        let shape = if bag.is_box() { SHAPES - 1 } else { bag.kind.index() };
         push(&mut self.bags[shape], now, was, color, flags as f32);
     }
 }

@@ -20,7 +20,9 @@ mod again;
 pub mod check;
 pub mod deal;
 pub mod diary;
+mod epilogue;
 pub mod night;
+mod rules;
 
 /// What kind of evening it is, in one word above the card.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
@@ -253,6 +255,10 @@ pub struct Calendar {
     /// Cards that may come in place of one that is not pinned. Those that did not come after the last one.
     #[serde(default)]
     pub reserve: Vec<Evening>,
+    /// The evening after the goal, when everybody was content. It comes until its contract was on target, and
+    /// nobody else flies on it.
+    #[serde(default)]
+    pub epilogue: Option<Evening>,
 }
 
 impl Calendar {
@@ -267,8 +273,13 @@ impl Calendar {
         if problems.is_empty() { Ok(calendar) } else { Err(fail(problems.join("\n"))) }
     }
 
+    /// Every card there is.
+    pub fn cards(&self) -> impl Iterator<Item = &Evening> {
+        self.evenings.iter().chain(&self.reserve).chain(&self.epilogue)
+    }
+
     pub fn card(&self, id: &str) -> Option<&Evening> {
-        self.evenings.iter().chain(&self.reserve).find(|evening| evening.id == id)
+        self.cards().find(|evening| evening.id == id)
     }
 
     /// The letter in which a contract asks for the first time.
@@ -310,9 +321,6 @@ impl Evening {
     }
 }
 
-/// Seconds that the last bag has at least where a plane leaves sooner.
-const WAY: u32 = 20;
-
 impl Letter {
     /// Writes the wishes and hours of this letter into the airport. `person` is who was chosen where two
     /// people asked.
@@ -342,54 +350,6 @@ impl Letter {
     pub fn grow(&self, content: &mut Content) {
         for flight in &mut content.airport.flights {
             flight.bags = self.grown.get(&flight.code).copied().unwrap_or(flight.bags);
-        }
-    }
-}
-
-impl Stays {
-    /// Writes them into the airport of this day and of every one after it.
-    pub fn write_into(&self, content: &mut Content) {
-        let airport = &mut content.airport;
-        airport.damp.extend(&self.damp);
-        if self.fuse.is_some() {
-            (airport.power, airport.first_power) = (self.fuse, None);
-        }
-    }
-}
-
-impl DayRules {
-    /// Writes them into the airport of this one day.
-    pub fn write_into(&self, content: &mut Content) {
-        let airport = &mut content.airport;
-        airport.tape.extend(&self.tape);
-        airport.rests.extend(&self.rests);
-        airport.spells.extend(&self.spells);
-        if let Some(seconds) = self.announce {
-            let late = airport.flights.iter_mut().filter_map(|flight| flight.announce.as_mut());
-            late.for_each(|before| *before = seconds);
-        }
-        let Some(sooner) = self.sooner else { return };
-        for flight in airport.flights.iter_mut().filter(|flight| flight.open > sooner.after) {
-            flight.open -= sooner.seconds;
-            flight.close -= sooner.seconds;
-            flight.checkin.1 = flight.checkin.1.min(flight.close - WAY);
-        }
-    }
-}
-
-impl Hours {
-    pub fn write_into(&self, flight: &mut FlightDef) {
-        fn write<T: Copy>(value: &mut T, new: Option<T>) {
-            *value = new.unwrap_or(*value);
-        }
-        write(&mut flight.checkin, self.checkin);
-        write(&mut flight.open, self.open);
-        write(&mut flight.close, self.close);
-        write(&mut flight.bags, self.bags);
-        write(&mut flight.stand, self.stand);
-        write(&mut flight.source, self.hall);
-        if self.alone {
-            flight.transfers.clear();
         }
     }
 }

@@ -172,7 +172,7 @@ impl Rule {
             _ if !bag.is_read() => return false,
             // A bag that missed its plane has no business at the gate any more.
             Condition::Flight { .. } | Condition::Gate { .. } if bag.is_late(flights) => false,
-            Condition::Flight { flights } => flights.contains(&bag.flight()),
+            Condition::Flight { flights: on_sign } => flights.is_named(bag.flight(), on_sign),
             Condition::Gate { gates } => {
                 flights.known_gate(bag.flight()).is_some_and(|gate| gates.contains(&gate))
             }

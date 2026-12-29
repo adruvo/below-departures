@@ -48,6 +48,8 @@ pub struct Flight {
     /// Ticks its delivered bags spent below, summed.
     pub travel: u64,
     pub berth: Berth,
+    /// Another flight whose signs are meant for this one too.
+    pub like: Option<u8>,
 }
 
 /// What a save keeps of a flight; the arrivals come from the seed.
@@ -117,6 +119,7 @@ impl Flights {
             .flights
             .iter()
             .map(|def| Flight {
+                like: None,
                 active: false,
                 homeward: content.airport.stands[usize::from(def.stand)].reclaim,
                 airline: def.airline.clone(),
@@ -142,6 +145,7 @@ impl Flights {
         let flight = &mut self.list[id as usize];
         flight.active = true;
         flight.source = def.source;
+        flight.like = def.like.as_ref().and_then(|code| content.flight_id(code));
         flight.open = seconds(def.open);
         flight.close = seconds(def.close);
         flight.announced =
@@ -159,6 +163,12 @@ impl Flights {
 
     pub fn get_mut(&mut self, id: u8) -> &mut Flight {
         &mut self.list[id as usize]
+    }
+
+    /// Whether a sign with these flights on it leads the bags of this one.
+    pub fn is_named(&self, id: u8, on_sign: &[u8]) -> bool {
+        let like = self.list.get(usize::from(id)).and_then(|flight| flight.like);
+        on_sign.contains(&id) || like.is_some_and(|like| on_sign.contains(&like))
     }
 
     pub fn active(&self) -> impl Iterator<Item = (u8, &Flight)> {

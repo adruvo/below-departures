@@ -78,7 +78,9 @@ impl World {
 
     pub(crate) fn schedule(&mut self, contract: &str) {
         let content = Arc::clone(&self.content);
-        let Some(contract) = content.contract(contract) else { return };
+        let Some(contract) = content.contract(contract).filter(|one| content.flies(&one.id)) else {
+            return;
+        };
         contract.flights.iter().for_each(|code| self.schedule_flight(code));
     }
 
@@ -166,6 +168,7 @@ impl World {
         for (contract, _) in wishes.iter().filter(|(_, wish)| wish.outcome == Outcome::Kept) {
             self.please(contract);
         }
+        self.take_gifts();
         let found = self.find_keepsakes(&report, &wishes);
         if let Some(report) = &mut self.books.report {
             report.found = found;

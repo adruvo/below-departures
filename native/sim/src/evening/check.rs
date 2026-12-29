@@ -32,7 +32,7 @@ impl Calendar {
 
     fn check_cards(&self, problems: &mut Vec<String>) {
         let mut ids = BTreeSet::new();
-        for evening in self.evenings.iter().chain(&self.reserve) {
+        for evening in self.cards() {
             if !ids.insert(&evening.id) {
                 problems.push(format!("two evenings are called {}", evening.id));
             }
@@ -186,7 +186,7 @@ impl Calendar {
                 let wrong = later.check().into_iter();
                 problems.extend(wrong.map(|why| format!("the second time: {why}")));
             }
-            for evening in self.evenings.iter().chain(&self.reserve) {
+            for evening in self.cards() {
                 let mut there = airport.clone();
                 let is_new = |guest: &&FlightDef| content.flight_id(&guest.code).is_none();
                 there.airport.flights.extend(evening.guests.iter().filter(is_new).cloned());

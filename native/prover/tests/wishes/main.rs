@@ -16,6 +16,7 @@ use std::thread;
 use miniz_oxide::inflate::decompress_to_vec;
 use prover::wished::{Case, Kept};
 use sim::content::Content;
+use sim::content::index::Index;
 use sim::evening::Letter;
 use sim::wish::Wish;
 
@@ -23,8 +24,9 @@ use sim::wish::Wish;
 const SEEDS: u64 = 6;
 /// Percent of the plans on target that miss the wish.
 const MISSED: usize = 66;
-/// For the wish to be together: a stranger missed it for nine days when it was as hard as the others.
-const MISSED_TOGETHER: usize = 33;
+/// For the wishes with which a kind of machine is learnt. To be together: a stranger missed it for nine days when
+/// it was as hard as the others. Full boxes: the evening after the first box machine.
+const MISSED_FIRST: usize = 33;
 const THREADS: usize = 4;
 
 fn root(path: &str) -> PathBuf {
@@ -37,6 +39,12 @@ fn file(path: &str) -> String {
 
 fn content(airport: &str) -> Content {
     Content::read(airport, file).expect("content is valid")
+}
+
+/// Every airport of the career, as the content lists them.
+fn airports() -> Vec<String> {
+    let index = Index::read(&file("index.json")).expect("the index is valid");
+    index.airports.into_iter().map(|airport| airport.id).collect()
 }
 
 fn cases() -> Vec<Case> {
@@ -100,8 +108,9 @@ fn plain_machines_miss_the_wishes() {
         }
         let share = case.share(|| content(&case.airport), SEEDS)?;
         println!("{}: missed by {} of {}", case.name(), share.missed, share.met);
-        let is_fair = case.airport == "puddleton" && matches!(case.wish, Wish::Together { .. });
-        let least = if is_fair { MISSED_TOGETHER } else { MISSED };
+        let is_first = case.airport == "puddleton" && matches!(case.wish, Wish::Together { .. })
+            || matches!(case.wish, Wish::Full { .. });
+        let least = if is_first { MISSED_FIRST } else { MISSED };
         let is_hard = share.met > 0 && share.missed * 100 >= share.met * least;
         if is_hard { Ok(()) } else { Err(format!("missed by {} of {}", share.missed, share.met)) }
     });
@@ -112,16 +121,8 @@ fn plain_machines_miss_the_wishes() {
 #[test]
 fn the_calendars_ask_for_what_was_tried() {
     let cases = cases();
-    for airport in [
-        "puddleton",
-        "alpine_halt",
-        "costa_mirage",
-        "old_harbour",
-        "fogmoor",
-        "dune_gate",
-        "aurora_north",
-    ] {
-        let calendar = content(airport).calendar.expect("it has a calendar");
+    for airport in airports().iter().map(String::as_str) {
+        let Some(calendar) = content(airport).calendar else { continue };
         let mut wishes = 0;
         let plain = calendar.evenings.iter().map(|evening| (&evening.letter, None));
         let surprises = calendar.reserve.iter().flat_map(|card| {
@@ -161,10 +162,7 @@ fn the_calendars_ask_for_what_was_tried() {
 fn every_wish_can_be_fulfilled_beside_whoever_was_dealt() {
     let problems = problems(|case| {
         // Dune Gate stays out: nobody has kept the short hops of its brass lantern beside all the others yet.
-        if !["puddleton", "alpine_halt", "costa_mirage", "old_harbour", "fogmoor", "aurora_north"]
-            .contains(&case.airport.as_str())
-            || is_return(case)
-        {
+        if case.airport == "dune_gate" || is_return(case) {
             return Ok(());
         }
         let machines = kept(case)?;

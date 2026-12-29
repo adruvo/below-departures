@@ -225,7 +225,9 @@ fn clashes(flights: &[&FlightDef]) -> Vec<String> {
     for (index, a) in flights.iter().enumerate() {
         for b in &flights[index + 1..] {
             let apart = a.close <= b.open || b.close <= a.open;
-            if a.stand == b.stand && !apart {
+            // Planes with the signs of others come on the one evening without those.
+            let meet = a.like.is_some() == b.like.is_some();
+            if a.stand == b.stand && !apart && meet {
                 problems.push(format!("{} and {} share stand {}", a.code, b.code, a.stand));
             }
         }

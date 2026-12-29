@@ -92,8 +92,8 @@ pub enum Wish {
     Hush { area: Area, from: u32, to: u32 },
     /// Every bag passes a window in the floor between two times.
     Show { from: u32, to: u32 },
-    /// Every bag travels in a box.
-    Boxed {},
+    /// Every bag is in a box so many seconds after it came down, and stays there.
+    Boxed { seconds: u32 },
     /// None does.
     Loose {},
     /// Every bag travels in a box, and so many boxes at most close with room in them.
@@ -216,7 +216,7 @@ impl Wish {
                 let is_other = *other != contract.id && content.contract(other).is_some();
                 must(is_other || is_pair, "nobody to stay away from");
             }
-            Wish::Boxed {} | Wish::Full { .. } => {
+            Wish::Boxed { .. } | Wish::Full { .. } => {
                 let fits = |flight: &FlightDef| {
                     let mut natures = flight.mix.keys().map(|kind| content.bag(*kind).nature);
                     natures.all(|nature| matches!(nature, Nature::Plain | Nature::Soft))

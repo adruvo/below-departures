@@ -129,6 +129,9 @@ pub struct FlightDef {
     /// every day.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub announce: Option<u32>,
+    /// The code of a flight whose signs lead its bags as well: nobody hangs new ones for a plane of one evening.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub like: Option<String>,
 }
 
 impl FlightDef {
@@ -270,6 +273,9 @@ pub struct Airport {
     /// Flights that come today without a contract.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub guests: Vec<String>,
+    /// Contracts that fly today while everybody else stays at home, empty on all ordinary days.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub alone: Vec<String>,
     /// Whether its evenings are written down in `content/evenings`.
     #[serde(default)]
     pub evenings: bool,

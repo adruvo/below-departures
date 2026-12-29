@@ -17,12 +17,14 @@ use crate::comb::{self, Fan, Style};
 use crate::yard::{self, Bank, TOWER, Yard};
 
 use self::piers::{Cluster, Hatch, Pier, clusters};
+use self::trains::Train;
 
 mod ferry;
 mod home;
 mod loft;
 mod piers;
 pub(crate) mod ring;
+mod trains;
 mod trunk;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -45,6 +47,11 @@ pub enum Idea {
     Loft,
     /// A trunk whose belts take a rest: bars in front of the first gate stand shut while the fuse is warm.
     Shifts,
+    /// Towers let one flight after the other out, a box machine behind them packs it, and one belt a hall
+    /// brings the boxes past all gates.
+    Hours,
+    /// Everything runs loose to its gate and is packed there. The boxes wait in a train in front of the door.
+    Doors,
     /// Every pier has a machine of its own, see [`MIXES`].
     Mix(usize),
 }
@@ -57,7 +64,7 @@ pub const MIXES: [[Idea; 4]; 2] = [
 
 impl Idea {
     /// Every one there is, with the name the examples know it by.
-    pub const ALL: [(&str, Idea); 10] = [
+    pub const ALL: [(&str, Idea); 12] = [
         ("comb", Idea::Comb),
         ("trunk", Idea::Trunk),
         ("loop", Idea::Loop),
@@ -66,6 +73,8 @@ impl Idea {
         ("isles", Idea::Isles),
         ("loft", Idea::Loft),
         ("shifts", Idea::Shifts),
+        ("hours", Idea::Hours),
+        ("doors", Idea::Doors),
         ("mix", Idea::Mix(0)),
         ("mix2", Idea::Mix(1)),
     ];
@@ -101,6 +110,7 @@ impl Idea {
             Idea::Loop | Idea::Hold => has(&PartKind::SorterTrack),
             Idea::Carts => has(&PartKind::CartStart),
             Idea::Shifts => world.sells(PartKind::HoldBar) && world.knows(Setting::WatchFuse),
+            Idea::Hours | Idea::Doors => has(&PartKind::BoxMachine),
             Idea::Isles => has(&PartKind::CartStart) && has(&PartKind::SorterTrack),
             Idea::Loft => {
                 let is_upstairs =
@@ -118,6 +128,8 @@ const TRUNK_ROW: i16 = 2;
 const TRUNK_ROW_WITH_HATCHES: i16 = 4;
 /// Tries the bot has for the time towers let bags go before a gate opens.
 const LEADS: [u32; 3] = [12, 24, 4];
+/// The same with a box machine behind the towers: a whole flight has to be packed when its door opens.
+const PACKING: [u32; 4] = [45, 30, 60, 20];
 /// And for how warm the fuse may be, in percent, when the first main belt has to wait. The others wait later.
 const WARMTHS: [i16; 3] = [60, 40, 20];
 
@@ -129,6 +141,8 @@ struct Plan<'a> {
     by_gate: bool,
     /// Bars that watch the fuse, and how warm it may be for the first.
     warm: Option<u32>,
+    /// Room for a train of boxes in front of every gate.
+    train: Option<Train>,
 }
 
 /// What a plan is drawn with. It gets smaller until the money is enough.
@@ -159,6 +173,7 @@ pub fn plans(world: &World, idea: Idea) -> Vec<Vec<PartSpec>> {
                 WARMTHS.into_iter().flat_map(leads).collect()
             }
             Idea::Comb => (1..=deepest).rev().map(|depth| (0, depth)).collect(),
+            Idea::Hours => PACKING.into_iter().map(|lead| (lead, deepest)).collect(),
             _ => LEADS.into_iter().map(|lead| (lead, deepest)).collect(),
         };
         for (lead, depth) in kinds {
@@ -225,7 +240,7 @@ fn size(world: &World, idea: Idea, belt: PartKind, lead: u32) -> Size {
     let yards = (0..ideas.len()).map(|hall| {
         let waiting = yard::waiting(world, hall);
         let bank = match ideas[hall] {
-            Idea::Comb => Bank::None,
+            Idea::Comb | Idea::Doors => Bank::None,
             Idea::Hold => Bank::Track(yard::bends(waiting).min(tracks[hall])),
             _ if has_towers => {
                 Bank::Towers(waiting.div_ceil(TOWER).min(room[hall][0] + room[hall][1]))
@@ -233,7 +248,13 @@ fn size(world: &World, idea: Idea, belt: PartKind, lead: u32) -> Size {
             _ => Bank::None,
         };
         let scanners = yard::bags(world, hall).div_ceil(BAGS_A_SCANNER).clamp(1, MOST_SCANNERS);
-        Yard { hall, belt, lanes: lanes[hall], scanners, bank, room: room[hall], lead }
+        let packs = ideas[hall] == Idea::Hours;
+        let boxes = packs || ideas[hall] == Idea::Doors;
+        let odd = yard::odd(world, hall).filter(|_| boxes && has_towers);
+        // A machine has to fit between the towers and the main belts.
+        let deepest = if packs { yard::BESIDE_ODD } else { usize::MAX };
+        let room = room[hall].map(|fits| fits.min(deepest));
+        Yard { hall, belt, lanes: lanes[hall], scanners, bank, room, lead, packs, odd }
     });
     let mut teeth = BTreeMap::new();
     for Cluster { whole, .. } in clusters(world) {
@@ -264,7 +285,8 @@ pub fn sketches(world: &World, idea: Idea) -> Vec<Vec<PartSpec>> {
     let belt = PartKind::ExpressBelt;
     let deepest = deepest(world, idea);
     let draw = |lead: u32| draw(world, idea, belt, &size(world, idea, belt, lead), deepest);
-    LEADS.into_iter().map(draw).collect()
+    let leads = if idea == Idea::Hours { &PACKING[..] } else { &LEADS };
+    leads.iter().copied().map(draw).collect()
 }
 
 const MIXED_DEPTH: i16 = 2;
@@ -281,7 +303,8 @@ struct End {
 
 fn draw(world: &World, idea: Idea, belt: PartKind, size: &Size, depth: i16) -> Vec<PartSpec> {
     let by_gate = world.flights.active().any(|(_, flight)| flight.announced > 0);
-    let mut plan = Plan { world, canvas: Canvas::default(), belt, by_gate, warm: None };
+    let canvas = Canvas::default();
+    let mut plan = Plan { world, canvas, belt, by_gate, warm: None, train: None };
     for Cluster { whole: pier, parts } in clusters(world) {
         let mut ends: Vec<End> = Vec::new();
         let is_upstairs = |hall: usize| world.content.airport.sources[hall].cell.is_upstairs();
@@ -306,6 +329,11 @@ fn draw(world: &World, idea: Idea, belt: PartKind, size: &Size, depth: i16) -> V
                 plan.trunks(&pier, &ends, TRUNK_ROW, true);
             }
             Idea::Isles => plan.ferry(&parts, &ends, true),
+            Idea::Hours | Idea::Doors => {
+                let train = plan.train_for(&pier, idea.at(world, pier.number) == Idea::Doors);
+                plan.train = Some(train);
+                plan.trunks(&pier, &ends, train.trunks, true);
+            }
             _ if pier.hatches.is_empty() => plan.trunks(&pier, &ends, TRUNK_ROW, true),
             _ => plan.trunks(&pier, &ends, TRUNK_ROW_WITH_HATCHES, true),
         }

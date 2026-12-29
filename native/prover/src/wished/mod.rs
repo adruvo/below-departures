@@ -19,6 +19,7 @@ use crate::drafts;
 use crate::machine::Idea;
 
 mod block;
+mod boxes;
 mod case;
 mod clock;
 mod company;
@@ -300,17 +301,21 @@ impl Evening {
         let stands = 0..world.content.airport.stands.len() as u8;
         let taken: Vec<u8> = quiet.flights.active().map(|(_, flight)| flight.stand).collect();
         let mut free: Vec<u8> = stands.clone().filter(|stand| !taken.contains(stand)).collect();
+        let mut used = Vec::new();
         for flight in &self.flights {
             let home = i32::from(world.content.airport.flights[usize::from(*flight)].stand);
             free.sort_by_key(|stand| (i32::from(*stand) - home).abs());
-            let rest = stands.clone().filter(|stand| !free.contains(stand));
-            let order: Vec<u8> = free.iter().copied().chain(rest).skip(skip).collect();
+            // Two that wait for their doors at one gate would stand in each other's way.
+            let mut rest: Vec<u8> = stands.clone().filter(|stand| !free.contains(stand)).collect();
+            rest.sort_by_key(|stand| (used.contains(stand), (i32::from(*stand) - home).abs()));
+            let order: Vec<u8> = free.iter().chain(&rest).copied().skip(skip).collect();
             let move_to = |world: &mut World, stand: u8| {
                 world.flights.get(*flight).stand == stand
                     || world.apply(Command::MoveFlight { flight: *flight, stand }).is_ok()
             };
             let stand = order.into_iter().find(|stand| move_to(&mut world, *stand))?;
             free.retain(|other| *other != stand);
+            used.push(stand);
         }
         follow_gates(&mut world, &gates_of(quiet)).then_some(world)
     }

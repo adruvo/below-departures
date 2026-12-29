@@ -1,6 +1,8 @@
 //! What money buys besides belts: building works that stay.
 //! Each of them changes what can be built or what the place looks like, never a number alone.
 
+use std::sync::Arc;
+
 use serde::{Deserialize, Serialize};
 
 use crate::command::CommandError;
@@ -15,6 +17,9 @@ use crate::world::{Time, World};
 pub struct WorkDef {
     pub id: String,
     pub cost: u32,
+    /// Nobody can pay for it: it is built by itself when so many airlines have been content once.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub given: Option<u32>,
     /// Another one that has to stand first.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub after: Option<String>,
@@ -161,7 +166,7 @@ impl World {
         if self.time != Time::Night || !self.are_works_open() {
             return Err(CommandError::NotNow);
         }
-        if work.after.as_ref().is_some_and(|after| !self.has_work(after)) {
+        if work.given.is_some() || work.after.as_ref().is_some_and(|after| !self.has_work(after)) {
             return Err(CommandError::NotOffered);
         }
         if self.stamps_for(id) > self.books.stamps {
@@ -195,8 +200,8 @@ impl World {
 
     pub(crate) fn check_saving(&self, id: Option<&str>) -> Result<(), CommandError> {
         let Some(id) = id else { return Ok(()) };
-        self.content.work(id).ok_or(CommandError::NothingThere)?;
-        if self.has_work(id) {
+        let work = self.content.work(id).ok_or(CommandError::NothingThere)?;
+        if self.has_work(id) || work.given.is_some() {
             return Err(CommandError::NothingThere);
         }
         if self.are_works_open() { Ok(()) } else { Err(CommandError::NotNow) }
@@ -218,6 +223,18 @@ impl World {
         self.books.money -= cost;
         self.books.stamps -= self.stamps_for(id);
         self.finish_work(id, gives);
+    }
+
+    /// What people build who are content.
+    pub(crate) fn take_gifts(&mut self) {
+        let content = Arc::clone(&self.content);
+        let counted = self.books.counted(&self.base);
+        for work in &content.airport.works {
+            let is_due = work.given.is_some_and(|count| counted >= count as usize);
+            if is_due && !self.has_work(&work.id) {
+                self.finish_work(&work.id, work.gives);
+            }
+        }
     }
 
     pub(crate) fn finish_work(&mut self, id: &str, gives: Gives) {

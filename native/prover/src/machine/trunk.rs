@@ -6,7 +6,7 @@ use sim::part::{Config, PartKind, PartSpec};
 use sim::planner;
 use sim::rule::Rule;
 
-use super::{End, Hatch, Pier, Plan, TRUNK_ROW};
+use super::{End, Hatch, Pier, Plan, TRUNK_ROW, trains::Train};
 
 /// Where a main belt starts to run past the gates, and which way.
 struct Trunk {
@@ -59,10 +59,15 @@ impl Plan<'_> {
                 let door =
                     PartSpec::new(PartKind::Diverter, Cell::new(column, trunk.row), trunk.dir);
                 self.canvas.put(door.mirrored(trunk.dir == Dir::East).with_rule(self.rule(*stand)));
-                let way = [(column, trunk.row - 1), (column, top - 1), (*x, top - 1)];
+                let into = x + self.train.map_or(0, Train::way_in);
+                let way = [(column, trunk.row - 1), (column, top - 1), (into, top - 1)];
                 self.canvas.lay(belt, &way);
             }
-            self.canvas.lay(belt, &[(*x, top - 1), (*x, 0)]);
+            if let Some(train) = self.train {
+                self.train(*x, train);
+            } else {
+                self.canvas.lay(belt, &[(*x, top - 1), (*x, 0)]);
+            }
         }
         for (index, hatch) in pier.hatches.iter().enumerate() {
             if carts && hatch.is_here {

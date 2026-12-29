@@ -22,6 +22,12 @@ const DESCENT: f32 = 0.16;
 /// Bags in a basket: two rows.
 const SEAT: f32 = 0.44;
 const AISLE: f32 = 0.24;
+/// Bags in the open box of a box machine: columns along, the first of them, how far to the right, and layers.
+const PACKED: usize = 4;
+const PACKED_FROM: f32 = 0.1;
+const PACKED_STEP: f32 = 0.6;
+const PACKED_RIGHT: f32 = 1.0;
+const LAYER: f32 = 0.3;
 /// Bags on a platform, one behind the other.
 const PLACE: f32 = 0.46;
 
@@ -37,6 +43,8 @@ impl Hand {
             let pose = match spec.kind {
                 PartKind::Tower => shelf(spec, slot),
                 PartKind::GoodsLift => platform(spec, slot, part.node.away),
+                PartKind::BoxMachine if part.node.away > 0 => way_out(spec),
+                PartKind::BoxMachine => packed(spec, slot),
                 _ => seat(platform_cart, slot),
             };
             let is_shelf = spec.kind == PartKind::Tower && !spec.cell.is_upstairs();
@@ -137,6 +145,19 @@ fn seat(cart: Pose, slot: usize) -> Pose {
         cart.at.z + dir.z * along + dir.x * across,
     );
     Pose { at, dir: Point::new(-dir.z, 0.0, dir.x) }
+}
+
+/// A closed box waits on the belt, in the middle of its machine.
+fn way_out(spec: &PartSpec) -> Pose {
+    let (dx, dz) = spec.dir.delta();
+    Pose { at: local(spec, 1.0, 0.0, 0.0), dir: Point::new(f32::from(dx), 0.0, f32::from(dz)) }
+}
+
+fn packed(spec: &PartSpec, slot: usize) -> Pose {
+    let along = PACKED_FROM + (slot % PACKED) as f32 * PACKED_STEP;
+    let at = local(spec, along, PACKED_RIGHT, (slot / PACKED) as f32 * LAYER);
+    let (dx, dz) = spec.dir.right().delta();
+    Pose { at, dir: Point::new(f32::from(dx), 0.0, f32::from(dz)) }
 }
 
 fn shelf(spec: &PartSpec, slot: usize) -> Pose {

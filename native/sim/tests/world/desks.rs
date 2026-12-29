@@ -24,6 +24,7 @@ fn day() -> Content {
     content.airport.works = vec![WorkDef {
         id: COUNTER.into(),
         cost: 100,
+        given: None,
         after: None,
         choice: None,
         gives: Gives::Rebooking,

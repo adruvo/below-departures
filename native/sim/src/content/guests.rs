@@ -11,7 +11,7 @@ impl Content {
     /// Guests have their numbers from the first day on, so that no other flight ever changes its own.
     pub(super) fn take_calendar(&mut self, text: &str) -> Result<(), String> {
         let calendar = Calendar::read(text, self)?;
-        let cards = calendar.evenings.iter().chain(&calendar.reserve);
+        let cards = calendar.cards();
         self.airport.flights.extend(cards.flat_map(|card| card.guests.iter().cloned()));
         let both = [self.revision.to_le_bytes(), checksum(text.as_bytes()).to_le_bytes()];
         self.revision = checksum(&both.concat());

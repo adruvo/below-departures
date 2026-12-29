@@ -19,6 +19,12 @@ impl Content {
 
     /// Another number whenever the same orders may give another day: scores of one edition can be
     /// compared and proven.
+    /// Whether a signed contract has its planes here today.
+    pub fn flies(&self, contract: &str) -> bool {
+        let alone = &self.airport.alone;
+        alone.is_empty() || alone.iter().any(|id| id == contract)
+    }
+
     pub fn edition(&self) -> u32 {
         checksum(&[self.revision.to_le_bytes(), crate::RULES.to_le_bytes()].concat())
     }

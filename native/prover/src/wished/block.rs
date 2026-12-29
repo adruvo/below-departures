@@ -23,6 +23,9 @@ const RACK: i16 = 5;
 /// The last field of a row in front of a bar: a team of ten stands in three of them.
 const QUEUE: i16 = 3;
 
+/// Legs of a train of boxes that waits behind its machine.
+const LEGS: i16 = 3;
+
 /// When bags that wait may go on.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum When {
@@ -79,6 +82,10 @@ pub(super) enum Piece {
     },
     Slide {
         fragile: Option<BagKind>,
+    },
+    /// A box machine, and room for so many boxes behind it.
+    Packer {
+        boxes: i16,
     },
     /// Two lifts side by side, or one for goods.
     Lifts,
@@ -159,6 +166,16 @@ pub(super) fn draw(world: &World, piece: Piece, belt: PartKind) -> Block {
             canvas.extend(screened::way_down(belt, (0, UPSTAIRS), fragile));
             Block::new(canvas, (0, UPSTAIRS), &[east(3)])
         }
+        Piece::Packer { boxes } => {
+            canvas.put(PartSpec::new(PartKind::BoxMachine, Cell::new(0, ROW), Dir::East));
+            let start = PartKind::BoxMachine.size().0;
+            // There and back and there again, below the machine.
+            let legs = ((boxes + LEGS - 1) / LEGS).max(2);
+            let (far, back, on) = (start + legs, ROW + 1, ROW + 2);
+            canvas.lay(belt, &[(start, ROW), (far, ROW), (far, back), (start, back), (start, on)]);
+            canvas.lay(belt, &[(start, on), (far, on)]);
+            Block::new(canvas, (0, ROW), &[(far, on, Dir::East)])
+        }
         Piece::Lifts => {
             let fork = PartSpec::new(PartKind::Splitter, Cell::new(0, UPSTAIRS), Dir::East);
             canvas.put(fork);
@@ -185,7 +202,17 @@ pub(super) fn draw(world: &World, piece: Piece, belt: PartKind) -> Block {
 }
 
 fn plain(hall: usize, belt: PartKind) -> Yard {
-    Yard { hall, belt, scanners: 1, lanes: [false; 2], bank: Bank::None, room: [0; 2], lead: 0 }
+    Yard {
+        hall,
+        belt,
+        scanners: 1,
+        lanes: [false; 2],
+        bank: Bank::None,
+        room: [0; 2],
+        lead: 0,
+        packs: false,
+        odd: None,
+    }
 }
 
 /// Bags are shared out down a column and meet again in another one.

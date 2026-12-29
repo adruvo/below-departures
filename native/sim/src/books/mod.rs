@@ -21,7 +21,7 @@ mod till;
 mod unlocks;
 pub mod works;
 
-pub use contracts::{PATIENCE, Signed};
+pub use contracts::{PATIENCE, Signed, pleased};
 pub use endless::Endless;
 pub use gifts::{GIFTS, Gift};
 pub use memory::Memory;

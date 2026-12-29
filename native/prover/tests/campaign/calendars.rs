@@ -11,7 +11,7 @@ use sim::evening::Calendar;
 use sim::evening::diary::GOOD_DAY;
 use sim::world::World;
 
-use crate::content;
+use crate::{airports, content};
 
 /// Days until a career counts as lost: seven evenings, and as many bad days.
 const MOST: usize = 14;
@@ -64,6 +64,11 @@ fn alpine_halt_can_be_won() {
 #[test]
 fn aurora_north_can_be_won() {
     is_won("aurora_north");
+}
+
+#[test]
+fn meridian_can_be_won() {
+    is_won("meridian");
 }
 
 /// Percent of the fuse that is needed at once on an evening in the middle.
@@ -125,15 +130,7 @@ const DOGS: &str = "husky_express";
 /// nine evenings.
 #[test]
 fn an_average_player_reaches_the_goal_in_time() {
-    for airport in [
-        "puddleton",
-        "alpine_halt",
-        "costa_mirage",
-        "old_harbour",
-        "fogmoor",
-        "dune_gate",
-        "aurora_north",
-    ] {
+    for airport in airports() {
         let there = content(airport);
         let careers: Vec<Career> = thread::scope(|scope| {
             let play = |seed| {

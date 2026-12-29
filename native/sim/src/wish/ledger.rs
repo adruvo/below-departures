@@ -144,6 +144,7 @@ impl Wishes {
     /// The wishes of all contracts that fly today.
     pub(crate) fn of(content: &Content, signed: &[Signed]) -> Self {
         let mine = signed.iter().filter_map(|signed| content.contract(&signed.contract));
+        let mine = mine.filter(|contract| content.flies(&contract.id));
         let wishes = mine.filter_map(|contract| Some((contract, contract.wish.as_ref()?)));
         let watched = wishes.map(|(contract, wish)| Watched::new(content, &contract.id, wish));
         Self { all: watched.collect() }

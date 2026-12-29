@@ -14,7 +14,14 @@ fn with(works: Vec<(&str, Gives)>) -> Content {
     let mut content = bare();
     content.airport.works = works
         .into_iter()
-        .map(|(id, gives)| WorkDef { id: id.into(), cost: 1000, after: None, choice: None, gives })
+        .map(|(id, gives)| WorkDef {
+            id: id.into(),
+            cost: 1000,
+            given: None,
+            after: None,
+            choice: None,
+            gives,
+        })
         .collect();
     content
 }

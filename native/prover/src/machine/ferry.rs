@@ -135,7 +135,7 @@ impl Plan<'_> {
         self.world.layout.is_usable(cell) && self.canvas.at(cell).is_none()
     }
 
-    fn fly(&mut self, from: Cell, dir: Dir, to: Cell) {
+    pub(super) fn fly(&mut self, from: Cell, dir: Dir, to: Cell) {
         let pair = planner::cart(from, to, 0).into_iter().map(|station| {
             let dir = if station.kind == PartKind::CartStart { dir } else { Dir::North };
             PartSpec { dir, ..station }

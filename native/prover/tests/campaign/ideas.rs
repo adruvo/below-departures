@@ -61,10 +61,18 @@ const PUZZLES: [Puzzle; 6] = [
     },
     Puzzle {
         airport: "meridian",
-        days: 22,
-        seeds: &[1],
-        win: &[Idea::Mix(0), Idea::Mix(1)],
-        lose: &[Idea::Comb, Idea::Trunk, Idea::Loop, Idea::Hold, Idea::Carts, Idea::Isles],
+        days: 14,
+        seeds: &[1, 2],
+        win: &[Idea::Doors, Idea::Hours],
+        lose: &[
+            Idea::Comb,
+            Idea::Trunk,
+            Idea::Loop,
+            Idea::Hold,
+            Idea::Carts,
+            Idea::Isles,
+            Idea::Shifts,
+        ],
     },
 ];
 
@@ -72,8 +80,14 @@ const PUZZLES: [Puzzle; 6] = [
 const GREAT: u32 = 90;
 /// Whoever has not reached the goal of a calendar by then has built the wrong machine.
 const IN_TIME: usize = 10;
-const FINALES: [&str; 5] =
-    ["everybody_at_sunset", "the_last_aria", "thickest_fog", "khamsin", "sun_comes_back"];
+const FINALES: [&str; 6] = [
+    "everybody_at_sunset",
+    "the_last_aria",
+    "thickest_fog",
+    "khamsin",
+    "sun_comes_back",
+    "four_quarters",
+];
 
 /// A career that starts with this work of the building as a present.
 fn with(mut world: World, gift: Option<&str>) -> World {
@@ -203,7 +217,7 @@ fn aurora_north_hangs_on_one_fuse() {
 }
 
 #[test]
-fn meridian_is_a_city() {
+fn meridian_travels_in_boxes() {
     keeps_its_promise("meridian");
 }
 

@@ -86,10 +86,16 @@ impl SimWorld {
         PartKind::ALL.iter().map(name_of).collect()
     }
 
-    /// Names of bag kinds in the order of `bag_buffer`.
+    /// Names of bag kinds.
     #[func]
     fn bag_kinds() -> PackedStringArray {
         BagKind::ALL.iter().map(name_of).collect()
+    }
+
+    /// What rides on belts, in the order of `bag_buffer`: bags of every kind, and boxes full of them.
+    #[func]
+    fn bag_shapes() -> PackedStringArray {
+        BagKind::ALL.iter().map(name_of).chain([GString::from("full_box")]).collect()
     }
 
     // Start, save, load

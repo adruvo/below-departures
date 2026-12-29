@@ -8,6 +8,7 @@ use sim::wish::Wish;
 use sim::world::World;
 
 use super::block::{Piece, When};
+use super::boxes;
 use super::clock;
 use super::recipe::{First, Guest, Line, Recipe, Stage};
 use crate::yard;
@@ -182,6 +183,7 @@ pub(super) fn recipes(world: &World, wish: &Wish, flights: &[u8]) -> Vec<Recipe>
                 pairs("two racks that take turns", &|_, bags| racks(bags)),
             ]
         }
+        Wish::Boxed { .. } | Wish::Full { .. } | Wish::Loose {} => boxes::recipes(&all, best, wish),
         Wish::KidGloves { .. } => {
             let down = |name: &'static str, stages: &dyn Fn() -> Vec<Stage>, lift: Piece| Recipe {
                 name,

@@ -3,7 +3,7 @@
 use super::{Breach, Slip, Wish};
 use crate::bag::Bag;
 use crate::grid::Cell;
-use crate::trace::Trace;
+use crate::trace::{Boxed, Trace};
 use crate::units::{TICKS_PER_SECOND, seconds};
 
 /// How a bag stands to the wish of its contract while it is below.
@@ -67,7 +67,13 @@ pub(super) fn state(wish: &Wish, bag: &Bag, trace: &Trace, open: u32, now: u32) 
                 Breach { spot: rest.why, ..breach.count(rest.ticks() / TICKS_PER_SECOND) }
             }))
         }
-        Wish::Boxed {} => done(trace.boxed.is_some()),
+        Wish::Boxed { seconds: most } => match trace.boxed {
+            Some(Boxed { mark, .. }) if mark.at > bag.born + seconds(*most) => {
+                let late = (mark.at - bag.born) / TICKS_PER_SECOND;
+                broken(Some(Breach::new(Slip::BoxedLate, mark.cell, mark.at).count(late)))
+            }
+            boxed => done(boxed.is_some()),
+        },
         Wish::Loose {} => {
             let boxed = trace.boxed.map(|boxed| boxed.mark);
             broken(boxed.map(|mark| Breach::new(Slip::InABox, mark.cell, mark.at)))
@@ -98,7 +104,7 @@ pub(super) fn missing(wish: &Wish, bag: &Bag, trace: &Trace, at: Boarding) -> Op
             Some(mark) => Breach { cell: mark.cell, ..here(Slip::OffShow) },
             None => here(if at.has_glass { Slip::OffGlass } else { Slip::NoGlass }),
         },
-        Wish::Boxed {} | Wish::Full { .. } if trace.boxed.is_none() => here(Slip::Unboxed),
+        Wish::Boxed { .. } | Wish::Full { .. } if trace.boxed.is_none() => here(Slip::Unboxed),
         Wish::Ride { .. } => match trace.longest_ride {
             Some(fields) => here(Slip::ShortRide).count(fields),
             None => here(Slip::NoCart),

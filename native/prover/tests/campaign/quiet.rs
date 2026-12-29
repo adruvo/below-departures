@@ -42,8 +42,8 @@ fn a_day_without_a_loss_had_no_warning() {
         ("dune_gate", Idea::Isles),
         ("aurora_north", Idea::Trunk),
         ("aurora_north", Idea::Carts),
-        ("meridian", Idea::Mix(0)),
-        ("meridian", Idea::Mix(1)),
+        ("meridian", Idea::Doors),
+        ("meridian", Idea::Hours),
     ];
     let alarms: Vec<String> = thread::scope(|scope| {
         let careers: Vec<_> = machines

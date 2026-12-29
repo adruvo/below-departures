@@ -71,6 +71,9 @@ impl Calendar {
             card.day.write_into(&mut content);
             let guests = card.guests.iter().map(|flight| flight.code.clone());
             content.airport.guests = guests.collect();
+            if self.epilogue.as_ref().is_some_and(|last| last.id == card.id) {
+                content.airport.alone.clone_from(&card.letter.contracts);
+            }
             let kinds = card.incidents.clone();
             if !kinds.is_empty() {
                 content.airport.troubles = Some(Troubles { from_day: day, every: u32::MAX, kinds });
@@ -112,6 +115,9 @@ impl World {
         if diary.is_open() {
             return;
         }
+        if let Some(card) = self.epilogue_of(&calendar) {
+            return self.come_home(&calendar, diary, card);
+        }
         let hand = calendar.deal(self.seed);
         // What did not come in between comes after the last card.
         let mut later = calendar.reserve.iter().filter(|card| !diary.has_seen(&card.id));
@@ -141,7 +147,7 @@ impl World {
     }
 
     /// Finds out who may ask tonight. Whoever has to make room for guests leaves at once.
-    fn invite(
+    pub(super) fn invite(
         &mut self,
         calendar: &Calendar,
         diary: &mut Diary,
@@ -190,7 +196,7 @@ impl World {
     }
 
     /// The airport of tonight, after something about it has changed.
-    fn take_content(&mut self) {
+    pub(super) fn take_content(&mut self) {
         self.content = self.books.content_of(&self.base);
         self.layout.take_a_day_off(&self.content.airport);
         self.knowledge = None;
@@ -203,7 +209,8 @@ impl World {
             let bags = bags_of(content, contract);
             Some(Flying { contract, bags, fulfilled: signed.stamped })
         };
-        self.books.signed.iter().filter_map(one).collect()
+        let here = self.books.signed.iter().filter(|signed| content.flies(&signed.contract));
+        here.filter_map(one).collect()
     }
 
     /// Who would take their planes home in peace, so that this contract finds room.

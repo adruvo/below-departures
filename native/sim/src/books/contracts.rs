@@ -50,6 +50,9 @@ impl Books {
         let is_bad = has_diary && loaded * 100 < planned * diary::GOOD_DAY;
         for signed in &mut self.signed {
             let Some(contract) = content.contract(&signed.contract) else { continue };
+            if !content.flies(&contract.id) {
+                continue;
+            }
             let percent = percent_of(content, contract, flights);
             signed.met = percent >= contract.target;
             signed.missed = if signed.met { 0 } else { signed.missed + 1 };
@@ -139,9 +142,16 @@ impl Books {
         } else {
             self.offers.clear();
         }
-        let stamped = self.stamped_before.remove(id);
-        self.signed.push(Signed::new(id, stamped));
+        self.welcome(id);
         Ok(())
+    }
+
+    /// Writes a contract into the books, once.
+    pub(crate) fn welcome(&mut self, id: &str) {
+        if !self.has_signed(id) {
+            let stamped = self.stamped_before.remove(id);
+            self.signed.push(Signed::new(id, stamped));
+        }
     }
 }
 
@@ -152,12 +162,19 @@ impl World {
         let Some(contract) = content.contract(contract) else { return false };
         let is_new = self.books.pleased.insert(contract.id.clone());
         if is_new {
+            // They will still know it at the next airport.
+            self.books.memory.flags.insert(pleased(&contract.id));
             for effect in contract.thanks.iter().filter_map(EffectDef::at_once) {
                 self.books.settle(&effect);
             }
         }
         is_new
     }
+}
+
+/// The flag for a wish that was fulfilled once, see [`crate::books::Memory`].
+pub fn pleased(contract: &str) -> String {
+    format!("pleased_{contract}")
 }
 
 impl Signed {

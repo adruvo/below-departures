@@ -80,6 +80,7 @@ pub fn with_counter(mut world: World) -> World {
         content.airport.works.push(WorkDef {
             id: id.clone(),
             cost: 0,
+            given: None,
             after: None,
             choice: None,
             gives,

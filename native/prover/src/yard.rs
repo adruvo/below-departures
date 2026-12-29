@@ -9,7 +9,7 @@
 //!
 //! It is drawn once, running east, and turned to where the hall is.
 
-use sim::bag::Nature;
+use sim::bag::BagKind;
 use sim::grid::{Cell, Dir};
 use sim::part::{Config, PartKind, PartSpec};
 use sim::planner;
@@ -19,6 +19,12 @@ use sim::world::World;
 use crate::canvas::Canvas;
 use crate::machine::ring;
 use crate::screened::{self, Hall};
+
+mod odd;
+
+pub(crate) use odd::BESIDE_ODD;
+use odd::bank_apart;
+pub use odd::{has_long_bags, odd};
 
 /// Where the hall lies in the drawing.
 const ROW: i16 = 40;
@@ -72,6 +78,10 @@ pub struct Yard {
     pub room: [usize; 2],
     /// How long before the gate opens the towers let bags go.
     pub lead: u32,
+    /// Whether a box machine stands behind the towers.
+    pub packs: bool,
+    /// What fits into no box. It waits in a tower of its own and comes when the boxes are gone.
+    pub odd: Option<BagKind>,
 }
 
 /// The parts, and the first cell behind them. The way on starts there in the direction of the hall.
@@ -95,8 +105,13 @@ pub fn draw(world: &World, yard: Yard, drawn: &Canvas) -> (Vec<PartSpec>, Cell) 
             let is_due = Rule { except: true, ..Rule::status(Status::Early) };
             carousel(&mut canvas, yard.belt, (end + 1, row), bends as i16, &is_due)
         }
+        _ if yard.odd.is_some() => bank_apart(&mut canvas, yard, row, end + 1),
         _ => bank(&mut canvas, yard, row, end + 1),
     };
+    if yard.packs && yard.odd.is_none() {
+        canvas.put(PartSpec::new(PartKind::BoxMachine, Cell::new(end, row), Dir::East));
+        end += PartKind::BoxMachine.size().0;
+    }
     let mut below = row;
     if is_upstairs {
         let fragile = Hall::of(world, yard.hall, row).fragile;
@@ -358,11 +373,4 @@ pub fn waiting(world: &World, hall: usize) -> usize {
         now
     });
     counts.max().unwrap_or(0).max(0) as usize
-}
-
-/// Whether some bag of the hall is too long for trays.
-pub fn has_long_bags(world: &World, hall: usize) -> bool {
-    let mine = world.flights.active().filter(|(_, flight)| usize::from(flight.source) == hall);
-    mine.flat_map(|(id, _)| world.content.airport.flights[usize::from(id)].mix.keys())
-        .any(|kind| world.content.bag(*kind).nature == Nature::Long)
 }

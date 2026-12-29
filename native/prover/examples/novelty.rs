@@ -18,7 +18,7 @@ use sim::world::World;
 
 const DAYS: usize = 14;
 /// Airports in the order of the game with the ideas that win there, the best one first.
-const WINNERS: [(&str, [Idea; 2]); 7] = [
+const WINNERS: [(&str, [Idea; 2]); 8] = [
     ("puddleton", [Idea::Comb, Idea::Comb]),
     ("alpine_halt", [Idea::Comb, Idea::Trunk]),
     ("costa_mirage", [Idea::Trunk, Idea::Loop]),
@@ -26,6 +26,7 @@ const WINNERS: [(&str, [Idea; 2]); 7] = [
     ("fogmoor", [Idea::Loop, Idea::Hold]),
     ("dune_gate", [Idea::Carts, Idea::Isles]),
     ("aurora_north", [Idea::Shifts, Idea::Carts]),
+    ("meridian", [Idea::Doors, Idea::Hours]),
 ];
 
 fn main() {
@@ -38,6 +39,11 @@ fn main() {
             .collect();
         runs.into_iter().map(|run| run.join().expect("the bot plays on")).collect()
     });
+    for winners in last.iter().filter(|winners| winners[0].0 != winners[1].0) {
+        let [(one, first), (other, second)] = &winners[..] else { continue };
+        let (airport, percent) = (&first.content.airport.id, new_parts(first, second));
+        println!("{airport}: {other:?} differs {percent}% from {one:?} at the same place");
+    }
     for (old, new) in last.iter().zip(&last[1..]) {
         for (idea, world) in new {
             for (before, known) in old {

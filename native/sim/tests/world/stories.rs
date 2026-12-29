@@ -3,6 +3,7 @@
 use std::collections::BTreeSet;
 
 use serde_json::Value;
+use sim::books::pleased;
 use sim::cause::Cause;
 use sim::event::Loss;
 use sim::grid::{Cell, Dir};
@@ -14,7 +15,7 @@ use sim::world::World;
 use sim::{Command, CommandError};
 
 use crate::calendar::{day, evening_of};
-use crate::table::{at, belts, content, read};
+use crate::table::{airports, at, belts, content, read};
 
 fn lay(world: &mut World, cell: Cell) {
     let place = vec![at(PartKind::Belt, cell.x, cell.y, Dir::East)];
@@ -150,16 +151,9 @@ fn whatever_a_story_waits_for_can_happen() {
             }
         }
     }
-    for airport in [
-        "puddleton",
-        "alpine_halt",
-        "costa_mirage",
-        "old_harbour",
-        "fogmoor",
-        "dune_gate",
-        "aurora_north",
-    ] {
+    for airport in airports() {
         for contract in &content(airport).airport.contracts {
+            set.insert(pleased(&contract.id));
             for thanks in &contract.thanks {
                 if let EffectDef::Flag { flag } = thanks {
                     set.insert(flag.clone());

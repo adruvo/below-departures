@@ -12,7 +12,7 @@ use sim::keepsake::{Deed, found};
 use sim::part::{PartKind, PartSpec};
 use sim::world::World;
 
-use crate::content;
+use crate::{airports, content};
 
 const SEEDS: [u64; 3] = [1, 2, 3];
 const MOST: usize = 16;
@@ -47,15 +47,7 @@ fn finds(airport: &str, seed: u64) -> BTreeSet<String> {
 #[test]
 fn whoever_follows_the_rumours_finds_everything() {
     let mut missing = Vec::new();
-    for airport in [
-        "puddleton",
-        "alpine_halt",
-        "costa_mirage",
-        "old_harbour",
-        "fogmoor",
-        "dune_gate",
-        "aurora_north",
-    ] {
+    for airport in airports() {
         let all: BTreeSet<String> = thread::scope(|scope| {
             let careers = SEEDS.map(|seed| scope.spawn(move || finds(airport, seed)));
             careers

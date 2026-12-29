@@ -7,7 +7,7 @@ use prover::bot::{self, Aim, Mind};
 use prover::machine::Idea;
 use sim::content::ContractDef;
 
-use crate::content;
+use crate::{airports, content};
 
 /// What a small airport of the second half has to spend when its contracts come up.
 const PURSE: u32 = 40_000;
@@ -114,16 +114,7 @@ fn every_contract_of_the_second_half_can_be_won() {
 
 #[test]
 fn every_great_contract_can_be_won() {
-    let airports = [
-        "puddleton",
-        "alpine_halt",
-        "costa_mirage",
-        "old_harbour",
-        "fogmoor",
-        "dune_gate",
-        "aurora_north",
-    ];
-    for airport in airports {
+    for airport in airports() {
         each_contract_can_be_met_alone(airport, PURSE, |contract| contract.needs.is_some());
     }
 }
@@ -153,18 +144,4 @@ fn the_first_half_can_be_finished() {
             assert!(career.world.books.finished, "{airport} seed {seed} was not finished");
         }
     }
-}
-
-/// The last contract asks for the finished dome. That takes nearly all the last airport earns: the
-/// site beside the runway or a wing on top of it means some days more.
-#[test]
-fn homecoming_can_be_won_and_the_money_is_not_left_over() {
-    let aim = Aim { contract: "homecoming", keeps_room: false };
-    let mix = Mind::Only(Idea::Mix(0));
-    let career = bot::play(content("meridian"), 1, Some(aim), mix, 28);
-    let books = &career.world.books;
-    println!("Homecoming on day {}, {} in the till, {:?}", books.day - 1, books.money, books.works);
-    let last = career.reports.last().expect("days were played");
-    assert!(last.contracts.iter().any(|line| line.contract == "homecoming" && line.met));
-    assert!(books.money < 100_000, "{} is left over", books.money);
 }
