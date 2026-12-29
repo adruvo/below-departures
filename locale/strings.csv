@@ -2046,6 +2046,15 @@ RIBBON_QUILL_FIRST_MISSED,The brown trolley missed its plane. Mr Quill took the 
 RIBBON_QUILL_AGAIN_HOME,The brown trolley is on its way. Mr Quill asked who had planned the way through security.,"Hnedý kufor je na ceste. Pán Quill sa pýtal, kto vymyslel tú cestu cez kontrolu."
 RIBBON_QUILL_AGAIN_KEPT,The brown trolley waits in lost and found. Mr Quill has gone for a walk in the snow.,Hnedý kufor čaká v stratách a nálezoch. Pán Quill sa šiel prejsť do snehu.
 RIBBON_QUILL_AGAIN_MISSED,The brown trolley missed its plane. Mr Quill looked at the snow for an hour and did not mind.,Hnedý kufor nestihol lietadlo. Pán Quill sa hodinu díval na sneh a neprekážalo mu to.
+RIBBON_QUILL_BEACH_HOME,The brown trolley is in the air. Mr Quill took his hat off to it.,Hnedý kufor je vo vzduchu. Pán Quill pred ním zložil klobúk.
+RIBBON_QUILL_BEACH_KEPT,The brown trolley waits in lost and found. Mr Quill calls that a holiday too.,"Hnedý kufor čaká v stratách a nálezoch. Pán Quill vraví, že aj to je dovolenka."
+RIBBON_QUILL_BEACH_MISSED,The brown trolley missed its plane. Mr Quill went for one more swim. He kept the hat on.,Hnedý kufor nestihol lietadlo. Pán Quill si šiel ešte zaplávať. Klobúk si nechal.
+RIBBON_QUILL_HARBOUR_HOME,The brown trolley caught its plane. Mr Quill has written down how many floors it was.,"Hnedý kufor stihol lietadlo. Pán Quill si zapísal, koľko to bolo poschodí."
+RIBBON_QUILL_HARBOUR_KEPT,The brown trolley waits in lost and found. Mr Quill asked for a dry shelf.,Hnedý kufor čaká v stratách a nálezoch. Pán Quill poprosil o suchú policu.
+RIBBON_QUILL_HARBOUR_MISSED,The brown trolley missed its plane. Mr Quill is watching the boats.,Hnedý kufor nestihol lietadlo. Pán Quill sa díva na lode.
+RIBBON_QUILL_FOG_HOME,The brown trolley left with its plane. Mr Quill says that the fog was no trouble. It never is.,"Hnedý kufor odletel načas. Pán Quill vraví, že hmla neprekážala. Nikdy neprekáža."
+RIBBON_QUILL_FOG_KEPT,The brown trolley waits in lost and found. Mr Quill found it at once.,Hnedý kufor čaká v stratách a nálezoch. Pán Quill ho našiel hneď.
+RIBBON_QUILL_FOG_MISSED,The brown trolley missed its plane. Mr Quill waved to it anyway. It was the wrong plane.,Hnedý kufor nestihol lietadlo. Pán Quill aj tak zamával. Bolo to iné lietadlo.
 RIBBON_HAROLD_STAYS_HOME,Harold was put on the plane. He got off again before the door closed.,"Harolda naložili. Kým zavreli dvere, zase vystúpil."
 RIBBON_HAROLD_STAYS_KEPT,Harold lives in lost and found now. He has chosen the box beside the heater.,Harold teraz býva v stratách a nálezoch. Vybral si krabicu pri radiátore.
 RIBBON_HAROLD_STAYS_MISSED,Harold missed his plane. He walked upstairs by himself.,Harold nestihol lietadlo. Hore odišiel po vlastných.
@@ -2186,6 +2195,14 @@ PERSON_THE_BRIDE,The bride's family,Rodina nevesty
 PERSON_THE_BRIDE_SAYS,The dress changes carts for nobody.,Šaty nebudú prestupovať pre nikoho.
 PERSON_IDRIS_AND_SONS,"Idris and Sons, shoes","Idris a synovia, topánky"
 PERSON_IDRIS_AND_SONS_SAYS,On a long ride the left ones leave the right ones.,Na dlhej jazde sa ľavé rozídu s pravými.
+PERSON_CARAVAN_AIR,Salma Idris,Salma Idrisová
+PERSON_CARAVAN_AIR_SAYS,My grandfather needed forty days. You have forty minutes.,Starý otec na to mal štyridsať dní. Vy máte štyridsať minút.
+PERSON_LATTICE_WINGS,Omar Nasser,Omar Nasser
+PERSON_LATTICE_WINGS_SAYS,A straight line is a missed chance.,Rovná čiara je premárnená príležitosť.
+PERSON_OASIS_LINK,Layla Karim,Layla Karimová
+PERSON_OASIS_LINK_SAYS,Sit down first. Then we hurry.,Najprv si sadnite. Potom sa ponáhľame.
+PERSON_FALCON_EXPRESS,Rashid Zafar,Rashid Zafar
+PERSON_FALCON_EXPRESS_SAYS,The falcon has a ticket. It sits by the window.,Sokol má letenku. Sedí pri okne.
 CALL_WHICH_ROAD,"""We dig tomorrow, that is settled. Where, you may choose. The city pays for the morning.""","„Zajtra kopeme, to je isté. Kde, to si vyber. Za ráno mesto platí.“"
 CALL_WHICH_ROAD_WEST,"Road {road} in the west, from {time} to {until}.","Cesta {road} na západe, od {time} do {until}."
 CALL_WHICH_ROAD_EAST,"Road {road} in the east, from {time} to {until}.","Cesta {road} na východe, od {time} do {until}."
@@ -2224,6 +2241,7 @@ LETTER_AGAIN_NIGHT_BAZAAR,The stalls are packed as they stood. Please do not unl
 LETTER_AGAIN_NIGHT_BAZAAR_OTHER,The bazaar opens for everybody at once. So should the hold.,Bazár sa otvorí pre všetkých naraz. Kufre majú prísť rovnako.
 LETTER_AGAIN_KHAMSIN,"Before the wind comes back, everything at once.","Kým sa vietor vráti, všetko naraz."
 LETTER_AGAIN_KHAMSIN_OTHER,"After the wind they want to see that everything is still there. Over the glass, please.","Po vetre chcú vidieť, že je všetko ešte tu. Prosia ponad sklo."
+LETTER_AGAIN_SULTANS_GUESTS,They expected it to work the second time as well.,"Čakali, že to vyjde aj druhý raz."
 LETTER_AGAIN_STAR_LATTICE,"The sky is clear for half an hour. All telescopes together, please.","Obloha je jasná pol hodiny. Všetky ďalekohľady spolu, prosia."
 LETTER_AGAIN_STAR_LATTICE_OTHER,"A telescope counts every bump. Short rides, please.",Ďalekohľad počíta každý hrboľ. Prosia krátke jazdy.
 LETTER_AGAIN_LAST_CARAVAN,The last camel is tired. Short rides.,Posledná ťava je unavená. Krátke jazdy.

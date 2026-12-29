@@ -27,6 +27,7 @@ class Plate:
 	var words: Label3D
 	## What stands upstairs in front of the desks, where something can.
 	var stalls: Label3D
+	var strip: MeshInstance3D
 	var title: Label3D
 
 
@@ -90,7 +91,8 @@ func refresh() -> void:
 		var load: Dictionary = loads[hall] if is_night else {}
 		_show_load(plate, hall, load)
 		plate.stalls.text = _book.words(hall) if is_night else ""
-		(plate.stalls.get_parent() as Node3D).visible = not plate.stalls.text.is_empty()
+		plate.stalls.visible = not plate.stalls.text.is_empty()
+		plate.strip.visible = plate.stalls.visible
 		Prop.fit(plate.stalls, STALLS, SIZE.x * INSIDE)
 
 
@@ -167,11 +169,10 @@ func _new_plate(hall: int) -> Plate:
 	var down: float = -(SIZE.y + LINE) * 0.5
 	plate.below.position.y = down
 	plate.words = Prop.text(plate, "", Vector3(0.0, down, 0.03), LOAD)
-	var sheet: MeshInstance3D = _solid(
-		SignParts.plate(plate, 0.0, Vector2(SIZE.x, LINE), Tokens.KRAFT)
-	)
-	sheet.position.y = down - LINE
-	plate.stalls = Prop.text(sheet, "", Vector3(0.0, 0.0, 0.03), STALLS)
+	# A strip is a stretched mesh. Letters below it would be stretched as well.
+	plate.strip = _solid(SignParts.plate(plate, 0.0, Vector2(SIZE.x, LINE), Tokens.KRAFT))
+	plate.strip.position.y = down - LINE
+	plate.stalls = Prop.text(plate, "", Vector3(0.0, down - LINE, 0.03), STALLS)
 	plate.stalls.modulate = Tokens.INK
 	return plate
 

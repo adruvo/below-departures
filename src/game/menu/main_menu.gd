@@ -128,9 +128,12 @@ func _open_demo() -> Airport:
 
 
 static func _percent_of(airport: Airport) -> int:
-	var report: Dictionary = Fields.group(airport.sim.books(), "report")
-	# While a day runs there is no report yet.
-	var planned: int = Fields.whole(report, "planned") if report.has("planned") else 0
+	# Nothing is written down before the first day is over.
+	var written: Variant = airport.sim.books().get("report")
+	if not written is Dictionary:
+		return -1
+	var report: Dictionary = written
+	var planned: int = Fields.whole(report, "planned")
 	return -1 if planned == 0 else floori(100.0 * Fields.whole(report, "delivered") / planned)
 
 
