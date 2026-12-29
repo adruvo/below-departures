@@ -12,6 +12,8 @@ const STAMP_SECONDS: float = 0.75
 const OTHERS_FADE: float = 0.45
 ## More letters than this would be too small to read. The others lie below.
 const MOST: int = 3
+## Plates in the line of those who fly in any case. At a large airport the board has the others.
+const MOST_PLATES: int = 8
 
 var _port: Port
 ## Null where no calendar tells what comes tonight.
@@ -103,7 +105,10 @@ func _name_flights() -> void:
 	var row: HBoxContainer = Ui.row(_words, 12)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	Ui.label(row, "LETTER_TOMORROW", &"CaseSmall")
-	row.add_child(PlateRow.create(_evening.flying))
+	row.add_child(PlateRow.create(_evening.flying.slice(0, MOST_PLATES)))
+	var more: int = _evening.flying.size() - MOST_PLATES
+	if more > 0:
+		Ui.label(row, tr("OPENING_MORE").format({"count": more}), &"CaseSmall", false)
 	if not _evening.guests.is_empty():
 		var names: String = ", ".join(_evening.guests)
 		Ui.label(row, tr("LETTER_GUEST").format({"flights": names}), &"CaseSmall", false)

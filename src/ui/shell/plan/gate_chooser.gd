@@ -6,6 +6,7 @@ extends PanelContainer
 signal chosen(flight: FlightNow, gate: int)
 
 const WIDTH: float = 330.0
+const GAP: int = 18
 const NUMBER: float = 40.0
 ## Airports with many gates show them in two columns.
 const MOST_ROWS: int = 10
@@ -26,7 +27,7 @@ func set_up(port: Port) -> void:
 	var column: VBoxContainer = Ui.column(self, 8)
 	_title = Ui.label(column, "", &"PaperLead", false)
 	_gates = GridContainer.new()
-	_gates.add_theme_constant_override("h_separation", 18)
+	_gates.add_theme_constant_override("h_separation", GAP)
 	_gates.add_theme_constant_override("v_separation", 0)
 	column.add_child(_gates)
 	visible = false
@@ -49,6 +50,16 @@ func toggle(wanted: FlightNow) -> void:
 	reset_size()
 	if InputHints.device == InputGlyphs.Device.GAMEPAD:
 		_focus_first()
+
+
+## No wider than `room`: beside a long board the words of two columns get shorter.
+func fit(room: float) -> void:
+	var edge: float = get_theme_stylebox(&"panel").get_minimum_size().x
+	var most: float = (room - edge - GAP * (_gates.columns - 1)) / _gates.columns
+	var width: float = floorf(minf(WIDTH, most))
+	for button: Button in _buttons.values():
+		button.custom_minimum_size.x = width
+	size.x = 0.0
 
 
 func close() -> void:

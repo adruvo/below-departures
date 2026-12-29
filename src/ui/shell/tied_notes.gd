@@ -74,8 +74,10 @@ func arrange_plan(top: float, bottom: float) -> void:
 		var line_of_it: PlanLine = plan.line_of(chooser.flight.index)
 		var at: float = line_of_it.get_global_rect().get_center().y - _shell.global_position.y
 		var most: float = bottom - chooser.size.y
+		var left: float = plan.position.x + plan.size.x + Shell.GAP
+		chooser.fit(_shell.size.x - left - Tokens.EDGE)
 		chooser.position = Vector2(
-			plan.position.x + plan.size.x + Shell.GAP,
+			left,
 			clampf(at - chooser.size.y * 0.5, minf(Shell.SIDE_TOP, most), most)
 		)
 

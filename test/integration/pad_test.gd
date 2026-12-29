@@ -119,6 +119,8 @@ func test_a_bar_is_tied_to_a_field_with_a_pad_alone() -> void:
 	SaveProfile.mark_hint(Save.data, Onboarding.REPAIR)
 	SaveProfile.open_airport(Save.data, "meridian")
 	await _open()
+	# The card of the first evening lies on the table, and nothing on it asks for more than a nod.
+	await _pad(JOY_BUTTON_A)
 	var bar: Vector2i = _lay_a_bar()
 	await _look_at(bar)
 	await _pad(JOY_BUTTON_A)

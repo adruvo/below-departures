@@ -109,7 +109,7 @@ func set_up(new_airport: Airport) -> void:
 	stage.rig = rig
 	ground.set_up(airport, stage.look)
 	if stage.look.is_table():
-		_layers = TableView.among(_layers, [halls, works, flight_marks, joy, signs])
+		_layers = TableView.among(_layers, [halls, works, flight_marks, joy, glass, signs])
 	add_child(decor)
 	decor.set_up(airport, stage.look)
 	if not stage.look.is_table():
