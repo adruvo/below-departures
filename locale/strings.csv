@@ -2460,7 +2460,7 @@ CALL_KETTLE_OR_CREW_NO,Pull the plug. Everybody will know who it was.,"Vytiahnu�
 CALL_SEALS_ASLEEP,"""There are seals asleep on the runway. They look comfortable. The plane to {flight} would have to wait.""",„Na dráhe spia tulene. Vyzerá to pohodlne. Lietadlo {flight} by muselo počkať.“
 CALL_SEALS_ASLEEP_WAIT,"Let them sleep: its doors open and close 20 s later, and Captain Berg is touched.",Nechať ich spať: dvere sa otvoria aj zatvoria o 20 s neskôr a kapitánka Bergová je dojatá.
 CALL_SEALS_ASLEEP_HERRING,Buy herring and walk ahead of them. It costs something.,Kúpiť slede a ísť pred nimi. Niečo to stojí.
-CALL_WARM_SOCKET,"""The greenhouse has no light, and the tomatoes notice. Could you spare a minute of power? We pay in money. The tomatoes are not ready.""",„Skleník je bez svetla a paradajky si to všimli. Dalo by sa trochu prúdu, tak na minútu? Platíme peniazmi. Paradajky ešte nie sú.“
+CALL_WARM_SOCKET,"""The greenhouse has no light, and the tomatoes notice. Could you spare a minute of power? We pay in money. The tomatoes are not ready.""",„Skleník je bez svetla a paradajky si to všimli. Dala by sa minúta prúdu? Platíme peniazmi. Paradajky ešte nie sú.“
 CALL_WARM_SOCKET_LEND,"Lend it: a third less power for 45 s, and they pay.",Požičať: 45 s o tretinu menej prúdu a zaplatia.
 CALL_WARM_SOCKET_NO,Not today. They can put on a coat.,Dnes nie. Nech si dajú kabát.
 CALL_LATE_POST,"""Forty parcels have thawed out of the wall of the old post room. They are for {flight}, in 1961. It leaves today as well.""","„Zo steny starej pošty sa vyroztápalo štyridsať balíkov. Sú pre {flight}, z roku 1961. Letí aj dnes.“"
