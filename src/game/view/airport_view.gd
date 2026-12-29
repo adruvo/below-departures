@@ -41,6 +41,7 @@ var signs: SpeakingSigns = SpeakingSigns.new()
 var flight_marks: FlightMarks = FlightMarks.new()
 var phone: PhoneView = PhoneView.new()
 var joy: CelebrationView = CelebrationView.new()
+var glass: GlassView = GlassView.new()
 var keepers: KeeperView = KeeperView.new()
 ## What the start and the end of a day leave to the next pictures.
 var errands: Errands = Errands.new()
@@ -83,6 +84,7 @@ var _layers: Array[ViewLayer] = [
 	DuctView.new(),
 	flight_marks,
 	joy,
+	glass,
 	signs,
 ]
 
@@ -158,7 +160,8 @@ func advance(delta: float) -> void:
 	_light.follow(rig.current_distance())
 	_set_detail(rig.current_distance())
 	_fade_floors(delta)
-	_light.show_hour(_hour())
+	_light.dim_halls(glass.darkness)
+	_light.show_hour(DayLight.hour_of(airport, _look, glass.darkness))
 	_moment.delta = delta
 	_moment.seconds = seconds
 	_moment.tempo = 1.0 if delta <= 0.0 else seconds / delta
@@ -169,13 +172,6 @@ func advance(delta: float) -> void:
 	_moment.sun_way = _light.sun_way()
 	for layer: ViewLayer in _layers:
 		layer.move(_moment)
-
-
-## On a table the light stands still.
-func _hour() -> float:
-	if _look.is_table():
-		return _look.number("hour", "table", 12.0)
-	return airport.clock_minutes() / 60.0 if airport.is_day() else 22.5
 
 
 ## Somebody builds, or does not any more: what is in the way makes itself thin.

@@ -76,6 +76,7 @@ func all() -> Dictionary[String, PackedStringArray]:
 		"ERROR_": _keys("ERROR_%s", _enum("command.rs", "CommandError")),
 		"EVENING_": _keys("EVENING_%s", _cards()),
 		"EVENING_%s_TEXT": _keys("EVENING_%s_TEXT", _cards()),
+		"FINALE_%s_%s": _guests(),
 		"GOAL_TEXT_": _keys("GOAL_TEXT_%s", ids),
 		"KEEPSAKE_": _keys("KEEPSAKE_%s_LABEL", finds.keys()) + _keys("KEEPSAKE_%s_OWNER", owned),
 		"KEEPSAKE_%s_HINT": _keys("KEEPSAKE_%s_HINT", finds.keys()),
@@ -116,6 +117,13 @@ static func in_source(text: String) -> PackedStringArray:
 		for hit: RegExMatch in pattern.search_all(text):
 			found[hit.get_string(1)] = true
 	return PackedStringArray(found.keys())
+
+
+func _guests() -> PackedStringArray:
+	var keys: PackedStringArray = []
+	for word: String in ["KEPT", "MISSED", "CAME", "FEW"]:
+		keys += _keys("FINALE_%s_" + word, airports)
+	return keys
 
 
 func _ribbons() -> PackedStringArray:

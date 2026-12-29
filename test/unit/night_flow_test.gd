@@ -137,21 +137,21 @@ func _pages_of_a_night() -> PackedStringArray:
 		if page is GoalMoment:
 			(page as GoalMoment)._process(GoalMoment.SECONDS)
 		else:
+			if page is BlankPage:
+				page._process(BlankPage.FIRST_KEY + 1.0)
 			(page as Page).finish()
 		page.free()
 	return names
 
 
 func test_homecoming_opens_the_last_page_on_one_night_only() -> void:
-	var saved: String = Airport.open("meridian", 1).sim.save_text()
-	assert_str(saved).contains('"stamped_before":[]')
-	saved = saved.replace('"stamped_before":[]', '"stamped_before":["homecoming"]')
-	_airport = Airport.open("meridian", 1, saved)
+	_airport = PlayerHand.before_the_last_bag()
 	_set_up()
+	assert_bool(Career.is_ending(_airport)).is_false()
 	_airport.order({"do": "open_day"})
 	while _airport.is_day():
 		_airport.run(400)
 	var first: PackedStringArray = _pages_of_a_night()
-	assert_array(first.slice(0, 3)).is_equal(["GoalMoment", "ReportPage", "EndingPage"])
+	assert_array(first.slice(0, 3)).is_equal(["BlankPage", "EndingPage", "ReportPage"])
 	assert_bool(SaveProfile.has_seen_hint(Save.data, Career.ENDING)).is_true()
-	assert_array(_pages_of_a_night()).not_contains(["GoalMoment", "EndingPage"])
+	assert_array(_pages_of_a_night()).not_contains(["BlankPage", "EndingPage"])

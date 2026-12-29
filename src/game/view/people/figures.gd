@@ -26,6 +26,13 @@ func look_at_board(spot: Vector2) -> void:
 	_material.set_shader_parameter("board", spot)
 
 
+## Everybody looks at `spot` and at nothing else. The crowd is seen as far as `radius` from `middle`.
+func gather(spot: Vector2, middle: Vector2, radius: float) -> void:
+	_material.set_shader_parameter("board", spot)
+	_material.set_shader_parameter("is_held", 1.0)
+	_material.set_shader_parameter("shown", Vector3(middle.x, middle.y, radius))
+
+
 ## Room for `count` more of a model. Returns the number of its group.
 func add_model(model: String, count: int) -> int:
 	assert(not _names.has(model), "%s has a group" % model)

@@ -4,6 +4,7 @@ extends Node3D
 ## machine glows when the apron above goes dark.
 
 const LEVEL: float = 5.0
+const NIGHT: float = 22.5
 const MOON: Color = Color(0.5, 0.62, 1.0)
 ## Light of the masts on the apron, unless the look says otherwise.
 const MAST: Color = Color(1.0, 0.93, 0.8)
@@ -21,6 +22,8 @@ const POWER_SPEED: float = 1.6
 ## What is left of the sun meanwhile, and of all the light there is.
 const DARK_SUN: float = 0.12
 const DARK_EXPOSURE: float = 0.42
+## What the last evening takes away from the light upstairs.
+const DIMMED: float = 0.45
 ## How long the picture is exposed.
 const EXPOSURE: float = 1.12
 const CONTRAST: float = 1.06
@@ -62,6 +65,8 @@ var _hour: float = -1.0
 var _fog: float = 0.0
 ## 1 with light in the hall, 0 while the fuse is out.
 var _power: float = 1.0
+## 1 while the halls upstairs are dark.
+var _dimmed: float = 0.0
 ## Fog that never leaves this airport.
 var _haze: float = 0.0
 var _apron_lamps: Array[SpotLight3D] = []
@@ -226,12 +231,27 @@ func show_power(is_on: bool, delta: float) -> void:
 	_hour = -1.0
 
 
+## The lamps in the halls upstairs go down, 1 for all the way. The machine keeps its own.
+func dim_halls(share: float) -> void:
+	if _dimmed == share:
+		return
+	_dimmed = share
+	_hour = -1.0
+
+
 func _apply_fog() -> void:
 	_environment.fog_enabled = _fog > 0.0
 	_environment.fog_height_density = FOG_DENSITY * _fog
 	var event: float = clampf((_fog - _haze) / (1.0 - _haze), 0.0, 1.0)
 	RenderingServer.global_shader_parameter_set(&"fog_share", event)
 	_hour = -1.0
+
+
+## The hour to show. On a table the light stands still, and in a `dark` hall it is night already.
+static func hour_of(airport: Airport, look: AirportLook, dark: float) -> float:
+	if look.is_table():
+		return look.number("hour", "table", 12.0)
+	return lerpf(airport.clock_minutes() / 60.0, NIGHT, dark) if airport.is_day() else NIGHT
 
 
 ## `hour` of the day, 0 to 24.
@@ -264,6 +284,7 @@ func show_hour(hour: float) -> void:
 		_look.color("low", "light"), dusk * minf(_haze * 3.0, 0.7)
 	)
 	_environment.ambient_light_energy = lerpf(0.4, _look.number("shade", "light", 0.6), day)
+	_environment.ambient_light_energy *= 1.0 - DIMMED * _dimmed
 	_environment.tonemap_exposure = EXPOSURE * lerpf(DARK_EXPOSURE, 1.0, _power)
 	_sky.set_shader_parameter("day", day)
 	_sky.set_shader_parameter("dusk", dusk)
@@ -279,6 +300,7 @@ func show_hour(hour: float) -> void:
 	for index: int in _room_lamps.size():
 		var lamp: OmniLight3D = _room_lamps[index]
 		lamp.light_energy = lerpf(_room_light * _room_lamp_shares[index], 0.0, day)
+		lamp.light_energy *= 1.0 - _dimmed
 		lamp.visible = day < 0.98
 
 

@@ -62,6 +62,24 @@ func arrange_part(top: float, bottom: float) -> void:
 	part.position = Vector2(left, clampf(_height, top, most))
 
 
+## The slip with the gates lies beside the line it is about.
+func arrange_plan(top: float, bottom: float) -> void:
+	var plan: PlanBoard = _shell.plan
+	if not plan.visible:
+		return
+	plan.room = bottom - top
+	plan.position = Vector2(Tokens.EDGE + 6.0, top)
+	var chooser: GateChooser = plan.chooser
+	if chooser.visible:
+		var line_of_it: PlanLine = plan.line_of(chooser.flight.index)
+		var at: float = line_of_it.get_global_rect().get_center().y - _shell.global_position.y
+		var most: float = bottom - chooser.size.y
+		chooser.position = Vector2(
+			plan.position.x + plan.size.x + Shell.GAP,
+			clampf(at - chooser.size.y * 0.5, minf(Shell.SIDE_TOP, most), most)
+		)
+
+
 ## The line runs from the edge of the label that looks at the machine.
 func _tie_part() -> void:
 	var part: PartLabel = _shell.part

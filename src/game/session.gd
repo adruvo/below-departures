@@ -4,7 +4,7 @@ extends RefCounted
 ## menu chooses, the game opens it and writes it back. Only the career counts for
 ## achievements, see Feats.
 
-enum Kind { CAREER, DAILY, GUEST, BOARD }
+enum Kind { CAREER, DAILY, GUEST, BOARD, ENDING }
 
 const SECONDS_A_DAY: int = 86400
 
@@ -34,6 +34,11 @@ static func visit(share_code: String) -> void:
 	code = share_code
 
 
+## The last evening of the career once more. Nothing of it is written.
+static func play_ending() -> void:
+	kind = Kind.ENDING
+
+
 ## `solution` is the machine to begin with, otherwise the one that was left there is.
 static func play_board(board: String, solution: String = "") -> void:
 	kind = Kind.BOARD
@@ -47,6 +52,11 @@ static func is_board() -> bool:
 
 static func is_career() -> bool:
 	return kind == Kind.CAREER
+
+
+## Whether what happens belongs to the story of the career, now or once more.
+static func is_story() -> bool:
+	return kind == Kind.CAREER or kind == Kind.ENDING
 
 
 ## Today everywhere in the world at once, so that all play the same schedule.
@@ -68,6 +78,11 @@ static func open() -> Airport:
 			return _open_daily()
 		Kind.BOARD:
 			return table.airport
+		Kind.ENDING:
+			var evening: Airport = Career.open_ending()
+			if evening != null:
+				return evening
+			play_career()
 		Kind.GUEST:
 			var guest: Airport = Airport.visit(code)
 			if guest != null:

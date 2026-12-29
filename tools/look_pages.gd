@@ -36,7 +36,9 @@ static func make(name: String, game: Game) -> Page:
 		"goal":
 			return GoalPage.create(id, Catalog.airports()[1])
 		"ending":
-			return EndingPage.create()
+			return EndingPage.create(FinaleGuests.of(FinaleGuests.remembered(game.airport)))
+		"blank":
+			return BlankPage.create()
 		"demo":
 			return DemoEndPage.create()
 		"code":

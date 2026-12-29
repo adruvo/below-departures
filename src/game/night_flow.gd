@@ -13,8 +13,6 @@ signal menu_pressed
 ## The town comes with its plans tonight.
 signal works_wanted
 
-## The band of every airport once more, for as long as the last page stands.
-const ENDING_MUSIC: StringName = &"everybody_home"
 ## The part that the report advised and the player wants to begin with, "" for none.
 var wanted_part: String = ""
 
@@ -32,16 +30,16 @@ func set_up(airport: Airport, port: Port, content: Control, desk: PageDesk) -> v
 
 
 func begin() -> void:
-	var is_ending: bool = Career.is_ending(_airport)
-	if not _is_goal_new() and not is_ending:
+	if has_ending():
+		_open_ending()
+		return
+	if not _is_goal_new():
 		_open_report()
 		return
 	Audio.play(&"goal")
 	Audio.music.hold(Audio.seconds_of(&"goal"))
 	var words: String = "GOAL_SMALL"
-	if is_ending:
-		words = "ENDING_SMALL"
-	elif not _port.read.reports.last_day().is_fine():
+	if not _port.read.reports.last_day().is_fine():
 		words = "GOAL_SMALL_ROUGH"
 	# No confetti for a day on which every fifth bag stayed behind.
 	if words != "GOAL_SMALL_ROUGH":
@@ -60,7 +58,7 @@ func _after_moment() -> void:
 
 func _open_report() -> void:
 	wanted_part = ""
-	var report: ReportPage = ReportPage.create(_port, Career.is_ending(_airport))
+	var report: ReportPage = ReportPage.create(_port)
 	report.part_wanted.connect(func(kind: String) -> void: wanted_part = kind)
 	_open(report, _after_report)
 
@@ -100,8 +98,6 @@ func _after_report() -> void:
 		_open_daily()
 	elif Edition.is_over(_airport):
 		open_demo_end()
-	elif Career.is_ending(_airport):
-		_open_ending()
 	elif _is_goal_new():
 		var index: int = Catalog.airports().find(_airport.id) + 1
 		var next: String = "" if index >= Catalog.airports().size() else Catalog.airports()[index]
@@ -113,14 +109,24 @@ func _after_report() -> void:
 		open_contracts()
 
 
-## The end of the campaign. Whoever stays goes on as on any other night.
+## Whether the last page of the campaign belongs to this night, for the first time or once more.
+func has_ending() -> bool:
+	return Career.is_ending(_airport) or Session.kind == Session.Kind.ENDING
+
+
+## The end of the campaign: page eight, and who came. Whoever stays goes on as on any other night,
+## with the report.
 func _open_ending() -> void:
-	Career.keep(_airport)
-	Audio.music.perform(ENDING_MUSIC)
+	Session.keep(_airport)
+	_open(BlankPage.create(), _open_last_page)
+
+
+func _open_last_page() -> void:
 	SaveProfile.mark_hint(Save.data, Career.ENDING)
-	var page: EndingPage = EndingPage.create()
+	Save.save_game()
+	var page: EndingPage = EndingPage.create(FinaleGuests.of(FinaleGuests.remembered(_airport)))
 	page.menu_pressed.connect(menu_pressed.emit)
-	_open(page, open_contracts)
+	_open(page, _open_report if Session.is_career() else menu_pressed.emit)
 
 
 ## The demo has nothing more to play. The airport waits in the save for the full game.

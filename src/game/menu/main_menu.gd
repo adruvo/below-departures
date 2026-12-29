@@ -191,8 +191,9 @@ func _on_chosen(id: StringName) -> void:
 		&"continue":
 			_play_career()
 		&"airports":
-			var airports: AirportsPage = AirportsPage.create()
+			var airports: AirportsPage = AirportsPage.create(Career.has_kept_ending())
 			airports.airport_chosen.connect(_play_airport)
+			airports.ending_wanted.connect(_play_ending)
 			_open(airports)
 			# The tickets lie on the picture without a sheet below them. Hidden would lose the focus.
 			board.modulate.a = 0.0
@@ -255,6 +256,11 @@ func _fly_in() -> void:
 func _play_airport(id: String) -> void:
 	SaveProfile.open_airport(Save.data, id)
 	_play_career()
+
+
+func _play_ending() -> void:
+	Session.play_ending()
+	SceneRouter.go_to_game()
 
 
 func _play_daily(with_machine: bool) -> void:

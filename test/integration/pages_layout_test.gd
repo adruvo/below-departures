@@ -12,6 +12,10 @@ const CANVASES: Array[Vector2i] = [
 ]
 const PATIENCE: int = 40
 const LICENCES: int = 120
+## Some got what they had asked for, some did not.
+const EVERYBODY: Array[String] = [
+	"pleased_brass_band", "pleased_kids_club", "stone_went_home", "pleased_clockwork"
+]
 
 var _canvas: SubViewport
 var _port: Port
@@ -57,7 +61,6 @@ func _pages() -> Dictionary[String, Callable]:
 		"report": func() -> Page: return ReportPage.create(_port),
 		"bad report": func() -> Page: return ReportPage.create(_bad),
 		"letters": func() -> Page: return ContractPage.create(_evening),
-		"small report": func() -> Page: return ReportPage.create(_won, true),
 		"contracts": func() -> Page: return ContractPage.create(_port),
 		"signed": func() -> Page: return SignedPage.create(_port),
 		"works": func() -> Page: return WorksPage.create(_port),
@@ -66,7 +69,9 @@ func _pages() -> Dictionary[String, Callable]:
 		"careers": CareersPage.create,
 		"daily": func() -> Page: return DailyDesk.open_page(20000, 87),
 		"goal": func() -> Page: return GoalPage.create("puddleton", "alpine_halt"),
-		"ending": EndingPage.create,
+		"blank page": BlankPage.create,
+		"ending": func() -> Page: return EndingPage.create(FinaleGuests.of(EVERYBODY)),
+		"lonely ending": func() -> Page: return EndingPage.create(),
 		"demo end": DemoEndPage.create,
 		"code": func() -> Page: return CodePage.create("airport"),
 		"credits": CreditsPage.create,

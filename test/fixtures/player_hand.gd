@@ -70,6 +70,27 @@ static func finished(airport: Airport) -> Airport:
 	return Airport.open(airport.id, 1, saved)
 
 
+## The evening after the last goal of all. Nothing stands in the hall: the worst way to get there.
+static func before_the_last_bag() -> Airport:
+	var last: String = Catalog.airports()[-1]
+	var saved: String = finished(Airport.open(last, 1)).sim.save_text()
+	# The roof is built with the last wishes of the airlines, and the guests of that evening need it.
+	saved = saved.replace('"works":[]', '"works":["dome_1","dome_2","dome_3"]')
+	var airport: Airport = Airport.open(last, 1, saved)
+	airport.order({"do": "open_day"})
+	while airport.is_day():
+		airport.run(400)
+	assert(str(airport.sim.evening()["card"]) == "homecoming", "another evening")
+	return airport
+
+
+## Lets the day run until every other plane is gone.
+static func run_to_the_last_bag(airport: Airport) -> void:
+	airport.order({"do": "open_day"})
+	while not Fields.flag(airport.sim.farewell(), "is_last"):
+		airport.run(20)
+
+
 ## Opens the game with this airport in the save. The pages that wait there are closed unless
 ## `clears` is false.
 func sit_down(airport: Airport, clears: bool = true) -> void:

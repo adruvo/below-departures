@@ -66,8 +66,9 @@ void trot(inout vec3 at, int limb, float gone, float stir, float clock) {
 	}
 }
 
-// `size` is how big the figure is, `glance` the angle to what is worth a look, 0 for nothing.
-void figure(inout vec3 at, inout vec3 normal, int limb, vec4 told, float size, float glance, float clock) {
+// `size` is how big the figure is, `glance` the angle to what is worth a look, 0 for
+// nothing, and how long they look: 0 now and then, 1 all the time, and then down.
+void figure(inout vec3 at, inout vec3 normal, int limb, vec4 told, float size, vec2 glance, float clock) {
 	int what = int(told.w);
 	float part = fract(told.w) / 0.99;
 	bool has_case = what < WITHOUT_CASE;
@@ -142,8 +143,8 @@ void figure(inout vec3 at, inout vec3 normal, int limb, vec4 told, float size, f
 			bend(at, normal, vec2(0.0, SHOULDER), arm);
 		} else if (limb == HEAD) {
 			at.y -= 0.6;
-			bend(at, normal, vec2(0.0), nod * settled);
-			swivel(at, normal, glance * now_and_then(clock, seed, 0.45) * (1.0 - stir));
+			bend(at, normal, vec2(0.0), nod * settled - 0.4 * glance.y);
+			swivel(at, normal, glance.x * max(now_and_then(clock, seed, 0.45), glance.y) * (1.0 - stir));
 			at.y += 0.6;
 		} else if (limb == CASE) {
 			if (!has_case) {

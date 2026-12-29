@@ -2,6 +2,7 @@ extends "res://tools/playtest.gd"
 ## Plays whole airports: the solver bot says what to sign, buy and build, and this does it by hand.
 
 const StoryHand := preload("res://tools/story_hand.gd")
+const FinaleHand := preload("res://tools/finale_hand.gd")
 const MOST_DAYS: int = 26
 ## The great contract of the last airport, which ends the game.
 const FINALE: String = "homecoming"
@@ -190,6 +191,11 @@ func _run_day(game: Game, day: int) -> void:
 	var most: Array[int] = [0]
 	var left: float = LONGEST_DAY
 	while game.airport.is_day():
+		if game.finale.is_running():
+			if not await FinaleHand.new(_driver, game, _shot).watch():
+				_fail("the last evening does not end")
+				break
+			continue
 		if game.airport.now() > MENDS_AFTER and not game.airport.sim.failing().is_empty():
 			await _mend(game)
 		left -= _driver.passed() * 2.0
@@ -225,10 +231,13 @@ func _mend(game: Game) -> void:
 
 ## Returns true when the airport is finished. The page with the goal is still open then.
 func _spend_night(game: Game, wish: String = "") -> bool:
+	if game.night.has_ending():
+		if not await FinaleHand.new(_driver, game, _shot).turn_pages():
+			_fail("the last pages do not open")
+		return true
 	await _driver.wait(1.3)
 	var report: Dictionary = Fields.group(game.airport.sim.books(), "report")
-	var is_ending: bool = Career.is_ending(game.airport)
-	if is_ending or Fields.flag(report, "goal_is_new"):
+	if Fields.flag(report, "goal_is_new"):
 		await _driver.wait(1.0)
 		await _shot("%s_joy" % game.airport.id)
 		await _driver.key(KEY_SPACE)
@@ -246,13 +255,13 @@ func _spend_night(game: Game, wish: String = "") -> bool:
 	)
 	await _shot("%s_report_day%02d" % [game.airport.id, Fields.whole(report, "day")])
 	await _driver.key(KEY_ENTER)
-	if is_ending or Fields.flag(report, "goal_is_new"):
-		var page: String = "EndingPage" if is_ending else "GoalPage"
+	if Fields.flag(report, "goal_is_new"):
+		var page: String = "GoalPage"
 		if not await _driver.until(_is_open.bind(page), PAGE_SECONDS):
 			_fail("%s of %s does not open" % [page, game.airport.id])
 			return false
 		await _driver.wait(0.5)
-		await _shot("%s_%s" % [game.airport.id, "ending" if is_ending else "goal"])
+		await _shot("%s_%s" % [game.airport.id, "goal"])
 		return true
 	await _plan_night(game, wish)
 	return false

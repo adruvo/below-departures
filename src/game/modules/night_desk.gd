@@ -22,6 +22,8 @@ func join(new_game: Game) -> void:
 func begin() -> void:
 	if Edition.is_over(game.airport):
 		_flow.open_demo_end.call_deferred()
+	elif _flow.has_ending() and not game.airport.is_day():
+		_flow.begin.call_deferred()
 	else:
 		_unpack.call_deferred()
 
@@ -37,7 +39,12 @@ func _unpack() -> void:
 
 ## A press on the key for trouble. True when it is answered here.
 func answer_trouble() -> bool:
-	return false
+	return game.finale.look_at_bag()
+
+
+## Whether the last pages of the career belong to this night.
+func has_ending() -> bool:
+	return _flow.has_ending() and not game.airport.is_day()
 
 
 ## The airport waits, and the way back from the Model Room leads here again.
@@ -84,7 +91,7 @@ func _on_event(event: Dictionary) -> void:
 	if str(event["type"]) == "day_ended":
 		game.view.pace.level = 0
 		game.tool.put_away()
-		game.view.errands.add(_flow.begin)
+		game.view.errands.add(game.finale.after.bind(_flow.begin))
 
 
 func _on_works_wanted() -> void:

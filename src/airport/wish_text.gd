@@ -7,7 +7,7 @@ extends RefCounted
 const AMOUNTS: PackedStringArray = ["thrifty", "silence", "spread", "dim"]
 ## Fields of a wish that are a time of the day.
 const HOURS: PackedStringArray = ["from", "to"]
-const PLAIN: PackedStringArray = ["seconds", "percent", "most", "fields"]
+const PLAIN: PackedStringArray = ["seconds", "percent", "most", "fields", "boxes"]
 
 
 static func title(wish: Dictionary) -> String:

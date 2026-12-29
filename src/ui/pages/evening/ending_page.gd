@@ -1,7 +1,7 @@
 class_name EndingPage
 extends BoardPage
 ## The last page of the campaign, on the evening everybody came home: all airports with their days,
-## their bags and their medals, and the one number that nobody upstairs will ever hear.
+## their bags and their medals, who came from there, and the one number that nobody upstairs will ever hear.
 
 signal menu_pressed
 
@@ -13,13 +13,16 @@ const FLAPS: float = 72.0
 var _total: FlapText
 var _cards: GridContainer
 var _bags: String = ""
+var _guests: Array[FinaleGuests.Guest] = []
 
 
-static func create() -> EndingPage:
+## `guests` are those who stood on the glass that evening.
+static func create(guests: Array[FinaleGuests.Guest] = []) -> EndingPage:
 	var page: EndingPage = EndingPage.new()
 	page.name = "EndingPage"
 	page.width = WIDTH
 	page.shade = 0.2
+	page._guests = guests
 	return page
 
 
@@ -76,4 +79,7 @@ func _add_card(id: String) -> void:
 	Ui.paragraph(card, tr("ENDING_CARD").format(numbers), &"PaperNote", 120.0).auto_translate_mode = (
 		Node.AUTO_TRANSLATE_MODE_DISABLED
 	)
+	for guest: FinaleGuests.Guest in _guests:
+		if guest.airport == id:
+			Ui.paragraph(card, guest.came(), &"PaperSmall", 120.0)
 	MedalBox.add_earned(card, SaveProfile.medals(Save.data, id))

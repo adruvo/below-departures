@@ -867,12 +867,56 @@ DEMO_NO_SHOP,There is no shop to open here,Tu nie je žiadny obchod
 SELECT_FULL_GAME,In the full game,V plnej hre
 CONTRACT_HOMECOMING,Homecoming,Návrat domov
 CONTRACT_HOMECOMING_TEXT,"Seven small planes, one from every place you have worked. They want to see the lamp, and they all leave with the last light.","Sedem malých lietadiel, jedno z každého miesta, ktoré ťa už pozná. Chcú vidieť lampu a všetky odletia s posledným svetlom."
-ENDING_SMALL,Everybody came home,Všetci sa vrátili domov
-ENDING_TITLE,Nobody noticed a thing,Nikto si nič nevšimol
-ENDING_TEXT,"Seven planes left in one evening, one for every place that once asked for you. Up in the hall people looked at the light under the dome. Nobody asked how the bags got there. This is what lies below them.","V jeden večer odletelo sedem lietadiel, za každé miesto, čo ťa kedysi zavolalo, jedno. Ľudia v hale hľadeli na svetlo pod kupolou. Nikto sa nepýtal, ako sa tam dostali kufre. Toto všetko leží pod nimi."
+ENDING_TITLE,Everybody looked down,Všetci sa pozreli dolu
+ENDING_TEXT,"Seven planes left in one evening, one for every place that once asked for you. For once the people upstairs saw what lies below them. By tomorrow they will have forgotten it. That is how you know that it works.","V jeden večer odletelo sedem lietadiel, za každé miesto, čo ťa kedysi zavolalo, jedno. Ľudia hore raz videli, čo leží pod nimi. Do zajtra na to zabudnú. Podľa toho sa pozná, že to funguje."
 ENDING_CARD,"{days} days, {bags} bags","Dni: {days}, kufre: {bags}"
 ENDING_TOTAL,{bags} bags found their plane in {days} days.,Kufrov v správnom lietadle: {bags}. Dní: {days}.
 ENDING_STAY,Back to work,Späť do práce
+ENDING_LIGHTS,"The lights in the hall go down. Upstairs, somebody says: look.",V hale zhasínajú svetlá. Niekto hore povie: pozrite.
+ENDING_GLASS,The floor is glass. It always was. Nobody had ever switched it on.,Podlaha je zo skla. Vždy bola. Len ju ešte nikto nezapol.
+ENDING_TROLLEY,One bag is still on its way. It is always the last one.,Jeden kufor je ešte na ceste. Je to vždy ten posledný.
+ENDING_WAIT,Nobody says a word. They all look down.,Nikto nepovie ani slovo. Všetci sa pozerajú dolu.
+ENDING_HOME,"It is on the plane. Upstairs, everybody breathes out.",Je v lietadle. Hore si všetci vydýchli.
+ENDING_KEPT,It stays with you tonight. He does not mind. For years he has wanted to see the lost and found.,Dnes ostane u teba. Nevadí mu to. Straty a nálezy chcel vidieť už roky.
+ENDING_MISSED,The plane is gone and the bag is still here. He waves to the pilot and stays for supper.,Lietadlo odletelo a kufor je stále tu. Zamával pilotovi a ostal na večeru.
+ENDING_QUILL,"Mr Quill: ""Brandt was my name when I built the first one. I made it too small. You noticed.""","Pán Quill: „Keď som staval to prvé, volal som sa Brandt. Urobil som ho primalé. Ty na to vždy prídeš.“"
+ENDING_PAGE,Yours.,Tvoja.
+ENDING_PAGE_NOTE,Page eight. The seven others are full.,Strana osem. Tých sedem predtým je popísaných.
+ENDING_PAGE_TURN,Turn the page,Otočiť stranu
+FINALE_FOLLOW,Follow the bag,Sledovať kufor
+FINALE_AGAIN,The last evening,Posledný večer
+FINALE_PUDDLETON_KEPT,"The brass band: ""Not one dent. We play your belts as a march now.""",Dychovka: „Ani jedna preliačina. Tvoje pásy teraz hráme ako pochod.“
+FINALE_PUDDLETON_MISSED,"The brass band: ""The tuba got a dent that day. It has never sounded better.""",Dychovka: „Tuba má odvtedy jamku. Nikdy neznela lepšie.“
+FINALE_PUDDLETON_CAME,"The whole brass band came, and a goose nobody had invited.","Prišla celá dychovka a jedna hus, ktorú nikto nepozval."
+FINALE_PUDDLETON_FEW,Three of the brass band came. The tuba needs a seat of its own.,Z dychovky prišli traja. Tuba potrebuje vlastné sedadlo.
+FINALE_ALPINE_HALT_KEPT,"Jonas Rask: ""The dogs have discussed it. They would like to fly with you every day.""",Jonas Rask: „Psy to prebrali. Najradšej by s tebou lietali každý deň.“
+FINALE_ALPINE_HALT_MISSED,"Jonas Rask: ""The dogs had other plans that night. They say they are sorry. Mostly.""",Jonas Rask: „Psy mali vtedy iné plány. Vraj ich to mrzí. Skoro všetky.“
+FINALE_ALPINE_HALT_CAME,"Eight came down from the mountain, with one very large dog.",Z hory zišli ôsmi a jeden veľmi veľký pes.
+FINALE_ALPINE_HALT_FEW,Three came down from the mountain. The dogs had to work.,Z hory zišli traja. Psy boli v práci.
+FINALE_COSTA_MIRAGE_KEPT,"A girl with a giraffe: ""It laughs! The belt laughs! I told you all.""",Dievča so žirafou: „Smeje sa! Ten pás sa smeje! Veď som vám to hovorila.“
+FINALE_COSTA_MIRAGE_MISSED,"A girl: ""My giraffe came a day later. It had seen more than I had.""",Dievča: „Moja žirafa prišla o deň neskôr. Videla toho viac než ja.“
+FINALE_COSTA_MIRAGE_CAME,The whole kids' club came. The youngest is taller than you now.,Prišiel celý detský klub. Najmenší z nich je už vyšší než ty.
+FINALE_COSTA_MIRAGE_FEW,Three of the kids' club came. The others have exams.,Z detského klubu prišli traja. Ostatní majú skúšky.
+FINALE_OLD_HARBOUR_KEPT,"The first violinist: ""Listen. The one that starts now is the one from your shelf.""","Prvá huslistka: „Počúvaj. Tie, čo sa teraz ozvú, sú tie z tvojej police.“"
+FINALE_OLD_HARBOUR_MISSED,"The first violinist: ""I play the triangle now. One note. I am never late for it.""",Prvá huslistka: „Teraz hrám na triangel. Jeden tón. Nikdy ho nezmeškám.“
+FINALE_OLD_HARBOUR_CAME,"The orchestra came, with a violin that knows your shelf.","Prišiel orchester a s ním husle, ktoré poznajú tvoju policu."
+FINALE_OLD_HARBOUR_FEW,Three of the orchestra came. One brought a triangle.,Z orchestra prišli traja. Jeden priniesol triangel.
+FINALE_FOGMOOR_KEPT,"The farmer: ""All the stones are home. They said I should say hum.""",Farmár: „Všetky kamene sú doma. Mám ti od nich zahučať.“
+FINALE_FOGMOOR_MISSED,"The farmer: ""There is a gap in the circle. The sheep use it as a door. They are very pleased.""",Farmár: „V kruhu je medzera. Ovce ju majú za dvere. Sú veľmi spokojné.“
+FINALE_FOGMOOR_CAME,Eight came out of the fog. They brought some.,Z hmly vyšli ôsmi. Trochu jej priniesli.
+FINALE_FOGMOOR_FEW,Three came out of the fog. The others are still looking for the door.,Z hmly vyšli traja. Ostatní ešte hľadajú dvere.
+FINALE_DUNE_GATE_KEPT,"Salma Idris: ""Everybody lands, I said. Even the falcon stands on glass tonight.""","Salma Idris: „Každý raz pristane, hovorievam. Dnes aj sokol stojí na skle.“"
+FINALE_DUNE_GATE_MISSED,"Salma Idris: ""The falcon did not come. He sends you a feather. From him that is a letter.""",Salma Idris: „Sokol neprišiel. Posiela ti pierko. Od neho je to celý list.“
+FINALE_DUNE_GATE_CAME,"The caravan came, falcon and all.",Prišla celá karavána aj so sokolom.
+FINALE_DUNE_GATE_FEW,"Three of the caravan came, with a feather.",Z karavány prišli traja a doniesli pierko.
+FINALE_AURORA_NORTH_KEPT,"The night watch from the observatory: ""You turned your lights down for us once. Tonight we do it for you.""",Nočná služba z hvezdárne: „Raz pre nás zhasli tvoje svetlá. Dnes zhasíname my pre teba.“
+FINALE_AURORA_NORTH_MISSED,"The night watch from the observatory: ""Your light is in every picture we took. We have named a star after it.""",Nočná služba z hvezdárne: „Tvoje svetlo je na každej našej snímke. Pomenovali sme po ňom hviezdu.“
+FINALE_AURORA_NORTH_CAME,"The observatory closed for one night, and all of them came.",Hvezdáreň na jednu noc zavreli a prišli všetci.
+FINALE_AURORA_NORTH_FEW,Three of the observatory came. It is a clear night.,Z hvezdárne prišli traja. Je jasná noc.
+FINALE_MERIDIAN_KEPT,"Vivienne Achterberg: ""We do not wait. We are waited for. Look at me now: I am waiting.""",Vivienne Achterbergová: „My nečakáme. Na nás sa čaká. A pozri sa na mňa: čakám.“
+FINALE_MERIDIAN_MISSED,"Vivienne Achterberg: ""I had a complaint for you. I have left it in my other coat.""",Vivienne Achterbergová: „Mám pre teba sťažnosť. Nechala som ju v druhom kabáte.“
+FINALE_MERIDIAN_CAME,The whole house stood there. Nobody looked at a clock.,Stál tam celý dom. Nikto sa nepozrel na hodinky.
+FINALE_MERIDIAN_FEW,Three of the house came. The others could not leave the desks.,Z domu prišli traja. Ostatní nemohli odísť od pultov.
 WORK_BEACH_BAR,Beach bar,Plážový bar
 WORK_BEACH_BAR_TEXT,Cold lemonade ten steps from the belts. The crew found it first.,Studená limonáda desať krokov od pásov. Posádka ju našla prvá.
 WORK_ORANGE_COURT,Orange court,Pomarančový dvor
@@ -1070,7 +1114,6 @@ CAUSE_CIRCLE,These belts wait for each other,Tieto pásy čakajú jeden na druh�
 REPAIR_CIRCLE,"They run in a circle and every one is full. Make them faster, or lead one stream out of it.","Idú dokola a všetky sú plné. Zrýchli ich, alebo jeden prúd z kruhu vyveď."
 DAILY_CHECKING,Every day is played again before it counts...,Každý deň si pred zápisom prehráme ešte raz...
 DAILY_REFUSED,"Left out, because no day ends like that: {count}","Vynechané, lebo tak sa deň skončiť nedá: {count}"
-REPORT_TITLE_HOME,Everybody is home,Všetci sú doma
 REPORT_TITLE_GOAL,This airport works,Toto letisko funguje
 REPORT_TITLE_GOAL_ROUGH,"The goal, on a rough day","Cieľ, aj keď deň škrípal"
 REPAIR_GATE_CUT_OTHER,"Their belt goes to {other}, and their plane can stand there. Click {gate} beside {flights} on the board and pick {other}, or lead a belt up here.","Ich pás vedie {to_other} a lietadlo tam môže stáť. Na tabuli klikni pri {flights} na {gate} a vyber {other}, alebo sem natiahni pás."
@@ -1470,6 +1513,12 @@ PERSON_POLAR_POST,Sunniva Dahl,Sunniva Dahlová
 PERSON_POLAR_POST_SAYS,Neither snow nor dark. Only the lift sometimes.,"Ani sneh, ani tma. Len výťah občas."
 PERSON_MIDNIGHT_SUN,Elias Lund,Elias Lund
 PERSON_MIDNIGHT_SUN_SAYS,I sell the dark. It is very good this year.,Predávam tmu. Tento rok je výborná.
+PERSON_MERIDIAN_AIR,Vivienne Achterberg,Vivienne Achterbergová
+PERSON_MERIDIAN_AIR_SAYS,We do not wait. We are waited for.,My nečakáme. Na nás sa čaká.
+PERSON_ORBIT_LINE,Kit Okonkwo,Kit Okonkwo
+PERSON_ORBIT_LINE_SAYS,I had an idea on the way down.,Cestou dolu mi niečo napadlo.
+PERSON_GOLDEN_MEAN,Professor Auric Bell,Profesor Auric Bell
+PERSON_GOLDEN_MEAN_SAYS,Beautiful. By four per cent.,Krásne. O štyri percentá.
 PERSON_ICEBREAKER_AIR,Captain Runa Berg,Kapitánka Runa Bergová
 PERSON_ICEBREAKER_AIR_SAYS,"If it does not open, we push.","Keď sa to neotvorí, zatlačíme."
 PERSON_CRUISE_GUESTS,The Aurora Cruise,Plavba za žiarou
@@ -2448,6 +2497,25 @@ KEEPSAKE_WISE_TOOTH,A tooth in a velvet box,Zub v zamatovej škatuľke
 KEEPSAKE_WISE_TOOTH_LABEL,It was a wisdom tooth. It knew.,Bol to zub múdrosti. Vedel to.
 KEEPSAKE_WISE_TOOTH_HINT,"Somebody on the flight to Ruby Fort carries a tooth. If none of their bags is lost, it finds its way to us by itself.","Niekto na lete do Ruby Fort vezie zub. Ak sa žiadny ich kufor nestratí, príde k nám sám."
 KEEPSAKE_WISE_TOOTH_OWNER,The sultan's uncle had asked it for advice for forty years. He missed that.,Sultánov strýko sa ho štyridsať rokov pýtal na radu. To mu chýbalo.
+KEEPSAKE_CLOCK_NO_HANDS,A clock without hands,Hodiny bez ručičiek
+KEEPSAKE_CLOCK_NO_HANDS_LABEL,It is on time.,Idú presne.
+KEEPSAKE_CLOCK_NO_HANDS_HINT,Professor Bell has left a clock on my desk. He says it is for somebody who closes no box half empty.,"Profesor Bell mi nechal na stole hodiny. Vraj sú pre toho, kto nezavrie poloprázdnu debnu."
+KEEPSAKE_CLOCK_NO_HANDS_OWNER,"Professor Bell has held it to his ear. He says it was never wrong, not once.","Profesor Bell si ich priložil k uchu. Vraví, že sa nikdy nemýlili, ani raz."
+KEEPSAKE_CROWN_TRAVEL_SIZE,"A crown, travel size","Koruna, cestovná veľkosť"
+KEEPSAKE_CROWN_TRAVEL_SIZE_LABEL,Folds.,Skladacia.
+KEEPSAKE_CROWN_TRAVEL_SIZE_HINT,"The guards have counted their hats and there is one too many, a small one. If they all get away tonight, look under the belts.","Stráže prerátali klobúky a jeden je navyše, malý. Ak dnes všetci odletia, pozri sa pod pásy."
+KEEPSAKE_SAMBA_SHOES,Two samba shoes that dance at night,"Dve topánky na sambu, ktoré v noci tancujú"
+KEEPSAKE_SAMBA_SHOES_LABEL,Not with each other.,Nie spolu.
+KEEPSAKE_SAMBA_SHOES_HINT,Something clicks in hall five when everybody has gone. Once Costa is on its way we shall know who it is.,"V hale päť niečo klopká, keď všetci odídu. Keď bude Costa na ceste, uvidíme, kto to je."
+KEEPSAKE_CASE_IN_CASE,A suitcase inside a suitcase inside a suitcase,Kufor v kufri v kufri
+KEEPSAKE_CASE_IN_CASE_LABEL,The smallest one has a boarding pass.,Najmenší má palubný lístok.
+KEEPSAKE_CASE_IN_CASE_HINT,"One case of the spice merchants weighs three times as much as it should. If not one of theirs is lost, we may open it.","Jeden kufor obchodníkov s korením váži trikrát viac, než by mal. Ak sa im nestratí ani jeden, smieme ho otvoriť."
+KEEPSAKE_FIRST_TICKET,The first ticket ever sold here,"Prvý lístok, ktorý sa tu predal"
+KEEPSAKE_FIRST_TICKET_LABEL,One way.,Jednosmerný.
+KEEPSAKE_FIRST_TICKET_HINT,"The icebreakers have old paper in their pockets, for lighting fires. If they get away, they will empty them.","Ľadoborci nosia vo vreckách starý papier na podpaľovanie. Ak odletia, vysypú ich."
+KEEPSAKE_PAGE_EIGHT,Page eight,Strana osem
+KEEPSAKE_PAGE_EIGHT_LABEL,There is nothing on it. Not yet.,Nič na nej nie je. Zatiaľ.
+KEEPSAKE_PAGE_EIGHT_HINT,The notebook of K. Brandt has eight pages. The last one hangs where the great goal is rung in.,"Zošit K. Brandta má osem strán. Tá posledná visí tam, kde sa odzvoní veľký cieľ."
 EVENING_CAMELS_ON_THE_ROAD,Camels on the road,Ťavy na ceste
 EVENING_CAMELS_ON_THE_ROAD_TEXT,"Twenty camels have chosen road 3 for their rest. They get up when they get up, which is always at the same time.","Dvadsať tiav si na odpočinok vybralo cestu 3. Vstanú, keď vstanú, a to je vždy v rovnaký čas."
 TROUBLE_CAMELS_ON_THE_ROAD,Camels lie on road 3: no cart crosses it from {time} to {until},Na ceste 3 ležia ťavy: od {time} do {until} cez ňu neprejde vozík

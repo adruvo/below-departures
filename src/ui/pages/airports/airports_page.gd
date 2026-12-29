@@ -1,9 +1,11 @@
 class_name AirportsPage
 extends Page
 ## All airports of the career as boarding cards. Finished ones stay playable. One is chosen, and
-## the yellow button, or a second press, flies there.
+## the yellow button, or a second press, flies there. Whoever has seen the end can see it again.
 
 signal airport_chosen(id: String)
+## The last evening of the career once more.
+signal ending_wanted
 
 const MARGIN: Vector2 = Vector2(96.0, 42.0)
 const LEAST_MARGIN: Vector2 = Vector2(24.0, 14.0)
@@ -13,15 +15,17 @@ const TIGHT: float = 1600.0
 var _frame: VBoxContainer
 var _cards: Dictionary[String, BoardingPass] = {}
 var _chosen: String = ""
+var _has_ending: bool = false
 var _fly: Button
 var _scroll: ScrollContainer
 var _grid: GridContainer
 
 
-static func create() -> AirportsPage:
+static func create(has_ending: bool = false) -> AirportsPage:
 	var page: AirportsPage = AirportsPage.new()
 	page.name = "AirportsPage"
 	page.shade = 0.55
+	page._has_ending = has_ending
 	return page
 
 
@@ -60,6 +64,8 @@ func _build_frame() -> void:
 	var gap: Control = Control.new()
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	foot.add_child(gap)
+	if _has_ending:
+		Ui.button(foot, "FINALE_AGAIN", &"LooseButton", ending_wanted.emit)
 	_fly = Ui.button(foot, "SELECT_FLY", &"GoButton", _leave_for)
 
 

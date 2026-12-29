@@ -21,7 +21,6 @@ var report: DayReport
 
 var _port: Port
 ## The day that ends the campaign.
-var _is_ending: bool = false
 var _flaps: FlapText
 var _count: Label
 var _columns: HBoxContainer
@@ -40,11 +39,10 @@ var _more: Button
 var _items: Array[CanvasItem] = []
 
 
-static func create(port: Port, is_ending: bool = false) -> ReportPage:
+static func create(port: Port) -> ReportPage:
 	var page: ReportPage = ReportPage.new()
 	page.name = "ReportPage"
 	page._port = port
-	page._is_ending = is_ending
 	page.width = WIDTH
 	page.align = Vector2(0.0, 0.0)
 	page.shade = 0.0
@@ -98,10 +96,8 @@ func _read() -> void:
 		report = _port.read.reports.last_day()
 
 
-## The day that ends the game or an airport says so, also when much of it went wrong.
+## The day that wins an airport says so, also when much of it went wrong.
 func _headline() -> String:
-	if _is_ending:
-		return "REPORT_TITLE_HOME"
 	if report.is_goal_new:
 		return "REPORT_TITLE_GOAL" if report.is_fine() else "REPORT_TITLE_GOAL_ROUGH"
 	return "REPORT_TITLE_GOOD" if report.all_met() else "REPORT_TITLE_BAD"

@@ -25,6 +25,7 @@ var day: DayDesk = DayDesk.new()
 var night: NightDesk = TableDesk.new() if Session.is_board() else NightDesk.new()
 var builder: BuildDesk = BuildDesk.new()
 var shift: ShiftDesk = ShiftDesk.new()
+var finale: FinaleDesk = FinaleDesk.new()
 
 ## On its way to another scene: nothing may move or be written any more.
 var is_closing: bool = false
@@ -39,6 +40,7 @@ var _modules: Array[GameModule] = [
 	night,
 	builder,
 	shift,
+	finale,
 	AdviceDesk.new(),
 	KeyDesk.new(),
 	ThinkPause.new(),

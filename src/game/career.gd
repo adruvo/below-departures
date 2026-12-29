@@ -4,6 +4,8 @@ extends RefCounted
 
 ## Kept with the hints, so that the last page comes once.
 const ENDING: String = "ending"
+## What the simulation remembers of the last bag, see `quill.home` in content/stories.json.
+const LAST_BAG: String = "quill_home_"
 
 
 ## The airport "Continue" leads to.
@@ -31,10 +33,42 @@ static func copy_of_current() -> Airport:
 	return null
 
 
-## Whether the great contract of the last airport was just won for the first time.
+## Whether the last bag of all has come to its end and nobody has seen the last page yet. It asks the
+## airport and not the scene: whoever closed the game in between finds the page all the same.
 static func is_ending(airport: Airport) -> bool:
 	var is_last: bool = airport.id == Catalog.airports()[-1] and Session.is_career()
-	return is_last and airport.sim.has_star() and not SaveProfile.has_seen_hint(Save.data, ENDING)
+	var is_over: bool = is_last and not airport.is_day() and not end_of_last_bag(airport).is_empty()
+	return is_over and not SaveProfile.has_seen_hint(Save.data, ENDING)
+
+
+## How the last bag ended, `home`, `kept` or `missed`, and "" before it came.
+static func end_of_last_bag(airport: Airport) -> String:
+	for flag: String in Fields.list(airport.sim.books(), "flags"):
+		if flag.begins_with(LAST_BAG):
+			return flag.trim_prefix(LAST_BAG)
+	return ""
+
+
+## Keeps the airport as it stood when the lights went down, to see the last evening again.
+static func keep_ending(airport: Airport) -> void:
+	Save.keep_world(_file_of(ENDING), airport.sim)
+
+
+static func has_kept_ending() -> bool:
+	return SaveProfile.has_seen_hint(Save.data, ENDING) and not _ending_texts().is_empty()
+
+
+## The last evening once more. Null when it cannot be read any more.
+static func open_ending() -> Airport:
+	for text: String in _ending_texts():
+		var airport: Airport = Airport.open(Catalog.airports()[-1], 0, text)
+		if airport != null:
+			return airport
+	return null
+
+
+static func _ending_texts() -> PackedStringArray:
+	return Save.texts_of(_file_of(ENDING))
 
 
 ## The last finished airport before `airport`, as it was left, or null when there is none to come

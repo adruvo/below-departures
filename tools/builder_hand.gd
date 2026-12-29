@@ -51,11 +51,7 @@ func build(whole_plan: Dictionary) -> int:
 	if not stands.is_empty():
 		await _see_everything()
 	var plan: Dictionary = Fields.group(whole_plan, "machine")
-	for cell: Array in Fields.list(plan, "remove"):
-		var at: Vector2i = Fields.cell({"cell": cell})
-		await _look_at_floor(at)
-		await _driver.move(await _reach(at))
-		await _driver.key(KEY_DELETE)
+	await _clear(Fields.list(plan, "remove"))
 	for floor: int in range(_game.airport.floors - 1, -1, -1):
 		await _build_floor(
 			Fields.list(plan, "place").filter(
@@ -70,6 +66,21 @@ func build(whole_plan: Dictionary) -> int:
 		PlanCheck.missing(_game.airport.sim, Fields.list(plan, "place"))
 		+ PlanCheck.astray(_game.airport.sim, stands)
 	)
+
+
+## Takes away what is not in the plan. What still stands afterwards is looked at closely and taken away.
+func _clear(cells: Array) -> void:
+	for is_second: bool in [false, true]:
+		for cell: Array in cells:
+			var at: Vector2i = Fields.cell({"cell": cell})
+			if _game.airport.sim.part_at(at).is_empty():
+				continue
+			await _look_at_floor(at)
+			if is_second:
+				print("still there: %s at %s" % [_game.airport.sim.part_at(at)["kind"], at])
+				await _look_at(at, MENDING_DISTANCE)
+			await _driver.move(await _reach(at))
+			await _driver.key(KEY_DELETE)
 
 
 ## A second look at the plan, as anybody takes one: what is not there yet is put there. Says so,
