@@ -103,7 +103,10 @@ func _go_down(who: Figure) -> void:
 
 func _let_in(next: Callable) -> void:
 	_next_entry = _figures.clock + PATIENCE
-	var way: PackedVector2Array = PackedVector2Array([place_of(people.size())])
+	var place: int = _place_behind(people.size())
+	if place > LONGEST:
+		return
+	var way: PackedVector2Array = PackedVector2Array([place_of(place)])
 	var who: Figure = next.call()
 	# Twins one behind the other look like a mistake.
 	if who != null and not people.is_empty() and who.group == people[-1].group:
@@ -121,15 +124,31 @@ func _let_in(next: Callable) -> void:
 	_go(who, people.size() - 1, _figures.clock)
 
 
-## To its place in the line. Whoever is still on the way to another one goes there first.
+## The place for number `index` now: behind the one the next ahead goes to, who may still be further
+## back when the desk is quick.
+func _place_behind(index: int) -> int:
+	if index == 0:
+		return 0
+	var ahead: float = (people[index - 1].goal() - place_of(0)).dot(out) / GAP
+	return maxi(index, roundi(ahead) + 1)
+
+
+## To its place in the line. Whoever is still on the way to another one goes there first, and nobody
+## sets out before the next one ahead.
 func _go(who: Figure, index: int, start: float) -> void:
 	if who.arrives() > _figures.clock:
 		return
-	var way: PackedVector2Array = PackedVector2Array([place_of(index)])
-	_figures.walk(who, way, start, _go_on.bind(who))
+	var goal: Vector2 = place_of(_place_behind(index))
+	if who.at(_figures.clock).distance_to(goal) < 0.01:
+		return
+	if index > 0:
+		start = maxf(start, people[index - 1].sets_out())
+	_figures.walk(who, PackedVector2Array([goal]), start, _go_on.bind(who))
+	if index + 1 < people.size():
+		_go(people[index + 1], index + 1, start + RIPPLE)
 
 
 func _go_on(who: Figure) -> void:
 	var index: int = people.find(who)
-	if index >= 0 and who.at(_figures.clock).distance_to(place_of(index)) > 0.01:
+	if index >= 0:
 		_go(who, index, _figures.clock)

@@ -71,19 +71,28 @@ func at(now: float) -> Vector2:
 	return _from.move_toward(_to, maxf(now - _since, 0.0) * SPEED)
 
 
+## Where it goes, or stands.
+func goal() -> Vector2:
+	return _to
+
+
+func sets_out() -> float:
+	return _since
+
+
 func arrives() -> float:
 	return _since + _from.distance_to(_to) / SPEED
 
 
-## Goes straight to `goal`, beginning at `start`.
-func set_out(goal: Vector2, start: float) -> void:
+## Goes straight to `wanted`, beginning at `start`.
+func set_out(wanted: Vector2, start: float) -> void:
 	var here: Vector2 = at(start)
 	_gone = fposmod(_gone + _from.distance_to(here), STRIDE * size)
 	_from = here
-	_to = goal
+	_to = wanted
 	_since = start
-	if here.distance_squared_to(goal) > 0.0001:
-		_face(-(goal - here).angle())
+	if here.distance_squared_to(wanted) > 0.0001:
+		_face(-(wanted - here).angle())
 	else:
 		_turned = 0.0
 
