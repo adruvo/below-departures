@@ -300,6 +300,9 @@ Later the same day, with the new interface, two runs of five days while other pr
 | new land | 22 ms | 22 ms |
 | another gate | 19 ms | 14 ms |
 
+Aurora North, the kept night 12, five days (2026-12-29): start of a day 18 ms, end of a day 29, back to the building 18, new land 11, another gate 8, one step of
+the rules 0.5 ms with 60,000 bags. A night in which nothing was built for four flights ends with 959 lost bags in one tick, each an event of its own: 47 to 60 ms once.
+
 The end of a day is still over its limit now and then when the machine is busy. What it was: the interface read every book at once after each order, although its
 reader looks at one a frame by itself; the clipboard of the night laid out and drew all of its 60 lines in one frame and
 again whenever a flight changed (now six a frame, and only lines on which something is new); the report was read and built
