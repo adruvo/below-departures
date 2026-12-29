@@ -144,6 +144,7 @@ fulfilled the contract leaves in peace when somebody new needs the room, nobody 
 again. So no day has more than 105 percent of `load`, the bags of the day of the goal. A contract that left after bad days asks again as
 well, one on each evening and all of them for the last, but not on the evening after it left (`resting`). After the last card come the
 cards of the reserve that were not dealt, and two open contracts a night.
+A guest of the reserve is noted with the card whose place it took (`Played::instead_of`), so stories, finds and pieces that hang on that card come all the same.
 
 `Diary::asked` counts the letters of a contract. From the second one on `Calendar::write_again` gives it the wish and the hours of `again`, and `check`
 refuses a calendar in which somebody would ask for the same thing twice. At a crossroads `World::people_for` then gives the one who did not have the slot.

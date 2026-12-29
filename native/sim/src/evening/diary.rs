@@ -84,6 +84,9 @@ pub enum Turn {
 pub struct Played {
     /// Empty when all cards were played before.
     pub card: String,
+    /// The card that would have come with this letter, when somebody unexpected took its place.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub instead_of: String,
     /// Contracts that were signed.
     pub signed: Vec<String>,
     /// Contracts that got a no, for the first time or for the second.
@@ -115,9 +118,13 @@ pub struct Flying<'a> {
 }
 
 impl Diary {
-    /// Whether this card is on the table or was.
+    /// Whether this card is on the table or was, or somebody came in its place: its people have written all the
+    /// same, and what hangs on them goes on.
     pub fn has_seen(&self, card: &str) -> bool {
-        self.played.iter().chain(&self.tonight).any(|played| played.card == card)
+        self.played
+            .iter()
+            .chain(&self.tonight)
+            .any(|played| played.card == card || played.instead_of == card)
     }
 
     /// `wants_news`: the player asked for the next card in spite of a bad day. `is_open` says of a contract

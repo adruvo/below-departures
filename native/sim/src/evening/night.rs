@@ -122,6 +122,7 @@ impl World {
         // What did not come in between comes after the last card.
         let mut later = calendar.reserve.iter().filter(|card| !diary.has_seen(&card.id));
         let later = later.next();
+        let mut instead_of = String::new();
         let card = match diary.tonight(&hand, wants_news, |id| !self.books.has_fulfilled(id)) {
             Tonight::Quiet => {
                 diary.is_quiet = true;
@@ -133,6 +134,9 @@ impl World {
                 self.invite(&calendar, &mut diary, &asks, Some(dealt.card));
                 let base = Arc::clone(&self.base);
                 dealt.letter.parts.iter().for_each(|part| self.books.receive(&base, *part));
+                let is_own = |card: &&Evening| std::ptr::eq(&card.letter, dealt.letter);
+                let own = calendar.evenings.iter().find(is_own).map(|card| card.id.clone());
+                instead_of = own.filter(|id| *id != dealt.card.id).unwrap_or_default();
                 Some(dealt.card)
             }
             Tonight::Done { asks } => {
@@ -141,7 +145,7 @@ impl World {
             }
         };
         let card = card.map(|card| card.id.clone()).unwrap_or_default();
-        diary.tonight = Some(Played { card, ..Played::default() });
+        diary.tonight = Some(Played { card, instead_of, ..Played::default() });
         self.books.diary = Some(diary);
         self.take_content();
     }

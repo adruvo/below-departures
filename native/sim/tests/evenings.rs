@@ -260,7 +260,7 @@ proptest! {
                         list.push(contract.to_owned());
                     }
                     let card = dealt.card.id.clone();
-                    diary.played.push(Played { card, signed, refused });
+                    diary.played.push(Played { card, signed, refused, ..Played::default() });
                 }
             }
             diary.last_day = Some(turn.percent);

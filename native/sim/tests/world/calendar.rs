@@ -48,7 +48,7 @@ pub fn evening_of(airport: &str, wanted: &str) -> (Arc<Content>, World) {
         let played = hand[..place].iter().map(|dealt| Played {
             card: dealt.card.id.clone(),
             signed: dealt.letter.contracts.clone(),
-            refused: Vec::new(),
+            ..Played::default()
         });
         // What was never dealt comes after the last card, one a night.
         let before = calendar.reserve.iter().take(later.unwrap_or(0));
@@ -62,6 +62,22 @@ pub fn evening_of(airport: &str, wanted: &str) -> (Arc<Content>, World) {
         return (content, world);
     }
     panic!("{wanted} is never dealt");
+}
+
+/// People, finds and pieces hang on the card of the calendar. They come as well when somebody unexpected has
+/// taken its place, or a story would lose its middle.
+#[test]
+fn whoever_takes_the_place_of_a_card_does_not_silence_it() {
+    for (airport, guest) in [("alpine_halt", "lift_is_stuck"), ("meridian", "forty_cellos")] {
+        let (content, world) = evening_of(airport, guest);
+        let calendar = content.calendar.as_ref().unwrap();
+        let diary = world.books.diary.as_ref().unwrap();
+        let played = diary.tonight.as_ref().unwrap();
+        let own = calendar.evenings.iter().find(|card| card.id == played.instead_of);
+        let own = own.expect("it came for somebody");
+        assert!(diary.has_seen(guest) && diary.has_seen(&own.id));
+        assert!(own.letter.contracts.iter().all(|id| world.books.offers.contains(id)));
+    }
 }
 
 #[test]

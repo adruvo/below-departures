@@ -98,9 +98,7 @@ impl World {
 
     /// Whether an evening of the calendar has been played or is on the table. Without a calendar all have.
     fn was_dealt(&self, evening: &str) -> bool {
-        self.books.diary.as_ref().is_none_or(|diary| {
-            diary.played.iter().chain(&diary.tonight).any(|played| played.card == evening)
-        })
+        self.books.diary.as_ref().is_none_or(|diary| diary.has_seen(evening))
     }
 
     /// Bags that check in at a hall tomorrow, in steps of [`WAVE`] ticks.
