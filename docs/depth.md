@@ -207,7 +207,7 @@ One piece in front of one hall on an evening of the calendar at Fogmoor, seed 1,
 | | The thickest fog, loop, Last Lamp to the next hall | +129 | +1 |
 | | The thickest fog, hold, Ministry West to the next hall | -143 | -3 |
 
-| Goodbye corner | Aurora North, long goodbyes, Shifts, hall 3 for Steam Vents: the best piece that night | +87 | +3 |
+| Goodbye corner | Aurora North, long goodbyes, Shifts, hall 3 for Steam Vents: the best piece that night | +86 | +2 |
 | | the same evening, for the Ice Core Camp: its gate closes before the last kiss | -218 | -2 |
 
 The signpost is by far the strongest. Tea and rope are small help on small evenings, and in a full hall they are a trap.
