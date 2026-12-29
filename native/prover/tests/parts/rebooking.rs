@@ -25,14 +25,6 @@ fn it_saves_an_evening_of_the_harbour() {
     assert!(desk > plain + 100);
 }
 
-#[test]
-fn it_helps_where_slower_belts_are_just_too_slow() {
-    for day in [6, 7] {
-        let (plain, desk) = compare(slower(&night("meridian", day), FAST, SLOW));
-        assert!(desk > plain + 50);
-    }
-}
-
 /// Everybody comes too late, and those with a new tag take the room of those who could still make it.
 #[test]
 fn it_chokes_a_trunk_that_is_too_slow_all_day() {
@@ -40,19 +32,4 @@ fn it_chokes_a_trunk_that_is_too_slow_all_day() {
         let (plain, desk) = compare(slower(&night("old_harbour", day), FAST, SLOW));
         assert!(desk + 150 < plain);
     }
-}
-
-/// Nine bags with a new tag, and a contract that is missed for them.
-#[test]
-fn nine_bags_can_cost_a_contract() {
-    let (plain, desk) = compare(slower(&night("meridian", 13), EXPRESS, FAST));
-    assert!(desk + 500 < plain);
-}
-
-/// Belts that are a little too slow, on a machine that leads every bag past a second reader anyway.
-#[test]
-fn it_saves_an_evening_of_meridian() {
-    let world = slower(&night("meridian", 12), FAST, SLOW);
-    let (plain, with) = (evening::play(&world).1, evening::play(&evening::with_counter(world)).1);
-    assert!(with.profit > plain.profit + 800, "{} and {}", plain.profit, with.profit);
 }

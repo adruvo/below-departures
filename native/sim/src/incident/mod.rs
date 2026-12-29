@@ -20,6 +20,7 @@ mod question;
 mod roads;
 mod run;
 mod shift;
+mod timetable;
 mod when;
 
 use serde::{Deserialize, Serialize};

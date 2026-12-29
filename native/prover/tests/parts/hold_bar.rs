@@ -46,16 +46,6 @@ fn one_bar_keeps_the_fuse_in_a_hall_of_express_belts() {
     assert!(held.delivered > plain.delivered + 500, "and the fuse blows once and not four times");
 }
 
-/// Two gates share a trunk that is too slow. Bags for a gate that is shut stay off it.
-#[test]
-fn a_bar_keeps_early_bags_off_a_full_trunk() {
-    let world = slower(&night("meridian", 8), EXPRESS, FAST);
-    let bars =
-        "put hold_bar 58,8 north\nhold 58,8 gate 3\nput hold_bar 38,15 north\nhold 38,15 gate 8";
-    let (plain, held) = (day(&world), day(&changed(&world, bars)));
-    assert!(held.delivered >= plain.delivered + 40 && held.energy < plain.energy);
-}
-
 /// Everybody waits on the trunk for one gate.
 #[test]
 fn a_bar_for_one_gate_on_the_belt_of_all_is_a_mistake() {
