@@ -22,7 +22,9 @@ const int DRINK = 11;
 const int DOG = 12;
 const int PERCH = 13;
 const int DOWN = 14;
-const int WITHOUT_CASE = 16;
+const int KNEEL = 15;
+const int LIE = 16;
+const int WITHOUT_CASE = 32;
 
 // Turns a point around a hinge that lies across the figure. What hangs down goes ahead.
 void bend(inout vec3 at, inout vec3 normal, vec2 hinge, float angle) {
@@ -112,6 +114,13 @@ void figure(inout vec3 at, inout vec3 normal, int limb, vec4 told, float size, v
 			ahead = 1.2;
 			busy = 0.25 * sin(clock * 5.0);
 			lean = 0.4;
+		} else if (pose == KNEEL) {
+			ahead = 0.55;
+			lean = 0.3;
+			nod = -0.3;
+		} else if (pose == LIE) {
+			ahead = 2.4;
+			nod = 0.75;
 		} else if (sits) {
 			ahead = 0.6;
 		}
@@ -122,10 +131,17 @@ void figure(inout vec3 at, inout vec3 normal, int limb, vec4 told, float size, v
 				sit_down(at, normal, settled, part * 0.5, pose == PERCH);
 			} else {
 				at = walk(at, limb, walked, stir);
+				float knee = HIP * 0.5;
+				if (pose == KNEEL && at.y < knee) {
+					bend(at, normal, vec2(0.0, knee), -1.5708 * settled);
+				} else if (pose == LIE && limb == LEG_A && at.y < knee) {
+					// One foot in the air, as children lie.
+					bend(at, normal, vec2(0.0, knee), -(1.2 + 0.35 * sin(clock * 1.7 + seed * 9.0)) * settled);
+				}
 			}
 		} else if (limb == ARM_A || limb == ARM_B) {
 			float arm = ahead;
-			if (pose == CARRY || sits || pose == SWEEP || pose == MEND) {
+			if (pose == CARRY || sits || pose == SWEEP || pose == MEND || pose == KNEEL || pose == LIE) {
 				arm += limb == ARM_B ? busy : -busy;
 			} else if (limb == ARM_A && has_case) {
 				arm = -CASE_ARM;
@@ -162,6 +178,13 @@ void figure(inout vec3 at, inout vec3 normal, int limb, vec4 told, float size, v
 			at.y += abs(sin(walked / STRIDE * 6.28318)) * 0.012 * stir;
 			bend(at, normal, vec2(0.0, HIP), -lean * settled);
 			swivel(at, normal, yaw);
+		}
+		if (pose == KNEEL) {
+			at.y -= (HIP * 0.5 - 0.05) * settled;
+		} else if (pose == LIE) {
+			// On the belly, the nose on the glass.
+			bend(at, normal, vec2(0.0, 0.1), -1.5708 * settled);
+			at.x -= 0.4 * settled;
 		}
 		at.y += sits ? part * 0.5 * settled : 0.0;
 		at.y -= pose == MEND && limb != LEG_A && limb != LEG_B ? 0.04 * settled : 0.0;

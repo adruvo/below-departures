@@ -22,6 +22,8 @@ const AHEAD_STEPS: int = 12
 
 var paused: bool = false
 var level: int = 0
+## Time in the airport beside time outside, 1 but for the last evening.
+var tempo: float = 1.0
 ## Bags stand still somewhere. The highest speed waits until they go on.
 var is_stuck: bool = false
 ## Time runs ahead until something happens. The speed comes back afterwards.
@@ -62,7 +64,7 @@ func advance(delta: float) -> int:
 		is_ahead = false
 		share = 1.0
 		return AHEAD_STEPS
-	_waiting += delta * BEATS
+	_waiting += delta * BEATS * tempo
 	var beats: int = int(_waiting)
 	_waiting -= float(beats)
 	share = _waiting
@@ -98,4 +100,4 @@ func finish() -> void:
 func airport_seconds(delta: float) -> float:
 	if paused:
 		return 0.0
-	return AHEAD_STEPS / BEATS if is_running_ahead else delta * float(speed())
+	return AHEAD_STEPS / BEATS if is_running_ahead else delta * tempo * float(speed())

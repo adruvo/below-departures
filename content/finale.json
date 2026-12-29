@@ -1,12 +1,12 @@
 {
   "guests": [
-    {"airport": "puddleton", "kept": "pleased_brass_band", "model": "finds/goose"},
-    {"airport": "alpine_halt", "kept": "pleased_husky_express", "model": "finds/husky_crate"},
-    {"airport": "costa_mirage", "kept": "pleased_kids_club", "model": "finds/flamingo_ring"},
-    {"airport": "old_harbour", "kept": "violin_home", "model": "finds/cello_case"},
-    {"airport": "fogmoor", "kept": "stone_went_home", "model": "keepsakes/jar_of_fog"},
-    {"airport": "dune_gate", "kept": "pleased_falcon_rock", "model": "finds/falcon_sits"},
-    {"airport": "aurora_north", "kept": "pleased_observatory", "model": "finds/research_sledge"},
-    {"airport": "meridian", "kept": "pleased_clockwork", "model": "meridian/globe"}
+    {"airport": "puddleton", "kept": "pleased_brass_band", "model": "finds/goose", "people": ["friends/tuba_player", "friends/trumpet_player", "friends/drummer"]},
+    {"airport": "alpine_halt", "kept": "pleased_husky_express", "model": "finds/husky_crate", "people": ["friends/dog_driver"], "animals": ["people/dog", "people/dog"]},
+    {"airport": "costa_mirage", "kept": "pleased_kids_club", "model": "finds/flamingo_ring", "people": ["friends/giraffe_girl", "friends/consuelo"], "are_children": true},
+    {"airport": "old_harbour", "kept": "violin_home", "model": "finds/cello_case", "people": ["friends/first_violinist"], "people_missed": ["friends/triangle_player"]},
+    {"airport": "fogmoor", "kept": "stone_went_home", "model": "keepsakes/jar_of_fog", "people": ["friends/farmer"], "animals": ["friends/sheep", "friends/sheep", "friends/sheep"]},
+    {"airport": "dune_gate", "kept": "pleased_falcon_rock", "model": "finds/falcon_sits", "people": ["friends/salma"]},
+    {"airport": "aurora_north", "kept": "pleased_observatory", "model": "finds/research_sledge", "people": ["friends/stargazer"]},
+    {"airport": "meridian", "kept": "pleased_clockwork", "model": "meridian/globe", "people": ["friends/vivienne"]}
   ]
 }

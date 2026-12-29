@@ -15,6 +15,9 @@ const EVERY: float = 90.0
 const AFTER_GONG: float = 1.7
 const AFTER_TROUBLE: float = 3.2
 
+## Nobody says anything while it is on.
+var is_held: bool = false
+
 var _lengths: Dictionary
 var _airport: String = ""
 var _kind: String = ""
@@ -34,6 +37,7 @@ func _init() -> void:
 func enter(airport_id: String) -> void:
 	_airport = airport_id if _lengths.has(airport_id) else ""
 	_kind = ""
+	is_held = false
 	_player.stop()
 	if _airport.is_empty():
 		return
@@ -46,7 +50,7 @@ func airports() -> PackedStringArray:
 
 
 func may_speak() -> bool:
-	return not _airport.is_empty() and _now - _last >= EVERY
+	return not is_held and not _airport.is_empty() and _now - _last >= EVERY
 
 
 ## The voice follows when the gong is over. Says after how many seconds the hall is quiet, 0 when it

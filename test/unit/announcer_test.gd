@@ -57,3 +57,16 @@ func test_its_words_are_shown_with_captions_and_without() -> void:
 	assert_int(shown.size()).is_equal(2)
 	assert_str(shown[0]).contains("PH").contains("7")
 	assert_array(toasted).has_size(1)
+
+
+func test_nobody_speaks_into_the_last_scene() -> void:
+	var announcer: Announcer = auto_free(Announcer.new())
+	add_child(announcer)
+	announcer.enter("meridian")
+	announcer.is_held = true
+	assert_float(announcer.announce(Announcer.TROUBLE)).is_equal(0.0)
+	announcer.is_held = false
+	assert_float(announcer.announce(Announcer.TROUBLE)).is_greater(3.0)
+	announcer.is_held = true
+	announcer.enter("meridian")
+	assert_bool(announcer.is_held).is_false()

@@ -33,8 +33,8 @@ static func copy_of_current() -> Airport:
 	return null
 
 
-## Whether the last bag of all has come to its end and nobody has seen the last page yet. It asks the
-## airport and not the scene: whoever closed the game in between finds the page all the same.
+## Whether the last bag of all has come to its end and nobody has seen the last page yet. It asks
+## the airport and not the scene: whoever closed the game in between finds the page all the same.
 static func is_ending(airport: Airport) -> bool:
 	var is_last: bool = airport.id == Catalog.airports()[-1] and Session.is_career()
 	var is_over: bool = is_last and not airport.is_day() and not end_of_last_bag(airport).is_empty()

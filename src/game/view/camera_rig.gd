@@ -156,6 +156,19 @@ func current_distance() -> float:
 	return _now_distance
 
 
+## From a point of the floor to what lies over it for the eye, for every field of height. `away` and
+## `side` are the distance and the yaw of the camera.
+static func leaning(away: float, side: float) -> Vector2:
+	var eye: Vector3 = _away(away, side)
+	return Vector2(eye.x, eye.z) / eye.y
+
+
+## What the eye sees at this height in front of a point of the floor.
+func point_over(spot: Vector2, height: float) -> Vector2:
+	var eye: Vector3 = camera.position
+	return spot.lerp(Vector2(eye.x, eye.z), clampf(height / maxf(eye.y, 0.1), 0.0, 1.0))
+
+
 ## Point on the floor that is on show, under a position on the screen.
 func floor_point(screen: Vector2) -> Vector3:
 	return _point_at(screen, _now_target.y)

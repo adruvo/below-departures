@@ -633,13 +633,13 @@ CONTRACT_GRAND_STATION_TEXT,They used to have trains. They still arrive as one.,
 CONTRACT_FANFARE,Fanfare,Fanfára
 CONTRACT_FANFARE_TEXT,An orchestra with a thousand opinions and one harp.,Orchester s tisícom názorov a jednou harfou.
 CONTRACT_PALACE_GUARD,Palace guard,Palácová stráž
-CONTRACT_PALACE_GUARD_TEXT,"Diplomats, violins and a bear that is only a hat.","Diplomati, husle a medveď, ktorý je len čiapka."
+CONTRACT_PALACE_GUARD_TEXT,"Diplomats, polished boots and a bear that is only a hat.","Diplomati, vyleštené čižmy a medveď, ktorý je len čiapka."
 CONTRACT_ZENITH,Zenith,Zenit
 CONTRACT_ZENITH_TEXT,From a loch where nothing moves to a tower where nothing stands still.,"Od jazera, kde sa nič nehýbe, k veži, kde nič nestojí."
 CONTRACT_BACK_TO_COSTA,Back to Costa,Späť na Costu
 CONTRACT_BACK_TO_COSTA_TEXT,"Three beaches you know. They have told their friends about you, and brought them.","Tri pláže, ktoré poznáš. Povedali o tebe priateľom a rovno ich priviedli."
 CONTRACT_SIESTA,Siesta,Siesta
-CONTRACT_SIESTA_TEXT,"They sleep at noon and travel in the evening, thirteen hundred of them.","Na obed spia a večer cestujú, tisíc tristo ľudí."
+CONTRACT_SIESTA_TEXT,"They sleep at noon and travel in the evening, seven hundred of them.","Na obed spia a večer cestujú, sedemsto ľudí."
 CONTRACT_CARNIVAL,Carnival,Karneval
 CONTRACT_CARNIVAL_TEXT,"Two planes in one minute, drums in the hold. Nobody checks in early for a party.",Dve lietadlá v jednej minúte a v nákladnom priestore bubny. Na zábavu nikto nechodí priskoro.
 CONTRACT_MERMAID,Mermaid rock,Skala morskej panny
@@ -883,7 +883,8 @@ ENDING_QUILL,"Mr Quill: ""Brandt was my name when I built the first one. I made 
 ENDING_PAGE,Yours.,Tvoja.
 ENDING_PAGE_NOTE,Page eight. The seven others are full.,Strana osem. Tých sedem predtým je popísaných.
 ENDING_PAGE_TURN,Turn the page,Otočiť stranu
-FINALE_FOLLOW,Look closer,Pozrieť zblízka
+FINALE_FOLLOW,Back to the bag,Späť ku kufru
+FINALE_SKIP,To the end,Na koniec
 FINALE_AGAIN,The last evening,Posledný večer
 FINALE_PUDDLETON_KEPT,"The brass band: ""Not one dent. We play your belts as a march now.""",Dychovka: „Ani jedna preliačina. Tvoje pásy teraz hráme ako pochod.“
 FINALE_PUDDLETON_MISSED,"The brass band: ""The tuba got a dent that day. It has never sounded better.""",Dychovka: „Tuba má odvtedy jamku. Nikdy neznela lepšie.“
@@ -895,8 +896,8 @@ FINALE_ALPINE_HALT_CAME,"Eight came down from the mountain, with one very large 
 FINALE_ALPINE_HALT_FEW,Three came down from the mountain. The dogs had to work.,Z hory zišli traja. Psy boli v práci.
 FINALE_COSTA_MIRAGE_KEPT,"A girl with a giraffe: ""It laughs! The belt laughs! I told you all.""",Dievča so žirafou: „Smeje sa! Ten pás sa smeje! Veď som vám to hovorila.“
 FINALE_COSTA_MIRAGE_MISSED,"A girl: ""My giraffe came a day later. It had seen more than I had.""",Dievča: „Moja žirafa prišla o deň neskôr. Videla toho viac než ja.“
-FINALE_COSTA_MIRAGE_CAME,The whole kids' club came. The youngest is taller than you now.,Prišiel celý detský klub. Najmenší z nich je už vyšší než ty.
-FINALE_COSTA_MIRAGE_FEW,Three of the kids' club came. The others have exams.,Z detského klubu prišli traja. Ostatní majú skúšky.
+FINALE_COSTA_MIRAGE_CAME,"The whole kids' club came, and Consuelo Prado with them. The giraffe had the best place.","Prišiel celý detský klub a s ním Consuelo Prado. Najlepšie miesto mala žirafa."
+FINALE_COSTA_MIRAGE_FEW,"Three of the kids' club came, with Consuelo Prado. The others have exams.","Z detského klubu prišli traja a Consuelo Prado. Ostatní majú skúšky."
 FINALE_OLD_HARBOUR_KEPT,"The first violinist: ""Listen. The one that starts now is the one from your shelf.""","Prvá huslistka: „Počúvaj. Tie, čo sa teraz ozvú, sú tie z tvojej police.“"
 FINALE_OLD_HARBOUR_MISSED,"The first violinist: ""I play the triangle now. One note. I am never late for it.""",Prvá huslistka: „Teraz hrám na triangel. Jeden tón. Nikdy ho nezmeškám.“
 FINALE_OLD_HARBOUR_CAME,"The orchestra came, with a violin that knows your shelf.","Prišiel orchester a s ním husle, ktoré poznajú tvoju policu."
@@ -1725,6 +1726,39 @@ LETTER_AGAIN_WILL_O_WISP_OTHER,Tonight they want to be seen. It is their night o
 LETTER_AGAIN_AIR_SHOW,The pilots have practised. They hope the basement has too.,"Piloti trénovali. Dúfajú, že aj pivnica."
 LETTER_AGAIN_ALL_INCLUSIVE,"They have paid for everything, also for a second belt.","Zaplatili si všetko, aj druhý pás."
 LETTER_AGAIN_ALL_INCLUSIVE_OTHER,The view is included. They have checked.,Výhľad je v cene. Overili si to.
+LETTER_AGAIN_OPENING_NIGHT,The star arrives early this time. She wants to vanish into a box before the photographers wake up.,"Hviezda tentoraz príde skôr. Chce zmiznúť v debne, kým sa fotografi zobudia."
+LETTER_AGAIN_OPENING_NIGHT_OTHER,The theatre pays for its boxes by the piece now. Please fill them.,"Divadlo teraz platí za každú debnu zvlášť. Prosím, nech sú plné."
+LETTER_AGAIN_CLOCKWORK,"They have measured it: a bag that nobody sees is never late. Into the box, quickly.","Zmerali to: kufor, ktorý nikto nevidí, nikdy nemešká. Rýchlo s ním do debny."
+LETTER_AGAIN_CLOCKWORK_OTHER,"They have counted the empty places in the last boxes. There were too many, and one of them ticked.",Spočítali prázdne miesta v posledných debnách. Bolo ich priveľa a jedno tikalo.
+LETTER_AGAIN_ZENITH,They have built a tower with a thousand windows and do not want to be seen from any of them.,Postavili vežu s tisíckou okien a ani z jedného ich nemá byť vidno.
+LETTER_AGAIN_ZENITH_OTHER,At the top of the tower every shelf is full. They would like their boxes the same way.,Hore vo veži je každá polica plná. Také isté chcú aj debny.
+LETTER_AGAIN_BACK_TO_COSTA,The bags have only seen sand all year. They would like to pass a window.,Kufre celý rok nevideli nič okrem piesku. Rady by prešli popri okne.
+LETTER_AGAIN_BACK_TO_COSTA_OTHER,There is a sandcastle in one of the bags. It has a tower. Please push it as little as you can.,"V jednom kufri je hrad z piesku. Má aj vežu. Prosím, strkať čo najmenej."
+LETTER_AGAIN_SIESTA,Whoever sleeps does not like to be pushed. Their instruments sleep too.,"Kto spí, nechce, aby doňho strkali. Ich nástroje spia tiež."
+LETTER_AGAIN_SIESTA_OTHER,They have woken up and want to know what they missed. A window will do.,"Zobudili sa a chcú vedieť, čo zmeškali. Stačí im okno."
+LETTER_AGAIN_GRAND_STATION,A train with empty seats makes them sad. A box with empty places as well.,Vlak s prázdnymi sedadlami ich rozosmutní. Debna s prázdnymi miestami tiež.
+LETTER_AGAIN_GRAND_STATION_OTHER,Someone has told them that a good train has no windows. They want to see one.,"Niekto im povedal, že poriadny vlak nemá okná. Chcú taký vidieť."
+LETTER_AGAIN_PALACE_GUARD,The hats are secret this year. Nobody may see them on the way.,Čiapky sú tento rok tajné. Cestou ich nesmie nikto vidieť.
+LETTER_AGAIN_PALACE_GUARD_OTHER,The guard stands in rows of twelve. A gap in the row is a scandal.,Stráž stojí v radoch po dvanásť. Medzera v rade je škandál.
+LETTER_AGAIN_BACK_TO_DUNE,No camel leaves half loaded. The boxes should not either.,Žiadna ťava neodíde napoly naložená. Nemala by ani debna.
+LETTER_AGAIN_BACK_TO_DUNE_OTHER,"The wind has followed them here. The bags want a lid, at once.","Prišiel za nimi aj vietor. Kufre chcú veko, a to hneď."
+LETTER_AGAIN_FALCON_AND_SPICE,"The pepper got out last time, and two halls sneezed. Close the lid quickly.",Korenie sa minule vysypalo a kýchali dve haly. Rýchlo zavrieť veko.
+LETTER_AGAIN_FALCON_AND_SPICE_OTHER,Spice is sold by the full sack. They count in full boxes too.,Korenie sa predáva na plné vrecia. Aj debny rátajú len plné.
+LETTER_AGAIN_PAPER_GARDEN,They can fold a crane with no air left inside. Show them a box like that.,"Vedia poskladať žeriava, v ktorom nezostane vzduch. Ukáž im takú debnu."
+LETTER_AGAIN_PAPER_GARDEN_OTHER,"It has rained, and paper remembers it. Into a box with it, right away.",Pršalo a papier si to pamätá. Hneď s ním do debny.
+LETTER_AGAIN_BACK_NORTH,After a winter without daylight every window is a holiday.,Po zime bez denného svetla je každé okno sviatok.
+LETTER_AGAIN_BACK_NORTH_OTHER,The animals have stood on ice all winter. One push and they slide on by themselves.,Zvieratá stáli celú zimu na ľade. Stačí raz strčiť a kĺžu sa ďalej samy.
+LETTER_AGAIN_ICEBREAKERS,They break ice all day. They would rather not be the ice.,Celý deň lámu ľad. Neradi by boli tým ľadom.
+LETTER_AGAIN_ICEBREAKERS_OTHER,They have been below deck for half a year. Show them something with a view.,Pol roka boli v podpalubí. Treba im ukázať niečo s výhľadom.
+LETTER_AGAIN_UNION_DAY,"Everybody wants to see the parade, the bags as well. Past a window, please.","Slávnosť chcú vidieť všetci, aj kufre. Popri okne, prosím."
+LETTER_AGAIN_UNION_DAY_OTHER,At the last parade somebody pushed a wolf. Nobody will do that again.,Na poslednej slávnosti niekto strčil do vlka. Už to nikto neurobí.
+LETTER_AGAIN_LANTERN_NIGHT,One lantern alone is a lamp. Twelve in a box are a festival.,Jeden lampión je len lampa. Dvanásť v debne je slávnosť.
+LETTER_AGAIN_LANTERN_NIGHT_OTHER,The lanterns are lit already. In a closed box nobody will notice.,Lampióny už svietia. V zavretej debne si to nikto nevšimne.
+LETTER_AGAIN_MERMAID,Wet boxes and a push do not go together. Ask whoever mopped the hall.,"Mokré krabice a strkanie nejdú dokopy. Vie to každý, kto potom utieral halu."
+LETTER_AGAIN_MERMAID_OTHER,The fish have never seen people swim in the air. Let them look out of a window.,Ryby ešte nevideli ľudí plávať vo vzduchu. Nech sa pozrú z okna.
+LETTER_AGAIN_LAST_LIGHT,"It is the last light of the day, and they would like to see it once more.",Je to posledné svetlo dňa a radi by ho ešte raz videli.
+LETTER_AGAIN_LAST_LIGHT_OTHER,"It is late, everybody is tired, and somebody small is asleep in a crate. Gently.","Je neskoro, všetci sú unavení a v prepravke spí niekto malý. Opatrne."
+LETTER_AGAIN_HOMECOMING,"The small planes have waited. The lamp is still on, and so is the coffee machine.","Malé lietadlá počkali. Lampa ešte svieti a kávovar tiež."
 LETTER_AGAIN_PLAIN,No wish this time. They just want to fly.,Tentoraz bez želania. Chcú len letieť.
 LETTER_AGAIN_PRAM_PARADE,The prams would like to look out. Their owners say so.,Kočíky by sa radi pozreli von. Vravia to ich majitelia.
 LETTER_AGAIN_PRAM_PARADE_OTHER,They have just fallen asleep. Slow belts only.,Práve zaspali. Len pomalé pásy.
@@ -2082,6 +2116,10 @@ EVENING_ONE_ORCHESTRA_TWO_OPINIONS,"One orchestra, two opinions","Jeden orcheste
 EVENING_ONE_ORCHESTRA_TWO_OPINIONS_TEXT,"The orchestra flies in one plane and in two minds. The harpist wants no box near her things. The shy tenor wants nothing but a box, and at once. There is one slot, and both have already unpacked their arguments.","Orchester letí jedným lietadlom, ale s dvoma názormi. Harfistka nechce pri svojich veciach vidieť debnu. Plachý tenor nechce vidieť nič okrem debny, a hneď. Miesto je jedno a obaja už vybalili argumenty."
 EVENING_AURORA_MOVES_IN,Aurora moves in,Sťahuje sa sem Aurora
 EVENING_AURORA_MOVES_IN_TEXT,"Elias Lund asks where he may switch off the light. Six planes from the north land on the fourth pier, with sled dogs who go into no box, and say so.","Elias Lund sa pýta, kde môže zhasnúť. Na štvrté mólo prilieta šesť lietadiel zo severu, a s nimi psy zo záprahu. Do debny nejdú a hlasno to vravia."
+EVENING_THE_FINAL_IS_OVER,The final is over,Po finále
+EVENING_THE_FINAL_IS_OVER_TEXT,"The team lost, the fans bought everything the shop had left. Every fourth flight brings fifteen bags more, and its door stays open exactly as long as yesterday. One more box, or one more minute of worry.","Tím prehral a fanúšikovia vykúpili, čo v obchode zostalo. Každý štvrtý let má o pätnásť kufrov viac a jeho dvere sú otvorené presne tak dlho ako včera. O debnu viac, alebo o minútu starostí viac."
+EVENING_FORTY_CELLOS,Forty cellos,Štyridsať violončiel
+EVENING_FORTY_CELLOS_TEXT,"A club flies home from hall 1, and not one of its forty cellos goes into a box. Their door is open for fourteen seconds. Somebody asked whether they could play while they wait. Please do not let them wait.","Z haly 1 letí domov klub a ani jedno z jeho štyridsiatich violončiel sa nezmestí do debny. Dvere majú otvorené štrnásť sekúnd. Ktosi sa pýtal, či môžu pri čakaní hrať. Prosím, nech nečakajú."
 EVENING_FOUR_QUARTERS,Four quarters,Štyri štvrte
 EVENING_FOUR_QUARTERS_TEXT,"Costa, Dune, the North and the middle of the world, all on one evening, ten thousand bags. Nobody has ever loaded that many. Nobody upstairs will notice, if it works.","Costa, Dune, Sever a stred sveta, všetci v jeden večer, desaťtisíc kufrov. Toľko ešte nikto nenaložil. Ak to vyjde, hore si to nikto nevšimne."
 EVENING_HOMECOMING,Homecoming,Návrat domov
@@ -2559,6 +2597,12 @@ CALL_RINGS_YEAR_FRAME,Put it on the shelf in lost and found.,Dať ju na policu d
 CALL_RINGS_WASHERS,"The couple from Costa has been married for a year. On that day the rings were in the wrong box, so they took two washers from your workshop. They have never taken them off, and came to say so.","Dvojica z Costy je rok po svadbe. Prstene boli vtedy v zlej debne, tak si vzali dve podložky z tvojej dielne. Odvtedy ich nezložili a prišli ti to povedať."
 CALL_RINGS_WASHERS_KEEP,They may keep the washers.,Podložky si môžu nechať.
 CALL_RINGS_WASHERS_POLISH,Polish them. It is an anniversary.,Vyleštiť ich. Je výročie.
+CALL_QUIET_MERIDIAN_PRINT,"A quiet evening. The dome has been cleaned, and one handprint is still on the inside of the glass, forty metres up. The cleaner asks for the long ladder again.","Pokojný večer. Kupolu umyli, no zvnútra na skle zostal jeden odtlačok ruky, štyridsať metrov vysoko. Pri upratovaní znovu treba dlhý rebrík."
+CALL_QUIET_MERIDIAN_PRINT_WIPE,Fetch the ladder. The airlines look up as well.,Priniesť rebrík. Aj letecké spoločnosti sa pozerajú hore.
+CALL_QUIET_MERIDIAN_PRINT_LEAVE,Leave it. Somebody has been all the way up there.,Nechať ho tak. Niekto sa dostal až tam hore.
+CALL_QUIET_MERIDIAN_QUEUE,"A quiet evening. Nobody has ever queued at the last gate. A child has sat down in front of it and says somebody has to be first.","Pokojný večer. Pri poslednom východe ešte nikdy nikto nestál v rade. Sadlo si k nemu dieťa a vraví, že niekto musí byť prvý."
+CALL_QUIET_MERIDIAN_QUEUE_OPEN,Open the gate for a minute and stamp the ticket for the zoo.,Otvoriť na minútu východ a opečiatkovať lístok do zoo.
+CALL_QUIET_MERIDIAN_QUEUE_JOIN,Sit down as number two.,Postaviť sa do radu na druhé miesto.
 CALL_GREY_APPLIES,"Ms Grey is at the counter. No tape this time, no clock. She puts down a form: her own application. Under ""experience"" it says: ""I have watched it being done properly.""","Pri pulte stojí pani Grey. Tentoraz bez pásky a bez hodín. Položí na pult formulár: vlastnú žiadosť o prácu. V kolónke prax stojí: „Pozerala som sa, ako sa to robí poriadne.“"
 CALL_GREY_APPLIES_HIRE,Sign it. She inspects the first shift at once.,Podpísať. Prvú zmenu ide hneď skontrolovať.
 CALL_GREY_APPLIES_TRIAL,A trial day. She has brought a pencil for it.,Deň na skúšku. Ceruzku si priniesla.

@@ -14,6 +14,11 @@ class Guest:
 	var model: String
 	## Whether they got what they had asked for.
 	var is_pleased: bool
+	## Models of those everybody knows. The first one speaks.
+	var people: PackedStringArray
+	## What came along on four legs, only when they are pleased.
+	var animals: PackedStringArray
+	var are_children: bool
 
 	## The text key of what they say.
 	func says() -> String:
@@ -32,6 +37,12 @@ static func of(flags: Array) -> Array[Guest]:
 		guest.airport = entry["airport"]
 		guest.model = entry["model"]
 		guest.is_pleased = flags.has(entry["kept"])
+		guest.people = PackedStringArray(Fields.list(entry, "people"))
+		if not guest.is_pleased and entry.has("people_missed"):
+			guest.people = PackedStringArray(Fields.list(entry, "people_missed"))
+		if entry.has("animals"):
+			guest.animals = PackedStringArray(Fields.list(entry, "animals"))
+		guest.are_children = Fields.flag(entry, "are_children")
 		guests.append(guest)
 	return guests
 

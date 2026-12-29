@@ -1,6 +1,6 @@
 extends RefCounted
-## Watches the last evening of a career as a player does: follows the last bag by a click, looks at
-## every picture, and turns the last pages.
+## Watches the last evening of a career as a player does: looks at every
+## picture, and turns the last pages.
 
 const Driver: GDScript = preload("res://tools/driver.gd")
 const EVERY: float = 5.0
@@ -21,14 +21,9 @@ func _init(driver: Driver, game: Game, shot: Callable) -> void:
 ## Until the last word is said. False when that never comes.
 func watch() -> bool:
 	Engine.time_scale = 1.0
-	var is_following: bool = false
 	var left: float = LONGEST
 	var number: int = 0
 	while _game.finale.is_running() and left > 0.0:
-		var lines: FinaleLines = _game.layer.get_node("FinaleLines")
-		if not is_following and lines.follow_button().is_visible_in_tree():
-			is_following = true
-			await _driver.press(lines.follow_button())
 		await _shot.call("ending_%02d" % number)
 		number += 1
 		left -= EVERY

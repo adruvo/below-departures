@@ -6,13 +6,29 @@ extends RefCounted
 
 ## What it does, as people.gdshaderinc numbers it. From SIT to SIP somebody sits.
 enum Pose {
-	STAND, SIT, READ, SLEEP, KNIT, SIP, CARRY, SWEEP, MEND, WAVE, TALK, DRINK, DOG, PERCH, DOWN
+	STAND,
+	SIT,
+	READ,
+	SLEEP,
+	KNIT,
+	SIP,
+	CARRY,
+	SWEEP,
+	MEND,
+	WAVE,
+	TALK,
+	DRINK,
+	DOG,
+	PERCH,
+	DOWN,
+	KNEEL,
+	LIE
 }
 
 ## Fields a second, and fields that two steps make. Both are in the shader too.
 const SPEED: float = 1.5
 const STRIDE: float = 0.72
-const WITHOUT_CASE: int = 16
+const WITHOUT_CASE: int = 32
 ## The most that a seat may be higher than a hip.
 const MOST_LIFT: float = 0.49
 

@@ -45,6 +45,8 @@ unsafe impl ExtensionLibrary for BelowDepartures {}
 struct SimWorld {
     content: Option<Arc<Content>>,
     world: Option<World>,
+    /// A copy that looks for the way of the last bag, see `farewell_ahead`.
+    ahead: Option<World>,
     snapshot: Snapshot,
     look: Look,
     models: Vec<Group>,

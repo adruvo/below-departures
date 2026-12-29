@@ -321,6 +321,10 @@ nook_b={
 "type": "vec4",
 "value": Vector4(0, 0, 1, 0)
 }
+last_bag={
+"type": "vec4",
+"value": Vector4(0, 0, 1, 0)
+}
 below_lamps={
 "type": "float",
 "value": 1.0

@@ -27,6 +27,31 @@ const vec3 NIGHT_FILL = vec3(0.44, 0.5, 0.64);
 const vec3 NIGHT_POOL = vec3(1.6, 1.42, 1.12);
 const float NIGHT_EDGE = 0.68;
 
+// The light that rides with the last bag of all: x, z, how far it reaches, how strong it is. See GlassView.
+global uniform vec4 last_bag;
+const vec3 LAST_LIGHT = vec3(1.0, 0.6, 0.25);
+// So wide is the hole in everything that stands between the eye and that bag.
+const float LAST_HOLE = 1.5;
+
+vec3 last_light(vec3 world) {
+	vec2 away = (world.xz - last_bag.xy) / last_bag.z;
+	float far = dot(away, away);
+	// A bright middle in a wide glow.
+	return LAST_LIGHT * last_bag.w * (0.65 * exp(-2.2 * far) + 0.9 * exp(-14.0 * far));
+}
+
+// Whether this point lies between the camera and the last bag. `at` is FRAGCOORD.xy.
+bool hides_last_bag(vec3 world, vec3 eye, vec2 at) {
+	if (last_bag.w <= 0.0 || world.y < 0.75) {
+		return false;
+	}
+	vec3 way = vec3(last_bag.x, 0.35, last_bag.y) - eye;
+	float share = dot(world - eye, way) / dot(way, way);
+	float off = distance(world, eye + way * share) / max(share, 0.05);
+	float grain = fract(52.9829189 * fract(dot(at, vec2(0.06711056, 0.00583715))));
+	return share < 0.97 && grain > smoothstep(LAST_HOLE * 0.6, LAST_HOLE, off);
+}
+
 float nook(vec2 spot, vec4 place) {
 	vec2 away = (spot - place.xy) / place.z;
 	return place.w * exp(-2.2 * dot(away, away));
@@ -66,7 +91,8 @@ vec3 lamps_on(Surface s, vec3 world, vec3 facing, vec3 towards, float dark) {
 
 // On a bag, which looks the same wherever it is.
 vec3 pit_shine(Surface s, vec3 world, vec3 facing, vec3 towards) {
-	return lamps_on(s, world, facing, towards, 0.0);
+	vec3 shine = lamps_on(s, world, facing, towards, 0.0);
+	return last_bag.w > 0.0 ? shine + last_light(world) * s.albedo * (1.2 + 0.9 * max(facing.y, 0.0)) : shine;
 }
 
 // On everything else.
@@ -75,6 +101,9 @@ vec3 hall_shine(Surface s, vec3 world, vec3 facing, vec3 towards) {
 	if (night > 0.0 && !is_upstairs(world)) {
 		float cosy = nook(world.xz, nook_a) + nook(world.xz, nook_b);
 		shine += night * cosy * under_roof(world) * lamp_light * s.albedo * (0.5 + 0.5 * facing.y);
+	}
+	if (last_bag.w > 0.0 && !is_upstairs(world)) {
+		shine += last_light(world) * s.albedo * (0.3 + 0.5 * max(facing.y, 0.0));
 	}
 	return shine;
 }

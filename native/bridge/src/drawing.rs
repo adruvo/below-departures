@@ -104,6 +104,31 @@ impl SimWorld {
         self.world().farewell().as_ref().map(to_dictionary).unwrap_or_default()
     }
 
+    /// Runs a copy of the airport `steps` further ahead, and tells for each step where the last bag is then,
+    /// (-1, -1) for nowhere. Empty once its end is known. The first call takes the copy, `farewell_known` drops it.
+    #[func]
+    fn farewell_ahead(&mut self, steps: i64) -> PackedVector2Array {
+        let world = self.world.as_ref().expect("call begin or resume first");
+        let ahead = self.ahead.get_or_insert_with(|| world.clone());
+        let mut places = PackedVector2Array::new();
+        for _ in 0..steps {
+            let Some(farewell) = ahead.farewell().filter(|farewell| farewell.end.is_none()) else {
+                break;
+            };
+            let at = farewell
+                .at
+                .map_or(Vector2::new(-1.0, -1.0), |at| Vector2::new(at.x as f32, at.y as f32));
+            places.push(at);
+            ahead.step();
+        }
+        places
+    }
+
+    #[func]
+    fn farewell_known(&mut self) {
+        self.ahead = None;
+    }
+
     /// The bags of a kind in the last snapshot and free room behind them, see `picture::batch`.
     #[func]
     fn bag_buffer(&self, kind: i64) -> PackedFloat32Array {

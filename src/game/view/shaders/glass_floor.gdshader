@@ -6,7 +6,7 @@ render_mode cull_disabled, depth_draw_never, shadows_disabled;
 #include "overlay.gdshaderinc"
 
 const float PANE = 4.0;
-const float FRAME = 0.11;
+const float FRAME = 0.07;
 const vec3 BRASS = vec3(0.95, 0.72, 0.38);
 const vec3 SHEEN = vec3(0.55, 0.75, 1.0);
 
@@ -34,13 +34,14 @@ void fragment() {
 	vec2 pane = floor(at.xz / PANE);
 	float each = fract(sin(dot(pane, vec2(12.9898, 78.233))) * 43758.5453);
 	// The light runs into every pane from its frame and dies away towards the middle.
-	float edge = exp(-min(off.x, off.y) * 2.6);
-	float pool = exp(-distance(at.xz, bag) * 0.13);
+	float edge = exp(-min(off.x, off.y) * 3.4);
+	float pool = exp(-distance(at.xz, bag) * 0.2);
 	ALBEDO = vec3(0.0);
 	vec3 glow = mix(SHEEN, BRASS, clamp(pool * 1.4, 0.0, 1.0));
-	EMISSION = BRASS * frame * (0.7 + 1.6 * near) + SHEEN * (0.03 + 0.06 * each + 0.25 * shine);
-	EMISSION += glow * edge * (0.3 + 0.9 * pool) + BRASS * near * 0.12 + SHEEN * rim * 1.6;
+	// The joints only glimmer: the light in the hall belongs to the last bag.
+	EMISSION = BRASS * frame * (0.01 + 0.045 * near) + SHEEN * (0.004 + 0.01 * each + 0.05 * shine);
+	EMISSION += glow * edge * (0.015 + 0.09 * pool) + SHEEN * rim * 1.2;
 	ROUGHNESS = 0.1;
-	SPECULAR = 0.6;
-	ALPHA = lit * clamp(frame * 0.8 + 0.06 + 0.05 * each + 0.2 * shine + edge * (0.16 + 0.22 * pool) + 0.4 * rim, 0.0, 0.9);
+	SPECULAR = 0.3;
+	ALPHA = lit * clamp(frame * 0.1 + 0.03 + 0.03 * each + 0.1 * shine + edge * (0.03 + 0.05 * pool) + 0.4 * rim, 0.0, 0.9);
 }

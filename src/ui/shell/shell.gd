@@ -35,7 +35,6 @@ var _port: Port
 var _right: FitBox = FitBox.new()
 var _is_stale: bool = true
 var _is_back: bool = false
-var _is_quiet: bool = false
 var _coming: Tween
 var _tied: TiedNotes
 
@@ -168,13 +167,11 @@ func step_back(is_back: bool) -> void:
 		_coming = Juice.fade_in(self, Tokens.CALM_TIME)
 
 
-## Somebody only looks for a while: what builds a machine and what warns of it goes away.
+## Somebody only looks for a while: nothing lies over the picture.
 func hush(is_quiet: bool) -> void:
-	_is_quiet = is_quiet
 	case.close_drawer()
-	case.set_aside(is_quiet)
-	for piece: Control in [chips, purse]:
-		piece.visible = not is_quiet
+	table.close()
+	visible = not is_quiet
 	_make_stale()
 
 
@@ -336,7 +333,7 @@ func _arrange_sides() -> void:
 		table.position = Vector2(clampf(rail.position.x, 0.0, maxf(most, 0.0)), SIDE_TOP - 6.0)
 	# One paper after the other at night: what comes tomorrow is the last.
 	var is_later: bool = plan.visible and (call.visible or hint.visible)
-	note.set_aside(_is_quiet or is_later or [case.drawer, table, part].any(_is_over_note))
+	note.set_aside(is_later or [case.drawer, table, part].any(_is_over_note))
 
 
 func _arrange_plan(top: float, bottom: float) -> void:

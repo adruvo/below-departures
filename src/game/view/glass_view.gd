@@ -1,89 +1,132 @@
 class_name GlassView
 extends ViewLayer
 ## The floor of the hall upstairs, on the one evening on which somebody turns it on: glass over the
-## whole pit, with everybody who ever flew from here standing on it and looking down.
+## whole pit, and those who ever flew from here around the one light that is left. It rides with the
+## last bag.
 
 const LEVEL: float = DayLight.LEVEL
-## Fields from one of them to the next, and how far from the way of the last bag they still stand.
-const APART: float = 2.3
-const REACH: float = 12.0
-const LOOKS: int = 6
-const FRIENDS: int = 8
-const FEW_FRIENDS: int = 3
-const CIRCLE: float = 1.9
-## Fields beside the way.
-const ASIDE: float = 4.2
-const THING_SIZE: float = 1.5
 ## How fast the glass turns on, in fields a second.
-const WAVE: float = 22.0
-const DARK_SPEED: float = 0.35
-const TURN_SPEED: float = 2.5
+const WAVE: float = 16.0
+const DARK_SPEED: float = 0.3
+## The glass is drawn in so many frames before it is needed, with nothing to be seen of it. The
+## graphics card builds its shader then and not on the last evening.
+const UNSEEN: int = 4
+const FOLLOW_SPEED: float = 3.0
+const LIGHT: StringName = &"last_bag"
+## How far the light of the bag reaches, how strong it is, and how fast it comes.
+const REACH: float = 4.6
+const STRENGTH: float = 2.6
+const LIGHT_SPEED: float = 1.3
+## Over whoever speaks.
 const LAMP: Color = Color(1.0, 0.8, 0.5)
-const LAMP_ENERGY: float = 5.0
-const BAG_LAMP: float = 3.0
+const LAMP_ENERGY: float = 1.6
+const LAMP_REACH: float = 4.0
+## At the plane, once the bag is in it.
+const PLANE_ENERGY: float = 4.5
+const PLANE_REACH: float = 13.0
 
 ## 1 when the lights in the hall are down.
 var darkness: float = 0.0
 
 var _airport: Airport
-var _figures: Figures
+var _rig: CameraRig
+var _crowd: GlassCrowd
 var _panes: ShaderMaterial
+var _glass: MeshInstance3D
+var _unseen: int = UNSEEN
 var _is_dark: bool = false
 var _is_on: bool = false
+var _has_light: bool = false
 var _radius: float = 0.0
+var _light: float = 0.0
 var _from: Vector2 = Vector2.ZERO
-var _look_at: Vector2 = Vector2.ZERO
 var _bag_at: Vector2 = Vector2.ZERO
-var _lamps: Array[OmniLight3D] = []
-var _bag_lamp: OmniLight3D
+## Where the light is: it runs after the bag, and is never far behind.
+var _lit: Vector2 = Vector2.ZERO
+## From a field of the pit to the pane through which the eye sees it.
+var _over: Vector2 = Vector2.ZERO
+var _gone: float = 0.0
+var _lamp: OmniLight3D
 var _speaking: int = -1
+var _plane: Vector3 = Vector3.INF
 
 
 func set_up(stage: ViewStage) -> void:
 	_airport = stage.airport
+	_rig = stage.rig
 
 
-func dim() -> void:
+func _exit_tree() -> void:
+	RenderingServer.global_shader_parameter_set(LIGHT, Vector4(0.0, 0.0, 1.0, 0.0))
+
+
+## The last evening is still to come here.
+func prepare() -> void:
+	_lay_glass()
+
+
+## `guests` will come once the glass is on.
+func dim(guests: Array[FinaleGuests.Guest]) -> void:
 	_is_dark = true
+	ModelLibrary.fetch(GlassCrowd.models_of(guests))
 
 
-## The glass comes on around the opening the last bag comes from. `to` is its gate.
-func turn_on(from: Vector2, to: Vector2, guests: Array[FinaleGuests.Guest]) -> void:
+## The glass comes on around the beginning of the way that the last bag goes. `away` and `yaw` are
+## from where the camera will look at it.
+func turn_on(way: FinaleWay, guests: Array[FinaleGuests.Guest], away: float, yaw: float) -> void:
 	if _is_on:
 		return
 	_is_on = true
-	_from = from
-	_look_at = from
-	_bag_at = from
-	_lay_glass()
-	_figures = Figures.inside(
-		AABB(
-			Vector3(-2.0, LEVEL - 1.0, -2.0),
-			Vector3(_airport.size.x + 4.0, 5.0, _airport.size.y + 4.0)
-		)
-	)
-	add_child(_figures)
-	_gather(from, to, guests)
-	_bag_lamp = _lamp(Vector3(from.x, 2.2, from.y), 7.0)
-	_bag_lamp.light_energy = BAG_LAMP
+	_from = way.fields[0]
+	_bag_at = _from
+	_lit = _from
+	_glass.show()
+	_panes.set_shader_parameter("from", _from)
+	_over = CameraRig.leaning(away, yaw) * LEVEL
+	var seen: PackedVector2Array = []
+	for field: Vector2 in way.fields:
+		seen.append(field + _over)
+	_crowd = GlassCrowd.new()
+	add_child(_crowd)
+	_crowd.set_up(seen, way.times, _airport.size, guests)
+	_lamp = OmniLight3D.new()
+	_lamp.light_color = LAMP
+	_lamp.omni_range = LAMP_REACH
+	_lamp.light_energy = 0.0
+	# No bright dot in the glass beside the bag.
+	_lamp.light_specular = 0.0
+	add_child(_lamp)
 
 
-## Everybody looks there from now on.
+## The light and all eyes go there from now on.
 func follow(spot: Vector2) -> void:
+	if not _is_on:
+		return
+	if not _has_light:
+		_has_light = true
+		_lit = spot
 	_bag_at = spot
+	_gone = _crowd.gone_at(spot + _over, _gone)
 
 
-## The light goes to this group, -1 for none.
+## How many of the groups the bag has come to.
+func passed() -> int:
+	return _crowd.passed(_gone) if _is_on else 0
+
+
+## The light has gone up into the plane.
+func lift_light(to: Vector2) -> void:
+	_has_light = false
+	_speaking = -1
+	_plane = Vector3(to.x, LEVEL + 3.5, to.y)
+
+
+## This group speaks, -1 for none.
 func light(guest: int) -> void:
 	_speaking = guest
-
-
-## Where the group stands that speaks, INF for none.
-func speaker() -> Vector2:
-	if _speaking < 0 or not _is_on:
-		return Vector2.INF
-	var at: Vector3 = _lamps[_speaking].position
-	return Vector2(at.x, at.z)
+	if guest >= 0 and _is_on:
+		var at: Vector2 = _crowd.middle_of(guest)
+		_lamp.position = Vector3(at.x, LEVEL + 2.2, at.y)
 
 
 func is_on() -> bool:
@@ -92,99 +135,39 @@ func is_on() -> bool:
 
 func move(moment: ViewMoment) -> void:
 	darkness = move_toward(darkness, 1.0 if _is_dark else 0.0, moment.delta * DARK_SPEED)
+	if _glass == null:
+		return
 	if not _is_on:
+		_unseen -= 1
+		_glass.visible = _unseen > 0
 		return
 	_radius += moment.delta * WAVE
-	_look_at = _look_at.lerp(_bag_at, 1.0 - exp(-TURN_SPEED * moment.delta))
-	_figures.pass_time(moment.delta)
-	_figures.gather(_look_at, _from, _radius)
+	_lit = _lit.lerp(_bag_at, 1.0 - exp(-FOLLOW_SPEED * moment.delta))
+	_light = move_toward(_light, 1.0 if _has_light else 0.0, moment.delta * LIGHT_SPEED)
+	var strength: float = maxf(_light * STRENGTH, 0.0001)
+	RenderingServer.global_shader_parameter_set(LIGHT, Vector4(_lit.x, _lit.y, REACH, strength))
+	var pane: Vector2 = _rig.point_over(_lit, LEVEL)
+	_crowd.watch(pane, _gone, _from, _radius, moment.delta)
 	_panes.set_shader_parameter("radius", _radius)
-	_panes.set_shader_parameter("bag", _look_at)
-	_bag_lamp.position = Vector3(_look_at.x, _bag_lamp.position.y, _look_at.y)
-	for index: int in _lamps.size():
-		var wanted: float = LAMP_ENERGY if index == _speaking else 0.0
-		var lamp: OmniLight3D = _lamps[index]
-		lamp.light_energy = move_toward(lamp.light_energy, wanted, moment.delta * LAMP_ENERGY)
-		lamp.visible = lamp.light_energy > 0.0
+	_panes.set_shader_parameter("bag", pane)
+	var wanted: float = LAMP_ENERGY if _speaking >= 0 else 0.0
+	if _plane != Vector3.INF and _lamp.light_energy < 0.05:
+		_lamp.position = _plane
+		_lamp.omni_range = PLANE_REACH
+	if _plane != Vector3.INF and _lamp.position == _plane:
+		wanted = PLANE_ENERGY
+	_lamp.light_energy = move_toward(_lamp.light_energy, wanted, moment.delta * LAMP_ENERGY * 2.0)
+	_lamp.visible = _lamp.light_energy > 0.0
 
 
 func _lay_glass() -> void:
 	_panes = Materials.fresh("glass_floor")
-	_panes.set_shader_parameter("from", _from)
+	_panes.set_shader_parameter("radius", 0.0)
 	var plane: PlaneMesh = PlaneMesh.new()
 	plane.size = Vector2(_airport.size)
-	var glass: MeshInstance3D = MeshInstance3D.new()
-	glass.mesh = plane
-	glass.material_override = _panes
-	glass.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	glass.position = Vector3(_airport.size.x * 0.5, LEVEL, _airport.size.y * 0.5)
-	add_child(glass)
-
-
-## A group from every airport beside the way, and all the others around them.
-func _gather(from: Vector2, to: Vector2, guests: Array[FinaleGuests.Guest]) -> void:
-	var middles: PackedVector2Array = []
-	var side: Vector2 = (to - from).normalized().orthogonal() * ASIDE
-	var room: Rect2 = Rect2(Vector2.ZERO, _airport.size).grow(-CIRCLE - 0.6)
-	for index: int in guests.size():
-		var at: Vector2 = from.lerp(to, (index + 0.5) / guests.size())
-		at += side if index % 2 == 0 else -side
-		middles.append(at.clamp(room.position, room.end))
-	var spots: PackedVector2Array = _spots_beside(from, to, middles)
-	for look: int in LOOKS:
-		var most: int = ceili(float(spots.size() + guests.size() * FRIENDS) / LOOKS) + 1
-		_figures.add_model("passenger_%d" % look, most)
-	for index: int in guests.size():
-		_place_group(middles[index], guests[index])
-	for index: int in spots.size():
-		_stand(spots[index], index)
-
-
-func _place_group(middle: Vector2, guest: FinaleGuests.Guest) -> void:
-	var count: int = FRIENDS if guest.is_pleased else FEW_FRIENDS
-	for index: int in count:
-		var angle: float = TAU * (index + 0.5) / count
-		_stand(middle + Vector2.from_angle(angle) * CIRCLE, index)
-	var at: Vector3 = Vector3(middle.x, LEVEL, middle.y)
-	if guest.is_pleased:
-		Prop.single(self, guest.model, at).scale = Vector3.ONE * THING_SIZE
-	var lamp: OmniLight3D = _lamp(at + Vector3.UP * 2.4, 6.0)
-	lamp.visible = false
-	_lamps.append(lamp)
-
-
-func _stand(at: Vector2, number: int) -> void:
-	var figure: Figure = _figures.take("passenger_%d" % (number % LOOKS))
-	if figure == null:
-		return
-	figure.level = LEVEL
-	figure.has_case = number % 3 == 0
-	figure.place(at, -(_from - at).angle(), -1.0)
-	_figures.show_figure(figure)
-
-
-## Not in rows, not in a group, and only where the last bag passes below.
-func _spots_beside(from: Vector2, to: Vector2, middles: PackedVector2Array) -> PackedVector2Array:
-	var spots: PackedVector2Array = []
-	var fields: Vector2i = Vector2i(Vector2(_airport.size) / APART)
-	for number: int in fields.x * fields.y:
-		var share: Vector2 = Vector2(fposmod(number * 0.7549, 1.0), fposmod(number * 0.5698, 1.0))
-		var field: Vector2 = Vector2(number % fields.x, floorf(float(number) / fields.x))
-		var spot: Vector2 = (field + Vector2(0.15, 0.15) + share * 0.7) * APART
-		var away: float = Geometry2D.get_closest_point_to_segment(spot, from, to).distance_to(spot)
-		var is_free: bool = true
-		for middle: Vector2 in middles:
-			is_free = is_free and middle.distance_to(spot) > CIRCLE + 1.4
-		if is_free and away < REACH * (0.5 + 0.5 * share.x):
-			spots.append(spot)
-	return spots
-
-
-func _lamp(at: Vector3, reach: float) -> OmniLight3D:
-	var lamp: OmniLight3D = OmniLight3D.new()
-	lamp.light_color = LAMP
-	lamp.omni_range = reach
-	lamp.light_energy = 0.0
-	lamp.position = at
-	add_child(lamp)
-	return lamp
+	_glass = MeshInstance3D.new()
+	_glass.mesh = plane
+	_glass.material_override = _panes
+	_glass.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_glass.position = Vector3(_airport.size.x * 0.5, LEVEL, _airport.size.y * 0.5)
+	add_child(_glass)

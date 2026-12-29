@@ -41,6 +41,9 @@ void fragment() {
 	if (distance(world.xz, shown.xy) > shown.z - 1.5) {
 		discard;
 	}
+	if (is_held > 0.0 && hides_last_bag(world, INV_VIEW_MATRIX[3].xyz, FRAGCOORD.xy)) {
+		discard;
+	}
 	vec2 inside = (1.0 - is_held) * step(vec2(-0.6), world.xz) * step(world.xz, floor_size + 0.6);
 	s.albedo = mix(s.albedo, step_back(s.albedo), inside.x * inside.y);
 	turn_grey(s.albedo, s.emission);
@@ -49,8 +52,10 @@ void fragment() {
 	ALBEDO = s.albedo * shade * daylight_or_sky(world);
 	EMISSION = s.emission;
 	ROUGHNESS = s.roughness;
-	// Glass is lit from its edges, and most of all where the last bag passes.
-	EMISSION += is_held * ALBEDO * (0.1 + 0.75 * exp(-distance(world.xz, board) * 0.13));
+	// The light of the last bag comes up through the glass: warm on faces near it, and the others only
+	// stand there in the dark.
+	vec2 lit = (world.xz - board) / 5.0;
+	EMISSION += is_held * ALBEDO * (vec3(0.03, 0.036, 0.055) + LAST_LIGHT * 0.95 * exp(-dot(lit, lit)));
 	METALLIC = s.metallic;
 	SPECULAR = s.specular;
 }

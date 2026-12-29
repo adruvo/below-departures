@@ -23,7 +23,9 @@ const POWER_SPEED: float = 1.6
 const DARK_SUN: float = 0.12
 const DARK_EXPOSURE: float = 0.42
 ## What the last evening takes away from the light upstairs.
-const DIMMED: float = 0.45
+const DIMMED: float = 0.8
+## And from the masts outside, so that the plane still can be seen.
+const DIMMED_MASTS: float = 0.55
 ## How long the picture is exposed.
 const EXPOSURE: float = 1.12
 const CONTRAST: float = 1.06
@@ -231,7 +233,7 @@ func show_power(is_on: bool, delta: float) -> void:
 	_hour = -1.0
 
 
-## The lamps in the halls upstairs go down, 1 for all the way. The machine keeps its own.
+## All lamps go down, upstairs and over the machine, 1 for all the way.
 func dim_halls(share: float) -> void:
 	if _dimmed == share:
 		return
@@ -277,6 +279,7 @@ func show_hour(hour: float) -> void:
 		lerpf(0.2, _look.number("strength", "light", 1.5), day)
 		* (1.0 - 0.45 * clampf((_fog - _haze) / (1.0 - _haze), 0.0, 1.0))
 		* lerpf(DARK_SUN, 1.0, _power)
+		* (1.0 - DIMMED * _dimmed)
 	)
 	var mist: Color = Color(0.2, 0.24, 0.34).lerp(Color(0.66, 0.71, 0.76), day)
 	# Where fog is at home, the low sun shines through it.
@@ -289,13 +292,13 @@ func show_hour(hour: float) -> void:
 	_sky.set_shader_parameter("day", day)
 	_sky.set_shader_parameter("dusk", dusk)
 	RenderingServer.global_shader_parameter_set(&"night", 1.0 - day)
-	_pit.show_day(day, _power)
+	_pit.show_day(day, _power, _dimmed)
 	if _aurora != null:
 		_aurora.show_day(day)
 	# The masts come on while the sun is still going down, so dusk has pools of light too.
 	var masts: float = maxf(1.0 - day, smoothstep(0.3, 0.8, dusk))
 	for spot: SpotLight3D in _apron_lamps:
-		spot.light_energy = MAST_ENERGY * masts
+		spot.light_energy = MAST_ENERGY * masts * (1.0 - DIMMED_MASTS * _dimmed)
 		spot.visible = masts > 0.02
 	for index: int in _room_lamps.size():
 		var lamp: OmniLight3D = _room_lamps[index]

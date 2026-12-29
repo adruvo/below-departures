@@ -14,10 +14,18 @@ const LIMITS: Dictionary[String, float] = {
 	"back to the building": 33.0,
 	"new land": 33.0,
 	"another gate": 16.0,
+	"scene LIGHTS": 16.6,
+	"scene GLASS": 16.6,
+	"scene RIDE": 16.6,
+	"scene END": 16.6,
+	"scene QUILL": 16.6,
 }
 ## The same for what happens in the middle of a day, without its frame.
 const OWN_LIMITS: Dictionary[String, float] = {"autosave": 3.0}
 const TIMES: int = 5
+## The evening of the last bag is measured scene by scene instead, as somebody watches it.
+const ENDING: String = "homecoming"
+const LAST_SCENE: String = "scene QUILL"
 const FRAMES_AFTER: int = 120
 const TICKS_AT_ONCE: int = 8
 ## When a gate changes: planes are under way, and most of the day still has to be planned anew.
@@ -55,7 +63,9 @@ func _run() -> void:
 	var game: Game = get_tree().current_scene
 	var day: float = Fields.number(game.airport.map, "day_seconds")
 	await _quiet()
-	for time: int in TIMES:
+	if game.airport.sim.evening().get("card") == ENDING:
+		await _measure_ending(game)
+	for time: int in 0 if _worst.has(LAST_SCENE) else TIMES:
 		await _measure("day start", game.day.begin_day)
 		await _run_until(game, day * EARLY)
 		await _measure("another gate", _move_a_flight.bind(game.airport))
@@ -80,6 +90,31 @@ func _run() -> void:
 	Save.finish()
 	Save.store.delete_all()
 	get_tree().quit(0 if is_ok else 1)
+
+
+## Every frame from the moment the lights go down to the last word.
+func _measure_ending(game: Game) -> void:
+	game.day.begin_day()
+	while not Fields.flag(game.airport.sim.farewell(), "is_last"):
+		await get_tree().process_frame
+		game.airport.run(TICKS_AT_ONCE)
+	var names: Array = FinaleScript.Scene.keys()
+	var frames: int = 0
+	var long: int = 0
+	var seconds: float = 0.0
+	while game.finale.scene() != FinaleScript.Scene.OVER:
+		var moment: String = "scene %s" % names[game.finale.scene()]
+		var before: int = Time.get_ticks_usec()
+		await get_tree().process_frame
+		var took: float = float(Time.get_ticks_usec() - before) / 1000.0
+		if not _worst.has(moment) or _worst[moment] < took:
+			_worst[moment] = took
+		frames += 1
+		seconds += took / 1000.0
+		if took > 8.0:
+			long += 1
+			print("  %.1f ms in %s, %.2f s after the lights" % [took, moment, seconds])
+	print("  %d frames, %d of them longer than 8 ms" % [frames, long])
 
 
 func _judge(moment: String) -> bool:

@@ -104,6 +104,9 @@ func _call_the_last(delta: float) -> void:
 ## The tower has moved a flight, or something else has gone wrong.
 func _announce_trouble(event: Dictionary) -> void:
 	var effect: Dictionary = Fields.group(event, "effect")
+	# A bag that somebody brings is no trouble.
+	if effect["do"] == "bring":
+		return
 	if effect["do"] != "other_gate":
 		Audio.announce(Announcer.TROUBLE)
 		return

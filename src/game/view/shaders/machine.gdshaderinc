@@ -96,6 +96,11 @@ void fragment() {
 		discard;
 	}
 #endif
+#ifdef TWO_FLOORS
+	if (hides_last_bag(world, INV_VIEW_MATRIX[3].xyz, FRAGCOORD.xy)) {
+		discard;
+	}
+#endif
 	Surface s;
 	if (kind == BELT) {
 		float detail = 1.0 - smoothstep(0.02, 0.07, fwidth(UV.y));

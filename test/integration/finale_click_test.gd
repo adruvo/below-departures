@@ -25,16 +25,24 @@ func test_the_last_evening_with_a_mouse() -> void:
 	var game: Game = _hand.game
 	await _until_scene(FinaleScript.Scene.GLASS)
 	assert_bool(game.view.glass.is_on()).is_true()
+	# Nothing lies over the picture, and it goes along by itself.
+	assert_bool(game.ui().is_visible_in_tree()).is_false()
+	assert_bool(game.finale.is_following()).is_true()
+	assert_bool(_lines().follow_button().is_visible_in_tree()).is_false()
 	await _until_somebody_speaks()
-	var before: Vector3 = game.view.rig.target
-	await _hand.click_on(_lines().follow_button())
-	assert_vector(game.view.rig.target).is_not_equal(before)
 	# Whoever moves the picture is not pulled back.
 	game.view.rig.pan(Vector2(1.0, 0.0), 1.0)
 	var mine: Vector3 = game.view.rig.target
 	await _hand.frames(10)
 	assert_vector(game.view.rig.target).is_equal(mine)
+	await _hand.click_on(_lines().follow_button())
+	await _hand.frames(10)
+	assert_bool(game.finale.is_following()).is_true()
+	assert_vector(game.view.rig.target).is_not_equal(mine)
+	await _hand.click_on(_lines().skip_button())
 	await _read_the_end()
+	assert_bool(game.ui().is_visible_in_tree()).is_true()
+	assert_float(game.view.pace.tempo).is_equal(1.0)
 	assert_bool(Career.has_kept_ending()).is_true()
 
 
@@ -42,9 +50,15 @@ func test_the_last_evening_with_a_pad() -> void:
 	await _sit_down()
 	InputHints.set_device(InputGlyphs.Device.GAMEPAD)
 	await _until_somebody_speaks()
-	var before: Vector3 = _hand.game.view.rig.target
+	var game: Game = _hand.game
+	game.view.rig.pan(Vector2(1.0, 0.0), 1.0)
+	await _hand.frames(4)
+	assert_bool(game.finale.is_following()).is_false()
 	await _hand.pad(JOY_BUTTON_Y)
-	assert_vector(_hand.game.view.rig.target).is_not_equal(before)
+	assert_bool(game.finale.is_following()).is_true()
+	# Once more, and it goes on to the end.
+	await _hand.pad(JOY_BUTTON_Y)
+	await _until_scene(FinaleScript.Scene.END)
 
 
 ## Closed while the glass was on, and opened again.
@@ -98,7 +112,7 @@ func _until_scene(scene: FinaleScript.Scene) -> void:
 
 func _until_somebody_speaks() -> void:
 	for frame: int in FRAMES_AT_MOST:
-		if _lines().visible and _lines().follow_button().is_visible_in_tree():
+		if _lines().words().begins_with("FINALE_"):
 			return
 		await _hand.frames(1)
 	fail("nobody says a word")

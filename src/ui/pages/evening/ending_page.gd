@@ -1,7 +1,8 @@
 class_name EndingPage
 extends BoardPage
 ## The last page of the campaign, on the evening everybody came home: all airports with their days,
-## their bags and their medals, who came from there, and the one number that nobody upstairs will ever hear.
+## their bags and their medals, who came from there, and the one number that nobody upstairs will
+## ever hear.
 
 signal menu_pressed
 

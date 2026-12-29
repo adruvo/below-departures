@@ -20,6 +20,9 @@ const DARK_POOL: float = 0.12
 const DARK_FILL: float = 0.3
 const EMERGENCY: Color = Color(1.0, 0.32, 0.26)
 const OUT: Color = Color(0.22, 0.2, 0.2)
+## What is left of the lamps and of the light in the air on the last evening.
+const DIM_POOL: float = 0.06
+const DIM_FILL: float = 0.17
 
 var _day: float = 0.0
 var _size: Vector2
@@ -66,14 +69,18 @@ func follow(distance: float) -> void:
 	_fittings.visible = _day < DUSK and distance > CLOSE_UP and distance < FAR_AWAY
 
 
-## `day` is 1 at noon and 0 at night. Without `power` only the emergency lamps are on.
-func show_day(day: float, power: float = 1.0) -> void:
-	_set_light(&"lamp_light", lerpf(_pool.x, _pool.y, day) * lerpf(DARK_POOL, 1.0, power), power)
-	_set_light(&"pit_light", lerpf(_fill.x, _fill.y, day) * lerpf(DARK_FILL, 1.0, power), power)
+## `day` is 1 at noon and 0 at night. Without `power` only the emergency lamps are on. `dimmed` 1 is
+## the last evening, when somebody turned them down.
+func show_day(day: float, power: float = 1.0, dimmed: float = 0.0) -> void:
+	var pool: float = lerpf(_pool.x, _pool.y, day) * lerpf(1.0, DIM_POOL, dimmed)
+	var fill: float = lerpf(_fill.x, _fill.y, day) * lerpf(1.0, DIM_FILL, dimmed)
+	_set_light(&"lamp_light", pool * lerpf(DARK_POOL, 1.0, power), power)
+	_set_light(&"pit_light", fill * lerpf(DARK_FILL, 1.0, power), power)
 	_day = day
-	_beams.visible = power > 0.5
+	_beams.visible = power > 0.5 and dimmed < 0.5
+	var is_lit: bool = power > 0.5 and dimmed < 0.5
 	for node: GeometryInstance3D in _fittings.get_children():
-		node.material_override = Materials.prop() if power > 0.5 else _out
+		node.material_override = Materials.prop() if is_lit else _out
 
 
 ## Only the land of the player has power. `is_own` answers that for a field.
