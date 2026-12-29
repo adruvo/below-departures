@@ -12,3 +12,10 @@ var stamps: int = 0
 var wish: WishNow
 ## What the airline says after days without luck, "" while it says nothing.
 var warning: String = ""
+## What most of its bags were lost to, "" when it is met or nobody knows.
+var reason: String = ""
+
+
+## What is to be read below it.
+func remarks() -> PackedStringArray:
+	return Array([reason, warning]).filter(func(words: String) -> bool: return not words.is_empty())

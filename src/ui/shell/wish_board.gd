@@ -1,7 +1,7 @@
 class_name WishBoard
 extends PanelContainer
-## The wishes of today: how many bags did as they were asked, and the first that did not. A press
-## on that one goes to the place.
+## The wishes of today: how many bags did as they were asked, and the first that did not. At night
+## it says what was wished for tomorrow. A press goes to the place, if there is one.
 
 const WIDTH: float = 330.0
 const ICON: float = 24.0
@@ -41,7 +41,7 @@ class Line:
 		_title.text = wish.title
 		_count.text = wish.count
 		_slip.text = wish.slip
-		_slip.visible = is_broken
+		_slip.visible = not wish.slip.is_empty()
 		_icon.modulate = ink
 		_slip.add_theme_color_override("font_color", ink)
 		tooltip_text = wish.rule

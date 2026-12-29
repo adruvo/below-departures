@@ -121,9 +121,8 @@
         "pushes": 1
       },
       "or": {
-        "kind": "together",
-        "percent": 80,
-        "seconds": 40
+        "kind": "thrifty",
+        "most": 200
       }
     },
     "old_lantern": {
@@ -330,7 +329,7 @@
             "id": "chess_club",
             "wish": {
               "kind": "prompt",
-              "seconds": 34
+              "seconds": 32
             },
             "hours": {
               "TR": {
@@ -356,8 +355,7 @@
       "letter": {
         "contracts": [
           "philharmonia",
-          "state_visit",
-          "fish_market"
+          "state_visit"
         ],
         "wishes": {
           "philharmonia": {
@@ -369,14 +367,9 @@
             "percent": 35
           },
           "state_visit": {
-            "kind": "spread",
-            "percent": 55
-          }
-        },
-        "hours": {
-          "FM": {
-            "bags": 170,
-            "open": 180
+            "kind": "together",
+            "percent": 80,
+            "seconds": 36
           }
         }
       }
@@ -391,7 +384,8 @@
       "letter": {
         "contracts": [
           "old_lantern",
-          "night_mail"
+          "night_mail",
+          "fish_market"
         ],
         "hours": {
           "NM": {
@@ -399,6 +393,10 @@
           },
           "OL": {
             "bags": 190
+          },
+          "FM": {
+            "bags": 170,
+            "open": 180
           }
         }
       },

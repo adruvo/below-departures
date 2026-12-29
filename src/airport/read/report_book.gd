@@ -50,6 +50,7 @@ func last_day() -> DayReport:
 	var evening: Dictionary = _airport.sim.evening()
 	if not evening.is_empty():
 		var good: int = Fields.whole(evening, "good_day")
+		report.goes_on = Fields.flag(evening, "is_over") and not Fields.flag(fields, "goal_reached")
 		report.half_below = good if report.delivered * 100 < report.planned * good else 0
 	report.is_goal_new = Fields.flag(fields, "goal_is_new")
 	report.is_goal_reached = Fields.flag(fields, "goal_reached")
@@ -100,6 +101,8 @@ func _add_contracts(report: DayReport, contracts: Array, signed: Array) -> void:
 		contract.stamps = Fields.whole(fields, "stamps")
 		if fields.get("wish") is Dictionary:
 			contract.wish = _evening.verdict_on(id, Fields.group(fields, "wish"))
+		if not contract.is_met and contract.percent < contract.target:
+			contract.reason = _reason(report, Fields.list(_airport.contract(id), "flights"))
 		var days_left: int = Fields.whole(fields, "days_left")
 		if not contract.is_met:
 			failed += 1
@@ -115,6 +118,15 @@ func _add_contracts(report: DayReport, contracts: Array, signed: Array) -> void:
 	)
 	report.contracts = found.slice(0, maxi(MOST_CONTRACTS, failed))
 	report.more_met = found.size() - report.contracts.size()
+
+
+## The largest loss that a flight of a contract has a part in. The losses are sorted.
+static func _reason(report: DayReport, flights: Array) -> String:
+	for loss: LossNow in report.losses:
+		for flight: FlightNow in loss.flights:
+			if flights.has(String(flight.id)) or flights.has(flight.index):
+				return _tr("REPORT_LOST_TO").format({"cause": loss.title})
+	return ""
 
 
 static func _rank(contract: ContractDay) -> int:

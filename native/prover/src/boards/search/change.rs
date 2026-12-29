@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 
 use sim::bag::BagKind;
 use sim::grid::{Cell, Dir};
-use sim::part::{Config, PartKind, PartSpec, Side};
+use sim::part::{Config, LEADS, PartKind, PartSpec, Side};
 use sim::planner;
 use sim::rng::Rng;
 use sim::rule::{Condition, Rule, Status, TravelClass};
@@ -16,8 +16,6 @@ use sim::world::World;
 use crate::boards::table::{Machine, Table};
 
 const DIRS: [Dir; 4] = [Dir::North, Dir::East, Dir::South, Dir::West];
-/// Seconds before the gate opens.
-const LEADS: [u32; 8] = [0, 3, 5, 8, 10, 15, 20, 30];
 
 struct Plan<'a> {
     table: &'a Table,

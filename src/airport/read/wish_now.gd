@@ -16,7 +16,7 @@ var cell: Vector2i = Floors.NOWHERE
 
 
 func has_place() -> bool:
-	return state == State.BROKEN and cell != Floors.NOWHERE
+	return cell != Floors.NOWHERE
 
 
 func reads_like(other: WishNow) -> bool:

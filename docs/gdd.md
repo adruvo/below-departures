@@ -271,7 +271,8 @@ Each airport is a floor of parcels. The first one belongs to the player, others 
 delivered bag pays a small fee, every lost one costs a fine, contracts pay a reward when their target
 is met. Parts cost money once; removing one gives all of it back (pillar 3).
 
-Contracts give money and stamps. Stamps unlock parts in an order the player picks from three.
+Contracts give money and stamps. Stamps unlock parts in an order the player picks from three. Where an airport has no
+cards for stamps, a stamp can be given back to the town for a twelfth of its first money (`Command::TradeStamp`).
 Efficiency medals per airport (on time share, bags per hundred fields, energy per bag). No upgrade is
 only "+10% speed".
 

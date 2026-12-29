@@ -189,10 +189,10 @@ func _add_contracts(parent: Control) -> void:
 			parent.add_child(verdict)
 			_verdicts.append(verdict)
 			_items.append(verdict)
-		if not contract.warning.is_empty():
-			var warning: Label = Ui.paragraph(parent, contract.warning, &"PaperSmall", 200.0)
-			warning.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-			warning.add_theme_color_override("font_color", Tokens.bad())
+		for words: String in contract.remarks():
+			var line: Label = Ui.paragraph(parent, words, &"PaperSmall", 200.0)
+			line.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+			line.add_theme_color_override("font_color", Tokens.bad())
 	if report.more_met > 0:
 		var more: String = tr("REPORT_MORE_MET").format({"count": report.more_met})
 		Ui.label(parent, more, &"PaperNote", false)
@@ -238,7 +238,8 @@ func _build_medals() -> void:
 	for medal: MedalDay in report.medals:
 		row.add_child(MedalBox.create(medal))
 	if not report.is_goal_reached:
-		Ui.paragraph(body, "REPORT_MEDALS_LATER", &"PaperTiny", 200.0)
+		var later: String = "REPORT_GOES_ON" if report.goes_on else "REPORT_MEDALS_LATER"
+		Ui.paragraph(body, later, &"PaperTiny", 200.0)
 	_push()
 	_way_on("REPORT_NEXT")
 

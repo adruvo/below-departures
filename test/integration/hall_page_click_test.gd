@@ -70,6 +70,32 @@ func test_every_piece_is_put_up_and_away_by_mouse() -> void:
 		assert_int(_standing().size()).override_failure_message(str(piece.id)).is_equal(0)
 
 
+## Whoever pays for a tea stall sees one, on a side of its own, and sees it go.
+func test_what_is_put_up_stands_in_the_hall() -> void:
+	await _sit_down()
+	await _clear()
+	var upstairs: UpstairsView
+	for node: Node in _hand.game.view.find_children("*", "UpstairsView", true, false):
+		upstairs = node
+	assert_array(Array(upstairs.shown())).is_empty()
+	var kinds: Array = _hand.game.airport.sim.pieces().keys()
+	for kind: String in kinds:
+		var model: Mesh = ModelLibrary.building(UpstairsView.MODELS % kind)
+		assert_object(model).override_failure_message(kind).is_not_null()
+	var stalls: Array = []
+	for kind: String in kinds.slice(0, 2):
+		stalls.append({"hall": HALL, "piece": kind})
+	assert_str(_hand.game.orders.set_upstairs(stalls)).is_empty()
+	await _hand.frames(1)
+	assert_int(upstairs.shown().size()).is_equal(2)
+	var places: Array = upstairs.get_children().map(
+		func(node: Node3D) -> Vector3: return node.position
+	)
+	assert_float((places[0] as Vector3).distance_to(places[1])).is_greater(3.0)
+	await _clear()
+	assert_array(Array(upstairs.shown())).is_empty()
+
+
 func test_every_piece_is_put_up_and_away_by_pad() -> void:
 	await _sit_down()
 	await _clear()

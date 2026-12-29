@@ -68,6 +68,7 @@ var _layers: Array[ViewLayer] = [
 	CourtView.new(),
 	FindsView.new(),
 	EveningFloorView.new(),
+	UpstairsView.new(),
 	WishFloorView.new(),
 	RibbonView.new(),
 	works,
@@ -116,6 +117,7 @@ func set_up(new_airport: Airport) -> void:
 	for layer: ViewLayer in _layers:
 		add_child(layer)
 		layer.set_up(stage)
+		airport.books_changed.connect(layer.refresh_books)
 	add_child(keepers)
 	keepers.set_up(airport.floors)
 	add_child(errands)
@@ -130,8 +132,6 @@ func set_up(new_airport: Airport) -> void:
 	rig.cut()
 	airport.machine_changed.connect(rebuild)
 	airport.happened.connect(_on_event)
-	for layer: ViewLayer in _layers:
-		airport.books_changed.connect(layer.refresh_books)
 	Events.setting_changed.connect(_on_setting_changed)
 	rebuild()
 

@@ -7,17 +7,23 @@ extends RefCounted
 const CLEARLY: float = 1.6
 ## Longer lists help nobody.
 const MOST: int = 4
+## So many bags have to wait before somebody on shift is named.
+const WORTH_A_CALL: int = 12
+## Whoever makes a queue shorter. Anybody else only moves it.
+const CLEARS_A_QUEUE: PackedStringArray = ["bo_larkin", "gustav_rehn"]
 
 var list: Array[WorryNow] = []
 ## The one to show when there is room for one. It stays while it is true and nothing is far worse.
 var worst: WorryNow
 
 var _airport: Airport
+var _shift: ShiftBook
 var _words: Dictionary[String, WorryNow] = {}
 
 
 func _init(airport: Airport) -> void:
 	_airport = airport
+	_shift = ShiftBook.new(airport)
 
 
 ## Says whether [member worst] reads in another way than before.
@@ -135,8 +141,22 @@ func _queue(damage: Dictionary) -> WorryNow:
 	now.cell = cell
 	now.bags = bags
 	now.detail = Counted.text("WORRY_BAGS_WAIT", bags).format({"count": bags})
+	if bags >= WORTH_A_CALL:
+		now.detail += _helper(cell)
 	_words[name] = now
 	return now
+
+
+## Who is on shift, has not been called today and could do something about it right there.
+func _helper(cell: Vector2i) -> String:
+	for id: String in CLEARS_A_QUEUE:
+		if not _airport.sim.on_shift().has(id) or not _airport.sim.is_waiting(id):
+			continue
+		var does: String = _shift.outlook(id, cell)
+		if not does.is_empty():
+			var words: Dictionary = {"name": PeopleText.title(id), "does": does}
+			return "\n" + _tr("WORRY_HELPER").format(words)
+	return ""
 
 
 func _fault(fault: Dictionary) -> WorryNow:

@@ -11,7 +11,7 @@ use super::recipe::{Recipe, Stage};
 /// Fields a cart rides that flies over a quiet place.
 const FAR: i16 = 14;
 /// Racks that open so many seconds before the gate.
-const EARLY: u32 = 15;
+const EARLY: u32 = 20;
 
 pub(super) fn recipes(all: &All, best: PartKind, wish: &Wish) -> Vec<Recipe> {
     let through = |piece: Piece| vec![Stage::Through(piece)];

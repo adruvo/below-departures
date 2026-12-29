@@ -25,6 +25,8 @@ struct Tonight<'a> {
     /// Which one of how many, from 1.
     place: usize,
     cards: usize,
+    /// Every evening of the calendar was played: from now on people come back.
+    is_over: bool,
     /// Contracts that were on target once, and how many the goal needs.
     fulfilled: usize,
     goal: usize,
@@ -108,6 +110,7 @@ impl SimWorld {
             is_quiet: diary.is_quiet,
             place: (diary.played.len() + 1).min(cards),
             cards,
+            is_over: diary.played.len() >= cards,
             fulfilled: calendar.fulfilled(|id| world.books.has_fulfilled(id)),
             goal: calendar.goal,
             left: &diary.left,
@@ -174,6 +177,13 @@ impl SimWorld {
     #[func]
     fn wishes(&self) -> Array<Variant> {
         let world = self.world();
+        if world.time == sim::world::Time::Night {
+            let wished = world.wishes_of_tomorrow();
+            let all = wished.iter().zip(wished.progress(&world.bags, &world.flights));
+            return all
+                .map(|(watched, progress)| to_variant(&WishNow { wish: &watched.wish, progress }))
+                .collect();
+        }
         let all = world.wishes.iter().zip(world.wish_progress());
         all.map(|(watched, progress)| to_variant(&WishNow { wish: &watched.wish, progress }))
             .collect()

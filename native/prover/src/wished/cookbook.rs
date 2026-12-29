@@ -20,7 +20,7 @@ const LAP_ON_TRAYS: u32 = 12;
 const LAP_ON_BELTS: u32 = 30;
 /// Bags a second that surely go through a gate, and seconds until the first has come from its rack.
 const LOADED_A_SECOND: u32 = 3;
-const HEAD_START: u32 = 5;
+const HEAD_START: u32 = 8;
 /// The least that a cart is worth it for.
 pub(super) const FERRY: i16 = 8;
 

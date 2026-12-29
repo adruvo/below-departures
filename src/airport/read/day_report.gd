@@ -30,6 +30,8 @@ var fines: int = 0
 var growth: int = -1
 var record: int = 0
 var is_goal_new: bool = false
+## The last evening of the calendar is over and the goal is not reached: people come back.
+var goes_on: bool = false
 var is_goal_reached: bool = false
 ## The one thing for tomorrow, where it is, and the part that helps, "" when none does.
 var tip: String = ""

@@ -76,6 +76,7 @@ BLUEPRINTS_TITLE,Blueprints,Plány
 BLUEPRINTS_EMPTY,Copy part of your machine and it can be kept here.,Skopíruj kus stroja a môžeš si ho tu odložiť.
 BLUEPRINTS_KEEP,Keep the last copy,Odložiť poslednú kópiu
 BLUEPRINTS_LINE,"{parts} parts, {cost}","{parts} dielov, {cost}"
+BLUEPRINTS_SCREENING,"Your scanner with second look: {parts} parts, {cost}","Tvoj skener s druhým pohľadom: {parts} dielov, {cost}"
 PANEL_MIRROR,Other side,Druhá strana
 PANEL_TURN,Turn,Otočiť
 PANEL_REMOVE,Remove,Odstrániť
@@ -154,6 +155,8 @@ REPORT_REWARDS,Contracts on target,Splnené zmluvy
 REPORT_REWARDS_HALF,"Contracts on target, half pay below {percent}%","Splnené zmluvy, pod {percent} % za polovicu"
 REPORT_FINES,Fines,Pokuty
 REPORT_CONTRACTS,Contracts,Zmluvy
+REPORT_GOES_ON,"The big evening is over, but the airport is not. Whoever left writes again, and every contract still counts.","Veľký večer je za nami, letisko beží ďalej. Kto odišiel, napíše znova a každá zmluva sa ešte počíta."
+REPORT_LOST_TO,Mostly lost to: {cause},Najviac ich vzalo: {cause}
 REPORT_UNFOLD,The rest of the day,Zvyšok dňa
 REPORT_UNFOLD_BAGS,"The rest of the day, {bags} more bags lost","Zvyšok dňa, ďalších stratených kufrov: {bags}"
 REPORT_UNFOLD_BAGS_ONE,"The rest of the day, one more bag lost","Zvyšok dňa, ešte jeden stratený kufor"
@@ -1177,7 +1180,7 @@ TIP_WAITS,"{waits} bags wait there at once, and it holds {room}.",Naraz tam čak
 TIP_WORK,"{work}, under Building works, is made for this: ${cost}.",Presne na to je {work} medzi stavbami: ${cost}.
 TIP_COMING,"In the busiest minute {peak} bags come there, and it takes {takes}.",V najhustejšej minúte tam príde {peak} kufrov a zvládne {takes}.
 TIP_IDLE,"Another store stays empty all day, because the one before it keeps every bag.","Ďalší sklad je celý deň prázdny, lebo všetky kufre podrží ten pred ním."
-TIP_AGAIN,The same trouble again.,Zasa to isté.
+TIP_AGAIN,"You have built a scanner with a second look. Blueprints holds it as one piece, to be laid again in one go.",Máš hotový skener s druhým pohľadom. V plánoch leží ako jeden kus a dá sa položiť znova naraz.
 TILL_SAVING,{work}: {money} of {cost},{work}: {money} z {cost}
 CLOCK_FASTEST,"16x while all bags are moving, 8x while some are stuck","16x, kým sa všetky kufre hýbu. Keď niekde stoja, 8x"
 NEED_EARLY,"Bags from {first}, gate open from {gate}. Until then a store has to hold them, or they block the belt or board the wrong plane","Kufre od {first}, východ až od {gate}. Dovtedy ich musí podržať sklad, inak zablokujú pás alebo odletia zlým lietadlom"
@@ -1224,7 +1227,7 @@ WISH_OFF_LIMITS_SAYS,My sheep use that way.,Tadiaľ chodia moje ovce.
 WISH_OFF_LIMITS_RULE,Nothing stands on the marked floor all day.,Na vyznačenej podlahe celý deň nič nestojí.
 WISH_SPREAD,Never all of them,Nikdy všetky naraz
 WISH_SPREAD_SAYS,Do not ask.,Nepýtajte sa.
-WISH_SPREAD_RULE,No belt between hall and gate carries more than {percent}% of the bags.,Žiaden pás medzi halou a východom nevezie viac ako {percent} % kufrov.
+WISH_SPREAD_RULE,No belt behind the first diverter carries more than {percent}% of the bags.,Žiaden pás za prvou výhybkou nevezie viac ako {percent} % kufrov.
 WISH_UPSTAIRS,Upstairs until it is time,"Hore, kým nepríde čas"
 WISH_UPSTAIRS_SAYS,It is damp down there.,Dole je vlhko.
 WISH_UPSTAIRS_RULE,No bag comes down before its gate opens.,"Žiaden kufor nejde dolu, kým sa neotvorí jeho východ."
@@ -1233,8 +1236,8 @@ WISH_UNSEEN_SAYS,We were never here.,Nikdy sme tu neboli.
 WISH_UNSEEN_RULE,No bag passes under the glass floor.,Žiaden kufor neprejde popod sklenenú podlahu.
 WISH_APART,Not with them,S nimi nie
 WISH_APART_SAYS,We do not share.,My sa nedelíme.
-WISH_APART_RULE,Never on one belt with a bag of {flights}.,"Nikdy na jednom páse s kuframi, ktoré letia tadiaľto: {flights}."
-WISH_APART_RULE_OWN,Bags of the two flights are never on one belt.,Kufre tých dvoch letov nie sú nikdy na jednom páse.
+WISH_APART_RULE,Behind the first diverter never on one belt with a bag of {flights}.,"Za prvou výhybkou nikdy na jednom páse s kuframi, ktoré letia tadiaľto: {flights}."
+WISH_APART_RULE_OWN,Behind the first diverter bags of the two flights are never on one belt.,Za prvou výhybkou nie sú kufre tých dvoch letov nikdy na jednom páse.
 WISH_LAP,A lap of honour,Čestné kolo
 WISH_LAP_SAYS,Once around. They like it.,Raz dokola. Majú to rady.
 WISH_LAP_RULE,"Every bag rides once around, on a sorter loop or on a circle of belts.","Každý kufor prejde raz dokola, po triediacom okruhu alebo po kruhu z pásov."
@@ -1516,6 +1519,7 @@ RAIL_MORE,The whole board,Celá tabuľa
 BOARD_LOADED,On board,Na palube
 WORRY_DARK,The fuse is out,Vyhodilo poistku
 WORRY_BAGS_WAIT,{count} bags wait,Čaká {count} kufrov
+WORRY_HELPER,{name} is on shift: {does},"{name}, na zmene: {does}"
 WORRY_BAGS_WAIT_FEW,{count} bags wait,Čakajú {count} kufre
 WORRY_BAGS_WAIT_ONE,One bag waits,Čaká jeden kufor
 HAND_COUNT,{part} x {count},{part} x {count}
@@ -1608,7 +1612,7 @@ LETTER_AGAIN_SANGRIA_SHUTTLE_OTHER,"Red on one belt, white on the other.","Červ
 LETTER_AGAIN_SANDBANK_SHUTTLE,"They have been stuck before. Two ways, please.","Už raz uviazli. Dve cesty, prosím."
 LETTER_AGAIN_SANDBANK_SHUTTLE_OTHER,They were stuck together once. Since then they go together.,Raz spolu uviazli. Odvtedy chodia spolu.
 LETTER_AGAIN_STATE_VISIT,A vase has been given as a present. One push at most.,Darovali si vázu. Najviac jedno strčenie.
-LETTER_AGAIN_STATE_VISIT_OTHER,Two countries sit in one plane. Neither wants to be there first.,V jednom lietadle sedia dve krajiny. Ani jedna nechce prísť prvá.
+LETTER_AGAIN_STATE_VISIT_OTHER,"Two parliaments share the bill for the power, and both want it short.",Účet za prúd si delia dva parlamenty a oba ho chcú krátky.
 LETTER_AGAIN_STANDING_STONES,They stood for four thousand years. Do not start pushing now.,Štyritisíc rokov stáli. Nezačínajte do nich strkať.
 LETTER_AGAIN_STANDING_STONES_OTHER,Slowly. They are not used to moving.,Pomaly. Nie sú zvyknuté hýbať sa.
 LETTER_AGAIN_SHEEP_FAIR,The flock stays together this time.,Stádo zostane tentoraz pokope.
@@ -2016,9 +2020,9 @@ EVENING_AFTER_YOU_TEXT,Ministry East boards first. Ministry West has its gate at
 EVENING_HIGH_WATER,High water,Vysoká voda
 EVENING_HIGH_WATER_TEXT,"The harbour has come into the lower hall, and it stays. Belts have feet and do not mind. Stores and towers do: from tomorrow on they stand upstairs, or on the dry platform in front of hall 3. The kettles come tomorrow too, with a few violins between them.","Prístav vošiel do dolnej haly a už zostane. Pásy majú nohy a neprekáža im to. Skladom a vežiam áno: od zajtra stoja hore, alebo na suchej plošine pred halou 3. Zajtra prídu aj kanvice a medzi nimi zopár huslí."
 EVENING_KEEP_THEM_ROLLING,Keep them rolling,Nech sa kotúľajú
-EVENING_KEEP_THEM_ROLLING_TEXT,"Eighty prams are asleep. One that stands still wakes up, and then it wakes the others. And their gate does not open for a while.","Osemdesiat kočíkov spí. Ktorý zastane, ten sa zobudí a zobudí aj ostatné. A ich východ sa ešte chvíľu neotvorí."
+EVENING_KEEP_THEM_ROLLING_TEXT,"Eighty prams are asleep. One that stands still wakes up, and then it wakes the others. Their gate opens when the last of them is already downstairs.","Osemdesiat kočíkov spí. Ktorý zastane, ten sa zobudí a zobudí aj ostatné. Ich východ sa otvorí, až keď je dole aj posledný."
 EVENING_IN_TWOS,In twos,Po dvoch
-EVENING_IN_TWOS_TEXT,The orchestra travels in twos. Every instrument wants the case of its player right behind it. The embassy wants the opposite: no belt may carry more than fifty-five of a hundred of its bags. It does not say why.,"Orchester cestuje po dvoch. Za každým nástrojom chce ísť kufor jeho hráča. Veľvyslanectvo chce opak: žiadny pás nesmie viezť viac než päťdesiatpäť zo sto jeho kufrov. Prečo, nepovie."
+EVENING_IN_TWOS_TEXT,"The orchestra travels in twos. Every instrument wants the case of its player right behind it. The embassy travels as one: all its bags at the gate in one go, or it stays at home. It does not say why.","Orchester cestuje po dvoch. Za každým nástrojom chce ísť kufor jeho hráča. Veľvyslanectvo cestuje ako jeden: všetky kufre pri bráne naraz, alebo ostane doma. Prečo, nepovie."
 EVENING_ONE_FUSE,One fuse,Jedna poistka
 EVENING_ONE_FUSE_TEXT,"Everything up here hangs on one wire. Belts draw power while a bag moves on them, and none while they are empty or stand. If the fuse blows, it is dark for a while: the new one is kept in a very cold shed, and the one after that further back.","Všetko tu visí na jednom drôte. Pás berie prúd, kým sa na ňom hýbe kufor. Prázdny alebo stojaci neberie nič. Keď poistka vyhorí, je chvíľu tma: náhradná je vo veľmi studenej kôlni a tá ďalšia ešte hlbšie."
 EVENING_COUNT_THE_CANDLES,Count the candles,Rátať sviečky
@@ -2326,7 +2330,7 @@ EVENING_ROADWORKS_TEXT,"One of the four roads will be dug up tomorrow, and no ca
 EVENING_A_CARAVAN_WITH_BUILDERS,A caravan with builders,Karavána so stavbármi
 EVENING_A_CARAVAN_WITH_BUILDERS_TEXT,"Builders are travelling with the caravan and have time until the weekend. They build one thing, and you choose it. The second plane home lands on the other side.",S karavánou cestujú stavbári a majú čas do víkendu. Postavia jednu vec a vyberieš ju ty. Druhé lietadlo s ľuďmi domov pristane na opačnej strane.
 EVENING_WHOSE_SILK_IS_IT,Whose silk is it,Čí je to hodváb
-EVENING_WHOSE_SILK_IS_IT_TEXT,One slot in the afternoon and two who want it. The wedding dress must cross the hall in one long ride. The shoe merchants allow only short ones.,Jedno miesto popoludní a dvaja záujemcovia. Svadobné šaty musia prejsť halu jednou dlhou jazdou. Obchodníci s topánkami dovolia len krátke.
+EVENING_WHOSE_SILK_IS_IT_TEXT,"One slot in the afternoon and two who want it. The wedding dress must cross the hall in one long ride. The shoe merchants do not care how, as long as left and right arrive together.","Jedno miesto popoludní a dvaja záujemcovia. Svadobné šaty musia prejsť halu jednou dlhou jazdou. Obchodníkom s topánkami je jedno ako, len nech ľavé a pravé prídu spolu."
 EVENING_TWENTY_EIGHT_MINUS_ONE,Twenty-eight minus one,Dvadsaťosem bez jedného
 EVENING_TWENTY_EIGHT_MINUS_ONE_TEXT,Miss Okoro's class comes home and counts itself at the carousel. The night bazaar leaves while they count.,"Trieda slečny Okoro sa vracia domov a pri karuseli sa počíta. Kým sa počítajú, odlieta nočný bazár."
 EVENING_KHAMSIN,Khamsin,Chamsín
@@ -2334,7 +2338,7 @@ EVENING_KHAMSIN_TEXT,The wind comes from the west and closes two roads. Then it 
 PERSON_THE_BRIDE,The bride's family,Rodina nevesty
 PERSON_THE_BRIDE_SAYS,The dress changes carts for nobody.,Šaty nebudú prestupovať pre nikoho.
 PERSON_IDRIS_AND_SONS,"Idris and Sons, shoes","Idris a synovia, topánky"
-PERSON_IDRIS_AND_SONS_SAYS,On a long ride the left ones leave the right ones.,Na dlhej jazde sa ľavé rozídu s pravými.
+PERSON_IDRIS_AND_SONS_SAYS,"The left ones are in one box, the right ones in another.","Ľavé sú v jednej škatuli, pravé v druhej."
 PERSON_CARAVAN_AIR,Salma Idris,Salma Idrisová
 PERSON_CARAVAN_AIR_SAYS,My grandfather needed forty days. You have forty minutes.,Starý otec na to mal štyridsať dní. Vy máte štyridsať minút.
 PERSON_LATTICE_WINGS,Omar Nasser,Omar Nasser
@@ -2372,7 +2376,7 @@ LETTER_AGAIN_DATE_HARVEST_OTHER,Dates that are shaken too long are jam. Short ri
 LETTER_AGAIN_SHADE_GARDEN,The prams roll by themselves on long rides. Short ones only.,Kočíky sa na dlhej jazde rozbehnú samy. Len krátke.
 LETTER_AGAIN_SHADE_GARDEN_OTHER,The children want to see the prams go by below.,"Deti chcú vidieť, ako dolu idú kočíky."
 LETTER_AGAIN_BRASS_LANTERN,What comes out of a lantern should not meet strangers.,"Čo vyjde z lampáša, nemá stretnúť cudzích."
-LETTER_AGAIN_BRASS_LANTERN_OTHER,"Three wishes, and this is one: all of them nearly at once.",Majú tri želania a toto je jedno: takmer všetky naraz.
+LETTER_AGAIN_BRASS_LANTERN_OTHER,"Glass lamps swing on a long ride. Short ones, please.",Sklenené lampy sa na dlhej jazde hojdajú. Radšej krátke.
 LETTER_AGAIN_RUBY_FORT,Who changes carts gets robbed. That is nine hundred years of experience.,"Kto prestupuje, toho okradnú. Je to skúsenosť za deväťsto rokov."
 LETTER_AGAIN_RUBY_FORT_OTHER,"A treasure wants to be seen. Behind glass, of course.","Poklad chce byť videný. Samozrejme, za sklom."
 LETTER_AGAIN_SILK_CORNER,Miss Okoro says that twenty-eight noses will be at the glass. Give them something to see.,"Slečna Okoro vraví, že na skle bude dvadsaťosem nosov. Nech je na čo pozerať."

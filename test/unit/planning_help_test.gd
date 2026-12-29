@@ -150,6 +150,24 @@ func _fault(cause: String, column: int, bags: int) -> Dictionary:
 	}
 
 
+## Whoever has built a scanner with its second look once lays the next one in one go.
+func test_a_scanner_is_laid_again_with_everything_around_it() -> void:
+	var airport: Airport = Airport.open("alpine_halt", 4)
+	BotPlayer.prepare(airport)
+	var panel: BlueprintPanel = auto_free(BlueprintPanel.new())
+	add_child(panel)
+	panel.set_up(PlanBook.new(airport))
+	panel.toggle()
+	var taken: Array[Array] = []
+	panel.taken.connect(func(parts: Array) -> void: taken.append(parts))
+	var lines: Array[Node] = panel.find_children("*", "PlanPicture", true, false)
+	assert_int(lines.size()).is_greater(0)
+	var block: Button = lines[0].get_parent()
+	block.pressed.emit()
+	var kinds: Array = taken[0].map(func(part: Dictionary) -> String: return part["kind"])
+	assert_array(kinds).contains(["scanner", "second_look"])
+
+
 func test_what_is_too_large_is_drawn_smaller_and_what_fits_is_left_alone() -> void:
 	var room: Control = auto_free(Control.new())
 	room.size = Vector2(440.0, 240.0)

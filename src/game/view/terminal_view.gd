@@ -17,6 +17,7 @@ var _stage: ViewStage
 func set_up(stage: ViewStage) -> void:
 	_stage = stage
 	stage.landmark_built.connect(_make_room)
+	stage.ground_taken.connect(_clear_away)
 	var airport: Airport = stage.airport
 	var look: AirportLook = stage.look
 	var length: float = airport.size.y

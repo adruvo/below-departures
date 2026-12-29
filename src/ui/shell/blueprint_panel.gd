@@ -58,6 +58,10 @@ func _rebuild() -> void:
 		Ui.paragraph(_list, "BLUEPRINTS_EMPTY", &"PaperBody", WIDTH)
 	if not _fresh.is_empty() and saved.size() < MOST:
 		Ui.button(_list, "BLUEPRINTS_KEEP", &"GoButton", _keep)
+	var screening: Array = _plans.screening()
+	if not screening.is_empty():
+		var block: Button = _add_plan(_list, screening, "BLUEPRINTS_SCREENING")
+		block.pressed.connect(_lay.bind(screening))
 	for index: int in saved.size():
 		_add_line(str(saved[index]["code"]), index)
 	if saved.size() < MOST:
@@ -67,19 +71,31 @@ func _rebuild() -> void:
 func _add_line(code: String, index: int) -> void:
 	var row: HBoxContainer = Ui.row(_list, 8)
 	var parts: Array = PlanBook.parts_of(code)
-	var take: Button = Ui.button(row, "", &"PlainButton", _take.bind(code))
+	var take: Button = _add_plan(row, parts, "BLUEPRINTS_LINE")
+	take.pressed.connect(_take.bind(code))
+	Ui.tool(row, "share", "BLUEPRINTS_SHARE", _share.bind(code), 52.0)
+	Ui.tool(row, "erase", "BLUEPRINTS_DROP", _drop.bind(index), 52.0)
+
+
+## A button with the picture of a machine, how many parts it has and what they cost.
+func _add_plan(home: Control, parts: Array, words: String) -> Button:
+	var take: Button = Ui.button(home, "", &"PlainButton")
 	take.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	take.custom_minimum_size = Vector2(0.0, 84.0)
 	take.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	take.alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	take.text = tr("BLUEPRINTS_LINE").format(
-		{"number": index + 1, "parts": parts.size(), "cost": Amounts.money(PlanBook.cost_of(parts))}
+	take.text = tr(words).format(
+		{"parts": parts.size(), "cost": Amounts.money(PlanBook.cost_of(parts))}
 	)
 	var plan: PlanPicture = PlanPicture.create(parts, Vector2(110.0, 68.0))
 	plan.position = Vector2(10.0, 8.0)
 	take.add_child(plan)
-	Ui.tool(row, "share", "BLUEPRINTS_SHARE", _share.bind(code), 52.0)
-	Ui.tool(row, "erase", "BLUEPRINTS_DROP", _drop.bind(index), 52.0)
+	return take
+
+
+func _lay(parts: Array) -> void:
+	toggle()
+	taken.emit(parts)
 
 
 func _take(code: String) -> void:

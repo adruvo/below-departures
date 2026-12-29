@@ -10,6 +10,7 @@ use sim::event::{Event, Loss};
 use sim::grid::{Area, Cell, Dir};
 use sim::node::PATIENCE_TICKS;
 use sim::part::PartKind;
+use sim::planner;
 use sim::rule::Rule;
 
 const BELT: PartKind = PartKind::Belt;
@@ -214,6 +215,20 @@ pub fn security(kinds: &[BagKind], around: bool) -> Table {
     }
     table.open();
     table
+}
+
+#[test]
+fn a_scanner_is_found_again_with_its_second_look_and_the_way_back() {
+    let table = security(&[BagKind::Cabin], false);
+    let block = planner::screening(&table.world.layout);
+    let has = |x, y| block.iter().any(|spec| spec.cells().any(|cell| cell == Cell::new(x, y)));
+    assert!(has(5, 5) && has(6, 8) && has(12, 7), "{block:?}");
+    assert!(!has(2, 5) && !has(8, 1), "the way before and after it stays: {block:?}");
+    // Laid somewhere else it is one piece.
+    let there = planner::moved(&block, Cell::new(5, 5), Cell::new(15, 12), 0);
+    assert_eq!(there.len(), block.len());
+    let bare = Table::new(bare());
+    assert!(planner::screening(&bare.world.layout).is_empty());
 }
 
 #[test]

@@ -106,12 +106,7 @@ fn no_airport_asks_what_another_one_has_asked() {
         let sold = content(airport).airport.unlocks;
         let sold: BTreeSet<String> = sold.into_iter().map(|unlock| unlock.id).collect();
         assert!(wishes.is_disjoint(&mine), "{airport}: {mine:?} after {wishes:?}");
-        // Open: Dune Gate has cards for express belts and sorter tracks, which others had before.
-        let is_known_gap = airport == "dune_gate";
-        assert!(
-            is_known_gap || unlocks.is_disjoint(&sold),
-            "{airport}: {sold:?} after {unlocks:?}"
-        );
+        assert!(unlocks.is_disjoint(&sold), "{airport}: {sold:?} after {unlocks:?}");
         kinds.extend(new);
         kinds.extend(again.map(kind));
         wishes.extend(mine);

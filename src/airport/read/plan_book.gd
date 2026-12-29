@@ -24,6 +24,11 @@ func for_here(code: String) -> Array:
 	return _airport.sim.parts_for_here(code)
 
 
+## The scanner of the player with its second look and the way back, as one piece to lay again.
+func screening() -> Array:
+	return _airport.sim.screening()
+
+
 static func cost_of(parts: Array) -> int:
 	var cost: int = 0
 	for part: Dictionary in parts:

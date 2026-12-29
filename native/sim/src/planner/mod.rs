@@ -11,10 +11,12 @@ mod drag;
 mod guess;
 mod renew;
 mod ring;
+mod screening;
 mod trail;
 
 pub use drag::{Drag, drag, trace};
 pub use ring::{RingPlan, ring, ring_over};
+pub use screening::screening;
 pub use trail::follow;
 
 /// Cells from `from` to `to` with one bend. `across_first` picks which leg comes first.

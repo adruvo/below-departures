@@ -118,7 +118,7 @@ nearest gate that nobody needs at that time.
 way arrives. `Trace` keeps the farthest ride of every bag and from where, so the wishes `ride` (at least so many fields at once) and `short_hops` (at most
 so many, with `Slip::LongRide`) are judged from the same number. A bag that is late behind a closed road has the cause `road_closed`.
 
-**Upstairs.** `airport.upstairs` offers the pieces that may stand in front of the desks of a hall, each with a price and the evening whose letter brings it (`with`).
+**Upstairs.** `UpstairsView` stands the pieces beside the desks of their hall (`assets/models/upstairs.glb`, from `art/blender/upstairs.py`). `airport.upstairs` offers the pieces that may stand in front of the desks of a hall, each with a price and the evening whose letter brings it (`with`).
 `Books.upstairs` holds what stands there as `Stall { hall, piece, flight }`, two at most in a hall and one of each kind; the order `upstairs` sets
 all of it at once, by night only, and can be taken back. No piece has a day of its own: `Flights::schedule` deals the bags as ever, then `walk_upstairs`
 moves the arrivals of a flight (tea, signpost) and `stand_in_line` those of a hall (rope), so the number of bags never changes and saves need nothing
@@ -160,7 +160,7 @@ player saves for is `books.saving`, set by the command `save_for`, and nothing b
 diary goes on as it began**, with three letters an evening, its goal and full pay. The airport of tonight is
 `Calendar::turn(base, eve)`: all hours and wishes of the letters, the day of the card, its incidents. Guests have their numbers behind all other flights,
 so no save changes its own. `SimWorld.evening()`, `offer()` and `wishes()` give the interface what it shows: `EveningBook`, `ContractBook`,
-the page of the letters, `WishBoard` by day, `WishVerdict` in the report and `EveningFloorView` in the hall.
+the page of the letters, `WishBoard` by day with the count and at night with the rule and the ground, `WishVerdict` in the report and `EveningFloorView` in the hall.
 
 **Things to find.** `content/keepsakes.json` has a thing by name: the airport, the card with which somebody mentions it, a `deed` and
 perhaps the airport where its owner asks for it. Deeds are one closed list (`keepsake::Deed`), judged once an evening in `close_day`, and
@@ -690,6 +690,8 @@ with the update.
 held, asks the simulation for a plan (`plan_belts`, `plan_ring`, `plan_machine`, `plan_copy`) and
 places it. `BuildView` draws plan, price and refusal. None of the three knows the others' business,
 so `BuildTool` is tested without a scene.
+`planner::screening` finds a scanner of the player with its second look and the way back; `BlueprintPanel` offers it as one piece
+as soon as one stands, so nobody lays that ring a second time belt by belt.
 
 In the shell the keys 1 to 7 take a group: its last part comes into the hand and the drawer opens, where 1 to 9 choose another one.
 A press on a tile takes the part, a second or a long one opens the drawer. A pad has the wheel: the stick points at a group, the

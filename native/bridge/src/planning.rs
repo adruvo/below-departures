@@ -193,6 +193,12 @@ impl SimWorld {
         hand_over(specs.filter(|spec| !spec.kind.is_fixed() && inside(spec)).cloned().collect())
     }
 
+    /// A scanner of the player with its second look and the way back, to be laid again. Empty when there is none.
+    #[func]
+    fn screening(&self) -> Array<Variant> {
+        hand_over(planner::screening(&self.world().layout))
+    }
+
     /// Money an edit costs, negative when some comes back. 0 when it is not possible.
     #[func]
     fn cost_of(&self, command: VarDictionary) -> i64 {

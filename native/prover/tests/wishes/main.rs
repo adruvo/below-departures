@@ -18,6 +18,7 @@ use prover::evening;
 use prover::wished::{Case, Kept};
 use sim::content::Content;
 use sim::evening::Letter;
+use sim::part::{LEADS, PartSpec};
 use sim::wish::Wish;
 
 /// Seeds that take other parts for their stamps.
@@ -83,6 +84,11 @@ fn two_different_machines_fulfil_every_wish() {
             return Err(format!("only {names:?}"));
         }
         for machine in &machines {
+            // Nobody can choose a head start that the panel does not offer.
+            let is_offered = |part: &PartSpec| part.lead() == 0 || LEADS.contains(&part.lead());
+            if !machine.place.iter().all(is_offered) {
+                return Err(format!("{} sets a head start of its own", machine.name));
+            }
             let trial = machine.play(case, content(&case.airport))?;
             if !trial.is_kept() {
                 return Err(format!("{} does not do it any more: {trial:?}", machine.name));
@@ -96,8 +102,7 @@ fn two_different_machines_fulfil_every_wish() {
 #[test]
 fn plain_machines_miss_the_wishes() {
     let problems = problems(|case| {
-        // Open: nobody has kept the short hops of the brass lantern beside all the others yet.
-        if case.airport == "dune_gate" || is_return(case) {
+        if is_return(case) {
             return Ok(());
         }
         let share = case.share(|| content(&case.airport), SEEDS)?;
@@ -149,13 +154,23 @@ fn the_calendars_ask_for_what_was_tried() {
     }
 }
 
+/// The steps of the panel are written down twice: for the player in GDScript, for the bots here.
+#[test]
+fn the_panel_offers_the_head_starts_of_the_bots() {
+    let panel = include_str!("../../../../src/airport/lead.gd");
+    let line = panel.lines().find(|line| line.starts_with("const SECONDS")).expect("the steps");
+    let steps =
+        line.split_once("= [").and_then(|(_, rest)| rest.split_once(']')).expect("a list").0;
+    let steps: Vec<u32> = steps.split(", ").map(|step| step.parse().expect("a number")).collect();
+    assert_eq!(steps, LEADS);
+}
+
 /// Whoever is in the hall on the evening of a wish when all went well: with one of the machines it can be
 /// fulfilled beside all of them, with the parts one can have by then.
 #[test]
 fn every_wish_can_be_fulfilled_beside_whoever_was_dealt() {
     let problems = problems(|case| {
-        // Open: nobody has kept the short hops of the brass lantern beside all the others yet.
-        if case.airport == "dune_gate" || is_return(case) {
+        if is_return(case) {
             return Ok(());
         }
         let machines = kept(case)?;

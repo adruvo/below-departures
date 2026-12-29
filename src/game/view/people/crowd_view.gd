@@ -67,6 +67,7 @@ func set_up(shown: ViewStage) -> void:
 	stage = shown
 	_airport = stage.airport
 	stage.landmark_built.connect(_keep_free)
+	stage.ground_taken.connect(_keep_area_free)
 	var look: AirportLook = stage.look
 	_pit = Vector2(_airport.size)
 	_court = _airport.court()
@@ -285,8 +286,12 @@ func move(moment: ViewMoment) -> void:
 ## A landmark stands there now: everybody walks around it.
 func _keep_free(things: Array) -> void:
 	for area: Rect2 in stage.areas_of(things):
-		for hall: HallPeople in halls:
-			hall.keep_free(area)
+		_keep_area_free(area)
+
+
+func _keep_area_free(area: Rect2) -> void:
+	for hall: HallPeople in halls:
+		hall.keep_free(area)
 
 
 func _next_passenger() -> Figure:

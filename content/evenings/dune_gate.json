@@ -15,7 +15,7 @@
     "lattice_bay": {"wish": {"kind": "window"}, "or": {"kind": "ride", "fields": 30}},
     "date_harvest": {"wish": {"kind": "own_cart"}, "or": {"kind": "short_hops", "fields": 24}},
     "shade_garden": {"wish": {"kind": "short_hops", "fields": 24}, "or": {"kind": "window"}},
-    "brass_lantern": {"wish": {"kind": "own_cart"}, "or": {"kind": "together", "percent": 80, "seconds": 35}},
+    "brass_lantern": {"wish": {"kind": "own_cart"}, "or": {"kind": "short_hops", "fields": 24}},
     "ruby_fort": {"wish": {"kind": "ride", "fields": 16}, "or": {"kind": "window"}},
     "silk_corner": {"wish": {"kind": "window"}, "or": {"kind": "short_hops", "fields": 24}},
     "night_bazaar": {"wish": {"kind": "ride", "fields": 30}, "or": {"kind": "together", "percent": 80, "seconds": 35}},
@@ -29,7 +29,7 @@
     {"id": "somebody_comes_home", "headline": "homeward", "hands": ["reverse"], "pinned": true, "minutes": 19, "letter": {"contracts": ["tea_house", "mirror_dunes"]}},
     {"id": "roadworks", "headline": "news", "hands": ["ferry"], "minutes": 17, "letter": {"contracts": ["camel_market", "lattice_bay"]}},
     {"id": "a_caravan_with_builders", "headline": "client", "hands": ["ferry"], "pinned": true, "minutes": 18, "letter": {"contracts": ["date_harvest", "shade_garden"]}},
-    {"id": "whose_silk_is_it", "headline": "crossroads", "hands": ["pack"], "pinned": true, "minutes": 18, "letter": {"contracts": ["brass_lantern", "ruby_fort"], "people": [{"id": "the_bride", "wish": {"kind": "ride", "fields": 30}}, {"id": "idris_and_sons", "wish": {"kind": "short_hops", "fields": 24}}], "hours": {"BR": {"checkin": [140, 274]}}}},
+    {"id": "whose_silk_is_it", "headline": "crossroads", "hands": ["pack"], "pinned": true, "minutes": 18, "letter": {"contracts": ["brass_lantern", "ruby_fort"], "people": [{"id": "the_bride", "wish": {"kind": "ride", "fields": 30}}, {"id": "idris_and_sons", "wish": {"kind": "together", "percent": 80, "seconds": 34}}], "hours": {"BR": {"checkin": [140, 274]}}}},
     {"id": "twenty_eight_minus_one", "headline": "story", "hands": ["gather"], "minutes": 18, "letter": {"contracts": ["silk_corner", "night_bazaar"]}},
     {"id": "khamsin", "headline": "finale", "hands": ["ferry"], "pinned": true, "minutes": 23, "letter": {"contracts": ["khamsin", "star_lattice", "last_caravan"]}}
   ],

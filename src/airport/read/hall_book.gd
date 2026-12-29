@@ -44,7 +44,7 @@ func pieces(hall: int) -> Array[PieceNow]:
 		piece.job = TranslationServer.translate("PIECE_%s_JOB" % id.to_upper())
 		piece.job = piece.job.format({"hall": title(_next_hall(hall))})
 		piece.cost = Fields.whole(prices, id)
-		for stall: Dictionary in _standing(hall):
+		for stall: Dictionary in standing(hall):
 			if str(stall["piece"]) == id:
 				piece.is_up = true
 				piece.flight = str(stall["flight"]) if stall.has("flight") else ""
@@ -53,7 +53,7 @@ func pieces(hall: int) -> Array[PieceNow]:
 
 
 func free_plots(hall: int) -> int:
-	return PLOTS - _standing(hall).size()
+	return PLOTS - standing(hall).size()
 
 
 ## The names of what stands there, for the plate over the hall. Empty when nothing can stand there.
@@ -61,7 +61,7 @@ func words(hall: int) -> String:
 	if not is_open(hall):
 		return ""
 	var names: PackedStringArray = []
-	for stall: Dictionary in _standing(hall):
+	for stall: Dictionary in standing(hall):
 		names.append(TranslationServer.translate("PIECE_" + str(stall["piece"]).to_upper()))
 	return " + ".join(names) if not names.is_empty() else TranslationServer.translate("HALL_FREE")
 
@@ -110,7 +110,8 @@ func _next_hall(hall: int) -> int:
 	return hall
 
 
-func _standing(hall: int) -> Array:
+## The pieces in front of one hall, as in sim::upstairs::Stall.
+func standing(hall: int) -> Array:
 	return _all().filter(
 		func(stall: Dictionary) -> bool: return Fields.whole(stall, "hall") == hall
 	)

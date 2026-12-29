@@ -136,7 +136,7 @@ func test_a_letter_warns_of_what_the_hall_cannot_take() -> void:
 	assert_array(Array(OutlookText.lines(airport, {"rushes": []}))).is_empty()
 
 
-func test_the_count_of_a_wish_is_there_by_day_only() -> void:
+func test_a_wish_is_read_at_night_and_counted_by_day() -> void:
 	var airport: Airport = _evening_with(
 		func(letter: Letter) -> bool: return not letter.wish.is_empty()
 	)
@@ -146,10 +146,15 @@ func test_the_count_of_a_wish_is_there_by_day_only() -> void:
 	board.set_up(port)
 	assert_int(board.lines().size()).is_equal(0)
 	BotPlayer.prepare(airport)
+	port.read.look_at_all()
+	assert_int(board.lines().size()).is_greater(0)
+	for wish: WishNow in port.read.evening.wishes:
+		assert_str(wish.count).is_empty()
 	assert_str(airport.order({"do": "open_day"})).is_empty()
 	airport.run(Airport.TICKS_PER_SECOND)
 	port.read.look_at_all()
-	assert_int(board.lines().size()).is_greater(0)
+	for wish: WishNow in port.read.evening.wishes:
+		assert_str(wish.count).is_not_empty()
 
 
 func test_one_of_two_people_gets_the_slot() -> void:
@@ -192,6 +197,34 @@ func test_the_page_names_whoever_flies_tomorrow() -> void:
 	add_child(slip)
 	slip.fit(300.0)
 	assert_float(slip.size.x).is_less_equal(300.0)
+
+
+func test_letters_are_left_only_when_asked_twice() -> void:
+	var page: ContractPage = await _open(Airport.open("puddleton", 4))
+	var closed: Array[bool] = [false]
+	page.done.connect(func() -> void: closed[0] = true)
+	var escape: InputEventAction = InputEventAction.new()
+	escape.action = &"ui_cancel"
+	escape.pressed = true
+	page.get_viewport().push_input(escape)
+	assert_bool(closed[0]).is_false()
+	page.get_viewport().push_input(escape)
+	assert_bool(closed[0]).is_true()
+
+
+## An airport without cards for stamps takes them back for money, one at a press.
+func test_a_spare_stamp_becomes_money() -> void:
+	var airport: Airport = Airport.open("old_harbour", 4)
+	_play(airport)
+	var before: Dictionary = airport.sim.books()
+	assert_int(Fields.whole(before, "stamps")).is_greater(0)
+	var page: SignedPage = auto_free(SignedPage.create(Port.new(airport)))
+	add_child(page)
+	await await_idle_frame()
+	page.trade_button().pressed.emit()
+	var after: Dictionary = airport.sim.books()
+	assert_int(Fields.whole(after, "stamps")).is_equal(Fields.whole(before, "stamps") - 1)
+	assert_int(Fields.whole(after, "money")).is_greater(Fields.whole(before, "money"))
 
 
 func test_a_verdict_leads_to_the_place() -> void:

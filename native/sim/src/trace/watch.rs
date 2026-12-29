@@ -39,10 +39,11 @@ impl Witness<'_> {
         let line = self.network.line(line);
         let (first, now) = (&line.lanes[0], self.flights.now);
         let start = &self.layout.part(first.part).spec;
-        // The belt out of the hall has to carry everybody, and from a reader straight into an arm there is
-        // none.
+        // The belt out of the hall has to carry everybody, and so has the one behind the reader: nobody could
+        // part them before. From a reader straight into an arm there is no belt at all.
         let is_belt = |lane: &LaneRef| self.layout.part(lane.part).spec.kind.is_belt();
-        let is_way = !start.kind.is_fixed() && line.lanes.iter().any(is_belt);
+        let is_shared = start.kind.is_fixed() || start.kind == PartKind::Reader;
+        let is_way = !is_shared && line.lanes.iter().any(is_belt);
         let bag = self.bags.get_mut(id);
         if let Some(trace) = &mut bag.trace {
             if start.kind == PartKind::Source || start.kind == PartKind::Hatch {
@@ -239,6 +240,11 @@ impl World {
     /// How the wishes of the day stand right now.
     pub fn wish_progress(&self) -> Vec<Progress> {
         self.wishes.progress(&self.bags, &self.flights)
+    }
+
+    /// What the signed contracts wish for tomorrow, before the first bag is there.
+    pub fn wishes_of_tomorrow(&self) -> Wishes {
+        Wishes::of(&self.content, &self.books.signed)
     }
 
     /// Everything about the bags and the hall that takes time instead of happening at a place.

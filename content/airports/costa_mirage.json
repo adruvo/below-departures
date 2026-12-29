@@ -55,7 +55,7 @@
   ],
   "flights": [
     {"code": "SB", "number": "SB 10", "to": "Sandy Bottom", "color": "a7fb0f", "symbol": 22, "airline": "sunny_side", "source": "hall_1", "stand": "g1", "checkin": [6, 50], "open": 40, "close": 94, "bags": 120, "mix": {"trolley": 5, "duffel": 4}},
-    {"code": "FF", "number": "FF 2", "to": "Flip Flop Cay", "color": "f97316", "symbol": 16, "airline": "flip_flop", "source": "hall_1", "stand": "g2", "checkin": [44, 92], "open": 80, "close": 132, "bags": 120, "mix": {"duffel": 5, "cabin": 4}},
+    {"code": "FF", "number": "FF 2", "to": "Flip Flop Cay", "color": "f97316", "symbol": 16, "airline": "flip_flop", "source": "hall_1", "stand": "g2", "checkin": [24, 78], "open": 80, "close": 132, "bags": 120, "mix": {"duffel": 5, "cabin": 4}},
     {"code": "BT", "number": "BT 44", "to": "Towel Beach", "color": "eb005f", "symbol": 12, "airline": "flip_flop", "source": "hall_1", "stand": "g1", "checkin": [96, 152], "open": 140, "close": 196, "bags": 240, "mix": {"trolley": 6, "duffel": 3}},
     {"code": "SG", "number": "SG 7", "to": "Port Sangria", "color": "2fb36b", "symbol": 24, "airline": "costa_breeze", "source": "hall_1", "stand": "g2", "checkin": [136, 190], "open": 184, "close": 234, "bags": 250, "mix": {"trolley": 5, "cabin": 3, "box": 1}},
     {"code": "NF", "number": "NF 90", "to": "Flamenco Night", "color": "890185", "symbol": 18, "airline": "costa_breeze", "source": "hall_1", "stand": "g1", "checkin": [196, 300], "open": 292, "close": 368, "bags": 350, "mix": {"trolley": 6, "cabin": 4}},
@@ -97,10 +97,10 @@
   "troubles": {"from_day": 4, "every": 2, "kinds": ["team", "strike", "motor", "fog"]},
   "shift": {"seats": 2, "people": [{"id": "gustav_rehn"}, {"id": "bo_larkin"}, {"id": "ines_vidal"}, {"id": "harold", "since": {"seen": ["harold_works"]}}, {"id": "mrs_pell", "since": {"day": 5}}]},
   "incidents": {
-    "phone_test": {"when": {"day": 1}, "asks": {"rings": {"at": 90, "seconds": 15}, "about": "gate", "choices": [{"id": "yes", "effects": [{"do": "sooner", "seconds": 120}, {"do": "crowd", "bags": 15}, {"do": "money", "amount": 20}]}, {"id": "no"}]}},
+    "phone_test": {"when": {"day": 1}, "asks": {"rings": {"at": 90, "seconds": 15}, "about": "gate", "choices": [{"id": "yes", "effects": [{"do": "sooner", "seconds": 120}, {"do": "crowd", "bags": 15}, {"do": "money", "amount": 220}]}, {"id": "no"}]}},
     "captain": {"when": {"day": 2}, "asks": {"rings": {"at": 110, "seconds": 15}, "about": "gate", "choices": [{"id": "wait", "effects": [{"do": "later", "seconds": 20}]}, {"id": "leave", "effects": [{"do": "fewer", "bags": 12}]}]}},
-    "best_man": {"when": {"day": 5}, "asks": {"rings": {"at": 130, "seconds": 15}, "about": "belt", "choices": [{"id": "search", "effects": [{"do": "sit", "seconds": 45}, {"do": "money", "amount": 120}]}, {"id": "new", "effects": [{"do": "money", "amount": -400}, {"do": "stamps", "count": 1}]}]}},
-    "early_ship": {"when": {"day": 6}, "asks": {"rings": {"at": 100, "seconds": 15}, "about": "gate", "choices": [{"id": "now", "effects": [{"do": "sooner", "seconds": 240}, {"do": "crowd", "bags": 30}, {"do": "money", "amount": 60}]}, {"id": "later", "effects": [{"do": "close_desks", "seconds": 60}, {"do": "money", "amount": 80}]}]}},
+    "best_man": {"when": {"day": 5}, "asks": {"rings": {"at": 130, "seconds": 15}, "about": "belt", "choices": [{"id": "search", "effects": [{"do": "sit", "seconds": 45}, {"do": "money", "amount": 260}]}, {"id": "new", "effects": [{"do": "money", "amount": -400}, {"do": "stamps", "count": 1}]}]}},
+    "early_ship": {"when": {"day": 6}, "asks": {"rings": {"at": 100, "seconds": 15}, "about": "gate", "choices": [{"id": "now", "effects": [{"do": "sooner", "seconds": 240}, {"do": "crowd", "bags": 30}, {"do": "money", "amount": 240}]}, {"id": "later", "effects": [{"do": "close_desks", "seconds": 60}, {"do": "money", "amount": 140}]}]}},
     "ice_cart": {"when": {"day": 3}, "asks": {"rings": {"at": 90, "seconds": 15}, "about": "gate", "choices": [{"id": "yes", "effects": [{"do": "crowd", "bags": 40}, {"do": "money", "amount": 60}]}, {"id": "no"}]}},
     "mrs_pell_joins": {"when": {"day": 5}, "asks": {"choices": [{"id": "welcome"}]}}
   },

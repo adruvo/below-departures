@@ -224,6 +224,7 @@ func _look_for_tip() -> void:
 		"drag",
 		"security",
 		"gate_rule",
+		"again",
 		"speed",
 		"missed",
 		"jam",
@@ -264,15 +265,18 @@ func _is_useful_at_night(tip: String, day: int) -> bool:
 		return not Incidents.names(_airport).is_empty() and _ui.plan.is_visible_in_tree()
 	if tip.begins_with("first_"):
 		return day == 1 and _airport.id != FIRST_AIRPORT
+	var is_useful: bool = false
 	match tip:
-		"night":
-			return day == 2 and _ui.plan.is_visible_in_tree()
 		"floors":
-			return _airport.floors > 1
+			is_useful = _airport.floors > 1
+		"night":
+			is_useful = day == 2 and _ui.plan.is_visible_in_tree()
 		"drag":
-			return SaveProfile.has_seen_hint(Save.data, "night")
+			is_useful = SaveProfile.has_seen_hint(Save.data, "night")
 		"gate_rule":
-			return _airport.has_gate_rules()
+			is_useful = _airport.has_gate_rules()
+		"again":
+			is_useful = not _airport.sim.screening().is_empty()
 		"security":
-			return Fields.flag(_airport.map, "security")
-	return false
+			is_useful = Fields.flag(_airport.map, "security")
+	return is_useful

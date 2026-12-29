@@ -118,8 +118,8 @@ pub struct PartSpec {
 
 /// The longest time a store may let bags go before their gate opens.
 pub const LONGEST_LEAD: u32 = 60;
-/// From here on a longer lead is not what a machine needs.
-pub const LONG_LEAD: u32 = 30;
+/// Head starts that a player can choose, as in `src/airport/lead.gd`. Bots choose among these.
+pub const LEADS: [u32; 8] = [0, 4, 8, 12, 20, 30, 45, LONGEST_LEAD];
 
 impl PartKind {
     pub const ALL: [PartKind; 25] = [

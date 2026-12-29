@@ -4,6 +4,8 @@ extends RefCounted
 
 ## A landmark stands now. These are its things, for whoever has to make room.
 signal landmark_built(things: Array)
+## Something of the player stands on this ground of a hall for people now.
+signal ground_taken(area: Rect2)
 
 var airport: Airport
 var look: AirportLook

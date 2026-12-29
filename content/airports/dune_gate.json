@@ -61,12 +61,9 @@
     {"id": "family_2", "cell": [87, 10], "dir": "east", "reclaim": true}
   ],
   "piers": [["g1", "g2", "g3"], ["g4", "g5", "g6"], ["g7", "g8", "g9"], ["family_1", "family_2"]],
-  "parts": ["belt", "fast_belt", "crossing", "reader", "diverter", "splitter", "store", "tower", "cart_start", "cart_end", "lost_found"],
+  "parts": ["belt", "fast_belt", "crossing", "reader", "diverter", "splitter", "express_belt", "store", "tower", "sorter_track", "sorter_exit", "cart_start", "cart_end", "lost_found"],
   "arrives": {"full_ahead": 1, "keep_order": 1},
-  "unlocks": [
-    {"id": "express_belt", "parts": ["express_belt"]},
-    {"id": "sorter_track", "parts": ["sorter_track", "sorter_exit"]}
-  ],
+  "unlocks": [],
   "flights": [
     {"code": "SW", "number": "SW 12", "to": "Saffron Wells", "color": "c1b508", "symbol": 1, "airline": "caravan_air", "source": "hall_1", "stand": "g1", "checkin": [6, 60], "open": 40, "close": 110, "bags": 90, "mix": {"trolley": 5, "cabin": 3}},
     {"code": "AZ", "number": "AZ 49", "to": "Azure Tiles", "color": "8b5cf6", "symbol": 8, "airline": "lattice_wings", "source": "hall_3", "stand": "g8", "checkin": [10, 72], "open": 52, "close": 120, "bags": 90, "mix": {"trolley": 4, "duffel": 4}},
@@ -110,11 +107,11 @@
   "troubles": {"from_day": 4, "every": 2, "kinds": ["strike", "gate_change", "motor", "team"]},
   "shift": {"seats": 3, "people": [{"id": "gustav_rehn"}, {"id": "bo_larkin"}, {"id": "ines_vidal"}, {"id": "harold", "since": {"seen": ["harold_works"]}}, {"id": "mrs_pell"}]},
   "incidents": {
-    "tea_on_the_road": {"when": {"day": 1}, "asks": {"rings": {"at": 70, "seconds": 15}, "about": "belt", "choices": [{"id": "yes", "effects": [{"do": "close_road", "road": 1, "from": 85, "until": 110}, {"do": "money", "amount": 120}]}, {"id": "no"}]}},
+    "tea_on_the_road": {"when": {"day": 1}, "asks": {"rings": {"at": 70, "seconds": 15}, "about": "belt", "choices": [{"id": "yes", "effects": [{"do": "close_road", "road": 1, "from": 85, "until": 110}, {"do": "money", "amount": 280}]}, {"id": "no"}]}},
     "early_falcon": {"when": {"day": 2}, "asks": {"rings": {"at": 25, "seconds": 15}, "about": "gate", "choices": [{"id": "yes", "effects": [{"do": "sooner", "seconds": 20, "flight": "FA"}, {"do": "stamps", "count": 1}]}, {"id": "no"}]}},
-    "wrong_carousel": {"when": {"day": 3}, "asks": {"rings": {"at": 110, "seconds": 15}, "about": "gate", "choices": [{"id": "walk", "effects": [{"do": "later", "seconds": 20, "flight": "TE"}]}, {"id": "taxi", "effects": [{"do": "fewer", "bags": 19, "flight": "TE"}, {"do": "money", "amount": -90}]}]}},
+    "wrong_carousel": {"when": {"day": 3}, "asks": {"rings": {"at": 110, "seconds": 15}, "about": "gate", "choices": [{"id": "walk", "effects": [{"do": "later", "seconds": 20, "flight": "TE"}]}, {"id": "taxi", "effects": [{"do": "fewer", "bags": 19, "flight": "TE"}, {"do": "money", "amount": -180}]}]}},
     "which_road": {"when": {"card": "roadworks"}, "asks": {"choices": [{"id": "west", "effects": [{"do": "close_road", "road": 0, "from": 70, "until": 120}, {"do": "money", "amount": 250}]}, {"id": "east", "effects": [{"do": "close_road", "road": 3, "from": 190, "until": 240}]}], "silence": [{"do": "close_road", "road": 0, "from": 70, "until": 120}, {"do": "money", "amount": 250}]}},
-    "dates_or_flight": {"when": {"day": 5}, "asks": {"rings": {"at": 150, "seconds": 15}, "about": "gate", "choices": [{"id": "stay", "effects": [{"do": "fewer", "bags": 12, "flight": "SH"}, {"do": "money", "amount": -40}]}, {"id": "fly", "effects": [{"do": "crowd", "bags": 12, "flight": "SH"}]}]}},
+    "dates_or_flight": {"when": {"day": 5}, "asks": {"rings": {"at": 150, "seconds": 15}, "about": "gate", "choices": [{"id": "stay", "effects": [{"do": "fewer", "bags": 12, "flight": "SH"}, {"do": "money", "amount": -160}]}, {"id": "fly", "effects": [{"do": "crowd", "bags": 12, "flight": "SH"}]}]}},
     "bride_in_the_souk": {"when": {"day": 6}, "asks": {"rings": {"at": 205, "seconds": 15}, "about": "gate", "choices": [{"id": "wait", "effects": [{"do": "later", "seconds": 20, "flight": "BR"}]}, {"id": "fetch", "effects": [{"do": "money", "amount": -60}]}]}},
     "yusuf_is_ready": {"when": {"day": 7}, "asks": {"rings": {"at": 250, "seconds": 15}, "about": "belt", "choices": [{"id": "yes", "effects": [{"do": "rush", "seconds": 40}, {"do": "money", "amount": -50}]}, {"id": "no", "effects": [{"do": "stamps", "count": 1}]}]}},
     "camels_on_the_road": {"when": {"card": "camels_on_the_road"}, "effects": [{"do": "close_road", "road": 2, "from": 150, "until": 190}]},

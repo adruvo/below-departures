@@ -1,6 +1,7 @@
 class_name EveningBook
 extends RefCounted
-## The card of tonight and the wishes of today. An airport without a calendar has neither.
+## The card of tonight and the wishes of today, or of tomorrow while it is night. An airport
+## without a calendar has neither.
 
 var wishes: Array[WishNow] = []
 
@@ -63,14 +64,27 @@ func is_works_evening() -> bool:
 ## Reads the wishes of the day again. True when something else is to be shown.
 func look() -> bool:
 	var found: Array[WishNow] = []
-	if _airport.is_day():
-		for fields: Dictionary in _airport.sim.wishes():
-			found.append(_wish(fields))
+	for fields: Dictionary in _airport.sim.wishes():
+		var wish: WishNow = _wish(fields)
+		if not _airport.is_day():
+			# Nothing has flown yet: what counts tonight is what they want and where.
+			wish.count = ""
+			wish.slip = wish.rule
+			wish.cell = marked_middle(Fields.group(fields, "wish"))
+		found.append(wish)
 	var is_same: bool = found.size() == wishes.size()
 	for place: int in found.size():
 		is_same = is_same and found[place].reads_like(wishes[place])
 	wishes = found
 	return not is_same
+
+
+## The middle of the floor that has to stay empty.
+static func marked_middle(wish: Dictionary) -> Vector2i:
+	if not wish.has("strip"):
+		return Floors.NOWHERE
+	var strip: Rect2i = Rect2i(Fields.area(Fields.list(wish, "strip")))
+	return strip.position + strip.size / 2
 
 
 ## What became of the wish of a contract, null when it had none. `verdict` is a

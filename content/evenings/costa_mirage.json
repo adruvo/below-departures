@@ -31,7 +31,7 @@
       "letter": {
         "contracts": ["pram_parade", "cruise_crowd"],
         "wishes": {"pram_parade": {"kind": "kid_gloves", "pushes": 0}},
-        "hours": {"CR": {"bags": 200}}
+        "hours": {"CR": {"bags": 160}, "PR": {"bags": 80}}
       }
     },
     {
@@ -39,7 +39,8 @@
       "letter": {
         "contracts": ["beach_towels", "silver_season"], "parts": ["tower"],
         "wishes": {"beach_towels": {"kind": "off_limits", "strip": [14, 10, 6, 5]}},
-        "hours": {"BT": {"bags": 220}, "GP": {"bags": 180}}
+        "hours": {"BT": {"bags": 220}, "GP": {"bags": 180}},
+        "grown": {"CR": 200}
       }
     },
     {
@@ -64,7 +65,7 @@
         "contracts": ["flamenco_night", "all_inclusive"],
         "hours": {"NF": {"bags": 350}, "AL": {"bags": 360}},
         "people": [
-          {"id": "flamenco_troupe", "wish": {"kind": "silence", "from": 230, "to": 255, "percent": 60}},
+          {"id": "flamenco_troupe", "wish": {"kind": "silence", "from": 230, "to": 255, "percent": 57}},
           {"id": "silent_retreat", "wish": {"kind": "thrifty", "most": 55}}
         ]
       }
@@ -73,12 +74,13 @@
       "id": "keep_them_rolling", "headline": "story", "hands": ["round"], "minutes": 17,
       "letter": {
         "contracts": ["moonlight_prams"],
-        "wishes": {"moonlight_prams": {"kind": "never_still", "seconds": 7}}
+        "wishes": {"moonlight_prams": {"kind": "never_still", "seconds": 7}},
+        "hours": {"PN": {"open": 316, "close": 372}}
       }
     },
     {
       "id": "everybody_at_sunset", "headline": "finale", "hands": ["split"], "pinned": true, "minutes": 22,
-      "letter": {"contracts": ["last_sunset", "family_mega", "half_board"], "hours": {"SN": {"bags": 330}, "FM": {"bags": 380}, "AM": {"bags": 350}}, "grown": {"SG": 270, "WD": 270}}
+      "letter": {"contracts": ["last_sunset", "family_mega", "half_board"], "hours": {"SN": {"bags": 330, "checkin": [332, 388]}, "FM": {"bags": 380}, "AM": {"bags": 350}}, "grown": {"SG": 270, "WD": 270}}
     }
   ],
   "reserve": [

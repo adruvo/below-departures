@@ -117,7 +117,7 @@ const TRUNK_ROW: i16 = 2;
 /// With hatches between the gates it leaves room for their readers.
 const TRUNK_ROW_WITH_HATCHES: i16 = 4;
 /// Tries the bot has for the time towers let bags go before a gate opens.
-const LEADS: [u32; 3] = [12, 24, 4];
+const LEADS: [u32; 3] = [12, 20, 4];
 /// And for how warm the fuse may be, in percent, when the first main belt has to wait. The others wait later.
 const WARMTHS: [i16; 3] = [60, 40, 20];
 

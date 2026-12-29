@@ -105,10 +105,10 @@
   "shift": {"seats": 3, "people": [{"id": "gustav_rehn"}, {"id": "bo_larkin"}, {"id": "ines_vidal"}, {"id": "harold", "since": {"seen": ["harold_works"]}}, {"id": "mrs_pell"}, {"id": "sigrid_aas", "since": {"card": "the_cable"}}]},
   "incidents": {
     "kettle_or_crew": {"when": {"day": 1}, "asks": {"rings": {"at": 60, "seconds": 15}, "choices": [{"id": "tea", "effects": [{"do": "power", "seconds": 40, "percent": 80}, {"do": "stamps", "count": 1}]}, {"id": "no"}]}},
-    "warm_socket": {"when": {"day": 2}, "asks": {"rings": {"at": 120, "seconds": 15}, "choices": [{"id": "lend", "effects": [{"do": "power", "seconds": 30, "percent": 75}, {"do": "money", "amount": 200}]}, {"id": "no"}]}},
-    "seals_asleep": {"when": {"day": 3}, "asks": {"rings": {"at": 110, "seconds": 15}, "about": "gate", "choices": [{"id": "wait", "effects": [{"do": "later", "seconds": 20}, {"do": "stamps", "count": 1}]}, {"id": "herring", "effects": [{"do": "money", "amount": -60}]}]}},
-    "late_post": {"when": {"day": 5}, "asks": {"rings": {"at": 130, "seconds": 15}, "about": "gate", "choices": [{"id": "take", "effects": [{"do": "crowd", "bags": 15}, {"do": "money", "amount": 150}]}, {"id": "back"}]}},
-    "space_rhythm": {"when": {"day": 7}, "asks": {"rings": {"at": 170, "seconds": 15}, "about": "belt", "choices": [{"id": "stop", "effects": [{"do": "stop_belt", "seconds": 20}, {"do": "money", "amount": 180}]}, {"id": "no"}]}}
+    "warm_socket": {"when": {"day": 2}, "asks": {"rings": {"at": 120, "seconds": 15}, "choices": [{"id": "lend", "effects": [{"do": "power", "seconds": 30, "percent": 75}, {"do": "money", "amount": 320}]}, {"id": "no"}]}},
+    "seals_asleep": {"when": {"day": 3}, "asks": {"rings": {"at": 110, "seconds": 15}, "about": "gate", "choices": [{"id": "wait", "effects": [{"do": "later", "seconds": 20}, {"do": "stamps", "count": 1}]}, {"id": "herring", "effects": [{"do": "money", "amount": -160}]}]}},
+    "late_post": {"when": {"day": 5}, "asks": {"rings": {"at": 130, "seconds": 15}, "about": "gate", "choices": [{"id": "take", "effects": [{"do": "crowd", "bags": 15}, {"do": "money", "amount": 280}]}, {"id": "back"}]}},
+    "space_rhythm": {"when": {"day": 7}, "asks": {"rings": {"at": 170, "seconds": 15}, "about": "belt", "choices": [{"id": "stop", "effects": [{"do": "stop_belt", "seconds": 20}, {"do": "money", "amount": 320}]}, {"id": "no"}]}}
   },
   "goal": 15,
   "medals": {"on_time": [920, 960, 990], "compact": [420, 650, 900], "energy": [180, 135, 100]}
