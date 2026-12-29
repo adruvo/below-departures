@@ -77,6 +77,12 @@ fn each_contract_can_be_met_alone(airport: &str, purse: u32, is_meant: fn(&Contr
         content.airport.signed = vec![contract.to_owned()];
         // Nothing has to be built first.
         content.airport.works.clear();
+        content.airport.arrives.values_mut().for_each(|day| *day = 1);
+        // The first day of the airport file has next to no power. By the calendar no evening is like that.
+        let evenings = content.calendar.iter().flat_map(|calendar| &calendar.evenings);
+        if let Some(fuse) = evenings.filter_map(|evening| evening.stays.fuse).next_back() {
+            (content.airport.power, content.airport.first_power) = (Some(fuse), None);
+        }
         content.airport.parts.extend(content.airport.most.keys());
         content.airport.most.clear();
         let unlocks = content.airport.unlocks.iter().flat_map(|unlock| unlock.parts.clone());

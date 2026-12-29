@@ -2,9 +2,18 @@ extends RefCounted
 ## Compares what the scripted player built with the plan of the solver bot, and says what differs.
 
 
+## The head start of a store. The bot tries any number, a player takes the next longer choice.
 static func lead_of(part: Dictionary) -> int:
 	var config: Variant = part.get("config")
-	return Fields.group(part, "config").get("lead", 0) if config is Dictionary else 0
+	var lead: int = Fields.group(part, "config").get("lead", 0) if config is Dictionary else 0
+	return Lead.at_least(lead)
+
+
+## Whether a bar waits for what the plan says. Everything else waits for nothing.
+static func has_hold(there: Dictionary, part: Dictionary) -> bool:
+	var wanted: HoldNow = HoldNow.read(part)
+	var now: HoldNow = HoldNow.read(there)
+	return wanted == null or (now != null and now.to_fields() == wanted.to_fields())
 
 
 ## How many flights did not get the gate of the plan.
@@ -54,6 +63,9 @@ static func missing(sim: SimWorld, parts: Array) -> int:
 		elif not has_rule(sim, there, part):
 			count += 1
 			printerr("rule at %s: %s" % [Fields.cell(part), RuleText.rule_of(there)])
+		elif not has_hold(there, part):
+			count += 1
+			printerr("%s does not wait for %s" % [part["cell"], part["config"]])
 		elif lead_of(there) != lead_of(part):
 			count += 1
 			printerr(

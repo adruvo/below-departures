@@ -238,12 +238,12 @@ each flight and the new sign. The tests are in `native/prover/tests/parts`, bags
 | | Dune Gate 15, slower belts: too much for the trunk all day | 1,562 | **2,428**, a flight with its own belt | 2,033 |
 | | Dune Gate 8, slower belts: two equal ways | 1,108 | **1,279**, a splitter | 1,108 |
 | | Aurora North 6, slow belts: a second way round, which only takes some when it always takes some | 798 | **812**, a splitter | 798 or less |
-| Bar that watches the fuse | Aurora North, the evening of the cable, trunk: three bars | 454, dark four times | - | **949**, never dark |
-| | Aurora North, long goodbyes: the same three | 969, dark twice | - | **1,337**, never dark |
-| | Aurora North, the green sky: the same three | 1,433, dark twice | - | **1,778**, never dark |
-| | Aurora North, the evening of the cable: shut from 40 percent on already | **949** | - | 892 |
-| | Aurora North, long goodbyes: shut from 40 percent on, it holds back the right ones | 1,337 | - | **1,478** |
-| | Aurora North, the dog race, and the last evening: the fuse is whole | **660** and **2,003** | - | 660 and 2,003 for 360 dollars more |
+| Bar that watches the fuse | Aurora North, the evening of the cable, trunk: three bars | 454, dark four times | - | **952**, never dark |
+| | Aurora North, long goodbyes: the same three | 608, dark twice | - | **1,280**, never dark |
+| | Aurora North, the green sky: the same three | 1,272, dark twice | - | **1,746**, never dark |
+| | Aurora North, the evening of the cable: shut from 40 percent on already | **952** | - | 892 |
+| | Aurora North, long goodbyes: shut from 40 percent on, it holds back the right ones | 1,280 | - | **1,445** |
+| | Aurora North, the dog race, and the last evening: there is nearly enough power | 656 and **2,003** | - | **660** and 2,002 for 360 dollars more |
 | Hold bar | Aurora North 4: a trunk that stands until noon, two halls that wait for their gates | 117 power, silver | - | **100, gold**, the same 620 bags |
 | | Aurora North 5, express belts: the house has too little power for them, one bar lets ten go at once | 245 | - | **790**, all |
 | | Meridian 8, slower belts: bags for shut gates stay off a trunk | 5,051 | - | **5,098** |

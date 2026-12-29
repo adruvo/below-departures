@@ -15,6 +15,9 @@ struct Trunk {
     start: i16,
 }
 
+/// The warmest fuse a bar can be set to.
+const WARMEST: u32 = 80;
+
 impl Plan<'_> {
     pub(super) fn rule(&self, stand: u8) -> Rule {
         if self.by_gate {
@@ -72,10 +75,11 @@ impl Plan<'_> {
         }
     }
 
-    /// In front of the first gate, where there is room to wait behind it.
+    /// In front of the first gate, where there is room to wait behind it. It takes what the label of a bar offers.
     fn bars(&mut self, trunks: &[Trunk], first: i16, warm: u32) {
         let east = trunks.iter().filter(|trunk| trunk.dir == Dir::East);
-        for (trunk, warm) in east.zip((warm..=90).step_by(10)) {
+        let steps = (0..).map(|later| WARMEST.min(warm + 20 * later));
+        for (trunk, warm) in east.zip(steps) {
             let cell = Cell::new(first - 1, trunk.row);
             let is_straight = trunk.start < cell.x;
             if is_straight {

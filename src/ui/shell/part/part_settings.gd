@@ -70,6 +70,15 @@ func lead_button(seconds: int) -> Button:
 	return null
 
 
+## The choice of what a bar waits for, or of how many bags or how warm a fuse.
+func hold_button(hold: HoldNow, is_amount: bool) -> Button:
+	var wanted: String = "%d%%" % hold.number if hold.by == HoldNow.FUSE else str(hold.number)
+	for button: Button in find_children("*", "Button", true, false):
+		if button.text == (wanted if is_amount else HoldNow.TITLES[hold.by]):
+			return button
+	return null
+
+
 ## The next press in the hall is the answer: the label says so.
 func ask_for_field() -> void:
 	_is_picking = true

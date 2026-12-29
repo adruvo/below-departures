@@ -635,8 +635,15 @@ fn confuse(airport: &'static str, days: u32, idea: Idea) -> Vec<(Slip, bool, Str
             // before has to name the break itself then.
             let is_warned = truth.crowd.is_some()
                 && warnings.iter().any(|fault| truth.causes.contains(&fault.cause));
+            // A jam that lets go at once blows a small fuse, and the dark costs more than the jam. The report
+            // has to list the mistake below it then.
+            let is_listed = world
+                .report()
+                .is_some_and(|report| report.damages.iter().any(|damage| truth.fits(damage)));
             let is_named = matches!(&tip, Some(Tip::Loss { damage, .. })
-                if truth.fits(damage) || is_warned && damage.why.cause == Cause::Circle);
+                if truth.fits(damage)
+                    || is_warned && damage.why.cause == Cause::Circle
+                    || is_listed && damage.why.cause == Cause::FuseBlown);
             let helps = match &tip {
                 Some(Tip::Loss { damage, .. }) if mend(&mut mended, &machine, &damage.why) => {
                     bot::run_day(&mut mended);

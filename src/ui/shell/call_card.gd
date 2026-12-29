@@ -70,7 +70,6 @@ func _on_changed(what: StringName) -> void:
 	Ui.clear(_answers)
 	for answer: AnswerNow in call.answers:
 		_add(call, answer)
-	reset_size()
 	if not visible:
 		visible = true
 		Juice.fade_in(self, Tokens.CALM_TIME if Juice.reduced_motion else Tokens.PAPER_TIME)
