@@ -109,6 +109,32 @@
           "bag": "trolley"
         }
       ]
+    },
+    "last": {
+      "airport": "meridian",
+      "when": {
+        "card": "four_quarters"
+      },
+      "asks": {
+        "choices": [
+          {
+            "id": "keep"
+          }
+        ]
+      }
+    },
+    "home": {
+      "airport": "meridian",
+      "when": {
+        "card": "homecoming"
+      },
+      "effects": [
+        {
+          "do": "bring",
+          "flight": "PU",
+          "bag": "trolley"
+        }
+      ]
     }
   },
   "violin": {
@@ -177,6 +203,10 @@
               {
                 "do": "stamps",
                 "count": 1
+              },
+              {
+                "do": "flag",
+                "flag": "violin_home"
               }
             ]
           },
@@ -186,6 +216,80 @@
               {
                 "do": "money",
                 "amount": 300
+              },
+              {
+                "do": "flag",
+                "flag": "violin_home"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "solo": {
+      "airport": "meridian",
+      "when": {
+        "card": "one_orchestra_two_opinions",
+        "flags": [
+          "violin_home"
+        ]
+      },
+      "asks": {
+        "choices": [
+          {
+            "id": "go",
+            "effects": [
+              {
+                "do": "stamps",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "id": "give",
+            "effects": [
+              {
+                "do": "money",
+                "amount": 800
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "shelf": {
+      "airport": "meridian",
+      "when": {
+        "card": "one_orchestra_two_opinions",
+        "unless": [
+          "violin_home"
+        ]
+      },
+      "asks": {
+        "choices": [
+          {
+            "id": "bring",
+            "effects": [
+              {
+                "do": "flag",
+                "flag": "violin_home"
+              },
+              {
+                "do": "stamps",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "id": "send",
+            "effects": [
+              {
+                "do": "flag",
+                "flag": "violin_home"
+              },
+              {
+                "do": "money",
+                "amount": 800
               }
             ]
           }
@@ -254,6 +358,68 @@
           }
         ]
       }
+    },
+    "home": {
+      "airport": "meridian",
+      "when": {
+        "card": "aurora_moves_in",
+        "flags": [
+          "class_saw_the_bags"
+        ]
+      },
+      "asks": {
+        "choices": [
+          {
+            "id": "job",
+            "effects": [
+              {
+                "do": "stamps",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "id": "tour",
+            "effects": [
+              {
+                "do": "money",
+                "amount": 700
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "home_blind": {
+      "airport": "meridian",
+      "when": {
+        "card": "aurora_moves_in",
+        "unless": [
+          "class_saw_the_bags"
+        ]
+      },
+      "asks": {
+        "choices": [
+          {
+            "id": "job",
+            "effects": [
+              {
+                "do": "stamps",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "id": "tour",
+            "effects": [
+              {
+                "do": "money",
+                "amount": 700
+              }
+            ]
+          }
+        ]
+      }
     }
   },
   "harold": {
@@ -297,6 +463,34 @@
           }
         ]
       }
+    },
+    "runway": {
+      "airport": "meridian",
+      "when": {
+        "card": "four_quarters"
+      },
+      "asks": {
+        "choices": [
+          {
+            "id": "crumbs",
+            "effects": [
+              {
+                "do": "stamps",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "id": "sign",
+            "effects": [
+              {
+                "do": "money",
+                "amount": 500
+              }
+            ]
+          }
+        ]
+      }
     }
   },
   "grey": {
@@ -312,6 +506,34 @@
         "choices": [
           {
             "id": "sign"
+          }
+        ]
+      }
+    },
+    "applies": {
+      "airport": "meridian",
+      "when": {
+        "card": "the_longest_train"
+      },
+      "asks": {
+        "choices": [
+          {
+            "id": "hire",
+            "effects": [
+              {
+                "do": "stamps",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "id": "trial",
+            "effects": [
+              {
+                "do": "money",
+                "amount": 800
+              }
+            ]
           }
         ]
       }
@@ -857,6 +1079,194 @@
           },
           {
             "id": "leave"
+          }
+        ]
+      }
+    }
+  },
+  "giraffe": {
+    "back": {
+      "airport": "meridian",
+      "when": {
+        "card": "costa_moves_in",
+        "flags": [
+          "pleased_kids_club"
+        ]
+      },
+      "asks": {
+        "choices": [
+          {
+            "id": "show",
+            "effects": [
+              {
+                "do": "money",
+                "amount": -200
+              },
+              {
+                "do": "stamps",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "id": "window"
+          }
+        ]
+      }
+    },
+    "grown": {
+      "airport": "meridian",
+      "when": {
+        "card": "costa_moves_in",
+        "unless": [
+          "pleased_kids_club"
+        ]
+      },
+      "asks": {
+        "choices": [
+          {
+            "id": "carry",
+            "effects": [
+              {
+                "do": "money",
+                "amount": -200
+              },
+              {
+                "do": "stamps",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "id": "belt"
+          }
+        ]
+      }
+    }
+  },
+  "rings": {
+    "year": {
+      "airport": "meridian",
+      "when": {
+        "card": "costa_moves_in",
+        "flags": [
+          "pleased_big_wedding"
+        ]
+      },
+      "asks": {
+        "choices": [
+          {
+            "id": "eat",
+            "effects": [
+              {
+                "do": "stamps",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "id": "frame",
+            "effects": [
+              {
+                "do": "money",
+                "amount": 500
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "washers": {
+      "airport": "meridian",
+      "when": {
+        "card": "costa_moves_in",
+        "unless": [
+          "pleased_big_wedding"
+        ]
+      },
+      "asks": {
+        "choices": [
+          {
+            "id": "keep",
+            "effects": [
+              {
+                "do": "stamps",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "id": "polish",
+            "effects": [
+              {
+                "do": "money",
+                "amount": 500
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "salma": {
+    "tea": {
+      "airport": "meridian",
+      "when": {
+        "card": "dune_moves_in",
+        "flags": [
+          "pleased_falcon_rock"
+        ]
+      },
+      "asks": {
+        "choices": [
+          {
+            "id": "sit",
+            "effects": [
+              {
+                "do": "stamps",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "id": "take",
+            "effects": [
+              {
+                "do": "money",
+                "amount": 600
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "falcon": {
+      "airport": "meridian",
+      "when": {
+        "card": "dune_moves_in",
+        "unless": [
+          "pleased_falcon_rock"
+        ]
+      },
+      "asks": {
+        "choices": [
+          {
+            "id": "sorry",
+            "effects": [
+              {
+                "do": "stamps",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "id": "sit",
+            "effects": [
+              {
+                "do": "money",
+                "amount": 600
+              }
+            ]
           }
         ]
       }

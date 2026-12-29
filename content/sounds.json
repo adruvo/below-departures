@@ -61,7 +61,9 @@
     "cart_stop": {"rank": "machine", "motion": 15, "weight": 3.0},
     "rebooked": {"rank": "machine", "motion": 20, "weight": 1.6},
     "wrapping": {"rank": "machine", "motion": 21, "weight": 1.8},
-    "wrapped": {"rank": "machine", "motion": 22, "weight": 1.2}
+    "wrapped": {"rank": "machine", "motion": 22, "weight": 1.2},
+    "box_closing": {"rank": "machine", "motion": 23, "weight": 1.8},
+    "box_out": {"rank": "machine", "motion": 24, "weight": 1.4}
   },
   "menu": ["before_departures"],
   "stages": {
