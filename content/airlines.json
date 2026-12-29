@@ -25,7 +25,7 @@
   "polar_post": { "name": "Polar Post", "color": "3a6ea5", "person": "sunniva_dahl" },
   "midnight_sun": { "name": "Midnight Sun Air", "color": "f2a03d", "person": "elias_lund" },
   "icebreaker_air": { "name": "Icebreaker Air", "color": "c8452f", "person": "runa_berg" },
-  "meridian_air": { "name": "Meridian Air", "color": "1d2f7a" },
-  "orbit_line": { "name": "Orbit Line", "color": "6d5bd0" },
-  "golden_mean": { "name": "Golden Mean", "color": "c79a2b" }
+  "meridian_air": { "name": "Meridian Air", "color": "1d2f7a", "person": "vivienne_achterberg" },
+  "orbit_line": { "name": "Orbit Line", "color": "6d5bd0", "person": "kit_okonkwo" },
+  "golden_mean": { "name": "Golden Mean", "color": "c79a2b", "person": "auric_bell" }
 }

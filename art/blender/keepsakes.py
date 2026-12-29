@@ -274,7 +274,7 @@ def torn(rng, depth=0.03):
     return lambda v: marks[int(v * 24)]
 
 
-def notebook_page(name, number, curl):
+def notebook_page(name, number, curl, is_written=True):
     """A page of the notebook of K. Brandt on its easel, with a number and three lines. Returns the sheet for the drawing."""
     m = Model(name)
     rng = random.Random(name)
@@ -287,6 +287,8 @@ def notebook_page(name, number, curl):
     sheet.stroke([(0.13, 0.01), (0.13, 0.99)], 0.0018, "c98a78", lift=0.0012)
     sheet.number(number, (0.852 - 0.056, 0.894 - 0.066), 0.053, 0.009, "9c2f22")
     sheet.ring((0.852, 0.894), 0.04, 0.004, "9c2f22", 18)
+    if not is_written:
+        return m, sheet
     for row, end in enumerate((0.62, 0.68)):
         sheet.writing(rng, (0.17, 0.905 - row * 0.08), end, 0.019, 0.0042, INK)
     for row, end in enumerate((0.92, 0.7)):
@@ -821,7 +823,8 @@ STORIES = (shelf, ribbon, quill_trolley, violin_case, crate_eleven, tape_post, t
 if __name__ == "__main__":
     from finds_dune import DUNE_FINDS
     from finds_moor import MOOR_FINDS
+    from finds_middle import MIDDLE_FINDS
     from finds_north import NORTH_FINDS
     from finds_sea import SEA_FINDS
 
-    export("keepsakes", triangles([build() for build in (*FINDS, *SEA_FINDS, *MOOR_FINDS, *DUNE_FINDS, *NORTH_FINDS, *STORIES)]))
+    export("keepsakes", triangles([build() for build in (*FINDS, *SEA_FINDS, *MOOR_FINDS, *DUNE_FINDS, *NORTH_FINDS, *MIDDLE_FINDS, *STORIES)]))

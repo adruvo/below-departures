@@ -5,7 +5,6 @@ use std::thread;
 
 use prover::bot::{self, Aim, Mind};
 use prover::evening;
-use prover::machine::Idea;
 use sim::content::ContractDef;
 
 use crate::content;

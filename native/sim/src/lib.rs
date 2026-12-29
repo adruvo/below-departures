@@ -19,6 +19,7 @@ mod desks;
 pub mod edit;
 pub mod evening;
 pub mod event;
+pub mod farewell;
 pub mod flight;
 pub mod flow;
 pub mod fuse;

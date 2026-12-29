@@ -87,8 +87,8 @@ impl World {
                 self.power_limit()?;
                 vec![Effect::Power { percent: *percent, until: at? + seconds(*length) }]
             }
-            EffectDef::Bring { flight, bag } => {
-                let effect = Effect::Bring { flight: *flight, bag: *bag };
+            EffectDef::Bring { flight, bag, later } => {
+                let effect = Effect::Bring { flight: *flight, bag: *bag, later: *later };
                 self.flights.get(*flight).active.then_some(effect).into_iter().collect()
             }
             EffectDef::Money { .. } | EffectDef::Stamps { .. } | EffectDef::Flag { .. } => {

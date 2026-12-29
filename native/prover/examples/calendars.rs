@@ -1,6 +1,7 @@
 //! Plays the calendars of `content/evenings` and prints every day:
 //! `cargo run --release -p prover --example calendars -- [AIRPORT] [SEEDS] [IDEA] [DAYS]`. The idea `clumsy`
-//! is no machine but an average player, see `prover::clumsy`; `lost` lets nobody sign for a week first. With `stay AIRPORT` it looks
+//! is no machine but an average player, see `prover::clumsy`; `lost` lets nobody sign for a week first. `KEEP` in the
+//! environment is a folder for the night after each career, to open with `save=` in the tools. With `stay AIRPORT` it looks
 //! for contracts that may still fly on the last day: every choice with the right number of bags, and how
 //! many of them a bot with enough money keeps on target.
 
@@ -55,6 +56,10 @@ fn main() {
                         }
                         _ => calendar::play(content, seed, choice, mind, most),
                     };
+                    if let Some(folder) = std::env::var_os("KEEP") {
+                        let file = Path::new(&folder).join(format!("{id}_{seed}_{choice}.json"));
+                        std::fs::write(file, career.world.to_json()).expect("KEEP exists");
+                    }
                     println!("{}", tell(id, seed, choice, &calendar, &career));
                 }
             });

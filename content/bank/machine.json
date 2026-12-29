@@ -13,5 +13,7 @@
   "cart_stop": {"takes": 3, "gain": -11.73, "seconds": 0.82},
   "wrapping": {"takes": 3, "gain": -15.51, "seconds": 1.1},
   "wrapped": {"takes": 3, "gain": -14.85, "seconds": 0.29},
+  "box_closing": {"takes": 3, "gain": -19.78, "seconds": 0.63},
+  "box_out": {"takes": 3, "gain": -11.1, "seconds": 0.44},
   "rebooked": {"takes": 4, "gain": -9.48, "seconds": 0.54}
 }

@@ -8,7 +8,7 @@ use sim::layout::Part;
 use sim::part::{PartKind, PartSpec};
 
 use crate::SimWorld;
-use crate::convert::{from_variant, to_variant};
+use crate::convert::{from_variant, to_dictionary, to_variant};
 
 #[godot_api(secondary)]
 impl SimWorld {
@@ -96,6 +96,12 @@ impl SimWorld {
             vdict! {"kind" => &kind, "flight" => i64::from(ribbon.flight), "at" => at, "dir" => dir}
         });
         all.collect()
+    }
+
+    /// The last bag of all, see `sim::farewell`. Empty on every other day.
+    #[func]
+    fn farewell(&self) -> VarDictionary {
+        self.world().farewell().as_ref().map(to_dictionary).unwrap_or_default()
     }
 
     /// The bags of a kind in the last snapshot and free room behind them, see `picture::batch`.

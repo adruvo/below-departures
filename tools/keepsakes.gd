@@ -54,6 +54,12 @@ const FINDS: PackedStringArray = [
 	"silence_tape",
 	"unsent_postcard",
 	"page_seven",
+	"clock_no_hands",
+	"crown_travel_size",
+	"samba_shoes",
+	"case_in_case",
+	"first_ticket",
+	"page_eight",
 ]
 ## The way from which a find is seen, where another one shows more of it.
 const FROM: Dictionary[String, Vector3] = {
@@ -122,6 +128,11 @@ const PEOPLE: PackedStringArray = [
 	"cruise_guests",
 	"friends_of_the_dark",
 	"sigrid_aas",
+	"vivienne_achterberg",
+	"kit_okonkwo",
+	"auric_bell",
+	"the_harpist",
+	"the_shy_tenor",
 ]
 ## Everybody is taken from the same place: a little from above and a little from one side.
 const PEOPLE_TURN: float = -78.0

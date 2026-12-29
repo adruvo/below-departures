@@ -40,5 +40,11 @@
   "dog_sock": {"airport": "aurora_north", "card": "teams_of_ten", "deed": {"do": "please", "contract": "sled_race"}, "owner": "aurora_north"},
   "ice_cube": {"airport": "aurora_north", "card": "the_cable", "deed": {"do": "lose_none", "contract": "ice_cores"}},
   "silence_tape": {"airport": "aurora_north", "card": "brandts_fuse_box", "deed": {"do": "lose_none", "contract": "whale_song"}},
-  "unsent_postcard": {"airport": "aurora_north", "card": "long_goodbyes", "deed": {"do": "meet", "contract": "glacier_lodge"}}
+  "unsent_postcard": {"airport": "aurora_north", "card": "long_goodbyes", "deed": {"do": "meet", "contract": "glacier_lodge"}},
+  "clock_no_hands": {"airport": "meridian", "card": "no_air_please", "deed": {"do": "please", "contract": "clockwork"}, "owner": "meridian"},
+  "samba_shoes": {"airport": "meridian", "card": "costa_moves_in", "deed": {"do": "meet", "contract": "back_to_costa"}},
+  "crown_travel_size": {"airport": "meridian", "card": "the_longest_train", "deed": {"do": "meet", "contract": "palace_guard"}},
+  "case_in_case": {"airport": "meridian", "card": "dune_moves_in", "deed": {"do": "lose_none", "contract": "falcon_and_spice"}},
+  "first_ticket": {"airport": "meridian", "card": "aurora_moves_in", "deed": {"do": "meet", "contract": "icebreakers"}},
+  "page_eight": {"airport": "meridian", "card": "four_quarters", "deed": {"do": "goal"}}
 }

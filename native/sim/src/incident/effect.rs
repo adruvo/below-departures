@@ -8,6 +8,7 @@ use crate::flight::{Arrival, FLAGGED_PERCENT, Flight};
 use crate::grid::Cell;
 use crate::incident::question::Target;
 use crate::rng::Rng;
+use crate::units::seconds;
 
 /// Between two bags of a flight when the desks open again, and between two people of a crowd.
 pub(super) const RUSH_TICKS: u32 = 5;
@@ -102,6 +103,9 @@ pub enum EffectDef {
     Bring {
         flight: u8,
         bag: BagKind,
+        /// Seconds after everybody else of that flight. Without a word right behind them.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        later: Option<u32>,
     },
     /// Paid by somebody, or by the player when it is less than nothing.
     Money {
@@ -215,6 +219,9 @@ pub enum Effect {
     Bring {
         flight: u8,
         bag: BagKind,
+        /// Seconds after everybody else of that flight. Without a word right behind them.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        later: Option<u32>,
     },
     Money {
         amount: i32,
@@ -382,10 +389,11 @@ impl Effect {
                     free = bag.tick + RUSH_TICKS;
                 }
             }
-            Effect::Bring { flight: theirs, bag } if theirs == id => {
+            Effect::Bring { flight: theirs, bag, later } if theirs == id => {
                 let last = flight.arrivals.last().map_or(0, |last| last.tick);
+                let behind = later.map_or(CROWD_TICKS, seconds);
                 flight.arrivals.push(Arrival {
-                    tick: last + CROWD_TICKS,
+                    tick: last + behind,
                     kind: bag,
                     priority: false,
                     flagged: false,
