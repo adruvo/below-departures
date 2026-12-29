@@ -82,7 +82,11 @@ fn the_last_bag_comes_when_everybody_else_is_gone() {
         let mut world = after_the_goal(idea);
         assert_eq!(world.farewell(), None, "it is still night");
         let seen = see_off(&mut world, |_, _| {});
-        assert!(seen.iter().filter(|now| now.at.is_some()).all(|now| now.is_last), "{idea:?}: {:?}", &seen[..seen.len().min(4)]);
+        assert!(
+            seen.iter().filter(|now| now.at.is_some()).all(|now| now.is_last),
+            "{idea:?}: {:?}",
+            &seen[..seen.len().min(4)]
+        );
         assert!(seen.iter().any(|now| now.is_last && now.at.is_none() && now.end.is_none()));
         assert_eq!(seen.last().and_then(|now| now.end), Some(End::Home), "{idea:?}");
         assert_eq!(end_of(&world).as_deref(), Some("home"));
@@ -99,7 +103,9 @@ fn a_last_bag_that_is_stuck_ends_the_day_as_well() {
         let ahead = world.layout.at(cell).map(|id| world.layout.part(id).spec.clone());
         if let Some(part) = ahead {
             let next = part.cell.step(part.dir);
-            cut += usize::from(world.apply(Command::Edit { remove: vec![next], place: Vec::new() }).is_ok());
+            cut += usize::from(
+                world.apply(Command::Edit { remove: vec![next], place: Vec::new() }).is_ok(),
+            );
         }
     });
     assert_eq!(cut, 1);

@@ -27,6 +27,7 @@ use sim::bag::BagKind;
 use sim::books::Books;
 use sim::command::OrderKind;
 use sim::content::Content;
+use sim::event::{Event, Loss};
 use sim::part::{PartId, PartKind, PartSpec};
 use sim::rates::{self, PartUse};
 use sim::world::{Time, World};
@@ -208,9 +209,19 @@ impl SimWorld {
 
     // What happened
 
+    /// Of all that still lies below when the airport closes only the first bag is told of. The report counts
+    /// them, and a thousand of them at once would hold up the picture.
     #[func]
     fn events(&mut self) -> Array<Variant> {
-        self.world_mut().drain_events().iter().map(to_variant).collect()
+        let mut events = self.world_mut().drain_events();
+        let mut is_told = false;
+        events.retain(|event| {
+            let is_left = matches!(event, Event::Lost { reason: Loss::LeftBehind, .. });
+            let is_news = !(is_left && is_told);
+            is_told |= is_left;
+            is_news
+        });
+        events.iter().map(to_variant).collect()
     }
 
     /// Small movements since the last call: x, y and the kind of motion for each.
