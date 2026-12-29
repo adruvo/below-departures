@@ -87,10 +87,6 @@
       {"model": "meridian/site_pier", "from": "west", "at": [92.0, -29.4], "turn": 0},
       {"model": "underpass", "from": "west", "at": [92.0, -29.0], "turn": 0, "size": 1.6}
     ],
-    "great_radar": [
-      {"model": "meridian/site_pier", "from": "west", "at": [92.0, -29.4], "turn": 0},
-      {"model": "meridian/great_radar", "from": "west", "at": [92.0, -30.0], "turn": 0, "glow": 2.5}
-    ],
     "boiler_house": [
       {"model": "meridian/site_pier", "from": "west", "at": [92.0, -29.4], "turn": 0},
       {"model": "meridian/boiler_house", "from": "west", "at": [93.2, -29.4], "turn": 0, "glow": 2.0}
