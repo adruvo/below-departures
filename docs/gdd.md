@@ -153,9 +153,9 @@ flights check in, and the sleeping prams wake when they stand for more than seve
 because a belt that stands draws nothing. Ships ring on the telephone from the first day on.
 
 **Old Harbour asks how a bag gets down.** Two floors, and every way between them is a push, a wait or money. The violinist allows one push, a Mr
-Smith wants no belt to carry more than 55 of a hundred of his pouches, so there are two ways down, the tram drivers keep theirs upstairs until the
-gate opens and the chess club wants to be in the plane 34 seconds after the desk. The orchestra travels in twos, instrument and case by turns, and
-one night the cellar by the harbour wall is under water. The foil comes with the first oysters.
+Smith sends pouches that no scanner may open while the sandbank shuttle asks for the quick way down, the tram drivers keep theirs upstairs until the
+gate opens and the chess club wants to be in the plane 32 seconds after the desk. The orchestra travels in twos, instrument and case by turns, the
+embassy arrives all at once, and one night the cellar by the harbour wall is under water. Never more than two of these come in one evening. The foil comes with the first oysters.
 
 **One evening is for the building works** (`works` in the calendar, the fifth at Puddleton and the third at Alpine Halt). Before it nobody
 builds. On it the town comes with its two plans, the player chooses one and saves for it, and the label of the till shows how much is there.

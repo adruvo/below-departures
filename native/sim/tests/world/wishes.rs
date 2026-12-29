@@ -344,14 +344,14 @@ fn never_all_of_them() {
         table
             .world
             .apply(Command::Edit {
-                remove: vec![cell(3, 5), cell(6, 5)],
-                place: vec![at(Reader, 3, 5, Dir::East), at(Reader, 6, 5, Dir::East)],
+                remove: vec![cell(2, 5), cell(4, 5), cell(6, 5)],
+                place: vec![2, 4, 6].into_iter().map(|x| at(Reader, x, 5, Dir::East)).collect(),
             })
             .unwrap();
     };
     let (outcome, first) = judge(content.clone(), one_way);
     let (slip, place, count) = first.unwrap();
-    assert_eq!((outcome, slip, place), (Outcome::Broken, Slip::Crowded, cell(3, 5)));
+    assert_eq!((outcome, slip, place), (Outcome::Broken, Slip::Crowded, cell(4, 5)));
     assert!((61..=70).contains(&count), "{count}");
     let two_ways = |table: &mut Table| {
         table.belts(Belt, &[(1, 5), (3, 5)]);
@@ -416,7 +416,8 @@ fn two_airlines(wish: Wish) -> Content {
 fn not_with_them() {
     let content = two_airlines(Wish::Apart { contract: "other".into() });
     let gg = to_flight(&content, "GG");
-    let one_belt = |table: &mut Table| {
+    // Both come out of one hall: the belt between the reader and the first arm has to carry them both.
+    let one_belt = |table: &mut Table, reads_twice: bool| {
         table.belts(Belt, &[(1, 5), (2, 5)]);
         table.place(vec![
             at(Reader, 3, 5, Dir::East),
@@ -424,11 +425,14 @@ fn not_with_them() {
                 .mirrored(true)
                 .with_rule(Rule { except: true, ..gg.clone() }),
         ]);
-        table.belts(Belt, &[(4, 5), (7, 5)]);
+        table.belts(Belt, &[(4, 5), (5, 5)]);
+        let next = if reads_twice { Reader } else { Belt };
+        table.place(vec![at(next, 6, 5, Dir::East), at(Belt, 7, 5, Dir::East)]);
         table.belts(Belt, &[(8, 4), (8, 1)]);
         table.belts(Belt, &[(9, 5), (16, 5), (16, 1)]);
     };
-    let (outcome, first) = judge(content.clone(), one_belt);
+    assert_eq!(judge(content.clone(), |table| one_belt(table, false)), (Outcome::Kept, None));
+    let (outcome, first) = judge(content.clone(), |table| one_belt(table, true));
     assert_eq!((outcome, first.unwrap().0), (Outcome::Broken, Slip::Shared));
     let mut apart = content;
     flight(&mut apart, "GG").source = 1;

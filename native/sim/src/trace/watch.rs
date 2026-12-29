@@ -39,10 +39,10 @@ impl Witness<'_> {
         let line = self.network.line(line);
         let (first, now) = (&line.lanes[0], self.flights.now);
         let start = &self.layout.part(first.part).spec;
-        // The belt out of the hall has to carry everybody, and so has the one behind the reader: nobody could
+        // The belt out of the hall has to carry everybody, and so has the one behind its reader: nobody could
         // part them before. From a reader straight into an arm there is no belt at all.
         let is_belt = |lane: &LaneRef| self.layout.part(lane.part).spec.kind.is_belt();
-        let is_shared = start.kind.is_fixed() || start.kind == PartKind::Reader;
+        let is_shared = start.kind.is_fixed() || self.is_first_reader(first.part);
         let is_way = !is_shared && line.lanes.iter().any(is_belt);
         let bag = self.bags.get_mut(id);
         if let Some(trace) = &mut bag.trace {
@@ -66,6 +66,19 @@ impl Witness<'_> {
             let others: Vec<BagId> = line.items().iter().map(|item| item.bag).collect();
             self.meet(id, &others, start.cell);
         }
+    }
+
+    /// Whether the belt that leads into this reader comes straight out of a hall.
+    fn is_first_reader(&self, part: PartId) -> bool {
+        let spec = &self.layout.part(part).spec;
+        let feeder = (spec.kind == PartKind::Reader)
+            .then(|| self.layout.feeder(spec.entries()[0]))
+            .flatten();
+        let lines = feeder.map_or([NO_LINE; SLOTS], |(before, _)| self.layout.part(before).lines);
+        lines
+            .into_iter()
+            .filter_map(|line| self.network.get(line))
+            .any(|line| self.layout.part(line.lanes[0].part).spec.kind.is_fixed())
     }
 
     /// A bag got on a loop.

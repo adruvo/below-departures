@@ -48,9 +48,9 @@ All of it with half the reward from the fourth good day on, and on every day bel
 
 That bot makes no mistakes. An average player does (`prover::clumsy`: one plan an evening, half of the first ones miss a contract or two; what went
 worst is mended first, and the warnings of the board are heard on a good evening). Not everybody has the same hand: a third of them is careful, a third
-in a hurry. Six careers: **Puddleton is won on day 8, 10, 8, 7, 8, 10, Alpine Halt on day 8, 8, 8, 8, 9, 8, Costa Mirage on day 9, 8, 9, 9, 10, 9, Old Harbour on
-day 9, 9, 8, 8, 9, 8, Fogmoor on day 8, 8, 8, 9, 8, 9, Dune Gate on day 8 six times, Aurora North on day 9, 8, 9, 9, 9, 8.** Day 8 is the evening of the finale, the first one on which they can be won, and whoever takes longer has missed somebody: at Costa Mirage
-everybody who ever wrote has to be pleased once, and the night prams rarely are at the first try. Kids Club and
+in a hurry. Six careers: **Puddleton is won on day 8, 10, 8, 7, 8, 10, Alpine Halt on day 8, 8, 8, 8, 9, 8, Costa Mirage on day 8 six times, Old Harbour on
+day 9, 8, 9, 8, 9, 9, Fogmoor on day 8 six times, Dune Gate on day 8 six times, Aurora North on day 9, 8, 9, 9, 9, 8.** Day 8 is the evening of the finale, the first one on which they can be won, and whoever takes longer has missed somebody. No
+goal asks for everybody who ever wrote: one airline that never works out does not hold an airport open. Kids Club and
 Surf Camp, who are too many at once for a loop, come back with fewer bags after they left.
 
 **How new the winner is.** The machine that wins an airport is laid over the next one in the place where most of it fits, and the parts that do not
