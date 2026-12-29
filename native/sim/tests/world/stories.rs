@@ -151,7 +151,7 @@ fn whatever_a_story_waits_for_can_happen() {
             }
         }
     }
-    for airport in airports() {
+    for airport in &airports() {
         for contract in &content(airport).airport.contracts {
             set.insert(pleased(&contract.id));
             for thanks in &contract.thanks {

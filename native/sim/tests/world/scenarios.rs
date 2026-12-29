@@ -29,7 +29,7 @@ fn a_date_gives_everybody_the_same_day() {
 
 #[test]
 fn every_airport_has_a_valid_schedule_for_every_day() {
-    for airport in airports() {
+    for airport in &airports() {
         let content = content(airport);
         for date in 20_000..20_060 {
             let day = content.dealt("daily", date.into()).unwrap();
@@ -143,7 +143,7 @@ fn nobody_sells_the_machine_before_the_till_is_counted() {
 /// Building works stand for years, so nobody has them for one day.
 #[test]
 fn nobody_takes_a_gift_or_builds_for_one_day() {
-    for airport in airports() {
+    for airport in &airports() {
         let content = content(airport);
         let mut world = World::daily(&content, 20_000);
         let works = content.airport.works.iter().map(|work| work.id.clone());

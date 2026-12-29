@@ -22,19 +22,6 @@ fn file(path: &str) -> String {
     std::fs::read_to_string(content.join(path)).expect("content files exist")
 }
 
-/// Every airport of the career, in the order of `content/index.json`.
-fn airports() -> impl Iterator<Item = &'static str> {
-    static ALL: LazyLock<Vec<String>> = LazyLock::new(|| {
-        let index = Index::read(&file("index.json")).expect("the index is valid");
-        index.airports.into_iter().map(|airport| airport.id).collect()
-    });
-    ALL.iter().map(String::as_str)
-}
-
-fn airport_at(place: usize) -> &'static str {
-    airports().nth(place).expect("the place of an airport")
-}
-
 fn content(airport: &str) -> Content {
     Content::read(airport, file).expect("content is valid")
 }
@@ -44,13 +31,20 @@ fn calendar(airport: &str) -> Calendar {
     Calendar::read(&text, &content(airport)).expect("the calendar is valid")
 }
 
+/// Every airport that has a calendar.
+static WRITTEN: LazyLock<Vec<String>> = LazyLock::new(|| {
+    let index = Index::read(&file("index.json")).expect("the index is valid");
+    let all = index.airports.into_iter().map(|entry| entry.id);
+    all.filter(|id| content(id).calendar.is_some()).collect()
+});
+
 fn ids(hand: &[Dealt]) -> Vec<String> {
     hand.iter().map(|dealt| dealt.card.id.clone()).collect()
 }
 
 #[test]
 fn every_deal_keeps_the_rules() {
-    for airport in airports() {
+    for airport in WRITTEN.iter() {
         let calendar = calendar(airport);
         let mut orders = BTreeSet::new();
         for seed in 0..500 {
@@ -84,7 +78,7 @@ fn every_deal_keeps_the_rules() {
 
 #[test]
 fn no_work_for_the_hands_comes_three_times() {
-    let calendars = airports().map(calendar).collect::<Vec<_>>();
+    let calendars = WRITTEN.iter().map(|id| calendar(id)).collect::<Vec<_>>();
     for seed in 0..200 {
         let hands: Vec<Vec<Dealt>> = calendars.iter().map(|one| one.deal(seed)).collect();
         let hands: Vec<&[Dealt]> = hands.iter().map(Vec::as_slice).collect();
@@ -99,7 +93,7 @@ fn no_airport_asks_what_another_one_has_asked() {
     let mut wishes: BTreeSet<String> = BTreeSet::new();
     let mut kinds: BTreeSet<String> = BTreeSet::new();
     let mut unlocks: BTreeSet<String> = BTreeSet::new();
-    for airport in airports() {
+    for airport in WRITTEN.iter() {
         let calendar = calendar(airport);
         let letters = calendar.evenings.iter().map(|evening| &evening.letter);
         let first = letters.flat_map(|letter| {
@@ -237,9 +231,9 @@ fn turns() -> impl Strategy<Value = Vec<Turn>> {
 
 proptest! {
     #[test]
-    fn a_career_goes_by_the_rules(seed in any::<u64>(), at in 0..airports().count(), turns in turns()) {
-        let calendar = calendar(airport_at(at));
-        let content = content(airport_at(at));
+    fn a_career_goes_by_the_rules(seed in any::<u64>(), at in 0..WRITTEN.len(), turns in turns()) {
+        let calendar = calendar(&WRITTEN[at]);
+        let content = content(&WRITTEN[at]);
         let hand = calendar.deal(seed);
         let mut diary = Diary::default();
         let mut asked: BTreeMap<String, Vec<usize>> = BTreeMap::new();
@@ -286,13 +280,13 @@ proptest! {
 
     #[test]
     fn only_the_satisfied_leave_and_only_when_they_must(
-        at in 0..airports().count(),
+        at in 0..WRITTEN.len(),
         place in 0..7_usize,
         flying in proptest::collection::vec((0..14_usize, 10..400_u32, any::<bool>()), 0..12),
         new in 0..900_u32,
     ) {
-        let calendar = calendar(airport_at(at));
-        let contracts = content(airport_at(at)).airport.contracts;
+        let calendar = calendar(&WRITTEN[at]);
+        let contracts = content(&WRITTEN[at]).airport.contracts;
         let flying: BTreeMap<usize, Flying> = flying
             .into_iter()
             .map(|(id, bags, fulfilled)| {

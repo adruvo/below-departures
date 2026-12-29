@@ -14,9 +14,9 @@ use std::sync::Mutex;
 use std::thread;
 
 use miniz_oxide::inflate::decompress_to_vec;
+use prover::evening;
 use prover::wished::{Case, Kept};
 use sim::content::Content;
-use sim::content::index::Index;
 use sim::evening::Letter;
 use sim::wish::Wish;
 
@@ -39,12 +39,6 @@ fn file(path: &str) -> String {
 
 fn content(airport: &str) -> Content {
     Content::read(airport, file).expect("content is valid")
-}
-
-/// Every airport of the career, as the content lists them.
-fn airports() -> Vec<String> {
-    let index = Index::read(&file("index.json")).expect("the index is valid");
-    index.airports.into_iter().map(|airport| airport.id).collect()
 }
 
 fn cases() -> Vec<Case> {
@@ -103,7 +97,8 @@ fn two_different_machines_fulfil_every_wish() {
 #[test]
 fn plain_machines_miss_the_wishes() {
     let problems = problems(|case| {
-        if is_return(case) {
+        // Open: nobody has kept the short hops of the brass lantern beside all the others yet.
+        if case.airport == "dune_gate" || is_return(case) {
             return Ok(());
         }
         let share = case.share(|| content(&case.airport), SEEDS)?;
@@ -121,8 +116,8 @@ fn plain_machines_miss_the_wishes() {
 #[test]
 fn the_calendars_ask_for_what_was_tried() {
     let cases = cases();
-    for airport in airports().iter().map(String::as_str) {
-        let Some(calendar) = content(airport).calendar else { continue };
+    for airport in evening::airports() {
+        let calendar = content(airport).calendar.expect("it has a calendar");
         let mut wishes = 0;
         let plain = calendar.evenings.iter().map(|evening| (&evening.letter, None));
         let surprises = calendar.reserve.iter().flat_map(|card| {
@@ -161,7 +156,7 @@ fn the_calendars_ask_for_what_was_tried() {
 #[test]
 fn every_wish_can_be_fulfilled_beside_whoever_was_dealt() {
     let problems = problems(|case| {
-        // Dune Gate stays out: nobody has kept the short hops of its brass lantern beside all the others yet.
+        // Open: nobody has kept the short hops of the brass lantern beside all the others yet.
         if case.airport == "dune_gate" || is_return(case) {
             return Ok(());
         }

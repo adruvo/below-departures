@@ -171,7 +171,9 @@ func _look(at: Vector2) -> void:
 	var sign: FloatingSign = _sign_at(at)
 	var hall: int = _view.halls.hall_at(at) if sign == null else -1
 	if hall >= 0:
-		_tool.selected.emit(_view.airport.sim.part_at(_view.airport.source_cell(hall)))
+		# The plate stands for its opening, also where the ground below it is still for sale.
+		_tool.point_at(_view.airport.source_cell(hall))
+		_tool.press()
 	elif sign == null:
 		_tool.press()
 	else:

@@ -1,7 +1,7 @@
 //! The real content and a small bare airport for the tests to build on.
 
 use std::path::Path;
-use std::sync::{Arc, LazyLock};
+use std::sync::Arc;
 
 use sim::arrival::{Novelty, Setting};
 use sim::content::index::Index;
@@ -16,15 +16,6 @@ use sim::{Command, Event};
 pub fn read(path: &str) -> String {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
     std::fs::read_to_string(root.join(path)).expect("content files exist")
-}
-
-/// Every airport of the career, in the order of `content/index.json`.
-pub fn airports() -> impl Iterator<Item = &'static str> {
-    static ALL: LazyLock<Vec<String>> = LazyLock::new(|| {
-        let index = Index::read(&read("index.json")).expect("the index is valid");
-        index.airports.into_iter().map(|airport| airport.id).collect()
-    });
-    ALL.iter().map(String::as_str)
 }
 
 pub fn content(airport: &str) -> Content {
@@ -164,4 +155,10 @@ pub fn at(kind: PartKind, x: i16, y: i16, dir: Dir) -> PartSpec {
 
 pub fn to_flight(content: &Content, code: &str) -> Rule {
     Rule::flights(vec![content.flight_id(code).expect("flight exists")])
+}
+
+/// The names of all airports.
+pub fn airports() -> Vec<String> {
+    let index = Index::read(&read("index.json")).expect("the index is valid");
+    index.airports.into_iter().map(|entry| entry.id).collect()
 }

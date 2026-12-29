@@ -1122,6 +1122,8 @@ WORK_MILK_CART_TEXT,"It brought the milk, now it brings the bags: ten at a time,
 WORK_SKI_DEPOT,Ski depot,Lyžiareň
 WORK_SKI_DEPOT_TEXT,"A tower that kept skis all summer. A hundred places, a crane and one lost glove.","Veža, v ktorej celé leto spali lyže. Sto miest, žeriav a jedna stratená rukavica."
 WORKS_CHOICE_YARD,"The scrap yard sells two things that still run, and there is one lorry.","Zberný dvor predáva dve veci, čo ešte fungujú. Nákladné auto je však len jedno."
+WORKS_CHOICE_EARLY_WING,The first two piers want a wing each. There are builders for one.,Prvé dve móla chcú po jednom krídle. Stavbárov je len na jedno.
+WORKS_CHOICE_LATE_WING,The last two piers want a wing each. There are builders for one.,Posledné dve móla chcú po jednom krídle. Stavbárov je len na jedno.
 WORKS_CHOICE_CABLE,"Everything up here comes by cable car, and the big cabin goes up once a year.",Hore sa všetko vozí lanovkou a veľká kabína ide raz za rok.
 WORKS_CHOOSE_AND_SAVE,Choose one and save for it.,Vyber si jedno a šetri naň.
 GATE_KEPT,"kept for {flight}, {from} to {to}","drží sa pre {flight}, {from} až {to}"
@@ -2168,6 +2170,8 @@ TROUBLE_QUILL_HARBOUR,"Mr Quill again: his brown trolley comes down two floors, 
 TROUBLE_QUILL_HARBOUR_ANSWER,He asks whether there are stairs. There are not.,"Pýta sa, či sú tu schody. Nie sú."
 TROUBLE_QUILL_NORTH,Mr Quill has come north: his brown trolley is the last bag of {flight},Pán Quill prišiel na sever: jeho hnedý kufor je posledný z letu {flight}
 TROUBLE_QUILL_NORTH_ANSWER,He has asked where the old fuse box was. He did not ask whether there was one.,"Pýtal sa, kde bola stará skrinka. Nepýtal sa, či tu nejaká bola."
+TROUBLE_QUILL_HOME,Mr Quill flies home: his brown trolley is the last bag of {flight},Pán Quill letí domov: jeho hnedý kufor je posledný z letu {flight}
+TROUBLE_QUILL_HOME_ANSWER,"He has a seat upstairs, right above the machine. He has not said why.","Hore má miesto priamo nad strojom. Prečo, to nepovedal."
 TROUBLE_HAROLD_STAYS,Crate 11 of {flight} has a ribbon. The goose in it does not want to fly,Prepravka 11 z letu {flight} má stužku. Hus v nej nechce letieť
 TROUBLE_HAROLD_STAYS_ANSWER,"A diverter can pick the one with the ribbon and lead it to lost and found. Without one, Harold flies.",Výhybka vie vybrať kus so stužkou a poslať ho do strát a nálezov. Bez nej Harold letí.
 RIBBON_QUILL_FIRST_HOME,The brown trolley left with its plane. Mr Quill had counted your belts.,Hnedý kufor odletel načas. Pán Quill si zatiaľ spočítal tvoje pásy.
@@ -2176,6 +2180,21 @@ RIBBON_QUILL_FIRST_MISSED,The brown trolley missed its plane. Mr Quill took the 
 RIBBON_QUILL_AGAIN_HOME,The brown trolley is on its way. Mr Quill asked who had planned the way through security.,"Hnedý kufor je na ceste. Pán Quill sa pýtal, kto vymyslel tú cestu cez kontrolu."
 RIBBON_QUILL_AGAIN_KEPT,The brown trolley waits in lost and found. Mr Quill has gone for a walk in the snow.,Hnedý kufor čaká v stratách a nálezoch. Pán Quill sa šiel prejsť do snehu.
 RIBBON_QUILL_AGAIN_MISSED,The brown trolley missed its plane. Mr Quill looked at the snow for an hour and did not mind.,Hnedý kufor nestihol lietadlo. Pán Quill sa hodinu díval na sneh a neprekážalo mu to.
+RIBBON_QUILL_BEACH_HOME,The brown trolley is in the air. Mr Quill took his hat off to it.,Hnedý kufor je vo vzduchu. Pán Quill pred ním zložil klobúk.
+RIBBON_QUILL_BEACH_KEPT,The brown trolley waits in lost and found. Mr Quill calls that a holiday too.,"Hnedý kufor čaká v stratách a nálezoch. Pán Quill vraví, že aj to je dovolenka."
+RIBBON_QUILL_BEACH_MISSED,The brown trolley missed its plane. Mr Quill went for one more swim. He kept the hat on.,Hnedý kufor nestihol lietadlo. Pán Quill si šiel ešte zaplávať. Klobúk si nechal.
+RIBBON_QUILL_HARBOUR_HOME,The brown trolley caught its plane. Mr Quill has written down how many floors it was.,"Hnedý kufor stihol lietadlo. Pán Quill si zapísal, koľko to bolo poschodí."
+RIBBON_QUILL_HARBOUR_KEPT,The brown trolley waits in lost and found. Mr Quill asked for a dry shelf.,Hnedý kufor čaká v stratách a nálezoch. Pán Quill poprosil o suchú policu.
+RIBBON_QUILL_HARBOUR_MISSED,The brown trolley missed its plane. Mr Quill is watching the boats.,Hnedý kufor nestihol lietadlo. Pán Quill sa díva na lode.
+RIBBON_QUILL_FOG_HOME,The brown trolley left with its plane. Mr Quill says that the fog was no trouble. It never is.,"Hnedý kufor odletel načas. Pán Quill vraví, že hmla neprekážala. Nikdy neprekáža."
+RIBBON_QUILL_FOG_KEPT,The brown trolley waits in lost and found. Mr Quill found it at once.,Hnedý kufor čaká v stratách a nálezoch. Pán Quill ho našiel hneď.
+RIBBON_QUILL_FOG_MISSED,The brown trolley missed its plane. Mr Quill waved to it anyway. It was the wrong plane.,Hnedý kufor nestihol lietadlo. Pán Quill aj tak zamával. Bolo to iné lietadlo.
+RIBBON_QUILL_NORTH_HOME,The brown trolley is in the air. Mr Quill stayed at the window until the light was gone.,"Hnedý kufor je vo vzduchu. Pán Quill ostal pri okne, kým svetlo nezmizlo."
+RIBBON_QUILL_NORTH_KEPT,The brown trolley waits in lost and found. Mr Quill put his scarf around it.,Hnedý kufor čaká v stratách a nálezoch. Pán Quill mu dal svoj šál.
+RIBBON_QUILL_NORTH_MISSED,"The brown trolley missed its plane. Mr Quill says that nights are long here, so there is time.","Hnedý kufor nestihol lietadlo. Pán Quill vraví, že noci sú tu dlhé, takže času je dosť."
+RIBBON_QUILL_HOME_HOME,"The brown trolley is on board, the last bag of the last evening. Mr Quill has seen every field of its way.","Hnedý kufor je na palube, posledný kufor posledného večera. Pán Quill videl každé pole jeho cesty."
+RIBBON_QUILL_HOME_KEPT,The brown trolley stays in lost and found tonight. Mr Quill asks for a chair next to it.,Hnedý kufor dnes ostáva v stratách a nálezoch. Pán Quill poprosil o stoličku vedľa neho.
+RIBBON_QUILL_HOME_MISSED,"The brown trolley missed its plane. Mr Quill missed it too, on purpose.","Hnedý kufor nestihol lietadlo. Pán Quill ho nestihol tiež, naschvál."
 RIBBON_HAROLD_STAYS_HOME,Harold was put on the plane. He got off again before the door closed.,"Harolda naložili. Kým zavreli dvere, zase vystúpil."
 RIBBON_HAROLD_STAYS_KEPT,Harold lives in lost and found now. He has chosen the box beside the heater.,Harold teraz býva v stratách a nálezoch. Vybral si krabicu pri radiátore.
 RIBBON_HAROLD_STAYS_MISSED,Harold missed his plane. He walked upstairs by himself.,Harold nestihol lietadlo. Hore odišiel po vlastných.
@@ -2322,6 +2341,14 @@ PERSON_THE_BRIDE,The bride's family,Rodina nevesty
 PERSON_THE_BRIDE_SAYS,The dress changes carts for nobody.,Šaty nebudú prestupovať pre nikoho.
 PERSON_IDRIS_AND_SONS,"Idris and Sons, shoes","Idris a synovia, topánky"
 PERSON_IDRIS_AND_SONS_SAYS,On a long ride the left ones leave the right ones.,Na dlhej jazde sa ľavé rozídu s pravými.
+PERSON_CARAVAN_AIR,Salma Idris,Salma Idrisová
+PERSON_CARAVAN_AIR_SAYS,My grandfather needed forty days. You have forty minutes.,Starý otec na to mal štyridsať dní. Vy máte štyridsať minút.
+PERSON_LATTICE_WINGS,Omar Nasser,Omar Nasser
+PERSON_LATTICE_WINGS_SAYS,A straight line is a missed chance.,Rovná čiara je premárnená príležitosť.
+PERSON_OASIS_LINK,Layla Karim,Layla Karimová
+PERSON_OASIS_LINK_SAYS,Sit down first. Then we hurry.,Najprv si sadnite. Potom sa ponáhľame.
+PERSON_FALCON_EXPRESS,Rashid Zafar,Rashid Zafar
+PERSON_FALCON_EXPRESS_SAYS,The falcon has a ticket. It sits by the window.,Sokol má letenku. Sedí pri okne.
 CALL_WHICH_ROAD,"""We dig tomorrow, that is settled. Where, you may choose. The city pays for the morning.""","„Zajtra kopeme, to je isté. Kde, to si vyber. Za ráno mesto platí.“"
 CALL_WHICH_ROAD_WEST,"Road {road} in the west, from {time} to {until}.","Cesta {road} na západe, od {time} do {until}."
 CALL_WHICH_ROAD_EAST,"Road {road} in the east, from {time} to {until}.","Cesta {road} na východe, od {time} do {until}."
@@ -2360,6 +2387,7 @@ LETTER_AGAIN_NIGHT_BAZAAR,The stalls are packed as they stood. Please do not unl
 LETTER_AGAIN_NIGHT_BAZAAR_OTHER,The bazaar opens for everybody at once. So should the hold.,Bazár sa otvorí pre všetkých naraz. Kufre majú prísť rovnako.
 LETTER_AGAIN_KHAMSIN,"Before the wind comes back, everything at once.","Kým sa vietor vráti, všetko naraz."
 LETTER_AGAIN_KHAMSIN_OTHER,"After the wind they want to see that everything is still there. Over the glass, please.","Po vetre chcú vidieť, že je všetko ešte tu. Prosia ponad sklo."
+LETTER_AGAIN_SULTANS_GUESTS,They expected it to work the second time as well.,"Čakali, že to vyjde aj druhý raz."
 LETTER_AGAIN_STAR_LATTICE,"The sky is clear for half an hour. All telescopes together, please.","Obloha je jasná pol hodiny. Všetky ďalekohľady spolu, prosia."
 LETTER_AGAIN_STAR_LATTICE_OTHER,"A telescope counts every bump. Short rides, please.",Ďalekohľad počíta každý hrboľ. Prosia krátke jazdy.
 LETTER_AGAIN_LAST_CARAVAN,The last camel is tired. Short rides.,Posledná ťava je unavená. Krátke jazdy.
@@ -2486,5 +2514,5 @@ CALL_CLASS_HOME_BLIND_TOUR,Show her. It is about time.,Ukázať jej to. Už bolo
 CALL_HAROLD_RUNWAY,"Harold has come along to Meridian and has seen the runway. It is four kilometres long. He has looked at it for a while, turned round, and sat down on the counter again.","Harold prišiel až sem na Meridian a videl dráhu. Má štyri kilometre. Chvíľu sa na ňu pozeral, otočil sa a sadol si späť na pult."
 CALL_HAROLD_RUNWAY_CRUMBS,Crumbs. He has made up his mind.,Omrvinky. Už sa rozhodol.
 CALL_HAROLD_RUNWAY_SIGN,Put a sign next to him: closed.,Dať k nemu tabuľku: zatvorené.
-CALL_QUILL_LAST,"A postcard from Mr Quill, without a remark this time: ""Tomorrow I fly home, to Puddleton. My trolley is always the last bag. I have never once seen where it goes.""","Pohľadnica od pána Quilla, tentoraz bez poznámky: „Zajtra letím domov, do Puddletonu. Môj kufrík je vždy posledný. Ani raz som nevidel, kadiaľ ide.“"
+CALL_QUILL_LAST,"A postcard from Mr Quill, without a remark this time: ""Tomorrow I fly home, to Puddleton. My trolley is always the last bag. I have never once seen where it goes.""","Pohľadnica od pána Quilla, tentoraz bez poznámky: „Zajtra letím domov, do Puddletonu. Môj kufor je vždy posledný. Ani raz som nevidel, kadiaľ ide.“"
 CALL_QUILL_LAST_KEEP,"Pin it to the wall, next to the others.",Pripnúť ju na stenu k ostatným.
