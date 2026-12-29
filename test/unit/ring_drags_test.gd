@@ -28,13 +28,15 @@ func _loops_of(parts: Array) -> Array[Dictionary]:
 
 
 func test_the_loops_of_the_bot_can_be_drawn() -> void:
-	for id: String in ["fogmoor", "meridian"]:
+	var drawn: int = 0
+	for id: String in Catalog.airports():
 		var whole: Dictionary = SolverBot.plan(Airport.open(id, 1).sim)
 		var plan: Dictionary = Fields.group(whole, "machine")
 		var loops: Array[Dictionary] = _loops_of(Fields.list(plan, "place"))
-		assert_array(loops).is_not_empty()
+		drawn += loops.size()
 		for loop: Dictionary[Vector2i, Vector2i] in loops:
 			_assert_can_be_drawn(id, Fields.list(whole, "parcels"), loop)
+	assert_int(drawn).is_greater(0)
 
 
 func _assert_can_be_drawn(id: String, land: Array, loop: Dictionary[Vector2i, Vector2i]) -> void:

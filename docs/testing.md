@@ -320,7 +320,13 @@ Later the same day, with the new interface, two runs of five days while other pr
 | another gate | 19 ms | 14 ms |
 
 Aurora North, the kept night 12, five days (2026-12-29): start of a day 18 ms, end of a day 29, back to the building 18, new land 11, another gate 8, one step of
-the rules 0.5 ms with 60,000 bags. A night in which nothing was built for four flights ends with 959 lost bags in one tick, each an event of its own: 47 to 60 ms once.
+the rules 0.5 ms with 60,000 bags. A night in which nothing was built for four flights ended with 959 lost bags in one tick, each an event of its own: 47 to 60 ms once. Now
+only the first is told of, and the report counts the others.
+
+Meridian, the kept night of `four_quarters` (13 contracts, 7,830 bags the day before), 1920x1080, ten days in two runs while other programs were busy
+(2026-12-29): start of a day 19 to 36 ms, end of a day 19 to 36, back to the building 22, new land 19, another gate 11, a save 1.3 ms. With the belts below
+three halls cut 1,542 to 1,597 bags are left when the airport closes, and the end of the day takes 19 to 40 ms: no longer than with 132. The longest is each time
+that of the first day after loading, when the page of the report is built for the first time.
 
 The last evening is measured scene by scene when the night given is that of Homecoming (`--moments=NIGHT airport=meridian`), all 23,800 frames from the first dark
 one to the last word, 1920x1080 (2026-12-29). The worst frame was 1,176 ms at first: the models of seven airports were read when the

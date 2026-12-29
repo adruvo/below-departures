@@ -58,7 +58,7 @@ Open:
 - twice in about ten thousand placed parts a click of the scripted player put nothing down (an express belt at
   Alpine Halt and one at Meridian). The same nights played again are complete, so the cause is not known. The
   player's hand draws such a part again and says so
-- the whole campaign has not been timed with a person. The bot needs 111 days and 12 open hours at 1x to all
+- the whole campaign has not been timed with a person. The bot needs some 70 days to all
   eight goals; about 20 hours is an estimate that rests on eight minutes of planning a night (gdd.md)
 
 Added since:

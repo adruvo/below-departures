@@ -99,7 +99,7 @@ def case_in_case():
     lines = ("b9834f", "a9d3dc", "f0c8a0")
     place = ((0.0, 0.08, 1.0), (-0.01, -0.005, 0.62), (0.0, -0.062, 0.36))
     for (x, y, size), color, inside in zip(place, colors, lines):
-        wide, high, deep = 0.4 * size, 0.25 * size, 0.1 * size
+        wide, high, deep = 0.38 * size, 0.25 * size, 0.1 * size
         m.box((x, y, high / 2), (wide, deep, high), color, "shell", 0.014 * size)
         m.box((x, y - deep / 2 - 0.001, high / 2), (wide * 0.9, 0.004, high * 0.86), inside, "cloth", 0.003)
         for side in (-1, 1):

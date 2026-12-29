@@ -15,8 +15,8 @@ func after_test() -> void:
 	Juice.reduced_motion = false
 
 
-func _open(id: String) -> void:
-	_airport = Airport.open(id, 1)
+func _open(id: String, airport: Airport = null) -> void:
+	_airport = Airport.open(id, 1) if airport == null else airport
 	_view = WorksView.new()
 	add_child(_view)
 	auto_free(_view)
@@ -32,13 +32,13 @@ func test_nothing_stands_before_it_is_bought() -> void:
 
 
 func test_what_was_bought_stands_once() -> void:
-	_open("meridian")
+	_open("meridian", RichAirport.open("meridian"))
 	var monitor: Array[int] = [0]
 	_stage.landmark_built.connect(func(_things: Array) -> void: monitor[0] += 1)
-	assert_str(_airport.order({"do": "build", "work": "dome_1"})).is_empty()
+	assert_str(_airport.order({"do": "build", "work": "underpass"})).is_empty()
 	_view.refresh_books()
 	_view.refresh_books()
-	assert_bool(_view.is_shown("dome_1")).is_true()
+	assert_bool(_view.is_shown("underpass")).is_true()
 	assert_bool(_view.is_shown("boiler_house")).is_false()
 	assert_int(_view.get_child_count()).is_equal(1)
 	assert_int(monitor[0]).is_equal(1)

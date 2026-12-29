@@ -77,8 +77,7 @@ func arrange_plan(top: float, bottom: float) -> void:
 		var left: float = plan.position.x + plan.size.x + Shell.GAP
 		chooser.fit(_shell.size.x - left - Tokens.EDGE)
 		chooser.position = Vector2(
-			left,
-			clampf(at - chooser.size.y * 0.5, minf(Shell.SIDE_TOP, most), most)
+			left, clampf(at - chooser.size.y * 0.5, minf(Shell.SIDE_TOP, most), most)
 		)
 
 

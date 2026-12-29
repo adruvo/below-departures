@@ -378,9 +378,10 @@ contract only when the plan for tomorrow can carry it.
 | Fogmoor International, loop with a waiting line | 15 | 86 | 282 | 100% |
 | Dune Gate Hub, carts | 17 | 102 | 396 | 100% |
 | Aurora North, carts | 15 | 79 | 399 | 99.5% |
-| Meridian Intercontinental, a machine for each pier | 16 | 183 | 936 (1,364 on day 14) | 99.7% |
+| Meridian Intercontinental, by its calendar, boxes and doors | 8 | 85 at most | 10,060 | 99% |
 
-These careers have trouble in them. They were measured before the airports up to Dune Gate had evenings; since then each of those is over on day 8 to 10.
+These careers have trouble in them. They were measured before the airports up to Aurora North had evenings; since then each of them is over on day 8 to 10. Only the row of
+Meridian is of today (2026-12-29).
 
 ### What is left to want
 
@@ -399,17 +400,15 @@ still asked for ten contracts and not for eight:
 | Fogmoor International, 16 days | 2,464 / 4,333 / 14,807 / 25,207 | land 1, land 2, `big_eye`, `new_gate`, `flap_board`, `tea_garden` | 45% |
 | Dune Gate Hub, 17 days | 7,120 / 19,000 / 25,235 / 39,425 | land 1, `new_gate`, `courtyard` | 26% |
 | Aurora North, 15 days | 9,530 / 12,542 / 23,640 / 30,618 | land 1, `well`, `greenhouse` | 33% |
-| Meridian Intercontinental, 25 days | 9,061 / 19,312 / 58,578 / 50,663 | land 1 to 3, `underpass`, `dome_1`, `dome_2`, `dome_3` | 39% |
+| Meridian Intercontinental, 8 days of its calendar | 33,000 / 45,213 / 22,650 / 21,356 | land 1 to 3 | not measured |
 
 At Costa Mirage, Old Harbour, Fogmoor, Dune Gate, Aurora North and Meridian part of what is for sale is
-gone for good once something else was bought, so nobody ever owns the whole list. At Meridian the dome, one
-site, two wings and both paints cost 364,000. The bot finishes the dome, wins Homecoming on day 25 and has
-52,000 left, not enough for a site: `homecoming_can_be_won_and_the_money_is_not_left_over` keeps it under
-100,000. Puddleton and Alpine Halt are the easy ones, and what is left there goes along to the next airport
+gone for good once something else was bought, so nobody ever owns the whole list. At Meridian the airlines give
+the dome, and one site, two wings and both paints cost 204,000: with 21,000 left on the last day nobody has all of that when Homecoming comes. Puddleton and Alpine Halt are the easy ones, and what is left there goes along to the next airport
 as packing. A bot has no taste, so this shows only that there is something to choose, not that people want it.
 
-**How long the campaign is.** 111 days to all eight goals and 12 open hours if nobody ever touches the clock,
-one evening more to Homecoming.
+**How long the campaign is.** By their calendars all eight airports are won on day 8 to 10, some 70 days to all goals, and one evening
+more to Homecoming.
 With the clock running ahead a day took 45 to 80 seconds at the first five airports, with five to nine
 stops of eight seconds each: the whole campaign can be watched in about two and a half hours. The rest is
 building. The target of 20 hours means some eight minutes of planning a night on top of that. That is an

@@ -2,8 +2,6 @@ extends GdUnitTestSuite
 
 ## Building works, the colours of the house, and what comes along from the last airport.
 
-const NOTHING: String = '{"card":"","signed":[],"refused":[]}'
-
 var _content: Control
 var _layer: Node
 
@@ -44,7 +42,7 @@ func test_every_work_has_its_words_its_picture_and_fits_on_its_card() -> void:
 
 
 func test_a_work_is_chosen_and_paid_and_the_airline_calls() -> void:
-	var airport: Airport = _rich("puddleton")
+	var airport: Airport = RichAirport.open("puddleton")
 	var page: WorksPage = await _show_works(airport)
 	var built: Array[bool] = []
 	page.built.connect(built.append.bind(true))
@@ -62,7 +60,9 @@ func test_the_town_comes_once_with_its_plans() -> void:
 	var airport: Airport = Airport.open("puddleton", 1)
 	assert_bool(AirportReader.new(airport).till.has_works).is_false()
 	var saved: String = airport.sim.save_text()
-	var played: PackedStringArray = [NOTHING, NOTHING, NOTHING, NOTHING]
+	var played: PackedStringArray = [
+		RichAirport.NOTHING, RichAirport.NOTHING, RichAirport.NOTHING, RichAirport.NOTHING
+	]
 	saved = saved.replace('"played":[]', '"played":[%s]' % ",".join(played))
 	airport = Airport.open("puddleton", 1, saved)
 	var port: Port = Port.new(airport)
@@ -82,7 +82,7 @@ func test_the_town_comes_once_with_its_plans() -> void:
 
 ## "Its contract is on your desk": then it lies there.
 func test_an_airline_that_calls_lies_on_the_desk() -> void:
-	var airport: Airport = _rich("puddleton")
+	var airport: Airport = RichAirport.open("puddleton")
 	var page: WorksPage = await _show_works(airport)
 	page.button_of("used_tower").pressed.emit()
 	page.build_button().pressed.emit()
@@ -92,7 +92,7 @@ func test_an_airline_that_calls_lies_on_the_desk() -> void:
 
 
 func test_the_second_of_two_works_takes_stamps() -> void:
-	var airport: Airport = _rich("costa_mirage")
+	var airport: Airport = RichAirport.open("costa_mirage")
 	var page: WorksPage = await _show_works(airport)
 	assert_object(page.button_of("new_gate")).is_not_null()
 	page.button_of("express_cart").pressed.emit()
@@ -112,7 +112,7 @@ func test_the_second_of_two_works_takes_stamps() -> void:
 
 
 func test_a_landmark_is_looked_at_before_it_is_paid() -> void:
-	var page: WorksPage = await _show_works(_rich("puddleton"))
+	var page: WorksPage = await _show_works(RichAirport.open("puddleton"))
 	var looks: Array[String] = []
 	page.look_wanted.connect(looks.append)
 	page.button_of("duck_pond").pressed.emit()
@@ -125,14 +125,14 @@ func test_a_landmark_is_looked_at_before_it_is_paid() -> void:
 
 
 func test_a_machine_that_came_as_a_work_is_paid() -> void:
-	var airport: Airport = _rich("puddleton")
+	var airport: Airport = RichAirport.open("puddleton")
 	airport.order({"do": "build", "work": "milk_cart"})
 	assert_int(PartCatalog.price(airport, "cart_start")).is_equal(0)
 	assert_int(PartCatalog.price(airport, "belt")).is_equal(PartCatalog.cost("belt"))
 
 
 func test_the_boiler_house_takes_the_pipes_away() -> void:
-	var airport: Airport = _rich("meridian")
+	var airport: Airport = RichAirport.open("meridian")
 	var ducts: DuctView = auto_free(DuctView.new())
 	add_child(ducts)
 	ducts.set_up(ViewStage.of(airport))
@@ -145,7 +145,7 @@ func test_the_boiler_house_takes_the_pipes_away() -> void:
 
 
 func test_colours_that_are_paid_can_be_changed() -> void:
-	var airport: Airport = _rich("puddleton")
+	var airport: Airport = RichAirport.open("puddleton")
 	airport.order({"do": "build", "work": "livery_meadow"})
 	var page: WorksPage = await _show_works(airport)
 	assert_int(Fields.whole(airport.sim.books(), "livery")).is_equal(1)
@@ -157,7 +157,7 @@ func test_colours_that_are_paid_can_be_changed() -> void:
 
 
 func test_money_of_the_last_airport_buys_two_things_for_the_next() -> void:
-	var last: Airport = _rich("puddleton")
+	var last: Airport = RichAirport.open("puddleton")
 	var next: Airport = Airport.open("alpine_halt", 1)
 	var unpacking: Unpacking = Unpacking.new(next, last)
 	assert_bool(unpacking.has_choice()).is_true()
@@ -181,7 +181,7 @@ func test_nothing_comes_along_from_an_airport_without_a_goal() -> void:
 
 
 func test_a_career_remembers_every_airport() -> void:
-	var first: Airport = _rich("puddleton")
+	var first: Airport = RichAirport.open("puddleton")
 	assert_object(Career.before(first)).is_null()
 	Career.keep(first)
 	var second: Airport = Airport.open("alpine_halt", 1)
@@ -200,18 +200,6 @@ func _show_works(airport: Airport) -> WorksPage:
 	var page: WorksPage = WorksPage.create(Port.new(airport))
 	await _show(page)
 	return page
-
-
-## An airport that has reached its goal and has more money than it needs.
-func _rich(id: String) -> Airport:
-	var saved: String = Airport.open(id, 1).sim.save_text()
-	saved = RegEx.create_from_string('"money":\\d+').sub(saved, '"money":90000')
-	# The evening of the building works lies behind.
-	var played: PackedStringArray = []
-	played.resize(6)
-	played.fill(NOTHING)
-	saved = saved.replace('"played":[]', '"played":[%s]' % ",".join(played))
-	return Airport.open(id, 1, saved.replace('"finished":false', '"finished":true'))
 
 
 ## The cards of the great question are seen whole, however small the picture and large the words.

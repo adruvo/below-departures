@@ -165,10 +165,13 @@ func _run_until(game: Game, seconds: float) -> void:
 ## The day ends within one tick. Nobody knows before which one it is.
 func _end_day(game: Game) -> void:
 	var longest: float = 0.0
+	var left: int = 0
 	while game.airport.is_day():
+		left = game.airport.sim.bag_count()
 		var start: int = Time.get_ticks_usec()
 		game.airport.run(1)
 		longest = maxf(longest, float(Time.get_ticks_usec() - start) / 1000.0)
+	print("  %d bags are left when the airport closes" % left)
 	game.airport.sim.motions()
 	await _note("day end", longest)
 

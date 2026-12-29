@@ -72,11 +72,16 @@ func test_every_letter_that_can_come_again_has_its_text() -> void:
 			var airport: Airport = Airport.open(id, 1)
 			if airport.sim.evening().is_empty():
 				continue
+			var evenings: Dictionary = ContentFiles.parsed("evenings/%s.json" % id)
+			var letters: Dictionary = Fields.group(evenings, "again")
 			for contract: Dictionary in Fields.list(airport.map, "contracts"):
 				var name: String = str(contract["id"])
 				if _is_crossroads(airport, name):
 					continue
 				var turns: Array = [null] if contract.has("needs") else [null, "other", "plain"]
+				# Only one other wish to offer, so nobody ever writes with the second one.
+				if letters.has(name) and not Fields.group(letters, name).has("or"):
+					turns.erase("other")
 				for turn: Variant in turns:
 					var key: String = ContractBook.again_key(name, turn)
 					(
