@@ -50,9 +50,11 @@ var _heard: MusicLog = MusicLog.new()
 var _phrases: NightPhrases = NightPhrases.new()
 var _phrase_streams: Array[AudioStreamOggVorbis] = []
 var _solo: SoloPlayer = SoloPlayer.new()
-## The file of a solo that is being read, "" when there is none.
-var _solo_path: String = ""
+## The files of a solo that are being read, none when there is none.
+var _solo_paths: PackedStringArray = []
 var _is_performing: bool = false
+## The band waits for the end of the solo, whatever the hour.
+var _is_lasting: bool = false
 var _is_filmed: bool = not Engine.get_write_movie_path().is_empty()
 
 
@@ -69,7 +71,7 @@ func enter(stage: SoundStage) -> void:
 
 ## Other music, unless this kind plays already.
 func play(mood: MusicPlan.Mood) -> void:
-	if _mood == mood:
+	if _mood == mood or (_is_lasting and is_performing() and mood != MusicPlan.Mood.MENU):
 		return
 	_mood = mood
 	_end_solo()
@@ -80,11 +82,20 @@ func play(mood: MusicPlan.Mood) -> void:
 	_read_next()
 
 
-## Plays a piece from its beginning to its end instead of the band, until other music is wanted.
-func perform(solo: StringName) -> void:
-	_solo_path = "%s/%s.ogg" % [FOLDER, solo]
+## Whether a solo is heard or about to be.
+func is_performing() -> bool:
+	return _is_performing and (_solo.playing or not _solo_paths.is_empty())
+
+
+## Plays a piece from its beginning to its end instead of the band, until other music is wanted, or,
+## when it `lasts`, until it is over. `voices` are more files of it, which play along.
+func perform(solo: StringName, lasts: bool = false, voices: Array[StringName] = []) -> void:
+	_is_lasting = lasts
 	_is_performing = true
-	ResourceLoader.load_threaded_request(_solo_path)
+	_solo_paths.clear()
+	for voice: StringName in [solo] + voices:
+		_solo_paths.append("%s/%s.ogg" % [FOLDER, voice])
+		ResourceLoader.load_threaded_request(_solo_paths[-1])
 
 
 ## Until the next `play`.
@@ -117,7 +128,7 @@ func is_sounding() -> bool:
 func _process(delta: float) -> void:
 	_hold = maxf(_hold - delta, 0.0)
 	_heard.advance(delta)
-	if not _solo_path.is_empty():
+	if not _solo_paths.is_empty():
 		_perform_when_read()
 	if _next != null:
 		_start_when_read()
@@ -208,22 +219,27 @@ func _set_phrase(index: int) -> void:
 
 
 func _perform_when_read() -> void:
-	var status: ResourceLoader.ThreadLoadStatus = ResourceLoader.load_threaded_get_status(
-		_solo_path
-	)
-	if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-		return
-	var stream: AudioStreamOggVorbis = ResourceLoader.load_threaded_get(_solo_path)
-	_solo_path = ""
-	_solo.perform(stream)
-	hold(stream.get_length())
+	for path: String in _solo_paths:
+		if ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			return
+	var together: AudioStreamSynchronized = AudioStreamSynchronized.new()
+	together.stream_count = _solo_paths.size()
+	var seconds: float = 0.0
+	for index: int in _solo_paths.size():
+		var voice: AudioStreamOggVorbis = ResourceLoader.load_threaded_get(_solo_paths[index])
+		voice.loop = false
+		together.set_sync_stream(index, voice)
+		seconds = maxf(seconds, voice.get_length())
+	_solo_paths.clear()
+	_solo.perform(together)
+	hold(seconds)
 
 
 func _end_solo() -> void:
 	if _is_performing:
 		_hold = 0.0
 	_is_performing = false
-	_solo_path = ""
+	_solo_paths.clear()
 	_solo.leave()
 
 

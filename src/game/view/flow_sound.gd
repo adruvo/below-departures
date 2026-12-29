@@ -7,7 +7,7 @@ extends Node
 const NEAR: float = 14.0
 const FAR: float = 95.0
 ## Kinds of motions, sim::event::MotionKind.
-const KINDS: int = 23
+const KINDS: int = 25
 ## Real seconds before a gate closes in which the last call is still worth something.
 const LAST_CALL: Vector2 = Vector2(6.0, 14.0)
 const LOOK_EVERY: float = 0.5

@@ -12,11 +12,13 @@ func _init() -> void:
 	bus = SoundBuses.MUSIC
 
 
-func perform(what: AudioStreamOggVorbis) -> void:
+func perform(what: AudioStream) -> void:
 	if _leaving != null:
 		_leaving.kill()
 		_leaving = null
-	what.loop = false
+	var alone: AudioStreamOggVorbis = what as AudioStreamOggVorbis
+	if alone != null:
+		alone.loop = false
 	stream = what
 	volume_db = 0.0
 	play()
