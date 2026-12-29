@@ -2,7 +2,7 @@
   "career": {
     "orders": [
       "edit", "configure", "undo", "redo", "move_flight", "open_day", "sign_contract", "sign_for", "refuse", "hear_news", "unlock", "buy_parcel", "build", "save_for",
-      "shift", "paint", "upstairs", "take", "pack", "ask_for_help", "decide", "remember", "give_back", "stay_open"
+      "shift", "paint", "upstairs", "take", "pack", "ask_for_help", "trade_stamp", "decide", "remember", "give_back", "stay_open"
     ],
     "sells_by_day": true,
     "stories": true
@@ -10,7 +10,7 @@
   "guest": {
     "orders": [
       "edit", "configure", "undo", "redo", "move_flight", "open_day", "sign_contract", "sign_for", "refuse", "hear_news", "unlock", "buy_parcel", "build", "save_for",
-      "paint", "upstairs", "stay_open"
+      "paint", "upstairs", "trade_stamp", "stay_open"
     ],
     "sells_by_day": true,
     "changes": [{"do": "purse", "base": 50000}]

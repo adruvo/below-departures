@@ -83,15 +83,14 @@ func test_what_is_put_up_stands_in_the_hall() -> void:
 		var model: Mesh = ModelLibrary.building(UpstairsView.MODELS % kind)
 		assert_object(model).override_failure_message(kind).is_not_null()
 	var stalls: Array = []
-	for kind: String in kinds.slice(0, 2):
+	for kind: String in ["tea_stall", "rope_queue"]:
 		stalls.append({"hall": HALL, "piece": kind})
 	assert_str(_hand.game.orders.set_upstairs(stalls)).is_empty()
 	await _hand.frames(1)
 	assert_int(upstairs.shown().size()).is_equal(2)
-	var places: Array = upstairs.get_children().map(
-		func(node: Node3D) -> Vector3: return node.position
-	)
-	assert_float((places[0] as Vector3).distance_to(places[1])).is_greater(3.0)
+	var one: Node3D = upstairs.get_child(0)
+	var other: Node3D = upstairs.get_child(1)
+	assert_float(one.position.distance_to(other.position)).is_greater(3.0)
 	await _clear()
 	assert_array(Array(upstairs.shown())).is_empty()
 

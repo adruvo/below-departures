@@ -39,9 +39,8 @@ func shown() -> PackedStringArray:
 func _refresh(is_new: bool) -> void:
 	var there: Dictionary[String, bool] = {}
 	for hall: int in _airport.source_count():
-		var pieces: Array = _book.standing(hall)
-		for plot: int in pieces.size():
-			var kind: String = str((pieces[plot] as Dictionary)["piece"])
+		for stall: Dictionary in _book.standing(hall):
+			var kind: String = stall["piece"]
 			var key: String = "%d %s" % [hall, kind]
 			there[key] = true
 			if not _shown.has(key):

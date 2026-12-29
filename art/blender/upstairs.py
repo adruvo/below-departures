@@ -29,11 +29,11 @@ def tea_stall():
         m.box((x * 0.8, -0.7, 0.1), (0.06, 0.06, 0.2), DARK_WOOD, "wood", 0.008)
     # The urn, and a pot that is always on.
     m.at(0.08, 0.5, 0.645)
-    lathe(m, [(0, 0.62), (0.03, 0.6), (0.035, 0.54), (0.15, 0.48), (0.19, 0.4), (0.19, 0.1), (0.14, 0.05), (0.17, 0.0)], BRASS, "metal", 20)
+    lathe(m, [(0.17, 0.0), (0.14, 0.05), (0.19, 0.1), (0.19, 0.4), (0.15, 0.48), (0.035, 0.54), (0.03, 0.6), (0, 0.62)], BRASS, "metal", 20)
     m.at()
     m.tube((-0.1, 0.5, 0.76), (-0.18, 0.5, 0.76), 0.02, STEEL, "metal", 7)
     m.at(0.0, -0.02, 0.645)
-    lathe(m, [(0, 0.25), (0.03, 0.24), (0.03, 0.21), (0.1, 0.18), (0.14, 0.1), (0.11, 0.02), (0.0, 0.0)], CREAM, "paint", 18)
+    lathe(m, [(0.0, 0.0), (0.11, 0.02), (0.14, 0.1), (0.1, 0.18), (0.03, 0.21), (0.03, 0.24), (0, 0.25)], CREAM, "paint", 18)
     m.at()
     hose(m, [(-0.1, -0.02, 0.74), (-0.19, -0.02, 0.78), (-0.22, -0.02, 0.86)], [0.03, 0.022, 0.016], CREAM, "paint", 8)
     for step in range(6):
@@ -68,7 +68,7 @@ def rope_queue():
         posts = [start + (end - start) * step / 2 for step in range(3)]
         for x in posts:
             m.at(x, y, 0)
-            lathe(m, [(0, 0.66), (0.035, 0.64), (0.045, 0.6), (0.02, 0.57), (0.024, 0.05), (0.12, 0.035), (0.14, 0.0)], BRASS, "metal", 14)
+            lathe(m, [(0.14, 0.0), (0.12, 0.035), (0.024, 0.05), (0.02, 0.57), (0.045, 0.6), (0.035, 0.64), (0, 0.66)], BRASS, "metal", 14)
             m.at()
         for left, right in zip(posts, posts[1:]):
             points = [(left + (right - left) * s / 6, y, 0.55 - 0.14 * math.sin(math.pi * s / 6)) for s in range(7)]
@@ -89,7 +89,7 @@ def signpost():
     """Arms that point to other halls, on a post in a round bed."""
     m = Model("signpost")
     m.at(0, 0, 0)
-    lathe(m, [(0, 0.2), (0.3, 0.2), (0.36, 0.17), (0.38, 0.0)], CREAM, "paint", 22)
+    lathe(m, [(0.38, 0.0), (0.36, 0.17), (0.3, 0.2), (0, 0.2)], CREAM, "paint", 22)
     m.at()
     for step in range(9):
         a = step * math.tau / 9
@@ -97,11 +97,11 @@ def signpost():
     m.tube((0, 0, 0.18), (0, 0, 2.1), 0.045, GREEN, "metal", 12)
     m.ball((0, 0, 2.16), (0.16, 0.16, 0.16), BRASS, "metal", 12)
     for z, turn, color, long in ((1.86, 90, YELLOW, 0.95), (1.56, -90, CREAM, 0.85), (1.26, 68, RED, 0.75)):
+        # An arrow, drawn flat and then stood on its edge.
+        m.at(0, 0, z, turn, 0, 90)
+        arrow = [(0.02, -0.11), (long, -0.11), (long + 0.18, 0), (long, 0.11), (0.02, 0.11)]
+        m.slab(arrow, -0.03, 0.03, color, "paint", 0.008)
         m.at(0, 0, z, turn, 0)
-        m.box((long / 2 + 0.02, 0, 0), (long, 0.06, 0.22), color, "paint", 0.012)
-        # The tip, out of slices that get lower.
-        for step in range(5):
-            m.box((long + 0.04 + step * 0.035, 0, 0), (0.037, 0.06, 0.24 - step * 0.045), color, "paint", 0)
         for side in (-1, 1):
             m.box((long / 2, side * 0.033, 0), (long * 0.62, 0.008, 0.05), GRAPHITE, "paint", 0)
         m.at()

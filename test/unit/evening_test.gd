@@ -200,7 +200,7 @@ func test_the_page_names_whoever_flies_tomorrow() -> void:
 
 
 func test_letters_are_left_only_when_asked_twice() -> void:
-	var page: ContractPage = await _open(Airport.open("puddleton", 4))
+	var page: ContractPage = await _open(_evening_with(func(_letter: Letter) -> bool: return true))
 	var closed: Array[bool] = [false]
 	page.done.connect(func() -> void: closed[0] = true)
 	var escape: InputEventAction = InputEventAction.new()
@@ -220,7 +220,8 @@ func test_a_spare_stamp_becomes_money() -> void:
 	assert_int(Fields.whole(before, "stamps")).is_greater(0)
 	var page: SignedPage = auto_free(SignedPage.create(Port.new(airport)))
 	add_child(page)
-	await await_idle_frame()
+	while not page.is_shown:
+		await get_tree().process_frame
 	page.trade_button().pressed.emit()
 	var after: Dictionary = airport.sim.books()
 	assert_int(Fields.whole(after, "stamps")).is_equal(Fields.whole(before, "stamps") - 1)

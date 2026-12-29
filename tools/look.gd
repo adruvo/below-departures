@@ -17,6 +17,7 @@ extends "res://tools/playtest.gd"
 ##   take:kind    takes a part in hand         near:x,y,d   looks at a tile from a distance
 ##   drag:x,y,a,b draws with it from x,y to a,b
 ##   pull:x,y,a,b the same without letting go   wheel:n   opens the wheel at place n, from 0
+##   stalls:a,b=XX puts pieces up in front of the first hall, for flight XX
 ##   say:NAME     plays a sound left of the picture, for its caption (with captions=1)
 ##   key:NAME     presses a key                press:TEXT   presses the button with this text or key
 ##   wait:s       waits                        shot:name    takes a picture
@@ -189,6 +190,20 @@ func _do(verb: String, object: String) -> void:
 			await _measure(game.ui(), object.to_int())
 		"list":
 			_list(game.airport)
+		"stalls":
+			# Paid with what the machine is worth: only the hall is to be looked at.
+			var ground: Rect2i = Rect2i(Vector2i(34, 0), game.airport.size)
+			var sold: Array = []
+			for part: Dictionary in game.airport.sim.parts_in(ground):
+				sold.append(part["cell"])
+			game.airport.order({"do": "edit", "remove": sold, "place": []})
+			var stalls: Array = []
+			for piece: String in object.split(","):
+				var words: PackedStringArray = piece.split("=")
+				stalls.append({"hall": 0, "piece": words[0]})
+				if words.size() > 1:
+					stalls[-1]["flight"] = words[1]
+			print("stalls: ", game.orders.set_upstairs(stalls))
 		"say":
 			Audio.play(StringName(object), Vector2(-2.0, 0.0), {"gate": 3, "flight": "BB"})
 		"key":
