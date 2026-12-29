@@ -1746,12 +1746,9 @@ LETTER_AGAIN_FALCON_AND_SPICE,"The pepper got out last time, and two halls sneez
 LETTER_AGAIN_FALCON_AND_SPICE_OTHER,Spice is sold by the full sack. They count in full boxes too.,Korenie sa predáva na plné vrecia. Aj debny rátajú len plné.
 LETTER_AGAIN_PAPER_GARDEN,They can fold a crane with no air left inside. Show them a box like that.,"Vedia poskladať žeriava, v ktorom nezostane vzduch. Ukáž im takú debnu."
 LETTER_AGAIN_PAPER_GARDEN_OTHER,"It has rained, and paper remembers it. Into a box with it, right away.",Pršalo a papier si to pamätá. Hneď s ním do debny.
-LETTER_AGAIN_BACK_NORTH,After a winter without daylight every window is a holiday.,Po zime bez denného svetla je každé okno sviatok.
-LETTER_AGAIN_BACK_NORTH_OTHER,The animals have stood on ice all winter. One push and they slide on by themselves.,Zvieratá stáli celú zimu na ľade. Stačí raz strčiť a kĺžu sa ďalej samy.
+LETTER_AGAIN_BACK_NORTH,The animals have stood on ice all winter. One push and they slide on by themselves.,Zvieratá stáli celú zimu na ľade. Stačí raz strčiť a kĺžu sa ďalej samy.
 LETTER_AGAIN_ICEBREAKERS,They break ice all day. They would rather not be the ice.,Celý deň lámu ľad. Neradi by boli tým ľadom.
-LETTER_AGAIN_ICEBREAKERS_OTHER,They have been below deck for half a year. Show them something with a view.,Pol roka boli v podpalubí. Treba im ukázať niečo s výhľadom.
-LETTER_AGAIN_UNION_DAY,"Everybody wants to see the parade, the bags as well. Past a window, please.","Slávnosť chcú vidieť všetci, aj kufre. Popri okne, prosím."
-LETTER_AGAIN_UNION_DAY_OTHER,At the last parade somebody pushed a wolf. Nobody will do that again.,Na poslednej slávnosti niekto strčil do vlka. Už to nikto neurobí.
+LETTER_AGAIN_UNION_DAY,At the last parade somebody pushed a wolf. Nobody will do that again.,Na poslednej slávnosti niekto strčil do vlka. Už to nikto neurobí.
 LETTER_AGAIN_LANTERN_NIGHT,One lantern alone is a lamp. Twelve in a box are a festival.,Jeden lampión je len lampa. Dvanásť v debne je slávnosť.
 LETTER_AGAIN_LANTERN_NIGHT_OTHER,The lanterns are lit already. In a closed box nobody will notice.,Lampióny už svietia. V zavretej debne si to nikto nevšimne.
 LETTER_AGAIN_MERMAID,Wet boxes and a push do not go together. Ask whoever mopped the hall.,"Mokré krabice a strkanie nejdú dokopy. Vie to každý, kto potom utieral halu."
